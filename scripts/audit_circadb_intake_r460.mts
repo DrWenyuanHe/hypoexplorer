@@ -200,14 +200,14 @@ for (const study of studies) {
   assert.ok(sources.length > 0, 'Empty source inventory');
   for (const source of sources) {
     assert.match(source.source_url, /^(https:\/\/ftp\.ncbi\.nlm\.nih\.gov\/geo\/|http:\/\/circadb\.hogeneschlab\.org\/)/, 'Source must come from GEO or CircaDB');
-    assert.equal(sha(source.path), source.sha256, `Original source changed: ${source.path}`);
-    assert.equal(bytes(source.path).length, number(source.bytes), `Original source size changed: ${source.path}`);
+    assert.equal(sha(source.local_path), source.sha256, `Original source changed: ${source.local_path}`);
+    assert.equal(bytes(source.local_path).length, number(source.bytes), `Original source size changed: ${source.local_path}`);
   }
   for (const path of study.designReview.evidencePaths) sha(path);
   const sheet = table(track.samplesheet).filter(row => row.included === 'true');
   unique(sheet, 'sample', track.samplesheet); unique(sheet, 'biological_unit', track.samplesheet);
   for (const row of sheet) assert.equal(row.group, number(row.ct) % 24 < 12 ? 'day' : 'night', `${row.sample}: phase group disagrees with CT`);
-  const sourcePath = (pattern: RegExp) => { const hits = sources.map(row => row.path).filter(path => pattern.test(path)); assert.equal(hits.length, 1, `Source ${pattern} missing or ambiguous`); return hits[0]; };
+  const sourcePath = (pattern: RegExp) => { const hits = sources.map(row => row.local_path).filter(path => pattern.test(path)); assert.equal(hits.length, 1, `Source ${pattern} missing or ambiguous`); return hits[0]; };
   const original = study.accession === 'GSE54650' ? geoOriginal(sourcePath(/GSE54650_series_matrix\.txt\.gz$/), sheet, 'Hyp_', true)
     : study.accession === 'GSE70384' ? geoOriginal(sourcePath(/GSE70384_series_matrix\.txt\.gz$/), sheet, 'SCN_', false)
       : study.accession === 'PANDA2002' ? pandaOriginal(sourcePath(/SCN_2002_U74Av1_gcrma\.csv$/), sheet)

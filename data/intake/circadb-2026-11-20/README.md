@@ -139,34 +139,58 @@ author-validation audit would downgrade nine studies whose discovery sources are
 missing. On the original computer (`D:\Monkey Brain\MONKEYBRAIN`), in order:
 
 1. `npx tsx scripts/audit_author_validation.mts`, then
-   `npx tsx scripts/compare_author_results.mts`. The audit now resolves intake
+   `npx tsx scripts/compare_author_results.mts`. The audit resolves intake
    datasets through their manifests (`GSE54650` lives under its SuperSeries
-   directory; Panda and GNF1M have no GEO accession).
-2. `npx tsx scripts/audit_fgsea_migration.mts`, then
+   directory; Panda and GNF1M have no GEO accession), and each source manifest
+   uses the shared `local_path`/`source_url` columns.
+2. Add a CircaDB reader to `scripts/lib/currentIntakePathwayEvidence.mts`
+   (it reads only the OXT/AVP audit today; bind this intake's
+   `audit.generated.json` the same way), then
+   `npx tsx scripts/audit_fgsea_migration.mts` and
    `npx tsx scripts/build_author_validation.mts --require-complete`. CircaDB
-   datasets are additive intakes, so they are outside the migration baseline;
-   `currentIntakePathwayEvidence.mts` still reads only the OXT/AVP audit, so
-   their current pathway evidence needs a CircaDB reader before
-   `--require-complete` can pass.
-3. `npx tsx scripts/audit_hfd_intake_r460.mts`, then
+   datasets are additive intakes, so they are outside the migration baseline.
+3. Refresh the evidence that fingerprints the whole
+   `geo_replication/config/datasets.tsv`, which this intake extended by four
+   rows from SHA-256 `c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da`
+   (53,559 bytes) to `5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102`
+   (54,570 bytes), **before** rebuilding internal QC:
+   - The six sealed reader reports: write a CircaDB-specific reviewer under
+     `data/intake/circadb-2026-11-20/reader-refresh/`, modelled on
+     `data/intake/oxt-avp-2026-10-19/reader-refresh/review_reader_refresh.mts`
+     but with the pre-intake fingerprint above and the added rows `GSE54650`,
+     `GSE70384`, `PANDA2002_SCN` and `GNF1M_SCN`. The OXT/AVP driver hard-codes
+     its own fingerprint and `GSE65663`, so it cannot be reused, and its
+     before/candidate/review artifacts must stay unchanged. Every status must
+     stay the same; only the `datasets.tsv` reference may move.
+   - `npx tsx scripts/audit_source_relationship_r460.mts`. Four
+     source-relationship records pin the previous `datasets.tsv`; left stale,
+     EMTAB6929 loses its source-integrity pass and the internal-QC downgrade
+     guard rejects the rebuild even with the full cache.
+4. `npx tsx scripts/audit_hfd_intake_r460.mts`, then
    `npx tsx scripts/build_internal_qc_r460.mts`. The vite config refuses to load
    until every registered dataset has an internal QC record, so the app, Vitest
    and knip cannot run on any checkout until this ledger includes the four
    datasets.
-4. `npx tsx scripts/regen-r460/build_successor_inventory.mts --finalize` then
+5. `npx tsx scripts/regen-r460/build_successor_inventory.mts --finalize` then
    `--check`; `npx tsx scripts/build_quality_report_r460.mts`.
-5. `npx tsx scripts/build_verification_advancement.mts` and
+6. `npx tsx scripts/build_verification_advancement.mts` and
    `npx tsx scripts/build_verification_continuation.mts`.
-6. `npx tsx scripts/build_upstream_processing.mts` (overrides for the four
+7. `npx tsx scripts/build_upstream_processing.mts` (overrides for the four
    accessions are in `upstream_processing.overrides.json`; the non-GEO keys are
    `CIRCADB-PANDA2002-SCN` and `CIRCADB-GNF1M-SCN`), the query and expression
    indexes, `npm run build:nomenclature`, `npm run build:search-names` and the
    tracker.
-7. Refresh the six sealed reader reports that fingerprint the whole
-   `geo_replication/config/datasets.tsv`, which this intake extended by four
-   rows, through the reviewed procedure in the OXT/AVP runbook's "Sealed-auditor
-   reader refresh" (`data/intake/oxt-avp-2026-10-19/reader-refresh/`); every
-   status must stay unchanged and only the `datasets.tsv` reference may move.
-8. Sealed checks, the full test suite without `HYPOEXPLORER_RETAINED_CACHE`,
-   `npm run build`, a browser check of the four studies' Explorer and Circadian
-   tabs, and the public export.
+8. Agent context: `npm run context:generate`, author the changed review
+   fingerprints by the procedure in `docs/agent-context/README.md`, then
+   `npm run context:check -- --ref HEAD`. At commit d2a40b76 five generated
+   maps and eight review fingerprints are stale; none of the rebuilds above
+   repairs them.
+9. Sealed checks, the full test suite without `HYPOEXPLORER_RETAINED_CACHE`,
+   `npm run build`, and a browser check of the four studies' Explorer and
+   Circadian tabs (one `course` arm, CT axis, Panda's CT46 gap).
+10. Rebase on current `main`. Before the public export, create and publish a
+    data release containing these datasets' track, pathway and time-series
+    bundles, and update the `data-release.json` pin (currently
+    `data-2026-11-06`); otherwise a fresh public clone restores no CircaDB
+    bundles and `data:offline` fails while generating indexes. Then run the
+    public export.

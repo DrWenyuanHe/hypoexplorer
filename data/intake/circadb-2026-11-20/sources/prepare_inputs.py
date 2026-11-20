@@ -139,7 +139,7 @@ def write_outputs(study: dict, samples: list[dict], probes: list[str], values: d
     inventory_path = base / "metadata" / f"{stem}_source_files.tsv"
     with inventory_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
-        writer.writerow(["path", "role", "source_url", "bytes", "sha256"])
+        writer.writerow(["local_path", "role", "source_url", "bytes", "sha256"])
         for path, role, url in sources:
             writer.writerow([rel(path), role, url, path.stat().st_size, sha256(path)])
 
