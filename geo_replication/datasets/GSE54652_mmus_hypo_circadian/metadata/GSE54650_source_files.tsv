@@ -1,0 +1,3 @@
+path	role	source_url	bytes	sha256
+geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz	GEO series matrix (deposited normalized values)	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE54nnn/GSE54650/matrix/GSE54650_series_matrix.txt.gz	20423134	a16c139851774c9a5585f3df05407fa96c4429b358c6f7c784a2d56d5b026e17
+geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz	GEO platform annotation	https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL6nnn/GPL6246/annot/GPL6246.annot.gz	7325203	e402315b8693822706d3340e188a00c1017ef3114a65c6193dbcd0a2a64aca81

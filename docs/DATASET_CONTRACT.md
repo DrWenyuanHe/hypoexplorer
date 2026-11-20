@@ -136,6 +136,21 @@ Wire size: `scripts/lib/bundleSlim.mts` rounds probabilities and effects, drops
 `rankPos` (it always equals array position) and drops null `logCPM`. Builders
 must write through `writeDatasetBundles` so a rebuild cannot undo that.
 
+## Time-series sibling (`<id>/timeseries_<trackId>.js`)
+
+A dataset with a sampled time course declares `timeSeries: { tracks, cycleHours,
+timeUnit, design }` and ships `HX_<NAMESPACE>_TS_<TRACKID> = { meta, values }`
+(`TimeSeriesBundle` in `src/types`), read only by the Circadian tab. By default
+its `meta.arms` are exactly the registry `groups`, so each arm is an experimental
+condition sampled across the cycle (chow and HFD, control and knockout).
+
+`timeSeries.phaseGroups: true` declares the other case: the registry groups are
+phase bins of one wild-type course (the CircaDB intake's subjective day and
+night), so the contrast compares parts of a cycle rather than conditions. The
+sibling then carries a single arm keyed `course` holding every sample in time
+order, and `writeTimeSeriesBundle` rejects any other arm. Testing a day-only or
+night-only arm would fit a rhythm to half a cycle.
+
 ## Loading
 
 `index.html` has no data script tags. The app fetches the default dataset's

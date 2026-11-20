@@ -61,6 +61,8 @@ export const DATASET_PERTURBATIONS = [
   'Environment & stress',
   'Cell-type contrast',
   'Age & aging',
+  // Circadian phase of one wild-type time course (subjective night vs day).
+  'Time of day',
 ] as const;
 
 export type DatasetPerturbation = (typeof DATASET_PERTURBATIONS)[number];

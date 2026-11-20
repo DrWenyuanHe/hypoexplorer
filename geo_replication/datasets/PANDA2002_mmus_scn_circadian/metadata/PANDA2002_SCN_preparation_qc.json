@@ -1,0 +1,39 @@
+{
+  "stem": "PANDA2002_SCN",
+  "source_rows": 12654,
+  "labelled_rows": 10969,
+  "unlabelled_rows": 1685,
+  "samples": 11,
+  "group_counts": {
+    "day": 6,
+    "night": 5
+  },
+  "timepoints_ct": [
+    18,
+    22,
+    26,
+    30,
+    34,
+    38,
+    42,
+    50,
+    54,
+    58,
+    62
+  ],
+  "log2_min": 1.7864448342102905,
+  "log2_max": 19.826363302068184,
+  "transform": "mean of log2(rep1), log2(rep2) of CircaDB linear gcrma",
+  "symbol_rule": "single platform-annotation symbol paired with a single Entrez Gene ID; otherwise unlabelled",
+  "group_rule": "subjective day if CT mod 24 in [0,12), subjective night if in [12,24)",
+  "notes": [
+    "Timepoints present: [18, 22, 26, 30, 34, 38, 42, 50, 54, 58, 62]. CT46 is absent from the CircaDB download; CircaDB's web display shows a CT46 value that is not in this file, so no CT46 sample is used.",
+    "The MAS4 release of the same arrays contains negative signals and is retained only as a source record.",
+    "Each timepoint is one unit: the mean of log2(rep1) and log2(rep2). Replicate independence is unresolved, so the two arrays are never counted as separate observations. CircaDB's display instead averages the linear values."
+  ],
+  "outputs": {
+    "geo_replication/datasets/PANDA2002_mmus_scn_circadian/prepared/PANDA2002_SCN_log_expression.tsv.gz": "4a91fdcedf2f00f01a5f585073ad109045af061c72faaf8ed55ee77be2e51b6e",
+    "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv": "543810661c3941a67e1ddde8525c9744e2ff6bd65da78cb5be84a7583c7175eb",
+    "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv": "82fd52d0000e20620467fc289f7ae42b748222a10b0e5154bd09e301469738ea"
+  }
+}

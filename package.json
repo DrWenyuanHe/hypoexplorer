@@ -20,6 +20,8 @@
     "build:visium-maps": "tsx scripts/build_visium_maps.mts",
     "build:oxt-avp": "tsx scripts/build_oxt_avp_bundles_r460.mts && tsx scripts/audit_oxt_avp_intake_r460.mts",
     "check:oxt-avp": "tsx scripts/build_oxt_avp_bundles_r460.mts --check && tsx scripts/audit_oxt_avp_intake_r460.mts --check",
+    "build:circadb": "tsx scripts/build_circadb_bundles_r460.mts && tsx scripts/audit_circadb_intake_r460.mts",
+    "check:circadb": "tsx scripts/build_circadb_bundles_r460.mts --check && tsx scripts/audit_circadb_intake_r460.mts --check",
     "build:quality": "tsx scripts/build_internal_qc_r460.mts && tsx scripts/build_quality_report_r460.mts",
     "validate:author:gse285906": "Rscript scripts/validate_GSE285906_author.R",
     "validate:author:gse234483": "Rscript scripts/validate_GSE234483_author.R",

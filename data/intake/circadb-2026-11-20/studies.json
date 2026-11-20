@@ -1,0 +1,305 @@
+[
+  {
+    "id": "mouse_hypo_circadian_gse54650",
+    "accession": "GSE54650",
+    "dir": "geo_replication/datasets/GSE54652_mmus_hypo_circadian",
+    "name": "Mouse hypothalamus — circadian time course (CircaDB 1.OST)",
+    "category": "Circadian",
+    "organism": "Mus musculus",
+    "region": "Whole hypothalamus",
+    "preparation": "Bulk tissue",
+    "perturbation": "Time of day",
+    "modality": "microarray",
+    "expressionUnit": "log2 GC-RMA (Affymetrix Expression Console)",
+    "citation": "Zhang et al., Proc Natl Acad Sci U S A 2014",
+    "doi": "10.1073/pnas.1408886111",
+    "pmid": "25349387",
+    "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE54650",
+    "circadb": {
+      "assay": 7,
+      "label": "Mouse 1.OST Hypothalamus (Affymetrix)"
+    },
+    "timeSeries": {
+      "cycleHours": 24,
+      "timeUnit": "CT",
+      "design": "Whole hypothalamus sampled every 2 h for 48 h in constant darkness (CT18-CT64); one array per timepoint, each an RNA pool from three C57BL/6 mice. 24 arrays."
+    },
+    "note": "Whole-hypothalamus arm of the Zhang et al. 2014 twelve-organ circadian atlas (GEO SuperSeries GSE54652, array SubSeries GSE54650; CircaDB 'Mouse 1.OST Hypothalamus'). C57BL/6 mice were entrained to 12:12 light-dark for one week, released into constant darkness and sampled every 2 h from CT18 to CT64. Each Mouse Gene 1.0 ST array is one RNA pool from three mice; there are no replicate arrays at a timepoint. The deposited Expression Console GC-RMA values are linear and are log2-transformed once without any other change; all 35,556 transcript clusters are fitted. The registered contrast compares the 12 subjective-night arrays (CT mod 24 in 12-24) with the 12 subjective-day arrays (CT mod 24 in 0-12). The source study did not run this comparison: it is an exploratory phase summary of a rhythmic design, each arm pools six phases sampled on two consecutive cycles, and a gene peaking near the CT12 or CT0 boundary can show little day-night difference despite a strong rhythm. Rhythmicity is tested separately on the full time course in the Circadian tab.",
+    "groups": [
+      {
+        "key": "day",
+        "label": "Subjective day (CT0-12)"
+      },
+      {
+        "key": "night",
+        "label": "Subjective night (CT12-24)"
+      }
+    ],
+    "contrasts": [
+      {
+        "id": "night_vs_day",
+        "label": "Subjective night vs subjective day",
+        "baseline": "day",
+        "case": "night",
+        "exploratory": true,
+        "description": "Exploratory: the source study fitted rhythms, not a day-night contrast. Each arm groups single pooled arrays from six circadian phases over two cycles; use the Circadian tab for rhythm statistics."
+      }
+    ],
+    "tracks": [
+      {
+        "id": "hypothalamus",
+        "analysisId": "GSE54650",
+        "label": "Whole hypothalamus",
+        "matrix": "geo_replication/datasets/GSE54652_mmus_hypo_circadian/prepared/GSE54650_log_expression.tsv.gz",
+        "samplesheet": "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv",
+        "kind": "matrix_log"
+      }
+    ],
+    "designReview": {
+      "replicationStatus": "pass_with_notes",
+      "biologicalUnit": "One array per circadian timepoint, each an RNA pool from three mice",
+      "note": "The series matrix growth and extraction protocols state 12:12 LD entrainment for one week, release into constant darkness, collection from CT18, and RNA pooled from three mice for each organ and timepoint; the overall design states 24 hypothalamus arrays every 2 h for 2 days with no replicates. The 24 GSMs titled Hyp_CT18-Hyp_CT64 are selected by title and each maps to one CT on a complete 2 h lattice. Each array is a different set of animals, so the 24 arrays are independent units, but the day-night arms are phase groupings rather than replicated conditions. A retained check of 78 probes shows CircaDB assay 7 displays exactly the deposited values.",
+      "evidencePaths": [
+        "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+        "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+        "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+        "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+        "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+        "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+        "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+      ]
+    },
+    "authorReview": {
+      "availability": "not_located",
+      "note": "The authors report rhythmicity (JTK_CYCLE) per organ, not a day-night differential table, so no author effect table corresponds to the registered contrast. CircaDB's displayed hypothalamus series is used as an external value check of the source matrix, not as author concordance.",
+      "nextStep": "Compare the Circadian tab's JTK results for the hypothalamus with the published per-organ rhythmic gene list (Zhang et al. 2014, Dataset S1).",
+      "pmid": "25349387"
+    }
+  },
+  {
+    "id": "mouse_scn_circadian_gse70384",
+    "accession": "GSE70384",
+    "dir": "geo_replication/datasets/GSE70384_mmus_scn_circadian",
+    "name": "Mouse SCN — circadian time course (CircaDB SCN 2014)",
+    "category": "Circadian",
+    "organism": "Mus musculus",
+    "region": "Suprachiasmatic nucleus",
+    "preparation": "Bulk tissue",
+    "perturbation": "Time of day",
+    "modality": "microarray",
+    "expressionUnit": "log2 RMA (Affymetrix Expression Console)",
+    "citation": "Hogenesch laboratory, GEO GSE70384 (unpublished deposit)",
+    "doi": "",
+    "pmid": "",
+    "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE70384",
+    "circadb": {
+      "assay": 13,
+      "label": "Mouse 1.OST SCN 2014 (Affymetrix)"
+    },
+    "timeSeries": {
+      "cycleHours": 24,
+      "timeUnit": "CT",
+      "design": "SCN sampled every 2 h for 48 h in constant darkness (CT18-CT64); one array per timepoint, each an equal-amount RNA pool from three C57BL/6 mice. 24 arrays."
+    },
+    "note": "Suprachiasmatic-nucleus circadian time course deposited by the Hogenesch laboratory (GEO GSE70384, the array SubSeries of GSE70392); CircaDB lists it as 'Mouse 1.OST SCN 2014' without a citation. A retained check of 78 probes shows CircaDB displays the same arrays rescaled: every probe's log2 profile correlates with the deposited series at r >= 0.999 with zero lag and a near-constant +0.36 log2 offset. No publication is linked to the deposit. C57BL/6 mice were entrained to 12:12 light-dark for three weeks, released into constant darkness and sampled every 2 h from CT18 to CT64. Each Mouse Gene 1.0 ST array is an equal-amount RNA pool from three mice, with no replicate arrays. The deposited Expression Console RMA values are already log2 and are fitted unchanged. The registered subjective-night vs subjective-day contrast (12 vs 12 arrays) was not run by the depositors and is exploratory; rhythmicity is tested on the full course in the Circadian tab. The GSE70392 RNA-seq arm (6 h resolution) is not included.",
+    "groups": [
+      {
+        "key": "day",
+        "label": "Subjective day (CT0-12)"
+      },
+      {
+        "key": "night",
+        "label": "Subjective night (CT12-24)"
+      }
+    ],
+    "contrasts": [
+      {
+        "id": "night_vs_day",
+        "label": "Subjective night vs subjective day",
+        "baseline": "day",
+        "case": "night",
+        "exploratory": true,
+        "description": "Exploratory: the depositors profiled rhythms, not a day-night contrast. Each arm groups single pooled arrays from six circadian phases over two cycles; use the Circadian tab for rhythm statistics."
+      }
+    ],
+    "tracks": [
+      {
+        "id": "scn",
+        "analysisId": "GSE70384",
+        "label": "Suprachiasmatic nucleus (SCN)",
+        "matrix": "geo_replication/datasets/GSE70384_mmus_scn_circadian/prepared/GSE70384_log_expression.tsv.gz",
+        "samplesheet": "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv",
+        "kind": "matrix_log"
+      }
+    ],
+    "designReview": {
+      "replicationStatus": "pass_with_notes",
+      "biologicalUnit": "One array per circadian timepoint, each an equal-amount RNA pool from three mice",
+      "note": "The series matrix states three weeks of 12:12 LD entrainment, release into constant darkness, collection from CT18, and equal amounts of SCN RNA pooled from three mice per timepoint; the overall design states 24 arrays every 2 h for 2 days with no replicates. GSM1726337-GSM1726360 are titled SCN_CT18-SCN_CT64 and form a complete 2 h lattice. Each array is a different set of animals; the day-night arms are phase groupings rather than replicated conditions.",
+      "evidencePaths": [
+        "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+        "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+        "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+        "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+        "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+        "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+      ]
+    },
+    "authorReview": {
+      "availability": "not_located",
+      "note": "No publication or author result table is linked to GSE70384. CircaDB's displayed SCN 2014 series is used only as an external value check of the deposited matrix.",
+      "nextStep": "Identify a publication that analyses GSE70384 and compare its rhythmic SCN gene calls with the Circadian tab."
+    }
+  },
+  {
+    "id": "mouse_scn_circadian_panda2002",
+    "accession": "PANDA2002",
+    "dir": "geo_replication/datasets/PANDA2002_mmus_scn_circadian",
+    "name": "Mouse SCN — circadian time course (Panda 2002, CircaDB gcrma)",
+    "category": "Circadian",
+    "organism": "Mus musculus",
+    "region": "Suprachiasmatic nucleus",
+    "preparation": "Bulk tissue",
+    "perturbation": "Time of day",
+    "modality": "microarray",
+    "expressionUnit": "log2 GCRMA (CircaDB release, replicate mean)",
+    "citation": "Panda et al., Cell 2002",
+    "doi": "10.1016/S0092-8674(02)00722-5",
+    "pmid": "12015981",
+    "source": "http://circadb.hogeneschlab.org/files/SCN_2002_U74Av1_gcrma.csv",
+    "circadb": {
+      "assay": 24,
+      "label": "Mouse SCN gcrma Panda 2002 (Affymetrix)"
+    },
+    "timeSeries": {
+      "cycleHours": 24,
+      "timeUnit": "CT",
+      "design": "SCN sampled every 4 h in circadian time (CT18 to CT62, CT46 absent from the release); each timepoint is the log2 mean of two replicate-labelled MG-U74Av1 arrays. 11 timepoints from 22 arrays."
+    },
+    "note": "SCN arm of Panda et al. 2002, as released by CircaDB (gcrma-processed MG-U74Av1 arrays; the arrays were not deposited in GEO). Samples are labelled in circadian time (CT18-CT62, every 4 h); the CircaDB file holds two replicate-labelled arrays (rep1, rep2) at each of 11 timepoints, without CT46. The paper's full methods are not in PubMed Central, so whether rep1 and rep2 are independent biological pools or technical repeats cannot be established. Each timepoint is therefore one unit, the mean of log2(rep1) and log2(rep2); the two arrays are never counted as separate observations. CircaDB's web display averages the linear values and shows a CT46 value that is absent from its own download; no CT46 value is used here. All 12,654 probe sets are fitted. The MAS4 release of the same arrays contains negative signals and is retained only as a source record. The registered subjective-night vs subjective-day contrast (5 vs 6 timepoints) was not run by the authors and is exploratory; rhythmicity is tested on the full course in the Circadian tab.",
+    "groups": [
+      {
+        "key": "day",
+        "label": "Subjective day (CT0-12)"
+      },
+      {
+        "key": "night",
+        "label": "Subjective night (CT12-24)"
+      }
+    ],
+    "contrasts": [
+      {
+        "id": "night_vs_day",
+        "label": "Subjective night vs subjective day",
+        "baseline": "day",
+        "case": "night",
+        "exploratory": true,
+        "description": "Exploratory: the authors fitted rhythms, not a day-night contrast. Each arm groups timepoint means from three circadian phases sampled on two cycles (night lacks CT46); use the Circadian tab for rhythm statistics."
+      }
+    ],
+    "tracks": [
+      {
+        "id": "scn",
+        "analysisId": "PANDA2002_SCN",
+        "label": "Suprachiasmatic nucleus (SCN)",
+        "matrix": "geo_replication/datasets/PANDA2002_mmus_scn_circadian/prepared/PANDA2002_SCN_log_expression.tsv.gz",
+        "samplesheet": "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv",
+        "kind": "matrix_log"
+      }
+    ],
+    "designReview": {
+      "replicationStatus": "pass_with_notes",
+      "biologicalUnit": "One circadian timepoint: the log2 mean of two replicate-labelled arrays",
+      "note": "The CircaDB gcrma release names 22 arrays scn_ct<CT>_rep<1|2>.cel for CT18, 22, 26, 30, 34, 38, 42, 50, 54, 58 and 62; CT46 is missing, leaving a gap in the 4 h lattice. The arrays are not in GEO and the paper's methods are not available in PubMed Central, so pooling, entrainment and the independence of rep1 and rep2 could not be checked against primary text. Replicate independence is therefore unresolved and the unit is the timepoint (log2 mean of the pair); different timepoints come from different animals. Circadian-time labels imply sampling in constant darkness. Day-night arms are phase groupings rather than replicated conditions. A retained check of 41 probes shows CircaDB assay 24 displays exactly the mean of the two linear replicate values at every released timepoint, plus a CT46 value for every probe that has no source in the release.",
+      "evidencePaths": [
+        "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+        "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+        "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+        "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+        "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+        "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+        "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+      ]
+    },
+    "authorReview": {
+      "availability": "not_located",
+      "note": "Panda et al. 2002 report rhythmic SCN genes (COSOPT), not a day-night differential table. No author effect table corresponds to the registered contrast.",
+      "nextStep": "Compare the Circadian tab's SCN rhythm calls with the published Panda et al. 2002 SCN cycling-gene list.",
+      "pmid": "12015981"
+    }
+  },
+  {
+    "id": "mouse_scn_circadian_gnf1m",
+    "accession": "GNF1M",
+    "dir": "geo_replication/datasets/GNF1M_mmus_scn_circadian",
+    "name": "Mouse SCN — circadian time course (GNF1M, CircaDB)",
+    "category": "Circadian",
+    "organism": "Mus musculus",
+    "region": "Suprachiasmatic nucleus",
+    "preparation": "Bulk tissue",
+    "perturbation": "Time of day",
+    "modality": "microarray",
+    "expressionUnit": "log2 CircaDB value (GNF1M)",
+    "citation": "CircaDB assay 21 (GNF1M wild-type SCN); design described in GEO GSE3751",
+    "doi": "",
+    "pmid": "",
+    "source": "http://circadb.hogeneschlab.org/ (assay 21, retrieved 2026-11-20)",
+    "circadb": {
+      "assay": 21,
+      "label": "Mouse Wild Type SCN (GNF microarray)"
+    },
+    "timeSeries": {
+      "cycleHours": 24,
+      "timeUnit": "CT",
+      "design": "Wild-type SCN every 4 h in constant darkness from CT18 to CT62 (12 timepoints); one CircaDB value per timepoint on the GNF1M array. Underlying arrays are not deposited."
+    },
+    "note": "Wild-type SCN time course on the custom GNF1M array, listed by CircaDB as 'Mouse Wild Type SCN (GNF microarray)' without a citation. GEO series GSE3751 (the series of Miller et al. 2007, PMID 17360649) describes wild-type SCN collected every 4 h for 48 h from CT18 after release into constant darkness, but that paper reports liver and skeletal muscle only and the SCN arrays were never deposited. Values were retrieved from CircaDB's per-probe CSV export (assay 21) on 2026-11-20 in 60-probe batches, with every response and receipt retained. CircaDB's processing is undocumented, so neither the per-array values nor the normalization can be checked against a primary source; this is the weakest provenance of the CircaDB intake. Values are log2-transformed once; AFFX hybridization controls were not retrieved. The registered subjective-night vs subjective-day contrast (6 vs 6 timepoints) was not run by any source study and is exploratory; rhythmicity is tested on the full course in the Circadian tab.",
+    "groups": [
+      {
+        "key": "day",
+        "label": "Subjective day (CT0-12)"
+      },
+      {
+        "key": "night",
+        "label": "Subjective night (CT12-24)"
+      }
+    ],
+    "contrasts": [
+      {
+        "id": "night_vs_day",
+        "label": "Subjective night vs subjective day",
+        "baseline": "day",
+        "case": "night",
+        "exploratory": true,
+        "description": "Exploratory: no source study ran a day-night contrast. Each arm groups one CircaDB value from each of three circadian phases sampled on two cycles; the values are not deposited arrays. Use the Circadian tab for rhythm statistics."
+      }
+    ],
+    "tracks": [
+      {
+        "id": "scn",
+        "analysisId": "GNF1M_SCN",
+        "label": "Suprachiasmatic nucleus (SCN)",
+        "matrix": "geo_replication/datasets/GNF1M_mmus_scn_circadian/prepared/GNF1M_SCN_log_expression.tsv.gz",
+        "samplesheet": "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv",
+        "kind": "matrix_log"
+      }
+    ],
+    "designReview": {
+      "replicationStatus": "pass_with_notes",
+      "biologicalUnit": "One CircaDB value per circadian timepoint from wild-type SCN",
+      "note": "GSE3751's design text states that wild-type SCN was collected every 4 h for 48 h from CT18 after release into constant darkness, from ten mice per timepoint. CircaDB's export gives exactly 12 values at CT18-CT62 for every retrieved probe. Different animals were sampled at each timepoint, but whether a value is one array or a mean of arrays is not documented, and the arrays are not deposited. Day-night arms are phase groupings rather than replicated conditions.",
+      "evidencePaths": [
+        "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+        "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+        "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+        "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+        "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+      ]
+    },
+    "authorReview": {
+      "availability": "not_located",
+      "note": "No publication reports this SCN series and its arrays are not deposited, so no author comparison is possible for the registered contrast.",
+      "nextStep": "Obtain the original GNF1M SCN arrays from the depositors and replace the CircaDB-derived values."
+    }
+  }
+]

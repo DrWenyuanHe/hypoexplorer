@@ -1,0 +1,13 @@
+sample	group	biological_unit	ct	ct_mod24	source_column	included
+CT18	case	CircaDB assay 21 value at CT18 (wild-type SCN, about ten mice per timepoint per GSE3751)	18	18	CircaDB assay 21 time 18	TRUE
+CT22	case	CircaDB assay 21 value at CT22 (wild-type SCN, about ten mice per timepoint per GSE3751)	22	22	CircaDB assay 21 time 22	TRUE
+CT26	control	CircaDB assay 21 value at CT26 (wild-type SCN, about ten mice per timepoint per GSE3751)	26	2	CircaDB assay 21 time 26	TRUE
+CT30	control	CircaDB assay 21 value at CT30 (wild-type SCN, about ten mice per timepoint per GSE3751)	30	6	CircaDB assay 21 time 30	TRUE
+CT34	control	CircaDB assay 21 value at CT34 (wild-type SCN, about ten mice per timepoint per GSE3751)	34	10	CircaDB assay 21 time 34	TRUE
+CT38	case	CircaDB assay 21 value at CT38 (wild-type SCN, about ten mice per timepoint per GSE3751)	38	14	CircaDB assay 21 time 38	TRUE
+CT42	case	CircaDB assay 21 value at CT42 (wild-type SCN, about ten mice per timepoint per GSE3751)	42	18	CircaDB assay 21 time 42	TRUE
+CT46	case	CircaDB assay 21 value at CT46 (wild-type SCN, about ten mice per timepoint per GSE3751)	46	22	CircaDB assay 21 time 46	TRUE
+CT50	control	CircaDB assay 21 value at CT50 (wild-type SCN, about ten mice per timepoint per GSE3751)	50	2	CircaDB assay 21 time 50	TRUE
+CT54	control	CircaDB assay 21 value at CT54 (wild-type SCN, about ten mice per timepoint per GSE3751)	54	6	CircaDB assay 21 time 54	TRUE
+CT58	control	CircaDB assay 21 value at CT58 (wild-type SCN, about ten mice per timepoint per GSE3751)	58	10	CircaDB assay 21 time 58	TRUE
+CT62	case	CircaDB assay 21 value at CT62 (wild-type SCN, about ten mice per timepoint per GSE3751)	62	14	CircaDB assay 21 time 62	TRUE

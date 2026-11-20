@@ -1,0 +1,50 @@
+{
+  "stem": "GSE54650",
+  "source_rows": 35556,
+  "labelled_rows": 22926,
+  "unlabelled_rows": 12630,
+  "samples": 24,
+  "group_counts": {
+    "day": 12,
+    "night": 12
+  },
+  "timepoints_ct": [
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46,
+    48,
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64
+  ],
+  "log2_min": 3.6322682154995127,
+  "log2_max": 13.88414189392285,
+  "transform": "log2(deposited linear GC-RMA)",
+  "symbol_rule": "single platform-annotation symbol paired with a single Entrez Gene ID; otherwise unlabelled",
+  "group_rule": "subjective day if CT mod 24 in [0,12), subjective night if in [12,24)",
+  "notes": [
+    "0 matrix probes are absent from the platform annotation and stay unlabelled"
+  ],
+  "outputs": {
+    "geo_replication/datasets/GSE54652_mmus_hypo_circadian/prepared/GSE54650_log_expression.tsv.gz": "9c1729e26cda21968358016a2eb4d7c9cc9f305ce30cb6d42c90e5fd77f44bea",
+    "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv": "67ffee5bbf3554a0bae1fdeb92d6e5423d89ae79acbb9e551623b3441c488e8d",
+    "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv": "add9cb9a27e638f56e9e214ebc944f287e2f390551faf71ec7027ef97400c99d"
+  }
+}

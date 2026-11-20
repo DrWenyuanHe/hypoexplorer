@@ -1,0 +1,84 @@
+key	value
+schema_version	1
+stem	GNF1M_SCN
+de_common_version	2026-09-26.6
+generator	scripts/regen-r460/run_circadb_r460.R
+generator_sha256	520d9f86d7d3c73d48bf88606f415dec2612b08d91aa440e0d3317190c669832
+generator_2	scripts/lib/de_common.R
+generator_2_sha256	5ce2d13450762feaa931d0a6a2ad5523e30f7d9f06e30842ec7cce71299bef94
+r_version	R version 4.6.0 (2026-04-24 ucrt)
+edgeR_version	4.10.1
+limma_version	3.68.4
+data.table_version	1.18.6.1
+statmod_version	1.5.2
+jsonlite_version	2.0.0
+openssl_version	2.5.0
+rule_duplicates	A3.1-2026-09-26: map to final public symbol (annotation, then normalizeGene mirror); features sharing a symbol are summed before testing only when they are distinct stable ids or repeats of one non-date label (counts rowsum, log matrices avereps, linear matrices linear sum); repeated Excel-date labels and distinct symbol-type labels are fitted as separate rows and only an exact-label feature is published (others ambiguous_symbol); Excel-date labels of 1-Mar / 2-Mar (any format; MARCHF1/2 vs MTARC1/2) are ambiguous even when single: fitted as hidden ambiguous_symbol rows unless another column of the same source row resolves them unambiguously (stable id, official gene name, or chromosome; feature_map status disambiguated_by_*); unmapped features kept in the fit and not published; no post-test dedup
+rule_fractional	B1-2026-09-25: count estimates kept unrounded for edgeR-QL
+rule_cpm	C2-2026-09-25: raw and TMM CPM both emitted; CPM_raw = count/raw input column total*1e6; CPM_TMM = count/(filtered lib.size*TMM factor)*1e6 using the DE fit's own TMM (full feature set incl. unmapped rows); multi-contrast tracks: one whole-track fit over all included samples
+rule_mar_disambiguation	M1-2026-09-26: a 1-Mar/2-Mar label is published only if another column of its source row identifies one candidate (Marchf<n> vs Mtarc<n>): stable id (Entrez/Ensembl) mapped by org.*.eg.db; else gene-name text equal to one candidate's org.*.eg.db GENENAME after normalization, or (renamed genes, e.g. the previous official name) sharing >=50% of its non-numeric word tokens (Jaccard) with one candidate and <=20% with the other, and containing the same gene number; else a single chromosome equal to exactly one candidate's org.*.eg.db CHR when the candidates lie on different chromosomes; otherwise hidden as ambiguous_symbol
+text_output_policy	LF line endings on every platform (write_*_lf helpers in scripts/lib/de_common.R)
+accession	GNF1M
+track	scn
+contrast	night_vs_day
+organism	Mus musculus
+input_kind	matrix_log
+expression_unit	log2 CircaDB value (GNF1M)
+method	limma
+design	(Intercept) + groupcase
+coef	groupcase
+design_rank	2
+residual_df	10
+samples_control	CT26,CT30,CT34,CT50,CT54,CT58
+samples_case	CT18,CT22,CT38,CT42,CT46,CT62
+replication_status	pass_with_notes
+biological_unit	One CircaDB value per circadian timepoint from wild-type SCN
+n_features_tested	29257
+n_unmapped_tested	16781
+n_de_rows	12476
+normalization	Prepared log2 values (data/intake/circadb-2026-11-20/sources/prepare_inputs.py) unchanged; shared limma::avereps for unambiguous same-symbol probes before fitting
+phase_rule	day: CT mod 24 in [0,12); night: CT mod 24 in [12,24); exploratory phase grouping of a rhythmic design
+fdr_family	all variance-filtered fit rows including unmapped rows, hidden only from publication
+n_features_raw	31308
+n_unmapped_in_fit	16781
+n_features_mapped	14527
+n_symbols_after_aggregation	12476
+n_features_collapsed	2051
+n_symbols_with_multiple_features	1729
+n_groups_i_stable_ids	1729
+n_groups_ii_identical	0
+n_groups_ii_date_damaged	0
+n_groups_iii_symbol_labels	0
+n_features_ambiguous_hidden	0
+n_features_ambiguous_mar	0
+n_features_disambiguated	0
+n_symbols_hidden_ambiguous	0
+n_fit_rows	29257
+aggregation	limma::avereps(log)
+input_matrix	geo_replication/datasets/GNF1M_mmus_scn_circadian/prepared/GNF1M_SCN_log_expression.tsv.gz
+input_matrix_sha256	c0f89554d7779297c438cb2b87cc9d0070d3a3e8dfab36706959e261095b69ea
+input_samplesheet	geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv
+input_samplesheet_sha256	600dbdfe56cee3d3c0ec1327173f23a9e58a8d92d88c811803bb20e55d131955
+input_manifest	data/intake/circadb-2026-11-20/studies.json
+input_manifest_sha256	2e83b3044b836c7f65792bc558715abbb13167c9b973040900c26dccaa053673
+input_design_evidence_1	geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv
+input_design_evidence_1_sha256	1ae98dc65f477800f3d63834cfea07cb9308d29a2a64e8b119fbafe129c80e65
+input_design_evidence_2	geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl
+input_design_evidence_2_sha256	86f0aa5c10075f9a6443145b9207c29cde8b67a7391571214c96be1b7e3ea75e
+input_design_evidence_3	geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz
+input_design_evidence_3_sha256	101cf12fd6fe1193c22ae4e1191123cd1bcf4b68c7492036ee17cffe3bd55a27
+input_design_evidence_4	geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv
+input_design_evidence_4_sha256	991d5c91706f5f1054d051242afeb0b9edd2bca83ce85fe9eeada9720e2027a8
+input_design_evidence_5	geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json
+input_design_evidence_5_sha256	c9be925458f2787b507f04c4c229819d0c90f314b551debc7be6c96920bb34d6
+output_de	GNF1M_SCN_DE.tsv
+output_de_sha256	6ca5d67817152fab40b09f9327454d6e9f7b6bd92700fd6ebff9dfddf668b24a
+output_se	GNF1M_SCN_SE.tsv
+output_se_sha256	13348b65550776a91d627151c770c5a008f710706a07a0c2994c0cdc90ebe4ba
+output_model_input	GNF1M_SCN_model_input.tsv.gz
+output_model_input_sha256	07ad6973e2628490fb47348f7edecef72ec0646010d8fa0c063ef38052f87acc
+output_expression	GNF1M_SCN_expression.tsv.gz
+output_expression_sha256	e87cde5ee69c459f0891e2d274058afd3c56ff99e4e7f4e7438c616e1ad7f5f7
+output_feature_map	GNF1M_SCN_feature_map.tsv.gz
+output_feature_map_sha256	fd0e92aa0faa7fadb8dd4977dab633e6067bdc9c041806324d3e2e1ca45ec92c
+session_info	GNF1M_SCN_sessionInfo.txt

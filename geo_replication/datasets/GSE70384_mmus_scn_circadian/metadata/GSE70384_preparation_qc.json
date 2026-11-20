@@ -1,0 +1,50 @@
+{
+  "stem": "GSE70384",
+  "source_rows": 35556,
+  "labelled_rows": 22926,
+  "unlabelled_rows": 12630,
+  "samples": 24,
+  "group_counts": {
+    "day": 12,
+    "night": 12
+  },
+  "timepoints_ct": [
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46,
+    48,
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64
+  ],
+  "log2_min": 2.15293,
+  "log2_max": 14.2256,
+  "transform": "none (deposited log2 RMA)",
+  "symbol_rule": "single platform-annotation symbol paired with a single Entrez Gene ID; otherwise unlabelled",
+  "group_rule": "subjective day if CT mod 24 in [0,12), subjective night if in [12,24)",
+  "notes": [
+    "0 matrix probes are absent from the platform annotation and stay unlabelled"
+  ],
+  "outputs": {
+    "geo_replication/datasets/GSE70384_mmus_scn_circadian/prepared/GSE70384_log_expression.tsv.gz": "5e6b208cee9f6d10a3e6542bb8151a7e8f8fd0085bef87826d7f22e05ef9b739",
+    "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv": "4806d385f4569789ddf76a2bbeda9a59858c9cf1f11ab6c12776844c73e9a192",
+    "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv": "8c21b1d303ba0ae8443716c485fab68c425b386bcdc9ad5f945449f4039443dc"
+  }
+}

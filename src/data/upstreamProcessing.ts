@@ -28,9 +28,13 @@ export interface UpstreamProcessing {
 /**
  * Registered datasets whose source accession is not a `geo` field. The macaque
  * atlas's deposit is the CNGB project, which the registry does not carry as `geo`.
+ * Two CircaDB time courses were never deposited; their source is a CircaDB
+ * release, keyed by these identifiers.
  */
 export const NON_GEO_ACCESSIONS: Readonly<Record<string, string>> = {
   macaque_snrna: 'CNP0003785',
+  mouse_scn_circadian_panda2002: 'CIRCADB-PANDA2002-SCN',
+  mouse_scn_circadian_gnf1m: 'CIRCADB-GNF1M-SCN',
 };
 
 export const UPSTREAM_PROCESSING = upstream as Record<string, UpstreamProcessing>;

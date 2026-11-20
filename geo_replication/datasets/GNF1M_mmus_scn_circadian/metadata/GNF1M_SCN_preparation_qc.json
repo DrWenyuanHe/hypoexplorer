@@ -1,0 +1,39 @@
+{
+  "stem": "GNF1M_SCN",
+  "source_rows": 31308,
+  "labelled_rows": 14527,
+  "unlabelled_rows": 16781,
+  "samples": 12,
+  "group_counts": {
+    "day": 6,
+    "night": 6
+  },
+  "timepoints_ct": [
+    18,
+    22,
+    26,
+    30,
+    34,
+    38,
+    42,
+    46,
+    50,
+    54,
+    58,
+    62
+  ],
+  "log2_min": 2.584962500721156,
+  "log2_max": 19.201872284196565,
+  "transform": "log2(CircaDB displayed value)",
+  "symbol_rule": "single platform-annotation symbol paired with a single Entrez Gene ID; otherwise unlabelled",
+  "group_rule": "subjective day if CT mod 24 in [0,12), subjective night if in [12,24)",
+  "notes": [
+    "31308 of 31309 GNF1M gene probes were returned by CircaDB; AFFX hybridization controls were not requested.",
+    "Values are CircaDB's displayed per-timepoint series; the underlying arrays are not deposited, so normalization and per-array values cannot be checked against a primary source."
+  ],
+  "outputs": {
+    "geo_replication/datasets/GNF1M_mmus_scn_circadian/prepared/GNF1M_SCN_log_expression.tsv.gz": "c0f89554d7779297c438cb2b87cc9d0070d3a3e8dfab36706959e261095b69ea",
+    "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv": "600dbdfe56cee3d3c0ec1327173f23a9e58a8d92d88c811803bb20e55d131955",
+    "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv": "991d5c91706f5f1054d051242afeb0b9edd2bca83ce85fe9eeada9720e2027a8"
+  }
+}

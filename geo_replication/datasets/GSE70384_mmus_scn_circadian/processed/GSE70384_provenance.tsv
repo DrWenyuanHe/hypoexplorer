@@ -1,0 +1,86 @@
+key	value
+schema_version	1
+stem	GSE70384
+de_common_version	2026-09-26.6
+generator	scripts/regen-r460/run_circadb_r460.R
+generator_sha256	520d9f86d7d3c73d48bf88606f415dec2612b08d91aa440e0d3317190c669832
+generator_2	scripts/lib/de_common.R
+generator_2_sha256	5ce2d13450762feaa931d0a6a2ad5523e30f7d9f06e30842ec7cce71299bef94
+r_version	R version 4.6.0 (2026-04-24 ucrt)
+edgeR_version	4.10.1
+limma_version	3.68.4
+data.table_version	1.18.6.1
+statmod_version	1.5.2
+jsonlite_version	2.0.0
+openssl_version	2.5.0
+rule_duplicates	A3.1-2026-09-26: map to final public symbol (annotation, then normalizeGene mirror); features sharing a symbol are summed before testing only when they are distinct stable ids or repeats of one non-date label (counts rowsum, log matrices avereps, linear matrices linear sum); repeated Excel-date labels and distinct symbol-type labels are fitted as separate rows and only an exact-label feature is published (others ambiguous_symbol); Excel-date labels of 1-Mar / 2-Mar (any format; MARCHF1/2 vs MTARC1/2) are ambiguous even when single: fitted as hidden ambiguous_symbol rows unless another column of the same source row resolves them unambiguously (stable id, official gene name, or chromosome; feature_map status disambiguated_by_*); unmapped features kept in the fit and not published; no post-test dedup
+rule_fractional	B1-2026-09-25: count estimates kept unrounded for edgeR-QL
+rule_cpm	C2-2026-09-25: raw and TMM CPM both emitted; CPM_raw = count/raw input column total*1e6; CPM_TMM = count/(filtered lib.size*TMM factor)*1e6 using the DE fit's own TMM (full feature set incl. unmapped rows); multi-contrast tracks: one whole-track fit over all included samples
+rule_mar_disambiguation	M1-2026-09-26: a 1-Mar/2-Mar label is published only if another column of its source row identifies one candidate (Marchf<n> vs Mtarc<n>): stable id (Entrez/Ensembl) mapped by org.*.eg.db; else gene-name text equal to one candidate's org.*.eg.db GENENAME after normalization, or (renamed genes, e.g. the previous official name) sharing >=50% of its non-numeric word tokens (Jaccard) with one candidate and <=20% with the other, and containing the same gene number; else a single chromosome equal to exactly one candidate's org.*.eg.db CHR when the candidates lie on different chromosomes; otherwise hidden as ambiguous_symbol
+text_output_policy	LF line endings on every platform (write_*_lf helpers in scripts/lib/de_common.R)
+accession	GSE70384
+track	scn
+contrast	night_vs_day
+organism	Mus musculus
+input_kind	matrix_log
+expression_unit	log2 RMA (Affymetrix Expression Console)
+method	limma
+design	(Intercept) + groupcase
+coef	groupcase
+design_rank	2
+residual_df	22
+samples_control	CT24,CT26,CT28,CT30,CT32,CT34,CT48,CT50,CT52,CT54,CT56,CT58
+samples_case	CT18,CT20,CT22,CT36,CT38,CT40,CT42,CT44,CT46,CT60,CT62,CT64
+replication_status	pass_with_notes
+biological_unit	One array per circadian timepoint, each an equal-amount RNA pool from three mice
+n_features_tested	33585
+n_unmapped_tested	12630
+n_de_rows	20955
+normalization	Prepared log2 values (data/intake/circadb-2026-11-20/sources/prepare_inputs.py) unchanged; shared limma::avereps for unambiguous same-symbol probes before fitting
+phase_rule	day: CT mod 24 in [0,12); night: CT mod 24 in [12,24); exploratory phase grouping of a rhythmic design
+fdr_family	all variance-filtered fit rows including unmapped rows, hidden only from publication
+n_features_raw	35556
+n_unmapped_in_fit	12630
+n_features_mapped	22926
+n_symbols_after_aggregation	20955
+n_features_collapsed	1971
+n_symbols_with_multiple_features	1015
+n_groups_i_stable_ids	1015
+n_groups_ii_identical	0
+n_groups_ii_date_damaged	0
+n_groups_iii_symbol_labels	0
+n_features_ambiguous_hidden	0
+n_features_ambiguous_mar	0
+n_features_disambiguated	0
+n_symbols_hidden_ambiguous	0
+n_fit_rows	33585
+aggregation	limma::avereps(log)
+input_matrix	geo_replication/datasets/GSE70384_mmus_scn_circadian/prepared/GSE70384_log_expression.tsv.gz
+input_matrix_sha256	5e6b208cee9f6d10a3e6542bb8151a7e8f8fd0085bef87826d7f22e05ef9b739
+input_samplesheet	geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv
+input_samplesheet_sha256	4806d385f4569789ddf76a2bbeda9a59858c9cf1f11ab6c12776844c73e9a192
+input_manifest	data/intake/circadb-2026-11-20/studies.json
+input_manifest_sha256	2e83b3044b836c7f65792bc558715abbb13167c9b973040900c26dccaa053673
+input_design_evidence_1	geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz
+input_design_evidence_1_sha256	51d1cb8d29517b64ce7c356dd3cefaa621eb99fea227a9fb58cb2832be96ef0c
+input_design_evidence_2	geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz
+input_design_evidence_2_sha256	e402315b8693822706d3340e188a00c1017ef3114a65c6193dbcd0a2a64aca81
+input_design_evidence_3	geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv
+input_design_evidence_3_sha256	8c21b1d303ba0ae8443716c485fab68c425b386bcdc9ad5f945449f4039443dc
+input_design_evidence_4	geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json
+input_design_evidence_4_sha256	4672f9f6c5cffeb323e2b7bc59bf53417d7d7e4980b564c55b8eb9165b44a56e
+input_design_evidence_5	geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json
+input_design_evidence_5_sha256	99f192771ae1cab7107264855c6918a6e962e8076fcd3730acd7cdf72e541ae3
+input_design_evidence_6	geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl
+input_design_evidence_6_sha256	3ee998b8c00fbce8da2e41a946b5d347438bb888fb78c7d5c7b4a7957f2835a2
+output_de	GSE70384_DE.tsv
+output_de_sha256	742e1d7cac79fcb5395689e930023efb73a639bd9886f737dc5c154442b96297
+output_se	GSE70384_SE.tsv
+output_se_sha256	efc00a136bfd25f7848212b36333110651fe5091d62dfc30f833a874013c9b6a
+output_model_input	GSE70384_model_input.tsv.gz
+output_model_input_sha256	f030fb1fbe9e0ba39bd337dfbfe5bc3d5ff7a26cc2eb2a6ae9400dff5032aaa0
+output_expression	GSE70384_expression.tsv.gz
+output_expression_sha256	4a12efdcc79e88c88e2e0ad560516ae13512551d7803a4512f9582f3139ac6ef
+output_feature_map	GSE70384_feature_map.tsv.gz
+output_feature_map_sha256	85521df81af47c94c3c9d15d129527c565c50427b138397489c2a83adf8ee0e7
+session_info	GSE70384_sessionInfo.txt

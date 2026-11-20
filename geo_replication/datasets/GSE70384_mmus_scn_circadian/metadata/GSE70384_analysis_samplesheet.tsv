@@ -1,0 +1,25 @@
+sample	group	biological_unit	ct	ct_mod24	source_column	included
+CT18	case	GSM1726337: RNA pooled from three mice	18	18	GSM1726337 SCN_CT18	TRUE
+CT20	case	GSM1726338: RNA pooled from three mice	20	20	GSM1726338 SCN_CT20	TRUE
+CT22	case	GSM1726339: RNA pooled from three mice	22	22	GSM1726339 SCN_CT22	TRUE
+CT24	control	GSM1726340: RNA pooled from three mice	24	0	GSM1726340 SCN_CT24	TRUE
+CT26	control	GSM1726341: RNA pooled from three mice	26	2	GSM1726341 SCN_CT26	TRUE
+CT28	control	GSM1726342: RNA pooled from three mice	28	4	GSM1726342 SCN_CT28	TRUE
+CT30	control	GSM1726343: RNA pooled from three mice	30	6	GSM1726343 SCN_CT30	TRUE
+CT32	control	GSM1726344: RNA pooled from three mice	32	8	GSM1726344 SCN_CT32	TRUE
+CT34	control	GSM1726345: RNA pooled from three mice	34	10	GSM1726345 SCN_CT34	TRUE
+CT36	case	GSM1726346: RNA pooled from three mice	36	12	GSM1726346 SCN_CT36	TRUE
+CT38	case	GSM1726347: RNA pooled from three mice	38	14	GSM1726347 SCN_CT38	TRUE
+CT40	case	GSM1726348: RNA pooled from three mice	40	16	GSM1726348 SCN_CT40	TRUE
+CT42	case	GSM1726349: RNA pooled from three mice	42	18	GSM1726349 SCN_CT42	TRUE
+CT44	case	GSM1726350: RNA pooled from three mice	44	20	GSM1726350 SCN_CT44	TRUE
+CT46	case	GSM1726351: RNA pooled from three mice	46	22	GSM1726351 SCN_CT46	TRUE
+CT48	control	GSM1726352: RNA pooled from three mice	48	0	GSM1726352 SCN_CT48	TRUE
+CT50	control	GSM1726353: RNA pooled from three mice	50	2	GSM1726353 SCN_CT50	TRUE
+CT52	control	GSM1726354: RNA pooled from three mice	52	4	GSM1726354 SCN_CT52	TRUE
+CT54	control	GSM1726355: RNA pooled from three mice	54	6	GSM1726355 SCN_CT54	TRUE
+CT56	control	GSM1726356: RNA pooled from three mice	56	8	GSM1726356 SCN_CT56	TRUE
+CT58	control	GSM1726357: RNA pooled from three mice	58	10	GSM1726357 SCN_CT58	TRUE
+CT60	case	GSM1726358: RNA pooled from three mice	60	12	GSM1726358 SCN_CT60	TRUE
+CT62	case	GSM1726359: RNA pooled from three mice	62	14	GSM1726359 SCN_CT62	TRUE
+CT64	case	GSM1726360: RNA pooled from three mice	64	16	GSM1726360 SCN_CT64	TRUE

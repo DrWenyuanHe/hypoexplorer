@@ -467,6 +467,76 @@
         "evidence_path": "geo_replication/datasets/GSE65663_rnor_son_salt/raw/GSE65663_series_matrix.txt.gz"
       },
       "reason": "Reviewed official GEO sample processing: GeneSpring GX12 quartile RMA normalization with median baseline. This is an Affymetrix Rat Genome 230 2.0 microarray, not RNA-seq alignment. HypoExplorer imports the deposited median-baselined RMA log expression unchanged. GPL1355 annotation dated 2016-08-09 is used in the new local probe preparation; it is not asserted as the original author annotation release. Sequencing genome/aligner fields are not applicable and no version is invented."
+    },
+    "GSE54650": {
+      "fields": {
+        "assay_class": "microarray",
+        "platform_gpl": "GPL6246",
+        "aligner": "NA",
+        "aligner_version": "NA",
+        "genome_build": "NA",
+        "annotation": "NA",
+        "annotation_version": "NA",
+        "quantifier": "Affymetrix Expression Console (GC-RMA)",
+        "quantifier_version": "NA",
+        "deposited_file": "GSE54650_series_matrix.txt.gz",
+        "evidence_kind": "geo_data_processing",
+        "evidence_path": "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz"
+      },
+      "reason": "Reviewed official GEO sample processing: intensity values normalized with Affymetrix Expression Console (GC-RMA), deposited on the linear scale. Mouse Gene 1.0 ST microarray, not RNA-seq. HypoExplorer log2-transforms the deposited values once for the 24 hypothalamus arrays (CircaDB intake). The Expression Console version is not stated; sequencing fields are not applicable."
+    },
+    "GSE70384": {
+      "fields": {
+        "assay_class": "microarray",
+        "platform_gpl": "GPL6246",
+        "aligner": "NA",
+        "aligner_version": "NA",
+        "genome_build": "NA",
+        "annotation": "NA",
+        "annotation_version": "NA",
+        "quantifier": "Affymetrix Expression Console (RMA)",
+        "quantifier_version": "1.3.1.187",
+        "deposited_file": "GSE70384_series_matrix.txt.gz",
+        "evidence_kind": "geo_data_processing",
+        "evidence_path": "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz"
+      },
+      "reason": "Reviewed official GEO sample processing: \"Expression Console, RMA, 1.3.1.187\"; deposited values are on the log2 scale (2.15-14.23) and are imported unchanged. Mouse Gene 1.0 ST microarray, not RNA-seq; sequencing fields are not applicable."
+    },
+    "CIRCADB-PANDA2002-SCN": {
+      "fields": {
+        "assay_class": "microarray",
+        "platform_gpl": "GPL32",
+        "aligner": "NA",
+        "aligner_version": "NA",
+        "genome_build": "NA",
+        "annotation": "NA",
+        "annotation_version": "NA",
+        "quantifier": "GCRMA (CircaDB release)",
+        "quantifier_version": "NA",
+        "deposited_file": "SCN_2002_U74Av1_gcrma.csv",
+        "evidence_kind": "not_stated",
+        "evidence_path": "NA",
+        "repository": "CircaDB"
+      },
+      "reason": "No depositor record: the MG-U74Av1 arrays of Panda et al. 2002 were not deposited in GEO. CircaDB distributes a gcrma-processed release (SCN_2002_U74Av1_gcrma.csv, linear scale); its processing parameters and version are not documented. HypoExplorer averages log2(rep1) and log2(rep2) per timepoint (CircaDB intake)."
+    },
+    "CIRCADB-GNF1M-SCN": {
+      "fields": {
+        "assay_class": "microarray",
+        "platform_gpl": "GPL1073",
+        "aligner": "NA",
+        "aligner_version": "NA",
+        "genome_build": "NA",
+        "annotation": "NA",
+        "annotation_version": "NA",
+        "quantifier": "NA",
+        "quantifier_version": "NA",
+        "deposited_file": "NA",
+        "evidence_kind": "not_stated",
+        "evidence_path": "NA",
+        "repository": "CircaDB"
+      },
+      "reason": "No depositor record: the GNF1M wild-type SCN arrays were never deposited (GEO GSE3751 describes the design but contains liver and muscle only). Values come from CircaDB's assay 21 export, whose processing is undocumented; normalization, quantifier and version are unknown. HypoExplorer log2-transforms the displayed values once (CircaDB intake)."
     }
   },
   "reviewed": {

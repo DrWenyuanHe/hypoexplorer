@@ -1,0 +1,33 @@
+{
+  "stem": "GSE70384",
+  "circadb_assay": 13,
+  "source_scale": "deposited log2 RMA",
+  "probes_compared": 78,
+  "relations": {
+    "identity": {
+      "n": 1872,
+      "max_relative_difference": 347.45447741291645
+    },
+    "exp2": {
+      "n": 1872,
+      "max_relative_difference": 0.2932315376779807
+    },
+    "pair_mean": {
+      "n": 1872,
+      "max_relative_difference": 347.45447741291645
+    }
+  },
+  "relation_that_holds": [],
+  "log2_profile_correlation": {
+    "n": 78,
+    "min": 0.998930886379964,
+    "median": 0.9998297346224668
+  },
+  "log2_offset_circadb_minus_source": {
+    "median": 0.36395138662509474,
+    "min": 0.362186544600247,
+    "max": 0.3655950564459518
+  },
+  "circadb_times_absent_from_source": {},
+  "note": "CircaDB prints values rounded to about 6 significant digits; a relation holds when every compared value agrees within 5e-4 relative."
+}

@@ -1,0 +1,12 @@
+sample	group	biological_unit	ct	ct_mod24	source_column	included
+CT18	case	CT18: mean of the two replicate-labelled arrays (rep1, rep2)	18	18	scn_ct18_rep1.cel+scn_ct18_rep2.cel	TRUE
+CT22	case	CT22: mean of the two replicate-labelled arrays (rep1, rep2)	22	22	scn_ct22_rep1.cel+scn_ct22_rep2.cel	TRUE
+CT26	control	CT26: mean of the two replicate-labelled arrays (rep1, rep2)	26	2	scn_ct26_rep1.cel+scn_ct26_rep2.cel	TRUE
+CT30	control	CT30: mean of the two replicate-labelled arrays (rep1, rep2)	30	6	scn_ct30_rep1.cel+scn_ct30_rep2.cel	TRUE
+CT34	control	CT34: mean of the two replicate-labelled arrays (rep1, rep2)	34	10	scn_ct34_rep1.cel+scn_ct34_rep2.cel	TRUE
+CT38	case	CT38: mean of the two replicate-labelled arrays (rep1, rep2)	38	14	scn_ct38_rep1.cel+scn_ct38_rep2.cel	TRUE
+CT42	case	CT42: mean of the two replicate-labelled arrays (rep1, rep2)	42	18	scn_ct42_rep1.cel+scn_ct42_rep2.cel	TRUE
+CT50	control	CT50: mean of the two replicate-labelled arrays (rep1, rep2)	50	2	scn_ct50_rep1.cel+scn_ct50_rep2.cel	TRUE
+CT54	control	CT54: mean of the two replicate-labelled arrays (rep1, rep2)	54	6	scn_ct54_rep1.cel+scn_ct54_rep2.cel	TRUE
+CT58	control	CT58: mean of the two replicate-labelled arrays (rep1, rep2)	58	10	scn_ct58_rep1.cel+scn_ct58_rep2.cel	TRUE
+CT62	case	CT62: mean of the two replicate-labelled arrays (rep1, rep2)	62	14	scn_ct62_rep1.cel+scn_ct62_rep2.cel	TRUE

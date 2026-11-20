@@ -1,0 +1,37 @@
+{
+  "stem": "PANDA2002_SCN",
+  "circadb_assay": 24,
+  "source_scale": "linear gcrma",
+  "probes_compared": 41,
+  "relations": {
+    "identity": {
+      "n": 0,
+      "max_relative_difference": null
+    },
+    "exp2": {
+      "n": 0,
+      "max_relative_difference": null
+    },
+    "pair_mean": {
+      "n": 451,
+      "max_relative_difference": 2.1345632317239214e-16
+    }
+  },
+  "relation_that_holds": [
+    "pair_mean"
+  ],
+  "log2_profile_correlation": {
+    "n": 41,
+    "min": 0.9939791473929619,
+    "median": 0.9997974817028074
+  },
+  "log2_offset_circadb_minus_source": {
+    "median": 0.004052344948260789,
+    "min": 0.0002844163758544127,
+    "max": 0.09036071319033034
+  },
+  "circadb_times_absent_from_source": {
+    "46": 41
+  },
+  "note": "CircaDB prints values rounded to about 6 significant digits; a relation holds when every compared value agrees within 5e-4 relative."
+}

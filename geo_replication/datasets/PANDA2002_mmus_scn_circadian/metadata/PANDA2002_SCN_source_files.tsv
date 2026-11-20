@@ -1,0 +1,4 @@
+path	role	source_url	bytes	sha256
+geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv	CircaDB gcrma release (linear scale)	http://circadb.hogeneschlab.org/files/SCN_2002_U74Av1_gcrma.csv	1696025	a0bc40f92fb22d9cd8fd45fad3153c5a16b36dd589e0462e95f97e58246a324a
+geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv	CircaDB MAS4 release (not analysed)	http://circadb.hogeneschlab.org/files/SCN_2002_U74Av1_MAS4.csv	1390051	559714189cf3b42e0b9211cdd6b304ae4df491cf40adb096b5334316103772a6
+geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz	GEO platform annotation	https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPLnnn/GPL32/annot/GPL32.annot.gz	2819496	e3b3b4bc62fa2d9d3d3524f2a7c283c0df598448dd49228ce24e1c15c35af579
