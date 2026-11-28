@@ -1,13 +1,16 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "13e27d9706a38eb8c399098c12d7f7e04a1552aae921f8c2dceefcbd7cdf6a1c",
+  "fingerprint": "427212a443946a391e0357cc34e3c703a758f7828be6aff7e1ab4905190fd71f",
   "outcome": "updated",
-  "explanation": "DESIGN.md gains section 7 Motion (tokens, primitives, rules); index.html carries the motion tokens and reduced-motion block; CONTEXT.md and the runbooks use the Try again wording; CHANGELOG.md records the Circadian withdrawal; the browser smoke follows the new labels, combobox roles, the dialog entrance and the hosted-build Circadian check.",
+  "explanation": "DESIGN.md gains section 7 Motion (tokens, primitives, rules); index.html carries the motion tokens and reduced-motion block; CONTEXT.md and the runbooks use the Try again wording; CHANGELOG.md records the Circadian withdrawal; the browser smoke follows the new labels, combobox roles, the dialog entrance and the hosted-build Circadian check. CHANGELOG.md's Visium entry now states that region names, the lack of a minimum-spot or sparse rule and region pooling follow the HYPOMAP authors. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods). The R extractor and build scripts are otherwise unchanged.",
   "references": [
     "DESIGN.md",
     "index.html",
     "CHANGELOG.md",
-    "scripts/smoke/views.smoke.spec.ts"
+    "scripts/smoke/views.smoke.spec.ts",
+    "scripts/build_visium_reference.mts",
+    "scripts/extract_visium_reference.R",
+    "package.json"
   ]
 }

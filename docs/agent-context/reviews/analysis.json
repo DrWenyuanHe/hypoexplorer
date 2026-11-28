@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "77f727fbbf88360a57280bf2ae9f6a0ce2082d433e108395ef21f1c76c093083",
+  "fingerprint": "d4937fee6922c7df2d835f576cb837214b0a809ad0add593b7aed197bcd900ac",
   "outcome": "updated",
-  "explanation": "Merges main (#100, #101) into the record regeneration. From main: Merges main (#101) into the HypoMap study-card branch. From main: data/expression/visium/README.md documents the HYPOMAP human Visium reference (pinned RDS, four donor x region tables, derivation, sparse-region and compartment rules, the R 4.6.0 re-extraction and CC BY 4.0 attribution). From this branch: the HypoMap runbook lists which study-card columns the By dataset view shows and the two its CSV adds; the study card, exporter and export format are unchanged. From this branch: Regenerates the author-validation records, direct comparisons (59 to 82), mechanical audit, internal QC ledger (84/60/0/18, unchanged) and quality assessments from the retained audit cache after the 2026-11-16 to 2026-11-24 ledger merges, including the 2026-11-24 not-comparable review. The README now says the records are regenerated and later ledger edits need the same rebuild. The codex-2026-11-24 README records the reconstruction of the GSE128537 and GSE314970 evidence folders from transcripts and the repin of GSE314970 to its inner tables zip. manual-review.json sets comparisonLevel direct for four reviewed author-result comparisons.",
+  "explanation": "Merges main (#100, #101) into the record regeneration. From main: Merges main (#101) into the HypoMap study-card branch. From main: data/expression/visium/README.md documents the HYPOMAP human Visium reference (pinned RDS, four donor x region tables, derivation, sparse-region and compartment rules, the R 4.6.0 re-extraction and CC BY 4.0 attribution). From this branch: the HypoMap runbook lists which study-card columns the By dataset view shows and the two its CSV adds; the study card, exporter and export format are unchanged. From this branch: Regenerates the author-validation records, direct comparisons (59 to 82), mechanical audit, internal QC ledger (84/60/0/18, unchanged) and quality assessments from the retained audit cache after the 2026-11-16 to 2026-11-24 ledger merges, including the 2026-11-24 not-comparable review. The README now says the records are regenerated and later ledger edits need the same rebuild. The codex-2026-11-24 README records the reconstruction of the GSE128537 and GSE314970 evidence folders from transcripts and the repin of GSE314970 to its inner tables zip. manual-review.json sets comparisonLevel direct for four reviewed author-result comparisons. data/expression/visium/README.md now follows HYPOMAP's conventions. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods). Groups are the authors' 23 grouped regional clusters, named from their abbreviation table; all 143 donor x region cells are samples; no compartments; Unassigned is kept but not ranked, as the authors assign no region when Unassigned comes out on top. A region's value is pooled (CPM of all its spots summed across donors and sections) through per-condition poolWeights. The R 4.6.0 re-extraction record is unchanged.",
   "references": [
     "data/author-validation/README.md",
     "data/author-validation/additional-comparison-specs.json",
@@ -14,6 +14,7 @@
     "scripts/build_author_validation.mts",
     "scripts/build_internal_qc_r460.mts",
     "scripts/extract_visium_reference.R",
-    "src/search/hypomap/atlas.ts"
+    "src/search/hypomap/atlas.ts",
+    "scripts/build_visium_reference.mts"
   ]
 }

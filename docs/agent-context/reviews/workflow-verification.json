@@ -1,12 +1,15 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "649c1e8ec84a9714c2dd86cac2cbc300176e9caaa0aee97670afe03089621ae4",
-  "outcome": "no-impact",
-  "explanation": "Verification evidence, QC rules and review procedures are unchanged: QCTab and VerificationView changes are view state and labels, the smoke edits follow labels and roles, and originHealth only adds a fresh probe. The verification runbook stays accurate.",
+  "fingerprint": "701475756669ea48618e0a5f567f557ca1efe2c7597850f761d221c647b53b10",
+  "outcome": "updated",
+  "explanation": "Verification evidence, QC rules and review procedures are unchanged: QCTab and VerificationView changes are view state and labels, the smoke edits follow labels and roles, and originHealth only adds a fresh probe. The verification runbook stays accurate. The Visium builder still reads back every value (now 18,085 x 143 = 2,586,155) and recomputes each CPM from its count and library size; the R 4.6.0 re-extraction reproduced the pinned tables. The new pooled value is tested against the summed ARC POMC counts.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/qc/QCTab.tsx",
-    "src/verification/VerificationView.tsx"
+    "src/verification/VerificationView.tsx",
+    "scripts/build_visium_reference.mts",
+    "data/expression/visium/README.md",
+    "src/expression-survey/externalReference.ts"
   ]
 }

@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "cd5538d9a98c57d586d7c4e08004bbe912b0c4aa2dc4e4be56c3093ee3dba076",
-  "outcome": "no-impact",
-  "explanation": "Only the browser smoke and originHealth changed here: smoke selectors follow new labels and roles, the Circadian check confirms hosted builds leave the tab out, and originHealth gains a fresh probe. Registering, building or publishing a dataset follows the same procedure.",
+  "fingerprint": "30b8eebeda81e8366e0d96f85a1336fd1df8c61f649b5353b02a53f7959f2577",
+  "outcome": "updated",
+  "explanation": "Only the browser smoke and originHealth changed here: smoke selectors follow new labels and roles, the Circadian check confirms hosted builds leave the tab out, and originHealth gains a fresh probe. Registering, building or publishing a dataset follows the same procedure. The Visium builder follows HYPOMAP's conventions: regional-cluster names from the authors' abbreviation table, every donor x region cell as a sample with no minimum, no compartments, Unassigned flagged and unranked, and per-condition poolWeights so a region's value is the CPM of all its spots. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods).",
   "references": [
     "docs/agent-context/workflows.md",
     "scripts/smoke/views.smoke.spec.ts",
-    "src/data/originHealth.ts"
+    "src/data/originHealth.ts",
+    "scripts/build_visium_reference.mts",
+    "data/expression/visium/README.md"
   ]
 }

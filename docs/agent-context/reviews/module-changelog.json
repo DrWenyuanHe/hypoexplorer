@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "4ee604003524219464e9202a84512bd644b94adfa5602d4531f81b74dadc6fb9",
+  "fingerprint": "ece294754afc611cf936f56b9369ce92c0ab18ef5cf9ac92204698e8b3bb53ab",
   "outcome": "updated",
-  "explanation": "ChangelogTab takes an optional onClose so the hub can show the notes in a Modal and Escape folds them in the explorer unless a dialog (dialog[open]) owns that Escape. changelog.ts gains the 2026-11-28 entry withdrawing the Circadian tab while it is under development.",
+  "explanation": "ChangelogTab takes an optional onClose so the hub can show the notes in a Modal and Escape folds them in the explorer unless a dialog (dialog[open]) owns that Escape. changelog.ts gains the 2026-11-28 entry withdrawing the Circadian tab while it is under development. The 2026-11-27 HYPOMAP Visium entry (changelog.ts and CHANGELOG.md) now describes the authors' conventions: 23 regional clusters, 143 donor-by-region samples, ranking by the value pooled over all of a region's spots, and Unassigned left unranked. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods).",
   "references": [
     "src/changelog/ChangelogTab.tsx",
-    "src/changelog/changelog.ts"
+    "src/changelog/changelog.ts",
+    "CHANGELOG.md"
   ]
 }
