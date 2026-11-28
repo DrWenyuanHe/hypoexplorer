@@ -11,10 +11,16 @@
 // open; `kind: 'dialog'` renders a non-modal role="dialog" (the thresholds
 // inputs are not menu items) and focuses its first control. Neither traps
 // focus: Tab moves on, and focus leaving the popup closes it.
+//
+// useMenuPopover (anchoredPopover.ts) owns closing: where the browser has
+// popovers and CSS anchor positioning, the popup opens as popover="auto" in the
+// top layer, so a scrolling panel or a modal body no longer clips it and the
+// stylesheet flips it at the viewport edges.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { Spinner } from './Spinner';
+import { useMenuPopover } from './anchoredPopover';
 import '../gene-explorer/volcanoToolbar.css';
 
 const EDGE = 8;
@@ -59,32 +65,19 @@ export function ToolbarPopover({
   // A trigger that becomes disabled (nothing passes any more) takes its popup with it.
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      // Escape inside the popup closes it and returns focus; it must not also
-      // close a dialog this toolbar sits in, which takes an uncancelled keydown.
-      e.preventDefault();
-      e.stopPropagation();
-      close();
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    popupRef.current?.querySelector<HTMLElement>(kind === 'menu' ? FOCUSABLE_MENU : FOCUSABLE_DIALOG)?.focus();
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open, kind, close]);
+  const { anchored, onTriggerPointerDown, onTriggerClick } = useMenuPopover(open, setOpen, {
+    wrap: wrapRef, trigger: triggerRef, menu: popupRef,
+  });
 
-  // Keep the popup on screen: measure it where CSS put it and slide it back
-  // inside the viewport by the overshoot. Runs before paint, so it never flashes.
+  useEffect(() => {
+    if (open) popupRef.current?.querySelector<HTMLElement>(kind === 'menu' ? FOCUSABLE_MENU : FOCUSABLE_DIALOG)?.focus();
+  }, [open, kind]);
+
+  // In place (no anchor positioning): keep the popup on screen by measuring it
+  // where CSS put it and sliding it back inside the viewport by the overshoot.
+  // Runs before paint, so it never flashes.
   useLayoutEffect(() => {
-    if (!open) { setShift(0); return; }
+    if (!open || anchored) { setShift(0); return; }
     const el = popupRef.current;
     if (!el || typeof window === 'undefined') return;
     el.style.transform = '';
@@ -94,12 +87,17 @@ export function ToolbarPopover({
     if (r.right > vw - EDGE) dx = vw - EDGE - r.right;
     if (r.left + dx < EDGE) dx = EDGE - r.left;
     setShift(dx);
-  }, [open]);
+  }, [open, anchored]);
 
-  const popupProps = {
-    className: `gx-popup gx-popup--${align}`,
-    style: shift ? { transform: `translateX(${shift}px)` } : undefined,
-  };
+  const popupProps = anchored
+    ? {
+      popover: 'auto' as const,
+      className: `gx-popup hx-anchored hx-anchored--menu hx-anchored--below-${align === 'left' ? 'start' : 'end'}`,
+    }
+    : {
+      className: `gx-popup gx-popup--${align}`,
+      style: shift ? { transform: `translateX(${shift}px)` } : undefined,
+    };
 
   // Arrow keys (and Home / End) move between a menu's enabled items, wrapping.
   const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -121,7 +119,7 @@ export function ToolbarPopover({
         if (open && wrapRef.current && e.relatedTarget && !wrapRef.current.contains(e.relatedTarget as Node)) setOpen(false);
       }}>
       <button ref={triggerRef} type="button" className="gx-btn"
-        onClick={() => setOpen((v) => !v)} disabled={disabled || busy} title={title}
+        onPointerDown={onTriggerPointerDown} onClick={onTriggerClick} disabled={disabled || busy} title={title}
         aria-label={busy ? undefined : ariaLabel}
         aria-haspopup={kind} aria-expanded={open} data-active={open}>
         {busy

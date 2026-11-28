@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { useRef } from 'react';
 
 // useAnchoredPopover in a browser that has the Popover API and CSS anchor
@@ -105,5 +105,118 @@ describe('without anchor positioning or the Popover API (jsdom, older browsers)'
     const { getByText } = render(<Popup />);
     expect(getByText('Trigger').style.getPropertyValue('anchor-name')).toBe('');
     expect(getByText('Panel').style.getPropertyValue('position-anchor')).toBe('');
+  });
+});
+
+// The browser's half of a popover="auto" close (light dismiss, Escape, another
+// menu opening), which the stubs above do not perform.
+function browserCloses(menu: HTMLElement) {
+  const ev = (type: string) => Object.assign(new Event(type), { newState: 'closed', oldState: 'open' });
+  act(() => {
+    menu.dispatchEvent(ev('beforetoggle'));
+    shown.delete(menu);
+    menu.dispatchEvent(ev('toggle'));
+  });
+}
+
+async function toolbarMenu() {
+  const { ToolbarPopover, MenuItem } = await import('../common/ToolbarPopover');
+  return render(
+    <>
+      <ToolbarPopover kind="menu" label="Gene list" popupLabel="Gene list menu">
+        {(close) => <MenuItem onSelect={close}>Save</MenuItem>}
+      </ToolbarPopover>
+      <button type="button">Elsewhere</button>
+    </>,
+  );
+}
+
+describe('useMenuPopover with popovers and anchor positioning', () => {
+  it('opens the menu as an auto popover under its trigger', async () => {
+    await loadWithSupport();
+    const { getByRole } = await toolbarMenu();
+    const trigger = getByRole('button', { name: /Gene list/ });
+    fireEvent.click(trigger);
+    const menu = getByRole('menu', { name: 'Gene list menu' });
+    expect(menu.getAttribute('popover')).toBe('auto');
+    expect(menu.className).toContain('hx-anchored--below-start');
+    expect(menu.style.transform).toBe('');
+    expect(shown.has(menu)).toBe(true);
+    expect(menu.style.getPropertyValue('position-anchor')).toBe(trigger.style.getPropertyValue('anchor-name'));
+    expect(document.activeElement).toBe(getByRole('menuitem', { name: 'Save' }));
+  });
+
+  it('follows the browser closing it, and returns focus only when focus was inside', async () => {
+    await loadWithSupport();
+    const { getByRole, queryByRole } = await toolbarMenu();
+    const trigger = getByRole('button', { name: /Gene list/ });
+    fireEvent.click(trigger);
+    browserCloses(getByRole('menu'));
+    expect(queryByRole('menu')).toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.style.getPropertyValue('anchor-name')).toBe('');
+
+    fireEvent.click(trigger);
+    const elsewhere = getByRole('button', { name: 'Elsewhere' });
+    elsewhere.focus();
+    browserCloses(getByRole('menu'));
+    expect(queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(elsewhere);
+  });
+
+  it('takes Escape itself, cancelled, so a dialog or page handler never sees it', async () => {
+    await loadWithSupport();
+    const { getByRole, queryByRole } = await toolbarMenu();
+    const trigger = getByRole('button', { name: /Gene list/ });
+    fireEvent.click(trigger);
+    // A handler on the record around the menu, as React's onKeyDown would be.
+    const page = vi.fn();
+    const host = trigger.parentElement?.parentElement as HTMLElement;
+    host.addEventListener('keydown', page);
+    const escKey = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    act(() => { getByRole('menuitem', { name: 'Save' }).dispatchEvent(escKey); });
+    host.removeEventListener('keydown', page);
+    expect(escKey.defaultPrevented).toBe(true);
+    expect(page).not.toHaveBeenCalled();
+    // Unmounted while open; removing an open popover hides it in a browser.
+    expect(queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('keeps the menu closed when the trigger press is what light-dismissed it', async () => {
+    await loadWithSupport();
+    const { getByRole, queryByRole } = await toolbarMenu();
+    const trigger = getByRole('button', { name: /Gene list/ });
+    fireEvent.click(trigger);
+    fireEvent.pointerDown(trigger);
+    browserCloses(getByRole('menu'));
+    fireEvent.click(trigger);
+    expect(queryByRole('menu')).toBeNull();
+    // The next press opens it again.
+    fireEvent.pointerDown(trigger);
+    fireEvent.click(trigger);
+    expect(getByRole('menu')).toBeTruthy();
+  });
+});
+
+describe('useMenuPopover without them (jsdom, older browsers)', () => {
+  it('stays in place and closes on an outside press or Escape itself', async () => {
+    vi.resetModules();
+    const { getByRole, queryByRole } = await toolbarMenu();
+    const trigger = getByRole('button', { name: /Gene list/ });
+    fireEvent.click(trigger);
+    const menu = getByRole('menu');
+    expect(menu.hasAttribute('popover')).toBe(false);
+    expect(menu.className).toContain('gx-popup--left');
+    fireEvent.mouseDown(getByRole('button', { name: 'Elsewhere' }));
+    expect(queryByRole('menu')).toBeNull();
+
+    fireEvent.click(trigger);
+    const escKey = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    act(() => { getByRole('menuitem', { name: 'Save' }).dispatchEvent(escKey); });
+    expect(escKey.defaultPrevented).toBe(true);
+    expect(queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 });

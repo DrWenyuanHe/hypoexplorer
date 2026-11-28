@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import { Spinner } from './Spinner';
 
 // The button half of the export-action seam (utils/exportAction.ts owns the busy
@@ -35,14 +35,19 @@ interface ExportButtonProps {
   /** Set when the button opens a format menu rather than exporting outright. */
   'aria-haspopup'?: 'menu';
   'aria-expanded'?: boolean;
+  /** A menu trigger's press, so the menu can tell its light dismiss from a toggle. */
+  onPointerDown?: () => void;
+  /** A menu trigger, which its menu returns focus to. */
+  buttonRef?: Ref<HTMLButtonElement>;
 }
 
 export function ExportButton({
   onClick, busy, busyLabel, spinnerSize, children, disabled = false, style, title,
-  'aria-haspopup': ariaHasPopup, 'aria-expanded': ariaExpanded,
+  'aria-haspopup': ariaHasPopup, 'aria-expanded': ariaExpanded, onPointerDown, buttonRef,
 }: ExportButtonProps) {
   return (
-    <button type="button" onClick={onClick} disabled={busy || disabled} title={title}
+    <button ref={buttonRef} type="button" onClick={onClick} onPointerDown={onPointerDown}
+      disabled={busy || disabled} title={title}
       aria-haspopup={ariaHasPopup} aria-expanded={ariaExpanded}
       style={spinnerSize == null ? style : { ...SPINNER_ROW, ...style }}>
       {busy ? <>{spinnerSize != null && <Spinner size={spinnerSize} />}{busyLabel}</> : children}

@@ -1,14 +1,14 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "89b45518f8e5abe9478b268cf90be36c0b9692ed357b9cba123676055fd7a9cf",
+  "fingerprint": "f1045f85edc0363b018f333b9198112280f82259010fc15d4e78053976b72ea8",
   "outcome": "updated",
-  "explanation": "New anchoredPopover.ts exports SUPPORTS_POPOVER, SUPPORTS_ANCHOR and useAnchoredPopover, which shows a popup as popover=manual in the top layer and tethers it to its trigger with a per-instance anchor-name; anchoredPopover.css places it with position-area, flips it, and falls back to centring with 12px gutters. HelpTip and QualityBadge use it and skip their top/left placement when anchored; QualityBadges.css bounds the anchored checklist to the room below its badge with a 240px floor.",
+  "explanation": "anchoredPopover.ts adds ANCHORED_MENUS and useMenuPopover for toolbar menus. Where the Popover API and CSS anchor positioning both exist, an open menu is shown as popover=auto anchored under its trigger, so the browser light-dismisses it and the stylesheet flips it at the viewport edges; otherwise it stays an absolutely positioned dropdown closed by an outside mousedown. Escape is the hook's in both cases, in the capture phase and cancelled, so it reaches neither a dialog nor a page handler such as the study record's. ToolbarPopover and SaveGeneListMenu use it, ToolbarPopover's JavaScript edge shift runs only in place, ExportButton takes a trigger ref and pointerdown, and anchoredPopover.css adds hx-anchored--menu with the 4px gap and page text colour.",
   "references": [
     "src/common/anchoredPopover.ts",
     "src/common/anchoredPopover.css",
-    "src/common/HelpTip.tsx",
-    "src/common/QualityBadges.tsx",
-    "src/common/QualityBadges.css"
+    "src/common/ToolbarPopover.tsx",
+    "src/common/GeneListTools.tsx",
+    "src/common/ExportButton.tsx"
   ]
 }

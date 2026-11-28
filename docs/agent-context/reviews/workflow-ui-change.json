@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "df8c16fccd1ef9de0b2fb20b9d26e3d813d83a67aa61f7fcda25d1c997fc1257",
+  "fingerprint": "4d7da2797d5e2ba9e132765854883fb77e210ae2f26f8d49bbc31ee7ba5eafa5",
   "outcome": "updated",
-  "explanation": "A popup anchored to a trigger now goes through useAnchoredPopover in src/common/anchoredPopover.ts: shown as popover=manual in the top layer, positioned by anchoredPopover.css where CSS anchor positioning is supported, and by the component's own JavaScript placement where it is not. The runbook names the rule next to portalHost.",
+  "explanation": "A toolbar menu (a button opening a transient menu or small popover under it) now goes through useMenuPopover in src/common/anchoredPopover.ts rather than its own outside-press and Escape listeners. The runbook states the rule next to useAnchoredPopover: popover=auto where both APIs exist, an in-place dropdown otherwise, and Escape cancelled by the hook so a dialog or page handler never also takes it.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/common/anchoredPopover.ts",
-    "src/common/anchoredPopover.css"
+    "src/common/ToolbarPopover.tsx"
   ]
 }

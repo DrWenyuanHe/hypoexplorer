@@ -13,11 +13,12 @@
 // SaveGeneListMenu is the same save as a standalone button and menu, for a
 // list that is not a selection: the study record's passing genes.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, CSSProperties, DragEvent } from 'react';
 import { Modal } from './Modal';
 import { Spinner } from './Spinner';
 import { ExportButton } from './ExportButton';
+import { useMenuPopover } from './anchoredPopover';
 import { useAliasIndex } from '../data/useAliasIndex';
 import type { NomenclatureAuthority } from '../data/nomenclature';
 import { useExportAction } from '../utils/exportAction';
@@ -71,25 +72,16 @@ export function SaveGeneListMenu({
 }: SaveGeneListMenuProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const { busy, run } = useExportAction();
   const empty = rows.length === 0;
 
-  // Close on a click anywhere outside, and on Escape — the menu is a
-  // transient popover, not a dialog, so it must not trap anything.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    // Cancelled, so the Escape that closes the menu leaves a dialog it sits in open.
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  // Closed by a click anywhere outside, and by Escape: the menu is a transient
+  // popover, not a dialog, so it must not trap anything.
+  const { anchored, onTriggerPointerDown, onTriggerClick } = useMenuPopover(open, setOpen, {
+    wrap: wrapRef, trigger: triggerRef, menu: menuRef,
+  });
 
   const choose = (format: GeneListSaveFormat) => {
     setOpen(false);
@@ -99,7 +91,9 @@ export function SaveGeneListMenu({
   return (
     <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }}>
       <ExportButton
-        onClick={() => setOpen((v) => !v)}
+        buttonRef={triggerRef}
+        onPointerDown={onTriggerPointerDown}
+        onClick={onTriggerClick}
         busy={busy} busyLabel="Saving…" spinnerSize={10}
         disabled={empty}
         title={title ?? (empty ? 'Nothing to save yet' : `Download these ${rows.length} genes as a file`)}
@@ -110,8 +104,12 @@ export function SaveGeneListMenu({
         <DownloadIcon />{label} ▾
       </ExportButton>
       {open && (
-        <div role="menu" aria-label="Save list as" style={{
-          position: 'absolute', top: '100%', left: 0, zIndex: 100, marginTop: 4, minWidth: 220,
+        <div ref={menuRef} role="menu" aria-label="Save list as"
+          popover={anchored ? 'auto' : undefined}
+          className={anchored ? 'hx-anchored hx-anchored--menu hx-anchored--below-start' : undefined}
+          style={{
+          ...(anchored ? {} : { position: 'absolute', top: '100%', left: 0, zIndex: 100, marginTop: 4 }),
+          minWidth: 220,
           background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 4,
           boxShadow: '0 4px 12px rgba(0,0,0,0.12)', padding: 4,
         }}>

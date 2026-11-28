@@ -6,12 +6,14 @@
 // the toolbar or, as the old 11px "Export Excel" in the table header did, hides
 // all but one. The pattern is SaveGeneListMenu's (src/common/GeneListTools):
 // an ExportButton trigger carrying the export-action busy state, a transient
-// popover closed by an outside click or Escape. It is not a dialog, so it traps
-// nothing; arrow keys move between items as in any menu.
+// popover closed by an outside click or Escape (useMenuPopover, which opens it
+// in the top layer where it can). It is not a dialog, so it traps nothing;
+// arrow keys move between items as in any menu.
 
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { ExportButton } from '../common/ExportButton';
+import { useMenuPopover } from '../common/anchoredPopover';
 import { FONT_SANS } from '../styles/constants';
 
 export interface DownloadMenuItem {
@@ -58,23 +60,15 @@ export function DownloadMenu({
 }: DownloadMenuProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { anchored, onTriggerPointerDown, onTriggerClick } = useMenuPopover(open, setOpen, {
+    wrap: wrapRef, trigger: triggerRef, menu: menuRef,
+  });
 
+  // Focus the first available choice, so a keyboard user lands in the menu.
   useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    // Cancelled, so the Escape that closes the menu leaves a dialog it sits in open.
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    // Focus the first available choice, so a keyboard user lands in the menu.
-    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
+    if (open) menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
   }, [open]);
 
   const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -96,13 +90,18 @@ export function DownloadMenu({
     // data-export-ignore (EXPORT_IGNORE_ATTR): a menu button is not part of
     // the figure, so snapshots leave it out.
     <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }} data-export-ignore="">
-      <ExportButton onClick={() => setOpen((v) => !v)} busy={busy} busyLabel={busyLabel} spinnerSize={10}
+      <ExportButton buttonRef={triggerRef} onPointerDown={onTriggerPointerDown} onClick={onTriggerClick} busy={busy} busyLabel={busyLabel} spinnerSize={10}
         disabled={disabled} title={title} style={triggerStyle} aria-haspopup="menu" aria-expanded={open}>
         {children}
       </ExportButton>
       {open && (
-        <div ref={menuRef} role="menu" aria-label={menuLabel} onKeyDown={onMenuKey} style={{
-          position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 100, marginTop: 4,
+        <div ref={menuRef} role="menu" aria-label={menuLabel} onKeyDown={onMenuKey}
+          popover={anchored ? 'auto' : undefined}
+          className={anchored ? `hx-anchored hx-anchored--menu hx-anchored--below-${align === 'right' ? 'end' : 'start'}` : undefined}
+          style={{
+          ...(anchored ? {} : {
+            position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 100, marginTop: 4,
+          }),
           width: 'max-content', minWidth: 240, maxWidth: 'min(360px, calc(100vw - 24px))',
           background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 6,
           boxShadow: '0 4px 14px rgba(0,0,0,0.14)', padding: 4, textAlign: 'left',

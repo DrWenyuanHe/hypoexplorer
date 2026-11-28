@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "5a6a4b180caf25147aa2aceb2b64af45867f8e016dec55282b40452e04915c50",
+  "fingerprint": "06c1b36a46ca323f1cbf49e8b884788efebedc720baca4e470d5a1d1d08e5a8b",
   "outcome": "updated",
-  "explanation": "DownloadMenu now cancels the Escape keydown that closes its menu, so a native modal dialog the menu sits in stays open instead of closing with it.",
+  "explanation": "DownloadMenu now closes through useMenuPopover: with popover support and CSS anchor positioning it opens as popover=auto anchored to its ExportButton trigger, flipping above it when there is no room below, and elsewhere it keeps its absolute placement. It still focuses the first enabled item on open and keeps its arrow-key handling; Escape now also returns focus to the trigger.",
   "references": [
     "src/compare/DownloadMenu.tsx",
-    "src/common/Modal.tsx"
+    "src/common/anchoredPopover.ts",
+    "src/common/ExportButton.tsx"
   ]
 }
