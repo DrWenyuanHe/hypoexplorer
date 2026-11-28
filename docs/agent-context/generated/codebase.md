@@ -45,10 +45,11 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (275):
+Covered source files (276):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
+- [src/__tests__/anchoredPopover.test.tsx](<../../../src/__tests__/anchoredPopover.test.tsx>)
 - [src/__tests__/app.contrast.test.tsx](<../../../src/__tests__/app.contrast.test.tsx>)
 - [src/__tests__/app.dataset.test.tsx](<../../../src/__tests__/app.dataset.test.tsx>)
 - [src/__tests__/app.geneScope.test.tsx](<../../../src/__tests__/app.geneScope.test.tsx>)
@@ -388,7 +389,7 @@ Start here:
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [brand/README.md](<../../../brand/README.md>)
 
-Covered source files (41):
+Covered source files (43):
 - [src/common/AuthorValidation.tsx](<../../../src/common/AuthorValidation.tsx>)
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [src/common/CellSelectorPopup.tsx](<../../../src/common/CellSelectorPopup.tsx>)
@@ -416,6 +417,8 @@ Covered source files (41):
 - [src/common/Spinner.tsx](<../../../src/common/Spinner.tsx>)
 - [src/common/StudyMetadata.tsx](<../../../src/common/StudyMetadata.tsx>)
 - [src/common/ToolbarPopover.tsx](<../../../src/common/ToolbarPopover.tsx>)
+- [src/common/anchoredPopover.css](<../../../src/common/anchoredPopover.css>)
+- [src/common/anchoredPopover.ts](<../../../src/common/anchoredPopover.ts>)
 - [src/common/brand.ts](<../../../src/common/brand.ts>)
 - [src/common/chartScaleStore.ts](<../../../src/common/chartScaleStore.ts>)
 - [src/common/headerControl.css](<../../../src/common/headerControl.css>)

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "91875e0e6b14b264cc71d69e4e212968080cc5fb131b0e78a00e647bd49fb2bf",
+  "fingerprint": "ca34036febcc386b90422bcda8e269fff9dacf297a99666f12abd0ff537e559c",
   "outcome": "updated",
-  "explanation": "EffectPreview portals through portalHost, so a preview opened inside a native modal dialog renders in the dialog rather than inert under it, and it cancels the Escape that dismisses it so the dialog stays open.",
+  "explanation": "EffectPreview opens its panel through useAnchoredPopover as a top-layer popover anchored below-end of its trigger, and skips its JavaScript placement where CSS anchor positioning is supported.",
   "references": [
     "src/crossdataset/EffectPreview.tsx",
-    "src/common/portalHost.ts"
+    "src/common/anchoredPopover.ts"
   ]
 }

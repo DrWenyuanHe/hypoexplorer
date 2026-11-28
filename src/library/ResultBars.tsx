@@ -28,6 +28,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { portalHost } from '../common/portalHost';
+import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
 import { loadCardDetail, type CardDetail, type DiscoverySummary } from '../data/queryIndex';
 import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { FONT_MONO, FONT_SANS, UP_COLOR, DOWN_COLOR, UP_TEXT_COLOR, DOWN_TEXT_COLOR, COLOR_WARNING_TEXT } from '../styles/constants';
@@ -379,9 +380,11 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
   const id = useId();
   const panel = useRef<HTMLElement>(null);
   const [pos, setPos] = useState({ top: 0, left: 0 });
+  useAnchoredPopover(true, anchor, panel);
 
   useLayoutEffect(() => {
     const reposition = () => {
+      if (SUPPORTS_ANCHOR) return;
       const r = anchor.getBoundingClientRect();
       const h = panel.current?.offsetHeight ?? 220;
       const below = window.innerHeight - r.bottom - 10;
@@ -413,12 +416,14 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
       ref={panel}
       id={id}
       role="tooltip"
+      className="hx-anchored hx-anchored--below-start"
+      popover="manual"
       aria-label={kind === 'genes' ? 'Differential expression detail' : 'Pathway enrichment detail'}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       onClick={(e) => e.stopPropagation()}
       style={{
-        position: 'fixed', zIndex: 9000, top: pos.top, left: pos.left, width: PANEL_W,
+        position: 'fixed', zIndex: 9000, ...(SUPPORTS_ANCHOR ? {} : { top: pos.top, left: pos.left }), width: PANEL_W,
         background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 6,
         boxShadow: '0 8px 32px rgba(0,0,0,0.16)', padding: '11px 12px 10px',
         fontFamily: FONT_SANS, textAlign: 'left', color: 'var(--text-primary)',

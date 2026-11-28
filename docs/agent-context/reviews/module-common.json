@@ -1,16 +1,14 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "83705d361fbe6e5b79df444c1300af5cfb0495c30220f114884341d4a08015fc",
+  "fingerprint": "89b45518f8e5abe9478b268cf90be36c0b9692ed357b9cba123676055fd7a9cf",
   "outcome": "updated",
-  "explanation": "Modal is now a native dialog opened with showModal and closedby any, styled by modal.css with overscroll containment instead of a body overflow lock; Escape and backdrop requests become onClose, with a mouse fallback where closedby is missing. portalHost.ts sends HelpTip and QualityBadge popups into an enclosing dialog; HelpTip, ToolbarPopover and GeneListTools cancel the Escape they handle so the dialog stays open.",
+  "explanation": "New anchoredPopover.ts exports SUPPORTS_POPOVER, SUPPORTS_ANCHOR and useAnchoredPopover, which shows a popup as popover=manual in the top layer and tethers it to its trigger with a per-instance anchor-name; anchoredPopover.css places it with position-area, flips it, and falls back to centring with 12px gutters. HelpTip and QualityBadge use it and skip their top/left placement when anchored; QualityBadges.css bounds the anchored checklist to the room below its badge with a 240px floor.",
   "references": [
-    "src/common/Modal.tsx",
-    "src/common/modal.css",
-    "src/common/portalHost.ts",
+    "src/common/anchoredPopover.ts",
+    "src/common/anchoredPopover.css",
     "src/common/HelpTip.tsx",
     "src/common/QualityBadges.tsx",
-    "src/common/ToolbarPopover.tsx",
-    "src/common/GeneListTools.tsx"
+    "src/common/QualityBadges.css"
   ]
 }
