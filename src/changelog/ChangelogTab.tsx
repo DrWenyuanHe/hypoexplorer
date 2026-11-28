@@ -1,30 +1,47 @@
+import { useEffect } from 'react';
 import { CHANGELOG } from './changelog';
 import { FONT_HEADING, FONT_MONO, FONT_SANS } from '../styles/constants';
 
 interface ChangelogTabProps {
-  onClose: () => void;
+  /** The explorer's "← Back". Omit inside a Modal, whose × closes it. */
+  onClose?: () => void;
 }
 
 export function ChangelogTab({ onClose }: ChangelogTabProps) {
+  // In the explorer, Escape takes the notes back down like "← Back" — unless a
+  // dialog is open over them, which owns that Escape.
+  useEffect(() => {
+    if (!onClose) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      // A field's Escape (clearing a search) is the field's.
+      if ((e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
     <div style={{ flex: 1, overflowY: 'auto', background: 'var(--bg-app)', padding: '32px 24px' }}>
       <div style={{ maxWidth: 660, margin: '0 auto' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 28 }}>
           <div>
-            <div style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', fontFamily: FONT_HEADING }}>
+            <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)', fontFamily: FONT_HEADING, margin: 0 }}>
               Changelog
-            </div>
+            </h2>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
               Release notes. Features and dataset counts reflect each release date.
             </div>
           </div>
-          <button type="button" onClick={onClose}
+          {onClose && <button type="button" onClick={onClose}
             style={{ fontSize: 11, padding: '3px 10px', border: '1px solid var(--border)',
               borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer',
               color: 'var(--text-muted)' }}>
             ← Back
-          </button>
+          </button>}
         </div>
 
         {/* Entries */}

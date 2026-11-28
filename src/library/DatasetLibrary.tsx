@@ -30,16 +30,72 @@ import {
 } from '../compareset/compareSetStore';
 import type { Dataset } from '../types';
 import {
-  EMPTY_FILTERS, filterCards, groupByCategory, sortCards,
+  EMPTY_FILTERS, SORT_LABELS, filterCards, groupByCategory, sortCards,
   type FacetKey, type LibraryFilters, type LibrarySort,
 } from './libraryFilters';
 import { LibraryToolbar, categoryColor } from './LibraryToolbar';
 import { exportLibraryCsv } from './libraryExport';
 import { useExportAction } from '../utils/exportAction';
+import { useUndo } from '../common/UndoNotice';
 import { StudyRecord } from './StudyRecord';
 
 /** Phone width, the `src/styles/responsive.css` touch-layout breakpoint. */
 const PHONE_QUERY = '(max-width: 600px)';
+
+// ── Remembered for the tab ───────────────────────────────────────────────────
+//
+// Opening a study in the explorer unmounts the library; coming back must find
+// the search, facets, sort and layout as they were left. Kept for the browser
+// tab (sessionStorage), not forever: a new visit starts from the whole corpus.
+// The category facet and the open record are NOT kept here — the URL names
+// them, and a second source of truth for the same state would disagree with it.
+
+const LIBRARY_STATE_KEY = 'hx-library-state';
+
+interface SavedLibraryState {
+  filters: Omit<LibraryFilters, 'category'>;
+  sort: LibrarySort;
+  view: 'cards' | 'table';
+}
+
+const strings = (v: unknown): string[] | undefined =>
+  (Array.isArray(v) && v.every((x) => typeof x === 'string') ? v : undefined);
+
+/** The saved state, each field checked; anything malformed is dropped, not trusted. */
+function readLibraryState(): Partial<SavedLibraryState> {
+  try {
+    const raw = window.sessionStorage.getItem(LIBRARY_STATE_KEY);
+    if (!raw) return {};
+    const saved = JSON.parse(raw) as Record<string, unknown> | null;
+    if (!saved || typeof saved !== 'object') return {};
+    const out: Partial<SavedLibraryState> = {};
+    const f = saved.filters as Record<string, unknown> | undefined;
+    if (f && typeof f === 'object') {
+      const filters: Omit<LibraryFilters, 'category'> = { ...EMPTY_FILTERS };
+      delete (filters as Partial<LibraryFilters>).category;
+      if (typeof f.q === 'string') filters.q = f.q;
+      if (typeof f.minN === 'number' && Number.isFinite(f.minN)) filters.minN = f.minN;
+      for (const key of ['validation', 'pipelineQc', 'experimentalDesign', 'authorConcordance', 'availability', 'region', 'perturbation', 'preparation'] as const) {
+        const list = strings(f[key]);
+        if (list) filters[key] = list;
+      }
+      out.filters = filters;
+    }
+    if (typeof saved.sort === 'string' && Object.keys(SORT_LABELS).includes(saved.sort)) out.sort = saved.sort as LibrarySort;
+    if (saved.view === 'cards' || saved.view === 'table') out.view = saved.view;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeLibraryState(state: SavedLibraryState): void {
+  try {
+    window.sessionStorage.setItem(LIBRARY_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage full or blocked: the library still works, it just forgets.
+  }
+}
 
 /**
  * A category list flattened to one string, for comparing lists by value.
@@ -108,17 +164,24 @@ export function DatasetLibrary({
   // catalog then upgrades the cards in place with the measured numbers.
   const [cards, setCards] = useState<DatasetCard[]>(registryCards);
   const [state, setState] = useState<CatalogState>('loading');
-  const [filters, setFilters] = useState<LibraryFilters>(
-    () => (initialCategories?.length ? { ...EMPTY_FILTERS, category: [...initialCategories] } : EMPTY_FILTERS),
-  );
-  const [sort, setSort] = useState<LibrarySort>('category');
+  // Read once, on mount; see "Remembered for the tab" above.
+  const [saved] = useState(readLibraryState);
+  const [filters, setFilters] = useState<LibraryFilters>(() => {
+    const base = saved.filters ? { ...EMPTY_FILTERS, ...saved.filters } : EMPTY_FILTERS;
+    return initialCategories?.length ? { ...base, category: [...initialCategories] } : base;
+  });
+  const [sort, setSort] = useState<LibrarySort>(saved.sort ?? 'category');
   // Table first, as in a record view: 161 rows scan faster down a column than
   // across a grid of cards. Cards stay one click away for the result bars.
   // A phone starts on cards: its viewport shows only the table's truncated
   // study column, while a card keeps the full name, design and findings.
   const [view, setView] = useState<'cards' | 'table'>(
-    () => (window.matchMedia?.(PHONE_QUERY).matches ? 'cards' : 'table'),
+    () => saved.view ?? (window.matchMedia?.(PHONE_QUERY).matches ? 'cards' : 'table'),
   );
+  useEffect(() => {
+    const { category: _urlOwned, ...rest } = filters;
+    writeLibraryState({ filters: rest, sort, view });
+  }, [filters, sort, view]);
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
   // Whether the reader has asked to see a record's volcano in this visit. Off
   // until they do, so opening a record downloads nothing; once on, records they
@@ -245,7 +308,26 @@ export function DatasetLibrary({
     });
   }, []);
 
-  const resetFilters = useCallback(() => setFilters(EMPTY_FILTERS), []);
+  // "Clear filters" acts at once and offers the way back, rather than asking
+  // first: one click can throw away a carefully built set of facets. The offer
+  // is withdrawn by the next change to the filters, whose snapshot it would
+  // otherwise restore over. Compared by value, because the URL echoing the
+  // cleared category facet back rebuilds an equal object.
+  const undo = useUndo();
+  const { offer: offerUndo, dismiss: dismissUndo, active: undoActive } = undo;
+  const clearedTo = useRef<string | null>(null);
+  const clearFilters = useCallback(() => {
+    const before = filters;
+    clearedTo.current = JSON.stringify(EMPTY_FILTERS);
+    setFilters(EMPTY_FILTERS);
+    offerUndo('Filters cleared', () => setFilters(before));
+  }, [filters, offerUndo]);
+  useEffect(() => {
+    if (undoActive && clearedTo.current !== null && JSON.stringify(filters) !== clearedTo.current) {
+      clearedTo.current = null;
+      dismissUndo();
+    }
+  }, [filters, undoActive, dismissUndo]);
 
   // The toolbar button renders no busy state; the export action still ignores
   // a second click while the first download is settling.
@@ -275,10 +357,15 @@ export function DatasetLibrary({
       headerRight={<CompareSetButton onCompare={onCompareSet} />}
     >
       <div hidden={selected != null} style={{ flex: 1, display: selected ? 'none' : 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+       {/* The fade sits one level in: an animation restarts when its subtree
+           comes back from display:none, so returning from a record fades the
+           list in without touching the hidden element itself. */}
+       <div className="motion-fade" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
         <LibraryToolbar
           all={all} visibleCount={visible.length}
           filters={filters} setFilters={setFilters}
-          onToggleFacet={toggleFacet} onToggleTheme={toggleTheme} onReset={resetFilters}
+          onToggleFacet={toggleFacet} onToggleTheme={toggleTheme} onClearFilters={clearFilters}
+          undoNotice={undo.notice}
           sort={sort} onSort={setSort} view={view} onView={setView} onExport={exportView}
         />
 
@@ -300,7 +387,7 @@ export function DatasetLibrary({
           {visible.length === 0 ? (
             <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
               No studies match these filters.{' '}
-              <button type="button" onClick={resetFilters}
+              <button type="button" onClick={clearFilters}
                 style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, textDecoration: 'underline' }}>
                 Clear filters
               </button>
@@ -338,6 +425,7 @@ export function DatasetLibrary({
             </div>
           )}
         </div>
+       </div>
       </div>
 
       {selected && (

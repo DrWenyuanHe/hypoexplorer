@@ -71,9 +71,9 @@ describe('factorial pathway visualizations', () => {
     expect(screen.getByText(`Ranked genes (${contrasts[0].label})`)).toBeTruthy();
   });
 
-  it('narrows sample columns and chart groups when selected-comparison mode is chosen', () => {
+  it('narrows sample columns and chart groups when active-comparison mode is chosen', () => {
     render(<DetailHarness />);
-    fireEvent.click(screen.getByRole('button', { name: 'Selected comparison' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Active comparison' }));
     const heatmap = screen.getByRole('img', { name: 'Leading edge gene heatmap' });
     const bars = [...heatmap.querySelectorAll('rect')].filter((rect) => rect.getAttribute('height') === '8');
     expect(bars.map((bar) => bar.querySelector('title')?.textContent)).toEqual(['p0c · Chow · P0', 'p0h · HFD · P0']);

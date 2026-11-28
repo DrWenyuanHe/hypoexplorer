@@ -201,6 +201,13 @@ hexadecimal characters of the release fingerprint as their `?v=` cache key,
 so a same-version release cannot reuse an earlier generation's cached data.
 Unverified development/test builds retain the app-version fallback.
 
+## Circadian tab
+
+The Circadian tab is under development and not offered on hypoexplorer.com:
+`VITE_CIRCADIAN_TAB` is unset in `.env.production`, so the build leaves the tab
+out and never requests a time-series bundle. The bundles stay on the data host.
+Turning it on for a hosted build is a release decision, not a deploy default.
+
 ## HypoMap atlas
 
 The HypoMap views are build-flagged and off: `VITE_HYPOMAP_EXPRESSION` and

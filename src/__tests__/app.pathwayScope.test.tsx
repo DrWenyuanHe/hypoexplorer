@@ -67,7 +67,7 @@ afterEach(() => { window.history.replaceState(null, '', '/'); });
 const requestedIds = () => (queryPathway.mock.lastCall![1].datasets as Dataset[]).map((dataset) => dataset.id);
 async function search(pathway = PATHWAY) {
   fireEvent.change(screen.getByRole('textbox', { name: 'Search a pathway' }), { target: { value: pathway } });
-  fireEvent.mouseDown(await screen.findByRole('button', { name: pathway }));
+  fireEvent.click(await screen.findByRole('button', { name: pathway }));
 }
 const filtersPanel = () => document.querySelector('details.report-filters') as HTMLDetailsElement;
 // The filter panel's own live count; the report carries other status regions.
@@ -101,7 +101,7 @@ describe('App pathway report study selection', () => {
     await waitFor(() => expect(queryPathway).toHaveBeenCalled());
     expect(requestedIds()).toEqual([MOUSE.id]);
     for (const name of [/^Diet-induced obesity /, /^Larger groups /, 'Pipeline QC Passed']) {
-      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
+      expect(within(filtersPanel()).getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
     }
     await waitFor(() => expect(window.location.hash).toBe(copied));
   });
@@ -110,7 +110,8 @@ describe('App pathway report study selection', () => {
     render(<App />); openFilters();
     await waitFor(() => expect(queryPathway).toHaveBeenCalled());
     const panel = filtersPanel();
-    fireEvent.click(screen.getByRole('button', { name: /^Primate atlas / }));
+    // The study preset, not the report's Primate atlas section toggle.
+    fireEvent.click(within(panel).getByRole('button', { name: /^Primate atlas / }));
     const primate = listDatasets().filter((dataset) => dataset.category === 'Primate atlas' && dataset.supportsPathways);
     await waitFor(() => expect(requestedIds()).toEqual(primate.map((dataset) => dataset.id)));
     expect(filtersPanel()).toBe(panel);

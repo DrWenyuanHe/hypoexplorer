@@ -48,7 +48,7 @@ test('the CSV export holds the figures on screen and its provenance', async ({ p
   const { summary, shown } = await openSummary(page);
   const { name, bytes } = await download(
     page,
-    summary.getByRole('button', { name: 'Export CSV', exact: true }),
+    summary.getByRole('button', { name: 'Download CSV', exact: true }),
     problems,
   );
 
@@ -74,7 +74,7 @@ test('the Excel export opens with its data and metadata sheets', async ({ page }
   const { summary, shown } = await openSummary(page);
   const { name, bytes } = await download(
     page,
-    summary.getByRole('button', { name: 'Export Excel', exact: true }),
+    summary.getByRole('button', { name: 'Download Excel', exact: true }),
     problems,
   );
 

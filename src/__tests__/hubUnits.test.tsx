@@ -136,8 +136,8 @@ describe('hub routes', () => {
   it('keeps the section nav to library, survey and methods; search is the hub box', () => {
     const { h } = renderHub();
     const nav = screen.getByRole('navigation', { name: 'Sections' });
-    expect(within(nav).getAllByRole('button').map((b) => b.textContent)).toEqual(['Library', 'Survey', 'Methods']);
-    fireEvent.click(within(nav).getByRole('button', { name: 'Methods' }));
+    expect(within(nav).getAllByRole('button').map((b) => b.textContent)).toEqual(['Library', 'Expression survey', 'Methods & statistics']);
+    fireEvent.click(within(nav).getByRole('button', { name: 'Methods & statistics' }));
     expect(h.onOpenMethodology).toHaveBeenCalledTimes(1);
     expect(h.onEnterTool).not.toHaveBeenCalled();
   });

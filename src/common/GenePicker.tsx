@@ -17,7 +17,8 @@
 // renders nothing until a gene is selected. `GenePicker` is the two stacked,
 // for the Compare tab and the compare set.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useUndo } from './UndoNotice';
 import type { ReactNode } from 'react';
 import { GeneSearchBox } from '../gene-explorer/GeneSearchBox';
 import { LoadGeneListDialog } from './GeneListTools';
@@ -78,14 +79,14 @@ export function GenePickerSearch({ selection, scopeLabel, filenameParts }: GeneP
       <SelectionSearchBox selection={selection} showAliases={showAliases} />
       <ToolbarPopover kind="menu" label="Gene list" popupLabel="Gene list"
         title="Load a gene list from a file or pasted text, save the selection, or show other gene names in search"
-        busy={busy} busyLabel="Saving…">
+        busy={busy} busyLabel="Preparing…">
         {(close) => (
           <>
             <MenuItem onSelect={() => { close(); setLoading(true); }}
               title="Load a gene list from a text, CSV, TSV, Excel, GMT or JSON file, or paste one">
               Load list…
             </MenuItem>
-            <MenuGroup heading="Save list as">
+            <MenuGroup heading="Download as">
               {GENE_LIST_SAVE_FORMATS.map((f) => (
                 <MenuItem key={f.format} hint={f.hint} disabled={empty}
                   title={empty ? 'Nothing to save yet' : `Download these ${saveRows.length} genes as a file`}
@@ -137,7 +138,18 @@ function retiredTitle(chip: GeneChip, caseFolded: boolean): string {
  */
 export function GeneSelectionBar({ selection, children }: { selection: BoundGeneSelection; children?: ReactNode }) {
   const { genes, chips, vocabulary } = selection;
-  if (genes.length === 0) return null;
+  // Clear all acts at once and offers the selection back (UndoNotice). Any
+  // gene picked afterwards withdraws the offer: undoing would then drop it.
+  const undo = useUndo();
+  const { dismiss } = undo;
+  const hasGenes = genes.length > 0;
+  useEffect(() => { if (hasGenes) dismiss(); }, [hasGenes, dismiss]);
+  const clearAll = () => {
+    const prev = [...genes];
+    selection.clear();
+    undo.offer(`Cleared ${prev.length.toLocaleString()} gene${prev.length === 1 ? '' : 's'}`, () => selection.replace(prev));
+  };
+  if (genes.length === 0) return undo.notice ? <div className="gx-selection">{undo.notice}</div> : null;
   return (
     <div className="gx-selection" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -146,7 +158,7 @@ export function GeneSelectionBar({ selection, children }: { selection: BoundGene
           <span style={{ fontFamily: FONT_MONO }}>{genes.length.toLocaleString()}</span>{` gene${genes.length === 1 ? '' : 's'} selected`}
         </span>
         {children}
-        <button type="button" className="gx-btn" onClick={selection.clear} title="Remove all selected genes">
+        <button type="button" className="gx-btn" onClick={clearAll} title="Remove all selected genes (you can undo)">
           Clear all
         </button>
       </div>
@@ -161,7 +173,7 @@ export function GeneSelectionBar({ selection, children }: { selection: BoundGene
           // name". Silent until the alias index has loaded.
           const retiredTo = chip.retiredTo.join(' / ');
           return (
-            <span key={chip.gene} style={{
+            <span key={chip.gene} className="motion-chip" style={{
               display: 'inline-flex', alignItems: 'center', gap: 4,
               border: '1px solid var(--color-selected)', background: 'var(--chip-bg)', color: 'var(--text-primary)',
               borderRadius: 4, padding: '1px 6px 1px 8px', fontSize: 12,

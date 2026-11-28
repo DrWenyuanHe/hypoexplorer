@@ -253,7 +253,7 @@ const LINK_TAB: Record<ExportKind, LinkTab> = {
 const LINK_SCOPE: Record<LinkTab | 'columns', string> = {
   gene: 'Opens this dataset, track and active contrast; selected genes are recorded in the export rows.',
   pathway: 'Opens this dataset, track and active contrast in the Pathway Explorer with the pathway filters recorded in settings; a selected pathway is recorded in settings, not in the link.',
-  circadian: 'Opens this dataset and track in the Circadian tab; the rhythm-test settings are recorded in settings, not in the link.',
+  circadian: 'Opens this dataset and track in the Circadian tab where the build offers it; hypoexplorer.com leaves the tab out while it is under development, so there the link opens the Gene Explorer. The rhythm-test settings are recorded in settings, not in the link.',
   columns: "Each column's sourceUrl opens that column's dataset, track and contrast; the comparison itself is recorded in settings and the export rows.",
 };
 

@@ -1,14 +1,18 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "f1045f85edc0363b018f333b9198112280f82259010fc15d4e78053976b72ea8",
+  "fingerprint": "b540089e622c139f1204c9e12a69da505211a5a2560c55ef4e0a24e29c29f67f",
   "outcome": "updated",
-  "explanation": "anchoredPopover.ts adds ANCHORED_MENUS and useMenuPopover for toolbar menus. Where the Popover API and CSS anchor positioning both exist, an open menu is shown as popover=auto anchored under its trigger, so the browser light-dismisses it and the stylesheet flips it at the viewport edges; otherwise it stays an absolutely positioned dropdown closed by an outside mousedown. Escape is the hook's in both cases, in the capture phase and cancelled, so it reaches neither a dialog nor a page handler such as the study record's. ToolbarPopover and SaveGeneListMenu use it, ToolbarPopover's JavaScript edge shift runs only in place, ExportButton takes a trigger ref and pointerdown, and anchoredPopover.css adds hx-anchored--menu with the 4px gap and page text colour.",
+  "explanation": "Merges main (#110) into the toolbar popovers. From main: New motion.ts (usePresence, useExitThen, restartAnimation) and UndoNotice.tsx (useUndo: 8 s offer that pauses while hovered or focused). Modal keeps the native dialog from main and adds an exit on data-closing before onClose plus panelClassName for the phone sheet; ToolbarPopover, GeneListTools menus, HelpTip and QualityBadge animate in (and the menus out) on top of the anchored popover placement; closing popups are inert; tabList.ts gives roving tab focus; ShareAnalysisButton copies on open. From this branch: anchoredPopover.ts adds ANCHORED_MENUS and useMenuPopover for toolbar menus. Where the Popover API and CSS anchor positioning both exist, an open menu is shown as popover=auto anchored under its trigger, so the browser light-dismisses it and the stylesheet flips it at the viewport edges; otherwise it stays an absolutely positioned dropdown closed by an outside mousedown. Escape is the hook's in both cases: taken on the menu's wrapper in React's bubbling, after any control inside that claims it (a cutoff field taking back an edit), then cancelled and stopped, so it reaches neither a dialog nor a page handler such as the study record's. ToolbarPopover and SaveGeneListMenu use it, ToolbarPopover's JavaScript edge shift runs only in place, ExportButton takes a trigger ref and pointerdown, and anchoredPopover.css adds hx-anchored--menu with the 4px gap and page text colour. Merged with the motion pass: ToolbarPopover and SaveGeneListMenu pass usePresence's mounted to useMenuPopover as shown, so an anchored menu stays in the top layer through its .motion-pop exit (a light dismiss hides it at once), and SaveGeneListMenu keeps the motion pass's first-item focus, arrow keys and Download as label.",
   "references": [
-    "src/common/anchoredPopover.ts",
-    "src/common/anchoredPopover.css",
-    "src/common/ToolbarPopover.tsx",
+    "src/common/ExportButton.tsx",
     "src/common/GeneListTools.tsx",
-    "src/common/ExportButton.tsx"
+    "src/common/Modal.tsx",
+    "src/common/ToolbarPopover.tsx",
+    "src/common/UndoNotice.tsx",
+    "src/common/anchoredPopover.css",
+    "src/common/anchoredPopover.ts",
+    "src/common/motion.ts",
+    "src/common/tabList.ts"
   ]
 }

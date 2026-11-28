@@ -49,8 +49,44 @@ const AUTO_RELOAD_SECONDS = 10;
 // no longer reach.
 const STUCK_AFTER_MS = 20_000;
 
+// Someone typing (a pasted gene list, a search, a filter) is not interrupted:
+// the prompt waits until they pause or leave the field, then appears as usual.
+// Still mandatory: the wait is capped, after which the prompt shows anyway.
+const TYPING_PAUSE_MS = 4000;
+const TYPING_WAIT_CAP_MS = 120_000;
+let lastKeyAt = 0;
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', () => { lastKeyAt = Date.now(); }, true);
+}
+
+function isTyping(): boolean {
+  const el = typeof document !== 'undefined' ? document.activeElement : null;
+  const editing = (el instanceof HTMLInputElement && el.type !== 'checkbox' && el.type !== 'radio' && el.value !== '')
+    || (el instanceof HTMLTextAreaElement && el.value !== '')
+    || (el instanceof HTMLElement && el.isContentEditable);
+  return editing && Date.now() - lastKeyAt < TYPING_PAUSE_MS;
+}
+
+/** The update signal, held back while the reader is typing (see above). */
+function useSignalAfterTyping(signal: number): number {
+  const [shown, setShown] = useState(() => (isTyping() ? 0 : signal));
+  useEffect(() => {
+    if (signal === 0) { setShown(0); return; }
+    if (!isTyping()) { setShown(signal); return; }
+    const started = Date.now();
+    const id = setInterval(() => {
+      if (!isTyping() || Date.now() - started > TYPING_WAIT_CAP_MS) {
+        clearInterval(id);
+        setShown(signal);
+      }
+    }, 500);
+    return () => clearInterval(id);
+  }, [signal]);
+  return shown;
+}
+
 export function UpdateModal() {
-  const signal = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const signal = useSignalAfterTyping(useSyncExternalStore(subscribe, getSnapshot, getSnapshot));
   // How many times we have asked this page to reload: 0 before the update is
   // applied, then one per attempt. A COUNT rather than a boolean because the
   // watchdog below has to re-arm for a retry, and a boolean that is already true
@@ -198,7 +234,7 @@ export function UpdateModal() {
             <svg width={14} height={14} viewBox="0 0 24 24" fill="none"
               aria-hidden="true" focusable="false"
               stroke="#fff" strokeWidth="2.4" strokeLinecap="round"
-              style={{ animation: 'pwa-spin 0.7s linear infinite' }}>
+              className="spin-glyph">
               <path d="M21 12a9 9 0 1 1-6.2-8.5" />
             </svg>
           )}

@@ -267,7 +267,9 @@ describe('SearchPage', () => {
     expect(summaryOf(rows[1])).toHaveAttribute('data-summary', 'none');
     expect(await within(rows[2]).findByText(/Not significant in any of 2 datasets/)).toBeTruthy();
     expect(rows[2].textContent).toContain('(lowest p 0.080, q 0.900)');
-    expect(await within(rows[3]).findByText('Cross-study summary unavailable.')).toBeTruthy();
+    expect(await within(rows[3]).findByText('Could not load the cross-study summary.')).toBeTruthy();
+    // The retry sits beside the row, not inside it: the row is itself a button.
+    expect(screen.getByRole('button', { name: 'Try again to load the OXTZ summary' })).toBeTruthy();
     expect(mocks.queryGeneViaIndex.mock.calls.map((c) => c[0]).sort()).toEqual(['OXTR', 'OXTY', 'OXTZ']);
     expect(mocks.queryGeneAcrossDatasets).not.toHaveBeenCalled();
   });
@@ -355,7 +357,8 @@ describe('SearchPage', () => {
     expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
     fireEvent.click(within(section).getByRole('button', { name: 'Open full pathway report →' }));
     expect(onOpenPathway).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION');
-    expect(card.querySelector('[data-slot="pathway-members"]')?.textContent).toContain('Coming soon');
+    // No "coming soon" card for the member genes: the portal shows only what it has.
+    expect(card.querySelector('[data-slot]')).toBeNull();
 
     // The portal's pathway is marked in the list below it.
     const [current] = rowsOf(screen.getByRole('region', { name: 'Pathways 1' }));
@@ -437,7 +440,8 @@ describe('SearchPage', () => {
     mocks.queryPathwayViaIndex.mockResolvedValue(null);
     const { onOpenPathway } = renderPage('GOBP_OXYTOCIN_SECRETION');
     const section = (pathwayPortal() as HTMLElement).querySelector('[data-section="enrichment"]') as HTMLElement;
-    expect(await within(section).findByText(/cross-study index is not available/)).toBeTruthy();
+    expect(await within(section).findByText(/Could not load the cross-study enrichment summary/)).toBeTruthy();
+    expect(within(section).getByRole('button', { name: 'Try again' })).toBeTruthy();
     expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
     fireEvent.click(within(section).getByRole('button', { name: 'Open full pathway report →' }));
     expect(onOpenPathway).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION');

@@ -49,7 +49,7 @@ function SuggestedStudies({ selection }: { selection: StudySelectionState }) {
   const { cards, eligibleCards, activeCategories, value: { filters, datasetIds }, toggleCategory, setFilters, reset } = selection;
   return (
     <fieldset className="qsearch-presets">
-      <legend className="lbl">Suggested searches</legend>
+      <legend className="lbl">Study presets</legend>
       <div className="qsearch-preset-grid">
         <ScopeCard name="All datasets" detail={`${cards.length} studies`} icon="library"
           active={activeCategories === null && !filters.minSamples && filters.requiredChecks.length === 0 && datasetIds === null}
@@ -87,7 +87,9 @@ export function StudySelectionPanel({ selection }: { selection: StudySelectionSt
   const population = kind === 'pathway' ? 'pathway-capable datasets' : 'datasets';
   return (
     <details className="report-filters">
-      <summary>Study filters <span>{selectedDatasets.length} datasets selected</span></summary>
+      <summary>Study filters <span>{awaitingCounts
+        ? 'Loading sample counts…'
+        : `${selectedDatasets.length} ${selectedDatasets.length === 1 ? 'dataset' : 'datasets'} selected`}</span></summary>
       <div>
         <SuggestedStudies selection={selection} />
         <DatasetScopePanel datasets={availableDatasets} selected={datasetIds} onChange={setDatasetIds} allowEmpty />

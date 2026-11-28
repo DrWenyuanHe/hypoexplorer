@@ -164,7 +164,7 @@ describe('ContrastMatrix — CSV export', () => {
       return el;
     });
     try {
-      fireEvent.click(screen.getByText('Export CSV'));
+      fireEvent.click(screen.getByText('Download CSV'));
     } finally {
       vi.restoreAllMocks();
     }
@@ -212,7 +212,7 @@ describe('ContrastMatrix — CSV export', () => {
       return el;
     });
     try {
-      fireEvent.click(screen.getByText('Export CSV'));
+      fireEvent.click(screen.getByText('Download CSV'));
     } finally {
       vi.restoreAllMocks();
     }

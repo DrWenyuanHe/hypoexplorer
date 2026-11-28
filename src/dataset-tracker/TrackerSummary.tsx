@@ -67,7 +67,7 @@ export function TrackerSummary({
         title="Show the datasets currently live in HypoExplorer"
         aria-expanded={explorerRefOpen}
       >
-        {explorerTotal} explorer datasets {explorerRefOpen ? '▲' : '▼'}
+        {explorerTotal} explorer datasets <span aria-hidden="true" className="motion-chevron">▾</span>
       </button>
     </div>
   );

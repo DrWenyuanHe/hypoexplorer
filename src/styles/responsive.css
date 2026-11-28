@@ -53,9 +53,21 @@
   overflow-x: auto; scrollbar-width: none;
 }
 .library-chips::-webkit-scrollbar { display: none; }
+/* Motion (src/styles/motion.css): the toolbar's chips and buttons ease their
+   hover colour and answer a press. Menu rows stay instant, since arrowing
+   through a menu must not trail a fade behind the highlight. */
+.library-chips > button, .library-viewbar > button, .library-layout-toggle > button, .library-chips > span > button {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
+}
+.library-chips > button:active, .library-viewbar > button:active, .library-layout-toggle > button:active {
+  scale: var(--press-scale); transition-duration: var(--dur-press);
+}
 .library-chips > button:hover, .library-viewbar > button:hover { background: var(--row-hover) !important; }
 .library-search { position: relative; width: 260px; flex-shrink: 0; }
 .library-menu-row:hover, .library-menu-row:focus-visible { background: var(--row-hover) !important; }
+/* A bar's detail panel: a quick fade in place, opacity only. */
+.library-result-panel { animation: motion-fade var(--dur-fast) var(--ease-out); }
 
 /* Dataset library record grid (LibraryTable).
    Fixed layout: every column except Study has a width sized to its content, and
@@ -97,6 +109,8 @@
   box-shadow: 1px 0 0 var(--border);
 }
 .library-table thead th:first-child { position: sticky; left: 0; z-index: 4; box-shadow: 1px 0 0 var(--border); }
+/* Row hover stays instant: in a long table scrolled under a still pointer the
+   hovered row changes every frame, and a fade on each would cost frames. */
 .library-table tbody tr { background: var(--bg-panel); cursor: pointer; }
 .library-table tbody tr:hover { background: var(--row-hover); }
 .library-table tbody tr.is-selected { background: var(--row-selected); }
@@ -160,7 +174,10 @@
 .study-record-stepper button {
   display: grid; place-items: center; width: 26px; height: 26px; border: none; border-radius: 5px;
   background: none; color: var(--text-mono); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
 }
+.study-record-stepper button:active:not(:disabled) { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .study-record-stepper button:hover:not(:disabled) { background: var(--row-hover); }
 .study-record-stepper button:disabled { color: var(--border-dark); cursor: default; }
 .study-record-actions .study-record-stepper > span { padding: 0 4px; }
@@ -199,8 +216,11 @@
   display: inline-flex; align-items: center; height: 30px; padding: 0 12px;
   border: 1px solid var(--border-dark); border-radius: 7px; background: var(--bg-panel);
   font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-primary); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
 }
 .study-volcano-show:hover { background: var(--row-hover); }
+.study-volcano-show:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .study-volcano-split { flex: 1; display: flex; gap: 12px; min-height: 0; }
 .study-volcano-plot { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .study-top-genes {
@@ -220,6 +240,7 @@
 .study-top-gene {
   width: 100%; min-height: 24px; padding: 2px 6px; border: none; border-radius: 4px; background: none;
   cursor: pointer; font: inherit; font-size: 12px; text-align: left; color: var(--text-mono);
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
 }
 .study-top-gene:hover { background: var(--row-hover); }
 .study-top-gene[aria-pressed="true"] { background: var(--row-selected); }
@@ -239,6 +260,7 @@
 .study-gene-suggest button {
   height: 22px; padding: 0 7px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg-app);
   font-family: var(--font-mono); font-size: 11px; color: var(--text-mono); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
 .study-gene-suggest button:hover { background: var(--row-hover); }
 .study-gene-result {
@@ -258,6 +280,8 @@
   display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 10px; margin-bottom: -1px;
   border: none; border-bottom: 2px solid transparent; background: none; cursor: pointer;
   font: inherit; font-size: 13px; color: var(--text-muted); white-space: nowrap;
+  /* Motion: the underline and the label ease to the selected tab. */
+  transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
 }
 .study-record-tabs [role="tab"]:hover { color: var(--text-primary); }
 .study-record-tabs [role="tab"][aria-selected="true"] { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--color-selected); }
@@ -285,14 +309,43 @@
   padding: 0 7px; font: inherit; font-size: 12.5px; font-weight: 600; line-height: 18px;
   color: var(--text-primary); background: transparent; cursor: pointer;
   border: 1px solid var(--border); border-radius: var(--r-md);
-  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+              scale var(--dur-fast) var(--ease-standard);
 }
 .explorer-study-dataset:hover { background: var(--row-hover); border-color: var(--border-dark); }
+.explorer-study-dataset:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .explorer-study-dataset:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
 .explorer-study-dataset > svg { color: var(--text-muted); }
 .explorer-study-dataset-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.explorer-hero-link {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
+}
 .explorer-hero-link:hover { background: var(--row-hover) !important; color: var(--text-primary) !important; }
+.explorer-hero-link:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .explorer-hero-link:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+/* The study line's disclosure toggle: its text warms on hover, the chevron
+   turns (.motion-chevron) and the body below reveals (.motion-reveal). */
+.explorer-study-toggle { transition: color var(--dur-fast) var(--ease-standard); }
+.explorer-study-toggle:hover { color: var(--text-primary) !important; }
+.explorer-study-toggle:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; border-radius: 2px; }
+/* Track navigator rows: selection and hover change colour only, fast, so the
+   rail answers at once and nothing moves. The 3px left edge carries the
+   selected colour, so it transitions with the fill. */
+.cell-nav-row {
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard);
+}
+/* Compare all / Back to single: the rail's one action. */
+.cell-nav-action {
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+              box-shadow var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
+}
+.cell-nav-action:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.cell-nav-action:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .explorer-study-dataset:active, .explorer-hero-link:active, .cell-nav-action:active { scale: none; }
+}
 @media (max-width: 1100px) {
   .explorer-hero { gap: 8px 12px !important; padding: 8px 16px !important; }
   .explorer-hero--compare { padding-block: 5px !important; }

@@ -157,7 +157,7 @@ export function DesignCaveats({
         />
       )}
       {/* An unsupported JTK design is explained once, by the figure area's
-          dedicated state (with its "Use COSINOR instead" action), not here too. */}
+          dedicated state (with its "Switch to COSINOR" action), not here too. */}
       {method === 'jtk' && jtkDesign?.supported && (
         <Note>
           On the full sampling schedule, JTK_CYCLE tests <Num>{jtkDesign.periods.join(', ')}</Num> h,

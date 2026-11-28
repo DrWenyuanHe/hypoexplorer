@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "platform",
-  "fingerprint": "0fd584029ecbc6b9a7e897dfab897c4febd29cd393cfbd05f440c34583d7890a",
+  "fingerprint": "ededf029cbd831c762226828eb37670bae20ad22d77947619e932a471007b0fe",
   "outcome": "updated",
-  "explanation": "App closes the changelog whenever a visit ends: the view leaves the explorer, or a refused link's error page replaces it while the view stays on the explorer. Before, nothing cleared it, so opening the changelog, going Home and entering again through a hub tool link (or a report row, or Back) showed the release notes over the explorer instead of the tab asked for. The hub's Changelog link sets the flag in the same update that enters the explorer, so it still opens. The study-details disclosure still outlives a visit.",
+  "explanation": "App.tsx opens the hub Changelog in a Modal and adds Share analysis to the search and compare-set headers; ErrorBoundary gains a page scope with page wording, Try again and Return home; appViews loads ExpressionSurveyView through lazyView so a failed chunk retries; main.tsx imports styles/motion.css.",
   "references": [
     "src/App.tsx",
-    "src/explorer/ExplorerShell.tsx"
+    "src/main.tsx",
+    "src/appViews.tsx",
+    "src/ErrorBoundary.tsx"
   ]
 }

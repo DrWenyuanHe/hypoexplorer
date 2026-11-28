@@ -55,6 +55,7 @@ import type { ExportContext } from './circadianExport';
 import { type JtkSupport, jtkSupport } from './jtkCycle';
 import { armLombScargleFloor } from './lombScargleFloor';
 import { isRhythmic } from './rhythmCall';
+import { circadianSettingsFor, rememberCircadianSettings } from './circadianSettings';
 
 export interface CircadianTabProps {
   dataset: Dataset;
@@ -106,12 +107,23 @@ function geneUnavailableReason(
 
 export function CircadianTab({ dataset, trackId, initialGene }: CircadianTabProps) {
   const [bundle, setBundle] = useState<TimeSeriesBundle | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [method, setMethod] = useState<RhythmMethod>('jtk');
-  const [periodMode, setPeriodMode] = useState<PeriodMode>('fixed24');
+  // 'missing': the track has no time course. 'failed': it could not be fetched,
+  // which a retry may fix.
+  const [loadError, setLoadError] = useState<{ kind: 'missing' | 'failed'; message: string } | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  // The analysis settings open where the reader last left them for this
+  // dataset (circadianSettings.ts), and are remembered as they change.
+  const [saved] = useState(() => circadianSettingsFor(dataset.id));
+  const [method, setMethod] = useState<RhythmMethod>(saved.method);
+  const [periodMode, setPeriodMode] = useState<PeriodMode>(saved.periodMode);
   const [arm, setArm] = useState<string>('');
-  const [adjust, setAdjust] = useState<AdjustMethod>('bh');
-  const [threshold, setThreshold] = useState<number>(0.05);
+  const [adjust, setAdjust] = useState<AdjustMethod>(saved.adjust);
+  const [threshold, setThreshold] = useState<number>(saved.threshold);
+  useEffect(() => {
+    // Not before a bundle has resolved the arm: that would forget the saved one.
+    if (!arm) return;
+    rememberCircadianSettings(dataset.id, { method, periodMode, arm, adjust, threshold });
+  }, [dataset.id, method, periodMode, arm, adjust, threshold]);
   // The selection belongs to the dataset, track and loaded bundle, not to the
   // test settings: changing the arm, test or period keeps the gene the user is
   // looking at. It falls back to the top gene only when the new scan did not
@@ -125,22 +137,40 @@ export function CircadianTab({ dataset, trackId, initialGene }: CircadianTabProp
   const [doublePlot, setDoublePlot] = useState(false);
 
   // ── data ──────────────────────────────────────────────────────────────────
+  // `loadAttempt` is the retry: "Try again" bumps it and this runs again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: loadAttempt is the retry trigger, not read inside.
   useEffect(() => {
     let live = true;
     setBundle(null);
     setLoadError(null);
     loadTimeSeries(dataset, trackId)
-      .then((b) => { if (live) { setBundle(b); if (!b) setLoadError('This track has no time-series data.'); } })
-      .catch(() => { if (live) setLoadError('Could not load the time-series data.'); });
+      .then((b) => {
+        if (!live) return;
+        setBundle(b);
+        if (b) return;
+        // A track the dataset declares a time course for came back empty: the
+        // bundle did not load (the loader cannot tell a 404 from a dropped
+        // connection), which a retry may fix. Only an undeclared track truly
+        // has none.
+        setLoadError(dataset.timeSeries?.tracks.includes(trackId)
+          ? { kind: 'failed', message: 'The time-series data did not arrive. Check the connection and try again.' }
+          : { kind: 'missing', message: 'This track has no time-series data.' });
+      })
+      .catch(() => {
+        if (live) setLoadError({ kind: 'failed', message: 'The time-series data did not arrive. Check the connection and try again.' });
+      });
     return () => { live = false; };
-  }, [dataset, trackId]);
+  }, [dataset, trackId, loadAttempt]);
 
-  // Default the arm to the first one the moment a bundle arrives, and reset it
-  // when the dataset changes — an arm key from another dataset would silently
-  // scan nothing.
+  // The arm the moment a bundle arrives: the one last chosen on this dataset
+  // when this bundle has it, else the first. Never an arm key the bundle lacks,
+  // which would silently scan nothing.
   useEffect(() => {
-    if (bundle) setArm(bundle.meta.arms[0]?.key ?? ALL_ARMS);
-  }, [bundle]);
+    if (!bundle) return;
+    const remembered = circadianSettingsFor(dataset.id).arm;
+    const valid = remembered === ALL_ARMS || bundle.meta.arms.some((a) => a.key === remembered);
+    setArm(valid && remembered ? remembered : (bundle.meta.arms[0]?.key ?? ALL_ARMS));
+  }, [bundle, dataset.id]);
 
   const periods = periodMode === 'scan' ? SCAN_PERIODS : DEFAULT_PERIODS;
 
@@ -294,8 +324,21 @@ export function CircadianTab({ dataset, trackId, initialGene }: CircadianTabProp
     genesScored: tested,
   } : null), [bundle, dataset, method, adjust, armLabel, periods, jtkDesign, tested]);
 
+  if (loadError?.kind === 'missing') {
+    return <EmptyState title="No time course for this track" hint={loadError.message} />;
+  }
   if (loadError) {
-    return <EmptyState title="No time course for this track" hint={loadError} />;
+    return (
+      <EmptyState
+        title="Could not load the time course"
+        hint={loadError.message}
+        action={(
+          <button type="button" className="btn" style={textButton} onClick={() => setLoadAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        )}
+      />
+    );
   }
   if (!bundle || !exportCtx) {
     return (
@@ -377,7 +420,7 @@ export function CircadianTab({ dataset, trackId, initialGene }: CircadianTabProp
               hint={jtkDesign?.reason ?? 'JTK_CYCLE is unavailable for this sampling design.'}
               action={(
                 <button type="button" style={textButton} onClick={() => setMethod('cosinor')}>
-                  Use {RHYTHM_METHOD_LABELS.cosinor} instead
+                  Switch to {RHYTHM_METHOD_LABELS.cosinor}
                 </button>
               )}
             />
@@ -395,7 +438,7 @@ export function CircadianTab({ dataset, trackId, initialGene }: CircadianTabProp
                 <div
                   data-testid="circadian-figure"
                   aria-busy={running || undefined}
-                  style={{ opacity: running ? 0.5 : 1, transition: 'opacity 120ms ease' }}
+                  style={{ opacity: running ? 0.5 : 1, transition: 'opacity var(--dur-fast) var(--ease-standard)' }}
                 >
                   <RhythmTrace bundle={bundle} gene={shown} fits={traceFits} doublePlot={doublePlot} />
                 </div>

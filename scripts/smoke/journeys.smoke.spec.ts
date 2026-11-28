@@ -110,7 +110,7 @@ test('Back and Forward retrace views and explorer tabs', async ({ page }) => {
     window.location.hash = `#/dataset/${id}`;
   }, BULK_STUDY);
   await expect(volcanoPlot(page)).toBeVisible({ timeout: DATA_TIMEOUT });
-  await page.getByRole('button', { name: 'Pathway Explorer', exact: true }).click();
+  await page.getByRole('tab', { name: 'Pathway Explorer', exact: true }).click();
   await expect(pathways).toBeVisible({ timeout: DATA_TIMEOUT });
 
   await page.goBack();

@@ -119,15 +119,18 @@ function browserCloses(menu: HTMLElement) {
   });
 }
 
-async function toolbarMenu() {
+// `outer` stands for a React handler around the menu, as the study record's
+// onKeyDown (Escape leaves the record) is.
+async function toolbarMenu(outer: (e: { key: string }) => void = () => {}) {
   const { ToolbarPopover, MenuItem } = await import('../common/ToolbarPopover');
   return render(
-    <>
+    // biome-ignore lint/a11y/noStaticElementInteractions: a stand-in for a page-level key handler
+    <div onKeyDown={outer}>
       <ToolbarPopover kind="menu" label="Gene list" popupLabel="Gene list menu">
         {(close) => <MenuItem onSelect={close}>Save</MenuItem>}
       </ToolbarPopover>
       <button type="button">Elsewhere</button>
-    </>,
+    </div>,
   );
 }
 
@@ -167,16 +170,12 @@ describe('useMenuPopover with popovers and anchor positioning', () => {
 
   it('takes Escape itself, cancelled, so a dialog or page handler never sees it', async () => {
     await loadWithSupport();
-    const { getByRole, queryByRole } = await toolbarMenu();
+    const page = vi.fn();
+    const { getByRole, queryByRole } = await toolbarMenu(page);
     const trigger = getByRole('button', { name: /Gene list/ });
     fireEvent.click(trigger);
-    // A handler on the record around the menu, as React's onKeyDown would be.
-    const page = vi.fn();
-    const host = trigger.parentElement?.parentElement as HTMLElement;
-    host.addEventListener('keydown', page);
     const escKey = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     act(() => { getByRole('menuitem', { name: 'Save' }).dispatchEvent(escKey); });
-    host.removeEventListener('keydown', page);
     expect(escKey.defaultPrevented).toBe(true);
     expect(page).not.toHaveBeenCalled();
     // Unmounted while open; removing an open popover hides it in a browser.

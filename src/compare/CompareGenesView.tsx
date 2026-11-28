@@ -28,7 +28,7 @@ import { cellDE, compareCell, type UnavailableStatus } from './compareCell';
 import { tallyGene } from './compareSummary';
 import { useSymbolRenames } from '../data/useSymbolRenames';
 import type { SymbolRenames } from '../data/symbolRenames';
-import { EXPORT_IGNORE_ATTR, chartTileExport, saveChartPng, saveChartSvg, saveElementPng } from './compareFigureExport';
+import { EXPORT_IGNORE_ATTR, chartTileExport, saveChartPng, saveChartSvg, saveElementPng, untilChartsDrawn } from './compareFigureExport';
 import { DownloadIcon, DownloadMenu } from './DownloadMenu';
 
 interface CompareGenesViewProps {
@@ -123,6 +123,76 @@ export function CompareGenesView({
   useEffect(() => { if (nGenes <= CHART_CAP) setShowAllCharts(false); }, [nGenes]);
   const chartGenes = showAllCharts ? selectedGenes : selectedGenes.slice(0, CHART_CAP);
 
+  const geneBlock = (gene: string) => (
+    // The block is what a gene's PNG captures: its name and every tile,
+    // minus the buttons marked EXPORT_IGNORE_ATTR.
+    <div key={gene} {...{ [GENE_BLOCK_ATTR]: gene }} style={{ marginBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+        <span style={{ fontWeight: 600, fontSize: 13, fontFamily: FONT_MONO }}>{gene}</span>
+        <button type="button" onClick={() => onRemoveGene(gene)} aria-label={`Remove ${gene}`} title={`Remove ${gene}`}
+          {...{ [EXPORT_IGNORE_ATTR]: '' }}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: '0 2px', color: 'var(--text-muted)' }}>×</button>
+        {chartDownloads && <GeneRowPngButton gene={gene} columns={columns} popDataMap={popDataMap} />}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 6 }}>
+        {columns.map((col) => {
+          const cell = compareCell(col, popDataMap, gene, renames);
+          const qc = col.qc;
+          if (cell.kind === 'measured') {
+            const { pd, de } = cell;
+            return (
+              <ChartTile key={col.key} col={col} pd={pd} gene={de.gene} pValue={de.PValue} downloads={chartDownloads}>
+                {qc && qc.is3v3 === false && (
+                  // Shifted left of the download button when there is one.
+                  <div style={{ position: 'absolute', top: 2, right: chartDownloads ? 30 : 2, zIndex: 1 }}>
+                    <PopWarningBadge is3v3={false} nNormal={qc.nNormal} nObese={qc.nObese} samplesKept={qc.samplesKept} compact />
+                  </div>
+                )}
+                {/* The column's own spelling of the gene, so a mouse
+                    column captions its bars Pomc while the row is
+                    headed POMC. */}
+                <BarSEMChart gene={de.gene} popData={pd} contrast={pd.contrast} popLabel={col.chartLabel ?? col.label} />
+              </ChartTile>
+            );
+          }
+          const unavailable = cell.kind === 'unavailable' ? cell : null;
+          const status = unavailable?.status;
+          return (
+            <div key={col.key} style={{
+              borderTop: `2px solid ${col.color}`,
+              height: 180,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: '#f9f9f9',
+              borderRadius: 4,
+              gap: 6,
+              padding: '0 12px',
+              textAlign: 'center',
+            }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: col.color }}>
+                {col.chartLabel ?? col.label}
+              </span>
+              {status === 'loading' ? (
+                <Spinner size={12} label={UNAVAILABLE_LABEL.loading} />
+              ) : status ? (
+                <span style={{ fontSize: 12, color: status === 'failed' ? COLOR_WARNING_TEXT : 'var(--text-muted)' }}>
+                  {UNAVAILABLE_LABEL[status]}
+                  {status === 'failed' && unavailable?.message && unavailable.message !== UNAVAILABLE_LABEL.failed ? `: ${unavailable.message}` : ''}
+                </span>
+              ) : (
+                <span style={{ fontSize: 12, color: '#999', fontStyle: 'italic' }}>
+                  No detected expression
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
     <>
       {/* Bar chart comparison grid */}
@@ -143,81 +213,19 @@ export function CompareGenesView({
         {selectedGenes.length === 0 ? (
           <EmptyState style={{ height: '100%' }} title={emptyState.title} hint={emptyState.hint} />
         ) : (
-          chartGenes.map((gene) => (
-            // The block is what a gene's PNG captures: its name and every tile,
-            // minus the buttons marked EXPORT_IGNORE_ATTR.
-            <div key={gene} {...{ [GENE_BLOCK_ATTR]: gene }} style={{ marginBottom: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <span style={{ fontWeight: 600, fontSize: 13, fontFamily: FONT_MONO }}>{gene}</span>
-                <button type="button" onClick={() => onRemoveGene(gene)} aria-label={`Remove ${gene} row`}
-                  {...{ [EXPORT_IGNORE_ATTR]: '' }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: 'var(--text-muted)' }}>× Remove</button>
-                {chartDownloads && <GeneRowPngButton gene={gene} columns={columns} popDataMap={popDataMap} />}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 6 }}>
-                {columns.map((col) => {
-                  const cell = compareCell(col, popDataMap, gene, renames);
-                  const qc = col.qc;
-                  if (cell.kind === 'measured') {
-                    const { pd, de } = cell;
-                    return (
-                      <ChartTile key={col.key} col={col} pd={pd} gene={de.gene} pValue={de.PValue} downloads={chartDownloads}>
-                        {qc && qc.is3v3 === false && (
-                          // Shifted left of the download button when there is one.
-                          <div style={{ position: 'absolute', top: 2, right: chartDownloads ? 30 : 2, zIndex: 1 }}>
-                            <PopWarningBadge is3v3={false} nNormal={qc.nNormal} nObese={qc.nObese} samplesKept={qc.samplesKept} compact />
-                          </div>
-                        )}
-                        {/* The column's own spelling of the gene, so a mouse
-                            column captions its bars Pomc while the row is
-                            headed POMC. */}
-                        <BarSEMChart gene={de.gene} popData={pd} contrast={pd.contrast} popLabel={col.chartLabel ?? col.label} />
-                      </ChartTile>
-                    );
-                  }
-                  const unavailable = cell.kind === 'unavailable' ? cell : null;
-                  const status = unavailable?.status;
-                  return (
-                    <div key={col.key} style={{
-                      borderTop: `2px solid ${col.color}`,
-                      height: 180,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      background: '#f9f9f9',
-                      borderRadius: 4,
-                      gap: 6,
-                      padding: '0 12px',
-                      textAlign: 'center',
-                    }}>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: col.color }}>
-                        {col.chartLabel ?? col.label}
-                      </span>
-                      {status === 'loading' ? (
-                        <Spinner size={12} label={UNAVAILABLE_LABEL.loading} />
-                      ) : status ? (
-                        <span style={{ fontSize: 12, color: status === 'failed' ? COLOR_WARNING_TEXT : 'var(--text-muted)' }}>
-                          {UNAVAILABLE_LABEL[status]}
-                          {status === 'failed' && unavailable?.message ? `: ${unavailable.message}` : ''}
-                        </span>
-                      ) : (
-                        <span style={{ fontSize: 12, color: '#999', fontStyle: 'italic' }}>
-                          No detected expression
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))
+          <>
+            {chartGenes.slice(0, CHART_CAP).map(geneBlock)}
+            {/* The charts past the cap, shown on request, arrive as one group. */}
+            {chartGenes.length > CHART_CAP && <div className="motion-fade">{chartGenes.slice(CHART_CAP).map(geneBlock)}</div>}
+          </>
         )}
-        {!showAllCharts && selectedGenes.length > CHART_CAP && (
-          <button type="button" onClick={() => setShowAllCharts(true)}
+        {selectedGenes.length > CHART_CAP && (
+          <button type="button" onClick={() => setShowAllCharts((v) => !v)} aria-expanded={showAllCharts}
             style={{ fontSize: 11, padding: '4px 12px', border: '1px solid var(--border)',
               borderRadius: 4, background: 'var(--bg-panel)', cursor: 'pointer', margin: '4px 0 10px' }}>
-            Show charts for all {selectedGenes.length} genes (first {CHART_CAP} shown; the table below lists every gene)
+            {showAllCharts
+              ? `Show the first ${CHART_CAP} charts only`
+              : `Show charts for all ${selectedGenes.length} genes (first ${CHART_CAP} shown; the table below lists every gene)`}
           </button>
         )}
       </div>
@@ -241,7 +249,7 @@ export function CompareGenesView({
                 background: 'none', border: 'none', cursor: 'pointer',
                 fontSize: 11.5, fontWeight: 600, color: 'var(--text-primary)', fontFamily: FONT_SANS,
               }}>
-              <span aria-hidden="true" style={{ display: 'inline-block', width: 8, transform: tableOpen ? 'rotate(90deg)' : 'none' }}>▸</span>
+              <span aria-hidden="true" className="motion-chevron motion-chevron--side" style={{ width: 8, textAlign: 'center' }}>▾</span>
               Compare summary
               <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>
                 {long
@@ -252,8 +260,8 @@ export function CompareGenesView({
             </button>
             {summaryActions}
           </div>
-          {tableOpen && long && <LongSummaryTable columns={columns} popDataMap={popDataMap} genes={selectedGenes} renames={renames} />}
-          {tableOpen && !long && <div style={{ overflowX: 'auto' }}>
+          {tableOpen && long && <div className="motion-reveal"><LongSummaryTable columns={columns} popDataMap={popDataMap} genes={selectedGenes} renames={renames} /></div>}
+          {tableOpen && !long && <div className="motion-reveal" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', minWidth: 'max-content', borderCollapse: 'separate', borderSpacing: 0, fontSize: 11, fontFamily: FONT_MONO }}>
               <thead>
                 <tr>
@@ -442,25 +450,38 @@ function ChartTile({ col, pd, gene, pValue, downloads, children }: {
   const chartScale = useChartScale();
   const label = col.chartLabel ?? col.label;
   const file = chartTileExport({ pd, gene, label, pValue, chartScale });
+  // The chart chunk loads lazily, so a tile pressed before it lands has no
+  // <svg> yet. The save waits a moment for it; only if it still has not drawn
+  // does the tile say so, in place (never a blocking alert).
+  const [stillDrawing, setStillDrawing] = useState(false);
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (noteTimer.current) clearTimeout(noteTimer.current); }, []);
+  const notDrawn = () => {
+    setStillDrawing(true);
+    if (noteTimer.current) clearTimeout(noteTimer.current);
+    noteTimer.current = setTimeout(() => { noteTimer.current = null; setStillDrawing(false); }, 4000);
+  };
 
   const savePng = () => {
     const el = tileRef.current;
     if (!el) return;
+    setStillDrawing(false);
     run(async () => {
+      await untilChartsDrawn([el]);
       // Drawn from the chart's own SVG, exactly as in the "individual charts" ZIP.
       const saved = await saveChartPng(el, file.filename('png'), file.caption);
-      if (!saved) window.alert('This chart is still drawing. Try again in a moment.');
+      if (!saved) notDrawn();
     });
   };
   const saveSvg = () => {
     const el = tileRef.current;
     if (!el) return;
+    setStillDrawing(false);
     // The SVG's <metadata> records the QC ledger, which loads on the first export.
-    run(() => withExportEvidence(() => {
+    run(() => withExportEvidence(async () => {
+      await untilChartsDrawn([el]);
       const saved = saveChartSvg(el, file.filename('svg'), file.caption, file.provenance());
-      // The chart chunk loads lazily; a tile clicked before it lands has no
-      // <svg> yet, and a silent no-op would read as a broken button.
-      if (!saved) window.alert('This chart is still drawing. Try again in a moment.');
+      if (!saved) notDrawn();
     }));
   };
 
@@ -482,6 +503,15 @@ function ChartTile({ col, pd, gene, pValue, downloads, children }: {
           </DownloadMenu>
         </div>
       )}
+      {stillDrawing && (
+        <span role="status" className="motion-notice" style={{
+          position: 'absolute', top: 32, right: 4, zIndex: 2, padding: '3px 7px',
+          background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 4,
+          fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_SANS,
+        }}>
+          The chart is still drawing. Try again in a moment.
+        </span>
+      )}
       {children}
     </div>
   );
@@ -500,8 +530,8 @@ function GeneRowPngButton({ gene, columns, popDataMap }: {
   };
   return (
     <span ref={ref} {...{ [EXPORT_IGNORE_ATTR]: '' }} style={{ marginLeft: 'auto' }}>
-      <ExportButton onClick={save} busy={busy} busyLabel="Saving…" spinnerSize={10}
-        title={`Save every ${gene} chart in this row as one PNG image`}
+      <ExportButton onClick={save} busy={busy} busyLabel="Preparing…" spinnerSize={10}
+        title={`Download every ${gene} chart in this row as one PNG image`}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, padding: '2px 8px',
           border: '1px solid var(--border)', borderRadius: 4, background: 'var(--bg-panel)',

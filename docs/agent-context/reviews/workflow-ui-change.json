@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "4d7da2797d5e2ba9e132765854883fb77e210ae2f26f8d49bbc31ee7ba5eafa5",
+  "fingerprint": "0fe0957b664b74b89a04e331d4769df7a72410cd638e3013785ebedd57c26c42",
   "outcome": "updated",
-  "explanation": "A toolbar menu (a button opening a transient menu or small popover under it) now goes through useMenuPopover in src/common/anchoredPopover.ts rather than its own outside-press and Escape listeners. The runbook states the rule next to useAnchoredPopover: popover=auto where both APIs exist, an in-place dropdown otherwise, and Escape cancelled by the hook so a dialog or page handler never also takes it.",
+  "explanation": "Merges main (#110) into the toolbar popovers. From main: workflows.md#ui-change states the interaction and motion rules (Undo over confirm, Try again, Download/Preparing labels, hidden or explained dead controls, tokens and primitives in index.html and motion.css, usePresence for menus, Modal exit) and the VITE_CIRCADIAN_TAB gate. The touched views across modules follow them. From this branch: A toolbar menu (a button opening a transient menu or small popover under it) now goes through useMenuPopover in src/common/anchoredPopover.ts rather than its own outside-press and Escape listeners. The runbook states the rule next to useAnchoredPopover: popover=auto where both APIs exist, an in-place dropdown otherwise, and Escape cancelled by the hook so a dialog or page handler never also takes it. The runbook adds that a menu passes usePresence's mounted as the hook's shown, so the popover stays in the top layer while its exit plays.",
   "references": [
+    "DESIGN.md",
     "docs/agent-context/workflows.md",
+    "src/common/ToolbarPopover.tsx",
     "src/common/anchoredPopover.ts",
-    "src/common/ToolbarPopover.tsx"
+    "src/styles/motion.css"
   ]
 }

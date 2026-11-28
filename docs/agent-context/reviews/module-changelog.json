@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "0cad957fd4cfd4dbf009bbc0b85da228969b89193eed9308755d2038822bd0b4",
+  "fingerprint": "4ee604003524219464e9202a84512bd644b94adfa5602d4531f81b74dadc6fb9",
   "outcome": "updated",
-  "explanation": "changelog.ts adds the 2026-11-27 entry for the HYPOMAP Visium regions: the survey source, the gene-page tile with donor dots and sparse marks, the tissue-average caveat, not-measured genes, display-local donors and the new source_credit CSV column. CHANGELOG.md Unreleased carries the same change.",
+  "explanation": "ChangelogTab takes an optional onClose so the hub can show the notes in a Modal and Escape folds them in the explorer unless a dialog (dialog[open]) owns that Escape. changelog.ts gains the 2026-11-28 entry withdrawing the Circadian tab while it is under development.",
   "references": [
-    "src/changelog/changelog.ts",
-    "CHANGELOG.md"
+    "src/changelog/ChangelogTab.tsx",
+    "src/changelog/changelog.ts"
   ]
 }

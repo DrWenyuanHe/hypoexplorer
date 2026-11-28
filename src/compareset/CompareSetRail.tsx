@@ -19,7 +19,8 @@ interface StudyRowProps {
   state: CompareSetColumnState;
   column: CompareColumn;
   selected: boolean;
-  onSelect: (key: string) => void;
+  /** Omitted when there is no volcano to pick (the Pathways view): the name is then plain text. */
+  onSelect?: (key: string) => void;
   onRemove: (item: CompareSetItem) => void;
   onOpenDataset: (datasetId: string, trackId?: string) => void;
 }
@@ -62,17 +63,23 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
       </legend>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
           <span aria-hidden="true" style={{ width: 7, height: 7, marginTop: 5, borderRadius: '50%', background: column.color, flexShrink: 0 }} />
-          <button type="button" onClick={() => onSelect(state.key)}
-            aria-label={`Show volcano for ${column.label}`}
-            aria-pressed={selected}
-            title="Show this study's volcano"
-            style={{
-              flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', padding: 0,
-              cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 600,
-              color: 'var(--text-primary)', lineHeight: 1.3,
-            }}>
-            {ds?.name ?? state.item.datasetId}
-          </button>
+          {onSelect ? (
+            <button type="button" onClick={() => onSelect(state.key)}
+              aria-label={`Show volcano for ${column.label}`}
+              aria-pressed={selected}
+              title="Show this study's volcano"
+              style={{
+                flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', padding: 0,
+                cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 600,
+                color: 'var(--text-primary)', lineHeight: 1.3,
+              }}>
+              {ds?.name ?? state.item.datasetId}
+            </button>
+          ) : (
+            <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.3 }}>
+              {ds?.name ?? state.item.datasetId}
+            </span>
+          )}
         <button type="button" onClick={() => onRemove(state.item)}
           aria-label={`Remove ${column.label} from compare set`}
           style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, lineHeight: 1, color: 'var(--text-muted)', padding: '0 2px', flexShrink: 0 }}>
@@ -87,6 +94,15 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
       {state.contrast && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{state.contrast.label}</div>}
       {state.status !== 'ready' && <div role="status" style={{ fontSize: 11, color: status.warn ? COLOR_WARNING_TEXT : 'var(--text-muted)' }}>
         {status.text}
+        {state.status === 'failed' && state.retry && (
+          <>
+            {' '}
+            <button type="button" onClick={state.retry} aria-label={`Try loading ${column.label} again`}
+              style={{ background: 'none', border: 'none', padding: 0, color: 'var(--accent)', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
+              Try again
+            </button>
+          </>
+        )}
       </div>}
       <details style={{ fontSize: 11, color: 'var(--text-muted)' }}>
         <summary style={{ cursor: 'pointer', width: 'fit-content' }}>Details</summary>
@@ -121,21 +137,21 @@ interface CompareSetRailProps {
   states: readonly CompareSetColumnState[];
   columns: readonly CompareColumn[];
   selectedKey: string | null;
-  onSelect: (key: string) => void;
+  onSelect?: (key: string) => void;
   onRemove: (item: CompareSetItem) => void;
   onOpenDataset: (datasetId: string, trackId?: string) => void;
 }
 
 export function CompareSetRail({ states, columns, selectedKey, onSelect, onRemove, onOpenDataset }: CompareSetRailProps) {
   return (
-    <ResponsiveSidebar label="Studies in this compare set" summary={`${states.length} studies`}>
+    <ResponsiveSidebar label="Studies in this compare set" summary={`${states.length} ${states.length === 1 ? 'study' : 'studies'}`}>
       {(close) => <>
       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', borderBottom: '1px solid var(--border)', fontSize: 10, fontWeight: 600, color: 'var(--text-muted)' }}>
         <span>Studies</span><span>{states.length}</span>
       </div>
       <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '6px 0' }}>
       {states.map((state, i) => (
-        <StudyRow key={state.key} state={state} column={columns[i]} selected={selectedKey === state.key} onSelect={(key) => { onSelect(key); close(); }} onRemove={onRemove} onOpenDataset={onOpenDataset} />
+        <StudyRow key={state.key} state={state} column={columns[i]} selected={selectedKey === state.key} onSelect={onSelect && ((key) => { onSelect(key); close(); })} onRemove={onRemove} onOpenDataset={onOpenDataset} />
       ))}
       </div>
       </>}

@@ -84,7 +84,7 @@ describe('pathway enrichment preview', () => {
     mount();
     release();
     fireEvent.click(screen.getByRole('button', { name: /^Preview/ }));
-    const retry = await screen.findByRole('button', { name: 'Retry' });
+    const retry = await screen.findByRole('button', { name: 'Try again' });
     failTrack = false;
     fireEvent.click(retry);
     expect(await screen.findByRole('img')).toBeVisible();
@@ -95,7 +95,7 @@ describe('pathway enrichment preview', () => {
     mount();
     release();
     fireEvent.click(screen.getByRole('button', { name: /^Preview/ }));
-    const retry = await screen.findByRole('button', { name: 'Retry' });
+    const retry = await screen.findByRole('button', { name: 'Try again' });
     expect(screen.queryByText('Loading enrichment…')).toBeNull();
     failPathways = false;
     fireEvent.click(retry);

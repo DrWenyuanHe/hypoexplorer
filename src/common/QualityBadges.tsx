@@ -94,7 +94,7 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
       <span aria-hidden="true">{meta.symbol}</span>{icon ? null : <>{label} {meta.suffix}</>}
     </button>
     {open && createPortal(<section ref={panel} id={id} aria-label={`${label} checks`}
-      className="quality-popover hx-anchored hx-anchored--below-start" popover="manual"
+      className="quality-popover motion-pop hx-anchored hx-anchored--below-start" popover="manual"
       style={SUPPORTS_ANCHOR ? { fontFamily: FONT_SANS } : { ...position, fontFamily: FONT_SANS }}
       onMouseEnter={show} onMouseLeave={scheduleClose}
       onClick={(event) => event.stopPropagation()}

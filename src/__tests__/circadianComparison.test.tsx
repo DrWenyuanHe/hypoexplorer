@@ -152,13 +152,13 @@ describe('gene selection across settings', () => {
     fireEvent.change(screen.getByLabelText('Rhythm test'), { target: { value: 'cosinor' } });
     expect(screen.getByTestId('trace')).toHaveTextContent('Strong');
     expect(within(stripRow('Chow')).getByText('awaiting scan')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Results CSV' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Results CSV' }));
+    expect(screen.getByRole('button', { name: 'Download results CSV' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Download results CSV' }));
     expect(exportResultsCSV).not.toHaveBeenCalled();
 
     await finishScans();
     expect(within(stripRow('Chow')).queryByText('awaiting scan')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Results CSV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download results CSV' }));
     const [rows, ctx] = vi.mocked(exportResultsCSV).mock.calls[0];
     expect(ctx.method).toBe('cosinor');
     expect(ctx.periods).toEqual(SCAN_PERIODS);
@@ -254,12 +254,12 @@ describe('every arm under the same settings', () => {
     expect(counts).not.toHaveTextContent(/Scanning/);
     expect(within(counts.parentElement as HTMLElement).queryByRole('progressbar')).toBeNull();
     expect(screen.queryByText('No gene selected')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Results CSV' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Use COSINOR instead/ }));
+    expect(screen.queryByRole('button', { name: 'Download results CSV' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Switch to COSINOR/ }));
     expect(screen.getByLabelText('Rhythm test')).toHaveValue('cosinor');
     await finishScans();
     expect(screen.getByTestId('trace')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Results CSV' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Download results CSV' })).toBeEnabled();
   });
 });
 
@@ -518,7 +518,7 @@ describe('results table across an unsupported JTK_CYCLE design', () => {
   it('keeps the filter and sort when the user takes the COSINOR offer', async () => {
     // Irregular sampling: no regular lattice for JTK_CYCLE.
     await mount({ bundle: fixture([0, 3, 8, 13, 16, 21]) });
-    fireEvent.click(screen.getByRole('button', { name: /Use COSINOR instead/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Switch to COSINOR/ }));
     await finishScans();
     fireEvent.change(screen.getByLabelText('Filter genes'), { target: { value: 'Mid' } });
     fireEvent.click(screen.getByRole('button', { name: /^Gene/ }));
@@ -530,9 +530,9 @@ describe('results table across an unsupported JTK_CYCLE design', () => {
     fireEvent.change(screen.getByLabelText('Rhythm test'), { target: { value: 'jtk' } });
     expect(screen.getByText(/JTK_CYCLE cannot test Chow/)).toBeInTheDocument();
     expect(screen.queryByRole('searchbox', { name: 'Filter genes' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Results CSV' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Download results CSV' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Use COSINOR instead/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Switch to COSINOR/ }));
     await finishScans();
     expect(screen.getByLabelText('Filter genes')).toHaveValue('Mid');
     const table = screen.getByRole('table', { name: 'Rhythm results' });
@@ -645,5 +645,35 @@ describe('background scans', () => {
     // 640 genes at 32 per JTK chunk: several progress updates, none re-rendering the table.
     expect(chunks).toBeGreaterThan(4);
     expect(tableRenders.count - atHandOff).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('settings and loading across visits', () => {
+  it('reopens a dataset with the test, arm and correction last chosen there', async () => {
+    await mount();
+    fireEvent.change(screen.getByLabelText('Rhythm test'), { target: { value: 'cosinor' } });
+    fireEvent.change(screen.getByLabelText('Arm'), { target: { value: 'hfd' } });
+    fireEvent.change(screen.getByLabelText('Correction'), { target: { value: 'none' } });
+    await finishScans();
+    cleanup();
+    // A track or tab switch unmounts the tab; coming back finds the settings.
+    await mount();
+    expect(screen.getByLabelText('Rhythm test')).toHaveValue('cosinor');
+    expect(screen.getByLabelText('Arm')).toHaveValue('hfd');
+    expect(screen.getByLabelText('Correction')).toHaveValue('none');
+  });
+
+  it('offers a retry when the declared time course does not arrive, and recovers', async () => {
+    let fail = true;
+    _setBundleTransport(() => Promise.resolve(fail ? { status: 'load-failed' } : { status: 'ok', value: fixture() }));
+    render(<CircadianTab dataset={dataset} trackId="scn" />);
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(screen.getByText('Could not load the time course')).toBeTruthy();
+    expect(screen.queryByText('No time course for this track')).toBeNull();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(screen.queryByText('Could not load the time course')).toBeNull();
+    expect(screen.getByLabelText('Rhythm test')).toBeTruthy();
   });
 });

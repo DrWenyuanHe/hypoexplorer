@@ -154,18 +154,28 @@ export function CircadianControls({
           onChange={(e) => setPeriodMode(e.target.value as PeriodMode)} style={select}
         >
           <option value="fixed24">24 h (fixed)</option>
-          <option value="scan">{scanOptionLabel(scanFamily)}</option>
+          {/* JTK can test no period of the scan on this schedule: the option
+              stays listed, so the reader learns why, but cannot be picked. */}
+          <option value="scan" disabled={scanFamily?.length === 0 && periodMode !== 'scan'}>{scanOptionLabel(scanFamily)}</option>
         </select>
       </Control>
 
-      <Control id="circ-arm" label="Arm">
-        <select
-          id="circ-arm" aria-describedby="circ-arm-note" value={arm}
-          onChange={(e) => setArm(e.target.value)} style={select}
-        >
-          {arms.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
-        </select>
-      </Control>
+      {/* One arm is no choice: it is named, not offered as a menu of one. */}
+      {arms.length > 1 ? (
+        <Control id="circ-arm" label="Arm">
+          <select
+            id="circ-arm" aria-describedby="circ-arm-note" value={arm}
+            onChange={(e) => setArm(e.target.value)} style={select}
+          >
+            {arms.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
+          </select>
+        </Control>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+          <span style={labelStyle}>Arm</span>
+          <span style={{ fontSize: 12, padding: '4px 0', color: 'var(--text-primary)' }}>{armLabel}</span>
+        </div>
+      )}
 
       <Control id="circ-adjust" label="Correction">
         <select
@@ -210,7 +220,7 @@ export function CircadianControls({
         }}>
           <Note id="circ-method-note" term={RHYTHM_METHOD_LABELS[method]}>{METHOD_NOTES[method]}</Note>
           <Note id="circ-period-note" term={periodMode === 'scan' ? 'Period scan' : 'Fixed 24 h period'}>{periodNote}</Note>
-          <Note id="circ-arm-note" term={`Arm: ${armLabel}`}>{ARM_NOTE}</Note>
+          {arms.length > 1 && <Note id="circ-arm-note" term={`Arm: ${armLabel}`}>{ARM_NOTE}</Note>}
           <Note id="circ-adjust-note" term={ADJUSTMENT_LABELS[adjust]}>{ADJUSTMENT_NOTES[adjust]}</Note>
           <Note id="circ-threshold-note" term={<>Threshold, <span style={{ fontFamily: FONT_MONO }}>{qLabel} &lt; {threshold}</span></>}>
             {THRESHOLD_NOTE}

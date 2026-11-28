@@ -1,12 +1,16 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "ff77a1504e69ea8b72ed38977d0ede5f512ce58650303545d56da437b10bd1c0",
+  "fingerprint": "9f7d2d78518ce040224d3319bedbb62b63cf42c6bf88c5d3ae5c7308f8f4d006",
   "outcome": "updated",
-  "explanation": "anchoredPopover.test.tsx now also covers useMenuPopover through ToolbarPopover: with the Popover API and CSS.supports stubbed, the menu opens as popover=auto with a below-start anchored class and no inline shift; a browser close (beforetoggle and toggle) closes it and returns focus to the trigger only when focus was inside; Escape is cancelled before a handler on the surrounding element; and the trigger press that light-dismissed it does not reopen it. Without support the menu stays an in-place dropdown closed by an outside press or a cancelled Escape.",
+  "explanation": "Merges main (#110) into the toolbar popovers. From main: Tests follow the UX and motion pass: new uxMotionRegressions.test.tsx and geneExplorerChartCap.test.tsx pin each review finding (stale pathway leading edges, the PNG chart cap, entrance opacity in exports, gene-search highlight and combobox roles, Undo hold, inert closing popups, Compare tab keyboard, QC scroll container). Label renames (Reset, log2FC, Download …, Populations), the Circadian flag (explorerPosition, smokeViewLinks) and the native dialog merge (cellSelector) are updated rather than weakened; setup.ts clears the library and tracker sessionStorage keys. From this branch: anchoredPopover.test.tsx now also covers useMenuPopover through ToolbarPopover: with the Popover API and CSS.supports stubbed, the menu opens as popover=auto with a below-start anchored class and no inline shift; a browser close (beforetoggle and toggle) closes it and returns focus to the trigger only when focus was inside; Escape is cancelled before a handler on the surrounding element; and the trigger press that light-dismissed it does not reopen it. Without support the menu stays an in-place dropdown closed by an outside press or a cancelled Escape. After the merge the anchored-menu tests run with usePresence in place; jsdom renders no motion, so menus still unmount at once there.",
   "references": [
     "src/__tests__/anchoredPopover.test.tsx",
-    "src/common/anchoredPopover.ts",
-    "src/common/ToolbarPopover.tsx"
+    "src/__tests__/explorerPosition.test.ts",
+    "src/__tests__/geneExplorerChartCap.test.tsx",
+    "src/__tests__/setup.ts",
+    "src/__tests__/uxMotionRegressions.test.tsx",
+    "src/common/ToolbarPopover.tsx",
+    "src/common/anchoredPopover.ts"
   ]
 }

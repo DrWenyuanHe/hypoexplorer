@@ -18,9 +18,10 @@
 // stylesheet flips it at the viewport edges.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { Spinner } from './Spinner';
 import { useMenuPopover } from './anchoredPopover';
+import { usePresence } from './motion';
 import '../gene-explorer/volcanoToolbar.css';
 
 const EDGE = 8;
@@ -65,38 +66,54 @@ export function ToolbarPopover({
   // A trigger that becomes disabled (nothing passes any more) takes its popup with it.
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
 
-  const { anchored, onTriggerPointerDown, onTriggerClick } = useMenuPopover(open, setOpen, {
+  // The popup stays mounted through its exit (motion.css .motion-pop), and in
+  // the top layer while it plays.
+  const { mounted, closing } = usePresence(open);
+  const { anchored, onTriggerPointerDown, onTriggerClick, onWrapKeyDown } = useMenuPopover(open, setOpen, {
     wrap: wrapRef, trigger: triggerRef, menu: popupRef,
-  });
+  }, mounted);
 
   useEffect(() => {
     if (open) popupRef.current?.querySelector<HTMLElement>(kind === 'menu' ? FOCUSABLE_MENU : FOCUSABLE_DIALOG)?.focus();
   }, [open, kind]);
 
-  // In place (no anchor positioning): keep the popup on screen by measuring it
-  // where CSS put it and sliding it back inside the viewport by the overshoot.
-  // Runs before paint, so it never flashes.
+  // In place (no anchor positioning): keep the popup on screen by working out
+  // where CSS puts it (aligned to the trigger's edge) and sliding it back
+  // inside the viewport by the overshoot. Computed from the wrapper and the
+  // popup's unscaled width, so a popup still scaling in (or reopened mid-exit)
+  // measures the same. The nudge is kept through the exit, so a clamped popup
+  // leaves from where it stood. Runs before paint, so it never flashes.
   useLayoutEffect(() => {
-    if (!open || anchored) { setShift(0); return; }
+    if (!mounted || anchored) { setShift(0); return; }
+    if (!open) return;
     const el = popupRef.current;
-    if (!el || typeof window === 'undefined') return;
-    el.style.transform = '';
-    const r = el.getBoundingClientRect();
+    const wrap = wrapRef.current;
+    if (!el || !wrap || typeof window === 'undefined') return;
+    const w = el.offsetWidth;
+    const anchor = wrap.getBoundingClientRect();
+    const left = align === 'right' ? anchor.right - w : anchor.left;
     const vw = document.documentElement.clientWidth || window.innerWidth;
     let dx = 0;
-    if (r.right > vw - EDGE) dx = vw - EDGE - r.right;
-    if (r.left + dx < EDGE) dx = EDGE - r.left;
+    if (left + w > vw - EDGE) dx = vw - EDGE - (left + w);
+    if (left + dx < EDGE) dx = EDGE - left;
     setShift(dx);
-  }, [open, anchored]);
+  }, [open, mounted, align, anchored]);
 
+  const motion = {
+    'data-closing': closing || undefined,
+    // Leaving: still drawn for its fade, but no longer reachable or pressable.
+    inert: closing || undefined,
+  };
   const popupProps = anchored
     ? {
+      ...motion,
       popover: 'auto' as const,
-      className: `gx-popup hx-anchored hx-anchored--menu hx-anchored--below-${align === 'left' ? 'start' : 'end'}`,
+      className: `gx-popup hx-anchored hx-anchored--menu hx-anchored--below-${align === 'left' ? 'start' : 'end'} motion-pop motion-pop--${align}`,
     }
     : {
-      className: `gx-popup gx-popup--${align}`,
-      style: shift ? { transform: `translateX(${shift}px)` } : undefined,
+      ...motion,
+      className: `gx-popup gx-popup--${align} motion-pop`,
+      style: shift ? ({ '--pop-shift': `${shift}px` } as CSSProperties) : undefined,
     };
 
   // Arrow keys (and Home / End) move between a menu's enabled items, wrapping.
@@ -114,7 +131,7 @@ export function ToolbarPopover({
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: focus leaving the popup closes it; the wrapper only observes focusout
-    <div ref={wrapRef} className="gx-pop" data-export-ignore=""
+    <div ref={wrapRef} className="gx-pop" data-export-ignore="" onKeyDown={onWrapKeyDown}
       onBlur={(e) => {
         if (open && wrapRef.current && e.relatedTarget && !wrapRef.current.contains(e.relatedTarget as Node)) setOpen(false);
       }}>
@@ -124,9 +141,9 @@ export function ToolbarPopover({
         aria-haspopup={kind} aria-expanded={open} data-active={open}>
         {busy
           ? <><Spinner size={10} />{busyLabel}</>
-          : <>{label}<span className="gx-caret" aria-hidden="true">▾</span></>}
+          : <>{label}<span className="gx-caret motion-chevron" aria-hidden="true">▾</span></>}
       </button>
-      {open && (kind === 'menu' ? (
+      {mounted && (kind === 'menu' ? (
         <div ref={popupRef} role="menu" aria-label={popupLabel} onKeyDown={onMenuKey} {...popupProps}>
           {children(close)}
         </div>

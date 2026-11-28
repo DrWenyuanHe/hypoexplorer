@@ -1,11 +1,15 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "06241b3eeb9f26ed4dea3476fd063e54be689edce860b598b198c3ed7d9c887b",
+  "fingerprint": "fd9e523e11c883aac8e7271dcb70ec0e6edf6151f7476bdd38f9ba76438ad49a",
   "outcome": "updated",
-  "explanation": "The ui-change runbook in workflows.md now says ToolbarPopover, DownloadMenu and SaveGeneListMenu close through useMenuPopover: popover=auto where popovers and anchor positioning exist, an in-place dropdown otherwise, with Escape handled and cancelled by the hook in both.",
+  "explanation": "Merges main (#110) into the toolbar popovers. From main: DESIGN.md gains section 7 Motion (tokens, primitives, rules); index.html carries the motion tokens and reduced-motion block; CONTEXT.md and the runbooks use the Try again wording; CHANGELOG.md records the Circadian withdrawal; the browser smoke follows the new labels, combobox roles, the dialog entrance and the hosted-build Circadian check. From this branch: The ui-change runbook in workflows.md now says ToolbarPopover, DownloadMenu and SaveGeneListMenu close through useMenuPopover: popover=auto where popovers and anchor positioning exist, an in-place dropdown otherwise, with Escape handled and cancelled by the hook in both.",
   "references": [
+    "CHANGELOG.md",
+    "DESIGN.md",
     "docs/agent-context/workflows.md",
+    "index.html",
+    "scripts/smoke/views.smoke.spec.ts",
     "src/common/anchoredPopover.ts"
   ]
 }

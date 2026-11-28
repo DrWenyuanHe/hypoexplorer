@@ -10,10 +10,11 @@
 // in the top layer where it can). It is not a dialog, so it traps nothing;
 // arrow keys move between items as in any menu.
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { ExportButton } from '../common/ExportButton';
 import { useMenuPopover } from '../common/anchoredPopover';
+import { usePresence } from '../common/motion';
 import { FONT_SANS } from '../styles/constants';
 
 export interface DownloadMenuItem {
@@ -62,14 +63,25 @@ export function DownloadMenu({
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const { anchored, onTriggerPointerDown, onTriggerClick } = useMenuPopover(open, setOpen, {
+  // The menu stays mounted through its exit (motion.css .motion-pop), and in
+  // the top layer while it plays.
+  const { mounted, closing } = usePresence(open);
+  const { anchored, onTriggerPointerDown, onTriggerClick, onWrapKeyDown } = useMenuPopover(open, setOpen, {
     wrap: wrapRef, trigger: triggerRef, menu: menuRef,
-  });
+  }, mounted);
 
   // Focus the first available choice, so a keyboard user lands in the menu.
   useEffect(() => {
     if (open) menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
   }, [open]);
+
+  // A choice hands focus back to the trigger (Escape does so in
+  // useMenuPopover), so a keyboard user is where they started rather than at
+  // the top of the page.
+  const closeToTrigger = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, []);
 
   const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -82,23 +94,32 @@ export function DownloadMenu({
   };
 
   const choose = (item: DownloadMenuItem) => {
-    setOpen(false);
+    closeToTrigger();
     item.onSelect();
   };
 
   return (
     // data-export-ignore (EXPORT_IGNORE_ATTR): a menu button is not part of
     // the figure, so snapshots leave it out.
-    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }} data-export-ignore="">
+    // Tabbing out of the menu closes it, as a press outside does; a menu left
+    // open behind the focus would cover what the reader moved on to.
+    // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only observes focus leaving the trigger and its menu
+    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }} data-export-ignore="" onKeyDown={onWrapKeyDown}
+      onBlur={(e) => {
+        const next = e.relatedTarget as Node | null;
+        if (open && next && !e.currentTarget.contains(next)) setOpen(false);
+      }}>
       <ExportButton buttonRef={triggerRef} onPointerDown={onTriggerPointerDown} onClick={onTriggerClick} busy={busy} busyLabel={busyLabel} spinnerSize={10}
         disabled={disabled} title={title} style={triggerStyle} aria-haspopup="menu" aria-expanded={open}>
         {children}
       </ExportButton>
-      {open && (
+      {mounted && (
         <div ref={menuRef} role="menu" aria-label={menuLabel} onKeyDown={onMenuKey}
           popover={anchored ? 'auto' : undefined}
-          className={anchored ? `hx-anchored hx-anchored--menu hx-anchored--below-${align === 'right' ? 'end' : 'start'}` : undefined}
-          style={{
+          className={anchored
+            ? `hx-anchored hx-anchored--menu hx-anchored--below-${align === 'right' ? 'end' : 'start'} motion-pop motion-pop--${align}`
+            : 'motion-pop'}
+          data-closing={closing || undefined} inert={closing || undefined} style={{
           ...(anchored ? {} : {
             position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 100, marginTop: 4,
           }),

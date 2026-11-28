@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
 import './anchoredPopover.css';
 
 /** The Popover API, Baseline since January 2025: shown popovers sit in the top layer. */
@@ -67,30 +67,38 @@ interface MenuPopover {
   /** For the trigger: toggles the menu, ignoring the press that already closed it by light dismiss. */
   onTriggerPointerDown: () => void;
   onTriggerClick: () => void;
+  /** For the wrapper around trigger and menu: Escape closes the menu. */
+  onWrapKeyDown: (e: ReactKeyboardEvent) => void;
 }
 
 /**
  * A transient menu under a toolbar button: closed by a press outside it or by
  * Escape, with focus back on the trigger when Escape closes it from inside.
  *
- * Where ANCHORED_MENUS holds, the open menu is shown as `popover="auto"`: the
+ * Where ANCHORED_MENUS holds, the menu is shown as `popover="auto"`: the
  * browser light-dismisses it and closes it when another menu opens, and the
  * stylesheet keeps it on screen. Elsewhere this listens for the outside press
  * itself. Escape is this hook's in both cases. `open` stays the caller's
- * state, so React still renders the menu only while open and the component's
- * own close paths (choosing an item) are unchanged.
+ * state and the component's own close paths (choosing an item) are unchanged.
+ *
+ * `shown` is how long the menu element is rendered: `open`, or usePresence's
+ * `mounted` for a menu that plays an exit (motion.css .motion-pop). The popover
+ * stays in the top layer through that exit, so it fades out where it stood; a
+ * light dismiss hides it at once, since the browser has already done so.
  */
 export function useMenuPopover(
   open: boolean, setOpen: (open: boolean | ((was: boolean) => boolean)) => void,
-  { wrap, trigger, menu }: MenuPopoverRefs,
+  { wrap, trigger, menu }: MenuPopoverRefs, shown: boolean = open,
 ): MenuPopover {
   const name = `--hx-anchor-${useId().replace(/[^\w-]/g, '')}`;
   const openAtPress = useRef(false);
 
+  // While the element is rendered: tether it to the trigger and follow the
+  // browser closing it.
   useLayoutEffect(() => {
     const box = menu.current;
     const button = trigger.current;
-    if (!ANCHORED_MENUS || !open || !box) return;
+    if (!ANCHORED_MENUS || !shown || !box) return;
     button?.style.setProperty('anchor-name', name);
     box.style.setProperty('position-anchor', name);
     // beforetoggle runs while focus is still where it was: only a close that
@@ -107,41 +115,57 @@ export function useMenuPopover(
     };
     box.addEventListener('beforetoggle', onBefore);
     box.addEventListener('toggle', onToggle);
-    if (!box.matches(':popover-open')) box.showPopover();
     return () => {
       box.removeEventListener('beforetoggle', onBefore);
       box.removeEventListener('toggle', onToggle);
       if (button?.style.getPropertyValue('anchor-name') === name) button.style.removeProperty('anchor-name');
       if (box.isConnected && box.matches(':popover-open')) box.hidePopover();
     };
-  }, [open, setOpen, trigger, menu, name]);
+  }, [shown, setOpen, trigger, menu, name]);
 
-  // Escape is handled here in both cases, not by the popover's own close
-  // request: cancelling it keeps it from also reaching a dialog the menu sits
-  // in, and a cancelled keydown makes no close request, so this closes the
-  // menu itself. It listens in the capture phase so it runs before React's
-  // handlers at the root, such as the study record's Escape, which leaves it.
+  // Shown whenever it is open, including reopened during an exit that a light
+  // dismiss had already hidden.
+  useLayoutEffect(() => {
+    const box = menu.current;
+    if (ANCHORED_MENUS && open && shown && box && !box.matches(':popover-open')) box.showPopover();
+  }, [open, shown, menu]);
+
+  // Escape is the hook's in both cases, not the popover's own close request.
+  // It is taken in React's bubbling on the wrapper, so a control inside the
+  // menu that uses Escape itself (a cutoff field taking back an edit) claims it
+  // first, and it is stopped there before an outer handler (the study record's
+  // Escape, which leaves the record) sees it. Cancelling it keeps it from a
+  // dialog the menu sits in; a cancelled keydown makes no close request.
+  const close = useCallback((refocus: boolean) => {
+    setOpen(false);
+    if (refocus) trigger.current?.focus();
+  }, [setOpen, trigger]);
+  const onWrapKeyDown = useCallback((e: ReactKeyboardEvent) => {
+    if (!open || e.key !== 'Escape' || e.defaultPrevented) return;
+    e.preventDefault();
+    e.stopPropagation();
+    close(!!menu.current?.contains(document.activeElement));
+  }, [open, close, menu]);
+
+  // In place, the hook also listens on the document: for a press outside, and
+  // for an Escape with focus outside the menu (the top-layer popover gets that
+  // one as a close request from the browser).
   useEffect(() => {
-    if (!open) return;
+    if (ANCHORED_MENUS || !open) return;
+    const outside = (t: EventTarget | null) => !!wrap.current && !wrap.current.contains(t as Node);
+    const onDown = (e: MouseEvent) => { if (outside(e.target)) setOpen(false); };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented || !outside(e.target)) return;
       e.preventDefault();
-      e.stopPropagation();
-      const inside = !!menu.current?.contains(document.activeElement);
-      setOpen(false);
-      if (inside) trigger.current?.focus();
-    };
-    document.addEventListener('keydown', onKey, true);
-    if (ANCHORED_MENUS) return () => document.removeEventListener('keydown', onKey, true);
-    const onDown = (e: MouseEvent) => {
-      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
+      close(!!menu.current?.contains(document.activeElement));
     };
     document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('keydown', onKey);
     };
-  }, [open, setOpen, wrap, trigger, menu]);
+  }, [open, setOpen, wrap, menu, close]);
 
   // Light dismiss closes an open menu on the trigger's own press, before its
   // click; without this the click would open it again.
@@ -152,5 +176,5 @@ export function useMenuPopover(
     setOpen(wasOpen ? false : (v) => !v);
   }, [setOpen]);
 
-  return { anchored: ANCHORED_MENUS, onTriggerPointerDown, onTriggerClick };
+  return { anchored: ANCHORED_MENUS, onTriggerPointerDown, onTriggerClick, onWrapKeyDown };
 }

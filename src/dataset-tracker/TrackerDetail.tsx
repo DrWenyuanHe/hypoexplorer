@@ -114,7 +114,9 @@ export function TrackerDetail({
               placeholder="Notes on this dataset…"
               defaultValue={entry.note || ''}
               key={r.acc}
-              onBlur={(e) => onSetNote(r.acc, e.target.value)}
+              // Saved as it is typed (useTrackerData debounces the write): Escape
+              // closes the dialog without a blur, and a blur-only save lost the note.
+              onChange={(e) => onSetNote(r.acc, e.target.value)}
             />
             {entry.updated ? (
               <div className="sub2" style={{ marginTop: 4, color: 'var(--text-muted)' }}>

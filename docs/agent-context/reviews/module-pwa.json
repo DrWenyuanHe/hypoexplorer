@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-pwa",
-  "fingerprint": "f277c6a0cad1b72d5edc1cdee812af2b154a48e00e3764caeb0397905a0a5ff8",
+  "fingerprint": "74d7edf0ec85f382ea81e8e1cae710522a3160b4966c40958a925fc589575ebc",
   "outcome": "updated",
-  "explanation": "ConfirmDialog sets margin: auto on its native modal dialog. The page-wide margin reset in index.html removed the user-agent auto margins, so the refresh and update prompts opened pinned to the top-left corner instead of centred.",
+  "explanation": "ConfirmDialog keeps main's native alertdialog and adds the shared motion-dialog entrance; UpdateModal holds the update prompt while the visitor is typing (4 s pause, 120 s cap); VersionBadge uses the shared spin glyph for its busy state.",
   "references": [
     "src/pwa/ConfirmDialog.tsx",
-    "index.html"
+    "src/pwa/UpdateModal.tsx",
+    "src/pwa/VersionBadge.tsx"
   ]
 }

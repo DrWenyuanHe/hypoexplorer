@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BUNDLE_BASE } from '../data/bundleBase';
 import {
   CLOUDFLARE_STATUS_URL,
@@ -7,6 +7,7 @@ import {
   shouldLinkStatusPage,
   type OriginDiagnosis,
 } from '../data/originHealth';
+import { HelpTip } from '../common/HelpTip';
 
 // A standing light for the DATA origin, on the landing hub.
 //
@@ -75,6 +76,25 @@ function present(diagnosis: OriginDiagnosis | null): Presentation | null {
 
 export function DataOriginStatus() {
   const [diagnosis, setDiagnosis] = useState<OriginDiagnosis | null>(null);
+  // A re-check the visitor asked for, in flight.
+  const [checking, setChecking] = useState(false);
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => { live.current = false; };
+  }, []);
+
+  // Pressing the word re-probes now rather than in up to five minutes. The
+  // 30 s memo exists to collapse a burst of failing loads into one probe; a
+  // visitor's own "check again" is exactly the case it must not answer.
+  const recheck = useCallback(() => {
+    setChecking(true);
+    diagnoseDataOrigin({ fresh: true }).then((d) => {
+      if (!live.current) return;
+      setDiagnosis(d);
+      setChecking(false);
+    });
+  }, []);
 
   useEffect(() => {
     if (!BUNDLE_BASE) return;
@@ -110,17 +130,36 @@ export function DataOriginStatus() {
   const view = present(diagnosis);
   if (view === null) return null;
 
+  // A failing light explains itself on screen, not only in a hover title a
+  // touch screen never shows: a (?) beside the word opens the explanation, and
+  // the provider's status page when the origin did not answer.
+  const explained = view.tone === 'down' || view.tone === 'warn';
+
   // role=status: a light that flips while the page is open should be announced,
   // politely, without stealing focus.
   return (
     <span className={`hub-origin ${view.tone}`} role="status" title={view.title}>
       <span className="sdot" />
-      {shouldLinkStatusPage(diagnosis) ? (
-        <a href={CLOUDFLARE_STATUS_URL} target="_blank" rel="noreferrer">
-          {view.label}
-        </a>
-      ) : (
+      {diagnosis === null ? (
         view.label
+      ) : (
+        <button type="button" className="hub-origin-check" onClick={recheck} disabled={checking}
+          aria-label={checking ? 'Checking the data server…' : `${view.label}. Check again`}>
+          {checking ? 'Checking…' : view.label}
+        </button>
+      )}
+      {explained && (
+        <span className="hub-origin-why">
+          <HelpTip label="Why the data may not load" width={300}>
+            {view.title}
+            {shouldLinkStatusPage(diagnosis) && (
+              <>
+                {' '}
+                <a href={CLOUDFLARE_STATUS_URL} target="_blank" rel="noreferrer">Provider status page</a>
+              </>
+            )}
+          </HelpTip>
+        </span>
       )}
     </span>
   );

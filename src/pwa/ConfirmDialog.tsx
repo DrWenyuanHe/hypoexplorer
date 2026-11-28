@@ -76,7 +76,8 @@ export function ConfirmDialog({ labelledBy, describedBy, onEscape, children }: C
   return (
     <dialog
       ref={dialogRef}
-      className="pwa-confirm"
+      // motion-dialog: the shared dialog entrance (src/styles/motion.css).
+      className="pwa-confirm motion-dialog"
       role="alertdialog"
       // A callback needs the close request to arrive as `cancel`; 'swallow'
       // turns close requests off where `closedby` is supported.

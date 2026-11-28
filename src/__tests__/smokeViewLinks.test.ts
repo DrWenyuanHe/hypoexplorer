@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { FOUR_TAB_STUDY, TAB_ORDER, VIEW_LINKS } from '../../scripts/smoke/viewLinks';
 import { getDataset } from '../data/datasets';
-import { EXPLORER_TABS, explorerTabAvailable } from '../explorer/explorerTabs';
+import { EXPLORER_TABS, circadianTabEnabled, explorerTabAvailable } from '../explorer/explorerTabs';
 import { type AppRoute, parseDatasetHash, parseRoute } from '../utils/appLinks';
 
 // Missing a view, or naming one the app does not have, is a type error.
@@ -26,7 +26,11 @@ describe('browser smoke links', () => {
   });
 
   it('clicks every explorer tab on a study that offers all of them', () => {
-    expect([...TAB_ORDER].sort()).toEqual(EXPLORER_TABS.map(([id]) => id).sort());
+    // The smoke runs a hosted build, which leaves the Circadian tab out while it
+    // is under development; the smoke checks that it stays out.
+    expect(circadianTabEnabled()).toBe(false);
+    const hosted = EXPLORER_TABS.map(([id]) => id).filter((id) => id !== 'circadian');
+    expect([...TAB_ORDER].sort()).toEqual(hosted.sort());
     const position = parseDatasetHash(FOUR_TAB_STUDY);
     const dataset = getDataset(position?.datasetId ?? '');
     if (!dataset || !position?.trackId) throw new Error('The four-tab study is not registered');

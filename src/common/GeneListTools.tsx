@@ -13,12 +13,13 @@
 // SaveGeneListMenu is the same save as a standalone button and menu, for a
 // list that is not a selection: the study record's passing genes.
 
-import { useCallback, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, CSSProperties, DragEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent, CSSProperties, DragEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Modal } from './Modal';
 import { Spinner } from './Spinner';
 import { ExportButton } from './ExportButton';
 import { useMenuPopover } from './anchoredPopover';
+import { usePresence } from './motion';
 import { useAliasIndex } from '../data/useAliasIndex';
 import type { NomenclatureAuthority } from '../data/nomenclature';
 import { useExportAction } from '../utils/exportAction';
@@ -63,12 +64,12 @@ interface SaveGeneListMenuProps {
 }
 
 /**
- * "Save list ▾" and its three formats. The button is disabled with nothing to
+ * "Download ▾" and its three formats. The button is disabled with nothing to
  * save rather than hidden, so the affordance is discoverable before there is a
  * selection.
  */
 export function SaveGeneListMenu({
-  rows, filenameParts, label = 'Save list', title, style,
+  rows, filenameParts, label = 'Download', title, style,
 }: SaveGeneListMenuProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -77,37 +78,64 @@ export function SaveGeneListMenu({
   const { busy, run } = useExportAction();
   const empty = rows.length === 0;
 
-  // Closed by a click anywhere outside, and by Escape: the menu is a transient
-  // popover, not a dialog, so it must not trap anything.
-  const { anchored, onTriggerPointerDown, onTriggerClick } = useMenuPopover(open, setOpen, {
+  const { mounted, closing } = usePresence(open);
+  const closeAndReturn = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, []);
+
+  // Closed by a click anywhere outside, and by Escape (taken first, so it
+  // closes only this menu, not a record or dialog the menu sits in, and hands
+  // focus back to the trigger): the menu is a transient popover, not a
+  // dialog, so it must not trap anything.
+  const { anchored, onTriggerPointerDown, onTriggerClick, onWrapKeyDown } = useMenuPopover(open, setOpen, {
     wrap: wrapRef, trigger: triggerRef, menu: menuRef,
-  });
+  }, mounted);
+
+  // Like every other menu (ToolbarPopover), focus enters the first item and
+  // the arrows move.
+  useEffect(() => {
+    if (open) menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [open]);
+
+  const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    const items = [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    if (!items.length) return;
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const next = e.key === 'Home' ? 0
+      : e.key === 'End' ? items.length - 1
+        : e.key === 'ArrowDown' ? (at + 1) % items.length : (at - 1 + items.length) % items.length;
+    items[next].focus();
+  };
 
   const choose = (format: GeneListSaveFormat) => {
-    setOpen(false);
+    closeAndReturn();
     run(() => saveGeneList(filenameParts, rows, format));
   };
 
   return (
-    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only takes the Escape that closes its menu
+    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }} onKeyDown={onWrapKeyDown}>
       <ExportButton
         buttonRef={triggerRef}
         onPointerDown={onTriggerPointerDown}
         onClick={onTriggerClick}
-        busy={busy} busyLabel="Saving…" spinnerSize={10}
+        busy={busy} busyLabel="Preparing…" spinnerSize={10}
         disabled={empty}
         title={title ?? (empty ? 'Nothing to save yet' : `Download these ${rows.length} genes as a file`)}
         style={{ ...TOOL_BTN, ...style, opacity: empty ? 0.55 : 1, cursor: empty ? 'not-allowed' : 'pointer' }}
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <DownloadIcon />{label} ▾
+        <DownloadIcon />{label}<span className="motion-chevron" aria-hidden="true">▾</span>
       </ExportButton>
-      {open && (
-        <div ref={menuRef} role="menu" aria-label="Save list as"
+      {mounted && (
+        <div ref={menuRef} role="menu" aria-label="Download as" onKeyDown={onMenuKey}
           popover={anchored ? 'auto' : undefined}
-          className={anchored ? 'hx-anchored hx-anchored--menu hx-anchored--below-start' : undefined}
-          style={{
+          className={anchored ? 'hx-anchored hx-anchored--menu hx-anchored--below-start motion-pop motion-pop--left' : 'motion-pop'}
+          data-closing={closing || undefined} inert={closing || undefined} style={{ transformOrigin: 'top left',
           ...(anchored ? {} : { position: 'absolute', top: '100%', left: 0, zIndex: 100, marginTop: 4 }),
           minWidth: 220,
           background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 4,
@@ -132,6 +160,9 @@ export function SaveGeneListMenu({
 }
 
 // ── Load ────────────────────────────────────────────────────────────────────
+
+/** The paste box's text between openings of the dialog (one per page). */
+let pastedDraft = '';
 
 interface LoadGeneListDialogProps {
   /** Close the dialog, whether or not anything was added. */
@@ -170,11 +201,17 @@ export function LoadGeneListDialog({
   onClose, selectedGenes, onAddGenes, onReplaceGenes, geneNames, nomenclatureAuthority,
   scopeLabel = 'this dataset',
 }: LoadGeneListDialogProps) {
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  // A restored paste draft is read at once, as typing it would be, so its
+  // report and Add button are there on reopen without another keystroke.
+  const [loaded, setLoaded] = useState<Loaded | null>(() => (pastedDraft.trim()
+    ? { parsed: parseGeneListText(pastedDraft), source: 'pasted text' }
+    : null));
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [pasted, setPasted] = useState('');
+  // The paste box keeps its draft if the dialog is dismissed before the list
+  // is used (Escape, a stray backdrop click); Add or Replace clears it.
+  const [pasted, setPastedState] = useState(() => pastedDraft);
   const fileRef = useRef<HTMLInputElement>(null);
   const aliasIndex = useAliasIndex();
 
@@ -222,16 +259,21 @@ export function LoadGeneListDialog({
     if (file) void readFile(file);
   };
 
-  const readPasted = () => {
+  // Pasted text is read as it arrives: there is nothing to confirm, and the
+  // report below answers at once (parseGeneListText is synchronous).
+  const setPasted = (text: string) => {
+    setPastedState(text);
+    pastedDraft = text;
     setError(null);
-    const parsed = parseGeneListText(pasted);
-    setLoaded({ parsed, source: 'pasted text' });
+    if (text.trim()) setLoaded({ parsed: parseGeneListText(text), source: 'pasted text' });
+    else setLoaded((cur) => (cur?.source === 'pasted text' ? null : cur));
   };
 
   const apply = (mode: 'add' | 'replace') => {
     if (!resolution?.found.length) return;
     if (mode === 'replace' && onReplaceGenes) onReplaceGenes(resolution.found);
     else onAddGenes(resolution.found);
+    pastedDraft = '';
     close();
   };
 
@@ -288,16 +330,6 @@ export function LoadGeneListDialog({
               fontFamily: FONT_MONO, fontSize: 12, border: '1px solid var(--border-dark)', borderRadius: 4,
               color: 'var(--text-primary)', background: 'var(--bg-panel)',
             }} />
-          <div>
-            <button type="button" onClick={readPasted} disabled={!pasted.trim()}
-              style={{
-                fontSize: 12, padding: '4px 12px', border: '1px solid var(--border-dark)', borderRadius: 4,
-                background: 'var(--bg-panel)', color: 'var(--text-primary)', cursor: pasted.trim() ? 'pointer' : 'not-allowed',
-                fontFamily: FONT_SANS, fontWeight: 600, opacity: pasted.trim() ? 1 : 0.55,
-              }}>
-              Read pasted list
-            </button>
-          </div>
         </div>
 
         {reading && <Spinner size={12} label="Reading the file…" />}
@@ -359,15 +391,17 @@ export function LoadGeneListDialog({
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
-                  <button type="button" onClick={() => apply('add')} disabled={n === 0}
+                  <button type="button" onClick={() => apply('add')} disabled={n === 0 || newCount <= 0}
                     style={{
                       fontSize: 12.5, padding: '6px 14px', border: 'none', borderRadius: 5,
-                      background: n === 0 ? 'var(--border-dark)' : 'var(--color-selected)', color: '#fff',
-                      cursor: n === 0 ? 'not-allowed' : 'pointer', fontFamily: FONT_SANS, fontWeight: 700,
+                      background: n === 0 || newCount <= 0 ? 'var(--border-dark)' : 'var(--color-selected)', color: '#fff',
+                      cursor: n === 0 || newCount <= 0 ? 'not-allowed' : 'pointer', fontFamily: FONT_SANS, fontWeight: 700,
                     }}>
-                    {selectedGenes.length > 0 && newCount !== n
-                      ? `Add ${plural(Math.max(newCount, 0), 'new gene')} to the selection`
-                      : `Add ${plural(n, 'gene')} to the selection`}
+                    {n > 0 && newCount <= 0
+                      ? (n === 1 ? 'This gene is already selected' : `All ${n.toLocaleString()} genes are already selected`)
+                      : selectedGenes.length > 0 && newCount !== n
+                        ? `Add ${plural(newCount, 'new gene')} to the selection`
+                        : `Add ${plural(n, 'gene')} to the selection`}
                   </button>
                   {onReplaceGenes && selectedGenes.length > 0 && n > 0 && (
                     <button type="button" onClick={() => apply('replace')}

@@ -49,6 +49,9 @@ export interface CompareSetColumnState {
   trackUrl: string | null;
   /** Track bundle + sibling, from the build-time size map; null when unknown. */
   expectedBytes: number | null;
+  /** Loads this column again (a failed read). Null when there is nothing to retry:
+   *  the dataset id is not in this build's registry. */
+  retry: (() => void) | null;
 }
 
 const COMPARE_SET_POLICY: TrackColumnPolicy = { pathways: 'include', trackList: 'verify' };
@@ -66,7 +69,7 @@ function unavailableState(item: CompareSetItem): CompareSetColumnState {
   return {
     item, key: compareSetKey(item), dataset: null, meta: null, contrast: null,
     status: 'failed', error: 'Dataset unavailable in this version',
-    raw: null, popData: null, pathwaysSettled: true, trackUrl: null, expectedBytes: null,
+    raw: null, popData: null, pathwaysSettled: true, trackUrl: null, expectedBytes: null, retry: null,
   };
 }
 
@@ -85,6 +88,7 @@ function columnState(item: CompareSetItem, column: TrackColumn): CompareSetColum
     pathwaysSettled: column.pathwaysSettled,
     trackUrl: resolveTrackUrl(ds, item.trackId),
     expectedBytes: expectedBytesFor(ds, item.trackId),
+    retry: column.retry,
   };
 }
 

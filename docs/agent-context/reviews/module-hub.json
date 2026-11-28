@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-hub",
-  "fingerprint": "bd5c1cf9e4f15c8473871f78d2aba93c9823347e7163beef83234c24dd42acd7",
+  "fingerprint": "fd353698403f40743b0239a49e1741a4c577496a9be9bcfbf326bbccdde6f41e",
   "outcome": "updated",
-  "explanation": "The hub's Expression survey card now describes the page as it is after the merge: comparing genes across populations, isolated neurons and bulk tissue, and browsing the population catalog. A single gene's survey lives on its gene page.",
+  "explanation": "The data-origin light re-probes when pressed (fresh) and explains a failure with a help tip; the home page Changelog opens in a Modal over the hub instead of entering a study; the methods link names the static public guide.",
   "references": [
+    "src/hub/DataOriginStatus.tsx",
     "src/hub/LandingHub.tsx",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "src/App.tsx"
   ]
 }

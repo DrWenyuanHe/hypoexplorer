@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './tracker.css';
 import { useTrackerData } from './useTrackerData';
 import { DEFAULT_TRACKER_FILTERS, STATUS_KEYS, filterAndSort, statusOf as statusOfReviews } from './trackerLogic';
 import type { TrackerFilterState, TrackerSort } from './trackerLogic';
 import { TrackerSummary } from './TrackerSummary';
-import { TrackerActiveFilters, TrackerFilters } from './TrackerFilters';
+import { NEUTRAL_TRACKER_FILTERS, TrackerActiveFilters, TrackerFilters } from './TrackerFilters';
 import { TrackerTable } from './TrackerTable';
 import { TrackerBoard } from './TrackerBoard';
 import { TrackerDetail } from './TrackerDetail';
 import { AuthorValidationBadge } from '../common/AuthorValidation';
 import { requireAuthorValidation } from '../data/authorValidation';
+import { useUndo } from '../common/UndoNotice';
 import '../common/siteChrome.css';
 import { BrandLink } from '../common/BrandLink';
 
@@ -19,16 +20,77 @@ interface DatasetTrackerViewProps {
   initialSelectedAcc?: string | null;
 }
 
+// ── Remembered for the tab ───────────────────────────────────────────────────
+// Opening a candidate in the explorer unmounts the tracker; coming back finds
+// the filters, sort and layout as they were left. The open candidate is not
+// kept: the URL names it.
+
+const TRACKER_STATE_KEY = 'hx-tracker-state';
+
+interface SavedTrackerState { f: TrackerFilterState; sort: TrackerSort; view: string }
+
+function readTrackerState(): Partial<SavedTrackerState> {
+  try {
+    const raw = window.sessionStorage.getItem(TRACKER_STATE_KEY);
+    if (!raw) return {};
+    const saved = JSON.parse(raw) as Record<string, unknown> | null;
+    if (!saved || typeof saved !== 'object') return {};
+    const out: Partial<SavedTrackerState> = {};
+    const f = saved.f as Record<string, unknown> | undefined;
+    if (f && typeof f === 'object') {
+      const next: TrackerFilterState = { ...DEFAULT_TRACKER_FILTERS };
+      for (const key of Object.keys(DEFAULT_TRACKER_FILTERS) as Array<keyof TrackerFilterState>) {
+        if (typeof f[key] === 'string') next[key] = f[key] as string;
+      }
+      out.f = next;
+    }
+    const sort = saved.sort as Record<string, unknown> | undefined;
+    if (sort && typeof sort.key === 'string' && (sort.dir === 1 || sort.dir === -1)) out.sort = { key: sort.key, dir: sort.dir };
+    if (saved.view === 'table' || saved.view === 'board') out.view = saved.view;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeTrackerState(state: SavedTrackerState): void {
+  try {
+    window.sessionStorage.setItem(TRACKER_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage full or blocked: the tracker still works, it just forgets.
+  }
+}
+
 // Full-screen, cross-dataset Dataset Tracker view (a sibling of the explorer and
 // the gene report). Read-only on the published site; review state is editable only
 // under the dev server (canEdit).
 export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAcc = null }: DatasetTrackerViewProps) {
-  const { catalog, reviews, loading, error, save, canEdit, setStatus, setNote } = useTrackerData();
-  const [f, setF] = useState<TrackerFilterState>(DEFAULT_TRACKER_FILTERS);
-  const [sort, setSort] = useState<TrackerSort>({ key: 'feas', dir: 1 });
-  const [view, setView] = useState<string>('table');
+  const { catalog, reviews, loading, error, save, canEdit, setStatus, setNote, retry } = useTrackerData();
+  const [saved] = useState(readTrackerState);
+  const [f, setF] = useState<TrackerFilterState>(saved.f ?? DEFAULT_TRACKER_FILTERS);
+  const [sort, setSort] = useState<TrackerSort>(saved.sort ?? { key: 'feas', dir: 1 });
+  const [view, setView] = useState<string>(saved.view ?? 'table');
   const [selectedAcc, setSelectedAcc] = useState<string | null>(initialSelectedAcc);
   const [explorerRefOpen, setExplorerRefOpen] = useState(false);
+  useEffect(() => { writeTrackerState({ f, sort, view }); }, [f, sort, view]);
+
+  // "Clear filters" acts at once and offers Undo; the next filter change
+  // withdraws the offer, since its snapshot would then overwrite that change.
+  const undo = useUndo();
+  const { offer: offerUndo, dismiss: dismissUndo, active: undoActive } = undo;
+  const clearedTo = useRef<TrackerFilterState | null>(null);
+  const clearFilters = useCallback(() => {
+    const before = f;
+    clearedTo.current = NEUTRAL_TRACKER_FILTERS;
+    setF(NEUTRAL_TRACKER_FILTERS);
+    offerUndo('Filters cleared', () => setF(before));
+  }, [f, offerUndo]);
+  useEffect(() => {
+    if (undoActive && clearedTo.current && f !== clearedTo.current) {
+      clearedTo.current = null;
+      dismissUndo();
+    }
+  }, [f, undoActive, dismissUndo]);
 
   useEffect(() => {
     setSelectedAcc(initialSelectedAcc);
@@ -72,22 +134,26 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
       <header className="site-header">
         <div className="tk-top site-header-row">
           <BrandLink onHome={onHome} />
-          <div className="tk-crumb">
+          <nav className="tk-crumb" aria-label="Breadcrumb">
+            <button type="button" className="tk-crumb-home" onClick={onHome}>Home</button>
             <span>/</span>
             <b>Dataset tracker</b>
             <span>/</span>
             <span>{catalog ? `${catalog.count} candidates` : '…'}</span>
-          </div>
-          <span className={`tk-mode ${canEdit ? 'edit' : 'ro'}`}>
-            {canEdit ? 'dev · editable' : 'read-only'}
-          </span>
+          </nav>
+          {/* Only the dev server's editable mode is worth a badge: on the
+              published site every page is read-only, so saying so tells nothing. */}
+          {canEdit && <span className="tk-mode edit">dev · editable</span>}
         </div>
       </header>
 
       <div className="tk-body">
         <div className="tk-wrap">
           {error ? (
-            <div className="loading">The dataset catalog could not be loaded. Reload the page to try again. {error}</div>
+            <div className="loading" role="alert">
+              Could not load the dataset catalog. {error}{' '}
+              <button type="button" className="btn" onClick={retry}>Try again</button>
+            </div>
           ) : loading ? (
             <div className="loading">Loading dataset catalog…</div>
           ) : (
@@ -108,7 +174,7 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
               </p>
 
               {explorerRefOpen && (
-                <div className="explorer-ref">
+                <div className="explorer-ref motion-reveal">
                   <div className="erhead">
                     Datasets in HypoExplorer
                   </div>
@@ -172,7 +238,8 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
                 </button>
               )}
 
-              <TrackerActiveFilters f={f} setF={setF} tags={tags} shown={filtered.length} total={rows.length} />
+              <TrackerActiveFilters f={f} setF={setF} tags={tags} shown={filtered.length} total={rows.length}
+                onClearFilters={clearFilters} undoNotice={undo.notice} />
 
               {view === 'table' ? (
                 <TrackerTable
@@ -184,6 +251,7 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
                   onSelect={setSelectedAcc}
                   canEdit={canEdit}
                   onSetStatus={setStatus}
+                  onClearFilters={clearFilters}
                 />
               ) : (
                 <TrackerBoard
