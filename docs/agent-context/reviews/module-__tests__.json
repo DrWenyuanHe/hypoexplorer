@@ -1,14 +1,11 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "e253c4e2f23230be0ab065d2028d6488c9abcbd0bfa0e4b0d823add05d7fc19b",
+  "fingerprint": "d9659f3c2ffc04d680dbf17a23bc85fa3394f29995c5af2d5b47677cfea0d994",
   "outcome": "updated",
-  "explanation": "modal.test.tsx now pins the native dialog: showModal with no role or aria-modal, closedby any, focus on open, onClose from the x button, a cancelled Escape request, an uncancellable close and the backdrop fallback (press and release outside, not a drag from inside, not an inner dialog's backdrop), focus return and an untouched body overflow. portalHost.test.tsx replaces focusTrapPortal and focusTrap tests; setup.ts shims showModal, close and the Escape close request for jsdom; dialog tests in confirmDialog, pwaUpdate, cellSelector, geneModal, smoke, datasetInfo and responsiveSidebar follow the new markup.",
+  "explanation": "anchoredPopover.test.tsx stubs the Popover API and CSS.supports to pin useAnchoredPopover's supported path: the panel is shown as a popover, the trigger gets a per-instance anchor-name matched by position-anchor, closing hides it and clears the name, and without support (jsdom, Firefox) it leaves both untouched for the JavaScript placement.",
   "references": [
-    "src/__tests__/modal.test.tsx",
-    "src/__tests__/portalHost.test.tsx",
-    "src/__tests__/setup.ts",
-    "src/__tests__/confirmDialog.test.tsx",
-    "src/__tests__/geneModal.test.tsx"
+    "src/__tests__/anchoredPopover.test.tsx",
+    "src/common/anchoredPopover.ts"
   ]
 }

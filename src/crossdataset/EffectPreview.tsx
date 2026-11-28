@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { portalHost } from '../common/portalHost';
+import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
 
 interface EffectPreviewProps {
   label: string;
@@ -29,9 +30,11 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
   const hideSoon = () => { cancelTimer(); timer.current = setTimeout(() => setOpen(false), 160); };
 
   useEffect(() => cancelTimer, [cancelTimer]);
+  useAnchoredPopover(open, trigger, panel);
   useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
+      if (SUPPORTS_ANCHOR) return;
       const rect = trigger.current?.getBoundingClientRect();
       if (!rect) return;
       const panelWidth = panel.current?.offsetWidth || width;
@@ -76,7 +79,10 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
     </button>
     {open && createPortal(
       <section ref={panel} id={id} aria-label={previewLabel}
-        className="report-effect-preview" style={{ ...position, width: `min(${width}px, calc(100vw - 16px))` }}
+        className="report-effect-preview hx-anchored hx-anchored--below-end" popover="manual"
+        style={SUPPORTS_ANCHOR
+          ? { width: `min(${width}px, calc(100vw - 16px))` }
+          : { ...position, width: `min(${width}px, calc(100vw - 16px))` }}
         onMouseEnter={cancelTimer} onMouseLeave={hideSoon}
         onFocus={cancelTimer} onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== trigger.current) hideSoon();

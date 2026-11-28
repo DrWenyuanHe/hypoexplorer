@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-library",
-  "fingerprint": "59c69aacf6721030057f8914edc5f6197856288bc5135bc16e8641f076a9571b",
+  "fingerprint": "1ef829e19c0e5dcc374c596032df65f897af8981a5c6871f752fef95037494ed",
   "outcome": "updated",
-  "explanation": "ResultBars' card detail panel portals through portalHost, so inside a native modal dialog it renders in the dialog instead of under the top layer; its Escape handling already cancelled the keydown.",
+  "explanation": "LibraryPopover and the ResultBars detail panel open through useAnchoredPopover as top-layer popovers anchored below-start of their chip or bar; LibraryPopover's anchored max-height is the room below the chip with a 160px floor, and both keep their fixed top/left placement where anchor positioning is unsupported.",
   "references": [
+    "src/library/LibraryPopover.tsx",
     "src/library/ResultBars.tsx",
-    "src/common/portalHost.ts"
+    "src/common/anchoredPopover.ts"
   ]
 }
