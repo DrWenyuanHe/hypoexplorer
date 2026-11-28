@@ -1,0 +1,38 @@
+{
+  "note": "Pass records withheld from the data-2026-11-27 parts because they reproduce author table rows, transcribed cells, sample-sheet entries or larger derived tables (data repository README: no copied publication text or previews of supplementary tables). Found by the 2026-11-28 Codex review and the numeric-overlap report of check_copied_text.py, then confirmed by hand (a second Codex review on 2026-11-28 added three). `kept` lists records reviewed and shipped, with the reason. build_release_parts.mts lists each in sources.json by SHA-256 and never ships it. A single cited author value inside an observation stays, as in the 2026-11-21 records.",
+  "files": [
+    { "path": "data/author-validation/continued-sources/E-MTAB-6929/turbo-2026-11-15-notloc1/metrics.json", "reason": "all six rows of the paper's Table 1 (gene, log fold change, P, FDR)" },
+    { "path": "data/author-validation/continued-sources/E-MTAB-6929/turbo-2026-11-15-notloc1/README.md", "reason": "names the six Table 1 genes with an author effect" },
+    { "path": "data/author-validation/continued-sources/GSE128537/codex-2026-11-24/SEARCH_LOG.md", "reason": "the three selected Supplementary Data 2 rows with author fold change and raw P" },
+    { "path": "data/author-validation/continued-sources/GSE128537/codex-2026-11-24/make_proposal.py", "reason": "hard-codes the three author gene/direction pairs" },
+    { "path": "data/author-validation/continued-sources/GSE128537/codex-2026-11-24/compare.py", "reason": "transcribed Supplementary Table 3 cells (two Ensembl ID, gene and coefficient triples)" },
+    { "path": "data/author-validation/continued-sources/GSE128537/turbo-2026-11-16-wave2/README.md", "reason": "the three selected Supplementary Data 2 genes with author effects" },
+    { "path": "data/author-validation/continued-sources/GSE162744/turbo-2026-11-16-wave2/outputs/s1_terms.json", "reason": "all nine Table S1 GO terms with author adjusted P" },
+    { "path": "data/author-validation/continued-sources/GSE162744/turbo-2026-11-16-wave2/outputs/metrics.json", "reason": "copies the supplementary table caption" },
+    { "path": "data/author-validation/continued-sources/GSE314970/codex-2026-11-24/metrics.json", "reason": "Table S1 sample-sheet row (RNA and animal IDs, inclusion flag, exclusion text)" },
+    { "path": "data/author-validation/continued-sources/GSE314970/codex-2026-11-24/SEARCH_LOG.md", "reason": "the same Table S1 sample-sheet row" },
+    { "path": "data/author-validation/continued-sources/GSE314970/codex-2026-11-24/propose.py", "reason": "the same Table S1 sample-sheet row" },
+    { "path": "data/author-validation/continued-sources/GSE314970/turbo-2026-11-16-wave2/README.md", "reason": "the same Table S1 sample-sheet row" },
+    { "path": "data/author-validation/continued-sources/GSE314970/turbo-2026-11-16-wave2/SOURCES.tsv", "reason": "a receipt note reproducing the same Table S1 sample-sheet row" },
+    { "path": "data/author-validation/continued-sources/GSE229440/turbo-2026-11-15-partial3/text_named_directions.py", "reason": "literal lists of all 16 gene/direction pairs transcribed from the Results" },
+    { "path": "data/author-validation/continued-sources/GSE252364/turbo-2026-11-15-notloc1/README.md", "reason": "worked examples with author effects, SE and q-values for named genes" },
+    { "path": "data/author-validation/continued-sources/GSE135639/turbo-2026-11-15-partial2/README.md", "reason": "author category and both diet-specific FDR cells for one gene" },
+    { "path": "data/author-validation/continued-sources/GSE330152/turbo-2026-11-15-notloc3/README.md", "reason": "author effect for a named gene from the withheld extract" },
+    { "path": "data/author-validation/continued-sources/GSE285906/turbo-2026-11-15-partial2/README.md", "reason": "published fold change and FDR for a named gene" },
+    { "path": "data/author-validation/continued-sources/GSE236077/turbo-2026-11-15-notloc1/README.md", "reason": "row 2 of the withheld deg_summary.csv and an author code excerpt" },
+    { "path": "data/author-validation/continued-sources/GSE242354/turbo-2026-11-15-notloc2/analysis/metrics.json", "reason": "copies the deposited table's covariates and removed_samples cells" },
+    { "path": "data/author-validation/continued-sources/GSE232510/turbo-2026-11-16-wave2/outputs/library-identity.json", "reason": "10-by-14 library comparison matrix" },
+    { "path": "data/author-validation/continued-sources/GSE232510/turbo-2026-11-16-wave2/outputs/comparison.summary.json", "reason": "16 author Ensembl ID/symbol pairs from the source rows" },
+    { "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/eligibility-audit.json", "reason": "per-mouse nucleus counts for four populations" },
+    { "path": "data/author-validation/continued-sources/GSE141144/turbo-2026-11-15-partial3/README.md", "reason": "an author ortholog pairing with quoted legend and Methods wording" },
+    { "path": "data/author-validation/continued-sources/GSE242354/turbo-2026-11-15-notloc2/README.md", "reason": "the deposited table's covariate cell and a removed sample, as in the withheld metrics.json" },
+    { "path": "data/author-validation/continued-sources/GSE232510/turbo-2026-11-16-wave2/README.md", "reason": "restates the withheld library-identity matrix with every Table S1 column label" },
+    { "path": "data/author-validation/continued-sources/GSE314970/codex-2026-11-24/identifier-summary.json", "reason": "complete rows of the withheld identifier crosswalk" }
+  ],
+  "kept": [
+    { "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/README.md", "reason": "our own concordance correlations per population; the matches pair mouse IDs (Arc15, Arc28) with unrelated decimals in rows of the per-nucleus GEO metadata. Its four mouse nucleus counts are counted by us from that metadata and cited in an observation" },
+    { "path": "data/author-validation/continued-sources/GSE282067/turbo-2026-11-16-wave2/outputs/scope-summary.json", "reason": "eight GSM accessions with their GEO sample titles: public GEO metadata, as in the released geo_replication sample sheets" },
+    { "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/proposed-additional-specs.json", "reason": "the same project-computed correlations and mouse IDs" },
+    { "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/selected-comparison-metrics.json", "reason": "project-computed comparison metrics; population names pair with unrelated decimals in the supplementary DE workbook" }
+  ]
+}

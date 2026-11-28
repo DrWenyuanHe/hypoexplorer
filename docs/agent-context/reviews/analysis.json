@@ -1,19 +1,17 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "77f727fbbf88360a57280bf2ae9f6a0ce2082d433e108395ef21f1c76c093083",
+  "fingerprint": "dc68383ebc284fd63172d81fb9e165a96df45750f69591ff1f4c635c2e3d3758",
   "outcome": "updated",
-  "explanation": "Merges main (#100, #101) into the record regeneration. From main: Merges main (#101) into the HypoMap study-card branch. From main: data/expression/visium/README.md documents the HYPOMAP human Visium reference (pinned RDS, four donor x region tables, derivation, sparse-region and compartment rules, the R 4.6.0 re-extraction and CC BY 4.0 attribution). From this branch: the HypoMap runbook lists which study-card columns the By dataset view shows and the two its CSV adds; the study card, exporter and export format are unchanged. From this branch: Regenerates the author-validation records, direct comparisons (59 to 82), mechanical audit, internal QC ledger (84/60/0/18, unchanged) and quality assessments from the retained audit cache after the 2026-11-16 to 2026-11-24 ledger merges, including the 2026-11-24 not-comparable review. The README now says the records are regenerated and later ledger edits need the same rebuild. The codex-2026-11-24 README records the reconstruction of the GSE128537 and GSE314970 evidence folders from transcripts and the repin of GSE314970 to its inner tables zip. manual-review.json sets comparisonLevel direct for four reviewed author-result comparisons.",
+  "explanation": "Adds data/author-validation/release-2026-11-27: the packer and checks behind the data-2026-11-27 hypoexplorer-data release, which carries the passes' own records from the 2026-11-15/16 turbo passes (275 files) and the two rebuilt 2026-11-24 evidence folders (22 files). build_release_parts.mts reads SOURCES.tsv by column name, withholds third-party files, derived tables and the records listed in author-tables.json (27, author table rows, transcribed cells or a sample-sheet row) and copied-text.json (2), stops on a changed pinned path or a missing review list, imports 82 hash receipts for files that were not retained, notes archive members, and writes the merged release metadata with signing parameters stripped from every URL, including four inherited 2026-11-21 entries. check_copied_text.py compares every candidate with the accession's third-party files (worksheet cells and nested archives included) for 40-word copied runs and shared author table values, and its --part mode rescans built parts. The turbo-2026-11-15 and codex-2026-11-24 READMEs now say their evidence is in that release, except the withheld records. Three read-only Codex reviews; the last was go with three metadata changes, all made.",
   "references": [
-    "data/author-validation/README.md",
-    "data/author-validation/additional-comparison-specs.json",
-    "data/author-validation/codex-2026-11-24/README.md",
-    "data/author-validation/manual-review.json",
-    "data/expression/visium/README.md",
-    "data/hypomap/README.md",
-    "scripts/build_author_validation.mts",
-    "scripts/build_internal_qc_r460.mts",
-    "scripts/extract_visium_reference.R",
-    "src/search/hypomap/atlas.ts"
+    "data/author-validation/release-2026-11-27/README.md",
+    "data/author-validation/release-2026-11-27/build_release_parts.mts",
+    "data/author-validation/release-2026-11-27/check_copied_text.py",
+    "data/author-validation/release-2026-11-27/author-tables.json",
+    "data/author-validation/release-2026-11-27/third-party.json",
+    "data/author-validation/release-2026-11-27/copied-text.json",
+    "data/author-validation/turbo-2026-11-15/README.md",
+    "data/author-validation/codex-2026-11-24/README.md"
   ]
 }
