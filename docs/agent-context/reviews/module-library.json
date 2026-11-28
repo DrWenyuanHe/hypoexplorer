@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-library",
-  "fingerprint": "1ef829e19c0e5dcc374c596032df65f897af8981a5c6871f752fef95037494ed",
+  "fingerprint": "c83b3844eb6b1635babd47e288d96cbdb0145dafd33c2f632df70a15b038b22c",
   "outcome": "updated",
-  "explanation": "LibraryPopover and the ResultBars detail panel open through useAnchoredPopover as top-layer popovers anchored below-start of their chip or bar; LibraryPopover's anchored max-height is the room below the chip with a 160px floor, and both keep their fixed top/left placement where anchor positioning is unsupported.",
+  "explanation": "Library search, facets, sort and layout persist for the browser tab in sessionStorage, each field validated (own keys only); Clear filters acts with Undo; result panels close when their bar scrolls away and keep main's anchored popover; the study volcano saves its gene list through the shared menu.",
   "references": [
-    "src/library/LibraryPopover.tsx",
+    "src/library/DatasetLibrary.tsx",
     "src/library/ResultBars.tsx",
-    "src/common/anchoredPopover.ts"
+    "src/library/LibraryToolbar.tsx"
   ]
 }

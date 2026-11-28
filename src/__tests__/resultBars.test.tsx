@@ -146,7 +146,7 @@ describe('ResultBars', () => {
     renderBars(discoveries());
     fireEvent.mouseEnter(screen.getByRole('button', { name: /genes at FDR/ }));
     const panel = await screen.findByRole('tooltip', { name: 'Differential expression detail' });
-    await waitFor(() => expect(within(panel).getByText('plot unavailable')).toBeTruthy());
+    await waitFor(() => expect(within(panel).getByText('Preview plot unavailable')).toBeTruthy());
     expect(within(panel).getByText(/of 15,242 genes at FDR 0.05/)).toBeTruthy();
   });
 });

@@ -64,6 +64,7 @@ export function TrackerBoard({ rows, statusOf, onSelect, canEdit, onSetStatus }:
                             type="button"
                             onClick={() => onSetStatus(r.acc, STATUS_KEYS[idx - 1])}
                             title={`← ${STATUSES[idx - 1].label}`}
+                            aria-label={`Move ${r.acc} back to ${STATUSES[idx - 1].label}`}
                           >
                             ←
                           </button>
@@ -73,18 +74,24 @@ export function TrackerBoard({ rows, statusOf, onSelect, canEdit, onSetStatus }:
                             type="button"
                             onClick={() => onSetStatus(r.acc, STATUS_KEYS[idx + 1])}
                             title={`${STATUSES[idx + 1].label} →`}
+                            aria-label={`Move ${r.acc} on to ${STATUSES[idx + 1].label}`}
                           >
                             →
                           </button>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => onSetStatus(r.acc, 'rejected')}
-                          title="Reject"
-                          style={{ color: 'var(--t-rejected)' }}
-                        >
-                          ✗
-                        </button>
+                        {/* Already rejected: no Reject. Set apart from the moves, so
+                            a press meant for → does not land on it. */}
+                        {STATUS_KEYS[idx] !== 'rejected' && (
+                          <button
+                            type="button"
+                            onClick={() => onSetStatus(r.acc, 'rejected')}
+                            title="Reject"
+                            aria-label={`Reject ${r.acc}`}
+                            style={{ color: 'var(--t-rejected)', marginLeft: 'auto' }}
+                          >
+                            ✗
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, waitFor } from '@testing-library/react';
+import { render, screen, cleanup, waitFor, fireEvent } from '@testing-library/react';
 import type { OriginDiagnosis } from '../data/originHealth';
 
 // The light reads two modules that are BUILD-time facts in production: the
@@ -9,6 +9,8 @@ import type { OriginDiagnosis } from '../data/originHealth';
 // the copy and the status-page rule are part of what is under test.
 const DATA_ORIGIN = 'https://data.example.org';
 
+let diagnose: ReturnType<typeof vi.fn>;
+
 async function renderLight(diagnosis: OriginDiagnosis, base: string = DATA_ORIGIN) {
   vi.resetModules();
   vi.doMock('../data/bundleBase', () => ({
@@ -17,7 +19,8 @@ async function renderLight(diagnosis: OriginDiagnosis, base: string = DATA_ORIGI
   }));
   vi.doMock('../data/originHealth', async () => {
     const actual = await vi.importActual<typeof import('../data/originHealth')>('../data/originHealth');
-    return { ...actual, diagnoseDataOrigin: vi.fn().mockResolvedValue(diagnosis) };
+    diagnose = vi.fn().mockResolvedValue(diagnosis);
+    return { ...actual, diagnoseDataOrigin: diagnose };
   });
   const { DataOriginStatus } = await import('../hub/DataOriginStatus');
   return render(<DataOriginStatus />);
@@ -43,17 +46,33 @@ describe('DataOriginStatus', () => {
     expect(light.closest('.hub-origin')?.getAttribute('title')).toContain(DATA_ORIGIN);
   });
 
-  it('goes red when nothing answers, and offers the CDN status page', async () => {
+  it('goes red when nothing answers, explains why on screen and offers the CDN status page', async () => {
     await renderLight({ status: 'origin-unreachable', origin: DATA_ORIGIN });
-    const link = await screen.findByRole('link', { name: 'Data unreachable' });
-    expect(link.getAttribute('href')).toBe('https://www.cloudflarestatus.com/');
-    expect(link.closest('.hub-origin')?.className).toContain('down');
+    const word = await screen.findByText('Data unreachable');
+    expect(word.closest('.hub-origin')?.className).toContain('down');
 
     // It must not assert an outage it cannot prove from one browser: the probe
     // fails identically when the visitor's own network blocks the subdomain.
-    const title = link.closest('.hub-origin')?.getAttribute('title') ?? '';
+    const title = word.closest('.hub-origin')?.getAttribute('title') ?? '';
     expect(title).toMatch(/cannot reach/i);
     expect(title).toMatch(/network may be blocking the address/i);
+
+    // The same explanation is one press away on a touch screen, which never
+    // shows a hover title, with the status page beside it.
+    fireEvent.click(screen.getByRole('button', { name: 'Why the data may not load' }));
+    const link = await screen.findByRole('link', { name: 'Provider status page' });
+    expect(link.getAttribute('href')).toBe('https://www.cloudflarestatus.com/');
+  });
+
+  it('re-checks at once when the word is pressed, saying so while it checks', async () => {
+    await renderLight({ status: 'origin-unreachable', origin: DATA_ORIGIN });
+    const check = await screen.findByRole('button', { name: /Data unreachable\. Check again/ });
+    let answer: (d: OriginDiagnosis) => void = () => {};
+    diagnose.mockImplementationOnce(() => new Promise<OriginDiagnosis>((resolve) => { answer = resolve; }));
+    fireEvent.click(check);
+    expect(await screen.findByText('Checking…')).toBeTruthy();
+    answer({ status: 'origin-reachable', origin: DATA_ORIGIN });
+    expect(await screen.findByText('Data online')).toBeTruthy();
   });
 
   it('blames the connection, not the origin, when the browser is offline', async () => {

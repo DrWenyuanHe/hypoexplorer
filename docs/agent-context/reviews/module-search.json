@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "002b7c650a9adaba59e8dcd935f399e4c23da1aafed79cc2b284cc2c2012cdfa",
+  "fingerprint": "aa5a3d17ffe43d9da01ec0571cd25ed5b1cbb43ffb6cf8777de139f0f8dad011",
   "outcome": "updated",
-  "explanation": "UnifiedSearchBox's slash-key guard now treats a native dialog element as a dialog as well as role=dialog, since Modal no longer carries the role attribute.",
+  "explanation": "Search results do not claim no match for a one-character query; tab and Show all swaps fade; failed summaries offer Try again; UnifiedSearchBox explains an empty suggestion surface outside the listbox. HypoMap views take the shared labels and motion; their build flags are unchanged.",
   "references": [
+    "src/search/SearchPage.tsx",
     "src/search/UnifiedSearchBox.tsx",
-    "src/common/Modal.tsx"
+    "src/search/searchSummaries.ts"
   ]
 }

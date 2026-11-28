@@ -10,7 +10,7 @@
 // PathwayReport doesn't have, and a schema wide enough to express all of it
 // would expose GeneReport's implementation as an interface. Each report keeps its own ForestRow; what lives here is what
 // they genuinely share.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ProgressBar } from '../common/ProgressBar';
 import { Spinner } from '../common/Spinner';
 import { useBundleBytes } from '../data/useBundleProgress';
@@ -85,6 +85,8 @@ export interface ReportQueryState<TResult> {
    */
   bytes: number;
   error: string | null;
+  /** Run the same query again (after a failed load). */
+  retry: () => void;
 }
 
 // The report-query lifecycle both reports share: reset when the request
@@ -105,8 +107,11 @@ export function useReportQuery<TRequest, TResult>(
   const [progress, setProgress] = useState({ loaded: 0, total: 0 });
   const [error, setError] = useState<string | null>(null);
   const bytes = useBundleBytes(loading);
+  // Bumped by `retry`: the same request, issued again.
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `load` and `errorMessage` are stable per call site; the query re-runs on `request` alone.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `load` and `errorMessage` are stable per call site; the query re-runs on `request` (or a retry's `attempt`) alone.
   useEffect(() => {
     // Clearing the request has to clear the RESULT too. Bailing out early while
     // leaving the previous query's result in place would render the old gene's
@@ -124,9 +129,9 @@ export function useReportQuery<TRequest, TResult>(
       .then((r) => { if (!cancelled) { setResult(r); setLoading(false); } })
       .catch(() => { if (!cancelled) { setError(errorMessage); setLoading(false); } });
     return () => { cancelled = true; };
-  }, [request]);
+  }, [request, attempt]);
 
-  return { result, loading, progress, bytes, error };
+  return { result, loading, progress, bytes, error, retry };
 }
 
 /**

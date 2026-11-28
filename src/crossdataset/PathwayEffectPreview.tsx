@@ -23,12 +23,12 @@ const PREVIEW_POLICY: TrackColumnPolicy = { pathways: 'include', trackList: 'tru
 function EnrichmentPreview({ pathway, dataset, track, contrast }: PreviewProps) {
   const column = useTrackColumn({ dataset, trackId: track.trackId, contrast }, PREVIEW_POLICY);
   if (column.status === 'loading' || !column.pathwaysSettled) return <div role="status" className="report-preview-empty">Loading enrichment…</div>;
-  if (column.status !== 'ready') return <div role="status" className="report-preview-empty">Enrichment could not be loaded. <button type="button" onClick={column.retry}>Retry</button></div>;
+  if (column.status !== 'ready') return <div role="status" className="report-preview-empty">Enrichment could not be loaded. <button type="button" onClick={column.retry}>Try again</button></div>;
 
   const { popData } = column;
   const record = popData?.allPathways.find((row) => row.db === track.db && row.pathway.toUpperCase() === pathway.toUpperCase());
   const hasRanks = record?.leadingEdge?.some((gene) => Number.isFinite(popData?.deByGene[gene]?.rank_score) && Math.abs(popData?.deByGene[gene]?.rank_score ?? 0) > 0);
-  if (!popData || !record || !hasRanks) return <div className="report-preview-empty">An enrichment preview is not available for this pathway and comparison. <button type="button" onClick={column.retry}>Retry</button></div>;
+  if (!popData || !record || !hasRanks) return <div className="report-preview-empty">An enrichment preview is not available for this pathway and comparison. <button type="button" onClick={column.retry}>Try again</button></div>;
   return <RunningScorePlot pathway={record} popData={popData} />;
 }
 

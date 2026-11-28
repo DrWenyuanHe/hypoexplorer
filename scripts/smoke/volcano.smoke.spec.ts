@@ -87,7 +87,7 @@ test('the volcano paints its points and a click selects the gene under it', asyn
     .click();
   const first = page.getByRole('table', { name: 'Volcano gene results' }).getByRole('row').nth(1);
   await expect(first.getByRole('cell').first()).toHaveText(gene);
-  await expect(first.getByRole('button', { name: `${gene} selected`, exact: true })).toBeVisible();
+  await expect(first.getByRole('button', { name: `Remove ${gene} from the selection`, exact: true })).toBeVisible();
   await expectHealthy(page, problems);
 });
 

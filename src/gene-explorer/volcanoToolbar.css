@@ -20,8 +20,8 @@
   color: var(--text-mono); background: var(--bg-panel);
   border: 1px solid var(--border-dark); border-radius: var(--r-md);
   cursor: pointer; white-space: nowrap;
-  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
-              border-color var(--t-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
 }
 .gx-btn:hover:not(:disabled) { background: var(--row-hover); color: var(--text-primary); }
 .gx-btn:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
@@ -42,7 +42,8 @@
   height: 22px; padding: 0 8px; margin: 0; box-sizing: border-box;
   font-family: var(--font-sans); font-size: var(--fs-11); font-weight: 500; line-height: 1;
   color: var(--text-muted); background: transparent; border: 0; cursor: pointer;
-  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              scale var(--dur-fast) var(--ease-standard);
 }
 .gx-seg > button + button { border-left: 1px solid var(--border); }
 .gx-seg > button:hover { background: var(--row-hover); color: var(--text-primary); }
@@ -74,9 +75,20 @@
   font-family: var(--font-mono); font-size: var(--fs-11); color: var(--text-primary);
   background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: var(--r-md);
   outline: none;
-  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 .gx-input:focus-visible { border-color: var(--color-selected); box-shadow: 0 0 0 3px rgba(242, 142, 43, 0.15); }
+/* A cutoff being typed that names no cutoff yet: said by the border, and
+   undone by Escape or by leaving the field. */
+.gx-input[aria-invalid="true"] { border-color: var(--danger-border, #C0392B); }
+/* The pass list's gene chips: a press adds the gene, the next takes it back. */
+.volcano-pass-chip {
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+              scale var(--dur-fast) var(--ease-standard);
+}
+.volcano-pass-chip:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.volcano-pass-chip:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .volcano-pass-chip:active { scale: none; } }
 .gx-range { margin: 0; width: 96px; }
 .gx-range:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .gx-num { font-family: var(--font-mono); }
@@ -91,8 +103,8 @@
   background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: var(--r-lg);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); padding: 4px; text-align: left;
 }
-.gx-popup--left { left: 0; }
-.gx-popup--right { right: 0; }
+.gx-popup--left { left: 0; transform-origin: top left; }
+.gx-popup--right { right: 0; transform-origin: top right; }
 .gx-menu-heading {
   padding: 6px 10px 2px; font-family: var(--font-sans); font-size: 10px; font-weight: 700;
   letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted);

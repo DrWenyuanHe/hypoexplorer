@@ -9,7 +9,7 @@
 // Pomc, so the keys are resolved to this study's spelling below, and only the
 // genes this study carries are highlighted.
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { VolcanoPlot } from '../gene-explorer/VolcanoPlot';
 import '../gene-explorer/volcanoToolbar.css';
 import { Spinner } from '../common/Spinner';
@@ -28,12 +28,14 @@ interface CompareSetVolcanoPanelProps {
   geneSelection: BoundGeneSelection;
   /** The set's shared metric + thresholds: a cutoff set on one study's volcano is the cutoff on the next. */
   volcano: VolcanoView;
+  /** Hidden by the reader. Held by the view, so it survives picking another study. */
+  collapsed: boolean;
+  onCollapsedChange: (collapsed: boolean) => void;
 }
 
 const PLOT_HEIGHT = 380;
 
-export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano }: CompareSetVolcanoPanelProps) {
-  const [collapsed, setCollapsed] = useState(false);
+export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano, collapsed, onCollapsedChange }: CompareSetVolcanoPanelProps) {
   const { popData } = state;
 
   // The shared selection, as this study spells it and only where it has it,
@@ -60,13 +62,13 @@ export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano }
           <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_MONO }}>{column.sublabel}</span>
         )}
         {/* The volcano toolbar's own button vocabulary (gene-explorer/volcanoToolbar.css). */}
-        <button type="button" className="gx-btn" onClick={() => setCollapsed((c) => !c)} aria-expanded={!collapsed}
+        <button type="button" className="gx-btn" onClick={() => onCollapsedChange(!collapsed)} aria-expanded={!collapsed}
           style={{ marginLeft: 'auto' }}>
           {collapsed ? 'Show volcano' : 'Hide volcano'}
         </button>
       </div>
       {!collapsed && (
-        <div className="compare-volcano-frame" style={{ height: PLOT_HEIGHT, padding: '0 8px 8px', display: 'flex', flexDirection: 'column' }}>
+        <div className="compare-volcano-frame motion-reveal" style={{ height: PLOT_HEIGHT, padding: '0 8px 8px', display: 'flex', flexDirection: 'column' }}>
           {state.status === 'ready' && popData ? (
             <VolcanoPlot
               selectedGenes={ownGenes}
@@ -80,10 +82,15 @@ export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano }
               <Spinner size={16} label={`Loading ${column.label}…`} />
             </div>
           ) : (
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: COLOR_WARNING_TEXT, textAlign: 'center', padding: '0 24px' }}>
-              {state.status === 'failed'
-                ? `${column.label} could not be loaded${state.error ? `: ${state.error}` : ''}.`
-                : `${column.label} names a track this dataset does not have.`}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', justifyContent: 'center', fontSize: 12, color: COLOR_WARNING_TEXT, textAlign: 'center', padding: '0 24px' }}>
+              <span>
+                {state.status === 'failed'
+                  ? `${column.label} could not be loaded${state.error ? `: ${state.error}` : ''}.`
+                  : `${column.label} names a track this dataset does not have.`}
+              </span>
+              {state.status === 'failed' && state.retry && (
+                <button type="button" className="gx-btn" onClick={state.retry}>Try again</button>
+              )}
             </div>
           )}
         </div>

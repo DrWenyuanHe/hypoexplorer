@@ -213,7 +213,7 @@ describe('App — load-error banner + Retry (S2)', () => {
         fireEvent.click(screen.getByRole('button', { name: /e33/i }));
       });
       await waitFor(() => expect(screen.getByText(/Failed to load e33 data/i)).toBeTruthy());
-      const retry = screen.getByRole('button', { name: /^Retry$/i });
+      const retry = screen.getByRole('button', { name: /^Try again$/i });
 
       // Make e33 resolvable: seed its global + clear the failed in-flight, stop
       // failing scripts, then Retry → loadTrack resolves from the eager global.
@@ -239,12 +239,12 @@ describe('App — logo home button returns to the hub', () => {
   it('clicking the logo returns to the landing hub', async () => {
     render(<App initialView="explorer" />);
     // Enter compare mode, then click the logo to go home (the hub).
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    await screen.findByRole('button', { name: /Cells.*selected/i });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    await screen.findByRole('button', { name: /Populations.*selected/i });
     const logo = screen.getByRole('link', { name: /HypoExplorer home/i });
     fireEvent.click(logo);
     await screen.findByRole('search', { name: 'Search genes and pathways' });
-    expect(screen.queryByRole('button', { name: /Cells.*selected/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Populations.*selected/i })).toBeNull();
   });
 });
 
@@ -327,9 +327,9 @@ describe('App — mouse datasets expose the Pathway Explorer tab (FGSEA computed
     try {
       render(<App initialView="explorer" />);
       // Land on the macaque Pathway Explorer (macaque supportsPathways:true).
-      const pathwayBtn = await screen.findByRole('button', { name: 'Pathway Explorer' });
+      const pathwayBtn = await screen.findByRole('tab', { name: 'Pathway Explorer' });
       fireEvent.click(pathwayBtn);
-      expect(screen.getByRole('button', { name: 'Pathway Explorer' }).className).toMatch(/active/);
+      expect(screen.getByRole('tab', { name: 'Pathway Explorer' }).className).toMatch(/active/);
 
       // Switch to the mouse dataset through the library.
       await switchDatasetViaLibrary('Mouse whole hypothalamus (bulk RNA-seq)');
@@ -337,7 +337,7 @@ describe('App — mouse datasets expose the Pathway Explorer tab (FGSEA computed
       await waitFor(() => {
         // Mouse datasets now carry FGSEA (supportsPathways:true), so the Pathway
         // Explorer tab stays available rather than falling back to Gene Explorer.
-        expect(screen.queryByRole('button', { name: 'Pathway Explorer' })).not.toBeNull();
+        expect(screen.queryByRole('tab', { name: 'Pathway Explorer' })).not.toBeNull();
       });
     } finally {
       restore();
@@ -353,7 +353,7 @@ describe('App — the sidebar filter is dataset-scoped, not track-scoped', () =>
   // The filter is navigation state about the LIST, so it now survives a track
   // switch; switchDataset still clears it, because the query's vocabulary
   // belongs to the outgoing dataset's track list.
-  const filterInput = () => screen.getByLabelText(/Filter cells by id/i) as HTMLInputElement;
+  const filterInput = () => screen.getByLabelText(/Filter populations by id/i) as HTMLInputElement;
 
   it('keeps the query and the filtered list when a matching track is selected', async () => {
     render(<App initialView="explorer" />);
@@ -386,8 +386,15 @@ describe('App — the sidebar filter is dataset-scoped, not track-scoped', () =>
       await switchDatasetViaLibrary('Mouse whole hypothalamus (bulk RNA-seq)');
 
       // A macaque category name means nothing to the mouse track list; carrying
-      // it over would render an empty sidebar.
-      await waitFor(() => expect(filterInput().value).toBe(''));
+      // it over would render an empty sidebar. The mouse study has one track,
+      // so it shows no navigator at all (nothing to pick or filter); that the
+      // dataset switch clears the query is the session's reset matrix, pinned
+      // in explorerSession.test.tsx.
+      await waitFor(() => {
+        expect(screen.getByRole('tablist', { name: 'Explorer views' })).toBeTruthy();
+        expect(screen.queryByRole('complementary', { name: 'Tracks' })).toBeNull();
+      });
+      expect(screen.queryByLabelText(/Filter (populations|tracks) by id/i)).toBeNull();
     } finally {
       restore();
     }

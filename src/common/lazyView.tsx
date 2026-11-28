@@ -30,7 +30,7 @@ export interface LazyView<P> {
 /** Full-area placeholder for a page or tab whose chunk is downloading. */
 export function ViewLoading({ label = 'Loading…' }: { label?: string }) {
   return (
-    <div style={{ flex: 1, minHeight: 160, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
+    <div className="motion-delayed" style={{ flex: 1, minHeight: 160, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
       <Spinner size={18} label={label} />
     </div>
   );

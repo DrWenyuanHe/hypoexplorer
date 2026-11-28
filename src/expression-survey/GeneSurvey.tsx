@@ -2,10 +2,11 @@
 // its own unit and cohorts. The gene page shows it for its gene ("Where <gene>
 // is expressed" → every source and sample); the expression survey page shows it
 // for several genes at once. Both read the same catalog, scope and loaders.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ExportButton } from '../common/ExportButton';
 import { Spinner } from '../common/Spinner';
+import { useUndo } from '../common/UndoNotice';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
 import { useExportAction } from '../utils/exportAction';
 import { EXISTING_EXPRESSION_SOURCES } from './existingCatalog';
@@ -68,7 +69,7 @@ function ExportControls({
   return (
     <div className="ex-export-controls">
       <label className="ex-sr-only" htmlFor="expression-export-format">
-        Export format
+        Download format
       </label>
       <select
         id="expression-export-format"
@@ -89,17 +90,17 @@ function ExportControls({
               setError(
                 cause instanceof Error
                   ? cause.message
-                  : 'Export could not be created. Please retry.',
+                  : 'The file could not be created. Try again.',
               );
             }
           })
         }
         busy={busy}
-        busyLabel="Exporting…"
+        busyLabel="Preparing…"
         disabled={disabled || !results.length}
         title={disabledReason}
       >
-        Export ↓
+        Download
       </ExportButton>
       {disabledReason && <span className="ex-note">{disabledReason}</span>}
       {error && (
@@ -347,7 +348,7 @@ export function CatalogNotices({ catalog, onUseLibrary }: { catalog: SurveyCatal
           <strong>NeuroSeq catalog could not be loaded.</strong> {catalog.error} Existing study
           sources remain available.{' '}
           <button type="button" onClick={catalog.retry}>
-            Retry
+            Try again
           </button>
           <button type="button" onClick={onUseLibrary}>
             Use study library
@@ -360,7 +361,7 @@ export function CatalogNotices({ catalog, onUseLibrary }: { catalog: SurveyCatal
           {atlasFailures.map(([provider, error]) => `${provider.toUpperCase()}: ${error}`).join(' ')} Other
           sources remain available.{' '}
           <button type="button" onClick={catalog.retry}>
-            Retry
+            Try again
           </button>
         </div>
       )}
@@ -464,6 +465,28 @@ export function GeneSurvey({
   }, [currentLoad.loading, currentLoad.results, onResults]);
   const groupedPanels = useMemo(() => panelGroups(selectedSources), [selectedSources]);
 
+  // "Clear selection" acts at once and offers the ticks back; a later change
+  // to the ticks withdraws the offer (its snapshot is then stale). The undo
+  // restores onto the scope as it is THEN, so a region changed meanwhile stays.
+  const undo = useUndo();
+  const latestScope = useRef(scope);
+  latestScope.current = scope;
+  const { dismiss: dismissUndo, active: undoActive } = undo;
+  const ticksSig = selectedIds == null ? '*' : selectedIds.join('|');
+  const clearedAt = useRef<string | null>(null);
+  useEffect(() => {
+    if (!undoActive) { clearedAt.current = null; return; }
+    if (clearedAt.current === null) { clearedAt.current = ticksSig; return; }
+    if (clearedAt.current !== ticksSig) dismissUndo();
+  }, [ticksSig, undoActive, dismissUndo]);
+  const clearPopulations = () => {
+    const prev = selectedIds == null ? null : [...selectedIds];
+    const n = selectedSources.length;
+    clearedAt.current = null;
+    update({ selectedIds: [] });
+    undo.offer(`Cleared ${n} ${n === 1 ? 'population' : 'populations'}`, () => onScopeChange({ ...latestScope.current, selectedIds: prev }));
+  };
+
   function toggleSource(id: string) {
     const picked = new Set(selectedIds ?? choices.map((source) => source.id));
     if (picked.has(id)) picked.delete(id);
@@ -510,6 +533,9 @@ export function GeneSurvey({
                 </select>
               </label>
               )}
+              {/* One region (or none) is no choice; kept while a region is set,
+                  so a narrowed scope can always be widened again. */}
+              {(regions.length > 1 || region !== 'all') && (
               <label className="ex-field">
                 <span>Anatomical region</span>
                 <select value={region} onChange={(event) => update({ region: event.target.value })}>
@@ -519,6 +545,7 @@ export function GeneSurvey({
                   ))}
                 </select>
               </label>
+              )}
               {(!focused || collection === 'neuroseq') && (
               <label className="ex-checkbox">
                 <input
@@ -537,12 +564,15 @@ export function GeneSurvey({
                   </span>
                 </summary>
                 <div className="ex-picker-actions">
-                  <button type="button" className="ex-text-button" onClick={() => update({ selectedIds: null })}>
+                  <button type="button" className="ex-text-button" onClick={() => update({ selectedIds: null })}
+                    disabled={selectedIds == null} title={selectedIds == null ? 'Every population is already selected.' : undefined}>
                     Select all
                   </button>
-                  <button type="button" className="ex-text-button" onClick={() => update({ selectedIds: [] })}>
-                    Clear
+                  <button type="button" className="ex-text-button" onClick={clearPopulations}
+                    disabled={selectedSources.length === 0} title={selectedSources.length === 0 ? 'No population is selected.' : undefined}>
+                    Clear selection
                   </button>
+                  {undo.notice}
                 </div>
                 <div className="ex-population-options">
                   {choices.map((source) => (
@@ -623,7 +653,10 @@ export function GeneSurvey({
                 disabled={currentLoad.loading || Object.keys(currentLoad.errors).length > 0}
                 disabledReason={
                   Object.keys(currentLoad.errors).length > 0
-                    ? 'Export unavailable until the failed sources are retried or removed from the selection.'
+                    ? (mode === 'tissue'
+                      // Tissue mode has no per-source selection to remove them from.
+                      ? 'Download is available once the failed sources load. Use Try again on each.'
+                      : 'Download is available once the failed sources load or are removed from the selection.')
                     : undefined
                 }
               />
@@ -654,7 +687,15 @@ export function GeneSurvey({
               <Spinner size={18} /> Loading source expression…
             </div>
           ) : selectedSources.length === 0 ? (
-            <p className="ex-empty">Select a population or another source collection to begin.</p>
+            <p className="ex-empty">
+              <span>Select a population or another source collection to begin.</span>
+              {mode !== 'tissue' && selectedIds != null && (
+                <>
+                  {' '}
+                  <button type="button" className="ex-text-button" onClick={() => update({ selectedIds: null })}>Select all populations</button>
+                </>
+              )}
+            </p>
           ) : (
             <span className="ex-sr-only">Expression survey loaded for {genes.join(', ')}.</span>
           )}
@@ -663,8 +704,10 @@ export function GeneSurvey({
           <div className="ex-notice" role="alert" key={id}>
             <strong>{selectedSources.find((source) => source.id === id)?.label}</strong>
             <p>{error}</p>
-            <button type="button" onClick={() => currentLoad.retry(id)}>
-              Retry source data
+            <button type="button" onClick={() => currentLoad.retry(id)}
+              disabled={currentLoad.retrying.has(id)}
+              aria-label={`Try loading ${selectedSources.find((source) => source.id === id)?.label ?? 'this source'} again`}>
+              {currentLoad.retrying.has(id) ? 'Retrying…' : 'Try again'}
             </button>
           </div>
         ))}

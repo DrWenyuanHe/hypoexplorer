@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "a204072ba8d42e4a9a990a905442bc987a6a333f64b05854fd373e27fc008c17",
+  "fingerprint": "cd5538d9a98c57d586d7c4e08004bbe912b0c4aa2dc4e4be56c3093ee3dba076",
   "outcome": "no-impact",
-  "explanation": "Only the application browser smoke test gained a refresh-prompt centring check; dataset intake, registration and bundles are untouched.",
+  "explanation": "Only the browser smoke and originHealth changed here: smoke selectors follow new labels and roles, the Circadian check confirms hosted builds leave the tab out, and originHealth gains a fresh probe. Registering, building or publishing a dataset follows the same procedure.",
   "references": [
-    "scripts/smoke/application.smoke.spec.ts",
-    "docs/DATASET_CONTRACT.md"
+    "docs/agent-context/workflows.md",
+    "scripts/smoke/views.smoke.spec.ts",
+    "src/data/originHealth.ts"
   ]
 }

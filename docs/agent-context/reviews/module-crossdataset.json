@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "ca34036febcc386b90422bcda8e269fff9dacf297a99666f12abd0ff537e559c",
+  "fingerprint": "ea16979bc18cdce68f15d2ca7a44af54b27c71a7b5f3747d330d712a8765c634",
   "outcome": "updated",
-  "explanation": "EffectPreview opens its panel through useAnchoredPopover as a top-layer popover anchored below-end of its trigger, and skips its JavaScript placement where CSS anchor positioning is supported.",
+  "explanation": "Gene and pathway reports: effect previews distinguish a press that pins from hover or focus; Show all rows fade in as one group; empty states offer the way back only when it would change something; failed queries retry the same request; Clear selection acts with Undo. EffectPreview keeps main's anchored popover placement.",
   "references": [
     "src/crossdataset/EffectPreview.tsx",
-    "src/common/anchoredPopover.ts"
+    "src/crossdataset/GeneReport.tsx",
+    "src/crossdataset/searchLanding.tsx"
   ]
 }

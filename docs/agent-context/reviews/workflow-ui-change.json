@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "df8c16fccd1ef9de0b2fb20b9d26e3d813d83a67aa61f7fcda25d1c997fc1257",
+  "fingerprint": "8a78b5f987e3777a1e99bbb6c36bbea9e8eda5c2f04db2d55b0198189f0b85f8",
   "outcome": "updated",
-  "explanation": "A popup anchored to a trigger now goes through useAnchoredPopover in src/common/anchoredPopover.ts: shown as popover=manual in the top layer, positioned by anchoredPopover.css where CSS anchor positioning is supported, and by the component's own JavaScript placement where it is not. The runbook names the rule next to portalHost.",
+  "explanation": "workflows.md#ui-change states the interaction and motion rules (Undo over confirm, Try again, Download/Preparing labels, hidden or explained dead controls, tokens and primitives in index.html and motion.css, usePresence for menus, Modal exit) and the VITE_CIRCADIAN_TAB gate. The touched views across modules follow them.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/common/anchoredPopover.ts",
-    "src/common/anchoredPopover.css"
+    "DESIGN.md",
+    "src/styles/motion.css"
   ]
 }

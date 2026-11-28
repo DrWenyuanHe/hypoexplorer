@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { getDataset } from '../data/datasets';
 import {
   COMPARE_TRACK, activeTabOf, activeTrackOf, initialPosition, nextPosition,
@@ -30,6 +30,9 @@ const at = (dataset: Dataset, trackId: string, tab: ExplorerTab = 'gene'): Explo
 const go = (position: ExplorerPosition, intent: NavigationIntent) => nextPosition(position, intent, fixtures);
 
 describe('explorer position: selecting a track', () => {
+  // A stubbed VITE_CIRCADIAN_TAB must not outlive its test, even one that fails.
+  afterEach(() => { vi.unstubAllEnvs(); });
+
   it.each([
     ['gene', 'gene'],
     ['pathway', 'pathway'],
@@ -42,10 +45,18 @@ describe('explorer position: selecting a track', () => {
   });
 
   it('keeps Circadian when the new track has a time course, and drops it when not', () => {
+    // The tab is under development and off in hosted builds; this rule is for when it is on.
+    vi.stubEnv('VITE_CIRCADIAN_TAB', '1');
     const keep = go(at(ATLAS_WITH_CLOCK, 'e9', 'circadian'), { type: 'track', trackId: 'i23' });
     expect(activeTabOf(keep.position)).toBe('circadian');
     const drop = go(at(ATLAS_WITH_CLOCK, 'i23', 'circadian'), { type: 'track', trackId: 'e1' });
     expect(activeTabOf(drop.position)).toBe('gene');
+  });
+
+  it('never lands on Circadian while the tab is off, as it is in hosted builds', () => {
+    expect(go(at(SCN, 'scn'), { type: 'tab', tab: 'circadian' }).position).toEqual(at(SCN, 'scn'));
+    const t = go(at(ATLAS_WITH_CLOCK, 'e9', 'circadian'), { type: 'track', trackId: 'i23' });
+    expect(activeTabOf(t.position)).toBe('gene');
   });
 
   it('re-selecting the current track on a dataset-scoped tab shows the Gene Explorer without a reset', () => {

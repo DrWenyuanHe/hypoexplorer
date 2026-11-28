@@ -87,12 +87,12 @@ const openDialog = () => {
   return screen.getByRole('dialog', { name: 'Load a gene list' });
 };
 
-/** The Save list as formats inside the Gene list menu. */
-const saveFormats = () => within(within(openGeneListMenu()).getByRole('group', { name: 'Save list as' }));
+/** The Download as formats inside the Gene list menu. */
+const saveFormats = () => within(within(openGeneListMenu()).getByRole('group', { name: 'Download as' }));
 
 function pasteList(dialog: HTMLElement, text: string) {
+  // Pasted text is read as it arrives; there is no separate Read step.
   fireEvent.change(within(dialog).getByLabelText(/paste symbols/i), { target: { value: text } });
-  fireEvent.click(within(dialog).getByRole('button', { name: /Read pasted list/ }));
 }
 
 const selectedCount = () => screen.queryByText(/genes? selected/)?.textContent ?? null;
@@ -273,8 +273,8 @@ describe('CompareTab — loading a gene list', () => {
     pasteList(dialog, 'IGFBP2\nNOPE');
     expect(within(dialog).getByText(/1 name not in the selected populations/)).toBeTruthy();
     act(() => { fireEvent.click(within(dialog).getByRole('button', { name: /Add 1 gene to the selection/ })); });
-    expect(screen.getByRole('button', { name: 'Remove IGFBP2' })).toBeTruthy();
-    // The summary row is the proof the selection reached the grid.
-    expect(screen.getByRole('button', { name: 'Remove IGFBP2 row' })).toBeTruthy();
+    // Two removes: the picker chip, and the summary row, which is the proof
+    // the selection reached the grid.
+    expect(screen.getAllByRole('button', { name: 'Remove IGFBP2' })).toHaveLength(2);
   });
 });

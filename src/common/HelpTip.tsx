@@ -125,7 +125,11 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
           ref={panel}
           id={id}
           role="tooltip"
-          className="help-tip-panel hx-anchored hx-anchored--below-end"
+          // Placed by CSS anchoring at once, or measured hidden first and then
+          // placed; the entrance plays once it is placed.
+          className={SUPPORTS_ANCHOR || pos
+            ? 'help-tip-panel hx-anchored hx-anchored--below-end motion-pop-in'
+            : 'help-tip-panel hx-anchored hx-anchored--below-end'}
           popover="manual"
           onMouseEnter={show}
           onMouseLeave={hideSoon}

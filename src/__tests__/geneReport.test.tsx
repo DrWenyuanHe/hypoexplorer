@@ -783,7 +783,7 @@ describe('GeneReport — expression and context cards', () => {
     });
     expect(within(baseline).getByText('813')).toBeTruthy();
     expect(summaries.loadBaselineTeaser).toHaveBeenCalledWith('POMC');
-    expect(cards.querySelector('[data-slot="single-cell-mouse"]')).toBeTruthy();
+    expect(cards.querySelector('[data-tile="single-cell"]')).toBeNull();
     // The atlases resolve to nothing here, so the human column says so once
     // instead of drawing an empty block per atlas.
     const human = cards.querySelector('[data-section="reference-atlases"]') as HTMLElement;
@@ -820,10 +820,13 @@ describe('GeneReport — expression and context cards', () => {
   it('follows the selected studies in the context cards after the table', async () => {
     const { container } = renderReport(undefined, vi.fn(), { onShowPathway: vi.fn(), onOpenPathway: vi.fn() });
     const table = await findDeCard();
-    await waitFor(() => expect(container.querySelector('[data-slot="condition-pathways"]')).toBeTruthy());
+    await waitFor(() => expect(summaries.loadConditionPathways).toHaveBeenCalled());
     const context = container.querySelector('[data-cards="context"]') as HTMLElement;
     expect(context.closest('.report-gene-cards--after')).toBeTruthy();
-    expect(context.querySelector('[data-slot="coexpression"]')).toBeTruthy();
+    // An index that cannot answer (null) and a build without co-expression
+    // leave their cards out rather than holding "coming soon" slots.
+    expect(context.querySelector('[data-section="condition-pathways"]')).toBeNull();
+    expect(context.querySelector('.hm-coexpression')).toBeNull();
     expect(precedes(table, context)).toBe(true);
 
     expect(summaries.loadConditionPathways).toHaveBeenCalled();

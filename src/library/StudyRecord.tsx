@@ -24,6 +24,7 @@ import { COLOR_WARNING_TEXT, FONT_HEADING, FONT_MONO } from '../styles/constants
 import { CompareSetToggle } from '../compareset/CompareSetToggle';
 import type { CompareSetAddResult } from '../compareset/compareSetStore';
 import { categoryColor, Icon, type IconName } from './LibraryToolbar';
+import { isImeComposing } from '../utils/imeComposing';
 
 type TabId = 'overview' | 'verification';
 
@@ -48,6 +49,11 @@ function speciesInitials(organism: string): string {
   const [genus = '', species = ''] = organism.split(/\s+/);
   return `${genus.charAt(0).toUpperCase()}${species.charAt(0).toLowerCase()}` || '?';
 }
+
+const SR_ONLY = {
+  position: 'absolute', width: 1, height: 1, overflow: 'hidden',
+  clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap',
+} as const;
 
 const actionBtn = {
   display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px',
@@ -81,11 +87,21 @@ export function StudyRecord({
   const titleId = `study-record-${d.id}`;
 
   // A new study starts on its overview, with focus on its name, so a screen
-  // reader announces which record it is now looking at.
+  // reader announces which record it is now looking at. Stepping with
+  // Previous / Next keeps focus on that button, so the next press is one key
+  // away; the live line below announces the new study instead.
+  const stepperRef = useRef<HTMLSpanElement>(null);
+  const [stepped, setStepped] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: d.id is the trigger — a new study resets the tab and moves focus
   useEffect(() => {
     setTab('overview');
-    titleRef.current?.focus();
+    const onStepper = !!stepperRef.current?.contains(document.activeElement);
+    setStepped(onStepper);
+    if (!onStepper) titleRef.current?.focus();
+    // The last (or first) study disables the button just pressed: move to the other.
+    else if ((document.activeElement as HTMLButtonElement | null)?.disabled) {
+      stepperRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    }
   }, [d.id]);
 
   // The summary strip's link into the dossier: switch to its tab and put focus
@@ -97,8 +113,13 @@ export function StudyRecord({
 
   // Escape leaves the record, as it left the modal. A quality checklist marks its
   // own Escape handled, so the first press closes that and a second one this.
+  // A field with text in it owns its Escape too (the browser clears a search
+  // field on it), and so does an IME mid-composition: the first press clears or
+  // cancels, and only a press on an empty field leaves the record.
   const onKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (e.key !== 'Escape' || e.defaultPrevented || isImeComposing(e)) return;
+    const target = e.target;
+    if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && target.value) return;
     e.stopPropagation();
     onBack();
   }, [onBack]);
@@ -117,7 +138,7 @@ export function StudyRecord({
 
   return (
     // Escape anywhere inside the record returns to the list, as the modal's did.
-    <article className="study-record" aria-labelledby={titleId} onKeyDown={onKeyDown}>
+    <article className="study-record motion-fade" aria-labelledby={titleId} onKeyDown={onKeyDown}>
       {/* ── Header ──────────────────────────────────────────────────── */}
       <div className="study-record-header">
         <div className="study-record-identity">
@@ -137,8 +158,12 @@ export function StudyRecord({
         </div>
 
         <div className="study-record-actions">
+          <button type="button" onClick={onBack} style={actionBtn}>
+            <span aria-hidden="true">←</span>
+            All studies
+          </button>
           {position && position.total > 1 && (
-            <span className="study-record-stepper">
+            <span className="study-record-stepper" ref={stepperRef}>
               <button type="button" aria-label="Previous study" onClick={() => onStep(-1)} disabled={position.index === 0}>
                 <Icon name="back" size={14} />
               </button>
@@ -148,12 +173,15 @@ export function StudyRecord({
               <button type="button" aria-label="Next study" onClick={() => onStep(1)} disabled={position.index === position.total - 1}>
                 <span style={{ display: 'flex', transform: 'scaleX(-1)' }}><Icon name="back" size={14} /></span>
               </button>
+              <span aria-live="polite" style={SR_ONLY}>
+                {stepped ? `${d.name}, study ${position.index + 1} of ${position.total}` : ''}
+              </span>
             </span>
           )}
           {onOpenTracker && trackerAcc && (
             <button type="button" onClick={() => onOpenTracker(trackerAcc)} style={actionBtn}>
               <Icon name="layers" color="var(--text-muted)" />
-              Tracker
+              Dataset tracker
             </button>
           )}
           <CompareSetToggle size="md" inSet={inSet} name={d.name} onToggle={onToggleCompare} />
@@ -180,6 +208,8 @@ export function StudyRecord({
             <span style={{ fontFamily: FONT_MONO }}>{disc.genes.toLocaleString()}</span> genes
             <span style={{ color: 'var(--border-dark)' }}>·</span>
             <span style={{ fontFamily: FONT_MONO }}>{disc.paths == null ? '—' : disc.paths.toLocaleString()}</span> pathways
+            {/* Said, not only hovered: bare "491 genes" read as genes measured. */}
+            <span style={{ color: 'var(--text-muted)' }}>at FDR {DEFAULT_FDR_CUTOFF}</span>
           </Fact>
         )}
       </div>
@@ -198,8 +228,9 @@ export function StudyRecord({
             ))}
           </div>
 
-          <div role="tabpanel" id={`${titleId}-panel-${tab}`} aria-labelledby={`${titleId}-tab-${tab}`}
-            className="study-record-panel">
+          {/* Keyed by tab, so each swap fades the new section in. */}
+          <div key={tab} role="tabpanel" id={`${titleId}-panel-${tab}`} aria-labelledby={`${titleId}-tab-${tab}`}
+            className="study-record-panel motion-fade">
             {tab === 'overview' ? (
               <>
                 {/* Verification first, and never behind a click: what a reader

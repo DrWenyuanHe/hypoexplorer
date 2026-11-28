@@ -320,3 +320,73 @@ describe('VolcanoPlot — the clicked point', () => {
     expect(tooltipBox()).toBeNull();
   });
 });
+
+describe('VolcanoPlot — cutoff fields', () => {
+  function openThresholds() { fireEvent.click(screen.getByRole('button', { name: /^Thresholds:/ })); }
+  const sigField = () => screen.getByLabelText('P <') as HTMLInputElement;
+  const lfcField = () => screen.getByLabelText('|log₂FC| >') as HTMLInputElement;
+
+  it('keeps an in-progress cutoff as typed and commits it only on Enter', () => {
+    const setSigThresh = vi.fn();
+    render(<VolcanoPlot selectedGenes={[]} volcano={stubVolcanoView({ setSigThresh })} onAddGene={noop} popData={dataFor()} />);
+    openThresholds();
+    for (const draft of ['', '0', '0.', '0.0']) {
+      fireEvent.change(sigField(), { target: { value: draft } });
+      expect(sigField().value).toBe(draft);
+    }
+    expect(setSigThresh).not.toHaveBeenCalled();
+    fireEvent.change(sigField(), { target: { value: '0.05' } });
+    fireEvent.keyDown(sigField(), { key: 'Enter' });
+    expect(setSigThresh).toHaveBeenCalledTimes(1);
+    expect(setSigThresh.mock.calls[0][0]).toBeCloseTo(-Math.log10(0.05), 10);
+  });
+
+  it('reverts on Escape and on leaving the field with a value that is no cutoff', () => {
+    const setLogFCThresh = vi.fn();
+    render(<VolcanoPlot selectedGenes={[]} volcano={stubVolcanoView({ setLogFCThresh })} onAddGene={noop} popData={dataFor()} />);
+    openThresholds();
+    fireEvent.change(lfcField(), { target: { value: '1.' } });
+    fireEvent.keyDown(lfcField(), { key: 'Escape' });
+    expect(lfcField().value).toBe('0');
+    // The popover stays open: the first Escape took back the edit.
+    expect(screen.getByRole('dialog', { name: 'Plot thresholds' })).toBeTruthy();
+    fireEvent.change(lfcField(), { target: { value: '-2' } });
+    fireEvent.blur(lfcField());
+    expect(lfcField().value).toBe('0');
+    expect(setLogFCThresh).not.toHaveBeenCalled();
+    fireEvent.change(lfcField(), { target: { value: '1.5' } });
+    fireEvent.blur(lfcField());
+    expect(setLogFCThresh).toHaveBeenCalledWith(1.5);
+  });
+});
+
+describe('VolcanoPlot — a second press takes a gene back', () => {
+  function Selection() {
+    const [selected, setSelected] = useState<string[]>([]);
+    return <VolcanoPlot selectedGenes={selected} volcano={stubVolcanoView()} popData={dataFor()}
+      onAddGene={(gene) => setSelected((genes) => [...genes, gene])}
+      onRemoveGene={(gene) => setSelected((genes) => genes.filter((g) => g !== gene))} />;
+  }
+
+  it('toggles a table row between Add and Selected', () => {
+    render(<Selection />);
+    openTable();
+    fireEvent.click(screen.getByRole('button', { name: 'Add Pomc' }));
+    const selected = screen.getByRole('button', { name: 'Remove Pomc from the selection' });
+    expect(selected).toBeEnabled();
+    expect(selected).toHaveTextContent('◆ Selected');
+    fireEvent.click(selected);
+    expect(screen.getByRole('button', { name: 'Add Pomc' })).toBeTruthy();
+  });
+
+  it('keeps the table search and filter across a Plot/Table round trip', () => {
+    render(<Selection />);
+    openTable();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filter volcano genes' }), { target: { value: 'passing' } });
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'pom' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Plot' }));
+    openTable();
+    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('pom');
+    expect(tableGenes()).toEqual(['Pomc']);
+  });
+});

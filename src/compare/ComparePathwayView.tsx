@@ -1,4 +1,4 @@
-import { Fragment, useState, useMemo, useEffect, useCallback } from 'react';
+import { Fragment, useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { rawValueRows } from '../utils/excelExport';
@@ -10,13 +10,15 @@ import { BarSEMChart } from '../gene-explorer/BarSEMChart';
 import { PopWarningBadge } from '../common/PopWarningBadge';
 import { DbPill } from '../common/DbPill';
 import { ExportButton } from '../common/ExportButton';
+import { EmptyState } from '../common/EmptyState';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { DEFAULT_FDR_CUTOFF, isFdrSignificant } from '../statistics/policy';
 import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
 import { usePathwayTable } from '../pathway-explorer/pathwayTable';
 import { PathwayToolbar } from '../pathway-explorer/PathwayToolbar';
 import type { PopData } from '../types';
-import { usePathwayView } from '../explorer/explorerSession';
+import { usePathwayView, type PathwayView } from '../explorer/explorerSession';
+import { useUndo } from '../common/UndoNotice';
 import { POPULATION_NOUN, type ColumnNoun, type CompareColumn } from './compareColumns';
 import { cellDE, compareCell } from './compareCell';
 
@@ -27,7 +29,7 @@ interface PopPathwayEntry {
   leadingEdge?: string[];
 }
 
-interface UnifiedPathway {
+export interface UnifiedPathway {
   pathway: string;
   db: string;
   size: number;
@@ -63,9 +65,23 @@ interface ComparePathwayViewProps {
   popDataMap: Record<string, PopData | null>;
   /** How the columns are named in prose; populations unless told otherwise. */
   columnNoun?: ColumnNoun;
+  /**
+   * The search, database filters and open pathway. Held by the PARENT
+   * (useComparePathwayView), so switching to Genes and back finds the
+   * pathways view as it was left — this component unmounts on that switch.
+   * Omitted (a standalone render), the view keeps its own.
+   */
+  pathwayView?: PathwayView<UnifiedPathway>;
 }
 
-export function ComparePathwayView({ columns, popDataMap, columnNoun }: ComparePathwayViewProps) {
+/** The Compare views' pathway state, to be held above ComparePathwayView. */
+export function useComparePathwayView(): PathwayView<UnifiedPathway> {
+  return usePathwayView<UnifiedPathway>();
+}
+
+export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayView: heldView }: ComparePathwayViewProps) {
+  const ownView = useComparePathwayView();
+  const pathwayView = heldView ?? ownView;
   const noun = columnNoun ?? POPULATION_NOUN;
   // A column's own spelling of a leading-edge gene (Pomc for POMC), or the
   // gene as given when the column did not detect it.
@@ -74,13 +90,34 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
     return cell.kind === 'measured' ? cell.gene : gene;
   };
   // The Compare view's own pathway view state — the second instance of the
-  // slice, over its own row type.
-  const pathwayView = usePathwayView<UnifiedPathway>();
+  // slice, over its own row type — held by the parent (see the prop).
   const {
     search: pathwaySearch, setSearch: setPathwaySearch,
     dbFilter: pathwayDBFilter, setDatabaseEnabled,
     selected: selectedPathway, select: setSelectedPathway, deselect,
+    resetFilters,
   } = pathwayView;
+  // "Clear filters" acts at once and offers the way back. A filter changed by
+  // hand afterwards makes the snapshot stale, so the offer is withdrawn.
+  const undo = useUndo();
+  const { dismiss: dismissUndo, active: undoActive } = undo;
+  const filterSig = `${pathwaySearch}|${JSON.stringify(pathwayDBFilter)}`;
+  const clearedAt = useRef<string | null>(null);
+  const clearFilters = () => {
+    const prevSearch = pathwaySearch;
+    const prevDb = { ...pathwayDBFilter };
+    resetFilters();
+    clearedAt.current = null;
+    undo.offer('Cleared the pathway filters', () => {
+      setPathwaySearch(prevSearch);
+      for (const [db, on] of Object.entries(prevDb)) setDatabaseEnabled(db, on);
+    });
+  };
+  useEffect(() => {
+    if (!undoActive) { clearedAt.current = null; return; }
+    if (clearedAt.current === null) { clearedAt.current = filterSig; return; }
+    if (clearedAt.current !== filterSig) dismissUndo();
+  }, [filterSig, undoActive, dismissUndo]);
   // One busy state per export button: the pathway table's and the leading-edge
   // panel's are different downloads on screen at the same time.
   const { busy: exporting, run: runExport } = useExportAction();
@@ -94,6 +131,21 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
   // gene per pop unbounded freezes the tab — same cap as LeadingEdgeGenesView).
   // biome-ignore lint/correctness/useExhaustiveDependencies: selectedPathway is the reset trigger, not read inside.
   useEffect(() => { setLeView('overlap'); setShowAllProfiles(false); }, [selectedPathway]);
+
+  // Escape folds the open pathway back into the table, as a second press on
+  // its row does. Not while a dialog is over it, nor from inside a field.
+  const pathwayOpen = selectedPathway != null;
+  useEffect(() => {
+    if (!pathwayOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      if ((e.target as Element | null)?.closest?.('input, textarea, select, [role="menu"]')) return;
+      deselect();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pathwayOpen, deselect]);
 
   // Build unified pathway list across all selected columns.
   // Key by (db, pathway) — not by pathway alone — so same-named pathways in
@@ -137,14 +189,23 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
     onDeselect: deselect,
   });
 
+  // The held selection is only an identity (db + pathway): it outlives a
+  // switch to Genes, where columns may be added or removed, so its own `pops`
+  // can be stale. Everything derived from the open pathway reads the CURRENT
+  // row for that identity.
+  const openPathway = useMemo<UnifiedPathway | null>(() => {
+    if (!selectedPathway) return null;
+    return unifiedPathways.find((p) => p.db === selectedPathway.db && p.pathway === selectedPathway.pathway) ?? null;
+  }, [selectedPathway, unifiedPathways]);
+
   // Leading-edge overlap for selected pathway (declared before exports that use it).
   // Keyed case-insensitively, so a gene that one species writes Pomc and
   // another POMC counts as the same gene across the columns' leading edges.
   const leOverlap = useMemo<LeOverlapEntry[]>(() => {
-    if (!selectedPathway) return [];
+    if (!openPathway) return [];
     const entries: Record<string, LeOverlapEntry> = {};
     for (const col of columns) {
-      const d = selectedPathway.pops[col.key];
+      const d = openPathway.pops[col.key];
       if (!d?.leadingEdge) continue;
       for (const gene of d.leadingEdge) {
         const key = gene.toUpperCase();
@@ -155,7 +216,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
     }
     return Object.values(entries)
       .sort((a, b) => b.count - a.count || a.gene.localeCompare(b.gene));
-  }, [selectedPathway, columns]);
+  }, [openPathway, columns]);
 
   // Both workbooks' Metadata sheets record the QC ledger, which loads on the
   // first export (withExportEvidence).
@@ -179,8 +240,8 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
     ]);
   }));
 
-  const exportLeadingEdgeXLSX = () => selectedPathway && runLEExport(() => withExportEvidence(() => {
-    const nPops = columns.filter((col) => selectedPathway.pops[col.key]).length;
+  const exportLeadingEdgeXLSX = () => openPathway && runLEExport(() => withExportEvidence(() => {
+    const nPops = columns.filter((col) => openPathway.pops[col.key]).length;
     const rows = leOverlap.map(({ gene, count, pops: inPops }) => {
       const row: Record<string, string | number> = { Gene: gene, [noun.short]: `${count}/${nPops}` };
       for (const col of columns) {
@@ -204,11 +265,11 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
       for (const r of rawValueRows(pd, own)) rawRows.push({ [noun.exportHeader]: col.key, ...r });
     }
     const subject = columnsSubject(columns, popDataMap);
-    return writeWorkbook(exportName(subject, ['compare_leadingedge', selectedPathway.pathway], 'xlsx'), [
+    return writeWorkbook(exportName(subject, ['compare_leadingedge', openPathway.pathway], 'xlsx'), [
       { name: 'LeadingEdgeGenes', rows },
       { name: 'RawValues', rows: rawRows },
       metadataSheet(exportProvenance('compare_leadingedge', subject, {
-        selectedPathway: { database: selectedPathway.db, pathway: selectedPathway.pathway },
+        selectedPathway: { database: openPathway.db, pathway: openPathway.pathway },
         leadingEdgeGenes: genes.length,
       })),
     ]);
@@ -222,7 +283,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
     const fullWidthGenes = leView === 'genes';
     const nDetected = columns.filter((col) => p.pops[col.key]).length;
     return (
-      <div style={{ padding: '12px 16px', fontFamily: FONT_SANS }}>
+      <div className="motion-reveal" style={{ padding: '12px 16px', fontFamily: FONT_SANS }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
           <div style={{ minWidth: 0 }}>
@@ -381,17 +442,16 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
                   </button>
                 ))}
               </div>
-              {leView === 'genes' && (
-                <>
-                  <ChartScaleToggle style={{ marginLeft: 'auto' }} />
-                  <ExportButton onClick={exportLeadingEdgeXLSX} busy={exportingLE} busyLabel="Downloading..."
-                    style={{ fontSize: 10, padding: '1px 7px',
-                      border: '1px solid var(--border)', borderRadius: 3,
-                      background: 'var(--bg-panel)', cursor: 'pointer' }}>
-                    Export Excel
-                  </ExportButton>
-                </>
-              )}
+              {/* The workbook holds the leading edge whichever view shows it,
+                  so its download is on both; the scale only concerns the charts. */}
+              {leView === 'genes' && <ChartScaleToggle style={{ marginLeft: 'auto' }} />}
+              <ExportButton onClick={exportLeadingEdgeXLSX} busy={exportingLE} busyLabel="Preparing…"
+                title="Download the leading-edge genes' statistics across the compared columns as Excel"
+                style={{ fontSize: 10, padding: '1px 7px', marginLeft: leView === 'genes' ? undefined : 'auto',
+                  border: '1px solid var(--border)', borderRadius: 3,
+                  background: 'var(--bg-panel)', cursor: 'pointer' }}>
+                Download Excel
+              </ExportButton>
             </div>
 
             {leView === 'overlap' ? (
@@ -424,8 +484,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
             ) : (
               <div>
                 {(() => {
-                  const profileGenes = showAllProfiles ? leOverlap : leOverlap.slice(0, PROFILE_CAP);
-                  return profileGenes.map(({ gene, count, pops: inPops }) => {
+                  const profile = ({ gene, count, pops: inPops }: LeOverlapEntry) => {
                     const inColumns = columns.filter((col) => inPops.includes(col.key));
                     return (
                       <div key={gene} style={{ marginBottom: 16 }}>
@@ -450,13 +509,23 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
                         </div>
                       </div>
                     );
-                  });
+                  };
+                  // The profiles past the cap arrive as one group, faded in
+                  // together rather than row by row.
+                  return (
+                    <>
+                      {leOverlap.slice(0, PROFILE_CAP).map(profile)}
+                      {showAllProfiles && leOverlap.length > PROFILE_CAP && (
+                        <div className="motion-fade">{leOverlap.slice(PROFILE_CAP).map(profile)}</div>
+                      )}
+                    </>
+                  );
                 })()}
-                {!showAllProfiles && leOverlap.length > PROFILE_CAP && (
-                  <button type="button" onClick={() => setShowAllProfiles(true)}
+                {leOverlap.length > PROFILE_CAP && (
+                  <button type="button" onClick={() => setShowAllProfiles((v) => !v)} aria-expanded={showAllProfiles}
                     style={{ fontSize: 11, padding: '4px 12px', border: '1px solid var(--border)',
                       borderRadius: 4, background: 'var(--bg-panel)', cursor: 'pointer', margin: '4px 0 10px' }}>
-                    Show all ({leOverlap.length}) gene profiles
+                    {showAllProfiles ? `Show the first ${PROFILE_CAP} gene profiles` : `Show all ${leOverlap.length} gene profiles`}
                   </button>
                 )}
 
@@ -524,7 +593,8 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
           type="text"
           value={pathwaySearch}
           onChange={(e) => setPathwaySearch(e.target.value)}
-          placeholder="Search pathways..."
+          placeholder="Search pathways…"
+          aria-label="Search pathways"
           style={{ width: '100%', maxWidth: 360, padding: '4px 8px', fontSize: 12, fontFamily: FONT_MONO, border: '1px solid var(--border-dark)', borderRadius: 4 }}
         />
       </div>
@@ -540,19 +610,26 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
         safePage={safePage}
         total={filtered.length}
         actions={
-          <ExportButton onClick={exportPathwayExcel} busy={exporting} busyLabel="Downloading..." style={btnStyle}>
-            Export Excel
+          <ExportButton onClick={exportPathwayExcel} busy={exporting} busyLabel="Preparing…" style={btnStyle}
+            disabled={filtered.length === 0}
+            title={filtered.length === 0 ? 'No pathways to download with these filters' : undefined}>
+            Download Excel
           </ExportButton>
         }
       />
 
       {/* Pathway comparison table — full-width with inline accordion row when selected */}
       <div style={{ flex: 1, overflow: 'auto' }}>
-        {displayed.length === 0 ? (
-          <div style={{ padding: 24, color: 'var(--text-muted)', fontSize: 13 }}>
-            No pathways match your filters. Try broadening your search.
-          </div>
+        {unifiedPathways.length === 0 ? (
+          <EmptyState title={`These ${noun.plural} have no enrichment results.`} />
+        ) : displayed.length === 0 ? (
+          <EmptyState
+            title="No pathways match these filters."
+            action={<button type="button" className="btn btn--ghost" onClick={clearFilters}>Clear filters</button>}
+          />
         ) : (
+          <>
+          {undo.notice && <div style={{ padding: '6px 12px' }}>{undo.notice}</div>}
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11, fontFamily: FONT_MONO }}>
             <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)', zIndex: 2 }}>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -576,13 +653,31 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
                 return (
                   <Fragment key={`${p.db}:${p.pathway}`}>
                     <tr onClick={() => setSelectedPathway(isSel ? null : p)}
+                      // Reachable and openable from the keyboard: Tab to the
+                      // row, Enter or Space opens (or closes) its detail below.
+                      // hover-row supplies the hover wash and focus outline.
+                      className="hover-row"
+                      tabIndex={0}
+                      aria-selected={isSel}
+                      aria-expanded={isSel}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key !== 'Enter' && e.key !== ' ') return;
+                        e.preventDefault();
+                        setSelectedPathway(isSel ? null : p);
+                      }}
                       style={{
                         borderBottom: isSel ? 'none' : '1px solid var(--border)',
                         cursor: 'pointer',
-                        background: isSel ? '#FFF8F0' : 'transparent',
+                        background: isSel ? '#FFF8F0' : undefined,
                       }}>
                       <td style={{ padding: '3px 6px', maxWidth: 380, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                        title={p.pathway}>{p.pathway}</td>
+                        title={p.pathway} data-open={isSel || undefined}>
+                        {/* Points right when folded, down when the detail is open below. */}
+                        <span aria-hidden="true" className="motion-chevron motion-chevron--side"
+                          style={{ fontSize: 9, color: 'var(--text-muted)', marginRight: 5 }}>▾</span>
+                        <span>{p.pathway}</span>
+                      </td>
                       <td style={{ padding: '3px 4px', textAlign: 'center' }}>
                         <DbPill db={p.db} fontSize={9} padding="0 4px" borderRadius={2} />
                       </td>
@@ -621,6 +716,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun }: CompareP
               })}
             </tbody>
           </table>
+          </>
         )}
       </div>
     </div>

@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-gene-explorer",
-  "fingerprint": "37a956b30726a7509d3a3c194b5575878adc2a06e9798ebb113230e1d3c1359c",
+  "fingerprint": "b67ed7b5b51c4a84723b2fa9da5cd3a16f65e1c4c2768895cfc86cfb040f2d79",
   "outcome": "updated",
-  "explanation": "GeneSearchBox's keydown handler returns early while an IME is composing, so the Enter that confirms IME text no longer adds the top match and Escape only cancels the composition.",
+  "explanation": "Gene Explorer: the bar-chart pop-up draws 50 charts with Show all while PNG exports draw the whole selection and cancel quietly if the pop-up closes; chartEntrance.ts lets exports wait for entrances; GeneSearchBox is a combobox with listbox options, arrow keys, a no-match line and an Escape that stays in the box; cutoff inputs keep a draft; Add all offers Undo keyed on gene identity.",
   "references": [
+    "src/gene-explorer/GeneExplorerTab.tsx",
     "src/gene-explorer/GeneSearchBox.tsx",
-    "src/utils/imeComposing.ts"
+    "src/gene-explorer/chartEntrance.ts"
   ]
 }

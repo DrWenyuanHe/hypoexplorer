@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "5a6a4b180caf25147aa2aceb2b64af45867f8e016dec55282b40452e04915c50",
+  "fingerprint": "76a3e3ff945511bec5d5a4d7a602d37ba4d19f8d603eb110c7b89bd9e8ace183",
   "outcome": "updated",
-  "explanation": "DownloadMenu now cancels the Escape keydown that closes its menu, so a native modal dialog the menu sits in stays open instead of closing with it.",
+  "explanation": "Compare resolves a held pathway against the current columns before deriving leading-edge overlap or exports; figure exports wait for chart entrances and write overlays fully opaque; Genes/Pathways is a keyboard tablist with panels; DownloadMenu cancels its Escape so a dialog around it stays open and returns focus to its trigger.",
   "references": [
-    "src/compare/DownloadMenu.tsx",
-    "src/common/Modal.tsx"
+    "src/compare/ComparePathwayView.tsx",
+    "src/compare/compareFigureExport.ts",
+    "src/compare/CompareTab.tsx",
+    "src/compare/DownloadMenu.tsx"
   ]
 }

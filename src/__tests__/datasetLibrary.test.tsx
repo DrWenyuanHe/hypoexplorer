@@ -29,6 +29,8 @@ afterEach(() => {
   // stubbed transport installed and take every later test down with it.
   _setBundleTransport(null);
   _resetBundleCache();
+  // The library remembers its filters for the tab; each test starts fresh.
+  try { window.sessionStorage.clear(); } catch { /* no storage */ }
 });
 
 const countText = (visible: number, total: number) => `${visible} of ${total} studies`;
@@ -81,6 +83,15 @@ function renderLibrary(over: Partial<Parameters<typeof DatasetLibrary>[0]> = {})
 }
 
 describe('DatasetLibrary', () => {
+  it('drops a saved sort that is only an inherited property name', async () => {
+    // `'toString' in SORT_LABELS` is true; a restored "sort" must be an own key.
+    window.sessionStorage.setItem('hx-library-state', JSON.stringify({ sort: 'toString', view: 'table' }));
+    const unseed = seedQueryManifest();
+    renderLibrary();
+    expect(await screen.findByText(/of \d+ studies/)).toBeTruthy();
+    unseed();
+  });
+
   it('lists every registered dataset once the catalog resolves', async () => {
     const unseed = seedQueryManifest();
     renderLibrary();

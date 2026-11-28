@@ -33,6 +33,8 @@ test('production app boots with matching release metadata and a populated study 
   await version.click();
   const prompt = page.getByRole('alertdialog', { name: 'Refresh to the latest version?' });
   await expect(prompt).toBeVisible();
+  // Measure where it settles, not a frame of its entrance (DESIGN.md §7).
+  await prompt.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   const box = await prompt.boundingBox();
   const viewport = page.viewportSize();
   expect(box && viewport).toBeTruthy();

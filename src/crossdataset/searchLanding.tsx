@@ -13,9 +13,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { FONT_MONO } from '../styles/constants';
+import { useUndo } from '../common/UndoNotice';
 import { datasetCategory, DATASET_CATEGORIES } from '../data/datasets';
 import type { DatasetCategory } from '../data/datasets';
 import type { Dataset } from '../types';
+
+const DISABLED = { opacity: 0.5, cursor: 'default' } as const;
 
 /**
  * The per-dataset scope picker.
@@ -73,29 +76,54 @@ export function DatasetScopePanel({ datasets, selected, onChange, allowEmpty = f
 
   const nSelected = datasets.filter((d) => isOn(d.id)).length;
 
+  // "Clear selection" acts at once and offers the ticks back. Any later change
+  // to the selection withdraws the offer, because the snapshot is then stale.
+  const undo = useUndo();
+  const { dismiss: dismissUndo, active: undoActive } = undo;
+  const selectionSig = selected === null ? '*' : selected.join('\n');
+  const clearedAt = useRef<string | null>(null);
+  useEffect(() => {
+    if (!undoActive) { clearedAt.current = null; return; }
+    if (clearedAt.current === null) { clearedAt.current = selectionSig; return; }
+    if (clearedAt.current !== selectionSig) dismissUndo();
+  }, [selectionSig, undoActive, dismissUndo]);
+  const clearSelection = () => {
+    const prev = selected === null ? null : [...selected];
+    clearedAt.current = null;
+    onChange([]);
+    undo.offer(`Cleared ${nSelected} ${nSelected === 1 ? 'study' : 'studies'}`, () => onChange(prev));
+  };
+  // While the list is open its own "Select all" does what the bar's would.
+  const barSelectAll = selected !== null && !(open && allowEmpty && datasets.length > 0);
+
   return (
     <div className="qsearch-datasets">
-      {/* Reset sits BESIDE the disclosure, not inside it: nesting one control in
-          another gives the inner one no accessible name of its own and makes the
-          outer button's name include it. */}
+      {/* "Select all" sits BESIDE the disclosure, not inside it: nesting one
+          control in another gives the inner one no accessible name of its own
+          and makes the outer button's name include it. */}
       <div className="qsearch-datasets-bar">
         <button type="button" className="qsearch-datasets-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          <span aria-hidden="true" className="caret">{open ? '▾' : '▸'}</span>
+          <span aria-hidden="true" className="caret motion-chevron motion-chevron--side">▾</span>
           Datasets
           <span className="n">{nSelected} of {datasets.length}</span>
         </button>
-        {selected !== null && (
+        {barSelectAll && (
           <button type="button" className="qsearch-clear" onClick={() => onChange(null)}>
-            Reset
+            Select all
           </button>
         )}
       </div>
       {open && (
-        <div className="qsearch-datasets-body">
+        <div className="qsearch-datasets-body motion-reveal">
           {allowEmpty && datasets.length > 0 && (
             <div className="qsearch-dataset-actions">
-              <button type="button" className="qsearch-clear" onClick={() => onChange(null)}>Select all</button>
-              <button type="button" className="qsearch-clear" onClick={() => onChange([])}>Clear selection</button>
+              <button type="button" className="qsearch-clear" onClick={() => onChange(null)}
+                disabled={selected === null} title={selected === null ? 'Every study is already selected.' : undefined}
+                style={selected === null ? DISABLED : undefined}>Select all</button>
+              <button type="button" className="qsearch-clear" onClick={clearSelection}
+                disabled={nSelected === 0} title={nSelected === 0 ? 'No study is selected.' : undefined}
+                style={nSelected === 0 ? DISABLED : undefined}>Clear selection</button>
+              {undo.notice}
             </div>
           )}
           {datasets.length === 0 && <p className="qsearch-empty">No datasets match these filters.</p>}

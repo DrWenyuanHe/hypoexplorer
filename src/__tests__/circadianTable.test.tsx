@@ -184,17 +184,17 @@ describe('CircadianResultsTable values and exports', () => {
     expect(bodyRows()).toHaveLength(VISIBLE_ROW_CAP);
     expect(screen.getByText(/showing the first/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Raw values CSV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download raw values CSV' }));
     const rawGenes = vi.mocked(exportRawCSV).mock.calls[0][1];
     expect(rawGenes).toHaveLength(VISIBLE_ROW_CAP + 5);
     expect(rawGenes).toEqual(rows.map((r) => r.gene));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Excel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download Excel' }));
     const [wbRows, wbGenes] = vi.mocked(exportWorkbook).mock.calls[0];
     expect(wbRows).toHaveLength(VISIBLE_ROW_CAP + 5);
     expect(wbGenes).toEqual(rows.map((r) => r.gene));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Results CSV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download results CSV' }));
     expect(vi.mocked(exportResultsCSV).mock.calls[0][0]).toHaveLength(VISIBLE_ROW_CAP + 5);
   });
 

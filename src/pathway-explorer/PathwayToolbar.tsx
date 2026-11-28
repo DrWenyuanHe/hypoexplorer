@@ -79,6 +79,7 @@ export function PathwayToolbar({
             check for it before Number(). */}
         <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Show</span>
         <select
+          aria-label="Rows per page"
           value={pageSize}
           onChange={(e: ChangeEvent<HTMLSelectElement>) => setPageSize(e.target.value === 'all' ? 'all' : Number(e.target.value))}
           style={{ fontSize: 11, padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer' }}

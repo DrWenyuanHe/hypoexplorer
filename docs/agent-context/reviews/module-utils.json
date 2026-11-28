@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "62bde3d5d6a6d2279860ebd1090bfad564d779ddefa728b5977c3ac99da95532",
+  "fingerprint": "f0bfd3cf92a103fcd0144554386cdb567c758b6f321bdae2d14a0bf9ae10c3c6",
   "outcome": "updated",
-  "explanation": "focusTrap.ts is removed: its only caller was Modal's manual Tab trap, which the native modal dialog replaces with the browser's own focus containment.",
+  "explanation": "exportProvenance.ts: the Circadian scope note says hosted builds open the Gene Explorer while the tab is withdrawn. Export columns and values are unchanged.",
   "references": [
-    "src/common/Modal.tsx",
-    "docs/runbooks/REFACTOR_CHECKLIST.md"
+    "src/utils/exportProvenance.ts"
   ]
 }

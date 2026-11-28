@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import App from '../App';
 import { preloadAppViews } from '../appViews';
@@ -13,6 +13,8 @@ import type { TrackerRow } from '../types';
 // App's views are separate chunks (src/appViews.tsx); load them first so every
 // render below is synchronous.
 beforeAll(() => preloadAppViews());
+// The tracker remembers its filters for the tab; each test starts fresh.
+afterEach(() => { try { window.sessionStorage.clear(); } catch { /* no storage */ } });
 
 // The matcher that decides which candidates are already in the explorer. Two
 // tiers: a shared accession/BioProject means the SAME dataset (integrated); only
@@ -253,9 +255,13 @@ describe('Dataset Tracker view in App', () => {
     expect(screen.getByRole('button', { name: /More filters/ }).textContent).toContain('1');
     expect(screen.getByRole('button', { name: 'Remove filter In explorer: Same paper' })).toBeInTheDocument();
 
-    // "Clear all" removes every filter, including the n≥3 default.
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    // "Clear filters" removes every filter, including the n≥3 default, and
+    // offers the way back in its place.
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(container.querySelector('.shown')?.textContent).toBe('3 shown');
-    expect(screen.queryByRole('button', { name: 'Clear all' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByRole('button', { name: 'Remove filter In explorer: Same paper' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
   });
 });
