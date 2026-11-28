@@ -185,6 +185,22 @@ function rankPathways(a: ConditionPathway, b: ConditionPathway): number {
 const conditionCache = new Map<string, Promise<ConditionPathways | null>>();
 
 /**
+ * Like `cached`, but a failure stays a failure (rejects) instead of becoming
+ * null, so the card can tell "could not load" (offer Try again) from "this
+ * index cannot answer" (show nothing). Neither outcome is kept.
+ */
+function cachedOrReject<T>(cache: Map<string, Promise<T | null>>, key: string, load: () => Promise<T | null>): Promise<T | null> {
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const p = load().then(
+    (value) => { if (value === null) cache.delete(key); return value; },
+    (err: unknown) => { cache.delete(key); throw err; },
+  );
+  cache.set(key, p);
+  return p;
+}
+
+/**
  * The pathways enriched in the conditions where a gene changes: the gene's
  * significant tracks (FDR < 0.05, as geneRow decides), then each track's
  * significant pathways (padj < 0.05) from the index's track-pathways family.
@@ -192,17 +208,19 @@ const conditionCache = new Map<string, Promise<ConditionPathways | null>>();
  * `studies` limits the conditions to those studies (the gene page's study
  * selection); omitted, every indexed study counts.
  *
- * Index only, like the other summaries. Null when the index or the family is
- * unavailable, stale for these studies, or no followed condition could be
- * read; the card then falls back to a sentence. Never loads a pathway sibling.
+ * Index only, like the other summaries. Null when this index cannot answer:
+ * it has no track-pathways family, or it is stale for these studies; the card
+ * then shows nothing. Rejects when a read fails (the index, its manifest, or
+ * every followed condition's file), so the card can offer Try again. Never
+ * loads a pathway sibling.
  */
 export function loadConditionPathways(symbol: string, studies?: readonly Dataset[]): Promise<ConditionPathways | null> {
   const SYMBOL = symbol.toUpperCase();
   const ids = studies ? new Set(studies.map((d) => d.id)) : null;
   const key = ids ? `${SYMBOL}\u0000${[...ids].sort().join(',')}` : SYMBOL;
-  return cached(conditionCache, key, async () => {
+  return cachedOrReject(conditionCache, key, async () => {
     const gene = await loadGeneSummary(SYMBOL);
-    if (!gene) return null;
+    if (!gene) throw new Error('The cross-study index could not be read');
     // The FDR survivors alone, in the listing's order: q, then |log2FC|.
     const groups = ids ? gene.groups.filter((g) => ids.has(g.dataset.id)) : gene.groups;
     const inScope: SummaryRow<TrackRow>[] = listCrossStudy(groups, 'fdr', GENE_KEYS, 'significance').lead
@@ -214,7 +232,8 @@ export function loadConditionPathways(symbol: string, studies?: readonly Dataset
 
     const datasets = listDatasets();
     const manifest = await loadQueryManifest(datasets);
-    if (!manifest || !manifestSupportsTrackPathways(manifest)) return null;
+    if (!manifest) throw new Error('The query index manifest could not be read');
+    if (!manifestSupportsTrackPathways(manifest)) return null;
     const studies = [...new Set(followed.map((c) => c.dataset))];
     if (!manifestFreshness(manifest, studies, ['coverage', 'trackCounts', 'contrast'], { metaFor: peekDatasetMeta }).ok) {
       return null;
@@ -234,7 +253,9 @@ export function loadConditionPathways(symbol: string, studies?: readonly Dataset
       ...c, status: loaded[i].status, pathways: loaded[i].rows?.length ?? 0,
     }));
     const read = conditions.filter((c) => c.status === 'read').length;
-    if (read === 0 && conditions.some((c) => c.status === 'unreadable')) return null;
+    if (read === 0 && conditions.some((c) => c.status === 'unreadable')) {
+      throw new Error('No followed condition could be read');
+    }
 
     const byId = new Map<string, { id: string; db: string; hits: ConditionPathwayHit[]; corpus: CorpusRate | null }>();
     loaded.forEach(({ rows }, condition) => {
@@ -356,18 +377,16 @@ export interface ReferenceSpread {
 /** One donor's value in one region: a donor-region sample, so a donor recurs across regions. */
 export interface ReferenceDonorValue { donor: string; value: number }
 
-/** One region of a regional source (groups = regions, samples = donors): its donor mean and each donor's value. */
+/** One region of a regional source (groups = regions, samples = donors): its pooled value and each donor's value. */
 export interface ReferenceRegion {
   key: string;
   /** The full group label, with its coverage. */
   label: string;
-  /** 'hypothalamic', or the non-nuclear compartment ('fibre tract', 'vascular', …). */
-  compartment: string;
-  /** Mean over this region's donors: the value the survey's bars rank. */
-  mean: number;
+  /** The region's pooled value (all its spots summed across donors), else its donor mean: the value the survey's bars rank. */
+  value: number;
   donors: ReferenceDonorValue[];
-  /** Fewer than three donors: ranked with a warning. */
-  sparse: boolean;
+  /** The authors' Unassigned spots: listed, never ranked as a region. */
+  unassigned: boolean;
   spots: number | null;
 }
 
@@ -384,7 +403,7 @@ export interface ReferenceRow {
   spread: ReferenceSpread | null;
   /**
    * Regional sources (`groupKind: 'region'`, Visium): every region with a
-   * value, highest donor mean first. Its groups are regions, not donors, so the
+   * value, highest pooled value first. Its groups are regions, not donors, so the
    * donor spread above would count regions as people.
    */
   regions?: ReferenceRegion[];
@@ -424,7 +443,7 @@ function spreadOf(groups: ExpressionGroupResult[]): ReferenceSpread | null {
 }
 
 /**
- * A regional source's regions, highest donor mean first. Each sample is one
+ * A regional source's regions, highest pooled value first. Each sample is one
  * donor in one region, keyed by region, so one donor counts once in each region
  * it was sampled in and once among the source's donors.
  */
@@ -437,12 +456,12 @@ export function regionalSummary(groups: ExpressionGroupResult[], source: Express
     for (const { donor } of donors) people.add(donor);
     const condition = conditions.get(group.key);
     return [{
-      key: group.key, label: group.label, compartment: condition?.compartment ?? 'hypothalamic',
-      mean: meanOf(donors.map((donor) => donor.value)), donors,
-      sparse: condition?.coverage?.sparse ?? donors.length < 3, spots: condition?.coverage?.spots ?? null,
+      key: group.key, label: group.label,
+      value: group.pooled ?? meanOf(donors.map((donor) => donor.value)), donors,
+      unassigned: condition?.unassigned === true, spots: condition?.coverage?.spots ?? null,
     }];
   });
-  return { regions: regions.sort((a, b) => b.mean - a.mean), donors: people.size };
+  return { regions: regions.sort((a, b) => b.value - a.value), donors: people.size };
 }
 
 function referenceRow(result: ExpressionGeneResult, source: ExpressionSource): ReferenceRow {

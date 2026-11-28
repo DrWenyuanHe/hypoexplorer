@@ -19,6 +19,8 @@ import { btnStyle, UP_TEXT_COLOR, DOWN_TEXT_COLOR, NEUTRAL_TEXT_COLOR, FONT_MONO
 import { SortableTh } from '../common/SortableTh';
 import { writeCsv } from '../utils/csv';
 import { withExportEvidence } from '../utils/lazyExport';
+import { useExportAction } from '../utils/exportAction';
+import { ExportButton } from '../common/ExportButton';
 import { exportName, trackSubject } from '../utils/exportProvenance';
 import { geneExportProvenance } from './geneExport';
 import type { GeneDERecord, PopData, ResolvedContrast } from '../types';
@@ -46,13 +48,14 @@ const TH: CSSProperties = {
 function cellTitle(c: ResolvedContrast, de: GeneDERecord | undefined): string {
   if (!de) return `${c.label}: not detected`;
   const fdr = de.FDR == null ? 'n/a' : fmtP(de.FDR);
-  return `${c.label}\nlogFC ${fmtSigned(de.logFC, 3)} · p ${fmtP(de.PValue)} · FDR ${fdr}`;
+  return `${c.label}\nlog₂FC ${fmtSigned(de.logFC, 3)} · p ${fmtP(de.PValue)} · FDR ${fdr}`;
 }
 
 export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemove }: ContrastMatrixProps) {
   // Sort by gene name or by any contrast's logFC (activate that column's header
   // control — see SortableTh).
   const [sortBy, setSortBy] = useState<string>('gene');
+  const { busy: exporting, run: runExport } = useExportAction();
   const [sortDir, setSortDir] = useState(1);
   const toggleSort = (key: string) => {
     if (sortBy === key) setSortDir((d) => -d);
@@ -86,8 +89,9 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
   const exportCSV = () => {
     const popData = (slices.find((slice) => slice.contrast.id === activeContrastId) ?? slices[0])?.popData;
     if (!popData) return;
-    // The provenance records the QC ledger, which loads on the first export.
-    void withExportEvidence(() => {
+    // The provenance records the QC ledger, which loads on the first export;
+    // the busy state covers that wait so a second click writes no second file.
+    runExport(() => withExportEvidence(() => {
       const contrasts = slices.map((slice) => slice.contrast);
       const provenance = geneExportProvenance('contrast_matrix', popData, genes.length, [], contrasts, {
         sort: { key: sortBy, direction: sortDir === 1 ? 'ascending' : 'descending' },
@@ -101,7 +105,7 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
           return de ? [de.logFC, de.PValue, de.FDR] : [null, null, null];
         })],
       ), { provenance });
-    });
+    }));
   };
 
   if (!slices.length) return null;
@@ -114,7 +118,7 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
           Stars follow each comparison's own p-value; hover a cell for exact stats.
         </span>
         <div style={{ marginLeft: 'auto', flexShrink: 0 }}>
-          <button type="button" onClick={exportCSV} style={btnStyle}>Export CSV</button>
+          <ExportButton onClick={exportCSV} busy={exporting} busyLabel="Preparing…" style={btnStyle}>Download CSV</ExportButton>
         </div>
       </div>
       <div style={{ overflow: 'auto', maxHeight: '65vh' }}>
@@ -154,7 +158,7 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
                   active={sortBy === s.contrast.id}
                   dir={sortDir}
                   onSort={() => toggleSort(s.contrast.id)}
-                  title={`${s.contrast.label}${s.contrast.description ? `\n${s.contrast.description}` : ''}\nSort by this comparison's logFC.`}
+                  title={`${s.contrast.label}${s.contrast.description ? `\n${s.contrast.description}` : ''}\nSort by this comparison's log₂FC.`}
                   style={{
                     ...TH, maxWidth: 130, whiteSpace: 'normal',
                     fontFamily: FONT_SANS,

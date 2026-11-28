@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-pwa",
-  "fingerprint": "436e25410dc00cc36d8f6d867e56eac5f2223bd3d8bb2e6b2ff3f452e6961367",
+  "fingerprint": "74d7edf0ec85f382ea81e8e1cae710522a3160b4966c40958a925fc589575ebc",
   "outcome": "updated",
-  "explanation": "ConfirmDialog is a native modal dialog with role alertdialog, opened in the top layer above any Modal. Callback mode uses closedby closerequest and turns a cancelled cancel event into onEscape; swallow mode uses closedby none and still cancels Escape in the capture phase; a dialog the browser closes anyway is shown again. The body overflow lock is gone and the backdrop is ::backdrop.",
+  "explanation": "ConfirmDialog keeps main's native alertdialog and adds the shared motion-dialog entrance; UpdateModal holds the update prompt while the visitor is typing (4 s pause, 120 s cap); VersionBadge uses the shared spin glyph for its busy state.",
   "references": [
     "src/pwa/ConfirmDialog.tsx",
     "src/pwa/UpdateModal.tsx",

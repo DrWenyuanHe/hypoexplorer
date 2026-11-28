@@ -14,3 +14,11 @@
 .quality-check-status { display: block; font-size: 11px; color: var(--text-muted); }
 .quality-check-note { display: block; margin-top: 3px; overflow-wrap: anywhere; }
 .quality-policy { margin: 10px 0 0; font-size: 10px; color: var(--text-muted); }
+
+/* With CSS anchor positioning the popover's containing block is the space
+   below (or, flipped, above) its badge, so 100% is the room there. As the
+   JavaScript placement does: open below when at least 240px fit, shrinking to
+   leave a 12px gutter; otherwise the 240px floor overflows and it flips above. */
+@supports (position-area: block-end) {
+  .quality-popover.hx-anchored[popover] { max-height: min(520px, max(240px, calc(100% - 18px))); }
+}

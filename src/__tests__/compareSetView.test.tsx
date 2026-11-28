@@ -174,7 +174,7 @@ describe('CompareSetView — columns', () => {
 
     // The pathway matrix leaves it out and says so, rather than printing a
     // column of dashes.
-    fireEvent.click(screen.getByRole('button', { name: 'Pathways' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
     const absent = await screen.findByText(/Not in this matrix/);
     expect(absent.textContent).toContain(`${ARC.name} (failed to load)`);
   });
@@ -312,7 +312,7 @@ describe('CompareSetView — pathways', () => {
     renderView([E9, WHOLE]);
     await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Pathways' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
     const cell = await screen.findByText('GOBP_NEURON_DIFFERENTIATION');
     const row = cell.closest('tr') as HTMLElement;
     expect(row).toHaveTextContent('+1.800');
@@ -347,7 +347,8 @@ describe('CompareSetView — the shared picker across species', () => {
     await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
 
     selectGene('aars');
-    expect(screen.getByRole('button', { name: 'Remove AARS' })).toBeTruthy();
+    // One gene: its picker chip and its chart row each carry the same remove.
+    expect(screen.getAllByRole('button', { name: 'Remove AARS' })).toHaveLength(2);
     // The macaque AARS and the mouse Aars both land in the one row.
     const row = summaryRow('AARS');
     expect(row).toHaveTextContent('0.250');
@@ -356,5 +357,36 @@ describe('CompareSetView — the shared picker across species', () => {
     // for the mouse one. Their current symbols agree up to case, so one note.
     const note = await screen.findByText('now AARS1');
     expect(note.getAttribute('title')).toMatch(/HGNC and MGI now call this gene AARS1/);
+  });
+});
+
+describe('CompareSetView — Genes / Pathways tabs', () => {
+  it('is one keyboard tablist over a labelled panel, as the explorer tabs are', async () => {
+    _setBundleTransport(mapTransport(FILES));
+    renderView([E9]);
+    const genes = screen.getByRole('tab', { name: 'Genes' });
+    const pathways = screen.getByRole('tab', { name: 'Pathways' });
+    // Roving tabindex: Tab reaches the bar once, at the selected tab.
+    expect(genes.tabIndex).toBe(0);
+    expect(pathways.tabIndex).toBe(-1);
+    const panel = screen.getByRole('tabpanel');
+    expect(genes.getAttribute('aria-controls')).toBe(panel.id);
+    expect(panel.getAttribute('aria-labelledby')).toBe(genes.id);
+
+    genes.focus();
+    fireEvent.keyDown(genes, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(pathways);
+    fireEvent.keyDown(pathways, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(genes);
+    fireEvent.keyDown(genes, { key: 'End' });
+    expect(document.activeElement).toBe(pathways);
+    fireEvent.keyDown(pathways, { key: 'Home' });
+    expect(document.activeElement).toBe(genes);
+
+    fireEvent.click(pathways);
+    expect(pathways).toHaveAttribute('aria-selected', 'true');
+    expect(pathways.tabIndex).toBe(0);
+    expect(genes.tabIndex).toBe(-1);
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(pathways.id);
   });
 });

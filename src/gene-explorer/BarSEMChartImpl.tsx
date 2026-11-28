@@ -6,7 +6,7 @@
 // BarSEMChart.tsx; import it directly and you put recharts back on the landing
 // page's critical path, which is exactly what the split exists to prevent.
 //
-import { useMemo, useState, type JSX } from 'react';
+import { useEffect, useMemo, useState, type JSX } from 'react';
 import {
   ComposedChart, Bar, XAxis, YAxis, ErrorBar,
   ResponsiveContainer, Cell, useXAxisTicks, useYAxisScale, ZIndexLayer, DefaultZIndexes,
@@ -19,6 +19,7 @@ import { formatAxisTick, resolveChartScale } from '../utils/chartScale';
 import { wrapLabel } from '../utils/axes';
 import { useChartScale } from '../common/chartScaleStore';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
+import { CHART_ANIMATING_ATTR, CHART_OVERLAY_CLASS } from './chartEntrance';
 import type { Group, PopData, ResolvedContrast } from '../types';
 
 // Near-black "ink" for axes, bar edges, error bars and significance brackets.
@@ -90,6 +91,9 @@ function stack(specs: Array<Omit<Bracket, 'level'>>): Bracket[] {
 }
 
 interface DotOverlayProps {
+  /** True while the bars are still growing: the dots and brackets wait, so a
+   *  dot never sits above a bar that has not reached it yet. */
+  waiting: boolean;
   /** Bar means, in bar order. */
   means: number[];
   /** Pixel width of every bar (the Bar's barSize). */
@@ -106,7 +110,7 @@ interface DotOverlayProps {
 // centred on its x tick (interval={0} gives every bar one, and ticks are indexed,
 // so duplicate group labels still resolve) and is barSize wide; heights come from
 // the y scale. The bars rise from 0, which the y domain always contains.
-function DotOverlay({ means, barSize, groupDots, brackets }: DotOverlayProps) {
+function DotOverlay({ waiting, means, barSize, groupDots, brackets }: DotOverlayProps) {
   const ticks = useXAxisTicks();
   const yScale = useYAxisScale();
   if (!ticks?.length || !yScale) return null;
@@ -187,7 +191,10 @@ function DotOverlay({ means, barSize, groupDots, brackets }: DotOverlayProps) {
   // overlay into the scatter layer draws every dot (and bracket) on top.
   return (
     <ZIndexLayer zIndex={DefaultZIndexes.scatter}>
-      <g className="bar-dot-overlay">{elems}</g>
+      <g className={CHART_OVERLAY_CLASS} style={{
+        opacity: waiting ? 0 : 1,
+        transition: 'opacity var(--dur-fast) var(--ease-out)',
+      }}>{elems}</g>
     </ZIndexLayer>
   );
 }
@@ -259,12 +266,18 @@ function WrappedTick({ x: rawX = 0, y: rawY = 0, width: rawWidth = 0, index = 0,
   );
 }
 
-// Honour the user's reduced-motion preference for the bar grow-in. Guarded so
-// environments without matchMedia (jsdom) fall back to no animation.
-const prefersReducedMotion =
-  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : true;
+// The bar grow-in: --dur-base, decelerating, once when the tile first appears.
+// Read at mount rather than once per page, so a reduced-motion preference
+// switched on mid-session is honoured by the next chart. Environments without
+// matchMedia (jsdom) get no animation.
+const GROW_MS = 200;
+// The overlay's fade after the bars (--dur-fast), plus a frame of slack: the
+// tile stays marked as animating until the fade has finished too.
+const REVEAL_MS = 160;
+function wantsGrowIn(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 /**
  * One bracket the CALLER asks for, named by group key.
@@ -344,6 +357,25 @@ export default function BarSEMChartImpl({
   const yMin = Math.min(0, ...stats.map((s) => s.m - s.sem), ...allVals) * 1.35;
   const yMax = Math.max(0, ...stats.map((s) => s.m + s.sem), ...allVals) * 1.35 || (yMin < 0 ? 0 : 1);
 
+  // Grow the bars in once, when the tile first appears. A later change (the
+  // scale toggle, a contrast switch, another gene added beside it) redraws in
+  // place: it is the same chart with new numbers, not a new chart arriving.
+  // The tile says it is animating, so the PNG download can wait it out.
+  // 'grow': bars growing, overlay hidden; 'reveal': overlay fading in;
+  // 'done': the final picture. Downloads wait for 'done'.
+  const [entrance, setEntrance] = useState<'grow' | 'reveal' | 'done'>(() => (wantsGrowIn() ? 'grow' : 'done'));
+  const growing = entrance === 'grow';
+  useEffect(() => {
+    if (entrance === 'done') return;
+    // 'grow' falls back for a chart whose animation never starts (measured at
+    // width 0); 'reveal' ends once the overlay's fade has run.
+    const t = setTimeout(
+      () => setEntrance(entrance === 'grow' ? 'reveal' : 'done'),
+      entrance === 'grow' ? GROW_MS * 3 : REVEAL_MS,
+    );
+    return () => clearTimeout(t);
+  }, [entrance]);
+
   const canDrillDown = !!onShowPathways;
   const pathwayCount = useMemo(() => {
     if (!canDrillDown || !popData?.allPathways) return 0;
@@ -395,11 +427,15 @@ export default function BarSEMChartImpl({
   const chartHeight = (drawn.length > 2 ? 226 : 200) + xAxisHeight - singleLineAxis;
 
   return (
-    <div style={{ position: 'relative', background: 'var(--bg-panel)', border: '1px solid var(--border)', padding: '8px 8px 4px' }}>
+    <div {...{ [CHART_ANIMATING_ATTR]: entrance !== 'done' || undefined }}
+      style={{ position: 'relative', background: 'var(--bg-panel)', border: '1px solid var(--border)', padding: '8px 8px 4px' }}>
+      {/* The tile's controls are left out of the PNG download: it is a figure. */}
       {onRemove && (
         <button type="button"
+          data-html2canvas-ignore="true"
           onClick={onRemove}
           aria-label={`Remove ${gene}`}
+          title={`Remove ${gene}`}
           style={{
             position: 'absolute', top: 4, right: 4,
             background: 'none', border: 'none', cursor: 'pointer',
@@ -438,16 +474,26 @@ export default function BarSEMChartImpl({
             width={Y_AXIS_WIDTH}
           />
           <Bar dataKey="mean" barSize={barSize}
-            isAnimationActive={!prefersReducedMotion} animationDuration={450} animationEasing="ease-out"
+            isAnimationActive={growing} animationDuration={GROW_MS} animationEasing="ease-out"
+            onAnimationEnd={() => setEntrance((e) => (e === 'grow' ? 'reveal' : e))}
             radius={0} stroke={NATURE.ink} strokeWidth={0.75}>
             {chartData.map((d, i) => <Cell key={d.name || i} fill={colors[i]} />)}
             <ErrorBar dataKey="sem" width={6} strokeWidth={1.4} stroke={NATURE.ink} direction="y" />
           </Bar>
-          <DotOverlay means={chartData.map((d) => d.mean)} barSize={barSize} groupDots={groupDots} brackets={brackets} />
+          <DotOverlay waiting={growing} means={chartData.map((d) => d.mean)} barSize={barSize} groupDots={groupDots} brackets={brackets} />
         </ComposedChart>
       </ResponsiveContainer>
-      {canDrillDown && (
+      {/* A gene that leads no pathway has nothing to drill into: a muted line,
+          not a button that opens an empty list. */}
+      {canDrillDown && pathwayCount === 0 && (
+        <div data-html2canvas-ignore="true"
+          style={{ marginTop: 4, fontSize: 11, padding: '3px 8px', color: 'var(--text-muted)', fontFamily: FONT_SANS, textAlign: 'center' }}>
+          No leading-edge pathways
+        </div>
+      )}
+      {canDrillDown && pathwayCount > 0 && (
         <button type="button"
+          data-html2canvas-ignore="true"
           onClick={() => onShowPathways?.(gene)}
           style={{
             width: '100%', marginTop: 4, fontSize: 11, padding: '3px 8px',

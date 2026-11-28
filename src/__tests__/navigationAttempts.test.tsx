@@ -367,7 +367,7 @@ describe('the shell supersedes a pending landing', () => {
     const meta = holdMouseMeta();
     window.history.replaceState(null, '', COLD_LINK);
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Quality Control' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Quality Control' }));
     const qc = `#/dataset/${MACAQUE.id}/${MACAQUE.defaultTrack}/qc`;
     await waitFor(() => expect(hash()).toBe(qc));
 

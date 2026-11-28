@@ -213,6 +213,31 @@ export function useVolcanoView(initial?: { metric: VolcanoMetric; sigThresh: num
   );
 }
 
+// ── Volcano display ─────────────────────────────────────────────────────────
+
+/** Whether the volcano panel draws the plot or lists the genes as a table. */
+export type VolcanoDisplayMode = 'plot' | 'table';
+
+/**
+ * How the volcano panel is laid out: plot or table, and whether the
+ * threshold-passing list is open under the toolbar. Separate from VolcanoView
+ * because nothing here changes what the plot MEANS (no snapshot, no export
+ * records it); it is how the reader has arranged the panel, so it survives a
+ * track switch the way the thresholds do instead of snapping back to the plot.
+ */
+export interface VolcanoDisplay {
+  readonly mode: VolcanoDisplayMode;
+  setMode: (mode: VolcanoDisplayMode) => void;
+  readonly passListOpen: boolean;
+  setPassListOpen: (open: boolean) => void;
+}
+
+export function useVolcanoDisplay(): VolcanoDisplay {
+  const [mode, setMode] = useState<VolcanoDisplayMode>('plot');
+  const [passListOpen, setPassListOpen] = useState(false);
+  return useMemo(() => ({ mode, setMode, passListOpen, setPassListOpen }), [mode, passListOpen]);
+}
+
 // ── Pathway view ────────────────────────────────────────────────────────────
 
 export interface PathwayView<TRow> {
@@ -333,6 +358,8 @@ function snapshotAnalysis(state: SessionAnalysis, context: AnalysisContext): Exp
 export interface ExplorerSession<TPathwayRow> {
   genes: GeneSelection;
   volcano: VolcanoView;
+  /** Plot or table, and the pass list: kept across tracks, never reset. */
+  volcanoDisplay: VolcanoDisplay;
   pathway: PathwayView<TPathwayRow>;
   /** The sidebar's track-list filter. */
   readonly cellSearch: string;
@@ -351,6 +378,7 @@ export interface ExplorerSession<TPathwayRow> {
 export function useExplorerSession<TPathwayRow>(): ExplorerSession<TPathwayRow> {
   const genes = useGeneSelection();
   const volcano = useVolcanoView();
+  const volcanoDisplay = useVolcanoDisplay();
   const pathway = usePathwayView<TPathwayRow>();
   const [cellSearch, setCellSearch] = useState('');
 
@@ -392,7 +420,7 @@ export function useExplorerSession<TPathwayRow>(): ExplorerSession<TPathwayRow> 
   }, [clearGenes, deselectPathway, setPathwaySearch]);
 
   return useMemo(
-    () => ({ genes, volcano, pathway, cellSearch, setCellSearch, resetFor, snapshot, restoreAnalysis }),
-    [genes, volcano, pathway, cellSearch, resetFor, snapshot, restoreAnalysis],
+    () => ({ genes, volcano, volcanoDisplay, pathway, cellSearch, setCellSearch, resetFor, snapshot, restoreAnalysis }),
+    [genes, volcano, volcanoDisplay, pathway, cellSearch, resetFor, snapshot, restoreAnalysis],
   );
 }

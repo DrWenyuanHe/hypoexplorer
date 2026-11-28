@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "module-explorer",
-  "fingerprint": "aba52e2bea55df919f538b8aeddb711240dfaabf74e889a556298ef164f5ed90",
+  "fingerprint": "56274eb5df8002e1e7bace368415b4f39958f582446451bff0cd9296f4060c6c",
   "outcome": "updated",
-  "explanation": "Adds useExplorer.ts and ExplorerShell.tsx. useExplorer is the only place one navigation intent moves the position, the session, Compare's view and the store together (position commits, the session resets before a saved analysis is restored, a Compare link lands on a new epoch, the move's track loads naming its dataset); it returns nav and at for the router (ExplorerNavigation and ExplorerAt now declared here), showActiveTrack for App's effect, and screen for the shell. ExplorerShell is the explorer screen moved out of App unchanged; it moves the explorer only through onNavigate (App pairs it with supersede), owns the dataset-info panel and is wrapped by an ErrorBoundary in App. explorerSession.ts's header now names useExplorer as the holder. The catalog lists both new files.",
+  "explanation": "explorerTabs.ts gates the Circadian tab behind VITE_CIRCADIAN_TAB (off in hosted builds; a /circadian link degrades to the Gene Explorer through explorerTabAvailable). The navigator rail is hidden for one-track studies; explorerSession keeps the volcano display mode; the shell tab bar uses roving focus.",
   "references": [
-    "src/explorer/useExplorer.ts",
-    "src/explorer/ExplorerShell.tsx",
+    "src/explorer/explorerTabs.ts",
     "src/explorer/explorerSession.ts",
-    "CONTEXT.md",
-    "docs/agent-context/catalog.json"
+    "src/explorer/CellNavigator.tsx",
+    "src/explorer/ExplorerShell.tsx"
   ]
 }

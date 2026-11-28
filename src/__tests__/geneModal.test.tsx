@@ -54,7 +54,7 @@ describe('GeneExplorerTab — leading-edge modal', () => {
     writeWorkbook.mockClear();
     renderTab();
     const modal = await openModal();
-    fireEvent.click(within(modal).getByRole('button', { name: /Export pathway list/i }));
+    fireEvent.click(within(modal).getByRole('button', { name: /Download pathway list/i }));
     await waitFor(() => expect(writeWorkbook).toHaveBeenCalledTimes(1));
     const [, sheets] = writeWorkbook.mock.calls[0] as unknown as [string, { name: string; rows: { Field: string; Value: unknown }[] }[]];
     const metadata = sheets.find((sheet) => sheet.name === 'Metadata')!;

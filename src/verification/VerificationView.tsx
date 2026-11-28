@@ -122,7 +122,9 @@ export function VerificationView({ onHome }: { onHome: () => void }) {
           Its notes and classifications are retained for scientific context. They do not determine the three badges.
           A method or FDR difference can remain in that review while biological-effect concordance passes.</P>
         <details><summary style={SUMMARY}>Detailed review classifications and coverage</summary>
-          <table style={TABLE} aria-label="Detailed author-review coverage"><tbody>{Object.entries(VERIFICATION_CLAIMS).map(([key, claim]) => <tr key={key}>
+          <table style={TABLE} aria-label="Detailed author-review coverage">
+            <thead><tr><th scope="col" style={thStyle}>Classification</th><th scope="col" style={thStyle}>Meaning</th><th scope="col" style={TH_NUMBER}>Datasets</th></tr></thead>
+            <tbody>{Object.entries(VERIFICATION_CLAIMS).map(([key, claim]) => <tr key={key}>
             <th scope="row" style={ROW_HEAD}>{claim.label}</th><td style={CELL}>{claim.description}</td>
             <td style={NUMBER}>{RECORDS.filter((r) => getVerificationClaim(r.verification) === key).length}</td>
           </tr>)}</tbody></table>

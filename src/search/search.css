@@ -15,12 +15,12 @@
 
 .search-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
 .search-examples-label { font-size: var(--fs-12); color: var(--text-muted); }
-.search-chip { padding: 4px 10px; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text-mono); background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: 999px; cursor: pointer; transition: background var(--t-fast) var(--ease); }
+.search-chip { padding: 4px 10px; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text-mono); background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: 999px; cursor: pointer; }
 .search-chip:hover { background: var(--row-hover); }
 
 /* Breakdown tabs: the shared underline tab (DESIGN.md), with a mono count. */
 .search-tabs { display: flex; gap: 24px; margin-top: 12px; border-bottom: 1px solid var(--border); overflow-x: auto; }
-.search-tabs [role="tab"] { min-height: 40px; padding: 8px 2px 10px; background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--text-muted); font: inherit; font-size: var(--fs-14); cursor: pointer; white-space: nowrap; }
+.search-tabs [role="tab"] { min-height: 40px; padding: 8px 2px 10px; background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--text-muted); font: inherit; font-size: var(--fs-14); cursor: pointer; white-space: nowrap; transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
 .search-tabs [role="tab"]:hover { color: var(--text-primary); }
 .search-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--color-selected); color: var(--text-primary); font-weight: 600; }
 .search-tab-count { margin-left: 4px; font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 400; color: var(--text-muted); }
@@ -64,7 +64,7 @@
 .portal-lowpower { margin-left: 6px; padding: 1px 6px; font-size: var(--fs-10); font-weight: 600; color: #B45309; background: #FEF3C7; border-radius: 999px; white-space: nowrap; }
 
 .portal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.portal-primary, .portal-secondary { padding: 7px 12px; font-family: inherit; font-size: var(--fs-13); font-weight: 600; border-radius: var(--r-lg); cursor: pointer; transition: background var(--t-fast) var(--ease); }
+.portal-primary, .portal-secondary { padding: 7px 12px; font-family: inherit; font-size: var(--fs-13); font-weight: 600; border-radius: var(--r-lg); cursor: pointer; }
 /* Brand dark blue, as on the hub's go button: navigation, not selection. */
 .portal-primary { color: #ffffff; background: #2F5D8A; border: 1px solid #2F5D8A; }
 .portal-primary:hover { background: #264d73; }
@@ -93,6 +93,7 @@
 .gene-expr-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .gene-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; }
 .gene-tile > .portal-source { flex: 1; }
+.gene-tile { transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard); }
 .gene-tile--open { border-color: var(--color-selected); box-shadow: 0 0 0 1px var(--color-selected); }
 .gene-tile-open { align-self: flex-start; min-height: 32px; padding: 4px 0; font: inherit; font-size: var(--fs-12); font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; }
 .gene-tile-open:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -100,7 +101,8 @@
 .gene-expr-drill { display: grid; gap: 12px; min-width: 0; padding: 16px; background: var(--bg-app); border: 1px solid var(--border); border-radius: 8px; scroll-margin-top: 16px; }
 .gene-expr-drill-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .gene-expr-drill-actions { display: flex; align-items: center; gap: 8px; }
-.gene-expr-close { width: 44px; height: 44px; font: inherit; font-size: 20px; line-height: 1; color: var(--text-muted); background: none; border: 0; border-radius: var(--r-lg); cursor: pointer; }
+.gene-expr-close { width: 44px; height: 44px; font: inherit; font-size: 20px; line-height: 1; color: var(--text-muted); background: none; border: 0; border-radius: var(--r-lg); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
+.gene-expr-close:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .gene-expr-close:hover { background: var(--row-hover); color: var(--text-primary); }
 .gene-expr-foot-note { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: var(--fs-12); }
 @media (max-width: 1100px) { .gene-expr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -108,7 +110,6 @@
 .portal-source { min-width: 0; }
 .portal-source-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 8px; font-size: var(--fs-12); font-weight: 600; color: var(--text-mono); }
 .portal-source .portal-note { font-size: var(--fs-12); }
-.portal-source--soon .portal-note { margin: 0; }
 .portal-ref-value { margin: 0; font-size: var(--fs-13); color: var(--text-muted); }
 .portal-ref-value b { font-size: var(--fs-18); font-weight: 600; color: var(--text-primary); }
 .portal-source .portal-bars li { grid-template-columns: minmax(0, 1.6fr) minmax(48px, 1fr) 3.5em; }
@@ -119,7 +120,6 @@
 .portal-bar-track--dots { position: relative; overflow: visible; }
 .portal-bar-dot { position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--text-primary); border: 1px solid var(--bg-panel); border-radius: 50%; }
 .portal-region-n { color: var(--text-muted); }
-.portal-region-n--sparse { color: var(--text-primary); font-style: italic; }
 .portal-credit { color: var(--text-muted); }
 .portal-probes { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-13); }
 .portal-probe-cell { padding: 3px 0; text-align: left; vertical-align: baseline; }
@@ -131,17 +131,11 @@
 .portal-probe-range { font-size: var(--fs-12); color: var(--text-muted); }
 
 /* Condition pathways: the conditions followed, then a ranked pathway table. */
-.portal-link { padding: 0; font: inherit; text-align: left; color: var(--text-primary); background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
+.portal-link { padding: 0; font: inherit; text-align: left; color: var(--text-primary); background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; transition: color var(--dur-fast) var(--ease-standard); }
 .portal-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .portal-link--quiet { font-size: var(--fs-12); font-weight: 600; color: var(--accent); white-space: nowrap; }
 .portal-link:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .portal-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* Reserved slots for data that is not built yet: dashed and quiet. */
-.portal-slot { background: transparent; border-style: dashed; border-color: var(--border-dark); }
-.portal-slot .portal-card-title { color: var(--text-mono); }
-.portal-soon { padding: 1px 7px; font-size: var(--fs-10); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); border: 1px solid var(--border-dark); border-radius: 999px; }
-.portal-slot-text { margin: 0; font-size: var(--fs-13); line-height: 1.5; color: var(--text-muted); }
 
 /* ── Result lists ───────────────────────────────────────────────────────── */
 .search-list { margin-top: 24px; }
@@ -150,7 +144,10 @@
 .search-list ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
 .search-list li { border-bottom: 1px solid var(--border); }
 .search-list-empty { margin: 0; font-size: var(--fs-13); color: var(--text-muted); }
-.search-row { display: grid; grid-template-columns: minmax(64px, 8em) minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; width: 100%; padding: 9px 8px; text-align: left; font: inherit; color: var(--text-primary); background: none; border: 0; cursor: pointer; transition: background var(--t-fast) var(--ease); }
+.search-row { display: grid; grid-template-columns: minmax(64px, 8em) minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; width: 100%; padding: 9px 8px; text-align: left; font: inherit; color: var(--text-primary); background: none; border: 0; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard); }
+/* A row whose summary failed: Try again sits under it, beside the row rather
+   than inside it, because the row is itself a button. */
+.search-row-retry { display: block; margin: -6px 0 6px; padding: 2px 8px; }
 .search-row--pathway { grid-template-columns: minmax(0, 1fr) auto; }
 .search-row:hover { background: var(--row-hover); }
 .search-row[aria-current="true"] { background: var(--row-selected); }
@@ -216,9 +213,8 @@
 }
 .search-tabs [role="tab"]:focus-visible { outline-offset: -2px; }
 
-@media (prefers-reduced-motion: reduce) {
-  .search-chip, .search-row, .portal-primary, .portal-secondary { transition: none; }
-}
+/* Under reduced motion the shared tokens already drop the press scale; colour
+   changes keep their short ease, as everywhere else (src/styles/motion.css). */
 
 @media (max-width: 900px) {
   .search-main { padding: 16px 16px 48px; }
@@ -236,4 +232,40 @@
   .search-row--pathway .search-row-main { grid-row: auto; grid-column: 1; }
   .portal-bars li, .portal-source .portal-bars li, .portal-source .portal-bars--regions li { grid-template-columns: minmax(0, 1fr) 4.5em; }
   .portal-bar-track { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* HYPOMAP Visium section images (VisiumSections.tsx). */
+.visium-sections-open {
+  margin-top: 8px; padding: 4px 10px; font: inherit; font-size: var(--fs-13);
+  color: var(--accent, var(--text-primary)); background: transparent;
+  border: 1px solid var(--border, currentColor); border-radius: 6px; cursor: pointer;
+}
+.visium-sections-open:hover { background: var(--surface-muted, rgba(0, 0, 0, 0.04)); }
+.visium-sections { display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 8px; }
+.visium-sections-legend { display: grid; grid-template-columns: minmax(120px, 220px) 1fr; column-gap: 12px; align-items: center; }
+.visium-sections-scale { grid-column: 1; height: 10px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.08); }
+.visium-sections-ticks { grid-column: 1; display: flex; justify-content: space-between; font-size: var(--fs-12); color: var(--text-muted); }
+.visium-sections-legend .portal-note { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+.visium-sections-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; }
+.visium-sections-grid > li { display: flex; flex-direction: column; gap: 4px; }
+.visium-sections-label { font-size: var(--fs-12); font-weight: 600; color: var(--text-primary); }
+.visium-sections-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
+.visium-sections-map { position: relative; margin: 0; }
+.visium-sections-map img { width: 100%; height: auto; display: block; }
+.visium-sections-map figcaption { font-size: var(--fs-12); color: var(--text-muted); text-align: center; }
+.visium-sections-tag {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+  font-size: 10px; font-weight: 700; line-height: 1; white-space: nowrap;
+}
+.visium-sections-tag--dark { color: #111; text-shadow: 0 0 2px rgba(255, 255, 255, 0.9); }
+.visium-sections-tag--light { color: #fff; text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); }
+.visium-sections-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-12); color: var(--text-muted); }
+.visium-sections-key li { display: inline-flex; align-items: center; gap: 4px; }
+.visium-sections-swatch { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.1); }
+.visium-sections-name { color: var(--text-muted); opacity: 0.8; }
+@media (max-width: 900px) { .visium-sections-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .visium-sections-grid { grid-template-columns: 1fr; }
+  .visium-sections-legend { grid-template-columns: 1fr; }
+  .visium-sections-legend .portal-note { grid-column: 1; grid-row: auto; }
 }

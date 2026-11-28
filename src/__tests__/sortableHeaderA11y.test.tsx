@@ -252,15 +252,15 @@ const CASES: TableCase[] = [
         popData={makePopData({ de: SUMMARY_DE })} />
     ),
     sortedColumn: 'Gene', sortedOrder: ['AGRP', 'POMC'],
-    column: 'logFC', columnOrder: ['POMC', 'AGRP'], firstDir: 'ascending',
-    columns: ['Gene', 'logFC', 'P value', 'FDR'],
+    column: 'log₂FC', columnOrder: ['POMC', 'AGRP'], firstDir: 'ascending',
+    columns: ['Gene', 'log₂FC', 'P value', 'FDR'],
   },
   {
     name: 'LeadingEdgeGenesView',
     ui: () => <LeadingEdgeGenesView pathway={LE_PATHWAY} popData={LE_POP} />,
     sortedColumn: 'P-value', sortedOrder: ['POMC', 'TBX3', 'IP6K1'],
-    column: 'logFC', columnOrder: ['TBX3', 'IP6K1', 'POMC'], firstDir: 'ascending',
-    columns: ['Gene', 'logFC', 'P-value', 'FDR', 'Sig'],
+    column: 'log₂FC', columnOrder: ['TBX3', 'IP6K1', 'POMC'], firstDir: 'ascending',
+    columns: ['Gene', 'log₂FC', 'P-value', 'FDR', 'Stars'],
   },
   {
     name: 'ContrastMatrix',

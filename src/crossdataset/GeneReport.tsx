@@ -12,7 +12,7 @@ import { noneLeads, leadingTracks } from '../statistics/listingWords';
 import { useReportQuery, ReportLoading } from './forestReport';
 import { categoryColor } from '../library/LibraryToolbar';
 import { useStudySelection, type StudyQuery } from './studySelection';
-import type { StudySelection } from './studySelectionLink';
+import { DEFAULT_STUDY_SELECTION, type StudySelection } from './studySelectionLink';
 import { StudySelectionPanel } from './StudySelectionPanel';
 import { PageShell } from '../common/PageShell';
 import { EmptyState } from '../common/EmptyState';
@@ -193,6 +193,9 @@ function GeneStudyTable({ gene, groups, onOpenDataset }: {
   // With nothing to lead with, the measured tracks are the table.
   const showRest = showAll || lead.length === 0;
   const areas = useMemo(() => areaGroups(groups, mode, showRest), [groups, mode, showRest]);
+  // The rows "Show all" adds, so they can fade in together under the lead.
+  const leadKeys = useMemo(() => new Set(lead.map((r) => `${r.group.dataset.id}:${r.track.trackId}`)), [lead]);
+  const appended = showAll && lead.length > 0;
   // Areas measured here with nothing to lead with, named in one line instead of drawn empty.
   const quietAreas = useMemo(() => {
     if (showRest) return [];
@@ -318,7 +321,9 @@ function GeneStudyTable({ gene, groups, onOpenDataset }: {
                   <th scope="col">Study actions</th>
                 </tr>
               </thead>
-              <tbody id={bodyId} hidden={!open}>
+              {/* motion-fade replays each time the body is shown: `hidden` takes
+                  it out of rendering, and coming back starts the animation over. */}
+              <tbody id={bodyId} hidden={!open} className="motion-fade">
                 {area.rows.map(({ group, track }) => {
                   const { dataset, contrast } = group;
                   const item = { datasetId: dataset.id, trackId: track.trackId };
@@ -327,7 +332,8 @@ function GeneStudyTable({ gene, groups, onOpenDataset }: {
                   const half = (Math.min(Math.abs(track.logFC), bound) / bound) * 50;
                   const { tier } = track;
                   return (
-                    <tr key={`${dataset.id}:${track.trackId}`} data-significant={track.significant || undefined} data-tier={tier}>
+                    <tr key={`${dataset.id}:${track.trackId}`} data-significant={track.significant || undefined} data-tier={tier}
+                      className={appended && !leadKeys.has(`${dataset.id}:${track.trackId}`) ? 'motion-fade' : undefined}>
                       <td className="report-de-comparison"><Comparison contrast={contrast} /></td>
                       {/* The population, then where it comes from. The study's full name
                           (which mostly restates the comparison) is the cell's title and
@@ -457,7 +463,10 @@ export function GeneReport({
   const [query, setQuery] = useState(gene);
   const selection = useStudySelection({ kind: 'gene', term: gene, value, onChange: onSelectionChange });
   const { activeCategories, selectedDatasets, awaitingCounts, visibleGroups: selectGroups } = selection;
-  const { result, loading, progress, bytes, error } = useReportQuery(
+  // The empty state's way back, offered only when it would change something.
+  const narrowed = value.categories != null || value.datasetIds != null
+    || JSON.stringify(value.filters) !== JSON.stringify(DEFAULT_STUDY_SELECTION.filters);
+  const { result, loading, progress, bytes, error, retry } = useReportQuery(
     selection.query, queryGene, 'Could not load cross-dataset data.',
   );
 
@@ -500,7 +509,7 @@ export function GeneReport({
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
             <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !isImeComposing(e)) submit(); }}
               aria-label="Search another gene" placeholder="Search another gene…"
-              style={{ width: '100%', height: 38, padding: '0 12px 0 34px', fontSize: 13, fontFamily: 'inherit', border: '1px solid var(--border-dark)', borderRadius: 'var(--r-lg)', background: 'var(--bg-panel)', outline: 'none', color: 'var(--text-primary)' }} />
+              style={{ width: '100%', height: 38, padding: '0 12px 0 34px', fontSize: 13, fontFamily: 'inherit', border: '1px solid var(--border-dark)', borderRadius: 'var(--r-lg)', background: 'var(--bg-panel)', color: 'var(--text-primary)' }} />
           </div>
         </div>
 
@@ -524,12 +533,14 @@ export function GeneReport({
               hint="The first search may take longer while datasets load."
             />
           ) : error ? (
-            <EmptyState title="Could not load cross-dataset data." hint={error} />
+            <EmptyState title="Could not load cross-dataset data." hint="Check your connection, then try again."
+              action={<button type="button" className="btn btn--primary" onClick={retry}>Try again</button>} />
           ) : result ? (
             visibleGroups.length === 0 ? (
               <EmptyState
                 title={selectedDatasets.length === 0 ? 'No datasets selected.' : 'No results for this selection.'}
                 hint="Change the study selection above, or choose All datasets."
+                action={narrowed ? <button type="button" className="btn" onClick={selection.reset}>Reset study selection</button> : undefined}
               />
             ) : (
               <GeneStudyTable gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} />

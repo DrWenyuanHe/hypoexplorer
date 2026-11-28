@@ -16,6 +16,8 @@ interface TrackerTableProps {
   onSelect: (acc: string) => void;
   canEdit: boolean;
   onSetStatus: (acc: string, status: string) => void;
+  /** Offered in the empty row when the filters leave nothing. */
+  onClearFilters?: () => void;
 }
 
 // Sortable, filterable table of candidate datasets. Status is an inline dropdown
@@ -29,6 +31,7 @@ export function TrackerTable({
   onSelect,
   canEdit,
   onSetStatus,
+  onClearFilters,
 }: TrackerTableProps) {
   const sortBtn = (key: string, label: string, title?: string) => (
     <th
@@ -70,6 +73,19 @@ export function TrackerTable({
           </tr>
         </thead>
         <tbody>
+          {rows.length === 0 && (
+            <tr>
+              <td colSpan={8} className="empty">
+                No candidates match these filters.
+                {onClearFilters && (
+                  <>
+                    {' '}
+                    <button type="button" className="clearall" onClick={onClearFilters}>Clear filters</button>
+                  </>
+                )}
+              </td>
+            </tr>
+          )}
           {rows.map((r) => {
             const ns = nState(r);
             const fm = feasMeta(r);
@@ -84,6 +100,9 @@ export function TrackerTable({
                 tabIndex={0}
                 onClick={() => onSelect(r.acc)}
                 onKeyDown={(e) => {
+                  // Only the row itself: Enter on its link, or Space on its
+                  // status menu, belongs to that control.
+                  if (e.target !== e.currentTarget) return;
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     onSelect(r.acc);
@@ -157,6 +176,7 @@ export function TrackerTable({
                   {canEdit ? (
                     <select
                       className={`statussel st-${st}`}
+                      aria-label={`Status for ${r.acc}`}
                       value={st}
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => onSetStatus(r.acc, e.target.value)}

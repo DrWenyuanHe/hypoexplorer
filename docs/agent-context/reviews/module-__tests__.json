@@ -1,25 +1,17 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "7f122f76353969079d461f26def87de0a8704d567da0bf7576238ef26548fb97",
+  "fingerprint": "39686aac0bd6f92c5b1f9c8e902351ba3203e11d29cf8ee669990185d735fdcf",
   "outcome": "updated",
-  "explanation": "Merges main (#100, #101, #102, #104) into the record regeneration. From #104: modal.test.tsx now pins the native dialog: showModal with no role or aria-modal, closedby any, focus on open, onClose from the x button, a cancelled Escape request, an uncancellable close and the backdrop fallback (press and release outside, not a drag from inside, not an inner dialog's backdrop), focus return and an untouched body overflow. portalHost.test.tsx replaces focusTrapPortal and focusTrap tests; setup.ts shims showModal, close and the Escape close request for jsdom; dialog tests in confirmDialog, pwaUpdate, cellSelector, geneModal, smoke, datasetInfo and responsiveSidebar follow the new markup. From earlier main: Merges main (#101). From main: externalReference, regionalSummary, portalCards, deployGuards, sourceJson and expressionSurvey tests cover the Visium provider, its tile, transport allow-list and source_credit CSV column. From this branch: the HypoMap fixture writes every study-card column (blank as an empty string); the atlas client tests cover named study fields, a partial card whose non-http link and non-numeric cell count read as null, a blank card and the Publication and Technology CSV columns; the preview tests read a checked dataset's linked publication and facts, and a blank card shows no details. From this branch: authorValidationFreshness.test.ts returns from it.fails to it now that the records are regenerated. Sixteen assertions that encoded the 2026-10-25 records now assert the reviewed ledgers: next steps, review flags, cohort statuses, evidence citations moved to codex-2026-11-21 folders, 32 author-concordance passes with the five new direct passes listed, partial availability for GSE225038 and the SST and GSE128148 inference notes. GSE284408 asserts its Table S1 workbook link instead of a retired folder.",
+  "explanation": "Tests follow the UX and motion pass: new uxMotionRegressions.test.tsx and geneExplorerChartCap.test.tsx pin each review finding (stale pathway leading edges, the PNG chart cap, entrance opacity in exports, gene-search highlight and combobox roles, Undo hold, inert closing popups, Compare tab keyboard, QC scroll container). Label renames (Reset, log2FC, Download …, Populations), the Circadian flag (explorerPosition, smokeViewLinks) and the native dialog merge (cellSelector) are updated rather than weakened; setup.ts clears the library and tracker sessionStorage keys. Visium tests follow the HYPOMAP conventions. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods). externalReference.test.ts checks 143 samples, the authors' region names (LH/RCN as lateral hypothalamus / retrochiasmatic nucleus, Ventricular hypothalamus), no compartment or sparse fields, pool weights equal to each sample's library size, and ARC's pooled POMC (134,074 counts over 110,969,984). regionalSummary.test.ts ranks by the pooled value, keeps a donor in two regions and flags Unassigned. portalCards.test.tsx expects ARC, VMH, LTN, Vascular and ME with Unassigned left unranked. externalReference.test.ts checks the shipped section index (12 genes plus the regions maps, Section 1-9, 86,041 spots in all, 23 cluster colours, label sections, each image's bytes and SHA-256) and that a file name outside the sections root is refused; portalCards.test.tsx opens POMC's nine regions-and-gene pairs in the modal with labels and the 23-cluster legend, and checks the note for a non-curated gene; sourceJson.test.ts allows sections/index.json for Visium only and refuses image paths.",
   "references": [
-    "data/author-validation/comparability-review.json",
-    "data/author-validation/verification-review.json",
-    "src/__tests__/authorValidationFollowups.test.ts",
-    "src/__tests__/authorValidationFreshness.test.ts",
-    "src/__tests__/authorVerification.test.tsx",
-    "src/__tests__/confirmDialog.test.tsx",
-    "src/__tests__/datasetQualityR460.test.ts",
+    "src/__tests__/uxMotionRegressions.test.tsx",
+    "src/__tests__/geneExplorerChartCap.test.tsx",
+    "src/__tests__/setup.ts",
+    "src/__tests__/explorerPosition.test.ts",
     "src/__tests__/externalReference.test.ts",
-    "src/__tests__/geneModal.test.tsx",
-    "src/__tests__/hypomapAtlasClient.test.ts",
-    "src/__tests__/hypomapFixture.ts",
-    "src/__tests__/hypomapPreview.test.tsx",
-    "src/__tests__/modal.test.tsx",
+    "src/__tests__/regionalSummary.test.ts",
     "src/__tests__/portalCards.test.tsx",
-    "src/__tests__/portalHost.test.tsx",
-    "src/__tests__/setup.ts"
+    "src/__tests__/sourceJson.test.ts"
   ]
 }

@@ -19,7 +19,7 @@
 // deploy, a failed request) this behaves exactly as it did before: direct symbol
 // matching, ranked. Nothing here waits on it.
 
-import { useState, useRef, useMemo, useCallback, useEffect } from 'react';
+import { useState, useRef, useMemo, useCallback, useEffect, useId } from 'react';
 import type { ChangeEvent, KeyboardEvent } from 'react';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
 import { isImeComposing } from '../utils/imeComposing';
@@ -121,6 +121,11 @@ export function GeneSearchBox({
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
+  // The suggestion the arrow keys have reached; -1 is none (Enter takes the top match).
+  const [active, setActive] = useState(-1);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new suggestion list is the trigger — the highlight starts over
+  useEffect(() => { setActive(-1); }, [suggestions]);
+  const listId = useId();
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // The blur close is deferred so a click on a suggestion lands before the
   // list closes. Both timers must die with the component: a pending one that
@@ -155,7 +160,12 @@ export function GeneSearchBox({
 
   const selectedSet = useMemo(() => new Set(selectedGenes), [selectedGenes]);
 
+  // The query the listed suggestions (and so a highlight in them) belong to.
+  // They lag the box by the debounce; a highlight is only taken for the text
+  // that produced it.
+  const suggestionsForRef = useRef('');
   const runSearch = useCallback((q: string) => {
+    suggestionsForRef.current = q;
     if (!q.trim()) { setSuggestions([]); setOpen(false); return; }
     setSuggestions(search(
       q, geneNamesRef.current, aliasIndexRef.current, knownUpperRef.current, authorityRef.current,
@@ -185,6 +195,9 @@ export function GeneSearchBox({
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const v = e.target.value;
     setQuery(v);
+    // An edit drops the highlight at once, not when the debounced list lands:
+    // Enter in between takes the top match for the NEW text.
+    setActive(-1);
     clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => runSearch(v), 80);
   };
@@ -210,9 +223,26 @@ export function GeneSearchBox({
       const ranked = search(
         query, geneNamesRef.current, aliasIndexRef.current, knownUpperRef.current, authorityRef.current,
       );
-      if (ranked.length) handleSelect(ranked[0].gene);
+      const highlighted = open && active >= 0 && suggestionsForRef.current === query ? suggestions[active] : undefined;
+      if (highlighted) handleSelect(highlighted.gene);
+      else if (ranked.length) handleSelect(ranked[0].gene);
+      // Nothing matched: show the list's "no match" line rather than nothing.
+      else if (query.trim()) { setSuggestions([]); setOpen(true); }
+      return;
     }
-    if (e.key === 'Escape') setOpen(false);
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open && suggestions.length > 0) {
+      e.preventDefault();
+      const n = suggestions.length;
+      setActive((at) => (e.key === 'ArrowDown' ? (at + 1) % n : (at <= 0 ? n - 1 : at - 1)));
+      return;
+    }
+    // Escape closes the list and stops there: inside a dialog, the first press
+    // must not also close the dialog.
+    if (e.key === 'Escape' && open) {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+    }
   };
 
   return (
@@ -230,6 +260,13 @@ export function GeneSearchBox({
             blurTimerRef.current = setTimeout(() => setOpen(false), 150);
           }}
           aria-label="Search gene"
+          // Combobox pattern, as in UnifiedSearchBox: focus stays here and the
+          // arrow keys move aria-activedescendant through the listbox.
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open && suggestions.length > 0}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
           placeholder={placeholder ?? 'Search gene, e.g. POMC, NPY, AGRP'}
           style={{
             width: '100%', padding: '5px 10px', fontSize: 13,
@@ -238,14 +275,25 @@ export function GeneSearchBox({
             color: 'var(--text-primary)',
           }}
         />
+        {open && query.trim() && suggestions.length === 0 && (
+          <div className="gene-suggestions" role="status" style={{
+            position: 'absolute', top: '100%', left: 0, zIndex: 100,
+            background: 'var(--bg-panel)', border: '1px solid var(--border-dark)',
+            borderRadius: 4, boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+            width: '100%', padding: '6px 10px', fontSize: 12, fontFamily: FONT_SANS,
+            color: 'var(--text-muted)',
+          }}>
+            No matching gene in this dataset.
+          </div>
+        )}
         {open && suggestions.length > 0 && (
-          <div className="gene-suggestions" style={{
+          <div className="gene-suggestions" id={listId} role="listbox" aria-label="Gene suggestions" style={{
             position: 'absolute', top: '100%', left: 0, zIndex: 100,
             background: 'var(--bg-panel)', border: '1px solid var(--border-dark)',
             borderRadius: 4, boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
             width: '100%', maxHeight: 320, overflowY: 'auto',
           }}>
-            {suggestions.map((s) => {
+            {suggestions.map((s, i) => {
               const retiredTo = outdatedTo(s.facts);
               // Previous symbols sit alongside aliases here rather than in their
               // own row: from the reader's side both answer "what else is this
@@ -259,12 +307,17 @@ export function GeneSearchBox({
                 <button
                   type="button"
                   key={s.gene}
+                  id={`${listId}-${i}`}
+                  role="option"
+                  aria-selected={i === active}
+                  // Not a tab stop: the field's arrow keys and Enter pick options.
+                  tabIndex={-1}
                   className="hover-row"
                   onMouseDown={() => handleSelect(s.gene)}
                   style={{
                     display: 'block', width: '100%', textAlign: 'left',
                     padding: '5px 10px', cursor: 'pointer', fontSize: 12,
-                    fontFamily: FONT_MONO, background: 'none',
+                    fontFamily: FONT_MONO, background: i === active ? 'var(--row-hover)' : 'none',
                     color: selectedSet.has(s.gene) ? 'var(--color-neutral)' : 'var(--text-primary)',
                     border: 'none',
                   }}

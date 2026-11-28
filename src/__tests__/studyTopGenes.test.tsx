@@ -50,7 +50,7 @@ describe('Study record top genes', () => {
     // FDR 0.091 fails the cutoff, so it is not a top gene.
     expect(panel.queryByRole('button', { name: /^Gapdh/ })).toBeNull();
     expect(panel.getByText('3 passing')).toBeTruthy();
-    expect(panel.getByRole('button', { name: /Download all/ })).not.toBeDisabled();
+    expect(panel.getByRole('button', { name: /^Download/ })).not.toBeDisabled();
   });
 
   it('finds a gene case-insensitively and says whether it passes', () => {

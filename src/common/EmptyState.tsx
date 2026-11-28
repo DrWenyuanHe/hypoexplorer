@@ -20,6 +20,7 @@ interface EmptyStateProps {
 export function EmptyState({ title, hint, action, icon, style }: EmptyStateProps) {
   return (
     <div
+      className="motion-fade"
       style={{
         display: 'flex',
         flexDirection: 'column',

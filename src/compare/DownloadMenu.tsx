@@ -9,9 +9,10 @@
 // popover closed by an outside click or Escape. It is not a dialog, so it traps
 // nothing; arrow keys move between items as in any menu.
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { ExportButton } from '../common/ExportButton';
+import { usePresence } from '../common/motion';
 import { FONT_SANS } from '../styles/constants';
 
 export interface DownloadMenuItem {
@@ -60,13 +61,27 @@ export function DownloadMenu({
   const wrapRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  // Escape and a choice hand focus back to the trigger, so a keyboard user is
+  // where they started rather than at the top of the page. (ExportButton takes
+  // no ref; the trigger is the wrapper's own menu button.)
+  const closeToTrigger = useCallback(() => {
+    setOpen(false);
+    wrapRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')?.focus();
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
     };
-    // Cancelled, so the Escape that closes the menu leaves a dialog it sits in open.
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // Escape inside the menu closes the menu only, not a dialog it sits in:
+      // cancelled, so no close request reaches a native <dialog>.
+      e.preventDefault();
+      e.stopPropagation();
+      closeToTrigger();
+    };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     // Focus the first available choice, so a keyboard user lands in the menu.
@@ -75,7 +90,10 @@ export function DownloadMenu({
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open]);
+  }, [open, closeToTrigger]);
+
+  // The menu stays mounted through its exit (motion.css .motion-pop).
+  const { mounted, closing } = usePresence(open);
 
   const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -88,20 +106,28 @@ export function DownloadMenu({
   };
 
   const choose = (item: DownloadMenuItem) => {
-    setOpen(false);
+    closeToTrigger();
     item.onSelect();
   };
 
   return (
     // data-export-ignore (EXPORT_IGNORE_ATTR): a menu button is not part of
     // the figure, so snapshots leave it out.
-    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }} data-export-ignore="">
+    // Tabbing out of the menu closes it, as a press outside does; a menu left
+    // open behind the focus would cover what the reader moved on to.
+    // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only observes focus leaving the trigger and its menu
+    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }} data-export-ignore=""
+      onBlur={(e) => {
+        const next = e.relatedTarget as Node | null;
+        if (open && next && !e.currentTarget.contains(next)) setOpen(false);
+      }}>
       <ExportButton onClick={() => setOpen((v) => !v)} busy={busy} busyLabel={busyLabel} spinnerSize={10}
         disabled={disabled} title={title} style={triggerStyle} aria-haspopup="menu" aria-expanded={open}>
         {children}
       </ExportButton>
-      {open && (
-        <div ref={menuRef} role="menu" aria-label={menuLabel} onKeyDown={onMenuKey} style={{
+      {mounted && (
+        <div ref={closing ? undefined : menuRef} role="menu" aria-label={menuLabel} onKeyDown={onMenuKey}
+          className="motion-pop" data-closing={closing || undefined} inert={closing || undefined} style={{
           position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 100, marginTop: 4,
           width: 'max-content', minWidth: 240, maxWidth: 'min(360px, calc(100vw - 24px))',
           background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 6,

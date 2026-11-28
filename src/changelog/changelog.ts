@@ -6,13 +6,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-11-28',
+    title: 'Circadian tab withdrawn while under development',
+    items: [
+      'The Circadian tab and its rhythm tests are no longer offered while they are under development. A link to a study\'s Circadian tab opens its Gene Explorer instead.',
+      'The time-course studies stay in the collection: their differential-expression results, pathway enrichment and quality checks are unchanged.',
+    ],
+  },
+  {
     date: '2026-11-27',
     title: 'Human hypothalamic regions from HYPOMAP Visium',
     items: [
-      'The expression survey adds the human HYPOMAP Visium sections (Tadross et al., Nature 2025) as a reference atlas: 18,085 genes in 23 of the authors\' regions, from 121 donor-by-region samples of 7 donors. Each sample sums one donor\'s spots in one region, and values are FFPE Visium probe-count CPM, a unit of its own that is never put on a scale with TPM, nCPM or microarray intensity.',
-      'On a gene page, a HYPOMAP Visium tile ranks the hypothalamic regions by their mean over donors and draws each donor as a dot. Regions with fewer than three donors (POA, ME and MAM) are marked sparse. Fibre tracts, vascular, ventricular, thalamic and unassigned spots stay apart from the nuclei.',
+      'The expression survey adds the human HYPOMAP Visium sections (Tadross et al., Nature 2025) as a reference atlas: 18,085 genes in the authors\' 23 regional clusters, from 143 donor-by-region samples of 7 donors. Region names, and the pooling of every spot without a minimum, follow the HYPOMAP authors. Each sample sums one donor\'s spots in one region, and values are FFPE Visium probe-count CPM, a unit of its own that is never put on a scale with TPM, nCPM or microarray intensity.',
+      'On a gene page, a HYPOMAP Visium tile ranks the regional clusters by their value pooled over all of a region\'s spots and draws each donor as a dot. Unassigned spots are not ranked.',
       'A Visium spot is 55 µm across and mixes several cells, so region values are tissue averages, not cell types. A gene outside the probe panel, such as IGF2 or HCRT, is reported as not measured there, never as zero.',
       'Donors are shown as Donor 1 to 7. Expression-survey CSV downloads gain a source_credit column with each source\'s required attribution and licence.',
+      'For 12 marker genes (POMC, AGRP, NPY, CARTPT, KISS1, GHRH, SST, TRH, CRH, OXT, AVP and PMCH) the Visium tile opens the gene on all nine tissue sections, each beside a labelled map of the authors\' regional clusters, anterior to posterior.',
     ],
   },
   {

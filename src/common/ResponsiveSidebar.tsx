@@ -29,10 +29,10 @@ export function ResponsiveSidebar({ label, summary, width = 'var(--sidebar-w)', 
     <div className="mobile-sidebar-control">
       <button type="button" className="mobile-sidebar-trigger" aria-haspopup="dialog"
         aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(true)}>
-        <span>{label}</span><span className="mobile-sidebar-summary">{summary}</span><span aria-hidden="true">▾</span>
+        <span>{label}</span><span className="mobile-sidebar-summary">{summary}</span><span className="motion-chevron" aria-hidden="true">▾</span>
       </button>
       {open && (
-        <Modal title={label} onClose={close} width="420px" height="85dvh">
+        <Modal title={label} onClose={close} width="420px" height="85dvh" panelClassName="motion-sheet">
           <div id={id} className="responsive-sidebar-content">{children(close)}</div>
           <div className="mobile-sidebar-footer">
             <button type="button" className="btn btn--primary" onClick={close}>Show results</button>

@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "0cad957fd4cfd4dbf009bbc0b85da228969b89193eed9308755d2038822bd0b4",
+  "fingerprint": "20d8493e12500c171925f792b127c44b68090f5e7b8d97c59a307ca25ceaca77",
   "outcome": "updated",
-  "explanation": "changelog.ts adds the 2026-11-27 entry for the HYPOMAP Visium regions: the survey source, the gene-page tile with donor dots and sparse marks, the tissue-average caveat, not-measured genes, display-local donors and the new source_credit CSV column. CHANGELOG.md Unreleased carries the same change.",
+  "explanation": "ChangelogTab takes an optional onClose so the hub can show the notes in a Modal and Escape folds them in the explorer unless a dialog (dialog[open]) owns that Escape. changelog.ts gains the 2026-11-28 entry withdrawing the Circadian tab while it is under development. The 2026-11-27 HYPOMAP Visium entry (changelog.ts and CHANGELOG.md) now describes the authors' conventions: 23 regional clusters, 143 donor-by-region samples, ranking by the value pooled over all of a region's spots, and Unassigned left unranked. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods). The 2026-11-27 Visium entry (changelog.ts and CHANGELOG.md) adds the section images for 12 marker genes, each beside a labelled regional-cluster map.",
   "references": [
+    "src/changelog/ChangelogTab.tsx",
     "src/changelog/changelog.ts",
     "CHANGELOG.md"
   ]

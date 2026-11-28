@@ -7,7 +7,7 @@
 // the methods note states how the ranking/coverage work.
 
 import { useState, useMemo } from 'react';
-import type { Dispatch, ReactNode, SetStateAction } from 'react';
+import type { Dispatch, FocusEvent as ReactFocusEvent, ReactNode, SetStateAction } from 'react';
 import { queryPathwayAcrossDatasets, loadPathwayIndex } from '../data/crossDataset';
 import { datasetCategory, DATASET_CATEGORIES } from '../data/datasets';
 import { contrastLabel } from '../data/contrasts';
@@ -28,7 +28,7 @@ import {
 } from './forestReport';
 import { useSearchIndex } from './searchLanding';
 import { useStudySelection, type StudyQuery } from './studySelection';
-import type { StudySelection } from './studySelectionLink';
+import { DEFAULT_STUDY_SELECTION, type StudySelection } from './studySelectionLink';
 import { StudySelectionPanel } from './StudySelectionPanel';
 import { PageShell } from '../common/PageShell';
 import { DEFAULT_FDR_CUTOFF, NOMINAL_P_CUTOFF } from '../statistics/policy';
@@ -123,7 +123,7 @@ function DatasetBlock({ group, bound, pathway }: { group: PathwayDatasetGroup; b
   return <div className="report-dataset">
     <div className="report-dataset-header">
       <button type="button" className="report-dataset-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span aria-hidden="true" style={{ color: 'var(--text-muted)', fontSize: 10, width: 10 }}>{open ? '▾' : '▸'}</span>
+        <span aria-hidden="true" className="motion-chevron motion-chevron--side" style={{ color: 'var(--text-muted)', fontSize: 10, width: 10, textAlign: 'center' }}>▾</span>
         <span className="report-dataset-identity">
           <span className="report-dataset-name">{group.dataset.name}</span>
           <span className="report-dataset-comparison">{contrastLabel(group.contrast)}</span>
@@ -140,17 +140,21 @@ function DatasetBlock({ group, bound, pathway }: { group: PathwayDatasetGroup; b
         <CompareSetToggle inSet={inSet} name={group.dataset.name} onToggle={() => toggleItem(item)} />
       </div>
     </div>
-    {open && <div className="report-dataset-results">
+    {open && <div className="report-dataset-results motion-reveal">
       <div className="report-forest-table">
         <AxisHeader bound={bound} />
-        {(showAll ? listOrder : shown).map((track) => <ForestRow key={track.trackId} track={track} bound={bound} group={group} pathway={pathway} />)}
+        {shown.map((track) => <ForestRow key={track.trackId} track={track} bound={bound} group={group} pathway={pathway} />)}
+        {/* The rest of the list, on request, fades in as one group under the lead. */}
+        {showAll && hidden > 0 && <div className="motion-fade">
+          {listOrder.slice(shown.length).map((track) => <ForestRow key={track.trackId} track={track} bound={bound} group={group} pathway={pathway} />)}
+        </div>}
         {shown.length === 0 && !showAll && <div style={{ padding: '6px 8px', fontSize: 12, color: 'var(--text-muted)' }}>
           {group.error ? 'Could not load this dataset.'
             : measured === 0 ? 'Pathway not present in any track.'
               : `${noneLeads(mode)}. Show the full list below.`}
         </div>}
         {hidden > 0 && <button type="button" className="report-show-tracks" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>
-          <span aria-hidden="true">{showAll ? '▾' : '▸'} </span>
+          <span aria-hidden="true" className="motion-chevron motion-chevron--side">▾</span>{' '}
           {showAll ? `Show only the ${leadingTracks(mode, lead.length)}` : `Show all ${measured} tracks`}
           {!showAll && <span style={{ color: 'var(--text-muted)' }}> ({hidden} {notLeading(mode)})</span>}
         </button>}
@@ -169,16 +173,18 @@ function CategorySection({ category, groups, bound, pathway, forceOpen }: { cate
   const nominalOnly = nominal?.datasets ?? 0;
   // Null until the reader folds or opens it, so a mode switch re-derives the default.
   const [openPick, setOpen] = useState<boolean | null>(null);
-  const open = openPick ?? significant + nominalOnly > 0;
-  const isOpen = forceOpen || open;
+  // A lone category opens by default but still folds: forceOpen seeds the
+  // default, it does not pin the section open (its header stays a toggle).
+  const open = openPick ?? (forceOpen || significant + nominalOnly > 0);
+  const isOpen = open;
   return <section className="card" style={{ padding: 0, marginBottom: 14, overflow: 'hidden' }}>
     <button type="button" aria-expanded={isOpen} onClick={() => setOpen(!open)}
       style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '12px 16px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', flexWrap: 'wrap' }}>
-      <span style={{ color: 'var(--text-muted)', fontSize: 12, width: 12 }}>{isOpen ? '▾' : '▸'}</span>
+      <span aria-hidden="true" className="motion-chevron motion-chevron--side" style={{ color: 'var(--text-muted)', fontSize: 12, width: 12, textAlign: 'center' }}>▾</span>
       <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{category}</span>
       <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_MONO }}>{groups.length} dataset{groups.length === 1 ? '' : 's'} · {significant} significant{nominalOnly > 0 && <> · {nominalOnly} at p &lt; {NOMINAL_P_CUTOFF} only</>}</span>
     </button>
-    {isOpen && <div className="report-category-results">
+    {isOpen && <div className="report-category-results motion-reveal">
       {groups.map((group) => <DatasetBlock key={group.dataset.id} group={group} bound={bound} pathway={pathway} />)}
     </div>}
   </section>;
@@ -189,22 +195,43 @@ function CategorySection({ category, groups, bound, pathway, forceOpen }: { cate
 function PathwaySearch({ index, onPick }: { index: string[]; onPick: (p: string) => void }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const trimmed = query.trim();
   const suggestions = useMemo(() => {
-    const q = query.trim().toUpperCase();
+    const q = trimmed.toUpperCase();
     if (q.length < 2) return [];
     return index.filter((p) => p.toUpperCase().includes(q)).slice(0, 15);
-  }, [query, index]);
+  }, [trimmed, index]);
+  const pick = (p: string) => { onPick(p); setQuery(''); setOpen(false); };
+  // The list closes when focus leaves the box AND its suggestions; Tab from the
+  // box into a suggestion keeps it open, so Tab then Enter picks it.
+  const onBlur = (e: ReactFocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+  };
+  // An index still loading has nothing to say "no match" about.
+  const showList = open && trimmed.length >= 2 && index.length > 0;
   return (
-    <div style={{ position: 'relative', flex: 1, minWidth: 260, maxWidth: 460 }}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only observes focus leaving and Escape inside the box and its list
+    <div style={{ position: 'relative', flex: 1, minWidth: 260, maxWidth: 460 }} onBlur={onBlur}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open || isImeComposing(e)) return;
+        e.stopPropagation();
+        setOpen(false);
+      }}>
       <input type="text" value={query} onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
-        onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
-        onKeyDown={(e) => { if (e.key === 'Enter' && suggestions.length && !isImeComposing(e)) { onPick(suggestions[0]); setQuery(''); setOpen(false); } }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && suggestions.length && !isImeComposing(e)) pick(suggestions[0]); }}
         aria-label="Search a pathway" placeholder="Search a pathway, e.g. ADIPOGENESIS"
-        style={{ width: '100%', height: 38, padding: '0 12px', fontSize: 13, fontFamily: FONT_MONO, border: '1px solid var(--border-dark)', borderRadius: 'var(--r-lg)', background: 'var(--bg-panel)', outline: 'none', color: 'var(--text-primary)' }} />
-      {open && suggestions.length > 0 && (
+        style={{ width: '100%', height: 38, padding: '0 12px', fontSize: 13, fontFamily: FONT_MONO, border: '1px solid var(--border-dark)', borderRadius: 'var(--r-lg)', background: 'var(--bg-panel)', color: 'var(--text-primary)' }} />
+      {showList && (
         <div style={{ position: 'absolute', top: '100%', left: 0, zIndex: 100, background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 6, boxShadow: '0 4px 12px rgba(0,0,0,0.12)', width: '100%', maxHeight: 300, overflowY: 'auto', marginTop: 2 }}>
-          {suggestions.map((p) => (
-            <button type="button" key={p} className="hover-row" onMouseDown={() => { onPick(p); setQuery(''); setOpen(false); }}
+          {suggestions.length === 0 ? (
+            <div role="status" style={{ padding: '6px 10px', fontSize: 11, color: 'var(--text-muted)' }}>
+              No pathway matches “{trimmed}”
+            </div>
+          ) : suggestions.map((p) => (
+            // onMouseDown keeps focus in the box (no blur before the click
+            // lands); the pick itself is onClick, so Tab + Enter works too.
+            <button type="button" key={p} className="hover-row" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(p)}
               style={{ display: 'block', width: '100%', textAlign: 'left', padding: '6px 10px', cursor: 'pointer', fontSize: 11, fontFamily: FONT_MONO, color: 'var(--text-primary)', border: 'none', background: 'none' }}>
               {p}
             </button>
@@ -242,7 +269,10 @@ export function PathwayReport({
   const index = useSearchIndex(loadPathwayIndex);
   const selection = useStudySelection({ kind: 'pathway', term: pathway, value, onChange: onSelectionChange });
   const { selectedDatasets, awaitingCounts, visibleGroups: selectGroups } = selection;
-  const { result, loading, progress, bytes, error } = useReportQuery(
+  // The empty states' way back, offered only when it would change something.
+  const narrowed = value.categories != null || value.datasetIds != null
+    || JSON.stringify(value.filters) !== JSON.stringify(DEFAULT_STUDY_SELECTION.filters);
+  const { result, loading, progress, bytes, error, retry } = useReportQuery(
     selection.query, queryPathway, 'Could not load cross-dataset pathway data.',
   );
 
@@ -296,7 +326,8 @@ export function PathwayReport({
         {loading || awaitingCounts ? (
           <ReportLoading label={awaitingCounts ? 'Loading sample counts…' : 'Loading pathway across selected datasets…'} progress={progress} bytes={bytes} unit="tracks" />
         ) : error ? (
-          <EmptyState title="Could not load pathway data." hint={error} />
+          <EmptyState title="Could not load pathway data." hint="Check your connection, then try again."
+            action={<button type="button" className="btn btn--primary" onClick={retry}>Try again</button>} />
         ) : result && summary ? (
             summary.nTracks === 0 ? (
               <EmptyState
@@ -306,6 +337,7 @@ export function PathwayReport({
                 hint={selectedDatasets.length === 0
                   ? 'Change the study selection above, or choose All datasets.'
                   : 'Check the MSigDB name in the search box. The pathway may also fall outside the gene-set size limits in every track.'}
+                action={selectedDatasets.length === 0 && narrowed ? <button type="button" className="btn" onClick={selection.reset}>Reset study selection</button> : undefined}
               />
             ) : (
               <>
@@ -337,7 +369,8 @@ export function PathwayReport({
                     Open a study or population for the full pathway explorer. More information opens its study record in the data library.</p>
                 </details>
                 {visibleCategorized.length === 0 && (
-                  <EmptyState title="No categories selected." hint="Change the study selection above, or choose All datasets." />
+                  <EmptyState title="No categories selected." hint="Change the study selection above, or choose All datasets."
+                    action={narrowed ? <button type="button" className="btn" onClick={selection.reset}>Reset study selection</button> : undefined} />
                 )}
               </>
             )

@@ -94,11 +94,11 @@ describe('Coexpression', () => {
     expect(screen.queryByRole('button', { name: /^Npy/ })).toBeNull();
   });
 
-  it('offers Retry after a transport failure and recovers', async () => {
+  it('offers Try again after a transport failure and recovers', async () => {
     let failures = 1;
     const fetch = serve({ recommendations: () => (failures-- > 0 ? { status: 502, body: { error: 'down' } } : undefined) as Reply });
     render(<Coexpression symbol="Agrp" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('button', { name: /^Npy/ })).toBeTruthy();
     expect(fetch.mock.calls.filter(([url]) => url.includes('recommendations'))).toHaveLength(2);
   });

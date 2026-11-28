@@ -30,9 +30,10 @@
 // alternative and would buy a scrollbar nobody wants to drag through 120,000
 // rows.
 
-import { useCallback, useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { PageShell } from '../common/PageShell';
+import { useUndo } from '../common/UndoNotice';
 import { Spinner } from '../common/Spinner';
 import { ExportButton } from '../common/ExportButton';
 import { SortableTh } from '../common/SortableTh';
@@ -239,16 +240,43 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
   const [statusFilter, setStatusFilter] = useState<NomenclatureStatus | null>(null);
   const [authorityFilter, setAuthorityFilter] = useState<NomenclatureAuthority | null>(null);
   const { busy: exporting, run: runExport } = useExportAction();
+  // Bumped by "Try again": a missing table is not memoized, so asking again
+  // really re-requests it.
+  const [attempt, setAttempt] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the trigger — Try again re-runs the load
   useEffect(() => {
     let alive = true;
+    setLoading(true);
     loadNomenclatureTable().then((t) => {
       if (!alive) return;
       setTable(t);
       setLoading(false);
+    }, () => {
+      if (!alive) return;
+      setTable(null);
+      setLoading(false);
     });
     return () => { alive = false; };
-  }, []);
+  }, [attempt]);
+
+  // "Clear filters" acts, then offers the way back; the next change withdraws it.
+  const undo = useUndo();
+  const clearFilters = () => {
+    const before = { query, statusFilter, authorityFilter };
+    setQuery(''); setStatusFilter(null); setAuthorityFilter(null);
+    undo.offer('Filters cleared', () => {
+      setQuery(before.query); setStatusFilter(before.statusFilter); setAuthorityFilter(before.authorityFilter);
+    });
+  };
+  const { active: undoActive, dismiss: dismissUndo } = undo;
+  const filterKey = `${query}\u0000${statusFilter ?? ''}\u0000${authorityFilter ?? ''}`;
+  const clearedKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!undoActive) { clearedKey.current = null; return; }
+    if (clearedKey.current === null) { clearedKey.current = filterKey; return; }
+    if (clearedKey.current !== filterKey) dismissUndo();
+  }, [filterKey, undoActive, dismissUndo]);
 
   /**
    * How informative a row is as a LANDING row, lower first.
@@ -401,11 +429,13 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
           </div>
           <span className="nm-export">
             <ExportButton
-              onClick={exportExcel} busy={exporting} busyLabel="Exporting…" spinnerSize={11}
+              onClick={exportExcel} busy={exporting} busyLabel="Preparing…" spinnerSize={11}
               disabled={!sorted.length}
-              title={`Download all ${sorted.length.toLocaleString()} matching rows as .xlsx`}
+              title={sorted.length
+                ? `Download all ${sorted.length.toLocaleString()} matching rows as .xlsx`
+                : table ? 'No rows match, so there is nothing to download' : 'The table is not loaded yet'}
             >
-              ↓ Download Excel
+              Download Excel
             </ExportButton>
           </span>
         </div>
@@ -452,9 +482,12 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
             <Spinner size={14} /> Loading the nomenclature table…
           </div>
         ) : !table ? (
-          // The optional table may be absent from a deployment.
-          <div style={{ padding: 60, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13, fontFamily: FONT_SANS }}>
-            The nomenclature table is unavailable in this version of HypoExplorer.
+          // The loader cannot tell a failed request from a deployment without
+          // the table, and a failed request is the case a reader can fix, so
+          // the retry is always offered.
+          <div role="status" style={{ padding: 60, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13, fontFamily: FONT_SANS }}>
+            Could not load the nomenclature table.{' '}
+            <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
           </div>
         ) : (
           <>
@@ -463,6 +496,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
               {sorted.length > PAGE_ROWS && (
                 <> · showing the first {PAGE_ROWS}. Narrow the search or download all matching rows as Excel.</>
               )}
+              {undo.notice && <> {undo.notice}</>}
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
@@ -513,7 +547,13 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                 {!shown.length && (
                   <tr>
                     <td colSpan={8} style={{ ...TD, textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
-                      No symbol, alias, previous symbol or gene name matches &quot;{query}&quot; with these filters.
+                      {query.trim()
+                        ? <>No symbol, alias, previous symbol or gene name matches &quot;{query.trim()}&quot; with these filters.</>
+                        : <>No symbols match these filters.</>}{' '}
+                      <button type="button" onClick={clearFilters}
+                        style={{ font: 'inherit', color: 'var(--accent)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline' }}>
+                        Clear filters
+                      </button>
                     </td>
                   </tr>
                 )}

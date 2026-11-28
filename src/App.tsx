@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, lazy, Suspense } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useSurveyHandoff } from './expression-survey/useSurveyHandoff';
 import { useAppRouter } from './appRouter';
 import { getDefaultDataset, getDataset, listDatasets } from './data/datasets';
@@ -13,15 +13,14 @@ import { ShareAnalysisButton } from './common/ShareAnalysisButton';
 import { CompareSetButton } from './compareset/CompareSetButton';
 import { compareSetKey, removeItem, type CompareSetItem } from './compareset/compareSetStore';
 import type { SurveyScope } from './expression-survey/expressionSurvey';
+import { Modal } from './common/Modal';
 import {
-  CompareSetView, DatasetLibrary, DatasetTrackerView, GeneReport, MethodologyView, NomenclatureView,
-  PathwayReport, SearchPage, VerificationView,
+  ChangelogTab, CompareSetView, DatasetLibrary, DatasetTrackerView, ExpressionSurveyView, GeneReport, MethodologyView,
+  NomenclatureView, PathwayReport, SearchPage, VerificationView,
 } from './appViews';
 import { preloadWhenIdle } from './common/lazyView';
 
 const DEFAULT_DATASET = getDefaultDataset();
-
-const ExpressionSurveyView = lazy(() => import('./expression-survey/ExpressionSurveyView').then((module) => ({ default: module.ExpressionSurveyView })));
 
 interface AppProps {
   initialView?: string;
@@ -55,6 +54,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // outlives a visit, so it stays open as a reviewer steps from study to study
   // through the library; the changelog does not (see the effect below).
   const [showChangelog, setShowChangelog] = useState(false);
+  const [hubChangelog, setHubChangelog] = useState(false);
   const [showStudyDetails, setShowStudyDetails] = useState(false);
 
   // ── Navigation ──────────────────────────────────────────────────────
@@ -64,7 +64,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // reads back `explorer.at` to put it in the URL.
   const {
     view, routeError, reportGene, reportPathway, trackerSelectedAcc,
-    goHome, enterTool, enterExplorer,
+    goHome, enterTool,
     searchGene: searchGeneFromHub,
     searchPathway: searchPathwayFromHub,
     openTracker, openInExplorer, openMethodology, openVerification, openNomenclature, openExpression,
@@ -177,15 +177,20 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // A refused link applies nothing, so the view it was followed from is still
   // set; the error page goes ahead of every view, or that view would hide it.
   if (routeError) return (
-    <main style={{ maxWidth: 640, margin: '64px auto', padding: 24 }}>
-      <h1>Analysis link unavailable</h1>
-      <p role="alert">{routeError}</p>
-      <button type="button" onClick={goHome}>Return home</button>
+    <main className="motion-fade" style={{ maxWidth: 640, margin: '64px auto', padding: 24, lineHeight: 1.6 }}>
+      <h1 className="type-heading" style={{ fontSize: 22, marginBottom: 12 }}>Analysis link unavailable</h1>
+      <p role="alert" style={{ marginBottom: 20 }}>{routeError}</p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn--primary" onClick={goHome}>Return home</button>
+        {window.history.length > 1 && (
+          <button type="button" className="btn" onClick={() => window.history.back()}>Go back</button>
+        )}
+      </div>
     </main>
   );
 
   if (view === 'expression') {
-    return <ErrorBoundary><Suspense fallback={<div role="status" style={{ padding: 32 }}>Opening expression survey…</div>}><ExpressionSurveyView onHome={goHome} onOpenGene={openGeneSurvey} /></Suspense></ErrorBoundary>;
+    return <ErrorBoundary scope="page" onHome={goHome}><ExpressionSurveyView onHome={goHome} onOpenGene={openGeneSurvey} /></ErrorBoundary>;
   }
 
   // Cross-dataset gene report (#/gene/<symbol>), opened from search results.
@@ -194,7 +199,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
     // change re-queries in place and keeps the report's own state (the typed
     // search text, the open Study filters, the loaded expression cards); a new
     // gene starts a fresh report.
-    <ErrorBoundary key={`report-${gene}`}>
+    <ErrorBoundary scope="page" onHome={goHome} key={`report-${gene}`}>
       <GeneReport
         gene={gene}
         selection={geneStudySelection}
@@ -211,7 +216,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
     </ErrorBoundary>
   );
   const pathwayReport = (pathway: string) => (
-    <ErrorBoundary key={`pathway-${pathway}`}>
+    <ErrorBoundary scope="page" onHome={goHome} key={`pathway-${pathway}`}>
       <PathwayReport
         pathway={pathway}
         selection={pathwayStudySelection}
@@ -234,7 +239,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // switching All / Genes / Pathways keeps it mounted.
   if (view === 'search') {
     return (
-      <ErrorBoundary key={`search-${searchQuery}`}>
+      <ErrorBoundary scope="page" onHome={goHome} key={`search-${searchQuery}`}>
         <SearchPage
           query={searchQuery}
           filter={searchFilter}
@@ -243,7 +248,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
           onHome={goHome}
           onOpenGene={(symbol) => searchGeneFromHub(symbol)}
           onOpenPathway={(pathwayId) => searchPathwayFromHub(pathwayId)}
-          headerRight={<CompareSetButton onCompare={openCompareSet} onOpenLibrary={openLibraryPlain} />}
+          headerRight={<><ShareAnalysisButton /><CompareSetButton onCompare={openCompareSet} onOpenLibrary={openLibraryPlain} /></>}
         />
       </ErrorBoundary>
     );
@@ -253,7 +258,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   //    site, review-editable under the dev server) ──────────────────────
   if (view === 'tracker') {
     return (
-      <ErrorBoundary key="tracker">
+      <ErrorBoundary scope="page" onHome={goHome} key="tracker">
         <DatasetTrackerView onHome={goHome} onOpenInExplorer={openInExplorer} initialSelectedAcc={trackerSelectedAcc} />
       </ErrorBoundary>
     );
@@ -262,7 +267,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
 
   if (view === 'methodology') {
     return (
-      <ErrorBoundary key="methodology">
+      <ErrorBoundary scope="page" onHome={goHome} key="methodology">
         <MethodologyView onHome={goHome} />
       </ErrorBoundary>
     );
@@ -270,7 +275,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
 
   if (view === 'verification') {
     return (
-      <ErrorBoundary key="verification">
+      <ErrorBoundary scope="page" onHome={goHome} key="verification">
         <VerificationView onHome={goHome} />
       </ErrorBoundary>
     );
@@ -279,7 +284,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // ── Gene nomenclature reference (dataset-agnostic reference page) ────
   if (view === 'nomenclature') {
     return (
-      <ErrorBoundary key="nomenclature">
+      <ErrorBoundary scope="page" onHome={goHome} key="nomenclature">
         <NomenclatureView onHome={goHome} onSearchGene={searchGeneFromHub} />
       </ErrorBoundary>
     );
@@ -291,14 +296,14 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // new list and keeps every column it already has.
   if (view === 'compare-set') {
     return (
-      <ErrorBoundary key="compare-set">
+      <ErrorBoundary scope="page" onHome={goHome} key="compare-set">
         <CompareSetView
           items={compareSetItems}
           onItemsChange={changeCompareSetItems}
           onHome={goHome}
           onOpenDataset={openInExplorer}
           onOpenLibrary={openLibraryPlain}
-          headerRight={<CompareSetButton onCompare={openCompareSet} onOpenLibrary={openLibraryPlain} />}
+          headerRight={<><ShareAnalysisButton /><CompareSetButton onCompare={openCompareSet} onOpenLibrary={openLibraryPlain} /></>}
         />
       </ErrorBoundary>
     );
@@ -310,7 +315,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // deep links — it does not reimplement any part of the explorer position.
   if (view === 'library') {
     return (
-      <ErrorBoundary key="library">
+      <ErrorBoundary scope="page" onHome={goHome} key="library">
         <DatasetLibrary
           onHome={goHome}
           // The default track is passed EXPLICITLY: the library opens a study
@@ -335,6 +340,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // ── Landing hub (default view) ──────────────────────────────────────
   if (view === 'hub' || termlessReport) {
     return (
+      <>
       <LandingHub
         onHome={goHome}
         datasets={listDatasets()}
@@ -346,9 +352,18 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         onOpenVerification={openVerification}
         onOpenNomenclature={openNomenclature}
         onOpenExpression={openExpression}
-        onChangelog={() => { setShowChangelog(true); enterExplorer(); }}
+        // Release notes open over the hub, where the link was pressed: no
+        // detour into the explorer (and its default study's download), and
+        // closing them leaves the reader where they were.
+        onChangelog={() => setHubChangelog(true)}
         onCompareSet={openCompareSet}
       />
+      {hubChangelog && (
+        <Modal title="Changelog" onClose={() => setHubChangelog(false)} width="min(760px, 94vw)">
+          <ErrorBoundary scope="page"><ChangelogTab /></ErrorBoundary>
+        </Modal>
+      )}
+      </>
     );
   }
 
@@ -356,7 +371,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // Every other view has its boundary; so does this one, so a throw in the
   // sidebar, the hero or the study line no longer blanks the page.
   return (
-    <ErrorBoundary key="explorer">
+    <ErrorBoundary scope="page" onHome={goHome} key="explorer">
       <ExplorerShell
         screen={explorer.screen}
         onNavigate={navigateByUser}

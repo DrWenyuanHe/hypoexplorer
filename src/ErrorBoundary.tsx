@@ -9,6 +9,13 @@ const MAX_RESETS = 3;
 
 interface ErrorBoundaryProps {
   children?: ReactNode;
+  /**
+   * What the boundary wraps, for its copy: an explorer 'tab' (default) or a
+   * whole 'page', which has no tab or track to switch.
+   */
+  scope?: 'tab' | 'page';
+  /** A page's way out once its retries are spent. */
+  onHome?: () => void;
 }
 
 interface ErrorBoundaryState {
@@ -47,21 +54,30 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       const exhausted = this.state.resetCount >= MAX_RESETS;
+      const page = this.props.scope === 'page';
+      const { onHome } = this.props;
       return (
         <div style={{
           flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
           padding: 32, gap: 12, background: 'var(--bg-panel)',
         }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-            Something went wrong in this tab
+            {page ? 'Something went wrong on this page' : 'Something went wrong in this tab'}
           </div>
           <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: FONT_MONO, maxWidth: 520, textAlign: 'center' }}>
             {this.state.error?.message || 'Unknown error'}
           </div>
           {exhausted ? (
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: 520, textAlign: 'center', fontFamily: FONT_SANS }}>
-              This tab keeps failing after {MAX_RESETS} attempts. Try switching tracks or reloading the page.
-            </div>
+            <>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: 520, textAlign: 'center', fontFamily: FONT_SANS }}>
+                {page
+                  ? `This page keeps failing after ${MAX_RESETS} attempts. Reload the page, or return home.`
+                  : `This tab keeps failing after ${MAX_RESETS} attempts. Try switching tracks or reloading the page.`}
+              </div>
+              {page && onHome && (
+                <button type="button" className="btn btn--primary" onClick={onHome}>Return home</button>
+              )}
+            </>
           ) : (
             <button type="button" onClick={this.reset}
               style={{
@@ -70,7 +86,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 background: 'var(--bg-app)', cursor: 'pointer',
                 fontFamily: FONT_SANS,
               }}>
-              Reload this tab
+              {page ? 'Try again' : 'Reload this tab'}
             </button>
           )}
         </div>

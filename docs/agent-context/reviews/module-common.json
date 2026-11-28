@@ -1,16 +1,14 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "83705d361fbe6e5b79df444c1300af5cfb0495c30220f114884341d4a08015fc",
+  "fingerprint": "d3f9eb1fb30a1bd3ff6dd1019e3e0c57a47bbf23b9921406d39650dfae179565",
   "outcome": "updated",
-  "explanation": "Modal is now a native dialog opened with showModal and closedby any, styled by modal.css with overscroll containment instead of a body overflow lock; Escape and backdrop requests become onClose, with a mouse fallback where closedby is missing. portalHost.ts sends HelpTip and QualityBadge popups into an enclosing dialog; HelpTip, ToolbarPopover and GeneListTools cancel the Escape they handle so the dialog stays open.",
+  "explanation": "New motion.ts (usePresence, useExitThen, restartAnimation) and UndoNotice.tsx (useUndo: 8 s offer that pauses while hovered or focused). Modal keeps the native dialog from main and adds an exit on data-closing before onClose plus panelClassName for the phone sheet; ToolbarPopover, GeneListTools menus, HelpTip and QualityBadge animate in (and the menus out) on top of the anchored popover placement; closing popups are inert; tabList.ts gives roving tab focus; ShareAnalysisButton copies on open.",
   "references": [
+    "src/common/motion.ts",
+    "src/common/UndoNotice.tsx",
     "src/common/Modal.tsx",
-    "src/common/modal.css",
-    "src/common/portalHost.ts",
-    "src/common/HelpTip.tsx",
-    "src/common/QualityBadges.tsx",
     "src/common/ToolbarPopover.tsx",
-    "src/common/GeneListTools.tsx"
+    "src/common/tabList.ts"
   ]
 }
