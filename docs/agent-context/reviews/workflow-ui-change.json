@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "a623a114638847f2873fe8a20c027ee68aac06fac57baca44135a5ff08928be4",
+  "fingerprint": "7f2a695ab2ecb400c3825cb0087a055355dee56efd28dda3f82b774a2e04e888",
   "outcome": "updated",
-  "explanation": "The gene-page Visium tile ranks regional clusters by their pooled value, with a dot per donor and no sparse mark, and leaves Unassigned unranked; the survey column for the source reads \"pooled value\". Checked in the browser at desktop and 390 px with no horizontal overflow and no console errors.",
+  "explanation": "workflows.md#ui-change states the interaction and motion rules (Undo over confirm, Try again, Download/Preparing labels, hidden or explained dead controls, tokens and primitives in index.html and motion.css, usePresence for menus, Modal exit) and the VITE_CIRCADIAN_TAB gate. The touched views across modules follow them. The gene-page Visium tile ranks regional clusters by their pooled value, with a dot per donor and no sparse mark, and leaves Unassigned unranked; the survey column for the source reads \"pooled value\". Checked in the browser at desktop and 390 px with no horizontal overflow and no console errors.",
   "references": [
+    "docs/agent-context/workflows.md",
+    "DESIGN.md",
+    "src/styles/motion.css",
     "src/search/portalCards.tsx",
     "src/search/search.css",
-    "src/expression-survey/GeneSurvey.tsx",
-    "docs/agent-context/workflows.md"
+    "src/expression-survey/GeneSurvey.tsx"
   ]
 }

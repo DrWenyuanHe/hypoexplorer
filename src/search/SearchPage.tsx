@@ -32,7 +32,7 @@ import { searchAll, describePathway } from './searchVocabulary';
 import { useSearchVocabulary } from './useSearchVocabulary';
 import { UnifiedSearchBox } from './UnifiedSearchBox';
 import { useLoad } from '../common/useLoad';
-import { Effect, PlaceholderSlot } from './portalCards';
+import { Effect } from './portalCards';
 import { TierLabel } from '../statistics/TierLabel';
 import { SUMMARY_TOP, loadGeneSummary, loadPathwaySummary, type GeneSummary } from './searchSummaries';
 import type { GeneHit, PathwayHit, SearchFilter, SearchResults } from './searchTypes';
@@ -151,6 +151,20 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
     pathway: fmtCount(pathways.length),
   };
 
+  // One character is below the search's minimum: it was never searched, so
+  // "no match" (and "a shorter term finds more") would be untrue.
+  if (counts.all === 0 && query.trim().length < 2) {
+    return (
+      <section className="search-none" aria-labelledby="search-none-title">
+        <h1 id="search-none-title" className="search-title">Enter at least 2 characters to search</h1>
+        <p className="search-lede">
+          Type a gene symbol (POMC), a gene name (oxytocin) or a pathway term (insulin secretion).
+        </p>
+        <Examples onSearch={onSearch} />
+      </section>
+    );
+  }
+
   if (counts.all === 0) {
     return (
       <section className="search-none" aria-labelledby="search-none-title">
@@ -204,7 +218,8 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
         ))}
       </div>
 
-      <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={activeTab} className="search-panel">
+      {/* Keyed by tab, so a swap (a tab, or a group's "Show all") fades the new lists in. */}
+      <div key={filter} id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={activeTab} className="search-panel motion-fade">
         {match && (
           <GeneList title="Gene" className="search-list--match" featured genes={[match]} total={1} onOpenGene={onOpenGene} />
         )}
@@ -311,12 +326,12 @@ function GeneRow({ hit, featured, eager, onOpenGene }: {
   const { symbol, name, datasets } = hit.entry;
   const [ref, seen] = useSeen<HTMLLIElement>(eager);
   const wanted = datasets > 0;
-  const load = useLoad(wanted && seen ? symbol : null, () => loadGeneSummary(symbol));
+  const load = useLoad(wanted && seen ? symbol : null, () => requireSummary(loadGeneSummary(symbol)));
   // Off screen the load is idle; the row is still waiting, not unavailable.
   const pending = wanted && (!seen || load.state === 'loading');
   const summary = load.state === 'loaded' ? load.value : null;
   return (
-    <li ref={ref}>
+    <li ref={ref} className={load.state === 'failed' ? 'search-row-wrap search-row-wrap--failed' : undefined}>
       <button type="button" className={featured ? 'search-row search-row--featured' : 'search-row'} onClick={() => onOpenGene(symbol)}>
         <span className="search-row-sym">{symbol}</span>
         <span className="search-row-main">
@@ -331,12 +346,19 @@ function GeneRow({ hit, featured, eager, onOpenGene }: {
           ) : pending ? (
             <span className="search-row-note">Reading the cross-study index…</span>
           ) : !summary ? (
-            <span className="search-row-note">Cross-study summary unavailable.</span>
+            <span className="search-row-note">Could not load the cross-study summary.</span>
           ) : (
             <GeneRowSummary summary={summary} />
           )}
         </span>
       </button>
+      {/* A sibling, not inside the row: the row is itself a button. */}
+      {load.state === 'failed' && (
+        <button type="button" className="search-more search-row-retry" onClick={load.retry}
+          aria-label={`Try again to load the ${symbol} summary`}>
+          Try again
+        </button>
+      )}
     </li>
   );
 }
@@ -462,9 +484,6 @@ function PathwayPortal({ hit, onOpenPathway }: { hit: PathwayHit; onOpenPathway:
       </header>
       <div className="portal-grid">
         <PathwaySection pathwayId={hit.id} onOpenPathway={onOpenPathway} />
-        <PlaceholderSlot slot="pathway-members" title="Member genes">
-          The genes in this set, and which of them change in each study.
-        </PlaceholderSlot>
       </div>
     </article>
   );
@@ -520,11 +539,22 @@ function SummaryTable<Row extends { trackId: string; label: string; lowPower?: b
   );
 }
 
-function IndexUnavailable({ what }: { what: string }) {
+/**
+ * The summaries resolve null when the query index cannot answer (a failed
+ * request among them, which they do not cache). Here that is a failed load, so
+ * useLoad offers Try again rather than settling on the null.
+ */
+async function requireSummary<T>(load: Promise<T | null>): Promise<T> {
+  const value = await load;
+  if (value === null) throw new Error('The cross-study index is unavailable');
+  return value;
+}
+
+function IndexUnavailable({ what, onRetry }: { what: string; onRetry: () => void }) {
   return (
     <p className="portal-note">
-      The cross-study index is not available right now, so the {what} summary cannot be shown here.
-      The full report can still read every study.
+      Could not load the cross-study {what} summary. The full report can still read every study.{' '}
+      <button type="button" className="portal-link portal-link--quiet" onClick={onRetry}>Try again</button>
     </p>
   );
 }
@@ -536,7 +566,7 @@ function moreNote(hidden: number, mode: ListingMode): string | null {
 }
 
 function PathwaySection({ pathwayId, onOpenPathway }: { pathwayId: string; onOpenPathway: (id: string) => void }) {
-  const load = useLoad(pathwayId, () => loadPathwaySummary(pathwayId));
+  const load = useLoad(pathwayId, () => requireSummary(loadPathwaySummary(pathwayId)));
   const mode = useListingMode();
   const summary = load.state === 'loaded' ? load.value : null;
   const listing = useMemo(
@@ -551,9 +581,9 @@ function PathwaySection({ pathwayId, onOpenPathway }: { pathwayId: string; onOpe
       <h3 id="portal-enrichment-title" className="portal-card-title">Enrichment across studies</h3>
       {load.state === 'loading' ? (
         <p className="portal-note" role="status">Reading the cross-study index…</p>
-      ) : !listing ? (
-        <IndexUnavailable what="enrichment" />
-      ) : listing.tracks.measured === 0 ? (
+      ) : load.state === 'failed' ? (
+        <IndexUnavailable what="enrichment" onRetry={load.retry} />
+      ) : !listing ? null : listing.tracks.measured === 0 ? (
         <p className="portal-note">This pathway has no enrichment result in any indexed study.</p>
       ) : (
         <>

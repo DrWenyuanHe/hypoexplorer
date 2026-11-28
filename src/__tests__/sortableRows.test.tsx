@@ -145,10 +145,10 @@ describe('LeadingEdgeGenesView — row order', () => {
   it('resets to ascending when a different column is picked', () => {
     const table = renderGenes();
     clickHeader(table, 'P-value'); // descending
-    clickHeader(table, 'logFC'); // new key → ascending
+    clickHeader(table, 'log₂FC'); // new key → ascending
     // TBX3 -0.8 < IP6K1 0.315 < POMC 1.2 < GHOST (null)
     expect(firstCells(table)).toEqual(['TBX3', 'IP6K1', 'POMC', 'GHOST']);
-    expect(headerCell(table, 'logFC').textContent).toBe('logFC ↑');
+    expect(headerCell(table, 'log₂FC').textContent).toBe('log₂FC ↑');
   });
 });
 

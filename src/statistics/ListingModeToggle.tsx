@@ -17,7 +17,7 @@ import './listingMode.css';
  * explanation cannot drift between views.
  */
 export const Q_EXPLANATION =
-  'q is the FDR-adjusted p-value: p-values after Benjamini–Hochberg correction within one comparison '
+  'q (labelled FDR or padj in some tables) is the FDR-adjusted p-value: p-values after Benjamini–Hochberg correction within one comparison '
   + '(across its genes, or across the gene sets of one pathway collection). It is the lowest '
   + 'false-discovery rate at which this result would count as a hit, so q < '
   + `${DEFAULT_FDR_CUTOFF} keeps the expected share of false hits below ${+(DEFAULT_FDR_CUTOFF * 100).toFixed(2)}%. HypoExplorer shows the value `

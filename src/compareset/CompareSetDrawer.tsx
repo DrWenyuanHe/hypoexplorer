@@ -7,14 +7,15 @@
 // renders the `items` it is handed — the header button that opens it holds
 // the subscription, so a removal here shows up on the next render either way.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Modal } from '../common/Modal';
+import { useUndo } from '../common/UndoNotice';
 import { DATASET_CATEGORIES } from '../data/datasetCategories';
 import { getDataset } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { contrastLabel } from '../data/contrasts';
 import { FONT_MONO } from '../styles/constants';
-import { COMPARE_SET_MAX, clear, removeItem, type CompareSetItem } from './compareSetStore';
+import { COMPARE_SET_MAX, addItem, clear, removeItem, type CompareSetItem } from './compareSetStore';
 import type { Dataset } from '../types';
 
 interface CompareSetDrawerProps {
@@ -31,6 +32,19 @@ const eyebrow = {
 
 export function CompareSetDrawer({ items, onClose, onCompare, onOpenLibrary }: CompareSetDrawerProps) {
   const n = items.length;
+
+  // Clear acts at once and offers the set back, rather than asking first.
+  // Adding a study afterwards withdraws the offer: the snapshot is stale.
+  const undo = useUndo();
+  const { dismiss: dismissUndo, active: undoActive } = undo;
+  useEffect(() => { if (n > 0 && undoActive) dismissUndo(); }, [n, undoActive, dismissUndo]);
+  const clearSet = () => {
+    const prev = [...items];
+    clear();
+    undo.offer(`Cleared ${prev.length} ${prev.length === 1 ? 'study' : 'studies'}`, () => {
+      for (const item of prev) addItem(item);
+    });
+  };
 
   // Categories in their canonical order, columns in the order they were
   // added within each. Walks the registry rather than trusting stored ids —
@@ -49,12 +63,14 @@ export function CompareSetDrawer({ items, onClose, onCompare, onOpenLibrary }: C
   return (
     <Modal title="Compare set" onClose={onClose} width="min(560px, 94vw)" height="auto">
       <div style={{ padding: '6px 18px 12px', overflowY: 'auto', maxHeight: '60vh' }}>
-        {n === 0 ? (
+        {n === 0 && undo.notice ? (
+          <div style={{ padding: '18px 0 8px' }}>{undo.notice}</div>
+        ) : n === 0 ? (
           <div style={{ padding: '18px 0 8px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.55 }}>
             <p style={{ margin: '0 0 10px', color: 'var(--text-primary)' }}>Nothing in the compare set yet.</p>
             <p style={{ margin: 0 }}>
               Use <strong>＋ Compare</strong> on a study card or in the explorer topbar to add studies or
-              individual macaque populations. Then compare a gene or pathway across them.
+              individual populations. Then compare a gene or pathway across them.
             </p>
             {onOpenLibrary && (
               <button type="button" onClick={onOpenLibrary}
@@ -104,7 +120,8 @@ export function CompareSetDrawer({ items, onClose, onCompare, onOpenLibrary }: C
       </div>
 
       <div style={{ padding: '12px 18px', borderTop: '1px solid var(--border)', background: 'var(--bg-app)', display: 'flex', gap: 10, alignItems: 'center' }}>
-        <button type="button" className="btn btn--ghost" disabled={n === 0} onClick={clear}>
+        <button type="button" className="btn btn--ghost" disabled={n === 0} onClick={clearSet}
+          title={n === 0 ? 'The compare set is already empty.' : 'Remove every study from the compare set'}>
           Clear
         </button>
         <span style={{ flex: 1, textAlign: 'right', fontFamily: FONT_MONO, fontSize: 11, color: 'var(--text-muted)' }}>

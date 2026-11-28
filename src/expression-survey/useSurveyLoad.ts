@@ -127,7 +127,14 @@ export interface SurveyLoad {
   errors: Record<string, string>;
   /** Re-requests one failed source's values; other sources keep theirs. */
   retry: (sourceId: string) => void;
+  /**
+   * Failed sources being re-requested. Their error stays listed meanwhile and
+   * the survey stays loaded: a retry never takes the other panels away.
+   */
+  retrying: ReadonlySet<string>;
 }
+
+const NONE: ReadonlySet<string> = new Set();
 
 const QUEUE_LIMIT = 4;
 
@@ -155,6 +162,13 @@ export function useSurveyLoad({ enabled, sources, genes }: {
   const latest = useRef({ sources, genes });
   latest.current = { sources, genes };
   const run = useRef<Run | null>(null);
+  const [retrying, setRetrying] = useState<ReadonlySet<string>>(NONE);
+  const settled = useCallback((sourceId: string) => setRetrying((previous) => {
+    if (!previous.has(sourceId)) return previous;
+    const next = new Set(previous);
+    next.delete(sourceId);
+    return next;
+  }), []);
 
   const request = useCallback((current: Run, source: ExpressionSource, genes: string[]) => {
     void queue(() => loadSource(source, genes), () => current.cancelled).then((entry) => {
@@ -162,14 +176,16 @@ export function useSurveyLoad({ enabled, sources, genes }: {
       setState((previous) => previous.key === current.key
         ? { key: previous.key, entries: { ...previous.entries, [source.id]: entry } }
         : previous);
+      settled(source.id);
     });
-  }, [queue]);
+  }, [queue, settled]);
 
   useEffect(() => {
     if (!enabled || latest.current.genes.length === 0) return;
     const current: Run = { key, cancelled: false };
     run.current = current;
     setState({ key, entries: {} });
+    setRetrying(NONE);
     const genes = [...latest.current.genes];
     for (const source of latest.current.sources) request(current, source, genes);
     return () => { current.cancelled = true; };
@@ -179,18 +195,16 @@ export function useSurveyLoad({ enabled, sources, genes }: {
     const current = run.current;
     const source = latest.current.sources.find((candidate) => candidate.id === sourceId);
     if (!current || current.cancelled || !source) return;
-    setState((previous) => {
-      if (previous.key !== current.key) return previous;
-      const { [sourceId]: _retried, ...entries } = previous.entries;
-      return { key: previous.key, entries };
-    });
+    // The failed entry stays until the new answer replaces it, so the survey
+    // is not "loading" again and every settled panel stays on screen.
+    setRetrying((previous) => (previous.has(sourceId) ? previous : new Set(previous).add(sourceId)));
     request(current, source, [...latest.current.genes]);
   }, [request]);
 
   return useMemo(() => {
     const entries = state.key === key ? state.entries : {};
     const loading = genes.length > 0 && sources.some((source) => !entries[source.id]);
-    if (loading) return { loading, results: [], errors: {}, retry };
+    if (loading) return { loading, results: [], errors: {}, retry, retrying };
     return {
       loading,
       results: sources.flatMap((source) => entries[source.id]?.results ?? []),
@@ -201,6 +215,7 @@ export function useSurveyLoad({ enabled, sources, genes }: {
         }),
       ),
       retry,
+      retrying,
     };
-  }, [state, key, genes, sources, retry]);
+  }, [state, key, genes, sources, retry, retrying]);
 }

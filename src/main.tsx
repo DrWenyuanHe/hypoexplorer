@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/responsive.css';
+import './styles/motion.css';
 import { registerUpdates } from './pwa/registerUpdates';
 import { startVersionWatch } from './pwa/versionWatch';
 

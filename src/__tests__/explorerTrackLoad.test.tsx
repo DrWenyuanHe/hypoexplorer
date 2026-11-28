@@ -54,8 +54,8 @@ describe('App — the explorer on screen', () => {
   it('loads nothing for Compare itself', async () => {
     render(<App initialView="explorer" />);
     await waitFor(() => expect(loadedTracks()).toContain(`${HOME.id}/${HOME.defaultTrack}`));
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    await screen.findByRole('button', { name: /Back to single cell/i });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    await screen.findByRole('button', { name: /Back to single population/i });
     expect(loadedTracks().some((id) => id.endsWith('/compare'))).toBe(false);
   });
 

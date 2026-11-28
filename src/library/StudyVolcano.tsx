@@ -45,11 +45,17 @@ export function StudyVolcano({ card, onOpen, wanted, onWant }: StudyVolcanoProps
   // still for a moment (at once when the reader has just clicked for it).
   const [item, setItem] = useState<CompareSetItem | null>(null);
   const [clicked, setClicked] = useState(false);
+  // "Try again" after a failed load: the column loader starts a fresh run for a
+  // key that leaves the list and comes back, so a retry drops the item for one
+  // render and the effect puts it back at once.
+  const [attempt, setAttempt] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the trigger — a retry re-adds the item
   useEffect(() => {
     if (!wanted) return;
     const t = setTimeout(() => setItem({ datasetId: d.id, trackId: d.defaultTrack }), clicked ? 0 : SETTLE_MS);
     return () => clearTimeout(t);
-  }, [wanted, clicked, d.id, d.defaultTrack]);
+  }, [wanted, clicked, d.id, d.defaultTrack, attempt]);
+  const retry = useCallback(() => { setItem(null); setClicked(true); setAttempt((n) => n + 1); }, []);
   const items = useMemo(() => (item ? [item] : []), [item]);
   const { states } = useCompareSetColumns(items);
   const state = states[0] ?? null;
@@ -111,7 +117,10 @@ export function StudyVolcano({ card, onOpen, wanted, onWant }: StudyVolcanoProps
         ) : state?.status === 'failed' || state?.status === 'unknown-track' ? (
           <div className="study-volcano-empty" style={{ color: COLOR_WARNING_TEXT }}>
             {state.status === 'failed'
-              ? `The ${noun} could not be loaded${state.error ? `: ${state.error}` : ''}. The study still opens in the explorer.`
+              ? <span>
+                  Could not load the {noun}{state.error ? `: ${state.error}` : ''}. The study still opens in the explorer.{' '}
+                  <button type="button" className="study-volcano-show" onClick={retry}>Try again</button>
+                </span>
               : `This study has no ${noun} named ${d.defaultTrack}.`}
           </div>
         ) : (
@@ -195,6 +204,11 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
     onSelect(de.gene);
   };
 
+  // Whether the found gene passes, read live: a cutoff changed after the
+  // search re-answers it, rather than keeping the verdict from the search.
+  const foundPt = lookup?.kind === 'found' ? byGene.get(lookup.gene) : undefined;
+  const livePasses = foundPt && passesPt(foundPt) ? (foundPt.logfc > 0 ? 'up' : 'down') : null;
+
   const stat = volcano.metric === 'pval' ? 'P' : 'FDR';
   const cutoff = `${stat} < ${fmtCutoff(10 ** -volcano.sigThresh)}${volcano.logFCThresh > 0 ? `, |log2FC| > ${volcano.logFCThresh}` : ''}`;
   const list = (title: string, arrow: string, color: string, all: VolcanoPoint[]) => (
@@ -237,7 +251,7 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
       </form>
 
       <div className="study-top-genes-foot">
-        <SaveGeneListMenu rows={rows} filenameParts={[fileStem, 'passing_genes']} label="Download all"
+        <SaveGeneListMenu rows={rows} filenameParts={[fileStem, 'passing_genes']} label="Download"
           title={rows.length === 0 ? `No genes pass ${cutoff}` : `Download the ${rows.length.toLocaleString()} genes passing ${cutoff}, with direction, log2FC, P and FDR`}
           style={{ fontSize: 11.5, padding: '3px 8px' }} />
         <span>{rows.length.toLocaleString()} passing</span>
@@ -260,8 +274,8 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
                 <span style={{ fontFamily: FONT_MONO, color: 'var(--text-muted)' }}>P {fmtP(lookup.pval)} · FDR {fmtFDR(lookup.fdr)}</span>
               </span>
               <span style={{ color: 'var(--text-muted)' }}>
-                {lookup.passes
-                  ? <><span style={{ color: lookup.passes === 'up' ? UP_COLOR : DOWN_COLOR }}>{lookup.passes === 'up' ? '↑ Up' : '↓ Down'}</span> in {caseLabel} at {cutoff}; ringed on the plot.</>
+                {livePasses
+                  ? <><span style={{ color: livePasses === 'up' ? UP_COLOR : DOWN_COLOR }}>{livePasses === 'up' ? '↑ Up' : '↓ Down'}</span> in {caseLabel} at {cutoff}; ringed on the plot.</>
                   : <>Tested, but does not pass {cutoff}; ringed on the plot.</>}
               </span>
             </>

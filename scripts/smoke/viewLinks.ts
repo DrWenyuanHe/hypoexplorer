@@ -5,7 +5,8 @@
 /** The bulk study the result-table smoke also reads. */
 export const BULK_STUDY = 'mouse_arc_hfd_gse225038';
 
-/** A bulk study with all four tabs: it has enrichment results and a time course. */
+/** A bulk study with every tab: it has enrichment results and a time course.
+ *  Its Circadian tab is under development and left out of hosted builds. */
 export const FOUR_TAB_STUDY = '#/dataset/mouse_scn_hfd_gse157077/scn';
 
 /** One link per application view. */
@@ -24,5 +25,6 @@ export const VIEW_LINKS = {
   search: '#/search/POMC',
 };
 
-/** The explorer tabs the smoke clicks, in order, starting from the Gene Explorer. */
-export const TAB_ORDER = ['pathway', 'circadian', 'qc', 'gene'] as const;
+/** The explorer tabs the smoke clicks, in order, starting from the Gene Explorer.
+ *  Circadian is not among them: hosted builds leave it out while it is under development. */
+export const TAB_ORDER = ['pathway', 'qc', 'gene'] as const;

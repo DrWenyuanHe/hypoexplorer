@@ -42,7 +42,7 @@ export function ProgressBar({ value, width = '100%', height = 6, label, style }:
       className={`progress-track${determinate ? '' : ' progress-track--busy'}`}
       style={{ width, height, borderRadius: height, ...style }}
     >
-      {determinate && <div className="progress-fill" style={{ width: `${pct}%`, borderRadius: height }} />}
+      {determinate && <div className="progress-fill" style={{ scale: `${pct / 100} 1`, borderRadius: height }} />}
     </div>
   );
 }

@@ -61,9 +61,28 @@
   border: 1px solid var(--border-dark);
   border-radius: 4px;
   background: var(--bg-panel);
+  /* Hover, selection and press answer at the motion language's fast step
+     (motion.css); tabs reuse it for their underline and label colour. */
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    filter var(--dur-fast) var(--ease-standard),
+    scale var(--dur-fast) var(--ease-standard);
 }
 .expression-survey button:hover {
   background: var(--bg-app);
+}
+/* Press feedback for the survey's boxed buttons; text links and tabs do not shrink. */
+.expression-survey button:not(.ex-text-button):active:not(:disabled) {
+  scale: var(--press-scale);
+  transition-duration: var(--dur-press);
+}
+.expression-survey .ex-tabs button:active:not(:disabled) {
+  scale: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .expression-survey button:not(.ex-text-button):active { scale: none; }
 }
 .expression-survey button:disabled {
   cursor: default;
@@ -242,11 +261,17 @@
   gap: 10px;
 }
 .expression-survey .ex-population-picker summary::before {
+  /* One glyph that turns, as .motion-chevron--side does (motion.css). */
   content: "▾";
+  display: inline-block;
   color: var(--text-muted);
+  transition: rotate var(--dur-fast) var(--ease-standard);
 }
 .expression-survey .ex-population-picker:not([open]) summary::before {
-  content: "▸";
+  rotate: -90deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .expression-survey .ex-population-picker summary::before { transition: none; }
 }
 .expression-survey .ex-population-picker summary span {
   margin-left: auto;
@@ -467,6 +492,7 @@
 .expression-survey tr:last-child td {
   border-bottom: 0;
 }
+/* Row hover stays instant (long tables scrolled under a still pointer). */
 .expression-survey tbody tr:hover {
   background: var(--bg-app);
 }

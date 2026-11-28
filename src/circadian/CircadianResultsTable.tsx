@@ -232,8 +232,9 @@ export function CircadianResultsTable({
             color: 'var(--text-primary)', background: 'var(--bg-panel)',
           }}
         />
-        <span id={countId} style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-          <span style={{ fontFamily: FONT_MONO }}>{sorted.length.toLocaleString()}</span> rows
+        {/* No count while the scan runs: "0 rows" over "Scanning…" read as a result. */}
+        <span id={countId} style={{ fontSize: 11, color: 'var(--text-muted)', visibility: running ? 'hidden' : undefined }}>
+          <span style={{ fontFamily: FONT_MONO }}>{sorted.length.toLocaleString()}</span> {sorted.length === 1 ? 'row' : 'rows'}
           {sorted.length > visible.length && (
             <> · showing the first <span style={{ fontFamily: FONT_MONO }}>{visible.length}</span></>
           )}
@@ -241,24 +242,32 @@ export function CircadianResultsTable({
         <div style={{ flex: 1 }} />
         <ExportButton
           onClick={() => csvExport.run(() => withExportEvidence(() => exportResultsCSV(sorted, exportCtx)))}
-          busy={csvExport.busy} busyLabel="Downloading…" disabled={running || !sorted.length}
-          style={btnStyle} title="Every scored gene, with the settings that produced the p-values"
+          busy={csvExport.busy} busyLabel="Preparing…" disabled={running || !sorted.length}
+          style={btnStyle}
+          title={running ? 'Available when the scan finishes' : !sorted.length ? 'No genes to download'
+            : search.trim()
+              ? `The ${sorted.length.toLocaleString()} genes matching the filter, with the settings that produced the p-values`
+              : 'Every scored gene, with the settings that produced the p-values'}
         >
-          Results CSV
+          Download results CSV
         </ExportButton>
         <ExportButton
           onClick={() => rawExport.run(() => withExportEvidence(() => exportRawCSV(bundle, sortedGenes, exportCtx)))}
-          busy={rawExport.busy} busyLabel="Downloading…" disabled={running || !visible.length}
-          style={btnStyle} title="Input values for every listed gene, one row per gene × library"
+          busy={rawExport.busy} busyLabel="Preparing…" disabled={running || !visible.length}
+          style={btnStyle}
+          title={running ? 'Available when the scan finishes' : !visible.length ? 'No genes to download'
+            : 'Input values for every listed gene, one row per gene × library'}
         >
-          Raw values CSV
+          Download raw values CSV
         </ExportButton>
         <ExportButton
           onClick={() => xlsxExport.run(() => withExportEvidence(() => exportWorkbook(sorted, sortedGenes, exportCtx)))}
-          busy={xlsxExport.busy} busyLabel="Building…" spinnerSize={11} disabled={running || !sorted.length}
-          style={btnStyle} title="Settings, results and raw values for every listed gene in one workbook"
+          busy={xlsxExport.busy} busyLabel="Preparing…" spinnerSize={11} disabled={running || !sorted.length}
+          style={btnStyle}
+          title={running ? 'Available when the scan finishes' : !sorted.length ? 'No genes to download'
+            : 'Settings, results and raw values for every listed gene in one workbook'}
         >
-          Excel
+          Download Excel
         </ExportButton>
       </div>
 
@@ -272,6 +281,9 @@ export function CircadianResultsTable({
         <EmptyState
           title="No genes match"
           hint={search ? `No scored gene matches "${search}".` : 'The scan returned no scorable genes.'}
+          action={search ? (
+            <button type="button" className="btn" style={btnStyle} onClick={() => setSearch('')}>Clear filters</button>
+          ) : undefined}
         />
       ) : (
         <div style={{ border: '1px solid var(--border)', borderRadius: 4, overflow: 'auto', maxHeight: 460 }}>

@@ -13,8 +13,8 @@
 // changelog before entering, and the disclosure stays open as a reviewer steps
 // from study to study through the library.
 
-import { useCallback, useMemo, useState } from 'react';
-import type { CSSProperties, Dispatch, SetStateAction } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, Dispatch, KeyboardEvent, SetStateAction } from 'react';
 import { trackColor } from '../data/datasetMeta';
 import { COLOR_WARNING_BG, COLOR_WARNING_TEXT, FONT_MONO, FONT_SANS } from '../styles/constants';
 import { popDataFor } from '../data/trackData';
@@ -30,8 +30,9 @@ import { VersionBadge } from '../pwa/VersionBadge';
 import { LoadingOverlay } from '../common/LoadingOverlay';
 import { Spinner } from '../common/Spinner';
 import { Skeleton } from '../common/Skeleton';
+import { EmptyState } from '../common/EmptyState';
 import { BrandLink } from '../common/BrandLink';
-import { CellNavigator } from './CellNavigator';
+import { CellNavigator, trackNouns } from './CellNavigator';
 import { EXPLORER_TABS, explorerTabAvailable } from './explorerTabs';
 import type { NavigationIntent } from './explorerPosition';
 import type { ExplorerScreen } from './useExplorer';
@@ -87,7 +88,7 @@ export function ExplorerShell({
   const {
     meta: datasetMeta, qc: datasetQC, getTrack, loadingTrack, loadingProgress, loadError, retry: retryLoad,
   } = store;
-  const { genes: geneSelection, volcano, pathway, cellSearch, setCellSearch } = session;
+  const { genes: geneSelection, volcano, volcanoDisplay, pathway, cellSearch, setCellSearch } = session;
   const isQC = !isCompare && activeTab === 'qc';
   const compareViewHere = compareView.link;
   const openLibraryPlain = useCallback(() => openLibrary(), [openLibrary]);
@@ -141,8 +142,15 @@ export function ExplorerShell({
     return out;
   }, [datasetContrasts, getTrack, activeTrackId, dataset]);
 
-  const selectTrack = useCallback((trackId: string) => navigateByUser({ type: 'track', trackId }), [navigateByUser]);
-  const selectTab = useCallback((tab: string) => navigateByUser({ type: 'tab', tab }), [navigateByUser]);
+  // A move to a track, a tab, a contrast or out of Compare is a request to SEE
+  // it, so it closes the changelog that would otherwise keep covering it.
+  const navigate = useCallback((intent: NavigationIntent) => {
+    setShowChangelog(false);
+    navigateByUser(intent);
+  }, [navigateByUser, setShowChangelog]);
+  const selectTrack = useCallback((trackId: string) => navigate({ type: 'track', trackId }), [navigate]);
+  const selectTab = useCallback((tab: string) => navigate({ type: 'tab', tab }), [navigate]);
+  const leaveCompare = useCallback(() => navigate({ type: 'leaveCompare' }), [navigate]);
 
   // Cross-tab action: merge a list of genes into the Gene Explorer selection
   // and switch to the Gene Explorer tab. Used by Pathway Explorer's
@@ -199,6 +207,26 @@ export function ExplorerShell({
   const datasetLinks = useMemo(() => datasetExternalLinks(dataset), [dataset]);
   const primaryLink = datasetLinks.find((l) => l.kind === 'repository') ?? datasetLinks[0] ?? null;
 
+  const { singular: trackNoun } = trackNouns(dataset);
+  // The selected track failed and nothing is retrying it: the body says so and
+  // offers the retry itself, rather than a placeholder that waits forever.
+  const trackFailed = Boolean(loadError) && !popData && !loadingTrack && !isCompare && !isQC;
+
+  // The tab bar is one tablist: arrows move between tabs, Home/End to the ends,
+  // and Enter or Space opens the focused one (manual activation, because
+  // opening a tab can load data).
+  const visibleTabs = EXPLORER_TABS.filter(([id]) => explorerTabAvailable(dataset, activeTrackId, id));
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = visibleTabs.length - 1;
+    const next = e.key === 'ArrowRight' ? (index === last ? 0 : index + 1)
+      : e.key === 'ArrowLeft' ? (index === 0 ? last : index - 1)
+        : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
+    if (next == null) return;
+    e.preventDefault();
+    tabRefs.current[visibleTabs[next][0]]?.focus();
+  };
+
   return (
     <div className="explorer-shell" style={{ display: 'flex', flexDirection: 'column', background: 'var(--bg-app)', overflow: 'hidden' }}>
       {/* Slim topbar: logo and utilities on one row. The dataset, population
@@ -228,7 +256,7 @@ export function ExplorerShell({
             <a href="#/methodology" className="header-control">
               Methods
             </a>
-            <button type="button" onClick={() => setShowChangelog((c) => !c)}
+            <button type="button" onClick={() => setShowChangelog((c) => !c)} aria-pressed={showChangelog}
               className={showChangelog ? 'header-control header-control--on header-control--strong' : 'header-control'}>
               Changelog
             </button>
@@ -260,10 +288,14 @@ export function ExplorerShell({
               </div>
             )}
           </div>
-          <button type="button" onClick={retryLoad}
-            style={{ fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer', flexShrink: 0 }}>
-            Retry
-          </button>
+          {/* When the body already carries the retry (the selected track
+              failed), the banner explains and the body acts: one button. */}
+          {!trackFailed && (
+            <button type="button" className="btn" onClick={retryLoad}
+              style={{ fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer', flexShrink: 0 }}>
+              Try again
+            </button>
+          )}
         </div>
       )}
 
@@ -287,8 +319,8 @@ export function ExplorerShell({
           <button
             type="button"
             className="explorer-study-dataset"
-            aria-label={`Active dataset: ${dataset.name}. Browse all datasets`}
-            title="Browse all datasets"
+            aria-label={`Active dataset: ${dataset.name}. Open it in the study library to switch study`}
+            title="Open this study in the library; every other study is one step back"
             onClick={() => openLibrary({ datasetId: dataset.id })}
           >
             <span className="explorer-study-dataset-name">{dataset.name}</span>
@@ -372,7 +404,7 @@ export function ExplorerShell({
             Study details &amp; verification
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-              style={{ flexShrink: 0, transform: showStudyDetails ? 'rotate(180deg)' : undefined }}>
+              className="motion-chevron" style={{ flexShrink: 0 }}>
               <path d="m6 9 6 6 6-6" />
             </svg>
           </button>
@@ -382,7 +414,7 @@ export function ExplorerShell({
       {/* Mounted only while open, so the collapsed line costs no layout. The
           verification record is the same component the explorer always showed. */}
       {showStudyDetails && (
-        <div id="explorer-study-details" className="explorer-study-details" style={{ borderTop: '1px solid var(--border)' }}>
+        <div id="explorer-study-details" className="explorer-study-details motion-reveal" style={{ borderTop: '1px solid var(--border)' }}>
           <dl className="explorer-study-facts" style={{
             margin: 0, padding: '7px 24px', display: 'flex', flexWrap: 'wrap', gap: '4px 18px',
             fontSize: 11.5, color: 'var(--text-primary)',
@@ -416,11 +448,11 @@ export function ExplorerShell({
           search={cellSearch}
           onSearchChange={setCellSearch}
           onSelectTrack={selectTrack}
-          onLeaveCompare={() => navigateByUser({ type: 'leaveCompare' })}
+          onLeaveCompare={leaveCompare}
         />
 
         {/* Main column */}
-        <div className="explorer-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+        <div className="explorer-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, position: 'relative' }}>
           {/* Accent strip: the active track's colour. Compare has no single
               track, so it has no strip. */}
           {!isCompare && (
@@ -500,7 +532,7 @@ export function ExplorerShell({
                     <select
                       aria-label="Active contrast"
                       value={contrast?.id ?? ''}
-                      onChange={(e) => navigateByUser({ type: 'contrast', contrastId: e.target.value })}
+                      onChange={(e) => navigate({ type: 'contrast', contrastId: e.target.value })}
                       style={{
                         fontSize: 12, fontFamily: FONT_MONO,
                         color: 'var(--text-primary)', background: 'var(--bg-panel)',
@@ -526,7 +558,8 @@ export function ExplorerShell({
                     active element, and this is a readout. */}
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                   <strong style={{ fontFamily: FONT_MONO, color: 'var(--text-primary)', fontWeight: 600, fontSize: 13 }}>
-                    {(currentMeta?.nGenes || datasetMeta?.nGenes?.[activeTrackId] || 0).toLocaleString()}
+                    {/* "—" while the count is unknown: a 0 would claim an empty track. */}
+                    {(currentMeta?.nGenes || datasetMeta?.nGenes?.[activeTrackId])?.toLocaleString() ?? '—'}
                   </strong>
                   {' '}{dataset.featureLabel?.toLowerCase() || 'gene'}s detected
                 </div>
@@ -577,7 +610,7 @@ export function ExplorerShell({
             </div>
           ) : (popData || isQC) ? (
             <>
-              <div className="explorer-tabs" style={{
+              <div className="explorer-tabs" role="tablist" aria-label="Explorer views" style={{
                 flexShrink: 0, background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)',
                 display: 'flex', padding: '0 16px',
               }}>
@@ -586,15 +619,22 @@ export function ExplorerShell({
                     link can never open a tab this bar would not have rendered
                     (a Pathway Explorer with no enrichment behind it, a Circadian
                     tab for a track with no time course). */}
-                {EXPLORER_TABS
-                  .filter(([id]) => explorerTabAvailable(dataset, activeTrackId, id))
-                  .map(([id, label]) => (
-                    <button type="button" key={id} onClick={() => selectTab(id)}
-                      className={activeTab === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>{label}</button>
-                  ))}
+                {visibleTabs.map(([id, label], index) => (
+                  <button type="button" key={id} role="tab" id={`explorer-tab-${id}`}
+                    ref={(el) => { tabRefs.current[id] = el; }}
+                    aria-selected={activeTab === id} aria-controls="explorer-tabpanel"
+                    tabIndex={activeTab === id ? 0 : -1}
+                    onClick={() => selectTab(id)}
+                    onKeyDown={(e) => onTabKeyDown(e, index)}
+                    className={activeTab === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>{label}</button>
+                ))}
               </div>
 
-              <div className="fade-in explorer-tab-content" key={activeTab} style={{ flex: 1, overflow: 'hidden' }}>
+              {/* Keyed by tab AND track, so the fade replays for each new tab and
+                  for a track's content arriving, rather than snapping in. */}
+              <div className="motion-fade explorer-tab-content" key={`${activeTab}|${activeTrackId}`}
+                id="explorer-tabpanel" role="tabpanel" aria-labelledby={`explorer-tab-${activeTab}`}
+                style={{ flex: 1, overflow: 'hidden' }}>
                 {activeTab === 'qc' ? (
                   <ErrorBoundary key={`qc-${dataset.id}`}>
                     <QCTab onSelectTrack={selectTrack} qcData={datasetQC} meta={datasetMeta} dataset={dataset} contrast={contrast} getTrack={getTrack} />
@@ -604,6 +644,7 @@ export function ExplorerShell({
                     <GeneExplorerTab
                       geneSelection={geneSelection}
                       volcano={volcano}
+                      volcanoDisplay={volcanoDisplay}
                       popData={popData as PopData}
                       contrastSlices={contrastSlices}
                       nomenclatureAuthority={nomenclatureAuthorityForStoredDatasetSymbols(dataset)}
@@ -629,27 +670,42 @@ export function ExplorerShell({
                 )}
               </div>
             </>
+          ) : trackFailed ? (
+            <EmptyState
+              style={{ flex: 1 }}
+              title={`Could not load this ${trackNoun}`}
+              hint={`The ${trackNoun}'s data did not arrive. The message above says why, when it is known.`}
+              action={(
+                <button type="button" className="btn" onClick={retryLoad}
+                  style={{ fontSize: 12, padding: '5px 14px', border: '1px solid var(--border-dark)', borderRadius: 4, background: 'var(--bg-panel)', cursor: 'pointer' }}>
+                  Try again
+                </button>
+              )}
+            />
           ) : (
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', position: 'relative', minHeight: 0 }}>
+            // The placeholder holds the content's shape; the loading overlay
+            // above it carries the one spinner and the progress, so the two
+            // never stack. Its name is still announced.
+            <div role="status" aria-label={`Loading ${trackNoun} data…`}
+              style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', position: 'relative', minHeight: 0 }}>
               <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' }}>
                 <Skeleton width={300} height={32} radius="var(--r-md)" />
                 <Skeleton width={90} height={24} radius="var(--r-md)" />
               </div>
               <Skeleton height="auto" style={{ flex: 1, minHeight: 120 }} />
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-                <Spinner size={22} label="Loading population data…" />
-              </div>
             </div>
           )}
-        </div>
 
-        {/* Loading overlay (covers the whole body-row) */}
-        {loadingTrack && (
-          <LoadingOverlay
-            message={`Loading ${datasetMeta?.labels?.[loadingTrack] || loadingTrack}…`}
-            progress={loadingProgress}
-          />
-        )}
+          {/* Loading overlay: covers the content only. The track list beside
+              it stays live, so a misclicked multi-megabyte track can be left
+              for another without waiting for it. */}
+          {loadingTrack && (
+            <LoadingOverlay
+              message={`Loading ${datasetMeta?.labels?.[loadingTrack] || loadingTrack}…`}
+              progress={loadingProgress}
+            />
+          )}
+        </div>
       </div>
 
       {showDatasetInfo && (

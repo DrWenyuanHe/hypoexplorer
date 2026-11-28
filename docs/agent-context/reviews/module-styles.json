@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-styles",
-  "fingerprint": "9cf391db8868dd9a9a59e138cd4d478caffce118908826cb1e669ad8ccd5294d",
+  "fingerprint": "9f50ed5a4d2d0049e2daf0bb9b02fe3ce3afd1055fcb1baa747ee3045b791f3e",
   "outcome": "updated",
-  "explanation": "Only the comment on DIRECTION_UP_COLOR / DIRECTION_DOWN_COLOR changes: they are the chart fills in CSS-variable form for marks, never for text, which goes through statistics/direction.ts and the *_TEXT_COLOR tokens. The unsupported \"theme-aware\" claim is dropped. No token value changes.",
+  "explanation": "New styles/motion.css holds the shared motion primitives (pop, dialog on dialog[open] and ::backdrop, sheet, fade, reveal, delayed veil, notice, chip, chevron, bump, press scale) driven by the tokens in index.html; responsive.css drops the library row hover transition that cost scroll frames.",
   "references": [
-    "src/styles/constants.ts",
-    "src/statistics/direction.ts",
-    "DESIGN.md"
+    "src/styles/motion.css",
+    "src/styles/responsive.css",
+    "index.html"
   ]
 }

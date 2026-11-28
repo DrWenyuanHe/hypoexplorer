@@ -22,6 +22,7 @@
 // pathway)`, never `pathway` alone.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 
 /**
  * The minimum a row must carry to be tabulated.
@@ -181,4 +182,19 @@ export function usePathwayTable<T extends PathwayKeyed>({
     filtered, displayed, page, setPage, pageSize,
     setPageSize: setPageSizeAndReset, totalPages, safePage,
   };
+}
+
+/**
+ * A clickable table row's keyboard half: Enter or Space on the focused row does
+ * what a click does. Keys aimed at a control inside the row are left to it.
+ * Shared by every pathway list that opens a detail on a row press (the Pathway
+ * Explorer table and the Gene Explorer's leading-gene pathways), so both rows
+ * answer the same keys.
+ */
+export function activateRow(e: KeyboardEvent<HTMLElement>, activate: () => void): void {
+  if (e.target !== e.currentTarget) return;
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    activate();
+  }
 }

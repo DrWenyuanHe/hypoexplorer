@@ -1,10 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "e21177b8f33f7c2be7d50e899fe4e2a68f82d96eedcd8fa667c295c9dfe187c2",
+  "fingerprint": "984109b581757b3d27bbb5246d18cb851ad08a964fd5d291fcde7c7bd7197c5c",
   "outcome": "updated",
-  "explanation": "Visium tests follow the HYPOMAP conventions. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods). externalReference.test.ts checks 143 samples, the authors' region names (LH/RCN as lateral hypothalamus / retrochiasmatic nucleus, Ventricular hypothalamus), no compartment or sparse fields, pool weights equal to each sample's library size, and ARC's pooled POMC (134,074 counts over 110,969,984). regionalSummary.test.ts ranks by the pooled value, keeps a donor in two regions and flags Unassigned. portalCards.test.tsx expects ARC, VMH, LTN, Vascular and ME with Unassigned left unranked.",
+  "explanation": "Tests follow the UX and motion pass: new uxMotionRegressions.test.tsx and geneExplorerChartCap.test.tsx pin each review finding (stale pathway leading edges, the PNG chart cap, entrance opacity in exports, gene-search highlight and combobox roles, Undo hold, inert closing popups, Compare tab keyboard, QC scroll container). Label renames (Reset, log2FC, Download …, Populations), the Circadian flag (explorerPosition, smokeViewLinks) and the native dialog merge (cellSelector) are updated rather than weakened; setup.ts clears the library and tracker sessionStorage keys. Visium tests follow the HYPOMAP conventions. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods). externalReference.test.ts checks 143 samples, the authors' region names (LH/RCN as lateral hypothalamus / retrochiasmatic nucleus, Ventricular hypothalamus), no compartment or sparse fields, pool weights equal to each sample's library size, and ARC's pooled POMC (134,074 counts over 110,969,984). regionalSummary.test.ts ranks by the pooled value, keeps a donor in two regions and flags Unassigned. portalCards.test.tsx expects ARC, VMH, LTN, Vascular and ME with Unassigned left unranked.",
   "references": [
+    "src/__tests__/uxMotionRegressions.test.tsx",
+    "src/__tests__/geneExplorerChartCap.test.tsx",
+    "src/__tests__/setup.ts",
+    "src/__tests__/explorerPosition.test.ts",
     "src/__tests__/externalReference.test.ts",
     "src/__tests__/regionalSummary.test.ts",
     "src/__tests__/portalCards.test.tsx"

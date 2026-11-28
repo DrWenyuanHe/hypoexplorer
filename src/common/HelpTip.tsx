@@ -3,12 +3,14 @@
 // Hover or focus shows the panel; a click pins it open (so touch screens can
 // read it), and Escape or a click elsewhere closes it. The panel stays open
 // while the pointer moves onto it, so its text can be selected. It is drawn in
-// a portal with fixed positioning, clamped to the viewport, so a scrolling or
-// clipping parent never cuts it off.
+// a portal and shown as a popover in the top layer, so a scrolling or clipping
+// parent never cuts it off. CSS anchor positioning places it where supported;
+// elsewhere it is placed with fixed top/left, clamped to the viewport.
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { portalHost } from './portalHost';
+import { SUPPORTS_ANCHOR, useAnchoredPopover } from './anchoredPopover';
 import './helpTip.css';
 
 const GAP = 6;
@@ -43,9 +45,11 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
+  useAnchoredPopover(open, button, panel);
+
   const place = useCallback(() => {
     const anchor = button.current;
-    if (!anchor) return;
+    if (!anchor || SUPPORTS_ANCHOR) return;
     const rect = anchor.getBoundingClientRect();
     const w = Math.min(width, window.innerWidth - 2 * MARGIN);
     // Right edge on the button's right edge, pulled back inside the viewport.
@@ -121,12 +125,19 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
           ref={panel}
           id={id}
           role="tooltip"
-          className="help-tip-panel"
+          // Placed by CSS anchoring at once, or measured hidden first and then
+          // placed; the entrance plays once it is placed.
+          className={SUPPORTS_ANCHOR || pos
+            ? 'help-tip-panel hx-anchored hx-anchored--below-end motion-pop-in'
+            : 'help-tip-panel hx-anchored hx-anchored--below-end'}
+          popover="manual"
           onMouseEnter={show}
           onMouseLeave={hideSoon}
-          style={pos
-            ? { top: pos.top, left: pos.left, width: pos.width }
-            : { top: 0, left: 0, width, visibility: 'hidden' }}
+          style={SUPPORTS_ANCHOR
+            ? { width: `min(${width}px, calc(100vw - ${2 * MARGIN}px))` }
+            : pos
+              ? { top: pos.top, left: pos.left, width: pos.width }
+              : { top: 0, left: 0, width, visibility: 'hidden' }}
         >
           {children}
         </div>,

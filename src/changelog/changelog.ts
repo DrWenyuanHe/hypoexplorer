@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-11-28',
+    title: 'Circadian tab withdrawn while under development',
+    items: [
+      'The Circadian tab and its rhythm tests are no longer offered while they are under development. A link to a study\'s Circadian tab opens its Gene Explorer instead.',
+      'The time-course studies stay in the collection: their differential-expression results, pathway enrichment and quality checks are unchanged.',
+    ],
+  },
+  {
     date: '2026-11-27',
     title: 'Human hypothalamic regions from HYPOMAP Visium',
     items: [

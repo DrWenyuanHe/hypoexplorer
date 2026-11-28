@@ -56,6 +56,20 @@
   align-items: center;
   gap: 8px;
 }
+.tracker-root .tk-crumb-home {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: inherit;
+}
+.tracker-root .tk-crumb-home:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .tracker-root .tk-crumb b {
   color: var(--t-ink);
   font-weight: 600;
@@ -154,6 +168,8 @@
   background: var(--t-integ);
 }
 .tracker-root .explorer-toggle {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   align-self: center;
   background: transparent;
   border: 1px solid var(--t-line);
@@ -235,6 +251,8 @@
   word-break: break-all;
 }
 .tracker-root .er-open {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   margin-top: 6px;
   font-size: 11px;
   padding: 3px 9px;
@@ -288,6 +306,8 @@
   border-color: var(--color-selected);
 }
 .tracker-root .morebtn {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -304,6 +324,9 @@
 .tracker-root .morebtn .chev {
   color: var(--t-mut);
   font-size: 11px;
+}
+.tracker-root .explorer-toggle .motion-chevron {
+  font-size: 10px;
 }
 .tracker-root .morecount {
   min-width: 18px;
@@ -341,6 +364,8 @@
   min-height: 26px;
 }
 .tracker-root .fchip {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -352,6 +377,7 @@
   font-size: 12px;
 }
 .tracker-root .fchip-x {
+  transition: color var(--dur-fast) var(--ease-standard);
   color: var(--t-mut);
   font-size: 14px;
   line-height: 1;
@@ -360,6 +386,8 @@
   color: var(--color-selected);
 }
 .tracker-root .clearall {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   background: none;
   border: 0;
   padding: 3px 4px;
@@ -377,6 +405,8 @@
   gap: 4px;
 }
 .tracker-root .viewtoggle button {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   background: var(--bg-app);
   border: 1px solid var(--t-line);
   color: var(--t-mut);
@@ -402,6 +432,8 @@
   color: var(--t-rejected);
 }
 .tracker-root .btn {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   background: var(--bg-app);
   border: 1px solid var(--t-line);
   color: var(--t-mut);
@@ -475,6 +507,8 @@
   white-space: nowrap;
 }
 .tracker-root .thsort {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   display: block;
   width: 100%;
   padding: 9px 10px;
@@ -491,6 +525,7 @@
   color: var(--t-ink);
 }
 .tracker-root td {
+  transition: background-color var(--dur-fast) var(--ease-standard);
   padding: 7px 10px;
   border-bottom: 1px solid var(--t-line);
   vertical-align: middle;
@@ -724,6 +759,8 @@
   max-height: 70vh;
 }
 .tracker-root .card {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   border: 1px solid var(--t-line);
   border-radius: 9px;
   padding: 8px 10px;
@@ -758,6 +795,8 @@
   margin-top: 6px;
 }
 .tracker-root .card .cmove button {
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   font-size: 10.5px;
   padding: 2px 6px;
   border: 1px solid var(--t-line);
@@ -948,4 +987,18 @@
   font-weight: 650;
   padding: 2px 9px;
   border-radius: 12px;
+}
+
+/* ── Motion (src/styles/motion.css) ───────────────────────────────────────
+   Hover and selection colours ease on the shared fast step (set on each base
+   rule above); buttons answer a press. */
+.tracker-root .explorer-toggle:active,
+.tracker-root .er-open:active,
+.tracker-root .morebtn:active,
+.tracker-root .fchip:active,
+.tracker-root .viewtoggle button:active,
+.tracker-root .btn:active,
+.tracker-root .card .cmove button:active {
+  scale: var(--press-scale);
+  transition-duration: var(--dur-press);
 }

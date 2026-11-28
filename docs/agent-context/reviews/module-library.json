@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-library",
-  "fingerprint": "59c69aacf6721030057f8914edc5f6197856288bc5135bc16e8641f076a9571b",
+  "fingerprint": "c83b3844eb6b1635babd47e288d96cbdb0145dafd33c2f632df70a15b038b22c",
   "outcome": "updated",
-  "explanation": "ResultBars' card detail panel portals through portalHost, so inside a native modal dialog it renders in the dialog instead of under the top layer; its Escape handling already cancelled the keydown.",
+  "explanation": "Library search, facets, sort and layout persist for the browser tab in sessionStorage, each field validated (own keys only); Clear filters acts with Undo; result panels close when their bar scrolls away and keep main's anchored popover; the study volcano saves its gene list through the shared menu.",
   "references": [
+    "src/library/DatasetLibrary.tsx",
     "src/library/ResultBars.tsx",
-    "src/common/portalHost.ts"
+    "src/library/LibraryToolbar.tsx"
   ]
 }

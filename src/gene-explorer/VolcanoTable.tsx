@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { SortableTh } from '../common/SortableTh';
 import { useSortedRows } from '../common/useSortedRows';
 import { fmtFDR, fmtP, fmtSigned } from '../utils/format';
-import { btnStyle, DOWN_TEXT_COLOR, FONT_MONO, UP_TEXT_COLOR, NEUTRAL_TEXT_COLOR } from '../styles/constants';
+import { btnStyle, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS, UP_TEXT_COLOR, NEUTRAL_TEXT_COLOR } from '../styles/constants';
 import type { VolcanoPoint } from '../types';
 import { VOLCANO_SELECTED_BACKGROUND, VOLCANO_SELECTED_COLOR } from './volcanoColors';
 
@@ -21,9 +21,11 @@ interface VolcanoTableProps {
   baselineLabel: string;
   caseLabel: string;
   onAddGene: (gene: string) => void;
+  /** Take a selected gene back out. Omitted, a selected row's button is inert. */
+  onRemoveGene?: (gene: string) => void;
 }
 
-export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logFCThresh, sigThresh, baselineLabel, caseLabel, onAddGene }: VolcanoTableProps) {
+export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logFCThresh, sigThresh, baselineLabel, caseLabel, onAddGene, onRemoveGene }: VolcanoTableProps) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [page, setPage] = useState(1);
@@ -59,7 +61,9 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
           <option value="passing">Passing thresholds</option>
           <option value="up">Up in {caseLabel}</option>
           <option value="down">Down in {caseLabel}</option>
-          <option value="selected">Selected genes</option>
+          {/* Nothing to list until a gene is selected (kept while chosen, so the
+              select never shows a value it does not offer). */}
+          <option value="selected" disabled={selectedGenes.size === 0 && filter !== 'selected'}>Selected genes</option>
         </select>
         <span style={{ color: 'var(--text-muted)' }}>log₂FC: {caseLabel} / {baselineLabel}</span>
       </div>
@@ -92,9 +96,12 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
                     {passing ? (point.logfc > 0 ? `↑ Up in ${caseLabel}` : `↓ Down in ${caseLabel}`) : 'Below thresholds'}
                   </td>
                   <td style={{ padding: '3px 8px' }}>
-                    <button type="button" disabled={selected} onClick={() => onAddGene(point.gene)}
-                      aria-label={selected ? `${point.gene} selected` : `Add ${point.gene}`}
-                      style={{ ...btnStyle, padding: '2px 7px', whiteSpace: 'nowrap', color: selected ? VOLCANO_SELECTED_COLOR : 'var(--text-primary)', cursor: selected ? 'default' : 'pointer' }}>
+                    {/* A toggle: the press that added the gene takes it back. */}
+                    <button type="button" disabled={selected && !onRemoveGene}
+                      onClick={() => (selected ? onRemoveGene?.(point.gene) : onAddGene(point.gene))}
+                      aria-label={selected ? (onRemoveGene ? `Remove ${point.gene} from the selection` : `${point.gene} selected`) : `Add ${point.gene}`}
+                      title={selected && onRemoveGene ? `Remove ${point.gene} from the selection` : undefined}
+                      style={{ ...btnStyle, padding: '2px 7px', whiteSpace: 'nowrap', color: selected ? VOLCANO_SELECTED_COLOR : 'var(--text-primary)', cursor: selected && !onRemoveGene ? 'default' : 'pointer' }}>
                       {selected ? '◆ Selected' : '+ Add'}
                     </button>
                   </td>
@@ -102,7 +109,16 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
               );
             })}
             {pageRows.length === 0 && (
-              <tr><td colSpan={6} style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)' }}>No genes match these filters.</td></tr>
+              <tr><td colSpan={6} style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontFamily: FONT_SANS }}>
+                No genes match these filters.
+                {(search.trim() || filter !== 'all') && (
+                  <>
+                    {' '}
+                    <button type="button" onClick={() => { setSearch(''); setFilter('all'); }}
+                      style={{ ...btnStyle, padding: '2px 8px', marginLeft: 4 }}>Clear filters</button>
+                  </>
+                )}
+              </td></tr>
             )}
           </tbody>
         </table>

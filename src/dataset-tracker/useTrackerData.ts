@@ -31,6 +31,8 @@ export interface UseTrackerData {
   canEdit: boolean;
   setStatus: (acc: string, status: string) => void;
   setNote: (acc: string, note: string) => void;
+  /** Load the catalog again after a failure (a failed bundle is not cached). */
+  retry: () => void;
 }
 
 export function useTrackerData(): UseTrackerData {
@@ -43,7 +45,14 @@ export function useTrackerData(): UseTrackerData {
   const [error, setError] = useState('');
   const [save, setSave] = useState(''); // '' | 'saving' | 'saved' | 'error'
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => {
+    setError('');
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the trigger — retry re-runs the load
   useEffect(() => {
     let alive = true;
     Promise.all([loadCatalog(), loadReviews()])
@@ -61,7 +70,7 @@ export function useTrackerData(): UseTrackerData {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [attempt]);
 
   const persist = useCallback((next: Reviews) => {
     if (!canEdit) return;
@@ -103,5 +112,5 @@ export function useTrackerData(): UseTrackerData {
     [persist],
   );
 
-  return { catalog, reviews, loading, error, save, canEdit, setStatus, setNote };
+  return { catalog, reviews, loading, error, save, canEdit, setStatus, setNote, retry };
 }

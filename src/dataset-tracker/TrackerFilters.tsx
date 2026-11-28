@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { SPECIES_GROUPS, MOD_GROUPS, MODEL_GROUPS, DEFAULT_TRACKER_FILTERS } from './trackerLogic';
 import type { TrackerFilterState } from './trackerLogic';
 import { AUTHOR_VALIDATION_REPORT } from '../data/authorValidation';
@@ -18,7 +18,7 @@ interface FilterDef {
 
 // "No filtering" for every select. It differs from DEFAULT_TRACKER_FILTERS only
 // in n≥3, which is on by default and still counts as an active filter.
-const NEUTRAL_TRACKER_FILTERS: TrackerFilterState = { ...DEFAULT_TRACKER_FILTERS, nok: 'all' };
+export const NEUTRAL_TRACKER_FILTERS: TrackerFilterState = { ...DEFAULT_TRACKER_FILTERS, nok: 'all' };
 
 const all = (label = 'all'): [string, string] => ['all', label];
 
@@ -125,7 +125,7 @@ export function TrackerFilters({ f, setF, tags, view, setView, canEdit, save }: 
           onClick={() => setMoreOpen((v) => !v)}
         >
           More filters{activeSecondary > 0 ? <span className="morecount">{activeSecondary}</span> : null}
-          <span aria-hidden="true" className="chev">{moreOpen ? '▴' : '▾'}</span>
+          <span aria-hidden="true" className="chev motion-chevron">▾</span>
         </button>
         <span className="spacer" />
         {canEdit && (
@@ -159,7 +159,7 @@ export function TrackerFilters({ f, setF, tags, view, setView, canEdit, save }: 
         </div>
       </div>
       {moreOpen && (
-        <div className="morefilters" id={panelId}>
+        <div className="morefilters motion-reveal" id={panelId}>
           {secondary.map((def) => <FilterSelect key={def.key} def={def} f={f} setF={setF} />)}
         </div>
       )}
@@ -173,14 +173,30 @@ interface TrackerActiveFiltersProps {
   tags: string[];
   shown: number;
   total: number;
+  /** Clear every filter; the caller offers the Undo. */
+  onClearFilters: () => void;
+  /** The "Filters cleared · Undo" offer, shown where "Clear filters" was. */
+  undoNotice?: ReactNode;
 }
 
-// One removable chip per active select, the result count, and "Clear all".
+// One removable chip per active select, the result count, and "Clear filters".
 // Status and search have their own visible controls, so they get no chip, but
-// "Clear all" resets them too.
-export function TrackerActiveFilters({ f, setF, tags, shown, total }: TrackerActiveFiltersProps) {
+// "Clear filters" resets them too.
+export function TrackerActiveFilters({ f, setF, tags, shown, total, onClearFilters, undoNotice }: TrackerActiveFiltersProps) {
   const active = trackerFilterDefs(tags, f).filter((d) => isActive(f, d.key));
   const anything = active.length > 0 || f.status !== 'all' || Boolean(f.q?.trim());
+
+  // Removing a chip unmounts the focused button; hand focus to the next chip,
+  // else the previous one, else the search field, before it goes.
+  const removeChip = (key: FilterKey, button: HTMLButtonElement) => {
+    const chips = [...(button.parentElement?.querySelectorAll<HTMLButtonElement>('.fchip') ?? [])];
+    const at = chips.indexOf(button);
+    const next = chips[at + 1] ?? chips[at - 1]
+      ?? button.closest('.tracker-root')?.querySelector<HTMLInputElement>('input[type="search"]');
+    next?.focus();
+    setF((prev) => ({ ...prev, [key]: NEUTRAL_TRACKER_FILTERS[key] }));
+  };
+
   return (
     <div className="activefilters">
       {active.map((def) => {
@@ -193,18 +209,18 @@ export function TrackerActiveFilters({ f, setF, tags, shown, total }: TrackerAct
             key={def.key}
             className="fchip"
             aria-label={`Remove filter ${def.label}: ${label}`}
-            onClick={() => setF((prev) => ({ ...prev, [def.key]: NEUTRAL_TRACKER_FILTERS[def.key] }))}
+            onClick={(e) => removeChip(def.key, e.currentTarget)}
           >
             {text}<span aria-hidden="true" className="fchip-x">×</span>
           </button>
         );
       })}
       <span className="shown" aria-live="polite">{shown === total ? `${total} shown` : `${shown} of ${total} shown`}</span>
-      {anything && (
-        <button type="button" className="clearall" onClick={() => setF(NEUTRAL_TRACKER_FILTERS)}>
-          Clear all
+      {anything ? (
+        <button type="button" className="clearall" onClick={onClearFilters}>
+          Clear filters
         </button>
-      )}
+      ) : undoNotice}
     </div>
   );
 }

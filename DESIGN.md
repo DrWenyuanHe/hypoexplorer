@@ -235,5 +235,27 @@ A 4px horizontal bar. In the explorer it sits at the top of the main column and 
 - **Don't** introduce a second saturated accent or use color decoratively. If you cannot name what a color encodes, make it a neutral.
 - **Don't** use `border-left` or `border-right` greater than 1px as a decorative stripe on cards or callouts. The only thick edges in the system encode state (the 4px top strip, the 3px active-row border).
 - **Don't** reach for gradient hero metrics, purple-to-blue washes, glassmorphism, or identical icon-and-heading card grids. These are the dashboard-SaaS reflexes this tool exists to avoid.
-- **Don't** animate layout properties or add bounce. Transitions are 120ms / 200ms on the standard ease (`cubic-bezier(0.4, 0, 0.2, 1)`), respecting `prefers-reduced-motion`.
+- **Don't** animate layout properties or add bounce. Motion follows §7.
 - **Don't** let chrome compete with the plot. When in doubt, remove a border, mute a label, or drop a color before adding one.
+
+## 7. Motion
+
+Motion explains a change: where a surface came from, where it went, what it belongs to. It is never decoration, and it is quiet: a reader working through tables should feel that the interface is steady and answers at once, not that it performs. The tokens are in the `:root` block of `index.html`; the shared primitives are in `src/styles/motion.css`, with `usePresence`, `useExitThen` and `restartAnimation` in `src/common/motion.ts`.
+
+### Durations and curves
+- **Press** (80ms): the scale-down (`--press-scale`, 0.97) that answers a pointer going down on a button. No delay, ever.
+- **Fast** (140ms): hover and selection colour, chevrons turning, chips arriving.
+- **Base** (200ms): popovers and menus, content replacing a placeholder, a tab body, a disclosure opening.
+- **Slow** (280ms): dialogs and sheets, which take over the screen.
+- **Exit** (140ms): anything leaving is shorter than its entrance.
+- **Wait delay** (280ms): a loading veil or spinner appears only if the wait outlasts it, so cached loads never flash.
+- Enter decelerates (`--ease-out`), exit accelerates (`--ease-in`), and state changes in place ease both ends (`--ease-standard`).
+
+### Rules
+- **Explain, don't decorate.** A popover drops 4px out of its trigger; a dialog settles 10px from below; a sheet rises from the edge it is anchored to; a disclosure body drops in under its toggle; content that replaced a placeholder only fades, because nothing travelled.
+- **One language.** The same kind of change uses the same primitive everywhere: `.motion-pop` for popovers, `.motion-fade` for swaps, `.motion-reveal` for disclosures, `.motion-chevron` for every caret (one glyph that turns, never a swapped ▸/▾), `.motion-notice` for a confirmation, `.motion-bump` for a count the reader just changed, `UndoNotice` for the take-back.
+- **Transitions for state, so it can be interrupted.** Popovers and dialogs enter through `@starting-style` and leave through `[data-closing]`; pressing again while one is moving turns it round from where it is.
+- **Restraint.** Frequent actions get less motion, not more: autocomplete lists, menu items under the arrow keys, volcano redraws, scientific plots, counts and export busy labels do not animate. Removing a chip is instant, and so is hover on rows of a long table or list: scrolling under a still pointer changes the hovered row every frame, and a fade on each costs frames (measured on the library).
+- **Only compositor properties.** Opacity, translate, scale and rotate, plus colour on small controls. Never width, height, margin or position. Progress fills use `scale`, not `width`.
+- **Reduced motion.** Under `prefers-reduced-motion: reduce` the distance and scale tokens become 0 and 1, so every primitive becomes a short cross-fade; spinners and skeleton pulses stop (the progress sweep becomes a static half bar).
+- **Destructive one-click actions act at once and offer Undo** (`src/common/UndoNotice.tsx`) where the content was, instead of asking first.

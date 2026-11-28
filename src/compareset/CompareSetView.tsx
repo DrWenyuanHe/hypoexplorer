@@ -20,7 +20,7 @@ import { Spinner } from '../common/Spinner';
 import { ExportButton } from '../common/ExportButton';
 import { GenePicker } from '../common/GenePicker';
 import { CompareGenesView } from '../compare/CompareGenesView';
-import { ComparePathwayView } from '../compare/ComparePathwayView';
+import { ComparePathwayView, useComparePathwayView } from '../compare/ComparePathwayView';
 import { STUDY_NOUN } from '../compare/compareColumns';
 import { compareSummaryRows } from '../compare/compareSummary';
 import { useGeneSelection, useVolcanoView } from '../explorer/explorerSession';
@@ -42,6 +42,9 @@ import { useCompareSetColumns } from './useCompareSetColumns';
 import { columnLabel, columnsForStates, pathwayAbsenceReason, pathwayEligible, sameStudyGroups } from './compareSetColumns';
 import { CompareSetRail } from './CompareSetRail';
 import { CompareSetVolcanoPanel } from './CompareSetVolcanoPanel';
+import { useTabList } from '../common/tabList';
+
+const COMPARE_SET_MODES = ['genes', 'pathways'] as const;
 
 export interface CompareSetViewProps {
   items: readonly CompareSetItem[];
@@ -71,6 +74,13 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   const renames = useSymbolRenames();
 
   const [mode, setMode] = useState<'genes' | 'pathways'>('genes');
+  const modeTabs = useTabList(COMPARE_SET_MODES, mode);
+  // The pathways view's search, filters and open pathway, held above the
+  // sub-tab switch so Genes and back finds them as they were left.
+  const pathwayView = useComparePathwayView();
+  // Hiding the volcano is a choice about the page, not about one study: it
+  // stays hidden when another study is picked.
+  const [volcanoCollapsed, setVolcanoCollapsed] = useState(false);
   const geneSelection = useGeneSelection();
   // One volcano configuration for every study in the set: a cutoff chosen on
   // one study's volcano is the cutoff on the next — the explorer's own rule
@@ -120,6 +130,9 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
 
   const sameStudy = useMemo(() => sameStudyGroups(states), [states]);
   const allFailed = states.length > 0 && states.every((s) => s.status === 'failed' || s.status === 'unknown-track');
+  // The columns a second attempt could load (a failed read, not a missing id or track).
+  const retriable = states.filter((s) => s.status === 'failed' && s.retry);
+  const retryAll = () => { for (const s of retriable) s.retry?.(); };
 
   // The pathway matrix takes only columns that can honestly be in it; the
   // rest are named above it rather than shown as "–" down every row.
@@ -195,7 +208,11 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
         />
       ) : (
         <>
-        <CompareSetRail states={states} columns={columns} selectedKey={selectedKey} onSelect={setVolcanoKey} onRemove={remove} onOpenDataset={onOpenDataset} />
+        {/* The rail picks the volcano, which only the Genes view draws. */}
+        <CompareSetRail states={states} columns={columns}
+          selectedKey={mode === 'genes' ? selectedKey : null}
+          onSelect={mode === 'genes' ? setVolcanoKey : undefined}
+          onRemove={remove} onOpenDataset={onOpenDataset} />
         <div className="compare-set-content" style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {(loadingCount > 0 || sameStudy.length > 0) && (
           <div style={{ ...strip, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -212,10 +229,10 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
           )}
 
           {/* Genes / Pathways sub-tab toggle */}
-          <div style={{ flexShrink: 0, display: 'flex', padding: '0 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)' }}>
-            {([['genes', 'Genes'], ['pathways', 'Pathways']] as const).map(([id, label]) => (
-              <button type="button" key={id} onClick={() => setMode(id)}
-                className={mode === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>{label}</button>
+          <div role="tablist" aria-label="Compare view" style={{ flexShrink: 0, display: 'flex', padding: '0 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)' }}>
+            {COMPARE_SET_MODES.map((id, index) => (
+              <button type="button" key={id} {...modeTabs.tabProps(id, index)} onClick={() => setMode(id)}
+                className={mode === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>{id === 'genes' ? 'Genes' : 'Pathways'}</button>
             ))}
           </div>
 
@@ -227,12 +244,18 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
           )}
 
           {/* Content */}
-          <div className="compare-set-results" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {/* Keyed by the sub-tab, so its body fades in on each switch. */}
+          <div key={mode} className="compare-set-results motion-fade" {...modeTabs.panelProps} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             {allFailed ? (
               <EmptyState
                 style={{ flex: 1 }}
                 title={`Could not load any of the ${states.length} ${states.length === 1 ? 'study' : 'studies'}.`}
-                hint="Data is unavailable, so this report cannot show whether a gene is present in these studies. Check the column notes above, or try again later."
+                hint={retriable.length > 0
+                  ? 'Without their data this report cannot show whether a gene is present in these studies. Each study’s note in the list says what went wrong.'
+                  : 'These studies or tracks are not in this version of HypoExplorer. Each study’s note in the list says which.'}
+                action={retriable.length > 0 && (
+                  <button type="button" className="btn btn--primary" onClick={retryAll}>Try again</button>
+                )}
               />
             ) : mode === 'pathways' ? (
               <>
@@ -250,7 +273,7 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
                       : 'None of the studies in this set has enrichment results.'}
                   />
                 ) : (
-                  <ComparePathwayView columns={pathwayColumns} popDataMap={popDataMap} columnNoun={STUDY_NOUN} />
+                  <ComparePathwayView columns={pathwayColumns} popDataMap={popDataMap} columnNoun={STUDY_NOUN} pathwayView={pathwayView} />
                 )}
               </>
             ) : (
@@ -264,6 +287,8 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
                     column={columns[volcanoIndex]}
                     geneSelection={selection}
                     volcano={volcano}
+                    collapsed={volcanoCollapsed}
+                    onCollapsedChange={setVolcanoCollapsed}
                   />
                 )}
               <CompareGenesView
@@ -274,15 +299,15 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
                 showTally
                 caveat={unitCaveat}
                 emptyState={{
-                  title: 'Search for a gene above to compare it across your studies.',
+                  title: 'Search for a gene above to compare it across these studies.',
                   hint: 'Add genes to see bar charts and a comparison table for each study. Symbol matching ignores case, so POMC finds Pomc.',
                 }}
                 summaryActions={
-                  <ExportButton onClick={exportExcel} busy={exporting} busyLabel="Exporting…" spinnerSize={10}
+                  <ExportButton onClick={exportExcel} busy={exporting} busyLabel="Preparing…" spinnerSize={10}
                     disabled={!settled}
-                    title={!settled ? 'Waiting for all studies to finish loading…' : ''}
+                    title={!settled ? 'Available once every study has finished loading.' : ''}
                     style={{ fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer' }}>
-                    Export Excel
+                    Download Excel
                   </ExportButton>
                 }
               />

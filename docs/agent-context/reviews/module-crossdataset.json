@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "91875e0e6b14b264cc71d69e4e212968080cc5fb131b0e78a00e647bd49fb2bf",
+  "fingerprint": "ea16979bc18cdce68f15d2ca7a44af54b27c71a7b5f3747d330d712a8765c634",
   "outcome": "updated",
-  "explanation": "EffectPreview portals through portalHost, so a preview opened inside a native modal dialog renders in the dialog rather than inert under it, and it cancels the Escape that dismisses it so the dialog stays open.",
+  "explanation": "Gene and pathway reports: effect previews distinguish a press that pins from hover or focus; Show all rows fade in as one group; empty states offer the way back only when it would change something; failed queries retry the same request; Clear selection acts with Undo. EffectPreview keeps main's anchored popover placement.",
   "references": [
     "src/crossdataset/EffectPreview.tsx",
-    "src/common/portalHost.ts"
+    "src/crossdataset/GeneReport.tsx",
+    "src/crossdataset/searchLanding.tsx"
   ]
 }

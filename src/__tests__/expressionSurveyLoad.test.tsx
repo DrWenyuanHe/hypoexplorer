@@ -77,8 +77,11 @@ describe('useSurveyLoad', () => {
     expect(loadExpressionGenes).toHaveBeenCalledTimes(3);
     bDown = false;
     act(() => load.current.retry('b'));
-    expect(load.current.loading).toBe(true);
-    await waitFor(() => expect(load.current.loading).toBe(false));
+    // The settled sources stay on screen while b is asked again.
+    expect(load.current.loading).toBe(false);
+    expect(load.current.retrying.has('b')).toBe(true);
+    expect(load.current.results.map((r) => r.sourceId)).toEqual(['a', 'c']);
+    await waitFor(() => expect(load.current.retrying.has('b')).toBe(false));
     expect(loadExpressionGenes).toHaveBeenCalledTimes(4);
     expect(vi.mocked(loadExpressionGenes).mock.calls[3][0].id).toBe('b');
     expect(load.current.results.map((r) => r.sourceId)).toEqual(['a', 'b', 'c']);

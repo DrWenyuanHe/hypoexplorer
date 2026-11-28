@@ -54,7 +54,8 @@ describe('CompareTab — a population that fails to load', () => {
 
     // The population that did load is usable: its genes search and summarise.
     selectGene('IGFBP2');
-    expect(screen.getByRole('button', { name: 'Remove IGFBP2 row' })).toBeTruthy();
+    // Its chart row carries a remove named like the picker's chip.
+    expect(screen.getAllByRole('button', { name: 'Remove IGFBP2' })).toHaveLength(2);
   });
 
   it('loads the population on Retry once its bundle is reachable', async () => {
@@ -63,7 +64,7 @@ describe('CompareTab — a population that fails to load', () => {
     expect(requests.filter((url) => url.endsWith('/track_other_population.js'))).toHaveLength(1);
 
     failing.clear();
-    fireEvent.click(within(alert).getByRole('button', { name: /Retry/ }));
+    fireEvent.click(within(alert).getByRole('button', { name: /Try loading/ }));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(screen.queryByText(/Loading /)).toBeNull();
     expect(requests.filter((url) => url.endsWith('/track_other_population.js'))).toHaveLength(2);
