@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import './modal.css';
+import { useExitThen } from './motion';
 
 interface ModalProps {
   title?: ReactNode;
@@ -17,6 +18,8 @@ interface ModalProps {
    * brings its own header, so the dialog is never left unnamed.
    */
   ariaLabel?: string;
+  /** Extra class on the panel, e.g. `motion-sheet` for a bottom-anchored sheet. */
+  panelClassName?: string;
 }
 
 // Safari has no `closedby` yet, so a backdrop click does nothing there without
@@ -51,6 +54,10 @@ function outside(e: MouseEvent, dialog: HTMLDialogElement): boolean {
  * Popups opened from inside portal into this dialog rather than document.body
  * (see `portalHost`), since a body-level node would sit under the top layer
  * and be inert.
+ *
+ * A close the modal itself starts (×, a close request, the backdrop) first
+ * plays the exit in src/styles/motion.css (`data-closing`), then calls
+ * `onClose`; a parent that unmounts the modal directly skips it.
  */
 export function Modal({
   title,
@@ -61,10 +68,12 @@ export function Modal({
   headerRight = null,
   ariaLabel,
   initialFocusSelector,
+  panelClassName,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const onCloseRef = useRef(onClose);
-  useLayoutEffect(() => { onCloseRef.current = onClose; });
+  const [close, closing] = useExitThen(onClose);
+  const onCloseRef = useRef(close);
+  useLayoutEffect(() => { onCloseRef.current = close; });
 
   // Open on mount, close on unmount. Closing before React removes the node is
   // what returns focus to the opener: removing an open dialog does not.
@@ -106,7 +115,8 @@ export function Modal({
       closedby="any"
       tabIndex={-1}
       aria-label={ariaLabel ?? (typeof title === 'string' ? title : undefined)}
-      className="modal-panel"
+      className={panelClassName ? `modal-panel motion-dialog ${panelClassName}` : 'modal-panel motion-dialog'}
+      data-closing={closing || undefined}
       style={{ width, height }}
     >
       {/* Header — see the headerless note above */}
@@ -120,7 +130,7 @@ export function Modal({
             {title}
           </div>
           {headerRight != null && <div className="modal-header-actions">{headerRight}</div>}
-          <button className="modal-close" type="button" onClick={onClose} aria-label="Close"
+          <button className="modal-close" type="button" onClick={close} aria-label="Close"
             style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: 'var(--text-muted)', lineHeight: 1, padding: '0 4px', flexShrink: 0 }}>
             ×
           </button>

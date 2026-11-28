@@ -60,9 +60,9 @@ describe('CompareTab — loading and failure rows', () => {
     const alert = await screen.findByRole('alert');
     expect(screen.getAllByRole('alert')).toHaveLength(1);
     expect(alert.textContent).toMatch(/Could not load 4 of 5 populations/);
-    expect(within(alert).getByRole('button', { name: 'Retry all' })).toBeTruthy();
-    // The disclosure names each one, each with its own Retry.
-    expect(within(alert).getByRole('button', { name: 'Retry loading missing_c' })).toBeTruthy();
+    expect(within(alert).getByRole('button', { name: 'Try all again' })).toBeTruthy();
+    // The disclosure names each one, each with its own Try again.
+    expect(within(alert).getByRole('button', { name: 'Try loading missing_c again' })).toBeTruthy();
   });
 });
 
@@ -110,7 +110,7 @@ describe('CompareTab — download menu', () => {
     renderCompare(['whole', 'other_population']);
     await waitFor(() => expect(screen.queryByText(/Loading \d+ of/)).toBeNull());
     selectGene('IGFBP2');
-    expect(screen.queryByRole('button', { name: 'Export Excel' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Download Excel' })).toBeNull();
     expect(screen.getByRole('button', { name: /IGFBP2 charts \(PNG\)/ })).toBeTruthy();
     // The summary table starts folded, says how much it holds, and opens on request.
     const toggle = screen.getByRole('button', { name: /Compare summary/ });

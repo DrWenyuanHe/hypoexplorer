@@ -54,6 +54,24 @@ describe('App — the changelog belongs to one visit to the explorer', () => {
     expect(changelogShown()).toBe(false);
   });
 
+  it('closes when a track is picked or Compare is left, so the pick is what shows', async () => {
+    render(<App initialView="explorer" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Changelog' }));
+    await waitFor(() => expect(changelogShown()).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    await waitFor(() => expect(changelogShown()).toBe(false));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Changelog' }));
+    await waitFor(() => expect(changelogShown()).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: /Back to single population/i }));
+    await waitFor(() => expect(changelogShown()).toBe(false));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Changelog' }));
+    await waitFor(() => expect(changelogShown()).toBe(true));
+    fireEvent.click(screen.getByRole('button', { name: /^i23/ }));
+    await waitFor(() => expect(changelogShown()).toBe(false));
+  });
+
   it('still opens from the hub\'s Changelog link', async () => {
     render(<App />);
     await screen.findByRole('search', { name: 'Search genes and pathways' });

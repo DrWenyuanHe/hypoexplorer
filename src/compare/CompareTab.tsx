@@ -13,7 +13,7 @@ import { CellSelectorPopup } from '../common/CellSelectorPopup';
 import { Spinner } from '../common/Spinner';
 import { useCompactLayout } from '../common/useCompactLayout';
 import { FONT_SANS } from '../styles/constants';
-import { ComparePathwayView } from './ComparePathwayView';
+import { ComparePathwayView, useComparePathwayView } from './ComparePathwayView';
 import { CompareGenesView, GENE_BLOCK_ATTR, TILE_ATTR } from './CompareGenesView';
 import { columnsForPops } from './compareColumns';
 import { compareGenesCsv, compareGenesWorkbook, compareValuesCsv } from './compareSummary';
@@ -26,6 +26,10 @@ import type { CompareViewState } from '../utils/analysisState';
 import { compareLink, openCompareView, sameCompareLink, type CompareMode } from './compareView';
 import { useGeneSelection } from '../explorer/explorerSession';
 import { geneVocabulary, useBoundGeneSelection } from '../explorer/geneVocabulary';
+import { useTabList } from '../common/tabList';
+
+const COMPARE_MODES = ['genes', 'pathways'] as const satisfies readonly CompareMode[];
+const COMPARE_MODE_LABELS: Record<CompareMode, string> = { genes: 'Genes', pathways: 'Pathways' };
 
 interface CompareTabProps {
   /** The active dataset's metadata (labels, colors) — a value from App's state,
@@ -103,7 +107,15 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   const geneSelection = useGeneSelection(opened.genes);
   const { busy: exporting, run: runExport } = useExportAction();
   const chartScale = useChartScale();
-  const [compareMode, setCompareMode] = useState<CompareMode>(opened.mode);
+  const [chosenMode, setCompareMode] = useState<CompareMode>(opened.mode);
+  // A dataset without enrichment results has no Pathways sub-tab, so a link
+  // that names it lands on Genes.
+  const pathwaysSupported = dataset.supportsPathways;
+  const compareMode: CompareMode = pathwaysSupported ? chosenMode : 'genes';
+  const modeTabs = useTabList(COMPARE_MODES, compareMode);
+  // The pathways view's search, filters and open pathway live here, above the
+  // sub-tab switch, so Genes and back finds them as they were left.
+  const pathwayView = useComparePathwayView();
   // Report every change to the shell, which writes it into the URL: a refresh,
   // Back or a copied link then reopens exactly this comparison. Compared by
   // value, so a render that changes nothing reports nothing.
@@ -173,9 +185,15 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   // one is loading, or after one failed, would silently drop its columns.
   const allLoaded = selectedPops.length === activePops.length;
   const hasGenes = selectedGenes.length > 0;
+  // Once nothing is still loading, the wait is over: what blocks is a failure,
+  // and the way on is its Try again, not more waiting.
   const blockedReason = !allLoaded
-    ? `Downloads are available once every selected population has loaded (${activePops.length} of ${selectedPops.length} loaded).`
+    ? (loadingPops.length === 0 && failedPops.length > 0
+      ? `Downloads are available once every selected population has loaded. ${failedPops.length} could not be loaded; use Try again above (${activePops.length} of ${selectedPops.length} loaded).`
+      : `Downloads are available once every selected population has loaded (${activePops.length} of ${selectedPops.length} loaded).`)
     : !hasGenes ? 'Add a gene above to download its data and charts.' : undefined;
+  // Only true when some did load: "the others are shown" with none on screen is false.
+  const othersShown = activePops.length > 0 ? ' The other populations are shown.' : '';
 
   // Data and chart exports record the QC ledger in their provenance; it loads
   // on the first export (withExportEvidence).
@@ -194,7 +212,16 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   // Every drawn chart tile as its own file, a folder per gene. A tile is only
   // drawn for a population that detected the gene, so the archive holds
   // exactly the charts on screen.
+  // Set when the charts had still not drawn after the export's wait; said in
+  // place beside the menu, and withdrawn after a few seconds.
+  const [chartsNotDrawn, setChartsNotDrawn] = useState(false);
+  useEffect(() => {
+    if (!chartsNotDrawn) return;
+    const id = setTimeout(() => setChartsNotDrawn(false), 4000);
+    return () => clearTimeout(id);
+  }, [chartsNotDrawn]);
   const exportChartsZip = (format: 'png' | 'svg') => {
+    setChartsNotDrawn(false);
     const tiles: ChartTileFile[] = [];
     for (const block of geneBlocks()) {
       const gene = block.getAttribute(GENE_BLOCK_ATTR);
@@ -210,9 +237,12 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
     }
     const subject = columnsSubject(columns, popDataMap);
     if (tiles.length) {
-      runExport(() => withExportEvidence(() => saveChartTilesZip(tiles, format,
-        exportName(subject, ['bar_charts', format], 'zip'),
-        exportProvenance('compare', subject, { figure: 'bar_charts', format, genes: selectedGenes.join(', '), chartScale }))));
+      runExport(() => withExportEvidence(async () => {
+        const saved = await saveChartTilesZip(tiles, format,
+          exportName(subject, ['bar_charts', format], 'zip'),
+          exportProvenance('compare', subject, { figure: 'bar_charts', format, genes: selectedGenes.join(', '), chartScale }));
+        if (!saved) setChartsNotDrawn(true);
+      }));
     }
   };
   // The gene blocks CompareGenesView rendered, found by their marker: the
@@ -230,6 +260,15 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   };
 
   const blocked = blockedReason !== undefined;
+  // A chart tile is drawn only where a population detected the gene; with
+  // none drawn, the figure downloads would write nothing.
+  const hasTiles = useMemo(
+    () => selectedGenes.some((gene) => columns.some((col) => compareCell(col, popDataMap, gene, renames).kind === 'measured')),
+    [selectedGenes, columns, popDataMap, renames],
+  );
+  const NO_TILES = 'No charts on screen to download.';
+  const figuresBlocked = blocked || !hasTiles;
+  const figureNote = (description: string) => (!blocked && !hasTiles ? NO_TILES : description);
   const nPops = selectedPops.length;
   const geneItems: DownloadMenuItem[] = selectedGenes.length > 1
     ? selectedGenes.slice(0, MAX_GENE_MENU_ITEMS).map((gene) => ({
@@ -262,16 +301,16 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       heading: 'Figures',
       items: [
         {
-          key: 'charts', label: 'All charts in one image (PNG)', disabled: blocked, onSelect: exportAllCharts,
-          description: 'Every chart on screen in one image; one image per gene if the grid is too large.',
+          key: 'charts', label: 'All charts in one image (PNG)', disabled: figuresBlocked, onSelect: exportAllCharts,
+          description: figureNote('Every chart on screen in one image; one image per gene if the grid is too large.'),
         },
         {
-          key: 'zip-png', label: 'Individual charts (ZIP of PNG)', disabled: blocked, onSelect: () => exportChartsZip('png'),
-          description: 'Each chart as its own PNG, in a folder per gene.',
+          key: 'zip-png', label: 'Individual charts (ZIP of PNG)', disabled: figuresBlocked, onSelect: () => exportChartsZip('png'),
+          description: figureNote('Each chart as its own PNG, in a folder per gene.'),
         },
         {
-          key: 'zip-svg', label: 'Individual charts (ZIP of SVG)', disabled: blocked, onSelect: () => exportChartsZip('svg'),
-          description: 'Each chart as an editable vector, in a folder per gene.',
+          key: 'zip-svg', label: 'Individual charts (ZIP of SVG)', disabled: figuresBlocked, onSelect: () => exportChartsZip('svg'),
+          description: figureNote('Each chart as an editable vector, in a folder per gene.'),
         },
         ...geneItems,
       ],
@@ -288,31 +327,44 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', minWidth: 0 }}>
         <CellSelectorPopup meta={meta} selectedPops={selectedPops} onChange={setSelectedPops} defaultSelection={defaultPops} />
       </div>
-      {/* Gene search — own fixed row, genes mode only */}
+
+      {/* Genes / Pathways sub-tab toggle, with the downloads at the right. The
+          pathways view keeps its own exports beside the tables they write. */}
+      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)' }}>
+        {/* Genes is the only view a dataset without enrichment results has,
+            so it gets no tab of its own there. */}
+        {pathwaysSupported && (
+          <div role="tablist" aria-label="Compare view" style={{ display: 'flex' }}>
+            {COMPARE_MODES.map((id, index) => (
+              <button type="button" key={id} {...modeTabs.tabProps(id, index)} onClick={() => setCompareMode(id)}
+                className={compareMode === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>{COMPARE_MODE_LABELS[id]}</button>
+            ))}
+          </div>
+        )}
+        {compareMode === 'genes' && (
+          <div style={{ marginLeft: 'auto', padding: '4px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+            {chartsNotDrawn && (
+              <span role="status" className="motion-notice" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                The charts are still drawing. Try again in a moment.
+              </span>
+            )}
+            <DownloadMenu menuLabel="Download comparison" sections={downloadSections}
+              busy={exporting} busyLabel="Preparing…" notice={blockedReason}
+              title={blockedReason ?? 'Download the summary data or the charts'}
+              triggerStyle={downloadTrigger}>
+              <DownloadIcon />Download <span aria-hidden="true" className="motion-chevron" style={{ fontSize: 9, color: 'var(--text-muted)' }}>▾</span>
+            </DownloadMenu>
+          </div>
+        )}
+      </div>
+
+      {/* Gene search — own fixed row, genes mode only. Below the Genes /
+          Pathways strip, so that strip stays put when this row comes and goes. */}
       {compareMode === 'genes' && (
         <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)' }}>
           <GenePicker selection={selection} scopeLabel="the selected populations" filenameParts={['hypoexplorer_compare']} />
         </div>
       )}
-
-      {/* Genes / Pathways sub-tab toggle, with the downloads at the right. The
-          pathways view keeps its own exports beside the tables they write. */}
-      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)' }}>
-        {([['genes', 'Genes'], ['pathways', 'Pathways']] as const).map(([id, label]) => (
-          <button type="button" key={id} onClick={() => setCompareMode(id)}
-            className={compareMode === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>{label}</button>
-        ))}
-        {compareMode === 'genes' && (
-          <div style={{ marginLeft: 'auto', padding: '4px 0' }}>
-            <DownloadMenu menuLabel="Download comparison" sections={downloadSections}
-              busy={exporting} busyLabel="Exporting…" notice={blockedReason}
-              title={blockedReason ?? 'Download the summary data or the charts'}
-              triggerStyle={downloadTrigger}>
-              <DownloadIcon />Download <span aria-hidden="true" style={{ fontSize: 9, color: 'var(--text-muted)' }}>▼</span>
-            </DownloadMenu>
-          </div>
-        )}
-      </div>
 
       {/* Loading indicator for populations still on their way: a count, not
           the ids — sixty ids on one line said nothing a count does not. */}
@@ -327,8 +379,8 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       {failedPops.length > MAX_FAILED_ROWS ? (
         <div role="alert" style={{ flexShrink: 0, padding: '6px 12px', background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)', fontSize: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span>Could not load {failedPops.length} of {selectedPops.length} populations. The other populations are shown.</span>
-            <button type="button" onClick={() => { for (const c of failedPops) c.retry(); }} style={smallBtn}>Retry all</button>
+            <span>Could not load {failedPops.length} of {selectedPops.length} populations.{othersShown}</span>
+            <button type="button" onClick={() => { for (const c of failedPops) c.retry(); }} style={smallBtn}>Try all again</button>
           </div>
           <details style={{ marginTop: 4 }}>
             <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--text-muted)' }}>Show which</summary>
@@ -336,7 +388,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
               {failedPops.map((c) => (
                 <li key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0' }}>
                   <span>{meta?.labels?.[c.trackId] ? `${c.trackId} (${meta.labels[c.trackId]})` : c.trackId}</span>
-                  <button type="button" onClick={c.retry} aria-label={`Retry loading ${c.trackId}`} style={smallBtn}>Retry</button>
+                  <button type="button" onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} style={smallBtn}>Try again</button>
                 </li>
               ))}
             </ul>
@@ -344,13 +396,17 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
         </div>
       ) : failedPops.map((c) => (
         <div key={c.key} role="alert" style={{ flexShrink: 0, padding: '6px 12px', background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
-          <span>Could not load {meta?.labels?.[c.trackId] ? `${c.trackId} (${meta.labels[c.trackId]})` : c.trackId}. The other populations are shown.</span>
-          <button type="button" onClick={c.retry} aria-label={`Retry loading ${c.trackId}`} style={smallBtn}>Retry</button>
+          <span>Could not load {meta?.labels?.[c.trackId] ? `${c.trackId} (${meta.labels[c.trackId]})` : c.trackId}.{othersShown}</span>
+          <button type="button" onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} style={smallBtn}>Try again</button>
         </div>
       ))}
 
+      {/* The sub-tab's body fades in on each switch (motion.css .motion-fade). */}
+      <div key={compareMode} className="motion-fade" {...(pathwaysSupported ? modeTabs.panelProps : {})} style={compareMode === 'pathways' || !stacked
+        ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+        : { flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
       {compareMode === 'pathways' ? (
-        <ComparePathwayView columns={columns} popDataMap={popDataMap} />
+        <ComparePathwayView columns={columns} popDataMap={popDataMap} pathwayView={pathwayView} />
       ) : (
         <CompareGenesView
           columns={columns}
@@ -365,11 +421,12 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
           // Folded until asked for: the charts are what Compare opens on.
           summaryStartsOpen={false}
           emptyState={{
-            title: 'Search for a gene above to compare expression across populations.',
+            title: 'Search for a gene above to compare it across these populations.',
             hint: 'Add one or more genes to see side-by-side bar charts and a summary table for every selected population.',
           }}
         />
       )}
+      </div>
     </div>
   );
 }

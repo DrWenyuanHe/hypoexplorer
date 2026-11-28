@@ -100,11 +100,19 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
   }, [results]);
   const showList = open && options.length > 0;
   const optionId = (i: number) => `${listId}-${i}`;
+  // With text typed and nothing to suggest, the surface still answers: it says
+  // the names are on their way, or that Enter searches the studies anyway. One
+  // row OUTSIDE the listbox, so the listbox holds only options and the field's
+  // aria-expanded stays false while there are none to move through.
+  const typed = query.trim();
+  const statusText = open && typed && options.length === 0
+    ? (vocab ? `No suggestions. Press Enter to search all studies for “${typed}”.` : 'Loading suggestions…')
+    : null;
 
-  // "/" jumps to the homepage's search box from anywhere on the page, as on
-  // most search engines, unless the visitor is already typing somewhere else.
+  // "/" jumps to the search box from anywhere on the page, as on most search
+  // engines, unless the visitor is already typing somewhere else. The hub
+  // shows the hint; the results page answers the same key.
   useEffect(() => {
-    if (variant !== 'hub') return undefined;
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
       if (isTypingTarget(event.target)) return;
@@ -113,7 +121,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [variant]);
+  }, []);
 
   const submit = (term: string) => {
     const q = term.trim();
@@ -168,7 +176,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
         if (next < -1) return options.length - 1;
         return next;
       });
-    } else if (event.key === 'Escape' && showList) {
+    } else if (event.key === 'Escape' && (showList || statusText)) {
       event.preventDefault();
       setOpen(false);
       setActive(-1);
@@ -207,7 +215,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
     // biome-ignore lint/a11y/useSemanticElements: <search> cannot submit; the form's role gives the same landmark
     <form className={`hub-search usearch usearch--${variant}`} role="search" aria-label="Search genes and pathways" onSubmit={onSubmit}>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the press only keeps focus in the field; the field and buttons carry the interaction */}
-      <div className={`hub-search-box${showList ? ' is-open' : ''}`} onMouseDown={onSurfaceMouseDown} onPointerEnter={() => setWanted(true)}>
+      <div className={`hub-search-box${showList || statusText ? ' is-open' : ''}`} onMouseDown={onSurfaceMouseDown} onPointerEnter={() => setWanted(true)}>
         <div className="hub-search-bar">
           <span className="hub-search-icon">{MAGNIFIER}</span>
           <input
@@ -263,6 +271,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
             </>
           )}
         </div>
+        {statusText && <div className="hub-search-status" role="status">{statusText}</div>}
       </div>
     </form>
   );

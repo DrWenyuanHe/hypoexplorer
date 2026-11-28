@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ConfirmDialog } from './ConfirmDialog';
 import { forceRefresh } from './forceRefresh';
 import { RELEASE_IDENTITY } from '../data/releaseIdentity';
@@ -17,11 +17,23 @@ const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '
 // fired (the scenario behind "Failed to load <track> data" + "version not
 // updating"). Clicking it asks for confirmation, then clears the SW + caches and
 // reloads (see forceRefresh.ts).
+/** A reload still not here after this long was blocked (as in UpdateModal). */
+const STUCK_AFTER_MS = 20_000;
+
 export function VersionBadge() {
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
+  // The reload never arrived: Cancel and Escape work again, and the dialog says
+  // how to finish by hand, rather than leaving an unclosable spinner.
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (!pending) return;
+    const id = setTimeout(() => { setPending(false); setStuck(true); }, STUCK_AFTER_MS);
+    return () => clearTimeout(id);
+  }, [pending]);
 
   const refresh = () => {
+    setStuck(false);
     setPending(true);
     // Unregisters SWs, clears caches, and reloads. The page navigates away, so
     // there's nothing to reset afterward.
@@ -32,7 +44,7 @@ export function VersionBadge() {
     <>
       <button
         type="button"
-        onClick={() => setConfirming(true)}
+        onClick={() => { setStuck(false); setConfirming(true); }}
         title={`Release ${RELEASE_IDENTITY.releaseId.slice(0, 12)}. Clear cached app files and data, then reload the latest version`}
         aria-label={`Version ${APP_VERSION}. Refresh to the latest version.`}
         className="header-control"
@@ -79,6 +91,11 @@ export function VersionBadge() {
               {' '}<a href="/release.json" target="_blank" rel="noreferrer">Release metadata</a>
               {' · '}<a href="/how-to-cite/">Citation and reuse</a>
             </p>
+            {stuck && (
+              <p role="alert" style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--text-primary)' }}>
+                The reload did not finish. Reload the page from your browser to complete it.
+              </p>
+            )}
           </div>
 
           <div style={{
@@ -115,7 +132,7 @@ export function VersionBadge() {
                 <svg width={14} height={14} viewBox="0 0 24 24" fill="none"
                   aria-hidden="true" focusable="false"
                   stroke="#fff" strokeWidth="2.4" strokeLinecap="round"
-                  style={{ animation: 'pwa-spin 0.7s linear infinite' }}>
+                  className="spin-glyph">
                   <path d="M21 12a9 9 0 1 1-6.2-8.5" />
                 </svg>
               )}

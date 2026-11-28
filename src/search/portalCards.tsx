@@ -2,9 +2,9 @@
 // a gene's expression in sorted mouse hypothalamic populations, the study
 // library's populations and tissue, its values in the human reference atlases
 // (GTEx, HPA, Allen), each opening its full survey, the pathways
-// enriched in the conditions where it changes, and reserved slots for data
-// that is not built yet (mouse single-cell atlases, co-expression), so a
-// layout does not shift when it arrives.
+// enriched in the conditions where it changes, and, where the build carries
+// them, the HypoMap single-cell atlas and co-expression. A card whose data
+// this build lacks is left out, not held open as "coming soon".
 //
 // Everything here reads cheap sources only: the query index (plus one small
 // track-pathways file per followed condition), the same-origin NeuroSeq files,
@@ -41,16 +41,6 @@ export function Effect({ value, direction, tier }: { value: number; direction: D
     <span className="search-effect" style={{ color: directionTextColor(direction, tier) }}>
       <span aria-hidden="true">{dirGlyph(direction)} </span>{fmtSigned(value, 2)}
     </span>
-  );
-}
-
-/** A reserved slot for data that is not built yet. Replace by `data-slot`. */
-export function PlaceholderSlot({ slot, title, wide, children }: { slot: string; title: string; wide?: boolean; children: ReactNode }) {
-  return (
-    <section className={wide ? 'portal-card portal-card--wide portal-slot' : 'portal-card portal-slot'} data-slot={slot} aria-label={`${title} (coming soon)`}>
-      <h3 className="portal-card-title">{title} <span className="portal-soon">Coming soon</span></h3>
-      <p className="portal-slot-text">{children}</p>
-    </section>
   );
 }
 
@@ -122,14 +112,20 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
   const [expanded, setExpanded] = useState(false);
   const data = load.state === 'loaded' ? load.value : null;
 
-  // An index without the track-pathways family (or one that cannot answer for
-  // these studies, or a load that failed) keeps the reserved slot, so the
-  // layout does not change.
-  if ((load.state === 'loaded' && !data) || load.state === 'failed') {
+  // An index without the track-pathways family, or one that cannot answer for
+  // these studies, has nothing to offer here, so the card is left out rather
+  // than holding a promise it cannot keep. A read that failed says so and
+  // offers the retry.
+  if (load.state === 'loaded' && !data) return null;
+  if (load.state === 'failed') {
     return (
-      <PlaceholderSlot slot="condition-pathways" title={PLACEHOLDER_TITLE} wide>
-        The pathways enriched in the studies and conditions where {symbol} changes.
-      </PlaceholderSlot>
+      <section className="portal-card portal-card--wide" data-section="condition-pathways" aria-labelledby="portal-cp-title">
+        <h3 id="portal-cp-title" className="portal-card-title">{PLACEHOLDER_TITLE}</h3>
+        <p className="portal-note" role="status">
+          Could not load the pathways for these conditions.{' '}
+          <button type="button" className="portal-link portal-link--quiet" onClick={load.retry}>Try again</button>
+        </p>
+      </section>
     );
   }
 
@@ -206,8 +202,11 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
                       <th scope="col" className="cp-count-head">Conditions · over usual</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {shown.map((p) => {
+                  {/* Two row groups: the first ten, then what "Show more" appended,
+                      which fades in as one group rather than row by row. */}
+                  {[shown.slice(0, CONDITION_PATHWAYS_TOP), shown.slice(CONDITION_PATHWAYS_TOP)].map((part, partIndex) => part.length > 0 && (
+                  <tbody key={partIndex === 0 ? 'top' : 'more'} className={partIndex === 0 ? undefined : 'motion-fade'}>
+                    {part.map((p) => {
                       const described = describePathway(p.id);
                       const byCondition = new Map(p.hits.map((h) => [h.condition, h]));
                       return (
@@ -247,6 +246,7 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
                       );
                     })}
                   </tbody>
+                  ))}
                 </table>
               </div>
               <div className="cp-legend">
@@ -256,7 +256,10 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
                 <span>Darker is a larger |NES|. Over usual: how much more often than across all {data.corpusTracks} tracks with a pathway analysis.</span>
                 <span className="cp-legend-gap" />
                 {hidden > 0 && (
-                  <button type="button" className="search-more" onClick={() => setExpanded(true)}>Show {hidden} more</button>
+                  <button type="button" className="search-more" aria-expanded={false} onClick={() => setExpanded(true)}>Show {hidden} more</button>
+                )}
+                {expanded && shown.length > CONDITION_PATHWAYS_TOP && (
+                  <button type="button" className="search-more" aria-expanded onClick={() => setExpanded(false)}>Show top {CONDITION_PATHWAYS_TOP}</button>
                 )}
               </div>
               {data.pathways.length > shown.length && hidden === 0 && (
@@ -321,10 +324,9 @@ interface TileOpen {
   panelId: string;
 }
 
-function Tile({ id, label, slot, nav, wide, children }: {
+function Tile({ id, label, nav, wide, children }: {
   id: SourceDrillId;
   label?: string;
-  slot?: string;
   nav?: TileOpen;
   /** Spans the whole row (the regional Visium tile). */
   wide?: boolean;
@@ -332,7 +334,7 @@ function Tile({ id, label, slot, nav, wide, children }: {
 }) {
   const open = nav?.open === id;
   return (
-    <div className={`gene-tile${wide ? ' gene-tile--wide' : ''}${open ? ' gene-tile--open' : ''}`} data-tile={id} data-slot={slot}>
+    <div className={`gene-tile${wide ? ' gene-tile--wide' : ''}${open ? ' gene-tile--open' : ''}`} data-tile={id}>
       {children}
       {nav?.onOpen && label && (
         <button
@@ -831,18 +833,13 @@ export function GeneExpressionCards({ symbol, surveyScope, onOpenExpression }: {
           <Tile id="neuroseq" label="Every source group" nav={nav}><BaselineSection symbol={symbol} /></Tile>
           <Tile id="studies" label="Every study population" nav={nav}><FamilySection symbol={symbol} family="studies" /></Tile>
           <Tile id="tissue" label="Every tissue source" nav={nav}><FamilySection symbol={symbol} family="tissue" /></Tile>
-          {showHypoMap ? (
+          {/* Without the atlas build there is no tile: a "coming soon" card
+              would take a quarter of the row and do nothing. */}
+          {showHypoMap && (
             <Tile id="single-cell" label="Open the atlas" nav={nav}>
               <section className="portal-source" aria-labelledby="gene-expr-sc-title">
                 <SourceTitle id="gene-expr-sc-title" name="HypoMap" method="mouse single-cell" />
                 <p className="portal-note">{symbol} by cell type across the HypoMap mouse hypothalamus atlas.</p>
-              </section>
-            </Tile>
-          ) : (
-            <Tile id="single-cell" slot="single-cell-mouse">
-              <section className="portal-source portal-source--soon" aria-label="Single-cell atlases (coming soon)">
-                <h4 className="portal-source-title">Single-cell atlases <span className="portal-soon">Coming soon</span></h4>
-                <p className="portal-note">{symbol} expression by cell type across mouse hypothalamic single-cell atlases.</p>
               </section>
             </Tile>
           )}
@@ -860,7 +857,7 @@ export function GeneExpressionCards({ symbol, surveyScope, onOpenExpression }: {
   );
 }
 
-/** What changes with the gene: pathways in its conditions, then co-expression to come. */
+/** What changes with the gene: pathways in its conditions, then co-expression where the build has it. */
 export function GeneContextCards({ symbol, studies, onShowPathway, onOpenPathway }: {
   symbol: string;
   studies?: readonly Dataset[] | null;
@@ -870,9 +867,7 @@ export function GeneContextCards({ symbol, studies, onShowPathway, onOpenPathway
   return (
     <div className="portal-grid" data-cards="context">
       <ConditionPathwaysSection key={symbol} symbol={symbol} studies={studies} onShowPathway={onShowPathway} onOpenPathway={onOpenPathway} />
-      {import.meta.env.VITE_HYPOMAP_COEXPRESSION === '1' ? <Coexpression key={`coexpression-${symbol}`} symbol={symbol} /> : <PlaceholderSlot slot="coexpression" title="Co-expression" wide>
-        Genes whose expression rises and falls with {symbol} across populations and studies.
-      </PlaceholderSlot>}
+      {import.meta.env.VITE_HYPOMAP_COEXPRESSION === '1' && <Coexpression key={`coexpression-${symbol}`} symbol={symbol} />}
     </div>
   );
 }

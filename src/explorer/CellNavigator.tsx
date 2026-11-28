@@ -36,6 +36,19 @@ export function matchesCellQuery(
   return id.toLowerCase().includes(q) || label.includes(q) || type.includes(q);
 }
 
+/** The low-power warning's words, as the QC tab's "Low power" figure counts it. */
+const LOW_POWER_NOTE = 'Low power: fewer than 3 replicates in an arm';
+
+/**
+ * The dataset's track noun in the forms the navigator needs: "population" /
+ * "populations" / "Populations". A dataset that declares none says "track".
+ */
+export function trackNouns(dataset: Pick<Dataset, 'trackNoun'>): { singular: string; plural: string; heading: string } {
+  const singular = dataset.trackNoun || 'track';
+  const plural = `${singular}s`;
+  return { singular, plural, heading: plural.charAt(0).toUpperCase() + plural.slice(1) };
+}
+
 interface CellNavigatorProps {
   /** The active dataset — supplies the sidebar's category order + default track. */
   dataset: Dataset;
@@ -85,27 +98,37 @@ export function CellNavigator({
     [filteredGroups],
   );
 
+  // The navigator speaks the dataset's own noun: a bulk study's tracks are
+  // tissues, not cells.
+  const { singular, plural, heading } = trackNouns(dataset);
+
+  // A dataset with one track has nothing to navigate, filter or compare: no
+  // rail, no phone selector, and the main column takes the width. Decided on
+  // the loaded track list, so a multi-track study's rail never flashes away
+  // while its metadata loads.
+  if (meta && populations.length === 1 && !isCompare) return null;
+
   return (
-    <ResponsiveSidebar label="Cells" summary={isCompare ? 'Compare all cells' : activeTrackId}>
+    <ResponsiveSidebar label={heading} summary={isCompare ? `Compare all ${plural}` : activeTrackId}>
       {(close) => {
         const select = (id: string) => { onSelectTrack(id); close(); };
         return <>
       {/* Compare toggle at top — primary sidebar action */}
       <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)' }}>
         {isCompare ? (
-          <button type="button" onClick={() => { onLeaveCompare(); close(); }}
+          <button type="button" className="cell-nav-action" onClick={() => { onLeaveCompare(); close(); }}
             style={{
               width: '100%', padding: '8px 12px', background: 'var(--bg-panel)',
               color: 'var(--text-primary)', border: '1px solid var(--border-dark)',
               borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: 'pointer',
               fontFamily: 'inherit',
             }}>
-            ← Back to single cell
+            ← Back to single {singular}
           </button>
         ) : populations.length >= 2 ? (
           // Compare only makes sense across ≥2 tracks; single-track datasets
           // (bulk whole-tissue) don't offer it.
-          <button type="button" onClick={() => select('compare')}
+          <button type="button" className="cell-nav-action" onClick={() => select('compare')}
             style={{
               width: '100%', padding: '8px 12px', background: 'var(--color-selected)',
               color: '#fff', border: 'none', borderRadius: 7,
@@ -116,7 +139,7 @@ export function CellNavigator({
             <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" role="img" aria-label="Compare icon">
               <path d="M8 3v18M16 3v18M3 8h5M3 16h5M16 8h5M16 16h5"/>
             </svg>
-            Compare all cells
+            Compare all {plural}
           </button>
         ) : null}
       </div>
@@ -127,7 +150,7 @@ export function CellNavigator({
           fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase',
           color: 'var(--text-muted)', marginBottom: 6, padding: '0 2px',
         }}>
-          <span>Cells</span>
+          <span>{heading}</span>
           <span style={{ fontFamily: FONT_MONO, fontWeight: 500, letterSpacing: 0 }}>
             {search ? `${totalMatches}/${populations.length}` : populations.length}
           </span>
@@ -135,7 +158,7 @@ export function CellNavigator({
         <div style={{ position: 'relative' }}>
           <input
             type="text"
-            aria-label="Filter cells by id, marker gene, or type"
+            aria-label={`Filter ${plural} by id, marker gene, or type`}
             placeholder="Search by id, marker, or type…"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -147,7 +170,7 @@ export function CellNavigator({
             }}
           />
           {search && (
-            <button type="button" onClick={() => onSearchChange('')} title="Clear search" aria-label="Clear cell search"
+            <button type="button" onClick={() => onSearchChange('')} title="Clear search" aria-label={`Clear ${singular} search`}
               style={{
                 position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)',
                 width: 20, height: 20, border: 'none', background: 'transparent',
@@ -163,7 +186,7 @@ export function CellNavigator({
       <div style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
         {totalMatches === 0 ? (
           <div style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
-            No cells match "{search}".
+            No {plural} match "{search}".
           </div>
         ) : (
           Object.entries(filteredGroups).map(([type, ids]) => {
@@ -193,7 +216,7 @@ export function CellNavigator({
                   const subname = getCellSubname(id, meta?.labels);
                   return (
                     <button key={id} type="button" onClick={() => select(id)}
-                      title={(meta?.labels?.[id] || id) + (is2v3 ? ' · 2v3 design' : '')}
+                      title={(meta?.labels?.[id] || id) + (is2v3 ? ` · ${LOW_POWER_NOTE}` : '')}
                       aria-current={active ? 'page' : undefined}
                       className={active ? 'cell-nav-row' : 'cell-nav-row hover-row'}
                       style={{
@@ -222,7 +245,7 @@ export function CellNavigator({
                         <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="#D97706"
                           strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
                           style={{ flexShrink: 0 }}>
-                          <title>2v3 design</title>
+                          <title>{LOW_POWER_NOTE}</title>
                           <path d="M12 3 L22 20 L2 20 Z" />
                           <line x1="12" y1="10" x2="12" y2="14" />
                           <circle cx="12" cy="17" r="0.6" fill="#D97706" stroke="none" />

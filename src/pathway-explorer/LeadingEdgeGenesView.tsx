@@ -54,14 +54,17 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
       from: slice.contrast.baseline.key, to: slice.contrast.caseGroup.key,
       star: de ? pToStar(de.PValue) : 'n/a',
       title: de
-        ? `${slice.contrast.label}: logFC ${fmtSigned(de.logFC, 3)} · P ${fmtP(de.PValue)} · FDR ${fmtFDR(de.FDR)}`
+        ? `${slice.contrast.label}: log₂FC ${fmtSigned(de.logFC, 3)} · P ${fmtP(de.PValue)} · FDR ${fmtFDR(de.FDR)}`
         : `${slice.contrast.label}: not detected`,
     };
   });
 
   // Built above the empty-leading-edge early return below, so the sort hook stays
-  // unconditional; an empty leading edge simply yields no rows.
-  const rows: GeneRow[] = genes.map((gene) => {
+  // unconditional; an empty leading edge simply yields no rows. Every
+  // leading-edge gene, not just the charts' first GENE_CAP: the cap is there
+  // because a chart is costly to draw, and a table row is not, so sorting the
+  // table never silently leaves genes out.
+  const rows: GeneRow[] = allGenes.map((gene) => {
     const de = popData.deByGene[gene];
     return {
       gene,
@@ -91,8 +94,8 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
   }
 
   const columns: Array<[SortKey, string]> = [
-    ['gene', 'Gene'], ['logFC', 'logFC'], ['PValue', 'P-value'], ['FDR', 'FDR'],
-    ['star', 'Sig'], ...displayGroups.map((group): [SortKey, string] => [`mean:${group.key}`, `Mean ${group.label}`]),
+    ['gene', 'Gene'], ['logFC', 'log₂FC'], ['PValue', 'P-value'], ['FDR', 'FDR'],
+    ['star', 'Stars'], ...displayGroups.map((group): [SortKey, string] => [`mean:${group.key}`, `Mean ${group.label}`]),
   ];
 
   return (
@@ -104,10 +107,11 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <ChartScaleToggle />
-          <ExportButton onClick={exportXLSX} busy={exporting} busyLabel="Downloading…"
+          <ExportButton onClick={exportXLSX} busy={exporting} busyLabel="Preparing…"
+            title="Download every leading-edge gene's statistics and per-sample values as Excel"
             style={{ fontSize: 10, padding: '2px 8px', border: '1px solid var(--border)',
               borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer' }}>
-            Export Excel
+            Download leading-edge genes (Excel)
           </ExportButton>
         </div>
       </div>
@@ -120,19 +124,20 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
             comparisons={allConditions ? comparisonsFor(gene) : undefined} />
         ))}
       </div>
-      {!showAll && allGenes.length > GENE_CAP && (
+      {/* A toggle both ways, as the reports' "Show all" is. */}
+      {allGenes.length > GENE_CAP && (
         <div style={{ textAlign: 'center', padding: '8px 0', marginBottom: 12 }}>
-          <button type="button" onClick={() => setShowAll(true)}
+          <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}
             style={{ fontSize: 11, padding: '3px 12px', border: '1px solid var(--border)',
               borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer' }}>
-            Show all ({allGenes.length}) genes
+            {showAll ? `Show the first ${GENE_CAP} charts` : `Show all ${allGenes.length} gene charts`}
           </button>
         </div>
       )}
 
       {/* Summary table — sortable columns */}
       <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>
-        Gene summary{allConditions ? ` · statistics for ${popData.contrast?.label ?? 'the selected comparison'}` : ''}
+        Gene summary{allConditions ? ` · statistics for ${popData.contrast?.label ?? 'the active comparison'}` : ''}
       </div>
       <div style={{ border: '1px solid var(--border)', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10, fontFamily: FONT_MONO }}>

@@ -27,7 +27,7 @@ test('result tables and analysis sharing remain readable and keyboard accessible
   page,
 }, testInfo) => {
   await page.goto('/#/dataset/mouse_arc_hfd_gse225038', { waitUntil: 'domcontentloaded' });
-  const search = page.getByRole('textbox', { name: 'Search gene', exact: true });
+  const search = page.getByRole('combobox', { name: 'Search gene', exact: true });
   // The study bundle may come from the remote data origin; a cold fetch outlasts
   // the 5 s default (the public repository's CI smokes against R2).
   await expect(search).toBeVisible({ timeout: 30_000 });
@@ -76,10 +76,10 @@ test('result tables and analysis sharing remain readable and keyboard accessible
     ).toBeGreaterThanOrEqual(4.5);
   }
 
-  const sort = summary.getByRole('button', { name: 'logFC', exact: true });
+  const sort = summary.getByRole('button', { name: 'log₂FC', exact: true });
   await tabTo(page, sort);
   await page.keyboard.press('Enter');
-  await expect(summary.getByRole('columnheader', { name: 'logFC', exact: true })).toHaveAttribute(
+  await expect(summary.getByRole('columnheader', { name: 'log₂FC', exact: true })).toHaveAttribute(
     'aria-sort',
     'ascending',
   );
@@ -109,12 +109,13 @@ test('result tables and analysis sharing remain readable and keyboard accessible
   await expect(link).toHaveValue(/analysis=/);
   const analysis = new URLSearchParams(new URL(await link.inputValue()).hash.split('?')[1]);
   expect(JSON.parse(analysis.get('analysis') ?? '{}').genes).toContain('Pomc');
-  await page.keyboard.press('Tab');
-  await expect(close).toBeFocused();
+  // It opens on Copy link, its last control: the link is already on the
+  // clipboard, and copying again is the one action left.
+  await expect(copy).toBeFocused();
   // A native modal <dialog> makes the page behind it inert. Past either end of
   // its controls the browser may hand focus to its own UI rather than wrap, so
   // what is pinned is that focus never lands on the page under the dialog.
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
   expect(
     await dialog.evaluate((d) => {
       const active = document.activeElement;

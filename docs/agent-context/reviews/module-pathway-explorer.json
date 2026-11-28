@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-pathway-explorer",
-  "fingerprint": "a467f9e096d7b2d2806b64f82867b8e23d10ff3da2285ecc94e2f12e620b7cd8",
+  "fingerprint": "8ac9c6f87e5cdeaba665f61079f74b3c882fad84f17f7ea86cbd93730a85a770",
   "outcome": "updated",
-  "explanation": "The pathway table, pathway detail and leading-edge workbooks are built inside withExportEvidence in PathwayExplorerTab and LeadingEdgeGenesView, because their Metadata sheets read the internal QC ledger that now loads on the first export. pathwayExport.ts is unchanged.",
+  "explanation": "Leading-edge tables list every leading-edge gene, not the chart cap; Show all toggles both ways; PathwayDetailPanel can hide its own close inside a host that already offers one, and can add genes to the selection behind it with an in-place confirmation. Enrichment values are unchanged.",
   "references": [
-    "src/pathway-explorer/PathwayExplorerTab.tsx",
     "src/pathway-explorer/LeadingEdgeGenesView.tsx",
-    "src/pathway-explorer/pathwayExport.ts"
+    "src/pathway-explorer/PathwayDetailPanel.tsx",
+    "src/pathway-explorer/pathwayTable.ts"
   ]
 }

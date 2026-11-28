@@ -43,6 +43,17 @@ export function explorerTabScope(tab: ExplorerTab): ExplorerTabScope {
 }
 
 /**
+ * The Circadian tab is under development and is not part of the manuscript, so
+ * hosted builds leave it out: no tab, and a `/circadian` link falls back to the
+ * Gene Explorer like any tab a study cannot answer. `VITE_CIRCADIAN_TAB=1`
+ * turns it back on; `.env.development` and `.env.offline` set it, so local
+ * development still shows it. Read at call time so a test can stub it.
+ */
+export function circadianTabEnabled(): boolean {
+  return import.meta.env.VITE_CIRCADIAN_TAB === '1';
+}
+
+/**
  * Whether `tab` is offered for this dataset at this track.
  *
  * Pathway enrichment is a dataset property; a time course is a TRACK property
@@ -52,6 +63,6 @@ export function explorerTabScope(tab: ExplorerTab): ExplorerTabScope {
 export function explorerTabAvailable(dataset: Dataset, trackId: string, tab: string): boolean {
   if (!isExplorerTab(tab)) return false;
   if (tab === 'pathway') return dataset.supportsPathways;
-  if (tab === 'circadian') return !!dataset.timeSeries?.tracks.includes(trackId);
+  if (tab === 'circadian') return circadianTabEnabled() && !!dataset.timeSeries?.tracks.includes(trackId);
   return true;
 }

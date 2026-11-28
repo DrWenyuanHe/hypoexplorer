@@ -119,15 +119,19 @@ async function probe(origin: string): Promise<OriginDiagnosis> {
  * a burst of failing bundles (the cross-dataset query fans out over 118 tracks)
  * costs ONE probe rather than one per failure.
  *
+ * Pass `fresh` to skip the memo (an in-flight probe is still shared).
+ *
  * Never rejects: a diagnosis that throws would replace a real error message
  * with a worse one.
  */
-export function diagnoseDataOrigin(): Promise<OriginDiagnosis> {
+export function diagnoseDataOrigin(options: { fresh?: boolean } = {}): Promise<OriginDiagnosis> {
   const origin = BUNDLE_BASE;
   // Same-origin deploy: the app shell just loaded from this very host, so it is
   // reachable by construction and a probe would only restate that.
   if (!origin) return Promise.resolve({ status: 'same-origin', origin: '' });
 
+  // `fresh`: a reader's own "check again", which the burst memo must not answer.
+  if (options.fresh && !inFlight) cached = null;
   if (cached && now() - cached.at < TTL_MS) return Promise.resolve(cached.diagnosis);
   if (inFlight) return inFlight;
 

@@ -1,0 +1,35 @@
+/* Popups shown with useAnchoredPopover (src/common/anchoredPopover.ts).
+   A [popover] gets user-agent centering (inset: 0; margin: auto). The popup's
+   own class sets its look; these rules only undo the centering, so the
+   JavaScript top/left placement works where anchor positioning does not. */
+.hx-anchored[popover] { inset: auto; margin: 0; }
+
+/* Where CSS anchor positioning is supported the stylesheet places the popup.
+   Below the trigger first; flipped sideways or above when that overflows; and
+   as a last resort centred across the viewport below or above the trigger,
+   which is what the JavaScript clamp does on a narrow phone.
+
+   Margins count toward whether a position fits, and flip with it. The block
+   margin is the 6px gap to the trigger; the inline margin on the side the
+   popup opens towards keeps 12px between it and the viewport edge, as the
+   JavaScript clamp does, without moving it off the trigger's aligned edge. */
+@position-try --hx-below-centered {
+  position-area: block-end span-all;
+  justify-self: center;
+  margin: 6px 12px;
+}
+@position-try --hx-above-centered {
+  position-area: block-start span-all;
+  justify-self: center;
+  margin: 6px 12px;
+}
+@supports (position-area: block-end) {
+  .hx-anchored[popover] {
+    margin-block: 6px;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --hx-below-centered, --hx-above-centered;
+  }
+  /* Left edge on the trigger's left edge, extending right. */
+  .hx-anchored--below-start[popover] { position-area: block-end span-inline-end; margin-inline-end: 12px; }
+  /* Right edge on the trigger's right edge, extending left. */
+  .hx-anchored--below-end[popover] { position-area: block-end span-inline-start; margin-inline-start: 12px; }
+}

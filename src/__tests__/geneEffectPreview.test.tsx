@@ -86,7 +86,7 @@ describe('gene effect expression preview', () => {
     fail = true;
     mount();
     fireEvent.click(screen.getByRole('button', { name: /^Preview/ }));
-    const retry = await screen.findByRole('button', { name: 'Retry' });
+    const retry = await screen.findByRole('button', { name: 'Try again' });
     fail = false;
     fireEvent.click(retry);
     await waitFor(() => expect(screen.getByTestId('expression-chart')).toBeVisible());

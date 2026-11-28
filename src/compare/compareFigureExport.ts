@@ -24,6 +24,7 @@ import { exportName, exportProvenance, trackSubject } from '../utils/exportProve
 import { fmtP } from '../utils/format';
 import { zipStore, type ZipEntry } from '../utils/zip';
 import { FONT_MONO, FONT_SANS, NEUTRAL_TEXT_COLOR } from '../styles/constants';
+import { chartAnimating, settleChartEntrance } from '../gene-explorer/chartEntrance';
 import type { ChartScale } from '../utils/chartScale';
 import type { PopData } from '../types';
 
@@ -54,12 +55,23 @@ function fitScale(width: number, height: number): number {
   return Math.min(PREFERRED_SCALE, byArea, bySide);
 }
 
-function snapshot(html2canvas: Html2Canvas, el: HTMLElement, scale: number): Promise<HTMLCanvasElement> {
-  return html2canvas(el, {
+/**
+ * html2canvas options every figure snapshot shares: a white ground, and the
+ * charts' entrance forced to its final state in the copy it draws (see
+ * gene-explorer/chartEntrance), so no snapshot carries a half-faded overlay.
+ */
+export function snapshotOptions(scale: number, ignoreAttr?: string): Record<string, unknown> {
+  return {
     backgroundColor: '#ffffff',
     scale,
-    ignoreElements: (node: Element) => node.hasAttribute(EXPORT_IGNORE_ATTR),
-  });
+    onclone: (doc: Document) => settleChartEntrance(doc),
+    ...(ignoreAttr ? { ignoreElements: (node: Element) => node.hasAttribute(ignoreAttr) } : {}),
+  };
+}
+
+async function snapshot(html2canvas: Html2Canvas, el: HTMLElement, scale: number): Promise<HTMLCanvasElement> {
+  await untilChartsSettled([el]);
+  return html2canvas(el, snapshotOptions(scale, EXPORT_IGNORE_ATTR));
 }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -191,6 +203,43 @@ function chartSvgIn(tile: HTMLElement): SVGSVGElement | null {
   return candidates.sort((a, b) => area(b) - area(a))[0] ?? null;
 }
 
+/**
+ * Wait, up to `timeoutMs`, for every tile's chart <svg> to mount and its
+ * entrance (bars growing, overlay fading in) to finish. The chart chunk loads
+ * lazily, so a download pressed the moment the tiles appear finishes on its
+ * own instead of failing, and captures the final picture. Resolves whether
+ * they all drew.
+ */
+export async function untilChartsDrawn(tiles: readonly HTMLElement[], timeoutMs = 1000): Promise<boolean> {
+  const drawn = () => tiles.every((tile) => chartSvgIn(tile) !== null);
+  await until(() => drawn() && !tiles.some(chartAnimating), timeoutMs);
+  return drawn();
+}
+
+/**
+ * Wait, up to `timeoutMs`, until no chart inside `roots` is running its
+ * entrance. For snapshots of a row or a grid, which may hold tiles with no
+ * chart at all (a gene a column did not detect).
+ */
+export function untilChartsSettled(roots: readonly HTMLElement[], timeoutMs = 1000): Promise<boolean> {
+  return until(() => !roots.some(chartAnimating), timeoutMs);
+}
+
+function until(done: () => boolean, timeoutMs: number): Promise<boolean> {
+  const started = Date.now();
+  const next = (cb: () => void) => (typeof requestAnimationFrame === 'function'
+    ? requestAnimationFrame(cb)
+    : setTimeout(cb, 16));
+  return new Promise((resolve) => {
+    const check = () => {
+      if (done()) resolve(true);
+      else if (Date.now() - started >= timeoutMs) resolve(false);
+      else next(check);
+    };
+    check();
+  });
+}
+
 export interface SvgCaption {
   /** First line, in the mono data face (the gene). */
   title: string;
@@ -224,6 +273,8 @@ function chartSvg(
 
   const clone = src.cloneNode(true) as SVGSVGElement;
   inlineStyles(src, clone);
+  // The final picture even if the entrance is still running on screen.
+  settleChartEntrance(clone);
   clone.setAttribute('x', '0');
   clone.setAttribute('y', String(captionHeight));
   clone.setAttribute('width', String(width));
@@ -421,8 +472,9 @@ export async function saveChartTilesZip(
   format: 'png' | 'svg',
   zipName: string,
   provenance: unknown,
-): Promise<void> {
-  if (!tiles.length) return;
+): Promise<boolean> {
+  if (!tiles.length) return false;
+  await untilChartsDrawn(tiles.map((tile) => tile.el));
   const entries: ZipEntry[] = [];
   const used = new Set<string>();
   const add = (folder: string, name: string, data: Uint8Array) => {
@@ -446,14 +498,13 @@ export async function saveChartTilesZip(
       if (bytes) add(tile.folder, tile.filename('png'), bytes);
     }
   }
-  if (!entries.length) {
-    window.alert('The charts are still drawing. Try again in a moment.');
-    return;
-  }
+  // Still nothing after the wait: the caller says so beside its button.
+  if (!entries.length) return false;
   entries.push({ name: 'metadata.json', data: new TextEncoder().encode(`${JSON.stringify(provenance, null, 2)}\n`) });
 
   const url = URL.createObjectURL(new Blob([zipStore(entries)], { type: 'application/zip' }));
   downloadFile(zipName, url);
   // The click has handed the URL to the download; free it once that has begun.
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return true;
 }

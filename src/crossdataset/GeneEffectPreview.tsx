@@ -30,7 +30,7 @@ function ExpressionPreview({ gene, dataset, track, contrast }: PreviewProps) {
   const record = resolveGeneCI(popData, track.storedAs ?? gene);
   const hasValues = popData && record && getGroupedValues(popData, record.gene, contrast).some((group) => group.n > 0);
 
-  if (column.status === 'failed' || column.status === 'unknown-track') return <div role="status">Expression could not be loaded. <button type="button" onClick={column.retry}>Retry</button></div>;
+  if (column.status === 'failed' || column.status === 'unknown-track') return <div role="status">Expression could not be loaded. <button type="button" onClick={column.retry}>Try again</button></div>;
   if (column.status === 'loading') return <div role="status" className="report-preview-empty">Loading expression…</div>;
   if (!popData || !record || !hasValues) return <div className="report-preview-empty">Sample expression is not available for this gene and comparison.</div>;
   return <BarSEMChart gene={record.gene} popData={popData} contrast={contrast} />;

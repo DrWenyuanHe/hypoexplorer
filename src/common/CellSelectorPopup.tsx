@@ -30,6 +30,9 @@ export function CellSelectorPopup({
 }: CellSelectorPopupProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  // A reopened dialog starts with every population in view: a search left
+  // from last time would hide some with no sign why.
+  const closeDialog = () => { setOpen(false); setSearch(''); };
 
   const allPops = meta?.populations || [];
   const grouped = useMemo(() => groupByType(allPops, { types: meta?.types }), [allPops, meta]);
@@ -119,11 +122,11 @@ export function CellSelectorPopup({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title="Select cells to compare"
+        title="Select populations to compare"
         style={triggerStyle}>
-        <span style={{ fontWeight: 500 }}>Cells</span>
+        <span style={{ fontWeight: 500 }}>Populations</span>
         <span style={countPillStyle}>{selectedPops.length} selected</span>
-        <span style={{ color: 'var(--text-muted)', fontSize: 9 }}>▼</span>
+        <span className="motion-chevron" style={{ color: 'var(--text-muted)', fontSize: 9 }} aria-hidden="true">▾</span>
       </button>
 
       <div ref={rowRef} data-testid="cell-chip-row" style={expanded ? {
@@ -144,6 +147,7 @@ export function CellSelectorPopup({
               <span title={getCellSubname(id, meta?.labels)} style={chipSubnameStyle}>{getCellSubname(id, meta?.labels)}</span>
               <button type="button" onClick={() => removeChip(id)} aria-label={`Remove ${id}`}
                 disabled={lockRemove}
+                title={lockRemove ? `At least ${minSelection} populations must stay selected` : `Remove ${id}`}
                 tabIndex={hidden ? -1 : undefined}
                 style={{
                   background: 'none', border: 'none', color: 'var(--text-muted)',
@@ -181,30 +185,28 @@ export function CellSelectorPopup({
         // No `title`: the picker brings its own header (heading + × + search),
         // so Modal renders none and takes its accessible name from `ariaLabel`.
         // `height: auto` keeps the panel content-sized (Modal caps it at 90vh).
-        <Modal onClose={() => setOpen(false)} ariaLabel="Select cells to compare"
-          width="min(560px, 92vw)" height="auto">
+        <Modal onClose={closeDialog} ariaLabel="Select populations to compare"
+          width="min(560px, 92vw)" height="auto" initialFocusSelector="input[type=search]">
           <div style={{ padding: '14px 18px 10px', borderBottom: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>Select cells to compare</h3>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close"
+              <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>Select populations to compare</h3>
+              <button type="button" onClick={closeDialog} aria-label="Close"
                 style={{ background: 'none', border: 'none', fontSize: 20, color: 'var(--text-muted)', cursor: 'pointer', padding: '0 4px', lineHeight: 1 }}>×</button>
             </div>
-            <input type="text"
+            <input type="search" className="input" aria-label="Search populations"
               placeholder="Search by id, marker, or type (e.g. POMC, AGRP, Glutamatergic)…"
               value={search} onChange={(e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-              style={{
-                width: '100%', padding: '6px 10px', fontSize: 12,
-                fontFamily: 'inherit', border: '1px solid var(--border-dark)',
-                borderRadius: 6, outline: 'none',
-              }} />
+              style={{ padding: '6px 10px', border: '1px solid var(--border-dark)' }} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
               <button type="button" onClick={selectAll} style={btnPrimary}>
                 Select all <span style={countBadge}>{allPops.length}</span>
               </button>
-              <button type="button" onClick={clearSelection} style={btnGhost}>Clear</button>
+              <button type="button" onClick={clearSelection} style={btnGhost}
+                title={`Reset to the default selection (${dflt.join(', ')})`}>Reset</button>
               {GROUP_ORDER.filter((g) => grouped[g]).map((g) => (
-                <button key={g} type="button" onClick={() => selectGroup(g)} style={btnGhost}>
-                  All {g} <span style={countBadge}>{grouped[g].length}</span>
+                <button key={g} type="button" onClick={() => selectGroup(g)} style={btnGhost}
+                  title={`Replace the selection with the ${grouped[g].length} ${g} populations`}>
+                  Only {g} <span style={countBadge}>{grouped[g].length}</span>
                 </button>
               ))}
             </div>
@@ -213,7 +215,7 @@ export function CellSelectorPopup({
           <div style={{ flex: 1, overflowY: 'auto', padding: '6px 0' }}>
             {totalMatches === 0 ? (
               <div style={{ padding: 16, fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>
-                No cells match "{search}".
+                No populations match “{search}”.
               </div>
             ) : (
               Object.entries(filteredGroups).map(([type, ids]) => {
@@ -244,6 +246,7 @@ export function CellSelectorPopup({
                             background: on ? '#FFF8F0' : 'transparent',
                           }}>
                           <input type="checkbox" checked={on} disabled={lockUncheck}
+                            title={lockUncheck ? `At least ${minSelection} populations must stay selected` : undefined}
                             onChange={() => togglePop(id)}
                             aria-label={`Toggle ${id}`} />
                           <span style={{ width: 9, height: 9, borderRadius: '50%', background: trackColor(meta, id), flexShrink: 0 }} />
@@ -273,7 +276,7 @@ export function CellSelectorPopup({
               {selectedPops.length} of {allPops.length} selected
               <span style={{ marginLeft: 8 }}>· minimum {minSelection} required</span>
             </span>
-            <button type="button" onClick={() => setOpen(false)}
+            <button type="button" onClick={closeDialog}
               style={{
                 padding: '5px 14px', fontSize: 12, fontWeight: 600,
                 background: 'var(--color-selected)', color: '#fff',

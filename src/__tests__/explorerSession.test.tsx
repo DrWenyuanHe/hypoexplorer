@@ -181,6 +181,19 @@ describe('useExplorerSession — resetFor applies the matrix', () => {
     });
   }
 
+  it('keeps the volcano panel layout (table view, open pass list) through every navigation', () => {
+    const { result } = renderHook(() => useExplorerSession<{ id: string }>());
+    act(() => {
+      result.current.volcanoDisplay.setMode('table');
+      result.current.volcanoDisplay.setPassListOpen(true);
+    });
+    for (const scope of ['track', 'contrast', 'dataset'] as const) {
+      act(() => { result.current.resetFor(scope); });
+      expect(result.current.volcanoDisplay.mode).toBe('table');
+      expect(result.current.volcanoDisplay.passListOpen).toBe(true);
+    }
+  });
+
   it('track: clears the selection, keeps the sidebar filter and the thresholds', () => {
     const { result } = renderHook(() => useExplorerSession<{ id: string }>());
     seed(result);

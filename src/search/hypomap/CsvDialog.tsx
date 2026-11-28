@@ -14,7 +14,16 @@ export function CsvDialog({ table, onClose }: { table: AtlasTable; onClose: () =
   const download = () => writeCsv(exportName(table.subject, [csv.title], 'csv'), csv.headers, csv.rows,
     { provenance: atlasExportProvenance(table.kind, table.subject, table.settings) });
   return (
-    <dialog ref={dialog} className="hm-dialog" onClose={onClose} aria-labelledby="hm-csv-title">
+    // A press on the backdrop closes it, as every other dialog in the app does. Escape is native.
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard way out is the native Escape and the Close button
+    <dialog ref={dialog} className="hm-dialog" onClose={onClose} aria-labelledby="hm-csv-title"
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        // The dialog's own padding is the dialog too: only a press outside its box is the backdrop.
+        const box = event.currentTarget.getBoundingClientRect();
+        const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (!inside) dialog.current?.close();
+      }}>
       <h3 id="hm-csv-title">{csv.title}</h3>
       <div className="hm-table"><table>
         <thead><tr>{csv.headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>

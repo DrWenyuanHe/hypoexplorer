@@ -11,6 +11,7 @@
   color: var(--text-mono);
   text-underline-offset: 3px;
 }
+.hub-util .site-reference-link { transition: color var(--dur-fast) var(--ease-standard); }
 .hub-util .site-reference-link:hover { color: var(--text-primary); }
 
 .site-header-row { min-width: 0; flex-wrap: wrap; }

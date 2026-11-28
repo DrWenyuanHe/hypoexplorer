@@ -174,7 +174,7 @@ move (track, Compare, tab, contrast, an open from another view) is a navigation
 intent applied by src/explorer/explorerPosition.ts, which owns the tab rule and
 the reset/load each move costs, so no caller sets that state directly. A view
 that loads tracks outside the main explorer uses `src/data/trackColumns.ts`
-(per-column loading, failed and Retry states); every download names itself and
+(per-column loading, failed and Try again states); every download names itself and
 writes its Metadata through `src/utils/exportProvenance.ts`; every CSV is written
 by `src/utils/csv.ts` (escaping, formula guard, BOM/CRLF, per-row provenance for
 long tables, and a metadata JSON split down its column under Excel's cell limit);
@@ -245,6 +245,12 @@ come from `src/circadian/rhythmCall.ts`. Raw-value exports cover every listed ge
 serialised in `circadianWorkbook.worker.ts` (ES-module worker, `worker.format`
 in vite.config.ts), with the same builder as an in-thread fallback.
 
+The Circadian tab is under development and sits behind `VITE_CIRCADIAN_TAB`
+(`circadianTabEnabled` in `src/explorer/explorerTabs.ts`): off in hosted builds,
+so the tab is absent and a `/circadian` link degrades to the Gene Explorer; on in
+`.env.development` and `.env.offline`. Its unit tests render the tab directly; the
+browser smoke checks that a hosted build leaves it out.
+
 HypoMap views in `src/search/hypomap/` sit behind two build flags that stay off in
 hosted builds: `VITE_HYPOMAP_EXPRESSION` adds the atlas preview under the gene
 report's expression lanes, and `VITE_HYPOMAP_COEXPRESSION` replaces the
@@ -265,6 +271,21 @@ pinned tag, so a tag change regenerates the Cloudflare payloads. The manual rule
 CORS and upload steps are in [delivery](delivery.md#hypomap-atlas); until they are
 done, the flags stay off in hosted builds.
 
+Interaction and motion follow DESIGN.md §6–7. A press always answers; a
+one-click action that throws work away (Clear all, Clear filters, the compare
+set's Clear) acts at once and offers `useUndo` (`src/common/UndoNotice.tsx`)
+where the content was, never a confirm dialog; a failed load says "Could not
+load …" with a "Try again" that really retries; files are offered as
+"Download <format>" with the busy label "Preparing…"; a control that can do
+nothing right now is hidden (a one-track study has no navigator) or disabled
+with its reason in `title`. Motion uses only the tokens in `index.html` and the
+primitives in `src/styles/motion.css`: popovers and menus render through
+`usePresence` (`src/common/motion.ts`) with `.motion-pop` so they leave as well
+as arrive, the shared `Modal` plays its own exit, carets are one `▾` with
+`.motion-chevron`, swapped content uses `.motion-fade`, disclosures
+`.motion-reveal`. Nothing animates width, height or position, autocomplete
+lists and plots do not animate, and reduced motion turns travel into fades.
+
 Responsive layouts share the 900px breakpoint in `useCompactLayout` and
 `src/styles/responsive.css`. `ResponsiveSidebar` keeps cell navigation and
 compare-set studies in a desktop rail or a mobile dialog, using the shared Modal,
@@ -272,7 +293,11 @@ a native `<dialog>` opened with `showModal()` whose browser behaviour supplies t
 focus trap, inert page, Escape and focus restoration. A popup that portals
 (`HelpTip`, `QualityBadge`, `ResultBars`, `EffectPreview`) mounts into
 `portalHost(anchor)` so it stays above and live inside an open dialog, and one
-that handles Escape itself calls `preventDefault()` so the dialog stays open. The dataset library has no
+that handles Escape itself calls `preventDefault()` so the dialog stays open.
+Those popups and `LibraryPopover` open through `useAnchoredPopover`
+(`src/common/anchoredPopover.ts`): `popover="manual"` in the top layer, placed by
+CSS anchor positioning where supported, with each popup's JavaScript placement
+kept for browsers without it. The dataset library has no
 rail: `LibraryToolbar` puts a view menu, sort, active-filter chips and an
 add-filter menu (with the same disjunctive facet counts) above a table-first
 record grid, and its chips scroll sideways on phones, where (600px and under)

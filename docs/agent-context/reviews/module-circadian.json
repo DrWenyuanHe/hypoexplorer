@@ -1,14 +1,12 @@
 {
   "version": 1,
   "area": "module-circadian",
-  "fingerprint": "7a6b6144cfbcfc4b89777fa8bf63da780194643e3df6b319d9c298e5662fde42",
+  "fingerprint": "24fabcd499c8c6ea665605fe23c33dfc7b42c716770a84f3a1f1d35a6ff9de44",
   "outcome": "updated",
-  "explanation": "The Lomb-Scargle floor leaves CircadianTab for lombScargleFloor.ts: armLombScargleFloor owns its preconditions (method, finished scan of the arm, scored rows), the per-pattern cap check and the observed-p guard, and returns LombScargleBound or null, which CircadianNotes now takes instead of the nPerArm / NaN lsCeiling pair. rhythmCall.ts holds the rhythmic call (rhythmScore, isRhythmic) and the per-arm verdict (armVerdict), read by the tab, the results table (its scoreOf prop is gone) and ArmStatsStrip. rhythmicity.ts, jtkCycle.ts and distributions.ts are byte-unchanged and still match the retained validation hashes; scan.ts is untouched.",
+  "explanation": "Circadian settings persist per dataset in circadianSettings.ts; a failed time-series load says Could not load with a real Try again (loadAttempt); single-arm choices are named, not offered; no row count while the scan runs. The tab itself is withdrawn from hosted builds by VITE_CIRCADIAN_TAB in explorerTabs.ts, so this code is reachable only where the flag is on.",
   "references": [
-    "src/circadian/lombScargleFloor.ts",
-    "src/circadian/rhythmCall.ts",
+    "src/circadian/circadianSettings.ts",
     "src/circadian/CircadianTab.tsx",
-    "src/circadian/CircadianNotes.tsx",
-    "docs/runbooks/CIRCADIAN_VALIDATION.md"
+    "src/explorer/explorerTabs.ts"
   ]
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { portalHost } from '../common/portalHost';
+import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
 
 interface EffectPreviewProps {
   label: string;
@@ -24,14 +25,27 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
   const panel = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const id = useId();
+  // Whether a press (click, tap, Enter) holds the preview open, as opposed to
+  // hover or focus showing it in passing. A press on a preview a press opened
+  // closes it; a press on one hover or focus opened keeps it.
+  const pressed = useRef(false);
   const cancelTimer = useCallback(() => { clearTimeout(timer.current); }, []);
   const show = () => { cancelTimer(); setOpen(true); };
   const hideSoon = () => { cancelTimer(); timer.current = setTimeout(() => setOpen(false), 160); };
+  const press = () => {
+    cancelTimer();
+    if (open && pressed.current) { setOpen(false); return; }
+    pressed.current = true;
+    setOpen(true);
+  };
 
   useEffect(() => cancelTimer, [cancelTimer]);
+  useEffect(() => { if (!open) pressed.current = false; }, [open]);
+  useAnchoredPopover(open, trigger, panel);
   useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
+      if (SUPPORTS_ANCHOR) return;
       const rect = trigger.current?.getBoundingClientRect();
       if (!rect) return;
       const panelWidth = panel.current?.offsetWidth || width;
@@ -71,12 +85,15 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
       onMouseEnter={() => { cancelTimer(); timer.current = setTimeout(() => setOpen(true), 180); }}
       onMouseLeave={hideSoon} onFocus={show}
       onBlur={(event) => { if (!panel.current?.contains(event.relatedTarget)) hideSoon(); }}
-      onClick={show}>
+      onClick={press}>
       {children}
     </button>
     {open && createPortal(
       <section ref={panel} id={id} aria-label={previewLabel}
-        className="report-effect-preview" style={{ ...position, width: `min(${width}px, calc(100vw - 16px))` }}
+        className="report-effect-preview motion-fade hx-anchored hx-anchored--below-end" popover="manual"
+        style={SUPPORTS_ANCHOR
+          ? { width: `min(${width}px, calc(100vw - 16px))` }
+          : { ...position, width: `min(${width}px, calc(100vw - 16px))` }}
         onMouseEnter={cancelTimer} onMouseLeave={hideSoon}
         onFocus={cancelTimer} onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== trigger.current) hideSoon();

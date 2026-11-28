@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-qc",
-  "fingerprint": "c2209c08527c763f7125a0b560fe54b01ece6874373ec0b47a48513e9c16555e",
+  "fingerprint": "878c999cbe9ed67cf35bc996fe88f05f3adc5c3e2c1bf8480eb7bd5be49bc28e",
   "outcome": "updated",
-  "explanation": "The QC significant-gene column label is built from NSIG_FDR_CUTOFF, the same shared constant the bundle writer uses to count nSig, so the heading follows the stored count rather than the app default. The value stays 0.05.",
+  "explanation": "qcViewStore.ts keeps the QC view and scroll position across visits; the scroll container stays mounted through a cold load so section tracking attaches. QC records and their contents are unchanged.",
   "references": [
-    "src/qc/qcTables.ts",
-    "src/statistics/policy.ts",
-    "scripts/lib/bundleWriter.mts"
+    "src/qc/QCTab.tsx",
+    "src/qc/qcViewStore.ts"
   ]
 }

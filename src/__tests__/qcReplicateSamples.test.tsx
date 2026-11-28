@@ -102,3 +102,40 @@ describe('groupSampleTooltip — hero pill text', () => {
     expect(groupSampleTooltip(undefined, undefined, { key: 'normal', label: 'Normal' })).toBeUndefined();
   });
 });
+
+describe('QCTab — the view survives a trip to a track and back', () => {
+  it('restores the searches, column toggles and expanded sample lists for the same dataset', () => {
+    const first = renderTab();
+    fireEvent.click(screen.getByRole('button', { name: '5/6 kept' }));
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search the DE summary' }), { target: { value: 'e9' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Show FDR 0.25/ }));
+    // A QC row click opens the track in the Gene Explorer, which unmounts this tab.
+    first.unmount();
+
+    renderTab();
+    expect(screen.getByRole('button', { name: '5/6 kept' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('searchbox', { name: 'Search the DE summary' })).toHaveValue('e9');
+    expect(screen.getByRole('button', { name: /^Hide FDR 0.25/ })).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+describe('QCTab — a cold first visit', () => {
+  it('remembers the scroll position when the QC data arrived after the tab opened', () => {
+    // Opened before the QC ledger and metadata landed: the loading line first.
+    const first = render(
+      <QCTab onSelectTrack={noop} qcData={null} meta={null}
+        dataset={dataset} contrast={getActiveContrast(dataset)} getTrack={(id) => tracks[id]} />,
+    );
+    expect(screen.getByText('Loading quality control…')).toBeTruthy();
+    first.rerender(
+      <QCTab onSelectTrack={noop} qcData={emptyQc} meta={meta}
+        dataset={dataset} contrast={getActiveContrast(dataset)} getTrack={(id) => tracks[id]} />,
+    );
+    const scroller = first.container.firstElementChild as HTMLElement;
+    scroller.scrollTop = 420;
+    first.unmount();
+
+    const second = renderTab();
+    expect((second.container.firstElementChild as HTMLElement).scrollTop).toBe(420);
+  });
+});

@@ -16,8 +16,8 @@ const activeTab = () => document.querySelector('.tab-btn--active')?.textContent;
 describe('App — explorer position', () => {
   it('the hub "Quality control" link opens QC even when Compare was showing', async () => {
     render(<App initialView="explorer" />);
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    await screen.findByRole('button', { name: /Back to single cell/i });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    await screen.findByRole('button', { name: /Back to single population/i });
 
     fireEvent.click(screen.getByRole('link', { name: /HypoExplorer home/i }));
     await screen.findByRole('search', { name: 'Search genes and pathways' });
@@ -25,7 +25,7 @@ describe('App — explorer position', () => {
 
     // Before: the tab was set underneath Compare, which kept rendering.
     await waitFor(() => expect(activeTab()).toBe('Quality Control'));
-    expect(screen.queryByRole('button', { name: /Back to single cell/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Back to single population/i })).toBeNull();
   });
 
   it('a fresh Compare link to another dataset compares that dataset\'s own populations', async () => {
@@ -41,7 +41,7 @@ describe('App — explorer position', () => {
     window.history.replaceState(null, '', '/#/dataset/gse262407/compare');
     try {
       render(<App />);
-      await screen.findByRole('button', { name: /Back to single cell/i });
+      await screen.findByRole('button', { name: /Back to single population/i });
       // The selection shows as chips; the loading line only counts them.
       expect(await screen.findByRole('button', { name: 'Remove arcuate' })).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Remove vmh' })).toBeTruthy();
@@ -54,11 +54,11 @@ describe('App — explorer position', () => {
 
   it('leaving Compare returns to the tab it was entered from', async () => {
     render(<App initialView="explorer" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Pathway Explorer' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Pathway Explorer' }));
     await waitFor(() => expect(activeTab()).toBe('Pathway Explorer'));
 
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    fireEvent.click(await screen.findByRole('button', { name: /Back to single cell/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Back to single population/i }));
 
     await waitFor(() => expect(activeTab()).toBe('Pathway Explorer'));
   });

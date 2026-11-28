@@ -90,13 +90,15 @@ const shownSymbols = () =>
     .map((td) => td.textContent);
 
 describe('NomenclatureView — data states', () => {
-  it('says the table is unavailable when the bundle is absent', async () => {
+  it('says the table could not be loaded when the bundle is absent, and offers Try again', async () => {
     clearTable();
     // A deploy without the optional bundle: the script 404s, the loader
-    // resolves null, and the page must say which deploy state this is.
+    // resolves null. The loader cannot tell that from a failed request, which
+    // is the case a reader can fix, so the page says so and offers the retry.
     _setBundleTransport(() => Promise.resolve({ status: 'load-failed' }));
     await mount();
-    expect(screen.getByText(/The nomenclature table is unavailable in this version/)).toBeTruthy();
+    expect(screen.getByText(/Could not load the nomenclature table./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
   it('renders the table with the results count once loaded', async () => {
