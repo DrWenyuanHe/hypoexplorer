@@ -1,12 +1,16 @@
 {
   "version": 1,
   "area": "module-expression-survey",
-  "fingerprint": "9fb67625b09624582a1f3d8ce30a72203452a39e329cbd8a28a3fe7bb21c8723",
+  "fingerprint": "eab6007639e8b0b5c53c589c5428bba55f4eb0684126e243197bf7aa1cecaa98",
   "outcome": "updated",
-  "explanation": "Survey region menus list only the chosen collection's regions; Clear selection acts with Undo; failed sources retry without unloading settled panels; press, hover and chevron use the shared motion tokens with instant row hover and a reduced-motion chevron. Survey values and exports are unchanged.",
+  "explanation": "Survey region menus list only the chosen collection's regions; Clear selection acts with Undo; failed sources retry without unloading settled panels; press, hover and chevron use the shared motion tokens with instant row hover and a reduced-motion chevron. Survey values and exports are unchanged. externalReference.ts computes a group's pooled value when its condition carries poolWeights: the weighted mean of the stored sample values, which for library-size weights is the CPM of the group's summed counts; mismatched or non-positive weights throw. groupValue ranks pooled before the arithmetic mean, the summary CSV writes it with stat pooled, and GeneSurvey labels the column \"pooled value\" for such a source. Summary sources and every other source are unchanged. sourceJson.ts lets the Visium family read sections/index.json, the index of its curated section images; no other family gains a file.",
   "references": [
     "src/expression-survey/GeneSurvey.tsx",
     "src/expression-survey/useSurveyLoad.ts",
-    "src/expression-survey/expressionSurvey.css"
+    "src/expression-survey/expressionSurvey.css",
+    "src/expression-survey/externalReference.ts",
+    "src/expression-survey/expressionSurvey.ts",
+    "docs/runbooks/EXPRESSION_SURVEY.md",
+    "src/expression-survey/sourceJson.ts"
   ]
 }

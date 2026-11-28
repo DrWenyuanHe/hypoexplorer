@@ -63,19 +63,33 @@ builds the atlas when it is missing, instead of fetching it from the app host.
 
 ## Derivation
 
-- Samples are donor × region cells with at least 10 spots: 121 of the 143 cells,
-  across 23 grouped regions. 22 cells with 1–9 spots are left out.
+- Groups are the authors' 23 grouped regional clusters
+  (`regional_clusters_grouped`). These are clusters of spots, named after the
+  hypothalamic region holding most of their spots, not hand-drawn anatomy; LH
+  1–3, MAM 1–2 and Thalamus 1–2 are merged as the authors merge them. Names
+  follow the authors' abbreviation table (Tadross et al. 2025, Supplementary
+  Table 20, with "commisure" spelled "commissure"); compound labels such as
+  LH/RCN (lateral hypothalamus / retrochiasmatic nucleus) join its entries, and
+  the authors give no expansion for Vascular, Thalamus or Unassigned.
+- Samples are all 143 donor × region cells. The authors set no minimum number of
+  spots, donors or sections for a region, so none is applied here; a cell with
+  one spot is a sample, and its donor dot is as noisy as one spot.
 - CPM = 10^6 × count / library size, where both are summed over the cell's
   spots. Stored to six significant digits (`toPrecision(6)`); a zero count is 0.
   The unit is "FFPE Visium probe-count CPM". It is not TPM, HPA nTPM/nCPM or
   microarray intensity, and the app never puts it on a scale shared with them.
 - Groups are regions and samples are donors, so n counts donors and one donor
-  appears in several regions. A region's survey mean is the mean over its donors.
-- 16 groups are hypothalamic areas. Fx/LH, Fx/OT/ac and OT (fibre tracts),
-  Vascular, Ventricular, Thalamus and Unassigned are kept as their own groups
-  and are not ranked with the nuclei on the gene page.
-- Regions with fewer than three donors are flagged as sparse wherever regions
-  are ranked: POA (1 donor), ME and MAM (2 each).
+  appears in several regions.
+- A region's value is pooled, as the authors summarise regions over all of a
+  region's spots across sections and donors: the CPM of the region's summed
+  counts. Each condition carries its samples' library sizes (`poolWeights`), and
+  the reader computes the pooled value as the library-weighted mean of the
+  stored donor CPMs. The survey ranks and exports it (`stat` = `pooled`); each
+  donor's own value stays beside it.
+- Like the authors, the build sorts the regional clusters into no compartments.
+  Only Unassigned is set apart (`unassigned: true`): it stays in the data but is
+  not ranked as a region, as the authors assign no region when Unassigned comes
+  out on top.
 - All 18,085 panel genes are included. Six (BPIFB6, HNRNPCL3, LRRC70, PRH2,
   PVRIG, TSPY1) have no count in any spot and are stored as measured zeros.
   Genes outside the panel, such as IGF2 and HCRT, are reported as "Not measured
@@ -106,11 +120,61 @@ recorded here; it needs the Parquet export, which is not in this repository.
 Agreement is with the CPM derived from the retained counts. The authors did not
 publish region CPM, so there is no published value to compare against.
 
+## Section images
+
+Precomputed images of 12 marker genes (POMC, AGRP, NPY, CARTPT, KISS1, GHRH, SST,
+TRH, CRH, OXT, AVP, PMCH) on all nine sections, each beside a map of the authors'
+regional clusters, from the Phase 2 pilot (alignment checked against the H&E in
+every section). They are tracked in `sections/`:
+
+- `<GENE>/section-<n>.webp` and `regions/section-<n>.webp`: the images.
+- `frames.tsv`: each section's image size and spots.
+- `region-labels.tsv`: where the main nuclei are labelled.
+- `legend.tsv`: the value colour stops and each cluster's colour.
+
+The manifest's `sectionImages` pins every file by bytes and SHA-256, with the
+renderer's hash and runtime.
+
+- `scripts/render_visium_sections.R` draws them from the RDS with array
+  operations, not a graphics device, so the pixels depend only on the data and
+  the rules below.
+- **Value:** the authors' per-spot log1p(count / spot library × 10^4) on a
+  fixed 0–3 scale, with higher values at the top colour (the scale of their
+  Extended Data Fig. 3). It is coloured from light grey (zero) through mint and
+  teal to dark green, the colours of HypoMap's earlier analysis figures, on
+  white.
+- **Regions map:** each spot is coloured by its grouped regional cluster.
+  MPOA, SCN, SON, PVN, ARC, ME, VMH, DMH, TMN and MAM are labelled where a
+  section holds at least 150 of their spots. A label is placed on the spot
+  nearest the region's median position, larger regions first, and a label
+  within 120 px of one already placed is dropped.
+- **Spots:** each spot is a disc 1.25 × the 100 µm spacing across, so
+  neighbours touch. The authors' dot plots leave gaps, which tripled the file
+  size.
+- **Size:** each section is cropped to its spots and scaled to 560 px on its
+  longer side (WebP quality 55).
+- **Order:** sections are numbered 1–9 in the authors' anterior-to-posterior
+  order; capture names and donors are not shown.
+- The builder checks:
+  - every pinned file's bytes and SHA-256;
+  - each image's size, read from its WebP header, against `frames.tsv`;
+  - each frame's spots against `sections.tsv`;
+  - that labels sit inside their frame;
+  - that the cluster colours cover the 23 regional clusters.
+
+  It then ships the files with `sections/index.json` under
+  `public/expression/visium/sections/` (118 files, 2.1 MB).
+- `--fetch --sections` re-renders them from the RDS and refuses any change;
+  `--fetch --sections --record` records new ones. On 2026-11-27 a re-render under
+  R 4.6.0 (Seurat 6.0.0, RANN 2.6.3, webp 1.3.0) reproduced every file byte for
+  byte.
+
 ## Interpretation limits
 
 A 55 µm Visium spot mixes several cells, so a region value is a tissue average,
 not a cell type. Region labels are the authors' spatial clusters. Sections and
-donors cover regions unevenly (ARC has 6 donors; POA has 1), and postmortem FFPE
+donors cover regions unevenly (ARC has 7 donors and 3,503 spots; MAM has 3
+donors and 279 spots), and postmortem FFPE
 probe capture differs from fresh-tissue RNA-seq. Feeding and circadian state are
 unknown, so no group is eligible for the fed / reference filter.
 

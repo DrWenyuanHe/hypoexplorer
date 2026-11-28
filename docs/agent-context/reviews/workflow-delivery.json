@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "bf90186d29d57bb1360226b064248898fb8de29e9cedd37c56aaf860ef5947af",
+  "fingerprint": "3e51487ad30dd59c547b507bb4533d984034039c9955b5a3f51142c9ac7009c6",
   "outcome": "updated",
-  "explanation": "delivery.md records that the Circadian tab is off on hypoexplorer.com (VITE_CIRCADIAN_TAB unset in .env.production) and that turning it on is a release decision; the PWA prompts keep their delivery behaviour with the shared dialog entrance and the typing hold.",
+  "explanation": "delivery.md records that the Circadian tab is off on hypoexplorer.com (VITE_CIRCADIAN_TAB unset in .env.production) and that turning it on is a release decision; the PWA prompts keep their delivery behaviour with the shared dialog entrance and the typing hold. With every donor x region cell kept (143 samples instead of 121), the Visium atlas is 19.2 MB in the same 2,050 files; delivery.md records the new size. The deployable file count is unchanged, so the Workers asset limits are met as before. The section images add 118 files and 2.1 MB under public/expression/visium/sections/, built from tracked files like the rest of the atlas; a measured build has 11,198 deployable files, inside the Workers limits; no R2.",
   "references": [
     "docs/agent-context/delivery.md",
     "src/pwa/UpdateModal.tsx",
-    ".env.example"
+    ".env.example",
+    "scripts/lib/deployInputs.mts",
+    "scripts/build_visium_reference.mts"
   ]
 }
