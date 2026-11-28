@@ -7,10 +7,11 @@
 // count itself in mono. Shares the header-control treatment with the other
 // header utilities (src/common/headerControl.css).
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../common/headerControl.css';
 import { CompareSetDrawer } from './CompareSetDrawer';
 import { useCompareSet, type CompareSetItem } from './compareSetStore';
+import { restartAnimation } from '../common/motion';
 
 interface CompareSetButtonProps {
   /** The drawer's "Compare N →": open the compare-set view on these columns. */
@@ -24,6 +25,14 @@ export function CompareSetButton({ onCompare, onOpenLibrary }: CompareSetButtonP
   const items = useCompareSet();
   const [open, setOpen] = useState(false);
   const n = items.length;
+  // A study added or removed anywhere (a card's ＋ Compare, the topbar toggle)
+  // pulses this count once, so the reader sees where it went. Not on mount.
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const prevN = useRef(n);
+  useEffect(() => {
+    if (prevN.current !== n) restartAnimation(buttonRef.current, 'motion-bump');
+    prevN.current = n;
+  }, [n]);
 
   return (
     <>
@@ -34,10 +43,12 @@ export function CompareSetButton({ onCompare, onOpenLibrary }: CompareSetButtonP
         aria-expanded={open}
         aria-label={`Compare set, ${n} ${n === 1 ? 'study' : 'studies'}`}
         title="Studies picked for side-by-side comparison"
+        ref={buttonRef}
         className={n ? 'header-control header-control--on' : 'header-control'}
       >
         Compare set
-        <span className="header-control-figure">· {n}</span>
+        {/* An empty set has no count worth reading; the drawer explains it. */}
+        {n > 0 && <span className="header-control-figure">· {n}</span>}
       </button>
       {open && (
         <CompareSetDrawer

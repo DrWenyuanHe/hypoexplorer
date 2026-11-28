@@ -80,10 +80,39 @@
       --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.10);
       --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.25);
 
-      /* Motion */
-      --t-fast: 120ms;
-      --t-med: 200ms;
-      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+      /* Motion (DESIGN.md §7; primitives in src/styles/motion.css).
+         Durations by kind of change, not by component:
+           press  — the instant answer to a pointer going down
+           fast   — hover, colour, chevrons, small state flips
+           base   — popovers, menus, content swaps, disclosures
+           slow   — dialogs and sheets, which take over the screen
+           exit   — anything leaving: shorter than it arrived
+         Curves: enter decelerates, exit accelerates, moves ease both ends. */
+      --dur-press: 70ms;
+      --dur-fast: 130ms;
+      --dur-pop: 160ms;
+      --dur-base: 200ms;
+      --dur-slow: 260ms;
+      --dur-exit: 140ms;
+      --delay-wait: 280ms;
+      /* In place: eases both ends. Enter: decelerates without a long crawl.
+         Exit: moves at once, with no hesitation before the dismissal shows. */
+      --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-exit: cubic-bezier(0.3, 0, 0.6, 1);
+      --ease-in: var(--ease-exit);
+      --motion-rise: 4px;
+      --motion-rise-lg: 8px;
+      --motion-rise-sheet: 24px;
+      --motion-scale: 0.98;
+      /* Large dialogs scale less, so their text never visibly resizes. */
+      --motion-scale-modal: 0.99;
+      --motion-chip-scale: 0.94;
+      --press-scale: 0.97;
+      /* Older names, kept so existing rules join the same language. */
+      --t-fast: var(--dur-fast);
+      --t-med: var(--dur-base);
+      --ease: var(--ease-standard);
 
       /* Semantic colors (centralize scattered hex) */
       --accent: #4C78A8;
@@ -153,8 +182,9 @@
       padding: var(--sp-1) var(--sp-3); font-size: var(--fs-12); font-family: inherit;
       border: 1px solid var(--border-dark); border-radius: var(--r-md);
       background: var(--bg-panel); color: var(--text-primary); cursor: pointer;
-      transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
-                  box-shadow var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+      transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+                  box-shadow var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+                  scale var(--dur-fast) var(--ease-standard);
     }
     .btn:hover { background: var(--row-hover); }
     .btn:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
@@ -219,9 +249,11 @@
       position: relative; overflow: hidden; flex-shrink: 0;
       background: var(--border);
     }
+    /* Fills by scaleX, not width, so a progress tick never relays out. */
     .progress-fill {
-      height: 100%; background: var(--color-selected);
-      transition: width var(--t-med) var(--ease);
+      height: 100%; width: 100%; background: var(--color-selected);
+      transform-origin: left center;
+      transition: scale var(--dur-base) var(--ease-standard);
     }
     .progress-track--busy::after {
       content: ''; position: absolute; inset: 0;
@@ -239,20 +271,28 @@
       animation: sk-pulse 1.5s ease-in-out infinite;
     }
 
-    /* Entrance animations — opt-in, gated on reduced-motion preference */
-    @media (prefers-reduced-motion: no-preference) {
-      .fade-in { animation: fade-in var(--t-med) var(--ease); }
-      @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-      /* Modal open: backdrop fades, panel rises + settles */
-      .modal-backdrop { animation: modal-fade var(--t-med) var(--ease); }
-      .modal-panel { animation: modal-pop var(--t-med) var(--ease); }
-      @keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes modal-pop {
-        from { opacity: 0; transform: translateY(8px) scale(0.985); }
-        to { opacity: 1; transform: none; }
-      }
-    }
+    /* Entrance and exit primitives (dialogs, popovers, disclosures) live in
+       src/styles/motion.css. `.fade-in` is the older name for .motion-fade. */
+    .fade-in { animation: fade-in var(--dur-base) var(--ease-out); }
+    @keyframes fade-in { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) {
+      /* Travel becomes a cross-fade: every primitive keeps its opacity change
+         and loses its distance and scale. */
+      :root {
+        --motion-rise: 0px;
+        --motion-rise-lg: 0px;
+        --motion-rise-sheet: 0px;
+        --motion-scale: 1;
+        --motion-scale-modal: 1;
+        --motion-chip-scale: 1;
+        --press-scale: 1;
+        /* What is left is a cross-fade; it need not take as long as travel. */
+        --dur-pop: 100ms;
+        --dur-base: 120ms;
+        --dur-slow: 140ms;
+        --dur-exit: 100ms;
+      }
+      html { scroll-behavior: auto; }
       .spinner { animation: none; }
       /* A sweeping bar is the only cue that an unmeasured load is alive, so it
          becomes a static half-filled track rather than disappearing. */
@@ -272,6 +312,11 @@
     .hub-origin { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-11); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
     .hub-origin .sdot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .hub-origin a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    /* The word is a button: pressing it re-checks the data origin now. */
+    .hub-origin-check { padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+    .hub-origin-check:disabled { cursor: progress; text-decoration: none; }
+    .hub-origin-check:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; border-radius: var(--r-sm); }
+    .hub-origin-why { font-weight: 400; letter-spacing: normal; text-transform: none; }
     /* A slow wink on the healthy state, about once every five seconds: the one
        cue that says the light is LIVE rather than a green sticker painted on at
        build time — it is re-probed on a timer, and the blink is what makes that
@@ -321,7 +366,7 @@
     .qsearch-datasets-body { max-height: 320px; overflow-y: auto; padding: 0 12px 10px; border-top: 1px solid var(--border); }
     .qsearch-dsgroup { margin-top: 10px; }
     .qsearch-dsgroup-head { font-size: var(--fs-10); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); padding: 2px 0 4px; }
-    .qsearch-dsrow { display: flex; align-items: center; gap: 8px; padding: 3px 2px; font-size: var(--fs-12); color: var(--text-mono); cursor: pointer; border-radius: var(--r-md); }
+    .qsearch-dsrow { display: flex; align-items: center; gap: 8px; padding: 3px 2px; font-size: var(--fs-12); color: var(--text-mono); cursor: pointer; border-radius: var(--r-md); transition: background-color var(--dur-fast) var(--ease-standard); }
     .qsearch-dsrow:hover { background: var(--row-hover); }
     .qsearch-dsrow input { accent-color: var(--accent); margin: 0; }
     .qsearch-dsrow .nm { flex: 1; min-width: 0; }
@@ -333,7 +378,8 @@
        every other tool. */
     .hub-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 8px max(var(--sp-5), calc((100% - 1180px) / 2 + var(--sp-5))) 0; }
     .hub-nav { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-left: -2px; }
-    .hub-nav button { padding: 6px 2px; font-family: inherit; font-size: var(--fs-14); color: var(--text-muted); background: none; border: none; cursor: pointer; transition: color var(--t-fast) var(--ease); }
+    .hub-nav button { padding: 6px 2px; font-family: inherit; font-size: var(--fs-14); color: var(--text-muted); background: none; border: none; cursor: pointer; white-space: nowrap; transition: color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
+    .hub-nav button:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
     .hub-nav button:hover { color: var(--text-primary); }
     .hub-bar-end { flex-shrink: 0; }
     /* The hero centres in the space between the bar and the footer, set a
@@ -356,12 +402,17 @@
     .hub-search-icon { flex: none; display: inline-flex; color: var(--text-muted); }
     .hub-search-bar input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; outline: none; font-family: inherit; font-size: 16px; color: var(--text-primary); }
     .hub-search-bar input::placeholder { color: #938f88; }
-    .hub-search-clear { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-right: -6px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-muted); cursor: pointer; transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+    .hub-search-clear { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-right: -6px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-muted); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
     .hub-search-clear:hover { background: var(--row-hover); color: var(--text-primary); }
+    .hub-search-clear:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
     /* The list continues the pill: a hairline under the field, then rows whose
        text lines up with the typed text. */
     .hub-search-suggest { max-height: min(440px, 60vh); overflow-y: auto; padding: 0 0 8px; border-radius: 0 0 23px 23px; }
     .hub-search-suggest::before { content: ""; display: block; height: 1px; margin: 0 16px 4px; background: var(--border); }
+    /* With text typed and nothing to suggest yet: one quiet line where the
+       list would be, aligned with the typed text. Not an option, not animated. */
+    .hub-search-status { padding: 0 16px 12px 46px; font-size: var(--fs-13); line-height: 1.45; color: var(--text-muted); }
+    .hub-search-status::before { content: ""; display: block; height: 1px; margin: 0 0 10px -30px; background: var(--border); }
     /* One list, two labelled groups: genes first, then pathways. */
     .hub-search-group + .hub-search-group { margin-top: 4px; }
     .hub-search-group-label { padding: 8px 16px 4px 46px; font-size: var(--fs-10); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
@@ -381,7 +432,7 @@
     .db-badge-dot { width: 7px; height: 7px; border-radius: 50%; }
     /* Brand dark blue, as in the approved logo: the go button is navigation,
        and orange stays reserved for the one selected thing. */
-    .hub-search-go { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #2F5D8A; color: #ffffff; cursor: pointer; transition: background var(--t-fast) var(--ease); }
+    .hub-search-go { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #2F5D8A; color: #ffffff; cursor: pointer; }
     .hub-search-go:hover { background: #264d73; }
 
     /* The entry rows under the search box: one hairline-framed list, one row per
@@ -389,7 +440,7 @@
        row's main button stretches over the whole row (its ::after), and the
        atlas row's Compare control sits above that layer as its own button. */
     .hub-entries { margin: 32px 0 0; padding: 0; list-style: none; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; }
-    .hub-entry { position: relative; display: flex; align-items: center; gap: 16px; padding: 13px 16px 13px 18px; transition: background var(--t-fast) var(--ease); }
+    .hub-entry { position: relative; display: flex; align-items: center; gap: 16px; padding: 13px 16px 13px 18px; transition: background-color var(--dur-fast) var(--ease-standard); }
     .hub-entry + .hub-entry { border-top: 1px solid var(--border); }
     .hub-entry:first-child { border-radius: 11px 11px 0 0; }
     .hub-entry:last-child { border-radius: 0 0 11px 11px; }
@@ -399,10 +450,11 @@
     .hub-entry-main strong { font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
     .hub-entry-detail { font-size: var(--fs-13); line-height: 18px; color: var(--text-muted); }
     .hub-entry-figures { font-family: var(--font-mono); font-size: var(--fs-12); }
-    .hub-entry-go { flex: none; font-size: 16px; color: var(--text-muted); transition: color var(--t-fast) var(--ease); }
+    .hub-entry-go { flex: none; font-size: 16px; color: var(--text-muted); transition: color var(--dur-fast) var(--ease-standard); }
     .hub-entry:hover .hub-entry-go { color: var(--text-primary); }
-    .hub-entry-sub { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font: inherit; font-size: var(--fs-13); font-weight: 600; white-space: nowrap; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: var(--r-md); cursor: pointer; transition: background var(--t-fast) var(--ease); }
+    .hub-entry-sub { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font: inherit; font-size: var(--fs-13); font-weight: 600; white-space: nowrap; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: var(--r-md); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
     .hub-entry-sub:hover { background: var(--row-selected); }
+    .hub-entry-sub:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
     .hub-entry-main:focus-visible { outline: none; }
     .hub-entry-main:focus-visible::after { outline: 2px solid var(--color-selected); outline-offset: -2px; }
     .hub-entry-sub:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
@@ -413,7 +465,7 @@
 
     .hub-foot { width: 100%; max-width: 1180px; margin: 0 auto; padding: var(--sp-5); border-top: 1px solid var(--border); display: grid; gap: 14px; }
     .hub-foot-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text-muted); }
-    .hub-foot-link { padding: 0; font-family: inherit; font-size: var(--fs-13); color: var(--text-muted); background: none; border: none; cursor: pointer; }
+    .hub-foot-link { padding: 0; font-family: inherit; font-size: var(--fs-13); color: var(--text-muted); background: none; border: none; cursor: pointer; transition: color var(--dur-fast) var(--ease-standard); }
     .hub-foot-link:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
     .hub-util { display: grid; gap: 8px; }
     .hub-util-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: baseline; }
@@ -421,7 +473,7 @@
     .hub-util-links { display: flex; flex-wrap: wrap; gap: 4px 18px; line-height: 1.6; }
     .hub-util .site-reference-link { text-decoration: none; }
     .hub-util .site-reference-link:hover, .hub-util button:hover { text-decoration: underline; text-underline-offset: 3px; }
-    .hub-util button { font-size: var(--fs-13); color: var(--text-mono); background: none; border: none; cursor: pointer; font-family: inherit; padding: 0; }
+    .hub-util button { font-size: var(--fs-13); color: var(--text-mono); background: none; border: none; cursor: pointer; font-family: inherit; padding: 0; transition: color var(--dur-fast) var(--ease-standard); }
     .hub-util button:hover { color: var(--text-primary); }
     .hub-util button:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 3px; border-radius: var(--r-sm); }
     @media (max-width: 768px) {

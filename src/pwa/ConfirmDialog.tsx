@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { ReactNode } from 'react';
 import { FONT_SANS } from '../styles/constants';
+import { trapTab } from '../utils/focusTrap';
 
 interface ConfirmDialogProps {
   /** id of the heading that names the dialog (`aria-labelledby`). */
@@ -32,6 +34,20 @@ interface ConfirmDialogProps {
  * wedged service worker can always be escaped from.
  */
 export function ConfirmDialog({ labelledBy, describedBy, onEscape, children }: ConfirmDialogProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Focus enters the prompt (its first button) and returns to whatever had it
+  // when the prompt goes, as for every other dialog (src/common/Modal.tsx).
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    const first = panelRef.current?.querySelector<HTMLElement>('button:not(:disabled)');
+    (first ?? panelRef.current)?.focus();
+    return () => { if (prev && document.contains(prev)) prev.focus(); };
+  }, []);
+  const onKeyDown = useCallback((e: ReactKeyboardEvent) => {
+    if (panelRef.current) trapTab(e, panelRef.current);
+  }, []);
+
   useEffect(() => {
     const swallow = onEscape === 'swallow';
     const onKey = (e: KeyboardEvent) => {
@@ -54,6 +70,7 @@ export function ConfirmDialog({ labelledBy, describedBy, onEscape, children }: C
   return (
     <div
       role="presentation"
+      className="modal-backdrop"
       style={{
         position: 'fixed', inset: 0, zIndex: 2147483000,
         background: 'rgba(16,24,40,0.45)',
@@ -62,6 +79,10 @@ export function ConfirmDialog({ labelledBy, describedBy, onEscape, children }: C
       }}
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
+        className="modal-panel"
+        onKeyDown={onKeyDown}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
@@ -69,15 +90,11 @@ export function ConfirmDialog({ labelledBy, describedBy, onEscape, children }: C
         style={{
           width: 420, maxWidth: '100%', background: 'var(--bg-panel)',
           borderRadius: 12, boxShadow: '0 18px 44px rgba(0,0,0,0.28)',
-          overflow: 'hidden', fontFamily: FONT_SANS,
+          overflow: 'hidden', fontFamily: FONT_SANS, outline: 'none',
         }}
       >
         {children}
       </div>
-
-      {/* Spinner keyframes for the callers' pending buttons — scoped, injected
-          once with the dialog. */}
-      <style>{'@keyframes pwa-spin { to { transform: rotate(360deg); } }'}</style>
     </div>
   );
 }

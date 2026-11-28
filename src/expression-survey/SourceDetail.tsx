@@ -42,22 +42,25 @@ export function SourceDetail({
   results,
   referenceOnly,
   onClose,
+  onSurvey,
 }: {
   source: ExpressionSource;
   results: ExpressionGeneResult[];
   referenceOnly: boolean;
   onClose: () => void;
+  /** Survey just this source. Given, the empty values section offers it as a button. */
+  onSurvey?: () => void;
 }) {
   const sourceResults = results.filter((result) => result.sourceId === source.id);
   const libraries = useKeyedLoad(
     source.collection === 'neuroseq' ? source.id : null,
     () => loadNeuroseqManifest().then((manifest) => manifest.samples.filter((sample) => sample.populationId === source.id)),
-    'Sample metadata unavailable.',
+    'Could not load the sample metadata.',
   );
   const atlasSamples = useKeyedLoad(
     source.collection === 'external' && !isSummary(source) ? source.id : null,
     () => loadExternalManifest(providerOf(source)).then((manifest) => manifest.samples.filter((sample) => sample.sourceId === source.id)),
-    'Sample metadata unavailable.',
+    'Could not load the sample metadata.',
   );
   const metadata = libraries.value;
   const externalSamples = atlasSamples.value;
@@ -185,7 +188,10 @@ export function SourceDetail({
           <>
             <h3>Original library metadata</h3>
             {libraries.error ? (
-              <p role="alert">{libraries.error}</p>
+              <p role="alert">
+                {libraries.error}{' '}
+                <button type="button" onClick={libraries.retry}>Try again</button>
+              </p>
             ) : !metadata ? (
               <p role="status">Loading library metadata…</p>
             ) : (
@@ -242,7 +248,10 @@ export function SourceDetail({
           <>
             <h3>Original sample metadata</h3>
             {atlasSamples.error ? (
-              <p role="alert">{atlasSamples.error}</p>
+              <p role="alert">
+                {atlasSamples.error}{' '}
+                <button type="button" onClick={atlasSamples.retry}>Try again</button>
+              </p>
             ) : !externalSamples ? (
               <p role="status">Loading sample metadata…</p>
             ) : (
@@ -286,7 +295,11 @@ export function SourceDetail({
             : 'All reported cohorts are shown.'}
         </p>
         {!sourceResults.length ? (
-          <p className="ex-empty">Survey this source to load expression values.</p>
+          <p className="ex-empty">
+            {onSurvey
+              ? <button type="button" className="ex-primary" onClick={onSurvey}>Survey this source →</button>
+              : 'Survey this source to load expression values.'}
+          </p>
         ) : (
           sourceResults.map((result) => (
             <section key={`${result.query}:${result.probe ?? ''}`} className="ex-detail-gene">

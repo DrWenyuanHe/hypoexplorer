@@ -84,7 +84,7 @@ export interface ExplorerScreen {
   /** What the store has loaded for the active dataset, without `ensureTrack`: loading is the explorer's call. */
   store: Omit<ExplorerStore, 'ensureTrack'>;
   /** What the user selected and configured inside the dataset. */
-  session: Pick<ExplorerSession<PathwayRecordWithDb>, 'genes' | 'volcano' | 'pathway' | 'cellSearch' | 'setCellSearch'>;
+  session: Pick<ExplorerSession<PathwayRecordWithDb>, 'genes' | 'volcano' | 'volcanoDisplay' | 'pathway' | 'cellSearch' | 'setCellSearch'>;
   /** Compare's view: the held link, the epoch that remounts CompareTab, and where it reports changes. */
   compare: Pick<CompareViewHold, 'epoch' | 'link' | 'report'>;
 }
@@ -155,14 +155,14 @@ export function useExplorer(initialDataset: Dataset): Explorer {
     ensureTrack(trackId);
   }, [trackId, ensureTrack]);
 
-  const { genes, volcano, pathway, cellSearch, setCellSearch } = session;
+  const { genes, volcano, volcanoDisplay, pathway, cellSearch, setCellSearch } = session;
   return {
     nav,
     at,
     showActiveTrack,
     screen: {
       dataset, contrast, contrasts, trackId, tab, isCompare, store,
-      session: { genes, volcano, pathway, cellSearch, setCellSearch },
+      session: { genes, volcano, volcanoDisplay, pathway, cellSearch, setCellSearch },
       compare: { epoch: compareView.epoch, link: compareLink, report: compareView.report },
     },
   };

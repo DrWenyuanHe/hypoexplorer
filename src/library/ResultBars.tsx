@@ -255,6 +255,7 @@ export function ResultBars({ dataset, discoveries, scaleMax, trackNoun }: {
           onEnter={cancelClose}
           onLeave={scheduleClose}
           onClose={close}
+          pinned={pinned}
         />
       )}
     </span>
@@ -365,7 +366,7 @@ const PANEL_W = 272;
  * that module's too — flip above when there is no room below, clamp to the
  * viewport, reposition on scroll and resize.
  */
-function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, onLeave, onClose }: {
+function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, onLeave, onClose, pinned }: {
   anchor: HTMLSpanElement;
   kind: 'genes' | 'paths';
   dataset: Dataset;
@@ -374,6 +375,7 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
   onEnter: () => void;
   onLeave: () => void;
   onClose: (returningFocus?: boolean) => void;
+  pinned: boolean;
 }) {
   const id = useId();
   const panel = useRef<HTMLElement>(null);
@@ -382,6 +384,8 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
   useLayoutEffect(() => {
     const reposition = () => {
       const r = anchor.getBoundingClientRect();
+      // The bar scrolled out of view: a panel pointing at nothing is noise.
+      if (r.bottom < 0 || r.top > window.innerHeight) { onClose(); return; }
       const h = panel.current?.offsetHeight ?? 220;
       const below = window.innerHeight - r.bottom - 10;
       const top = below >= h ? r.bottom + 6 : Math.max(8, r.top - h - 6);
@@ -397,12 +401,20 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
         (anchor as HTMLElement).focus();
       }
     };
+    // A press anywhere else closes it. Touch has no hover-out and no Escape,
+    // so a tapped (pinned) panel would otherwise stay over the grid.
+    const onOutside = (e: PointerEvent) => {
+      const t = e.target as Node | null;
+      if (t && !panel.current?.contains(t) && !anchor.contains(t)) onClose();
+    };
     // Capture, so the topmost panel closes before an enclosing dialog's handler.
     document.addEventListener('keydown', onEscape, true);
+    document.addEventListener('pointerdown', onOutside, true);
     return () => {
       window.removeEventListener('resize', reposition);
       window.removeEventListener('scroll', reposition, true);
       document.removeEventListener('keydown', onEscape, true);
+      document.removeEventListener('pointerdown', onOutside, true);
     };
   }, [anchor, onClose]);
 
@@ -412,6 +424,9 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
       ref={panel}
       id={id}
       role="tooltip"
+      // A quick fade in, opacity only: it is anchored to the bar, and moving
+      // between bars keeps it mounted, so it never re-fades while scanning.
+      className="library-result-panel"
       aria-label={kind === 'genes' ? 'Differential expression detail' : 'Pathway enrichment detail'}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
@@ -419,10 +434,23 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
       style={{
         position: 'fixed', zIndex: 9000, top: pos.top, left: pos.left, width: PANEL_W,
         background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 6,
-        boxShadow: '0 8px 32px rgba(0,0,0,0.16)', padding: '11px 12px 10px',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.16)', padding: pinned ? '11px 30px 10px 12px' : '11px 12px 10px',
         fontFamily: FONT_SANS, textAlign: 'left', color: 'var(--text-primary)',
       }}
     >
+      {pinned && (
+        <button
+          type="button"
+          aria-label="Close"
+          title="Close"
+          onClick={() => { onClose(true); anchor.focus(); }}
+          style={{
+            position: 'absolute', top: 4, right: 4, width: 22, height: 22, padding: 0,
+            border: 'none', borderRadius: 3, background: 'transparent', cursor: 'pointer',
+            color: 'var(--text-muted)', fontSize: 14, lineHeight: 1,
+          }}
+        >×</button>
+      )}
       {kind === 'genes'
         ? <GenePanel dataset={dataset} d={discoveries} trackNoun={trackNoun} />
         : <PathPanel d={discoveries} />}
@@ -611,8 +639,8 @@ function Volcano({ dataset }: { dataset: Dataset }) {
   return (
     <figure style={{ marginTop: 8 }}>
       <div style={frame}>
-        {detail === 'pending' && <span style={note}>loading…</span>}
-        {detail === 'absent' && <span style={note}>plot unavailable</span>}
+        {detail === 'pending' && <span style={note}>Loading plot…</span>}
+        {detail === 'absent' && <span style={note}>Preview plot unavailable</span>}
         {detail && detail !== 'pending' && detail !== 'absent' && <>
           <canvas ref={canvas} style={{ display: 'block', width: '100%', height: '100%' }} />
           <span style={{

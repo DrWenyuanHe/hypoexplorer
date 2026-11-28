@@ -267,15 +267,16 @@ function chipValue(filters: LibraryFilters, key: FacetSpec['key']): string {
   return values.length === 1 ? values[0] : `${values[0]}, +${values.length - 1}`;
 }
 
-function FilterChip({ facet, filters, onOpen, onClear, anchorRef }: {
+function FilterChip({ facet, filters, onOpen, onClear, anchorRef, expanded }: {
   facet: FacetSpec; filters: LibraryFilters;
   onOpen: () => void; onClear: () => void;
   anchorRef: React.RefObject<HTMLButtonElement>;
+  expanded: boolean;
 }) {
   const n = selectedCount(filters, facet.key);
   return (
     <span style={{ ...chipBase, padding: 0, gap: 0, cursor: 'default', overflow: 'hidden' }}>
-      <button ref={anchorRef} type="button" onClick={onOpen} aria-haspopup="dialog"
+      <button ref={anchorRef} type="button" onClick={onOpen} aria-haspopup="dialog" aria-expanded={expanded}
         aria-label={`${facet.title}, ${n} selected`}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 6, height: '100%', padding: '0 9px',
@@ -283,7 +284,8 @@ function FilterChip({ facet, filters, onOpen, onClear, anchorRef }: {
         }}>
         <Icon name={facet.icon} color="var(--text-muted)" />
         <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{facet.title}</span>
-        <span style={{ color: 'var(--text-muted)' }}>is</span>
+        {/* "Replicates is n ≥ 4" does not parse; the value reads on its own there. */}
+        {facet.key !== 'minN' && <span style={{ color: 'var(--text-muted)' }}>is</span>}
         <span style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>{chipValue(filters, facet.key)}</span>
       </button>
       <button type="button" onClick={onClear} aria-label={`Remove ${facet.title} filter`}
@@ -323,7 +325,10 @@ interface LibraryToolbarProps {
   setFilters: React.Dispatch<React.SetStateAction<LibraryFilters>>;
   onToggleFacet: (key: FacetKey, value: string) => void;
   onToggleTheme: (categories: readonly DatasetCategory[]) => void;
-  onReset: () => void;
+  /** Clear every filter at once; the caller offers the Undo. */
+  onClearFilters: () => void;
+  /** The "Filters cleared · Undo" offer, shown where "Clear filters" was. */
+  undoNotice?: ReactNode;
   sort: LibrarySort;
   onSort: (sort: LibrarySort) => void;
   view: 'cards' | 'table';
@@ -332,7 +337,7 @@ interface LibraryToolbarProps {
 }
 
 export function LibraryToolbar({
-  all, visibleCount, filters, setFilters, onToggleFacet, onToggleTheme, onReset,
+  all, visibleCount, filters, setFilters, onToggleFacet, onToggleTheme, onClearFilters, undoNotice,
   sort, onSort, view, onView, onExport,
 }: LibraryToolbarProps) {
   const [menu, setMenu] = useState<Menu | null>(null);
@@ -356,6 +361,12 @@ export function LibraryToolbar({
     [setFilters],
   );
   const clearFacet = (key: FacetSpec['key']) => {
+    // The chip's × is about to unmount with its chip; hand focus on before it
+    // does, to the next chip, else the previous one, else the add-filter
+    // button, so a keyboard user is not dropped back at the top of the page.
+    const at = active.findIndex((f) => f.key === key);
+    const neighbour = active[at + 1] ?? active[at - 1];
+    (neighbour ? chipRefs[neighbour.key] : addRef).current?.focus();
     setFilters((f) => (key === 'minN' ? { ...f, minN: 0 } : { ...f, [key]: [] }));
     setMenu(null);
   };
@@ -394,10 +405,11 @@ export function LibraryToolbar({
 
         <span className="library-viewbar-spacer" />
 
-        <button type="button" onClick={onExport} style={{ ...chipBase, height: 32 }} aria-label="Export CSV"
-          title="Download the studies in this view, as shown, as a CSV file">
+        <button type="button" onClick={onExport} style={{ ...chipBase, height: 32, opacity: visibleCount === 0 ? 0.55 : 1, cursor: visibleCount === 0 ? 'not-allowed' : 'pointer' }} aria-label="Download CSV"
+          disabled={visibleCount === 0}
+          title={visibleCount === 0 ? 'No studies in this view to download' : 'Download the studies in this view, as shown, as a CSV file'}>
           <Icon name="download" color="var(--text-muted)" />
-          <span className="library-hide-compact">Export CSV</span>
+          <span className="library-hide-compact">Download CSV</span>
         </button>
 
         <fieldset className="library-layout-toggle">
@@ -435,6 +447,7 @@ export function LibraryToolbar({
 
           {active.map((facet) => (
             <FilterChip key={facet.key} facet={facet} filters={filters} anchorRef={chipRefs[facet.key]}
+              expanded={menu?.kind === 'chip' && menu.facet.key === facet.key}
               onOpen={() => setMenu(menu?.kind === 'chip' && menu.facet.key === facet.key ? null : { kind: 'chip', facet })}
               onClear={() => clearFacet(facet.key)} />
           ))}
@@ -446,15 +459,17 @@ export function LibraryToolbar({
             {active.length ? 'Add filter' : 'Filter'}
           </button>
 
-          {filtering && (
-            <button type="button" onClick={onReset}
+          {filtering ? (
+            <button type="button" onClick={onClearFilters}
               style={{
                 border: 'none', background: 'none', padding: '0 4px', cursor: 'pointer', flexShrink: 0,
                 fontFamily: 'inherit', fontSize: 12.5, color: 'var(--accent)', whiteSpace: 'nowrap',
               }}>
               Clear filters
             </button>
-          )}
+          ) : undoNotice ? (
+            <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>{undoNotice}</span>
+          ) : null}
         </div>
 
         <div className="library-search">
@@ -480,13 +495,10 @@ export function LibraryToolbar({
         {/* ── Menus. Inside the section, so they belong to its landmark. ── */}
         {menu?.kind === 'view' && (
           <LibraryPopover anchorRef={viewRef} onClose={close} label="Views" width={300}>
-            <input type="search" aria-label="Search views" placeholder="Search views…" value={viewQuery}
+            {/* The shared .input field, so focus shows its ring. */}
+            <input type="search" className="input" aria-label="Search views" placeholder="Search views…" value={viewQuery}
               onChange={(e) => setViewQuery(e.target.value)}
-              style={{
-                width: '100%', height: 32, padding: '0 8px', marginBottom: 4, fontSize: 12.5,
-                fontFamily: 'inherit', border: 'none', borderBottom: '1px solid var(--border)',
-                background: 'transparent', color: 'var(--text-primary)', outline: 'none',
-              }} />
+              style={{ height: 32, padding: '0 8px', marginBottom: 4, fontSize: 12.5 }} />
             <ViewRow label="All studies" count={all.length} on={!filters.category.length}
               onPick={() => { setFilters((f) => ({ ...f, category: [] })); close(); }} />
             {views.map((t) => (
@@ -494,6 +506,11 @@ export function LibraryToolbar({
                 dot={t.categories.length === 1 ? categoryColor(t.categories[0]) : undefined}
                 onPick={() => { setFilters((f) => ({ ...f, category: [...t.categories] })); close(); }} />
             ))}
+            {views.length === 0 && (
+              <div role="status" style={{ padding: '6px 10px', fontSize: 12, color: 'var(--text-muted)' }}>
+                No views match “{viewQuery.trim()}”.
+              </div>
+            )}
           </LibraryPopover>
         )}
 
@@ -517,11 +534,14 @@ export function LibraryToolbar({
         )}
 
         {menu?.kind === 'add' && (
-          <LibraryPopover anchorRef={addRef} onClose={close}
+          // Keyed by the drilled-in facet: the button just pressed unmounts, so
+          // the popover remounts and puts focus on its first control again.
+          <LibraryPopover key={menu.facet?.key ?? 'facets'} anchorRef={addRef} onClose={close}
             label={menu.facet ? `Filter by ${menu.facet.title}` : 'Add filter'} width={320}>
             {menu.facet
               ? <>
                   <button type="button" className="library-menu-row" onClick={() => setMenu({ kind: 'add', facet: null })}
+                    aria-label={`Back to all filters (${menu.facet.title})`}
                     style={{ ...menuRow, color: 'var(--text-muted)' }}>
                     <Icon name="back" />
                     <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{menu.facet.title}</span>

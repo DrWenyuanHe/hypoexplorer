@@ -109,7 +109,7 @@ export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
             fill={t.logfc > 0 ? UP_COLOR : DOWN_COLOR}
             opacity={0.8}
           >
-            <title>{`rank ${t.rank}, logFC ${t.logfc.toFixed(2)}`}</title>
+            <title>{`${t.gene} · rank ${t.rank}, log₂FC ${t.logfc.toFixed(2)}`}</title>
           </rect>
         ))}
 
@@ -147,7 +147,7 @@ export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
 
         {/* X-axis label */}
         <text x={ML + plotW / 2} y={VH - 2} fontSize={9} textAnchor="middle" fill="var(--text-muted)" fontFamily={FONT_SANS}>
-          Ranked genes ({popData.contrast?.label ?? 'selected comparison'})
+          Ranked genes ({popData.contrast?.label ?? 'active comparison'})
         </text>
         {/* X-axis ticks */}
         {[0, 0.25, 0.5, 0.75, 1].map((f) => {
@@ -157,7 +157,8 @@ export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
             <g key={f}>
               <line x1={x} y1={plotY + plotH} x2={x} y2={plotY + plotH + 3} stroke="var(--border-dark)" strokeWidth={0.5} />
               <text x={x} y={plotY + plotH + 11} fontSize={8} textAnchor="middle" fill="var(--text-muted)" fontFamily={FONT_MONO}>
-                {rank === 1 ? '1' : `${(rank / 1000).toFixed(0)}k`}
+                {/* Below a thousand the rank itself: "0k" named no rank at all. */}
+                {rank < 1000 ? String(rank) : `${(rank / 1000).toFixed(0)}k`}
               </text>
             </g>
           );

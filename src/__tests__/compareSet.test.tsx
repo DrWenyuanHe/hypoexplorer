@@ -152,6 +152,11 @@ describe('compare set — the library', () => {
     fireEvent.click(within(drawer()).getByRole('button', { name: 'Clear' }));
     expect(headerCount()).toBe('Compare set, 0 studies');
     expect(getSnapshot()).toEqual([]);
+    // Clear acts at once and offers the set back, in the order it was built.
+    expect(within(drawer()).getByText('Cleared 2 studies')).toBeTruthy();
+    fireEvent.click(within(drawer()).getByRole('button', { name: 'Undo' }));
+    expect(getSnapshot()).toEqual([MACAQUE_E9, MOUSE_WHOLE]);
+    expect(headerCount()).toBe('Compare set, 2 studies');
   });
 
   it('refuses a thirteenth study and says so beside the toggle', () => {

@@ -76,6 +76,11 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
     externalValidation.retry();
   };
   const catalogEntries = filterCatalog(sources, { collection: catalogCollection, region: catalogRegion, query: catalogQuery });
+  // The region menu offers the chosen collection's regions only: one from
+  // another collection would always come back empty.
+  const collectionRegions = catalogRegions(filterCatalog(sources, { collection: catalogCollection, region: 'all', query: '' }));
+  // Still arriving: no table and no "no match" line yet, only the status.
+  const catalogPending = catalog.loading && catalogEntries.length === 0;
 
   function search(event?: FormEvent) {
     event?.preventDefault();
@@ -133,7 +138,8 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
         <input
           id="expression-gene-input"
           value={input}
-          onChange={(event) => setInput(event.target.value)}
+          // A new keystroke answers the "enter a gene" error, so it goes.
+          onChange={(event) => { setInput(event.target.value); if (queryError) setQueryError(''); }}
           spellCheck={false}
           placeholder="Lepr, Agrp, Pomc"
           autoComplete="off"
@@ -184,7 +190,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
         <div className="ex-content">
           <CatalogNotices catalog={catalog} onUseLibrary={() => surveyCollection('existing')} />
           {section === 'survey' && (
-            <section role="tabpanel" id="ex-panel-survey" aria-labelledby="ex-tab-survey">
+            <section role="tabpanel" className="motion-fade" id="ex-panel-survey" aria-labelledby="ex-tab-survey">
               <GeneSurvey
                 genes={genes}
                 catalog={catalog}
@@ -198,7 +204,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
           )}
 
           {section === 'catalog' && (
-            <section role="tabpanel" id="ex-panel-catalog" aria-labelledby="ex-tab-catalog">
+            <section role="tabpanel" className="motion-fade" id="ex-panel-catalog" aria-labelledby="ex-tab-catalog">
               <div className="ex-screen-heading">
                 <div>
                   <div className="ex-eyebrow">Population definitions</div>
@@ -209,7 +215,9 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                 </div>
                 <ExportButton
                   busy={catalogExport.busy}
-                  busyLabel="Exporting…"
+                  disabled={catalogEntries.length === 0}
+                  title={catalogEntries.length === 0 ? 'No records to download' : 'Download the visible catalog records as JSON'}
+                  busyLabel="Preparing…"
                   onClick={() =>
                     catalogExport.run(() =>
                       saveText(
@@ -220,7 +228,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                     )
                   }
                 >
-                  Export catalog ↓
+                  Download JSON
                 </ExportButton>
               </div>
               <div className="ex-catalog-filters">
@@ -256,7 +264,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                     onChange={(event) => setCatalogRegion(event.target.value)}
                   >
                     <option value="all">All regions</option>
-                    {catalogRegions(sources).map((value) => (
+                    {collectionRegions.map((value) => (
                         <option key={value}>{value}</option>
                       ))}
                   </select>
@@ -270,6 +278,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                 </span>
               </div>
               {catalog.loading && <p role="status">Loading source catalog…</p>}
+              {!catalogPending && (
               <div className="ex-table-scroll">
                 <table className="ex-catalog-table">
                   <thead>
@@ -326,7 +335,8 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                   </tbody>
                 </table>
               </div>
-              {!catalogEntries.length && (
+              )}
+              {!catalogPending && !catalogEntries.length && (
                 <p className="ex-empty">
                   No matching population records. Try a reporter such as AVP or an arcuate region
                   label such as ARH / ARC.
@@ -357,7 +367,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
           )}
 
           {section === 'sources' && (
-            <section role="tabpanel" id="ex-panel-sources" aria-labelledby="ex-tab-sources">
+            <section role="tabpanel" className="motion-fade" id="ex-panel-sources" aria-labelledby="ex-tab-sources">
               <div className="ex-screen-heading">
                 <div>
                   <div className="ex-eyebrow">Provenance and agreement</div>
@@ -435,7 +445,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                     <div role="alert">
                       <p>{validationError}</p>
                       <button type="button" onClick={retryReports}>
-                        Retry report
+                        Try again
                       </button>
                     </div>
                   ) : !validation ? (
@@ -666,6 +676,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
             results={surveyResults}
             referenceOnly={scope.referenceOnly}
             onClose={() => setDetail(null)}
+            onSurvey={() => { surveySource(detail); setDetail(null); }}
           />
         )}
       </div>

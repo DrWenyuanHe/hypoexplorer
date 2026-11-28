@@ -22,8 +22,10 @@
   border: 1px solid var(--border-dark);
   border-radius: var(--r-md);
   cursor: pointer;
-  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
 }
+.header-control:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .header-control:hover { background: var(--row-hover); color: var(--text-primary); }
 .header-control:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
 /* On: a pressed toggle, a non-empty compare set, an open changelog. The rail's

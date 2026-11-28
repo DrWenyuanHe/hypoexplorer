@@ -6,7 +6,7 @@
 // preloadWhenIdle in ./common/lazyView). The two evidence ledgers and recharts
 // are reachable only through these views, so they no longer load on the hub.
 
-import { lazyView } from './common/lazyView';
+import { ViewLoading, lazyView } from './common/lazyView';
 
 // ── Full-page views ──
 export const SearchPage = lazyView(() => import('./search/SearchPage').then((m) => m.SearchPage));
@@ -18,6 +18,12 @@ export const MethodologyView = lazyView(() => import('./methodology/MethodologyV
 export const VerificationView = lazyView(() => import('./verification/VerificationView').then((m) => m.VerificationView));
 export const NomenclatureView = lazyView(() => import('./nomenclature/NomenclatureView').then((m) => m.NomenclatureView));
 export const CompareSetView = lazyView(() => import('./compareset/CompareSetView').then((m) => m.CompareSetView));
+// Through lazyView like the rest, so a chunk that failed to download loads
+// again on the error boundary's retry (React.lazy alone caches the failure).
+export const ExpressionSurveyView = lazyView(
+  () => import('./expression-survey/ExpressionSurveyView').then((m) => m.ExpressionSurveyView),
+  <ViewLoading label="Opening expression survey…" />,
+);
 
 // ── Explorer tabs and panels ──
 export const GeneExplorerTab = lazyView(() => import('./gene-explorer/GeneExplorerTab').then((m) => m.GeneExplorerTab));
@@ -34,7 +40,7 @@ export const DatasetVerificationContext = lazyView(
 
 const ALL_VIEWS = [
   SearchPage, GeneReport, PathwayReport, DatasetLibrary, DatasetTrackerView, MethodologyView, VerificationView,
-  NomenclatureView, CompareSetView, GeneExplorerTab, PathwayExplorerTab, CompareTab, CircadianTab, QCTab,
+  NomenclatureView, CompareSetView, ExpressionSurveyView, GeneExplorerTab, PathwayExplorerTab, CompareTab, CircadianTab, QCTab,
   ChangelogTab, DatasetInfoPanel, DatasetVerificationContext,
 ];
 

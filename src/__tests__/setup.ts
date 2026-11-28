@@ -4,6 +4,8 @@ import {
 } from './fixtures';
 import { installRetainedCacheGate } from './retainedAuditCache';
 import { _resetListingModeStore } from '../statistics/listingModeStore';
+import { _resetQcViewStore } from '../qc/qcViewStore';
+import { _resetCircadianSettings } from '../circadian/circadianSettings';
 
 // Logic and data tests run in the Node environment (see vite.config.ts), where
 // there is no document to query and nothing to render. Only a jsdom file pays
@@ -57,6 +59,15 @@ afterEach(() => {
   // The listing-mode pick is module state persisted to localStorage; reset it
   // so a test that switched to FDR-only cannot change what the next one lists.
   _resetListingModeStore();
+  // The library and tracker remember their filters for the tab's session.
+  if (hasDom) {
+    try { window.sessionStorage.removeItem('hx-library-state'); window.sessionStorage.removeItem('hx-tracker-state'); } catch { /* no storage */ }
+  }
+  // The QC tab's remembered view and the Circadian tab's settings are page
+  // state kept per dataset; one test's search or test choice must not open the
+  // next test's tab.
+  _resetQcViewStore();
+  _resetCircadianSettings();
 });
 
 // CI declares the gitignored retained audit cache absent; this skips, by name, only

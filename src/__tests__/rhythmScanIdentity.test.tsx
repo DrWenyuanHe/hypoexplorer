@@ -69,32 +69,32 @@ describe('completed rhythmicity request identity', () => {
     render(<CircadianTab dataset={dataset} trackId="scn" />);
     await act(async () => { await Promise.resolve(); });
     await finishScan();
-    expect(screen.getByRole('button', { name: 'Results CSV' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Download results CSV' })).toBeEnabled();
     expect(screen.getByTestId('trace')).toHaveTextContent('First');
 
     fireEvent.change(screen.getByLabelText('Period'), { target: { value: 'scan' } });
     // Change the method before that scan completes: its eventual callback is cancelled.
     fireEvent.change(screen.getByLabelText('Rhythm test'), { target: { value: 'cosinor' } });
-    expect(screen.getByRole('button', { name: 'Results CSV' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Excel' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Download results CSV' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Download Excel' })).toBeDisabled();
     // The trace stays up (dimmed) through a rescan; its statistics wait for the scan.
     expect(screen.getByTestId('trace')).toHaveTextContent('First');
-    fireEvent.click(screen.getByRole('button', { name: 'Results CSV' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Excel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download results CSV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download Excel' }));
     expect(exportResultsCSV).not.toHaveBeenCalled();
     expect(exportWorkbook).not.toHaveBeenCalled();
 
     await finishScan();
-    expect(screen.getByRole('button', { name: 'Results CSV' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Download results CSV' })).toBeEnabled();
     expect(screen.getByTestId('trace')).toHaveTextContent('First');
-    fireEvent.click(screen.getByRole('button', { name: 'Results CSV' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download results CSV' }));
     const [rows, ctx] = vi.mocked(exportResultsCSV).mock.calls[0];
     expect(ctx.method).toBe('cosinor');
     expect(ctx.periods).toEqual(SCAN_PERIODS);
     expect(rows[0].method).toBe('cosinor');
     expect(rows[0].periodsTested).toEqual(SCAN_PERIODS);
     expect(Math.abs(rows[0].p - reference.expected.p)).toBeLessThan(1e-12);
-    fireEvent.click(screen.getByRole('button', { name: 'Excel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download Excel' }));
     expect(vi.mocked(exportWorkbook).mock.calls[0][0]).toEqual(rows);
     expect(vi.mocked(exportWorkbook).mock.calls[0][2].method).toBe('cosinor');
   });

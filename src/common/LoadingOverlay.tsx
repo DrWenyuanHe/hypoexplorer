@@ -38,6 +38,9 @@ export function LoadingOverlay({ message = 'Loading…', fixed = false, zIndex =
     <div
       role="status"
       aria-live="polite"
+      // Held back for a beat and then faded in, so a cached switch never
+      // flashes a veil (src/styles/motion.css).
+      className="motion-delayed"
       style={{
         position: fixed ? 'fixed' : 'absolute',
         inset: 0,

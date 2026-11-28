@@ -9,7 +9,8 @@
 .hm-pair h4 { margin: 0; }
 .hm-quadrants { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 6px; margin-block: 10px; }
 .hm-quadrants .hm-swatch { display: inline-block; margin-inline-end: 5px; }
-.hm-quadrants button:disabled { opacity: 1; cursor: default; }
+/* With one population picked the cards are read-outs, not toggles: no button frame. */
+.hm-quadrants button:disabled { opacity: 1; cursor: default; border-color: transparent; box-shadow: none; }
 .hm-coexpression-method { margin-top: 12px; }
 .hm-pair-chart { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .hm-pair-chart .hm-quadrants { flex: 1 1 280px; }

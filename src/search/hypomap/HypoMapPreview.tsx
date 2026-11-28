@@ -111,7 +111,8 @@ function Chart({ rows, field, checked, onExport }: {
         <text x="132" y="209" textAnchor="middle">Contributing datasets</text>
       </svg>
       <p>Dataset mean {value(mean)}{sem !== null && ` ± ${value(sem)} SEM`} · {values.length} with values</p>
-      <button className="portal-secondary" type="button" disabled={!checked.length} onClick={onExport}>Preview CSV</button>
+      <button className="portal-secondary" type="button" disabled={!checked.length} onClick={onExport}
+        title={checked.length ? undefined : 'Tick at least one dataset to include it in the CSV'}>Preview CSV</button>
     </section>
   );
 }
@@ -148,9 +149,10 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
             </button>
           ))}
         </div>
-        {view === 'spatial' && <button className="hm-view-export" type="button" onClick={() => setTable(spatialTable(data))}>Preview spatial CSV <span aria-hidden="true">↗</span></button>}
+        {view === 'spatial' && <button className="hm-view-export" type="button" onClick={() => setTable(spatialTable(data))}>Preview spatial CSV</button>}
       </div>
-      <div id="hm-view-panel" role="tabpanel" aria-labelledby={`hm-tab-${view}`}>
+      {/* Keyed by view, so switching tabs fades the new view in. */}
+      <div key={view} id="hm-view-panel" role="tabpanel" aria-labelledby={`hm-tab-${view}`} className="motion-fade">
       {view === 'spatial' ? (
         <div className="hm-grid">
           <section className="hm-card">
@@ -183,6 +185,13 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
           </div>
           <fieldset className="hm-legend">
             <legend>Datasets for detail cards and CSV</legend>
+            {/* Each disabled when it would change nothing. */}
+            <span style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
+              <button type="button" className="portal-secondary" disabled={checked.length === rows.length}
+                onClick={() => setChecked(rows.map((row) => row.id))}>Select all</button>
+              <button type="button" className="portal-secondary" disabled={checked.length === 0}
+                onClick={() => setChecked([])}>Clear</button>
+            </span>
             {rows.map((row, i) => (
               <label key={row.id}>
                 <input type="checkbox" checked={checked.includes(row.id)} onChange={event => {
@@ -221,7 +230,7 @@ export function HypoMapPreview({ symbol }: { symbol: string }) {
       <h3 id="hypomap-preview-title">Mouse single-cell expression in HypoMap</h3>
       <p className="portal-note">Among cells included in HypoMap · {count.format(COHORT.cells)} cells from {COHORT.datasets} contributing datasets.</p>
       {load.state === 'loading' && <p role="status">Loading HypoMap expression…</p>}
-      {load.state === 'failed' && <p role="status">HypoMap preview data could not be loaded. <button type="button" className="portal-secondary" onClick={load.retry}>Retry</button></p>}
+      {load.state === 'failed' && <p role="status">Could not load the HypoMap preview data. <button type="button" className="portal-secondary" onClick={load.retry}>Try again</button></p>}
       {result && (result.state === 'ready' ? <AtlasViews data={result} /> : <p>{missMessage(result, symbol)}</p>)}
     </section>
   );

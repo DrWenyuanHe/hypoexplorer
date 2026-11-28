@@ -22,7 +22,7 @@ describe('CellSelectorPopup — minimum-selection guard', () => {
 
     // In the picker, the selected pops' checkboxes are disabled (can't uncheck
     // below the floor), so toggling one off does nothing.
-    fireEvent.click(screen.getByTitle('Select cells to compare'));
+    fireEvent.click(screen.getByTitle('Select populations to compare'));
     const toggleE9 = screen.getByLabelText('Toggle e9');
     expect(toggleE9).toBeDisabled();
     fireEvent.click(toggleE9);
@@ -41,7 +41,7 @@ describe('CellSelectorPopup — minimum-selection guard', () => {
   it('adds a non-selected pop via the picker checkbox', () => {
     const onChange = vi.fn();
     render(<CellSelectorPopup meta={POP_META_FIXTURE} selectedPops={['e9', 'i23']} onChange={onChange} minSelection={2} />);
-    fireEvent.click(screen.getByTitle('Select cells to compare'));
+    fireEvent.click(screen.getByTitle('Select populations to compare'));
     fireEvent.click(screen.getByLabelText('Toggle e33'));
     expect(onChange).toHaveBeenCalledWith(['e9', 'i23', 'e33']);
   });
@@ -53,11 +53,11 @@ describe('CellSelectorPopup — minimum-selection guard', () => {
 describe('CellSelectorPopup — dialog chrome', () => {
   it('opens a named modal dialog that Escape closes, and locks body scroll', () => {
     render(<CellSelectorPopup meta={POP_META_FIXTURE} selectedPops={['e9', 'i23']} onChange={() => {}} />);
-    fireEvent.click(screen.getByTitle('Select cells to compare'));
+    fireEvent.click(screen.getByTitle('Select populations to compare'));
 
     const dialog = screen.getByRole('dialog');
     expect(dialog.getAttribute('aria-modal')).toBe('true');
-    expect(dialog.getAttribute('aria-label')).toBe('Select cells to compare');
+    expect(dialog.getAttribute('aria-label')).toBe('Select populations to compare');
     expect(document.body.style.overflow).toBe('hidden');
 
     fireEvent.keyDown(window, { key: 'Escape' });

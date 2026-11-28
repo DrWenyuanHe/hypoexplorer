@@ -117,7 +117,8 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
           ref={panel}
           id={id}
           role="tooltip"
-          className="help-tip-panel"
+          // Measured hidden first; the entrance plays once it is placed.
+          className={pos ? 'help-tip-panel motion-pop-in' : 'help-tip-panel'}
           onMouseEnter={show}
           onMouseLeave={hideSoon}
           style={pos

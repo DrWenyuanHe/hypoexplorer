@@ -27,7 +27,7 @@ test('result tables and analysis sharing remain readable and keyboard accessible
   page,
 }, testInfo) => {
   await page.goto('/#/dataset/mouse_arc_hfd_gse225038', { waitUntil: 'domcontentloaded' });
-  const search = page.getByRole('textbox', { name: 'Search gene', exact: true });
+  const search = page.getByRole('combobox', { name: 'Search gene', exact: true });
   // The study bundle may come from the remote data origin; a cold fetch outlasts
   // the 5 s default (the public repository's CI smokes against R2).
   await expect(search).toBeVisible({ timeout: 30_000 });
@@ -76,10 +76,10 @@ test('result tables and analysis sharing remain readable and keyboard accessible
     ).toBeGreaterThanOrEqual(4.5);
   }
 
-  const sort = summary.getByRole('button', { name: 'logFC', exact: true });
+  const sort = summary.getByRole('button', { name: 'log₂FC', exact: true });
   await tabTo(page, sort);
   await page.keyboard.press('Enter');
-  await expect(summary.getByRole('columnheader', { name: 'logFC', exact: true })).toHaveAttribute(
+  await expect(summary.getByRole('columnheader', { name: 'log₂FC', exact: true })).toHaveAttribute(
     'aria-sort',
     'ascending',
   );

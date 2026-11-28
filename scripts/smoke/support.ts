@@ -40,7 +40,7 @@ export function watchForProblems(page: Page): string[] {
 
 /** Nothing crashed into an error boundary, and no console or network problem. */
 export async function expectHealthy(page: Page, problems: string[]) {
-  await expect(page.getByText('Something went wrong in this tab')).toHaveCount(0);
+  await expect(page.getByText(/Something went wrong (in this tab|on this page)/)).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Analysis link unavailable' })).toHaveCount(0);
   expect(problems).toEqual([]);
 }
@@ -72,7 +72,7 @@ export function selectedGene(page: Page, gene: string) {
 
 /** Pick a gene through the search box of a loaded explorer. */
 export async function addGene(page: Page, gene: string) {
-  const search = page.getByRole('textbox', { name: 'Search gene', exact: true });
+  const search = page.getByRole('combobox', { name: 'Search gene', exact: true });
   await expect(search).toBeVisible({ timeout: DATA_TIMEOUT });
   await search.fill(gene);
   await search.press('Enter');

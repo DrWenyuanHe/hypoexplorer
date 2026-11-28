@@ -86,6 +86,8 @@ describe('Gene Explorer', () => {
       .find(i => (i as HTMLInputElement).style.width === '72px');
     expect(cutoffInput).toBeTruthy();
     fireEvent.change(cutoffInput!, { target: { value: '0.05' } });
+    // The typed cutoff is a draft until Enter (or leaving the field) commits it.
+    fireEvent.keyDown(cutoffInput!, { key: 'Enter' });
     const sliders = container.querySelectorAll('input[type="range"]');
     const sigSlider = sliders[1] as HTMLInputElement; // second range input = significance
     const val = parseFloat(sigSlider.value);
@@ -121,13 +123,13 @@ const pathwayRows = () => {
 describe('Pathway Explorer', () => {
   it('8. Switching to Pathway Explorer shows pathway rows', () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Pathway Explorer/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Pathway Explorer/i }));
     expect(pathwayRows().length).toBeGreaterThan(0);
   });
 
   it('9. Clicking a pathway opens the detail panel', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Pathway Explorer/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Pathway Explorer/i }));
     const firstRow = pathwayRows()[0];
     expect(firstRow).toBeTruthy();
     fireEvent.click(firstRow!);
@@ -141,7 +143,7 @@ describe('Pathway Explorer', () => {
 
 // ─── 4. Compare (1 test) ───────────────────────────────────────────────────────
 describe('Compare tab', () => {
-  it('10. Clicking "Compare all cells" lazy-loads each uncached track bundle', async () => {
+  it('10. Clicking "Compare all populations" lazy-loads each uncached track bundle', async () => {
     const originalCreateElement = document.createElement.bind(document);
     const injectedScripts: any[] = [];
     const spy = vi
@@ -157,7 +159,7 @@ describe('Compare tab', () => {
       });
     try {
       renderApp();
-      const btn = screen.getByRole('button', { name: /Compare all cells/i });
+      const btn = screen.getByRole('button', { name: /Compare all populations/i });
       fireEvent.click(btn);
       // Compare defaults to [e9, i23]; e9 is seeded eagerly, so i23 is lazy-loaded
       // via loadTrack → a dataset-namespaced track bundle (not the legacy pop_*.js).
@@ -441,9 +443,9 @@ describe('Compare redesign Variant A', () => {
     // Wrap in act so CompareTab's track-column load updates settle inside
     // the act scope (i23 is not in the fixture cache).
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
     });
-    const trigger = await screen.findByRole('button', { name: /Cells.*selected/i });
+    const trigger = await screen.findByRole('button', { name: /Populations.*selected/i });
     expect(trigger.textContent).toMatch(/2 selected/);
     // Chip shows id and marker subname (e.g., "e9 POMC/TBX3")
     const removeBtn = await screen.findByLabelText(/Remove e9/);
@@ -454,10 +456,10 @@ describe('Compare redesign Variant A', () => {
 
   it('25. Opening popup shows grouped cells; "Select all" updates trigger count', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    const trigger = await screen.findByRole('button', { name: /Cells.*selected/i });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    const trigger = await screen.findByRole('button', { name: /Populations.*selected/i });
     fireEvent.click(trigger);
-    const dialog = await screen.findByRole('dialog', { name: /Select cells to compare/i });
+    const dialog = await screen.findByRole('dialog', { name: /Select populations to compare/i });
     expect(dialog).toBeTruthy();
     // Group headers for the fixture's types should be present
     expect(dialog.textContent).toMatch(/Glutamatergic/);
@@ -469,16 +471,16 @@ describe('Compare redesign Variant A', () => {
     fireEvent.click(selectAll!);
     // Trigger now shows the full count (fixture has 7 pops)
     await waitFor(() => {
-      const t = screen.getByRole('button', { name: /Cells.*selected/i });
+      const t = screen.getByRole('button', { name: /Populations.*selected/i });
       expect(t.textContent).toMatch(/7 selected/);
     });
   });
 
   it('26. Pathway row click opens inline accordion (not side panel) with NES SVG bars', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
     // Switch to Pathways sub-tab
-    const pathwaysTab = await screen.findByRole('button', { name: /^Pathways$/ });
+    const pathwaysTab = await screen.findByRole('tab', { name: /^Pathways$/ });
     fireEvent.click(pathwaysTab);
     // Grab the pathway table and click the first data row
     const tables = document.querySelectorAll('table');
@@ -515,23 +517,23 @@ describe('Compare redesign Variant A', () => {
   it('27. Logo link click returns to the landing hub', async () => {
     renderApp();
     // Enter compare mode first
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    await screen.findByRole('button', { name: /Cells.*selected/i });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    await screen.findByRole('button', { name: /Populations.*selected/i });
     // Click the brand home link → the landing hub
     const logo = screen.getByRole('link', { name: /HypoExplorer home/i });
     fireEvent.click(logo);
     // The hub's search box appears; the explorer chrome is gone.
     await screen.findByRole('search', { name: 'Search genes and pathways' });
-    expect(screen.queryByRole('button', { name: /Cells.*selected/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Populations.*selected/i })).toBeNull();
   });
 
   it('28. CellSelectorPopup: remove chip works when count > minSelection', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
     // Default has 2 pops selected (e9, i23); trigger Select All to get to 7
-    const trigger = await screen.findByRole('button', { name: /Cells.*selected/i });
+    const trigger = await screen.findByRole('button', { name: /Populations.*selected/i });
     fireEvent.click(trigger);
-    const dialog = await screen.findByRole('dialog', { name: /Select cells to compare/i });
+    const dialog = await screen.findByRole('dialog', { name: /Select populations to compare/i });
     const selectAll = [...dialog.querySelectorAll('button')].find(b => /Select all/i.test(b.textContent!));
     fireEvent.click(selectAll!);
     // Close dialog
@@ -539,19 +541,19 @@ describe('Compare redesign Variant A', () => {
     fireEvent.click(doneBtn!);
     // Now trigger shows 7 selected; removing e9 chip should drop to 6
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Cells.*selected/i }).textContent).toMatch(/7 selected/);
+      expect(screen.getByRole('button', { name: /Populations.*selected/i }).textContent).toMatch(/7 selected/);
     });
     const removeE9 = screen.getByLabelText(/Remove e9/i);
     expect(removeE9).not.toBeDisabled();
     fireEvent.click(removeE9);
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Cells.*selected/i }).textContent).toMatch(/6 selected/);
+      expect(screen.getByRole('button', { name: /Populations.*selected/i }).textContent).toMatch(/6 selected/);
     });
   });
 
   it('29. CellSelectorPopup: remove chip is disabled at minSelection boundary', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
     // Default is 2 selected — exactly minSelection=2
     const removeBtn = await screen.findByLabelText(/Remove e9/i);
     // Button should be disabled (lockRemove = true)
@@ -560,25 +562,25 @@ describe('Compare redesign Variant A', () => {
 
   it('30. CellSelectorPopup: Escape key closes the popup', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    const trigger = await screen.findByRole('button', { name: /Cells.*selected/i });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    const trigger = await screen.findByRole('button', { name: /Populations.*selected/i });
     fireEvent.click(trigger);
     // Dialog should be open
-    expect(await screen.findByRole('dialog', { name: /Select cells to compare/i })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: /Select populations to compare/i })).toBeTruthy();
     // Fire Escape on window
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: /Select cells to compare/i })).toBeNull();
+      expect(screen.queryByRole('dialog', { name: /Select populations to compare/i })).toBeNull();
     });
   });
 
   it('31. CellSelectorPopup: in-popup search filters cells; empty state shown for no match', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    const trigger = await screen.findByRole('button', { name: /Cells.*selected/i });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    const trigger = await screen.findByRole('button', { name: /Populations.*selected/i });
     fireEvent.click(trigger);
-    const dialog = await screen.findByRole('dialog', { name: /Select cells to compare/i });
-    const searchInput = dialog.querySelector('input[type="text"]');
+    const dialog = await screen.findByRole('dialog', { name: /Select populations to compare/i });
+    const searchInput = dialog.querySelector('input[type="search"]');
     // Type a query that matches something
     fireEvent.change(searchInput!, { target: { value: 'POMC' } });
     await waitFor(() => {
@@ -588,35 +590,35 @@ describe('Compare redesign Variant A', () => {
     // Type a query that matches nothing
     fireEvent.change(searchInput!, { target: { value: 'ZZZNOMATCH999' } });
     await waitFor(() => {
-      expect(dialog.textContent).toMatch(/No cells match/);
+      expect(dialog.textContent).toMatch(/No populations match/);
     });
   });
 
-  it('32. CellSelectorPopup: "Clear" resets selection to defaultSelection', async () => {
+  it('32. CellSelectorPopup: "Reset" resets selection to defaultSelection', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    const trigger = await screen.findByRole('button', { name: /Cells.*selected/i });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    const trigger = await screen.findByRole('button', { name: /Populations.*selected/i });
     fireEvent.click(trigger);
-    const dialog = await screen.findByRole('dialog', { name: /Select cells to compare/i });
+    const dialog = await screen.findByRole('dialog', { name: /Select populations to compare/i });
     // Select all first
     const selectAll = [...dialog.querySelectorAll('button')].find(b => /Select all/i.test(b.textContent!));
     fireEvent.click(selectAll!);
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Cells.*selected/i }).textContent).toMatch(/7 selected/);
+      expect(screen.getByRole('button', { name: /Populations.*selected/i }).textContent).toMatch(/7 selected/);
     });
-    // Click "Clear" — should reset to DEFAULT_POPS (2 pops: e9, i23)
-    const clearBtn = [...dialog.querySelectorAll('button')].find(b => /^Clear$/i.test(b.textContent!));
+    // Click "Reset" — should reset to DEFAULT_POPS (2 pops: e9, i23)
+    const clearBtn = [...dialog.querySelectorAll('button')].find(b => /^Reset$/i.test(b.textContent!));
     fireEvent.click(clearBtn!);
     await waitFor(() => {
-      const t = screen.getByRole('button', { name: /Cells.*selected/i });
+      const t = screen.getByRole('button', { name: /Populations.*selected/i });
       expect(t.textContent).toMatch(/2 selected/);
     });
   });
 
   it('33. Accordion row second click closes it (toggle deselect)', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    const pathwaysTab = await screen.findByRole('button', { name: /^Pathways$/ });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    const pathwaysTab = await screen.findByRole('tab', { name: /^Pathways$/ });
     fireEvent.click(pathwaysTab);
     const tables = document.querySelectorAll('table');
     const pwTable = tables[tables.length - 1];
@@ -640,8 +642,8 @@ describe('Compare redesign Variant A', () => {
 
   it('34. Accordion: FDR legend renders; per-pop stats table shown with correct NES color', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    const pathwaysTab = await screen.findByRole('button', { name: /^Pathways$/ });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    const pathwaysTab = await screen.findByRole('tab', { name: /^Pathways$/ });
     fireEvent.click(pathwaysTab);
     const tables = document.querySelectorAll('table');
     const pwTable = tables[tables.length - 1];
@@ -660,38 +662,38 @@ describe('Compare redesign Variant A', () => {
     expect(accordionRow!.textContent).toMatch(/NES/);
   });
 
-  it('35. "← Back to single cell" exits compare mode and returns to gene explorer', async () => {
+  it('35. "← Back to single population" exits compare mode and returns to gene explorer', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
     // Verify compare mode entered
-    await screen.findByRole('button', { name: /Back to single cell/i });
+    await screen.findByRole('button', { name: /Back to single population/i });
     // Click back button
-    fireEvent.click(screen.getByRole('button', { name: /Back to single cell/i }));
-    // Compare mode exited — "Compare all cells" button visible again, no back button
-    await screen.findByRole('button', { name: /Compare all cells/i });
-    expect(screen.queryByRole('button', { name: /Back to single cell/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Back to single population/i }));
+    // Compare mode exited — "Compare all populations" button visible again, no back button
+    await screen.findByRole('button', { name: /Compare all populations/i });
+    expect(screen.queryByRole('button', { name: /Back to single population/i })).toBeNull();
   });
 
   it('36. CellSelectorPopup: "All Glutamatergic" group shortcut selects only Glutamatergic cells', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    const trigger = await screen.findByRole('button', { name: /Cells/ });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    const trigger = await screen.findByRole('button', { name: /Populations.*selected/ });
     fireEvent.click(trigger);
     const dialog = screen.getByRole('dialog');
     // Find the All Glutamatergic shortcut button
     const glutBtn = [...dialog.querySelectorAll('button')].find(b => /Glutamatergic/i.test(b.textContent));
     if (!glutBtn) { expect(true).toBe(true); return; } // no Glutamatergic pops in fixture
     fireEvent.click(glutBtn);
-    // Re-query trigger after state update; find count pill (2nd span, not label "Cells")
-    const updatedTrigger = screen.getByRole('button', { name: /Cells/ });
+    // Re-query trigger after state update; find count pill (2nd span, not the label)
+    const updatedTrigger = screen.getByRole('button', { name: /Populations.*selected/ });
     const countPill = [...updatedTrigger.querySelectorAll('span')].find(s => /selected/.test(s.textContent));
     expect(countPill?.textContent).toMatch(/\d+ selected/);
   });
 
   it('37. CellSelectorPopup: individual checkbox toggles a population in/out', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    const trigger = await screen.findByRole('button', { name: /Cells/ });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    const trigger = await screen.findByRole('button', { name: /Populations.*selected/ });
     fireEvent.click(trigger);
     const dialog = screen.getByRole('dialog');
     // Find a checkbox that is NOT already checked (i.e., not in DEFAULT_POPS)
@@ -707,8 +709,8 @@ describe('Compare redesign Variant A', () => {
 
   it('38. CellSelectorPopup: clicking backdrop overlay closes the modal', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    const trigger = await screen.findByRole('button', { name: /Cells/ });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    const trigger = await screen.findByRole('button', { name: /Populations.*selected/ });
     fireEvent.click(trigger);
     // The shared <Modal> puts role=dialog on the backdrop itself, which closes on
     // a press that both starts and ends there (mousedown + mouseup, so a
@@ -722,10 +724,10 @@ describe('Compare redesign Variant A', () => {
 
   it('39. Gene search row is hidden when Pathways sub-tab is active', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
     // In Genes mode (default), the gene search box is present
-    const genesTab = await screen.findByRole('button', { name: /^Genes$/ });
-    const pathwaysTab = screen.getByRole('button', { name: /^Pathways$/ });
+    const genesTab = await screen.findByRole('tab', { name: /^Genes$/ });
+    const pathwaysTab = screen.getByRole('tab', { name: /^Pathways$/ });
     fireEvent.click(genesTab);
     expect(screen.getByPlaceholderText(/Search gene/i)).toBeTruthy();
     // Switch to Pathways — gene search row should disappear
@@ -735,11 +737,11 @@ describe('Compare redesign Variant A', () => {
 
   it('40. Empty gene state message shown when no genes added in compare Genes mode', async () => {
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: /Compare all cells/i }));
-    await screen.findByRole('button', { name: /^Genes$/ });
+    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    await screen.findByRole('tab', { name: /^Genes$/ });
     // No genes added — should show the empty state prompt
     expect(
-      screen.getByText(/Search for a gene above to compare expression/i)
+      screen.getByText(/Search for a gene above to compare it across these populations/i)
     ).toBeTruthy();
   });
 });
@@ -761,9 +763,9 @@ describe('SummaryTable raw-value export', () => {
       expect(tableBtn).toBeTruthy();
     });
     fireEvent.click([...document.querySelectorAll('button')].find(b => /^summary table$/i.test((b.textContent || '').trim()))!);
-    // The Export CSV button renders inside the modal once it opens.
+    // The Download CSV button renders inside the modal once it opens.
     await waitFor(() => {
-      const btn = [...document.querySelectorAll('button')].find(b => /export csv/i.test(b.textContent || ''));
+      const btn = [...document.querySelectorAll('button')].find(b => /download csv/i.test(b.textContent || ''));
       expect(btn).toBeTruthy();
     });
 
@@ -775,7 +777,7 @@ describe('SummaryTable raw-value export', () => {
       if (tag === 'a') anchors.push(el);
       return el;
     });
-    const csvBtn = [...document.querySelectorAll('button')].find(b => /export csv/i.test(b.textContent || ''));
+    const csvBtn = [...document.querySelectorAll('button')].find(b => /download csv/i.test(b.textContent || ''));
     fireEvent.click(csvBtn!);
     spy.mockRestore();
 
@@ -814,9 +816,9 @@ describe('SummaryTable raw-value export', () => {
     // The modal header offers all three exports.
     const dialog = await screen.findByRole('dialog', { name: /Bar charts/i });
     const labels = [...dialog.querySelectorAll('button')].map(b => (b.textContent || '').trim());
-    expect(labels).toEqual(expect.arrayContaining(['Export CSV', 'Export Excel', 'Export PNG']));
+    expect(labels).toEqual(expect.arrayContaining(['Download CSV', 'Download Excel', 'Download PNG']));
 
-    // Export CSV from the bar charts pop-up produces the same per-sample CSV.
+    // Download CSV from the bar charts pop-up produces the same per-sample CSV.
     const origCreate = document.createElement.bind(document);
     const anchors: any[] = [];
     const spy = vi.spyOn(document, 'createElement').mockImplementation((tag: any) => {
@@ -824,7 +826,7 @@ describe('SummaryTable raw-value export', () => {
       if (tag === 'a') anchors.push(el);
       return el;
     });
-    fireEvent.click([...dialog.querySelectorAll('button')].find(b => /export csv/i.test(b.textContent || ''))!);
+    fireEvent.click([...dialog.querySelectorAll('button')].find(b => /download csv/i.test(b.textContent || ''))!);
     spy.mockRestore();
 
     const csvAnchor = anchors.find(a => (a.getAttribute('download') || '').endsWith('_genes_summary.csv'));

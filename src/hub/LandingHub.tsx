@@ -154,8 +154,8 @@ export function LandingHub({
       <header className="hub-bar">
         <nav className="hub-nav" aria-label="Sections">
           <button type="button" onClick={() => onOpenLibrary()}>Library</button>
-          <button type="button" onClick={tool('Expression survey')?.go}>Survey</button>
-          <button type="button" onClick={onOpenMethodology}>Methods</button>
+          <button type="button" onClick={tool('Expression survey')?.go}>Expression survey</button>
+          <button type="button" onClick={onOpenMethodology}>Methods &amp; statistics</button>
         </nav>
         <div className="hub-bar-end">
           <CompareSetButton onCompare={onCompareSet} onOpenLibrary={() => onOpenLibrary()} />
@@ -234,7 +234,8 @@ export function LandingHub({
           <div className="hub-util-row">
             <span className="hub-util-label">Reference</span>
             <div className="hub-util-links">
-              <a className="site-reference-link" href="/methods/">Methods guide</a>
+              {/* The static public page, not the in-app "Methods & statistics" above. */}
+              <a className="site-reference-link" href="/methods/">Public methods guide</a>
               <a className="site-reference-link" href="/how-to-cite/">How to cite</a>
               <a className="site-reference-link" href="/about/">About</a>
               <a className="site-reference-link" href={SOURCE_REPO_URL} target="_blank" rel="noopener noreferrer">Source code on GitHub</a>

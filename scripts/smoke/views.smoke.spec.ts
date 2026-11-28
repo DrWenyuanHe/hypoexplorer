@@ -57,10 +57,6 @@ const TABS: Record<(typeof TAB_ORDER)[number], { label: string; ready: Ready }> 
         .getByRole('row', { name: /^(GO_BP|HALLMARK|KEGG|REACTOME) / })
         .first(),
   },
-  circadian: {
-    label: 'Circadian',
-    ready: (page) => page.getByRole('combobox', { name: 'Rhythm test' }),
-  },
   qc: {
     label: 'Quality Control',
     ready: (page) => page.getByRole('row', { name: /^scn .* ok$/ }),
@@ -75,7 +71,7 @@ test('every explorer tab opens, and a tab link survives a reload', async ({ page
   // The default tab comes last, so every tab is reached by a click from another.
   for (const tab of TAB_ORDER) {
     const { label, ready } = TABS[tab];
-    await page.getByRole('button', { name: label, exact: true }).click();
+    await page.getByRole('tab', { name: label, exact: true }).click();
     await expect(ready(page), label).toBeVisible({ timeout: DATA_TIMEOUT });
     await expectNoSidewaysOverflow(page);
     if (tab !== 'gene') await expect(page).toHaveURL(new RegExp(`/scn/${tab}(?:\\?|$)`));
@@ -97,19 +93,19 @@ test('Compare opens its populations and gene from a link', async ({ page }) => {
     await expect(
       page.getByRole('button', { name: new RegExp(`^Download POMC chart for ${population} `) }),
     ).toBeVisible({ timeout: DATA_TIMEOUT });
-  // A population that failed to load reports itself in an alert with a Retry.
-  await expect(page.getByRole('button', { name: /^Retry loading/ })).toHaveCount(0);
+  // A population that failed to load reports itself in an alert with a Try again.
+  await expect(page.getByRole('button', { name: /^Try loading .* again$/ })).toHaveCount(0);
   await expectNoSidewaysOverflow(page);
   await expectHealthy(page, problems);
 });
 
-test('the rhythm scan finishes and fills the results table', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'The scan is the same computation at every width.');
-  test.setTimeout(150_000);
+test('the Circadian tab stays out of a hosted build, and its link opens the Gene Explorer', async ({ page }) => {
+  // The tab is under development (VITE_CIRCADIAN_TAB, off in hosted builds).
   const problems = watchForProblems(page);
   await page.goto(`/${FOUR_TAB_STUDY}/circadian`, { waitUntil: 'domcontentloaded' });
-  const results = page.getByRole('table', { name: 'Rhythm results' });
-  await expect(results.getByRole('row').nth(1)).toBeVisible({ timeout: 120_000 });
-  await expect(page.getByRole('button', { name: 'Results CSV' })).toBeEnabled();
+  await expect(volcanoPlot(page)).toBeVisible({ timeout: DATA_TIMEOUT });
+  await expect(page.getByRole('tab', { name: 'Gene Explorer', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Circadian', exact: true })).toHaveCount(0);
+  await expect(page).not.toHaveURL(/\/circadian(?:\?|$)/);
   await expectHealthy(page, problems);
 });

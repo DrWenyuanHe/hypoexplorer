@@ -36,6 +36,7 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
   const [sortKey, setSortKey] = useState<SortKey>('gene');
   const [sortDir, setSortDir] = useState(1);
   const { busy: exporting, run: runExport } = useExportAction();
+  const { busy: exportingCSV, run: runCSVExport } = useExportAction();
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => -d);
@@ -79,10 +80,12 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
   // (also used by the Bar charts pop-up).
   const exportScope = { settings: { ...exportSettings, sort: { key: sortKey, direction: sortDir === 1 ? 'ascending' : 'descending' } } };
   // Both formats record the QC ledger, which loads on the first export.
-  const exportCSV = () => withExportEvidence(() => exportGenesCSV(rows.map((r) => r.gene), popData, exportScope));
+  // Through the export seam too: the first download loads the QC ledger, and a
+  // second click during that wait used to write a second file.
+  const exportCSV = () => runCSVExport(() => withExportEvidence(() => exportGenesCSV(rows.map((r) => r.gene), popData, exportScope)));
 
   // The busy label follows the export: this used to start its reset timer
-  // synchronously, so "Downloading…" was a fixed 1 s animation that could end
+  // synchronously, so the busy label was a fixed 1 s animation that could end
   // while the workbook was still being written.
   const exportExcel = () => runExport(() => withExportEvidence(() => exportGenesExcel(rows.map((r) => r.gene), popData, exportScope)));
 
@@ -120,9 +123,11 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px', borderBottom: '1px solid var(--border)' }}>
         <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)' }}>Summary</span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
-          <button type="button" onClick={exportCSV} style={btnStyle}>Export CSV</button>
-          <ExportButton onClick={exportExcel} busy={exporting} busyLabel="Downloading…" style={btnStyle}>
-            Export Excel
+          <ExportButton onClick={exportCSV} busy={exportingCSV} busyLabel="Preparing…" style={btnStyle}>
+            Download CSV
+          </ExportButton>
+          <ExportButton onClick={exportExcel} busy={exporting} busyLabel="Preparing…" style={btnStyle}>
+            Download Excel
           </ExportButton>
         </div>
       </div>
@@ -131,7 +136,7 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
           <thead style={{ background: 'var(--bg-app)', position: 'sticky', top: 0 }}>
             <tr>
               {Th({ label: 'Gene', k: 'gene' })}
-              {Th({ label: 'logFC', k: 'logFC' })}
+              {Th({ label: 'log₂FC', k: 'logFC' })}
               {Th({ label: 'P value', k: 'PValue' })}
               {Th({ label: 'FDR', k: 'FDR' })}
               <th style={{ padding: '4px 8px', fontSize: 11, color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>Stars</th>

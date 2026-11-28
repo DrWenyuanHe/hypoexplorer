@@ -1,0 +1,195 @@
+/* ── Motion language ─────────────────────────────────────────────────────
+   One vocabulary for every state change in the app. The tokens live in the
+   :root block of index.html (--dur-*, --ease-*, --motion-*); this file holds
+   the shared primitives built on them. See DESIGN.md §7 "Motion".
+
+   Rules the primitives follow:
+   - Motion explains a change: where a surface came from (its trigger), where
+     it went, what it relates to. Nothing moves for decoration.
+   - Only opacity, translate and scale animate. Layout never does.
+   - Enter decelerates (--ease-out), exit accelerates and is shorter
+     (--ease-in, --dur-exit), state moves use --ease-standard.
+   - State changes are CSS TRANSITIONS, not keyframes, so a second press while
+     a surface is still moving reverses it from where it is.
+   - Under prefers-reduced-motion the distance tokens become 0, so every
+     primitive degrades to a short cross-fade instead of travelling.
+
+   Enter states use @starting-style (Chromium 117, Safari 17.5, Firefox 129).
+   Older engines simply show the surface without an entrance; exits still
+   work, because they are ordinary transitions keyed on [data-closing]. */
+
+/* Popovers and menus: drop out of their trigger. A popover nudged back on
+   screen carries the nudge in --pop-shift, inside `translate`, so the nudge
+   is applied before `scale` and never drifts while the popover scales; it is
+   also kept through the exit, so a clamped popover leaves from where it was.
+   transform-origin follows the trigger edge the popover is aligned to. */
+.motion-pop {
+  --pop-shift: 0px;
+  --pop-y: calc(var(--motion-rise) * -1);
+  --pop-ox: center;
+  --pop-oy: top;
+  transform-origin: var(--pop-ox) var(--pop-oy);
+  translate: var(--pop-shift) 0;
+  transition:
+    opacity var(--dur-pop) var(--ease-out),
+    translate var(--dur-pop) var(--ease-out),
+    scale var(--dur-pop) var(--ease-out);
+}
+@starting-style {
+  .motion-pop { opacity: 0; translate: var(--pop-shift) var(--pop-y); scale: var(--motion-scale); }
+}
+.motion-pop[data-closing] {
+  opacity: 0; translate: var(--pop-shift) var(--pop-y); scale: var(--motion-scale);
+  pointer-events: none;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-exit);
+}
+.motion-pop--left, .gx-popup--left.motion-pop { --pop-ox: left; }
+.motion-pop--right, .gx-popup--right.motion-pop { --pop-ox: right; }
+/* A popover that opens upwards rises out of its trigger instead. */
+.motion-pop--up { --pop-oy: bottom; --pop-y: var(--motion-rise); }
+
+/* The same entrance as a keyframe, for a surface that is mounted hidden (to
+   be measured) and only then placed, where @starting-style would not fire. */
+.motion-pop-in { animation: motion-pop-in var(--dur-pop) var(--ease-out) both; }
+@keyframes motion-pop-in {
+  from { opacity: 0; translate: 0 calc(var(--motion-rise) * -1); scale: var(--motion-scale); }
+}
+
+/* Dialogs: the backdrop dims, the panel settles from slightly below. */
+.modal-backdrop {
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+@starting-style {
+  .modal-backdrop { opacity: 0; }
+}
+.modal-backdrop[data-closing] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-exit);
+}
+.modal-panel {
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    translate var(--dur-slow) var(--ease-out),
+    scale var(--dur-slow) var(--ease-out);
+}
+@starting-style {
+  .modal-panel { opacity: 0; translate: 0 var(--motion-rise-lg); scale: var(--motion-scale-modal); }
+}
+.modal-backdrop[data-closing] .modal-panel {
+  opacity: 0; translate: 0 calc(var(--motion-rise-lg) / 2); scale: var(--motion-scale-modal);
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-exit);
+}
+/* A sheet (the phone's navigator and filters) rises from the bottom edge it
+   is anchored to rather than from the centre. */
+@starting-style {
+  .modal-panel.motion-sheet { translate: 0 var(--motion-rise-sheet); scale: 1; }
+}
+.modal-backdrop[data-closing] .modal-panel.motion-sheet { translate: 0 var(--motion-rise-sheet); scale: 1; }
+
+/* Content arriving in place of a placeholder, a tab body, a page: a fade.
+   No travel, because nothing moved; something was swapped. */
+.motion-fade { animation: motion-fade var(--dur-base) var(--ease-out) both; }
+@keyframes motion-fade { from { opacity: 0; } }
+
+/* A disclosure body opening under its toggle: a fade plus a short drop that
+   ties it to the row above. Layout height changes instantly (no reflow
+   animation); only the new content moves. */
+.motion-reveal { animation: motion-reveal var(--dur-base) var(--ease-out) both; }
+@keyframes motion-reveal { from { opacity: 0; translate: 0 calc(var(--motion-rise) * -1); } }
+details[open] > :not(summary) { animation: motion-reveal var(--dur-base) var(--ease-out) both; }
+
+/* Waits that might be instant: show nothing for the first beat, so a cached
+   load never flashes a spinner, then fade the indicator in. */
+.motion-delayed { animation: motion-fade var(--dur-base) var(--ease-out) var(--delay-wait) backwards; }
+
+/* A confirmation that just appeared ("Link copied", "Cleared 12 genes · Undo").
+   A transition, so the Undo offer can also leave ([data-closing]). Key the
+   element by the offer to replay it when a new one replaces the old. */
+.motion-notice {
+  transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out);
+}
+@starting-style { .motion-notice { opacity: 0; translate: 0 var(--motion-rise); } }
+.motion-notice[data-closing] {
+  opacity: 0; translate: 0 calc(var(--motion-rise) / -2);
+  pointer-events: none;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-exit);
+}
+
+/* A chip joining a selection settles into its slot. Removal is instant: the
+   chips after it close the gap at once, which is what keeps a row of them
+   steady under a pointer that is removing several in a row. */
+.motion-chip { animation: motion-chip var(--dur-fast) var(--ease-out) both; }
+@keyframes motion-chip { from { opacity: 0; scale: var(--motion-chip-scale); } }
+
+/* Chevrons and carets turn; they never swap glyphs. Put the class on the
+   glyph and set aria-expanded (or data-open) on its button. */
+.motion-chevron {
+  display: inline-block;
+  transition: rotate var(--dur-fast) var(--ease-standard);
+}
+[aria-expanded="true"] > .motion-chevron,
+[data-open="true"] > .motion-chevron,
+details[open] > summary .motion-chevron { rotate: 180deg; }
+.motion-chevron--side { rotate: -90deg; }
+[aria-expanded="true"] > .motion-chevron--side,
+[data-open="true"] > .motion-chevron--side,
+details[open] > summary .motion-chevron--side { rotate: 0deg; }
+
+/* A value that just changed (a count the user's own action moved): a single
+   soft pulse of the background, never a colour that means something. */
+.motion-bump { animation: motion-bump 480ms var(--ease-standard); }
+@keyframes motion-bump {
+  0%, 30% { background-color: var(--row-selected); }
+}
+
+/* Press feedback. A press must answer before the release, so it is the
+   fastest step in the system and has no delay; the release eases back. */
+.btn, .header-control, .gx-btn, .gx-seg > button, .hub-search-go,
+.portal-primary, .portal-secondary, .search-chip, .tab-btn, .modal-close {
+  transition-property: background-color, border-color, color, box-shadow, opacity, scale;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-standard);
+}
+.btn:active:not(:disabled), .header-control:active:not(:disabled), .gx-btn:active:not(:disabled),
+.gx-seg > button:active:not(:disabled), .hub-search-go:active, .portal-primary:active:not(:disabled),
+.portal-secondary:active:not(:disabled), .search-chip:active, .modal-close:active {
+  scale: var(--press-scale);
+  transition-duration: var(--dur-press);
+}
+
+/* No double-tap zoom delay on the controls people press most. */
+.btn, .header-control, .gx-btn, .gx-seg > button, .hub-search-go, .portal-primary,
+.portal-secondary, .search-chip, .modal-close, .undo-notice-action { touch-action: manipulation; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* --press-scale is 1 here, so a press only changes colour. Turning is
+     travel too: chevrons snap to their new direction. Decorative loops stop;
+     loading indicators keep their own static forms (index.html). */
+  .motion-chevron { transition: none; }
+  .skeleton { animation: none; }
+}
+
+/* A spinning glyph inside a button (the update prompts' pending state).
+   Same rhythm as .spinner in index.html, and still under reduced motion. */
+.spin-glyph { animation: spin 0.7s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .spin-glyph { animation: none; } }
+
+/* The Undo offer (src/common/UndoNotice.tsx). Quiet text with one link-like
+   action; it sits where the cleared content was. */
+.undo-notice {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text-muted);
+}
+.undo-notice-action {
+  padding: 2px 8px; border: 1px solid var(--border-dark); border-radius: var(--r-md);
+  background: var(--bg-panel); color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
+}
+.undo-notice-action:hover { background: var(--row-hover); }
+.undo-notice-action:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.undo-notice-action:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }

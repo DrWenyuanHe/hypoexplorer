@@ -110,7 +110,7 @@ describe('App — contrast selector (multi-contrast dataset)', () => {
       window.history.replaceState(null, '', '/#/dataset/mouse_fasting_tc');
       const first = render(<App />);
       fireEvent.change(await screen.findByLabelText('Active contrast'), { target: { value: 'refed_vs_fed' } });
-      const search = await screen.findByRole('textbox', { name: 'Search gene' });
+      const search = await screen.findByRole('combobox', { name: 'Search gene' });
       fireEvent.change(search, { target: { value: 'FOS' } });
       fireEvent.keyDown(search, { key: 'Enter' });
       await screen.findByRole('button', { name: 'Remove FOS' });
@@ -316,7 +316,7 @@ describe('App — factorial (2×2) dataset surfaces', () => {
         fireEvent.change(search[0], { target: { value: 'Timp1' } });
       });
       // The suggestion list commits on mouseDown (blur would close it first).
-      fireEvent.mouseDown(await screen.findByRole('button', { name: /^Timp1/ }));
+      fireEvent.mouseDown(await screen.findByRole('option', { name: /^Timp1/ }));
 
       fireEvent.click(await screen.findByRole('button', { name: /Across comparisons/i }));
       // The matrix opens with one column per declared contrast. Scoped to the

@@ -222,7 +222,7 @@ describe('GeneSearchBox — searching by another name', () => {
     const { input } = await box();
     await type(input, 'AARS1');
     // AARS1 is not in the dataset; AARS is, under the name the authority retired.
-    const hit = screen.getByRole('button', { name: /AARS/ });
+    const hit = screen.getByRole('option', { name: /AARS/ });
     expect(hit.textContent).toContain('AARS');
     expect(hit.textContent).toContain('now AARS1');
   });
@@ -231,7 +231,7 @@ describe('GeneSearchBox — searching by another name', () => {
     const { input, onAdd } = await box();
     // The list holds the matches for "AG"; the last keystrokes are not searched yet.
     await type(input, 'AG');
-    expect(screen.getByRole('button', { name: /AGRN/ })).toBeTruthy();
+    expect(screen.getByRole('option', { name: /AGRN/ })).toBeTruthy();
     fireEvent.change(input, { target: { value: 'POMC' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onAdd.mock.calls).toEqual([['POMC']]);
@@ -240,7 +240,7 @@ describe('GeneSearchBox — searching by another name', () => {
   it('finds a gene by an alias', async () => {
     const { input, onAdd } = await box();
     await type(input, 'ASIP2');
-    const hit = screen.getByRole('button', { name: /AGRP/ });
+    const hit = screen.getByRole('option', { name: /AGRP/ });
     expect(hit.textContent).toContain('matched ASIP2');
     // Committing selects the DATASET's symbol, not the alias that was typed.
     fireEvent.mouseDown(hit);
@@ -252,7 +252,7 @@ describe('GeneSearchBox — searching by another name', () => {
     await type(input, 'AGRP');
     // AGRN also starts with 'AGR'; AGRP is what was typed. The old
     // starts-with-then-contains concatenation left this to source ordering.
-    const options = screen.getAllByRole('button').filter((b) => /^(AGRP|AGRN)/.test(b.textContent ?? ''));
+    const options = screen.getAllByRole('option').filter((b) => /^(AGRP|AGRN)/.test(b.textContent ?? ''));
     expect(options[0].textContent).toContain('AGRP');
   });
 
@@ -273,7 +273,7 @@ describe('GeneSearchBox — searching by another name', () => {
     });
     const input = screen.getByLabelText('Search gene');
     await type(input, 'AGRP');
-    expect(screen.getByRole('button', { name: /AGRP/ }).textContent).not.toContain('ASIP2');
+    expect(screen.getByRole('option', { name: /AGRP/ }).textContent).not.toContain('ASIP2');
 
     fireEvent.click(screen.getByRole('button', { name: 'Gene list' }));
     const toggle = screen.getByRole('menuitemcheckbox', { name: /aliases and previous symbols/i });
@@ -281,7 +281,7 @@ describe('GeneSearchBox — searching by another name', () => {
     await act(async () => { fireEvent.click(toggle); });
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     await type(input, 'AGRP');
-    expect(screen.getByRole('button', { name: /AGRP/ }).textContent).toContain('ASIP2');
+    expect(screen.getByRole('option', { name: /AGRP/ }).textContent).toContain('ASIP2');
   });
 
   it('commits the top suggestion on Enter, redirect included', async () => {

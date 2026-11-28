@@ -143,7 +143,7 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
                       stroke={missing ? '#9ca3af' : 'none'}
                       strokeDasharray={missing ? '2,2' : 'none'}
                     >
-                      <title>{gene} · {SAMPLE_NAMES[si] ?? si} · {missing ? 'dropped from QC' : `${(values[si] ?? 0).toFixed(1)} · z: ${(zv ?? 0).toFixed(2)}`}</title>
+                      <title>{gene} · {axis[si]?.id ?? SAMPLE_NAMES[si] ?? si} · {missing ? 'dropped from QC' : `${(values[si] ?? 0).toFixed(1)} · z: ${(zv ?? 0).toFixed(2)}`}</title>
                     </rect>
                   );
                 })}
