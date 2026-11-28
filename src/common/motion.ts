@@ -1,7 +1,7 @@
 // Presence for surfaces that leave with an exit transition (popovers, dialogs).
 //
 // The CSS half lives in src/styles/motion.css: a surface carries a primitive
-// class (.motion-pop, .modal-backdrop) whose entrance comes from
+// class (.motion-pop, .motion-dialog) whose entrance comes from
 // @starting-style, and whose exit is the [data-closing] state. This hook keeps
 // the surface mounted for the length of that exit, then unmounts it.
 //

@@ -56,39 +56,38 @@
   from { opacity: 0; translate: 0 calc(var(--motion-rise) * -1); scale: var(--motion-scale); }
 }
 
-/* Dialogs: the backdrop dims, the panel settles from slightly below. */
-.modal-backdrop {
-  transition: opacity var(--dur-slow) var(--ease-out);
-}
-@starting-style {
-  .modal-backdrop { opacity: 0; }
-}
-.modal-backdrop[data-closing] {
-  opacity: 0;
-  pointer-events: none;
-  transition-duration: var(--dur-exit);
-  transition-timing-function: var(--ease-exit);
-}
-.modal-panel {
+/* Dialogs (a native <dialog> in the top layer, see src/common/Modal.tsx and
+   src/pwa/ConfirmDialog.tsx): the backdrop dims, the panel settles from
+   slightly below. The exit runs while the dialog is still open, on
+   [data-closing]; the component closes it once the exit has played. */
+.motion-dialog[open] {
   transition:
     opacity var(--dur-slow) var(--ease-out),
     translate var(--dur-slow) var(--ease-out),
     scale var(--dur-slow) var(--ease-out);
 }
+.motion-dialog[open]::backdrop { transition: opacity var(--dur-slow) var(--ease-out); }
 @starting-style {
-  .modal-panel { opacity: 0; translate: 0 var(--motion-rise-lg); scale: var(--motion-scale-modal); }
+  .motion-dialog[open] { opacity: 0; translate: 0 var(--motion-rise-lg); scale: var(--motion-scale-modal); }
+  .motion-dialog[open]::backdrop { opacity: 0; }
 }
-.modal-backdrop[data-closing] .modal-panel {
+.motion-dialog[open][data-closing] {
   opacity: 0; translate: 0 calc(var(--motion-rise-lg) / 2); scale: var(--motion-scale-modal);
+  pointer-events: none;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-exit);
+}
+.motion-dialog[open][data-closing]::backdrop {
+  opacity: 0;
   transition-duration: var(--dur-exit);
   transition-timing-function: var(--ease-exit);
 }
 /* A sheet (the phone's navigator and filters) rises from the bottom edge it
    is anchored to rather than from the centre. */
 @starting-style {
-  .modal-panel.motion-sheet { translate: 0 var(--motion-rise-sheet); scale: 1; }
+  .motion-dialog.motion-sheet[open] { translate: 0 var(--motion-rise-sheet); scale: 1; }
 }
-.modal-backdrop[data-closing] .modal-panel.motion-sheet { translate: 0 var(--motion-rise-sheet); scale: 1; }
+.motion-dialog.motion-sheet[open][data-closing] { translate: 0 var(--motion-rise-sheet); scale: 1; }
 
 /* Content arriving in place of a placeholder, a tab body, a page: a fade.
    No travel, because nothing moved; something was swapped. */

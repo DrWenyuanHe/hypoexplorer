@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "25130dddb74dc726af15fe6a3a81e15bdd2a73dacd1de87cafaa628e806873df",
+  "fingerprint": "f0bfd3cf92a103fcd0144554386cdb567c758b6f321bdae2d14a0bf9ae10c3c6",
   "outcome": "updated",
-  "explanation": "New imeComposing.ts exports isImeComposing, the shared check (native isComposing or keyCode 229) that text fields with their own Enter, Escape or arrow handling consult before acting on the key.",
+  "explanation": "exportProvenance.ts: the Circadian scope note says hosted builds open the Gene Explorer while the tab is withdrawn. Export columns and values are unchanged.",
   "references": [
-    "src/utils/imeComposing.ts",
-    "docs/agent-context/workflows.md"
+    "src/utils/exportProvenance.ts"
   ]
 }

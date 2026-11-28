@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-dataset-tracker",
-  "fingerprint": "86e7bf04303dd30a968ef5384f1d82943ebcc64565ba87408b5120c364150d4c",
+  "fingerprint": "76329937787692bbb6abab3118d31fa1406e76f8ebce5ac8912542f02c7733e3",
   "outcome": "updated",
-  "explanation": "The tracker adds an Author follow-up filter, offered only while some generated record carries a follow-up, and its search matches the follow-up label.",
+  "explanation": "Tracker filters, sort and layout persist for the browser tab (sessionStorage, validated on read); Clear filters acts with Undo; notes save as typed so Escape keeps them; chip removal hands focus on; failed catalog loads retry. Editorial data and review files are unchanged.",
   "references": [
+    "src/dataset-tracker/DatasetTrackerView.tsx",
     "src/dataset-tracker/TrackerFilters.tsx",
-    "src/dataset-tracker/trackerLogic.ts"
+    "src/dataset-tracker/useTrackerData.ts"
   ]
 }

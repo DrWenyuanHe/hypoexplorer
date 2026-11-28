@@ -139,7 +139,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
     if (!pathwayOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
-      if (document.querySelector('[aria-modal="true"]')) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
       if ((e.target as Element | null)?.closest?.('input, textarea, select, [role="menu"]')) return;
       deselect();
     };

@@ -45,10 +45,11 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (276):
+Covered source files (278):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
+- [src/__tests__/anchoredPopover.test.tsx](<../../../src/__tests__/anchoredPopover.test.tsx>)
 - [src/__tests__/app.contrast.test.tsx](<../../../src/__tests__/app.contrast.test.tsx>)
 - [src/__tests__/app.dataset.test.tsx](<../../../src/__tests__/app.dataset.test.tsx>)
 - [src/__tests__/app.geneScope.test.tsx](<../../../src/__tests__/app.geneScope.test.tsx>)
@@ -169,12 +170,11 @@ Covered source files (276):
 - [src/__tests__/fgseaSummary.test.ts](<../../../src/__tests__/fgseaSummary.test.ts>)
 - [src/__tests__/fixtures.ts](<../../../src/__tests__/fixtures.ts>)
 - [src/__tests__/fixtures/jtkCanonical.json](<../../../src/__tests__/fixtures/jtkCanonical.json>)
-- [src/__tests__/focusTrap.test.tsx](<../../../src/__tests__/focusTrap.test.tsx>)
-- [src/__tests__/focusTrapPortal.test.tsx](<../../../src/__tests__/focusTrapPortal.test.tsx>)
 - [src/__tests__/forceRefresh.test.ts](<../../../src/__tests__/forceRefresh.test.ts>)
 - [src/__tests__/forestReport.test.tsx](<../../../src/__tests__/forestReport.test.tsx>)
 - [src/__tests__/format.test.ts](<../../../src/__tests__/format.test.ts>)
 - [src/__tests__/geneEffectPreview.test.tsx](<../../../src/__tests__/geneEffectPreview.test.tsx>)
+- [src/__tests__/geneExplorerChartCap.test.tsx](<../../../src/__tests__/geneExplorerChartCap.test.tsx>)
 - [src/__tests__/geneExport.test.ts](<../../../src/__tests__/geneExport.test.ts>)
 - [src/__tests__/geneLinks.test.ts](<../../../src/__tests__/geneLinks.test.ts>)
 - [src/__tests__/geneListFile.test.ts](<../../../src/__tests__/geneListFile.test.ts>)
@@ -232,6 +232,7 @@ Covered source files (276):
 - [src/__tests__/pipelineQc.test.ts](<../../../src/__tests__/pipelineQc.test.ts>)
 - [src/__tests__/popGroups.test.ts](<../../../src/__tests__/popGroups.test.ts>)
 - [src/__tests__/portalCards.test.tsx](<../../../src/__tests__/portalCards.test.tsx>)
+- [src/__tests__/portalHost.test.tsx](<../../../src/__tests__/portalHost.test.tsx>)
 - [src/__tests__/publicationArchive.test.ts](<../../../src/__tests__/publicationArchive.test.ts>)
 - [src/__tests__/pwaUpdate.test.tsx](<../../../src/__tests__/pwaUpdate.test.tsx>)
 - [src/__tests__/qcColumns.test.tsx](<../../../src/__tests__/qcColumns.test.tsx>)
@@ -315,6 +316,7 @@ Covered source files (276):
 - [src/__tests__/useCompareView.test.tsx](<../../../src/__tests__/useCompareView.test.tsx>)
 - [src/__tests__/useExplorer.test.tsx](<../../../src/__tests__/useExplorer.test.tsx>)
 - [src/__tests__/useLoad.test.tsx](<../../../src/__tests__/useLoad.test.tsx>)
+- [src/__tests__/uxMotionRegressions.test.tsx](<../../../src/__tests__/uxMotionRegressions.test.tsx>)
 - [src/__tests__/verificationAdvancement.test.ts](<../../../src/__tests__/verificationAdvancement.test.ts>)
 - [src/__tests__/verificationView.test.tsx](<../../../src/__tests__/verificationView.test.tsx>)
 - [src/__tests__/versionBadge.test.tsx](<../../../src/__tests__/versionBadge.test.tsx>)
@@ -356,7 +358,7 @@ Start here:
 - [src/circadian/jtkCycle.ts](<../../../src/circadian/jtkCycle.ts>)
 - [docs/runbooks/CIRCADIAN_VALIDATION.md](<../../runbooks/CIRCADIAN_VALIDATION.md>)
 
-Covered source files (19):
+Covered source files (20):
 - [src/circadian/ArmStatsStrip.tsx](<../../../src/circadian/ArmStatsStrip.tsx>)
 - [src/circadian/CircadianControls.tsx](<../../../src/circadian/CircadianControls.tsx>)
 - [src/circadian/CircadianNotes.tsx](<../../../src/circadian/CircadianNotes.tsx>)
@@ -365,6 +367,7 @@ Covered source files (19):
 - [src/circadian/PhaseMap.tsx](<../../../src/circadian/PhaseMap.tsx>)
 - [src/circadian/RhythmTrace.tsx](<../../../src/circadian/RhythmTrace.tsx>)
 - [src/circadian/circadianExport.ts](<../../../src/circadian/circadianExport.ts>)
+- [src/circadian/circadianSettings.ts](<../../../src/circadian/circadianSettings.ts>)
 - [src/circadian/circadianWorkbook.ts](<../../../src/circadian/circadianWorkbook.ts>)
 - [src/circadian/circadianWorkbook.worker.ts](<../../../src/circadian/circadianWorkbook.worker.ts>)
 - [src/circadian/distributions.ts](<../../../src/circadian/distributions.ts>)
@@ -389,7 +392,7 @@ Start here:
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [brand/README.md](<../../../brand/README.md>)
 
-Covered source files (39):
+Covered source files (46):
 - [src/common/AuthorValidation.tsx](<../../../src/common/AuthorValidation.tsx>)
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [src/common/CellSelectorPopup.tsx](<../../../src/common/CellSelectorPopup.tsx>)
@@ -417,14 +420,21 @@ Covered source files (39):
 - [src/common/Spinner.tsx](<../../../src/common/Spinner.tsx>)
 - [src/common/StudyMetadata.tsx](<../../../src/common/StudyMetadata.tsx>)
 - [src/common/ToolbarPopover.tsx](<../../../src/common/ToolbarPopover.tsx>)
+- [src/common/UndoNotice.tsx](<../../../src/common/UndoNotice.tsx>)
+- [src/common/anchoredPopover.css](<../../../src/common/anchoredPopover.css>)
+- [src/common/anchoredPopover.ts](<../../../src/common/anchoredPopover.ts>)
 - [src/common/brand.ts](<../../../src/common/brand.ts>)
 - [src/common/chartScaleStore.ts](<../../../src/common/chartScaleStore.ts>)
 - [src/common/headerControl.css](<../../../src/common/headerControl.css>)
 - [src/common/helpTip.css](<../../../src/common/helpTip.css>)
 - [src/common/lazyView.tsx](<../../../src/common/lazyView.tsx>)
+- [src/common/modal.css](<../../../src/common/modal.css>)
+- [src/common/motion.ts](<../../../src/common/motion.ts>)
+- [src/common/portalHost.ts](<../../../src/common/portalHost.ts>)
 - [src/common/prose.css](<../../../src/common/prose.css>)
 - [src/common/prose.tsx](<../../../src/common/prose.tsx>)
 - [src/common/siteChrome.css](<../../../src/common/siteChrome.css>)
+- [src/common/tabList.ts](<../../../src/common/tabList.ts>)
 - [src/common/toolIcons.tsx](<../../../src/common/toolIcons.tsx>)
 - [src/common/useCompactLayout.ts](<../../../src/common/useCompactLayout.ts>)
 - [src/common/useLoad.ts](<../../../src/common/useLoad.ts>)
@@ -656,7 +666,7 @@ Start here:
 - [src/gene-explorer/BarSEMChart.tsx](<../../../src/gene-explorer/BarSEMChart.tsx>)
 - [src/gene-explorer/BarSEMChartImpl.tsx](<../../../src/gene-explorer/BarSEMChartImpl.tsx>)
 
-Covered source files (11):
+Covered source files (12):
 - [src/gene-explorer/BarSEMChart.tsx](<../../../src/gene-explorer/BarSEMChart.tsx>)
 - [src/gene-explorer/BarSEMChartImpl.tsx](<../../../src/gene-explorer/BarSEMChartImpl.tsx>)
 - [src/gene-explorer/ContrastMatrix.tsx](<../../../src/gene-explorer/ContrastMatrix.tsx>)
@@ -665,6 +675,7 @@ Covered source files (11):
 - [src/gene-explorer/SummaryTable.tsx](<../../../src/gene-explorer/SummaryTable.tsx>)
 - [src/gene-explorer/VolcanoPlot.tsx](<../../../src/gene-explorer/VolcanoPlot.tsx>)
 - [src/gene-explorer/VolcanoTable.tsx](<../../../src/gene-explorer/VolcanoTable.tsx>)
+- [src/gene-explorer/chartEntrance.ts](<../../../src/gene-explorer/chartEntrance.ts>)
 - [src/gene-explorer/geneExport.ts](<../../../src/gene-explorer/geneExport.ts>)
 - [src/gene-explorer/volcanoColors.ts](<../../../src/gene-explorer/volcanoColors.ts>)
 - [src/gene-explorer/volcanoToolbar.css](<../../../src/gene-explorer/volcanoToolbar.css>)
@@ -767,10 +778,11 @@ Start here:
 - [src/qc/QCTab.tsx](<../../../src/qc/QCTab.tsx>)
 - [src/qc/qcTables.ts](<../../../src/qc/qcTables.ts>)
 
-Covered source files (3):
+Covered source files (4):
 - [src/qc/QCTab.tsx](<../../../src/qc/QCTab.tsx>)
 - [src/qc/fgseaSummary.ts](<../../../src/qc/fgseaSummary.ts>)
 - [src/qc/qcTables.ts](<../../../src/qc/qcTables.ts>)
+- [src/qc/qcViewStore.ts](<../../../src/qc/qcViewStore.ts>)
 
 ## search
 
@@ -831,8 +843,9 @@ Shared display constants.
 Start here:
 - [src/styles/constants.ts](<../../../src/styles/constants.ts>)
 
-Covered source files (2):
+Covered source files (3):
 - [src/styles/constants.ts](<../../../src/styles/constants.ts>)
+- [src/styles/motion.css](<../../../src/styles/motion.css>)
 - [src/styles/responsive.css](<../../../src/styles/responsive.css>)
 
 ## types
@@ -858,7 +871,7 @@ Start here:
 - [src/utils/sampleValues.ts](<../../../src/utils/sampleValues.ts>)
 - [src/utils/geneListFile.ts](<../../../src/utils/geneListFile.ts>)
 
-Covered source files (27):
+Covered source files (26):
 - [src/utils/analysisState.ts](<../../../src/utils/analysisState.ts>)
 - [src/utils/appLinks.ts](<../../../src/utils/appLinks.ts>)
 - [src/utils/axes.ts](<../../../src/utils/axes.ts>)
@@ -870,7 +883,6 @@ Covered source files (27):
 - [src/utils/exportProvenance.ts](<../../../src/utils/exportProvenance.ts>)
 - [src/utils/exportProvenanceFormat.ts](<../../../src/utils/exportProvenanceFormat.ts>)
 - [src/utils/fdr.ts](<../../../src/utils/fdr.ts>)
-- [src/utils/focusTrap.ts](<../../../src/utils/focusTrap.ts>)
 - [src/utils/format.ts](<../../../src/utils/format.ts>)
 - [src/utils/geneLinks.ts](<../../../src/utils/geneLinks.ts>)
 - [src/utils/geneListFile.ts](<../../../src/utils/geneListFile.ts>)

@@ -1,16 +1,12 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "9b4b77b0ebe8554cfbf381d0473844797f729aa9d860155cf331777bd023d755",
+  "fingerprint": "aa5a3d17ffe43d9da01ec0571cd25ed5b1cbb43ffb6cf8777de139f0f8dad011",
   "outcome": "updated",
-  "explanation": "Merges main (#100, #101) into the IME fix. From main: Merges main (#101). From main: searchSummaries.ts adds the Visium reference and a regional summary, and portalCards.tsx adds the full-row HYPOMAP Visium tile and its drill. From this branch: atlas.ts reads each HypoMap study card into named AtlasDataset fields (publication with an http(s)-only link, technology, cells or nuclei, sampled region, sex, age stage, condition, cells in HypoMap), blank as null; the gated By dataset view shows them on each checked dataset card, and the by-dataset CSV appends Publication and Technology. Co-detection still reads only the wire labels. From this branch: UnifiedSearchBox's keydown handler returns early while an IME is composing, so arrows move IME candidates instead of the option highlight and Escape cancels composition without closing the list; Enter still goes through native form submission.",
+  "explanation": "Search results do not claim no match for a one-character query; tab and Show all swaps fade; failed summaries offer Try again; UnifiedSearchBox explains an empty suggestion surface outside the listbox. HypoMap views take the shared labels and motion; their build flags are unchanged.",
   "references": [
-    "src/search/searchSummaries.ts",
-    "src/search/portalCards.tsx",
-    "src/search/hypomap/atlas.ts",
-    "src/search/hypomap/HypoMapPreview.tsx",
-    "src/search/hypomap/preview.css",
+    "src/search/SearchPage.tsx",
     "src/search/UnifiedSearchBox.tsx",
-    "src/utils/imeComposing.ts"
+    "src/search/searchSummaries.ts"
   ]
 }

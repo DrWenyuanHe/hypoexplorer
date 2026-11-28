@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-verification",
-  "fingerprint": "b29f7d8254554b5bba65cfa18634ac2c15327e6ea3a9c518040c8f2b1b63b60c",
+  "fingerprint": "8dd7c80562501e286b314ec5fe80f9006c117965961174f6b3e3c24ac085f00d",
   "outcome": "updated",
-  "explanation": "VerificationView renders through the shared ProsePage with an \"On this page\" list built from its seven section headings (ids verification-*), so its links, title and column match Methods & statistics; its tables size to their content with right-aligned mono figures. The explanatory text and the evidence it describes are unchanged.",
+  "explanation": "The author-review coverage table on the verification page gains a header row (Classification, Meaning, Datasets) so its columns explain themselves; evidence states and their rules are unchanged.",
   "references": [
-    "src/verification/VerificationView.tsx",
-    "src/common/prose.tsx"
+    "src/verification/VerificationView.tsx"
   ]
 }

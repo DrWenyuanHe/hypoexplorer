@@ -76,7 +76,9 @@ export function DownloadMenu({
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      // Escape inside the menu closes the menu only, not a dialog it sits in.
+      // Escape inside the menu closes the menu only, not a dialog it sits in:
+      // cancelled, so no close request reaches a native <dialog>.
+      e.preventDefault();
       e.stopPropagation();
       closeToTrigger();
     };

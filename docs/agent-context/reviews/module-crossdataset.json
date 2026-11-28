@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "579a38a891bebeb92ea15e5ab76bfb708a7c5b624ac6521b5f4b28d848a9efe8",
+  "fingerprint": "ea16979bc18cdce68f15d2ca7a44af54b27c71a7b5f3747d330d712a8765c634",
   "outcome": "updated",
-  "explanation": "The gene report's 'Search another gene' box and the pathway report's 'Search a pathway' box now ignore an Enter that confirms IME text, via isImeComposing, so a CJK input method no longer submits half-typed text.",
+  "explanation": "Gene and pathway reports: effect previews distinguish a press that pins from hover or focus; Show all rows fade in as one group; empty states offer the way back only when it would change something; failed queries retry the same request; Clear selection acts with Undo. EffectPreview keeps main's anchored popover placement.",
   "references": [
+    "src/crossdataset/EffectPreview.tsx",
     "src/crossdataset/GeneReport.tsx",
-    "src/crossdataset/PathwayReport.tsx",
-    "src/utils/imeComposing.ts"
+    "src/crossdataset/searchLanding.tsx"
   ]
 }

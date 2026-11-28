@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-nomenclature",
-  "fingerprint": "a5580816c33ba7db4df5697e94dd22012a5ad4b54db8aa06625af8585087cc71",
-  "outcome": "no-impact",
-  "explanation": "NomenclatureView builds its source TSV link from the shared SOURCE_REPO_URL constant; the resulting URL and the page behaviour are unchanged.",
+  "fingerprint": "257dfd21e3d16b82a00b8cd9186e8acc319c281dcf949c02d1fc51130804ab0f",
+  "outcome": "updated",
+  "explanation": "The nomenclature page offers a real Try again (a missing table is not memoized, so it re-requests); Clear filters acts with Undo; its disclosure chevron turns with the shared motion step.",
   "references": [
     "src/nomenclature/NomenclatureView.tsx",
-    "src/data/siteInfo.ts"
+    "src/nomenclature/nomenclature.css"
   ]
 }

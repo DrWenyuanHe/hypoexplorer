@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-statistics",
-  "fingerprint": "2174b2940541c42a5fb147816a72e4abdfd29b1274aaa218d928cb2f5226d0db",
+  "fingerprint": "91a430877bf7b6ada627f0d587332c1bf074af2248e0585534c9449d6b7fb965",
   "outcome": "updated",
-  "explanation": "ListingModeToggle gains a (?) HelpTip rendering SignificanceHelp: what each listing means, the shared q explanation, the nominal caveat for the given kind, and that counts always use FDR. Cutoffs still come from policy.ts.",
+  "explanation": "ListingModeToggle explanation now says q is labelled FDR or padj in some tables, so the term means the same everywhere; the significance policy, thresholds and the FDR / p < 0.05 listing are unchanged.",
   "references": [
     "src/statistics/ListingModeToggle.tsx",
-    "src/statistics/policy.ts",
-    "src/statistics/listingWords.ts"
+    "src/statistics/policy.ts"
   ]
 }

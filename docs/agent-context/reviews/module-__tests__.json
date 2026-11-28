@@ -1,17 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "f7c1b661fd511fbb168164c454429d356d59ec1957cf90dc508c4a18f9803742",
+  "fingerprint": "90bf3385bdad8aae3780e7a0307d085182108bbc53b888f4fed673fe58792b40",
   "outcome": "updated",
-  "explanation": "Merges main (#100, #101) into the IME fix. From main: Merges main (#101). From main: externalReference, regionalSummary, portalCards, deployGuards, sourceJson and expressionSurvey tests cover the Visium provider, its tile, transport allow-list and source_credit CSV column. From this branch: the HypoMap fixture writes every study-card column (blank as an empty string); the atlas client tests cover named study fields, a partial card whose non-http link and non-numeric cell count read as null, a blank card and the Publication and Technology CSV columns; the preview tests read a checked dataset's linked publication and facts, and a blank card shows no details. From this branch: imeComposing.test.ts pins isImeComposing on isComposing and the Safari keyCode 229 keydown; genePicker and unifiedSearchBox tests pin that a composing Enter adds no gene and composing arrows or Escape leave the hub list alone.",
+  "explanation": "Tests follow the UX and motion pass: new uxMotionRegressions.test.tsx and geneExplorerChartCap.test.tsx pin each review finding (stale pathway leading edges, the PNG chart cap, entrance opacity in exports, gene-search highlight and combobox roles, Undo hold, inert closing popups, Compare tab keyboard, QC scroll container). Label renames (Reset, log2FC, Download …, Populations), the Circadian flag (explorerPosition, smokeViewLinks) and the native dialog merge (cellSelector) are updated rather than weakened; setup.ts clears the library and tracker sessionStorage keys.",
   "references": [
-    "src/__tests__/externalReference.test.ts",
-    "src/__tests__/portalCards.test.tsx",
-    "src/__tests__/hypomapFixture.ts",
-    "src/__tests__/hypomapAtlasClient.test.ts",
-    "src/__tests__/hypomapPreview.test.tsx",
-    "src/__tests__/imeComposing.test.ts",
-    "src/__tests__/genePicker.test.tsx",
-    "src/__tests__/unifiedSearchBox.test.tsx"
+    "src/__tests__/uxMotionRegressions.test.tsx",
+    "src/__tests__/geneExplorerChartCap.test.tsx",
+    "src/__tests__/setup.ts",
+    "src/__tests__/explorerPosition.test.ts"
   ]
 }

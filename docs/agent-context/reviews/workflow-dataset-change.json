@@ -1,14 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "e77118fe194d1bd50eec210ef5a264c2123766cdb786f0d040cb5837e2f88c40",
-  "outcome": "updated",
-  "explanation": "The dataset-change route now names the HYPOMAP Visium reference atlas: scripts/build_visium_reference.mts builds public/expression/visium/ from the donor x region extract tracked in data/expression/visium/, --fetch re-extracts it from the pinned RDS with scripts/extract_visium_reference.R, and its groups are regions so summaries use regionalSummary rather than a donor spread. The shared writer header lists Visium. --fetch needs Seurat, SeuratObject and Matrix; the builder records the Seurat version in the extractor runtime, and the pinned tables reproduce byte for byte under R 4.6.0.",
+  "fingerprint": "cd5538d9a98c57d586d7c4e08004bbe912b0c4aa2dc4e4be56c3093ee3dba076",
+  "outcome": "no-impact",
+  "explanation": "Only the browser smoke and originHealth changed here: smoke selectors follow new labels and roles, the Circadian check confirms hosted builds leave the tab out, and originHealth gains a fresh probe. Registering, building or publishing a dataset follows the same procedure.",
   "references": [
     "docs/agent-context/workflows.md",
-    "scripts/build_visium_reference.mts",
-    "scripts/extract_visium_reference.R",
-    "scripts/lib/externalReference.mts",
-    "data/expression/visium/README.md"
+    "scripts/smoke/views.smoke.spec.ts",
+    "src/data/originHealth.ts"
   ]
 }

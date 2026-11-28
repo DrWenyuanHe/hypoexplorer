@@ -14,7 +14,7 @@ export function ChangelogTab({ onClose }: ChangelogTabProps) {
     if (!onClose) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
-      if (document.querySelector('[aria-modal="true"]')) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
       // A field's Escape (clearing a search) is the field's.
       if ((e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
       onClose();

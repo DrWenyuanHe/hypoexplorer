@@ -109,13 +109,25 @@ test('result tables and analysis sharing remain readable and keyboard accessible
   await expect(link).toHaveValue(/analysis=/);
   const analysis = new URLSearchParams(new URL(await link.inputValue()).hash.split('?')[1]);
   expect(JSON.parse(analysis.get('analysis') ?? '{}').genes).toContain('Pomc');
-  await page.keyboard.press('Tab');
-  await expect(close).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
+  // It opens on Copy link, its last control: the link is already on the
+  // clipboard, and copying again is the one action left.
   await expect(copy).toBeFocused();
+  // A native modal <dialog> makes the page behind it inert. Past either end of
+  // its controls the browser may hand focus to its own UI rather than wrap, so
+  // what is pinned is that focus never lands on the page under the dialog.
   await page.keyboard.press('Tab');
-  await expect(close).toBeFocused();
+  expect(
+    await dialog.evaluate((d) => {
+      const active = document.activeElement;
+      return !active || active === document.body || active === document.documentElement || d.contains(active);
+    }),
+  ).toBe(true);
+  await close.focus();
   await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(copy).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();
   expect(

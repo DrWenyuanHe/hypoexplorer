@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { portalHost } from './portalHost';
+import { SUPPORTS_ANCHOR, useAnchoredPopover } from './anchoredPopover';
 import type { AuthorValidationRecord } from '../data/authorValidation';
 import type { QualityAssessment } from '../data/qualityChecks';
 import { datasetQuality, QUALITY_BADGES, QUALITY_STATUS } from '../data/datasetQualityR460';
@@ -48,9 +50,11 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
     document.addEventListener('quality-popover-open', otherOpened);
     return () => document.removeEventListener('quality-popover-open', otherOpened);
   }, [id, close]);
+  useAnchoredPopover(open, trigger, panel);
   useLayoutEffect(() => {
     if (!open) return;
     const reposition = () => {
+      if (SUPPORTS_ANCHOR) return;
       const rect = trigger.current?.getBoundingClientRect();
       if (!rect) return;
       const width = Math.min(420, window.innerWidth - 24);
@@ -90,7 +94,8 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
       <span aria-hidden="true">{meta.symbol}</span>{icon ? null : <>{label} {meta.suffix}</>}
     </button>
     {open && createPortal(<section ref={panel} id={id} aria-label={`${label} checks`}
-      className="quality-popover motion-pop" style={{ ...position, fontFamily: FONT_SANS }}
+      className="quality-popover motion-pop hx-anchored hx-anchored--below-start" popover="manual"
+      style={SUPPORTS_ANCHOR ? { fontFamily: FONT_SANS } : { ...position, fontFamily: FONT_SANS }}
       onMouseEnter={show} onMouseLeave={scheduleClose}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation(); }}
@@ -99,7 +104,7 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
         <button type="button" aria-label={`Close ${label} checks`} onClick={() => { close(true); trigger.current?.focus(); }}>×</button></div>
       {description && <p className="quality-scope">{description}</p>}
       <QualityChecklist assessment={assessment} />
-    </section>, document.body)}
+    </section>, portalHost(trigger.current))}
   </>;
 }
 
