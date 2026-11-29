@@ -1,0 +1,16 @@
+{
+ "limitWords": 40,
+ "shingleWords": 12,
+ "files": [
+  {
+   "path": "data/author-validation/continued-sources/GSE214683/turbo-2026-11-16-wave2/workbook_inventory.json",
+   "longestCopiedRun": 413,
+   "kind": "table"
+  },
+  {
+   "path": "data/author-validation/continued-sources/GSE296488/turbo-2026-11-16-wave2/outputs/source_scan.json",
+   "longestCopiedRun": 48,
+   "kind": "identifier"
+  }
+ ]
+}

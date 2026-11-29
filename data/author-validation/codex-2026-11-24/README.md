@@ -92,10 +92,13 @@ their records here and their transcripts remain.
 
 ## Not yet done
 
-- **Evidence release.** The evidence folders
-  (`continued-sources/<ACCESSION>/codex-2026-11-24/`) are excluded from git and not yet in
-  a data release. The two new specs pin author files there, so they validate only where
-  those folders exist.
+- **Evidence release.** The two rebuilt evidence folders
+  (`continued-sources/<ACCESSION>/codex-2026-11-24/`) are excluded from git. Data release
+  `data-2026-11-27` carries their own records (`evidence-codex-2026-11-24`); the author
+  files the two new specs pin, and seven records holding author table rows or a
+  sample-sheet entry, are listed in its `sources.json` instead
+  ([release parts](../release-2026-11-27/README.md)). The specs therefore validate only
+  where those files are restored from their URLs or the retained cache.
 - **Generated records.** Regenerated on 2026-11-27 with the retained audit cache.
 - **Author sources.** The numbers above were reproduced by each refuter. After the run the
   registered values of the compared genes were spot-checked; the author files were not

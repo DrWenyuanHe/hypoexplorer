@@ -61,9 +61,12 @@ specs from these passes were reviewed on the R 4.6.0 outputs.
 ## Not yet done
 
 - **Evidence.** Each dataset's sources, hashes and scripts are in
-  `continued-sources/<ACCESSION>/turbo-2026-11-15-<agent>/`. That tree ships in the
-  data release, not in git, so those folders must enter the next data release
-  before a clean checkout can verify the cited hashes.
+  `continued-sources/<ACCESSION>/turbo-2026-11-15-<agent>/`, outside git. Data release
+  `data-2026-11-27` carries the passes' own records (`evidence-turbo-2026-11-15`);
+  third-party inputs, derived tables and 20 records holding author table rows are
+  listed in its `sources.json` instead
+  ([release parts](../release-2026-11-27/README.md)), so a clean checkout verifies the
+  shipped records but not the withheld ones.
 - **Generated records.** `compare_author_results.mts` cannot run in a checkout
   restored from the public release (GSE68177 and other originals are absent), so
   `direct-comparisons.generated.*`, `validation-records.generated.*`, the tracker

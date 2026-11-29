@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "tag": "data-2026-11-22",
+  "tag": "data-2026-11-27",
   "repository": "https://github.com/DrWenyuanHe/hypoexplorer-data",
-  "createdAt": "2026-11-23T01:49:26.996Z",
+  "createdAt": "2026-11-28T22:25:37.000Z",
   "files": {
     "name": "files.tsv",
-    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-22/files.tsv",
-    "sha256": "4cad27027fc6bae280ec53e2e2ed1eedf79eeb63c205f21490f55b6393c29ef2"
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-27/files.tsv",
+    "sha256": "776a86d98bc3cf1524ceb140e692992cc634ac8ec1fe6e8fbe6018c75579b37b"
   },
   "scrubbed": {
     "name": "scrubbed.json",
-    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-22/scrubbed.json",
-    "sha256": "d6be78cafc6763af9866d41966e4bf7fe2048258040db6313c418cc9cc8b99e7"
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-27/scrubbed.json",
+    "sha256": "f1e068b7583fc7a71baa853fa934f9a23187abf9d57e51c846f571bbee3eeaf1"
   },
   "parts": [
     {
@@ -79,6 +79,28 @@
       "unpackedBytes": 10179072,
       "bytes": 2608028,
       "sha256": "f1051752ee26b0cfc16db5c698b554a38ede570c278071227e4b47427c0533cb"
+    },
+    {
+      "name": "evidence-turbo-2026-11-15",
+      "file": "evidence-turbo-2026-11-15.tar.gz",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-27/evidence-turbo-2026-11-15.tar.gz",
+      "compression": "gzip",
+      "optional": false,
+      "files": 275,
+      "unpackedBytes": 753152,
+      "bytes": 168540,
+      "sha256": "6b7c90f2672fff3c3907834779ef16051933c1af43f5e6b0939b04b1cce62719"
+    },
+    {
+      "name": "evidence-codex-2026-11-24",
+      "file": "evidence-codex-2026-11-24.tar.gz",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-27/evidence-codex-2026-11-24.tar.gz",
+      "compression": "gzip",
+      "optional": false,
+      "files": 22,
+      "unpackedBytes": 141824,
+      "bytes": 39740,
+      "sha256": "593989929f928d532852ef274d769f74d3c2c85c0872d1e0299c5023081d79a6"
     }
   ]
 }

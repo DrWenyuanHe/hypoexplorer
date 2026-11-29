@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "9b83e89be18bada4db27a526ce1810019deeff7e5ebc8f926a0db03cda11b785",
+  "fingerprint": "de98bb9c2b0b75634e5160e71a2cacc7bfb38d964700f476e16a150b6cf60435",
   "outcome": "updated",
-  "explanation": "Verification evidence, QC rules and review procedures are unchanged: QCTab and VerificationView changes are view state and labels, the smoke edits follow labels and roles, and originHealth only adds a fresh probe. The verification runbook stays accurate. The Visium builder still reads back every value (now 18,085 x 143 = 2,586,155) and recomputes each CPM from its count and library size; the R 4.6.0 re-extraction reproduced the pinned tables. The new pooled value is tested against the summed ARC POMC counts. The section images are verified file by file on every build, and a --fetch --sections re-render from the RDS under R 4.6.0 reproduced every section file byte for byte.",
+  "explanation": "Merges main (#105-#110) into the data-2026-11-27 release. From main: Verification evidence, QC rules and review procedures are unchanged: QCTab and VerificationView changes are view state and labels, the smoke edits follow labels and roles, and originHealth only adds a fresh probe. The verification runbook stays accurate. The Visium builder still reads back every value (now 18,085 x 143 = 2,586,155) and recomputes each CPM from its count and library size; the R 4.6.0 re-extraction reproduced the pinned tables. The new pooled value is tested against the summed ARC POMC counts. The section images are verified file by file on every build, and a --fetch --sections re-render from the RDS under R 4.6.0 reproduced every section file byte for byte. From this branch: Verification evidence for the data-2026-11-27 release is in data/author-validation/release-2026-11-27/README.md: the copied-text and author-table-value checks (check_copied_text.py, source-tree and --part modes), the hand-reviewed author-tables.json withhold and kept lists, three read-only Codex reviews, the app's public-safety rules over the parts, and integrity (files.tsv membership and hashes, reproducible archives, fetch:data's tar reader). The turbo-2026-11-15 and codex-2026-11-24 READMEs say which evidence a clean checkout now restores and which records stay withheld.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/qc/QCTab.tsx",
@@ -11,6 +11,11 @@
     "scripts/build_visium_reference.mts",
     "data/expression/visium/README.md",
     "src/expression-survey/externalReference.ts",
-    "scripts/render_visium_sections.R"
+    "scripts/render_visium_sections.R",
+    "data/author-validation/release-2026-11-27/README.md",
+    "data/author-validation/release-2026-11-27/check_copied_text.py",
+    "data/author-validation/release-2026-11-27/author-tables.json",
+    "data/author-validation/turbo-2026-11-15/README.md",
+    "data/author-validation/codex-2026-11-24/README.md"
   ]
 }

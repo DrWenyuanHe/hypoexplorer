@@ -1,0 +1,62 @@
+{
+  "note": "Third-party files in the release's pass folders without a usable SOURCES.tsv URL: five that the 2026-11-27 reconstruction of the 2026-11-24 folders re-downloaded (fetch logs in the retained cache), and three turbo-pass supplements whose SOURCES.tsv row gives the URL in prose. build_release_parts.mts lists them in sources.json (urls, optional note) and never ships them.",
+  "files": [
+    {
+      "path": "data/author-validation/continued-sources/GSE128537/codex-2026-11-24/author-code.zip",
+      "url": "https://codeload.github.com/KeyingLu/Rhesus-macaque-brain/zip/b7506c7d7d69cec3d7d67a6f48d12199b2e5a2f4",
+      "reason": "study authors' GitHub repository archive"
+    },
+    {
+      "path": "data/author-validation/continued-sources/GSE128537/codex-2026-11-24/previous-gene-count.R",
+      "url": "https://raw.githubusercontent.com/KeyingLu/Rhesus-macaque-brain/2560c7940bbaa3fef32ac2c607daf44b68aaaa9b/R/Rhesus_gene_count.R",
+      "reason": "study authors' R script at an earlier commit"
+    },
+    {
+      "path": "data/author-validation/continued-sources/GSE128537/codex-2026-11-24/family.soft.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE128nnn/GSE128537/soft/GSE128537_family.soft.gz",
+      "reason": "GEO SOFT download"
+    },
+    {
+      "path": "data/author-validation/continued-sources/GSE128537/codex-2026-11-24/gene-count.txt.gz",
+      "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE128nnn/GSE128537/suppl/GSE128537_Rhesus_RNA_gene_count.txt.gz",
+      "reason": "GEO supplementary count table"
+    },
+    {
+      "path": "data/author-validation/continued-sources/GSE314970/codex-2026-11-24/sciadv.ady8401_tables_s1_to_s5.zip",
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC13082319.1/sciadv.ady8401_tables_s1_to_s5.zip",
+      "reason": "publisher supplementary tables (PMC open-access copy)"
+    },
+    {
+      "path": "data/author-validation/continued-sources/GSE135639/turbo-2026-11-15-partial2/download/mmc1.pdf",
+      "urls": ["https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7152705/supplementaryFiles", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7152705/"],
+      "note": "extracted member mmc1.pdf of the Europe PMC supplementary archive at the first URL (Multimedia component 1 on the article page); the SHA-256 is the member's",
+      "reason": "publisher supplement; its SOURCES.tsv row gives the URL in prose"
+    },
+    {
+      "path": "data/author-validation/continued-sources/GSE220533/turbo-2026-11-15-partial1/downloads/extracted/mmc2.xlsx",
+      "urls": ["https://pmc.ncbi.nlm.nih.gov/articles/instance/12244024/bin/mmc2.xlsx", "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12244024/supplementaryFiles"],
+      "note": "extracted from the Europe PMC supplementary archive at the second URL; the first is the PMC copy of the same file",
+      "reason": "publisher supplement; its SOURCES.tsv row gives the URL in prose"
+    },
+    {
+      "path": "data/author-validation/continued-sources/GSE220533/turbo-2026-11-15-partial1/downloads/extracted/mmc3.xlsx",
+      "urls": ["https://pmc.ncbi.nlm.nih.gov/articles/instance/12244024/bin/mmc3.xlsx", "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12244024/supplementaryFiles"],
+      "note": "extracted from the Europe PMC supplementary archive at the second URL; the first is the PMC copy of the same file",
+      "reason": "publisher supplement; its SOURCES.tsv row gives the URL in prose"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "data/author-validation/continued-sources/GSE314970/codex-2026-11-24/geo-counts-prefix.gz.part",
+      "note": "the SHA-256 covers bytes 0-131071 (the first 128 KiB) of the gzip at the URL"
+    },
+    {
+      "path": "data/author-validation/continued-sources/GSE314970/codex-2026-11-24/figshare-native.json",
+      "note": "response to POST {\"search_for\": \"GSE314970\", \"limit\": 20} (repository-routes.json)"
+    },
+    {
+      "path": "data/author-validation/continued-sources/GSE314970/codex-2026-11-24/figshare-title.json",
+      "note": "response to POST {\"search_for\": \"\\\"transcriptomic atlas of aging in mice and rats\\\"\", \"limit\": 20} (repository-routes.json)"
+    }
+  ]
+}
