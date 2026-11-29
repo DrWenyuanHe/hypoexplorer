@@ -160,3 +160,5 @@ patches/*.patch text eol=lf
 data/expression/visium/sections/*.tsv text eol=lf
 data/expression/visium/sections/**/*.webp binary
 scripts/render_visium_sections.R text eol=lf
+# The Visium map exporter, pinned by SHA-256 in visium-maps-release.json.
+scripts/export_visium_spots.R text eol=lf

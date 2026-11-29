@@ -6,12 +6,14 @@ import {
   pathExpression, payloadPath, planPhase, RATELIMIT_PHASE, REF_BURST, REF_METHODS, REF_PATHS,
   REF_SHUTOFF, validateRule, type EdgeRule, type RemoteRuleset,
 } from '../../scripts/lib/edgeRules.mjs';
-import { BUNDLE_EXTENSIONS, BUNDLE_TREES, HYPOMAP_FIXED_FILES, HYPOMAP_KEY_PREFIX, MAX_PATH_LENGTH } from '../data/dataOriginLayout';
+import { BUNDLE_EXTENSIONS, BUNDLE_TREES, HYPOMAP_FIXED_FILES, HYPOMAP_KEY_PREFIX, MAX_PATH_LENGTH, VISIUM_KEY_PREFIX } from '../data/dataOriginLayout';
+import { MAP_FIXED_FILES } from '../search/visiumMapFormat';
 
 // Which paths the rule admits is pinned once, on its JavaScript twin
 // (originObject().wafAllowed, dataOriginLayout.test.ts); these tests pin how
 // the rule is rendered.
 const HYPOMAP_PATH_PREFIX = `/${HYPOMAP_KEY_PREFIX}`;
+const VISIUM_PATH_PREFIX = `/${VISIUM_KEY_PREFIX}`;
 
 const rules = buildEdgeRules();
 const live = (rule: EdgeRule, extra: Record<string, unknown> = {}) => ({
@@ -71,6 +73,7 @@ describe('expressions', () => {
     expect(pathExpression()).toMatch(/^\(http\.host eq "data\.hypoexplorer\.com" and \(/);
     expect(burstExpression()).toContain('starts_with(http.request.uri.path, "/qc/")');
     expect(burstExpression()).toContain(`starts_with(http.request.uri.path, "${HYPOMAP_PATH_PREFIX}")`);
+    expect(burstExpression()).toContain(`starts_with(http.request.uri.path, "${VISIUM_PATH_PREFIX}")`);
   });
 
   it('render the bundle branch from the layout trees, extensions and length limit', () => {
@@ -85,6 +88,13 @@ describe('expressions', () => {
     for (const file of HYPOMAP_FIXED_FILES) expect(expression).toContain(`"${HYPOMAP_PATH_PREFIX}${file}"`);
     expect(expression).toContain(`starts_with(http.request.uri.path, "${HYPOMAP_PATH_PREFIX}genes-")`);
     expect(expression).toContain(`len(http.request.uri.path) eq ${`${HYPOMAP_PATH_PREFIX}genes-0000.json.gz`.length}`);
+  });
+
+  it('render the Visium maps branch with exact fixed paths and the shard path length', () => {
+    const expression = pathExpression();
+    for (const file of MAP_FIXED_FILES) expect(expression).toContain(`"${VISIUM_PATH_PREFIX}${file}"`);
+    expect(expression).toContain(`starts_with(http.request.uri.path, "${VISIUM_PATH_PREFIX}genes-")`);
+    expect(expression).toContain(`len(http.request.uri.path) eq ${`${VISIUM_PATH_PREFIX}genes-0000.bin.gz`.length}`);
   });
 });
 

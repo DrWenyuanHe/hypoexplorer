@@ -11,10 +11,16 @@
 //
 // What this module does NOT own: the query index's file names inside a
 // generation (queryWire.ts), the expression index's (expressionIndexFormat.ts),
-// the HypoMap release's integrity checks (scripts/lib/hypomapAtlas.mts), and the
+// the HypoMap release's integrity checks (scripts/lib/hypomapAtlas.mts), the
+// Visium maps' file format (src/search/visiumMapFormat.ts) and checks
+// (scripts/lib/visiumMaps.mts), and the
 // Cloudflare expression syntax the path rule is rendered in (edgeRules.mts).
 import release from '../../hypomap-release.json';
+import visiumRelease from '../../visium-maps-release.json';
 import { EXPRESSION_INDEX_POINTER_GLOBAL, expressionIndexGlobal } from '../expression-survey/expressionIndexFormat';
+import {
+  MAP_FIXED_FILES, SHARD_DIGITS as VISIUM_SHARD_DIGITS, SHARD_PREFIX as VISIUM_SHARD_PREFIX, SHARD_SUFFIX as VISIUM_SHARD_SUFFIX,
+} from '../search/visiumMapFormat';
 import { MANIFEST_FILE, MANIFEST_GLOBAL } from './queryWire';
 
 // ── Trees ──────────────────────────────────────────────────────────────────
@@ -29,7 +35,7 @@ import { MANIFEST_FILE, MANIFEST_GLOBAL } from './queryWire';
 export const BUNDLE_TREES = ['datasets', 'query', 'qc'] as const;
 /** The extensions the edge admits under a bundle tree, and so the only ones the uploader publishes there. */
 export const BUNDLE_EXTENSIONS = ['.js', '.pdf'] as const;
-const ORIGIN_TREES = [...BUNDLE_TREES, 'hypomap'] as const;
+const ORIGIN_TREES = [...BUNDLE_TREES, 'hypomap', 'visium'] as const;
 export type OriginTree = (typeof ORIGIN_TREES)[number];
 
 /** Longest request path the edge admits, in UTF-8 bytes. */
@@ -42,7 +48,8 @@ export const MAX_PATH_LENGTH = 256;
 
 // A tag is interpolated into object keys and a firewall expression; refuse
 // anything but a plain release name rather than escape it.
-if (!/^[a-z0-9][a-z0-9.-]{0,63}$/.test(release.tag)) throw new Error(`hypomap-release.json has an invalid tag: ${release.tag}`);
+const TAG = /^[a-z0-9][a-z0-9.-]{0,63}$/;
+if (!TAG.test(release.tag)) throw new Error(`hypomap-release.json has an invalid tag: ${release.tag}`);
 
 export const HYPOMAP_TAG: string = release.tag;
 /** Key prefix of the pinned atlas (no leading slash). Its request path is `/${HYPOMAP_KEY_PREFIX}`. */
@@ -55,17 +62,44 @@ export const HYPOMAP_SHARD_SUFFIX = '.json.gz';
 const byteLength = (value: string): number => new TextEncoder().encode(value).length;
 
 /**
- * The atlas branch of the edge path rule, as request paths: the fixed files by
- * exact path, and a shard as start + suffix + exact byte length. Free-plan
- * rules have no regex, so the edge cannot require the four characters to be
- * digits; hypomapAtlas.mts applies that stricter check before upload.
+ * A pinned release's branch of the edge path rule, as request paths: the fixed
+ * files by exact path, and a shard as start + suffix + exact byte length.
+ * Free-plan rules have no regex, so the edge cannot require the shard number's
+ * characters to be digits; the release checks (hypomapAtlas.mts,
+ * visiumMaps.mts) apply that stricter check before upload.
  */
-export const HYPOMAP_PATH_RULE = {
-  exactPaths: HYPOMAP_FIXED_FILES.map((file) => `/${HYPOMAP_KEY_PREFIX}${file}`),
-  shardStart: `/${HYPOMAP_KEY_PREFIX}${HYPOMAP_SHARD_PREFIX}`,
-  shardSuffix: HYPOMAP_SHARD_SUFFIX,
-  shardPathLength: byteLength(`/${HYPOMAP_KEY_PREFIX}${HYPOMAP_SHARD_PREFIX}`) + HYPOMAP_SHARD_DIGITS + byteLength(HYPOMAP_SHARD_SUFFIX),
-} as const;
+export interface ReleasePathRule {
+  exactPaths: readonly string[];
+  shardStart: string;
+  shardSuffix: string;
+  shardPathLength: number;
+}
+
+function releasePathRule(prefix: string, fixed: readonly string[], shardPrefix: string, digits: number, suffix: string): ReleasePathRule {
+  return {
+    exactPaths: fixed.map((file) => `/${prefix}${file}`),
+    shardStart: `/${prefix}${shardPrefix}`,
+    shardSuffix: suffix,
+    shardPathLength: byteLength(`/${prefix}${shardPrefix}`) + digits + byteLength(suffix),
+  };
+}
+
+export const HYPOMAP_PATH_RULE: ReleasePathRule = releasePathRule(HYPOMAP_KEY_PREFIX, HYPOMAP_FIXED_FILES, HYPOMAP_SHARD_PREFIX, HYPOMAP_SHARD_DIGITS, HYPOMAP_SHARD_SUFFIX);
+
+// ── Visium section maps ────────────────────────────────────────────────────
+// The pinned release (visium-maps-release.json) under `visium/<tag>/`: three
+// fixed files and gene shards `genes-NNNN.bin.gz` (src/search/visiumMapFormat.ts).
+// Only the pinned tag is on the edge's allow-list; a new tag changes the path rule.
+
+if (!TAG.test(visiumRelease.tag)) throw new Error(`visium-maps-release.json has an invalid tag: ${visiumRelease.tag}`);
+
+export const VISIUM_TAG: string = visiumRelease.tag;
+/** Key prefix of the pinned Visium maps (no leading slash). */
+export const VISIUM_KEY_PREFIX = `visium/${VISIUM_TAG}/`;
+export const VISIUM_PATH_RULE: ReleasePathRule = releasePathRule(VISIUM_KEY_PREFIX, MAP_FIXED_FILES, VISIUM_SHARD_PREFIX, VISIUM_SHARD_DIGITS, VISIUM_SHARD_SUFFIX);
+
+/** The pinned releases the edge admits besides the bundle trees. */
+export const RELEASE_PATH_RULES: readonly ReleasePathRule[] = [HYPOMAP_PATH_RULE, VISIUM_PATH_RULE];
 
 // ── Pointers ───────────────────────────────────────────────────────────────
 // The only mutable objects on the origin. Each is a classic script assigning
@@ -215,22 +249,25 @@ export interface OriginObject {
 }
 
 // Exactly the types the edge admits: .js and .pdf under the bundle trees,
-// .json and .json.gz in the atlas. A gzip atlas file is stored as-is with no
-// Content-Encoding, so neither the edge nor the browser decodes it before the
-// app checks its SHA-256.
+// .json and .json.gz in the atlas, .json, .bin and .bin.gz in the Visium maps.
+// A gzip release file is stored as-is with no Content-Encoding, so neither the
+// edge nor the browser decodes it before the app checks its SHA-256.
 const CONTENT_TYPES: Readonly<Record<string, { contentType: string; compressible: boolean }>> = {
   '.js': { contentType: 'application/javascript; charset=utf-8', compressible: true },
   '.json': { contentType: 'application/json; charset=utf-8', compressible: true },
   '.pdf': { contentType: 'application/pdf', compressible: false },
   '.gz': { contentType: 'application/gzip', compressible: false },
+  '.bin': { contentType: 'application/octet-stream', compressible: false },
 };
+
+const releaseAdmits = (rule: ReleasePathRule, path: string): boolean => rule.exactPaths.includes(path)
+  || (path.startsWith(rule.shardStart) && path.endsWith(rule.shardSuffix) && byteLength(path) === rule.shardPathLength);
 
 /** The JavaScript twin of the edge path rule (edgeRules.mts renders the same lists). */
 function admitted(path: string): boolean {
   const bundle = BUNDLE_TREES.some((tree) => path.startsWith(`/${tree}/`)) && BUNDLE_EXTENSIONS.some((ext) => path.endsWith(ext));
-  const atlas = HYPOMAP_PATH_RULE.exactPaths.includes(path) || (path.startsWith(HYPOMAP_PATH_RULE.shardStart)
-    && path.endsWith(HYPOMAP_PATH_RULE.shardSuffix) && byteLength(path) === HYPOMAP_PATH_RULE.shardPathLength);
-  return (bundle || atlas) && !path.includes('..') && !path.includes('//') && byteLength(path) <= MAX_PATH_LENGTH;
+  const release = RELEASE_PATH_RULES.some((rule) => releaseAdmits(rule, path));
+  return (bundle || release) && !path.includes('..') && !path.includes('//') && byteLength(path) <= MAX_PATH_LENGTH;
 }
 
 function purgePrefix(key: string): string {

@@ -1,18 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "1135abfb65066fcb9a71800bfd108321edafbfc1fd489c1b8eb405d6e13e142d",
+  "fingerprint": "a0dec7ad9b32a1c01519b40885cf2595f860dfa766c4bda4d6878c3acc845025",
   "outcome": "updated",
-  "explanation": "Merges main (#105, #107, #110) into the toolbar popovers. From main: workflows.md#ui-change states the interaction and motion rules (Undo over confirm, Try again, Download/Preparing labels, hidden or explained dead controls, tokens and primitives in index.html and motion.css, usePresence for menus, Modal exit) and the VITE_CIRCADIAN_TAB gate. The touched views across modules follow them. The gene-page Visium tile ranks regional clusters by their pooled value, with a dot per donor and no sparse mark, and leaves Unassigned unranked; the survey column for the source reads \"pooled value\". Checked in the browser at desktop and 390 px with no horizontal overflow and no console errors. The Visium tile gains a section-image button for the 12 curated genes, opening a modal of nine regions-and-gene pairs (three per row, one at phone width) with labels, a colour bar, a cluster legend and credit. Checked in the browser at desktop and 390 px with no overflow and no console errors. From this branch: A toolbar menu (a button opening a transient menu or small popover under it) now goes through useMenuPopover in src/common/anchoredPopover.ts rather than its own outside-press and Escape listeners. The runbook states the rule next to useAnchoredPopover: popover=auto where both APIs exist, an in-place dropdown otherwise, and Escape cancelled by the hook so a dialog or page handler never also takes it. The runbook adds that a menu passes usePresence's mounted as the hook's shown, so the popover stays in the top layer while its exit plays.",
+  "explanation": "With VITE_VISIUM_MAPS on, the Visium tile's \"<GENE> on all 9 sections\" button appears for every measured gene and opens the same modal with the gene drawn on canvases (2x pixel density) beside the precomputed regions maps; loading, missing and failed states are shown, with Try again. Checked in the browser against a local release; the flag is off by default.",
   "references": [
-    "DESIGN.md",
-    "docs/agent-context/workflows.md",
-    "src/common/ToolbarPopover.tsx",
-    "src/common/anchoredPopover.ts",
-    "src/expression-survey/GeneSurvey.tsx",
     "src/search/VisiumSections.tsx",
-    "src/search/portalCards.tsx",
-    "src/search/search.css",
-    "src/styles/motion.css"
+    "src/search/search.css"
   ]
 }

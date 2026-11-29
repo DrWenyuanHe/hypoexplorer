@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "6853e263ff2d151283f120d07b07f29d67d121d1c74602a84a19eb8fece3b6cc",
+  "fingerprint": "7f256d3f58666a19ed1a11e876135a793d05bac459c5ccb9f50ce5b354f5f201",
   "outcome": "updated",
-  "explanation": "diagnoseDataOrigin accepts { fresh } so a visitor's own \"check again\" re-probes the data origin instead of returning the 30-second burst memo; an in-flight probe is still shared. No bundle, registry or statistics change.",
+  "explanation": "dataOriginLayout.ts adds the pinned Visium section maps as an origin tree: visium/<tag>/ from visium-maps-release.json, three fixed files and genes-NNNN.bin.gz shards. The HypoMap atlas and the maps share one release path-rule shape (RELEASE_PATH_RULES), which originObject().wafAllowed and edgeRules.mts render; .bin is stored as application/octet-stream, uncompressed. No bundle, registry or statistics change.",
   "references": [
-    "src/data/originHealth.ts"
+    "src/data/dataOriginLayout.ts",
+    "visium-maps-release.json"
   ]
 }

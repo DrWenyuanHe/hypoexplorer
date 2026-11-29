@@ -286,3 +286,52 @@ To publish an atlas tag, in order:
 6. Only then decide whether a hosted build turns on `VITE_HYPOMAP_EXPRESSION`.
 
 A new tag repeats steps 1, 2, 4 and 5, because the path rule names the tag.
+
+## Visium section maps
+
+The interactive HYPOMAP Visium maps are build-flagged and off:
+`VITE_VISIUM_MAPS`. When on (and `visium-maps-release.json` pins a manifest), the
+gene page's Visium tile offers "<GENE> on all 9 sections" for every measured gene,
+not only the 12 with precomputed images, and draws the gene on a canvas from its
+per-spot counts ([visiumMaps.ts](../../src/search/visiumMaps.ts),
+[format](../../src/search/visiumMapFormat.ts)). The release sits under
+`${VITE_BUNDLE_BASE_URL}/visium/<tag>/`: `manifest.json`, `geometry.bin.gz`
+(285 KB), `shard-hashes.bin` (256 KB) and 7,296 gene shards `genes-NNNN.bin.gz`;
+7,299 files, 237.8 MB in all. A first view reads the manifest, geometry and hash
+table once, then one shard per gene. The app checks the manifest against
+`manifestSha256`, the hash table and the decompressed geometry against the
+manifest, and each decompressed shard against the table, before decoding. The
+hashes cover decompressed bytes, so a host that adds `Content-Encoding: gzip` (as
+the Vite dev server does for `.gz` files) still verifies.
+
+`pnpm run build:visium-maps --from <rds>` builds it from the pinned RDS into the
+ignored `public/visium/<tag>/` ([data runbook](../../data/expression/visium/README.md#interactive-maps));
+nothing in CI builds or reads it. Off-origin builds remove `dist/visium/`, so a
+deploy from a checkout that holds the maps does not ship them as assets. A full
+`upload:bundles` publishes the release when that directory exists; `--visium-only`
+publishes only it and skips the dataset, query and QC trees and their checks.
+Before any remote request the uploader checks the directory with
+[visiumMaps.mts](../../scripts/lib/visiumMaps.mts): the manifest against the pin,
+the fixed files against the manifest, every decompressed shard against the hash table, and no
+extra or missing file. The `.bin.gz` and `.bin` files are stored as-is
+(`application/gzip`, `application/octet-stream`, no `Content-Encoding`), like the
+atlas's `.json.gz`. The edge path rule admits the pinned tag's three fixed files
+and `genes-` + four characters + `.bin.gz`; the burst rule counts the prefix; the
+spend guard and the shutoff rule cover it without a change.
+
+The maps are read with `fetch()`, so they need the same bucket CORS policy as the
+atlas (above). To publish a maps tag, in order:
+
+1. `pnpm run build:visium-maps --from <rds>` (it refuses any difference from the
+   pinned content and stored bytes).
+2. `pnpm run edge:apply`. The dry run should show updates to
+   `hypoexplorer_data_paths` and `hypoexplorer_data_burst` only. Then
+   `pnpm run edge:apply --apply` and `pnpm run verify:edge`.
+3. The CORS policy above, if the bucket does not have it yet.
+4. `pnpm run upload:bundles --visium-only --remote-dry-run --env-file .env.local`,
+   then the same command without `--remote-dry-run` for the authorized upload. It
+   purges `visium/<tag>/`.
+5. `pnpm run verify:edge --visium`, once for each app origin.
+6. Only then decide whether a hosted build turns on `VITE_VISIUM_MAPS`.
+
+A new tag repeats steps 1, 2, 4 and 5, because the path rule names the tag.

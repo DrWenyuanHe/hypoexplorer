@@ -34,9 +34,9 @@ and says nothing about whether the cache rule works. Verified on 2026-11-23:
 | --- | --- | --- |
 | `hypoexplorer_data_cache` | cache rule, [payload](../../cloudflare/http_request_cache_settings/hypoexplorer_data_cache.json) | Every response on the data host is eligible for cache. The cache key ignores the query string, so `?v=` values cannot force misses. Edge and browser TTLs follow the origin's `Cache-Control`. |
 | `hypoexplorer_data_methods` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_methods.json) | Blocks every method except GET and HEAD on the data host. |
-| `hypoexplorer_data_paths` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json) | Allows `/datasets/`, `/query/` and `/qc/` paths ending in `.js` or `.pdf`, and the pinned HypoMap atlas files under `/hypomap/<tag>/`. Blocks every other path, paths containing `..` or `//`, and paths longer than 256 bytes. |
+| `hypoexplorer_data_paths` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json) | Allows `/datasets/`, `/query/` and `/qc/` paths ending in `.js` or `.pdf`, the pinned HypoMap atlas files under `/hypomap/<tag>/` and the pinned Visium section map files under `/visium/<tag>/`. Blocks every other path, paths containing `..` or `//`, and paths longer than 256 bytes. |
 | `hypoexplorer_data_shutoff` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_shutoff.json) | Blocks every request to the data host. Created **disabled**. Only the spend guard toggles it. |
-| `hypoexplorer_data_burst` | rate limiting rule, [payload](../../cloudflare/http_ratelimit/hypoexplorer_data_burst.json) | Counts `/datasets/`, `/query/`, `/qc/` and `/hypomap/<tag>/` requests. More than 400 in 10 seconds from one IP at one Cloudflare location blocks that IP for 10 seconds. |
+| `hypoexplorer_data_burst` | rate limiting rule, [payload](../../cloudflare/http_ratelimit/hypoexplorer_data_burst.json) | Counts `/datasets/`, `/query/`, `/qc/`, `/hypomap/<tag>/` and `/visium/<tag>/` requests. More than 400 in 10 seconds from one IP at one Cloudflare location blocks that IP for 10 seconds. |
 | Upload purge | [uploader](../../scripts/deploy/upload_bundles_r2.mts) | After a real upload, purges the changed keys from the edge cache. |
 | Spend guard | [Worker](../../workers/spend-guard/src/index.ts) | Every 10 minutes, enables the shutoff rule when month-to-date Class B operations on the bucket reach 8,000,000, and disables it again when they are below that (on the first run of each UTC month). |
 
@@ -61,6 +61,15 @@ the whole path rule (`originObject(key).wafAllowed`), are in the
 only keys it admits. Because the tag is part of
 the rule, a new atlas tag needs `pnpm run edge:apply --apply` before an app that
 reads that tag is deployed.
+
+The Visium section maps branch works the same way for the tag pinned in
+[visium-maps-release.json](../../visium-maps-release.json): `manifest.json`,
+`geometry.bin.gz` and `shard-hashes.bin` by exact path, and gene shards as
+`genes-` followed by exactly four characters and `.bin.gz`. The uploader also
+requires digits below 8192 ([visiumMaps.mts](../../scripts/lib/visiumMaps.mts)).
+A new maps tag likewise needs `pnpm run edge:apply --apply` first; the
+[delivery runbook](../agent-context/delivery.md#visium-section-maps) gives the
+order.
 
 ### Freshness: pointers and the purge
 
@@ -128,7 +137,9 @@ a bucket CORS policy for the app origins, whatever `VITE_BUNDLE_CORS` says.
 R2 CORS policies apply to the whole bucket, not to one prefix. The
 [delivery runbook](../agent-context/delivery.md#hypomap-atlas) gives the policy, the
 checks and the fallback. The method rule blocks `OPTIONS`, so atlas reads must stay
-simple GET requests with no custom headers, which need no preflight.
+simple GET requests with no custom headers, which need no preflight. The Visium
+section maps ([visiumMaps.ts](../../src/search/visiumMaps.ts), `VITE_VISIUM_MAPS`)
+are read the same way and need the same policy.
 
 ### Free plan constraints that shaped the design
 
