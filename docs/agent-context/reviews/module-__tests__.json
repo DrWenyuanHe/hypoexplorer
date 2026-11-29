@@ -1,20 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "256e98e4b955fea8d1e4f5117a7af86778fd280b390600d9cf77e2ad0f58b3fd",
+  "fingerprint": "8c51fa3f1afd0a2513d06729e59d08c8ca870ed8059d2869d9f3b8df4a18e0a3",
   "outcome": "updated",
-  "explanation": "Merges main (#105, #107, #110) into the toolbar popovers. From main: Tests follow the UX and motion pass: new uxMotionRegressions.test.tsx and geneExplorerChartCap.test.tsx pin each review finding (stale pathway leading edges, the PNG chart cap, entrance opacity in exports, gene-search highlight and combobox roles, Undo hold, inert closing popups, Compare tab keyboard, QC scroll container). Label renames (Reset, log2FC, Download …, Populations), the Circadian flag (explorerPosition, smokeViewLinks) and the native dialog merge (cellSelector) are updated rather than weakened; setup.ts clears the library and tracker sessionStorage keys. Visium tests follow the HYPOMAP conventions. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods). externalReference.test.ts checks 143 samples, the authors' region names (LH/RCN as lateral hypothalamus / retrochiasmatic nucleus, Ventricular hypothalamus), no compartment or sparse fields, pool weights equal to each sample's library size, and ARC's pooled POMC (134,074 counts over 110,969,984). regionalSummary.test.ts ranks by the pooled value, keeps a donor in two regions and flags Unassigned. portalCards.test.tsx expects ARC, VMH, LTN, Vascular and ME with Unassigned left unranked. externalReference.test.ts checks the shipped section index (12 genes plus the regions maps, Section 1-9, 86,041 spots in all, 23 cluster colours, label sections, each image's bytes and SHA-256) and that a file name outside the sections root is refused; portalCards.test.tsx opens POMC's nine regions-and-gene pairs in the modal with labels and the 23-cluster legend, and checks the note for a non-curated gene; sourceJson.test.ts allows sections/index.json for Visium only and refuses image paths. From this branch: anchoredPopover.test.tsx now also covers useMenuPopover through ToolbarPopover: with the Popover API and CSS.supports stubbed, the menu opens as popover=auto with a below-start anchored class and no inline shift; a browser close (beforetoggle and toggle) closes it and returns focus to the trigger only when focus was inside; Escape is cancelled before a handler on the surrounding element; and the trigger press that light-dismissed it does not reopen it. Without support the menu stays an in-place dropdown closed by an outside press or a cancelled Escape. After the merge the anchored-menu tests run with usePresence in place; jsdom renders no motion, so menus still unmount at once there.",
+  "explanation": "visiumMaps.test.ts round-trips the map format (geometry, multi-byte varint genes, shards sorted by symbol), refuses inconsistent data, loads a gene from an in-memory release with every SHA-256 checked, accepts files a host already decompressed, refuses another manifest and an altered shard, and checks the uploader-side directory check (extra, missing and altered shards). portalCards.test.tsx draws a non-curated gene on nine canvases with VITE_VISIUM_MAPS on; dataOriginLayout and edgeRules tests cover the visium/<tag>/ branch of the layout and the path and burst rules. The drawn-map case waits for the canvas fills, which an effect draws after the text renders.",
   "references": [
-    "src/__tests__/anchoredPopover.test.tsx",
-    "src/__tests__/explorerPosition.test.ts",
-    "src/__tests__/externalReference.test.ts",
-    "src/__tests__/geneExplorerChartCap.test.tsx",
+    "src/__tests__/visiumMaps.test.ts",
     "src/__tests__/portalCards.test.tsx",
-    "src/__tests__/regionalSummary.test.ts",
-    "src/__tests__/setup.ts",
-    "src/__tests__/sourceJson.test.ts",
-    "src/__tests__/uxMotionRegressions.test.tsx",
-    "src/common/ToolbarPopover.tsx",
-    "src/common/anchoredPopover.ts"
+    "src/__tests__/dataOriginLayout.test.ts",
+    "src/__tests__/edgeRules.test.ts"
   ]
 }

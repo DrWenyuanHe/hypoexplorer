@@ -152,6 +152,9 @@ geo_replication/**/*_CPM_raw.tsv.gz
 data/raw/results/*/de/rawcpm.csv
 
 /public/hypomap/
+# Interactive HYPOMAP Visium maps (about 240 MB), built by scripts/build_visium_maps.mts
+# and published to the data origin; pinned by visium-maps-release.json.
+/public/visium/
 
 # HypoMap atlas build inputs and outputs (data/hypomap/README.md). The CELLxGENE H5AD
 # (3.8 GB) and the MGI reports are pinned by SHA-256 in data/hypomap/provenance.json;

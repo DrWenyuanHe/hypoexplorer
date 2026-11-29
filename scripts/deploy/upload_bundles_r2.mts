@@ -26,6 +26,7 @@
 //   pnpm run upload:bundles --no-purge           # skip the post-upload edge purge (see below)
 //   pnpm run upload:bundles --allow-reduced-bundles  # publish bundles that look like the public release
 //   pnpm run upload:bundles --hypomap-only       # the pinned HypoMap atlas alone
+//   pnpm run upload:bundles --visium-only        # the pinned Visium section maps alone
 // (pnpm passes a literal `--` through to the script, so do not add one.)
 //
 // HypoMap atlas: when public/hypomap/<tag>/ is installed (pnpm run fetch:hypomap,
@@ -38,6 +39,12 @@
 // files are stored as-is with Content-Type application/gzip and no
 // Content-Encoding: the app verifies their checksums on the gzip bytes and
 // decompresses them itself. manifest.json follows the usual brotli rule below.
+//
+// Visium section maps: the same, for public/visium/<tag>/ (built by
+// scripts/build_visium_maps.mts, tag and manifest pinned in visium-maps-release.json,
+// checked by scripts/lib/visiumMaps.mts: every shard against the hash table). A
+// full upload includes them when installed; --visium-only publishes them alone.
+// Their .bin.gz and .bin files are stored as-is, like the atlas's .json.gz.
 //
 // Reduced bundles: the public data release (fetch:data, data:offline) empties
 // every KEGG collection and the macaque per-animal CPM. Publishing it would
@@ -88,7 +95,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseEnv } from 'node:util';
 import {
-  BUNDLE_TREES, generationPrefixes, HYPOMAP_KEY_PREFIX, inGeneration, isPointerKey, POINTER_NAMES, POINTERS, uploadDecision,
+  BUNDLE_TREES, generationPrefixes, HYPOMAP_KEY_PREFIX, inGeneration, isPointerKey, POINTER_NAMES, POINTERS, uploadDecision, VISIUM_KEY_PREFIX,
 } from '../../src/data/dataOriginLayout';
 import { acquireR2LocalLock, prepareR2Object, synchronizeR2Objects, type R2PreparedObject } from '../lib/r2Incremental.mjs';
 import { createR2InventoryReader } from '../lib/r2RemoteInventory.mjs';
@@ -96,6 +103,7 @@ import { createCloudflareClient, resolveEdgeCredentials } from '../lib/cloudflar
 import { manualPurgeInstructions, purgeEdgeCache, purgeRequestForKeys } from '../lib/edgePurge.mjs';
 import { reducedBundleFindings } from '../lib/publicDataRelease.mjs';
 import { installedHypomapAtlas } from '../lib/hypomapAtlas.mjs';
+import { installedVisiumMaps } from '../lib/visiumMaps.mjs';
 import { diskOrigin, generationOf, readQueryGeneration } from '../lib/queryGeneration.mjs';
 import { BundleReadError, listDiskCorpus, readOptionalJsonp } from '../lib/bundleReader.mjs';
 import { MANIFEST_FILE, MANIFEST_GLOBAL } from '../../src/data/queryWire';
@@ -155,6 +163,9 @@ const noPurge = argv.includes('--no-purge');
 const expressionOnly = argv.includes('--expression-only');
 const allowReduced = argv.includes('--allow-reduced-bundles');
 const hypomapOnly = argv.includes('--hypomap-only');
+const visiumOnly = argv.includes('--visium-only');
+// Publishes one pinned release and none of the dataset, query and QC trees.
+const releaseOnly = hypomapOnly || visiumOnly;
 const envFileIndex = argv.indexOf('--env-file');
 const envFile = envFileIndex >= 0 ? argv[envFileIndex + 1] : undefined;
 if (envFileIndex >= 0 && (!envFile || envFile.startsWith('--'))) throw new Error('--env-file requires a filename.');
@@ -179,6 +190,7 @@ if (onlyIdx >= 0) {
 }
 if (only && expressionOnly) throw new Error('--only and --expression-only cannot be combined.');
 if (hypomapOnly && (only || expressionOnly)) throw new Error('--hypomap-only cannot be combined with --only or --expression-only.');
+if (visiumOnly && (only || expressionOnly || hypomapOnly)) throw new Error('--visium-only cannot be combined with --only, --expression-only or --hypomap-only.');
 
 
 // Store these as brotli bytes (Content-Encoding: br) when big enough to matter.
@@ -307,13 +319,13 @@ function putObject(object: R2PreparedObject): Promise<void> {
 // The query generation being published: the build ids the local pointers name,
 // read and validated by the same reader prepare_deploy and fetch:query use.
 // Only that generation's keys are candidates; older local builds stay local.
-const generation = only || hypomapOnly ? null
+const generation = only || releaseOnly ? null
   : generationOf(await readQueryGeneration(diskOrigin(PUBLIC_ROOT), { tracks: !expressionOnly }));
 const queryPrefixes = generation ? generationPrefixes(generation) : [];
 const files: string[] = [];
 const refused: string[] = [];
 const perDir: Record<string, number> = {};
-for (const dir of hypomapOnly ? [] : UPLOAD_DIRS) {
+for (const dir of releaseOnly ? [] : UPLOAD_DIRS) {
   const abs = path.join(PUBLIC_ROOT, dir);
   if (!existsSync(abs)) {
     // `query` is generated, not committed in every checkout — say so rather than
@@ -341,15 +353,27 @@ for (const dir of hypomapOnly ? [] : UPLOAD_DIRS) {
 }
 // The atlas is optional on a full upload (the HypoMap views are build-flagged),
 // required with --hypomap-only, and never part of --only / --expression-only.
-const hypomapFiles = only || expressionOnly ? [] : await installedHypomapAtlas(PUBLIC_ROOT) ?? [];
+const hypomapFiles = only || expressionOnly || visiumOnly ? [] : await installedHypomapAtlas(PUBLIC_ROOT) ?? [];
 if (hypomapOnly && !hypomapFiles.length) {
   console.error(`Error: --hypomap-only needs public/${HYPOMAP_KEY_PREFIX}. Run pnpm run fetch:hypomap first.`);
   process.exit(2);
 }
-if (!only && !expressionOnly && !hypomapFiles.length) console.log(`  · public/${HYPOMAP_KEY_PREFIX} is not installed; the HypoMap atlas is not part of this upload.`);
+if (!only && !expressionOnly && !visiumOnly && !hypomapFiles.length) console.log(`  · public/${HYPOMAP_KEY_PREFIX} is not installed; the HypoMap atlas is not part of this upload.`);
 if (hypomapFiles.length) {
   files.push(...hypomapFiles);
   perDir.hypomap = hypomapFiles.length;
+}
+// The Visium maps likewise: optional on a full upload (the interactive maps are
+// build-flagged), required with --visium-only.
+const visiumFiles = only || expressionOnly || hypomapOnly ? [] : await installedVisiumMaps(PUBLIC_ROOT) ?? [];
+if (visiumOnly && !visiumFiles.length) {
+  console.error(`Error: --visium-only needs public/${VISIUM_KEY_PREFIX}. Run tsx scripts/build_visium_maps.mts first.`);
+  process.exit(2);
+}
+if (!only && !expressionOnly && !hypomapOnly && !visiumFiles.length) console.log(`  · public/${VISIUM_KEY_PREFIX} is not installed; the Visium section maps are not part of this upload.`);
+if (visiumFiles.length) {
+  files.push(...visiumFiles);
+  perDir.visium = visiumFiles.length;
 }
 if (refused.length) {
   console.warn(`  ! leaving out ${refused.length} file(s) the data host's path rule would refuse (403): ${refused.slice(0, 5).join(', ')}${refused.length > 5 ? ', …' : ''}`);
@@ -372,8 +396,8 @@ const summary = Object.entries(perDir).map(([d, n]) => `${n} in public/${d}/`).j
 console.log(`Found ${files.length} files (${summary})${only ? ` (filtered: ${only})` : ''} → bucket "${BUCKET}"`);
 // Before any index check: those pass on the public release too, because its
 // query indexes are rebuilt from the same reduced bundles.
-// --hypomap-only publishes no dataset bundles, so the reduced-release check has nothing to protect.
-const reduced = hypomapOnly ? [] : await reducedBundleFindings(PUBLIC_ROOT, { only });
+// --hypomap-only and --visium-only publish no dataset bundles, so the reduced-release check has nothing to protect.
+const reduced = releaseOnly ? [] : await reducedBundleFindings(PUBLIC_ROOT, { only });
 if (reduced.length && !allowReduced) {
   console.error('\nERROR: refusing to publish — these bundles look restored from the public data release:');
   for (const finding of reduced) console.error(`  ✗ ${finding}`);
@@ -388,7 +412,7 @@ if (reduced.length) {
   for (const finding of reduced) console.warn(`  ! ${finding}`);
 }
 
-if (!only && !hypomapOnly) {
+if (!only && !releaseOnly) {
   const requiredPointers = expressionOnly ? [POINTERS.expression.key] : POINTER_NAMES.map((name) => POINTERS[name].key);
   for (const key of requiredPointers) {
     if (!files.some((file) => toKey(file) === key)) throw new Error(`Required query pointer is missing: ${key}. Rebuild the indexes before publication.`);
@@ -400,7 +424,7 @@ if (!only && !hypomapOnly) {
 // instead of ~100 KB, with nothing failing to signal it. That is precisely the
 // kind of regression a CI run should refuse to publish, so exit non-zero rather
 // than warn. `--only` targets a single dataset subtree and is exempt.
-if (!only && !hypomapOnly && !perDir.query) {
+if (!only && !releaseOnly && !perDir.query) {
   console.error('\nERROR: no query-index files staged (public/query/ is missing or empty).');
   console.error('Publishing datasets alone would silently leave production on the full-download');
   console.error('path — ~284 MB per cross-dataset query instead of ~100 KB.');
@@ -412,7 +436,7 @@ if (!only && !hypomapOnly && !perDir.query) {
 // Refuse to publish an index that was not built against these bundles. On
 // --only the query tree is not uploaded, so a local mismatch does not change
 // what lands on R2 — demoted to a warning so a staged dataset can still ship.
-const staleness = expressionOnly || hypomapOnly ? [] : await indexFreshnessProblems();
+const staleness = expressionOnly || releaseOnly ? [] : await indexFreshnessProblems();
 if (staleness.length) {
   if (only) {
     console.warn('\nWARNING: the local query index disagrees with public/datasets metas:');
@@ -440,7 +464,7 @@ if (staleness.length) {
 // costs one full pass over public/datasets/ (~357 MB off local disk); an upload
 // about to push hundreds of megabytes over the network can afford it.
 // --skip-index-check exists for re-running an upload that already passed.
-if (!only && !expressionOnly && !hypomapOnly && !skipIndexCheck) {
+if (!only && !expressionOnly && !releaseOnly && !skipIndexCheck) {
   console.log('\nverifying the query index against the source bundles (build_query_index.mts --check)…');
   const check = spawnSync(
     process.execPath,
@@ -454,7 +478,7 @@ if (!only && !expressionOnly && !hypomapOnly && !skipIndexCheck) {
     process.exit(1);
   }
 }
-if (!only && !hypomapOnly && !skipIndexCheck) {
+if (!only && !releaseOnly && !skipIndexCheck) {
   console.log('\nverifying the lossless expression index against the source bundles (build_expression_index.mts --check)…');
   const check = spawnSync(process.execPath, [require.resolve('tsx/cli'), 'scripts/build_expression_index.mts', '--check'], { stdio: 'inherit' });
   if (check.status !== 0) throw new Error('Refusing to publish: the expression index does not match its source bundles. Run npm run build:expression-index.');
@@ -523,10 +547,10 @@ try {
   if ((auth.type !== 'api_token' && auth.type !== 'oauth') || typeof auth.token !== 'string') throw new Error();
   token = auth.token;
 } catch { throw new Error('Wrangler did not return a supported API/OAuth token.'); }
-const hypomapPrefixes = hypomapFiles.length ? [HYPOMAP_KEY_PREFIX] : [];
-const list = createR2InventoryReader({ account, bucket: BUCKET, token, prefixes: hypomapOnly ? hypomapPrefixes
+const releasePrefixes = [...(hypomapFiles.length ? [HYPOMAP_KEY_PREFIX] : []), ...(visiumFiles.length ? [VISIUM_KEY_PREFIX] : [])];
+const list = createR2InventoryReader({ account, bucket: BUCKET, token, prefixes: releaseOnly ? releasePrefixes
   : expressionOnly ? queryPrefixes : only ? [`datasets/${only}/`]
-  : [...UPLOAD_DIRS.filter((dir) => dir !== 'query').map((dir) => `${dir}/`), ...queryPrefixes, ...hypomapPrefixes] });
+  : [...UPLOAD_DIRS.filter((dir) => dir !== 'query').map((dir) => `${dir}/`), ...queryPrefixes, ...releasePrefixes] });
 const releaseLock = await acquireR2LocalLock(path.join(os.tmpdir(), 'hypoexplorer-r2-locks'), account, BUCKET);
 try {
   const cache = path.resolve('.wrangler/r2-upload-cache');

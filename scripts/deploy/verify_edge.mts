@@ -5,6 +5,7 @@
 //   npm run verify:edge
 //   npm run verify:edge -- --allow-gate      # before the gate Worker is deleted
 //   npm run verify:edge -- --hypomap         # also probe the published HypoMap atlas
+//   npm run verify:edge -- --visium          # also probe the published Visium section maps
 //   DATA_ORIGIN=https://data.example.org npm run verify:edge
 //
 // Checks:
@@ -20,14 +21,19 @@
 //      .json.gz files arrive as gzip bytes without Content-Encoding, and a cached
 //      response to a request without Origin still carries CORS for the app.
 //      APP_ORIGIN overrides the app origin (default https://hypoexplorer.com).
+//   7. with --visium, the same for the pinned Visium section maps: manifest.json
+//      with CORS, geometry.bin.gz as gzip bytes without Content-Encoding, and
+//      shard-hashes.bin with CORS after a cached no-Origin response.
 import { randomBytes } from 'node:crypto';
-import { HYPOMAP_KEY_PREFIX, POINTER_MAX_AGE_SECONDS, POINTER_NAMES, POINTERS } from '../../src/data/dataOriginLayout';
+import { HYPOMAP_KEY_PREFIX, POINTER_MAX_AGE_SECONDS, POINTER_NAMES, POINTERS, VISIUM_KEY_PREFIX } from '../../src/data/dataOriginLayout';
 
 const HYPOMAP_PATH_PREFIX = `/${HYPOMAP_KEY_PREFIX}`;
+const VISIUM_PATH_PREFIX = `/${VISIUM_KEY_PREFIX}`;
 
 const origin = (process.env.DATA_ORIGIN ?? 'https://data.hypoexplorer.com').replace(/\/+$/, '');
 const appOrigin = (process.env.APP_ORIGIN ?? 'https://hypoexplorer.com').replace(/\/+$/, '');
 const checkAtlas = process.argv.includes('--hypomap');
+const checkVisium = process.argv.includes('--visium');
 // --allow-gate: the cutover check run while the retired gate Worker is still
 // routed (runbook step 3). It skips check 5 and only reports whether the gate answered.
 const allowGate = process.argv.includes('--allow-gate');
@@ -84,18 +90,23 @@ await blocked('GET', `/elsewhere/${version()}.js`, 'path rule');
 await blocked('GET', `/datasets/${version()}.txt`, 'path rule');
 await blocked('GET', `${HYPOMAP_PATH_PREFIX}${version()}.json`, 'path rule');
 await blocked('GET', `/hypomap/${version()}/manifest.json`, 'path rule');
+await blocked('GET', `${VISIUM_PATH_PREFIX}${version()}.bin`, 'path rule');
+await blocked('GET', `/visium/${version()}/manifest.json`, 'path rule');
+
+/** One release file, fetched with or without the app's Origin. */
+async function releaseFile(prefix: string, file: string, withOrigin: boolean) {
+  const response = await fetch(`${origin}${prefix}${file}`, {
+    redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(30_000),
+    headers: { 'user-agent': 'hypoexplorer-verify-edge/1', ...(withOrigin ? { origin: appOrigin } : {}) },
+  });
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const cors = response.headers.get('access-control-allow-origin');
+  return { response, bytes, cors, corsOk: cors === '*' || cors === appOrigin };
+}
 
 // 6 (--hypomap): the published atlas is served as the app reads it.
 if (checkAtlas) {
-  const atlas = async (file: string, withOrigin: boolean) => {
-    const response = await fetch(`${origin}${HYPOMAP_PATH_PREFIX}${file}`, {
-      redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(30_000),
-      headers: { 'user-agent': 'hypoexplorer-verify-edge/1', ...(withOrigin ? { origin: appOrigin } : {}) },
-    });
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    const cors = response.headers.get('access-control-allow-origin');
-    return { response, bytes, cors, corsOk: cors === '*' || cors === appOrigin };
-  };
+  const atlas = (file: string, withOrigin: boolean) => releaseFile(HYPOMAP_PATH_PREFIX, file, withOrigin);
   const manifest = await atlas('manifest.json', true);
   check('atlas manifest.json served with CORS', manifest.response.status === 200 && manifest.corsOk,
     `${describe(manifest.response)}, access-control-allow-origin=${manifest.cors ?? '-'}`);
@@ -109,6 +120,23 @@ if (checkAtlas) {
   const after = await atlas('search-index.json.gz', true);
   check('atlas CORS survives a cached no-Origin response', after.response.status === 200 && after.corsOk,
     `${describe(after.response)}, access-control-allow-origin=${after.cors ?? '-'}`);
+}
+
+// 7 (--visium): the published Visium maps are served as the app reads them.
+if (checkVisium) {
+  const maps = (file: string, withOrigin: boolean) => releaseFile(VISIUM_PATH_PREFIX, file, withOrigin);
+  const manifest = await maps('manifest.json', true);
+  check('Visium maps manifest.json served with CORS', manifest.response.status === 200 && manifest.corsOk,
+    `${describe(manifest.response)}, access-control-allow-origin=${manifest.cors ?? '-'}`);
+  const geometry = await maps('geometry.bin.gz', true);
+  const encoding = geometry.response.headers.get('content-encoding');
+  check('Visium maps geometry.bin.gz is gzip bytes without Content-Encoding',
+    geometry.response.status === 200 && geometry.corsOk && !encoding && geometry.bytes[0] === 0x1f && geometry.bytes[1] === 0x8b,
+    `${describe(geometry.response)}, content-type=${geometry.response.headers.get('content-type') ?? '-'}, content-encoding=${encoding ?? '-'}, access-control-allow-origin=${geometry.cors ?? '-'}`);
+  await maps('shard-hashes.bin', false);
+  const after = await maps('shard-hashes.bin', true);
+  check('Visium maps CORS survives a cached no-Origin response', after.response.status === 200 && after.corsOk && after.bytes.length === 8192 * 32,
+    `${describe(after.response)}, ${after.bytes.length} bytes, access-control-allow-origin=${after.cors ?? '-'}`);
 }
 
 for (const result of results) console.log(`${result.ok ? 'PASS' : 'FAIL'}  ${result.name}  (${result.detail})`);

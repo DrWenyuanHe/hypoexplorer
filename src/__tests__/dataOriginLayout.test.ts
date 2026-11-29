@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { hypomapFileAllowed } from '../../scripts/lib/hypomapAtlas.mjs';
+import { visiumMapFileAllowed } from '../../scripts/lib/visiumMaps.mjs';
 import {
   BUNDLE_EXTENSIONS, BUNDLE_TREES, expressionManifestKey, generationPrefixes, HYPOMAP_FIXED_FILES, HYPOMAP_KEY_PREFIX,
   HYPOMAP_TAG, inGeneration, isBuildId, isPointerKey, isPointerRequest, originObject, parseBuildId, parsePointer,
   POINTER_MAX_AGE_SECONDS, POINTER_NAMES, POINTERS, uploadDecision, verifyExpressionManifest, type OriginObject,
-  type QueryGeneration,
+  type QueryGeneration, VISIUM_KEY_PREFIX, VISIUM_TAG,
 } from '../data/dataOriginLayout';
+import { MAP_FIXED_FILES } from '../search/visiumMapFormat';
 import { expressionIndexGlobal } from '../expression-survey/expressionIndexFormat';
 
 const TRACKS = '98dhrb1c2an0x';
 const EXPRESSION = '468473da6fb9d9b6b4368fd049c6ce158f58a8ed737f07b15017bbcf4235370d';
 const ATLAS = HYPOMAP_KEY_PREFIX;
+const MAPS = VISIUM_KEY_PREFIX;
 const POINTER = 'public, max-age=300';
 const IMMUTABLE = 'public, max-age=31536000, immutable';
 const JS = 'application/javascript; charset=utf-8';
@@ -68,6 +71,17 @@ describe('originObject: one answer per key', () => {
     [`hypomap/${HYPOMAP_TAG}.old/manifest.json`, refused('hypomap', `hypomap/${HYPOMAP_TAG}.old/`, JSON_TYPE)],
     ['hypomap/x.js', refused('hypomap', 'hypomap/x.js', JS)],
     [`datasets/${HYPOMAP_TAG}/genes-0000.json.gz`, refused('datasets', `datasets/${HYPOMAP_TAG}/`, 'application/gzip')],
+    // The pinned Visium maps: one purge prefix for the release; binary stored as-is.
+    [`${MAPS}manifest.json`, bundle('visium', MAPS, JSON_TYPE)],
+    [`${MAPS}geometry.bin.gz`, bundle('visium', MAPS, 'application/gzip')],
+    [`${MAPS}shard-hashes.bin`, bundle('visium', MAPS, BINARY)],
+    [`${MAPS}genes-0123.bin.gz`, bundle('visium', MAPS, 'application/gzip')],
+    [`${MAPS}genes-0123.json.gz`, refused('visium', MAPS, 'application/gzip')],
+    [`${MAPS}genes-012.bin.gz`, refused('visium', MAPS, 'application/gzip')],
+    [`${MAPS}metadata.json.gz`, refused('visium', MAPS, 'application/gzip')],
+    [`${ATLAS}geometry.bin.gz`, refused('hypomap', ATLAS, 'application/gzip')],
+    ['visium/visium-maps-2000-01-01/manifest.json', refused('visium', 'visium/visium-maps-2000-01-01/', JSON_TYPE)],
+    [`visium/${VISIUM_TAG}.old/manifest.json`, refused('visium', `visium/${VISIUM_TAG}.old/`, JSON_TYPE)],
     // Outside every tree.
     ['robots.txt', refused(null, 'robots.txt')],
     ['other/x.js', refused(null, 'other/x.js', JS)],
@@ -89,6 +103,14 @@ describe('originObject: one answer per key', () => {
       expect([file, hypomapFileAllowed(file), originObject(`${ATLAS}${file}`).wafAllowed]).toEqual([file, true, true]);
     }
     expect(hypomapFileAllowed('genes-abcd.json.gz')).toBe(false);
+  });
+
+  it('agrees with the uploader-side Visium maps check, which also requires shard digits below the shard count', () => {
+    for (const file of [...MAP_FIXED_FILES, 'genes-0000.bin.gz', 'genes-8191.bin.gz']) {
+      expect([file, visiumMapFileAllowed(file), originObject(`${MAPS}${file}`).wafAllowed]).toEqual([file, true, true]);
+    }
+    expect(visiumMapFileAllowed('genes-abcd.bin.gz')).toBe(false);
+    expect(visiumMapFileAllowed('genes-8192.bin.gz')).toBe(false);
   });
 });
 

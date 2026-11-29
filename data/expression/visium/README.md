@@ -169,6 +169,54 @@ renderer's hash and runtime.
   R 4.6.0 (Seurat 6.0.0, RANN 2.6.3, webp 1.3.0) reproduced every file byte for
   byte.
 
+## Interactive maps
+
+Every measured gene on all nine sections, drawn in the browser from the
+authors' per-spot counts. The release is too large to commit or ship as site
+assets (237.8 MB in 7,299 files), so it is built locally and published to the R2
+data origin under `visium/<tag>/`; `visium-maps-release.json` (repository root)
+pins it. The app reads it only with `VITE_VISIUM_MAPS` on.
+
+- `scripts/export_visium_spots.R` exports, from the RDS:
+  - each section's frame (the section images' frames: same crop, margin and
+    560 px scale) and disc radius;
+  - each spot's position in quarter pixels of that frame, its grouped regional
+    cluster and its library, in geometry order (Section 1–9, array row, array
+    column);
+  - the counts as one sparse column per gene.
+
+  Barcodes, capture names and donors are not exported.
+- `scripts/build_visium_maps.mts` encodes them in the format of
+  `src/search/visiumMapFormat.ts`: a gzip geometry file, 8,192 FNV-1a gene
+  shards (7,296 hold a gene) of varint spot gaps and counts, and a table of each
+  shard's SHA-256 after decompression (so a host that serves the files with
+  `Content-Encoding: gzip` still verifies, and the table does not depend on the
+  zlib build). It is lossless: the page computes log1p(count / library ×
+  10^4) itself, on the same 0–3 scale and colours as the section images.
+- Before writing, it checks:
+  - each section's frame and spot count against `sections/frames.tsv`;
+  - each donor × section × region spot count against `sections.tsv`;
+  - each spot's library against the sum of its counts over all 18,085 genes;
+  - each gene's counts, summed per donor × region, against `counts.tsv.gz`
+    exactly (all 345,289,428 nonzero spot counts), and each donor × region
+    library against `cells.tsv`.
+- The pin holds `contentSha256` (the decoded geometry and shards, independent
+  of the zlib build) and `manifestSha256` (the manifest the app verifies first,
+  which also lists the stored geometry's size and SHA-256).
+  Without `--record` a rebuild must match both.
+
+```bash
+HYPOEXPLORER_RSCRIPT=<Rscript> pnpm run build:visium-maps --from <humanHYPOMAP_spatial.rds>   # export, build, check against the pin
+pnpm run build:visium-maps --export <dir>                                              # reuse an earlier export
+pnpm run build:visium-maps --from <rds> --record                                       # pin a new build
+```
+
+On 2026-11-29 the build under R 4.6.0 (Seurat 6.0.0, SeuratObject 5.4.0,
+Matrix 1.7.5, RANN 2.6.3) passed every check above, and a rebuild from the same
+export reproduced both pinned hashes. In the browser, POMC drawn from the maps
+matched its precomputed section images to within WebP compression. Publishing it
+is an operator step ([delivery](../../docs/agent-context/delivery.md#visium-section-maps)).
+
 ## Interpretation limits
 
 A 55 µm Visium spot mixes several cells, so a region value is a tissue average,

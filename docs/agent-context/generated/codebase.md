@@ -45,7 +45,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (278):
+Covered source files (279):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -321,6 +321,7 @@ Covered source files (278):
 - [src/__tests__/verificationView.test.tsx](<../../../src/__tests__/verificationView.test.tsx>)
 - [src/__tests__/versionBadge.test.tsx](<../../../src/__tests__/versionBadge.test.tsx>)
 - [src/__tests__/versionWatch.test.ts](<../../../src/__tests__/versionWatch.test.ts>)
+- [src/__tests__/visiumMaps.test.ts](<../../../src/__tests__/visiumMaps.test.ts>)
 - [src/__tests__/volcanoPlot.test.tsx](<../../../src/__tests__/volcanoPlot.test.tsx>)
 - [src/__tests__/workbook.test.ts](<../../../src/__tests__/workbook.test.ts>)
 - [src/__tests__/zip.test.ts](<../../../src/__tests__/zip.test.ts>)
@@ -795,7 +796,7 @@ Start here:
 - [src/search/SearchPage.tsx](<../../../src/search/SearchPage.tsx>)
 - [src/search/hypomap/atlas.ts](<../../../src/search/hypomap/atlas.ts>)
 
-Covered source files (21):
+Covered source files (23):
 - [src/search/DbBadge.tsx](<../../../src/search/DbBadge.tsx>)
 - [src/search/SearchPage.tsx](<../../../src/search/SearchPage.tsx>)
 - [src/search/UnifiedSearchBox.tsx](<../../../src/search/UnifiedSearchBox.tsx>)
@@ -816,6 +817,8 @@ Covered source files (21):
 - [src/search/searchTypes.ts](<../../../src/search/searchTypes.ts>)
 - [src/search/searchVocabulary.ts](<../../../src/search/searchVocabulary.ts>)
 - [src/search/useSearchVocabulary.ts](<../../../src/search/useSearchVocabulary.ts>)
+- [src/search/visiumMapFormat.ts](<../../../src/search/visiumMapFormat.ts>)
+- [src/search/visiumMaps.ts](<../../../src/search/visiumMaps.ts>)
 - [src/search/visiumSectionIndex.ts](<../../../src/search/visiumSectionIndex.ts>)
 
 ## statistics

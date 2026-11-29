@@ -1,0 +1,15 @@
+{
+  "tag": "visium-maps-2026-11-29",
+  "exporter": {
+    "script": "scripts/export_visium_spots.R",
+    "sha256": "7a27a1f1c4429b4a6effb5b12a74f614240cf99dee3e42127609daa5bc2baf2f",
+    "runtime": "R version 4.6.0 (2026-04-24 ucrt) ; Seurat 6.0.0 ; SeuratObject 5.4.0 ; Matrix 1.7.5 ; RANN 2.6.3"
+  },
+  "contentSha256": "0e74b4dcfa1fac869cf78319a290a4f09b2e72bb78731521177b97fa917c2560",
+  "manifestSha256": "38c9a6771745a4903833dc14d6504bd4b9e9e1ffa6112e9266c6b595fc77b5e1",
+  "files": 7299,
+  "bytes": 237819142,
+  "genes": 18085,
+  "spots": 86041,
+  "nonzero": 345289428
+}

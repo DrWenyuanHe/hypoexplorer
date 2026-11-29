@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 
@@ -6,6 +8,11 @@ import { BaselineSection, ConditionPathwaysSection, FamilySection, GeneExpressio
 import { resetSearchSummaries } from '../search/searchSummaries';
 import { resetSourceRequests } from '../expression-survey/sourceJson';
 import { resetSectionIndex } from '../search/VisiumSections';
+import { _setMapTransport } from '../search/visiumMaps';
+import {
+  encodeGene, encodeGeometry, encodeShard, GEOMETRY_FILE, MANIFEST_FILE, SHARD_COUNT, SHARD_HASHES_FILE, shardFile, shardOf,
+} from '../search/visiumMapFormat';
+import visiumRelease from '../../visium-maps-release.json';
 import { getDataset } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { geneRow } from '../data/crossDatasetRows';
@@ -558,6 +565,61 @@ describe('ReferenceAtlasSection', () => {
     render(<ReferenceAtlasSection symbol="GLP1R" />);
     expect(await screen.findByText(/Section images are precomputed for 12 marker genes: POMC, AGRP/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /on all 9 sections/ })).toBeNull();
+  });
+
+  it('draws any other measured gene from its spot counts when interactive maps are on', async () => {
+    productFetch();
+    vi.stubEnv('VITE_VISIUM_MAPS', '1');
+    // One spot per section, in the shipped frames; GLP1R has counts in Sections 2 and 9.
+    const index = JSON.parse(readFileSync('public/expression/visium/sections/index.json', 'utf8'));
+    const sections = index.sections.map((frame: { section: number; width: number; height: number }) => ({ ...frame, spots: 1, radius: 2.9 }));
+    const geometryRaw = encodeGeometry({
+      regions: ['ARC'], sections, x: Uint16Array.from(sections.map(() => 40)), y: Uint16Array.from(sections.map(() => 40)),
+      region: new Uint8Array(9), library: Uint32Array.from(sections.map(() => 1000)),
+    });
+    const geometryGz = gzipSync(geometryRaw);
+    const shardRaw = encodeShard(new Map([['GLP1R', encodeGene({ index: Uint32Array.from([1, 8]), count: Uint32Array.from([2, 40]) })]]));
+    const shardGz = gzipSync(shardRaw);
+    const hashes = new Uint8Array(SHARD_COUNT * 32);
+    const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest();
+    hashes.set(sha(shardRaw), shardOf('GLP1R') * 32);
+    const manifest = Buffer.from(JSON.stringify({
+      schemaVersion: 1, tag: visiumRelease.tag, genes: 1, spots: 9, regions: ['ARC'], shards: { count: SHARD_COUNT, written: 1 },
+      files: [
+        { path: GEOMETRY_FILE, sha256: sha(geometryGz).toString('hex'), rawSha256: sha(geometryRaw).toString('hex') },
+        { path: SHARD_HASHES_FILE, sha256: sha(hashes).toString('hex') },
+      ],
+      credit: 'Tadross et al. 2025, per-spot counts.', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    }));
+    const files = new Map<string, Uint8Array>([[MANIFEST_FILE, manifest], [GEOMETRY_FILE, geometryGz], [SHARD_HASHES_FILE, hashes], [shardFile(shardOf('GLP1R')), shardGz]]);
+    _setMapTransport(async (file) => new Uint8Array(files.get(file)!), sha(manifest).toString('hex'));
+    const fills: string[] = [];
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({
+      set fillStyle(value: string) { fills.push(value); },
+      fillRect() {}, beginPath() {}, moveTo() {}, arc() {}, fill() {},
+    }) as unknown as CanvasRenderingContext2D);
+    try {
+      render(<ReferenceAtlasSection symbol="GLP1R" />);
+      fireEvent.click(await screen.findByRole('button', { name: 'GLP1R on all 9 sections' }));
+      const dialog = await screen.findByRole('dialog', { name: 'GLP1R · HYPOMAP Visium sections' });
+      await within(dialog).findByText(/2 of 9 spots have a GLP1R count/);
+      const canvases = [...dialog.querySelectorAll('canvas')];
+      expect(canvases).toHaveLength(9);
+      expect(canvases[0].getAttribute('aria-label')).toMatch(/^GLP1R in Section 1 of 9/);
+      // Regions stay the precomputed images; the gene is drawn.
+      expect(dialog.querySelectorAll('img')).toHaveLength(9);
+      // Section 1 has no count (light grey); Section 9's spot is above 3, the top colour.
+      // The canvases draw in an effect after the text renders, so wait for the fills.
+      await waitFor(() => {
+        expect(fills).toContain('rgb(233, 233, 233)');
+        expect(fills).toContain('rgb(6, 48, 42)');
+      });
+      expect(within(dialog).getByText(/Tadross et al\. 2025, per-spot counts\./)).toBeTruthy();
+    } finally {
+      _setMapTransport(null);
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    }
   });
 
   it('says a gene outside the Visium probe panel is not measured there', async () => {

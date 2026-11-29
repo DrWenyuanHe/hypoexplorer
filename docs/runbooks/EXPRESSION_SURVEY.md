@@ -179,8 +179,10 @@ Section images: the Phase 2 pilot checked the stored spot coordinates against th
 H&E of every section. The source now ships precomputed images of 12 marker genes
 on all nine sections (`public/expression/visium/sections/`, listed by
 `sections/index.json`; see the [Visium runbook](../../data/expression/visium/README.md#section-images)).
-Interactive per-gene maps for any gene would need about 240 MB on R2 and are not
-built.
+Interactive maps for any measured gene are built (`pnpm run build:visium-maps`,
+pinned in `visium-maps-release.json`, 237.8 MB in 7,299 files for the R2 data
+origin) and read behind `VITE_VISIUM_MAPS`, which stays off until the release is
+uploaded and verified ([delivery](../agent-context/delivery.md#visium-section-maps)).
 
 ### On the gene page
 
@@ -231,7 +233,9 @@ The human row, "Human hypothalamus", holds five tiles:
   section images it offers "<GENE> on all 9 sections" (`VisiumSections.tsx`), a
   modal with the nine sections, each as a labelled regional-cluster map beside
   the gene (light grey to dark green), a colour bar, a cluster legend and the credit;
-  for any other measured gene it names the curated genes.
+  for any other measured gene it names the curated genes, or, with
+  `VITE_VISIUM_MAPS` on, offers the same modal with the gene drawn on a canvas
+  from its per-spot counts (`visiumMaps.ts`).
 
 Each source keeps its own unit, its bars are scaled to its own highest value, and
 published values are printed as published. When the page's symbol differs from the

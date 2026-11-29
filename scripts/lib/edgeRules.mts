@@ -20,7 +20,9 @@
 //     https://developers.cloudflare.com/waf/rate-limiting-rules/#availability
 //     https://developers.cloudflare.com/waf/rate-limiting-rules/parameters/
 
-import { BUNDLE_EXTENSIONS, BUNDLE_TREES, HYPOMAP_KEY_PREFIX, HYPOMAP_PATH_RULE, MAX_PATH_LENGTH } from '../../src/data/dataOriginLayout';
+import {
+  BUNDLE_EXTENSIONS, BUNDLE_TREES, HYPOMAP_KEY_PREFIX, MAX_PATH_LENGTH, RELEASE_PATH_RULES, type ReleasePathRule, VISIUM_KEY_PREFIX,
+} from '../../src/data/dataOriginLayout';
 
 export const DATA_HOST = 'data.hypoexplorer.com';
 export const ZONE_ID = '2646afd72ee9db3111c4a475c4d43a58';
@@ -60,9 +62,11 @@ export const RUNTIME_OWNED_ENABLED = new Set([REF_SHUTOFF]);
  * custom rules do not offer; R2 answers such keys with a 404 (one Class B read),
  * which the rate limit and the spend guard bound.
  *
- * Plus the pinned HypoMap atlas: only the tag named in hypomap-release.json,
- * its three fixed files by exact path, and gene shards as `genes-` + exactly
- * four characters + `.json.gz`. Without regex the rule cannot require those
+ * Plus the pinned releases: the HypoMap atlas (the tag named in
+ * hypomap-release.json; gene shards `genes-` + exactly four characters +
+ * `.json.gz`) and the Visium section maps (visium-maps-release.json; shards
+ * `genes-` + four characters + `.bin.gz`), each by its three fixed files' exact
+ * paths and its shard path length. Without regex the rule cannot require those
  * four characters to be digits; a non-digit name is a 404. A new tag changes
  * this rule, so apply it before deploying a build that reads the new tag.
  */
@@ -108,9 +112,8 @@ const any = (terms: string[]) => (terms.length === 1 ? terms[0] : `(${terms.join
 const hostIs = (host: string) => `http.host eq ${q(host)}`;
 const prefixTerms = () => ALLOWED_PREFIXES.map((prefix) => `starts_with(${PATH}, ${q(prefix)})`);
 
-/** True for the pinned atlas paths: exact fixed files, or a shard name of the exact shard length. */
-function hypomapExpression(): string {
-  const { exactPaths, shardStart, shardSuffix, shardPathLength } = HYPOMAP_PATH_RULE;
+/** True for a pinned release's paths: exact fixed files, or a shard name of the exact shard length. */
+function releaseExpression({ exactPaths, shardStart, shardSuffix, shardPathLength }: ReleasePathRule): string {
   return `(${PATH} in {${exactPaths.map(q).join(' ')}} or (starts_with(${PATH}, ${q(shardStart)})`
     + ` and ends_with(${PATH}, ${q(shardSuffix)}) and len(${PATH}) eq ${shardPathLength}))`;
 }
@@ -122,7 +125,7 @@ export function methodExpression(host = DATA_HOST): string {
 export function pathExpression(host = DATA_HOST): string {
   const bundles = `(${any(prefixTerms())} and ${any(BUNDLE_EXTENSIONS.map((ext) => `ends_with(${PATH}, ${q(ext)})`))})`;
   const outside = [
-    `not (${bundles} or ${hypomapExpression()})`,
+    `not (${[bundles, ...RELEASE_PATH_RULES.map(releaseExpression)].join(' or ')})`,
     `${PATH} contains ${q('..')}`,
     `${PATH} contains ${q('//')}`,
     `len(${PATH}) gt ${MAX_PATH_LENGTH}`,
@@ -132,7 +135,7 @@ export function pathExpression(host = DATA_HOST): string {
 
 /** Free rate-limit expressions may use only the URI path, so the host cannot be named. */
 export function burstExpression(): string {
-  return any([...prefixTerms(), `starts_with(${PATH}, ${q(`/${HYPOMAP_KEY_PREFIX}`)})`]);
+  return any([...prefixTerms(), ...[HYPOMAP_KEY_PREFIX, VISIUM_KEY_PREFIX].map((prefix) => `starts_with(${PATH}, ${q(`/${prefix}`)})`)]);
 }
 
 export function buildEdgeRules(host = DATA_HOST): Record<EdgePhase, EdgeRule[]> {
@@ -160,7 +163,7 @@ export function buildEdgeRules(host = DATA_HOST): Record<EdgePhase, EdgeRule[]> 
       },
       {
         ref: REF_PATHS,
-        description: `Data host: block paths outside ${ALLOWED_PREFIXES.join(', ')} with ${BUNDLE_EXTENSIONS.join(' or ')} and the pinned /hypomap/ atlas files`,
+        description: `Data host: block paths outside ${ALLOWED_PREFIXES.join(', ')} with ${BUNDLE_EXTENSIONS.join(' or ')} and the pinned /hypomap/ and /visium/ release files`,
         expression: pathExpression(host),
         action: 'block',
         enabled: true,
