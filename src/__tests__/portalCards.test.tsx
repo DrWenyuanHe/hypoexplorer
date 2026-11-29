@@ -609,8 +609,11 @@ describe('ReferenceAtlasSection', () => {
       // Regions stay the precomputed images; the gene is drawn.
       expect(dialog.querySelectorAll('img')).toHaveLength(9);
       // Section 1 has no count (light grey); Section 9's spot is above 3, the top colour.
-      expect(fills).toContain('rgb(233, 233, 233)');
-      expect(fills).toContain('rgb(6, 48, 42)');
+      // The canvases draw in an effect after the text renders, so wait for the fills.
+      await waitFor(() => {
+        expect(fills).toContain('rgb(233, 233, 233)');
+        expect(fills).toContain('rgb(6, 48, 42)');
+      });
       expect(within(dialog).getByText(/Tadross et al\. 2025, per-spot counts\./)).toBeTruthy();
     } finally {
       _setMapTransport(null);
