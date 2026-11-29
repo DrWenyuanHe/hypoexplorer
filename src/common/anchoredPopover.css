@@ -32,4 +32,7 @@
   .hx-anchored--below-start[popover] { position-area: block-end span-inline-end; margin-inline-end: 12px; }
   /* Right edge on the trigger's right edge, extending left. */
   .hx-anchored--below-end[popover] { position-area: block-end span-inline-start; margin-inline-start: 12px; }
+  /* Toolbar menus (useMenuPopover): the 4px gap they had as in-place
+     dropdowns, and page text colour instead of the user agent's CanvasText. */
+  .hx-anchored--menu[popover] { margin-block: 4px; color: var(--text-primary); }
 }
