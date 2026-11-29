@@ -175,7 +175,8 @@ Every measured gene on all nine sections, drawn in the browser from the
 authors' per-spot counts. The release is too large to commit or ship as site
 assets (237.8 MB in 7,299 files), so it is built locally and published to the R2
 data origin under `visium/<tag>/`; `visium-maps-release.json` (repository root)
-pins it. The app reads it only with `VITE_VISIUM_MAPS` on.
+pins it. The app reads it only with `VITE_VISIUM_MAPS` on, as production builds
+do since 2026-11-29.
 
 - `scripts/export_visium_spots.R` exports, from the RDS:
   - each section's frame (the section images' frames: same crop, margin and

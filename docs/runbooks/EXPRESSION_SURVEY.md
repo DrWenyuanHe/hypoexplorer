@@ -181,8 +181,8 @@ on all nine sections (`public/expression/visium/sections/`, listed by
 `sections/index.json`; see the [Visium runbook](../../data/expression/visium/README.md#section-images)).
 Interactive maps for any measured gene are built (`pnpm run build:visium-maps`,
 pinned in `visium-maps-release.json`, 237.8 MB in 7,299 files for the R2 data
-origin) and read behind `VITE_VISIUM_MAPS`, which stays off until the release is
-uploaded and verified ([delivery](../agent-context/delivery.md#visium-section-maps)).
+origin) and read behind `VITE_VISIUM_MAPS`, on in production builds since the
+release was uploaded and verified on 2026-11-29 ([delivery](../agent-context/delivery.md#visium-section-maps)).
 
 ### On the gene page
 

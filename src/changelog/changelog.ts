@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-11-29',
+    title: 'Any gene on the HYPOMAP Visium sections',
+    items: [
+      'The HYPOMAP Visium tile now opens every measured gene on all nine tissue sections, not only the 12 marker genes with precomputed images. The gene is drawn in your browser from the authors\' per-spot counts, beside the labelled map of their regional clusters, on the same 0–3 log-normalised scale and colours.',
+      'The spot data are fetched once per gene (typically about 30 KB, plus about 0.5 MB of shared section geometry on first use) and checked against their published SHA-256 before they are drawn.',
+    ],
+  },
+  {
     date: '2026-11-28',
     title: 'Circadian tab withdrawn while under development',
     items: [
