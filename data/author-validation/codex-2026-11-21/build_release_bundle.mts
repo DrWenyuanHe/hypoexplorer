@@ -123,7 +123,7 @@ for (const p of inputs) {
 
 // Scrub rules for redistributed text, matching the data repository's documented edits.
 const SCRUB: [string, RegExp, string][] = [
-  ['pre-signed URL query', /([?&])(X-Amz-[A-Za-z-]+|Signature|Expires|AWSAccessKeyId|sig|se|sp|sv|st|sr)=[^\s"'&)\]]+/g, '$1'],
+  ['pre-signed URL query', /([?&])(X-Amz-[A-Za-z-]+|x-oss-[A-Za-z-]+|Signature|Expires|AWSAccessKeyId|OSSAccessKeyId|security-token|Key-Pair-Id|Policy|sig|se|sp|sv|st|sr)=[^\s"'&)\]]+/g, '$1'],
   ['email address', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '<email redacted>'],
   ['maintainer checkout path', /[A-Za-z]:[\\/]+Github Projects[\\/]+hypoexplorer(?:-review)?|\/[a-z]\/Github Projects\/hypoexplorer(?:-review)?/gi, '<checkout>'],
   ['Windows home path', /[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s"']+|\/[a-z]\/Users\/[^/\s"']+/gi, '<home>'],
@@ -146,8 +146,9 @@ const scrubText = (path: string, bytes: Buffer): Buffer => {
 
 const fetchMode = (url: string) => (AUTO_HOSTS.test(new URL(url).hostname) ? 'auto' : 'manual');
 const stability = (path: string, url: string) => (REGENERATED.test(path) ? 'regenerated' : DYNAMIC_URL.test(url) ? 'dynamic' : 'immutable');
-// Signed download URLs expire; keep the stable part only, as the released text does.
-const unsign = (url: string) => url.replace(SCRUB[0][1], SCRUB[0][2]).replace(/[?&]+$/, '');
+// Signed download URLs expire; keep the stable part only, as the released text does, then
+// tidy the separators the stripped parameters leave behind.
+const unsign = (url: string) => url.replace(SCRUB[0][1], SCRUB[0][2]).replace(/([?&])&+/g, '$1').replace(/[?&]+$/, '');
 const sources = entries.filter((e) => e.kind === 'source' || e.kind === 'derived').map((e) => ({
   path: e.path, bytes: e.bytes, sha256: e.sha256,
   urls: e.url ? [unsign(e.url)] : [],

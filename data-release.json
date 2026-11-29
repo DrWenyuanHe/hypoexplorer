@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "tag": "data-2026-11-27",
+  "tag": "data-2026-11-29",
   "repository": "https://github.com/DrWenyuanHe/hypoexplorer-data",
-  "createdAt": "2026-11-28T22:25:37.000Z",
+  "createdAt": "2026-11-29T15:10:10.000Z",
   "files": {
     "name": "files.tsv",
-    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-27/files.tsv",
-    "sha256": "776a86d98bc3cf1524ceb140e692992cc634ac8ec1fe6e8fbe6018c75579b37b"
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-29/files.tsv",
+    "sha256": "b24e07f78ecd7d1c972f0fa28509f86384514c18a6a4938130bec4eb1e3ced5a"
   },
   "scrubbed": {
     "name": "scrubbed.json",
-    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-27/scrubbed.json",
-    "sha256": "f1e068b7583fc7a71baa853fa934f9a23187abf9d57e51c846f571bbee3eeaf1"
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-29/scrubbed.json",
+    "sha256": "7c3790a459715dd34a41fd84320cced8cc7fcd3513bf4c8678b7c977fdeaaf46"
   },
   "parts": [
     {
@@ -72,13 +72,13 @@
     {
       "name": "evidence-codex-2026-11-21",
       "file": "evidence-codex-2026-11-21.tar.gz",
-      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-22/evidence-codex-2026-11-21.tar.gz",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-29/evidence-codex-2026-11-21.tar.gz",
       "compression": "gzip",
       "optional": false,
       "files": 1040,
-      "unpackedBytes": 10179072,
-      "bytes": 2608028,
-      "sha256": "f1051752ee26b0cfc16db5c698b554a38ede570c278071227e4b47427c0533cb"
+      "unpackedBytes": 10174464,
+      "bytes": 2606266,
+      "sha256": "d478161ab9d65d9c95475e680acca3259c8008450dca8564b7c462710233b902"
     },
     {
       "name": "evidence-turbo-2026-11-15",
