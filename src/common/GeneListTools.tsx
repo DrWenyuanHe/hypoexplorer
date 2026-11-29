@@ -18,6 +18,7 @@ import type { ChangeEvent, CSSProperties, DragEvent, KeyboardEvent as ReactKeybo
 import { Modal } from './Modal';
 import { Spinner } from './Spinner';
 import { ExportButton } from './ExportButton';
+import { useMenuPopover } from './anchoredPopover';
 import { usePresence } from './motion';
 import { useAliasIndex } from '../data/useAliasIndex';
 import type { NomenclatureAuthority } from '../data/nomenclature';
@@ -72,40 +73,30 @@ export function SaveGeneListMenu({
 }: SaveGeneListMenuProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const { busy, run } = useExportAction();
   const empty = rows.length === 0;
 
-  const menuRef = useRef<HTMLDivElement>(null);
   const { mounted, closing } = usePresence(open);
   const closeAndReturn = useCallback(() => {
     setOpen(false);
-    wrapRef.current?.querySelector<HTMLElement>('button')?.focus();
+    triggerRef.current?.focus();
   }, []);
 
-  // Close on a click anywhere outside, and on Escape — the menu is a
-  // transient popover, not a dialog, so it must not trap anything. Escape is
-  // taken in the capture phase so it closes only this menu, not a record or
-  // dialog the menu sits in; focus goes back to the trigger. Like every other
-  // menu (ToolbarPopover), focus enters the first item and the arrows move.
+  // Closed by a click anywhere outside, and by Escape (taken first, so it
+  // closes only this menu, not a record or dialog the menu sits in, and hands
+  // focus back to the trigger): the menu is a transient popover, not a
+  // dialog, so it must not trap anything.
+  const { anchored, onTriggerPointerDown, onTriggerClick, onWrapKeyDown } = useMenuPopover(open, setOpen, {
+    wrap: wrapRef, trigger: triggerRef, menu: menuRef,
+  }, mounted);
+
+  // Like every other menu (ToolbarPopover), focus enters the first item and
+  // the arrows move.
   useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      e.stopPropagation();
-      closeAndReturn();
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey, true);
-    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey, true);
-    };
-  }, [open, closeAndReturn]);
+    if (open) menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [open]);
 
   const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
@@ -125,9 +116,12 @@ export function SaveGeneListMenu({
   };
 
   return (
-    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only takes the Escape that closes its menu
+    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }} onKeyDown={onWrapKeyDown}>
       <ExportButton
-        onClick={() => setOpen((v) => !v)}
+        buttonRef={triggerRef}
+        onPointerDown={onTriggerPointerDown}
+        onClick={onTriggerClick}
         busy={busy} busyLabel="Preparing…" spinnerSize={10}
         disabled={empty}
         title={title ?? (empty ? 'Nothing to save yet' : `Download these ${rows.length} genes as a file`)}
@@ -138,9 +132,12 @@ export function SaveGeneListMenu({
         <DownloadIcon />{label}<span className="motion-chevron" aria-hidden="true">▾</span>
       </ExportButton>
       {mounted && (
-        <div ref={closing ? undefined : menuRef} role="menu" aria-label="Download as" onKeyDown={onMenuKey}
-          className="motion-pop" data-closing={closing || undefined} inert={closing || undefined} style={{ transformOrigin: 'top left',
-          position: 'absolute', top: '100%', left: 0, zIndex: 100, marginTop: 4, minWidth: 220,
+        <div ref={menuRef} role="menu" aria-label="Download as" onKeyDown={onMenuKey}
+          popover={anchored ? 'auto' : undefined}
+          className={anchored ? 'hx-anchored hx-anchored--menu hx-anchored--below-start motion-pop motion-pop--left' : 'motion-pop'}
+          data-closing={closing || undefined} inert={closing || undefined} style={{ transformOrigin: 'top left',
+          ...(anchored ? {} : { position: 'absolute', top: '100%', left: 0, zIndex: 100, marginTop: 4 }),
+          minWidth: 220,
           background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 4,
           boxShadow: '0 4px 12px rgba(0,0,0,0.12)', padding: 4,
         }}>

@@ -6,12 +6,14 @@
 // the toolbar or, as the old 11px "Export Excel" in the table header did, hides
 // all but one. The pattern is SaveGeneListMenu's (src/common/GeneListTools):
 // an ExportButton trigger carrying the export-action busy state, a transient
-// popover closed by an outside click or Escape. It is not a dialog, so it traps
-// nothing; arrow keys move between items as in any menu.
+// popover closed by an outside click or Escape (useMenuPopover, which opens it
+// in the top layer where it can). It is not a dialog, so it traps nothing;
+// arrow keys move between items as in any menu.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { ExportButton } from '../common/ExportButton';
+import { useMenuPopover } from '../common/anchoredPopover';
 import { usePresence } from '../common/motion';
 import { FONT_SANS } from '../styles/constants';
 
@@ -59,41 +61,27 @@ export function DownloadMenu({
 }: DownloadMenuProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  // The menu stays mounted through its exit (motion.css .motion-pop), and in
+  // the top layer while it plays.
+  const { mounted, closing } = usePresence(open);
+  const { anchored, onTriggerPointerDown, onTriggerClick, onWrapKeyDown } = useMenuPopover(open, setOpen, {
+    wrap: wrapRef, trigger: triggerRef, menu: menuRef,
+  }, mounted);
 
-  // Escape and a choice hand focus back to the trigger, so a keyboard user is
-  // where they started rather than at the top of the page. (ExportButton takes
-  // no ref; the trigger is the wrapper's own menu button.)
+  // Focus the first available choice, so a keyboard user lands in the menu.
+  useEffect(() => {
+    if (open) menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
+  }, [open]);
+
+  // A choice hands focus back to the trigger (Escape does so in
+  // useMenuPopover), so a keyboard user is where they started rather than at
+  // the top of the page.
   const closeToTrigger = useCallback(() => {
     setOpen(false);
-    wrapRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')?.focus();
+    triggerRef.current?.focus();
   }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      // Escape inside the menu closes the menu only, not a dialog it sits in:
-      // cancelled, so no close request reaches a native <dialog>.
-      e.preventDefault();
-      e.stopPropagation();
-      closeToTrigger();
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    // Focus the first available choice, so a keyboard user lands in the menu.
-    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open, closeToTrigger]);
-
-  // The menu stays mounted through its exit (motion.css .motion-pop).
-  const { mounted, closing } = usePresence(open);
 
   const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -116,19 +104,25 @@ export function DownloadMenu({
     // Tabbing out of the menu closes it, as a press outside does; a menu left
     // open behind the focus would cover what the reader moved on to.
     // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only observes focus leaving the trigger and its menu
-    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }} data-export-ignore=""
+    <div ref={wrapRef} style={{ position: 'relative', flexShrink: 0 }} data-export-ignore="" onKeyDown={onWrapKeyDown}
       onBlur={(e) => {
         const next = e.relatedTarget as Node | null;
         if (open && next && !e.currentTarget.contains(next)) setOpen(false);
       }}>
-      <ExportButton onClick={() => setOpen((v) => !v)} busy={busy} busyLabel={busyLabel} spinnerSize={10}
+      <ExportButton buttonRef={triggerRef} onPointerDown={onTriggerPointerDown} onClick={onTriggerClick} busy={busy} busyLabel={busyLabel} spinnerSize={10}
         disabled={disabled} title={title} style={triggerStyle} aria-haspopup="menu" aria-expanded={open}>
         {children}
       </ExportButton>
       {mounted && (
-        <div ref={closing ? undefined : menuRef} role="menu" aria-label={menuLabel} onKeyDown={onMenuKey}
-          className="motion-pop" data-closing={closing || undefined} inert={closing || undefined} style={{
-          position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 100, marginTop: 4,
+        <div ref={menuRef} role="menu" aria-label={menuLabel} onKeyDown={onMenuKey}
+          popover={anchored ? 'auto' : undefined}
+          className={anchored
+            ? `hx-anchored hx-anchored--menu hx-anchored--below-${align === 'right' ? 'end' : 'start'} motion-pop motion-pop--${align}`
+            : 'motion-pop'}
+          data-closing={closing || undefined} inert={closing || undefined} style={{
+          ...(anchored ? {} : {
+            position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 100, marginTop: 4,
+          }),
           width: 'max-content', minWidth: 240, maxWidth: 'min(360px, calc(100vw - 24px))',
           background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 6,
           boxShadow: '0 4px 14px rgba(0,0,0,0.14)', padding: 4, textAlign: 'left',

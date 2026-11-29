@@ -1,21 +1,23 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "c634a15f491c3fc1b31f39ab6b5535c1f554d6d96b90fa1f20b60f4c996a755b",
+  "fingerprint": "3f1067e3778e5da902c567a8415be0325d4c87b76fe1a2665d40dda41f625b74",
   "outcome": "updated",
-  "explanation": "Merges main (#105-#110) into the data-2026-11-27 release. From main: DESIGN.md gains section 7 Motion (tokens, primitives, rules); index.html carries the motion tokens and reduced-motion block; CONTEXT.md and the runbooks use the Try again wording; CHANGELOG.md records the Circadian withdrawal; the browser smoke follows the new labels, combobox roles, the dialog entrance and the hosted-build Circadian check. CHANGELOG.md's Visium entry now states that region names, the lack of a minimum-spot or sparse rule and region pooling follow the HYPOMAP authors. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods). The R extractor and build scripts are otherwise unchanged. .gitattributes keeps the section tables and the renderer LF and marks the WebP images binary; CHANGELOG.md records the section images. From this branch: data-release.json pins hypoexplorer-data release data-2026-11-27: new files.tsv and scrubbed.json, and two new evidence parts (evidence-turbo-2026-11-15, evidence-codex-2026-11-24) published at that tag. The other parts keep their data-2026-11-06 and data-2026-11-22 URLs and hashes. The packer and checks are in data/author-validation/release-2026-11-27. From this branch (data-2026-11-29): data-release.json pins hypoexplorer-data release data-2026-11-29: its files.tsv and scrubbed.json, and the reissued evidence-codex-2026-11-21 part (signing parameters stripped from five files) at that tag. The other parts keep their data-2026-11-06 and data-2026-11-27 URLs and hashes. The metadata builder is in data/author-validation/release-2026-11-29.",
+  "explanation": "Merges main (#105-#110) into the data-2026-11-27 release. From main: DESIGN.md gains section 7 Motion (tokens, primitives, rules); index.html carries the motion tokens and reduced-motion block; CONTEXT.md and the runbooks use the Try again wording; CHANGELOG.md records the Circadian withdrawal; the browser smoke follows the new labels, combobox roles, the dialog entrance and the hosted-build Circadian check. CHANGELOG.md's Visium entry now states that region names, the lack of a minimum-spot or sparse rule and region pooling follow the HYPOMAP authors. Region names, the absence of a minimum-spot or sparse rule, and pooling every spot to summarise a region follow the HYPOMAP authors (Tadross et al. 2025, Supplementary Table 20 and Methods). The R extractor and build scripts are otherwise unchanged. .gitattributes keeps the section tables and the renderer LF and marks the WebP images binary; CHANGELOG.md records the section images. The ui-change runbook in workflows.md now says ToolbarPopover, DownloadMenu and SaveGeneListMenu close through useMenuPopover: popover=auto where popovers and anchor positioning exist, an in-place dropdown otherwise, with Escape handled and cancelled by the hook in both. From this branch: data-release.json pins hypoexplorer-data release data-2026-11-27: new files.tsv and scrubbed.json, and two new evidence parts (evidence-turbo-2026-11-15, evidence-codex-2026-11-24) published at that tag. The other parts keep their data-2026-11-06 and data-2026-11-22 URLs and hashes. The packer and checks are in data/author-validation/release-2026-11-27. From this branch (data-2026-11-29): data-release.json pins hypoexplorer-data release data-2026-11-29: its files.tsv and scrubbed.json, and the reissued evidence-codex-2026-11-21 part (signing parameters stripped from five files) at that tag. The other parts keep their data-2026-11-06 and data-2026-11-27 URLs and hashes. The metadata builder is in data/author-validation/release-2026-11-29.",
   "references": [
-    "DESIGN.md",
-    "index.html",
-    "CHANGELOG.md",
-    "scripts/smoke/views.smoke.spec.ts",
-    "scripts/build_visium_reference.mts",
-    "scripts/extract_visium_reference.R",
-    "package.json",
     ".gitattributes",
-    "scripts/render_visium_sections.R",
+    "CHANGELOG.md",
+    "DESIGN.md",
     "data-release.json",
     "data/author-validation/release-2026-11-27/README.md",
+    "docs/agent-context/workflows.md",
+    "index.html",
+    "package.json",
+    "scripts/build_visium_reference.mts",
+    "scripts/extract_visium_reference.R",
+    "scripts/render_visium_sections.R",
+    "scripts/smoke/views.smoke.spec.ts",
+    "src/common/anchoredPopover.ts",
     "data/author-validation/release-2026-11-29/README.md"
   ]
 }
