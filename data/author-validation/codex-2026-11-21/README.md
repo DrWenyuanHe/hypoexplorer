@@ -163,9 +163,12 @@ ledgers. `check_proposals.cjs` and `check_specs.mts` are the checks applied here
 
 ## Data release
 
-The evidence folders (`continued-sources/<ACCESSION>/codex-2026-11-21/`) ship in
-hypoexplorer-data release `data-2026-11-22` as the `evidence-codex-2026-11-21` part,
-which `data-release.json` pins; `pnpm run fetch:data` restores them.
+The evidence folders (`continued-sources/<ACCESSION>/codex-2026-11-21/`) ship as
+the `evidence-codex-2026-11-21` part, which `data-release.json` pins;
+`pnpm run fetch:data` restores them. The part was first published in
+hypoexplorer-data release `data-2026-11-22`; `data-2026-11-29` reissues it with
+signing parameters stripped from five GSE261833 and GSE133293 files
+([release-2026-11-29](../release-2026-11-29/README.md)).
 `build_release_bundle.mts` built the part under the data repository's rules: 1,040
 of the pass's own scripts and records, scrubbed, are redistributed; 5,226
 third-party inputs and derived files (7.32 GB) are listed in `sources.json` with
