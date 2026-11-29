@@ -297,7 +297,13 @@ that handles Escape itself calls `preventDefault()` so the dialog stays open.
 Those popups and `LibraryPopover` open through `useAnchoredPopover`
 (`src/common/anchoredPopover.ts`): `popover="manual"` in the top layer, placed by
 CSS anchor positioning where supported, with each popup's JavaScript placement
-kept for browsers without it. The dataset library has no
+kept for browsers without it. Toolbar menus (`ToolbarPopover`, `DownloadMenu`,
+`SaveGeneListMenu`) close through `useMenuPopover` instead: `popover="auto"`
+where both APIs exist, so the browser light-dismisses them, and an in-place
+dropdown with its own outside-press listener otherwise. Escape stays the hook's
+in both, cancelled so it reaches neither a dialog nor a page-level handler. The
+menu's `usePresence` `mounted` is passed as the hook's `shown`, so the popover
+stays in the top layer while its exit plays. The dataset library has no
 rail: `LibraryToolbar` puts a view menu, sort, active-filter chips and an
 add-filter menu (with the same disjunctive facet counts) above a table-first
 record grid, and its chips scroll sideways on phones, where (600px and under)
