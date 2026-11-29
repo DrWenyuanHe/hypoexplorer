@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "a0dec7ad9b32a1c01519b40885cf2595f860dfa766c4bda4d6878c3acc845025",
+  "fingerprint": "81f8183c0099e3930ffb6140a864efcba87aeea3fb1c4cfde0fbd339d9253d2a",
   "outcome": "updated",
-  "explanation": "With VITE_VISIUM_MAPS on, the Visium tile's \"<GENE> on all 9 sections\" button appears for every measured gene and opens the same modal with the gene drawn on canvases (2x pixel density) beside the precomputed regions maps; loading, missing and failed states are shown, with Try again. Checked in the browser against a local release; the flag is off by default.",
+  "explanation": "The ui-change runbook now names src/compare/comparePathways.ts beside compareCell: a Compare pathway matrix holds only the columns whose enrichment table was read and names the rest beside it. ComparePathwayView takes each column with its load state, so the Compare tab no longer prints a population whose pathway sibling is still loading as not detected. Covered by comparePathways.test.ts and compareTabPathways.test.tsx; the existing Compare and compare-set view tests pass unchanged apart from the new prop.",
   "references": [
-    "src/search/VisiumSections.tsx",
-    "src/search/search.css"
+    "docs/agent-context/workflows.md",
+    "src/compare/comparePathways.ts",
+    "src/compare/ComparePathwayView.tsx",
+    "src/compare/CompareTab.tsx",
+    "src/compareset/CompareSetView.tsx"
   ]
 }

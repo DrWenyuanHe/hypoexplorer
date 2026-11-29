@@ -35,11 +35,11 @@ import { withExportEvidence } from '../utils/lazyExport';
 import { columnsSubject, exportName, exportProvenance, metadataSheet } from '../utils/exportProvenance';
 import { writeWorkbook, type WorkbookRow } from '../utils/workbook';
 import { fmtBytes } from '../utils/format';
-import { COLOR_WARNING_TEXT, DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
+import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import type { PopData } from '../types';
 import type { CompareSetItem } from './compareSetStore';
 import { useCompareSetColumns } from './useCompareSetColumns';
-import { columnLabel, columnsForStates, pathwayAbsenceReason, pathwayEligible, sameStudyGroups } from './compareSetColumns';
+import { columnsForStates, sameStudyGroups } from './compareSetColumns';
 import { CompareSetRail } from './CompareSetRail';
 import { CompareSetVolcanoPanel } from './CompareSetVolcanoPanel';
 import { useTabList } from '../common/tabList';
@@ -134,13 +134,9 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   const retriable = states.filter((s) => s.status === 'failed' && s.retry);
   const retryAll = () => { for (const s of retriable) s.retry?.(); };
 
-  // The pathway matrix takes only columns that can honestly be in it; the
-  // rest are named above it rather than shown as "–" down every row.
-  const pathwayColumns = useMemo(() => columns.filter((_, i) => pathwayEligible(states[i])), [columns, states]);
-  const pathwayAbsent = useMemo(
-    () => states.map((s) => ({ label: columnLabel(s), reason: pathwayAbsenceReason(s) })).filter((x) => x.reason !== null),
-    [states],
-  );
+  // Every column with its load state: the pathway matrix takes only the
+  // columns that can honestly be in it and names the rest above it.
+  const pathwayInputs = useMemo(() => states.map((source, i) => ({ column: columns[i], source })), [states, columns]);
 
   const readyColumns = useMemo(() => columns.filter((c) => !c.unavailable), [columns]);
 
@@ -258,24 +254,7 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
                 )}
               />
             ) : mode === 'pathways' ? (
-              <>
-                {pathwayAbsent.length > 0 && (
-                  <div role="status" style={{ ...strip, fontSize: 11, color: COLOR_WARNING_TEXT, lineHeight: 1.5 }}>
-                    Not in this matrix: {pathwayAbsent.map((x) => `${x.label} (${x.reason})`).join(' · ')}
-                  </div>
-                )}
-                {pathwayColumns.length === 0 ? (
-                  <EmptyState
-                    style={{ flex: 1 }}
-                    title="No pathway results to compare yet."
-                    hint={loadingCount > 0 || states.some((s) => s.status === 'ready' && !s.pathwaysSettled)
-                      ? 'Enrichment tables are still loading.'
-                      : 'None of the studies in this set has enrichment results.'}
-                  />
-                ) : (
-                  <ComparePathwayView columns={pathwayColumns} popDataMap={popDataMap} columnNoun={STUDY_NOUN} pathwayView={pathwayView} />
-                )}
-              </>
+              <ComparePathwayView inputs={pathwayInputs} columnNoun={STUDY_NOUN} pathwayView={pathwayView} />
             ) : (
               <>
                 {/* The selected study, drawn in full above the grid: the way to

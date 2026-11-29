@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-compareset",
-  "fingerprint": "75a38dc30717f866e4b59fc761e69e177a76371b8cd611a7d8736d3b187c0718",
+  "fingerprint": "d84f15f1d74a221e5f87684e3d5124e83dabec62eb8385c3e0db87211b952451",
   "outcome": "updated",
-  "explanation": "The compare-set count pulses on change and hides at zero; Clear acts at once with Undo, withdrawn when the set changes; the Pathways view keeps its search and open pathway across the sub-tab switch; the volcano stays hidden across studies once hidden; failed columns offer Try again.",
+  "explanation": "pathwayAbsenceReason and pathwayEligible left compareSetColumns.ts for src/compare/comparePathways.ts (pathwayAbsence), which the Compare tab now shares. CompareSetView passes each column with its state to ComparePathwayView, which renders the 'Not in this matrix' note and the empty state itself; the reasons and the note's wording are unchanged, and the no-enrichment hint now reads 'None of the studies in this comparison has enrichment results.'",
   "references": [
-    "src/compareset/CompareSetButton.tsx",
     "src/compareset/CompareSetView.tsx",
-    "src/compareset/CompareSetDrawer.tsx"
+    "src/compareset/compareSetColumns.ts",
+    "src/compare/comparePathways.ts"
   ]
 }

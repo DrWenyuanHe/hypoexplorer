@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "8c51fa3f1afd0a2513d06729e59d08c8ca870ed8059d2869d9f3b8df4a18e0a3",
+  "fingerprint": "086a86504cc7f4878d0d626a10182c9b913e585cfd6fb0325478d96797b96489",
   "outcome": "updated",
-  "explanation": "visiumMaps.test.ts round-trips the map format (geometry, multi-byte varint genes, shards sorted by symbol), refuses inconsistent data, loads a gene from an in-memory release with every SHA-256 checked, accepts files a host already decompressed, refuses another manifest and an altered shard, and checks the uploader-side directory check (extra, missing and altered shards). portalCards.test.tsx draws a non-curated gene on nine canvases with VITE_VISIUM_MAPS on; dataOriginLayout and edgeRules tests cover the visium/<tag>/ branch of the layout and the path and burst rules. The drawn-map case waits for the canvas fills, which an effect draws after the text renders.",
+  "explanation": "comparePathways.test.ts tables pathwayAbsence and pins the matrix (a column with pathways in flight held out and pending, (db, pathway) rows, blanks only for read columns, case-folded leading-edge overlap and its sheet rows). compareTabPathways.test.tsx is the Compare tab regression: a population whose pathway sibling is held is named, not printed as not detected, and joins once it lands. fixtures.ts gains readyPathwayInputs, which the existing ComparePathwayView tests now render through.",
   "references": [
-    "src/__tests__/visiumMaps.test.ts",
-    "src/__tests__/portalCards.test.tsx",
-    "src/__tests__/dataOriginLayout.test.ts",
-    "src/__tests__/edgeRules.test.ts"
+    "src/__tests__/comparePathways.test.ts",
+    "src/__tests__/compareTabPathways.test.tsx",
+    "src/__tests__/fixtures.ts",
+    "src/__tests__/pathwayToolbar.test.tsx",
+    "src/__tests__/smoke.test.tsx",
+    "src/__tests__/uxMotionRegressions.test.tsx"
   ]
 }

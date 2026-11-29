@@ -164,6 +164,14 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   // The loaded populations as COLUMNS — the shape the genes and pathways views
   // draw from, shared with the compare-set view where a column is a study.
   const columns = useMemo(() => columnsForPops(meta, activePops, popDataMap), [meta, activePops, popDataMap]);
+  // The pathway matrix gets EVERY selected population with its load state and
+  // decides for itself which can be in it: a population whose bundle is ready
+  // but whose pathway sibling is still in flight has an empty pathway list,
+  // which would read "not detected" down the whole matrix.
+  const pathwayInputs = useMemo(() => {
+    const all = columnsForPops(meta, trackColumns.map((c) => c.trackId), popDataMap);
+    return trackColumns.map((source, i) => ({ column: all[i], source }));
+  }, [meta, trackColumns, popDataMap]);
 
   // The selection is bound to the UNION of the loaded populations' genes,
   // each under the dataset's authority — one species, so a gene keeps its
@@ -406,7 +414,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
         ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
         : { flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
       {compareMode === 'pathways' ? (
-        <ComparePathwayView columns={columns} popDataMap={popDataMap} pathwayView={pathwayView} />
+        <ComparePathwayView inputs={pathwayInputs} pathwayView={pathwayView} />
       ) : (
         <CompareGenesView
           columns={columns}

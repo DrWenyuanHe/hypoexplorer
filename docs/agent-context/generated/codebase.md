@@ -45,7 +45,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (279):
+Covered source files (281):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -108,11 +108,13 @@ Covered source files (279):
 - [src/__tests__/compareCell.test.ts](<../../../src/__tests__/compareCell.test.ts>)
 - [src/__tests__/compareDownloads.test.ts](<../../../src/__tests__/compareDownloads.test.ts>)
 - [src/__tests__/compareLinks.test.tsx](<../../../src/__tests__/compareLinks.test.tsx>)
+- [src/__tests__/comparePathways.test.ts](<../../../src/__tests__/comparePathways.test.ts>)
 - [src/__tests__/compareSet.test.tsx](<../../../src/__tests__/compareSet.test.tsx>)
 - [src/__tests__/compareSetStore.test.ts](<../../../src/__tests__/compareSetStore.test.ts>)
 - [src/__tests__/compareSetView.test.tsx](<../../../src/__tests__/compareSetView.test.tsx>)
 - [src/__tests__/compareTabContrast.test.tsx](<../../../src/__tests__/compareTabContrast.test.tsx>)
 - [src/__tests__/compareTabLoading.test.tsx](<../../../src/__tests__/compareTabLoading.test.tsx>)
+- [src/__tests__/compareTabPathways.test.tsx](<../../../src/__tests__/compareTabPathways.test.tsx>)
 - [src/__tests__/compareTabToolbar.test.tsx](<../../../src/__tests__/compareTabToolbar.test.tsx>)
 - [src/__tests__/compareView.test.ts](<../../../src/__tests__/compareView.test.ts>)
 - [src/__tests__/concordanceReviewEvidence.test.ts](<../../../src/__tests__/concordanceReviewEvidence.test.ts>)
@@ -450,7 +452,7 @@ Start here:
 - [src/compare/CompareGenesView.tsx](<../../../src/compare/CompareGenesView.tsx>)
 - [src/compare/compareCell.ts](<../../../src/compare/compareCell.ts>)
 
-Covered source files (11):
+Covered source files (12):
 - [src/compare/CompareGenesView.tsx](<../../../src/compare/CompareGenesView.tsx>)
 - [src/compare/ComparePathwayView.tsx](<../../../src/compare/ComparePathwayView.tsx>)
 - [src/compare/CompareTab.tsx](<../../../src/compare/CompareTab.tsx>)
@@ -458,6 +460,7 @@ Covered source files (11):
 - [src/compare/compareCell.ts](<../../../src/compare/compareCell.ts>)
 - [src/compare/compareColumns.ts](<../../../src/compare/compareColumns.ts>)
 - [src/compare/compareFigureExport.ts](<../../../src/compare/compareFigureExport.ts>)
+- [src/compare/comparePathways.ts](<../../../src/compare/comparePathways.ts>)
 - [src/compare/compareSummary.ts](<../../../src/compare/compareSummary.ts>)
 - [src/compare/compareView.ts](<../../../src/compare/compareView.ts>)
 - [src/compare/resolveGene.ts](<../../../src/compare/resolveGene.ts>)

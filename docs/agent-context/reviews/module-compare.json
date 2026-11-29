@@ -1,15 +1,13 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "1948b203f5e209e7f1e7d01a3169577269ef301af649bd444097b785a32d6829",
+  "fingerprint": "e5f7f25ccf512470c81bca1caef655d94ec469c0c6a0ac6187842aae72b0ba33",
   "outcome": "updated",
-  "explanation": "Merges main (#110) into the toolbar popovers. From main: Compare resolves a held pathway against the current columns before deriving leading-edge overlap or exports; figure exports wait for chart entrances and write overlays fully opaque; Genes/Pathways is a keyboard tablist with panels; DownloadMenu cancels its Escape so a dialog around it stays open and returns focus to its trigger. From this branch: DownloadMenu now closes through useMenuPopover: with popover support and CSS anchor positioning it opens as popover=auto anchored to its ExportButton trigger, flipping above it when there is no room below, and elsewhere it keeps its absolute placement. It still focuses the first enabled item on open and keeps its arrow-key handling; Escape now also returns focus to the trigger. Merged with the motion pass: DownloadMenu keeps its exit animation, its close-on-tab-out and focus back to the trigger after a choice, with the trigger reached through ExportButton's new ref.",
+  "explanation": "New comparePathways.ts is the Compare pathway matrix: ComparePathwayView now takes every column with its load state (PathwayColumnInput) instead of columns + popDataMap, and pathwayAbsence holds out a column that is loading, failed, an unknown track, without enrichment, or ready while its pathway sibling is in flight, naming it in a 'Not in this matrix' note. The (db, pathway) rows, the leading-edge overlap and both downloads' sheet rows moved out of the component into the module. CompareTab passes every selected population's track-column state, so a population whose sibling has not landed no longer prints as 'not detected'; the empty state and its 'still loading' hint are the view's own.",
   "references": [
-    "src/common/ExportButton.tsx",
-    "src/common/anchoredPopover.ts",
+    "src/compare/comparePathways.ts",
     "src/compare/ComparePathwayView.tsx",
     "src/compare/CompareTab.tsx",
-    "src/compare/DownloadMenu.tsx",
-    "src/compare/compareFigureExport.ts"
+    "CONTEXT.md"
   ]
 }

@@ -1,7 +1,6 @@
-import { Fragment, useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { Fragment, useState, useMemo, useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
-import { rawValueRows } from '../utils/excelExport';
 import { writeWorkbook } from '../utils/workbook';
 import { useExportAction } from '../utils/exportAction';
 import { withExportEvidence } from '../utils/lazyExport';
@@ -13,56 +12,31 @@ import { ExportButton } from '../common/ExportButton';
 import { EmptyState } from '../common/EmptyState';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { DEFAULT_FDR_CUTOFF, isFdrSignificant } from '../statistics/policy';
-import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { COLOR_WARNING_TEXT, UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
 import { usePathwayTable } from '../pathway-explorer/pathwayTable';
 import { PathwayToolbar } from '../pathway-explorer/PathwayToolbar';
-import type { PopData } from '../types';
 import { usePathwayView, type PathwayView } from '../explorer/explorerSession';
 import { useUndo } from '../common/UndoNotice';
 import { POPULATION_NOUN, type ColumnNoun, type CompareColumn } from './compareColumns';
 import { cellDE, compareCell } from './compareCell';
+import {
+  byMaxAbsNES, comparePathwayMatrix, leadingEdgeOverlap, leadingEdgeSheets, ownSpelling,
+  pathwayMatrixRows, reportingColumns,
+  type ComparePathwayMatrix, type LeadingEdgeGene, type PathwayColumnInput, type PathwayEntry, type UnifiedPathway,
+} from './comparePathways';
 
-interface PopPathwayEntry {
-  NES: number;
-  padj: number;
-  pval: number;
-  leadingEdge?: string[];
-}
-
-export interface UnifiedPathway {
-  pathway: string;
-  db: string;
-  size: number;
-  /** Keyed by column key. */
-  pops: Record<string, PopPathwayEntry>;
-  /**
-   * The strongest |NES| this pathway reaches in ANY selected column — the
-   * cross-column analogue of the single-track |NES| ranking.
-   *
-   * Precomputed while the row is built, not derived in the sort comparator: a
-   * comparator that re-spread `Object.values(pops)` would turn an O(n log n)
-   * sort into O(n log n × columns) on every keystroke.
-   */
-  maxAbsNES: number;
-}
-
-interface LeOverlapEntry {
-  /** The first spelling seen; columns of different species may differ by case. */
-  gene: string;
-  count: number;
-  /** Column keys whose leading edge carries the gene. */
-  pops: string[];
-}
+// Past this many held-out columns the note names the first few and counts the
+// rest: a Compare of sixty populations still loading is one line, not sixty.
+const ABSENT_NAMED = 6;
 
 interface ComparePathwayViewProps {
   /**
-   * The columns to compare. Callers pass only columns that HAVE data: a
-   * column still loading or failed would print as "not detected" here, which
-   * is the one claim this matrix must never make about data nobody read.
+   * Every column of the comparison, each with its load state. The view
+   * decides which can be in the matrix (comparePathways.ts) and names the
+   * rest above it: a column still loading, failed, or whose pathways have not
+   * landed would otherwise print as "not detected" down every row.
    */
-  columns: readonly CompareColumn[];
-  /** Keyed by `column.key`. */
-  popDataMap: Record<string, PopData | null>;
+  inputs: readonly PathwayColumnInput[];
   /** How the columns are named in prose; populations unless told otherwise. */
   columnNoun?: ColumnNoun;
   /**
@@ -79,16 +53,12 @@ export function useComparePathwayView(): PathwayView<UnifiedPathway> {
   return usePathwayView<UnifiedPathway>();
 }
 
-export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayView: heldView }: ComparePathwayViewProps) {
+export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }: ComparePathwayViewProps) {
   const ownView = useComparePathwayView();
   const pathwayView = heldView ?? ownView;
   const noun = columnNoun ?? POPULATION_NOUN;
-  // A column's own spelling of a leading-edge gene (Pomc for POMC), or the
-  // gene as given when the column did not detect it.
-  const ownSpelling = (col: CompareColumn, gene: string): string => {
-    const cell = compareCell(col, popDataMap, gene);
-    return cell.kind === 'measured' ? cell.gene : gene;
-  };
+  const matrix = useMemo(() => comparePathwayMatrix(inputs), [inputs]);
+  const { columns, popDataMap } = matrix;
   // The Compare view's own pathway view state — the second instance of the
   // slice, over its own row type — held by the parent (see the prop).
   const {
@@ -147,35 +117,10 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
     return () => window.removeEventListener('keydown', onKey);
   }, [pathwayOpen, deselect]);
 
-  // Build unified pathway list across all selected columns.
-  // Key by (db, pathway) — not by pathway alone — so same-named pathways in
-  // different DBs (e.g. GO "Glycolysis" + Reactome "Glycolysis") stay separate.
-  const unifiedPathways = useMemo<UnifiedPathway[]>(() => {
-    const byKey: Record<string, UnifiedPathway> = {};
-    for (const col of columns) {
-      const pd = popDataMap[col.key];
-      if (!pd) continue;
-      for (const p of pd.allPathways) {
-        const key = `${p.db}:${p.pathway}`;
-        if (!byKey[key]) {
-          byKey[key] = { pathway: p.pathway, db: p.db, size: p.size, pops: {}, maxAbsNES: 0 };
-        }
-        byKey[key].pops[col.key] = { NES: p.NES, padj: p.padj, pval: p.pval, leadingEdge: p.leadingEdge };
-        const abs = Math.abs(p.NES);
-        if (abs > byKey[key].maxAbsNES) byKey[key].maxAbsNES = abs;
-      }
-    }
-    return Object.values(byKey);
-  }, [columns, popDataMap]);
-
-  // Rank by the strongest absolute NES the pathway reaches in ANY selected
-  // column — the cross-column analogue of the single-track |NES| sort.
-  // maxAbsNES is precomputed per pathway (above) so this stays O(1) per compare
-  // instead of re-spreading Object.values on every comparison.
-  const compare = useCallback(
-    (a: UnifiedPathway, b: UnifiedPathway) => b.maxAbsNES - a.maxAbsNES,
-    [],
-  );
+  // Every (db, pathway) across the matrix's columns, ranked by the strongest
+  // |NES| it reaches in any of them (precomputed per row, so the comparator
+  // stays O(1) per comparison).
+  const unifiedPathways = matrix.rows;
 
   const {
     filtered, displayed, setPage, pageSize, setPageSize, totalPages, safePage,
@@ -183,7 +128,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
     rows: unifiedPathways,
     search: pathwaySearch,
     dbFilter: pathwayDBFilter,
-    compare,
+    compare: byMaxAbsNES,
     initialPageSize: 50,
     selected: selectedPathway,
     onDeselect: deselect,
@@ -198,38 +143,16 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
     return unifiedPathways.find((p) => p.db === selectedPathway.db && p.pathway === selectedPathway.pathway) ?? null;
   }, [selectedPathway, unifiedPathways]);
 
-  // Leading-edge overlap for selected pathway (declared before exports that use it).
-  // Keyed case-insensitively, so a gene that one species writes Pomc and
-  // another POMC counts as the same gene across the columns' leading edges.
-  const leOverlap = useMemo<LeOverlapEntry[]>(() => {
-    if (!openPathway) return [];
-    const entries: Record<string, LeOverlapEntry> = {};
-    for (const col of columns) {
-      const d = openPathway.pops[col.key];
-      if (!d?.leadingEdge) continue;
-      for (const gene of d.leadingEdge) {
-        const key = gene.toUpperCase();
-        if (!entries[key]) entries[key] = { gene, count: 0, pops: [] };
-        entries[key].count += 1;
-        entries[key].pops.push(col.key);
-      }
-    }
-    return Object.values(entries)
-      .sort((a, b) => b.count - a.count || a.gene.localeCompare(b.gene));
-  }, [openPathway, columns]);
+  // The open pathway's leading-edge genes across the columns, most shared first.
+  const leOverlap = useMemo<LeadingEdgeGene[]>(
+    () => (openPathway ? leadingEdgeOverlap(matrix, openPathway) : []),
+    [openPathway, matrix],
+  );
 
   // Both workbooks' Metadata sheets record the QC ledger, which loads on the
   // first export (withExportEvidence).
   const exportPathwayExcel = () => runExport(() => withExportEvidence(() => {
-    const rows = filtered.map((p) => {
-      const row: Record<string, string | number> = { Pathway: p.pathway, DB: p.db, Size: p.size };
-      for (const col of columns) {
-        const d = p.pops[col.key];
-        row[`${col.key}_NES`] = d ? d.NES : '';
-        row[`${col.key}_padj`] = d ? d.padj : '';
-      }
-      return row;
-    });
+    const rows = pathwayMatrixRows(matrix, filtered);
     const subject = columnsSubject(columns, popDataMap);
     return writeWorkbook(exportName(subject, ['pathway_compare'], 'xlsx'), [
       { name: 'PathwayCompare', rows },
@@ -241,36 +164,14 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
   }));
 
   const exportLeadingEdgeXLSX = () => openPathway && runLEExport(() => withExportEvidence(() => {
-    const nPops = columns.filter((col) => openPathway.pops[col.key]).length;
-    const rows = leOverlap.map(({ gene, count, pops: inPops }) => {
-      const row: Record<string, string | number> = { Gene: gene, [noun.short]: `${count}/${nPops}` };
-      for (const col of columns) {
-        const de = cellDE(compareCell(col, popDataMap, gene));
-        row[`${col.key}_logFC`] = de?.logFC ?? '';
-        row[`${col.key}_PValue`] = de?.PValue ?? '';
-        row[`${col.key}_FDR`] = de?.FDR ?? '';
-        row[`${col.key}_InLeadingEdge`] = inPops.includes(col.key) ? 'Yes' : 'No';
-      }
-      return row;
-    });
-    const rawRows: Array<Record<string, string | number>> = [];
-    const genes = leOverlap.map(({ gene }) => gene);
-    for (const col of columns) {
-      const pd = popDataMap[col.key];
-      if (!pd) continue;
-      // Per-column tidy rows via the shared builder, in the column's own
-      // spelling of each gene; prepend the column key. Column order (Pop, Gene,
-      // Sample, Condition, <value>) is preserved by the spread.
-      const own = genes.map((g) => ownSpelling(col, g));
-      for (const r of rawValueRows(pd, own)) rawRows.push({ [noun.exportHeader]: col.key, ...r });
-    }
+    const { genes, rawValues } = leadingEdgeSheets(matrix, openPathway, leOverlap, noun);
     const subject = columnsSubject(columns, popDataMap);
     return writeWorkbook(exportName(subject, ['compare_leadingedge', openPathway.pathway], 'xlsx'), [
-      { name: 'LeadingEdgeGenes', rows },
-      { name: 'RawValues', rows: rawRows },
+      { name: 'LeadingEdgeGenes', rows: genes },
+      { name: 'RawValues', rows: rawValues },
       metadataSheet(exportProvenance('compare_leadingedge', subject, {
         selectedPathway: { database: openPathway.db, pathway: openPathway.pathway },
-        leadingEdgeGenes: genes.length,
+        leadingEdgeGenes: leOverlap.length,
       })),
     ]);
   }));
@@ -281,7 +182,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
 
   function renderPathwayDetail(p: UnifiedPathway) {
     const fullWidthGenes = leView === 'genes';
-    const nDetected = columns.filter((col) => p.pops[col.key]).length;
+    const nDetected = reportingColumns(matrix, p);
     return (
       <div className="motion-reveal" style={{ padding: '12px 16px', fontFamily: FONT_SANS }}>
         {/* Header */}
@@ -323,7 +224,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
             {(() => {
               const bars = columns
                 .map((col) => ({ col, data: p.pops[col.key] }))
-                .filter((b): b is { col: CompareColumn; data: PopPathwayEntry } => !!b.data);
+                .filter((b): b is { col: CompareColumn; data: PathwayEntry } => !!b.data);
               if (!bars.length) return <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>No data for selected {noun.plural}.</div>;
 
               const maxNES = Math.max(...bars.map((b) => Math.abs(b.data.NES)), 0.5);
@@ -484,7 +385,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
             ) : (
               <div>
                 {(() => {
-                  const profile = ({ gene, count, pops: inPops }: LeOverlapEntry) => {
+                  const profile = ({ gene, count, pops: inPops }: LeadingEdgeGene) => {
                     const inColumns = columns.filter((col) => inPops.includes(col.key));
                     return (
                       <div key={gene} style={{ marginBottom: 16 }}>
@@ -501,7 +402,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
                           {inColumns.map((col) => {
                             const pd = popDataMap[col.key];
                             return pd ? (
-                              <BarSEMChart key={col.key} gene={ownSpelling(col, gene)}
+                              <BarSEMChart key={col.key} gene={ownSpelling(matrix, col, gene)}
                                 popData={pd}
                                 popLabel={col.chartLabel ?? col.label} />
                             ) : null;
@@ -585,8 +486,28 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
     );
   }
 
+  // The columns held out of the matrix are named above it, never shown as a
+  // column of dashes.
+  const absentNote = matrix.absent.length > 0 && <AbsentNote matrix={matrix} />;
+
+  if (columns.length === 0) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+        {absentNote}
+        <EmptyState
+          style={{ flex: 1 }}
+          title="No pathway results to compare yet."
+          hint={matrix.pending
+            ? 'Enrichment tables are still loading.'
+            : `None of the ${noun.plural} in this comparison has enrichment results.`}
+        />
+      </div>
+    );
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+      {absentNote}
       {/* Pathway search — own fixed row so DB filters / pagination never push it around */}
       <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center' }}>
         <input
@@ -719,6 +640,24 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * "Not in this matrix: e9 (loading pathways…) · …" — every held-out column and
+ * why, the first few by name and the rest as a count (all of them in the
+ * tooltip).
+ */
+function AbsentNote({ matrix }: { matrix: ComparePathwayMatrix }) {
+  const parts = matrix.absent.map(({ column, reason }) => `${column.label} (${reason})`);
+  const named = parts.slice(0, ABSENT_NAMED);
+  const more = parts.length - named.length;
+  return (
+    <div role="status" title={more > 0 ? parts.join('\n') : undefined}
+      style={{ flexShrink: 0, padding: '8px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)',
+        fontSize: 11, color: COLOR_WARNING_TEXT, lineHeight: 1.5 }}>
+      Not in this matrix: {named.join(' · ')}{more > 0 ? ` · and ${more} more` : ''}
     </div>
   );
 }
