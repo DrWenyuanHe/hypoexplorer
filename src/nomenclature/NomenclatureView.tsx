@@ -56,6 +56,45 @@ const SOURCE_TSV_URL = `${SOURCE_REPO_URL}/blob/main/data/nomenclature/nomenclat
 /** How many matching rows the table renders. See the header note. */
 const PAGE_ROWS = 300;
 
+// ── Remembered for the tab ───────────────────────────────────────────────────
+//
+// Opening a gene from the table unmounts this page; coming back (Back, Home
+// and back, a reload) must find the search and the two facets as they were
+// left. Kept for the browser tab (sessionStorage), checked field by field on
+// the way back in; a new tab starts from the whole table.
+
+const NOMENCLATURE_STATE_KEY = 'hx-nomenclature-state';
+
+interface SavedNomenclatureState {
+  query: string;
+  status: NomenclatureStatus | null;
+  authority: NomenclatureAuthority | null;
+}
+
+function readNomenclatureState(): Partial<SavedNomenclatureState> {
+  try {
+    const raw = window.sessionStorage.getItem(NOMENCLATURE_STATE_KEY);
+    if (!raw) return {};
+    const saved = JSON.parse(raw) as Record<string, unknown> | null;
+    if (!saved || typeof saved !== 'object') return {};
+    const out: Partial<SavedNomenclatureState> = {};
+    if (typeof saved.query === 'string' && saved.query.length <= 200) out.query = saved.query;
+    if ((NOMENCLATURE_STATUS as readonly unknown[]).includes(saved.status)) out.status = saved.status as NomenclatureStatus;
+    if ((NOMENCLATURE_AUTHORITIES as readonly unknown[]).includes(saved.authority)) out.authority = saved.authority as NomenclatureAuthority;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeNomenclatureState(state: SavedNomenclatureState): void {
+  try {
+    window.sessionStorage.setItem(NOMENCLATURE_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage full or blocked: the page still works, it just forgets.
+  }
+}
+
 /**
  * Dark slate for the neutral status pills. Deliberately NOT the app's semantic
  * colors: blue/red are bound to down/up-regulation and orange to the active
@@ -237,9 +276,13 @@ interface NomenclatureViewProps {
 export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps) {
   const [table, setTable] = useState<NomenclatureTable | null>(null);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<NomenclatureStatus | null>(null);
-  const [authorityFilter, setAuthorityFilter] = useState<NomenclatureAuthority | null>(null);
+  const [saved] = useState(readNomenclatureState);
+  const [query, setQuery] = useState(saved.query ?? '');
+  const [statusFilter, setStatusFilter] = useState<NomenclatureStatus | null>(saved.status ?? null);
+  const [authorityFilter, setAuthorityFilter] = useState<NomenclatureAuthority | null>(saved.authority ?? null);
+  useEffect(() => {
+    writeNomenclatureState({ query, status: statusFilter, authority: authorityFilter });
+  }, [query, statusFilter, authorityFilter]);
   const { busy: exporting, done: exported, run: runExport } = useExportAction();
   // Bumped by "Try again": a missing table is not memoized, so asking again
   // really re-requests it.
@@ -266,7 +309,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
   const clearFilters = () => {
     const before = { query, statusFilter, authorityFilter };
     setQuery(''); setStatusFilter(null); setAuthorityFilter(null);
-    undo.offer('Filters cleared', () => {
+    undo.offer('Cleared filters', () => {
       setQuery(before.query); setStatusFilter(before.statusFilter); setAuthorityFilter(before.authorityFilter);
     });
   };
@@ -401,7 +444,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
           {/* The per-species rules matter for citing a row, not for looking one
               up, so they sit one click away instead of in front of the search. */}
           <details className="nm-rules">
-            <summary>
+            <summary className="disclosure-summary">
               {/* The one caret, turning (motion.css .motion-chevron--side). */}
               <span className="motion-chevron motion-chevron--side nm-rules-chevron" aria-hidden="true">▾</span>
               Which authority checks each species
@@ -475,13 +518,6 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
             ))}
           </Facet>
         </div>
-
-        {statusFilter && (
-          <p className="nm-status-note">
-            <strong style={{ color: STATUS_COPY[statusFilter].text }}>{STATUS_COPY[statusFilter].label}:</strong>{' '}
-            {STATUS_COPY[statusFilter].blurb}
-          </p>
-        )}
       </div>
 
       {/* Results */}
@@ -500,7 +536,8 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
           </div>
         ) : (
           <>
-            <div className="motion-fade" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 10px', padding: `8px ${GUTTER}`, fontSize: 12, color: 'var(--text-muted)', fontFamily: FONT_SANS }}>
+            <div className="motion-fade nm-results-head" style={{ padding: `8px ${GUTTER}`, fontSize: 12, color: 'var(--text-muted)', fontFamily: FONT_SANS }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 10px' }}>
               <span>
                 {sorted.length.toLocaleString()} of {table.rows.length.toLocaleString()} symbols
                 {sorted.length > PAGE_ROWS && (
@@ -511,7 +548,20 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                   table, not only when nothing is left; its Undo takes its place. */}
               {filtering
                 ? <button type="button" className="inline-action" onClick={clearFilters}>Clear filters</button>
-                : undo.notice}
+                // With nothing to clear or undo, the action's place is still kept (unseen, unread),
+                // so the first filter does not make the line taller and push the table.
+                : undo.notice ?? <button type="button" className="inline-action" aria-hidden="true" tabIndex={-1} disabled style={{ visibility: 'hidden' }}>Clear filters</button>}
+              </div>
+              {/* What the chosen status means. The line is always here (it says what
+                  Status is when none is chosen), so choosing one never moves the table. */}
+              <p className="nm-status-note">
+                {statusFilter ? (
+                  <>
+                    <strong style={{ color: STATUS_COPY[statusFilter].text }}>{STATUS_COPY[statusFilter].label}:</strong>{' '}
+                    {STATUS_COPY[statusFilter].blurb}
+                  </>
+                ) : 'Status compares each stored symbol with its authority\'s current record. Choose a status to see what it means.'}
+              </p>
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
@@ -538,9 +588,8 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                   <tr key={`${r.authority}\x00${r.symbol}`} className="hover-row">
                     <td style={{ ...TD_MONO, fontWeight: 600, paddingLeft: GUTTER }}>
                       {onSearchGene ? (
-                        <button type="button" onClick={() => onSearchGene(r.symbol)}
-                          title={`View ${r.symbol} results across datasets`}
-                          style={{ font: 'inherit', color: 'var(--accent)', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+                        <button type="button" className="text-action" onClick={() => onSearchGene(r.symbol)}
+                          title={`View ${r.symbol} results across studies`}>
                           {r.symbol}
                         </button>
                       ) : r.symbol}
@@ -563,7 +612,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                   <tr>
                     <td colSpan={8} style={{ ...TD, textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
                       {query.trim()
-                        ? <>No symbol, alias, previous symbol or gene name matches &quot;{query.trim()}&quot; with these filters.</>
+                        ? <>No symbol, alias, previous symbol or gene name matches “{query.trim()}” with these filters.</>
                         : <>No symbols match these filters.</>}
                     </td>
                   </tr>

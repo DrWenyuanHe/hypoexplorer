@@ -6,6 +6,23 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-11-30',
+    title: 'Pages that hold still, and one search everywhere',
+    items: [
+      'Gene pages and pathway reports now carry the same search box as the home page, so a common name such as "oxytocin" finds OXT from any of them. Choosing a suggested gene or pathway opens its page directly; pressing Enter on what you typed still opens the full results.',
+      'A gene page no longer rearranges itself as its expression cards load: every card holds its place from the start. Search results, the dataset library and the HYPOMAP Visium sections do the same.',
+      '"Show all measured tracks" sits at the head of the gene table, beside the FDR / p < 0.05 switch, and you keep your place when you press it. The bars keep one scale whichever list you choose.',
+      'A search with no results suggests the nearest gene symbols and links a study when you typed its accession.',
+      'A link to a study opens on that study at once. Before, the macaque atlas showed for a moment first.',
+      'Inside a study, the tabs stay put while another population loads, and the quality-control tab says it is loading instead of showing zeros. A cutoff you set survives switching between p-value and FDR, and a pathway search survives a change of population.',
+      'Compare opens on the population you were reading with the genes you had selected. Ticking a population answers at once.',
+      'The dataset library answers each keystroke and switch at once, its filter menu stays where it is while you tick several values, and Back returns to your place in the list.',
+      'The expression survey keeps its results on screen when you change the selection, lists sources that do not measure the gene once instead of drawing an empty panel for each, and remembers your genes when you come back.',
+      'On phones and tablets: the volcano no longer makes the page jump when it appears, buttons are finger-sized on any touch screen, sheets rise from the bottom edge, and a double tap cannot land on a list that has just opened.',
+      'One word for one thing: "study", "comparison", "p-value", "FDR" and "log₂FC" read the same on every page. Downloaded files keep their column names. No data, statistic or exported value changed.',
+    ],
+  },
+  {
     date: '2026-11-29',
     title: 'A steadier, quieter interface',
     items: [

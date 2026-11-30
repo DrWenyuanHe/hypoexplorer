@@ -20,6 +20,7 @@ import { Modal } from '../common/Modal';
 import { ExportButton } from '../common/ExportButton';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { useChartScale } from '../common/chartScaleStore';
+import { useChartMode } from '../common/chartModeStore';
 import { GenePickerSearch, GeneSelectionBar, SelectionSearchBox, useSelectionUndo } from '../common/GenePicker';
 import { DbPill } from '../common/DbPill';
 import { PathwayDetailPanel } from '../pathway-explorer/PathwayDetailPanel';
@@ -51,7 +52,7 @@ function SelectGenesPrompt({
     ? 'group mean bar charts with SEM, one panel per gene'
     : view === 'table'
       ? 'a row per gene with log₂FC, p, FDR and group means'
-      : 'a column for each comparison in the dataset';
+      : 'a column for each comparison in the study';
   return (
     <div style={{
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -61,7 +62,7 @@ function SelectGenesPrompt({
         Select a gene
       </div>
       <div style={{ fontSize: 12.5, lineHeight: 1.6, color: 'var(--text-muted)', fontFamily: FONT_SANS, maxWidth: '46ch' }}>
-        This view shows {what}. Search for a gene below, or close this and click any
+        This view shows {what}. Search for a gene below, or close this and press any
         point on the volcano plot.
       </div>
       <SelectionSearchBox selection={selection} autoFocus />
@@ -92,10 +93,31 @@ interface GeneExplorerTabProps {
   /** The volcano table's search, filter and sort, held by the explorer so a
    *  track switch (which remounts this tab) keeps them. */
   volcanoTableMemory?: RefObject<VolcanoTableQuery | null>;
+  /** Genes another tab has just added to the selection (see GeneArrival). */
+  arrival?: GeneArrival | null;
+}
+
+/**
+ * Genes added to the selection from another tab (a pathway's "+ Add N → Gene
+ * Explorer"), on their way here. The tab offers the selection as it was
+ * (Undo) in its selection strip, where the reader lands, and then calls
+ * `onShown` so the offer is made once.
+ */
+export interface GeneArrival {
+  /** Distinguishes one arrival from the next. */
+  id: number;
+  /** The selection before the add. */
+  previous: readonly string[];
+  /** How many genes the add brought that were not already selected. */
+  added: number;
+  onShown: () => void;
 }
 
 /** The bar-chart pop-up draws this many charts until asked for all. */
 const CHART_CAP = 50;
+
+/** A table cell with no value: the en dash, read out as "not available". */
+const MISSING = <><span aria-hidden="true">–</span><span className="visually-hidden">not available</span></>;
 
 export function GeneExplorerTab({
   geneSelection,
@@ -105,6 +127,7 @@ export function GeneExplorerTab({
   contrastSlices,
   nomenclatureAuthority,
   volcanoTableMemory,
+  arrival,
 }: GeneExplorerTabProps) {
   const chartModeSeg = useSelectionIndicator<HTMLFieldSetElement>();
   // The selection bound to THIS track's vocabulary: one source, the dataset's
@@ -130,6 +153,16 @@ export function GeneExplorerTab({
     if (fresh === 0) return;
     selectionUndo.offer(`Added ${fresh.toLocaleString()} gene${fresh === 1 ? '' : 's'}`, prev);
   };
+  // The same offer for genes that arrived from another tab: made here, once,
+  // because this is where the reader is looking when they land.
+  const offerUndo = selectionUndo.offer;
+  const shownArrival = useRef<number | null>(null);
+  useEffect(() => {
+    if (!arrival || shownArrival.current === arrival.id) return;
+    shownArrival.current = arrival.id;
+    offerUndo(`Added ${arrival.added.toLocaleString()} gene${arrival.added === 1 ? '' : 's'}`, arrival.previous);
+    arrival.onShown();
+  }, [arrival, offerUndo]);
   const chartScale = useChartScale();
   const exportSettings = useMemo(() => ({
     volcano: { metric: volcano.metric, logFCThresh: volcano.logFCThresh, sigThresh: volcano.sigThresh },
@@ -231,7 +264,10 @@ export function GeneExplorerTab({
     [contrastSlices],
   );
   const hasConditionsMode = designGroups.length > 2;
-  const [chartMode, setChartMode] = useState<'contrast' | 'conditions'>('contrast');
+  // One pick shared with the pathway detail panel and kept for the session
+  // (chartModeStore). Untouched, these charts open on the active comparison,
+  // so an untouched download covers what it always has.
+  const [chartMode, setChartMode] = useChartMode('contrast');
   const conditionsMode = hasConditionsMode && chartMode === 'conditions';
 
   // One bracket per declared contrast, carrying that contrast's own star and a
@@ -246,8 +282,8 @@ export function GeneExplorerTab({
         to: s.contrast.caseGroup.key,
         star: pToStar(de?.PValue ?? 1),
         title: de
-          ? `${s.contrast.label}: log₂FC ${fmtSigned(de.logFC, 3)} · P ${fmtP(de.PValue)}`
-            + ` · FDR ${de.FDR == null ? 'n/a' : fmtP(de.FDR)}`
+          ? `${s.contrast.label}: log₂FC ${fmtSigned(de.logFC, 3)} · p = ${fmtP(de.PValue)}`
+            + ` · FDR ${de.FDR == null ? '–' : fmtP(de.FDR)}`
           : `${s.contrast.label}: not detected`,
       };
     }), [contrastSlices]);
@@ -361,7 +397,7 @@ export function GeneExplorerTab({
           onAddGenes={addAllPassing}
           popData={popData}
           display={volcanoDisplay}
-          toolbarLead={<GenePickerSearch selection={selection} filenameParts={[popData.meta?.code]} onReplace={selectionUndo.replace} />}
+          toolbarLead={<GenePickerSearch selection={selection} filenameParts={[popData.meta?.code]} onReplace={selectionUndo.replace} onAdd={addAllPassing} />}
           tableMemory={volcanoTableMemory}
           toolbarBelow={
             <GeneSelectionBar selection={selection} reserve notice={selectionUndo.notice}>
@@ -389,7 +425,7 @@ export function GeneExplorerTab({
                   second comparison to read a gene across. */}
               {hasContrastMatrix && (
                 <button type="button" onClick={() => setViewModal('contrasts')}
-                  title="View the selected genes across all comparisons in this dataset"
+                  title="View the selected genes across all comparisons in this study"
                   className="gx-btn">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                     <rect x="3" y="4.5" width="18" height="15" rx="1.5" />
@@ -459,7 +495,7 @@ export function GeneExplorerTab({
                 marginBottom: 8, maxWidth: '92ch',
               }}>
                 All conditions share one axis. Each bracket marks a comparison, with stars based on
-                its raw p-value. Hover over a bracket for that comparison's log₂FC, P and FDR.
+                its raw p-value. Hover over a bracket for that comparison's log₂FC, p and FDR.
               </div>
             )}
             {/* A four-condition tile needs the width its labels take; the
@@ -571,7 +607,8 @@ export function GeneExplorerTab({
                   contrastSlices={contrastSlices}
                   showGenes={modalShowGenes}
                   setShowGenes={setModalShowGenes}
-                  onSendGenes={addGenes}
+                  onSendGenes={addAllPassing}
+                  sendNotice={selectionUndo.notice}
                   sendTarget="selection"
                 />
               </div>
@@ -608,18 +645,17 @@ export function GeneExplorerTab({
                         </td>
                         <td style={{ ...LP_TD, padding: '6px 10px', textAlign: 'left' }}>{p.pathway}</td>
                         <td style={{ ...LP_TD, padding: '6px 10px', color: p.NES > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR, fontWeight: 600 }}>
-                          {typeof p.NES === 'number' ? fmtSigned(p.NES, 3) : 'N/A'}
+                          {typeof p.NES === 'number' ? fmtSigned(p.NES, 3) : MISSING}
                         </td>
-                        {/* The 'N/A' guards stay: fmtP renders a missing value as
-                            '–', which is this table's neighbour convention, not
-                            its own. Past the guard fmtP IS the inline rule. */}
+                        {/* A missing value is the en dash everywhere (fmtP's own
+                            rule), with the words for a screen reader. */}
                         <td style={{ ...LP_TD, padding: '6px 10px' }}>
-                          {p.padj == null || Number.isNaN(p.padj) ? 'N/A' : fmtP(p.padj)}
+                          {p.padj == null || Number.isNaN(p.padj) ? MISSING : fmtP(p.padj)}
                         </td>
                         <td style={{ ...LP_TD, padding: '6px 10px' }}>
-                          {p.pval == null || Number.isNaN(p.pval) ? 'N/A' : fmtP(p.pval)}
+                          {p.pval == null || Number.isNaN(p.pval) ? MISSING : fmtP(p.pval)}
                         </td>
-                        <td style={{ ...LP_TD, padding: '6px 10px' }}>{typeof p.size === 'number' ? p.size : 'N/A'}</td>
+                        <td style={{ ...LP_TD, padding: '6px 10px' }}>{typeof p.size === 'number' ? p.size : MISSING}</td>
                       </tr>
                     ))}
                   </tbody>

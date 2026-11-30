@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useDeferredValue } from 'react';
 import type { CSSProperties } from 'react';
 import { writeWorkbook } from '../utils/workbook';
 import { writeCsv } from '../utils/csv';
@@ -12,10 +12,12 @@ import { GenePicker } from '../common/GenePicker';
 import { CellSelectorPopup } from '../common/CellSelectorPopup';
 import { Spinner } from '../common/Spinner';
 import { useCompactLayout } from '../common/useCompactLayout';
+import { usePresence } from '../common/motion';
 import { FONT_SANS } from '../styles/constants';
 import { ComparePathwayView, useComparePathwayView } from './ComparePathwayView';
 import { CompareGenesView, GENE_BLOCK_ATTR, TILE_ATTR } from './CompareGenesView';
-import { columnsForPops } from './compareColumns';
+import { POPULATION_NOUN, columnsForPops } from './compareColumns';
+import { pathwayPending, type PathwayColumnInput } from './comparePathways';
 import { compareGenesCsv, compareGenesWorkbook, compareValuesCsv } from './compareSummary';
 import { chartTileExport, saveChartBlocksPng, saveChartTilesZip, saveElementPng, type ChartTileFile } from './compareFigureExport';
 import { compareCell } from './compareCell';
@@ -23,9 +25,10 @@ import { useSymbolRenames } from '../data/useSymbolRenames';
 import { DownloadIcon, DownloadMenu, type DownloadMenuItem } from './DownloadMenu';
 import type { Dataset, DatasetMeta, PopData, ResolvedContrast } from '../types';
 import type { CompareViewState } from '../utils/analysisState';
-import { compareLink, openCompareView, sameCompareLink, type CompareMode } from './compareView';
+import { compareLink, openCompareView, sameCompareLink, type CompareMode, type CompareSeed } from './compareView';
 import { useGeneSelection } from '../explorer/explorerSession';
 import { geneVocabulary, useBoundGeneSelection } from '../explorer/geneVocabulary';
+import { trackNouns } from '../explorer/CellNavigator';
 import { useTabList } from '../common/tabList';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 
@@ -50,6 +53,14 @@ interface CompareTabProps {
   /** Where to start: a Compare link's view, or the one last left. Read once,
    *  on mount — the shell remounts this view to land somewhere else. */
   initialView?: CompareViewState;
+  /**
+   * What the explorer was showing when Compare was entered: the population on
+   * screen and the genes selected there. A Compare with no `initialView` (not
+   * opened on this dataset before) opens on them (compareView.ts); a held
+   * view is opened as written, even an empty one. Read once, on mount, and
+   * left out for a link that has just landed from a URL.
+   */
+  seed?: CompareSeed;
   /** Told what Compare shows after every change, defaults left out, so the
    *  shell can keep it in the URL and resume it. */
   onViewChange?: (view: CompareViewState) => void;
@@ -68,6 +79,12 @@ const MAX_FAILED_ROWS = 3;
 // Per-gene chart downloads listed in the Download menu itself; past this the
 // menu would outgrow the screen, and each gene's row keeps its own button.
 const MAX_GENE_MENU_ITEMS = 6;
+
+// Room for the longest "Loading 60 of 60 populations…" line, kept beside the
+// Download button whether or not the line is showing.
+const LOADING_SLOT_WIDTH = 196;
+
+const COMPARE_FILENAME_PARTS = ['hypoexplorer_compare'];
 
 // The same short-window threshold responsive.css uses for the explorer frame.
 const SHORT_VIEWPORT_QUERY = '(max-height: 700px)';
@@ -89,12 +106,48 @@ const downloadTrigger: CSSProperties = {
   gap: 6, fontSize: 12, fontWeight: 600, padding: '5px 12px', fontFamily: FONT_SANS, borderRadius: 6,
 };
 
-export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, onViewChange }: CompareTabProps) {
+/**
+ * `next` under the reference last returned, for as long as `same` holds. A
+ * list rebuilt with the same members is then the same list to every memo
+ * below it, so a population that starts loading redraws no chart.
+ */
+function useKept<T>(next: T, same: (a: T, b: T) => boolean): T {
+  const kept = useRef(next);
+  if (kept.current !== next && !same(kept.current, next)) kept.current = next;
+  return kept.current;
+}
+
+const sameIds = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, i) => id === b[i]);
+
+function sameEntries<T>(a: Record<string, T>, b: Record<string, T>): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => key in b && a[key] === b[key]);
+}
+
+/** The same columns in the same load states, over the same data: nothing in the matrix to redraw. */
+function samePathwayInputs(a: readonly PathwayColumnInput[], b: readonly PathwayColumnInput[]): boolean {
+  return a.length === b.length && a.every((x, i) => {
+    const y = b[i];
+    return x.column.key === y.column.key && x.column.label === y.column.label && x.column.color === y.column.color
+      && x.column.chartLabel === y.column.chartLabel && x.column.qc === y.column.qc
+      && x.source.status === y.source.status && x.source.pathwaysSettled === y.source.pathwaysSettled
+      && x.source.popData === y.source.popData && x.source.dataset === y.source.dataset;
+  });
+}
+
+export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, seed, onViewChange }: CompareTabProps) {
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   // Where to start, read once: the link's view with its left-out defaults
-  // filled back in (compareView.ts).
-  const [opened] = useState(() => openCompareView(initialView, defaultPops));
+  // filled back in, or, for a Compare with no view held, what the explorer
+  // was showing (compareView.ts).
+  const [opened] = useState(() => openCompareView(initialView, defaultPops, seed, meta?.populations ?? []));
   const [selectedPops, setSelectedPops] = useState(opened.pops);
+  // The picker's tick and chip answer the press at once; the columns that
+  // follow from it (and every chart they redraw) are rendered behind it, in
+  // work the next press can interrupt.
+  const shownPops = useDeferredValue(selectedPops);
+  // What this dataset calls its tracks: "population" on the atlas, "track" elsewhere.
+  const nouns = trackNouns(dataset);
   // The Compare tab's gene selection is its OWN — independent of the Gene
   // Explorer's. Two instances of the same concept is what makes useGeneSelection
   // a seam rather than a hoist.
@@ -137,35 +190,47 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   // Columns read popData at the CURRENT contrast, so a contrast switch reloads
   // nothing; a hydrating pathway sibling re-reads on its own.
   const trackRequests = useMemo(
-    () => selectedPops.map((trackId) => ({ dataset, trackId, contrast })),
-    [selectedPops, dataset, contrast],
+    () => shownPops.map((trackId) => ({ dataset, trackId, contrast })),
+    [shownPops, dataset, contrast],
   );
   const trackColumns = useTrackColumns(trackRequests, COMPARE_POLICY);
   const loadingPops = trackColumns.filter((c) => c.status === 'loading');
   const failedPops = trackColumns.filter((c) => c.status === 'failed' || c.status === 'unknown-track');
 
-  // Memoize activePops so downstream consumers can depend on a stable reference.
-  const activePops = useMemo(
-    () => trackColumns.filter((c) => c.status === 'ready').map((c) => c.trackId),
-    [trackColumns],
+  // The loaded populations and their data, each under one reference for as
+  // long as its members are the same. A population that starts loading, or
+  // fails, changes the track columns but not these, so nothing drawn from
+  // them is drawn again.
+  const activePops = useKept(
+    useMemo(() => trackColumns.filter((c) => c.status === 'ready').map((c) => c.trackId), [trackColumns]),
+    sameIds,
   );
-  const popDataMap = useMemo(() => {
+  const popDataMap = useKept(useMemo(() => {
     const map: Record<string, PopData | null> = {};
     for (const c of trackColumns) if (c.status === 'ready') map[c.trackId] = c.popData;
     return map;
-  }, [trackColumns]);
+  }, [trackColumns]), sameEntries);
 
   // The loaded populations as COLUMNS — the shape the genes and pathways views
   // draw from, shared with the compare-set view where a column is a study.
   const columns = useMemo(() => columnsForPops(meta, activePops, popDataMap), [meta, activePops, popDataMap]);
+  // What the charts and tables below draw from. A population that has just
+  // loaded joins them in deferred work, so the charts it adds never hold up
+  // a press; every download, the views' own included, waits for it (`drawn`).
+  const grid = useDeferredValue(useMemo(() => ({ columns, popDataMap }), [columns, popDataMap]));
+  const drawn = grid.columns === columns && shownPops === selectedPops;
   // The pathway matrix gets EVERY selected population with its load state and
-  // decides for itself which can be in it: a population whose bundle is ready
-  // but whose pathway sibling is still in flight has an empty pathway list,
-  // which would read "not detected" down the whole matrix.
-  const pathwayInputs = useMemo(() => {
+  // decides for itself which can be in it (comparePathways.ts): a population
+  // whose bundle is ready but whose pathway sibling is still in flight has an
+  // empty pathway list, which would read "not detected" down the whole matrix.
+  // One list for as long as nothing in it changed, deferred like the grid.
+  const pathwayInputs = useKept(useMemo(() => {
     const all = columnsForPops(meta, trackColumns.map((c) => c.trackId), popDataMap);
     return trackColumns.map((source, i) => ({ column: all[i], source }));
-  }, [meta, trackColumns, popDataMap]);
+  }, [meta, trackColumns, popDataMap]), samePathwayInputs);
+  const shownPathwayInputs = useDeferredValue(pathwayInputs);
+  // Populations in, enrichment tables still arriving: what only Pathways shows.
+  const pathwaysLoading = trackColumns.filter((c) => c.status === 'ready' && pathwayPending(c)).length;
 
   // The selection is bound to the UNION of the loaded populations' genes,
   // each under the dataset's authority — one species, so a gene keeps its
@@ -185,17 +250,32 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   // ── Downloads ─────────────────────────────────────────────────────────────
   // Block every download until every selected pop has loaded: exporting while
   // one is loading, or after one failed, would silently drop its columns.
-  const allLoaded = selectedPops.length === activePops.length;
+  // `drawn` too: for the moment a tick or a fresh load is still on its way to
+  // the grid, the charts on screen are not yet the selection.
+  const allLoaded = drawn && selectedPops.length === activePops.length;
   const hasGenes = selectedGenes.length > 0;
+  // Counted among what is selected now, so a population just unticked is not
+  // counted as loaded while the grid catches up.
+  const nLoaded = selectedPops.filter((id) => activePops.includes(id)).length;
   // Once nothing is still loading, the wait is over: what blocks is a failure,
   // and the way on is its Try again, not more waiting.
   const blockedReason = !allLoaded
     ? (loadingPops.length === 0 && failedPops.length > 0
-      ? `Downloads are available once every selected population has loaded. ${failedPops.length} could not be loaded; use Try again above (${activePops.length} of ${selectedPops.length} loaded).`
-      : `Downloads are available once every selected population has loaded (${activePops.length} of ${selectedPops.length} loaded).`)
+      ? `Downloads are available once every selected ${nouns.singular} has loaded. Could not load ${failedPops.length} of them; use Try again above (${nLoaded} of ${selectedPops.length} loaded).`
+      : `Downloads are available once every selected ${nouns.singular} has loaded (${nLoaded} of ${selectedPops.length} loaded).`)
     : !hasGenes ? 'Add a gene above to download its data and charts.' : undefined;
+  // The downloads inside the views below (a gene's row of charts, one chart
+  // tile, the pathway tables) write what the grid shows, and the grid is a
+  // deferred copy: for a moment after a population is unticked it still shows
+  // that population. They wait on the same readiness as the menu. No counts in
+  // these words, so they are one string for the whole of a load and the
+  // memoised views are not redrawn for each population that arrives.
+  const inlineBlockedReason = allLoaded ? undefined
+    : (loadingPops.length === 0 && failedPops.length > 0
+      ? `Downloads are available once every selected ${nouns.singular} has loaded. Use Try again above for the ones that could not load.`
+      : `Downloads are available once every selected ${nouns.singular} has loaded.`);
   // Only true when some did load: "the others are shown" with none on screen is false.
-  const othersShown = activePops.length > 0 ? ' The other populations are shown.' : '';
+  const othersShown = activePops.length > 0 ? ` The other ${nouns.plural} are shown.` : '';
 
   // Data and chart exports record the QC ledger in their provenance; it loads
   // on the first export (withExportEvidence).
@@ -222,6 +302,8 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
     const id = setTimeout(() => setChartsNotDrawn(false), 4000);
     return () => clearTimeout(id);
   }, [chartsNotDrawn]);
+  // The note leaves as it came (motion-notice), like the one on a chart tile.
+  const notDrawnNote = usePresence(chartsNotDrawn);
   const exportChartsZip = (format: 'png' | 'svg') => {
     setChartsNotDrawn(false);
     const tiles: ChartTileFile[] = [];
@@ -244,6 +326,8 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
           exportName(subject, ['bar_charts', format], 'zip'),
           exportProvenance('compare', subject, { figure: 'bar_charts', format, genes: selectedGenes.join(', '), chartScale }));
         if (!saved) setChartsNotDrawn(true);
+        // "Downloaded" is for a file that was written.
+        return saved;
       }));
     }
   };
@@ -262,6 +346,25 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   };
 
   const blocked = blockedReason !== undefined;
+  const loadingLabel = `Loading ${loadingPops.length} of ${selectedPops.length} ${selectedPops.length === 1 ? nouns.singular : nouns.plural}…`;
+  // The populations are in and their enrichment tables, which only Pathways
+  // shows, are still arriving: a wait the matrix does not name as an absence.
+  // Worded to fit the slot kept for the line above.
+  const pathwayLoadingLabel = `Loading ${pathwaysLoading} of ${selectedPops.length} pathway tables…`;
+  const slotLabel = loadingPops.length > 0 ? loadingLabel
+    : compareMode === 'pathways' && pathwaysLoading > 0 ? pathwayLoadingLabel : null;
+  const slotTitle = loadingPops.length > 0 ? loadingPops.map((c) => c.trackId).join(', ') : undefined;
+  // One object for as long as the noun is the same: the genes view is
+  // memoised, and a fresh literal on every render would redraw it.
+  const emptyState = useMemo(() => ({
+    title: `Search for a gene above to compare it across these ${nouns.plural}.`,
+    hint: `Add one or more genes to see side-by-side bar charts and a summary table for every selected ${nouns.singular}.`,
+  }), [nouns.plural, nouns.singular]);
+  // Prose follows the dataset's noun; the workbook's column names do not change.
+  const columnNoun = useMemo(
+    () => ({ ...POPULATION_NOUN, singular: nouns.singular, plural: nouns.plural }),
+    [nouns.singular, nouns.plural],
+  );
   // A chart tile is drawn only where a population detected the gene; with
   // none drawn, the figure downloads would write nothing.
   const hasTiles = useMemo(
@@ -276,13 +379,13 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   const geneHasTiles = (gene: string) => columns.some((col) => compareCell(col, popDataMap, gene, renames).kind === 'measured');
   const geneItems: DownloadMenuItem[] = selectedGenes.length > 1
     ? selectedGenes.slice(0, MAX_GENE_MENU_ITEMS).map((gene) => {
-      const drawn = blocked || geneHasTiles(gene);
+      const hasChart = blocked || geneHasTiles(gene);
       return {
         key: `gene:${gene}`,
         label: `${gene} charts (PNG)`,
-        description: drawn ? `Every population's ${gene} chart, in one image.` : `No population detected ${gene}, so there is no chart to download.`,
+        description: hasChart ? `Every ${nouns.singular}'s ${gene} chart, in one image.` : `No ${nouns.singular} detected ${gene}, so there is no chart to download.`,
         onSelect: () => exportGeneCharts(gene),
-        disabled: blocked || !drawn,
+        disabled: blocked || !hasChart,
       };
     })
     : [];
@@ -332,7 +435,8 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       {/* Population selector — own row so chips never push the gene search
           around. The selector keeps itself to one line until expanded. */}
       <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', minWidth: 0 }}>
-        <CellSelectorPopup meta={meta} selectedPops={selectedPops} onChange={setSelectedPops} defaultSelection={defaultPops} />
+        <CellSelectorPopup meta={meta} selectedPops={selectedPops} onChange={setSelectedPops} defaultSelection={defaultPops}
+          nouns={nouns} compact={compact} />
       </div>
 
       {/* Genes / Pathways sub-tab toggle, with the downloads at the right. The
@@ -356,15 +460,24 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
             down while it lasted; after the usual beat, so a cached load never
             flashes it. */}
         <div style={{ marginLeft: 'auto', padding: '4px 0', display: 'flex', alignItems: 'center', gap: 8, minHeight: 28 }}>
-          {loadingPops.length > 0 && (
-            <span className="motion-delayed" title={loadingPops.map((c) => c.trackId).join(', ')}
-              style={{ display: 'inline-flex', alignItems: 'center' }}>
-              <Spinner size={12} label={`Loading ${loadingPops.length} of ${selectedPops.length} population${selectedPops.length === 1 ? '' : 's'}…`} />
-            </span>
-          )}
+          {/* The line's place is kept whether or not it is showing, so the
+              strip is the same width before, during and after a load. On a
+              narrow window there is no room to keep: the ring stands alone
+              there, and its words are still read out. */}
+          <span style={{ display: 'inline-flex', justifyContent: 'flex-end', flexShrink: 0, minWidth: compact ? 12 : LOADING_SLOT_WIDTH }}>
+            {slotLabel && (
+              <span className="motion-delayed" title={slotTitle}
+                style={{ display: 'inline-flex', alignItems: 'center' }}>
+                {compact
+                  ? <><Spinner size={12} /><span role="status" className="visually-hidden">{slotLabel}</span></>
+                  : <Spinner size={12} label={slotLabel} />}
+              </span>
+            )}
+          </span>
           {compareMode === 'genes' && (<>
-            {chartsNotDrawn && (
-              <span role="status" className="motion-notice" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            {notDrawnNote.mounted && (
+              <span role="status" className="motion-notice" data-closing={notDrawnNote.closing || undefined}
+                style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                 The charts are still drawing. Try again in a moment.
               </span>
             )}
@@ -382,7 +495,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
           Pathways strip, so that strip stays put when this row comes and goes. */}
       {compareMode === 'genes' && (
         <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)' }}>
-          <GenePicker selection={selection} scopeLabel="the selected populations" filenameParts={['hypoexplorer_compare']} />
+          <GenePicker selection={selection} scopeLabel={`the selected ${nouns.plural}`} filenameParts={COMPARE_FILENAME_PARTS} />
         </div>
       )}
 
@@ -391,11 +504,14 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       {failedPops.length > MAX_FAILED_ROWS ? (
         <div role="alert" style={{ flexShrink: 0, padding: '6px 12px', background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)', fontSize: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span>Could not load {failedPops.length} of {selectedPops.length} populations.{othersShown}</span>
+            <span>Could not load {failedPops.length} of {selectedPops.length} {nouns.plural}.{othersShown}</span>
             <button type="button" onClick={() => { for (const c of failedPops) c.retry(); }} className="inline-action">Try all again</button>
           </div>
           <details style={{ marginTop: 4 }}>
-            <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--text-muted)' }}>Show which</summary>
+            <summary className="disclosure-summary" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+              <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>
+              Show the {failedPops.length} that failed
+            </summary>
             <ul style={{ margin: '4px 0 0', padding: 0, listStyle: 'none', maxHeight: 160, overflowY: 'auto' }}>
               {failedPops.map((c) => (
                 <li key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0' }}>
@@ -418,24 +534,26 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
         ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
         : { flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
       {compareMode === 'pathways' ? (
-        <ComparePathwayView inputs={pathwayInputs} pathwayView={pathwayView} />
+        <ComparePathwayView inputs={shownPathwayInputs} pathwayView={pathwayView} columnNoun={columnNoun}
+          downloadsBlocked={inlineBlockedReason
+            // The matrix draws from a deferred copy too: its workbooks wait for it.
+            ?? (shownPathwayInputs === pathwayInputs ? undefined : `Downloads are available once every selected ${nouns.singular} has loaded.`)} />
       ) : (
         <CompareGenesView
-          columns={columns}
-          popDataMap={popDataMap}
+          columns={grid.columns}
+          popDataMap={grid.popDataMap}
           selectedGenes={selectedGenes}
           onRemoveGene={removeGene}
           chartDownloads
+          downloadsBlocked={inlineBlockedReason}
           layout={stacked ? 'flow' : 'fill'}
           // One row per gene × population, read down: with many populations
           // the wide table was a row you scrolled sideways past.
           summaryLayout="long"
           // Folded until asked for: the charts are what Compare opens on.
           summaryStartsOpen={false}
-          emptyState={{
-            title: 'Search for a gene above to compare it across these populations.',
-            hint: 'Add one or more genes to see side-by-side bar charts and a summary table for every selected population.',
-          }}
+          columnHeading={nouns.singular.charAt(0).toUpperCase() + nouns.singular.slice(1)}
+          emptyState={emptyState}
         />
       )}
       </div>

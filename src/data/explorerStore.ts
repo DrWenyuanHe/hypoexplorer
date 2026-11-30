@@ -111,11 +111,20 @@ export interface ExplorerStoreInput {
   pathways?: PathwayPolicy;
 }
 
+/** The QC blob's load state (see ExplorerStore.qcStatus). */
+export type QcStatus = 'idle' | 'loading' | 'ready' | 'failed';
+
 export interface ExplorerStore {
   /** The active dataset's metadata. Null while loading, or after a failure. */
   meta: DatasetMeta | null;
   /** The active dataset's QC blob. Null until `wantQC` and the load resolves. */
   qc: QcGlobal | null;
+  /**
+   * Where the QC blob stands, so a view can tell "still on its way" and "did
+   * not arrive" from a dataset whose QC is simply empty: `idle` until it is
+   * wanted, then `loading`, then `ready` or `failed` (until `retry`).
+   */
+  qcStatus: QcStatus;
   /**
    * Loaded-track lookup for the ACTIVE dataset, by bare track id. Identity
    * changes when the cache does, so callers' memos re-observe newly loaded
@@ -188,6 +197,15 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
 
   const meta = metaState && metaState.datasetId === dataset.id ? metaState.value : null;
   const qc = qcState && qcState.datasetId === dataset.id ? qcState.value : null;
+  // The dataset whose QC load failed, kept apart from the banner: the banner is
+  // retired by the next track switch, and the QC tab must still be able to say
+  // "did not arrive" (and offer the retry) rather than draw an empty summary.
+  const [qcFailedFor, setQcFailedFor] = useState<string | null>(null);
+  const qcStatus: QcStatus = qc ? 'ready' : qcFailedFor === dataset.id ? 'failed' : wantQC ? 'loading' : 'idle';
+  // The loaded labels, for a failure message that names the track as the
+  // sidebar does. A ref, so `ensureTrack` keeps its identity when they arrive.
+  const labelsRef = useRef(meta?.labels);
+  labelsRef.current = meta?.labels;
 
   // ── Stale-write bookkeeping ───────────────────────────────────────────────
   // Which dataset a load is currently IN FLIGHT for. Set before the load starts
@@ -254,17 +272,18 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
         setMetaState({ datasetId: ds.id, value });
       })
       // The FAILURE is guarded too. Without this, a dataset the user has already
-      // left can raise "Failed to load <that dataset>" over the dataset they are
+      // left can raise "Could not load <that dataset>" over the dataset they are
       // now looking at — an error banner naming something not on screen, for a
       // load whose success would have been discarded anyway.
       .catch(() => {
         if (metaFetchRef.current !== ds.id) return;
-        setResourceError(`Failed to load ${ds.name} metadata.`);
+        setResourceError(`Could not load ${ds.name} metadata.`);
       });
   }, []);
 
   const fetchQC = useCallback((ds: Dataset) => {
     qcFetchRef.current = ds.id;
+    setQcFailedFor(null);
     loadDatasetQC(ds)
       .then((value) => {
         if (qcFetchRef.current !== ds.id) return;
@@ -272,7 +291,8 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
       })
       .catch(() => {
         if (qcFetchRef.current !== ds.id) return;
-        setResourceError(`Failed to load ${ds.name} QC.`);
+        setQcFailedFor(ds.id);
+        setResourceError(`Could not load the QC summary for ${ds.name}.`);
       });
   }, []);
 
@@ -353,7 +373,7 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
       .catch(() => {
         if (!quiet && activeKeyRef.current === key) {
           setLoadingState(null);
-          setTrackError(`Failed to load ${trackId} data.`);
+          setTrackError(`Could not load ${labelsRef.current?.[trackId] || trackId}.`);
         }
         return undefined;
       })
@@ -379,7 +399,7 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
   }, [dataset, wantQC, meta, qc, activeTrackId, ensureTrack, fetchMeta, fetchQC]);
 
   return useMemo(
-    () => ({ meta, qc, getTrack, ensureTrack, loadingTrack, loadingProgress, loadError, retry }),
-    [meta, qc, getTrack, ensureTrack, loadingTrack, loadingProgress, loadError, retry],
+    () => ({ meta, qc, qcStatus, getTrack, ensureTrack, loadingTrack, loadingProgress, loadError, retry }),
+    [meta, qc, qcStatus, getTrack, ensureTrack, loadingTrack, loadingProgress, loadError, retry],
   );
 }

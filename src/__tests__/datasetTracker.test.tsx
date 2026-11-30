@@ -63,7 +63,7 @@ describe('firstN (table sample count)', () => {
     expect(firstN('6, 6 per group')).toBe('6');
     expect(firstN('1,234 cells')).toBe('1,234');
     expect(firstN(185)).toBe('185');
-    expect(firstN('')).toBe('—');
+    expect(firstN('')).toBe('–');
   });
 });
 
@@ -208,10 +208,40 @@ describe('tracker n≥3 tri-state + status label', () => {
       />,
     );
     expect(Array.from(container.querySelectorAll('.cmeta')).map((e) => e.textContent)).toEqual([
-      'Mouse · Bulk · —',
-      'Mouse · Bulk · — · n<3',
-      'Mouse · Bulk · —',
+      'Mouse · Bulk · –',
+      'Mouse · Bulk · – · n<3',
+      'Mouse · Bulk · –',
     ]);
+  });
+});
+
+describe('tracker table and board: empty states and headers', () => {
+  it('says the same sentence in an empty table and an empty board column, with the shared Clear filters', () => {
+    const table = render(
+      <TrackerTable rows={[]} statusOf={() => 'new'} sort={{ key: 'acc', dir: 1 }} setSort={noop}
+        selectedAcc={null} onSelect={noop} canEdit={false} onSetStatus={noop} onClearFilters={noop} />,
+    );
+    expect(table.container.querySelector('td.empty')?.textContent).toContain('No candidates match these filters.');
+    // The same small action the library's filter row uses (motion.css .inline-action).
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toHaveClass('inline-action');
+    table.unmount();
+
+    const board = render(<TrackerBoard rows={[]} statusOf={() => 'new'} onSelect={noop} canEdit={false} onSetStatus={noop} />);
+    const empties = [...board.container.querySelectorAll('.empty')].map((e) => e.textContent);
+    expect(empties.length).toBeGreaterThan(0);
+    expect(new Set(empties)).toEqual(new Set(['No candidates match these filters.']));
+  });
+
+  it('keeps a slot for the sort arrow on every header, so sorting never changes a column\'s width', () => {
+    const { container } = render(
+      <TrackerTable rows={N_ROWS} statusOf={() => 'new'} sort={{ key: 'acc', dir: 1 }} setSort={noop}
+        selectedAcc={null} onSelect={noop} canEdit={false} onSetStatus={noop} />,
+    );
+    const arrows = [...container.querySelectorAll('thead th .sort-th-arrow')];
+    expect(arrows).toHaveLength(8);
+    // The arrow on the sorted column, an empty slot on the rest: the words are unchanged.
+    expect(arrows.map((a) => a.textContent)).toEqual([' ↑', '', '', '', '', '', '', '']);
+    expect(container.querySelector('thead th')?.textContent).toBe('Accession ↑');
   });
 });
 
@@ -263,5 +293,28 @@ describe('Dataset Tracker view in App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(screen.getByRole('button', { name: 'Remove filter In explorer: Same paper' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
+  });
+
+  it('names the open dossier in the address, closes it on Back, and remembers the layout', async () => {
+    const { container } = render(<App initialView="hub" />);
+    fireEvent.click(screen.getAllByText('Dataset tracker')[0]);
+    await waitFor(() => expect(screen.getByText('GSE900001')).toBeInTheDocument());
+    await waitFor(() => expect(window.location.hash).toBe('#/tracker'));
+    // The pane the list scrolls in is named to the app's scroll memory.
+    expect(container.querySelector('.tk-body')).toHaveAttribute('data-view-scroller');
+
+    // Opening a candidate's dossier puts it in the address: the link can be
+    // copied, and Back closes the dossier instead of leaving the tracker.
+    fireEvent.click(screen.getByText('GSE900001').closest('tr') as HTMLElement);
+    expect(await screen.findByRole('dialog', { name: 'GSE900001' })).toBeInTheDocument();
+    await waitFor(() => expect(window.location.hash).toBe('#/tracker/GSE900001'));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'GSE900001' })).not.toBeInTheDocument());
+    await waitFor(() => expect(window.location.hash).toBe('#/tracker'));
+
+    // Table or Board is a reader's preference: kept beyond the tab.
+    fireEvent.click(screen.getByRole('button', { name: 'Board' }));
+    expect(window.localStorage.getItem('hx-tracker-layout')).toBe('board');
+    expect(container.querySelector('.board')).not.toBeNull();
   });
 });

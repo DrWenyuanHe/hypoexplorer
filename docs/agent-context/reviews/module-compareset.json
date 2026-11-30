@@ -1,14 +1,15 @@
 {
   "version": 1,
   "area": "module-compareset",
-  "fingerprint": "91068627b8d729b071247316d381cab9c7adfdbb8cfab62ab1a1ab7dfcb6d80e",
+  "fingerprint": "4580e9f45f1debd02e516a2e7f5123fd43e911e75620f57fc534e02c13befdf1",
   "outcome": "updated",
-  "explanation": "Merges main (#114, #115) into the Compare pathway matrix branch. From this branch: pathwayAbsenceReason and pathwayEligible left compareSetColumns.ts for src/compare/comparePathways.ts (pathwayAbsence), which the Compare tab now shares. CompareSetView passes each column with its state to ComparePathwayView, which renders the 'Not in this matrix' note and the empty state itself; the reasons and the note's wording are unchanged, and the no-enrichment hint now reads 'None of the studies in this comparison has enrichment results.' From main: removing a column from the rail or drawer acts at once and offers Undo at its old index (insertItem and setItems in the store); the loading line floats over the content with a delayed spinner; CompareSetToggle swaps its labels in one cell; the volcano panel can remove a selected gene; one empty-set sentence (COMPARE_SET_EMPTY).",
+  "explanation": "Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: the pathway rules left compareSetColumns.ts (pathwayAbsenceReason, pathwayEligible, pathwayPending) for src/compare/comparePathways.ts, which the Compare tab shares; compareSetColumns.ts is back to column labels and same-study groups. CompareSetView passes each column with its state to ComparePathwayView, which lists only settled absences in its 'Not in this matrix' note and draws the empty state itself; the floating loading line counts the studies whose pathways are still arriving (pathwayPending). From main: each rail row keeps one status line for its whole life and the Undo offer sits in the rail head; the page remembers its sub-tab, picked study and hidden volcano for the tab; the refusal at the 12-study cap is an anchored popover and the header pill reserves its count.",
   "references": [
     "src/compareset/CompareSetView.tsx",
     "src/compareset/compareSetColumns.ts",
     "src/compare/comparePathways.ts",
-    "src/compareset/compareSetStore.ts",
-    "src/compareset/CompareSetToggle.tsx"
+    "src/compareset/CompareSetRail.tsx",
+    "src/compareset/CompareSetToggle.tsx",
+    "src/compareset/CompareSetButton.tsx"
   ]
 }

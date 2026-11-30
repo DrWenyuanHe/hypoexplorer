@@ -50,11 +50,8 @@ const visuallyHidden = {
   clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap',
 } as const;
 
-const textButton = {
-  fontFamily: FONT_SANS, fontSize: 11, padding: '2px 8px', cursor: 'pointer',
-  border: '1px solid var(--border-dark)', borderRadius: 4,
-  background: 'var(--bg-panel)', color: 'var(--text-primary)',
-} as const;
+/** The size of a `.btn` set inside a note; the class gives it its border, hover and focus ring. */
+const textButton = { fontFamily: FONT_SANS, fontSize: 11, padding: '2px 8px' } as const;
 
 /** Informational context: quiet muted text, no fill. */
 export function Note({ children, id }: { children: ReactNode; id?: string }) {
@@ -313,7 +310,7 @@ function LombScargleFloor({ adjust, threshold, lsFloor, tested, onSwitchMethod }
   const floor = <Num>{lsCeiling.toExponential(1)}</Num>;
   const arm = <>in this arm (<Num>n = {lsFloor.n}</Num> libraries)</>;
   const switchButton = onSwitchMethod && (
-    <button type="button" style={textButton} onClick={() => onSwitchMethod('cosinor')}>
+    <button type="button" className="btn" style={textButton} onClick={() => onSwitchMethod('cosinor')}>
       Switch to {RHYTHM_METHOD_LABELS.cosinor}
     </button>
   );
@@ -397,7 +394,7 @@ export function NoRhythmicGenes({
     // The shown arm is unfinished. Say "Scanning…" only when it is the one
     // executing (or when that is unknown, as before the prop existed).
     const queued = executing !== undefined && (arm == null || executing !== arm);
-    if (!queued) return <div role="status" style={style}>Scanning…</div>;
+    if (!queued) return <div role="status" className="motion-delayed" style={style}>Scanning…</div>;
     const now = executing != null ? armCounts?.find((a) => a.arm === executing)?.label : undefined;
     return (
       <div role="status" style={style}>
@@ -446,7 +443,7 @@ export function NoRhythmicGenes({
         </div>
       )}
       {looser != null && onLoosenThreshold && (
-        <button type="button" style={{ ...textButton, marginTop: 8 }} onClick={() => onLoosenThreshold(looser)}>
+        <button type="button" className="btn" style={{ ...textButton, marginTop: 8 }} onClick={() => onLoosenThreshold(looser)}>
           Show <span style={{ fontFamily: FONT_MONO }}>{qLabel} &lt; {looser}</span>
         </button>
       )}

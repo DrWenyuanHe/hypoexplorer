@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ConfirmDialog } from './ConfirmDialog';
 import { forceRefresh } from './forceRefresh';
 import { subscribe, getSnapshot, applyUpdate } from './updateStore';
+import { exportsBusy } from '../utils/exportAction';
 
 // "Updating to the newest version" prompt. Mounted once at the app root. Stays
 // invisible (renders null) until a newer deploy is detected — either by the
@@ -49,14 +50,23 @@ const AUTO_RELOAD_SECONDS = 10;
 // no longer reach.
 const STUCK_AFTER_MS = 20_000;
 
-// Someone typing (a pasted gene list, a search, a filter) is not interrupted:
-// the prompt waits until they pause or leave the field, then appears as usual.
+// Someone in the middle of something is not interrupted: typing (a pasted gene
+// list, a search, a filter), a press still held (a drag on a plot, a slider, a
+// button about to be released), or a file being written. The prompt waits
+// until they pause, let go or the export settles, then appears as usual.
 // Still mandatory: the wait is capped, after which the prompt shows anyway.
 const TYPING_PAUSE_MS = 4000;
 const TYPING_WAIT_CAP_MS = 120_000;
 let lastKeyAt = 0;
+let pointerDown = false;
 if (typeof window !== 'undefined') {
   window.addEventListener('keydown', () => { lastKeyAt = Date.now(); }, true);
+  window.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+  // A release the page never hears of (outside the window, another app taking
+  // over) must not hold the prompt back for the whole cap.
+  for (const type of ['pointerup', 'pointercancel', 'blur'] as const) {
+    window.addEventListener(type, () => { pointerDown = false; }, true);
+  }
 }
 
 function isTyping(): boolean {
@@ -67,15 +77,20 @@ function isTyping(): boolean {
   return editing && Date.now() - lastKeyAt < TYPING_PAUSE_MS;
 }
 
-/** The update signal, held back while the reader is typing (see above). */
-function useSignalAfterTyping(signal: number): number {
-  const [shown, setShown] = useState(() => (isTyping() ? 0 : signal));
+/** The reader is mid-action: the prompt would land under their hands. */
+function isOccupied(): boolean {
+  return isTyping() || pointerDown || exportsBusy() > 0;
+}
+
+/** The update signal, held back while the reader is occupied (see above). */
+function useSignalWhenFree(signal: number): number {
+  const [shown, setShown] = useState(() => (isOccupied() ? 0 : signal));
   useEffect(() => {
     if (signal === 0) { setShown(0); return; }
-    if (!isTyping()) { setShown(signal); return; }
+    if (!isOccupied()) { setShown(signal); return; }
     const started = Date.now();
     const id = setInterval(() => {
-      if (!isTyping() || Date.now() - started > TYPING_WAIT_CAP_MS) {
+      if (!isOccupied() || Date.now() - started > TYPING_WAIT_CAP_MS) {
         clearInterval(id);
         setShown(signal);
       }
@@ -86,7 +101,7 @@ function useSignalAfterTyping(signal: number): number {
 }
 
 export function UpdateModal() {
-  const signal = useSignalAfterTyping(useSyncExternalStore(subscribe, getSnapshot, getSnapshot));
+  const signal = useSignalWhenFree(useSyncExternalStore(subscribe, getSnapshot, getSnapshot));
   // How many times we have asked this page to reload: 0 before the update is
   // applied, then one per attempt. A COUNT rather than a boolean because the
   // watchdog below has to re-arm for a retry, and a boolean that is already true
@@ -239,7 +254,7 @@ export function UpdateModal() {
               </svg>
               Reloading…
             </span>
-            <span data-on={stuck || undefined} aria-hidden={!stuck || undefined}>Force refresh</span>
+            <span data-on={stuck || undefined} aria-hidden={!stuck || undefined}>Clear cached files and reload</span>
           </span>
         </button>
       </div>

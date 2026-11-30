@@ -100,7 +100,7 @@ describe('ResultBars', () => {
     rerender(<ResultBars dataset={DATASET} scaleMax={10154} trackNoun="track"
       discoveries={discoveries({ paths: null, pathsUp: null, pathsDown: null, pathsTested: null, pathsByDb: null })} />);
     // A dash, and no popover to open: there is nothing to say about it.
-    expect(screen.getByText('—')).toBeTruthy();
+    expect(screen.getByText('–')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /pathways/ })).toBeNull();
   });
 

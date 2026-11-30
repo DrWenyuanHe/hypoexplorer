@@ -6,13 +6,15 @@
 // here on a canvas from its per-spot counts, in the same frames and colours,
 // with a readout of the spot under the pointer.
 //
-// The dialog takes its final size on the first frame: the legend, key and the
-// nine section frames render at once (each frame sized from the index), and
-// only the gene's spots arrive later, one canvas per animation frame.
+// The dialog takes its final size on the first frame: the legend, key, the
+// status line and the section frames render at once (each frame sized from the
+// index, each caption line already in place), and only the gene's spots arrive
+// later, one canvas per animation frame, fading in over the frame's tint.
 
 import { type ReactNode, type RefObject, type SyntheticEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { LoadFailed } from '../common/LoadFailed';
 import { Modal } from '../common/Modal';
+import { SwapLabel } from '../common/SwapLabel';
 import { labelInk, loadSectionIndex, sectionImageUrl, type VisiumSectionFrame, type VisiumSectionIndex } from './visiumSectionIndex';
 import { type GeneMap, loadGeneMap, peekGeneMap, visiumMapsEnabled } from './visiumMaps';
 import { type MapGeometry, POSITION_SCALE } from './visiumMapFormat';
@@ -36,7 +38,7 @@ export function prefetchVisiumSections(): void { void sectionIndex(); }
 /** Test seam. */
 export function resetSectionIndex(): void { indexRequest = null; indexValue = null; }
 
-/** The value colours: the stops interpolated linearly in RGB into 256 levels, as the section images are drawn. */
+/** The value colors: the stops interpolated linearly in RGB into 256 levels, as the section images are drawn. */
 export function valuePalette(stops: string[]): string[] {
   const rgb = stops.map((stop) => [1, 3, 5].map((at) => Number.parseInt(stop.slice(at, at + 2), 16)));
   return Array.from({ length: 256 }, (_, level) => {
@@ -48,7 +50,7 @@ export function valuePalette(stops: string[]): string[] {
   });
 }
 
-/** The colour level of a value on the scale: 0 for zero, 255 at or above the top. */
+/** The color level of a value on the scale: 0 for zero, 255 at or above the top. */
 export const valueLevel = (value: number, max: number): number => Math.max(0, Math.min(255, Math.round((Math.min(value, max) / max) * 255)));
 
 /** Canvas pixels per image pixel, so discs stay round on high-density screens. */
@@ -123,7 +125,8 @@ function SpotCanvas({ map, frame, palette, max, label }: { map: GeneMap; frame: 
 // "which spot is here" from at most nine cells. Pointer moves are coalesced to
 // one lookup per frame, and the readout is one element whose text and
 // translate are written directly: no React render per move, and no work at all
-// while the pointer is still.
+// while the pointer is still. A finger is different from a mouse: it shows the
+// readout only when it taps (lifts where it landed), never while it scrolls.
 
 interface SpotGrid { start: number; cell: number; cols: number; rows: number; offsets: Uint32Array; spots: Uint32Array }
 const grids = new WeakMap<MapGeometry, SpotGrid[]>();
@@ -214,6 +217,29 @@ export function spotReadout(map: GeneMap, k: number): string {
   return `${map.geometry.regions[map.geometry.region[k]] ?? 'Unassigned'} · ${fmtSpotValue(map.values[k])}`;
 }
 
+/** How far a finger may drift between landing and lifting and still be a tap, in CSS pixels. */
+const TAP_SLOP = 10;
+export const isTap = (from: { x: number; y: number }, to: { x: number; y: number }): boolean =>
+  Math.hypot(to.x - from.x, to.y - from.y) <= TAP_SLOP;
+
+/**
+ * Where the readout's top-left corner goes, in the container's pixels: centred
+ * above the spot, then held inside the spot's own map, or inside the container
+ * when the text is wider than the map. One `translate` places it; the
+ * stylesheet adds no offset of its own.
+ */
+export function readoutPlace(
+  spot: { x: number; y: number },
+  size: { width: number; height: number },
+  map: { left: number; right: number },
+  containerWidth: number,
+): { left: number; top: number } {
+  const fits = size.width <= map.right - map.left;
+  const low = fits ? map.left : 0;
+  const high = Math.max(low, (fits ? map.right : containerWidth) - size.width);
+  return { left: Math.min(high, Math.max(low, spot.x - size.width / 2)), top: spot.y - size.height - 6 };
+}
+
 function useSpotReadout(map: GeneMap | null, root: RefObject<HTMLDivElement | null>, tip: RefObject<HTMLDivElement | null>): void {
   useEffect(() => {
     const container = root.current;
@@ -240,31 +266,66 @@ function useSpotReadout(map: GeneMap | null, root: RefObject<HTMLDivElement | nu
       if (k < 0) { readout.hidden = true; return; }
       const box = container.getBoundingClientRect();
       readout.textContent = spotReadout(map, k);
+      readout.hidden = false;
       // Pinned to the spot's centre, not the pointer, so it holds still within a disc.
       const x = rect.left - box.left + map.geometry.x[k] / POSITION_SCALE / perPixel;
       const y = rect.top - box.top + map.geometry.y[k] / POSITION_SCALE / perPixel;
-      readout.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      readout.hidden = false;
+      const place = readoutPlace(
+        { x, y }, { width: readout.offsetWidth, height: readout.offsetHeight },
+        { left: rect.left - box.left, right: rect.right - box.left }, box.width,
+      );
+      readout.style.translate = `${place.left.toFixed(1)}px ${place.top.toFixed(1)}px`;
     };
-    const track = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      const canvas = target?.closest?.('canvas[data-section]') as HTMLCanvasElement | null;
-      if (!canvas) { hide(); return; }
-      pending = { canvas, x: event.clientX, y: event.clientY };
+    const show = (canvas: HTMLCanvasElement, x: number, y: number) => {
+      pending = { canvas, x, y };
       if (!frame) frame = requestAnimationFrame(update);
+    };
+    const canvasOf = (event: PointerEvent) =>
+      (event.target as Element | null)?.closest?.('canvas[data-section]') as HTMLCanvasElement | null;
+    // Where a finger landed, until it lifts or the browser takes the gesture for a scroll.
+    let touch: { id: number; x: number; y: number } | null = null;
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      const canvas = canvasOf(event);
+      if (canvas) show(canvas, event.clientX, event.clientY);
+      else hide();
+    };
+    const down = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') { move(event); return; }
+      touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    };
+    const up = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return;
+      const start = touch?.id === event.pointerId ? touch : null;
+      touch = null;
+      if (!start) return;
+      const canvas = canvasOf(event);
+      // A tap: lifted where it landed. A tap off the maps puts the readout away.
+      if (canvas && isTap(start, { x: event.clientX, y: event.clientY })) show(canvas, event.clientX, event.clientY);
+      else hide();
+    };
+    // The gesture became a scroll or a pinch: no spot was pointed at.
+    const cancel = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return;
+      touch = null;
+      hide();
     };
     // A touch "leaves" right after the tap that showed the readout; it stays until the next tap.
     const leave = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
       if ((event.target as Element | null)?.matches?.('canvas[data-section]')) hide();
     };
-    container.addEventListener('pointermove', track, { passive: true });
-    container.addEventListener('pointerdown', track, { passive: true });
+    container.addEventListener('pointermove', move, { passive: true });
+    container.addEventListener('pointerdown', down, { passive: true });
+    container.addEventListener('pointerup', up, { passive: true });
+    container.addEventListener('pointercancel', cancel, { passive: true });
     container.addEventListener('pointerout', leave, { passive: true });
     return () => {
       hide();
-      container.removeEventListener('pointermove', track);
-      container.removeEventListener('pointerdown', track);
+      container.removeEventListener('pointermove', move);
+      container.removeEventListener('pointerdown', down);
+      container.removeEventListener('pointerup', up);
+      container.removeEventListener('pointercancel', cancel);
       container.removeEventListener('pointerout', leave);
     };
   }, [map, root, tip]);
@@ -282,18 +343,28 @@ function SectionImage({ image, frame, alt }: { image: VisiumSectionIndex['region
   );
 }
 
-function Sections({ gene, index, geneFigure, status, notes, credit, containerRef, overlay }: {
+function Sections({ gene, index, geneFigure, status, summary, notes, credit, containerRef, overlay }: {
   gene: string;
   index: VisiumSectionIndex;
   geneFigure: (frame: VisiumSectionFrame) => ReactNode;
-  /** A line about the gene's figures (loading, failed), under the legend. */
+  /**
+   * The line above the maps about the gene's figures: loading, how to read a
+   * spot, absent, failed. Its row is there from the first frame, whatever it
+   * says, so the maps never move when the answer comes.
+   */
   status?: ReactNode;
+  /**
+   * What each section shows, in words, under its pair. Given (even as an empty
+   * string while the map loads), the line's room is kept from the first frame.
+   */
+  summary?: (frame: VisiumSectionFrame) => string;
   notes: string[];
   credit: { text: string; license: string; licenseUrl: string };
   containerRef?: RefObject<HTMLDivElement | null>;
   overlay?: ReactNode;
 }) {
   const colour = new Map(index.regions.colours.map((entry) => [entry.key, entry.colour]));
+  const count = index.sections.length;
   return (
     <div className="visium-sections" ref={containerRef}>
       <div className="visium-sections-legend">
@@ -301,12 +372,12 @@ function Sections({ gene, index, geneFigure, status, notes, credit, containerRef
           style={{ background: `linear-gradient(to right, ${index.scale.stops.join(', ')})` }} />
         <span className="visium-sections-ticks" aria-hidden="true"><span>{index.scale.min}</span><span>{index.scale.max}+</span></span>
         <p className="portal-note">
-          {gene} colour: {index.value}, on a scale from {index.scale.min} to {index.scale.max}; values above {index.scale.max} are{' '}
+          {gene} color: {index.value}, on a scale from {index.scale.min} to {index.scale.max}; values above {index.scale.max} are{' '}
           {index.scale.above}. {index.order}
         </p>
       </div>
-      {/* The region colours, read before the maps they colour. */}
-      <ul className="visium-sections-key" aria-label="Regional cluster colours">
+      {/* The region colors, read before the maps they color. */}
+      <ul className="visium-sections-key" aria-label="Regional cluster colors">
         {index.regions.colours.map((entry) => (
           <li key={entry.key}>
             <span className="visium-sections-swatch" style={{ background: entry.colour }} aria-hidden="true" />
@@ -314,7 +385,7 @@ function Sections({ gene, index, geneFigure, status, notes, credit, containerRef
           </li>
         ))}
       </ul>
-      {status}
+      {status !== undefined && <div className="visium-sections-status">{status}</div>}
       <ol className="visium-sections-grid">
         {index.sections.map((frame) => {
           const regions = index.regions.images[frame.section - 1];
@@ -325,7 +396,7 @@ function Sections({ gene, index, geneFigure, status, notes, credit, containerRef
               <div className="visium-sections-pair">
                 <figure className="visium-sections-map">
                   <SectionImage image={regions} frame={frame}
-                    alt={`Regional clusters in ${frame.label} of 9${labels.length ? `, labelled ${labels.map((label) => label.region).join(', ')}` : ''}.`} />
+                    alt={`Regional clusters in ${frame.label} of ${count}${labels.length ? `, labeled ${labels.map((label) => label.region).join(', ')}` : ''}.`} />
                   {labels.map((label) => (
                     <span key={label.region} aria-hidden="true"
                       className={`visium-sections-tag visium-sections-tag--${labelInk(colour.get(label.region) ?? '#FFFFFF')}`}
@@ -340,6 +411,8 @@ function Sections({ gene, index, geneFigure, status, notes, credit, containerRef
                   <figcaption>{gene}</figcaption>
                 </figure>
               </div>
+              {/* The same words as the gene map's accessible name, for a reader who sees the map. */}
+              {summary && <p className="visium-sections-summary" aria-hidden="true">{summary(frame)}</p>}
             </li>
           );
         })}
@@ -359,7 +432,7 @@ function CuratedSections({ gene, index, images }: { gene: string; index: VisiumS
   return (
     <Sections gene={gene} index={index} notes={index.notes} credit={indexCredit(index)} geneFigure={(frame) => (
       <SectionImage image={images[frame.section - 1]} frame={frame}
-        alt={`${gene} in ${frame.label} of 9 (${frame.spots.toLocaleString('en-US')} spots), coloured by log-normalised expression.`} />
+        alt={`${gene} in ${frame.label} of ${index.sections.length} (${frame.spots.toLocaleString('en-US')} spots), colored by log-normalized expression.`} />
     )} />
   );
 }
@@ -396,36 +469,50 @@ function DrawnSections({ gene, index }: { gene: string; index: VisiumSectionInde
   const ready = map.state === 'ready' ? map.map : null;
   useSpotReadout(ready, container, readout);
 
+  // One row, always there: what it says changes, where the maps sit does not.
   const status = map.state === 'loading'
-    ? <p className="portal-note motion-delayed" role="status">Loading the {gene} spot map…</p>
+    ? <p key="loading" className="portal-note motion-delayed" role="status">Loading the {gene} spot map…</p>
     : map.state === 'missing'
-      ? <p className="portal-note">The Visium maps hold no {gene} spots.</p>
+      ? <p key="missing" className="portal-note motion-fade">The Visium maps hold no {gene} spots.</p>
       : map.state === 'failed'
         ? <LoadFailed variant="block" what={`the ${gene} spot map`} onRetry={() => setAttempt((n) => n + 1)} />
-        : null;
+        : <p key="ready" className="portal-note motion-fade">Point at a spot, or tap it, for its region and value.</p>;
   const notes = ready
     ? [
-      `Drawn in your browser from the authors' per-spot counts: ${ready.counts.index.length.toLocaleString('en-US')} of ${ready.geometry.x.length.toLocaleString('en-US')} spots have a ${gene} count. Each disc is one 55 µm spot, drawn to touch its neighbours; a spot with no count is light grey. Point at a spot, or tap it, for its region and value.`,
+      `Drawn in your browser from the authors' per-spot counts: ${ready.counts.index.length.toLocaleString('en-US')} of ${ready.geometry.x.length.toLocaleString('en-US')} spots have a ${gene} count. Each disc is one 55 µm spot, drawn to touch its neighbors; a spot with no count is light gray.`,
       ...index.notes.slice(1),
     ]
     : index.notes.slice(1);
+  const summaries = useMemo(
+    () => (ready ? index.sections.map((frame) => sectionSummary(ready, frame.section - 1)) : null),
+    [ready, index.sections],
+  );
+  const summaryOf = (frame: VisiumSectionFrame) => summaries?.[index.sections.indexOf(frame)] ?? '';
   return (
-    <Sections gene={gene} index={index} status={status} notes={notes} credit={ready?.credit ?? indexCredit(index)} containerRef={container}
+    <Sections gene={gene} index={index} status={status} summary={summaryOf} notes={notes} credit={ready?.credit ?? indexCredit(index)} containerRef={container}
       overlay={<div ref={readout} className="visium-sections-readout" aria-hidden="true" hidden />}
-      geneFigure={(frame) => (ready ? (
-        <SpotCanvas map={ready} frame={frame} palette={palette} max={index.scale.max}
-          label={`${gene} in ${frame.label} of 9 (${frame.spots.toLocaleString('en-US')} spots), coloured by log-normalised expression. ${sectionSummary(ready, frame.section - 1)}`} />
-      ) : (
-        <span className="visium-sections-placeholder" style={{ aspectRatio: `${frame.width} / ${frame.height}` }} />
-      ))} />
+      geneFigure={(frame) => (
+        // The frame and its tint stay; the drawn canvas fades in over them, so the map never passes through blank.
+        <span className="visium-sections-placeholder" style={{ aspectRatio: `${frame.width} / ${frame.height}` }}>
+          {ready && (
+            <SpotCanvas map={ready} frame={frame} palette={palette} max={index.scale.max}
+              label={`${gene} in ${frame.label} of ${index.sections.length} (${frame.spots.toLocaleString('en-US')} spots), colored by log-normalized expression. ${summaryOf(frame)}`} />
+          )}
+        </span>
+      )} />
   );
 }
 
 export function VisiumSectionsButton({ gene }: { gene: string }) {
   const [index, setIndex] = useState<VisiumSectionIndex | null>(() => indexValue);
   const [open, setOpen] = useState(false);
-  // A drawn gene the maps turned out not to hold: the button would only open an empty dialog.
-  const [absent, setAbsent] = useState(() => peekGeneMap(gene) === null);
+  // A drawn gene the maps do not hold has nothing to open. Known before the
+  // button first shows, there is no button. Learned later (pointing at the
+  // button fetches the map), the button stays where the reader is aiming and
+  // says so: nothing leaves from under a pointer or the keyboard focus.
+  const [absence, setAbsence] = useState(() => ({ gene, atFirst: peekGeneMap(gene) === null, found: false }));
+  const current = absence.gene === gene ? absence : { gene, atFirst: peekGeneMap(gene) === null, found: false };
+  if (current !== absence) setAbsence(current);
   useEffect(() => {
     if (index) return;
     let live = true;
@@ -437,17 +524,22 @@ export function VisiumSectionsButton({ gene }: { gene: string }) {
   const drawn = !entry && visiumMapsEnabled();
   // Without interactive maps a gene outside the curated set has no sections to open.
   if (!entry && !drawn) return null;
-  if (absent && !open) return null;
+  if (drawn && current.atFirst && !open) return null;
+  const none = drawn && current.found && !open;
   // Pointing at the button starts the map's download, so the dialog usually opens on drawn spots.
   const prefetch = () => {
     if (!drawn || peekGeneMap(gene) !== undefined) return;
-    loadGeneMap(gene).then((loaded) => { if (!loaded) setAbsent(true); }, () => {});
+    loadGeneMap(gene).then(
+      (loaded) => { if (!loaded) setAbsence((now) => (now.gene === gene ? { ...now, found: true } : now)); },
+      () => {},
+    );
   };
   return (
     <>
-      <button type="button" className="portal-secondary visium-sections-open" onClick={() => setOpen(true)} aria-haspopup="dialog"
-        onPointerEnter={prefetch} onFocus={prefetch}>
-        {gene} on all {index.sections.length} sections
+      {/* aria-disabled, not disabled: a disabled button would drop the keyboard focus it holds. */}
+      <button type="button" className="portal-secondary visium-sections-open" aria-haspopup="dialog" aria-disabled={none || undefined}
+        onClick={() => { if (!none) setOpen(true); }} onPointerEnter={prefetch} onFocus={prefetch}>
+        <SwapLabel on={!none} onLabel={`${gene} on all ${index.sections.length} sections`} offLabel={`No ${gene} spots in the sections`} />
       </button>
       {open && (
         <Modal title={`${gene} · HYPOMAP Visium sections`} onClose={() => setOpen(false)} width="min(1200px, 96vw)" height="auto">

@@ -1,7 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
-import { useExportAction, exportFilename, downloadFile } from '../utils/exportAction';
+import { useExportAction, exportFilename, downloadFile, exportsBusy } from '../utils/exportAction';
+import { noteExportFailure } from '../utils/exportFailures';
+import { withExportEvidence, withXLSX } from '../utils/lazyExport';
 import { ExportButton } from '../common/ExportButton';
+import { ExportFailureFallback } from '../common/ExportFailure';
+
+// The QC ledger withExportEvidence loads on the first export: a stub, so the
+// lazy path runs without the real 3.9 MB module.
+vi.mock('../data/internalQc', () => ({ getInternalQc: () => undefined }));
 
 // The export-action seam: the busy state, the filename and the transport that
 // every export click used to spell out for itself.
@@ -210,5 +217,128 @@ describe('ExportButton', () => {
         .toBe(spinnerSize == null ? undefined : `${spinnerSize}px`);
       unmount();
     }
+  });
+});
+
+// One failure, one notice, beside the control that started that export. The
+// failure used to be broadcast to every control still busy (running, or in its
+// "Downloaded" dwell), so overlapping exports each showed it.
+describe('an export failure reaches only the control that started it', () => {
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+  // jsdom has no layout: give each button a place, so the notice's own
+  // position says which control it belongs to (ExportFailure.tsx placeBy).
+  const LEFT: Record<string, number> = { first: 100, second: 400 };
+  const layOut = () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const left = LEFT[this.title] ?? 0;
+      return { left, right: left + 80, top: 10, bottom: 30, width: 80, height: 20, x: left, y: 10, toJSON: () => ({}) } as DOMRect;
+    });
+  };
+  /** 'first' or 'second' for a notice under that button, 'page' for the fallback's. */
+  const shownBy = (notice: HTMLElement) => (notice.style.bottom === '16px'
+    ? 'page'
+    : Object.keys(LEFT).find((name) => notice.style.left === `${LEFT[name]}px`));
+
+  type Start = Parameters<ReturnType<typeof useExportAction>['run']>[0];
+  // A long dwell: the control stays in its confirmation for the whole test.
+  function Control({ name, start }: { name: string; start: Start }) {
+    const { busy, done, run } = useExportAction(60_000);
+    return (
+      <ExportButton title={name} busy={busy} done={done} busyLabel={`Preparing ${name}…`} onClick={() => run(start)}>
+        {name}
+      </ExportButton>
+    );
+  }
+  const failing: Start = () => withXLSX(() => { throw new Error('disk full'); });
+  const gate = () => {
+    let open!: (value: boolean) => void;
+    const closed = new Promise<boolean>((resolve) => { open = resolve; });
+    return { closed, open };
+  };
+
+  it('shows one alert, under the failing control, while another export is still running', async () => {
+    layOut();
+    const first = gate();
+    const before = exportsBusy();
+    render(<><ExportFailureFallback /><Control name="first" start={() => first.closed} /><Control name="second" start={failing} /></>);
+    fireEvent.click(screen.getByRole('button', { name: 'first' }));
+    fireEvent.click(screen.getByRole('button', { name: 'second' }));
+    expect(exportsBusy()).toBe(before + 2);
+
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.map(shownBy)).toEqual(['second']);
+
+    // The first export lands: its control confirms, with no notice beside it.
+    await act(async () => { first.open(true); });
+    expect(screen.getByRole('button', { name: '✓ Downloaded' }).title).toBe('first');
+    expect(screen.getAllByRole('alert').map(shownBy)).toEqual(['second']);
+    expect(exportsBusy()).toBe(before);
+  });
+
+  it('leaves a control in its "Downloaded" dwell out of a later failure elsewhere', async () => {
+    layOut();
+    render(<><ExportFailureFallback /><Control name="first" start={() => true} /><Control name="second" start={failing} /></>);
+    fireEvent.click(screen.getByRole('button', { name: 'first' }));
+    expect((await screen.findByRole('button', { name: '✓ Downloaded' })).title).toBe('first');
+
+    fireEvent.click(screen.getByRole('button', { name: 'second' }));
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.map(shownBy)).toEqual(['second']);
+    expect(screen.getByRole('button', { name: '✓ Downloaded' }).title).toBe('first');
+  });
+
+  it('hands a failure whose control has left the page to the fallback, once, not to a busy bystander', async () => {
+    layOut();
+    const fails = gate();
+    const bystander = gate();
+    const page = (owner: boolean) => (
+      <>
+        <ExportFailureFallback />
+        {owner && <Control name="first" start={() => withXLSX(async () => { await fails.closed; throw new Error('offline'); })} />}
+        <Control name="second" start={() => bystander.closed} />
+      </>
+    );
+    const { rerender } = render(page(true));
+    fireEvent.click(screen.getByRole('button', { name: 'first' }));
+    fireEvent.click(screen.getByRole('button', { name: 'second' }));
+    rerender(page(false));
+    await act(async () => { fails.open(false); });
+
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.map(shownBy)).toEqual(['page']);
+    await act(async () => { bystander.open(true); });
+    expect(screen.getAllByRole('alert').map(shownBy)).toEqual(['page']);
+  });
+
+  it('hands a failure that belongs to no export action to the fallback, even while a control is busy', async () => {
+    layOut();
+    const running = gate();
+    render(<><ExportFailureFallback /><Control name="first" start={() => running.closed} /></>);
+    fireEvent.click(screen.getByRole('button', { name: 'first' }));
+    // An export started from a plain button fails: no run, no owner.
+    act(() => { noteExportFailure(); });
+    expect(screen.getAllByRole('alert').map(shownBy)).toEqual(['page']);
+    await act(async () => { running.open(true); });
+    expect(screen.getByRole('button', { name: '✓ Downloaded' }).title).toBe('first');
+    expect(screen.getAllByRole('alert').map(shownBy)).toEqual(['page']);
+  });
+
+  it('keeps the owner across the lazy ledger load and a wrapper nested in the body', async () => {
+    layOut();
+    const running = gate();
+    // The ledger is not loaded yet, so the body (and the withXLSX inside it)
+    // runs after an await, when the click that started it has long returned.
+    const nested: Start = () => withExportEvidence(() => withXLSX(() => { throw new Error('disk full'); }));
+    render(<><ExportFailureFallback /><Control name="first" start={() => running.closed} /><Control name="second" start={nested} /></>);
+    fireEvent.click(screen.getByRole('button', { name: 'first' }));
+    fireEvent.click(screen.getByRole('button', { name: 'second' }));
+
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.map(shownBy)).toEqual(['second']);
+    await act(async () => { running.open(true); });
+    // Reported once: the outer wrapper passes the inner one's false through.
+    expect(screen.getAllByRole('alert').map(shownBy)).toEqual(['second']);
   });
 });

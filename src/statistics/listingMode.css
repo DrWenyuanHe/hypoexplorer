@@ -20,6 +20,12 @@
 /* Until the thumb is placed (first paint, or a toggle that was hidden), the
    pick fills itself, so white text never sits on the white panel. */
 .listing-mode-options:not([data-ind]) button[aria-pressed="true"] { background: var(--accent); }
+/* Shown where the choice changes nothing (ListingModeToggle disabledReason):
+   the pick stays readable, the control does not answer the pointer. */
+.listing-mode[data-disabled] .listing-mode-options { opacity: 0.55; }
+.listing-mode[data-disabled] .listing-mode-options button,
+.listing-mode[data-disabled] .listing-mode-options button:hover { cursor: default; background: transparent; scale: none; }
+.listing-mode[data-disabled] .listing-mode-options button:not([aria-pressed="true"]):hover { color: var(--text-muted); }
 .listing-mode-check { visibility: hidden; }
 .listing-mode-options button[aria-pressed="true"] .listing-mode-check { visibility: visible; }
 .listing-mode-options button:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }

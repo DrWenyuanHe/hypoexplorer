@@ -58,7 +58,7 @@ function ChartSkeleton({ gene }: { gene: string }) {
       <div style={{ fontSize: 12, fontWeight: 600, fontFamily: FONT_MONO, color: 'var(--text-primary)' }}>
         {gene}
       </div>
-      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>loading chart…</div>
+      <div className="motion-delayed" style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 4 }}>Loading chart…</div>
       <div className="skeleton" style={{ height: 200 }} />
     </div>
   );

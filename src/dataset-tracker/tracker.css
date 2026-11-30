@@ -25,6 +25,12 @@
   color: var(--t-ink);
   font-family: var(--font-sans);
 }
+/* The visible height where the browser's own bars come and go. */
+@supports (height: 100dvh) {
+  .tracker-root {
+    height: 100dvh;
+  }
+}
 .tracker-root a {
   /* Link blue: Signal Orange is the view's one selection colour (DESIGN.md). */
   color: var(--accent);
@@ -124,6 +130,16 @@
   font: inherit;
   color: inherit;
   text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+              scale var(--dur-fast) var(--ease-standard);
+}
+/* A status chip answers the pointer whether or not it is the active filter. */
+.tracker-root .scard:hover {
+  background: var(--row-hover);
+}
+.tracker-root .scard:active {
+  scale: var(--press-scale);
+  transition-duration: var(--dur-press);
 }
 .tracker-root .scard.on {
   border-color: var(--color-selected);
@@ -386,18 +402,8 @@
 .tracker-root .fchip:hover .fchip-x {
   color: var(--color-selected);
 }
-.tracker-root .clearall {
-  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
-              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
-  background: none;
-  border: 0;
-  padding: 3px 4px;
-  color: var(--color-selected);
-  font-size: 12.5px;
-}
-.tracker-root .clearall:hover {
-  text-decoration: underline;
-}
+/* "Clear filters" is the shared .inline-action (src/styles/motion.css), the
+   same small action the library's filter row uses. */
 .tracker-root .spacer {
   flex: 1;
 }
@@ -492,9 +498,26 @@
 /* table */
 .tracker-root .tablewrap {
   overflow-x: auto;
+  /* Positioned, so visually hidden text in a cell (.tk-sr-only, absolutely
+     placed) belongs to this scroller and cannot widen the page. */
+  position: relative;
   border: 1px solid var(--t-line);
   border-radius: 12px;
   background: var(--bg-panel);
+}
+/* Where the table fits without a sideways scroll, its frame only clips to the
+   rounded corners and is not a scroll container: the column headers can then
+   stick to the top of the page's own scroll pane (.tk-body) instead of
+   scrolling away with the first rows. */
+@media (min-width: 1112px) {
+  .tracker-root .tablewrap {
+    overflow: clip;
+  }
+  /* Up against the pane's top edge: the pane's 16px top padding is inside
+     the sticky area, and rows would otherwise show through it above the header. */
+  .tracker-root .tk-table th {
+    top: -16px;
+  }
 }
 .tracker-root table {
   width: 100%;
@@ -508,12 +531,13 @@
 .tracker-root .tk-table col.c-mod { width: 112px; }
 .tracker-root .tk-table col.c-n { width: 92px; }
 .tracker-root .tk-table col.c-feas { width: 128px; }
-.tracker-root .tk-table col.c-fit { width: 52px; }
+.tracker-root .tk-table col.c-fit { width: 62px; }
 .tracker-root .tk-table col.c-ver { width: 300px; }
 .tracker-root .tk-table col.c-status { width: 116px; }
 .tracker-root th {
   position: sticky;
   top: 0;
+  z-index: 2;
   background: var(--bg-app);
   text-align: left;
   font-size: 12px;
@@ -1033,3 +1057,56 @@
   outline-offset: 1px;
 }
 .tracker-root tr[role="button"]:focus-visible { outline-offset: -2px; }
+
+/* ── Phones and narrow windows ────────────────────────────────────────────
+   One scroller: the page. The desktop frame (a fixed-height root with a
+   scrolling body, and each board column scrolling inside that) would put a
+   scroller inside a scroller inside the page under a finger, and trap the
+   list below the browser's own bars. The same 900px step as the rest of the
+   app (src/styles/responsive.css). */
+@media (max-width: 900px) {
+  .tracker-root {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .tracker-root .tk-top {
+    padding: 0 12px;
+    height: auto;
+    min-height: 44px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .tracker-root .tk-body {
+    flex: none;
+    overflow: visible;
+    padding: 12px 12px 48px;
+  }
+  .tracker-root .col .cards {
+    max-height: none;
+    overflow: visible;
+  }
+  /* A column header pinned inside a column that no longer scrolls would ride
+     down the whole page. */
+  .tracker-root .col .colhead {
+    position: static;
+  }
+  .tracker-root .filters input[type="search"] {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .tracker-root .spacer {
+    display: none;
+  }
+  .tracker-root .summary .explorer-toggle {
+    margin-left: auto;
+  }
+}
+@media (max-width: 600px) {
+  .tracker-root .board {
+    grid-template-columns: 1fr;
+  }
+  .tracker-root .ergrid {
+    grid-template-columns: 1fr;
+  }
+}

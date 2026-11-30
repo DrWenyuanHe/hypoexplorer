@@ -139,7 +139,7 @@ type ReportProps = Partial<Parameters<typeof GeneReport>[0]>;
 
 function renderReport(onOpenDataset?: (datasetId: string, trackId?: string) => void, onCompare = vi.fn(), props: ReportProps = {}) {
   return render(
-    <GeneReport gene="POMC" selection={DEFAULT_STUDY_SELECTION} onSelectionChange={() => {}} onHome={() => {}} onSearchGene={() => {}} onOpenDataset={onOpenDataset}
+    <GeneReport gene="POMC" selection={DEFAULT_STUDY_SELECTION} onSelectionChange={() => {}} onHome={() => {}} onSearch={() => {}} onSearchGene={() => {}} onOpenDataset={onOpenDataset}
       headerRight={<CompareSetButton onCompare={onCompare} />} {...props} />,
   );
 }
@@ -231,7 +231,7 @@ describe('GeneReport — differential expression table', () => {
     expect(within(card).getByRole('heading', { level: 2 })).toHaveTextContent('Differential expression across studies');
     const verdict = card.querySelector('.portal-verdict');
     expect(verdict).toHaveTextContent(
-      'Significant in 2 of 2 datasets, across 2 research areas · 1 track up · 1 down (FDR < 0.05)',
+      'Significant in 2 of 2 studies, across 2 research areas · 1 track up · 1 down (FDR < 0.05)',
     );
     expect(verdict?.querySelectorAll('b')).toHaveLength(5);
   });
@@ -248,8 +248,9 @@ describe('GeneReport — differential expression table', () => {
     // The legend sits above the area tables, and the axis note below them.
     expect(precedes(legend, deTables(card)[0])).toBe(true);
     const notes = [...card.querySelectorAll('.portal-note')];
-    const axis = notes.find((n) => n.textContent?.includes('log2FC axis')) as Element;
-    expect(axis).toHaveTextContent('Bars share one ±2 log2FC axis.');
+    const axis = notes.find((n) => n.textContent?.includes('log₂FC axis')) as Element;
+    expect(axis).toHaveTextContent('Bars share one ±2 log₂FC axis. Fold change = 2|log₂FC|.');
+    expect(axis.querySelector('sup')).toHaveTextContent('|log₂FC|');
     expect(precedes(deTables(card).at(-1) as Element, axis)).toBe(true);
   });
 
@@ -266,7 +267,7 @@ describe('GeneReport — differential expression table', () => {
     for (const table of deTables(card)) {
       expect(table.querySelector('thead')).toHaveClass('portal-sr');
       expect([...table.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(
-        ['Comparison', 'Population and source', 'Effect bar', 'Change', 'q (FDR) and call', 'Study actions'],
+        ['Comparison', 'Population and source', 'Effect bar', 'Change', 'FDR and call', 'Study actions'],
       );
     }
   });
@@ -291,11 +292,11 @@ describe('GeneReport — differential expression table', () => {
     expect(mouse.cells[2]).toHaveAttribute('aria-hidden', 'true');
     expect(mouse.cells[3].querySelector('.report-de-phrase')).toHaveTextContent(expectedPhrase(0.8, MOUSE_CONTRAST.caseGroup.label));
     expect(mouse.cells[3].querySelector('.report-de-phrase')).toHaveTextContent(/^1\.7× higher in /);
-    expect(mouse.cells[3].querySelector('.report-de-fc')?.textContent).toBe('log2FC +0.80');
-    // The q is named in the cell, so it is never read as the p-value.
-    expect(mouse.cells[4]).toHaveTextContent(/^q 0\.020/);
-    expect(mouse.cells[4].querySelector('.report-de-qlabel')).toHaveTextContent('q');
-    // The FDR survivor is labelled under its q.
+    expect(mouse.cells[3].querySelector('.report-de-fc')?.textContent).toBe('log₂FC +0.80');
+    // The FDR is named in the cell, so it is never read as the p-value.
+    expect(mouse.cells[4]).toHaveTextContent(/^FDR 0\.020/);
+    expect(mouse.cells[4].querySelector('.report-de-qlabel')).toHaveTextContent('FDR');
+    // The FDR survivor is labelled under its value.
     expect(mouse.cells[4].querySelector('.report-de-tier')).toHaveTextContent('FDR < 0.05');
     expect(mouse).toHaveAttribute('data-tier', 'fdr');
 
@@ -304,7 +305,7 @@ describe('GeneReport — differential expression table', () => {
     expect(e9.cells[0]).toHaveTextContent(`${MACAQUE_CONTRAST.caseGroup.label} vs ${MACAQUE_CONTRAST.baseline.label}`);
     expect(e9.cells[3].querySelector('.report-de-phrase')).toHaveTextContent(expectedPhrase(-1.2, MACAQUE_CONTRAST.caseGroup.label));
     expect(e9.cells[3].querySelector('.report-de-phrase')).toHaveTextContent(/^2\.3× lower in /);
-    expect(e9.cells[3].querySelector('.report-de-fc')?.textContent).toBe('log2FC -1.20');
+    expect(e9.cells[3].querySelector('.report-de-fc')?.textContent).toBe('log₂FC -1.20');
   });
 
   it('rounds large folds to whole numbers and reads a zero change as no change', async () => {
@@ -342,12 +343,19 @@ describe('GeneReport — differential expression table', () => {
     renderReport();
     const card = await findDeCard();
     expect(bodyRows(card).every((tr) => tr.dataset.significant === 'true')).toBe(true);
-    // Every measured area has a significant track, so the toggle stands alone.
-    expect(card.querySelector('.report-de-quiet-label')).toBeNull();
+    // Every measured area has a significant track, so there is no quiet line.
+    expect(card.querySelector('.report-de-quiet')).toBeNull();
     const more = moreButton(card) as HTMLButtonElement;
-    expect(card.querySelector('.report-de-quiet')?.contains(more)).toBe(true);
-    expect(more).toHaveTextContent('Show all 6 measured tracks');
+    // The toggle sits at the head of the table, beside the listing choice and
+    // above every row it adds or removes, so pressing it never moves it.
+    const head = card.querySelector('.report-de-mode') as HTMLElement;
+    expect(head.contains(more)).toBe(true);
+    expect(within(head).getByRole('button', { name: 'FDR < 0.05' })).toBeTruthy();
+    expect(precedes(more, deTables(card)[0])).toBe(true);
+    expect(more).toHaveAccessibleName('Show all 6 measured tracks');
     expect(more).toHaveAttribute('aria-expanded', 'false');
+    const axisNote = () => [...card.querySelectorAll('.portal-note')].find((n) => n.textContent?.includes('log₂FC axis'))?.textContent;
+    const axisBefore = axisNote();
 
     fireEvent.click(more);
     // The full list REPLACES the significant-only lead: no row renders twice.
@@ -360,17 +368,21 @@ describe('GeneReport — differential expression table', () => {
     // The tally still counts the significant tracks only.
     expect(captionOf(areaTable(card, 'Primate atlas'))).toEqual({ name: 'Primate atlas', count: '1 significant', dirs: '0 up · 1 down' });
     expect(more).toHaveAttribute('aria-expanded', 'true');
-    expect(more).toHaveTextContent('Show only the 2 tracks at p < 0.05');
+    // The same button, its label swapped in place.
+    expect(moreButton(card)).toBe(more);
+    expect(more).toHaveAccessibleName('Show only the 2 tracks at p < 0.05');
+    // The bars' axis is taken over every measured track, so listing them all does not rescale it.
+    expect(axisNote()).toBe(axisBefore);
 
     // Non-significant rows are unmarked and say so beside their log2FC.
     const e1 = rowFor(card, 'e1 population');
     expect(e1).not.toHaveAttribute('data-significant');
     expect(e1).toHaveAttribute('data-tier', 'none');
-    expect(e1.querySelector('.report-de-fc')?.textContent).toBe('log2FC +0.30 · n.s.');
+    expect(e1.querySelector('.report-de-fc')?.textContent).toBe('log₂FC +0.30 · n.s.');
     expect(e1.querySelector('.report-de-tier')).toBeNull();
     expect(rowFor(card, 'e2 population').querySelector('.report-de-phrase'))
       .toHaveTextContent(expectedPhrase(-0.9, MACAQUE_CONTRAST.caseGroup.label));
-    expect(rowFor(card, 'e9 population').querySelector('.report-de-fc')?.textContent).toBe('log2FC -1.20');
+    expect(rowFor(card, 'e9 population').querySelector('.report-de-fc')?.textContent).toBe('log₂FC -1.20');
 
     fireEvent.click(more);
     expect(trackLabels(card)).toEqual(['e9 population', 'hypothalamus population']);
@@ -383,7 +395,7 @@ describe('GeneReport — differential expression table', () => {
     const card = await findDeCard();
     const verdict = card.querySelector('.portal-verdict');
     // Substrings, so the area noun's number agreement is not pinned here.
-    expect(verdict).toHaveTextContent('Significant in 1 of 2 datasets, across 1 research area');
+    expect(verdict).toHaveTextContent('Significant in 1 of 2 studies, across 1 research area');
     expect(verdict).toHaveTextContent('· 1 track up · 0 down (FDR < 0.05)');
     expect(deTables(card).map((t) => t.dataset.area)).toEqual(['Diet-induced obesity']);
     const quiet = card.querySelector('.report-de-quiet') as HTMLElement;
@@ -391,8 +403,9 @@ describe('GeneReport — differential expression table', () => {
     // The label, then the quiet areas joined with " · " (one here).
     expect(quiet.querySelector('.report-de-quiet-label')?.nextElementSibling?.textContent).toBe('Primate atlas');
     const more = moreButton(card) as HTMLButtonElement;
-    expect(quiet.contains(more)).toBe(true);
-    expect(more).toHaveTextContent('Show all 6 measured tracks');
+    expect(quiet.contains(more)).toBe(false);
+    expect(card.querySelector('.report-de-mode')?.contains(more)).toBe(true);
+    expect(more).toHaveAccessibleName('Show all 6 measured tracks');
 
     fireEvent.click(more);
     // The area with a significant track leads the one with more rows.
@@ -403,7 +416,7 @@ describe('GeneReport — differential expression table', () => {
     ]);
     expect(bodyRows(areaTable(card, 'Primate atlas')).some((tr) => tr.hasAttribute('data-significant'))).toBe(false);
     expect(card.querySelector('.report-de-quiet-label')).toBeNull();
-    expect(more).toHaveTextContent('Show only the 1 track at p < 0.05');
+    expect(more).toHaveAccessibleName('Show only the 1 track at p < 0.05');
     expect(more).toHaveAttribute('aria-expanded', 'true');
 
     fireEvent.click(more);
@@ -425,7 +438,7 @@ describe('GeneReport — differential expression table', () => {
     renderReport();
     const card = await findDeCard();
     const verdict = card.querySelector('.portal-verdict');
-    expect(verdict).toHaveTextContent('Significant in 2 of 2 datasets');
+    expect(verdict).toHaveTextContent('Significant in 2 of 2 studies');
     expect(verdict).toHaveTextContent('(FDR < 0.05) · 2 more tracks at p < 0.05 only');
     // The explanation sits behind the toggle's (?), not in the reading flow.
     expect(card.textContent).not.toMatch(/do not pass FDR/);
@@ -439,15 +452,15 @@ describe('GeneReport — differential expression table', () => {
     const e2 = rowFor(card, 'e2 population');
     expect(e2).not.toHaveAttribute('data-significant');
     expect(e2).toHaveAttribute('data-tier', 'nominal');
-    expect(e2.querySelector('.report-de-fc')?.textContent).toBe('log2FC -0.90 · p 0.004');
+    expect(e2.querySelector('.report-de-fc')?.textContent).toBe('log₂FC -0.90 · p 0.004');
     expect(e2.querySelector('.report-de-tier')).toHaveTextContent('p < 0.05 only');
-    // Its q and p are each named: q 0.600 in the q cell, p 0.004 beside log2FC.
-    expect(e2.cells[4].textContent).toBe('q 0.600p < 0.05 only');
+    // Its FDR and p are each named: FDR 0.600 in the FDR cell, p 0.004 beside log2FC.
+    expect(e2.cells[4].textContent).toBe('FDR 0.600p < 0.05 only');
     expect(rowFor(card, 'e9 population').querySelector('.report-de-tier')).toHaveTextContent('FDR < 0.05');
     const more = moreButton(card) as HTMLButtonElement;
-    expect(more).toHaveTextContent('Show all 6 measured tracks');
+    expect(more).toHaveAccessibleName('Show all 6 measured tracks');
     fireEvent.click(more);
-    expect(more).toHaveTextContent('Show only the 4 tracks at p < 0.05');
+    expect(more).toHaveAccessibleName('Show only the 4 tracks at p < 0.05');
     // Uncoloured like a non-significant row: direction colour is for the FDR call only.
     const phraseColor = (label: string) => (rowFor(card, label).querySelector('.report-de-phrase') as HTMLElement).style.color;
     expect(phraseColor('e2 population')).toBe(phraseColor('i23 population'));
@@ -473,7 +486,7 @@ describe('GeneReport — differential expression table', () => {
     expect(card.querySelector('.portal-verdict')?.textContent).not.toMatch(/p < 0\.05/);
     const more = moreButton(card) as HTMLButtonElement;
     fireEvent.click(more);
-    expect(more).toHaveTextContent('Show only the 2 significant tracks');
+    expect(more).toHaveAccessibleName('Show only the 2 significant tracks');
     // Listed by q in FDR mode; e2 still carries its true label when shown.
     expect(trackLabels(areaTable(card, 'Primate atlas'))).toEqual([
       'e9 population', 'e1 population', 'e2 population', 'i23 population', 'e3 population',
@@ -501,7 +514,7 @@ describe('GeneReport — differential expression table', () => {
     };
     renderReport();
     const card = await findDeCard();
-    expect(card.querySelector('.portal-verdict')).toHaveTextContent('Significant in 0 of 2 datasets (FDR < 0.05) · 1 more track at p < 0.05 only');
+    expect(card.querySelector('.portal-verdict')).toHaveTextContent('Significant in 0 of 2 studies (FDR < 0.05) · 1 more track at p < 0.05 only');
     expect(trackLabels(card)).toEqual(['e9 population']);
     expect(captionOf(areaTable(card, 'Primate atlas'))).toEqual({ name: 'Primate atlas', count: 'none significant · 1 at p < 0.05 only', dirs: null });
     const quiet = card.querySelector('.report-de-quiet') as HTMLElement;
@@ -513,17 +526,22 @@ describe('GeneReport — differential expression table', () => {
     const card = await findDeCard();
     expect(card.querySelector('.portal-lowpower')).toBeNull();
     fireEvent.click(moreButton(card) as HTMLButtonElement);
-    const pills = card.querySelectorAll('.portal-lowpower');
+    const pills = card.querySelectorAll('td .portal-lowpower');
     expect(pills).toHaveLength(1);
     expect(pills[0]).toHaveTextContent('low power');
     expect(pills[0].closest('tr')).toBe(rowFor(card, 'e1 population'));
+    // One sentence, the same wherever the mark is shown: in the row's title, and
+    // once in the open under the tables for a reader who cannot hover.
+    expect(pills[0]).toHaveAttribute('title', 'Low power: fewer than 3 replicates in an arm. Treat this result as exploratory.');
+    const key = card.querySelector('.report-de-lowpower-key')?.closest('.portal-note');
+    expect(key).toHaveTextContent('low power Low power: fewer than 3 replicates in an arm. Treat this result as exploratory.');
   });
 
   it('lists every measured track with a note when nothing is significant', async () => {
     REPORT_REF.current = nothingSignificant();
     renderReport();
     const card = await findDeCard();
-    expect(card.querySelector('.portal-verdict')).toHaveTextContent('Significant in 0 of 2 datasets (FDR < 0.05)');
+    expect(card.querySelector('.portal-verdict')).toHaveTextContent('Significant in 0 of 2 studies (FDR < 0.05)');
     expect(card.querySelector('.portal-verdict')?.textContent).not.toMatch(/up|down/);
     expect(within(card).getByText('No track reaches p < 0.05. Every measured track is listed, lowest p first.')).toBeTruthy();
     // Still grouped by area, the area with more measured tracks first, lowest p first within it.
@@ -543,7 +561,10 @@ describe('GeneReport — differential expression table', () => {
     REPORT_REF.current = { ...report(), groups: [{ ...report().groups[1], tracks: [] }] };
     renderReport();
     const card = await findDeCard();
-    expect(within(card).getByText('POMC is not measured in any selected study.')).toBeTruthy();
+    // Not a dead end: the note says what to change and where to check the symbol.
+    const note = card.querySelector('.portal-note') as HTMLElement;
+    expect(note).toHaveTextContent('POMC is not measured in the selected studies. Widen the study filters above, or check the symbol in Gene nomenclature.');
+    expect(within(note).getByRole('link', { name: 'Gene nomenclature' })).toHaveAttribute('href', '#/nomenclature');
     expect(card.querySelector('table')).toBeNull();
   });
 
@@ -572,7 +593,7 @@ describe('GeneReport — differential expression table', () => {
   it('narrows the table to the active categories', async () => {
     renderReport(undefined, vi.fn(), { selection: { ...DEFAULT_STUDY_SELECTION, categories: ['Primate atlas'] } });
     const card = await findDeCard();
-    expect(card.querySelector('.portal-verdict')).toHaveTextContent('Significant in 1 of 1 datasets, across 1 research area');
+    expect(card.querySelector('.portal-verdict')).toHaveTextContent('Significant in 1 of 1 studies, across 1 research area');
     expect(deTables(card).map((t) => t.dataset.area)).toEqual(['Primate atlas']);
     expect(trackLabels(card)).toEqual(['e9 population']);
   });
@@ -581,7 +602,7 @@ describe('GeneReport — differential expression table', () => {
   // control that fixes the selection sits right above the message.
   it('shows the empty state inside the section when no dataset is selected', async () => {
     renderReport(undefined, vi.fn(), { selection: { ...DEFAULT_STUDY_SELECTION, datasetIds: [] } });
-    const empty = await screen.findByText('No datasets selected.');
+    const empty = await screen.findByText('No studies selected.');
     const section = deSection() as HTMLElement;
     expect(section.contains(empty)).toBe(true);
     expect(within(section).getByRole('heading', { level: 2 })).toHaveTextContent('Differential expression across studies');
@@ -607,7 +628,7 @@ describe('GeneReport — differential expression table', () => {
   it('keeps the results on screen, narrowed, while a new selection loads', async () => {
     function Harness() {
       const [selection, setSelection] = useState(DEFAULT_STUDY_SELECTION);
-      return <GeneReport gene="POMC" selection={selection} onSelectionChange={setSelection} onHome={() => {}} onSearchGene={() => {}} />;
+      return <GeneReport gene="POMC" selection={selection} onSelectionChange={setSelection} onHome={() => {}} onSearch={() => {}} onSearchGene={() => {}} />;
     }
     render(<Harness />);
     const card = await findDeCard();
@@ -623,12 +644,12 @@ describe('GeneReport — differential expression table', () => {
   it('resets to every study at once and offers the selection back', async () => {
     function Harness() {
       const [selection, setSelection] = useState({ ...DEFAULT_STUDY_SELECTION, categories: ['Primate atlas'] as typeof DEFAULT_STUDY_SELECTION.categories });
-      return <GeneReport gene="POMC" selection={selection} onSelectionChange={setSelection} onHome={() => {}} onSearchGene={() => {}} />;
+      return <GeneReport gene="POMC" selection={selection} onSelectionChange={setSelection} onHome={() => {}} onSearch={() => {}} onSearchGene={() => {}} />;
     }
     render(<Harness />);
     const card = await findDeCard();
     const filters = card.querySelector('details.report-filters') as HTMLElement;
-    fireEvent.click(within(filters).getByRole('button', { name: /^All datasets / }));
+    fireEvent.click(within(filters).getByRole('button', { name: /^All studies / }));
     expect(within(filters).getByRole('button', { name: /^Primate atlas / })).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(await within(card).findByRole('button', { name: /Undo/ }));
     await waitFor(() => expect(within(filters).getByRole('button', { name: /^Primate atlas / })).toHaveAttribute('aria-pressed', 'true'));
@@ -638,12 +659,12 @@ describe('GeneReport — differential expression table', () => {
     // Undoing would throw the later change away, so the stale offer leaves.
     function Harness() {
       const [selection, setSelection] = useState({ ...DEFAULT_STUDY_SELECTION, categories: ['Primate atlas'] as typeof DEFAULT_STUDY_SELECTION.categories });
-      return <GeneReport gene="POMC" selection={selection} onSelectionChange={setSelection} onHome={() => {}} onSearchGene={() => {}} />;
+      return <GeneReport gene="POMC" selection={selection} onSelectionChange={setSelection} onHome={() => {}} onSearch={() => {}} onSearchGene={() => {}} />;
     }
     render(<Harness />);
     const card = await findDeCard();
     const filters = card.querySelector('details.report-filters') as HTMLElement;
-    fireEvent.click(within(filters).getByRole('button', { name: /^All datasets / }));
+    fireEvent.click(within(filters).getByRole('button', { name: /^All studies / }));
     await within(card).findByRole('button', { name: /Undo/ });
     fireEvent.click(within(filters).getByRole('button', { name: /^Primate atlas / }));
     await waitFor(() => expect(within(card).queryByRole('button', { name: /Undo/ })).toBeNull());
@@ -854,6 +875,28 @@ describe('GeneReport — expression and context cards', () => {
     expect(onOpenExpression).toHaveBeenCalledTimes(1);
   });
 
+  it('offers the way straight to the cross-study table from under the gene\'s name', async () => {
+    renderReport();
+    const card = await findDeCard();
+    fireEvent.click(screen.getByRole('button', { name: /^Jump to differential expression/ }));
+    // Focus lands on the table's heading, so a keyboard reader continues from there.
+    expect(within(card).getByRole('heading', { level: 2 })).toHaveFocus();
+  });
+
+  it('holds the same search box as the hub, showing the gene the page is on', async () => {
+    const onSearch = vi.fn();
+    renderReport(undefined, vi.fn(), { onSearch });
+    await findDeCard();
+    const form = screen.getByRole('search', { name: 'Search genes and pathways' });
+    expect(form).toHaveClass('usearch--report');
+    const box = within(form).getByRole('combobox', { name: 'Search genes and pathways across all studies' });
+    expect(box).toHaveValue('POMC');
+    // Typed text goes to the results page, where a name or an alias is resolved.
+    fireEvent.change(box, { target: { value: 'oxytocin' } });
+    fireEvent.submit(form);
+    expect(onSearch).toHaveBeenCalledWith('oxytocin');
+  });
+
   it('leaves out the context cards unless both pathway handlers are wired', async () => {
     const { container, unmount } = renderReport(undefined, vi.fn(), { onShowPathway: vi.fn() });
     await findDeCard();
@@ -909,7 +952,7 @@ describe('GeneReport — table expression preview', () => {
     // The Change cell: the fold phrase and the log2FC both sit inside the trigger.
     expect(trigger.closest('td')).toBe(row.cells[3]);
     expect(trigger.querySelector('.report-de-phrase')).toHaveTextContent(expectedPhrase(0.8, MOUSE_CONTRAST.caseGroup.label));
-    expect(trigger.querySelector('.report-de-fc')).toHaveTextContent('log2FC +0.80');
+    expect(trigger.querySelector('.report-de-fc')).toHaveTextContent('log₂FC +0.80');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
     fireEvent.focus(trigger);

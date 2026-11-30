@@ -11,17 +11,19 @@
 // Colour follows the app, not Attio: selection is the one orange, and chips are
 // neutral, because a coloured chip would claim a meaning it does not have.
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LibraryPopover } from './LibraryPopover';
+import { ExportButton } from '../common/ExportButton';
 import { usePresence } from '../common/motion';
 import { useSelectionIndicator } from '../common/selectionIndicator';
+import { SwapLabel } from '../common/SwapLabel';
 import { DATASET_CATEGORIES, type DatasetCategory } from '../data/datasetCategories';
 import { DATASET_THEMES, type DatasetTheme } from '../data/datasetThemes';
 import { DATASET_PERTURBATIONS, DATASET_PREPARATIONS, DATASET_REGIONS } from '../data/datasetFacets';
 import type { DatasetCard } from '../data/datasetCatalog';
 import { FONT_MONO } from '../styles/constants';
 import {
-  SORT_LABELS, facetCounts, hasActiveFilters, minNCount, MIN_N_CHOICES,
+  SORT_LABELS, facetCounts, hasFiltersBeyondCategory, minNCount, MIN_N_CHOICES,
   type FacetKey, type LibraryFilters, type LibrarySort,
 } from './libraryFilters';
 
@@ -141,7 +143,8 @@ function CheckBox({ on, mixed }: { on: boolean; mixed?: boolean }) {
 
 interface OptionRowProps {
   label: string;
-  count: number;
+  /** Null while the count is not known yet (the counts catalog is loading). */
+  count: number | null;
   on: boolean;
   mixed?: boolean;
   dot?: string;
@@ -150,21 +153,42 @@ interface OptionRowProps {
   onToggle: () => void;
 }
 
+/** A count in a menu row, or a placeholder of its width while it is unknown:
+ *  never a 0 standing in for a number that has not arrived. */
+function MenuCount({ count }: { count: number | null }) {
+  if (count == null) {
+    return <span className="skeleton" aria-hidden="true" style={{ width: 18, height: 10, flexShrink: 0 }} />;
+  }
+  return <span style={menuCount}>{count}</span>;
+}
+
+/**
+ * Whether a value leads nowhere: no study carries it under the other filters.
+ * It stays listed, so the menu keeps its shape, but it is not offered. A value
+ * that is already ticked can always be unticked, and an unknown count rules
+ * nothing out.
+ */
+const isDeadEnd = (count: number | null, chosen: boolean) => count === 0 && !chosen;
+
 /** One tickable value. Its accessible name is the label then the count, so
  *  tests and screen readers can find a value by the prefix it starts with. */
 function OptionRow({ label, count, on, mixed, dot, heading, indented, onToggle }: OptionRowProps) {
+  const dead = isDeadEnd(count, on || !!mixed);
   return (
-    <button type="button" aria-pressed={on} onClick={onToggle} className="library-menu-row"
+    <button type="button" aria-pressed={on} aria-disabled={dead || undefined} className="library-menu-row"
+      onClick={dead ? undefined : onToggle}
+      title={dead ? 'No study has this value under the other filters.' : undefined}
       style={{
         ...menuRow,
         paddingLeft: indented ? 30 : 8,
-        color: count === 0 && !on ? 'var(--text-muted)' : 'var(--text-mono)',
+        color: dead ? 'var(--text-muted)' : 'var(--text-mono)',
+        cursor: dead ? 'default' : 'pointer',
         fontWeight: on || mixed || heading ? 600 : 400,
       }}>
       <CheckBox on={on} mixed={mixed} />
       {dot && <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, background: dot }} />}
       <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
-      <span style={menuCount}>{count}</span>
+      <MenuCount count={count} />
     </button>
   );
 }
@@ -175,44 +199,61 @@ interface FacetOptionsProps {
   facet: FacetSpec;
   all: DatasetCard[];
   filters: LibraryFilters;
+  /** The counts catalog is still loading: replicate counts are not known yet. */
+  pending: boolean;
   onToggle: (key: FacetKey, value: string) => void;
   onToggleTheme: (categories: readonly DatasetCategory[]) => void;
   onMinN: (n: number) => void;
 }
 
-function FacetOptions({ facet, all, filters, onToggle, onToggleTheme, onMinN }: FacetOptionsProps) {
+function FacetOptions({ facet, all, filters, pending, onToggle, onToggleTheme, onMinN }: FacetOptionsProps) {
   if (facet.key === 'minN') {
     // One floor at a time, so these are radios: "n ≥ 4" and "n ≥ 6" together can
     // only mean the higher, and a tickable pair that silently collapses to one is
     // a lie about what the control does. Clicking the live rung clears it.
     return (
-      <div role="radiogroup" aria-label="Minimum replicates in both arms">
-        {MIN_N_CHOICES.map((n) => {
-          const on = filters.minN === n;
-          return (
-            // biome-ignore lint/a11y/useSemanticElements: an <input type="radio"> cannot carry the label/count row; the rung is keyboard-operable as a button with role + aria-checked
-            <button key={n} type="button" role="radio" aria-checked={on} onClick={() => onMinN(n)}
-              className="library-menu-row"
-              title="Studies whose replicate counts are unmeasured are excluded while a floor is on."
-              style={{ ...menuRow, fontWeight: on ? 600 : 400 }}>
-              <span aria-hidden="true" style={{
-                width: 14, height: 14, borderRadius: '50%', flexShrink: 0,
-                border: `1.5px solid ${on ? 'var(--color-selected)' : 'var(--border-dark)'}`,
-                display: 'grid', placeItems: 'center',
-              }}>
-                {on && <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--color-selected)' }} />}
-              </span>
-              <span style={{ flex: 1 }}>n ≥ {n} in both arms</span>
-              <span style={menuCount}>{minNCount(all, filters, n)}</span>
-            </button>
-          );
-        })}
-      </div>
+      <>
+        <div role="radiogroup" aria-label="Minimum replicates in both arms" aria-describedby="library-min-n-caveat">
+          {MIN_N_CHOICES.map((n) => {
+            const on = filters.minN === n;
+            const count = pending ? null : minNCount(all, filters, n);
+            const dead = isDeadEnd(count, on);
+            return (
+              // biome-ignore lint/a11y/useSemanticElements: an <input type="radio"> cannot carry the label/count row; the rung is keyboard-operable as a button with role + aria-checked
+              <button key={n} type="button" role="radio" aria-checked={on} aria-disabled={dead || undefined}
+                onClick={dead ? undefined : () => onMinN(n)}
+                className="library-menu-row"
+                style={{
+                  ...menuRow, fontWeight: on ? 600 : 400,
+                  color: dead ? 'var(--text-muted)' : 'var(--text-mono)', cursor: dead ? 'default' : 'pointer',
+                }}>
+                <span aria-hidden="true" style={{
+                  width: 14, height: 14, borderRadius: '50%', flexShrink: 0,
+                  border: `1.5px solid ${on ? 'var(--color-selected)' : 'var(--border-dark)'}`,
+                  display: 'grid', placeItems: 'center',
+                }}>
+                  {on && <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--color-selected)' }} />}
+                </span>
+                <span style={{ flex: 1 }}>n ≥ {n} in both arms</span>
+                <MenuCount count={count} />
+              </button>
+            );
+          })}
+        </div>
+        {/* Said once, in view, not in a tooltip on each rung: a touch screen shows no tooltips. */}
+        <p id="library-min-n-caveat" style={{ margin: 0, padding: '6px 8px 4px', fontSize: 11, lineHeight: 1.4, color: 'var(--text-muted)' }}>
+          Studies with unmeasured replicate counts are left out while a minimum is set.
+        </p>
+      </>
     );
   }
 
   const key = facet.key;
+  // A replicate floor cannot be applied before the counts arrive, so under one
+  // the bucket sizes are unknown too; without one they come from the registry.
+  const unknown = pending && filters.minN > 0;
   const counts = facetCounts(all, filters, key);
+  const countOf = (value: string) => (unknown ? null : counts[value] ?? 0);
   const selected = filters[key] ?? [];
 
   if (key === 'category') {
@@ -221,12 +262,12 @@ function FacetOptions({ facet, all, filters, onToggle, onToggleTheme, onMinN }: 
     return (
       <>
         {DATASET_THEMES.map((theme) => {
-          const total = theme.categories.reduce((n, c) => n + (counts[c] ?? 0), 0);
+          const total = unknown ? null : theme.categories.reduce((n, c) => n + (counts[c] ?? 0), 0);
           const chosen = theme.categories.filter((c) => selected.includes(c));
           if (theme.categories.length === 1) {
             const only = theme.categories[0];
             return (
-              <OptionRow key={theme.id} label={only} count={counts[only] ?? 0}
+              <OptionRow key={theme.id} label={only} count={countOf(only)}
                 on={chosen.length === 1} dot={categoryColor(only)}
                 onToggle={() => onToggle('category', only)} />
             );
@@ -238,7 +279,7 @@ function FacetOptions({ facet, all, filters, onToggle, onToggleTheme, onMinN }: 
                 mixed={chosen.length > 0 && chosen.length < theme.categories.length}
                 onToggle={() => onToggleTheme(theme.categories)} />
               {theme.categories.map((category) => (
-                <OptionRow key={category} label={category} count={counts[category] ?? 0}
+                <OptionRow key={category} label={category} count={countOf(category)}
                   on={selected.includes(category)} dot={categoryColor(category)} indented
                   onToggle={() => onToggle('category', category)} />
               ))}
@@ -252,7 +293,7 @@ function FacetOptions({ facet, all, filters, onToggle, onToggleTheme, onMinN }: 
   return (
     <>
       {(FLAT_OPTIONS[key] ?? []).map((option) => (
-        <OptionRow key={option} label={option} count={counts[option] ?? 0}
+        <OptionRow key={option} label={option} count={countOf(option)}
           on={selected.includes(option)} onToggle={() => onToggle(key, option)} />
       ))}
     </>
@@ -313,6 +354,19 @@ function activeTheme(categories: readonly string[]): DatasetTheme | null {
   )) ?? null;
 }
 
+/**
+ * Whether the view button says the category selection in full: a named view,
+ * or one category. Such a selection is a place the reader chose to stand in,
+ * not a filter on top of it, so it gets no Category chip and "Clear filters"
+ * leaves it alone.
+ */
+export function viewNamesCategories(categories: readonly string[]): boolean {
+  return categories.length === 1 || activeTheme(categories) != null;
+}
+
+/** Below this many views the menu is read at a glance and needs no search field. */
+const VIEW_SEARCH_MIN = 12;
+
 // ── The two rows ──────────────────────────────────────────────────────────────
 
 type Menu =
@@ -323,27 +377,38 @@ type Menu =
 
 interface LibraryToolbarProps {
   all: DatasetCard[];
-  visibleCount: number;
+  /** How many studies the filters leave; null while that cannot be known yet. */
+  visibleCount: number | null;
+  /** The counts catalog is still loading. */
+  pending?: boolean;
   filters: LibraryFilters;
   setFilters: React.Dispatch<React.SetStateAction<LibraryFilters>>;
   onToggleFacet: (key: FacetKey, value: string) => void;
   onToggleTheme: (categories: readonly DatasetCategory[]) => void;
   /** Clear every filter at once; the caller offers the Undo. */
   onClearFilters: () => void;
-  /** The "Filters cleared · Undo" offer, shown where "Clear filters" was. */
+  /**
+   * A chip's ×: drop that one facet. The caller offers an Undo when the chip
+   * held several values, which one press would otherwise throw away. Omitted,
+   * the toolbar clears the facet itself.
+   */
+  onRemoveFacet?: (key: FacetKey | 'minN', title: string) => void;
+  /** The "Cleared filters · Undo" offer, shown where "Clear filters" sits. */
   undoNotice?: ReactNode;
   sort: LibrarySort;
   onSort: (sort: LibrarySort) => void;
   view: 'cards' | 'table';
   onView: (view: 'cards' | 'table') => void;
   onExport: () => void;
+  /** The CSV is being written. */
+  exportBusy?: boolean;
   /** The CSV has just been handed to the browser: the button says so for a moment. */
   exportDone?: boolean;
 }
 
 export function LibraryToolbar({
-  all, visibleCount, filters, setFilters, onToggleFacet, onToggleTheme, onClearFilters, undoNotice,
-  sort, onSort, view, onView, onExport, exportDone = false,
+  all, visibleCount, pending = false, filters, setFilters, onToggleFacet, onToggleTheme, onClearFilters, onRemoveFacet,
+  undoNotice, sort, onSort, view, onView, onExport, exportBusy = false, exportDone = false,
 }: LibraryToolbarProps) {
   const [menu, setMenu] = useState<Menu | null>(null);
   // A closed menu stays drawn for its exit; `shown` is the one on screen.
@@ -358,6 +423,7 @@ export function LibraryToolbar({
   const viewRef = useRef<HTMLButtonElement>(null);
   const sortRef = useRef<HTMLButtonElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
+  const chipRowRef = useRef<HTMLDivElement>(null);
   // One ref per facet so a chip's menu opens under that chip.
   const chipRefs = {
     category: useRef<HTMLButtonElement>(null),
@@ -371,14 +437,16 @@ export function LibraryToolbar({
     (n: number) => setFilters((f) => ({ ...f, minN: f.minN === n ? 0 : n })),
     [setFilters],
   );
-  const clearFacet = (key: FacetSpec['key']) => {
+  const clearFacet = (facet: FacetSpec) => {
     // The chip's × is about to unmount with its chip; hand focus on before it
     // does, to the next chip, else the previous one, else the add-filter
     // button, so a keyboard user is not dropped back at the top of the page.
+    const { key } = facet;
     const at = active.findIndex((f) => f.key === key);
     const neighbour = active[at + 1] ?? active[at - 1];
     (neighbour ? chipRefs[neighbour.key] : addRef).current?.focus();
-    setFilters((f) => (key === 'minN' ? { ...f, minN: 0 } : { ...f, [key]: [] }));
+    if (onRemoveFacet) onRemoveFacet(key, facet.title);
+    else setFilters((f) => (key === 'minN' ? { ...f, minN: 0 } : { ...f, [key]: [] }));
     setMenu(null);
   };
 
@@ -395,16 +463,42 @@ export function LibraryToolbar({
     for (const t of DATASET_THEMES) out[t.id] = all.filter((c) => t.categories.includes(c.dataset.category)).length;
     return out;
   }, [all]);
+  const searchViews = DATASET_THEMES.length >= VIEW_SEARCH_MIN;
   const views = DATASET_THEMES.filter((t) => t.title.toLowerCase().includes(viewQuery.trim().toLowerCase()));
 
   // The view button already names a category selection it can say in full (a
   // view, or one category), so the Category chip appears only when the button
   // can merely count them ("3 categories").
-  const viewNamesCategories = theme != null || filters.category.length === 1;
-  const active = FACETS.filter((f) => selectedCount(filters, f.key) > 0 && !(f.key === 'category' && viewNamesCategories));
-  const filtering = hasActiveFilters(filters);
+  const namedView = viewNamesCategories(filters.category);
+  const active = FACETS.filter((f) => selectedCount(filters, f.key) > 0 && !(f.key === 'category' && namedView));
+  // "Clear filters" is offered only for what it would clear: a chip, search
+  // text, or a facet with no chip of its own. A view on its own is not a filter.
+  const clearable = active.length > 0 || hasFiltersBeyondCategory(filters);
 
-  const optionProps = { all, filters, onToggle: onToggleFacet, onToggleTheme, onMinN };
+  // A chip that has just joined the row is brought into view, by no more than
+  // it takes to show it whole: the row slides, nothing else moves, and the
+  // menu that added the chip stays where it is (its button is outside the row).
+  const activeKeys = active.map((f) => f.key).join(' ');
+  const seenKeys = useRef(activeKeys);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the refs are stable; the chip list is the trigger
+  useEffect(() => {
+    const before = seenKeys.current.split(' ');
+    seenKeys.current = activeKeys;
+    const added = activeKeys.split(' ').find((key) => key && !before.includes(key)) as FacetSpec['key'] | undefined;
+    const row = chipRowRef.current;
+    const chip = added ? chipRefs[added].current?.parentElement : null;
+    if (!row || !chip) return;
+    // From the layout boxes, not the painted ones: the chip is still settling
+    // into its slot (.motion-chip scales it in), which would shrink its rect.
+    const left = chip.offsetLeft - row.offsetLeft;
+    const right = left + chip.offsetWidth;
+    // The trailing 20px of the row is its fading edge (.scroll-fade).
+    const end = row.scrollLeft + row.clientWidth - 20;
+    if (right > end) row.scrollLeft = Math.min(left, right - (row.clientWidth - 20));
+    else if (left < row.scrollLeft) row.scrollLeft = left;
+  }, [activeKeys]);
+
+  const optionProps = { all, filters, pending, onToggle: onToggleFacet, onToggleTheme, onMinN };
 
   return (
     <>
@@ -421,17 +515,18 @@ export function LibraryToolbar({
 
         <span className="library-viewbar-spacer" />
 
-        <button type="button" onClick={onExport} style={{ ...chipBase, height: 32, opacity: visibleCount === 0 ? 0.55 : 1, cursor: visibleCount === 0 ? 'not-allowed' : 'pointer' }} aria-label="Download CSV"
-          disabled={visibleCount === 0}
-          title={visibleCount === 0 ? 'No studies in this view to download' : 'Download the studies in this view, as shown, as a CSV file'}>
+        {/* The shared export button: its labels share one cell, so it keeps
+            its width as it confirms the download, and it reports the file to
+            assistive technology as every other download does. */}
+        <ExportButton onClick={onExport} busy={exportBusy} done={exportDone} busyLabel="Preparing…"
+          disabled={!visibleCount} className="library-export"
+          style={{ ...chipBase, height: 32, cursor: visibleCount ? 'pointer' : 'not-allowed' }}
+          title={visibleCount === 0 ? 'No studies in this view to download'
+            : visibleCount == null ? 'Available once the study counts have loaded'
+              : 'Download the studies in this view, as shown, as a CSV file'}>
           <Icon name="download" color="var(--text-muted)" />
-          {/* Both labels in one cell, so the button keeps its width when it
-              confirms the download (motion.css .motion-swap). */}
-          <span className="library-hide-compact motion-swap">
-            <span data-on={!exportDone || undefined} aria-hidden={exportDone || undefined}>Download CSV</span>
-            <span data-on={exportDone || undefined} aria-hidden={!exportDone || undefined}>✓ Downloaded</span>
-          </span>
-        </button>
+          <span className="library-export-label">Download CSV</span>
+        </ExportButton>
 
         {/* A segmented control: one thumb slides to the pick (motion.css
             .motion-indicator--fill), and the bold label reserves its width. */}
@@ -455,50 +550,61 @@ export function LibraryToolbar({
       </div>
 
       {/* ── Filter row ───────────────────────────────────────────────────── */}
-      <section aria-label="Filter datasets" className="library-filterbar">
-        <div className="library-chips">
-          <button ref={sortRef} type="button" aria-haspopup="dialog" aria-expanded={menu?.kind === 'sort'}
-            onClick={() => setMenu(menu?.kind === 'sort' ? null : { kind: 'sort' })}
-            style={chipBase}>
-            <Icon name="sort" color="var(--text-muted)" />
-            <span style={{ color: 'var(--text-muted)' }}>Sorted by</span>
-            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{SORT_LABELS[sort].replace(/ \(.*\)$/, '')}</span>
-          </button>
-
-          <span aria-hidden="true" style={{ width: 1, height: 18, background: 'var(--border)', flexShrink: 0 }} />
-
-          {active.map((facet) => (
-            <FilterChip key={facet.key} facet={facet} filters={filters} anchorRef={chipRefs[facet.key]}
-              expanded={menu?.kind === 'chip' && menu.facet.key === facet.key}
-              onOpen={() => setMenu(menu?.kind === 'chip' && menu.facet.key === facet.key ? null : { kind: 'chip', facet })}
-              onClear={() => clearFacet(facet.key)} />
-          ))}
-
-          <button ref={addRef} type="button" aria-haspopup="dialog" aria-expanded={menu?.kind === 'add'}
-            onClick={() => setMenu(menu?.kind === 'add' ? null : { kind: 'add', facet: null })}
-            style={{ ...chipBase, borderStyle: 'dashed', color: 'var(--text-muted)' }}>
-            <Icon name={active.length ? 'plus' : 'filter'} />
-            {active.length ? 'Add filter' : 'Filter'}
-          </button>
-
-          {filtering ? (
-            <button type="button" onClick={onClearFilters}
-              style={{
-                border: 'none', background: 'none', padding: '0 4px', cursor: 'pointer', flexShrink: 0,
-                fontFamily: 'inherit', fontSize: 12.5, color: 'var(--accent)', whiteSpace: 'nowrap',
-              }}>
-              Clear filters
+      <section aria-label="Filter studies" className="library-filterbar">
+        {/* Sort and Filter come FIRST and stand outside the chip row: a filter
+            ticked in the Filter menu mounts its chip after the button, so the
+            button (and the menu hanging from it) never moves while it is open,
+            and on a phone the row of chips slides without taking them along. */}
+        <div className="library-filter-row">
+          <div className="library-filter-lead">
+            <button ref={sortRef} type="button" aria-haspopup="dialog" aria-expanded={menu?.kind === 'sort'}
+              // Named in full, because a narrow phone shows only the icon and the value.
+              aria-label={`Sorted by ${SORT_LABELS[sort].replace(/ \(.*\)$/, '')}`}
+              onClick={() => setMenu(menu?.kind === 'sort' ? null : { kind: 'sort' })}
+              style={chipBase}>
+              <Icon name="sort" color="var(--text-muted)" />
+              <span className="library-hide-narrow" style={{ color: 'var(--text-muted)' }}>Sorted by</span>
+              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{SORT_LABELS[sort].replace(/ \(.*\)$/, '')}</span>
             </button>
-          ) : undoNotice ? (
-            <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>{undoNotice}</span>
-          ) : null}
+
+            <span aria-hidden="true" style={{ width: 1, height: 18, background: 'var(--border)', flexShrink: 0 }} />
+
+            <button ref={addRef} type="button" aria-haspopup="dialog" aria-expanded={menu?.kind === 'add'}
+              onClick={() => setMenu(menu?.kind === 'add' ? null : { kind: 'add', facet: null })}
+              style={{ ...chipBase, borderStyle: 'dashed', color: 'var(--text-muted)' }}>
+              <Icon name={active.length ? 'plus' : 'filter'} />
+              {/* One cell for both words, so the button keeps its width when the first chip arrives. */}
+              <SwapLabel on={active.length > 0} onLabel="Add filter" offLabel="Filter" />
+            </button>
+          </div>
+
+          {/* The chips alone scroll sideways when they outgrow the row; the
+              trailing edge fades to say there is more (.scroll-fade). */}
+          <div ref={chipRowRef} className="library-chips scroll-fade">
+            {active.map((facet) => (
+              <FilterChip key={facet.key} facet={facet} filters={filters} anchorRef={chipRefs[facet.key]}
+                expanded={menu?.kind === 'chip' && menu.facet.key === facet.key}
+                onOpen={() => setMenu(menu?.kind === 'chip' && menu.facet.key === facet.key ? null : { kind: 'chip', facet })}
+                onClear={() => clearFacet(facet)} />
+            ))}
+          </div>
+
+          {/* A slot of its own after the chips, outside the row that scrolls,
+              so the way back is on screen however many chips there are. */}
+          <div className="library-filter-trail">
+            {undoNotice ?? (clearable && (
+              <button type="button" className="inline-action" onClick={onClearFilters}>
+                Clear filters
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="library-search">
           <span style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', display: 'flex' }}>
             <Icon name="search" color="var(--text-muted)" />
           </span>
-          <input type="search" aria-label="Search datasets" placeholder="Search studies, accessions, arms…"
+          <input type="search" aria-label="Search studies" placeholder="Search studies, accessions, arms…"
             value={filters.q} onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
             style={{
               width: '100%', height: 30, padding: '0 10px 0 29px', fontSize: 12.5, fontFamily: 'inherit',
@@ -507,20 +613,29 @@ export function LibraryToolbar({
             }} />
         </div>
 
-        <span className="library-count" style={{
+        {/* Announced when a filter changes it; a reader who cannot see the
+            list shrink hears how many studies are left. */}
+        <span className="library-count" aria-live="polite" style={{
           fontFamily: FONT_MONO, fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap',
           fontVariantNumeric: 'tabular-nums',
         }}>
-          {`${visibleCount} of ${all.length} studies`}
+          {visibleCount == null
+            // Not known until the counts arrive: a placeholder the width of
+            // the number, never a 0 standing in for it.
+            ? <><span className="skeleton library-count-pending" aria-hidden="true" />{` of ${all.length} studies`}</>
+            : `${visibleCount} of ${all.length} studies`}
         </span>
 
         {/* ── Menus. Inside the section, so they belong to its landmark. ── */}
         {shown?.kind === 'view' && (
           <LibraryPopover anchorRef={viewRef} onClose={close} closing={menuClosing} label="Views" width={300}>
-            {/* The shared .input field, so focus shows its ring. */}
-            <input type="search" className="input" aria-label="Search views" placeholder="Search views…" value={viewQuery}
-              onChange={(e) => setViewQuery(e.target.value)}
-              style={{ height: 32, padding: '0 8px', marginBottom: 4, fontSize: 12.5 }} />
+            {/* Nine views are read at a glance; the search field joins only a
+                list long enough to need one. The shared .input shows its focus ring. */}
+            {searchViews && (
+              <input type="search" className="input" aria-label="Search views" placeholder="Search views…" value={viewQuery}
+                onChange={(e) => setViewQuery(e.target.value)}
+                style={{ height: 32, padding: '0 8px', marginBottom: 4, fontSize: 12.5 }} />
+            )}
             <ViewRow label="All studies" count={all.length} on={!filters.category.length}
               onPick={() => { setFilters((f) => ({ ...f, category: [] })); close(); }} />
             {views.map((t) => (
@@ -556,36 +671,40 @@ export function LibraryToolbar({
         )}
 
         {shown?.kind === 'add' && (
-          // Keyed by the drilled-in facet: the button just pressed unmounts, so
-          // the popover remounts and puts focus on its first control again.
-          <LibraryPopover key={shown.facet?.key ?? 'facets'} anchorRef={addRef} onClose={close} closing={menuClosing}
+          // ONE popover for the facet list and the facet drilled into: it
+          // stays mounted and stays put, so stepping in or back does not replay
+          // the whole menu's entrance. Only the page inside fades in, and the
+          // popover moves focus to that page's first control (`page`).
+          <LibraryPopover anchorRef={addRef} onClose={close} closing={menuClosing} page={shown.facet?.key ?? 'facets'}
             label={shown.facet ? `Filter by ${shown.facet.title}` : 'Add filter'} width={320}>
-            {shown.facet
-              ? <>
-                  <button type="button" className="library-menu-row" onClick={() => setMenu({ kind: 'add', facet: null })}
-                    aria-label={`Back to all filters (${shown.facet.title})`}
-                    style={{ ...menuRow, color: 'var(--text-muted)' }}>
-                    <Icon name="back" />
-                    <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{shown.facet.title}</span>
-                  </button>
-                  <div style={{ height: 1, background: 'var(--border)', margin: '4px -4px' }} />
-                  <FacetOptions facet={shown.facet} {...optionProps} />
-                </>
-              : <>
-                  <div style={menuHeading}>Filter by</div>
-                  {FACETS.map((facet) => (
-                    <button key={facet.key} type="button" className="library-menu-row"
-                      onClick={() => setMenu({ kind: 'add', facet })} style={menuRow}>
-                      <Icon name={facet.icon} color="var(--text-muted)" />
-                      <span style={{ flex: 1 }}>{facet.title}</span>
-                      {selectedCount(filters, facet.key) > 0 && (
-                        <span style={{ ...menuCount, color: 'var(--color-selected)', fontWeight: 600 }}>
-                          {selectedCount(filters, facet.key)}
-                        </span>
-                      )}
+            <div key={shown.facet?.key ?? 'facets'} className="motion-fade">
+              {shown.facet
+                ? <>
+                    <button type="button" className="library-menu-row" onClick={() => setMenu({ kind: 'add', facet: null })}
+                      aria-label={`Back to all filters (${shown.facet.title})`}
+                      style={{ ...menuRow, color: 'var(--text-muted)' }}>
+                      <Icon name="back" />
+                      <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{shown.facet.title}</span>
                     </button>
-                  ))}
-                </>}
+                    <div style={{ height: 1, background: 'var(--border)', margin: '4px -4px' }} />
+                    <FacetOptions facet={shown.facet} {...optionProps} />
+                  </>
+                : <>
+                    <div style={menuHeading}>Filter by</div>
+                    {FACETS.map((facet) => (
+                      <button key={facet.key} type="button" className="library-menu-row"
+                        onClick={() => setMenu({ kind: 'add', facet })} style={menuRow}>
+                        <Icon name={facet.icon} color="var(--text-muted)" />
+                        <span style={{ flex: 1 }}>{facet.title}</span>
+                        {selectedCount(filters, facet.key) > 0 && (
+                          <span style={{ ...menuCount, color: 'var(--color-selected)', fontWeight: 600 }}>
+                            {selectedCount(filters, facet.key)}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </>}
+            </div>
           </LibraryPopover>
         )}
 

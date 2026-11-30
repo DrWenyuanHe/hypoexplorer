@@ -125,7 +125,7 @@ export function CompareSetDrawer({ items, onClose, onCompare, onOpenLibrary }: C
                           <span style={{ fontFamily: FONT_MONO }}>{contrastLabel(getActiveContrast(dataset))}</span>
                         </div>
                       </div>
-                      <button type="button" className="compare-set-remove" onClick={() => removeOne(item, name)}
+                      <button type="button" className="icon-x compare-set-remove" onClick={() => removeOne(item, name)}
                         aria-label={`Remove ${name} from compare set`}>
                         ×
                       </button>
@@ -150,9 +150,13 @@ export function CompareSetDrawer({ items, onClose, onCompare, onOpenLibrary }: C
           {/* A row's × offers its Undo here, beside the count it changed. */}
           {n > 0 && undo.notice ? undo.notice : n < 2 ? 'Add at least two' : `${n} of ${COMPARE_SET_MAX}`}
         </span>
-        <button type="button" className="btn btn--primary" disabled={n < 2} onClick={() => onCompare(items)}>
-          Compare{n > 0 && <> <span style={{ fontFamily: FONT_MONO }}>{n}</span></>} →
-        </button>
+        {/* Nothing to compare in an empty set: the control is gone rather than
+            dead, as Clear is. With one study it waits, disabled, for the second. */}
+        {n > 0 && (
+          <button type="button" className="btn btn--primary" disabled={n < 2} onClick={() => onCompare(items)}>
+            Compare <span style={{ fontFamily: FONT_MONO }}>{n}</span> →
+          </button>
+        )}
       </div>
     </Modal>
   );

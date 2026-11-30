@@ -42,12 +42,54 @@ import { COMPARE_SET_EMPTY } from './CompareSetDrawer';
 import { useUndo } from '../common/UndoNotice';
 import { useCompareSetColumns } from './useCompareSetColumns';
 import { columnLabel, columnsForStates, sameStudyGroups } from './compareSetColumns';
+import { pathwayPending } from '../compare/comparePathways';
 import { CompareSetRail } from './CompareSetRail';
 import { CompareSetVolcanoPanel } from './CompareSetVolcanoPanel';
 import { useTabList } from '../common/tabList';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 
 const COMPARE_SET_MODES = ['genes', 'pathways'] as const;
+type CompareSetMode = typeof COMPARE_SET_MODES[number];
+
+// ── Remembered for the tab ───────────────────────────────────────────────────
+// Opening a study in the explorer unmounts this page; Back must find the
+// sub-tab, the study whose volcano was up and whether the volcano was hidden
+// as they were left. Kept for the browser tab and for ONE set of columns: a
+// different comparison starts fresh.
+
+const COMPARE_SET_STATE_KEY = 'hx-compare-set-state';
+
+interface SavedCompareSetState {
+  /** The columns this was saved for (their keys, joined). */
+  columns: string;
+  mode: CompareSetMode;
+  volcanoKey: string | null;
+  volcanoCollapsed: boolean;
+}
+
+/** The state saved for exactly these columns, each field checked; else nothing. */
+function readCompareSetState(columns: string): Partial<SavedCompareSetState> {
+  try {
+    const raw = window.sessionStorage.getItem(COMPARE_SET_STATE_KEY);
+    const saved = raw ? JSON.parse(raw) as Record<string, unknown> | null : null;
+    if (!saved || typeof saved !== 'object' || saved.columns !== columns) return {};
+    const out: Partial<SavedCompareSetState> = {};
+    if (saved.mode === 'genes' || saved.mode === 'pathways') out.mode = saved.mode;
+    if (typeof saved.volcanoKey === 'string') out.volcanoKey = saved.volcanoKey;
+    if (typeof saved.volcanoCollapsed === 'boolean') out.volcanoCollapsed = saved.volcanoCollapsed;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeCompareSetState(state: SavedCompareSetState): void {
+  try {
+    window.sessionStorage.setItem(COMPARE_SET_STATE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage full or blocked: the page still works, it just forgets.
+  }
+}
 
 export interface CompareSetViewProps {
   items: readonly CompareSetItem[];
@@ -77,14 +119,18 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   // The Excel summary reads renamed symbols as the on-screen table does.
   const renames = useSymbolRenames();
 
-  const [mode, setMode] = useState<'genes' | 'pathways'>('genes');
+  const columnsKey = items.map(compareSetKey).join('|');
+  // Read once, on mount, for the columns the page opened on; see "Remembered
+  // for the tab" above.
+  const [saved] = useState(() => readCompareSetState(columnsKey));
+  const [mode, setMode] = useState<CompareSetMode>(saved.mode ?? 'genes');
   const modeTabs = useTabList(COMPARE_SET_MODES, mode);
   // The pathways view's search, filters and open pathway, held above the
   // sub-tab switch so Genes and back finds them as they were left.
   const pathwayView = useComparePathwayView();
   // Hiding the volcano is a choice about the page, not about one study: it
   // stays hidden when another study is picked.
-  const [volcanoCollapsed, setVolcanoCollapsed] = useState(false);
+  const [volcanoCollapsed, setVolcanoCollapsed] = useState(saved.volcanoCollapsed ?? false);
   const geneSelection = useGeneSelection();
   // One volcano configuration for every study in the set: a cutoff chosen on
   // one study's volcano is the cutoff on the next — the explorer's own rule
@@ -95,7 +141,10 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   // Whose volcano sits above the tables: the study picked in the sidebar, else
   // the first column. A pick that has since been removed falls back the same
   // way, so there is always a volcano while there is a column.
-  const [volcanoKey, setVolcanoKey] = useState<string | null>(null);
+  const [volcanoKey, setVolcanoKey] = useState<string | null>(saved.volcanoKey ?? null);
+  useEffect(() => {
+    writeCompareSetState({ columns: columnsKey, mode, volcanoKey, volcanoCollapsed });
+  }, [columnsKey, mode, volcanoKey, volcanoCollapsed]);
   const volcanoIndex = (() => {
     const picked = volcanoKey ? states.findIndex((s) => s.key === volcanoKey) : -1;
     return picked >= 0 ? picked : (states.length ? 0 : -1);
@@ -130,7 +179,6 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   const { offer: offerUndo, dismiss: dismissUndo, active: undoActive } = undo;
   const itemsRef = useRef(items);
   itemsRef.current = items;
-  const columnsKey = items.map(compareSetKey).join('|');
   // The columns before and after the removal: the route may land a render
   // later, and only a third state means something else changed them.
   const leftAs = useRef<{ before: string; after: string } | null>(null);
@@ -169,8 +217,12 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   const retryAll = () => { for (const s of retriable) s.retry?.(); };
 
   // Every column with its load state: the pathway matrix takes only the
-  // columns that can honestly be in it and names the rest above it.
+  // columns that can honestly be in it and names, above it, the ones that
+  // failed or have no enrichment (comparePathways.ts). One still on its way is
+  // not an absence, and listing it in warning ink made every page open on a
+  // warning that then took itself back; the floating loader says what is loading.
   const pathwayInputs = useMemo(() => states.map((source, i) => ({ column: columns[i], source })), [states, columns]);
+  const pathwaysLoading = states.filter(pathwayPending).length;
 
   const readyColumns = useMemo(() => columns.filter((c) => !c.unavailable), [columns]);
 
@@ -234,7 +286,7 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
             undo.notice ?? (
               <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 8 }}>
                 <button type="button" className="btn btn--primary" onClick={onOpenLibrary}>Browse the dataset library →</button>
-                <button type="button" className="btn btn--ghost" onClick={onHome}>Back to home</button>
+                <button type="button" className="btn btn--ghost" onClick={onHome}>Return home</button>
               </span>
             )
           }
@@ -250,9 +302,15 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
           {/* Progress floats over the top edge instead of taking a row, so the
               page does not jump up when the last study lands; it is held back
               a beat, so cached studies never flash it. */}
-          {loadingCount > 0 && (
+          {loadingCount > 0 ? (
             <div className="compare-set-loading motion-delayed" role="status">
               <Spinner size={12} label={`Loading ${loadingCount} of ${states.length} ${states.length === 1 ? 'study' : 'studies'}${bytes > 0 ? ` · ${fmtBytes(bytes)} so far` : ''}`} />
+            </div>
+          ) : mode === 'pathways' && pathwaysLoading > 0 && (
+            // The studies are in; their enrichment tables, which only this
+            // sub-tab shows, are still arriving.
+            <div className="compare-set-loading motion-delayed" role="status">
+              <Spinner size={12} label={`Loading pathway results for ${pathwaysLoading} of ${states.length} ${states.length === 1 ? 'study' : 'studies'}`} />
             </div>
           )}
           {sameStudy.length > 0 && (
@@ -291,7 +349,7 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
                 style={{ flex: 1 }}
                 title={`Could not load any of the ${states.length} ${states.length === 1 ? 'study' : 'studies'}.`}
                 hint={retriable.length > 0
-                  ? 'Without their data this report cannot show whether a gene is present in these studies. Each study’s note in the list says what went wrong.'
+                  ? 'Without their data this view cannot show whether a gene is present in these studies. Each study’s note in the list says what went wrong.'
                   : 'These studies or tracks are not in this version of HypoExplorer. Each study’s note in the list says which.'}
                 action={retriable.length > 0 && (
                   <button type="button" className="btn btn--primary" onClick={retryAll}>Try again</button>

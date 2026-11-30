@@ -23,7 +23,7 @@ export function PathwayComparisons({ pathway, slices, activeContrastId }: {
               <th style={{ textAlign: 'left', padding: '5px 8px' }}>Comparison</th>
               <th style={{ width: 180 }}>NES</th>
               <th style={{ textAlign: 'right', padding: '5px 8px' }}>FDR</th>
-              <th style={{ textAlign: 'right', padding: '5px 8px' }}>P-value</th>
+              <th style={{ textAlign: 'right', padding: '5px 8px' }}><i>p</i></th>
             </tr>
           </thead>
           <tbody>

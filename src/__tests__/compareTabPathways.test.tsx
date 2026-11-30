@@ -13,7 +13,7 @@ import { MACAQUE_CONTRAST, MACAQUE_DATASET as DS, POP_E9_FIXTURE } from './fixtu
 // sibling was still in flight has an empty pathway list, so the matrix printed
 // "–" down its whole column and "not detected" in the open pathway's
 // statistics — a claim about an enrichment table nobody had read. It is held
-// out and named until its pathways land.
+// out until its pathways land, and the loading line counts it meanwhile.
 
 const { pathways: SIBLING, ...TRACK } = POP_E9_FIXTURE;
 
@@ -37,12 +37,13 @@ beforeEach(() => {
 afterEach(() => { cleanup(); _setBundleTransport(null); _resetBundleCache(); _resetTrackCache(); });
 
 describe('CompareTab — pathways still landing', () => {
-  it('names a population whose pathways are in flight instead of printing it as not detected', async () => {
+  it('holds a population whose pathways are in flight out of the matrix instead of printing it as not detected', async () => {
     render(<CompareTab meta={null} dataset={DS} contrast={MACAQUE_CONTRAST} defaultPops={['e9', 'i23']} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
 
-    const note = await screen.findByText(/Not in this matrix/);
-    expect(note.textContent).toContain('i23 (loading pathways…)');
+    // A wait, said by the loading line; never named as left out.
+    expect(await screen.findByText('Loading 1 of 2 pathway tables…')).toBeTruthy();
+    expect(screen.queryByText(/Not in this matrix/)).toBeNull();
     // The matrix has e9's columns and none of i23's.
     const cell = await screen.findByText('GOBP_NEURON_DIFFERENTIATION');
     expect(screen.getByText('e9 NES')).toBeTruthy();
@@ -54,7 +55,7 @@ describe('CompareTab — pathways still landing', () => {
     await waitFor(() => expect(held.has(resolvePathwayUrl(DS, 'i23'))).toBe(true));
     held.get(resolvePathwayUrl(DS, 'i23'))?.();
     await waitFor(() => expect(screen.getByText('i23 NES')).toBeTruthy());
-    expect(screen.queryByText(/Not in this matrix/)).toBeNull();
+    expect(screen.queryByText(/pathway tables…/)).toBeNull();
   });
 });
 
@@ -66,19 +67,22 @@ describe('ComparePathwayView — nothing to compare', () => {
 
   it('does not say "no enrichment results" about populations that failed to load', () => {
     render(<ComparePathwayView inputs={[input('e10', { status: 'failed' }), input('e11', { status: 'failed' })]} />);
-    expect(screen.getByText('No pathway results to compare yet.')).toBeTruthy();
+    expect(screen.getByText('No pathway results to compare.')).toBeTruthy();
     expect(screen.getByText(/Not in this matrix/).textContent).toContain('e10 (failed to load) · e11 (failed to load)');
-    expect(screen.queryByText(/has enrichment results/)).toBeNull();
+    expect(screen.queryByText(/includes pathway enrichment/)).toBeNull();
     expect(screen.getByText('The note above says why each population is left out.')).toBeTruthy();
   });
 
   it('says so when every population was read and has no enrichment table', () => {
     render(<ComparePathwayView inputs={[input('e10', { dataset: { supportsPathways: false } })]} />);
-    expect(screen.getByText('None of the populations in this comparison has enrichment results.')).toBeTruthy();
+    expect(screen.getByText('None of the selected populations includes pathway enrichment.')).toBeTruthy();
   });
 
-  it('says the tables are still loading while one may arrive', () => {
+  it('says the results are still loading while one may arrive, and names only the column that failed', () => {
     render(<ComparePathwayView inputs={[input('e10', { status: 'failed' }), input('e11', { status: 'loading', pathwaysSettled: false })]} />);
-    expect(screen.getByText('Enrichment tables are still loading.')).toBeTruthy();
+    expect(screen.getByText('Loading pathway results…')).toBeTruthy();
+    const note = screen.getByText(/Not in this matrix/).textContent ?? '';
+    expect(note).toContain('e10 (failed to load)');
+    expect(note).not.toContain('e11');
   });
 });

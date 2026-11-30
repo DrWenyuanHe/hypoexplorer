@@ -28,7 +28,7 @@ const LEGACY_META: DatasetMeta = {
 };
 
 function row(field: string): string {
-  const tr = within(screen.getByRole('dialog')).getByText(field).closest('tr')!;
+  const tr = within(screen.getByRole('dialog')).getByText(field, { selector: 'th[scope="row"]' }).closest('tr')!;
   return (tr.querySelector('td')?.textContent || '').replace(/\s+/g, ' ').trim();
 }
 
@@ -63,6 +63,6 @@ describe('DatasetInfoPanel — the contrast the explorer has selected', () => {
 
     // And the record says out loud which of the four comparisons those numbers
     // belong to.
-    expect(row('Contrasts')).toContain('Replicates above are for Maternal HFD vs chow · at P0.');
+    expect(row('Comparisons')).toContain('Replicates above are for Maternal HFD vs chow · at P0.');
   });
 });

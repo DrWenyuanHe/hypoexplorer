@@ -22,7 +22,7 @@ const FACTS: StudyFacts = {
 
 /** The value cell of one labelled row, whitespace-collapsed, or null if absent. */
 function row(field: string): string | null {
-  const label = screen.queryByText(field);
+  const label = screen.queryByText(field, { selector: 'th[scope="row"]' }); // a row's label, not the band titled "Comparison"
   const tr = label?.closest('tr');
   if (!tr) return null;
   return (tr.querySelector('td')?.textContent || '').replace(/\s+/g, ' ').trim();
@@ -94,10 +94,10 @@ describe('StudyFactTable — which comparison the replicate counts describe', ()
         contrasts={contrasts}
       />,
     );
-    expect(row('Contrasts')).toContain('Replicates above are for Maternal HFD vs chow · at P0.');
+    expect(row('Comparisons')).toContain('Replicates above are for Maternal HFD vs chow · at P0.');
     // And it names exactly one of them — silence about the other three is the
     // whole point of the line.
-    expect(row('Contrasts')).not.toContain('at P21.');
+    expect(row('Comparisons')).not.toContain('at P21.');
   });
 
   it('falls back to naming the default comparison when the arms match no declared contrast', () => {
@@ -111,7 +111,7 @@ describe('StudyFactTable — which comparison the replicate counts describe', ()
         contrasts={contrasts}
       />,
     );
-    expect(row('Contrasts')).toContain("Replicates above are the default comparison's.");
+    expect(row('Comparisons')).toContain("Replicates above are the default comparison's.");
   });
 
   it('adds no such caveat when the study declares a single comparison', () => {
@@ -124,8 +124,8 @@ describe('StudyFactTable — which comparison the replicate counts describe', ()
         contrasts={listContrasts(single)}
       />,
     );
-    expect(screen.queryByText('Contrasts')).toBeNull();
-    expect(row('Contrast')).not.toContain('Replicates above');
+    expect(screen.queryByText('Comparisons', { selector: 'th[scope="row"]' })).toBeNull();
+    expect(row('Comparison')).not.toContain('Replicates above');
   });
 });
 

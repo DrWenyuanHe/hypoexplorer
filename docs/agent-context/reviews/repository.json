@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "d5d87a09cf3443f07a1bd8f615297c0246804b1aa6af69066eba0a187741be89",
+  "fingerprint": "cf08c2bb2aa5d0553f1e956ff593fd9f27cf7894b46df374575636756c68aa0a",
   "outcome": "updated",
-  "explanation": "Merges main (#114, #115) into the Compare pathway matrix branch. From this branch: CONTEXT.md gains the Compare pathway matrix entry (src/compare/comparePathways.ts: which columns a Compare pathway matrix may hold, the held-out note, (db, pathway) rows, leading-edge overlap and download rows), and the ui-change runbook in workflows.md points to it. From main: DESIGN.md section 7 documents the second UX and motion pass (sliding selection, steady labels, exits however a surface leaves, view scroll, reserved space, Undo focus and LoadFailed) and CHANGELOG.md records it.",
+  "explanation": "Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: CONTEXT.md gains the Compare pathway matrix entry (src/compare/comparePathways.ts: which columns a Compare pathway matrix may hold, settled absences named beside it and pending columns counted, (db, pathway) rows, leading-edge overlap and download rows), and the ui-change runbook in workflows.md points to it. From main: DESIGN.md section 7 matches the motion tokens again and records the new rules (every x answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. No package, lockfile, CI or configuration change.",
   "references": [
     "CONTEXT.md",
     "docs/agent-context/workflows.md",

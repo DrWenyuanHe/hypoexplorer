@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "449949c1df83e15e8f1e9ae6270c6481fd790a18fe576b2ba2bbf3756475d67b",
+  "fingerprint": "f111b1a1d34c22e1400763ded4a767a2db1193101deed7586ecbfb3c34c740aa",
   "outcome": "updated",
-  "explanation": "Merges main (#114, #115) into the Compare pathway matrix branch. From this branch: the ui-change runbook names src/compare/comparePathways.ts beside compareCell: a Compare pathway matrix holds only the columns whose enrichment table was read and names the rest beside it, so the Compare tab no longer prints a population whose pathway sibling is still loading as not detected. Checked before and after in the browser against the live data origin before the merge: every row of the Compare (4,617 pathways) and compare-set (5,542) matrices and every pathway's detail panel rendered identically. From main: the ui-change route names LoadFailed, ExportButton done, Share copying in place, btnStyle as size only, genes surviving track switches, viewScroll, .motion-indicator with useSelectionIndicator, .bold-stable, .motion-swap and useModalClose; an emptied compare set stays on screen under the library URL while it offers Undo; export bodies return the wrapper's boolean so the Downloaded label reflects their own outcome.",
+  "explanation": "Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: the ui-change runbook names src/compare/comparePathways.ts beside compareCell: a Compare pathway matrix holds only the columns whose enrichment table was read, names settled absences beside it and counts the ones still arriving as a wait, so the Compare tab no longer prints a population whose pathway sibling is loading as not detected. From main: the route states the search rule, the gene page upper-casing its term, the nothing-moves-under-the-pointer and kept-state rules with their primitives (SwapLabel, .icon-x, SortableTh, .text-action, .stale-dim, .scroll-fade, scrollToSection, CONFIRM_DWELL_MS, data-view-scroller, ExportFailure), Modal sizing and its entrance guard, touch sizing by pointer, Compare seeding, the explorer keeping its tabs while a track loads, the survey keeping settled panels, and the fixed on-screen vocabulary.",
   "references": [
     "docs/agent-context/workflows.md",
+    "DESIGN.md",
     "src/compare/comparePathways.ts",
     "src/compare/ComparePathwayView.tsx",
     "src/compare/CompareTab.tsx",

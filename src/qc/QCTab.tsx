@@ -1,7 +1,12 @@
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Modal } from '../common/Modal';
 import { Spinner } from '../common/Spinner';
+import { SwapLabel } from '../common/SwapLabel';
+import { LoadFailed } from '../common/LoadFailed';
+import { scrollToSection } from '../common/scrollToSection';
+import { LOW_POWER_EXPLANATION } from '../utils/qcFlags';
+import type { QcStatus } from '../data/explorerStore';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 import '../gene-explorer/volcanoToolbar.css';
 import { DatasetQualityBadges } from '../common/QualityBadges';
@@ -25,6 +30,11 @@ import type {
 } from './qcTables';
 
 const SCROLL_SPY_SECTION_IDS = ['runs', 'sizes', 'de', 'fgsea', 'composition', 'reports'] as const;
+/** Room a section keeps above it when scrolled to: the sticky section rail's height. */
+const SECTION_SCROLL_MARGIN = 58;
+const SECTION_STYLE: CSSProperties = { padding: '18px 24px', scrollMarginTop: SECTION_SCROLL_MARGIN };
+/** The low-power sentence without its own label: the card is already titled "Low power". */
+const LOW_POWER_DETAIL = LOW_POWER_EXPLANATION.replace(/^Low power: (.)/, (_, first: string) => first.toUpperCase());
 
 
 function withRenderers<Row>(
@@ -35,16 +45,6 @@ function withRenderers<Row>(
     const render = renderers[column.key];
     return render ? { ...column, render } : column;
   });
-}
-
-/** A toggle's two labels in one cell, so the button keeps its width as it flips. */
-function SwapLabel({ on, onLabel, offLabel }: { on: boolean; onLabel: string; offLabel: string }) {
-  return (
-    <span className="motion-swap">
-      <span data-on={on || undefined} aria-hidden={!on || undefined}>{onLabel}</span>
-      <span data-on={!on || undefined} aria-hidden={on || undefined}>{offLabel}</span>
-    </span>
-  );
 }
 
 function KPICard({ number, label, detail }: { number: ReactNode; label: ReactNode; detail: ReactNode }) {
@@ -75,10 +75,14 @@ function SamplesCell({ track, groups, expanded, onToggle }: {
   expanded: boolean;
   onToggle: () => void;
 }) {
+  // The en dash of every other empty cell; the reason is in the words a screen
+  // reader gets, and in the line above the table ("IDs are available for …
+  // you have opened") for everyone else.
   if (!track) {
     return (
-      <span title="Open this track to load its replicate sample ids."
-        style={{ color: 'var(--text-muted)' }}>—</span>
+      <span style={{ color: 'var(--text-muted)' }}>
+        <span aria-hidden="true">–</span><span className="visually-hidden">not loaded</span>
+      </span>
     );
   }
   const groupSamples = trackGroupSamples(track);
@@ -86,7 +90,11 @@ function SamplesCell({ track, groups, expanded, onToggle }: {
   const parts = groups.map((g) => ({ ...g, ...partitionGroupSamples(groupSamples, samplesKept, g.key) }));
   const allIds = parts.flatMap((p) => [...p.kept, ...p.dropped]);
   if (allIds.length === 0) {
-    return <span style={{ color: 'var(--text-muted)' }}>—</span>;
+    return (
+      <span style={{ color: 'var(--text-muted)' }}>
+        <span aria-hidden="true">–</span><span className="visually-hidden">not available</span>
+      </span>
+    );
   }
   const prefix = commonSamplePrefix(allIds);
   const totalKept = parts.reduce((n, p) => n + p.kept.length, 0);
@@ -95,7 +103,7 @@ function SamplesCell({ track, groups, expanded, onToggle }: {
 
   return (
     <div>
-      <button type="button"
+      <button type="button" className="text-action"
         onClick={(e) => { e.stopPropagation(); onToggle(); }}
         // Only swallow the keys the button itself acts on (Enter/Space), so the
         // toggle doesn't also trigger the row's jump-to-population handler; other
@@ -105,7 +113,6 @@ function SamplesCell({ track, groups, expanded, onToggle }: {
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 5,
           fontSize: 11, fontFamily: FONT_MONO,
-          background: 'none', border: 'none', padding: 0, cursor: 'pointer',
           color: 'var(--text-primary)',
         }}>
         <span aria-hidden="true" className="motion-chevron motion-chevron--side" style={{ color: 'var(--text-muted)' }}>▾</span>
@@ -197,6 +204,15 @@ interface QCTabProps {
    */
   onSelectTrack: (popId: string) => void;
   qcData?: QcGlobal | null;
+  /**
+   * Where the QC blob stands (the explorer store's `qcStatus`). While it is on
+   * its way the figures and tables that come from it say so; when it failed
+   * they say that, with `onRetry`. Omitted, the tab draws what `qcData` holds,
+   * so a dataset whose QC is simply empty still reads as empty.
+   */
+  qcStatus?: QcStatus;
+  /** Re-attempt the QC load after a failure. */
+  onRetry?: () => void;
   meta?: DatasetMeta | null;
   dataset?: Dataset | null;
   contrast?: ResolvedContrast | null;
@@ -208,7 +224,12 @@ interface QCTabProps {
   getTrack?: (trackId: string) => RawTrack | undefined;
 }
 
-export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack }: QCTabProps) {
+export function QCTab({ onSelectTrack, qcData, qcStatus, onRetry, meta, dataset, contrast, getTrack }: QCTabProps) {
+  // 'idle' is the render before the store's effect has asked for the blob: it
+  // is on its way all the same.
+  const qcState: 'loading' | 'failed' | 'ready' = qcData || !qcStatus || qcStatus === 'ready'
+    ? 'ready' : qcStatus === 'failed' ? 'failed' : 'loading';
+  const sectionNav = useSelectionIndicator<HTMLDivElement>();
   const storeKey = dataset?.id ?? '';
   // Read once, at mount: the shell remounts this tab per dataset.
   const [saved] = useState(() => qcViewStore.get(storeKey) ?? QC_VIEW_DEFAULT);
@@ -265,20 +286,18 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
     scrollTopRef.current = saved.scrollTop;
   }, [qcData, saved.scrollTop]);
 
-  // Scroll to a section (offset for sticky nav). While that scroll runs, the
-  // scroll spy holds the section that was pressed: the sections it passes on
-  // the way are not where the reader asked to go. Smooth only when motion is
-  // welcome; under reduced motion the view jumps.
+  // Scroll to a section. Each section carries a scroll margin the height of
+  // the sticky rail, so it lands under the rail rather than behind it. While
+  // that scroll runs, the scroll spy holds the section that was pressed: the
+  // sections it passes on the way are not where the reader asked to go. The
+  // shared helper glides when motion is welcome and jumps under reduced motion.
   const spyHold = useRef<{ top: number; until: number } | null>(null);
   const scrollTo = useCallback((sid: string) => {
     const el = sectionRefs.current[sid];
     const container = containerRef.current;
     if (!el || !container) return;
-    const top = el.offsetTop - 58;
-    const reduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    spyHold.current = { top, until: Date.now() + 1000 };
-    container.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+    spyHold.current = { top: el.offsetTop - SECTION_SCROLL_MARGIN, until: Date.now() + 1000 };
+    scrollToSection(el);
     setActiveSection(sid);
   }, []);
 
@@ -334,8 +353,10 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
   const size = useMemo(() => sizeTable(meta, v), [meta, v]);
   const sizeCols = withRenderers<QcSizeRow>(size.columns, {
     is3v3: (r) => r.is3v3
-      ? <span style={{ color: '#2F7D31' }}>3v3 ✓</span>
-      : <PopWarningBadge is3v3={false} nNormal={r.nNormal as number | undefined} nObese={r.nObese as number | undefined} />,
+      ? <span style={{ color: '#2F7D31' }}>3 vs 3 ✓</span>
+      // No (?) here: a press in this row opens the track, and the "Low power"
+      // card above states the same sentence in view.
+      : <PopWarningBadge is3v3={false} explain={false} nNormal={r.nNormal as number | undefined} nObese={r.nObese as number | undefined} />,
     samples: (r) => (
       <SamplesCell
         track={getTrack?.(r.cluster)}
@@ -379,7 +400,7 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
           style={{ ...btnStyle, padding: '2px 10px', fontFamily: FONT_SANS }}
         >View report</button>
       ) : (
-        <span title="No QA report was generated for this population."
+        <span title={`No QA report was generated for this ${v.trackNoun}.`}
           style={{ fontSize: 11, color: 'var(--text-muted)', fontStyle: 'italic' }}>
           No QA report
         </span>
@@ -390,17 +411,36 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
   const searchBox = (value: string, onChange: (v: string) => void, placeholder: string, label: string) => (
     <input
       type="search"
+      className="gx-input"
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      style={{
-        width: 'min(220px, 100%)', minWidth: 0, padding: '4px 8px', fontSize: 12,
-        border: '1px solid var(--border-dark)', borderRadius: 4,
-        fontFamily: FONT_SANS,
-      }}
+      style={{ width: 'min(220px, 100%)', minWidth: 0, height: 26, padding: '0 8px', fontSize: 12, fontFamily: FONT_SANS }}
     />
   );
+
+  // What a table that draws from the QC blob says when it has no rows: that
+  // the summary is still on its way, that it did not arrive (the retry is
+  // offered once, under the figures), that a search matched nothing, or, for a
+  // study whose QC simply has none, that there is nothing to show.
+  const qcEmpty = (query?: string, clear?: () => void): ReactNode => {
+    if (qcState === 'loading') return <span role="status" className="motion-delayed">Loading the QC summary…</span>;
+    if (qcState === 'failed') return 'The QC summary did not load.';
+    if (query?.trim() && clear) {
+      return (
+        <span style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center', gap: 8, fontFamily: FONT_SANS }}>
+          <span>No {v.trackNoun} matches &ldquo;{query.trim()}&rdquo;.</span>
+          <button type="button" className="inline-action" onClick={clear}>Clear search</button>
+        </span>
+      );
+    }
+    return undefined;
+  };
+  // A figure that comes from the QC blob: an en dash until the blob is here.
+  const qcFigure = (value: number): ReactNode => (qcState === 'ready'
+    ? value
+    : <><span aria-hidden="true">–</span><span className="visually-hidden">{qcState === 'loading' ? 'loading' : 'not available'}</span></>);
 
   // A section renders only when its data exists / the dataset supports it.
   const showComposition = !v.hasDataset || composition.hasData;
@@ -436,15 +476,23 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
           {' '}Select a row to open that {v.trackNoun} in the Gene Explorer.
         </div>
         <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
-          <KPICard number={kpis.pops} label={`${v.trackNounCap}s`} detail={`${kpis.pops} ${kpis.pops === 1 ? v.trackNoun : v.trackNounPlural} in dataset`} />
-          <KPICard number={kpis.statusOk} label="Ran OK" detail={`${kpis.statusFail} failed (no DE${v.supportsPathways ? '/FGSEA' : ''})`} />
-          <KPICard number={kpis.lowPower} label="Low power" detail="Fewer than 3 replicates per arm" />
+          <KPICard number={kpis.pops} label={`${v.trackNounCap}s`} detail={`${kpis.pops} ${kpis.pops === 1 ? v.trackNoun : v.trackNounPlural} in this study`} />
+          <KPICard number={qcFigure(kpis.statusOk)} label="Ran OK"
+            detail={qcState === 'ready'
+              ? `${kpis.statusFail} failed (no DE${v.supportsPathways ? '/FGSEA' : ''})`
+              : qcState === 'loading' ? 'Loading the QC summary…' : 'The QC summary did not load'} />
+          <KPICard number={kpis.lowPower} label="Low power" detail={LOW_POWER_DETAIL} />
           <KPICard number={kpis.noQa} label="No QA report" detail="No PDF in the analysis output" />
         </div>
+        {qcState === 'failed' && (
+          <LoadFailed variant="block" what="the QC summary" onRetry={onRetry}
+            detail="Run status, the DE and FGSEA summaries and cell composition come from it; sample sizes and QA reports below do not." />
+        )}
       </div>
 
-      {/* Sticky section nav */}
-      <div style={{
+      {/* Sticky section rail. One underline slides to the section in view
+          (.motion-indicator); each label reserves its bold width. */}
+      <div ref={sectionNav} className="motion-indicator" style={{
         position: 'sticky', top: 0, zIndex: 5,
         background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)',
         padding: '6px 24px', display: 'flex', gap: 8, overflowX: 'auto',
@@ -452,34 +500,26 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
         {visibleSections.map((s) => (
           <button key={s.id} type="button" onClick={() => scrollTo(s.id)}
             aria-current={activeSection === s.id ? 'location' : undefined}
-            className="qc-section-link"
-            style={{
-              padding: '6px 12px', fontSize: 12, cursor: 'pointer',
-              background: 'transparent', border: 'none',
-              borderBottom: activeSection === s.id ? '2px solid var(--color-selected)' : '2px solid transparent',
-              color: activeSection === s.id ? 'var(--text-primary)' : 'var(--text-muted)',
-              fontWeight: activeSection === s.id ? 600 : 500,
-              fontFamily: FONT_SANS,
-              whiteSpace: 'nowrap',
-            }}>
-            {s.label}
+            className="qc-section-link">
+            <span className="bold-stable" data-text={s.label}>{s.label}</span>
           </button>
         ))}
       </div>
 
       {/* ── Runs ──────────────────────────────────────────────────── */}
-      <section ref={(el) => { if (el) sectionRefs.current.runs = el; }} style={{ padding: '18px 24px' }}>
+      <section ref={(el) => { if (el) sectionRefs.current.runs = el; }} style={SECTION_STYLE}>
         <h3 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 8px' }}>Run status</h3>
         <SortableTable
           rows={run.rows}
           columns={runCols}
           onRowClick={(r) => jumpToPop(r.cluster)}
           rowBgFn={(r) => r.status && r.status !== 'ok' ? 'var(--danger-bg)' : undefined}
+          empty={qcEmpty()}
         />
       </section>
 
       {/* ── Sizes ─────────────────────────────────────────────────── */}
-      <section ref={(el) => { if (el) sectionRefs.current.sizes = el; }} style={{ padding: '18px 24px' }}>
+      <section ref={(el) => { if (el) sectionRefs.current.sizes = el; }} style={SECTION_STYLE}>
         <h3 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 8px' }}>Per-{v.trackNoun} sample sizes</h3>
         <div style={{ fontSize: 11, color: 'var(--text-muted)', margin: '0 0 8px' }}>
           Expand &quot;Replicate samples&quot; to see retained and QC-dropped sample IDs in each arm.
@@ -489,7 +529,7 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
       </section>
 
       {/* ── DE ────────────────────────────────────────────────────── */}
-      <section ref={(el) => { if (el) sectionRefs.current.de = el; }} style={{ padding: '18px 24px' }}>
+      <section ref={(el) => { if (el) sectionRefs.current.de = el; }} style={SECTION_STYLE}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
           <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>DE summary</h3>
           {searchBox(deQuery, setDeQuery, `Search ${v.trackNoun} or label…`, 'Search the DE summary')}
@@ -501,12 +541,13 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
             </button>
           )}
         </div>
-        <SortableTable rows={de.rows} columns={deCols} onRowClick={(r) => jumpToPop(r.cluster)} />
+        <SortableTable rows={de.rows} columns={deCols} onRowClick={(r) => jumpToPop(r.cluster)}
+          empty={qcEmpty(deQuery, () => setDeQuery(''))} />
       </section>
 
       {/* ── FGSEA (only when the dataset supports pathway enrichment) ─ */}
       {v.supportsPathways && (
-      <section ref={(el) => { sectionRefs.current.fgsea = el; }} style={{ padding: '18px 24px' }}>
+      <section ref={(el) => { sectionRefs.current.fgsea = el; }} style={SECTION_STYLE}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
           <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>FGSEA summary</h3>
           {searchBox(fgseaQuery, setFgseaQuery, `Search ${v.trackNoun} or label…`, 'Search the FGSEA summary')}
@@ -517,13 +558,14 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
           </button>
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Pathways passing each FDR threshold, by database.</span>
         </div>
-        <SortableTable rows={fgsea.rows} columns={fgsea.columns} onRowClick={(r) => jumpToPop(r.cluster)} />
+        <SortableTable rows={fgsea.rows} columns={fgsea.columns} onRowClick={(r) => jumpToPop(r.cluster)}
+          empty={qcEmpty(fgseaQuery, () => setFgseaQuery(''))} />
       </section>
       )}
 
       {/* ── Composition (single-cell QC; hidden when there is no data) ─ */}
       {showComposition && (
-      <section ref={(el) => { sectionRefs.current.composition = el; }} style={{ padding: '18px 24px' }}>
+      <section ref={(el) => { sectionRefs.current.composition = el; }} style={SECTION_STYLE}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
           <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>Cell composition</h3>
           <fieldset aria-label="Composition values" className="gx-seg motion-indicator motion-indicator--fill" ref={compositionSeg}>
@@ -534,16 +576,18 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
             ))}
           </fieldset>
         </div>
-        <SortableTable rows={composition.wide.rows} columns={composition.wide.columns} onRowClick={(r: QcCompositionRow) => jumpToPop(typeof r.cluster === 'string' ? r.cluster : '')} />
+        <SortableTable rows={composition.wide.rows} columns={composition.wide.columns} onRowClick={(r: QcCompositionRow) => jumpToPop(typeof r.cluster === 'string' ? r.cluster : '')}
+          empty={qcEmpty()} />
         <h4 style={{ fontSize: 13, fontWeight: 600, margin: '14px 0 6px', color: 'var(--text-muted)' }}>
           Differential abundance (quasibinomial)
         </h4>
-        <SortableTable rows={composition.daQuasi.rows} columns={composition.daQuasi.columns} onRowClick={(r: QcCompositionRow) => jumpToPop(typeof r.cluster === 'string' ? r.cluster : '')} />
+        <SortableTable rows={composition.daQuasi.rows} columns={composition.daQuasi.columns} onRowClick={(r: QcCompositionRow) => jumpToPop(typeof r.cluster === 'string' ? r.cluster : '')}
+          empty={qcEmpty()} />
       </section>
       )}
 
       {/* ── Reports ───────────────────────────────────────────────── */}
-      <section ref={(el) => { if (el) sectionRefs.current.reports = el; }} style={{ padding: '18px 24px 40px' }}>
+      <section ref={(el) => { if (el) sectionRefs.current.reports = el; }} style={{ ...SECTION_STYLE, paddingBottom: 40 }}>
         <h3 style={{ fontSize: 14, fontWeight: 600, margin: '0 0 8px' }}>QA reports</h3>
         <SortableTable rows={reports.rows} columns={reportCols} />
       </section>

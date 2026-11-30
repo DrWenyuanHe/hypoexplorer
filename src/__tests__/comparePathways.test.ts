@@ -42,27 +42,27 @@ describe('pathwayAbsence', () => {
 });
 
 describe('comparePathwayMatrix', () => {
-  it('holds a column whose pathways are in flight out of the matrix, and says it may still arrive', () => {
+  it('holds a column whose pathways are in flight out of the matrix, as a wait rather than an absence', () => {
     const matrix = comparePathwayMatrix([
       input('e9', ready(withPathways)),
       input('i23', ready(withoutPathways, { pathwaysSettled: false })),
     ]);
     expect(matrix.columns.map((c) => c.key)).toEqual(['e9']);
-    expect(matrix.absent).toEqual([{ column: column('i23'), reason: 'loading pathways…' }]);
-    expect(matrix.pending).toBe(true);
+    expect(matrix.absent).toEqual([]);
+    expect(matrix.pending).toBe(1);
     // No row carries an entry for, or a blank cell for, the held-out column.
     for (const row of matrix.rows) expect(Object.keys(row.pops)).toEqual(['e9']);
     expect(Object.keys(pathwayMatrixRows(matrix, matrix.rows)[0])).not.toContain('i23_NES');
   });
 
-  it('is not pending once every held-out column is settled', () => {
+  it('lists settled columns as left out, and counts none as pending', () => {
     const matrix = comparePathwayMatrix([
       input('e9', ready(null, { status: 'failed' })),
       input('i23', ready(withoutPathways)),
     ]);
     expect(matrix.columns).toEqual([]);
     expect(matrix.absent.map((a) => a.reason)).toEqual(['failed to load', 'no enrichment results']);
-    expect(matrix.pending).toBe(false);
+    expect(matrix.pending).toBe(0);
   });
 
   it('keeps same-named pathways from different databases apart', () => {

@@ -65,9 +65,13 @@ beforeEach(() => {
 
 afterEach(() => { window.history.replaceState(null, '', '/'); });
 const requestedIds = () => (queryPathway.mock.lastCall![1].datasets as Dataset[]).map((dataset) => dataset.id);
+// The report's header holds the same box as the hub and the results page;
+// picking a pathway suggestion opens that pathway's report.
+const searchBox = () => screen.getByRole('combobox', { name: 'Search genes and pathways across all studies' });
 async function search(pathway = PATHWAY) {
-  fireEvent.change(screen.getByRole('combobox', { name: 'Search a pathway' }), { target: { value: pathway } });
-  fireEvent.click(await screen.findByRole('option', { name: pathway }));
+  fireEvent.focus(searchBox());
+  fireEvent.change(searchBox(), { target: { value: pathway } });
+  fireEvent.click(await screen.findByRole('option', { name: /^Adipogenesis/ }));
 }
 const filtersPanel = () => document.querySelector('details.report-filters') as HTMLDetailsElement;
 // The filter panel's own live count; the report carries other status regions.
@@ -83,7 +87,7 @@ describe('App pathway report study selection', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Larger groups / }));
     fireEvent.click(screen.getByRole('button', { name: 'Pipeline QC Passed' }));
     await waitFor(() => expect(scopeStatus()).toHaveTextContent(/^1 of /));
-    fireEvent.click(screen.getByRole('button', { name: /^Datasets / }));
+    fireEvent.click(screen.getByRole('button', { name: /^Studies / }));
     fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
     fireEvent.click(screen.getByRole('checkbox', { name: `${MOUSE.name} ${MOUSE.organism}` }));
     // A new pathway remounts the report; the selection belongs to the router.
@@ -116,5 +120,21 @@ describe('App pathway report study selection', () => {
     await waitFor(() => expect(requestedIds()).toEqual(primate.map((dataset) => dataset.id)));
     expect(filtersPanel()).toBe(panel);
     expect(panel.open).toBe(true);
+  });
+
+  it('heads the report with the readable title and its collection, the stored id under it', async () => {
+    render(<App />);
+    await waitFor(() => expect(queryPathway).toHaveBeenCalled());
+    const title = document.querySelector('.report-pathway-title') as HTMLElement;
+    expect(title).toHaveTextContent('Hypoxia');
+    expect(title.querySelector('.db-badge')).toHaveTextContent('Hallmark');
+    expect(document.querySelector('.report-pathway-id')).toHaveTextContent(START);
+  });
+
+  it('sends typed text from the report\'s box to the results page', async () => {
+    render(<App />);
+    fireEvent.change(searchBox(), { target: { value: 'oxytocin' } });
+    fireEvent.submit(screen.getByRole('search', { name: 'Search genes and pathways' }));
+    await waitFor(() => expect(window.location.hash).toBe('#/search/oxytocin'));
   });
 });

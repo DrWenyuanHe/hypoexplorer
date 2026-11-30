@@ -30,7 +30,7 @@ export function TrackerBoard({ rows, statusOf, onSelect, canEdit, onSetStatus }:
             </div>
             <div className="cards">
               {items.length === 0 ? (
-                <div className="empty">No matching candidates</div>
+                <div className="empty">No candidates match these filters.</div>
               ) : (
                 items.map((r) => (
                   <div className="card" key={r.acc}>

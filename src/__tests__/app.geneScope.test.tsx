@@ -20,7 +20,8 @@ const { queryGene, loadCatalog } = vi.hoisted(() => ({ queryGene: vi.fn(), loadC
 vi.mock('../data/crossDataset', async (original) => ({
   ...await original<typeof import('../data/crossDataset')>(),
   queryGeneAcrossDatasets: queryGene,
-  loadGeneIndex: async () => [],
+  // The header's search box suggests from this index: a gene is opened by picking it.
+  loadGeneIndex: async () => ['AGRP', 'POMC', 'LEP'],
 }));
 vi.mock('../data/datasetCatalog', async (original) => ({
   ...await original<typeof import('../data/datasetCatalog')>(), loadDatasetCatalog: loadCatalog,
@@ -35,10 +36,13 @@ const chosen = aging[0];
 const lastRequestedIds = () => (queryGene.mock.lastCall![1].datasets as Dataset[]).map((dataset) => dataset.id);
 // Every test starts on a named report (START) and searches on from it.
 const START = 'AGRP';
-const searchBox = () => screen.getByRole('textbox', { name: 'Search another gene' });
-const search = (gene = 'POMC') => {
+// The report's header holds the same box as the hub and the results page.
+const searchBox = () => screen.getByRole('combobox', { name: 'Search genes and pathways across all studies' });
+// Picking a gene suggestion opens that gene's page; typed text would open the results page.
+const search = async (gene = 'POMC') => {
+  fireEvent.focus(searchBox());
   fireEvent.change(searchBox(), { target: { value: gene } });
-  fireEvent.keyDown(searchBox(), { key: 'Enter' });
+  fireEvent.click(await screen.findByRole('option', { name: new RegExp(`^${gene}`) }));
 };
 const filtersPanel = () => document.querySelector('details.report-filters') as HTMLDetailsElement;
 // The filter panel's own live count; the report carries other status regions.
@@ -70,11 +74,11 @@ describe('App gene report study selection', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Larger groups / }));
     fireEvent.click(screen.getByRole('button', { name: 'Experimental design Passed' }));
     await waitFor(() => expect(scopeStatus()).toHaveTextContent(/^1 of /));
-    fireEvent.click(screen.getByRole('button', { name: /^Datasets / }));
+    fireEvent.click(screen.getByRole('button', { name: /^Studies / }));
     fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
     fireEvent.click(screen.getByRole('checkbox', { name: `${chosen.name} ${chosen.organism}` }));
     // A new gene remounts the report; the selection belongs to the router.
-    search();
+    await search();
     await waitFor(() => expect(queryGene).toHaveBeenLastCalledWith('POMC', expect.any(Object)));
     expect(lastRequestedIds()).toEqual([chosen.id]);
     const copied = window.location.hash;
@@ -113,5 +117,21 @@ describe('App gene report study selection', () => {
     expect(searchBox()).toBe(box);
     expect(box).toHaveValue('LEP');
     await waitFor(() => expect(window.location.hash).toBe(`#/gene/${START}/Aging`));
+  });
+
+  it('sends typed text from the report\'s box to the results page, as the hub does', async () => {
+    render(<App />);
+    fireEvent.change(searchBox(), { target: { value: 'leptin' } });
+    fireEvent.submit(screen.getByRole('search', { name: 'Search genes and pathways' }));
+    await waitFor(() => expect(window.location.hash).toBe('#/search/leptin'));
+  });
+
+  it('titles and queries the stored symbol however the address spells it', async () => {
+    window.history.replaceState(null, '', '/#/gene/pomc');
+    render(<App />);
+    await waitFor(() => expect(queryGene).toHaveBeenCalledWith('POMC', expect.any(Object)));
+    expect(searchBox()).toHaveValue('POMC');
+    expect(screen.getByRole('heading', { level: 2, name: 'Where POMC is expressed' })).toBeTruthy();
+    expect(queryGene.mock.calls.every(([gene]) => gene === 'POMC')).toBe(true);
   });
 });

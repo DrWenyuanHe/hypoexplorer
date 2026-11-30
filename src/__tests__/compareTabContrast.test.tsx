@@ -49,7 +49,7 @@ function selectGene(gene: string) {
   fireEvent.keyDown(input, { key: 'Enter' });
 }
 
-// The summary row renders logFC via toFixed(3), so the two contrasts are
+// The summary row renders log₂FC signed to three places, so the two contrasts are
 // distinguishable by string: IGFBP2 is -1.4 fasted-vs-fed and +0.3 refed-vs-fed.
 // Scoped to the summary table — the gene also appears as a selection chip.
 function summaryCells(container: HTMLElement): string[] {
@@ -81,7 +81,7 @@ describe('CompareTab — renders the contrast it is given', () => {
     selectGene('IGFBP2');
     const cells = summaryCells(container);
     expect(cells[0]).toBe('IGFBP2');
-    expect(cells).toContain('0.300');
+    expect(cells).toContain('+0.300');
     // The old code ignored the contrast entirely and always showed this.
     expect(cells).not.toContain('-1.400');
   });

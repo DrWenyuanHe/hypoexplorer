@@ -5,10 +5,11 @@
 // pathway side's version of that claim is simpler, but just as easy to get
 // wrong: a column whose enrichment table nobody has read must never sit in the
 // matrix, because there an absent pathway prints as "not detected" and "–" in
-// every row. Still loading, failed, a track the dataset lacks, a dataset with
-// no enrichment results, or a track bundle that is ready while its pathway
-// sibling is still in flight (an EMPTY pathway list, not a read one): each is a
-// stated absence, held out of the matrix and named beside it.
+// every row. A column that failed, names a track the dataset lacks, or has no
+// enrichment results is held out and named beside the matrix. One still on its
+// way (loading, or a track bundle ready while its pathway sibling is in flight:
+// an EMPTY pathway list, not a read one) is held out too, but as a wait: it is
+// counted as progress (`pending`), never listed among the columns left out.
 //
 // Both compare surfaces build their matrix here, from the track-column states
 // they already hold. The Compare tab used to pass every ready population, so a
@@ -66,6 +67,16 @@ export function pathwayAbsence(source: PathwaySource): PathwayAbsence | null {
 /** The reasons a later render could still clear. */
 const PENDING: ReadonlySet<PathwayAbsence> = new Set(['loading', 'loading pathways…']);
 
+/**
+ * Whether a column's place in the matrix is still undecided: the column, or
+ * its enrichment table, is on its way. A wait, not an absence, so a view
+ * reports it as progress and never names it among the columns left out.
+ */
+export function pathwayPending(source: PathwaySource): boolean {
+  const reason = pathwayAbsence(source);
+  return reason !== null && PENDING.has(reason);
+}
+
 export interface PathwayEntry {
   NES: number;
   padj: number;
@@ -98,10 +109,14 @@ export interface ComparePathwayMatrix {
   columns: CompareColumn[];
   /** The matrix's columns' data, keyed by column key. */
   popDataMap: Record<string, PopData>;
-  /** The columns held out, in input order, and why. */
+  /**
+   * The columns held out for good, in input order, and why: failed, an
+   * unknown track, or no enrichment results. A column still on its way is
+   * not here; it is counted in `pending`.
+   */
   absent: Array<{ column: CompareColumn; reason: PathwayAbsence }>;
-  /** A held-out column may still arrive (it is loading, or its pathways are). */
-  pending: boolean;
+  /** Columns held out that may still arrive (loading, or their pathways are). */
+  pending: number;
   /** Every (db, pathway) any of the columns reports, unordered. */
   rows: UnifiedPathway[];
 }
@@ -110,11 +125,16 @@ export function comparePathwayMatrix(inputs: readonly PathwayColumnInput[]): Com
   const columns: CompareColumn[] = [];
   const popDataMap: Record<string, PopData> = {};
   const absent: ComparePathwayMatrix['absent'] = [];
+  let pending = 0;
   const byKey = new Map<string, UnifiedPathway>();
   for (const { column, source } of inputs) {
     const reason = pathwayAbsence(source);
     // pathwayAbsence returns null only with popData present.
     const pd = source.popData;
+    if (reason !== null && PENDING.has(reason)) {
+      pending++;
+      continue;
+    }
     if (reason !== null || !pd) {
       absent.push({ column, reason: reason ?? 'no enrichment results' });
       continue;
@@ -137,7 +157,7 @@ export function comparePathwayMatrix(inputs: readonly PathwayColumnInput[]): Com
     columns,
     popDataMap,
     absent,
-    pending: absent.some((a) => PENDING.has(a.reason)),
+    pending,
     rows: [...byKey.values()],
   };
 }

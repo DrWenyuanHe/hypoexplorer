@@ -9,7 +9,7 @@ vi.mock('../pwa/forceRefresh', () => ({ forceRefresh: () => forceRefreshMock() }
 
 import { VersionBadge } from '../pwa/VersionBadge';
 
-const badge = () => screen.getByRole('button', { name: /Refresh to the latest version/i });
+const badge = () => screen.getByRole('button', { name: /Reload to the latest version/i });
 
 describe('VersionBadge', () => {
   beforeEach(() => forceRefreshMock.mockClear());
@@ -24,16 +24,17 @@ describe('VersionBadge', () => {
   it('opens a confirmation popup on click; Cancel dismisses without refreshing', () => {
     render(<VersionBadge />);
     fireEvent.click(badge());
-    expect(screen.getByRole('alertdialog')).toBeTruthy();
+    const prompt = screen.getByRole('alertdialog', { name: 'Reload to the latest version?' });
+    expect(prompt.textContent).toMatch(/Current version: v/);
     fireEvent.click(screen.getByRole('button', { name: /^Cancel$/ }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(forceRefreshMock).not.toHaveBeenCalled();
   });
 
-  it('"Refresh now" runs the cache-clearing reload exactly once', () => {
+  it('"Reload now" runs the cache-clearing reload exactly once', () => {
     render(<VersionBadge />);
     fireEvent.click(badge());
-    fireEvent.click(screen.getByRole('button', { name: /Refresh now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Reload now$/ }));
     expect(forceRefreshMock).toHaveBeenCalledTimes(1);
   });
 
@@ -53,9 +54,9 @@ describe('VersionBadge', () => {
   it('Escape is ignored once the refresh is already in flight', () => {
     render(<VersionBadge />);
     fireEvent.click(badge());
-    fireEvent.click(screen.getByRole('button', { name: /Refresh now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Reload now$/ }));
     // Pending state: both buttons disabled, label switched.
-    expect(screen.getByRole('button', { name: /Refreshing/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Reloading/i })).toBeTruthy();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.getByRole('alertdialog')).toBeTruthy();
     expect(forceRefreshMock).toHaveBeenCalledTimes(1);

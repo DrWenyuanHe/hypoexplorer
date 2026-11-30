@@ -30,13 +30,22 @@
 .header-control:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
 /* On: a pressed toggle, a non-empty compare set, an open changelog. The rail's
    selected-row fill and ink text, not an accent. */
-.header-control--on,
-.header-control--on:hover { background: var(--row-selected); color: var(--text-primary); }
+.header-control--on { background: var(--row-selected); color: var(--text-primary); }
+/* An "on" control still answers the pointer: one step past its resting fill. */
+.header-control--on:hover { background: color-mix(in srgb, var(--text-primary) 5%, var(--row-selected)); color: var(--text-primary); }
 .header-control--strong { font-weight: 600; }
 .header-control-figure {
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+/* The compare-set count's slot, there before the first study is added
+   ("· 12" is four tabular characters), so the count arriving does not push
+   the controls beside it. */
+.header-control-count { display: inline-block; min-width: 4ch; text-align: left; }
+@media (max-width: 600px) {
+  /* Phones stack the header controls in a grid: nothing sits beside the pill to be pushed. */
+  .header-control-count:empty { display: none; }
 }
 .header-control svg { flex-shrink: 0; }

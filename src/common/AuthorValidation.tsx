@@ -142,7 +142,7 @@ function ComparabilityPanel({ review, summary, references }: { review: Compariso
     </table>
     <p style={{ margin: '8px 0 0', fontSize: 11.5, lineHeight: 1.5, color: 'var(--text-muted)' }}>
       This detailed author-reproduction review is retained alongside the pipeline, experimental-design and author-concordance badges.
-      Author concordance assesses matched-gene effects and direction; matching author P values or FDR is not required.
+      Author concordance assesses matched-gene effects and direction; matching author p-values or FDR is not required.
       Cohort, comparison, identifier and effect limitations still need review.
     </p>
   </section>;
@@ -214,7 +214,7 @@ export function AuthorValidationSummary({ record, contrastId, onOpenReport }: {
         <button type="button" className="crumb-link" onClick={onOpenReport} style={{
           marginTop: 9, fontSize: 12, textAlign: 'left',
         }}>
-          Full verification report ↓
+          Full verification report
         </button>
       )}
     </section>
@@ -237,11 +237,11 @@ export function AuthorValidationPanel({ record, contrastId, summaryShownAbove = 
   const pathway = record.pathwayValidation;
   const metricFacts = metrics ? [
     ['Shared genes', metrics.sharedGenes?.toLocaleString() ?? null],
-    ['Pearson logFC', decimal(metrics.pearsonLogFC)],
-    ['Spearman logFC', decimal(metrics.spearmanLogFC)],
+    ['Pearson log₂FC', decimal(metrics.pearsonLogFC)],
+    ['Spearman log₂FC', decimal(metrics.spearmanLogFC)],
     ['Same-gene direction agreement', percent(metrics.signConcordance)],
     ['Genes with nonzero effects in both analyses', metrics.signComparableGenes?.toLocaleString() ?? null],
-    ['Median absolute logFC difference', decimal(metrics.medianAbsLogFCDelta)],
+    ['Median absolute log₂FC difference', decimal(metrics.medianAbsLogFCDelta)],
     ['Paired local / author effect scale', decimal(metrics.effectScaleRatio)],
     ['Strong-effect direction agreement', percent(metrics.strongEffectSignConcordance)],
     ['Author-significant direction agreement', percent(metrics.authorSignificantSignConcordance)],
@@ -252,8 +252,8 @@ export function AuthorValidationPanel({ record, contrastId, summaryShownAbove = 
     ['Paper-rule call-list Jaccard', decimal(metrics.paperFilteredSetJaccard)],
     ['Paper-rule shared-call direction agreement', percent(metrics.paperFilteredDirectionConcordance)],
     ['Expressed-gene subset', metrics.expressedGeneCount?.toLocaleString() ?? null],
-    ['Expressed-gene Pearson logFC', decimal(metrics.expressedPearsonLogFC)],
-    ['Expressed-gene median |logFC delta|', decimal(metrics.expressedMedianAbsLogFCDelta)],
+    ['Expressed-gene Pearson log₂FC', decimal(metrics.expressedPearsonLogFC)],
+    ['Expressed-gene median |log₂FC delta|', decimal(metrics.expressedMedianAbsLogFCDelta)],
     ['Expressed-gene direction agreement', percent(metrics.expressedSignConcordance)],
   ].filter((fact): fact is [string, string] => fact[1] != null) : [];
 
@@ -420,7 +420,7 @@ export function AuthorValidationPanel({ record, contrastId, summaryShownAbove = 
           </tr>}
           {record.directComparison && <tr>
             <th scope="row" style={labelStyle}>How to read call overlap</th>
-            <td style={valueStyle}>Reported-call metrics use the comparison&apos;s stated universe and threshold (usually adjusted P {'<'}0.05).
+            <td style={valueStyle}>Reported-call metrics use the comparison&apos;s stated universe and threshold (usually adjusted p {'<'} 0.05).
               Paper-rule metrics additionally use the explicitly documented author selection rule. These scores are not interchangeable;
               missing author tests and selected-only reference lists cannot establish full-universe agreement.</td>
           </tr>}

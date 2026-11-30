@@ -81,9 +81,6 @@
 .expression-survey .ex-tabs button:active:not(:disabled) {
   scale: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .expression-survey button:not(.ex-text-button):active { scale: none; }
-}
 .expression-survey button:disabled {
   cursor: default;
   opacity: 0.55;
@@ -251,28 +248,16 @@
   border-radius: 6px;
   padding: 12px;
 }
+/* The summary is a .disclosure-summary with the shared turning chevron
+   (responsive.css, motion.css); here only its row and its count. */
 .expression-survey .ex-population-picker summary {
-  cursor: pointer;
   font-weight: 600;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
 }
-.expression-survey .ex-population-picker summary::before {
-  /* One glyph that turns, as .motion-chevron--side does (motion.css). */
-  content: "▾";
-  display: inline-block;
+.expression-survey .ex-population-picker summary .motion-chevron {
   color: var(--text-muted);
-  transition: rotate var(--dur-fast) var(--ease-standard);
 }
-.expression-survey .ex-population-picker:not([open]) summary::before {
-  rotate: -90deg;
-}
-@media (prefers-reduced-motion: reduce) {
-  .expression-survey .ex-population-picker summary::before { transition: none; }
-}
-.expression-survey .ex-population-picker summary span {
+.expression-survey .ex-population-picker summary .ex-mono {
   margin-left: auto;
   color: var(--text-muted);
   font-size: 11px;
@@ -586,8 +571,8 @@
   color: var(--text-muted);
   font-size: 12px;
 }
-.expression-survey .ex-interpretation summary {
-  cursor: pointer;
+.expression-survey .ex-interpretation p:first-of-type {
+  margin-top: 10px;
 }
 .expression-survey .ex-unavailable {
   font-size: 11px;
@@ -595,8 +580,51 @@
   padding: 11px 0;
 }
 .expression-survey .ex-unavailable summary {
-  cursor: pointer;
   color: var(--text-primary);
+}
+/* Selected sources that hold nothing for the gene: one line each, after the
+   panels, instead of an empty panel apiece. */
+.expression-survey .ex-unmeasured {
+  margin: 4px 0 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.expression-survey .ex-unmeasured h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.expression-survey .ex-unmeasured ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.expression-survey .ex-unmeasured li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--border);
+}
+.expression-survey .ex-unmeasured li > :first-child {
+  flex: 0 1 22em;
+  min-width: 0;
+}
+.expression-survey .ex-unmeasured-reason {
+  flex: 1 1 16em;
+  min-width: 0;
+}
+/* A source whose values did not load: the shared LoadFailed sentence, boxed
+   like the survey's other notices. */
+.expression-survey .ex-source-failed {
+  border: 1px solid var(--border-dark);
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 0 0 12px;
+  background: var(--bg-panel);
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 .expression-survey .ex-unavailable p {
   margin-top: 6px;

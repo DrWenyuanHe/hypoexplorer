@@ -1,7 +1,8 @@
 // Loader state → the columns the shared compare views draw, plus the fact the
 // compare-set page states about them: which columns are populations of one
-// study. Which columns the pathway matrix can include is the matrix's own rule
-// (src/compare/comparePathways.ts), read from the same states.
+// study. Which columns the pathway matrix can include, and which are still on
+// their way, is the matrix's own rule (src/compare/comparePathways.ts), read
+// from the same states.
 
 import { columnColorAt, type CompareColumn } from '../compare/compareColumns';
 import { contrastLabel } from '../data/contrasts';
@@ -31,7 +32,7 @@ export function columnShortLabel(state: CompareSetColumnState): string {
 const UNAVAILABLE_MESSAGE: Record<Exclude<CompareSetColumnState['status'], 'ready'>, string> = {
   loading: 'Loading…',
   failed: 'Could not load',
-  'unknown-track': 'Track not in this dataset',
+  'unknown-track': 'Track not in this study',
 };
 
 export function columnsForStates(states: readonly CompareSetColumnState[]): CompareColumn[] {

@@ -42,8 +42,9 @@
 // used to be a row of hand-typed literals in App, a copy that could drift from
 // the defaults the slices actually open at.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { DB_DEFAULT_FILTER } from '../data/constants';
+import type { PathwayPageSize } from '../pathway-explorer/pathwayTable';
 import type { ExplorerAnalysisState } from '../utils/analysisState';
 import type { ChartScale } from '../utils/chartScale';
 
@@ -95,13 +96,17 @@ export type ResettableField =
 /**
  * What each navigation CLEARS. Everything not listed deliberately survives.
  *
- * - Thresholds, the volcano metric, the DB filter and the sort order survive
- *   every navigation: they are how the user has set the instrument up, and a
- *   cross-track or cross-dataset cutoff sweep is a real workflow.
+ * - Thresholds, the volcano metric, the DB filter, the sort order and the
+ *   pathway page size survive every navigation: they are how the user has set
+ *   the instrument up, and a cross-track or cross-dataset cutoff sweep is a
+ *   real workflow.
  * - A CONTRAST switch keeps the gene selection — gene names are
- *   contrast-independent — but drops the pathway selection and search, because
- *   the selected row carries that contrast's statistics and would show stale
+ *   contrast-independent — but drops the pathway selection, because the
+ *   selected row carries that contrast's statistics and would show stale
  *   numbers under the new arm labels even when the same (db, pathway) exists.
+ * - The pathway SEARCH is a question ("insulin"), not a row: it holds for the
+ *   next track and the next comparison of the same study, and through a trip
+ *   into Compare and back. Only a new dataset clears it.
  * - A DATASET switch additionally clears the sidebar's track filter: its
  *   vocabulary is the OUTGOING dataset's track list, so a query that matched
  *   there usually matches nothing here.
@@ -114,8 +119,8 @@ export type ResettableField =
  *   reported as absent there (useBoundGeneSelection).
  */
 export const RESET_MATRIX: Record<NavigationScope, readonly ResettableField[]> = {
-  track: ['pathwaySelection', 'pathwaySearch'],
-  contrast: ['pathwaySelection', 'pathwaySearch'],
+  track: ['pathwaySelection'],
+  contrast: ['pathwaySelection'],
   dataset: ['genes', 'pathwaySelection', 'pathwaySearch', 'cellSearch'],
 };
 
@@ -188,7 +193,11 @@ export function useGeneSelection(initial?: readonly string[]): GeneSelection {
 
 export interface VolcanoView {
   readonly metric: VolcanoMetric;
-  /** Select the metric AND move the threshold to that metric's scale. */
+  /**
+   * Select the metric AND move the threshold to that metric's scale: the cutoff
+   * the reader last set on it, or its default on a first visit. Selecting the
+   * metric already shown changes nothing.
+   */
   selectMetric: (metric: VolcanoMetric) => void;
   readonly logFCThresh: number;
   setLogFCThresh: (value: number) => void;
@@ -206,9 +215,21 @@ export function useVolcanoView(initial?: { metric: VolcanoMetric; sigThresh: num
   const [logFCThresh, setLogFCThresh] = useState(VOLCANO_DEFAULT.logFCThresh);
   const [sigThresh, setSigThresh] = useState(initial?.sigThresh ?? VOLCANO_DEFAULT.sigThresh);
 
+  // Each metric keeps the cutoff the reader left it at, so a look at the other
+  // statistic and back does not throw a hand-set threshold away. `now` mirrors
+  // the state for the callback (which keeps one identity) and is advanced
+  // inside it, so two selections in one batch compose.
+  const now = useRef({ metric, sigThresh });
+  now.current = { metric, sigThresh };
+  const leftAt = useRef<Partial<Record<VolcanoMetric, number>>>({});
   const selectMetric = useCallback((next: VolcanoMetric) => {
+    const from = now.current;
+    if (next === from.metric) return;
+    leftAt.current[from.metric] = from.sigThresh;
+    const restored = leftAt.current[next] ?? METRIC_DEFAULT_SIG_THRESH[next];
+    now.current = { metric: next, sigThresh: restored };
     setMetric(next);
-    setSigThresh(METRIC_DEFAULT_SIG_THRESH[next]);
+    setSigThresh(restored);
   }, []);
 
   return useMemo(
@@ -257,7 +278,10 @@ export interface PathwayView<TRow> {
   setFdrThresh: (value: number) => void;
   readonly sortKey: string;
   setSortKey: (value: string) => void;
-  /** Search + DB filter + FDR cutoff back to their defaults. Keeps the sort. */
+  /** Rows per page. How the table is set up, like the sort: no navigation resets it. */
+  readonly pageSize: PathwayPageSize;
+  setPageSize: (value: PathwayPageSize) => void;
+  /** Search + DB filter + FDR cutoff back to their defaults. Keeps the sort and the page size. */
   resetFilters: () => void;
 }
 
@@ -267,6 +291,8 @@ export const PATHWAY_FDR_DEFAULT = 1.0;
 export const PATHWAY_SORT_DEFAULT = 'nes';
 /** The default pathway search: none. */
 const PATHWAY_SEARCH_DEFAULT = '';
+/** The pathway table's rows per page before the reader changes it. */
+export const PATHWAY_PAGE_SIZE_DEFAULT: PathwayPageSize = 100;
 
 export function usePathwayView<TRow>(): PathwayView<TRow> {
   const [selected, setSelected] = useState<TRow | null>(null);
@@ -274,6 +300,7 @@ export function usePathwayView<TRow>(): PathwayView<TRow> {
   const [dbFilter, setDbFilter] = useState<Record<string, boolean>>(() => ({ ...DB_DEFAULT_FILTER }));
   const [fdrThresh, setFdrThresh] = useState(PATHWAY_FDR_DEFAULT);
   const [sortKey, setSortKey] = useState(PATHWAY_SORT_DEFAULT);
+  const [pageSize, setPageSize] = useState<PathwayPageSize>(PATHWAY_PAGE_SIZE_DEFAULT);
 
   const select = useCallback((row: TRow | null) => setSelected(row), []);
   const deselect = useCallback(() => setSelected(null), []);
@@ -298,9 +325,10 @@ export function usePathwayView<TRow>(): PathwayView<TRow> {
       dbFilter, setDatabaseEnabled,
       fdrThresh, setFdrThresh,
       sortKey, setSortKey,
+      pageSize, setPageSize,
       resetFilters,
     }),
-    [selected, select, deselect, search, dbFilter, setDatabaseEnabled, fdrThresh, sortKey, resetFilters],
+    [selected, select, deselect, search, dbFilter, setDatabaseEnabled, fdrThresh, sortKey, pageSize, resetFilters],
   );
 }
 

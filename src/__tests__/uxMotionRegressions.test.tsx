@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { useState } from 'react';
 import { act, render, screen, fireEvent, waitFor, within, cleanup } from '@testing-library/react';
 import { ComparePathwayView, useComparePathwayView } from '../compare/ComparePathwayView';
@@ -8,6 +10,7 @@ import { ToolbarPopover } from '../common/ToolbarPopover';
 import { LoadGeneListDialog } from '../common/GeneListTools';
 import { GeneSearchBox } from '../gene-explorer/GeneSearchBox';
 import { useUndo } from '../common/UndoNotice';
+import { useViewScroll } from '../common/viewScroll';
 import { buildPopData } from '../data/buildPopData';
 import { POP_E9_FIXTURE, MACAQUE_DATASET, MACAQUE_CONTRAST, readyPathwayInputs } from './fixtures';
 
@@ -47,6 +50,117 @@ describe('ComparePathwayView — a pathway kept open across a column change', ()
     // Both columns carry POMC and TBX3 in this pathway's leading edge.
     expect(screen.getAllByText('2/2')).toHaveLength(2);
     expect(screen.queryByText('1/2')).toBeNull();
+  });
+});
+
+// ── Compare pathways: an open pathway's controls stay where they were pressed ─
+
+describe('ComparePathwayView — the open pathway', () => {
+  const open = (name: string) => fireEvent.click(screen.getByText(name));
+
+  it('keeps the leading-edge tabs in place when Gene profiles is chosen', () => {
+    render(<PathwayHarness />);
+    open('GOBP_NEURON_DIFFERENTIATION');
+    const tabs = screen.getByRole('tablist', { name: 'Leading-edge view' });
+    const header = tabs.parentElement as HTMLElement;
+    const column = header.parentElement as HTMLElement;
+    const grid = column.parentElement as HTMLElement;
+    const columns = grid.style.gridTemplateColumns;
+    expect(columns).toMatch(/minmax/);
+    const title = header.firstElementChild?.textContent;
+
+    fireEvent.click(within(tabs).getByRole('tab', { name: 'Gene profiles' }));
+    // The same row, in the same column of the same two-column grid: it used
+    // to collapse to one column, which carried the tabs down and to the left.
+    expect(screen.getByRole('tablist', { name: 'Leading-edge view' })).toBe(tabs);
+    expect(tabs.parentElement).toBe(header);
+    expect(header.parentElement).toBe(column);
+    expect(grid.style.gridTemplateColumns).toBe(columns);
+    // The title beside the tabs says the same thing in both views.
+    expect(header.firstElementChild?.textContent).toBe(title);
+    // The charts, which need the room, are a full-width section under the grid.
+    const profiles = screen.getByRole('region', { name: 'Gene profiles' });
+    expect(grid.contains(profiles)).toBe(false);
+    expect(within(column).getByText('Gene summary')).toBeTruthy();
+  });
+
+  it('is a tab list like the others: arrow keys, shared classes, no inline transition', () => {
+    render(<PathwayHarness />);
+    open('GOBP_NEURON_DIFFERENTIATION');
+    const overlap = screen.getByRole('tab', { name: 'Overlap' });
+    const profiles = screen.getByRole('tab', { name: 'Gene profiles' });
+    expect(overlap.getAttribute('aria-selected')).toBe('true');
+    expect(overlap.tabIndex).toBe(0);
+    expect(profiles.tabIndex).toBe(-1);
+    overlap.focus();
+    fireEvent.keyDown(overlap, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(profiles);
+    fireEvent.keyDown(profiles, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(overlap);
+    for (const tab of [overlap, profiles]) {
+      expect(tab.className).toContain('tab-btn');
+      expect(tab.style.transition).toBe('');
+      expect(tab.style.background).toBe('');
+    }
+    expect(overlap.closest('[role="tablist"]')?.className).toContain('motion-indicator');
+    // The panel is named by the tab that shows it.
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(overlap.id);
+  });
+
+  it('offers Undo for cleared filters on the search row, not in a row above the table', () => {
+    render(<PathwayHarness />);
+    const search = screen.getByRole('searchbox', { name: 'Search pathways' });
+    expect(search.className).toContain('input');
+    fireEvent.change(search, { target: { value: 'no such pathway' } });
+    const clear = screen.getByRole('button', { name: 'Clear filters' });
+    expect(clear.className).toBe('inline-action');
+    fireEvent.click(clear);
+
+    const offer = screen.getByText('Cleared filters').closest('[role="status"]') as HTMLElement;
+    // Beside the field it put back, on the row that is always there.
+    expect(offer.parentElement).toBe(search.parentElement);
+    const table = screen.getByRole('table');
+    expect(table.previousElementSibling).toBeNull();
+    fireEvent.click(within(offer).getByRole('button', { name: 'Undo' }));
+    expect((screen.getByRole('searchbox', { name: 'Search pathways' }) as HTMLInputElement).value).toBe('no such pathway');
+  });
+
+  it('keeps a pressed row where it was when an open detail above it folds away', () => {
+    render(<PathwayHarness />);
+    const rows = () => screen.getAllByRole('row').filter((row) => row.hasAttribute('data-pathway-row'));
+    const [first, second] = rows();
+    fireEvent.click(first);
+    expect(first.getAttribute('aria-expanded')).toBe('true');
+
+    // The detail above the second row is about to go: the row is at 500px
+    // before the press and would be at 180px after it.
+    const scroller = second.closest('table')?.parentElement as HTMLElement;
+    scroller.scrollTop = 400;
+    const tops = [500, 180];
+    vi.spyOn(second, 'getBoundingClientRect').mockImplementation(() => ({ top: tops.shift() ?? 180 }) as DOMRect);
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+    fireEvent.click(second);
+
+    expect(second.getAttribute('aria-expanded')).toBe('true');
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    // The scroller gives back the 320px the row would have moved (or, where
+    // it cannot scroll, the page does).
+    const corrected = 400 - scroller.scrollTop;
+    const byPage = scrollBy.mock.calls.reduce((sum, [arg]) => sum - ((arg as ScrollToOptions).top ?? 0), 0);
+    expect(corrected + byPage).toBe(320);
+  });
+
+  it('returns the focus to the pathway\'s row when its detail is closed from inside', () => {
+    render(<PathwayHarness />);
+    open('GOBP_NEURON_DIFFERENTIATION');
+    const row = document.querySelector('tr[data-pathway-row][aria-expanded="true"]') as HTMLElement;
+    const close = screen.getByRole('button', { name: 'Close pathway detail' });
+    expect(close.className).toContain('icon-x');
+    expect(close.style.background).toBe('');
+    close.focus();
+    fireEvent.click(close);
+    expect(screen.queryByRole('button', { name: 'Close pathway detail' })).toBeNull();
+    expect(document.activeElement).toBe(row);
   });
 });
 
@@ -214,5 +328,183 @@ describe('closing popups are inert', () => {
       expect(container.querySelector('[role="menu"]')?.hasAttribute('inert')).toBe(true);
       await waitFor(() => expect(container.querySelector('[role="menu"]')).toBeNull());
     } finally { restore(); }
+  });
+});
+
+// ── Third pass: the shared rules views rely on are in the stylesheet ─────────
+
+describe('motion.css — shared rules', () => {
+  // jsdom applies no stylesheet, so a class used in a component and missing
+  // here would pass every other test and do nothing on screen.
+  const css = readFileSync(join(process.cwd(), 'src', 'styles', 'motion.css'), 'utf8');
+  const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
+
+  it('turns a caret that sits inside a swapping label', () => {
+    expect(css).toContain('[aria-expanded="true"] > .motion-swap > [data-on] > .motion-chevron { rotate: 180deg; }');
+    expect(css).toContain('[aria-expanded="true"] > .motion-swap > [data-on] > .motion-chevron--side { rotate: 0deg; }');
+  });
+
+  it('defines the ×, sortable header, stale-results and sideways-scroller primitives', () => {
+    for (const rule of [
+      /^\.icon-x \{/m, /^\.icon-x:hover:not\(:disabled\) \{/m, /^\.icon-x:focus-visible \{/m,
+      /^\.sort-th \{/m, /^\.sort-th:focus-visible \{/m, /^\.sort-th-arrow \{/m,
+      /^\.stale-dim \{/m, /^\.stale-dim\[data-stale\] \{/m,
+      /^\.scroll-fade \{/m,
+      /^\.sortable-row--action:hover, \.sortable-row--action:focus-visible \{/m,
+      /^\.motion-swap > \[data-named\]:not\(\[data-on\]\) \{/m,
+    ]) expect(css).toMatch(rule);
+  });
+
+  it('keeps one name per token: the legacy aliases and unused primitives stay gone', () => {
+    expect(html).not.toMatch(/--t-fast|--t-med|--ease-in\b|--ease:|\.fade-in\b/);
+    expect(css).not.toMatch(/motion-pop-in|motion-pop--up|--ease-in\b/);
+    // From-only keyframes need no fill mode; only the delayed wait fills backwards.
+    expect(css.match(/animation:[^;]*\bboth\b/g)).toBeNull();
+    expect(css).toMatch(/^\.motion-delayed \{ animation: [^;]* backwards; \}/m);
+  });
+});
+
+// ── A view's own scroll container is remembered per history entry ────────────
+
+function ScrollHarness({ viewKey, own, overflowY = 'auto' }: { viewKey: string; own: boolean; overflowY?: 'auto' | 'visible' }) {
+  useViewScroll(viewKey);
+  return own ? <div data-view-scroller="" data-testid="own" style={{ overflowY }} /> : <p>Another view</p>;
+}
+
+describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => {
+  const frame = () => act(async () => { await new Promise((resolve) => requestAnimationFrame(() => resolve(null))); });
+
+  it('saves the pane\'s offset on scroll and restores it on Back, without scrolling the page meanwhile', async () => {
+    // jsdom lays nothing out: the pane holds 2000px in a 500px box, the page 5000px in 800px.
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      return this.hasAttribute('data-view-scroller') ? 2000 : this === document.documentElement ? 5000 : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      return this.hasAttribute('data-view-scroller') ? 500 : this === document.documentElement ? 800 : 0;
+    });
+
+    const { rerender } = render(<ScrollHarness viewKey="library" own />);
+    const libraryEntry = (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+    const pane = screen.getByTestId('own');
+    pane.scrollTop = 300;
+    fireEvent.scroll(pane);
+    await frame();
+
+    // A move inside the app: the view changes, then the router pushes its entry.
+    rerender(<ScrollHarness viewKey="record" own={false} />);
+    window.history.pushState({}, '', '#/record');
+    rerender(<ScrollHarness viewKey="record" own={false} />);
+
+    // Back: the library's entry is current again, and its view is still loading.
+    window.history.replaceState({ hxScrollEntry: libraryEntry }, '', '#/library');
+    rerender(<ScrollHarness viewKey="library" own={false} />);
+    await frame();
+    await frame();
+    // The offset belongs to the pane, so the page is left alone while it is absent.
+    expect(document.documentElement.scrollTop).toBe(0);
+
+    rerender(<ScrollHarness viewKey="library" own />);
+    await frame();
+    await frame();
+    expect(screen.getByTestId('own').scrollTop).toBe(300);
+    expect(document.documentElement.scrollTop).toBe(0);
+  });
+
+  it('restores to the page when the layout has handed scrolling to it since the offset was saved', async () => {
+    // Saved on a desktop, where the pane scrolls; the window is narrowed while
+    // the reader is away, and on Back the same pane is laid out in the page.
+    let narrow = false;
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      if (this.hasAttribute('data-view-scroller')) return narrow ? 400 : 2000;
+      return this === document.documentElement ? 5000 : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      if (this.hasAttribute('data-view-scroller')) return narrow ? 400 : 500;
+      return this === document.documentElement ? 800 : 0;
+    });
+
+    const { rerender } = render(<ScrollHarness viewKey="tracker" own />);
+    const trackerEntry = (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+    const pane = screen.getByTestId('own');
+    pane.scrollTop = 300;
+    fireEvent.scroll(pane);
+    await frame();
+
+    rerender(<ScrollHarness viewKey="detail" own={false} />);
+    window.history.pushState({}, '', '#/detail');
+    rerender(<ScrollHarness viewKey="detail" own={false} />);
+
+    narrow = true;
+    window.history.replaceState({ hxScrollEntry: trackerEntry }, '', '#/tracker');
+    rerender(<ScrollHarness viewKey="tracker" own overflowY="visible" />);
+    await frame();
+    await frame();
+    expect(document.documentElement.scrollTop).toBe(300);
+    expect(screen.getByTestId('own').scrollTop).toBe(0);
+  });
+
+  it('restores to the page under the 900px layout even when the pane still computes a scrolling overflow', async () => {
+    // The library's pane keeps overflow-x: auto on phones, so its overflow-y
+    // computes to auto although the page is what scrolls there.
+    let narrow = false;
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      if (this.hasAttribute('data-view-scroller')) return narrow ? 400 : 2000;
+      return this === document.documentElement ? 5000 : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      if (this.hasAttribute('data-view-scroller')) return narrow ? 400 : 500;
+      return this === document.documentElement ? 800 : 0;
+    });
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: narrow && query === '(max-width: 900px)', media: query,
+      addEventListener() {}, removeEventListener() {},
+    }));
+    try {
+      const { rerender } = render(<ScrollHarness viewKey="library" own />);
+      const libraryEntry = (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+      const pane = screen.getByTestId('own');
+      pane.scrollTop = 300;
+      fireEvent.scroll(pane);
+      await frame();
+
+      rerender(<ScrollHarness viewKey="record" own={false} />);
+      window.history.pushState({}, '', '#/record');
+      rerender(<ScrollHarness viewKey="record" own={false} />);
+
+      narrow = true;
+      window.history.replaceState({ hxScrollEntry: libraryEntry }, '', '#/library');
+      rerender(<ScrollHarness viewKey="library" own overflowY="auto" />);
+      await frame();
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(300);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('ignores a marked pane that does not scroll (a phone, where the page scrolls instead)', async () => {
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      return this === document.documentElement ? 5000 : 400;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      return this === document.documentElement ? 800 : 400;
+    });
+    const { rerender } = render(<ScrollHarness viewKey="tracker" own />);
+    const trackerEntry = (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+    document.documentElement.scrollTop = 640;
+    fireEvent.scroll(document);
+    await frame();
+
+    rerender(<ScrollHarness viewKey="detail" own={false} />);
+    expect(document.documentElement.scrollTop).toBe(0); // a view opens at its top
+    window.history.pushState({}, '', '#/detail');
+    rerender(<ScrollHarness viewKey="detail" own={false} />);
+
+    window.history.replaceState({ hxScrollEntry: trackerEntry }, '', '#/tracker');
+    rerender(<ScrollHarness viewKey="tracker" own />);
+    await frame();
+    await frame();
+    expect(document.documentElement.scrollTop).toBe(640);
+    expect(screen.getByTestId('own').scrollTop).toBe(0);
   });
 });
