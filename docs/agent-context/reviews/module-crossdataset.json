@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "848f4d267e09c62543ba6d06b3a3d1e08a6e98c0ed2cafca31b00e32feeb205a",
+  "fingerprint": "dd4c5190a398526028d063ffe51ab25b0c4dcc366f5f9da43e67a8074cb34016",
   "outcome": "updated",
   "explanation": "GeneReport's cross-study table opens with one header line (verdict, compact direction key, listing switch). The totals the area captions repeat, the first-group sentence and the renamedStudies note move into the switch's (?) through its help prop; the row's as-symbol mark names the rename authority in its title. Listing, order and counts are unchanged.",
   "references": [
