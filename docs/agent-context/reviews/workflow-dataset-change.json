@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "0a9557ab9fd97d40a1a220626337854379dff5c06afc8294848bd768b12c0507",
-  "outcome": "updated",
-  "explanation": "The HYPOMAP Visium interactive maps are now read by production builds (.env.production); the release, its pin and the tracked Visium extract are unchanged.",
+  "fingerprint": "2e7b88444ecaee4baf56023498bcd93558c08a5982e36f976652abfdb7eb8f84",
+  "outcome": "no-impact",
+  "explanation": "No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it also fingerprints (on-screen wording in views and the workflows.md ui-change section); its own instructions are unchanged and still accurate.",
   "references": [
-    ".env.production",
-    "data/expression/visium/README.md",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "docs/agent-context/workflows.md",
+    "src/data/datasets.ts"
   ]
 }

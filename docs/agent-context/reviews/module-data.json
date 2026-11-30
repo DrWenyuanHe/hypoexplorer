@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "7f256d3f58666a19ed1a11e876135a793d05bac459c5ccb9f50ce5b354f5f201",
+  "fingerprint": "f15357d6908baf1d72258f9c4a8bbd6c9634de0c419650dba7851f7e44de2aa0",
   "outcome": "updated",
-  "explanation": "dataOriginLayout.ts adds the pinned Visium section maps as an origin tree: visium/<tag>/ from visium-maps-release.json, three fixed files and genes-NNNN.bin.gz shards. The HypoMap atlas and the maps share one release path-rule shape (RELEASE_PATH_RULES), which originObject().wafAllowed and edgeRules.mts render; .bin is stored as application/octet-stream, uncompressed. No bundle, registry or statistics change.",
+  "explanation": "explorerStore exposes qcStatus (idle, loading, ready, failed) so the QC tab can show a loading or failed state instead of zeros, and its failure messages read \"Could not load <label>.\". trackColumns words its unreadable-file reason for readers. No bundle format, registry entry or loader contract changed; datasets.ts, authorConcordance.ts and datasetQuality.ts are untouched.",
   "references": [
-    "src/data/dataOriginLayout.ts",
-    "visium-maps-release.json"
+    "src/data/explorerStore.ts",
+    "src/data/trackColumns.ts"
   ]
 }

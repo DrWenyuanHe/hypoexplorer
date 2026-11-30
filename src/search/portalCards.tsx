@@ -981,7 +981,7 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope
       <div className="gene-expr-head">
         <h2 id="gene-expr-title" className="portal-card-title" tabIndex={-1}>Where {symbol} is expressed</h2>
         {onOpenExpression && (
-          <button type="button" className="portal-link portal-link--quiet" onClick={() => { offerSurveyGene(symbol); onOpenExpression(); }}>Compare with other genes →</button>
+          <button type="button" className="portal-link portal-link--quiet" onClick={() => { offerSurveyGene(surveySymbol); onOpenExpression(); }}>Compare with other genes →</button>
         )}
       </div>
       <section className="gene-expr-row" data-species="mouse" aria-labelledby="gene-expr-mouse-title">

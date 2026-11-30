@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "platform",
-  "fingerprint": "653aac4d19119415021b7af6f6649fe94a5b524ebe83f79e8296f1aeb3826d0b",
+  "fingerprint": "f3ebd53c7f42d7199463aeadd429983a706f4f987a23445bb22288fc3f5532fa",
   "outcome": "updated",
-  "explanation": "index.html adds the --dur-bump token and a global .visually-hidden utility, removes the background transition from .hover-row and long-list rows, drops the selected underline from .tab-btn--active (the sliding indicator draws it) and gives the home presets and Clear press feedback. appRouter keeps an emptied compare set on screen so the view can offer its last column back, and routeLanding writes the library URL for it, so a reload or a copied link still opens the library.",
+  "explanation": "App starts the explorer on the study a link names (bootDataset reads the landing once at boot, so the default atlas is never painted under another study's link), keys the results page without the query, mounts the export failure fallback, preloads the explorer's follow-up chunks on idle and a hub control's chunk on intent, and reports the tracker selection; appViews gives full-page views a PageShell fallback; appRouter gains setTrackerSelected; ErrorBoundary always offers a way home and a reload for a stale chunk. index.html drops the legacy motion aliases and unused keyframes and sizes the report search for touch. Build, routing contract for existing links and deployment configuration are unchanged.",
   "references": [
-    "index.html",
+    "src/App.tsx",
+    "src/appViews.tsx",
     "src/appRouter.ts",
-    "src/routeLanding.ts"
+    "src/ErrorBoundary.tsx",
+    "index.html"
   ]
 }

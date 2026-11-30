@@ -1,19 +1,18 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "a49d21a12a237d5ad72d918098cd4b8134d0e974c92f82474981ddd61443c5b6",
+  "fingerprint": "e490d4a8713e8241bc4b9faf3a2e37658ab3881a6ec9542532bf633721c3ce8c",
   "outcome": "updated",
-  "explanation": "Shared primitives of the second UX and motion pass: selectionIndicator.ts (one sliding tab or segment mark), LoadFailed.tsx (Could not load ... with Try again only where a retry helps), viewScroll.ts (a new view opens at its top, Back restores its offset once the view is tall enough), hoverIntent.ts (one hover delay for HelpTip, QualityBadge and ResultBars), Modal useModalClose so in-dialog controls play the exit, UndoNotice moving keyboard focus to Undo and back, ExportButton as a .btn with stacked idle, busy and done labels, ShareAnalysisButton copying in place and opening its dialog only when the clipboard refuses, useLoad retry on loaded results, and GenePicker's one-row reserved selection strip and selection Undo. After review, viewScroll cancels a restore still waiting when the view changes again or the app unmounts, and the selection strip keeps its newest chip in view through scrollLeft. viewScroll keys offsets by history entry (an id kept in history.state), so a page visited twice keeps two offsets, and tracks the PageShell main pane that scrolls desktop reports as well as the window.",
+  "explanation": "New shared pieces: SwapLabel, scrollToSection, chartModeStore, ExportFailure (inline export failures and the page fallback) and prefersCoarsePointer. Modal sizes height=\"auto\" to its content, anchors it toward the top, ignores pointer presses until its entrance has played and does not focus a text field on a coarse pointer. selectionIndicator also marks aria-current=\"location\" and brings the selection into view sideways. viewScroll restores a pane marked data-view-scroller, and restores to the page when the layout has since handed scrolling to it (under 900px). SortableTh reserves its arrow slot; SortableTable takes an empty prop and hover only when rows are clickable. ExportButton announces \"File downloaded.\" and shows icon-sized busy and done states; ToolbarPopover swaps idle, busy and done labels in one cell. lazyView accepts a fallback that is a function of props, used for PageShell-shaped page fallbacks. CONFIRM_DWELL_MS is the one confirmation dwell.",
   "references": [
-    "src/common/selectionIndicator.ts",
-    "src/common/LoadFailed.tsx",
-    "src/common/viewScroll.ts",
-    "src/common/hoverIntent.ts",
+    "src/common/SwapLabel.tsx",
+    "src/common/scrollToSection.ts",
+    "src/common/chartModeStore.ts",
+    "src/common/ExportFailure.tsx",
     "src/common/Modal.tsx",
-    "src/common/UndoNotice.tsx",
-    "src/common/ExportButton.tsx",
-    "src/common/ShareAnalysisButton.tsx",
-    "src/common/GenePicker.tsx",
-    "src/common/useLoad.ts"
+    "src/common/selectionIndicator.ts",
+    "src/common/viewScroll.ts",
+    "src/common/lazyView.tsx",
+    "src/common/motion.ts"
   ]
 }

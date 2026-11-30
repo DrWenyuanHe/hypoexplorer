@@ -57,6 +57,11 @@ function viewScroller(): Element {
 function paneYieldsToPage(): boolean {
   const marked = document.querySelector('[data-view-scroller]');
   if (!marked) return false;
+  // Under the shared 900px breakpoint every view scrolls as one document
+  // (responsive.css, tracker.css). The media query is asked as well as the
+  // pane's overflow, because a pane that still scrolls sideways there
+  // (`overflow-x: auto`) computes `overflow-y: auto` however it is declared.
+  if (window.matchMedia?.('(max-width: 900px)').matches) return true;
   const overflow = getComputedStyle(marked).overflowY;
   return overflow !== 'auto' && overflow !== 'scroll';
 }

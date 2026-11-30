@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-compareset",
-  "fingerprint": "28f7bd5a7306ebe1d7bb933fdf35218aff2f3827275261a65d11b8259811e0ea",
+  "fingerprint": "dee4a357aa8384a0d10e9313d881063ff9b6b707806882afc5a28986b2928081",
   "outcome": "updated",
-  "explanation": "Compare set: removing a column from the rail or drawer acts at once and offers Undo at its old index (insertItem and setItems in the store); the loading line floats over the content with a delayed spinner; CompareSetToggle swaps its labels in one cell; the volcano panel can remove a selected gene; one empty-set sentence (COMPARE_SET_EMPTY).",
+  "explanation": "Each rail row keeps one status line for its whole life and the Undo offer sits in the rail head, so rows never move; the page remembers its sub-tab, picked study and hidden volcano for the tab (keyed by the column list); the refusal at the 12-study cap is an anchored popover and the header pill reserves its count; only settled absences are listed above the pathway matrix.",
   "references": [
-    "src/compareset/compareSetStore.ts",
+    "src/compareset/CompareSetRail.tsx",
     "src/compareset/CompareSetView.tsx",
-    "src/compareset/CompareSetToggle.tsx"
+    "src/compareset/CompareSetToggle.tsx",
+    "src/compareset/CompareSetButton.tsx"
   ]
 }

@@ -444,6 +444,45 @@ describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => 
     expect(screen.getByTestId('own').scrollTop).toBe(0);
   });
 
+  it('restores to the page under the 900px layout even when the pane still computes a scrolling overflow', async () => {
+    // The library's pane keeps overflow-x: auto on phones, so its overflow-y
+    // computes to auto although the page is what scrolls there.
+    let narrow = false;
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      if (this.hasAttribute('data-view-scroller')) return narrow ? 400 : 2000;
+      return this === document.documentElement ? 5000 : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      if (this.hasAttribute('data-view-scroller')) return narrow ? 400 : 500;
+      return this === document.documentElement ? 800 : 0;
+    });
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: narrow && query === '(max-width: 900px)', media: query,
+      addEventListener() {}, removeEventListener() {},
+    }));
+    try {
+      const { rerender } = render(<ScrollHarness viewKey="library" own />);
+      const libraryEntry = (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+      const pane = screen.getByTestId('own');
+      pane.scrollTop = 300;
+      fireEvent.scroll(pane);
+      await frame();
+
+      rerender(<ScrollHarness viewKey="record" own={false} />);
+      window.history.pushState({}, '', '#/record');
+      rerender(<ScrollHarness viewKey="record" own={false} />);
+
+      narrow = true;
+      window.history.replaceState({ hxScrollEntry: libraryEntry }, '', '#/library');
+      rerender(<ScrollHarness viewKey="library" own overflowY="auto" />);
+      await frame();
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(300);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('ignores a marked pane that does not scroll (a phone, where the page scrolls instead)', async () => {
     vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
       return this === document.documentElement ? 5000 : 400;
