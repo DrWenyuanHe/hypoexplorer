@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useSurveyHandoff } from './expression-survey/useSurveyHandoff';
 import { useAppRouter } from './appRouter';
+import { landHash } from './routeLanding';
 import { useViewScroll } from './common/viewScroll';
 import { getDefaultDataset, getDataset, listDatasets } from './data/datasets';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -24,6 +25,23 @@ import { preloadWhenIdle } from './common/lazyView';
 import { ExportFailureFallback } from './common/ExportFailure';
 
 const DEFAULT_DATASET = getDefaultDataset();
+
+/**
+ * The study the explorer starts on. A link that opens a study names it, and
+ * the registry answers at once, so the first frame is already that study:
+ * starting on the default one and moving a frame later painted the atlas's
+ * name, its rail and its populations under every other study's link, and
+ * fetched the atlas's metadata for nothing. The router still lands the route
+ * (its track, tab, comparison and saved analysis) as before; this only
+ * decides where the explorer stands while it does.
+ */
+function bootDataset() {
+  if (typeof window === 'undefined' || !window.location.hash) return DEFAULT_DATASET;
+  const landing = landHash(window.location.hash);
+  if (landing.kind === 'verify') return landing.dataset;
+  if (landing.kind === 'explorer') return getDataset(landing.intent.datasetId) ?? DEFAULT_DATASET;
+  return DEFAULT_DATASET;
+}
 
 /** Which chunks a hub control leads to, by the words on it (see the effect in AppViews). */
 const HUB_INTENT: ReadonlyArray<readonly [RegExp, ReadonlyArray<{ preload(): Promise<unknown> }>]> = [
@@ -64,7 +82,8 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // explorer is off screen and its position and session survive a trip to a
   // report and back. App reads none of it: `nav` and `at` go to the router,
   // `screen` to ExplorerShell.
-  const explorer = useExplorer(DEFAULT_DATASET);
+  const [initialDataset] = useState(bootDataset);
+  const explorer = useExplorer(initialDataset);
   const { showActiveTrack } = explorer;
 
   // Held here, not in the explorer screen, so they can be set from outside it:

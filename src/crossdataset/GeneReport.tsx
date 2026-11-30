@@ -493,7 +493,10 @@ export function GeneReport({
   onHome, onSearch, onSearchGene, onOpenDataset, onShowPathway, onOpenPathway, onOpenExpression, expressionScope, headerRight,
 }: GeneReportProps) {
   // The page is about the stored symbol, which is upper case, however the
-  // address spelled it: #/gene/pomc titles itself POMC and queries POMC.
+  // address spelled it: #/gene/pomc titles itself POMC and queries POMC (the
+  // query matches symbols without regard to case). The expression survey a
+  // tile opens keeps the address's spelling, because it writes its query into
+  // the names and cells of its downloads.
   const gene = named.trim().toUpperCase();
   const selection = useStudySelection({ kind: 'gene', term: gene, value, onChange: onSelectionChange });
   const { activeCategories, selectedDatasets, awaitingCounts, visibleGroups: selectGroups } = selection;
@@ -554,7 +557,7 @@ export function GeneReport({
 
         {/* Where the gene is expressed, before how it changes. */}
         <div className="report-gene-cards">
-          <GeneExpressionCards symbol={gene} surveyScope={expressionScope} onOpenExpression={onOpenExpression} />
+          <GeneExpressionCards symbol={gene} surveySymbol={named.trim()} surveyScope={expressionScope} onOpenExpression={onOpenExpression} />
         </div>
 
         {/* How it changes. The study filters sit with the table they narrow; the

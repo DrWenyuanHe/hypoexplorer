@@ -367,9 +367,9 @@ describe('motion.css — shared rules', () => {
 
 // ── A view's own scroll container is remembered per history entry ────────────
 
-function ScrollHarness({ viewKey, own }: { viewKey: string; own: boolean }) {
+function ScrollHarness({ viewKey, own, overflowY = 'auto' }: { viewKey: string; own: boolean; overflowY?: 'auto' | 'visible' }) {
   useViewScroll(viewKey);
-  return own ? <div data-view-scroller="" data-testid="own" style={{ overflowY: 'auto' }} /> : <p>Another view</p>;
+  return own ? <div data-view-scroller="" data-testid="own" style={{ overflowY }} /> : <p>Another view</p>;
 }
 
 describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => {
@@ -409,6 +409,39 @@ describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => 
     await frame();
     expect(screen.getByTestId('own').scrollTop).toBe(300);
     expect(document.documentElement.scrollTop).toBe(0);
+  });
+
+  it('restores to the page when the layout has handed scrolling to it since the offset was saved', async () => {
+    // Saved on a desktop, where the pane scrolls; the window is narrowed while
+    // the reader is away, and on Back the same pane is laid out in the page.
+    let narrow = false;
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      if (this.hasAttribute('data-view-scroller')) return narrow ? 400 : 2000;
+      return this === document.documentElement ? 5000 : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      if (this.hasAttribute('data-view-scroller')) return narrow ? 400 : 500;
+      return this === document.documentElement ? 800 : 0;
+    });
+
+    const { rerender } = render(<ScrollHarness viewKey="tracker" own />);
+    const trackerEntry = (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+    const pane = screen.getByTestId('own');
+    pane.scrollTop = 300;
+    fireEvent.scroll(pane);
+    await frame();
+
+    rerender(<ScrollHarness viewKey="detail" own={false} />);
+    window.history.pushState({}, '', '#/detail');
+    rerender(<ScrollHarness viewKey="detail" own={false} />);
+
+    narrow = true;
+    window.history.replaceState({ hxScrollEntry: trackerEntry }, '', '#/tracker');
+    rerender(<ScrollHarness viewKey="tracker" own overflowY="visible" />);
+    await frame();
+    await frame();
+    expect(document.documentElement.scrollTop).toBe(300);
+    expect(screen.getByTestId('own').scrollTop).toBe(0);
   });
 
   it('ignores a marked pane that does not scroll (a phone, where the page scrolls instead)', async () => {

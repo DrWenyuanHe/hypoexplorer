@@ -13,6 +13,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'A gene page no longer rearranges itself as its expression cards load: every card holds its place from the start. Search results, the dataset library and the HYPOMAP Visium sections do the same.',
       '"Show all measured tracks" sits at the head of the gene table, beside the FDR / p < 0.05 switch, and you keep your place when you press it. The bars keep one scale whichever list you choose.',
       'A search with no results suggests the nearest gene symbols and links a study when you typed its accession.',
+      'A link to a study opens on that study at once. Before, the macaque atlas showed for a moment first.',
       'Inside a study, the tabs stay put while another population loads, and the quality-control tab says it is loading instead of showing zeros. A cutoff you set survives switching between p-value and FDR, and a pathway search survives a change of population.',
       'Compare opens on the population you were reading with the genes you had selected. Ticking a population answers at once.',
       'The dataset library answers each keystroke and switch at once, its filter menu stays where it is while you tick several values, and Back returns to your place in the list.',

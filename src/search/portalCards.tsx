@@ -849,10 +849,12 @@ const DRILLS: Record<Exclude<SourceDrillId, 'single-cell'>, { title: string; sco
  * The survey a tile (or the survey page's handover) opened, under its row. A
  * tile's survey is held to its source; "All sources and filters" releases it.
  */
-function SourceDrill({ id, drill, symbol, panelId, after, closing, onClose }: {
+function SourceDrill({ id, drill, symbol, surveySymbol, panelId, after, closing, onClose }: {
   id: SourceDrillId | 'handoff';
   drill: { title: string; scope?: SurveyScope; focus?: SurveyFocus };
   symbol: string;
+  /** The term the survey queries and names its downloads by: the address's own spelling. */
+  surveySymbol: string;
   panelId: string;
   /** The place of the tile that opened it; the panel is set after that tile's row (search.css). */
   after?: number;
@@ -897,8 +899,8 @@ function SourceDrill({ id, drill, symbol, panelId, after, closing, onClose }: {
         </div>
       </div>
       {id === 'single-cell'
-        ? <HypoMapPreview key={symbol} symbol={symbol} />
-        : <GenePageSurvey key={`${id}:${wide}`} symbol={symbol} initialScope={wide && libraryScope ? libraryScope : drill.scope}
+        ? <HypoMapPreview key={surveySymbol} symbol={surveySymbol} />
+        : <GenePageSurvey key={`${id}:${wide}`} symbol={surveySymbol} initialScope={wide && libraryScope ? libraryScope : drill.scope}
             focus={focused ? drill.focus : undefined}
             onUseLibrary={(scope) => { setLibraryScope(scope); setWide(true); }} />}
     </section>
@@ -911,8 +913,14 @@ function SourceDrill({ id, drill, symbol, panelId, after, closing, onClose }: {
  * (every cohort, sample and export) under its row. `surveyScope` (set when the
  * survey page hands a gene over) opens the survey at once, in that scope.
  */
-export function GeneExpressionCards({ symbol, surveyScope, onOpenExpression }: {
+export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope, onOpenExpression }: {
   symbol: string;
+  /**
+   * The gene as the address spelled it, for the survey a tile opens. The
+   * survey writes its query into its downloads (file name and cells), so it
+   * keeps the reader's spelling while the page titles itself by `symbol`.
+   */
+  surveySymbol?: string;
   surveyScope?: SurveyScope;
   onOpenExpression?: () => void;
 }) {
@@ -966,7 +974,7 @@ export function GeneExpressionCards({ symbol, surveyScope, onOpenExpression }: {
     const here = current === 'handoff' ? 'handoff' : MOUSE_DRILLS.includes(current) ? 'mouse' : 'human';
     if (here !== where) return null;
     const after = current === 'handoff' ? undefined : (here === 'mouse' ? MOUSE_DRILLS : HUMAN_DRILLS).indexOf(current);
-    return <SourceDrill key={current} id={current} drill={drill(current)} symbol={symbol} panelId={panelId} after={after} closing={presence.closing} onClose={close} />;
+    return <SourceDrill key={current} id={current} drill={drill(current)} symbol={symbol} surveySymbol={surveySymbol} panelId={panelId} after={after} closing={presence.closing} onClose={close} />;
   };
   return (
     <section ref={sectionRef} className="portal-card gene-expr" data-cards="expression" aria-labelledby="gene-expr-title">

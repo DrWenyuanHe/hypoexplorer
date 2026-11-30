@@ -329,7 +329,12 @@ library and Compare's chart grid keep the input urgent and give the list a
 deferred copy. Compare opened from the explorer with nothing held is
 seeded with the population on screen and the selected genes
 (`untouchedCompareLink` in `src/compare/compareView.ts`); a link that names
-anything opens as written. The explorer keeps its tab bar and the previous
+anything opens as written. The explorer starts on the study a link names
+(`bootDataset` in `src/App.tsx` reads the landing once, synchronously), so the
+first frame never shows the default atlas under another study's link, and
+until a study's metadata loads `CellNavigator` holds the layout the registry
+expects (`expectsSeveralTracks`: no rail for the one-track bulk shape). The
+explorer keeps its tab bar and the previous
 track's body under the delayed veil while a track loads; the pathway search,
 page size, each statistic's cutoff and the chart mode
 (`src/common/chartModeStore.ts`) survive a track switch. The expression survey
@@ -551,7 +556,10 @@ requested studies. Pathway selection always excludes studies
 without pathway support. The gene page is about the stored symbol: it
 upper-cases the term from the address for its title and its query, which
 matches symbols without regard to case, so `#/gene/pomc` is the POMC page.
-Pathway queries keep the incoming spelling. Selection rules, parameterized by report
+The expression survey a gene-page tile opens keeps the address's own spelling
+(`surveySymbol` on `GeneExpressionCards`), because the survey writes its query
+into the names and cells of its downloads. Pathway queries keep the incoming
+spelling. Selection rules, parameterized by report
 kind, and the link form are tested at the module's interface in
 `src/__tests__/studySelection.test.tsx`; the App scope tests keep one copied-link
 smoke per report and the check that a category toggle does not remount a report.

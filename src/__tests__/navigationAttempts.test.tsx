@@ -365,17 +365,21 @@ describe('write policy', () => {
 
 describe('the shell supersedes a pending landing', () => {
   it('lets a tab click win over a cold link the app was opened at', async () => {
+    // The explorer stands on the study the link names from its first frame,
+    // never on the default atlas, so the tab pressed while the link is still
+    // landing is that study's tab, and the press is what the address keeps.
     const meta = holdMouseMeta();
     window.history.replaceState(null, '', COLD_LINK);
     render(<App />);
+    expect(screen.queryByRole('button', { name: /Active dataset: Macaque/i })).not.toBeInTheDocument();
     fireEvent.click(await screen.findByRole('tab', { name: 'Quality control' }));
-    const qc = `#/dataset/${MACAQUE.id}/${MACAQUE.defaultTrack}/qc`;
+    const qc = `#/dataset/${MOUSE.id}/${MOUSE.defaultTrack}/qc`;
     await waitFor(() => expect(hash()).toBe(qc));
 
     await meta.resolve();
     await act(async () => {});
     expect(hash()).toBe(qc);
-    expect(screen.getByRole('button', { name: /Active dataset: Macaque/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: new RegExp(`Active dataset: ${MOUSE.name.slice(0, 12)}`, 'i') })).toBeInTheDocument();
   });
 });
 

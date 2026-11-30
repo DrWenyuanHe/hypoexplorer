@@ -36,13 +36,29 @@ function ownScroller(): Element | null {
   return null;
 }
 
-/** The scroller a view uses: its own, else its <main> pane when that scrolls, else the window. */
-function viewScroller(): Element {
-  const own = ownScroller();
-  if (own) return own;
+/** The scroller shared by views without one of their own: the <main> pane when it scrolls, else the window. */
+function sharedScroller(): Element {
   const main = document.querySelector('.page-shell > main');
   if (main && scrolls(main)) return main;
   return document.scrollingElement ?? document.documentElement;
+}
+
+/** The scroller a view uses: its own, else the shared one. */
+function viewScroller(): Element {
+  return ownScroller() ?? sharedScroller();
+}
+
+/**
+ * Whether the view's marked pane is on the page in a layout where the page
+ * scrolls instead of it (its overflow is not a scrolling one). A window
+ * narrowed between leaving a view and coming Back to it is in this state: the
+ * saved offset was the pane's, but the pane no longer scrolls.
+ */
+function paneYieldsToPage(): boolean {
+  const marked = document.querySelector('[data-view-scroller]');
+  if (!marked) return false;
+  const overflow = getComputedStyle(marked).overflowY;
+  return overflow !== 'auto' && overflow !== 'scroll';
 }
 
 /**
@@ -102,7 +118,10 @@ function restore(target: SavedOffset): void {
     const expired = performance.now() - started > RESTORE_WAIT_MS;
     // An offset of the view's own container waits for that container: until
     // the view has mounted it, the page is not the thing to scroll.
-    const scroller = target.own ? ownScroller() : viewScroller();
+    // Where the layout has since handed scrolling to the page, the page it is.
+    const scroller = target.own
+      ? (ownScroller() ?? (paneYieldsToPage() ? sharedScroller() : null))
+      : viewScroller();
     if (!scroller) {
       if (expired) stop();
       else frame = requestAnimationFrame(step);
