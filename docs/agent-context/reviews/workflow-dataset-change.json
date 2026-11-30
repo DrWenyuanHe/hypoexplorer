@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "3aba7da0ac783ba29a12968df320c9923e933bfe65bcb68b30ea0a8e508c8811",
+  "fingerprint": "c26eedaa0fc6fabc0910e40b2ec93935ed712118faa8c322732142648a859a97",
   "outcome": "updated",
-  "explanation": "The runbook's rename-group paragraph now says the index and full-download query paths decide one row per track by readStored (src/data/symbolRenames.ts), the rule resolveGeneCI also uses, rather than by pickStoredMember. The rename table, its builder and the published bundles are unchanged.",
+  "explanation": "Merges main's third UX and motion pass into the rename lookup branch. From this branch: The runbook's rename-group paragraph now says the index and full-download query paths decide one row per track by readStored (src/data/symbolRenames.ts), the rule resolveGeneCI also uses, rather than by pickStoredMember. The rename table, its builder and the published bundles are unchanged. From main: No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it also fingerprints (on-screen wording in views and the workflows.md ui-change section); its own instructions are unchanged and still accurate.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/data/symbolRenames.ts"
+    "src/data/symbolRenames.ts",
+    "src/data/datasets.ts"
   ]
 }

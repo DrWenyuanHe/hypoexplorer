@@ -111,7 +111,7 @@ describe('Coexpression', () => {
     expect(requests.filter(file => file === 'genes-0000.json.gz')).toHaveLength(1);
 
     render(<><HypoMapPreview symbol="Nope" /><Coexpression symbol="Nope" /></>);
-    expect(await screen.findAllByText('No HypoMap feature matched Nope.')).toHaveLength(2);
+    expect(await screen.findAllByText('Nope is not in the atlas export.')).toHaveLength(2);
   });
 
   it('looks up a typed partner and reports a symbol the export cannot resolve', async () => {
@@ -121,11 +121,43 @@ describe('Coexpression', () => {
     const before = requests.length;
     fireEvent.change(screen.getByRole('textbox', { name: 'Compare with a mouse gene' }), { target: { value: 'Nope' } });
     fireEvent.click(screen.getByRole('button', { name: 'Compare genes' }));
-    expect(await screen.findByText('No HypoMap feature matched Nope.')).toBeTruthy();
+    expect(await screen.findByText('Nope is not in the atlas export.')).toBeTruthy();
     fireEvent.change(screen.getByRole('textbox', { name: 'Compare with a mouse gene' }), { target: { value: 'pomc' } });
     fireEvent.click(screen.getByRole('button', { name: 'Compare genes' }));
     expect(await screen.findByRole('region', { name: 'Agrp × Pomc' })).toBeTruthy();
     // Resolution reads only the cached search index; no expression shard is fetched for the partner.
     expect(requests.slice(before)).toEqual([]);
+  });
+
+  it('answers a lookup on a line of its own and takes the answer back on the next keystroke', async () => {
+    serve();
+    render(<Coexpression symbol="Agrp" />);
+    expect(screen.getByRole('heading', { name: 'Co-detection' })).toBeTruthy();
+    await screen.findByRole('button', { name: /^Npy/ });
+    const line = document.querySelector('.hm-lookup-note')!;
+    expect(line.textContent).toBe('');
+    const field = screen.getByRole('textbox', { name: 'Compare with a mouse gene' });
+    fireEvent.change(field, { target: { value: 'Nope' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Compare genes' }));
+    const message = await screen.findByRole('alert');
+    expect(message.textContent).toBe('Nope is not in the atlas export.');
+    expect(line.contains(message)).toBe(true);
+    fireEvent.change(field, { target: { value: 'Nop' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.querySelector('.hm-lookup-note')).toBe(line);
+  });
+
+  it('clears the comparison datasets in one press and offers them back', async () => {
+    serve();
+    render(<Coexpression symbol="Agrp" />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Npy/ }));
+    const pair = screen.getByRole('region', { name: 'Agrp × Npy' });
+    const ticked = () => within(pair).getAllByRole('checkbox').filter(box => (box as HTMLInputElement).checked).length;
+    expect(within(pair).getByRole('button', { name: 'Select all' })).toBeDisabled();
+    fireEvent.click(within(pair).getByRole('button', { name: 'Clear' }));
+    expect(ticked()).toBe(0);
+    expect(within(pair).getByText('Cleared 18 datasets')).toBeTruthy();
+    fireEvent.click(within(pair).getByRole('button', { name: 'Undo' }));
+    expect(ticked()).toBe(18);
   });
 });

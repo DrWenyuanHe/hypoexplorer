@@ -19,10 +19,27 @@
 
 import { useCallback } from 'react';
 
-const SELECTED = '[aria-selected="true"], [aria-pressed="true"]';
+const SELECTED = '[aria-selected="true"], [aria-pressed="true"], [aria-current="location"]';
+const SELECTION_ATTRIBUTES = ['aria-selected', 'aria-pressed', 'aria-current'];
 
 interface Placed { x: number; y: number; w: number; h: number }
 const placed = new WeakMap<HTMLElement, Placed>();
+
+/** Room kept beside a revealed option, so a fading edge does not cover it. */
+const REVEAL_MARGIN = 24;
+
+/**
+ * A list that scrolls sideways (a phone's tab bar) brings its selected option
+ * into view. Only the list's own scrollLeft is written, never
+ * scrollIntoView, which could also move the page.
+ */
+function reveal(list: HTMLElement, at: Placed): void {
+  if (list.scrollWidth <= list.clientWidth + 1) return;
+  const start = list.scrollLeft;
+  const end = start + list.clientWidth;
+  if (at.x < start) list.scrollLeft = Math.max(0, at.x - REVEAL_MARGIN);
+  else if (at.x + at.w > end) list.scrollLeft = at.x + at.w - list.clientWidth + REVEAL_MARGIN;
+}
 
 function place(list: HTMLElement, animate: boolean): void {
   const target = Array.from(list.children).find((c): c is HTMLElement => c instanceof HTMLElement && c.matches(SELECTED));
@@ -43,6 +60,7 @@ function place(list: HTMLElement, animate: boolean): void {
   list.style.setProperty('--ind-y', `${next.y}px`);
   list.style.setProperty('--ind-w', String(next.w));
   list.style.setProperty('--ind-h', String(next.h));
+  reveal(list, next);
   if (animate && last) {
     list.dataset.ind = 'on';
     return;
@@ -57,7 +75,9 @@ function place(list: HTMLElement, animate: boolean): void {
 /**
  * Ref callback for a tab list or segmented control that carries the
  * `motion-indicator` class. Its direct children are the options; the one with
- * aria-selected="true" or aria-pressed="true" is marked.
+ * aria-selected="true", aria-pressed="true" or aria-current="location" (a
+ * section rail) is marked, and scrolled into view when the list itself
+ * scrolls sideways.
  */
 export function useSelectionIndicator<T extends HTMLElement>(): (el: T | null) => (() => void) | undefined {
   return useCallback((list: T | null) => {
@@ -72,7 +92,7 @@ export function useSelectionIndicator<T extends HTMLElement>(): (el: T | null) =
       if (records.some((r) => r.type === 'childList')) watchChildren();
       place(list, true);
     });
-    mutations.observe(list, { childList: true, attributes: true, subtree: true, attributeFilter: ['aria-selected', 'aria-pressed'] });
+    mutations.observe(list, { childList: true, attributes: true, subtree: true, attributeFilter: SELECTION_ATTRIBUTES });
     return () => { mutations.disconnect(); resize?.disconnect(); placed.delete(list); };
   }, []);
 }

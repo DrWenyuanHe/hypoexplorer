@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-nomenclature",
-  "fingerprint": "4ebcca642203963dfbaba968da71b31c9a71d552c4871e496b04989e66dbc579",
+  "fingerprint": "55a355512f05314f95257620b24e7e0a5e630b41f6b528f19659f57996d61db2",
   "outcome": "updated",
-  "explanation": "Nomenclature: status chip counts are disjunctive over the authority and query filters, Clear filters shows whenever a filter is active, the search box is type=search, row hover is instant, and loading and failures use the shared delayed and LoadFailed forms.",
+  "explanation": "The query and filters persist for the tab (a sessionStorage record validated on read), the status blurb sits in an always-present line under the result count so ticking a chip no longer moves the table, the rules disclosure uses the shared chevron and the undo notice reads \"Cleared filters\". Symbol data and matching are unchanged.",
   "references": [
-    "src/nomenclature/NomenclatureView.tsx"
+    "src/nomenclature/NomenclatureView.tsx",
+    "src/nomenclature/nomenclature.css"
   ]
 }

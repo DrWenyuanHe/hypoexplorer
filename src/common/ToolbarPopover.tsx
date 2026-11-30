@@ -19,12 +19,15 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import { useExportFailureNotice } from './ExportFailure';
 import { Spinner } from './Spinner';
 import { useMenuPopover } from './anchoredPopover';
 import { usePresence } from './motion';
 import '../gene-explorer/volcanoToolbar.css';
 
 const EDGE = 8;
+/** The trigger's own gap (.gx-btn), kept inside the label cell. */
+const SWAP_GAP: CSSProperties = { gap: 5 };
 
 interface ToolbarPopoverProps {
   kind: 'menu' | 'dialog';
@@ -38,6 +41,8 @@ interface ToolbarPopoverProps {
   disabled?: boolean;
   /** An export running from one of the items: the trigger shows a spinner and waits. */
   busy?: boolean;
+  /** The export-action seam's `done`: the trigger says "✓ Downloaded" for the dwell. */
+  done?: boolean;
   busyLabel?: string;
   /** Which edge of the trigger the popup lines up with before edge correction. */
   align?: 'left' | 'right';
@@ -49,7 +54,7 @@ const FOCUSABLE_MENU = '[role^="menuitem"]:not(:disabled)';
 const FOCUSABLE_DIALOG = 'input:not(:disabled), button:not(:disabled), select:not(:disabled)';
 
 export function ToolbarPopover({
-  kind, label, ariaLabel, title, popupLabel, disabled = false, busy = false, busyLabel,
+  kind, label, ariaLabel, title, popupLabel, disabled = false, busy = false, done = false, busyLabel,
   align = 'left', children,
 }: ToolbarPopoverProps) {
   const [open, setOpen] = useState(false);
@@ -99,6 +104,11 @@ export function ToolbarPopover({
     setShift(dx);
   }, [open, mounted, align, anchored]);
 
+  // The trigger's label: an export running from one of the items, then its
+  // confirmation. A trigger without a busy label stays on its own label.
+  const phase = !busyLabel ? 'idle' : done ? 'done' : busy ? 'busy' : 'idle';
+  const failure = useExportFailureNotice(busy, triggerRef);
+
   const motion = {
     'data-closing': closing || undefined,
     // Leaving: still drawn for its fade, but no longer reachable or pressable.
@@ -135,14 +145,27 @@ export function ToolbarPopover({
       onBlur={(e) => {
         if (open && wrapRef.current && e.relatedTarget && !wrapRef.current.contains(e.relatedTarget as Node)) setOpen(false);
       }}>
+      {/* The idle, busy and done labels share one cell (.motion-swap), so the
+          trigger keeps its width while an export runs. A trigger with an
+          `ariaLabel` keeps that name throughout; otherwise the name is the
+          label being shown, as on ExportButton. */}
       <button ref={triggerRef} type="button" className="gx-btn"
         onPointerDown={onTriggerPointerDown} onClick={onTriggerClick} disabled={disabled || busy} title={title}
-        aria-label={busy ? undefined : ariaLabel}
+        aria-label={ariaLabel} aria-busy={phase === 'busy' || undefined}
         aria-haspopup={kind} aria-expanded={open} data-active={open}>
-        {busy
-          ? <><Spinner size={10} />{busyLabel}</>
-          : <>{label}<span className="gx-caret motion-chevron" aria-hidden="true">▾</span></>}
+        <span className="motion-swap">
+          <span data-on={phase === 'idle' || undefined} aria-hidden={phase !== 'idle' || undefined} style={SWAP_GAP}>
+            {label}<span className="gx-caret motion-chevron" aria-hidden="true">▾</span>
+          </span>
+          {busyLabel && (
+            <span data-on={phase === 'busy' || undefined} aria-hidden={phase !== 'busy' || undefined} style={SWAP_GAP}>
+              <Spinner size={10} />{busyLabel}
+            </span>
+          )}
+          {busyLabel && <span data-on={phase === 'done' || undefined} aria-hidden={phase !== 'done' || undefined}>✓ Downloaded</span>}
+        </span>
       </button>
+      {failure}
       {mounted && (kind === 'menu' ? (
         <div ref={popupRef} role="menu" aria-label={popupLabel} onKeyDown={onMenuKey} {...popupProps}>
           {children(close)}

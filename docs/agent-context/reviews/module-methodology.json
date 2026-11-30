@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "5020cb478b80ec8174db06a40ea1b6f27a29d75e725852450ce243ba51ee473b",
-  "outcome": "updated",
-  "explanation": "The Methods page states what the code does: BH families are per fitted comparison for genes and per collection for pathways; rounding follows fmtP; gene sets map to the target recorded in FGSEA provenance; a missing pathway may have been dropped or, in a release-built copy, be KEGG; report denominators are the studies that measured the gene; cutoffs and the star table come from policy.ts and format.ts; the dataset count comes from the registry. The gene-count range is no longer hard-coded.",
+  "fingerprint": "0249e55081af3c2987efaf31748616b6f756236dc14adf38aba531b0e6cedc17",
+  "outcome": "no-impact",
+  "explanation": "Chrome only: the glossary line on 95% CI now says an interval appears only where one is plotted or exported, one quoted on-screen sentence says studies, and the contents rail comes from the shared prose component. No method statement, formula or threshold in the page changed.",
   "references": [
     "src/methodology/MethodologyView.tsx",
-    "src/statistics/policy.ts",
-    "src/utils/format.ts"
+    "src/common/prose.tsx"
   ]
 }

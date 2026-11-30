@@ -351,8 +351,8 @@ describe('StudySelectionPanel', () => {
   });
 
   it.each([
-    ['gene', `${cards.length} of ${cards.length} datasets selected`],
-    ['pathway', `${kindCards('pathway').length} of ${kindCards('pathway').length} pathway-capable datasets selected`],
+    ['gene', `${cards.length} of ${cards.length} studies selected`],
+    ['pathway', `${kindCards('pathway').length} of ${kindCards('pathway').length} pathway-capable studies selected`],
   ] as const)('counts the %s report\'s studies in its own words', (kind, status) => {
     const { container } = render(<Panel kind={kind} />);
     const details = container.querySelector('details.report-filters') as HTMLElement;
@@ -360,5 +360,34 @@ describe('StudySelectionPanel', () => {
     act(() => { within(details).getByRole('button', { name: /^Larger groups / }).click(); });
     expect(screen.getByText(/Unknown counts are excluded/)).toBeInTheDocument();
     expect(within(details).getByRole('status')).toHaveTextContent('Loading sample counts…');
+  });
+
+  it('says how many studies are selected on its closed line, and offers Reset there only once narrowed', () => {
+    const { container } = render(<Panel kind="gene" />);
+    const wrap = container.querySelector('.report-filters-wrap') as HTMLElement;
+    const summary = wrap.querySelector('summary') as HTMLElement;
+    const slot = wrap.querySelector('.report-filters-slot') as HTMLElement;
+    expect(summary).toHaveTextContent(`Study filters ${cards.length} of ${cards.length} studies`);
+    // Nothing to reset: the slot is there (it holds the line's place) and empty.
+    expect(slot).toBeEmptyDOMElement();
+    // The slot is beside the summary, not inside it: a control in a summary would toggle the disclosure.
+    expect(summary.contains(slot)).toBe(false);
+
+    act(() => { within(wrap).getByRole('button', { name: /^Aging / }).click(); });
+    const aging = cards.filter((card) => card.dataset.category === 'Aging').length;
+    expect(summary).toHaveTextContent(`Study filters ${aging} of ${cards.length} studies`);
+    const reset = within(slot).getByRole('button', { name: 'Reset the study filters to all studies' });
+    expect(reset).toHaveClass('inline-action');
+
+    // Reset takes the selection back, hands its place to the Undo offer, and
+    // leaves focus on the disclosure's own line rather than on the page.
+    reset.focus();
+    act(() => { reset.click(); });
+    expect(summary).toHaveTextContent(`Study filters ${cards.length} of ${cards.length} studies`);
+    expect(within(slot).queryByRole('button', { name: 'Reset the study filters to all studies' })).toBeNull();
+    expect(slot).toHaveTextContent('Selected all studies');
+    expect(summary).toHaveFocus();
+    act(() => { within(slot).getByRole('button', { name: /Undo/ }).click(); });
+    expect(summary).toHaveTextContent(`Study filters ${aging} of ${cards.length} studies`);
   });
 });

@@ -15,13 +15,18 @@ export interface SortableColumn<Row> {
   render?: (r: Row) => ReactNode;
 }
 
-// Compact sortable table with optional search.
-export function SortableTable<Row extends Record<string, unknown>>({ rows, columns, initialSort, onRowClick, rowBgFn }: {
+// Compact sortable table. Row striping, the hover and focus answer of a
+// clickable row and its pointer cursor are `.sortable-row` in
+// src/styles/motion.css; a `rowBgFn` colour is set inline, so it wins over all
+// of them.
+export function SortableTable<Row extends Record<string, unknown>>({ rows, columns, initialSort, onRowClick, rowBgFn, empty = 'No rows to show.' }: {
   rows: Row[];
   columns: SortableColumn<Row>[];
   initialSort?: { key: string; dir: number };
   onRowClick?: (r: Row) => void;
   rowBgFn?: (r: Row) => string | undefined;
+  /** What the table says when it has no rows. */
+  empty?: ReactNode;
 }) {
   // A column's own `sortValue` selector wins; otherwise the raw cell value.
   const sortValue = useCallback((r: Row, key: string) => {
@@ -62,14 +67,11 @@ export function SortableTable<Row extends Record<string, unknown>>({ rows, colum
           {sorted.map((r, i) => (
             // Every QC row carries `_key`; the fallback keeps the generic table safe for future callers.
             <tr key={(r._key as string | number | undefined) ?? i}
-              onClick={() => onRowClick?.(r)}
-              onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && onRowClick) { e.preventDefault(); onRowClick(r); } }}
+              className={onRowClick ? 'sortable-row sortable-row--action' : 'sortable-row'}
+              onClick={onRowClick ? () => onRowClick(r) : undefined}
+              onKeyDown={onRowClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRowClick(r); } } : undefined}
               tabIndex={onRowClick ? 0 : -1}
-              style={{
-                cursor: onRowClick ? 'pointer' : 'default',
-                background: rowBgFn?.(r) ?? (i % 2 === 0 ? 'var(--bg-panel)' : 'var(--bg-app)'),
-                borderBottom: '1px solid var(--border)',
-              }}
+              style={{ background: rowBgFn?.(r) }}
             >
               {columns.map((c) => (
                 <td key={c.key}
@@ -84,7 +86,7 @@ export function SortableTable<Row extends Record<string, unknown>>({ rows, colum
           ))}
           {sorted.length === 0 && (
             <tr><td colSpan={columns.length} style={{ padding: 12, textAlign: 'center', color: 'var(--text-muted)' }}>
-              No rows.
+              {empty}
             </td></tr>
           )}
         </tbody>

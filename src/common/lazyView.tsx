@@ -45,9 +45,16 @@ export function ViewLoading({ label = 'Loading…' }: { label?: string }) {
  */
 const RETRY_AFTER_MS = 1000;
 
+/**
+ * What shows while the chunk downloads. A function receives the view's own
+ * props, so a page can keep its chrome on screen (the header, the breadcrumb
+ * it already knows) instead of blanking down to a spinner.
+ */
+export type LazyFallback<P> = ReactNode | ((props: P) => ReactNode);
+
 export function lazyView<P extends object>(
   load: () => Promise<ComponentType<P>>,
-  fallback: ReactNode = <ViewLoading />,
+  fallback: LazyFallback<P> = <ViewLoading />,
 ): LazyView<P> {
   let loaded: ComponentType<P> | null = null;
   let pending: Promise<ComponentType<P>> | null = null;
@@ -82,7 +89,7 @@ export function lazyView<P extends object>(
     // React.lazy keeps a rejection forever; a render after the retry window
     // (the ErrorBoundary's reset) gets a fresh lazy, whose init downloads again.
     if (failedAt !== null && Date.now() - failedAt >= RETRY_AFTER_MS) Lazy = makeLazy();
-    return <Suspense fallback={fallback}><Lazy {...props} /></Suspense>;
+    return <Suspense fallback={typeof fallback === 'function' ? fallback(props) : fallback}><Lazy {...props} /></Suspense>;
   };
   View.preload = preload;
   return View;

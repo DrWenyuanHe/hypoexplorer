@@ -68,7 +68,8 @@ function expectedBytesFor(ds: Dataset, trackId: string): number | null {
 function unavailableState(item: CompareSetItem): CompareSetColumnState {
   return {
     item, key: compareSetKey(item), dataset: null, meta: null, contrast: null,
-    status: 'failed', error: 'Dataset unavailable in this version',
+    // Completes "Could not load this study." where the column says why.
+    status: 'failed', error: 'It is not in this version of HypoExplorer.',
     raw: null, popData: null, pathwaysSettled: true, trackUrl: null, expectedBytes: null, retry: null,
   };
 }

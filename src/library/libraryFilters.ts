@@ -144,13 +144,34 @@ export function minNCount(cards: DatasetCard[], f: LibraryFilters, n: number): n
 
 export type LibrarySort = 'category' | 'discoveries' | 'replicates' | 'name' | 'tracks';
 
+/** The words each order goes by: the table's own column words, so the sort
+ *  chip and the column it sorts by never name one thing two ways. */
 export const SORT_LABELS: Record<LibrarySort, string> = {
   category: 'Category',
-  discoveries: 'Genes found (most first)',
-  replicates: 'Replicates (most first)',
+  discoveries: 'Sig. genes (most first)',
+  replicates: 'N (most first)',
   tracks: 'Tracks (most first)',
-  name: 'Name (A–Z)',
+  name: 'Study (A–Z)',
 };
+
+/**
+ * Whether the list a filter and sort produce depends on numbers only the
+ * counts catalog carries (replicates, results, tracks). While that catalog is
+ * still loading such a list cannot be known: showing it would print "0 of N
+ * studies" for a question that has not been answered yet.
+ */
+export function needsMeasuredCounts(f: LibraryFilters, sort: LibrarySort): boolean {
+  return f.minN > 0 || sort === 'discoveries' || sort === 'replicates' || sort === 'tracks';
+}
+
+/**
+ * Whether anything narrows the list beyond the category facet: search text, a
+ * replicate floor or any other facet. The category facet has its own control
+ * (the view button), which says when it alone is doing the narrowing.
+ */
+export function hasFiltersBeyondCategory(f: LibraryFilters): boolean {
+  return hasActiveFilters({ ...f, category: [] });
+}
 
 /**
  * Significant genes on the default track, or -1 when the index carries no count.

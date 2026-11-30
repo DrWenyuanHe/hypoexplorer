@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from 'react';
 import '../common/headerControl.css';
 import { CompareSetDrawer } from './CompareSetDrawer';
+import { COMPARE_SET_REFUSED_EVENT } from './CompareSetToggle';
 import { useCompareSet, type CompareSetItem } from './compareSetStore';
 import { restartAnimation } from '../common/motion';
 
@@ -35,6 +36,13 @@ export function CompareSetButton({ onCompare, onOpenLibrary }: CompareSetButtonP
     if (prevN.current !== n) restartAnimation(buttonRef.current, 'motion-bump');
     prevN.current = n;
   }, [n]);
+  // An add refused because the set is full pulses it too: this is where the
+  // reader goes to make room (the toggle that refused says the same in words).
+  useEffect(() => {
+    const onRefused = () => restartAnimation(buttonRef.current, 'motion-bump');
+    document.addEventListener(COMPARE_SET_REFUSED_EVENT, onRefused);
+    return () => document.removeEventListener(COMPARE_SET_REFUSED_EVENT, onRefused);
+  }, []);
 
   return (
     <>
@@ -49,8 +57,12 @@ export function CompareSetButton({ onCompare, onOpenLibrary }: CompareSetButtonP
         className={n ? 'header-control header-control--on' : 'header-control'}
       >
         Compare set
-        {/* An empty set has no count worth reading; the drawer explains it. */}
-        {n > 0 && <span className="header-control-figure">· {n}</span>}
+        {/* An empty set has no count worth reading; the drawer explains it.
+            The count's slot is always there (two tabular digits), so the
+            first study added does not push the controls beside this one. */}
+        <span className="header-control-figure header-control-count" aria-hidden={n > 0 ? undefined : true}>
+          {n > 0 ? `· ${n}` : null}
+        </span>
       </button>
       {open && (
         <CompareSetDrawer

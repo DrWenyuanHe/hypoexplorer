@@ -14,6 +14,7 @@ import { VolcanoPlot } from '../gene-explorer/VolcanoPlot';
 import '../gene-explorer/volcanoToolbar.css';
 import { Spinner } from '../common/Spinner';
 import { LoadFailed } from '../common/LoadFailed';
+import { SwapLabel } from '../common/SwapLabel';
 import { resolveGeneCI } from '../compare/resolveGene';
 import { useSymbolRenames } from '../data/useSymbolRenames';
 import type { CompareColumn } from '../compare/compareColumns';
@@ -75,7 +76,8 @@ export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano, 
         {/* The volcano toolbar's own button vocabulary (gene-explorer/volcanoToolbar.css). */}
         <button type="button" className="gx-btn" onClick={() => onCollapsedChange(!collapsed)} aria-expanded={!collapsed}
           style={{ marginLeft: 'auto' }}>
-          {collapsed ? 'Show volcano' : 'Hide volcano'}
+          {/* Both labels in one cell: the button keeps its width as it flips. */}
+          <SwapLabel on={collapsed} onLabel="Show volcano" offLabel="Hide volcano" />
         </button>
       </div>
       {!collapsed && (
@@ -100,7 +102,7 @@ export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano, 
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', justifyContent: 'center', fontSize: 12, textAlign: 'center', padding: '0 24px' }}>
               {state.status === 'failed'
                 ? <LoadFailed what={column.label} detail={state.error} onRetry={state.retry ?? undefined} variant="block" />
-                : <span style={{ color: COLOR_WARNING_TEXT }}>{column.label} names a track this dataset does not have.</span>}
+                : <span style={{ color: COLOR_WARNING_TEXT }}>{column.label} names a track this study does not have.</span>}
             </div>
           )}
         </div>

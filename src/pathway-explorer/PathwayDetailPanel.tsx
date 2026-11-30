@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
 import { DbPill } from '../common/DbPill';
 import '../gene-explorer/volcanoToolbar.css';
 import { ExportButton } from '../common/ExportButton';
 import { useModalClose } from '../common/Modal';
+import { CONFIRM_DWELL_MS } from '../common/motion';
 import { LeadingEdgeHeatmap } from './LeadingEdgeHeatmap';
 import { RunningScorePlot } from './RunningScorePlot';
 import { LeadingEdgeGenesView } from './LeadingEdgeGenesView';
@@ -13,6 +14,7 @@ import { designCells } from '../data/contrasts';
 import type { ContrastSlice } from '../gene-explorer/ContrastMatrix';
 import type { PathwayRecordWithDb, PopData } from '../types';
 import { useSelectionIndicator } from '../common/selectionIndicator';
+import { useChartMode } from '../common/chartModeStore';
 
 interface PathwayDetailPanelProps {
   pathway: PathwayRecordWithDb;
@@ -38,14 +40,20 @@ interface PathwayDetailPanelProps {
    * behind this panel, so the button names that and confirms in place.
    */
   sendTarget?: 'gene-explorer' | 'selection';
+  /**
+   * The host's take-back offer for the add ("Added 12 genes · Undo", from its
+   * selection-undo wrapper), shown beside the add button: this panel is where
+   * the reader is looking, and often covers the selection itself.
+   */
+  sendNotice?: ReactNode;
 }
 
-/** How long "Added ✓" stays on the add button. */
-const ADDED_MS = 2000;
+/** How long "✓ Added" stays on the add button: the app's one confirmation dwell. */
+const ADDED_MS = CONFIRM_DWELL_MS;
 
 export function PathwayDetailPanel({
   pathway, onClose, showClose = true, onExport, exportBusy, exportDone, popData, contrastSlices, showGenes, setShowGenes, onSendGenes,
-  sendTarget = 'gene-explorer',
+  sendTarget = 'gene-explorer', sendNotice,
 }: PathwayDetailPanelProps) {
   const chartModeSeg = useSelectionIndicator<HTMLFieldSetElement>();
   const viewSeg = useSelectionIndicator<HTMLFieldSetElement>();
@@ -58,7 +66,8 @@ export function PathwayDetailPanel({
   useEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, [showGenes]);
   const leadingEdge = pathway.leadingEdge ?? [];
   const designGroups = useMemo(() => designCells(contrastSlices?.map((slice) => slice.contrast)), [contrastSlices]);
-  const [chartMode, setChartMode] = useState<'conditions' | 'contrast'>('conditions');
+  // One pick shared with the Gene Explorer's bar charts (chartModeStore); this panel opens on all conditions.
+  const [chartMode, setChartMode] = useChartMode('conditions');
   const hasConditions = designGroups.length > 2;
   const conditionsMode = hasConditions && chartMode === 'conditions';
   const displayGroups = conditionsMode ? designGroups : popData.groups;
@@ -103,8 +112,10 @@ export function PathwayDetailPanel({
             )}
             {showClose && (
               <button type="button" onClick={closePanel} aria-label="Close pathway detail" title="Close"
-                className="modal-close"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: 'var(--text-muted)', lineHeight: 1, padding: '0 4px' }}>×</button>
+                // .icon-x supplies the fill, hover wash, press and focus ring;
+                // an inline background would beat the wash.
+                className="modal-close icon-x"
+                style={{ fontSize: 20, padding: '0 4px' }}>×</button>
             )}
           </div>
         </div>
@@ -120,7 +131,7 @@ export function PathwayDetailPanel({
           </span>
           <span style={{ color: 'var(--text-muted)' }}>FDR {fmtFDR(pathway.padj)}</span>
           <span style={{ color: 'var(--text-muted)' }}><i>p</i> {fmtP(pathway.pval)}</span>
-          <span style={{ color: 'var(--text-muted)' }}>n={pathway.size}</span>
+          <span style={{ color: 'var(--text-muted)' }}>n = {pathway.size}</span>
         </div>
       </div>
 
@@ -155,6 +166,9 @@ export function PathwayDetailPanel({
             </button>
           ))}
         </fieldset>
+        {/* The offer sits before the button, at the row's free end, so its
+            arrival moves neither the button nor the view switch. */}
+        {onSendGenes && sendNotice && <span style={{ marginLeft: 'auto' }}>{sendNotice}</span>}
         {onSendGenes && (
           <button type="button" className="btn"
             onClick={sendGenes}
@@ -162,9 +176,9 @@ export function PathwayDetailPanel({
             title={leadingEdge.length === 0
               ? 'No leading-edge genes for this pathway'
               : sendTarget === 'selection'
-                ? `Add all ${leadingEdge.length} leading-edge genes to the selection`
+                ? `Add all ${leadingEdge.length} leading-edge genes to the selection (you can undo)`
                 : `Add all ${leadingEdge.length} leading-edge genes to the Gene Explorer`}
-            style={{ fontSize: 12, fontWeight: 600, padding: '4px 12px', whiteSpace: 'nowrap', flexShrink: 0, marginLeft: 'auto' }}>
+            style={{ fontSize: 12, fontWeight: 600, padding: '4px 12px', whiteSpace: 'nowrap', flexShrink: 0, marginLeft: sendNotice ? undefined : 'auto' }}>
             {sendTarget === 'selection' ? (
               // Both labels share one cell (.motion-swap), so the confirmation
               // cross-fades in and out without changing the button's width.

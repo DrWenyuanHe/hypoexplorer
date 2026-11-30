@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "216c7bc87d504687689880707223df9691b3d40b8d3b80c61524a6ad499e0ea9",
+  "fingerprint": "3132869a091dd962f50ed9851667c056b361c6236cc1779c648ce3c8972039d0",
   "outcome": "updated",
-  "explanation": "CONTEXT.md's Rename group entry names readStored as the one rule for which stored row answers (pickStoredMember is private to it), which callers read rows through it, how a partner stored twice answers, and storedPartnerKeys; the dataset-change runbook in workflows.md says both query paths decide by readStored, the rule resolveGeneCI also uses.",
+  "explanation": "Merges main's third UX and motion pass into the rename lookup branch. From this branch: CONTEXT.md's Rename group entry names readStored as the one rule for which stored row answers (pickStoredMember is private to it), which callers read rows through it, how a partner stored twice answers, and storedPartnerKeys; the dataset-change runbook in workflows.md says both query paths decide by readStored, the rule resolveGeneCI also uses. From main: DESIGN.md section 7 matches the motion tokens again and records the new rules (every × answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. No package, lockfile, CI or configuration change.",
   "references": [
     "CONTEXT.md",
     "docs/agent-context/workflows.md"

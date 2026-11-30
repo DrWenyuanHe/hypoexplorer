@@ -124,14 +124,14 @@ describe('LeadingEdgeGenesView — row order', () => {
     const table = renderGenes();
     // POMC .001 < TBX3 .05 < IP6K1 .127 < GHOST (null)
     expect(firstCells(table)).toEqual(['POMC', 'TBX3', 'IP6K1', 'GHOST']);
-    expect(headerCell(table, 'P-value').textContent).toBe('P-value ↑');
+    expect(headerCell(table, 'p').textContent).toBe('p ↑');
   });
 
   it('flips to descending on a click and STILL sorts the null last', () => {
     const table = renderGenes();
-    clickHeader(table, 'P-value');
+    clickHeader(table, 'p');
     expect(firstCells(table)).toEqual(['IP6K1', 'TBX3', 'POMC', 'GHOST']);
-    expect(headerCell(table, 'P-value').textContent).toBe('P-value ↓');
+    expect(headerCell(table, 'p').textContent).toBe('p ↓');
   });
 
   it('sorts the gene column with localeCompare in both directions', () => {
@@ -144,7 +144,7 @@ describe('LeadingEdgeGenesView — row order', () => {
 
   it('resets to ascending when a different column is picked', () => {
     const table = renderGenes();
-    clickHeader(table, 'P-value'); // descending
+    clickHeader(table, 'p'); // descending
     clickHeader(table, 'log₂FC'); // new key → ascending
     // TBX3 -0.8 < IP6K1 0.315 < POMC 1.2 < GHOST (null)
     expect(firstCells(table)).toEqual(['TBX3', 'IP6K1', 'POMC', 'GHOST']);

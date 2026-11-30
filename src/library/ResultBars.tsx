@@ -125,7 +125,7 @@ export function ResultSummaryRows({ discoveries }: { discoveries: DiscoverySumma
     }}>
       <span style={{ fontSize: 12, color: 'var(--text-muted)', minWidth: 74 }}>{label}</span>
       <span style={{ fontFamily: FONT_MONO, fontVariantNumeric: 'tabular-nums', fontSize: 12, color: n === 0 ? COLOR_WARNING_TEXT : 'var(--text-mono)' }}>
-        {n == null ? '\u2014' : n === 0 ? 'none' : fmt(n)}
+        {n == null ? '\u2013' : n === 0 ? 'none' : fmt(n)}
       </span>
       {n != null && n > 0 && (
         <span style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--text-muted)' }}>
@@ -282,6 +282,40 @@ const BAR_ROW: React.CSSProperties = {
   alignItems: 'center', gap: 8, borderRadius: 3, cursor: 'help',
 };
 
+const BAR_LABEL: React.CSSProperties = { fontFamily: FONT_MONO, fontSize: 9.5, color: 'var(--text-muted)' };
+const BAR_TRACK: React.CSSProperties = {
+  position: 'relative', height: 13, borderRadius: 2, overflow: 'hidden',
+  background: 'var(--bg-app)', border: '1px solid var(--border)',
+};
+const BAR_COUNT: React.CSSProperties = {
+  fontFamily: FONT_MONO, fontVariantNumeric: 'tabular-nums', fontSize: 11,
+  fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap',
+};
+
+/**
+ * The two bars' place, held while the counts are still loading.
+ *
+ * Built from the bars' own rows (the same grid, labels, track and count
+ * line), so it is exactly as tall as what replaces it and the card does not
+ * grow when the counts land. The tracks are empty and the counts are blank:
+ * not a zero, which would be a finding, and not a dash, which says the count
+ * is unavailable. Neither is known yet.
+ */
+export function ResultBarsPending() {
+  return (
+    <span aria-hidden="true" style={{ display: 'grid', gap: 6, marginTop: 'auto', paddingTop: 5 }}>
+      {['genes', 'pathways'].map((label) => (
+        <span key={label} style={{ ...BAR_ROW, cursor: 'default' }}>
+          <span style={BAR_LABEL}>{label}</span>
+          <span style={BAR_TRACK} />
+          {/* A non-breaking space keeps the count's line height. */}
+          <span style={BAR_COUNT}>{' '}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /**
  * One bar.
  *
@@ -330,11 +364,8 @@ function ResultBar({ spec, scaleMax, expanded, anchorRef, onPointerEnter, onOpen
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!unmeasured) onToggle(); }
       }}
     >
-      <span style={{ fontFamily: FONT_MONO, fontSize: 9.5, color: 'var(--text-muted)' }}>{spec.label}</span>
-      <span style={{
-        position: 'relative', height: 13, borderRadius: 2, overflow: 'hidden',
-        background: 'var(--bg-app)', border: '1px solid var(--border)',
-      }}>
+      <span style={BAR_LABEL}>{spec.label}</span>
+      <span style={BAR_TRACK}>
         {!none && !unmeasured && DECADES.filter((d) => d <= Math.max(scaleMax, 10)).map((d) => (
           <span key={d} aria-hidden="true" style={{
             position: 'absolute', top: 0, bottom: 0, width: 1,
@@ -352,7 +383,7 @@ function ResultBar({ spec, scaleMax, expanded, anchorRef, onPointerEnter, onOpen
         {!none && !unmeasured && (
           // Length is the total on the log axis; the split inside it is the
           // up/down ratio. Two encodings, stated in the popover's legend.
-          <span style={{
+          <span className="library-num" style={{
             position: 'absolute', top: 0, bottom: 0, left: 0, minWidth: 2,
             width: `${frac * 100}%`, background: DOWN_COLOR,
           }}>
@@ -360,12 +391,8 @@ function ResultBar({ spec, scaleMax, expanded, anchorRef, onPointerEnter, onOpen
           </span>
         )}
       </span>
-      <span style={{
-        fontFamily: FONT_MONO, fontVariantNumeric: 'tabular-nums', fontSize: 11,
-        fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap',
-        color: unmeasured ? 'var(--text-muted)' : 'var(--text-mono)',
-      }}>
-        {unmeasured ? '—' : fmt(n)}
+      <span className="library-num" style={{ ...BAR_COUNT, color: unmeasured ? 'var(--text-muted)' : 'var(--text-mono)' }}>
+        {unmeasured ? '–' : fmt(n)}
       </span>
     </span>
   );
@@ -460,21 +487,21 @@ function ResultPanel({ anchor, kind, closing, dataset, discoveries, trackNoun, o
       style={{
         position: 'fixed', zIndex: 9000, ...(SUPPORTS_ANCHOR ? {} : { top: pos.top, left: pos.left }), width: PANEL_W,
         background: 'var(--bg-panel)', border: '1px solid var(--border-dark)', borderRadius: 6,
-        boxShadow: '0 8px 32px rgba(0,0,0,0.16)', padding: pinned ? '11px 30px 10px 12px' : '11px 12px 10px',
+        // The same padding pinned or not: the × has a slot of its own in the
+        // heading row (HEAD), so pinning never squeezes the plot.
+        boxShadow: '0 8px 32px rgba(0,0,0,0.16)', padding: '11px 12px 10px',
         fontFamily: FONT_SANS, textAlign: 'left', color: 'var(--text-primary)',
       }}
     >
       {pinned && (
         <button
           type="button"
+          // The shared × (motion.css .icon-x): hover wash, press, focus ring.
+          className="icon-x motion-fade"
           aria-label="Close"
           title="Close"
           onClick={() => { onClose(true); anchor.focus(); }}
-          style={{
-            position: 'absolute', top: 4, right: 4, width: 22, height: 22, padding: 0,
-            border: 'none', borderRadius: 3, background: 'transparent', cursor: 'pointer',
-            color: 'var(--text-muted)', fontSize: 14, lineHeight: 1,
-          }}
+          style={{ position: 'absolute', top: 5, right: 5, width: 22, height: 22, padding: 0, fontSize: 14 }}
         >×</button>
       )}
       {kind === 'genes'
@@ -487,7 +514,8 @@ function ResultPanel({ anchor, kind, closing, dataset, discoveries, trackNoun, o
 
 const HEAD: React.CSSProperties = {
   display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
-  gap: 8, marginBottom: 7,
+  // The right 20px is the pinned panel's × slot, kept whether or not it is pinned.
+  gap: 8, marginBottom: 7, paddingRight: 20,
 };
 const STAT: React.CSSProperties = {
   fontFamily: FONT_MONO, fontVariantNumeric: 'tabular-nums', fontSize: 10.5, color: 'var(--text-mono)',
@@ -698,7 +726,7 @@ function Volcano({ dataset }: { dataset: Dataset }) {
           marginTop: 5, display: 'flex', justifyContent: 'space-between', gap: 8,
           fontFamily: FONT_MONO, fontSize: 9, color: 'var(--text-muted)',
         }}>
-          <span>−{drawn.xlim} logFC</span><span>0</span><span>+{drawn.xlim}</span>
+          <span>−{drawn.xlim} log₂FC</span><span>0</span><span>+{drawn.xlim}</span>
         </figcaption>
       )}
     </figure>

@@ -21,7 +21,8 @@
   border: 1px solid var(--border-dark); border-radius: var(--r-md);
   cursor: pointer; white-space: nowrap;
   transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
-              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
+              border-color var(--dur-fast) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard),
+              scale var(--dur-fast) var(--ease-standard);
 }
 .gx-btn:hover:not(:disabled) { background: var(--row-hover); color: var(--text-primary); }
 .gx-btn:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
@@ -64,8 +65,11 @@
 .gx-picker > div:first-child { flex: 1 1 auto; }
 /* Wraps on its 300px basis and grows to 440px, so a 1024px laptop keeps one row. */
 .gx-toolbar > .gx-picker { flex: 1 1 300px; max-width: 440px; margin-right: 6px; }
-/* The passing genes' menu closes the row at the far end. */
-.gx-toolbar > .gx-pop:last-child { margin-left: auto; }
+/* The passing genes' menu closes the row at the far end. It and the thresholds
+   are one unit that takes the rest of the row and wraps whole, so a narrow
+   toolbar puts both on the second line rather than the menu alone. */
+.gx-toolbar-end { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.gx-toolbar-end > .gx-pop:last-child { margin-left: auto; }
 /* The search field a step shorter, so the row is one control tall. */
 .gx-picker input[aria-label="Search gene"] { height: 26px; }
 .gx-label {
@@ -80,6 +84,13 @@
   transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 .gx-input:focus-visible { border-color: var(--color-selected); box-shadow: 0 0 0 3px rgba(242, 142, 43, 0.15); }
+/* The gene search field (GeneSearchBox): the same border and orange focus. */
+.gene-search-input {
+  color: var(--text-primary); background: var(--bg-panel);
+  border: 1px solid var(--border-dark); border-radius: 4px; outline: none;
+  transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+.gene-search-input:focus-visible { border-color: var(--color-selected); box-shadow: 0 0 0 3px rgba(242, 142, 43, 0.15); }
 /* A cutoff being typed that names no cutoff yet: said by the border, and
    undone by Escape or by leaving the field. */
 .gx-input[aria-invalid="true"] { border-color: var(--danger-border, #C0392B); }
@@ -90,10 +101,31 @@
 }
 .volcano-pass-chip:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .volcano-pass-chip:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
-@media (prefers-reduced-motion: reduce) { .volcano-pass-chip:active { scale: none; } }
 .gx-range { margin: 0; width: 96px; }
 .gx-range:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .gx-num { font-family: var(--font-mono); }
+/* A segment's phone-only short form ("p" for "p-value"); see the phone block. */
+.gx-seg .gx-phone-only { display: none; }
+/* The thresholds summary keeps one width through the commonest change (the
+   other statistic at its default cutoff: "p < 0.01 · …" and "FDR < 0.32 · …"),
+   so switching statistic does not resize the control. */
+.gx-threshold-summary { display: inline-block; min-width: 25ch; text-align: left; }
+/* The plot's frame never lets its canvas or axes spill sideways: they are
+   sized to it, and until they are (the frame of a resize) the excess is cut
+   instead of widening the page. */
+.volcano-canvas { overflow: clip; }
+
+/* Quality control's section rail (src/qc/QCTab.tsx): quiet text buttons under
+   one sliding underline (.motion-indicator on the rail). */
+.qc-section-link {
+  padding: 6px 12px; border: 0; background: transparent; cursor: pointer; white-space: nowrap;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: var(--text-muted);
+  border-radius: var(--r-sm); touch-action: manipulation;
+  transition: color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
+}
+.qc-section-link:hover { color: var(--text-primary); background: var(--row-hover); }
+.qc-section-link[aria-current="location"] { color: var(--text-primary); font-weight: 600; }
+.qc-section-link:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
 
 /* A toolbar menu or popover (src/common/ToolbarPopover.tsx). */
 .gx-pop { position: relative; flex-shrink: 0; }
@@ -174,6 +206,9 @@
 .gx-legend > span { white-space: nowrap; }
 .gx-legend > span + span:not(.gx-legend-hint)::before { content: "·"; margin-right: 6px; color: var(--text-muted); }
 .gx-legend-hint { margin-left: auto; color: var(--text-muted); }
+/* The selection strip's count ("12 genes selected") holds its width up to
+   three digits, so the view buttons beside it stay put as genes come and go. */
+.gx-selection-count { display: inline-block; min-width: 17ch; }
 
 @media (max-width: 600px) {
   /* Two lines on a phone: the gene lists (search, Gene list ▾, N pass ▾),
@@ -182,8 +217,15 @@
   .gx-toolbar > .gx-picker { flex: 1 1 150px; max-width: none; margin-right: 0; }
   .gx-toolbar:has(> .gx-picker) > * { order: 2; }
   .gx-toolbar:has(> .gx-picker) > .gx-picker { order: 0; }
-  .gx-toolbar:has(> .gx-picker) > .gx-pop:last-child { order: 1; }
+  /* The end unit dissolves here, so its two menus take their own places:
+     the passing genes beside the search, the thresholds on the settings line. */
+  .gx-toolbar:has(> .gx-picker) > .gx-toolbar-end { display: contents; }
+  .gx-toolbar:has(> .gx-picker) > .gx-toolbar-end > .gx-pop { order: 2; }
+  .gx-toolbar:has(> .gx-picker) > .gx-toolbar-end > .gx-pop:last-child { order: 1; margin-left: 0; }
   .gx-toolbar:has(> .gx-picker)::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
-  .gx-phone-hide { display: none; }
+  .gx-seg .gx-phone-hide { display: none; }
+  .gx-seg .gx-phone-only { display: inline-flex; }
   .gx-range { width: 120px; }
+  /* The summary takes the width its figures need: the row is tight here. */
+  .gx-threshold-summary { min-width: 0; }
 }

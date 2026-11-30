@@ -48,20 +48,33 @@ describe('CompareTab — loading and failure rows', () => {
   it('summarises loading populations as a count, not a list of ids', async () => {
     hold = true;
     renderCompare(['whole', 'other_population']);
-    expect(await screen.findByText('Loading 2 of 2 populations…')).toBeTruthy();
+    const line = await screen.findByText('Loading 2 of 2 tracks…');
     expect(screen.queryByText(/Loading whole/)).toBeNull();
+    // The line has a place of its own beside Download, kept whether or not it
+    // is showing, so the strip does not change width when the load ends.
+    const slot = line.closest('span[style*="min-width"]') as HTMLElement;
+    expect(slot.style.minWidth).toBe('196px');
 
     await act(async () => { for (const r of release) r(); });
     await waitFor(() => expect(screen.queryByText(/Loading \d+ of/)).toBeNull());
+    expect(slot.isConnected).toBe(true);
+    expect(slot.style.minWidth).toBe('196px');
+    expect(slot.textContent).toBe('');
   });
 
   it('folds more than three failures into one alert with Retry all', async () => {
     renderCompare(['whole', 'missing_a', 'missing_b', 'missing_c', 'missing_d']);
     const alert = await screen.findByRole('alert');
     expect(screen.getAllByRole('alert')).toHaveLength(1);
-    expect(alert.textContent).toMatch(/Could not load 4 of 5 populations/);
+    expect(alert.textContent).toMatch(/Could not load 4 of 5 tracks/);
     expect(within(alert).getByRole('button', { name: 'Try all again' })).toBeTruthy();
-    // The disclosure names each one, each with its own Try again.
+    // The disclosure names each one, each with its own Try again. Its summary
+    // says what it lists, and turns the shared chevron rather than the
+    // browser's own marker.
+    const summary = within(alert).getByText('Show the 4 that failed');
+    expect(summary.tagName).toBe('SUMMARY');
+    expect(summary.className).toContain('disclosure-summary');
+    expect(summary.querySelector('.motion-chevron')).toBeTruthy();
     expect(within(alert).getByRole('button', { name: 'Try loading missing_c again' })).toBeTruthy();
   });
 });
@@ -75,13 +88,13 @@ describe('CompareTab — download menu', () => {
   it('offers data and figure downloads, disabled until every population has loaded', async () => {
     hold = true;
     renderCompare(['whole', 'other_population']);
-    await screen.findByText('Loading 2 of 2 populations…');
+    await screen.findByText('Loading 2 of 2 tracks…');
 
     const menu = openDownloadMenu();
     const excel = within(menu).getByRole('menuitem', { name: /Data workbook \(Excel\)/ });
     const items = DOWNLOAD_ITEMS.map((name) => within(menu).getByRole('menuitem', { name }));
     for (const item of items) expect(item).toBeDisabled();
-    expect(within(menu).getByRole('note').textContent).toMatch(/once every selected population has loaded \(0 of 2 loaded\)/);
+    expect(within(menu).getByRole('note').textContent).toMatch(/once every selected track has loaded \(0 of 2 loaded\)/);
     // Each choice says what the file holds.
     expect(excel.textContent).toMatch(/One row per gene × population/);
     expect(excel.textContent).toMatch(/Values sheet/);
@@ -130,7 +143,7 @@ describe('CompareTab — download menu', () => {
     fireEvent.click(screen.getByRole('button', { name: /Compare summary/ }));
     const table = screen.getByRole('table');
     const headers = within(table).getAllByRole('columnheader').map((th) => th.textContent);
-    expect(headers).toEqual(['Gene', 'Population', 'logFC', 'P', 'FDR', 'Stars']);
+    expect(headers).toEqual(['Gene', 'Track', 'log₂FC', 'p', 'FDR', 'Stars']);
     // A header row, then one row per population — not four cells per population across.
     const rows = within(table).getAllByRole('row');
     expect(rows).toHaveLength(3);

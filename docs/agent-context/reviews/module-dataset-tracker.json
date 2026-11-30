@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-dataset-tracker",
-  "fingerprint": "ab037d1856dbe4814a219dabeb7681e2473766e14445440501c0e54ad0266fb2",
+  "fingerprint": "0b59fe97a28c0fdac5f363c6c18da48141755f6b9a9e8cc2a44bea2e3bf5492b",
   "outcome": "updated",
-  "explanation": "Tracker: row hover is instant, filter chips enter with motion-chip, the Table and Board toggle is a sliding segmented control, sort arrows match SortableTh, failed loads use LoadFailed and the loading line is delayed.",
+  "explanation": "The open dossier is reported to the router (setTrackerSelected), the body pane is marked data-view-scroller so Back restores it, the table header sticks, under 900px the page scrolls as one document, the Table/Board choice persists in localStorage, and load wording follows LoadFailed. Review data and its save path are unchanged.",
   "references": [
     "src/dataset-tracker/DatasetTrackerView.tsx",
-    "src/dataset-tracker/TrackerFilters.tsx",
-    "src/dataset-tracker/TrackerTable.tsx"
+    "src/dataset-tracker/tracker.css",
+    "src/dataset-tracker/useTrackerData.ts"
   ]
 }

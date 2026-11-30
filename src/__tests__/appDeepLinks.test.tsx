@@ -44,7 +44,7 @@ describe('App — dataset deep links', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Active dataset: Mouse whole hypothalamus/i })).toBeTruthy();
     });
-    expect(screen.queryByText(/Failed to load/i)).toBeNull();
+    expect(screen.queryByText(/Could not load/i)).toBeNull();
   });
 
   it('degrades a track the dataset does not have to its default track', async () => {
@@ -53,7 +53,7 @@ describe('App — dataset deep links', () => {
     // Explorer opens on the macaque default track (e9), not on the bogus one.
     await waitFor(() => expect(container.textContent).toContain('e9'));
     expect(container.textContent).not.toContain('not_a_real_track');
-    expect(screen.queryByText(/Failed to load/i)).toBeNull();
+    expect(screen.queryByText(/Could not load/i)).toBeNull();
   });
 
   it('ignores an unknown dataset and stays on the hub', async () => {

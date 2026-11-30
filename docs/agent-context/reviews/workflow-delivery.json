@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "23bec93ec8f70d15624f07c431e935be452aa03702d8e21b8fd5ff9b38b81f45",
+  "fingerprint": "e5e23148b58bfb019c6b1865a0171e362e377582dd9e4626ab09b6e5162f047e",
   "outcome": "no-impact",
-  "explanation": "No delivery change: the build, deploy and verify scripts are untouched; the affected sources are UI files and the documentation of the second UX and motion pass.",
+  "explanation": "No build, deploy, worker, edge rule or release-stamp code changed. The entry chunk gains PageShell and ExportFailure (about 4 KB gzipped of script and 1.7 KB of CSS), which the delivery runbook does not describe; its commands and checks are unchanged.",
   "references": [
-    "docs/agent-context/delivery.md"
+    "docs/agent-context/delivery.md",
+    "vite.config.ts"
   ]
 }

@@ -80,7 +80,7 @@ export function StudyVolcano({ card, onOpen, wanted, onWant, onUnwant }: StudyVo
 
   // Each arm with its n, baseline first: which side is "up" is the most common
   // misreading of a volcano, so the heading states it before the axis does.
-  const arm = (label: string, n: number | null) => (n == null ? label : `${label} (n=${n})`);
+  const arm = (label: string, n: number | null) => (n == null ? label : `${label} (n = ${n})`);
   const arms = card.baselineGroup && card.caseGroup
     ? `${arm(card.baselineGroup.label, card.nBaseline)} → ${arm(card.caseGroup.label, card.nCase)}`
     : null;
@@ -221,8 +221,8 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
   const foundPt = lookup?.kind === 'found' ? byGene.get(lookup.gene) : undefined;
   const livePasses = foundPt && passesPt(foundPt) ? (foundPt.logfc > 0 ? 'up' : 'down') : null;
 
-  const stat = volcano.metric === 'pval' ? 'P' : 'FDR';
-  const cutoff = `${stat} < ${fmtCutoff(10 ** -volcano.sigThresh)}${volcano.logFCThresh > 0 ? `, |log2FC| > ${volcano.logFCThresh}` : ''}`;
+  const stat = volcano.metric === 'pval' ? 'p' : 'FDR';
+  const cutoff = `${stat} < ${fmtCutoff(10 ** -volcano.sigThresh)}${volcano.logFCThresh > 0 ? `, |log₂FC| > ${volcano.logFCThresh}` : ''}`;
   const list = (title: string, arrow: string, color: string, all: VolcanoPoint[]) => (
     <div className="study-top-genes-group">
       <div className="study-top-genes-head">
@@ -235,7 +235,7 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
         const on = selected.includes(p.gene);
         return (
           <button key={p.gene} type="button" aria-pressed={on} onClick={() => onToggle(p.gene)}
-            className="study-top-gene" title={`${p.gene}: log2FC ${p.logfc.toFixed(2)}, ${stat} ${volcano.metric === 'pval' ? fmtP(p.pval) : fmtFDR(p.fdr)}`}>
+            className="study-top-gene" title={`${p.gene}: log₂FC ${p.logfc.toFixed(2)}, ${stat} ${volcano.metric === 'pval' ? fmtP(p.pval) : fmtFDR(p.fdr)}`}>
             <span className="study-top-gene-name">{p.gene}</span>
             <span style={{ color, fontFamily: FONT_MONO }}>{p.logfc > 0 ? '+' : ''}{p.logfc.toFixed(2)}</span>
             <span style={{ fontFamily: FONT_MONO, color: 'var(--text-muted)' }}>
@@ -264,7 +264,7 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
 
       <div className="study-top-genes-foot">
         <SaveGeneListMenu rows={rows} filenameParts={[fileStem, 'passing_genes']} label="Download"
-          title={rows.length === 0 ? `No genes pass ${cutoff}` : `Download the ${rows.length.toLocaleString()} genes passing ${cutoff}, with direction, log2FC, P and FDR`}
+          title={rows.length === 0 ? `No genes pass ${cutoff}` : `Download the ${rows.length.toLocaleString()} genes passing ${cutoff}, with direction, log₂FC, p-value and FDR`}
           style={{ fontSize: 11.5, padding: '3px 8px' }} />
         <span>{rows.length.toLocaleString()} passing</span>
       </div>
@@ -283,7 +283,7 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
                 <span style={{ fontFamily: FONT_MONO, color: lookup.logFC > 0 ? UP_COLOR : DOWN_COLOR }}>
                   {lookup.logFC > 0 ? '+' : ''}{lookup.logFC.toFixed(2)}
                 </span>
-                <span style={{ fontFamily: FONT_MONO, color: 'var(--text-muted)' }}>P {fmtP(lookup.pval)} · FDR {fmtFDR(lookup.fdr)}</span>
+                <span style={{ fontFamily: FONT_MONO, color: 'var(--text-muted)' }}>p {fmtP(lookup.pval)} · FDR {fmtFDR(lookup.fdr)}</span>
               </span>
               <span style={{ color: 'var(--text-muted)' }}>
                 {livePasses
@@ -296,7 +296,7 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
       )}
 
       <div className="study-top-genes-cols" aria-hidden="true">
-        <span>Gene</span><span>log2FC</span><span>{stat}</span>
+        <span>Gene</span><span>log₂FC</span><span>{stat}</span>
       </div>
       {list(`Up in ${caseLabel}`, '↑', UP_COLOR, upAll)}
       {list(`Down in ${caseLabel}`, '↓', DOWN_COLOR, downAll)}

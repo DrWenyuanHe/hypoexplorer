@@ -29,7 +29,7 @@ type ResultGroup = ExpressionGeneResult['groups'][number];
 export function sourceCollection(source: ExpressionSource): string {
   if (source.collection === 'neuroseq') return 'NeuroSeq';
   if (source.collection === 'external') return source.provider?.name ?? 'External reference';
-  return source.sourceUrl.match(/[?&]acc=(GSE\d+)/i)?.[1] ?? 'Study library';
+  return source.sourceUrl.match(/[?&]acc=(GSE\d+)/i)?.[1] ?? 'Dataset library';
 }
 
 export function isSummary(source: ExpressionSource | undefined): boolean {
@@ -213,6 +213,62 @@ export function panelGroups(sources: readonly ExpressionSource[]): Array<[string
     groups.set(key, [...(groups.get(key) ?? []), source]);
   }
   return [...groups.entries()];
+}
+
+/** A selected source (or the NeuroSeq populations together) that holds none of the surveyed genes. */
+export interface UnmeasuredSource {
+  key: string;
+  label: string;
+  /** The source whose record explains it; null for the NeuroSeq populations taken together. */
+  source: ExpressionSource | null;
+  /** How many selected source records this line stands for. */
+  count: number;
+  reason: string;
+}
+
+export interface SurveyCoverage {
+  /** Panel groups with at least one available result: each gets a result panel. */
+  measured: Array<[string, ExpressionSource[]]>;
+  /** The rest, one line each, with the reason the source gives. */
+  unmeasured: UnmeasuredSource[];
+  /** Source records behind `unmeasured`. */
+  unmeasuredCount: number;
+}
+
+/**
+ * Which panel groups hold something for the surveyed genes. A source with no
+ * available result is not given a panel of its own; it is listed once, with
+ * its reason, so the reader sees what was asked and why nothing came back.
+ */
+export function surveyCoverage(
+  sources: readonly ExpressionSource[],
+  results: readonly ExpressionGeneResult[],
+  genes: readonly string[],
+): SurveyCoverage {
+  const measured: Array<[string, ExpressionSource[]]> = [];
+  const unmeasured: UnmeasuredSource[] = [];
+  for (const [key, group] of panelGroups(sources)) {
+    const ids = new Set(group.map((source) => source.id));
+    if (results.some((result) => ids.has(result.sourceId) && result.status === 'available')) {
+      measured.push([key, group]);
+      continue;
+    }
+    const byGene = genes.map((gene) => {
+      const found = results.find((result) => ids.has(result.sourceId) && result.query === gene);
+      return [gene, missingLabel(found, group[0])] as const;
+    });
+    const reasons = new Set(byGene.map(([, reason]) => reason));
+    unmeasured.push({
+      key,
+      label: group.length > 1 || group[0].collection === 'neuroseq'
+        ? `NeuroSeq · ${group.length} ${group.length === 1 ? 'population' : 'populations'}`
+        : group[0].label,
+      source: group.length === 1 ? group[0] : null,
+      count: group.length,
+      reason: reasons.size <= 1 ? (byGene[0]?.[1] ?? missingLabel(undefined)) : byGene.map(([gene, reason]) => `${gene}: ${reason}`).join('; '),
+    });
+  }
+  return { measured, unmeasured, unmeasuredCount: unmeasured.reduce((sum, item) => sum + item.count, 0) };
 }
 
 // ── Result panel ─────────────────────────────────────────────────────────────

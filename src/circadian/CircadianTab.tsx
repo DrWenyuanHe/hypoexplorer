@@ -32,6 +32,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { EmptyState } from '../common/EmptyState';
+import { LoadFailed } from '../common/LoadFailed';
 import { ProgressBar } from '../common/ProgressBar';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
 import type { Dataset, TimeSeriesBundle } from '../types';
@@ -69,11 +70,8 @@ const visuallyHidden = {
   clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap',
 } as const;
 
-const textButton = {
-  fontFamily: FONT_SANS, fontSize: 12, padding: '3px 10px', cursor: 'pointer',
-  border: '1px solid var(--border-dark)', borderRadius: 4,
-  background: 'var(--bg-panel)', color: 'var(--text-primary)',
-} as const;
+/** The size of a `.btn` set inside a message; the class gives it its border, hover and focus ring. */
+const textButton = { fontFamily: FONT_SANS, fontSize: 12, padding: '3px 10px' } as const;
 
 // The results table re-renders only when its own inputs change: not when a
 // background arm starts, advances or finishes.
@@ -328,21 +326,17 @@ export function CircadianTab({ dataset, trackId, initialGene }: CircadianTabProp
     return <EmptyState title="No time course for this track" hint={loadError.message} />;
   }
   if (loadError) {
+    // The one failed-load sentence and its retry; the loader's own text stays out of the page.
     return (
-      <EmptyState
-        title="Could not load the time course"
-        hint={loadError.message}
-        action={(
-          <button type="button" className="btn" style={textButton} onClick={() => setLoadAttempt((n) => n + 1)}>
-            Try again
-          </button>
-        )}
-      />
+      <div style={{ padding: 'var(--sp-4)', fontFamily: FONT_SANS }}>
+        <LoadFailed variant="block" what="the time course" onRetry={() => setLoadAttempt((n) => n + 1)} />
+      </div>
     );
   }
   if (!bundle || !exportCtx) {
+    // Held back a beat (.motion-delayed), so a cached time course never flashes the bar.
     return (
-      <div style={{ padding: 'var(--sp-4)' }}>
+      <div className="motion-delayed" style={{ padding: 'var(--sp-4)' }}>
         <ProgressBar label="Loading time-series data" />
         <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6, fontFamily: FONT_SANS }}>
           Loading the time course…
@@ -419,7 +413,7 @@ export function CircadianTab({ dataset, trackId, initialGene }: CircadianTabProp
               title={`${RHYTHM_METHOD_LABELS.jtk} cannot test ${armLabel}`}
               hint={jtkDesign?.reason ?? 'JTK_CYCLE is unavailable for this sampling design.'}
               action={(
-                <button type="button" style={textButton} onClick={() => setMethod('cosinor')}>
+                <button type="button" className="btn" style={textButton} onClick={() => setMethod('cosinor')}>
                   Switch to {RHYTHM_METHOD_LABELS.cosinor}
                 </button>
               )}
@@ -428,17 +422,20 @@ export function CircadianTab({ dataset, trackId, initialGene }: CircadianTabProp
             <>
               <div style={{ position: 'relative' }}>
                 {running && (
-                  <div style={{
+                  // Like the dim beneath it, the tag waits a beat: a rescan that is quick shows neither.
+                  <div className="motion-delayed" style={{
                     position: 'absolute', top: 4, right: 8, fontSize: 11, color: 'var(--text-muted)',
                     fontFamily: FONT_SANS, zIndex: 1,
                   }}>
                     Rescanning…
                   </div>
                 )}
+                {/* The last figure stays while its arm is rescanned, dimmed only if the wait outlasts the first beat (.stale-dim). */}
                 <div
                   data-testid="circadian-figure"
                   aria-busy={running || undefined}
-                  style={{ opacity: running ? 0.5 : 1, transition: 'opacity var(--dur-fast) var(--ease-standard)' }}
+                  className="stale-dim"
+                  data-stale={running || undefined}
                 >
                   <RhythmTrace bundle={bundle} gene={shown} fits={traceFits} doublePlot={doublePlot} />
                 </div>
@@ -586,12 +583,16 @@ function ScanSummary({
 
   return (
     <div style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'right', minWidth: 0, maxWidth: '100%' }}>
-      {executing && executingLabel && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, marginBottom: 4 }}>
-          <span style={{ fontSize: 11 }}>Scanning {executingLabel}</span>
-          <ScanProgress store={progress} label={executingLabel} />
-        </div>
-      )}
+      {/* The progress row keeps its place whether or not a scan is running, so the
+          counts beneath it never move when one starts or ends. */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, marginBottom: 4, minHeight: 16 }}>
+        {executing && executingLabel && (
+          <>
+            <span style={{ fontSize: 11 }}>Scanning {executingLabel}</span>
+            <ScanProgress store={progress} label={executingLabel} />
+          </>
+        )}
+      </div>
       <div aria-live="polite" aria-atomic="true" aria-describedby={describedBy} data-testid="circadian-counts">
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'baseline', columnGap: 8 }}>
           {counts.map((c, i) => (
@@ -604,7 +605,8 @@ function ScanSummary({
                 }} />
               )}
               <span style={{
-                fontFamily: FONT_MONO, fontSize: c.arm === activeArm ? 15 : 13,
+                // One size for every arm; the shown arm is told apart by weight, so a change of arm moves nothing.
+                fontFamily: FONT_MONO, fontSize: 14,
                 fontWeight: c.arm === activeArm ? 600 : 400, color: 'var(--text-primary)',
               }}>
                 {c.running

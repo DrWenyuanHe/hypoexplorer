@@ -19,6 +19,12 @@ interface DatasetTrackerViewProps {
   onHome: () => void;
   onOpenInExplorer: (id: string) => void;
   initialSelectedAcc?: string | null;
+  /**
+   * Which candidate's dossier is open, reported back as it changes, so the
+   * address names it: a copied link opens the same dossier, and Back closes
+   * it. The same arrangement as the library's open record.
+   */
+  onSelectedAccChange?: (acc: string | null) => void;
 }
 
 // ── Remembered for the tab ───────────────────────────────────────────────────
@@ -62,16 +68,50 @@ function writeTrackerState(state: SavedTrackerState): void {
   }
 }
 
+// The layout alone outlives the tab (Table or Board is how a reader likes to
+// read the list); the filters stay per tab.
+const TRACKER_LAYOUT_KEY = 'hx-tracker-layout';
+
+function readLayout(): string | null {
+  try {
+    const raw = window.localStorage.getItem(TRACKER_LAYOUT_KEY);
+    return raw === 'table' || raw === 'board' ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLayout(view: string): void {
+  try {
+    window.localStorage.setItem(TRACKER_LAYOUT_KEY, view);
+  } catch {
+    // Storage blocked: the layout is remembered for the tab only.
+  }
+}
+
 // Full-screen, cross-dataset Dataset Tracker view (a sibling of the explorer and
 // the gene report). Read-only on the published site; review state is editable only
 // under the dev server (canEdit).
-export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAcc = null }: DatasetTrackerViewProps) {
+export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAcc = null, onSelectedAccChange }: DatasetTrackerViewProps) {
   const { catalog, reviews, loading, error, save, canEdit, setStatus, setNote, retry } = useTrackerData();
   const [saved] = useState(readTrackerState);
   const [f, setF] = useState<TrackerFilterState>(saved.f ?? DEFAULT_TRACKER_FILTERS);
   const [sort, setSort] = useState<TrackerSort>(saved.sort ?? { key: 'feas', dir: 1 });
-  const [view, setView] = useState<string>(saved.view ?? 'table');
-  const [selectedAcc, setSelectedAcc] = useState<string | null>(initialSelectedAcc);
+  const [view, setViewState] = useState<string>(() => saved.view ?? readLayout() ?? 'table');
+  // The reader's own pick is remembered beyond the tab.
+  const setView = useCallback<typeof setViewState>((next) => {
+    setViewState((was) => {
+      const value = typeof next === 'function' ? next(was) : next;
+      writeLayout(value);
+      return value;
+    });
+  }, []);
+  const [selectedAcc, setSelectedAccState] = useState<string | null>(initialSelectedAcc);
+  // Every open and close goes through here, so the address cannot miss one.
+  const setSelectedAcc = useCallback((acc: string | null) => {
+    setSelectedAccState(acc);
+    onSelectedAccChange?.(acc);
+  }, [onSelectedAccChange]);
   const [explorerRefOpen, setExplorerRefOpen] = useState(false);
   useEffect(() => { writeTrackerState({ f, sort, view }); }, [f, sort, view]);
 
@@ -84,7 +124,7 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
     const before = f;
     clearedTo.current = NEUTRAL_TRACKER_FILTERS;
     setF(NEUTRAL_TRACKER_FILTERS);
-    offerUndo('Filters cleared', () => setF(before));
+    offerUndo('Cleared filters', () => setF(before));
   }, [f, offerUndo]);
   useEffect(() => {
     if (undoActive && clearedTo.current && f !== clearedTo.current) {
@@ -93,8 +133,10 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
     }
   }, [f, undoActive, dismissUndo]);
 
+  // The address changing (Back, Forward, a pasted link) opens or closes the
+  // dossier. Not reported back: it came from there.
   useEffect(() => {
-    setSelectedAcc(initialSelectedAcc);
+    setSelectedAccState(initialSelectedAcc);
   }, [initialSelectedAcc]);
 
   const rows = catalog?.rows || [];
@@ -148,15 +190,17 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
         </div>
       </header>
 
-      <div className="tk-body">
+      {/* The pane the list scrolls in on a desktop: named to the app's scroll
+          memory, so Back returns to the row the reader left (common/viewScroll.ts). */}
+      <div className="tk-body" data-view-scroller="">
         <div className="tk-wrap">
           {error ? (
             <div className="loading">
-              <LoadFailed what="the dataset catalog" detail={error} onRetry={retry} variant="block" />
+              <LoadFailed what="the candidate list" detail={error} onRetry={retry} variant="block" />
             </div>
           ) : loading ? (
             // Held back a beat, so a cached catalog never flashes the line.
-            <div className="loading"><span className="motion-delayed">Loading dataset catalog…</span></div>
+            <div className="loading"><span className="motion-delayed">Loading candidates…</span></div>
           ) : (
             <>
               <TrackerSummary
@@ -193,7 +237,7 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
                         <div className="erkeys">
                           {(d.accessions?.length ? d.accessions : [d.doi].filter(Boolean)).join(
                             ' · ',
-                          ) || '—'}
+                          ) || '–'}
                         </div>
                         <AuthorValidationBadge record={requireAuthorValidation(d.id)} compact />
                         <button

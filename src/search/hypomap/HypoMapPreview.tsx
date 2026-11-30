@@ -33,7 +33,8 @@ function Summary({ row }: { row: Metrics }) {
       </div>
       <div>
         <strong>{value(row.detection, '%')}</strong> detected
-        <details className="hm-formula"><summary>Detection formula</summary>
+        <details className="hm-formula">
+          <summary className="disclosure-summary"><span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Detection formula</summary>
           <div className="hm-equation" role="math" aria-label="Detected cells divided by eligible cells, times 100 percent">
             <span className="hm-fraction"><span>Cells with ≥1 stored count</span><span>Eligible cells</span></span>
             <span>× 100%</span>
@@ -43,7 +44,8 @@ function Summary({ row }: { row: Metrics }) {
       <div>
         <strong>{value(row.mean)}</strong> mean when detected
         <small>{EXPRESSION_UNIT}</small>
-        <details className="hm-formula"><summary>Expression formula</summary>
+        <details className="hm-formula">
+          <summary className="disclosure-summary"><span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Expression formula</summary>
           <div className="hm-equation" role="math" aria-label="Natural logarithm of one plus 10,000 times gene count divided by total stored counts per cell">
             <span>ln</span><span className="hm-math-paren">(</span><span>1 + 10,000 ×</span>
             <span className="hm-fraction"><span>Gene count</span><span>Cell total</span></span>
