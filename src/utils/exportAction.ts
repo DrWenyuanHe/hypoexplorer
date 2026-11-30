@@ -16,6 +16,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { exportFailureCount } from './exportFailures';
 
+/** What an export body may return: true or false when it knows whether a file was written. */
+type ExportOutcome = void | boolean;
+
 interface ExportAction {
   /** True while an export is in flight, and for `settleMs` after it lands. */
   busy: boolean;
@@ -30,7 +33,7 @@ interface ExportAction {
    * an export is already running is ignored, so the state cannot be started
    * twice by a button that renders no disabled state.
    */
-  run: (start: () => void | Promise<void>) => void;
+  run: (start: () => ExportOutcome | Promise<ExportOutcome>) => void;
 }
 
 /**
@@ -60,7 +63,7 @@ export function useExportAction(settleMs = 1000): ExportAction {
     };
   }, []);
 
-  const run = useCallback((start: () => void | Promise<void>) => {
+  const run = useCallback((start: () => ExportOutcome | Promise<ExportOutcome>) => {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
@@ -70,7 +73,7 @@ export function useExportAction(settleMs = 1000): ExportAction {
     const failuresBefore = exportFailureCount();
     const settle = (ok: boolean) => {
       if (!mounted.current) return;
-      if (ok && exportFailureCount() === failuresBefore) setDone(true);
+      if (ok) setDone(true);
       timer.current = setTimeout(() => {
         timer.current = null;
         busyRef.current = false;
@@ -83,7 +86,13 @@ export function useExportAction(settleMs = 1000): ExportAction {
     // outcomes settle — a stuck busy button is worse than a silent failure, and
     // reporting failures is lazyExport's job.
     try {
-      Promise.resolve(start()).then(() => settle(true), () => settle(false));
+      // An export that returns the wrapper's result (withXLSX and friends
+      // resolve true or false) says for itself whether it wrote a file; one
+      // that returns nothing falls back to the failure count.
+      Promise.resolve(start()).then(
+        (result) => settle(result === true || (result !== false && exportFailureCount() === failuresBefore)),
+        () => settle(false),
+      );
     } catch (err) {
       settle(false);
       throw err;

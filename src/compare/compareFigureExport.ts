@@ -70,7 +70,7 @@ async function snapshot(html2canvas: Html2Canvas, el: HTMLElement, scale: number
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Save one element (a chart tile, a gene's row of tiles) as a PNG. */
-export function saveElementPng(el: HTMLElement, filename: string): Promise<void> {
+export function saveElementPng(el: HTMLElement, filename: string): Promise<boolean> {
   return withHtml2Canvas(async (html2canvas) => {
     const { width, height } = el.getBoundingClientRect();
     const canvas = await snapshot(html2canvas, el, Math.max(0.5, fitScale(width, height)));
@@ -89,7 +89,7 @@ export interface ChartBlock {
  * canvas at readable resolution, otherwise one PNG per gene (the description
  * in the export menu says so).
  */
-export function saveChartBlocksPng(blocks: readonly ChartBlock[], combinedFilename: string): Promise<void> {
+export function saveChartBlocksPng(blocks: readonly ChartBlock[], combinedFilename: string): Promise<boolean> {
   return withHtml2Canvas(async (html2canvas) => {
     if (!blocks.length) return;
     const rects = blocks.map((b) => b.el.getBoundingClientRect());

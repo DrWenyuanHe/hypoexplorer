@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "7ac97144d7dc9d438e0cf30892bb05b668d5e0ea1995f3168278c72f2ae20a21",
+  "fingerprint": "2f7b19aa5414f54a729f464d07abf88ae231e718d60f5f162e41002f6256d1d0",
   "outcome": "updated",
-  "explanation": "useExportAction returns done for the settle after a file landed, which ExportButton turns into a Downloaded label without changing width; filenames and delivery are unchanged. exportFailures.ts counts failures that the export wrappers report and resolve, so useExportAction sets done only when no failure was reported during its export.",
+  "explanation": "useExportAction returns done for the settle after a file landed, which ExportButton turns into a Downloaded label without changing width; filenames and delivery are unchanged. exportFailures.ts counts failures that the export wrappers report and resolve, so useExportAction sets done only when no failure was reported during its export. withXLSX, withHtml2Canvas and withExportEvidence resolve true when the file was written and false when the failure was reported; writeWorkbook and saveGeneList pass that through, and useExportAction prefers that result to the shared failure count, so a concurrent failure elsewhere does not hide a real download.",
   "references": [
     "src/utils/exportAction.ts",
-    "src/utils/exportFailures.ts"
+    "src/utils/exportFailures.ts",
+    "src/utils/lazyExport.ts",
+    "src/utils/workbook.ts"
   ]
 }

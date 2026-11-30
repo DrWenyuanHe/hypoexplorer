@@ -95,12 +95,14 @@ function ExportControls({
             setError('');
             try {
               await exportData();
+              return true;
             } catch (cause: unknown) {
               setError(
                 cause instanceof Error
                   ? cause.message
                   : 'The file could not be created. Try again.',
               );
+              return false;
             }
           })
         }

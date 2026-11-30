@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-circadian",
-  "fingerprint": "24fabcd499c8c6ea665605fe23c33dfc7b42c716770a84f3a1f1d35a6ff9de44",
+  "fingerprint": "76566aeb7b716edabe9099e42e72b124a655a0b17eeacb6d2827a7c898c68e90",
   "outcome": "updated",
-  "explanation": "Circadian settings persist per dataset in circadianSettings.ts; a failed time-series load says Could not load with a real Try again (loadAttempt); single-arm choices are named, not offered; no row count while the scan runs. The tab itself is withdrawn from hosted builds by VITE_CIRCADIAN_TAB in explorerTabs.ts, so this code is reachable only where the flag is on.",
+  "explanation": "Only kept compiling with the export changes: exportWorkbook resolves true or false like the other export wrappers; the Circadian tab stays behind its build flag and nothing else changed.",
   "references": [
-    "src/circadian/circadianSettings.ts",
-    "src/circadian/CircadianTab.tsx",
-    "src/explorer/explorerTabs.ts"
+    "src/circadian/circadianExport.ts"
   ]
 }

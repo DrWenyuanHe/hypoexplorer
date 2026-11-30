@@ -89,6 +89,16 @@ describe('useExportAction done', () => {
     expect(result.current.done).toBe(false);
   });
 
+  it('trusts an export that says it wrote its file, whatever another export did meanwhile', async () => {
+    // A concurrent export's failure moves the shared count; a wrapper's own
+    // true (withXLSX resolves true or false) wins over it.
+    vi.useFakeTimers();
+    const { noteExportFailure } = await import('../utils/exportFailures');
+    const { result } = renderHook(() => useExportAction(500));
+    await act(async () => { result.current.run(async () => { noteExportFailure(); return true; }); });
+    expect(result.current.done).toBe(true);
+  });
+
   it('stays false when the export failed', async () => {
     vi.useFakeTimers();
     const { result } = renderHook(() => useExportAction(500));

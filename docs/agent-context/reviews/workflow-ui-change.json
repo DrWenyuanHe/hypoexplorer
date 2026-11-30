@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "43765136251033010794691eac81e75fd56c03a50d814719ecd9003711b9c12b",
+  "fingerprint": "6345038f556a1abc2693a3562aebf2daee14d983bb1a846d20385dc5727f0c5a",
   "outcome": "updated",
-  "explanation": "The ui-change route now names LoadFailed, ExportButton done, Share copying in place, btnStyle as size only, genes surviving track switches, viewScroll, .motion-indicator with useSelectionIndicator, .bold-stable, .motion-swap and useModalClose. An emptied compare set stays on screen under the library URL while it offers Undo.",
+  "explanation": "The ui-change route now names LoadFailed, ExportButton done, Share copying in place, btnStyle as size only, genes surviving track switches, viewScroll, .motion-indicator with useSelectionIndicator, .bold-stable, .motion-swap and useModalClose. An emptied compare set stays on screen under the library URL while it offers Undo. Export bodies return the wrapper's boolean so the Downloaded label reflects their own outcome.",
   "references": [
     "docs/agent-context/workflows.md"
   ]

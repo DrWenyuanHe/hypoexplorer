@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-expression-survey",
-  "fingerprint": "8433b6e3aa649a7d055e0e2e64879afd305b7bdab2485ea9a739b3487f837040",
+  "fingerprint": "c32a33135bf25f0e3479988140bb31836dfe51ba3d85dc81752c36bf3580c68c",
   "outcome": "updated",
-  "explanation": "Expression survey: section tabs and both segmented controls use the sliding indicator; Visium pooled panels say Pooled value and export Cohort values; loading lines are delayed with reserved height; failures use LoadFailed; the download button names its format; Survey this source closes through useModalClose.",
+  "explanation": "Expression survey: section tabs and both segmented controls use the sliding indicator; Visium pooled panels say Pooled value and export Cohort values; loading lines are delayed with reserved height; failures use LoadFailed; the download button names its format; Survey this source closes through useModalClose. The survey export returns false when it caught an error, so its button does not say Downloaded.",
   "references": [
     "src/expression-survey/ExpressionSurveyView.tsx",
     "src/expression-survey/GeneSurvey.tsx",

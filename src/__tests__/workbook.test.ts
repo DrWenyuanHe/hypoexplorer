@@ -60,7 +60,7 @@ describe('writeWorkbook', () => {
     writeFile.mockImplementationOnce(() => { throw new Error('disk full'); });
     const alert = vi.spyOn(window, 'alert').mockImplementation(() => {});
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-    await expect(writeWorkbook('boom.xlsx', [{ name: 'S', rows: [] }])).resolves.toBeUndefined();
+    await expect(writeWorkbook('boom.xlsx', [{ name: 'S', rows: [] }])).resolves.toBe(false);
     expect(consoleError).toHaveBeenCalled();
     alert.mockRestore();
     consoleError.mockRestore();

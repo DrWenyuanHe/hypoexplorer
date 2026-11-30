@@ -64,22 +64,26 @@ function reportExportFailure(err: unknown): void {
  */
 export async function withXLSX(
   run: (XLSX: typeof import('xlsx')) => void | Promise<void>,
-): Promise<void> {
+): Promise<boolean> {
   try {
     await run(await loadXLSX());
+    return true;
   } catch (err) {
     reportExportFailure(err);
+    return false;
   }
 }
 
 /** The html2canvas analog of withXLSX. */
 export async function withHtml2Canvas(
   run: (html2canvas: Awaited<ReturnType<typeof loadHtml2Canvas>>) => void | Promise<void>,
-): Promise<void> {
+): Promise<boolean> {
   try {
     await run(await loadHtml2Canvas());
+    return true;
   } catch (err) {
     reportExportFailure(err);
+    return false;
   }
 }
 
@@ -138,15 +142,16 @@ export function exportEvidence(datasetId: string, contrastId: string): QualityAs
  * the body is built from render state). Only a session's first export waits
  * for the download.
  */
-export function withExportEvidence(run: () => void | Promise<void>): Promise<void> {
-  const contained = (body: () => void | Promise<void>): Promise<void> => {
+export function withExportEvidence(run: () => void | boolean | Promise<void | boolean>): Promise<boolean> {
+  const failed = (err: unknown): false => { reportExportFailure(err); return false; };
+  // A body that itself runs a wrapper (withXLSX) passes its false through.
+  const contained = (body: () => void | boolean | Promise<void | boolean>): Promise<boolean> => {
     try {
-      return Promise.resolve(body()).catch(reportExportFailure);
+      return Promise.resolve(body()).then((result) => result !== false, failed);
     } catch (err) {
-      reportExportFailure(err);
-      return Promise.resolve();
+      return Promise.resolve(failed(err));
     }
   };
   if (evidenceLookup) return contained(run);
-  return loadExportEvidence().then(() => contained(run), reportExportFailure);
+  return loadExportEvidence().then(() => contained(run), failed);
 }

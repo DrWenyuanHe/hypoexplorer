@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-gene-explorer",
-  "fingerprint": "558de287d63f38d6b1818ea9883ae955448d78645869c37c964b93a0daf35f1f",
+  "fingerprint": "11d9f6b655cc3185b50644cca93ea429ad7278291c116b8ccf4a6b8b2af21099",
   "outcome": "updated",
-  "explanation": "Gene Explorer: chartEntrance.ts is removed and bar charts draw without a grow-from-zero entrance; the selection strip is one reserved row (two on phones) so the volcano never moves; Plot/Table and P/FDR are sliding segmented controls; pass chips reserve their check; the tooltip is clamped; VolcanoTable keeps its query across tracks and resets scroll on paging; GeneSearchBox highlights by aria-selected and bumps a reselected chip.",
+  "explanation": "Gene Explorer: chartEntrance.ts is removed and bar charts draw without a grow-from-zero entrance; the selection strip is one reserved row (two on phones) so the volcano never moves; Plot/Table and P/FDR are sliding segmented controls; pass chips reserve their check; the tooltip is clamped; VolcanoTable keeps its query across tracks and resets scroll on paging; GeneSearchBox highlights by aria-selected and bumps a reselected chip. exportGenesExcel resolves the workbook's true or false.",
   "references": [
     "src/gene-explorer/GeneExplorerTab.tsx",
     "src/gene-explorer/GeneSearchBox.tsx",
