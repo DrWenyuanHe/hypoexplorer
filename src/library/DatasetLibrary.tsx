@@ -439,7 +439,19 @@ export function DatasetLibrary({
   // The CSV of the list is instant; the button still confirms it in place, and
   // the export action ignores a second click while the first is settling.
   const { run: runExport, busy: exportBusy, done: exportDone } = useExportAction();
-  const exportView = useCallback(() => runExport(() => exportLibraryCsv(visible)), [runExport, visible]);
+  // The file is the list the CONTROLS describe at the press, not the one on
+  // screen. The list is drawn a beat behind them (see the header), and a press
+  // inside that beat would otherwise write the previous filter's studies, or
+  // the previous order, under the new selection. These are the two functions
+  // the list itself is made by, over the same corpus, so once the list has
+  // caught up it and the file are the same rows. Nothing is written for a list
+  // the button would not offer either: an empty one, or one that needs counts
+  // that have not arrived.
+  const exportView = useCallback(() => {
+    const rows = sortCards(filterCards(all, filters), sort);
+    if (rows.length === 0 || (pending && needsMeasuredCounts(filters, sort))) return;
+    runExport(() => exportLibraryCsv(rows));
+  }, [runExport, all, filters, sort, pending]);
 
   // A new layout or order is a new list: start it from the top rather than at
   // an offset that pointed into the old one. Not on mount, which restores.

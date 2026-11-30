@@ -1,9 +1,10 @@
 // What a failed export says, and where.
 //
 // The export wrappers (utils/lazyExport.ts) contain a failure and report it to
-// utils/exportFailures.ts. The control whose export was running shows the
-// notice under itself (useExportFailureNotice); a failure nobody claimed is
-// shown at the foot of the window (ExportFailureFallback, mounted once in App).
+// utils/exportFailures.ts, with the export it happened in. The control that
+// started that export shows the notice under itself (useExportFailureNotice);
+// a failure with no such control on the page is shown at the foot of the
+// window (ExportFailureFallback, mounted once in App).
 // Either way it is a quiet notice the reader can leave alone: the button is
 // already back at rest, ready for another try. It replaces a blocking
 // window.alert, which stopped everything for a problem a second press fixes.
@@ -11,7 +12,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { claimExportFailure, setExportFailureFallback } from '../utils/exportFailures';
+import { claimStartedExportRuns, setExportFailureFallback } from '../utils/exportFailures';
 import { usePresence } from './motion';
 import { portalHost } from './portalHost';
 
@@ -81,16 +82,18 @@ function ExportFailedNotice({ anchor, host, closing, onDismiss }: {
 }
 
 /**
- * For a control that shows an export's busy state: while `busy`, it claims the
- * next export failure and returns the notice to render (anywhere; it portals
- * and positions itself under `anchor`). Starting again withdraws the notice.
+ * For a control that shows an export's busy state: as it turns `busy` it claims
+ * the export that just started, and returns the notice to render if that one
+ * fails (anywhere; it portals and positions itself under `anchor`). It hears
+ * about no other export, so a control still showing "Downloaded" stays clear
+ * of a failure elsewhere. Starting again withdraws the notice.
  */
 export function useExportFailureNotice(busy: boolean, anchor: RefObject<Element | null>): ReactNode {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!busy) return undefined;
     setFailed(false);
-    return claimExportFailure(() => setFailed(true));
+    return claimStartedExportRuns(() => setFailed(true));
   }, [busy]);
   const dismiss = useCallback(() => setFailed(false), []);
   const { mounted, closing } = usePresence(failed);

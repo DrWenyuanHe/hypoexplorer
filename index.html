@@ -437,10 +437,14 @@
     .hub-search-go { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #2F5D8A; color: #ffffff; cursor: pointer; }
     .hub-search-go:hover { background: #264d73; }
     /* The same box in a report's header (variant "report"): a header's height,
-       the same pill, suggestions, focus shadow and buttons. On a phone it is
-       the hub's box as it stands: full-size touch targets, and 16px type so
-       the page does not zoom on focus. */
-    @media (min-width: 601px) {
+       the same pill, suggestions, focus shadow and buttons. On a phone, and on
+       any touch screen (a tablet, a touch laptop), it is the hub's box as it
+       stands: full-size touch targets, and 16px type so the page does not zoom
+       on focus. The query is the exact inverse of the touch-target one in
+       responsive.css ((max-width: 600px), (pointer: coarse)): the 44px minimum
+       heights set there would otherwise stretch these 30px buttons out of the
+       38px bar. */
+    @media (min-width: 601px) and (pointer: fine), (min-width: 601px) and (pointer: none) {
       .usearch--report { height: 40px; }
       .usearch--report .hub-search-box { border-radius: 20px; }
       .usearch--report .hub-search-bar { height: 38px; gap: 10px; padding: 0 4px 0 14px; }

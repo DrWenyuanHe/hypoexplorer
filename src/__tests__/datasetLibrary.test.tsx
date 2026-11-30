@@ -1,11 +1,36 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { DatasetLibrary } from '../library/DatasetLibrary';
 import { loadDatasetCatalog } from '../data/datasetCatalog';
 import { listDatasets } from '../data/datasets';
 import type { DatasetCategory } from '../data/datasetCategories';
 import { _resetBundleCache, _setBundleTransport } from '../data/bundleSource';
 import { seedQueryManifest } from './fixtures';
+import { csvDownloadTable } from './csvDownload';
+
+// The library draws its list from a deferred copy of its controls. Under
+// Testing Library every event is flushed whole, so the list has always caught
+// up by the next line; `deferral.held` keeps each deferred value at the one it
+// last settled on, which is what a slow device shows between a control
+// changing and the rows following. Left off, the hook is React's own.
+const deferral = vi.hoisted(() => ({ held: false }));
+vi.mock('react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react')>();
+  const useDeferredValue: typeof actual.useDeferredValue = (...args) => {
+    const real = actual.useDeferredValue(...args);
+    const shown = actual.useRef(real);
+    if (!deferral.held) shown.current = real;
+    return shown.current;
+  };
+  return { ...actual, useDeferredValue };
+});
+
+// The file a download hands to the browser, as libraryExport.test.ts reads it.
+const downloadFile = vi.hoisted(() => vi.fn());
+vi.mock('../utils/exportAction', async (importOriginal) => ({
+  ...(await importOriginal() as Record<string, unknown>),
+  downloadFile,
+}));
 
 /**
  * Make every bundle request fail, deterministically.
@@ -31,6 +56,8 @@ afterEach(() => {
   _resetBundleCache();
   // The library remembers its filters for the tab; each test starts fresh.
   try { window.sessionStorage.clear(); } catch { /* no storage */ }
+  deferral.held = false;
+  downloadFile.mockClear();
 });
 
 const countText = (visible: number, total: number) => `${visible} of ${total} studies`;
@@ -755,6 +782,82 @@ describe('DatasetLibrary — what a study record remembers', () => {
     expect(within(record).getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
     // Nothing was asked for in this tab, so nothing downloads.
     expect(within(record).getByRole('button', { name: 'Show volcano plot' })).toBeTruthy();
+    unseed();
+  });
+});
+
+describe('DatasetLibrary — the CSV while the list is catching up', () => {
+  // Regression. The CSV was written from the list on screen, which is drawn a
+  // beat behind the controls, and the button stayed live during that beat: a
+  // press right after a filter or sort changed downloaded the PREVIOUS studies
+  // or order under the new selection.
+  const results = () => document.querySelector('.library-results') as HTMLElement;
+  /** Study ids in the order the list draws them. */
+  const listedIds = () => [...results().querySelectorAll('[data-study-id]')].map((el) => el.getAttribute('data-study-id') ?? '');
+  /** Study ids in the order the last downloaded file lists them. */
+  const exportedIds = () => {
+    const [, href] = downloadFile.mock.calls.at(-1) as [string, string];
+    return csvDownloadTable(href).slice(1).map((row) => row[0]);
+  };
+  const search = (q: string) => fireEvent.change(
+    filterBar().getByRole('searchbox', { name: 'Search studies' }), { target: { value: q } },
+  );
+  const download = () => document.querySelector('.library-export') as HTMLButtonElement;
+  // A new element each time, so that rendering it again draws the library again.
+  const library = () => <DatasetLibrary onHome={vi.fn()} onOpenInExplorer={vi.fn()} onCompareSet={vi.fn()} initialCategories={ATLAS_AND_DIET} />;
+
+  it('writes the studies and the order the controls show, never the list they replaced', async () => {
+    const unseed = seedQueryManifest();
+    const view = render(library());
+    await countsSettled();
+    const before = listedIds();
+    expect(before.length).toBeGreaterThan(2);
+
+    // A slow device: the search and the sort have changed, the rows have not.
+    deferral.held = true;
+    search('mouse');
+    fireEvent.click(filterBar().getByRole('button', { name: 'Sorted by Category' }));
+    fireEvent.click(filterBar().getByRole('radio', { name: 'N (most first)' }));
+    expect(results()).toHaveAttribute('data-stale');
+    expect(listedIds()).toEqual(before);
+
+    // Awaited, so that the button's own "Downloaded" lands inside the act.
+    await act(async () => { fireEvent.click(download()); });
+    expect(downloadFile).toHaveBeenCalledTimes(1);
+    const file = exportedIds();
+    // Not the list still on screen: fewer studies, in another order.
+    expect(file).not.toEqual(before);
+    expect(file.length).toBeGreaterThan(1);
+    expect(file.length).toBeLessThan(before.length);
+    expect(file).not.toEqual(before.filter((id) => file.includes(id)));
+
+    // The rows catch up, and they are the file: same studies, same order.
+    deferral.held = false;
+    view.rerender(library());
+    expect(results()).not.toHaveAttribute('data-stale');
+    expect(listedIds()).toEqual(file);
+    unseed();
+  });
+
+  it('writes no file for a view the controls have emptied while the old rows are still drawn', async () => {
+    const unseed = seedQueryManifest();
+    const view = render(library());
+    await countsSettled();
+    const before = listedIds();
+
+    deferral.held = true;
+    search('no study carries these words');
+    expect(listedIds()).toEqual(before);
+    // The button still counts the old rows, so it is live; the press is not.
+    expect(download()).toBeEnabled();
+    fireEvent.click(download());
+    expect(downloadFile).not.toHaveBeenCalled();
+
+    deferral.held = false;
+    view.rerender(library());
+    expect(listedIds()).toEqual([]);
+    expect(download()).toBeDisabled();
+    expect(download()).toHaveAttribute('title', 'No studies in this view to download');
     unseed();
   });
 });

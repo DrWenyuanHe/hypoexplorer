@@ -226,11 +226,22 @@ export function useSurveyLoad({ enabled, sources, genes }: {
   const request = useCallback((current: Run, source: ExpressionSource, genes: string[]) => {
     current.inflight.add(source.id);
     const selected = () => latest.current.sources.some((candidate) => candidate.id === source.id);
-    void queue(() => loadSource(source, genes), () => current.cancelled || !selected()).then((entry) => {
+    // Skipped work gives the source up in the same step as the decision. Were
+    // it given up only when the empty answer is read, a selection taking the
+    // source back in between would find it still asked for and never ask again.
+    const skipped = () => {
+      if (!current.cancelled && selected()) return false;
       current.inflight.delete(source.id);
+      return true;
+    };
+    void queue(() => loadSource(source, genes), skipped).then((entry) => {
+      if (entry) current.inflight.delete(source.id);
       if (current.cancelled) return;
       settled(source.id);
-      if (!entry) return;
+      // A failure for a source that has left the selection is not kept: the
+      // eviction at deselection ran before it existed, and keeping it would
+      // stop the source being asked again when it returns.
+      if (!entry || (entry.error && !selected())) return;
       current.settled.add(source.id);
       if (entry.error) current.failed.add(source.id);
       else current.failed.delete(source.id);

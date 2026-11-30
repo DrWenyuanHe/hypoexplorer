@@ -9,8 +9,15 @@
 //
 // A landed link is opened as written, once: `landed` stays true until the
 // Compare it opened reports back. After that the held link is Compare's own
-// account of itself, and one that names nothing may be seeded from what the
-// explorer shows (compareView.ts, openCompareView).
+// account of itself, and it too is opened as written, even when it names
+// nothing: the reader who cleared Compare's genes and left finds them still
+// cleared.
+//
+// So `link` also says whether Compare has been opened on the active dataset:
+// it is undefined until Compare first reports there (or a link lands), and
+// only then is Compare seeded from what the explorer shows (compareView.ts,
+// openCompareView). The hold lives in the explorer, above Compare, so that
+// outlasts Compare unmounting; another dataset reads none and starts over.
 
 import { useCallback, useState } from 'react';
 import type { CompareViewState } from '../utils/analysisState';
@@ -24,7 +31,11 @@ interface Held {
 }
 
 export interface CompareViewHold {
-  /** The link held for the active dataset, or undefined when none is (another dataset's is not resumed). */
+  /**
+   * The link held for the active dataset, or undefined when none is (another
+   * dataset's is not resumed). Undefined means Compare has not been opened
+   * here; `{}` is a held view that names nothing, and is not the same thing.
+   */
   link: CompareViewState | undefined;
   /** CompareTab's key: changes only when a link lands. */
   epoch: number;

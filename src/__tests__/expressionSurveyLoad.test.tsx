@@ -123,6 +123,110 @@ describe('useSurveyLoad', () => {
     expect(load.current.errors).toEqual({});
   });
 
+  it('asks again for a source whose request failed after it left the selection', async () => {
+    const bGates = [deferred<ExpressionGeneResult[]>(), deferred<ExpressionGeneResult[]>()];
+    let bCalls = 0;
+    vi.mocked(loadExpressionGenes).mockImplementation((selected, genes) => selected.id === 'b'
+      ? bGates[bCalls++].promise
+      : Promise.resolve(genes.map((gene) => result(selected.id, gene))));
+    const [a, b] = sources;
+    const { result: load, rerender } = renderHook(
+      ({ selection }) => useSurveyLoad({ enabled: true, sources: selection, genes: ['Agrp'] }),
+      { initialProps: { selection: [a, b] } },
+    );
+    // b leaves while its request is still out, and the request then fails.
+    rerender({ selection: [a] });
+    await act(async () => { bGates[0].reject(new Error('b is down')); });
+    expect(load.current).toMatchObject({ loading: false, errors: {} });
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
+    // Back in the selection, b is requested afresh: the late failure was not kept.
+    rerender({ selection: [a, b] });
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(3);
+    expect(load.current).toMatchObject({ loading: true, errors: {} });
+    await act(async () => { bGates[1].resolve([result('b', 'Agrp')]); });
+    expect(load.current).toMatchObject({ loading: false, errors: {}, failures: {} });
+    expect(load.current.results.map((r) => r.sourceId)).toEqual(['a', 'b']);
+    expect([...load.current.settled]).toEqual(['a', 'b']);
+  });
+
+  it('does not keep the failure of a retry whose source left the selection meanwhile', async () => {
+    const bGates = [deferred<ExpressionGeneResult[]>(), deferred<ExpressionGeneResult[]>(), deferred<ExpressionGeneResult[]>()];
+    let bCalls = 0;
+    vi.mocked(loadExpressionGenes).mockImplementation((selected, genes) => selected.id === 'b'
+      ? bGates[bCalls++].promise
+      : Promise.resolve(genes.map((gene) => result(selected.id, gene))));
+    const [a, b] = sources;
+    const { result: load, rerender } = renderHook(
+      ({ selection }) => useSurveyLoad({ enabled: true, sources: selection, genes: ['Agrp'] }),
+      { initialProps: { selection: [a, b] } },
+    );
+    await act(async () => { bGates[0].reject(new Error('b is down')); });
+    expect(load.current.errors).toEqual({ b: 'b is down' });
+    act(() => load.current.retry('b'));
+    rerender({ selection: [a] });
+    await act(async () => { bGates[1].reject(new Error('b is still down')); });
+    expect(load.current.retrying.has('b')).toBe(false);
+    rerender({ selection: [a, b] });
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(4);
+    await act(async () => { bGates[2].resolve([result('b', 'Agrp')]); });
+    expect(load.current).toMatchObject({ loading: false, errors: {} });
+    expect(load.current.results.map((r) => r.sourceId)).toEqual(['a', 'b']);
+  });
+
+  it('keeps one request for a source that leaves and returns while it is loading', async () => {
+    const gates = new Map(sources.map((s) => [s.id, deferred<ExpressionGeneResult[]>()]));
+    vi.mocked(loadExpressionGenes).mockImplementation((selected) => gates.get(selected.id)!.promise);
+    const [a, b] = sources;
+    const { result: load, rerender } = renderHook(
+      ({ selection }) => useSurveyLoad({ enabled: true, sources: selection, genes: ['Agrp'] }),
+      { initialProps: { selection: [a, b] } },
+    );
+    await act(async () => { gates.get('a')!.resolve([result('a', 'Agrp')]); });
+    rerender({ selection: [a] });
+    expect(load.current.loading).toBe(false);
+    rerender({ selection: [a, b] });
+    // The first request is still out, so it is the one that answers.
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
+    expect(load.current.loading).toBe(true);
+    expect([...load.current.settled]).toEqual(['a']);
+    await act(async () => { gates.get('b')!.reject(new Error('b is down')); });
+    expect(load.current).toMatchObject({ loading: false, errors: { b: 'b is down' } });
+    expect([...load.current.settled]).toEqual(['a', 'b']);
+  });
+
+  it('asks again for a queued source that returns just as its turn is skipped', async () => {
+    const many = Array.from({ length: 5 }, (_, index) => source(`s${index}`));
+    const environment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    // The skip and the reading of its answer are one microtask apart. The
+    // selection takes s4 back after each possible number of ticks, so one of
+    // these runs lands in that gap whatever the promise chain's length.
+    for (let ticks = 0; ticks < 12; ticks++) {
+      const gates = new Map(many.map((s) => [s.id, deferred<ExpressionGeneResult[]>()]));
+      vi.mocked(loadExpressionGenes).mockClear();
+      vi.mocked(loadExpressionGenes).mockImplementation((selected) => gates.get(selected.id)!.promise);
+      const { result: load, rerender, unmount } = renderHook(
+        ({ selection }) => useSurveyLoad({ enabled: true, sources: selection, genes: ['Agrp'] }),
+        { initialProps: { selection: many } },
+      );
+      // Four requests are out; s4 waits for a turn and leaves the selection.
+      rerender({ selection: many.slice(0, 4) });
+      expect(loadExpressionGenes).toHaveBeenCalledTimes(4);
+      environment.IS_REACT_ACT_ENVIRONMENT = false;
+      try {
+        gates.get('s0')!.resolve([result('s0', 'Agrp')]);
+        for (let tick = 0; tick < ticks; tick++) await Promise.resolve();
+      } finally {
+        environment.IS_REACT_ACT_ENVIRONMENT = true;
+      }
+      rerender({ selection: many });
+      await act(async () => { for (const s of many) gates.get(s.id)!.resolve([result(s.id, 'Agrp')]); });
+      await waitFor(() => expect(load.current.loading, `after ${ticks} ticks`).toBe(false), { timeout: 1000 });
+      expect(load.current.results.map((r) => r.sourceId)).toEqual(many.map((s) => s.id));
+      expect(vi.mocked(loadExpressionGenes).mock.calls.filter(([selected]) => selected.id === 's4')).toHaveLength(1);
+      unmount();
+    }
+  });
+
   it('starts afresh when the genes change', async () => {
     vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => result(selected.id, gene)));
     const { result: load, rerender } = renderHook(

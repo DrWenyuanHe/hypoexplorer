@@ -54,9 +54,10 @@ interface CompareTabProps {
   initialView?: CompareViewState;
   /**
    * What the explorer was showing when Compare was entered: the population on
-   * screen and the genes selected there. An untouched Compare opens on them
-   * (compareView.ts); a view that names anything is opened as written. Read
-   * once, on mount, and left out for a link that has just landed from a URL.
+   * screen and the genes selected there. A Compare with no `initialView` (not
+   * opened on this dataset before) opens on them (compareView.ts); a held
+   * view is opened as written, even an empty one. Read once, on mount, and
+   * left out for a link that has just landed from a URL.
    */
   seed?: CompareSeed;
   /** Told what Compare shows after every change, defaults left out, so the
@@ -125,8 +126,8 @@ function sameEntries<T>(a: Record<string, T>, b: Record<string, T>): boolean {
 export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, seed, onViewChange }: CompareTabProps) {
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   // Where to start, read once: the link's view with its left-out defaults
-  // filled back in, or, for an untouched Compare, what the explorer was
-  // showing (compareView.ts).
+  // filled back in, or, for a Compare with no view held, what the explorer
+  // was showing (compareView.ts).
   const [opened] = useState(() => openCompareView(initialView, defaultPops, seed, meta?.populations ?? []));
   const [selectedPops, setSelectedPops] = useState(opened.pops);
   // The picker's tick and chip answer the press at once; the columns that
@@ -203,7 +204,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   const columns = useMemo(() => columnsForPops(meta, activePops, popDataMap), [meta, activePops, popDataMap]);
   // What the charts and tables below draw from. A population that has just
   // loaded joins them in deferred work, so the charts it adds never hold up
-  // a press; the downloads wait for it (`drawn`).
+  // a press; every download, the views' own included, waits for it (`drawn`).
   const grid = useDeferredValue(useMemo(() => ({ columns, popDataMap }), [columns, popDataMap]));
   const drawn = grid.columns === columns && shownPops === selectedPops;
 
@@ -239,6 +240,16 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       ? `Downloads are available once every selected ${nouns.singular} has loaded. Could not load ${failedPops.length} of them; use Try again above (${nLoaded} of ${selectedPops.length} loaded).`
       : `Downloads are available once every selected ${nouns.singular} has loaded (${nLoaded} of ${selectedPops.length} loaded).`)
     : !hasGenes ? 'Add a gene above to download its data and charts.' : undefined;
+  // The downloads inside the views below (a gene's row of charts, one chart
+  // tile, the pathway tables) write what the grid shows, and the grid is a
+  // deferred copy: for a moment after a population is unticked it still shows
+  // that population. They wait on the same readiness as the menu. No counts in
+  // these words, so they are one string for the whole of a load and the
+  // memoised views are not redrawn for each population that arrives.
+  const inlineBlockedReason = allLoaded ? undefined
+    : (loadingPops.length === 0 && failedPops.length > 0
+      ? `Downloads are available once every selected ${nouns.singular} has loaded. Use Try again above for the ones that could not load.`
+      : `Downloads are available once every selected ${nouns.singular} has loaded.`);
   // Only true when some did load: "the others are shown" with none on screen is false.
   const othersShown = activePops.length > 0 ? ` The other ${nouns.plural} are shown.` : '';
 
@@ -492,7 +503,8 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
         ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
         : { flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
       {compareMode === 'pathways' ? (
-        <ComparePathwayView columns={grid.columns} popDataMap={grid.popDataMap} pathwayView={pathwayView} columnNoun={columnNoun} />
+        <ComparePathwayView columns={grid.columns} popDataMap={grid.popDataMap} pathwayView={pathwayView} columnNoun={columnNoun}
+          downloadsBlocked={inlineBlockedReason} />
       ) : (
         <CompareGenesView
           columns={grid.columns}
@@ -500,6 +512,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
           selectedGenes={selectedGenes}
           onRemoveGene={removeGene}
           chartDownloads
+          downloadsBlocked={inlineBlockedReason}
           layout={stacked ? 'flow' : 'fill'}
           // One row per gene × population, read down: with many populations
           // the wide table was a row you scrolled sideways past.

@@ -8,7 +8,7 @@
 // dataset lacks). Such a column renders its reason; it must never render "No
 // detected expression", which is a claim about data nobody has read.
 
-import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { pToStar, fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { BarSEMChart } from '../gene-explorer/BarSEMChart';
@@ -48,6 +48,14 @@ interface CompareGenesViewProps {
   /** Offer figure downloads: a menu on each chart tile (PNG / SVG) and a PNG
    *  of each gene's row. Off by default so a view opts in. */
   chartDownloads?: boolean;
+  /**
+   * Why the figure downloads here must wait, when they must; undefined when
+   * they may run. A host that draws this view from a deferred copy of its
+   * selection passes it while the copy is behind (CompareTab): a download
+   * taken then would write a column the reader has just removed. Each button
+   * is disabled, says this, and its handler refuses.
+   */
+  downloadsBlocked?: string;
   /**
    * 'fill' (default): the chart grid scrolls inside the space the parent gives
    * it and the summary table is a short footer under it. 'flow': both take
@@ -113,7 +121,7 @@ const CHART_CAP = 50;
  */
 export const CompareGenesView = memo(function CompareGenesView({
   columns, popDataMap, selectedGenes, onRemoveGene, showTally = false, summaryActions, caveat, emptyState,
-  chartDownloads = false, layout = 'fill', summaryLayout = 'wide', summaryStartsOpen = true,
+  chartDownloads = false, downloadsBlocked, layout = 'fill', summaryLayout = 'wide', summaryStartsOpen = true,
   columnHeading = 'Population',
 }: CompareGenesViewProps) {
   const long = summaryLayout === 'long';
@@ -162,7 +170,7 @@ export const CompareGenesView = memo(function CompareGenesView({
           onClick={(e) => removeFromRow(gene, document.activeElement === e.currentTarget)}
           {...{ [EXPORT_IGNORE_ATTR]: '' }} className="icon-x"
           style={{ fontSize: 16, padding: '0 2px' }}>×</button>
-        {chartDownloads && <GeneRowPngButton gene={gene} columns={columns} popDataMap={popDataMap} />}
+        {chartDownloads && <GeneRowPngButton gene={gene} columns={columns} popDataMap={popDataMap} blocked={downloadsBlocked} />}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 6 }}>
         {columns.map((col) => {
@@ -171,7 +179,7 @@ export const CompareGenesView = memo(function CompareGenesView({
             const { pd, de } = cell;
             // The column's own spelling of the gene, so a mouse column
             // captions its bars Pomc while the row is headed POMC.
-            return <ChartTile key={col.key} col={col} pd={pd} gene={de.gene} pValue={de.PValue} downloads={chartDownloads} />;
+            return <ChartTile key={col.key} col={col} pd={pd} gene={de.gene} pValue={de.PValue} downloads={chartDownloads} blocked={downloadsBlocked} />;
           }
           const unavailable = cell.kind === 'unavailable' ? cell : null;
           const status = unavailable?.status;
@@ -455,16 +463,21 @@ const ICON_BTN: CSSProperties = {
 interface ChartTileProps {
   col: CompareColumn; pd: PopData; gene: string; pValue: number | null | undefined;
   downloads: boolean;
+  /** Why this tile's downloads must wait (CompareGenesViewProps.downloadsBlocked). */
+  blocked?: string;
 }
 
 /**
  * A tile draws the same chart for as long as these are the same. The column
  * is compared by what the tile reads from it, not by identity: the columns are
  * rebuilt whenever a population joins or leaves, and the tiles that stayed
- * must not be drawn again for it.
+ * must not be drawn again for it. `blocked` is compared too, so a tile's menu
+ * follows the downloads being held and released; its chart is not drawn again
+ * for that (see `chart` in ChartTile).
  */
 function sameTile(a: ChartTileProps, b: ChartTileProps): boolean {
   return a.pd === b.pd && a.gene === b.gene && a.pValue === b.pValue && a.downloads === b.downloads
+    && a.blocked === b.blocked
     && a.col.key === b.col.key && a.col.label === b.col.label && a.col.chartLabel === b.col.chartLabel
     && a.col.color === b.col.color && a.col.qc === b.col.qc;
 }
@@ -473,13 +486,20 @@ function sameTile(a: ChartTileProps, b: ChartTileProps): boolean {
  * One chart tile, with (when enabled) its own download menu in the corner:
  * this population's chart for this gene as PNG, or as SVG for a figure.
  */
-const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads }: ChartTileProps) {
+const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads, blocked }: ChartTileProps) {
   const tileRef = useRef<HTMLDivElement>(null);
   const { busy, done, run } = useExportAction();
   const qc = col.qc;
   const chartScale = useChartScale();
   const label = col.chartLabel ?? col.label;
   const file = chartTileExport({ pd, gene, label, pValue, chartScale });
+  // One element for as long as it draws the same chart: the tile renders
+  // again when its downloads are held or released, and React skips an element
+  // it has already rendered, so the chart is not drawn again for that.
+  const chart = useMemo(
+    () => <BarSEMChart gene={gene} popData={pd} contrast={pd.contrast} popLabel={label} />,
+    [gene, pd, label],
+  );
   // The chart chunk loads lazily, so a tile pressed before it lands has no
   // <svg> yet. The save waits a moment for it; only if it still has not drawn
   // does the tile say so, in place (never a blocking alert).
@@ -496,7 +516,9 @@ const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads }: 
 
   const savePng = () => {
     const el = tileRef.current;
-    if (!el) return;
+    // Refused while held, however the press arrived: the menu item is disabled
+    // too, but the file must not depend on that.
+    if (!el || blocked) return;
     setStillDrawing(false);
     run(async () => {
       await untilChartsDrawn([el]);
@@ -509,7 +531,7 @@ const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads }: 
   };
   const saveSvg = () => {
     const el = tileRef.current;
-    if (!el) return;
+    if (!el || blocked) return;
     setStillDrawing(false);
     // The SVG's <metadata> records the QC ledger, which loads on the first export.
     run(() => withExportEvidence(async () => {
@@ -526,13 +548,15 @@ const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads }: 
         <div style={{ position: 'absolute', top: 4, right: 4, zIndex: 2 }}>
           {/* Icon-sized: the icon gives way to a ring while the file is
               prepared, then to a tick (ExportButton, busyLabel=""). */}
+          {/* Held like the toolbar's menu: it still opens, its choices are
+              disabled and the reason is the first line in it. */}
           <DownloadMenu menuLabel={`Download ${gene} chart for ${label}`} busy={busy} done={done} busyLabel="" align="right"
-            title={`Download this chart (${gene}, ${label})`} triggerStyle={ICON_BTN}
+            title={blocked ?? `Download this chart (${gene}, ${label})`} notice={blocked} triggerStyle={ICON_BTN}
             sections={[{
               heading: `${gene} · ${col.key}`,
               items: [
-                { key: 'png', label: 'PNG image', description: 'This chart as shown, at 2× resolution.', onSelect: savePng },
-                { key: 'svg', label: 'SVG (vector)', description: 'Editable vector for figures; fonts and colors embedded.', onSelect: saveSvg },
+                { key: 'png', label: 'PNG image', description: 'This chart as shown, at 2× resolution.', onSelect: savePng, disabled: Boolean(blocked) },
+                { key: 'svg', label: 'SVG (vector)', description: 'Editable vector for figures; fonts and colors embedded.', onSelect: saveSvg, disabled: Boolean(blocked) },
               ],
             }]}>
             <DownloadIcon size={13} />
@@ -555,26 +579,31 @@ const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads }: 
           <PopWarningBadge is3v3={false} nNormal={qc.nNormal} nObese={qc.nObese} samplesKept={qc.samplesKept} compact />
         </div>
       )}
-      <BarSEMChart gene={gene} popData={pd} contrast={pd.contrast} popLabel={label} />
+      {chart}
     </div>
   );
 }, sameTile);
 
 /** One gene's row of charts (every column) as a single PNG. */
-function GeneRowPngButton({ gene, columns, popDataMap }: {
+function GeneRowPngButton({ gene, columns, popDataMap, blocked }: {
   gene: string; columns: readonly CompareColumn[]; popDataMap: Record<string, PopData | null>;
+  /** Why the download must wait (CompareGenesViewProps.downloadsBlocked). */
+  blocked?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const { busy, done, run } = useExportAction();
   const save = () => {
     const block = ref.current?.closest<HTMLElement>(`[${GENE_BLOCK_ATTR}]`);
-    if (!block) return;
+    // The row is a snapshot of the screen: refused while the screen is behind
+    // the selection, whether or not the button was disabled in time.
+    if (!block || blocked) return;
     run(() => saveElementPng(block, exportName(columnsSubject(columns, popDataMap), [gene, 'bar_charts'], 'png')));
   };
   return (
     <span ref={ref} {...{ [EXPORT_IGNORE_ATTR]: '' }} style={{ marginLeft: 'auto' }}>
       <ExportButton onClick={save} busy={busy} done={done} busyLabel="Preparing…" spinnerSize={10}
-        title={`Download every ${gene} chart in this row as one PNG image`}
+        disabled={Boolean(blocked)}
+        title={blocked ?? `Download every ${gene} chart in this row as one PNG image`}
         style={{
           gap: 5, fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)',
           color: 'var(--text-muted)', fontFamily: FONT_SANS,

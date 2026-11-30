@@ -9,10 +9,11 @@
 // dataset lacks, and App compared links by JSON string. They are stated once
 // here.
 //
-// One more rule lives here: an untouched Compare entered from the explorer
-// opens on what the explorer was showing (the population on screen, the genes
-// selected there), so the reader does not pick them twice. A view that names
-// anything, and a link that has just landed from a URL, open as written.
+// One more rule lives here: a Compare entered from the explorer for the first
+// time on a dataset opens on what the explorer was showing (the population on
+// screen, the genes selected there), so the reader does not pick them twice.
+// A view Compare has already reported, even one the reader emptied, and a link
+// that has just landed from a URL, open as written.
 //
 // Pure and type-only in its imports: routeLanding.ts reads it, and the router
 // sits in the entry bundle.
@@ -55,17 +56,25 @@ export function landCompareLink(link: CompareViewState | undefined, populations:
 
 /**
  * What the explorer was showing when Compare was entered: the population on
- * screen and the genes selected in the Gene Explorer. An untouched Compare
- * opens on these, so the reader does not pick again what is already picked.
+ * screen and the genes selected in the Gene Explorer. A Compare not yet opened
+ * on the dataset opens on these, so the reader does not pick again what is
+ * already picked.
  */
 export interface CompareSeed {
   trackId?: string;
   genes?: readonly string[];
 }
 
-/** A link that names nothing: the default pair, no genes, the Genes sub-tab. */
-export function untouchedCompareLink(link: CompareViewState | undefined): boolean {
-  return !link || (!link.pops && !link.genes && (link.mode ?? 'genes') === 'genes');
+/**
+ * No view is held: Compare has not been opened on this dataset (useCompareView
+ * holds a link from Compare's first report on, and gives none for another
+ * dataset). A held link that names nothing is NOT untouched: it is the default
+ * view the reader left Compare on, often by clearing the genes it was seeded
+ * with, and seeding it again would put back what they removed. An empty link
+ * and no link are the same URL, so the difference is the caller's to keep.
+ */
+export function untouchedCompareLink(link: CompareViewState | undefined): link is undefined {
+  return link === undefined;
 }
 
 /**
@@ -79,11 +88,11 @@ export function seededPair(pair: readonly string[], trackId: string | undefined,
 }
 
 /**
- * The view a link opens, with the defaults it left out filled back in. A link
- * that names something is opened as written. Only an untouched one takes the
- * seed, and only when the caller passes one: a link that has just landed from
- * a URL is passed without, so `#/dataset/<id>/compare` still opens the plain
- * default view.
+ * The view a link opens, with the defaults it left out filled back in. A held
+ * link is opened as written, whether it names something or nothing. Only a
+ * Compare with no link held takes the seed, and only when the caller passes
+ * one: a link that has just landed from a URL is held, and passed without a
+ * seed besides, so `#/dataset/<id>/compare` still opens the plain default view.
  */
 export function openCompareView(
   link: CompareViewState | undefined,

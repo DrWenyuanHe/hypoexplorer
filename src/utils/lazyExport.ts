@@ -26,7 +26,8 @@
 // chunk, and nothing would fail — the app would just quietly get slow again.
 
 import type { QualityAssessment } from '../data/qualityChecks';
-import { noteExportFailure } from './exportFailures';
+import { currentExportRun, noteExportFailure, withinExportRun } from './exportFailures';
+import type { ExportRun } from './exportFailures';
 
 /** The `xlsx` module namespace (`XLSX.utils`, `XLSX.writeFile`, …). */
 export function loadXLSX() {
@@ -49,9 +50,14 @@ export function loadHtml2Canvas() {
 // "Visible" is a notice beside the button that started the export
 // (ExportButton, via the claim in exportFailures.ts), or the page-level
 // fallback when no button claimed it: never a blocking browser alert.
-function reportExportFailure(err: unknown): void {
+//
+// Which button is the run the wrapper was entered under. Each wrapper reads it
+// on entry, before its first await, reports with it, and sets it again around
+// the body it calls, so a wrapper nested in that body (writeWorkbook inside
+// withExportEvidence) is entered under the same run however late the body runs.
+function reportExportFailure(err: unknown, run: ExportRun | null): void {
   console.error('[export] failed to load the export library', err);
-  noteExportFailure();
+  noteExportFailure(run);
 }
 
 /**
@@ -65,11 +71,13 @@ function reportExportFailure(err: unknown): void {
 export async function withXLSX(
   run: (XLSX: typeof import('xlsx')) => void | Promise<void>,
 ): Promise<boolean> {
+  const owner = currentExportRun();
   try {
-    await run(await loadXLSX());
+    const XLSX = await loadXLSX();
+    await withinExportRun(owner, () => run(XLSX));
     return true;
   } catch (err) {
-    reportExportFailure(err);
+    reportExportFailure(err, owner);
     return false;
   }
 }
@@ -78,11 +86,13 @@ export async function withXLSX(
 export async function withHtml2Canvas(
   run: (html2canvas: Awaited<ReturnType<typeof loadHtml2Canvas>>) => void | Promise<void>,
 ): Promise<boolean> {
+  const owner = currentExportRun();
   try {
-    await run(await loadHtml2Canvas());
+    const html2canvas = await loadHtml2Canvas();
+    await withinExportRun(owner, () => run(html2canvas));
     return true;
   } catch (err) {
-    reportExportFailure(err);
+    reportExportFailure(err, owner);
     return false;
   }
 }
@@ -143,11 +153,12 @@ export function exportEvidence(datasetId: string, contrastId: string): QualityAs
  * for the download.
  */
 export function withExportEvidence(run: () => void | boolean | Promise<void | boolean>): Promise<boolean> {
-  const failed = (err: unknown): false => { reportExportFailure(err); return false; };
+  const owner = currentExportRun();
+  const failed = (err: unknown): false => { reportExportFailure(err, owner); return false; };
   // A body that itself runs a wrapper (withXLSX) passes its false through.
   const contained = (body: () => void | boolean | Promise<void | boolean>): Promise<boolean> => {
     try {
-      return Promise.resolve(body()).then((result) => result !== false, failed);
+      return Promise.resolve(withinExportRun(owner, body)).then((result) => result !== false, failed);
     } catch (err) {
       return Promise.resolve(failed(err));
     }

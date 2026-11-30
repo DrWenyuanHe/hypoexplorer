@@ -75,6 +75,14 @@ interface ComparePathwayViewProps {
    * Omitted (a standalone render), the view keeps its own.
    */
   pathwayView?: PathwayView<UnifiedPathway>;
+  /**
+   * Why the two Excel downloads here must wait, when they must; undefined
+   * when they may run. A host that draws this view from a deferred copy of
+   * its selection passes it while the copy is behind (CompareTab): a workbook
+   * written then would carry a column the reader has just removed. Each
+   * button is disabled, says this, and its handler refuses.
+   */
+  downloadsBlocked?: string;
 }
 
 /** The Compare views' pathway state, to be held above ComparePathwayView. */
@@ -96,7 +104,9 @@ const ROW_ATTR = 'data-pathway-row';
  * the population picker, a population still loading), and the unified matrix
  * is not cheap to draw again for nothing.
  */
-export const ComparePathwayView = memo(function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayView: heldView }: ComparePathwayViewProps) {
+export const ComparePathwayView = memo(function ComparePathwayView({
+  columns, popDataMap, columnNoun, pathwayView: heldView, downloadsBlocked,
+}: ComparePathwayViewProps) {
   const ownView = useComparePathwayView();
   const pathwayView = heldView ?? ownView;
   const noun = columnNoun ?? POPULATION_NOUN;
@@ -270,8 +280,10 @@ export const ComparePathwayView = memo(function ComparePathwayView({ columns, po
   }, [openPathway, columns]);
 
   // Both workbooks' Metadata sheets record the QC ledger, which loads on the
-  // first export (withExportEvidence).
-  const exportPathwayExcel = () => runExport(() => withExportEvidence(() => {
+  // first export (withExportEvidence). Both refuse while the host holds the
+  // downloads back, however the press arrived: the buttons are disabled too,
+  // but the file must not depend on that.
+  const exportPathwayExcel = () => !downloadsBlocked && runExport(() => withExportEvidence(() => {
     const rows = filtered.map((p) => {
       const row: Record<string, string | number> = { Pathway: p.pathway, DB: p.db, Size: p.size };
       for (const col of columns) {
@@ -291,7 +303,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({ columns, po
     ]);
   }));
 
-  const exportLeadingEdgeXLSX = () => openPathway && runLEExport(() => withExportEvidence(() => {
+  const exportLeadingEdgeXLSX = () => openPathway && !downloadsBlocked && runLEExport(() => withExportEvidence(() => {
     const nPops = columns.filter((col) => openPathway.pops[col.key]).length;
     const rows = leOverlap.map(({ gene, count, pops: inPops }) => {
       const row: Record<string, string | number> = { Gene: gene, [noun.short]: `${count}/${nPops}` };
@@ -511,7 +523,8 @@ export const ComparePathwayView = memo(function ComparePathwayView({ columns, po
                 <ChartScaleToggle />
               </span>
               <ExportButton onClick={exportLeadingEdgeXLSX} busy={exportingLE} done={exportedLE} busyLabel="Preparing…"
-                title="Download the leading-edge genes' statistics across the compared columns as Excel"
+                disabled={Boolean(downloadsBlocked)}
+                title={downloadsBlocked ?? "Download the leading-edge genes' statistics across the compared columns as Excel"}
                 style={{ fontSize: 10, padding: '1px 7px', border: '1px solid var(--border)', borderRadius: 3 }}>
                 Download Excel
               </ExportButton>
@@ -703,8 +716,8 @@ export const ComparePathwayView = memo(function ComparePathwayView({ columns, po
         total={filtered.length}
         actions={
           <ExportButton onClick={exportPathwayExcel} busy={exporting} done={exported} busyLabel="Preparing…" style={btnStyle}
-            disabled={filtered.length === 0}
-            title={filtered.length === 0 ? 'No pathways to download with these filters' : undefined}>
+            disabled={Boolean(downloadsBlocked) || filtered.length === 0}
+            title={downloadsBlocked ?? (filtered.length === 0 ? 'No pathways to download with these filters' : undefined)}>
             Download Excel
           </ExportButton>
         }

@@ -69,14 +69,16 @@ describe('openCompareView and compareLink', () => {
 
 // Entering Compare from the explorer used to open on the default pair with no
 // genes, whatever was on screen: the reader picked the population and typed
-// the genes a second time. An untouched Compare now opens on them.
+// the genes a second time. A Compare with no view held now opens on them.
 describe('seeding an untouched Compare from the explorer', () => {
   const pair = ['e9', 'i23'];
 
-  it('calls a link untouched only when it names nothing', () => {
+  // "Untouched" used to mean a link that names nothing, so the empty link a
+  // reader left behind by clearing Compare's genes was seeded all over again.
+  it('calls Compare untouched only when no link is held, not when the held link is empty', () => {
     expect(untouchedCompareLink(undefined)).toBe(true);
-    expect(untouchedCompareLink({})).toBe(true);
-    expect(untouchedCompareLink({ mode: 'genes' })).toBe(true);
+    expect(untouchedCompareLink({})).toBe(false);
+    expect(untouchedCompareLink({ mode: 'genes' })).toBe(false);
     expect(untouchedCompareLink({ genes: ['POMC'] })).toBe(false);
     expect(untouchedCompareLink({ pops: ['e33', 'i5'] })).toBe(false);
     expect(untouchedCompareLink({ mode: 'pathways' })).toBe(false);
@@ -92,12 +94,28 @@ describe('seeding an untouched Compare from the explorer', () => {
     expect(seededPair([], 'e33', POPS)).toEqual([]);
   });
 
-  it('opens an untouched Compare on the population on screen and the selected genes', () => {
+  it('opens a Compare with no view held on the population on screen and the selected genes', () => {
     const seed = { trackId: 'e33', genes: ['POMC', 'AGRP', 'POMC'] };
     expect(openCompareView(undefined, pair, seed, POPS))
       .toEqual({ pops: ['e33', 'e9'], genes: ['POMC', 'AGRP'], mode: 'genes' });
-    expect(openCompareView({}, pair, seed, POPS))
-      .toEqual({ pops: ['e33', 'e9'], genes: ['POMC', 'AGRP'], mode: 'genes' });
+  });
+
+  // Default pair, POMC selected in the Gene Explorer, into Compare (seeded
+  // with POMC), clear Compare's genes, leave, return: POMC came back, because
+  // the cleared view is written `{}` and `{}` was read as "never opened".
+  it('opens a held view that names nothing as written: cleared genes stay cleared', () => {
+    const seed = { trackId: 'e9', genes: ['POMC'] };
+    // First entry: nothing held, so the seed is taken.
+    const entered = openCompareView(undefined, pair, seed, POPS);
+    expect(entered).toEqual({ pops: pair, genes: ['POMC'], mode: 'genes' });
+    // The reader clears the genes; this is the link Compare reports and the shell holds.
+    const cleared = compareLink({ ...entered, genes: [] }, pair);
+    expect(cleared).toEqual({});
+    // Back in, with POMC still selected in the Gene Explorer.
+    expect(openCompareView(cleared, pair, seed, POPS)).toEqual({ pops: pair, genes: [], mode: 'genes' });
+    // The population on screen does not move the held pair either.
+    expect(openCompareView(cleared, pair, { trackId: 'e33', genes: ['POMC'] }, POPS))
+      .toEqual({ pops: pair, genes: [], mode: 'genes' });
   });
 
   it('opens a link that names anything as written: the held view wins', () => {

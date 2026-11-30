@@ -13,9 +13,10 @@
 //
 // The delay is an argument; every site takes the default, the app's one
 // confirmation dwell (CONFIRM_DWELL_MS in common/motion.ts).
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { CONFIRM_DWELL_MS } from '../common/motion';
-import { exportFailureCount } from './exportFailures';
+import { exportFailureCount, offerExportRun, withdrawExportRun, withinExportRun } from './exportFailures';
+import type { ExportRun } from './exportFailures';
 
 // Exports in flight across the whole tab, whichever component started them.
 // The update prompt reads it: asking to reload while a file is still being
@@ -62,6 +63,10 @@ export function useExportAction(settleMs = CONFIRM_DWELL_MS): ExportAction {
   const busyRef = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
+  // The run just started, while it is on offer to the control that shows it
+  // (utils/exportFailures.ts); `offers` counts them, to end each offer below.
+  const offer = useRef<ExportRun | null>(null);
+  const [offers, countOffer] = useReducer((n: number) => n + 1, 0);
 
   // A settle must not outlive the component that owns it — neither a timer that
   // is already pending, nor one an export still in flight would schedule after
@@ -71,8 +76,19 @@ export function useExportAction(settleMs = CONFIRM_DWELL_MS): ExportAction {
     return () => {
       mounted.current = false;
       if (timer.current !== null) clearTimeout(timer.current);
+      if (offer.current) withdrawExportRun(offer.current);
     };
   }, []);
+
+  // The control that shows this export claims the run in its own effect, as it
+  // turns busy, and React runs a child's effects before its parent's. A run
+  // still on offer here has no such control: its failure is the fallback's,
+  // and no control that turns busy later may take it.
+  useEffect(() => {
+    if (offers === 0 || !offer.current) return;
+    withdrawExportRun(offer.current);
+    offer.current = null;
+  }, [offers]);
 
   const run = useCallback((start: () => ExportOutcome | Promise<ExportOutcome>) => {
     if (busyRef.current) return;
@@ -82,6 +98,12 @@ export function useExportAction(settleMs = CONFIRM_DWELL_MS): ExportAction {
     // The export wrappers report a failure and resolve, so success is read
     // from the failure count rather than from the promise.
     const failuresBefore = exportFailureCount();
+    // This export's identity: a failure reported from inside `start` reaches
+    // the control that shows this export, and no other busy control.
+    if (offer.current) withdrawExportRun(offer.current);
+    const thisRun = mounted.current ? offerExportRun() : null;
+    offer.current = thisRun;
+    if (thisRun) countOffer();
     inFlight += 1;
     const settle = (ok: boolean) => {
       // Counted down whether or not the button is still on screen.
@@ -103,7 +125,7 @@ export function useExportAction(settleMs = CONFIRM_DWELL_MS): ExportAction {
       // An export that returns the wrapper's result (withXLSX and friends
       // resolve true or false) says for itself whether it wrote a file; one
       // that returns nothing falls back to the failure count.
-      Promise.resolve(start()).then(
+      Promise.resolve(withinExportRun(thisRun, start)).then(
         (result) => settle(result === true || (result !== false && exportFailureCount() === failuresBefore)),
         () => settle(false),
       );

@@ -54,6 +54,26 @@ function revealActiveRow(list: HTMLElement, center = false): void {
   else if (r.bottom > c.bottom) list.scrollTop += r.bottom - c.bottom;
 }
 
+/** Track counts the loaded metadata reported this session, by dataset id. */
+const seenTrackCounts = new Map<string, number>();
+
+/**
+ * Whether a study is expected to have several tracks, asked before its
+ * metadata has loaded. A count seen earlier in the session answers exactly.
+ * Otherwise the registry does: the standard bulk shape (`defineBulkStudy`)
+ * has one track and calls it a "track", while an atlas or a sorted-population
+ * study names its tracks otherwise or declares a pair to compare. Only the
+ * layout held while the metadata loads depends on this; the loaded list
+ * always decides what is drawn.
+ */
+export function expectsSeveralTracks(
+  dataset: Pick<Dataset, 'id' | 'trackNoun' | 'defaultCompareTracks'>,
+): boolean {
+  const seen = seenTrackCounts.get(dataset.id);
+  if (seen != null) return seen > 1;
+  return (dataset.defaultCompareTracks?.length ?? 0) >= 2 || (dataset.trackNoun ?? 'track') !== 'track';
+}
+
 /**
  * The dataset's track noun in the forms the navigator needs: "population" /
  * "populations" / "Populations". A dataset that declares none says "track".
@@ -144,11 +164,19 @@ export function CellNavigator({
     if (el) frame.current = requestAnimationFrame(() => { if (el.isConnected) revealActiveRow(el, true); });
   }, []);
 
+  // Remember what the loaded list said, so a return to this study is exact.
+  const loadedCount = meta ? populations.length : null;
+  useEffect(() => {
+    if (loadedCount != null) seenTrackCounts.set(dataset.id, loadedCount);
+  }, [dataset.id, loadedCount]);
+
   // A dataset with one track has nothing to navigate, filter or compare: no
-  // rail, no phone selector, and the main column takes the width. Decided on
-  // the loaded track list, so a multi-track study's rail never flashes away
-  // while its metadata loads.
-  if (meta && populations.length === 1 && !isCompare) return null;
+  // rail, no phone selector, and the main column takes the width. The loaded
+  // track list decides. Until it loads, the registry's expectation holds the
+  // layout: all but a handful of studies have one track, and drawing a rail
+  // for each of them only to take it away moved the whole page sideways.
+  const oneTrack = meta ? populations.length === 1 : !expectsSeveralTracks(dataset);
+  if (oneTrack && !isCompare) return null;
 
   // Whether Compare can be offered: the loaded track list says so, or, before
   // it has loaded, the registry already names a pair to compare.
