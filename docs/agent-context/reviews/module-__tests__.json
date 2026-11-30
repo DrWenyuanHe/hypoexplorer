@@ -1,15 +1,10 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "2a21383234ee909064e2084f085d8ce4874fa89aeb4538c2b1e1d888128fc26b",
+  "fingerprint": "47b745e4f7fc8b6c458a45cc822515d75ec431cccf2ed51fec96ec5833d5f459",
   "outcome": "updated",
-  "explanation": "Second UX and motion pass: uxPrimitives.test.tsx covers useSelectionIndicator, ExportButton phases and done, LoadFailed, useModalClose and Undo focus hand-back; runningScorePlot.test.tsx pins the extremum line to the NES direction; explorerSession and geneVocabulary tests now expect genes to survive a track switch; useLoad, exportAction and smoke tests follow the loaded-state retry and stacked export labels; area tests cover reset Undo, stale report results, atlasCsv downloads, compare-set column Undo and the Visium spot readout. After the external review: routeRoundTrip pins the library URL for an emptied compare set, appRouter and navigationAttempts expect the emptied set to stay on screen, app.dataset keeps genes across a track switch, geneReport withdraws a stale reset Undo, portalCards covers sectionSummary and uxPrimitives keeps done false after a reported export failure. Second review round: uxPrimitives trusts an export's own true over the shared failure count, and exportEvidence and workbook tests expect a failed export to resolve false.",
+  "explanation": "geneReport.test.tsx follows the shorter gene-page header: the verdict is one line, the key reads lower / higher in the first group, and the tallies, the first-group sentence and the stored-symbol note are asserted behind the About this table (?); a new case checks the row's as-symbol mark names its authority.",
   "references": [
-    "src/__tests__/uxPrimitives.test.tsx",
-    "src/__tests__/runningScorePlot.test.tsx",
-    "src/__tests__/explorerSession.test.tsx",
-    "src/__tests__/atlasCsv.test.ts",
-    "src/__tests__/routeRoundTrip.test.ts",
-    "src/__tests__/exportEvidence.test.ts"
+    "src/__tests__/geneReport.test.tsx"
   ]
 }

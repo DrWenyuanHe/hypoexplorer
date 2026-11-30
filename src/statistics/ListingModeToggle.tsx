@@ -80,7 +80,17 @@ export function SignificanceHelp({ kind }: { kind?: 'gene' | 'pathway' }) {
   );
 }
 
-export function ListingModeToggle({ style, kind }: { style?: CSSProperties; kind?: 'gene' | 'pathway' }) {
+/**
+ * `help`: a view's own explanation (how to read its rows, symbols it stores),
+ * shown first behind the same (?) so the view needs no paragraph of its own;
+ * `helpLabel` then names that (?) for what it now covers.
+ */
+export function ListingModeToggle({ style, kind, help, helpLabel }: {
+  style?: CSSProperties;
+  kind?: 'gene' | 'pathway';
+  help?: ReactNode;
+  helpLabel?: string;
+}) {
   const mode = useListingMode();
   // The pick's fill slides between the two options (motion.css .motion-indicator--fill).
   const indicator = useSelectionIndicator<HTMLFieldSetElement>();
@@ -105,7 +115,8 @@ export function ListingModeToggle({ style, kind }: { style?: CSSProperties; kind
           </button>
         ))}
       </fieldset>
-      <HelpTip label={`About FDR and p < ${NOMINAL_P_CUTOFF}`}>
+      <HelpTip label={helpLabel ?? `About FDR and p < ${NOMINAL_P_CUTOFF}`} width={help ? 380 : undefined}>
+        {help}
         <SignificanceHelp kind={kind} />
       </HelpTip>
     </div>

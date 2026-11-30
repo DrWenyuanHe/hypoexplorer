@@ -80,13 +80,16 @@
 /* The gene page (GeneReport): context cards around the cross-study table. */
 .report-gene-cards { margin-bottom: 24px; }
 .report-gene-cards--after { margin: 28px 0 0; }
-/* The gene page's cross-study table, grouped by research area: a legend for
-   direction, then one table per area. The effect cell is the preview trigger,
-   and the last cell holds the study's actions. */
+/* The gene page's cross-study table, grouped by research area: one header line
+   (verdict, direction key, listing switch), then one table per area. The effect
+   cell is the preview trigger, and the last cell holds the study's actions. */
 .report-de-card .report-filters { margin-bottom: 14px; }
-.report-de-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 10px; padding: 8px 14px; font-size: 12px; color: var(--text-mono); background: var(--bg-app); border: 1px solid var(--border); border-radius: 8px; }
-.report-de-legend-dirs { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; font-weight: 600; }
-.report-de-legend-rule { width: 1px; height: 14px; background: var(--border-dark); }
+.report-de-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin: 0 0 12px; }
+.report-de-head .portal-verdict { flex: 1 1 auto; margin: 0; }
+.report-de-key { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.report-de-key > span:not(:last-child) { font-weight: 600; }
+.report-de-key-rule { width: 1px; height: 12px; background: var(--border-dark); }
+.report-de-renamed .report-de-acc { font-size: inherit; }
 .report-de-areas { display: flex; flex-direction: column; gap: 12px; }
 .report-de-area { margin: 0; border: 1px solid var(--border); border-radius: 8px; }
 .report-de-table { width: 100%; min-width: 900px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
@@ -109,7 +112,6 @@
 .report-de-col-effect { width: 200px; }
 .report-de-col-q { width: 96px; }
 .report-de-qlabel { color: var(--text-muted); }
-.report-de-mode { display: flex; justify-content: flex-end; margin-bottom: 6px; }
 /* Paired with .portal-tier on the same element, so it wins whatever order the sheets load in. */
 .report-de-tier.portal-tier { display: block; width: fit-content; margin: 3px 0 0 auto; font-family: var(--font-sans); font-size: 10px; line-height: 1.5; }
 .report-de-col-actions { width: 176px; }
@@ -146,8 +148,7 @@
    scrolled sideways, which left the change, q and actions off screen. The
    cells, their order and the hidden column headers stay as they are. */
 @media (max-width: 640px) {
-  .report-de-legend { padding: 8px 12px; }
-  .report-de-legend-dirs { margin-left: 0; }
+  .report-de-head .portal-verdict { flex-basis: 100%; }
   .report-de-area.portal-table-wrap { overflow-x: visible; }
   .report-de-table { display: block; min-width: 0; }
   .report-de-table caption { display: block; }

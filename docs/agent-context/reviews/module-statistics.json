@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-statistics",
-  "fingerprint": "2dcbf9a8dcf70e41ede50b502541c43fce589a902bfa4047d4f6619fb419a72a",
+  "fingerprint": "46ef396793ee045e2003ea4b4bf74b7f269fe31ff5e55d0fd610004fcbdd19f8",
   "outcome": "updated",
-  "explanation": "ListingModeToggle is a sliding segmented control with press feedback, and QTerm renders a focusable HelpTip so the FDR explanation reaches keyboard and touch; threshold wording is FDR < 0.05.",
+  "explanation": "ListingModeToggle takes optional help and helpLabel props: a view's own reading notes render first inside the same HelpTip, above SignificanceHelp, so the view needs no paragraph. Without them the toggle and its About FDR and p < 0.05 label are unchanged.",
   "references": [
     "src/statistics/ListingModeToggle.tsx"
   ]

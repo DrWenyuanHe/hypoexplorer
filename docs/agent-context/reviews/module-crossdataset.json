@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "56c8a178964664327e17e252063e99ff6a4a925a192e72f861f9a78f788d7032",
+  "fingerprint": "848f4d267e09c62543ba6d06b3a3d1e08a6e98c0ed2cafca31b00e32feeb205a",
   "outcome": "updated",
-  "explanation": "Gene page and pathway report: useReportQuery keeps the previous result (stale) while a study filter reloads and ReportResults dims then fades it; useStudyReset gives All datasets and Reset study selection an Undo; EffectPreview leaves through usePresence with motion-pop; failed loads use LoadFailed; breadcrumbs read Gene page and Pathway report; pathway search ranks exact, prefix then substring with arrow keys; carets use motion-chevron. After review, the reset Undo is withdrawn once the selection changes again, so it never throws a later change away.",
+  "explanation": "GeneReport's cross-study table opens with one header line (verdict, compact direction key, listing switch). The totals the area captions repeat, the first-group sentence and the renamedStudies note move into the switch's (?) through its help prop; the row's as-symbol mark names the rename authority in its title. Listing, order and counts are unchanged.",
   "references": [
     "src/crossdataset/GeneReport.tsx",
-    "src/crossdataset/PathwayReport.tsx",
-    "src/crossdataset/EffectPreview.tsx",
-    "src/crossdataset/studySelection.ts"
+    "src/crossdataset/forestReport.css"
   ]
 }

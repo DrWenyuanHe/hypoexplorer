@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "2d3327d164ebeca31c12c95ce2b0a0dd818131472db522f0a1ca31e0eb5f3722",
+  "fingerprint": "ea8cb1c1f1f3afb8639897f858fddf6aca2a7ddb7bfe07fd022c77902c4f4d66",
   "outcome": "updated",
-  "explanation": "ChangelogTab keeps a neutral ink dot instead of Down Blue and a .btn back control; the explorer now shows the changelog in the same Modal as the hub, and the changelog entry for the second UX and motion pass is added. The new entry's apostrophes use a double-quoted string.",
+  "explanation": "The in-app changelog and CHANGELOG.md record the shorter header on the gene page's Differential expression across studies section, and state that no data, statistic or listing changed.",
   "references": [
-    "src/changelog/ChangelogTab.tsx",
-    "src/changelog/changelog.ts"
+    "src/changelog/changelog.ts",
+    "CHANGELOG.md"
   ]
 }

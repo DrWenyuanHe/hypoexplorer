@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "6345038f556a1abc2693a3562aebf2daee14d983bb1a846d20385dc5727f0c5a",
+  "fingerprint": "0484aabd783fcfe36c95e298b44721da668efda0ce61845d139980b9e2aeb991",
   "outcome": "updated",
-  "explanation": "The ui-change route now names LoadFailed, ExportButton done, Share copying in place, btnStyle as size only, genes surviving track switches, viewScroll, .motion-indicator with useSelectionIndicator, .bold-stable, .motion-swap and useModalClose. An emptied compare set stays on screen under the library URL while it offers Undo. Export bodies return the wrapper's boolean so the Downloaded label reflects their own outcome.",
+  "explanation": "The ui-change workflow notes that ListingModeToggle's help prop puts a view's own reading notes behind the toggle's (?) instead of a paragraph, alongside the existing listing, tier and QTerm rules.",
   "references": [
-    "docs/agent-context/workflows.md"
+    "docs/agent-context/workflows.md",
+    "src/statistics/ListingModeToggle.tsx"
   ]
 }

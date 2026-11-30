@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-11-29',
+    title: 'A shorter header on the gene page',
+    items: [
+      'The "Differential expression across studies" section opens with one line: how many datasets reach significance, which way the arrows point and the FDR / p < 0.05 switch.',
+      'The totals the research-area headers already show, how to read a comparison, and the studies that store the gene under another symbol are behind the (?) beside the switch. Rows read under another symbol still say so ("as Dipk2a"), and name who records it as the same gene when you hover.',
+      'No data, statistic or listing changed.',
+    ],
+  },
+  {
+    date: '2026-11-29',
     title: 'A steadier, quieter interface',
     items: [
       'Tabs and two-way switches slide one marker to your new choice, and a selected label no longer pushes its neighbours aside.',

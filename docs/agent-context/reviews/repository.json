@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "93c93baef92925fdc1067c55878a4bd0d0cf1ac1b70d9705a2a31e103d71309e",
+  "fingerprint": "1fa68fc911dfa8b93c9b3b1e8523fef8979cd592f8a4dfa3737aa7e4f99e7282",
   "outcome": "updated",
-  "explanation": "DESIGN.md section 7 documents the second UX and motion pass (sliding selection, steady labels, exits however a surface leaves, view scroll, reserved space, Undo focus and LoadFailed) and CHANGELOG.md records it.",
+  "explanation": "CHANGELOG.md records the shorter gene-page header (verdict line, compact key, details behind the switch's (?)); DESIGN.md rules are unchanged and the change follows its quiet-label and meaning-only colour rules.",
   "references": [
-    "DESIGN.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "DESIGN.md"
   ]
 }
