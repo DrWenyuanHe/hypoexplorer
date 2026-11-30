@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "4433084023dca1fb80244a2b606b112e31e7dad7fcd09dbbe46583bd7aa05be9",
+  "fingerprint": "de9ef2ec1fa8a48d5bbc1b60a0c2b775f13c5b4a1233103153c821f692786e66",
   "outcome": "no-impact",
-  "explanation": "No verification change: evidence, ledgers and scientific checks are untouched. The rename lookup's refactor changes which code decides a renamed symbol's stored row, not any computed statistic or published value; the one deliberate difference is a partner stored twice for one track now answering with its first row instead of none.",
+  "explanation": "No verification change: evidence, ledgers and scientific checks are untouched. The query-index refactor changes how the app opens and reads the index, not any computed statistic or published value; every gene and pathway answer checked against the previous code over the live data origin was identical.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/data/symbolRenames.ts"
+    "src/data/queryIndex.ts"
   ]
 }

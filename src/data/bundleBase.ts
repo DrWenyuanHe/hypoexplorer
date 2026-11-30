@@ -3,9 +3,10 @@
 // Deliberately its own module, and deliberately DOM-free: `datasets.ts` needs
 // this value and is also type-checked under tsconfig.node.json (the Node scripts
 // import it), so it cannot reach into a module that touches window/document.
-// datasets.ts is the sole importer — every dataset's bundleBaseUrl is a
-// projection of this constant, so the app and any script share one authority
-// instead of redefining it.
+// Every dataset's bundleBaseUrl (datasets.ts) is a projection of this
+// constant, and the files that belong to no one dataset (the query index,
+// the expression index) read it directly, so the app and any script share one
+// authority instead of redefining it.
 //
 // Defaults to '' (same-origin), so bundles ship from the app host. Set
 // VITE_BUNDLE_BASE_URL at build time (e.g. a Cloudflare R2 origin) to serve them

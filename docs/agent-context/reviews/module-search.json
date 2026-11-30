@@ -1,14 +1,11 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "4f844f47e7affd13a801826c7ffd025a6e9592cdb8bf84d5356d4f0572030ba1",
+  "fingerprint": "39d286d3a128de12d6ac52ddc2b9a88faadb68bf3474cd80d0b5a1004c6768bc",
   "outcome": "updated",
-  "explanation": "Search: result tabs use the sliding indicator; gene rows keep their meta width so summaries fade in without reflow; HypoMap CSV is a direct Download CSV (atlasCsv.ts replaces CsvDialog) that takes every dataset with a value when none is ticked; portal cards use LoadFailed with real retries and a cache that forgets partial atlas results; the Visium dialog opens at its final size, draws one canvas per frame and shows a light spot readout; padj reads FDR. After review, HypoMap's Clear Undo is withdrawn once a dataset is ticked again, and each Visium canvas label carries sectionSummary (spots with a count and the regions with the highest values) for readers who cannot point at a spot.",
+  "explanation": "loadConditionPathways opens the query index through openQueryIndex instead of loading the manifest, spelling the freshness needs and building a position map itself: it reads index.trackPathways (null unless built at this cutoff), index.answers(studies) and index.trackIndex, and counts the corpus from the family's size. Its contract is unchanged: an unreadable manifest rejects (Try again), a missing family or a stale index for the followed studies resolves null. 300 genes' cards matched the previous code over the live data origin.",
   "references": [
-    "src/search/SearchPage.tsx",
-    "src/search/hypomap/atlasCsv.ts",
-    "src/search/portalCards.tsx",
-    "src/search/VisiumSections.tsx",
-    "src/search/searchSummaries.ts"
+    "src/search/searchSummaries.ts",
+    "src/data/queryIndex.ts"
   ]
 }

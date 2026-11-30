@@ -897,7 +897,7 @@ describe('gene autocomplete index', () => {
       '/query/tracks.js': { global: 'HX_QUERY_TRACKS', value: MANIFEST },
       '/gene_names.js': { global: 'HX_QUERY_GENE_NAMES', value: shard(['POMC', 'AGRP']) },
     });
-    const names = await loadGeneIndex({ datasets: [DS] });
+    const names = await loadGeneIndex();
     expect(names).toEqual(['POMC', 'AGRP']);
     // …asked under the build-id prefix, not a bare path.
     expect(requested.some((r) => /\/query\/testbuild1\/gene_names\.js/.test(r))).toBe(true);
@@ -907,7 +907,7 @@ describe('gene autocomplete index', () => {
     const { requested } = stubQueryFiles({
       '/query/tracks.js': { global: 'HX_QUERY_TRACKS', value: MANIFEST },
     });
-    await expect(loadGeneIndex({ datasets: [DS] })).resolves.toEqual([]);
+    await expect(loadGeneIndex()).resolves.toEqual([]);
     // The whole point: no fan-out. A suggestion list is never worth a bundle.
     expect(requested.some((r) => r.includes('track_'))).toBe(false);
   });
@@ -916,12 +916,12 @@ describe('gene autocomplete index', () => {
     // No manifest means no build id, so there is no names URL to build. It must
     // not guess one, and it must not throw — the caller renders a search box.
     const { requested } = stubQueryFiles({});
-    await expect(loadGeneIndex({ datasets: [DS] })).resolves.toEqual([]);
+    await expect(loadGeneIndex()).resolves.toEqual([]);
     expect(requested.some((r) => r.includes('gene_names.js'))).toBe(false);
   });
 
   it('reads an empty names payload as no suggestions rather than as a vocabulary', async () => {
-    // `loadGeneNames` collapses an empty array to null. Pinned here because the
+    // the gene names loader collapses an empty array to null. Pinned here because the
     // difference matters one layer up: [] must mean "suggest nothing", never
     // "no gene exists", and the box has to let a typed symbol through either
     // way (suggestions are built from default tracks only; the index spans all).
@@ -929,6 +929,6 @@ describe('gene autocomplete index', () => {
       '/query/tracks.js': { global: 'HX_QUERY_TRACKS', value: MANIFEST },
       '/gene_names.js': { global: 'HX_QUERY_GENE_NAMES', value: shard([]) },
     });
-    await expect(loadGeneIndex({ datasets: [DS] })).resolves.toEqual([]);
+    await expect(loadGeneIndex()).resolves.toEqual([]);
   });
 });

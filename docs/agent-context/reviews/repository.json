@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "216c7bc87d504687689880707223df9691b3d40b8d3b80c61524a6ad499e0ea9",
+  "fingerprint": "f39eb2c0841dc5e78351eee1ea886d29a237741fca93be99dcc76705e9241512",
   "outcome": "updated",
-  "explanation": "CONTEXT.md's Rename group entry names readStored as the one rule for which stored row answers (pickStoredMember is private to it), which callers read rows through it, how a partner stored twice answers, and storedPartnerKeys; the dataset-change runbook in workflows.md says both query paths decide by readStored, the rule resolveGeneCI also uses.",
+  "explanation": "CONTEXT.md gains the Query-index handle entry (openQueryIndex: the one data origin, the build id, answers(datasets), track lookups, the keyed families, name unions and the track-pathways family; loadCardDetail reading the compiled catalog build). PERF_BASELINE.md names the expression family's reader as QueryIndex.exprRows. Earlier on this stack: CONTEXT.md's Rename group entry names readStored.",
   "references": [
     "CONTEXT.md",
-    "docs/agent-context/workflows.md"
+    "docs/runbooks/PERF_BASELINE.md"
   ]
 }

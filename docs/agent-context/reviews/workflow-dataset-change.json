@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "3aba7da0ac783ba29a12968df320c9923e933bfe65bcb68b30ea0a8e508c8811",
-  "outcome": "updated",
-  "explanation": "The runbook's rename-group paragraph now says the index and full-download query paths decide one row per track by readStored (src/data/symbolRenames.ts), the rule resolveGeneCI also uses, rather than by pickStoredMember. The rename table, its builder and the published bundles are unchanged.",
+  "fingerprint": "159df67826a8b09395afa22d9b603dca13b43085b151834cc85bf83c9e2a1255",
+  "outcome": "no-impact",
+  "explanation": "No dataset-change impact: the query index's files, wire format, builder and freshness rules are unchanged; only how the app opens and reads the index moved behind openQueryIndex in src/data/queryIndex.ts, which still reads the files the builder writes through queryWire.ts.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/data/symbolRenames.ts"
+    "src/data/queryIndex.ts",
+    "src/data/queryWire.ts"
   ]
 }

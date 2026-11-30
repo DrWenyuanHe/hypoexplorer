@@ -17,6 +17,8 @@ import { getDataset } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { geneRow } from '../data/crossDatasetRows';
 import type { QueryManifest, TrackPathwayRow } from '../data/queryIndex';
+import { MANIFEST_FILE as QUERY_MANIFEST_FILE, shardEnvelope } from '../data/queryWire';
+import { _resetBundleCache, _setBundleTransport } from '../data/bundleSource';
 import type { CrossDatasetGeneReport, Dataset } from '../types';
 
 // ── Fixtures ────────────────────────────────────────────────────────────────
@@ -111,11 +113,31 @@ vi.mock('../data/crossDataset', async (original) => ({
   queryGeneAcrossDatasets: mocks.queryGeneAcrossDatasets,
   queryPathwayAcrossDatasets: mocks.queryPathwayAcrossDatasets,
 }));
-vi.mock('../data/queryIndex', async (original) => ({
-  ...await original<typeof import('../data/queryIndex')>(),
-  loadQueryManifest: mocks.loadQueryManifest,
-  loadTrackPathways: mocks.loadTrackPathways,
-}));
+// The index is the real client over served files: `loadQueryManifest` answers
+// the manifest request and `loadTrackPathways(_, manifest, i)` the request for
+// track i's pathway file (null = the file cannot be read), so the cards open
+// the real handle and these spies record which files it asked for.
+function serveIndex(): void {
+  _resetBundleCache();
+  let manifest: QueryManifest | null = null;
+  _setBundleTransport(async (url) => {
+    const path = url.split('?')[0];
+    if (path.endsWith(`/query/${QUERY_MANIFEST_FILE}`)) {
+      manifest = await mocks.loadQueryManifest();
+      return manifest ? { status: 'ok', value: manifest } : { status: 'load-failed' };
+    }
+    const file = /\/query\/[^/]+\/trackpaths\/t(\d+)\.js$/.exec(path);
+    if (file && manifest) {
+      const idx = Number(file[1]);
+      const rows = await mocks.loadTrackPathways(null, manifest, idx);
+      const entry = manifest.tracks[idx];
+      return rows && entry
+        ? { status: 'ok', value: shardEnvelope(manifest.buildId, { ds: entry.ds, trackId: entry.trackId, rows }) }
+        : { status: 'load-failed' };
+    }
+    return { status: 'load-failed' };
+  });
+}
 vi.mock('../search/searchSummaries', async (original) => ({
   ...await original<typeof import('../search/searchSummaries')>(),
   loadBaselineTeaser: mocks.loadBaselineTeaser,
@@ -127,12 +149,15 @@ vi.mock('../search/hypomap/atlas', async (original) => ({
   loadAtlasGene: async () => ({ state: 'missing' }) as const,
 }));
 
+afterEach(() => { _setBundleTransport(null); _resetBundleCache(); });
+
 beforeEach(() => {
   resetSearchSummaries();
   for (const m of Object.values(mocks)) m.mockReset();
   mocks.queryGeneViaIndex.mockResolvedValue(geneReport());
   mocks.loadQueryManifest.mockResolvedValue(indexManifest());
   mocks.loadTrackPathways.mockImplementation((_d: Dataset[], _m: QueryManifest, i: number) => Promise.resolve(TRACK_PATHWAYS[i] ?? null));
+  serveIndex();
   mocks.loadBaselineTeaser.mockResolvedValue({
     status: 'available', gene: 'Oxt', populationCount: 15, max: 9000,
     groups: [
