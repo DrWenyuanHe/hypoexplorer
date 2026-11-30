@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "0e6b66d371454a14092c620af7851037f4e1000ec2450e83ea3593c8513883e9",
-  "outcome": "no-impact",
-  "explanation": "No view or route change: the app's BUNDLE_BASE has the same value, now built by bundleBaseFrom (src/data/bundleBase.ts), and every loader keeps prepending it as before. The change is to how build plugins and deploy scripts resolve the configured origin.",
+  "fingerprint": "54558e95bf71dab46f8daf197fdf5840e49dd4a6a308ccab0b9b8ebd2733630a",
+  "outcome": "updated",
+  "explanation": "Merges main (third UX and motion pass) into the build data origin branch. From main: the ui-change route states the search rule (Enter opens results, a picked gene or pathway opens its page, the same box in both report headers), the gene page upper-casing its term, the nothing-moves-under-the-pointer and kept-state rules with their primitives (SwapLabel, .icon-x, SortableTh, .text-action, .stale-dim, .scroll-fade, scrollToSection, CONFIRM_DWELL_MS, data-view-scroller, ExportFailure), Modal sizing and its entrance guard, touch sizing by pointer, Compare seeding, the explorer keeping its tabs while a track loads, the survey keeping settled panels, and the fixed on-screen vocabulary. From this branch: no view or route change; the app's BUNDLE_BASE has the same value, now built by bundleBaseFrom (src/data/bundleBase.ts), and the build plugins in vite.config.ts read the configured origin through it.",
   "references": [
+    "docs/agent-context/workflows.md",
+    "DESIGN.md",
     "src/data/bundleBase.ts",
     "vite.config.ts"
   ]

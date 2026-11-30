@@ -76,6 +76,6 @@ describe('QCTab — de-macaque labels + section gating', () => {
     expect(headers).not.toContain('n Normal');
     expect(headers).not.toContain('n Obese');
     expect(h3s(container)).toContain('FGSEA summary');
-    expect(h3s(container)).toContain('Per-population sample sizes');
+    expect(h3s(container)).toContain('Per-track sample sizes');
   });
 });

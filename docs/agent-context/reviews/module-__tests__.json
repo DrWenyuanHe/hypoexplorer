@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "018c42d1cebe3fcd0caa4aad55ad38384a3c14433a39c1254c9a4d293814bbdf",
+  "fingerprint": "7cdd3b45d5756fefb074c50a4222719eadc6bf8056957f76d4ed673c3ca0723f",
   "outcome": "updated",
-  "explanation": "buildOrigin.test.ts writes real env files to a temp directory and holds buildDataOrigin to Vite's resolved build config (resolveConfig with build()'s production mode and NODE_ENV): .env.production over an empty .env.local (the case verify:deploy got wrong), the full precedence ladder and a non-empty and an empty environment override, quotes, comments and trailing slashes, ${NODE_ENV} expansion with NODE_ENV unset (and left unset), and same-origin when nothing sets it; bundleBaseFrom's normalisation is tabled.",
+  "explanation": "Merges main (third UX and motion pass) into the build data origin branch. From main: tests follow the third UX and motion pass: on-screen vocabulary (study, comparison, p / p-value, FDR, log2FC, Quality control) in the queries that pin it, new regression suites for deferred Compare downloads (compareTabDeferred), the Visium dialog (visiumSections), the changelog (changelogTab), export failure ownership (exportAction), the library export built from current filters, Compare seeding and clearing, the survey load races, the modal entrance guard and the navigator expectation (cellNavigator); setup.ts clears the new storage keys between tests. From this branch: buildOrigin.test.ts holds buildDataOrigin to Vite's resolved build config with real env files (the .env.example case, the full precedence ladder, environment overrides, quotes, comments, trailing slashes, ${NODE_ENV} expansion) and tables bundleBaseFrom.",
   "references": [
-    "src/__tests__/buildOrigin.test.ts",
-    "scripts/lib/buildOrigin.mts"
+    "src/__tests__/compareTabDeferred.test.tsx",
+    "src/__tests__/exportAction.test.tsx",
+    "src/__tests__/cellNavigator.test.ts",
+    "src/__tests__/setup.ts",
+    "src/__tests__/buildOrigin.test.ts"
   ]
 }

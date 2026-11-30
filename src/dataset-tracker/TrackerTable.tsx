@@ -40,8 +40,9 @@ export function TrackerTable({
     >
       <button type="button" className="thsort" onClick={() => setSort((s) => ({ key, dir: s.key === key ? -s.dir : 1 }))}>
         {label}
-        {/* The arrows every sortable table uses (common/SortableTh). */}
-        <span aria-hidden="true">{sort.key === key ? (sort.dir > 0 ? ' ↑' : ' ↓') : ''}</span>
+        {/* The arrows every sortable table uses (common/SortableTh), in a slot
+            that is always there, so sorting never changes a column's width. */}
+        <span aria-hidden="true" className="sort-th-arrow">{sort.key === key ? (sort.dir > 0 ? ' ↑' : ' ↓') : ''}</span>
       </button>
     </th>
   );
@@ -81,7 +82,7 @@ export function TrackerTable({
                 {onClearFilters && (
                   <>
                     {' '}
-                    <button type="button" className="clearall" onClick={onClearFilters}>Clear filters</button>
+                    <button type="button" className="inline-action" onClick={onClearFilters}>Clear filters</button>
                   </>
                 )}
               </td>
@@ -162,7 +163,7 @@ export function TrackerTable({
                   {r.score ? (
                     <span title={r.score.rec}>{r.score.fit}</span>
                   ) : (
-                    <span className="sub2">—</span>
+                    <span className="sub2"><span aria-hidden="true">–</span><span className="tk-sr-only">not available</span></span>
                   )}
                 </td>
                 <td className="vercell">

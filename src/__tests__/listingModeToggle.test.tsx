@@ -83,17 +83,17 @@ describe('listingModeStore', () => {
 describe('QTerm', () => {
   it('carries the q explanation, focusable unless it sits inside a control', () => {
     render(<><QTerm /><QTerm focusable={false}>FDR</QTerm></>);
-    const [q, fdr] = [screen.getByText('q'), screen.getByText('FDR')];
+    const [q, fdr] = screen.getAllByText('FDR');
     expect(q.tagName).toBe('ABBR');
     expect(q.title).toBe(Q_EXPLANATION);
     expect(Q_EXPLANATION).toMatch(/FDR-adjusted p-value/);
     expect(Q_EXPLANATION).toMatch(/Benjamini–Hochberg/);
     // Reachable by keyboard and touch through the shared (?), not a title alone.
-    const help = screen.getByRole('button', { name: 'About q' });
+    const help = screen.getByRole('button', { name: 'About FDR' });
     fireEvent.focus(help);
     expect(screen.getByRole('tooltip')).toHaveTextContent(Q_EXPLANATION);
     // Inside a control there is no nested button: the term keeps the title.
     expect(fdr.title).toBe(Q_EXPLANATION);
-    expect(screen.queryByRole('button', { name: 'About FDR' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'About FDR' })).toHaveLength(1);
   });
 });

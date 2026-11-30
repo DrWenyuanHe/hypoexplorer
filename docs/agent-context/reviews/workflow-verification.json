@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "882800621d8eb56363970acbe5f4bb80078139b0d494ae2cf0bb4a3d17169378",
+  "fingerprint": "85b6437b6a340c1f87a8ec294be75298a0e562ce4362f5ec5d4a71d048cc79c0",
   "outcome": "no-impact",
-  "explanation": "No scientific verification change: evidence, ledgers and statistics are untouched. The deploy gate's origin check now resolves the build's origin through Vite (scripts/lib/buildOrigin.mts); an exhaustive check over 254 env-file setups matched Vite's build in every case, where the previous resolver disagreed in 15.",
+  "explanation": "Merges main (third UX and motion pass) into the build data origin branch. No evidence ledger, audit, quality or author-validation source changed. From main: the area is touched only through shared view sources it fingerprints (AuthorValidation.tsx labels now read log2FC and \"adjusted p < 0.05\"; QualityBadges close button styling); verdicts, checks and their wording of record are unchanged. From this branch: the deploy gate's origin check resolves the build's origin through Vite (scripts/lib/buildOrigin.mts); an exhaustive check over 254 env-file setups matched Vite's build in every case, where the previous resolver disagreed in 15.",
   "references": [
-    "docs/agent-context/workflows.md",
+    "src/common/AuthorValidation.tsx",
+    "data/author-validation/README.md",
     "scripts/lib/buildOrigin.mts"
   ]
 }

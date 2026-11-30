@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeAll } from 'vitest';
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react';
 import App from '../App';
 import { preloadAppViews } from '../appViews';
 import { parseRoute, routeHref } from '../utils/appLinks';
@@ -84,6 +84,49 @@ describe('Compare links — in the app', () => {
     expect(screen.getByText(/gene selected/).textContent).toBe('1 gene selected');
     // The address bar is rewritten to the comparison actually shown.
     await waitFor(() => expect(window.location.hash).toBe('#/dataset/gse262407/compare?pops=vmh,dmh&genes=POMC'));
+  });
+
+  // Entering Compare from the explorer opened on the default pair with no
+  // genes: the reader picked the population and typed the genes again.
+  it('enters Compare on the population on screen and the genes selected in the Gene Explorer', async () => {
+    // The explorer's own analysis state (its gene selection) rides after it.
+    const SEEDED = /^#\/dataset\/macaque_snrna\/compare\?pops=e33,e9&genes=POMC(&analysis=|$)/;
+    render(<App initialView="explorer" />);
+    const input = await screen.findByPlaceholderText(/Search gene/i);
+    fireEvent.change(input, { target: { value: 'POMC' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(await screen.findByRole('button', { name: 'Remove POMC' })).toBeTruthy();
+
+    // A population outside the curated pair (e9, i23) leads the comparison.
+    const sidebar = () => within(screen.getByRole('complementary'));
+    fireEvent.click(sidebar().getByRole('button', { name: /e33/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare (all )?populations/i }));
+    await screen.findByRole('button', { name: /Back to single population/i });
+    expect(await screen.findByRole('button', { name: 'Remove e33' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove e9' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remove i23' })).toBeNull();
+    expect(screen.getByText(/gene selected/).textContent).toBe('1 gene selected');
+    // The link names the comparison shown, so a reload reopens it.
+    await waitFor(() => expect(window.location.hash).toMatch(SEEDED));
+
+    // What Compare now holds wins over the explorer on the way back in.
+    fireEvent.click(screen.getByRole('button', { name: /Back to single population/i }));
+    fireEvent.click(await sidebar().findByRole('button', { name: /i26/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare (all )?populations/i }));
+    expect(await screen.findByRole('button', { name: 'Remove e33' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remove i26' })).toBeNull();
+    await waitFor(() => expect(window.location.hash).toMatch(SEEDED));
+  });
+
+  it('opens an untouched Compare link on the default pair, and keeps its plain address', async () => {
+    (window as any).HX_GSE262407_META = META;
+    window.history.replaceState(null, '', '/#/dataset/gse262407/compare');
+    render(<App />);
+    expect(await screen.findByRole('button', { name: 'Remove arcuate' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove vmh' })).toBeTruthy();
+    expect(screen.queryByText(/genes? selected/)).toBeNull();
+    // Nothing is written into it: the link still says "the default comparison".
+    await waitFor(() => expect(window.location.hash).toBe('#/dataset/gse262407/compare'));
   });
 
   it('writes a change of populations into the URL', async () => {

@@ -64,7 +64,7 @@ describe('release-local expression source transport', () => {
     vi.stubGlobal('fetch', fetcher);
     const path = '/expression/oxt-reference/manifest.json';
     await expect(sourceJson('oxt-reference', path)).rejects.toThrow('offline');
-    await expect(sourceJson('oxt-reference', path)).rejects.toThrow('Reference expression unavailable (503). Please retry.');
+    await expect(sourceJson('oxt-reference', path)).rejects.toThrow('Reference expression did not load (503).');
     await expect(sourceJson('oxt-reference', path)).resolves.toEqual({ ok: 1 });
     await sourceJson('oxt-reference', path);
     expect(fetcher).toHaveBeenCalledTimes(3);

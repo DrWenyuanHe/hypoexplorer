@@ -10,6 +10,15 @@ dialog.modal-panel {
   box-shadow: var(--shadow-lg);
   overflow: hidden; outline: none;
 }
+/* A content-sized dialog (Modal height="auto") hangs from near the top of the
+   window instead of centring: when its content grows or shrinks (a list
+   filters, a report loads) the bottom edge moves and everything above it,
+   including whatever is under the pointer, stays where it was. The cap leaves
+   the same margin free below. */
+dialog.modal-panel[data-fit] {
+  margin-block: max(5vh, 24px) auto;
+  max-height: calc(100vh - 2 * max(5vh, 24px));
+}
 /* display only while open: an unconditional display overrides the closed state. */
 dialog.modal-panel[open] { display: flex; flex-direction: column; }
 

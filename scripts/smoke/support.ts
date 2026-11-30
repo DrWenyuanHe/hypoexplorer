@@ -40,7 +40,7 @@ export function watchForProblems(page: Page): string[] {
 
 /** Nothing crashed into an error boundary, and no console or network problem. */
 export async function expectHealthy(page: Page, problems: string[]) {
-  await expect(page.getByText(/Something went wrong (in this tab|on this page)/)).toHaveCount(0);
+  await expect(page.getByText(/This (view|page) stopped working/)).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Analysis link unavailable' })).toHaveCount(0);
   expect(problems).toEqual([]);
 }

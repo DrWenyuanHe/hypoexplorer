@@ -1,16 +1,25 @@
-.report-main { max-width: 1160px; margin: 0 auto; padding: 24px 28px 64px; }
-.report-filters { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+/* Positioned, so the visually hidden labels inside the report (absolutely
+   placed 1px boxes) belong to the pane that scrolls. Without a positioned
+   ancestor inside the pane they are laid out against the page, which made the
+   document taller than the window and gave the page a second scrollbar. */
+.report-main { position: relative; max-width: 1160px; margin: 0 auto; padding: 24px 28px 64px; }
+/* The disclosure and, in the same grid row as its summary line, the slot for
+   "Reset" and the Undo offer. The slot overlaps the row instead of adding one,
+   so the results below do not move when it fills or empties. */
+.report-filters-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+.report-filters { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
+.report-filters-slot { grid-column: 2; grid-row: 1; display: flex; align-items: center; min-height: 22px; }
 .report-filters > summary { display: flex; align-items: baseline; gap: 6px; cursor: pointer; font-weight: 600; color: var(--text-primary); list-style: none; }
 .report-filters > summary::-webkit-details-marker { display: none; }
 .report-filters-chevron { width: 12px; font-size: 11px; color: var(--text-muted); text-align: center; }
 .report-filters > summary:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; border-radius: 2px; }
-/* The Undo offer after a reset to every study, just under the filters. */
-.report-filters-undo { margin: -6px 0 16px; }
 .report-filters > div { padding-top: 18px; }
 .report-category-results { padding: 0 16px 14px; }
 .report-dataset { border-top: 1px solid var(--border); padding: 14px 0 10px; }
 .report-dataset-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.report-dataset-toggle { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 220px; padding: 0; background: transparent; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.report-dataset-toggle { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 220px; min-height: 44px; margin: -4px -6px; padding: 4px 6px; background: transparent; border: 0; border-radius: 6px; font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard); }
+.report-dataset-toggle:hover { background: var(--row-hover); }
+.report-dataset-toggle:active { background: var(--row-selected); transition-duration: var(--dur-press); }
 .report-dataset-identity { display: flex; flex-direction: column; gap: 3px; }
 .report-dataset-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
 .report-dataset-comparison { font-size: 12px; color: var(--text-muted); }
@@ -38,17 +47,19 @@
 .report-preview-heading button:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; border-radius: var(--r-sm); }
 .report-show-tracks { display: block; width: 100%; padding: 6px 8px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--accent); font: inherit; font-size: 11px; text-align: left; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard); }
 .report-show-tracks:hover { background: var(--row-hover); }
-/* The pathway report's suggestions. The highlight is instant under the pointer
-   and the arrow keys alike: nothing in an autocomplete list animates. */
-.report-pathway-suggest { position: absolute; top: 100%; left: 0; z-index: 100; width: 100%; max-height: 300px; overflow-y: auto; margin-top: 2px; background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
-.report-pathway-option { padding: 6px 10px; font-family: var(--font-mono); font-size: 11px; color: var(--text-primary); cursor: pointer; overflow-wrap: anywhere; }
-.report-pathway-option:hover, .report-pathway-option[aria-selected="true"] { background: var(--row-hover); }
-.report-pathway-none { padding: 6px 10px; font-size: 11px; color: var(--text-muted); }
-/* The gene page's search box: a clear button inside the field's right end. */
-.report-search-clear { position: absolute; right: 4px; top: 50%; translate: 0 -50%; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; color: var(--text-muted); background: none; border: 0; border-radius: var(--r-md); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
-.report-search-clear:hover { background: var(--row-hover); color: var(--text-primary); }
-.report-search-clear:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
-.report-search-clear:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+/* Its two labels share one cell; both start at the chevron rather than centring in the longer one's width. */
+.report-show-tracks .motion-swap { justify-items: start; }
+/* A report header's search box: the shared UnifiedSearchBox at its compact
+   size (index.html .usearch--report), beside the page's title. */
+.report-search { flex: 1 1 280px; min-width: 240px; max-width: 440px; }
+/* The gene page's way straight to its cross-study table, under the gene's name. */
+.report-jump { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; }
+.report-de-card { scroll-margin-top: 12px; }
+.report-de-card > .portal-card-title:focus { outline: none; }
+.report-de-card > .portal-card-title:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; border-radius: 2px; }
+/* The pathway report's heading: the readable title with its collection, the stored id under it. */
+.report-pathway-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-family: var(--font-heading); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; color: var(--text-primary); overflow-wrap: anywhere; }
+.report-pathway-id { margin-top: 3px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
 /* Results kept on screen while a newer query runs (forestReport.tsx ReportResults):
    dimmed only after the first beat, so a fast query never flickers; they come
    back at once when the new result lands. */
@@ -58,6 +69,11 @@
 .report-methods > summary { cursor: pointer; }
 @media (max-width: 640px) {
   .report-main { padding: 20px 12px 40px; }
+  /* No room beside the summary line for the Undo offer: the slot takes a line
+     of its own, kept whether or not it is filled, so nothing below it moves. */
+  .report-filters-wrap { padding-bottom: 6px; }
+  .report-filters-slot { grid-column: 1 / -1; grid-row: 2; min-height: 30px; }
+  .report-search { flex-basis: 100%; max-width: none; }
   /* Pathway forest rows stack on a phone: the track, then the NES axis across
      the full width, then P, FDR and the call, each labelled in its cell. The
      axis header keeps only the scale and NES, aligned over the row's bar. */
@@ -68,7 +84,7 @@
   .report-forest-row > :first-child { grid-column: 1 / -1; }
   .report-forest-row > .report-effect-trigger { grid-column: 1 / -1; }
   .report-forest-row > :nth-child(3) { grid-column: 2; }
-  .report-forest-row > :nth-child(3)::before { content: "P "; color: var(--text-muted); }
+  .report-forest-row > :nth-child(3)::before { content: "p "; color: var(--text-muted); }
   .report-forest-row > :nth-child(4)::before { content: "FDR "; color: var(--text-muted); }
   /* biome-ignore lint/complexity/noImportantStyles: overrides the header's inline desktop grid */
   .report-forest-axis { grid-template-columns: minmax(0, 1fr) 60px !important; padding-inline: 8px !important; }
@@ -83,7 +99,7 @@
 /* The gene page's cross-study table, grouped by research area: a legend for
    direction, then one table per area. The effect cell is the preview trigger,
    and the last cell holds the study's actions. */
-.report-de-card .report-filters { margin-bottom: 14px; }
+.report-de-card .report-filters-wrap { margin-bottom: 14px; }
 .report-de-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 10px; padding: 8px 14px; font-size: 12px; color: var(--text-mono); background: var(--bg-app); border: 1px solid var(--border); border-radius: 8px; }
 .report-de-legend-dirs { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; font-weight: 600; }
 .report-de-legend-rule { width: 1px; height: 14px; background: var(--border-dark); }
@@ -95,6 +111,9 @@
 /* The whole header is the fold toggle: a 44px target, chevron turned when open. */
 .report-de-caption { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 14px; font: inherit; text-align: left; color: inherit; background: none; border: 0; border-radius: inherit; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard); }
 .report-de-caption:hover { background: var(--row-hover); }
+.report-de-caption:active { background: var(--row-selected); transition-duration: var(--dur-press); }
+/* The pathway report's research-area header wears the same caption; its counts may wrap. */
+.report-category-caption { flex-wrap: wrap; gap: 4px 10px; padding: 10px 16px; }
 .report-de-caption:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
 /* The chevron is the shared .motion-chevron--side (motion.css), which turns it and honours reduced motion. */
 .report-de-chevron { flex-shrink: 0; color: var(--text-muted); }
@@ -109,7 +128,11 @@
 .report-de-col-effect { width: 200px; }
 .report-de-col-q { width: 96px; }
 .report-de-qlabel { color: var(--text-muted); }
-.report-de-mode { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+/* The table's head: "Show all … tracks" and the listing choice, on one line.
+   Both sit above every row they change, so neither moves when pressed. */
+.report-de-mode { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 18px; margin-bottom: 6px; }
+.report-de-mode .search-more { margin: 0; padding: 4px 2px; }
+.report-de-lowpower-key { margin-left: 0; margin-right: 4px; }
 /* Paired with .portal-tier on the same element, so it wins whatever order the sheets load in. */
 .report-de-tier.portal-tier { display: block; width: fit-content; margin: 3px 0 0 auto; font-family: var(--font-sans); font-size: 10px; line-height: 1.5; }
 .report-de-col-actions { width: 176px; }
@@ -135,8 +158,6 @@
 .report-de-fc { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
 .report-de-quiet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-top: 12px; padding: 10px 14px; font-size: 12px; color: var(--text-muted); border: 1px dashed var(--border-dark); border-radius: 8px; }
 .report-de-quiet-label { font-weight: 600; color: var(--text-mono); }
-.report-de-quiet-gap { flex-grow: 1; }
-.report-de-quiet .search-more { margin: 0; padding: 0; }
 .report-de-actions { text-align: right; white-space: nowrap; }
 .report-de-actions > * + * { margin-left: 10px; }
 .report-de-actions a { font-size: 12px; font-weight: 600; color: var(--accent); text-decoration: none; }
@@ -146,6 +167,10 @@
    scrolled sideways, which left the change, q and actions off screen. The
    cells, their order and the hidden column headers stay as they are. */
 @media (max-width: 640px) {
+  /* The summary sentence runs to three lines here in the p < 0.05 listing and
+     two in the FDR one: it keeps three, so choosing a listing does not move the table. */
+  .report-de-card .report-results .portal-verdict { min-height: calc(3 * 1.55em); }
+  .report-de-mode { justify-content: space-between; }
   .report-de-legend { padding: 8px 12px; }
   .report-de-legend-dirs { margin-left: 0; }
   .report-de-area.portal-table-wrap { overflow-x: visible; }

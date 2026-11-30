@@ -23,7 +23,7 @@ test('production app boots with matching release metadata and a populated study 
   await expect(hubSearch).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'HypoExplorer' })).toBeVisible();
   const version = page.getByRole('button', {
-    name: `Version ${pkg.version}. Refresh to the latest version.`,
+    name: `Version ${pkg.version}. Reload to the latest version.`,
   });
   await expect(version).toBeVisible();
   await expect(version).toHaveAttribute('title', new RegExp(release.releaseId.slice(0, 12)));
@@ -31,7 +31,7 @@ test('production app boots with matching release metadata and a populated study 
   // reset removes the auto margins that centre one, so it must set its own:
   // without them it opens pinned to the top-left corner.
   await version.click();
-  const prompt = page.getByRole('alertdialog', { name: 'Refresh to the latest version?' });
+  const prompt = page.getByRole('alertdialog', { name: 'Reload to the latest version?' });
   await expect(prompt).toBeVisible();
   // Measure where it settles, not a frame of its entrance (DESIGN.md §7).
   await prompt.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
@@ -49,21 +49,21 @@ test('production app boots with matching release metadata and a populated study 
     .getByRole('button', { name: 'Dataset library', exact: true })
     .click();
   await expect(page).toHaveURL(/#\/library/);
-  await page.getByRole('searchbox', { name: 'Search datasets' }).fill('GSE225038');
+  await page.getByRole('searchbox', { name: 'Search studies' }).fill('GSE225038');
   await expect(page.getByText('GSE225038', { exact: true }).first()).toBeVisible();
   // Registry entries render before the catalog arrives. A measured arm count
   // proves that the browser accepted the catalog identity for this app build.
   await expect(page.getByTitle(/^[1-9]\d* Chow vs [1-9]\d* HFD$/)).toBeVisible();
   await expect(
     page.getByText(
-      /Replicate and feature counts are unavailable|studies have no counts because the published catalog is older/,
+      /Replicate and feature counts are unavailable|studies have no counts because the counts file is older/,
     ),
   ).toHaveCount(0);
 
   if (isMobile) {
     // The filter bar's add-filter menu opens over the results on a phone and
     // Escape hands focus back to the button that opened it.
-    const filterBar = page.getByRole('region', { name: 'Filter datasets' });
+    const filterBar = page.getByRole('region', { name: 'Filter studies' });
     const filterButton = filterBar.getByRole('button', { name: /^(Filter|Add filter)$/ });
     await filterButton.click();
     const menu = filterBar.getByRole('dialog', { name: 'Add filter' });

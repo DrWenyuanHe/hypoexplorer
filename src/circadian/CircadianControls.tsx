@@ -209,9 +209,8 @@ export function CircadianControls({
       </div>
 
       <details style={{ ...fullRow, minWidth: 0 }}>
-        <summary style={{
-          fontSize: 12, color: 'var(--text-muted)', cursor: 'pointer', width: 'fit-content',
-        }}>
+        <summary className="disclosure-summary" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+          <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>
           About these settings
         </summary>
         <div style={{

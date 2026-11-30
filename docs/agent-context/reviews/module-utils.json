@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "2f7b19aa5414f54a729f464d07abf88ae231e718d60f5f162e41002f6256d1d0",
+  "fingerprint": "0b7a853cbb72cb09125afdb604c129f69a841b5b7f80677595a139ab063e7b5f",
   "outcome": "updated",
-  "explanation": "useExportAction returns done for the settle after a file landed, which ExportButton turns into a Downloaded label without changing width; filenames and delivery are unchanged. exportFailures.ts counts failures that the export wrappers report and resolve, so useExportAction sets done only when no failure was reported during its export. withXLSX, withHtml2Canvas and withExportEvidence resolve true when the file was written and false when the failure was reported; writeWorkbook and saveGeneList pass that through, and useExportAction prefers that result to the shared failure count, so a concurrent failure elsewhere does not hide a real download.",
+  "explanation": "exportFailures ties a failure to the export run that raised it (offerExportRun, withinExportRun, claimStartedExportRuns) with a page fallback; exportAction offers a run per press, defaults its dwell to CONFIRM_DWELL_MS and exports exportsBusy; lazyExport reports through that path instead of window.alert. qcFlags exports LOW_POWER_EXPLANATION. csv.ts, zip.ts, format.ts and exportProvenance.ts are unchanged, so no export content changed.",
   "references": [
-    "src/utils/exportAction.ts",
     "src/utils/exportFailures.ts",
+    "src/utils/exportAction.ts",
     "src/utils/lazyExport.ts",
-    "src/utils/workbook.ts"
+    "src/utils/qcFlags.ts"
   ]
 }

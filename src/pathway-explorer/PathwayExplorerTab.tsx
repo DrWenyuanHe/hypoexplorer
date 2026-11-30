@@ -100,7 +100,9 @@ export function PathwayExplorerTab({
     dbFilter: pathwayDBFilter,
     include: withinFDR,
     compare: compare ?? undefined,
-    initialPageSize: 100,
+    // The explorer session's, so a track switch (which remounts this tab) keeps it.
+    pageSize: pathway.pageSize,
+    onPageSizeChange: pathway.setPageSize,
     selected: selectedPathway,
     onDeselect: deselect,
   });
@@ -165,8 +167,10 @@ export function PathwayExplorerTab({
         )}
 
         {/* Search */}
+        {/* .input: the shared field, with its orange focus treatment. */}
         <input
           type="search"
+          className="input"
           aria-label="Search pathways"
           value={pathwaySearch}
           onChange={(e) => { dismissUndo(); setPathwaySearch(e.target.value); }}
@@ -182,7 +186,7 @@ export function PathwayExplorerTab({
         <label style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
           FDR ≤
           <input type="range" min={0.05} max={1.0} step={0.05} value={pathwayFDRThresh}
-            aria-label="FDR cutoff"
+            aria-label="FDR cutoff" className="gx-range"
             onChange={(e) => { dismissUndo(); setPathwayFDRThresh(+e.target.value); }} style={{ width: 70 }} />
           <span style={{ fontFamily: FONT_MONO, width: 30 }}>{pathwayFDRThresh.toFixed(2)}</span>
         </label>
@@ -204,7 +208,7 @@ export function PathwayExplorerTab({
               title="No pathways match these filters."
               hint="Try clearing the search, enabling more databases, or raising the FDR cutoff."
               action={
-                <button type="button" className="btn" onClick={clearFilters} style={{ ...btnStyle, padding: '5px 14px' }}>Clear filters</button>
+                <button type="button" className="inline-action" onClick={clearFilters}>Clear filters</button>
               }
             />
           ) : (

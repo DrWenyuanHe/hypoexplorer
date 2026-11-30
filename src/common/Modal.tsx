@@ -1,7 +1,13 @@
 import { createContext, useContext, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import './modal.css';
-import { useExitThen } from './motion';
+import { ENTRANCE_MS, rendersMotion, tokenMs, useExitThen } from './motion';
+import { prefersCoarsePointer } from './useCompactLayout';
+
+/** Pointer events a dialog drops while its entrance plays (see the guard below). */
+const GUARDED_PRESSES = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'] as const;
+/** Controls whose focus raises the on-screen keyboard. */
+const TEXT_ENTRY = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="file"]), textarea, [contenteditable="true"]';
 
 /** The open modal's own close, which plays the exit before calling onClose. */
 const ModalCloseContext = createContext<(() => void) | null>(null);
@@ -22,7 +28,10 @@ interface ModalProps {
   width?: string;
   height?: string;
   headerRight?: ReactNode;
-  /** Focus a control inside the panel on open; otherwise focus the panel. */
+  /**
+   * Focus a control inside the panel on open; otherwise focus the panel. A
+   * text field is skipped on a touch screen (it would raise the keyboard).
+   */
   initialFocusSelector?: string;
   /**
    * Accessible name for the dialog. Defaults to `title` when that is a plain
@@ -103,6 +112,21 @@ export function Modal({
       if (pressedOutside && e.target === dialog && outside(e, dialog)) requestClose();
       pressedOutside = false;
     };
+    // A second tap of a double tap on the opener lands where the dialog has
+    // just appeared, on a row the reader never saw. Presses from a pointer are
+    // dropped until the entrance has played; the keyboard is never held back.
+    // Registered first, in the capture phase, so it also covers the backdrop
+    // fallback below.
+    let settledAt = 0;
+    const guard = (e: Event) => {
+      if (performance.now() >= settledAt) return;
+      // A click made from the keyboard (Enter, Space) carries no press count.
+      if (e.type === 'click' && (e as MouseEvent).detail === 0) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const guarded = rendersMotion();
+    if (guarded) for (const type of GUARDED_PRESSES) dialog.addEventListener(type, guard, true);
     dialog.addEventListener('cancel', onCancel);
     dialog.addEventListener('close', requestClose);
     if (!SUPPORTS_CLOSEDBY) {
@@ -110,9 +134,15 @@ export function Modal({
       dialog.addEventListener('mouseup', onUp);
     }
     if (!dialog.open) dialog.showModal();
+    if (guarded) settledAt = performance.now() + tokenMs('--dur-slow', ENTRANCE_MS);
     const initialFocus = initialFocusSelector ? dialog.querySelector<HTMLElement>(initialFocusSelector) : null;
-    (initialFocus ?? dialog).focus();
+    // Focusing a text field on a touch screen raises the keyboard over the
+    // dialog the reader has not read yet; there the dialog takes the focus and
+    // the field waits for a tap.
+    const raisesKeyboard = Boolean(initialFocus?.matches(TEXT_ENTRY)) && prefersCoarsePointer();
+    (initialFocus && !raisesKeyboard ? initialFocus : dialog).focus();
     return () => {
+      for (const type of GUARDED_PRESSES) dialog.removeEventListener(type, guard, true);
       dialog.removeEventListener('cancel', onCancel);
       dialog.removeEventListener('close', requestClose);
       dialog.removeEventListener('mousedown', onDown);
@@ -120,6 +150,13 @@ export function Modal({
       if (dialog.open) dialog.close();
     };
   }, []);
+
+  // `height="auto"` means "as tall as the content". The inline value `auto`
+  // would instead override the dialog's own fit-content and stretch it to its
+  // max-height, so it is passed on as fit-content, and the dialog is anchored
+  // towards the top (modal.css [data-fit]): content that grows then extends
+  // downwards, and nothing under the pointer moves.
+  const fit = height === 'auto';
 
   return (
     <dialog
@@ -129,7 +166,8 @@ export function Modal({
       aria-label={ariaLabel ?? (typeof title === 'string' ? title : undefined)}
       className={panelClassName ? `modal-panel motion-dialog ${panelClassName}` : 'modal-panel motion-dialog'}
       data-closing={closing || undefined}
-      style={{ width, height }}
+      data-fit={fit || undefined}
+      style={{ width, height: fit ? 'fit-content' : height }}
     >
       {/* Header — see the headerless note above */}
       {(title != null || headerRight != null) && (
@@ -143,7 +181,7 @@ export function Modal({
           </div>
           {headerRight != null && <div className="modal-header-actions">{headerRight}</div>}
           <button className="modal-close" type="button" onClick={close} aria-label="Close"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: 'var(--text-muted)', lineHeight: 1, padding: '0 4px', flexShrink: 0 }}>
+            style={{ border: 'none', cursor: 'pointer', fontSize: 20, lineHeight: 1, padding: '0 4px', flexShrink: 0 }}>
             ×
           </button>
         </div>

@@ -67,7 +67,7 @@ test('the volcano paints its points and a click selects the gene under it', asyn
     // before the click: the first selection adds a row above the plot, which
     // moves the point out from under the pointer.
     await plot.hover({ position: point });
-    const tooltip = plot.locator('g').filter({ hasText: 'Click to add' }).last();
+    const tooltip = plot.locator('g').filter({ hasText: 'Press to add' }).last();
     const hovered = await tooltip.locator('text').first().textContent();
     await plot.click({ position: point });
     await expect(chips).toHaveAccessibleName(`Remove ${hovered}`);

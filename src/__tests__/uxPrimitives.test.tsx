@@ -1,11 +1,21 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { useState } from 'react';
-import { act, render, screen, fireEvent, cleanup, renderHook } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { act, render, screen, fireEvent, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 import { ExportButton } from '../common/ExportButton';
+import { ExportFailureFallback } from '../common/ExportFailure';
 import { LoadFailed } from '../common/LoadFailed';
 import { Modal, useModalClose } from '../common/Modal';
-import { useExportAction } from '../utils/exportAction';
+import { SortableTable } from '../common/SortableTable';
+import { ToolbarPopover } from '../common/ToolbarPopover';
+import { lazyView } from '../common/lazyView';
+import { ProsePage, ProseSection } from '../common/prose';
+import { scrollToSection } from '../common/scrollToSection';
+import { prefersCoarsePointer } from '../common/useCompactLayout';
+import { exportsBusy, useExportAction } from '../utils/exportAction';
+import { noteExportFailure } from '../utils/exportFailures';
+import { withXLSX } from '../utils/lazyExport';
 import { useUndo } from '../common/UndoNotice';
 
 // The shared primitives of the second UX and motion pass. Each test pins the
@@ -175,5 +185,315 @@ describe('useUndo focus', () => {
     fireEvent.click(undoButton);
     await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear all' }));
+  });
+});
+
+// ── Third pass ───────────────────────────────────────────────────────────────
+
+describe('scrollToSection', () => {
+  const media = (reduced: boolean) => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: reduced && query.includes('prefers-reduced-motion') })) as unknown as typeof window.matchMedia;
+    return () => { window.matchMedia = original; };
+  };
+
+  it('glides to the section, and jumps under reduced motion', () => {
+    const el = document.createElement('section');
+    const scrollIntoView = vi.fn();
+    el.scrollIntoView = scrollIntoView;
+    let restore = media(false);
+    scrollToSection(el);
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth', block: 'start' });
+    restore();
+    restore = media(true);
+    scrollToSection(el, { block: 'nearest' });
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'nearest' });
+    restore();
+  });
+
+  it('does nothing for no element, or where the engine has no scrollIntoView', () => {
+    expect(() => scrollToSection(null)).not.toThrow();
+    const bare = document.createElement('div');
+    (bare as { scrollIntoView?: unknown }).scrollIntoView = undefined;
+    expect(() => scrollToSection(bare)).not.toThrow();
+  });
+});
+
+describe('prefersCoarsePointer', () => {
+  it('reads the pointer media query, and is false where there is none', () => {
+    const original = window.matchMedia;
+    try {
+      window.matchMedia = ((query: string) => ({ matches: query === '(pointer: coarse)' })) as unknown as typeof window.matchMedia;
+      expect(prefersCoarsePointer()).toBe(true);
+      (window as { matchMedia?: unknown }).matchMedia = undefined;
+      expect(prefersCoarsePointer()).toBe(false);
+    } finally { window.matchMedia = original; }
+  });
+});
+
+describe('useSelectionIndicator — a section rail and a sideways-scrolling list', () => {
+  function Rail() {
+    const [on, setOn] = useState('a');
+    const ref = useSelectionIndicator<HTMLDivElement>();
+    return (
+      <div className="motion-indicator" ref={ref} data-testid="rail">
+        {['a', 'b', 'c'].map((id) => (
+          <button key={id} type="button" aria-current={on === id ? 'location' : undefined} onClick={() => setOn(id)}>{id}</button>
+        ))}
+      </div>
+    );
+  }
+  const layout = () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (this: HTMLElement) {
+      return { a: 0, b: 100, c: 200 }[this.textContent as 'a' | 'b' | 'c'] ?? 0;
+    });
+  };
+
+  it('marks the option that carries aria-current="location"', async () => {
+    layout();
+    render(<Rail />);
+    const rail = screen.getByTestId('rail');
+    expect(rail.style.getPropertyValue('--ind-x')).toBe('0px');
+    fireEvent.click(screen.getByRole('button', { name: 'c' }));
+    await waitFor(() => expect(rail.style.getPropertyValue('--ind-x')).toBe('200px'));
+  });
+
+  it('brings the selected option into view by the list\'s own scrollLeft, only when the list scrolls', async () => {
+    layout();
+    // A list 150px wide holding 300px of options.
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150);
+    const scrollIntoView = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    render(<Rail />);
+    const rail = screen.getByTestId('rail');
+    expect(rail.scrollLeft).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'c' }));
+    // Option c ends at 300; with the margin the list scrolls to show it whole.
+    await waitFor(() => expect(rail.scrollLeft).toBeGreaterThanOrEqual(150));
+    // The page is never asked to scroll.
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('leaves scrollLeft alone when everything fits', async () => {
+    layout();
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    render(<Rail />);
+    const rail = screen.getByTestId('rail');
+    fireEvent.click(screen.getByRole('button', { name: 'c' }));
+    await waitFor(() => expect(rail.style.getPropertyValue('--ind-x')).toBe('200px'));
+    expect(rail.scrollLeft).toBe(0);
+  });
+});
+
+describe('SortableTable — rows and the empty state', () => {
+  const columns = [{ key: 'cluster', label: 'Cluster' }, { key: 'n', label: 'Cells', align: 'right' as const }];
+  const rows = [{ _key: 'e1', cluster: 'e1', n: 10 }, { _key: 'e2', cluster: 'e2', n: 20 }];
+
+  it('stripes in CSS and gives a clickable row the hover and focus treatment', () => {
+    const onRowClick = vi.fn();
+    render(<SortableTable rows={rows} columns={columns} onRowClick={onRowClick} />);
+    const [, first] = screen.getAllByRole('row');
+    expect(first.className).toBe('sortable-row sortable-row--action');
+    // No inline background or cursor: either would beat the stylesheet's hover.
+    expect(first.style.background).toBe('');
+    expect(first.style.cursor).toBe('');
+    expect(first.tabIndex).toBe(0);
+    fireEvent.keyDown(first, { key: 'Enter' });
+    expect(onRowClick).toHaveBeenCalledWith(rows[0]);
+  });
+
+  it('gives a table without onRowClick no hover class and no tab stop', () => {
+    render(<SortableTable rows={rows} columns={columns} />);
+    const [, first] = screen.getAllByRole('row');
+    expect(first.className).toBe('sortable-row');
+    expect(first.tabIndex).toBe(-1);
+  });
+
+  it('keeps a rowBgFn colour inline, where it wins over the stripes and the hover', () => {
+    render(<SortableTable rows={rows} columns={columns} onRowClick={() => {}}
+      rowBgFn={(r) => (r.cluster === 'e2' ? 'rgb(255, 243, 243)' : undefined)} />);
+    const [, first, second] = screen.getAllByRole('row');
+    expect(first.style.background).toBe('');
+    expect(second.style.background).toBe('rgb(255, 243, 243)');
+  });
+
+  it('says "No rows to show." by default, or what the caller passes as `empty`', () => {
+    const { rerender } = render(<SortableTable rows={[]} columns={columns} />);
+    expect(screen.getByText('No rows to show.')).toBeTruthy();
+    rerender(<SortableTable rows={[]} columns={columns} empty={<span>No population matches “zz”.</span>} />);
+    expect(screen.getByText('No population matches “zz”.')).toBeTruthy();
+    expect(screen.queryByText('No rows to show.')).toBeNull();
+  });
+});
+
+describe('ExportButton — third pass', () => {
+  it('announces "File downloaded." in a live region outside the button, whose name stays the phase label', () => {
+    const { rerender } = render(<ExportButton onClick={() => {}} busy={false} busyLabel="Preparing…">Download CSV</ExportButton>);
+    // Nothing is mounted until an export starts.
+    expect(screen.queryByRole('status')).toBeNull();
+    rerender(<ExportButton onClick={() => {}} busy busyLabel="Preparing…">Download CSV</ExportButton>);
+    // Mounted empty while the export runs, so the text is announced when it lands.
+    expect(screen.getByRole('status').textContent).toBe('');
+    rerender(<ExportButton onClick={() => {}} busy done busyLabel="Preparing…">Download CSV</ExportButton>);
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe('File downloaded.');
+    expect(status.className).toBe('visually-hidden');
+    const button = screen.getByRole('button', { name: '✓ Downloaded' });
+    expect(button.contains(status)).toBe(false);
+    rerender(<ExportButton onClick={() => {}} busy={false} busyLabel="Preparing…">Download CSV</ExportButton>);
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
+
+  it('shows an icon-only trigger busy, then done, in the icon\'s own cell, under a stable name', () => {
+    const icon = <><span aria-hidden="true">↓</span><span className="visually-hidden">Download chart</span></>;
+    const { rerender } = render(<ExportButton onClick={() => {}} busy={false} busyLabel="" spinnerSize={10}>{icon}</ExportButton>);
+    const button = screen.getByRole('button', { name: 'Download chart' });
+    const shown = () => button.querySelector('.motion-swap > [data-on]') as HTMLElement;
+    expect(shown().textContent).toBe('↓Download chart');
+    rerender(<ExportButton onClick={() => {}} busy busyLabel="" spinnerSize={10}>{icon}</ExportButton>);
+    expect((shown().querySelector('.spinner') as HTMLElement).style.width).toBe('10px');
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Download chart' })).toBe(button);
+    rerender(<ExportButton onClick={() => {}} busy done busyLabel="" spinnerSize={10}>{icon}</ExportButton>);
+    expect(shown().textContent).toBe('✓');
+    expect(screen.getByRole('button', { name: 'Download chart' })).toBe(button);
+    // One cell throughout: three states stacked in the same .motion-swap.
+    expect(button.querySelectorAll('.motion-swap > *')).toHaveLength(3);
+  });
+
+  it('shows a failed export as an inline alert by the button, not a browser alert', async () => {
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    function Failing() {
+      const { busy, done, run } = useExportAction(50);
+      return (
+        <ExportButton busy={busy} done={done} busyLabel="Preparing…"
+          onClick={() => run(() => withXLSX(() => { throw new Error('disk full'); }))}>
+          Download Excel
+        </ExportButton>
+      );
+    }
+    render(<Failing />);
+    fireEvent.click(screen.getByRole('button', { name: 'Download Excel' }));
+    const notice = await screen.findByRole('alert');
+    expect(notice.textContent).toContain('Could not load the export tools. Try again, or reload the page if the app was just updated.');
+    expect(notice.className).toContain('motion-notice');
+    expect(alert).not.toHaveBeenCalled();
+    // The button never claims a download that did not happen.
+    expect(screen.queryByRole('button', { name: '✓ Downloaded' })).toBeNull();
+    // It can be dismissed, and a new attempt withdraws it.
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('counts exports in flight for the update prompt, and counts them back down', async () => {
+    let finish!: () => void;
+    const { result } = renderHook(() => useExportAction(50));
+    expect(exportsBusy()).toBe(0);
+    act(() => { result.current.run(() => new Promise<void>((resolve) => { finish = resolve; })); });
+    expect(exportsBusy()).toBe(1);
+    await act(async () => { finish(); await Promise.resolve(); });
+    expect(exportsBusy()).toBe(0);
+  });
+});
+
+describe('export failure fallback', () => {
+  it('shows the notice at page level when no control claimed the failure', () => {
+    render(<ExportFailureFallback />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    act(() => { noteExportFailure(); });
+    expect(screen.getByRole('alert').textContent).toContain('Could not load the export tools.');
+  });
+});
+
+describe('ToolbarPopover — the trigger label swaps in one cell', () => {
+  const trigger = (props: { busy?: boolean; done?: boolean }) => (
+    <ToolbarPopover kind="menu" label="Gene list" popupLabel="Gene list" busyLabel="Preparing…" {...props}>
+      {() => <button type="button" role="menuitem">Save</button>}
+    </ToolbarPopover>
+  );
+
+  it('keeps idle, busy and done in one .motion-swap, naming only the one shown', () => {
+    const { rerender, container } = render(trigger({}));
+    const button = container.querySelector('button.gx-btn') as HTMLButtonElement;
+    expect(button.querySelectorAll('.motion-swap > *')).toHaveLength(3);
+    expect(screen.getByRole('button', { name: 'Gene list' })).toBe(button);
+    // The caret turns with the menu: it sits inside the shown label.
+    expect(button.querySelector('.motion-swap > [data-on] > .motion-chevron')).toBeTruthy();
+    rerender(trigger({ busy: true }));
+    expect(screen.getByRole('button', { name: 'Preparing…' })).toBeDisabled();
+    rerender(trigger({ busy: true, done: true }));
+    expect(screen.getByRole('button', { name: '✓ Downloaded' })).toBeDisabled();
+  });
+
+  it('keeps an explicit accessible name through the busy state', () => {
+    render(
+      <ToolbarPopover kind="dialog" label="p < 0.05" ariaLabel="Thresholds: p < 0.05" popupLabel="Plot thresholds" busy busyLabel="Preparing…">
+        {() => <input aria-label="Cutoff" />}
+      </ToolbarPopover>,
+    );
+    expect(screen.getByRole('button', { name: 'Thresholds: p < 0.05' })).toBeTruthy();
+  });
+});
+
+describe('ProsePage — "On this page"', () => {
+  const SECTIONS = [{ id: 'prose-one', title: 'One' }, { id: 'prose-two', title: 'Two' }];
+  const page = (
+    <ProsePage title="Methods" intro={<p>Intro</p>} sections={SECTIONS}>
+      {SECTIONS.map((s) => <ProseSection key={s.id} section={s}><p>{s.title} body</p></ProseSection>)}
+    </ProsePage>
+  );
+
+  it('marks the section being read with aria-current, from the observer', () => {
+    let report!: (entries: Array<{ isIntersecting: boolean; target: Element }>) => void;
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: typeof report) { report = callback; }
+      observe() {}
+      disconnect() {}
+    });
+    try {
+      render(page);
+      const nav = screen.getByRole('navigation', { name: 'On this page' });
+      expect(nav.querySelector('[aria-current]')).toBeNull();
+      act(() => report([{ isIntersecting: true, target: document.getElementById('prose-two')! }]));
+      expect(screen.getByRole('button', { name: 'Two' }).getAttribute('aria-current')).toBe('location');
+      // Both in the band: the first in reading order is the current one.
+      act(() => report([{ isIntersecting: true, target: document.getElementById('prose-one')! }]));
+      expect(screen.getByRole('button', { name: 'One' }).getAttribute('aria-current')).toBe('location');
+      expect(screen.getByRole('button', { name: 'Two' }).hasAttribute('aria-current')).toBe(false);
+      // Nothing in the band (between sections): the last answer stands.
+      act(() => report([
+        { isIntersecting: false, target: document.getElementById('prose-one')! },
+        { isIntersecting: false, target: document.getElementById('prose-two')! },
+      ]));
+      expect(screen.getByRole('button', { name: 'One' }).getAttribute('aria-current')).toBe('location');
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('glides to a section and hands it the focus', () => {
+    render(page);
+    const section = document.getElementById('prose-two')!;
+    const scrollIntoView = vi.fn();
+    section.scrollIntoView = scrollIntoView;
+    fireEvent.click(screen.getByRole('button', { name: 'Two' }));
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(document.activeElement).toBe(section);
+  });
+});
+
+describe('lazyView — a fallback made from the view\'s own props', () => {
+  it('renders the fallback with the props while the chunk downloads', async () => {
+    let arrive!: (component: (props: { gene: string }) => ReactNode) => void;
+    const View = lazyView<{ gene: string }>(
+      () => new Promise((resolve) => { arrive = resolve; }),
+      ({ gene }) => <p>Opening {gene}</p>,
+    );
+    render(<View gene="POMC" />);
+    expect(screen.getByText('Opening POMC')).toBeTruthy();
+    await act(async () => { arrive(({ gene }) => <h1>{gene}</h1>); });
+    expect(await screen.findByRole('heading', { name: 'POMC' })).toBeTruthy();
   });
 });

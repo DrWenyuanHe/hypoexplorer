@@ -31,7 +31,7 @@ const READY: Record<keyof typeof VIEW_LINKS, Ready> = {
       .getByRole('row', { name: /^Passed [1-9]/ }),
   nomenclature: (page) => page.getByText(/of [1-9][\d,]* symbols/),
   expression: (page) => page.getByText(/[1-9]\d* source records selected/),
-  search: (page) => page.getByRole('button', { name: /^POMC .*in [1-9]\d* of [1-9]\d* datasets/ }),
+  search: (page) => page.getByRole('button', { name: /^POMC .*in [1-9]\d* of [1-9]\d* studies/ }),
 };
 
 for (const view of Object.keys(READY) as Array<keyof typeof READY>) {
@@ -58,7 +58,7 @@ const TABS: Record<(typeof TAB_ORDER)[number], { label: string; ready: Ready }> 
         .first(),
   },
   qc: {
-    label: 'Quality Control',
+    label: 'Quality control',
     ready: (page) => page.getByRole('row', { name: /^scn .* ok$/ }),
   },
 };

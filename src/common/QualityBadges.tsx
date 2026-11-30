@@ -109,7 +109,7 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation(); }}
       onFocus={show} onBlur={(event) => { if (!panel.current?.contains(event.relatedTarget as Node) && event.relatedTarget !== trigger.current) close(); }}>
       <div className="quality-popover-heading"><strong>{label} {meta.suffix}</strong>
-        <button type="button" aria-label={`Close ${label} checks`} onClick={() => { close(true); trigger.current?.focus(); }}>×</button></div>
+        <button type="button" className="icon-x" aria-label={`Close ${label} checks`} onClick={() => { close(true); trigger.current?.focus(); }}>×</button></div>
       {description && <p className="quality-scope">{description}</p>}
       <QualityChecklist assessment={assessment} />
     </section>, portalHost(trigger.current))}

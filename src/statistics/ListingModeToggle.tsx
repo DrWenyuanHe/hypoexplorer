@@ -1,11 +1,11 @@
-// The control behind listingModeStore, and the q explanation the result tables
-// attach to their q / FDR / padj columns.
+// The control behind listingModeStore, and the FDR explanation the result tables
+// attach to their FDR columns.
 //
 // Rendered above the search portal's results and in the gene and pathway
 // reports; the pick lives in the store, so every copy shows the same state and
 // one click relists every view.
 
-import type { CSSProperties, ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import { DEFAULT_FDR_CUTOFF, NOMINAL_P_CUTOFF } from './policy';
 import { setListingMode, useListingMode, type ListingMode } from './listingModeStore';
 import { nominalCaveat } from './listingWords';
@@ -14,31 +14,32 @@ import { useSelectionIndicator } from '../common/selectionIndicator';
 import './listingMode.css';
 
 /**
- * What q is, in one tooltip. Shared by every q / FDR / padj column so the
- * explanation cannot drift between views.
+ * What the FDR column holds, in one tooltip. Shared by every FDR column so the
+ * explanation cannot drift between views. The interface says FDR throughout;
+ * q and padj are named once here, as the labels a study's own tables may use.
  */
 export const Q_EXPLANATION =
-  'q (labelled FDR or padj in some tables) is the FDR-adjusted p-value: p-values after Benjamini–Hochberg correction within one comparison '
+  'FDR (q or padj in a study\'s own tables) is the FDR-adjusted p-value: p-values after Benjamini–Hochberg correction within one comparison '
   + '(across its genes, or across the gene sets of one pathway collection). It is the lowest '
-  + 'false-discovery rate at which this result would count as a hit, so q < '
+  + 'false-discovery rate at which this result would count as a hit, so FDR < '
   + `${DEFAULT_FDR_CUTOFF} keeps the expected share of false hits below ${+(DEFAULT_FDR_CUTOFF * 100).toFixed(2)}%. HypoExplorer shows the value `
-  + 'each study\'s own analysis produced; it computes no q of its own.';
+  + 'each study\'s own analysis produced; it computes none of its own.';
 
 /**
- * A q / FDR / padj label that explains itself. Where it may hold a control (a
+ * An FDR label that explains itself. Where it may hold a control (a
  * table header) the explanation sits behind the shared (?) HelpTip, which
  * hover, focus and a tap all open; a title alone reached neither a touch
  * screen nor a keyboard. Pass `focusable={false}` inside an element that is
  * already interactive (a row that is a button), where a nested control would
  * be invalid: the term then carries the explanation as its title.
  */
-export function QTerm({ children = 'q', focusable = true }: { children?: ReactNode; focusable?: boolean }) {
+export function QTerm({ children = 'FDR', focusable = true }: { children?: ReactNode; focusable?: boolean }) {
   const term = <abbr className="q-term" title={Q_EXPLANATION}>{children}</abbr>;
   if (!focusable) return term;
   return (
     <span className="q-term-wrap">
       {term}
-      <HelpTip label={`About ${typeof children === 'string' ? children : 'q'}`} width={320}>
+      <HelpTip label={`About ${typeof children === 'string' ? children : 'FDR'}`} width={320}>
         <p>{Q_EXPLANATION}</p>
       </HelpTip>
     </span>
@@ -80,14 +81,25 @@ export function SignificanceHelp({ kind }: { kind?: 'gene' | 'pathway' }) {
   );
 }
 
-export function ListingModeToggle({ style, kind }: { style?: CSSProperties; kind?: 'gene' | 'pathway' }) {
+export function ListingModeToggle({ style, kind, disabledReason }: {
+  style?: CSSProperties;
+  kind?: 'gene' | 'pathway';
+  /**
+   * Why the choice changes nothing where the control is shown. The control
+   * then keeps showing the pick but does not answer, and gives this reason:
+   * on hover, to a screen reader, and at the top of its (?) for touch and keys.
+   */
+  disabledReason?: string;
+}) {
   const mode = useListingMode();
+  const reasonId = useId();
   // The pick's fill slides between the two options (motion.css .motion-indicator--fill).
   const indicator = useSelectionIndicator<HTMLFieldSetElement>();
   return (
-    <div className="listing-mode" style={style}>
+    <div className="listing-mode" style={style} data-disabled={disabledReason ? '' : undefined}>
       <span className="listing-mode-label" aria-hidden="true">List</span>
-      <fieldset className="listing-mode-options motion-indicator motion-indicator--fill" ref={indicator}>
+      <fieldset className="listing-mode-options motion-indicator motion-indicator--fill" ref={indicator}
+        aria-describedby={disabledReason ? reasonId : undefined}>
         {/* Visually hidden: names the group for a screen reader without taking space. */}
         <legend className="listing-mode-legend">Tracks to list</legend>
         {OPTIONS.map((option) => (
@@ -95,8 +107,9 @@ export function ListingModeToggle({ style, kind }: { style?: CSSProperties; kind
             key={option.value}
             type="button"
             aria-pressed={mode === option.value}
-            title={option.title}
-            onClick={() => setListingMode(option.value)}
+            aria-disabled={disabledReason ? true : undefined}
+            title={disabledReason ?? option.title}
+            onClick={disabledReason ? undefined : () => setListingMode(option.value)}
           >
             {/* Always rendered, shown only when pressed, so the buttons keep their width.
                 With the fill, the state never rests on colour alone. */}
@@ -105,7 +118,9 @@ export function ListingModeToggle({ style, kind }: { style?: CSSProperties; kind
           </button>
         ))}
       </fieldset>
+      {disabledReason && <span id={reasonId} className="visually-hidden">{disabledReason}</span>}
       <HelpTip label={`About FDR and p < ${NOMINAL_P_CUTOFF}`}>
+        {disabledReason && <p><b>Not used on this tab.</b> {disabledReason}</p>}
         <SignificanceHelp kind={kind} />
       </HelpTip>
     </div>

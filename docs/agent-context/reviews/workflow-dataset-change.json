@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "c87919637b3c06ffb77a7a52b821c67c529d6497cf1ecfb21fbbd437f7846e42",
+  "fingerprint": "5afec7a9a1904cffccb98d511f3755cf0dea3f60ce48344b2eb365adcc1fbc41",
   "outcome": "no-impact",
-  "explanation": "No dataset-change impact: bundles, the registry, the query index and their builders are unchanged. Only how the deploy scripts and build plugins resolve and normalise the data origin moved behind bundleBaseFrom and buildDataOrigin; fetch_query_catalog keeps its own default origin and now normalises it the same way.",
+  "explanation": "Merges main (third UX and motion pass) into the build data origin branch. No dataset, registry entry, builder, bundle or evidence file changed. From main: the route is touched only through shared sources it also fingerprints (on-screen wording in views and the workflows.md ui-change section). From this branch: only how the deploy scripts and build plugins resolve and normalise the data origin moved behind bundleBaseFrom and buildDataOrigin; fetch_query_catalog keeps its own default origin and normalises it the same way. The route's own instructions are unchanged and still accurate.",
   "references": [
+    "docs/agent-context/workflows.md",
+    "src/data/datasets.ts",
     "src/data/bundleBase.ts",
     "scripts/fetch/fetch_query_catalog.mts"
   ]

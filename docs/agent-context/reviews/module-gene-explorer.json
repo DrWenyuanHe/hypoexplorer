@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "module-gene-explorer",
-  "fingerprint": "11d9f6b655cc3185b50644cca93ea429ad7278291c116b8ccf4a6b8b2af21099",
+  "fingerprint": "6e9eab7ff31067add12322135a8f9b9c9abee3c34462761c8159620d5091bdd7",
   "outcome": "updated",
-  "explanation": "Gene Explorer: chartEntrance.ts is removed and bar charts draw without a grow-from-zero entrance; the selection strip is one reserved row (two on phones) so the volcano never moves; Plot/Table and P/FDR are sliding segmented controls; pass chips reserve their check; the tooltip is clamped; VolcanoTable keeps its query across tracks and resets scroll on paging; GeneSearchBox highlights by aria-selected and bumps a reselected chip. exportGenesExcel resolves the workbook's true or false.",
+  "explanation": "VolcanoPlot and BarSEMChartImpl measure their container before first paint, so neither is drawn at a fallback width and then moved. Bulk adds and the table's Clear filters offer Undo, \"Add\" and \"Selected\" share one cell, the p-value segment reserves its bold width, × buttons are .icon-x, and headers read p, FDR and log₂FC. Text drawn into a chart that can be downloaded keeps its wording; exports are unchanged.",
   "references": [
-    "src/gene-explorer/GeneExplorerTab.tsx",
-    "src/gene-explorer/GeneSearchBox.tsx",
     "src/gene-explorer/VolcanoPlot.tsx",
-    "src/gene-explorer/VolcanoTable.tsx",
-    "src/gene-explorer/BarSEMChartImpl.tsx"
+    "src/gene-explorer/BarSEMChartImpl.tsx",
+    "src/gene-explorer/GeneExplorerTab.tsx",
+    "src/gene-explorer/VolcanoTable.tsx"
   ]
 }

@@ -1,6 +1,9 @@
 .hm-coexpression-search { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-block: 12px; }
 .hm-coexpression-search label { display: grid; gap: 4px; }
 .hm-coexpression-search input { padding: 7px; font: inherit; border: 1px solid var(--border-dark); border-radius: 5px; }
+/* The lookup's answer: a line that is always there, so the ranking below does not move when it speaks. */
+.hm-lookup-note { min-height: 1.5em; margin: 0 0 8px; font-size: 13px; line-height: 1.5; }
+.hm-legend-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-basis: 100%; }
 .hm-ranking { max-width: 360px; padding-inline-start: 24px; }
 .hm-ranking li { margin-block: 4px; }
 .hm-ranking button { display: flex; justify-content: space-between; width: 100%; }

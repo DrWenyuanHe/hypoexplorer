@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "4b81e364754665356972b5b8f0d1756e7cb16aedfedc1daafd12f726ae52d42e",
+  "fingerprint": "fbb597a3ba34afb13c7fe8acdfce7e4869fd3cd73f56aef4383e05260c2ccb9b",
   "outcome": "updated",
-  "explanation": "CONTEXT.md gains the Build data origin entry (bundleBaseFrom, buildDataOrigin through Vite's loadEnv, the tracked .env.production outranking .env.local). .env.example states Vite's precedence and that the tracked .env.production and .env.development set the R2 origin above .env.local, instead of claiming a build without .env.local compiles to same-origin. vite.config.ts's three plugins read the origin through bundleBaseFrom, and its same-origin warning names the overrides that can cause it instead of advising .env.local, which cannot override .env.production.",
+  "explanation": "Merges main (third UX and motion pass) into the build data origin branch. From main: DESIGN.md section 7 matches the motion tokens again and records the new rules (every x answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. From this branch: CONTEXT.md gains the Build data origin entry (bundleBaseFrom, buildDataOrigin through Vite's loadEnv, the tracked .env.production outranking .env.local); .env.example states Vite's precedence instead of claiming a build without .env.local compiles to same-origin; vite.config.ts's three plugins read the origin through bundleBaseFrom, and its same-origin warning names the overrides that can cause it.",
   "references": [
+    "DESIGN.md",
+    "CHANGELOG.md",
     "CONTEXT.md",
     ".env.example",
     "vite.config.ts"

@@ -62,6 +62,13 @@ afterEach(() => {
   // The library and tracker remember their filters for the tab's session.
   if (hasDom) {
     try { window.sessionStorage.removeItem('hx-library-state'); window.sessionStorage.removeItem('hx-tracker-state'); } catch { /* no storage */ }
+    // ...the compare-set page its sub-tab and picked study, and both lists
+    // their Table / Cards / Board layout beyond the tab.
+    try {
+      window.sessionStorage.removeItem('hx-compare-set-state');
+      window.localStorage.removeItem('hx-library-layout');
+      window.localStorage.removeItem('hx-tracker-layout');
+    } catch { /* no storage */ }
   }
   // The QC tab's remembered view and the Circadian tab's settings are page
   // state kept per dataset; one test's search or test choice must not open the

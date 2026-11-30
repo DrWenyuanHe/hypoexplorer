@@ -179,10 +179,41 @@ describe('compare set — the library', () => {
     expect(headerCount()).toBe('Compare set, 12 studies');
 
     const thirteenth = listDatasets()[12];
+    // Said before the press, in the tooltip of every toggle that would add...
+    const full = 'Compare set is full (12). Remove a study to add another.';
+    expect(addToggle(thirteenth.name)).toHaveAttribute('title', full);
+    // ...but not on one that would remove: that press still works.
+    expect(removeToggle(twelve[0].name)).toHaveAttribute('title', `Remove ${twelve[0].name} from compare set`);
+    // The header's pill is told, so it can point at itself.
+    const refused = vi.fn();
+    document.addEventListener('hx-compare-set-refused', refused);
     fireEvent.click(addToggle(thirteenth.name));
-    expect(screen.getByText(/Compare set is full/)).toBeTruthy();
+    document.removeEventListener('hx-compare-set-refused', refused);
+    expect(refused).toHaveBeenCalledTimes(1);
+    // The refusal says what to do about it, as a status hung from the button
+    // (a popover, so a table cell cannot clip it).
+    const notice = screen.getByText(full);
+    expect(notice).toHaveAttribute('role', 'status');
+    expect(notice).toHaveAttribute('popover', 'manual');
     expect(addToggle(thirteenth.name)).toHaveAttribute('aria-pressed', 'false');
     expect(headerCount()).toBe('Compare set, 12 studies');
+  });
+
+  it('shows no Compare button in an empty drawer, and keeps the count its slot in the header', () => {
+    renderLibrary();
+    // The count's slot is there before the first study, so adding one does
+    // not push the controls beside the pill.
+    const slot = header().querySelector('.header-control-count');
+    expect(slot).not.toBeNull();
+    expect(slot?.textContent).toBe('');
+    fireEvent.click(header());
+    // Nothing to compare: the control is gone rather than dead.
+    expect(within(drawer()).queryByRole('button', { name: /^Compare/ })).toBeNull();
+    expect(within(drawer()).queryByRole('button', { name: 'Clear' })).toBeNull();
+    fireEvent.click(within(drawer()).getByRole('button', { name: 'Close' }));
+
+    fireEvent.click(addToggle(MACAQUE));
+    expect(header().querySelector('.header-control-count')?.textContent).toBe('· 1');
   });
 
   it('adds from the table without opening the record', () => {

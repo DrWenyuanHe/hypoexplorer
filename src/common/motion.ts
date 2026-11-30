@@ -19,8 +19,19 @@ export const EXIT_MS = 140;
 /** One frame of slack, so the last frame of the exit is painted before unmount. */
 const FRAME_SLACK_MS = 24;
 
+/** The fallback for --dur-slow in index.html: a dialog's entrance. */
+export const ENTRANCE_MS = 260;
+
+/**
+ * How long a confirmation stays in place of the label it answers
+ * ("✓ Downloaded", "Link copied", "✓ Added") before the control returns to
+ * rest. One dwell everywhere: long enough to read two words, short enough
+ * that the control is ready for the next press.
+ */
+export const CONFIRM_DWELL_MS = 1600;
+
 /** A duration token from :root (e.g. --dur-exit), in ms. */
-function tokenMs(name: string, fallback: number): number {
+export function tokenMs(name: string, fallback: number): number {
   try {
     const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const m = /^([\d.]+)(ms|s)$/.exec(raw);

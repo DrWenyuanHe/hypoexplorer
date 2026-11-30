@@ -27,7 +27,8 @@ import { categoryColor, Icon, type IconName } from './LibraryToolbar';
 import { isImeComposing } from '../utils/imeComposing';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 
-type TabId = 'overview' | 'verification';
+export type StudyRecordTab = 'overview' | 'verification';
+type TabId = StudyRecordTab;
 
 interface StudyRecordProps {
   card: DatasetCard;
@@ -38,12 +39,22 @@ interface StudyRecordProps {
   onOpen: () => void;
   onOpenTracker?: (acc: string) => void;
   inSet: boolean;
+  /** The compare set is at its limit: the toggle says so before it is pressed. */
+  setFull?: boolean;
   onToggleCompare: () => CompareSetAddResult;
   /** Volcanos are drawn only once the reader asks; the library remembers it. */
   volcanoWanted: boolean;
   onWantVolcano: () => void;
   /** "Hide volcano": the second press that takes the first one back. */
   onUnwantVolcano?: () => void;
+  /**
+   * The tab showing, when the library holds it (so it survives a trip to the
+   * explorer and Back). Left out, the record keeps its own. Either way the tab
+   * is kept while stepping Previous / Next: a reader comparing verification
+   * across studies stays on Verification.
+   */
+  tab?: StudyRecordTab;
+  onTabChange?: (tab: StudyRecordTab) => void;
 }
 
 /** "Mus musculus" → "Mm": the species, which is what tells two otherwise
@@ -73,27 +84,39 @@ function SectionHeading({ children }: { children: ReactNode }) {
 }
 
 export function StudyRecord({
-  card, position, onStep, onBack, onOpen, onOpenTracker, inSet, onToggleCompare, volcanoWanted, onWantVolcano,
-  onUnwantVolcano,
+  card, position, onStep, onBack, onOpen, onOpenTracker, inSet, setFull = false, onToggleCompare, volcanoWanted, onWantVolcano,
+  onUnwantVolcano, tab: heldTab, onTabChange,
 }: StudyRecordProps) {
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   const d = card.dataset;
   const trackerAcc = (TRACKER_REVERSE_INDEX as Record<string, string>)[d.id];
   const contrasts = listContrasts(d);
-  const [tab, setTab] = useState<TabId>('overview');
+  const [ownTab, setOwnTab] = useState<TabId>('overview');
+  const tab = heldTab ?? ownTab;
+  const setTab = useCallback((next: TabId) => { setOwnTab(next); onTabChange?.(next); }, [onTabChange]);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const tabRefs = { overview: useRef<HTMLButtonElement>(null), verification: useRef<HTMLButtonElement>(null) };
   const titleId = `study-record-${d.id}`;
 
-  // A new study starts on its overview, with focus on its name, so a screen
-  // reader announces which record it is now looking at. Stepping with
-  // Previous / Next keeps focus on that button, so the next press is one key
-  // away; the live line below announces the new study instead.
+  // Which swap this is. A tab change fades its section in; a step to another
+  // study swaps at once, because Previous / Next is pressed again and again
+  // and a fade on each press would trail behind the reader. Decided once per
+  // section (its key), so a later re-render never restarts or adds a fade.
+  const panelKey = `${d.id}:${tab}`;
+  const lastPanel = useRef({ id: d.id, key: panelKey, fade: true });
+  if (lastPanel.current.key !== panelKey) {
+    lastPanel.current = { id: d.id, key: panelKey, fade: lastPanel.current.id === d.id };
+  }
+  const fadePanel = lastPanel.current.fade;
+
+  // A new study takes focus on its name, so a screen reader announces which
+  // record it is now looking at. Stepping with Previous / Next keeps focus on
+  // that button, so the next press is one key away; the live line below
+  // announces the new study instead. The tab is kept across a step.
   const stepperRef = useRef<HTMLSpanElement>(null);
   const [stepped, setStepped] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: d.id is the trigger — a new study resets the tab and moves focus
+  // biome-ignore lint/correctness/useExhaustiveDependencies: d.id is the trigger — a new study moves focus
   useEffect(() => {
-    setTab('overview');
     const onStepper = !!stepperRef.current?.contains(document.activeElement);
     setStepped(onStepper);
     if (!onStepper) titleRef.current?.focus();
@@ -108,7 +131,7 @@ export function StudyRecord({
   const openReport = useCallback(() => {
     setTab('verification');
     requestAnimationFrame(() => tabRefs.verification.current?.focus());
-  }, [tabRefs.verification]);
+  }, [setTab, tabRefs.verification]);
 
   // Escape leaves the record, as it left the modal. A quality checklist marks its
   // own Escape handled, so the first press closes that and a second one this.
@@ -131,7 +154,7 @@ export function StudyRecord({
   };
 
   const n = card.nBaseline != null && card.nCase != null && card.baselineGroup && card.caseGroup
-    ? { text: `${card.nBaseline} v ${card.nCase}`, title: `${card.nBaseline} ${card.baselineGroup.label} vs ${card.nCase} ${card.caseGroup.label}` }
+    ? { text: `${card.nBaseline} vs ${card.nCase}`, title: `${card.nBaseline} ${card.baselineGroup.label} vs ${card.nCase} ${card.caseGroup.label}` }
     : null;
   const disc = card.discoveries;
 
@@ -156,7 +179,18 @@ export function StudyRecord({
           </div>
         </div>
 
+        {/* The row is pinned to the right, and the one control only some
+            studies have (Dataset tracker) comes first, at its open end: so
+            Back, Previous / Next, Compare and Open keep their places from
+            study to study. (On a phone the row runs from the left instead,
+            and the tracker button goes to its end: responsive.css.) */}
         <div className="study-record-actions">
+          {onOpenTracker && trackerAcc && (
+            <button type="button" onClick={() => onOpenTracker(trackerAcc)} className="btn study-record-action study-record-tracker">
+              <Icon name="layers" color="var(--text-muted)" />
+              Dataset tracker
+            </button>
+          )}
           {/* The shared .btn (hover, press, focus); the record's larger size is study-record-action. */}
           <button type="button" onClick={onBack} className="btn study-record-action">
             <span aria-hidden="true">←</span>
@@ -167,7 +201,11 @@ export function StudyRecord({
               <button type="button" aria-label="Previous study" onClick={() => onStep(-1)} disabled={position.index === 0}>
                 <Icon name="back" size={14} />
               </button>
-              <span style={{ fontFamily: FONT_MONO, fontSize: 11.5, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+              {/* As wide as its widest reading ("162 / 162"), so the arrows do not shift as the count gains a digit. */}
+              <span style={{
+                fontFamily: FONT_MONO, fontSize: 11.5, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums',
+                minWidth: `${String(position.total).length * 2 + 3}ch`, textAlign: 'center', boxSizing: 'content-box',
+              }}>
                 {position.index + 1} / {position.total}
               </span>
               <button type="button" aria-label="Next study" onClick={() => onStep(1)} disabled={position.index === position.total - 1}>
@@ -178,13 +216,7 @@ export function StudyRecord({
               </span>
             </span>
           )}
-          {onOpenTracker && trackerAcc && (
-            <button type="button" onClick={() => onOpenTracker(trackerAcc)} className="btn study-record-action">
-              <Icon name="layers" color="var(--text-muted)" />
-              Dataset tracker
-            </button>
-          )}
-          <CompareSetToggle size="md" inSet={inSet} name={d.name} onToggle={onToggleCompare} />
+          <CompareSetToggle size="md" inSet={inSet} full={setFull} name={d.name} onToggle={onToggleCompare} />
           <button type="button" onClick={onOpen} className="btn btn--primary study-record-action" style={{ fontWeight: 600 }}>
             Open in explorer →
           </button>
@@ -199,14 +231,24 @@ export function StudyRecord({
         {n && (
           <Fact icon="power" title={n.title}>
             <span style={{ fontFamily: FONT_MONO }}>{n.text}</span>
-            {card.nVaries && <span style={{ color: COLOR_WARNING_TEXT }} title={`Counts vary across this study's ${d.trackNoun || 'track'}s`}>*</span>}
+            {card.nVaries && (
+              <span style={{ color: COLOR_WARNING_TEXT }} title={`Counts vary across this study's ${d.trackNoun || 'track'}s`}>
+                <span aria-hidden="true">*</span>
+                {/* The asterisk in words, for a reader who cannot hover it. */}
+                <span className="visually-hidden"> (counts vary across this study's {d.trackNoun || 'track'}s)</span>
+              </span>
+            )}
           </Fact>
         )}
         {disc && (
           <Fact icon="hash" title={`Significant genes and pathways, FDR < ${DEFAULT_FDR_CUTOFF}`}>
             <span style={{ fontFamily: FONT_MONO }}>{disc.genes.toLocaleString()}</span> genes
             <span style={{ color: 'var(--border-dark)' }}>·</span>
-            <span style={{ fontFamily: FONT_MONO }}>{disc.paths == null ? '—' : disc.paths.toLocaleString()}</span> pathways
+            <span style={{ fontFamily: FONT_MONO }}>
+              {disc.paths == null
+                ? <><span aria-hidden="true">–</span><span className="visually-hidden">not available</span></>
+                : disc.paths.toLocaleString()}
+            </span> pathways
             {/* Said, not only hovered: bare "491 genes" read as genes measured. */}
             <span style={{ color: 'var(--text-muted)' }}>FDR &lt; {DEFAULT_FDR_CUTOFF}</span>
           </Fact>
@@ -230,10 +272,11 @@ export function StudyRecord({
             ))}
           </div>
 
-          {/* Keyed by study and tab, so each swap (a tab, or Previous / Next)
-              fades the new section in and starts it from the top. */}
-          <div key={`${d.id}:${tab}`} role="tabpanel" id={`${titleId}-panel-${tab}`} aria-labelledby={`${titleId}-tab-${tab}`}
-            className="study-record-panel motion-fade">
+          {/* Keyed by study and tab, so each swap starts its section from the
+              top. A tab change fades the new section in; a step to another
+              study (Previous / Next) swaps at once. */}
+          <div key={panelKey} role="tabpanel" id={`${titleId}-panel-${tab}`} aria-labelledby={`${titleId}-tab-${tab}`}
+            className={fadePanel ? 'study-record-panel motion-fade' : 'study-record-panel'}>
             {tab === 'overview' ? (
               <>
                 {/* Verification first, and never behind a click: what a reader
@@ -258,8 +301,8 @@ export function StudyRecord({
           </div>
         </div>
 
-        {/* Keyed by study too: the details swap with the record and start at the top. */}
-        <aside key={d.id} className="study-record-details motion-fade" aria-label="Study details">
+        {/* Keyed by study too: the details swap with the record, at once, and start at the top. */}
+        <aside key={d.id} className="study-record-details" aria-label="Study details">
           <div className="study-record-details-head">
             <Icon name="view" size={13} color="var(--text-muted)" />
             Details

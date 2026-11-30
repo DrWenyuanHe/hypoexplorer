@@ -106,6 +106,13 @@ export interface PathwayTableInput<T extends PathwayKeyed> {
   compare?: (a: T, b: T) => number;
   /** Rows per page before the user changes it. */
   initialPageSize?: PathwayPageSize;
+  /**
+   * Rows per page held by the host (the explorer session, so it survives a
+   * track switch that remounts the table). Given with `onPageSizeChange`, the
+   * table reads and writes this instead of its own state.
+   */
+  pageSize?: PathwayPageSize;
+  onPageSizeChange?: (next: PathwayPageSize) => void;
   /** The currently-selected row, if the view has a selection. */
   selected?: PathwayKeyed | null;
   /** Called when the selection is no longer among the filtered rows. */
@@ -133,10 +140,13 @@ export interface PathwayTable<T extends PathwayKeyed> {
 }
 
 export function usePathwayTable<T extends PathwayKeyed>({
-  rows, search, dbFilter, include, compare, initialPageSize = 100, selected, onDeselect,
+  rows, search, dbFilter, include, compare, initialPageSize = 100, pageSize: hostPageSize, onPageSizeChange,
+  selected, onDeselect,
 }: PathwayTableInput<T>): PathwayTable<T> {
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<PathwayPageSize>(initialPageSize);
+  const [ownPageSize, setOwnPageSize] = useState<PathwayPageSize>(initialPageSize);
+  const pageSize = hostPageSize ?? ownPageSize;
+  const setPageSize = onPageSizeChange ?? setOwnPageSize;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -176,7 +186,7 @@ export function usePathwayTable<T extends PathwayKeyed>({
   const setPageSizeAndReset = useCallback((next: PathwayPageSize) => {
     setPageSize(next);
     setPage(1);
-  }, []);
+  }, [setPageSize]);
 
   return {
     filtered, displayed, page, setPage, pageSize,

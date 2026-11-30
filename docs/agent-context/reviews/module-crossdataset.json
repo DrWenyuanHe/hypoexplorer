@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "56c8a178964664327e17e252063e99ff6a4a925a192e72f861f9a78f788d7032",
+  "fingerprint": "80cab14a13ec81b714eed94d2f29605edc05ca5c563b96926c186989de3c4eab",
   "outcome": "updated",
-  "explanation": "Gene page and pathway report: useReportQuery keeps the previous result (stale) while a study filter reloads and ReportResults dims then fades it; useStudyReset gives All datasets and Reset study selection an Undo; EffectPreview leaves through usePresence with motion-pop; failed loads use LoadFailed; breadcrumbs read Gene page and Pathway report; pathway search ranks exact, prefix then substring with arrow keys; carets use motion-chevron. After review, the reset Undo is withdrawn once the selection changes again, so it never throws a later change away.",
+  "explanation": "Both reports mount UnifiedSearchBox (variant report) in place of their own inputs; PathwaySearch, rankPathways and useSearchIndex are removed. The gene page upper-cases its term for the title and the query (matching is case-insensitive already), keeps \"Show all measured tracks\" beside the listing toggle, computes the bar axis over every measured track, and says study rather than dataset. EffectPreview uses useHoverIntent. The Undo notice and the fold headers keep fixed slots.",
   "references": [
     "src/crossdataset/GeneReport.tsx",
     "src/crossdataset/PathwayReport.tsx",
-    "src/crossdataset/EffectPreview.tsx",
-    "src/crossdataset/studySelection.ts"
+    "src/crossdataset/StudySelectionPanel.tsx",
+    "src/crossdataset/EffectPreview.tsx"
   ]
 }

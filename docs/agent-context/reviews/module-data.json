@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "b2d8b6dd3c4687e8f323f99286ef5f9600a2b6f55d79d1de23e464762f4bd1d9",
+  "fingerprint": "157ac33634516c394c463236569800725d0d942ad973e4e1a434ef8d33cc6719",
   "outcome": "updated",
-  "explanation": "bundleBase.ts exports bundleBaseFrom, the one normalisation of a configured VITE_BUNDLE_BASE_URL (every trailing slash stripped; empty or absent is same-origin), and BUNDLE_BASE is built with it. vite.config.ts's three build plugins and the deploy scripts use it, so the version stamp, the loaders and the deploy gates agree on the origin's spelling. BUNDLE_BASE's value is unchanged.",
+  "explanation": "Merges main (third UX and motion pass) into the build data origin branch. From main: explorerStore exposes qcStatus (idle, loading, ready, failed) so the QC tab can show a loading or failed state instead of zeros, and its failure messages read \"Could not load <label>.\"; trackColumns words its unreadable-file reason for readers. From this branch: bundleBase.ts exports bundleBaseFrom, the one normalisation of a configured VITE_BUNDLE_BASE_URL (trailing slashes stripped; empty or absent is same-origin), and BUNDLE_BASE is built with it, its value unchanged. No bundle format, registry entry or loader contract changed.",
   "references": [
-    "src/data/bundleBase.ts",
-    "CONTEXT.md"
+    "src/data/explorerStore.ts",
+    "src/data/trackColumns.ts",
+    "src/data/bundleBase.ts"
   ]
 }

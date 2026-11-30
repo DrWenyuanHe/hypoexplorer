@@ -77,10 +77,79 @@ describe('QCTab — per-track replicate sample ids in the Sizes section', () => 
     expect(dropped).toHaveStyle({ textDecoration: 'line-through' });
   });
 
-  it('renders an em-dash with a hint for a track whose bundle is not loaded', () => {
-    renderTab();
-    // i23 has no loaded bundle → no toggle, just the lazy-load hint on its cell.
-    expect(screen.getByTitle('Open this track to load its replicate sample ids.')).toBeInTheDocument();
+  it('renders a dash, read out as "not loaded", for a track whose bundle is not loaded', () => {
+    const { container } = renderTab();
+    // i23 has no loaded bundle → no toggle: the same en dash as every other
+    // empty cell, with the reason for a screen reader. The sighted reader has
+    // it in the line above the table.
+    const row = [...container.querySelectorAll('tr')].find((tr) => tr.textContent?.includes('AGRP/MCTP2') && tr.textContent.includes('3 vs 3'));
+    expect(row?.textContent).toContain('–not loaded');
+    expect(row?.querySelector('button[aria-expanded]')).toBeNull();
+    expect(container.textContent).toContain('IDs are available for populations you have opened.');
+  });
+});
+
+// The QC blob loads after the tab is on screen. Until it lands, the figures and
+// tables that come from it must not read as an empty study ("0 ran OK",
+// "No rows"); if it fails, the tab says so and offers the retry.
+describe('QCTab — the QC summary on its way, failed, and empty', () => {
+  const tab = (props: Partial<Parameters<typeof QCTab>[0]>) => render(
+    <QCTab onSelectTrack={noop} meta={meta} dataset={dataset} contrast={getActiveContrast(dataset)}
+      getTrack={() => undefined} {...props} />,
+  );
+  const ranOk = (container: HTMLElement) => {
+    const dt = [...container.querySelectorAll('dt')].find((d) => d.textContent === 'Ran OK');
+    return [...(dt?.parentElement?.querySelectorAll('dd') ?? [])].map((dd) => dd.textContent);
+  };
+
+  it('while loading: a dash for the figure and a loading line in its tables, never "0" or "No rows"', () => {
+    const { container } = tab({ qcData: null, qcStatus: 'loading' });
+    expect(ranOk(container)).toEqual(['–loading', 'Loading the QC summary…']);
+    expect(screen.getAllByText('Loading the QC summary…').length).toBeGreaterThan(1);
+    expect(container.textContent).not.toContain('No rows');
+    expect(container.textContent).not.toContain('0 failed');
+    // What comes from the metadata is already there.
+    expect(container.textContent).toContain('POMC/TBX3');
+  });
+
+  it('treats the render before the load starts (idle) as loading', () => {
+    const { container } = tab({ qcData: null, qcStatus: 'idle' });
+    expect(ranOk(container)[0]).toBe('–loading');
+  });
+
+  it('on failure: says so once, with a Try again that calls the retry', () => {
+    let retried = 0;
+    const { container } = tab({ qcData: null, qcStatus: 'failed', onRetry: () => { retried += 1; } });
+    expect(screen.getByRole('alert').textContent).toContain('Could not load the QC summary.');
+    expect(ranOk(container)[0]).toBe('–not available');
+    expect(container.textContent).not.toContain('No rows');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retried).toBe(1);
+  });
+
+  it('a study whose QC is simply empty still says it has no rows', () => {
+    const { container } = tab({ qcData: emptyQc, qcStatus: 'ready' });
+    expect(ranOk(container)).toEqual(['0', '0 failed (no DE/FGSEA)']);
+    expect(container.textContent).toContain('No rows to show.');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('a search that matches nothing names the query and offers to clear it', () => {
+    const qc = { ...emptyQc, deSummary: [{ cluster: 'e9', nGenes: 10, nSig: 2 }] };
+    tab({ qcData: qc, qcStatus: 'ready' });
+    const search = screen.getByLabelText('Search the DE summary');
+    fireEvent.change(search, { target: { value: 'zzz' } });
+    expect(screen.getByText('No population matches “zzz”.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect((search as HTMLInputElement).value).toBe('');
+  });
+
+  it('marks the section in view for the sliding indicator and assistive technology', () => {
+    const { container } = tab({ qcData: emptyQc, qcStatus: 'ready' });
+    const rail = container.querySelector('.motion-indicator');
+    const current = rail?.querySelector('[aria-current="location"]');
+    expect(current?.textContent).toBe('Runs');
+    expect(current?.querySelector('.bold-stable')?.getAttribute('data-text')).toBe('Runs');
   });
 });
 

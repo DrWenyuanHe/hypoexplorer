@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-circadian",
-  "fingerprint": "76566aeb7b716edabe9099e42e72b124a655a0b17eeacb6d2827a7c898c68e90",
+  "fingerprint": "59d6240194feb9d552ca36e8a87fc98b6f0eb6506614ded21155bad9bb72b8da",
   "outcome": "updated",
-  "explanation": "Only kept compiling with the export changes: exportWorkbook resolves true or false like the other export wrappers; the Circadian tab stays behind its build flag and nothing else changed.",
+  "explanation": "UI only, no statistic touched: the scan progress row keeps its slot, waits use .motion-delayed, the rescan dim uses .stale-dim, a failed time-course load renders LoadFailed, text buttons use .btn, and the About-these-settings disclosure uses the shared chevron. jtkCycle.ts, rhythmicity.ts, rhythmCall.ts, peak.ts and lombScargleFloor.ts are unchanged.",
   "references": [
-    "src/circadian/circadianExport.ts"
+    "src/circadian/CircadianTab.tsx",
+    "src/circadian/CircadianControls.tsx"
   ]
 }
