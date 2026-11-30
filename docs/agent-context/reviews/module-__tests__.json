@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "3f552abaac246b44fcfc86922c3ee5278b53160f732350015591993b7103f667",
+  "fingerprint": "215ec8684e8f79e10202afd07e4dc75c0c839c5a8a6fabe9273dfdd8eea0e99d",
   "outcome": "updated",
-  "explanation": "Tests follow the third UX and motion pass: on-screen vocabulary (study, comparison, p / p-value, FDR, log₂FC, Quality control) in the queries that pin it, new regression suites for deferred Compare downloads (compareTabDeferred), the Visium dialog (visiumSections), the changelog (changelogTab), export failure ownership (exportAction), the library export built from current filters, Compare seeding and clearing, the survey load races, the modal entrance guard and the navigator expectation (cellNavigator). setup.ts clears the new storage keys between tests.",
+  "explanation": "queryIndexBuild.test.ts is new: it writes a synthetic two-study corpus with the bundle writer and builds the query index from it through buildQueryIndex, pinning one row per track with each track's own se, a probability kept exactly where rounding would cross the significance line, one card per study and one track-pathways file per pathway-capable track, identical bytes on rebuild and a new build id for a changed value, and the skipped-track report. Its checkQueryIndex cases fail an altered card file (which the old hand-written check never read), a missing shard, a stray file under the build prefix, an index built before the corpus changed (one line, not one per file), an index never built, a partial corpus unless allowed, and a default track with no samples. indexProducts.test.ts adds the index-generation contract (write order and sizes, missing/stale/stray reports, a staging copy an interrupted write left, a pointer inside the directory, lazily produced products, a product that throws before the pointer, a product outside its directory, a refused immutable rewrite). queryWire.test.ts pins queryProductText's bytes, and trackPathwaysIndex.test.ts builds its fixture files with it instead of copying the writer's banner.",
   "references": [
-    "src/__tests__/compareTabDeferred.test.tsx",
-    "src/__tests__/exportAction.test.tsx",
-    "src/__tests__/cellNavigator.test.ts",
-    "src/__tests__/setup.ts"
+    "src/__tests__/queryIndexBuild.test.ts",
+    "src/__tests__/indexProducts.test.ts",
+    "src/__tests__/queryWire.test.ts",
+    "src/__tests__/trackPathwaysIndex.test.ts"
   ]
 }

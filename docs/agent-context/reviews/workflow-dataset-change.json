@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "2e7b88444ecaee4baf56023498bcd93558c08a5982e36f976652abfdb7eb8f84",
-  "outcome": "no-impact",
-  "explanation": "No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it also fingerprints (on-screen wording in views and the workflows.md ui-change section); its own instructions are unchanged and still accurate.",
+  "fingerprint": "db36d65e5c5724d8f9dacb2a036ea921a93b40b3c2b7137772245da074187a66",
+  "outcome": "updated",
+  "explanation": "scripts/build_query_index.mts is now buildQueryIndex(corpus) plus a command line: the passes are unchanged, and the write and --check paths take the same products through scripts/lib/indexProducts.mts. --check now compares every emitted file with an in-memory rebuild byte for byte, so the per-study card files it never read, and any stray file under the build prefix, now fail it, as does a changed banner. The dataset-change runbook says so. build_expression_index.mts emits through the same generation module. Checked against the previous script over the real corpus (1.1 GB of bundles): both builds wrote the same 1,675 query-index files byte for byte under the same build id, and the expression index's 514 files and its evidence file were identical too.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/data/datasets.ts"
+    "scripts/build_query_index.mts",
+    "scripts/lib/indexProducts.mts",
+    "scripts/build_expression_index.mts"
   ]
 }

@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "e5e23148b58bfb019c6b1865a0171e362e377582dd9e4626ab09b6e5162f047e",
-  "outcome": "no-impact",
-  "explanation": "No build, deploy, worker, edge rule or release-stamp code changed. The entry chunk gains PageShell and ExportFailure (about 4 KB gzipped of script and 1.7 KB of CSS), which the delivery runbook does not describe; its commands and checks are unchanged.",
+  "fingerprint": "78dfd7ad4d1fbbf7fcf0c73063ea0818a13dce41d1f66cd9dd70ef4f0e7befe2",
+  "outcome": "updated",
+  "explanation": "The upload preflight still spawns build_query_index.mts --check and build_expression_index.mts --check; both now compare a rebuild with the staged index through scripts/lib/indexProducts.mts, so a staged query index with an altered or missing card file, or a stray file under its build prefix, is refused before upload where it used to pass. The uploader's comment says what the check compares. Checked against the previous script over the real corpus (1.1 GB of bundles): both builds wrote the same 1,675 query-index files byte for byte under the same build id, and the expression index's 514 files and its evidence file were identical too.",
   "references": [
-    "docs/agent-context/delivery.md",
-    "vite.config.ts"
+    "scripts/deploy/upload_bundles_r2.mts",
+    "scripts/build_query_index.mts",
+    "scripts/lib/indexProducts.mts"
   ]
 }

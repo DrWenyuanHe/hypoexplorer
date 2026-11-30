@@ -25,7 +25,9 @@ import {
 import type { Dataset, ExpressionGeneResult, ExpressionSource, RawTrack } from '../src/types';
 import { findEolDrift } from './lib/bundleEol.mjs';
 import { datasetBundlePaths, parseJsonp } from './lib/bundleReader.mjs';
-import { writeIndexProduct } from './lib/indexProducts.mjs';
+import {
+  type IndexGeneration, checkIndexGeneration, describeIndexProblem, writeIndexGeneration,
+} from './lib/indexProducts.mjs';
 
 const ROOT = path.resolve('.');
 const PUBLIC_ROOT = path.join(ROOT, 'public');
@@ -212,10 +214,24 @@ export async function buildExpressionIndex(options: { outDir?: string; evidenceD
     coldProbeQueries: probeQueries,
     artifacts: sizes.map((size) => ({ ...size, sha256: sha256(output.get(size.path.replace(/^query\//, ''))!) })),
   };
-  for (const [relativePath, body] of output) await writeIndexProduct(path.join(outDir, relativePath), body, { check: options.check, immutable: true });
-  await writeIndexProduct(path.join(evidenceDir, 'validation.json'), `${JSON.stringify(validation, null, 2)}\n`, { check: options.check, immutable: false });
-  // The pointer is written only after all immutable objects and evidence exist.
-  await writeIndexProduct(path.join(outDir, 'expression-manifest.js'), pointer, { check: options.check, immutable: false });
+  const generation: IndexGeneration = {
+    dir: path.join(outDir, relativeRoot),
+    products: new Map([...output].map(([relativePath, body]) => [path.join(outDir, relativePath), body])),
+    // The pointer is written only after all immutable objects and evidence exist.
+    pointers: [
+      [path.join(evidenceDir, 'validation.json'), `${JSON.stringify(validation, null, 2)}\n`],
+      [path.join(outDir, 'expression-manifest.js'), pointer],
+    ],
+  };
+  if (options.check) {
+    const problems = await checkIndexGeneration(generation);
+    if (problems.length) {
+      throw new Error(`The expression index does not match its source bundles:\n${
+        problems.map((problem) => `  ${describeIndexProblem(problem, ROOT)}`).join('\n')}`);
+    }
+  } else {
+    await writeIndexGeneration(generation);
+  }
   console.log(JSON.stringify({ mode: options.check ? 'check' : 'build', buildId, ...totals, adapterQueries,
     outputBytes: validation.outputBytes, coldProbeQueries: probeQueries }, null, 2));
   return manifest;

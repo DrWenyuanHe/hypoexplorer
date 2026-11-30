@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "ad25491bb72cc74b6500f71b4b6ee1218bf095cafb70446afc6155ab0cd6dc7e",
+  "fingerprint": "d4243c9bc5d2b9bd79d37ddc781ad7d2164d7c4d38a2d6d24b73af5bc4145c43",
   "outcome": "updated",
-  "explanation": "DESIGN.md section 7 matches the motion tokens again and records the new rules (every × answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. No package, lockfile, CI or configuration change.",
+  "explanation": "CONTEXT.md gains the Query-index build (buildQueryIndex: corpus in, every product's bytes out; checkQueryIndex compares a rebuild with the disk) and Index generation (writeIndexGeneration / checkIndexGeneration, shared by the query and expression indexes) entries, and the query-wire entry names queryProductText. DATASET_CONTRACT.md and REFACTOR_CHECKLIST.md say --check compares every emitted file byte for byte. No package, lockfile, CI or configuration change.",
   "references": [
-    "DESIGN.md",
-    "CHANGELOG.md"
+    "CONTEXT.md",
+    "docs/DATASET_CONTRACT.md",
+    "docs/runbooks/REFACTOR_CHECKLIST.md"
   ]
 }

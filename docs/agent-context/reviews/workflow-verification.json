@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "1b5828ed68109865665c8dd7f6a4658a54296647cdb1261b06ed4e3ad4910fac",
-  "outcome": "no-impact",
-  "explanation": "No evidence ledger, audit, quality or author-validation source changed. The area is touched only through shared view sources it fingerprints (AuthorValidation.tsx labels now read log₂FC and \"adjusted p < 0.05\"; QualityBadges close button styling); verdicts, checks and their wording of record are unchanged.",
+  "fingerprint": "e166076df90e758472bc82bbba8819af349c1b1ad7f9929a08ffb911af08f2dd",
+  "outcome": "updated",
+  "explanation": "No evidence ledger, audit or scientific check changed. The query-index build moved into buildQueryIndex with its rounding, thresholds and drop rules untouched; checked against the previous script over the real corpus (1.1 GB of bundles): both builds wrote the same 1,675 query-index files byte for byte under the same build id, and the expression index's 514 files and its evidence file were identical too.",
   "references": [
-    "src/common/AuthorValidation.tsx",
-    "data/author-validation/README.md"
+    "scripts/build_query_index.mts",
+    "docs/agent-context/workflows.md"
   ]
 }
