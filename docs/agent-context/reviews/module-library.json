@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "module-library",
-  "fingerprint": "12415a370d46f9a993ac28a45bf0571b98f2e51f0bd6236f5ac701b5f43e6a98",
+  "fingerprint": "1b3700cea3ae65092dd190cfa06beaa747907a702082efc133d51997346fe140",
   "outcome": "updated",
-  "explanation": "Library: toolbar menus enter and leave through usePresence with motion-pop; the Category chip hides when the view already names it; table and cards fade and reset scroll on a view or sort change; the study record keys its panel by study so Previous and Next fade and start at the top; record actions use .btn; ResultBars uses hover intent, a presence exit and LoadFailed.",
+  "explanation": "The list follows a deferred copy of the filters, sort and view with memoised rows and cards, while the CSV export is built from the current filters at the press. Loading has its own state (skeleton cells of settled size; no empty state or zero count while counts load). The Filter button precedes the chips so its menu never moves, facet pages swap inside one popover, zero-count options are aria-disabled, a multi-value chip offers Undo, the results pane is marked data-view-scroller, the record keeps its tab and volcano for the tab, and the table pins its Compare column.",
   "references": [
+    "src/library/DatasetLibrary.tsx",
     "src/library/LibraryToolbar.tsx",
     "src/library/LibraryPopover.tsx",
-    "src/library/DatasetLibrary.tsx",
-    "src/library/StudyRecord.tsx",
-    "src/library/ResultBars.tsx"
+    "src/library/StudyRecord.tsx"
   ]
 }

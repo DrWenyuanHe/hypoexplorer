@@ -1,8 +1,9 @@
 import { Component, Fragment } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
+import { checkForNewerDeploy } from './pwa/versionWatch';
 import { FONT_MONO, FONT_SANS } from './styles/constants';
 
-// After this many failed resets we stop offering "Reload this tab". A crash that
+// After this many failed resets we stop offering "Try again". A crash that
 // recurs immediately on remount is almost always a bad prop / persistent state,
 // not a transient hiccup — retrying forever just lets the user spin.
 const MAX_RESETS = 3;
@@ -10,11 +11,11 @@ const MAX_RESETS = 3;
 interface ErrorBoundaryProps {
   children?: ReactNode;
   /**
-   * What the boundary wraps, for its copy: an explorer 'tab' (default) or a
-   * whole 'page', which has no tab or track to switch.
+   * What the boundary wraps, for its copy: an explorer 'tab' (default), shown
+   * to the reader as a "view", or a whole 'page', which has no track to switch.
    */
   scope?: 'tab' | 'page';
-  /** A page's way out once its retries are spent. */
+  /** A page's way out, offered from the first failure on. */
   onHome?: () => void;
 }
 
@@ -24,12 +25,27 @@ interface ErrorBoundaryState {
   resetCount: number;
 }
 
-// Tab-level error boundary. Prevents one component crash from white-screening the
-// whole app. The reset button bumps a remount key (resetCount) used to key the
+/**
+ * A lazily loaded part of the app that could not be downloaded: the connection
+ * dropped, or a deploy replaced the hashed file this tab still asks for. The
+ * engines word it differently (Chromium, Firefox, Safari, Vite's CSS preload).
+ */
+const CHUNK_FAILURE = /dynamically imported module|importing a module script failed|loading chunk|chunkloaderror|unable to preload css/i;
+
+function isChunkFailure(error: Error | null): boolean {
+  return error !== null && CHUNK_FAILURE.test(`${error.name} ${error.message}`);
+}
+
+// View-level error boundary. Prevents one component crash from white-screening the
+// whole app. "Try again" bumps a remount key (resetCount) used to key the
 // child subtree below, so a reset truly UNMOUNTS and rebuilds the children rather
 // than just re-rendering the same (still-broken) elements. Once MAX_RESETS resets
 // have failed, the button is replaced with a terminal message so the user can't
-// get stuck in a reload→re-throw loop.
+// get stuck in a retry→re-throw loop.
+//
+// What the reader sees is the app's failed-load voice (LoadFailed): what could
+// not be shown and what to do next. The raw error message is for a bug report,
+// so it sits behind "Details". A page always offers the way home.
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
@@ -44,6 +60,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     console.error('ErrorBoundary caught:', error, errorInfo);
+    // A missing chunk usually means this tab is behind the deployed build. Ask
+    // now rather than at the next poll, so the update prompt can take over.
+    if (isChunkFailure(error)) void checkForNewerDeploy().catch(() => { /* the Reload button below remains */ });
   }
 
   // Clear the error AND bump resetCount: the bump both remounts the subtree (via
@@ -56,39 +75,50 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       const exhausted = this.state.resetCount >= MAX_RESETS;
       const page = this.props.scope === 'page';
       const { onHome } = this.props;
+      const what = page ? 'page' : 'view';
+      const chunk = isChunkFailure(this.state.error);
+      // A download that failed is fixed by loading the page again, so that is
+      // the main action there; so it is once the retries are spent.
+      const offerReload = chunk || exhausted;
+      // A page inside a dialog (the hub's changelog) has no way home to offer.
+      const orHome = onHome ? ', or return home' : '';
+      const body = exhausted
+        ? (page
+          ? `This page failed ${MAX_RESETS} times. Reload the page${orHome}.`
+          : `This view failed ${MAX_RESETS} times. Choose another track, or reload the page.`)
+        : chunk
+          ? `Could not load part of the app. It may have been updated since this ${what} was opened. Reload the page to get the current version.`
+          : page
+            ? `Could not display this page. Try again${orHome}.`
+            : 'Could not display this view. Try again, or choose another track.';
       return (
         <div style={{
           flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          padding: 32, gap: 12, background: 'var(--bg-panel)',
+          padding: 32, gap: 12, background: 'var(--bg-panel)', fontFamily: FONT_SANS,
         }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-            {page ? 'Something went wrong on this page' : 'Something went wrong in this tab'}
+            {page ? 'This page stopped working' : 'This view stopped working'}
           </div>
-          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontFamily: FONT_MONO, maxWidth: 520, textAlign: 'center' }}>
-            {this.state.error?.message || 'Unknown error'}
+          <div role="alert" style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--text-muted)', maxWidth: 520, textAlign: 'center' }}>
+            {body}
           </div>
-          {exhausted ? (
-            <>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: 520, textAlign: 'center', fontFamily: FONT_SANS }}>
-                {page
-                  ? `This page keeps failing after ${MAX_RESETS} attempts. Reload the page, or return home.`
-                  : `This tab keeps failing after ${MAX_RESETS} attempts. Try switching tracks or reloading the page.`}
-              </div>
-              {page && onHome && (
-                <button type="button" className="btn btn--primary" onClick={onHome}>Return home</button>
-              )}
-            </>
-          ) : (
-            <button type="button" onClick={this.reset}
-              style={{
-                marginTop: 8, fontSize: 12, padding: '6px 14px',
-                border: '1px solid var(--border-dark)', borderRadius: 4,
-                background: 'var(--bg-app)', cursor: 'pointer',
-                fontFamily: FONT_SANS,
-              }}>
-              {page ? 'Try again' : 'Reload this tab'}
-            </button>
-          )}
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 4 }}>
+            {offerReload && (
+              <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>Reload the page</button>
+            )}
+            {!exhausted && (
+              <button type="button" className={offerReload ? 'btn' : 'btn btn--primary'} onClick={this.reset}>Try again</button>
+            )}
+            {page && onHome && <button type="button" className="btn" onClick={onHome}>Return home</button>}
+          </div>
+          <details style={{ maxWidth: 520, fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>
+            <summary className="disclosure-summary">
+              <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Details
+            </summary>
+            <div style={{ marginTop: 6, fontFamily: FONT_MONO, overflowWrap: 'anywhere' }}>
+              {this.state.error?.message || 'No further detail is available.'}
+            </div>
+          </details>
         </div>
       );
     }

@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "ea8cb1c1f1f3afb8639897f858fddf6aca2a7ddb7bfe07fd022c77902c4f4d66",
+  "fingerprint": "537e94ba2b2855b8adf06872a48ac810a0f41eff0ebf00f8a4220f09f3960721",
   "outcome": "updated",
-  "explanation": "The in-app changelog and CHANGELOG.md record the shorter header on the gene page's Differential expression across studies section, and state that no data, statistic or listing changed.",
+  "explanation": "Both entries are kept: main's 2026-11-30 pass, then the 2026-11-29 shorter gene-page header, reworded to \"studies\" to match the fixed on-screen vocabulary. ChangelogTab and changelog.css are main's.",
   "references": [
     "src/changelog/changelog.ts",
-    "CHANGELOG.md"
+    "src/changelog/ChangelogTab.tsx",
+    "src/changelog/changelog.css"
   ]
 }

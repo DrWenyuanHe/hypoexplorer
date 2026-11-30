@@ -10,6 +10,7 @@ import {
   panelGroups,
   sampleStatus,
   selectSources,
+  surveyCoverage,
   surveyExport,
   surveyPanel,
   VALUE_STATUS_LABEL,
@@ -102,6 +103,29 @@ describe('source selection', () => {
       ['study-agrp', ['study-agrp']],
       ['oxt', ['oxt']],
     ]);
+  });
+
+  it('gives a panel only to sources that hold a gene and lists the rest once with their reason', () => {
+    const selected = [src('a'), src('b'), src('study', { collection: 'existing', label: 'Study A' }),
+      src('atlas', { collection: 'external', label: 'Atlas B', absentLabel: 'Not in this probe panel' }), src('quiet', { collection: 'existing', label: 'Quiet' })];
+    const results = [
+      res('a', 'Agrp', [group('fed', 4)]), res('b', 'Agrp', [], { status: 'not-retained' }),
+      res('study', 'Agrp', [], { status: 'not-retained' }), res('study', 'Npy', [], { status: 'ambiguous', candidates: ['Npy1', 'Npy2'] }),
+      res('atlas', 'Agrp', [], { status: 'not-retained' }), res('atlas', 'Npy', [], { status: 'not-retained' }),
+    ];
+    const coverage = surveyCoverage(selected, results, ['Agrp', 'Npy']);
+    // NeuroSeq has the gene in one population, so its panel stays (and names its own missing lookups).
+    expect(coverage.measured.map(([key]) => key)).toEqual(['neuroseq']);
+    expect(coverage.unmeasured.map(({ label, count, reason }) => [label, count, reason])).toEqual([
+      ['Study A', 1, 'Agrp: Not retained in this source; Npy: Ambiguous identifier: Npy1, Npy2'],
+      ['Atlas B', 1, 'Not in this probe panel'],
+      ['Quiet', 1, 'Unavailable'],
+    ]);
+    expect(coverage.unmeasuredCount).toBe(3);
+    // NeuroSeq without the gene anywhere is one line for all its populations.
+    const none = surveyCoverage(selected.slice(0, 2), [res('a', 'Agrp', [], { status: 'not-retained' })], ['Agrp']);
+    expect(none.measured).toEqual([]);
+    expect(none.unmeasured).toMatchObject([{ label: 'NeuroSeq · 2 populations', count: 2, source: null, reason: 'Not retained in this source' }]);
   });
 });
 

@@ -4,6 +4,7 @@
 // matching the per-dataset bundle convention and the ?v= cache-bust scheme.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CONFIRM_DWELL_MS } from '../common/motion';
 import { loadRequiredBundle, peekGlobalBundle } from '../data/bundleSource';
 import { canEdit, loadReviews, saveReviews } from './reviewStore';
 import type { Reviews, TrackerCatalog } from '../types';
@@ -79,7 +80,7 @@ export function useTrackerData(): UseTrackerData {
     saveTimer.current = setTimeout(() => {
       saveReviews(next).then((ok) => {
         setSave(ok ? 'saved' : 'error');
-        if (ok) setTimeout(() => setSave(''), 1500);
+        if (ok) setTimeout(() => setSave(''), CONFIRM_DWELL_MS);
       });
     }, 250);
   }, []);

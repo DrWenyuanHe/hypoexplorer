@@ -63,7 +63,7 @@ describe('AuthorValidationPanel', () => {
 
   it('surfaces the expressed-gene sensitivity analysis when low-expression effects distort correlation', () => {
     render(<AuthorValidationPanel record={requireAuthorValidation('mouse_hypo_smc3_gse243287')} />);
-    expect(screen.getByText('Expressed-gene Pearson logFC')).toBeTruthy();
+    expect(screen.getByText('Expressed-gene Pearson log₂FC')).toBeTruthy();
     expect(screen.getByText('0.9629')).toBeTruthy();
     expect(screen.getByText('Expressed-gene direction agreement')).toBeTruthy();
     expect(screen.getByText('98.8%')).toBeTruthy();

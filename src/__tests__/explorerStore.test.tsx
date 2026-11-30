@@ -227,6 +227,48 @@ describe('explorerStore — dataset QC is lazy', () => {
     rerender({ wantQC: true });
     expect(requests.filter((u) => u.includes('qc_global')).length).toBe(afterFirst);
   });
+
+  it('reports where the QC blob stands: idle, loading, ready', async () => {
+    // The QC tab draws from this: "on its way" must not look like an empty study.
+    const { transport, releaseAll } = gatedTransport();
+    _setBundleTransport(transport);
+    const { result, rerender } = renderHook(
+      ({ wantQC }) => useExplorerStore({ dataset: DS_A, activeTrackId: 'whole', wantQC }),
+      { initialProps: { wantQC: false } },
+    );
+    expect(result.current.qcStatus).toBe('idle');
+    rerender({ wantQC: true });
+    expect(result.current.qcStatus).toBe('loading');
+    expect(result.current.qc).toBeNull();
+    await act(async () => { releaseAll(QC_A); });
+    await waitFor(() => expect(result.current.qcStatus).toBe('ready'));
+  });
+
+  it('a failed QC load stays "failed" past a track switch, and retry loads it', async () => {
+    // The banner is retired by the next track switch; the tab must still be
+    // able to say the summary did not arrive, and offer the way back.
+    const files: Record<string, unknown> = { '/datasets/mouse_bulk_hfd/meta.js': META_A, '/datasets/mouse_bulk_hfd/track_whole.js': TRACK_A };
+    const { transport } = mapTransport(files);
+    _setBundleTransport(transport);
+    const { result, rerender } = renderHook(
+      ({ activeTrackId }) => useExplorerStore({ dataset: DS_A, activeTrackId, wantQC: true }),
+      { initialProps: { activeTrackId: 'whole' } },
+    );
+    await waitFor(() => expect(result.current.qcStatus).toBe('failed'));
+    expect(result.current.loadError).toBe(`Could not load the QC summary for ${DS_A.name}.`);
+
+    await act(async () => { rerender({ activeTrackId: 'cortex' }); });
+    expect(result.current.loadError).toBeNull();
+    expect(result.current.qcStatus).toBe('failed');
+
+    // The file is there now: Try again fetches it.
+    files['/datasets/mouse_bulk_hfd/qc_global.js'] = QC_A;
+    _resetBundleCache();
+    act(() => { result.current.retry(); });
+    expect(result.current.qcStatus).toBe('loading');
+    await waitFor(() => expect(result.current.qcStatus).toBe('ready'));
+    expect(result.current.qc).toEqual(QC_A);
+  });
 });
 
 describe('explorerStore — ensureTrack', () => {
@@ -288,7 +330,7 @@ describe('explorerStore — ensureTrack', () => {
       useExplorerStore({ dataset: DS_A, activeTrackId: 'whole', wantQC: false }));
 
     await act(async () => { await result.current.ensureTrack('whole'); });
-    expect(result.current.loadError).toMatch(/whole/);
+    expect(result.current.loadError).toMatch(/^Could not load .*whole/i);
     // The overlay must not be left spinning behind the error banner.
     expect(result.current.loadingTrack).toBeNull();
 
@@ -391,7 +433,7 @@ describe('explorerStore — ensureTrack', () => {
     // Fail a load on B while B is active.
     await act(async () => { rerender({ dataset: DS_B, activeTrackId: 'whole' }); });
     await act(async () => { await result.current.ensureTrack('whole'); });
-    expect(result.current.loadError).toMatch(/whole/);
+    expect(result.current.loadError).toMatch(/^Could not load .*whole/i);
 
     // Switch back to A, whose 'whole' is cached: no load fires, so only the
     // retire guard can take the stale banner down.

@@ -167,7 +167,7 @@ function resolve(index: SearchIndex<Gene>, symbol: string): { state: 'found'; po
 export function missMessage(miss: AtlasMiss, symbol: string): string {
   return miss.state === 'ambiguous'
     ? `Multiple HypoMap features match ${symbol}. Search a canonical symbol: ${miss.candidates.join(', ')}.`
-    : `No HypoMap feature matched ${symbol}.`;
+    : `${symbol} is not in the atlas export.`;
 }
 
 /** Resolves a symbol to its feature through the search index alone (no expression record). */

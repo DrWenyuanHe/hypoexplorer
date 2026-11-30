@@ -64,7 +64,7 @@ export function PathwayToolbar({
           (and users scanning the row) address them by. */}
       <div style={{ display: 'flex', gap: 6 }}>
         {DB_NAMES.map((db) => (
-          <label key={db} style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, cursor: 'pointer', userSelect: 'none' }}>
+          <label key={db} className="touch-row" style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, cursor: 'pointer', userSelect: 'none' }}>
             <input type="checkbox" checked={!!dbFilter[db]}
               onChange={(e) => onDatabaseToggle(db, e.target.checked)} />
             <span style={{ color: LP_DB_COLOR[db], fontWeight: 500 }}>{db}</span>
@@ -78,11 +78,13 @@ export function PathwayToolbar({
         {/* Page size picker — 'all' is a string sentinel, so the handler must
             check for it before Number(). */}
         <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Show</span>
+        {/* .input: the shared field's orange focus treatment; the size is this strip's own. */}
         <select
           aria-label="Rows per page"
+          className="input"
           value={pageSize}
           onChange={(e: ChangeEvent<HTMLSelectElement>) => setPageSize(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-          style={{ fontSize: 11, padding: '1px 4px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer' }}
+          style={{ width: 'auto', fontSize: 11, padding: '1px 4px', borderRadius: 3, cursor: 'pointer' }}
         >
           {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
           <option value="all">All</option>

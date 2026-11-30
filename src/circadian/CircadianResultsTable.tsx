@@ -274,7 +274,7 @@ export function CircadianResultsTable({
       {running ? (
         // The scan's one progress indicator lives in the controls' count area;
         // the table only says why it is empty for now.
-        <div role="status" style={{ padding: 'var(--sp-4)', fontSize: 12, color: 'var(--text-muted)' }}>
+        <div role="status" className="motion-delayed" style={{ padding: 'var(--sp-4)', fontSize: 12, color: 'var(--text-muted)' }}>
           Scanning…
         </div>
       ) : !sorted.length ? (

@@ -25,7 +25,7 @@ describe('DatasetLibrary study record — the verification tab', () => {
 
     // Scoped to the record: an unscoped query would price in the accessible
     // name of every row in the hidden list behind it.
-    fireEvent.click(within(record).getByText(/Full verification report ↓/));
+    fireEvent.click(within(record).getByText(/Full verification report/));
 
     expect(verification).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => expect(document.activeElement).toBe(verification));

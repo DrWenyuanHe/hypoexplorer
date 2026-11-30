@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExpressionSurveyView } from '../expression-survey/ExpressionSurveyView';
@@ -7,6 +7,7 @@ import { EXISTING_EXPRESSION_SOURCES } from '../expression-survey/existingCatalo
 import {
   loadExpressionGenes, loadExpressionSources, loadExternalSourceErrors, loadExternalValidation,
 } from '../expression-survey/expressionData';
+import { clearSurveyGene, offerSurveyGene } from '../expression-survey/surveySession';
 import type { ExpressionGeneResult, ExpressionSource } from '../types';
 import { downloadFile } from '../utils/exportAction';
 
@@ -37,7 +38,15 @@ beforeEach(() => {
   vi.mocked(loadExpressionSources).mockResolvedValue([source, existing]);
   vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => result(gene, selected.id)));
 });
-afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
+// The page remembers its genes and scope for the tab (surveySession.ts); each test starts a new tab.
+afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); window.sessionStorage.clear(); clearSurveyGene(); });
+
+/** A promise the test settles by hand. */
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => { resolve = res; });
+  return { promise, resolve };
+}
 
 /** The survey page; a single symbol surveyed there opens its gene page through `onOpenGene`. */
 function surveyPage(onOpenGene = vi.fn()): ReactElement {
@@ -205,14 +214,17 @@ describe('expression survey user flows', () => {
       return genes.map((gene) => result(gene, selected.id));
     });
     render(<GenePageSurvey symbol="Lepr" />);
-    await screen.findByText(/Source unavailable/);
+    // The reader is told what failed and why in the app's words; the thrown text stays out of the page.
+    const failed = await screen.findByText(/Could not load Test ARC population\./);
+    expect(failed).toHaveTextContent("The stored values for this source did not pass the app's consistency check.");
+    expect(screen.queryByText(/Source unavailable/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
     expect(downloadFile).not.toHaveBeenCalled();
     expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
     unavailable = false;
     fireEvent.click(screen.getByRole('button', { name: /^Try loading .* again$/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled());
-    expect(screen.queryByText('Source unavailable')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Could not load Test ARC population/)).not.toBeInTheDocument();
     // Retrying a source re-requests that source alone, not the catalog or the other sources.
     expect(loadExpressionGenes).toHaveBeenCalledTimes(3);
     expect(vi.mocked(loadExpressionGenes).mock.calls[2][0].id).toBe('failed-source');
@@ -251,35 +263,174 @@ describe('expression survey user flows', () => {
     expect(screen.queryByText('Survey this source to load expression values.')).not.toBeInTheDocument();
   });
 
-  it("hands the study library to the tile's host, which releases the tile's source filter", async () => {
+  it("hands the dataset library to the tile's host, which releases the tile's source filter", async () => {
     vi.mocked(loadExpressionSources).mockRejectedValue(new Error('NeuroSeq unavailable'));
     const onUseLibrary = vi.fn();
     render(<GenePageSurvey symbol="Lepr" focus={{ include: (s) => s.id === 'gtex-only' }} onUseLibrary={onUseLibrary} />);
-    await screen.findByText(/NeuroSeq unavailable/);
-    fireEvent.click(screen.getByRole('button', { name: 'Use study library' }));
+    await screen.findByText(/Could not load the NeuroSeq catalog/);
+    expect(screen.queryByText(/NeuroSeq unavailable/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Use dataset library' }));
     expect(onUseLibrary).toHaveBeenCalledWith(expect.objectContaining({ mode: 'populations', collection: 'existing' }));
   });
 
-  it('releases the source filter itself when no host takes the study library', async () => {
+  it('releases the source filter itself when no host takes the dataset library', async () => {
     vi.mocked(loadExpressionSources).mockRejectedValue(new Error('NeuroSeq unavailable'));
     render(<GenePageSurvey symbol="Lepr" focus={{ include: (s) => s.id === 'gtex-only' }} />);
-    await screen.findByText(/NeuroSeq unavailable/);
+    await screen.findByText(/Could not load the NeuroSeq catalog/);
     expect(loadExpressionGenes).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Use study library' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use dataset library' }));
     await waitFor(() => expect(loadExpressionGenes).toHaveBeenCalledWith(expect.objectContaining({ collection: 'existing' }), ['Lepr']));
   });
 
   it('retries the catalog on its own and can recover to existing studies when NeuroSeq metadata is unavailable', async () => {
     vi.mocked(loadExpressionSources).mockRejectedValue(new Error('NeuroSeq unavailable'));
     render(surveyPage());
-    await screen.findByText(/NeuroSeq unavailable/);
+    await screen.findByText(/Could not load the NeuroSeq catalog/);
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(loadExpressionSources).toHaveBeenCalledTimes(2));
     expect(loadExternalSourceErrors).toHaveBeenCalledTimes(2);
-    await screen.findByText(/NeuroSeq unavailable/);
+    await screen.findByText(/Could not load the NeuroSeq catalog/);
     fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Use study library' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use dataset library' }));
     await waitFor(() => expect(screen.getByRole('tab', { name: 'Gene survey' })).toHaveAttribute('aria-selected', 'true'));
     expect(screen.getByRole('combobox', { name: 'Source collection' })).toHaveValue('existing');
+  });
+
+  it('keeps the loaded panels on screen while a wider selection loads, and loads nothing when one is removed', async () => {
+    const second: ExpressionSource = { ...source, id: 'neuro-second', populationLabel: 'Second population' };
+    vi.mocked(loadExpressionSources).mockResolvedValue([source, second, existing]);
+    render(<GenePageSurvey symbol="Lepr" />);
+    await waitFor(() => expect(screen.getAllByRole('img', { name: `11 ${UNIT}` })).toHaveLength(2));
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
+
+    // Removing a population: its rows go, the other's stay, and nothing is requested or blanked.
+    fireEvent.click(screen.getByText('Populations', { selector: 'summary' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Second population/ }));
+    expect(screen.getAllByRole('img', { name: `11 ${UNIT}` })).toHaveLength(1);
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled();
+
+    // The returning population loaded before, so ticking it again shows it at once.
+    fireEvent.click(screen.getByRole('checkbox', { name: /Second population/ }));
+    expect(screen.getAllByRole('img', { name: `11 ${UNIT}` })).toHaveLength(2);
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
+
+  });
+
+  it('holds the export and marks the results busy until a newly added source has settled', async () => {
+    const gate = deferred<ExpressionGeneResult[]>();
+    vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => (
+      selected.id === existing.id ? gate.promise : genes.map((gene) => result(gene, selected.id))));
+    render(<GenePageSurvey symbol="Lepr" />);
+    const bar = await screen.findByRole('img', { name: `11 ${UNIT}` });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Source collection' }), { target: { value: 'all' } });
+    await waitFor(() => expect(loadExpressionGenes).toHaveBeenCalledTimes(2));
+    // The same panel element is still there: it was kept, not rebuilt.
+    expect(screen.getByRole('img', { name: `11 ${UNIT}` })).toBe(bar);
+    expect(bar.closest('[aria-busy="true"]')).not.toBeNull();
+    expect(screen.getByText(/Loading source expression/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
+    await act(async () => { gate.resolve([result('Lepr', existing.id)]); });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled());
+    expect(screen.getAllByRole('img', { name: `11 ${UNIT}` })).toHaveLength(2);
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
+  it('lists the sources that hold nothing for the gene once, after the panels, instead of a panel each', async () => {
+    const atlas: ExpressionSource = { ...source, id: 'atlas-a', collection: 'external', label: 'Atlas A', absentLabel: 'Not in this probe panel' };
+    vi.mocked(loadExpressionSources).mockResolvedValue([source, atlas, existing]);
+    vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => (
+      selected.id === source.id
+        ? result(gene, selected.id)
+        : { sourceId: selected.id, query: gene, status: 'not-retained' as const, unit: UNIT, groups: [] })));
+    render(<GenePageSurvey symbol="Lepr" />);
+    await screen.findByRole('img', { name: `11 ${UNIT}` });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Source collection' }), { target: { value: 'all' } });
+    const block = (await screen.findByRole('heading', { name: 'Not measured in 2 of 3 selected sources' })).closest('section')!;
+    expect(within(block).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(block).getByRole('button', { name: 'Atlas A' }).closest('li')).toHaveTextContent('Not in this probe panel');
+    // One panel, for the source that has the gene; no empty panel, no "Axis 0–0".
+    expect(document.querySelectorAll('.ex-result-panel')).toHaveLength(1);
+    expect(screen.queryByText(/Axis 0–0/)).not.toBeInTheDocument();
+    expect(screen.queryByText('No expression value is available for this selection.')).not.toBeInTheDocument();
+  });
+
+  it('says in one line when no selected source holds the gene', async () => {
+    vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => (
+      { sourceId: selected.id, query: gene, status: 'not-retained' as const, unit: UNIT, groups: [] })));
+    render(<GenePageSurvey symbol="Nope" />);
+    expect(await screen.findByText('The selected source holds no value for Nope.')).toHaveClass('ex-empty');
+    expect(document.querySelectorAll('.ex-result-panel')).toHaveLength(0);
+    expect(screen.queryByRole('heading', { name: /Not measured in/ })).not.toBeInTheDocument();
+    expect(screen.getByText('Not retained in this source')).toBeInTheDocument();
+  });
+
+  it('keeps the reference-only message on its own panel', async () => {
+    vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => ({
+      ...result(gene, selected.id), groups: result(gene).groups.filter((group) => !group.referenceEligible),
+    })));
+    render(<GenePageSurvey symbol="Lepr" initialScope={{
+      mode: 'populations', collection: 'neuroseq', region: 'all', includeSfo: false, selectedIds: null, tissueKind: 'whole', referenceOnly: true,
+    }} />);
+    const message = await screen.findByText(/No explicitly eligible reference cohort in this selection/);
+    expect(message.closest('.ex-result-panel')).not.toBeNull();
+  });
+
+  it('remembers the genes, scope and section for the tab', async () => {
+    const first = render(surveyPage());
+    await screen.findByText('1 source records selected');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Fed / reference cohorts only' }));
+    submit('Lepr, Agrp');
+    await screen.findByRole('columnheader', { name: 'Agrp' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
+    first.unmount();
+
+    render(surveyPage());
+    expect(screen.getByRole('tab', { name: 'Population catalog' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Gene survey' }));
+    expect(screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).toHaveValue('Lepr, Agrp');
+    expect(screen.getByRole('checkbox', { name: 'Fed / reference cohorts only' })).toBeChecked();
+    expect(await screen.findByRole('columnheader', { name: 'Agrp' })).toBeInTheDocument();
+  });
+
+  it('drops a malformed saved survey instead of trusting it', async () => {
+    window.sessionStorage.setItem('hx-expression-survey', JSON.stringify({
+      section: 'elsewhere', scope: { mode: 'populations', collection: 'made-up' }, input: 7, genes: ['Lepr'],
+    }));
+    render(surveyPage());
+    await screen.findByText('1 source records selected');
+    expect(screen.getByRole('tab', { name: 'Gene survey' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('combobox', { name: 'Source collection' })).toHaveValue('neuroseq');
+    expect(screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).toHaveValue('');
+    // One plain symbol is never a saved survey: it would have opened its gene page.
+    expect(loadExpressionGenes).not.toHaveBeenCalled();
+  });
+
+  it("opens with a gene page's gene typed and the field focused, without surveying it", async () => {
+    const onOpenGene = vi.fn();
+    offerSurveyGene('Lepr');
+    render(surveyPage(onOpenGene));
+    const field = screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' }) as HTMLInputElement;
+    expect(field).toHaveValue('Lepr, ');
+    expect(field).toHaveFocus();
+    expect(field.selectionStart).toBe('Lepr, '.length);
+    expect(loadExpressionGenes).not.toHaveBeenCalled();
+    expect(onOpenGene).not.toHaveBeenCalled();
+    // The offer is for that one visit, and one gene alone still opens its gene page.
+    fireEvent.click(screen.getByRole('button', { name: 'Survey →' }));
+    expect(onOpenGene).toHaveBeenCalledWith('Lepr', expect.anything());
+    cleanup();
+    window.sessionStorage.clear();
+    render(surveyPage());
+    expect(screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).toHaveValue('');
+  });
+
+  it('lands on the gene field when a catalog source is surveyed', async () => {
+    render(surveyPage());
+    await screen.findByText('1 source records selected');
+    fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Survey →' }))[0]);
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).toHaveFocus());
+    expect(screen.getByRole('tab', { name: 'Gene survey' })).toHaveAttribute('aria-selected', 'true');
   });
 });

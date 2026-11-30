@@ -151,3 +151,92 @@ describe('Modal — after it closes', () => {
     document.body.style.overflow = '';
   });
 });
+
+// ── Third pass: content-sized dialogs, touch focus, presses during the entrance ──
+
+/** matchMedia answering one query (as on a phone or tablet), others false. */
+function withMedia(matching: string) {
+  const original = window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    matches: query === matching, media: query, onchange: null,
+    addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+  return () => { window.matchMedia = original; };
+}
+
+describe('Modal — height="auto" is content-sized', () => {
+  it('passes fit-content, not the stretching inline `auto`, and marks the dialog for top anchoring', () => {
+    render(<Modal onClose={() => {}} title="Share analysis" width="600px" height="auto"><p>Five lines</p></Modal>);
+    expect(dialogOf().style.height).toBe('fit-content');
+    expect(dialogOf().dataset.fit).toBe('true');
+  });
+
+  it('leaves a dialog with a set height as it was', () => {
+    render(<Modal onClose={() => {}} title="Tall" height="85dvh"><p>Body</p></Modal>);
+    expect(dialogOf().style.height).toBe('85dvh');
+    expect(dialogOf().hasAttribute('data-fit')).toBe(false);
+  });
+});
+
+describe('Modal — initial focus on a touch screen', () => {
+  it('focuses the dialog instead of a text field, which would raise the keyboard', () => {
+    const restore = withMedia('(pointer: coarse)');
+    try {
+      render(
+        <Modal onClose={() => {}} title="Pick" initialFocusSelector="input[type=search]">
+          <input type="search" aria-label="Filter" />
+        </Modal>,
+      );
+      expect(document.activeElement).toBe(dialogOf());
+    } finally { restore(); }
+  });
+
+  it('still focuses a button there: a button raises no keyboard', () => {
+    const restore = withMedia('(pointer: coarse)');
+    try {
+      render(
+        <Modal onClose={() => {}} title="Share" initialFocusSelector="[data-copy]">
+          <button type="button" data-copy="">Copy link</button>
+        </Modal>,
+      );
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Copy link' }));
+    } finally { restore(); }
+  });
+});
+
+describe('Modal — presses while the entrance plays', () => {
+  // Where transitions render (not jsdom's default), a pointer press that lands
+  // inside the dialog before it has settled is dropped: the second tap of a
+  // double tap on the opener would otherwise pick a row nobody had seen.
+  function withMotion() {
+    const ua = vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 Chrome/130');
+    const restore = withMedia('none');
+    return () => { restore(); ua.mockRestore(); };
+  }
+
+  it('drops a pointer click until the entrance has played, then lets it through', () => {
+    const restore = withMotion();
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    try {
+      const onPick = vi.fn();
+      render(<Modal onClose={() => {}} title="Populations"><button type="button" onClick={onPick}>e10</button></Modal>);
+      const row = screen.getByRole('button', { name: 'e10' });
+      fireEvent.click(row, { detail: 1 });
+      expect(onPick).not.toHaveBeenCalled();
+      now.mockReturnValue(1000 + 400);
+      fireEvent.click(row, { detail: 1 });
+      expect(onPick).toHaveBeenCalledTimes(1);
+    } finally { now.mockRestore(); restore(); }
+  });
+
+  it('never holds the keyboard back: a click with no press count goes through at once', () => {
+    const restore = withMotion();
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    try {
+      const onPick = vi.fn();
+      render(<Modal onClose={() => {}} title="Populations"><button type="button" onClick={onPick}>e10</button></Modal>);
+      fireEvent.click(screen.getByRole('button', { name: 'e10' }), { detail: 0 });
+      expect(onPick).toHaveBeenCalledTimes(1);
+    } finally { now.mockRestore(); restore(); }
+  });
+});

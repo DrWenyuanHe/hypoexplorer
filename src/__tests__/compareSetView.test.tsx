@@ -146,7 +146,7 @@ describe('CompareSetView — columns', () => {
     // The macaque column is up; the mouse column is still on its way.
     const macaque = await screen.findByRole('group', { name: /^Macaque hypothalamus/ });
     await waitFor(() => expect(macaque).toHaveTextContent(/Obese vs Normal/));
-    expect(macaque).toHaveTextContent(/3 Normal v 3 Obese/);
+    expect(macaque).toHaveTextContent(/3 Normal vs 3 Obese/);
     expect(chip(MOUSE.name)).toHaveTextContent(/Loading/);
 
     await act(async () => { gate.release(metaUrl(MOUSE)); });
@@ -156,7 +156,7 @@ describe('CompareSetView — columns', () => {
     const mouse = chip(MOUSE.name);
     await waitFor(() => expect(mouse).toHaveTextContent(/Ready/));
     expect(mouse).toHaveTextContent(MOUSE_CONTRAST);
-    expect(mouse).toHaveTextContent(new RegExp(`3 ${MOUSE_BASE?.label} v 3 ${MOUSE_CASE?.label}`));
+    expect(mouse).toHaveTextContent(new RegExp(`3 ${MOUSE_BASE?.label} vs 3 ${MOUSE_CASE?.label}`));
   });
 
   it('reports a column it could not read as failed, never as "not detected"', async () => {
@@ -169,7 +169,7 @@ describe('CompareSetView — columns', () => {
 
     selectGene('POMC');
     const row = summaryRow('POMC');
-    expect(row).toHaveTextContent(/failed/);
+    expect(row).toHaveTextContent(/could not load/);
     expect(screen.queryByText(/not detected/i)).toBeNull();
 
     // The pathway matrix leaves it out and says so, rather than printing a
@@ -179,10 +179,79 @@ describe('CompareSetView — columns', () => {
     expect(absent.textContent).toContain(`${ARC.name} (failed to load)`);
   });
 
+  it('keeps one status line per study from loading to ready, and offers Undo in the header row', async () => {
+    const gate = gatedTransport(FILES, (url) => url.includes(MOUSE.id));
+    _setBundleTransport(gate.transport);
+    const props = renderView([E9, WHOLE]);
+    // The line is there while the study loads...
+    const loading = chip(MOUSE.name).querySelector('.compare-set-status') as HTMLElement;
+    expect(loading).toHaveTextContent(/Loading/);
+    await act(async () => { gate.release(metaUrl(MOUSE)); });
+    await waitFor(() => expect(gate.pending.has(resolveTrackUrl(MOUSE, 'whole'))).toBe(true));
+    await act(async () => { gate.release(resolveTrackUrl(MOUSE, 'whole')); });
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    // ...and the same line says Ready: the row never loses it. Once, not also under Details.
+    expect(chip(MOUSE.name).querySelector('.compare-set-status')).toBe(loading);
+    expect(loading).toHaveTextContent(/^Ready · [\d,]+ genes$/);
+    expect(within(chip(MOUSE.name)).getAllByText(/^Ready · /)).toHaveLength(1);
+
+    // Removing a study offers it back in the header row, not in a row of its
+    // own above the list, so the remaining studies do not move.
+    fireEvent.click(within(chip(MOUSE.name)).getByRole('button', { name: `Remove ${MOUSE.name} from compare set` }));
+    props.rerender([E9]);
+    const head = document.querySelector('.compare-set-rail-head') as HTMLElement;
+    expect(within(head).getByRole('button', { name: 'Undo' })).toBeTruthy();
+    expect(within(head).getByText(`Removed ${MOUSE.name}`)).toBeTruthy();
+  });
+
+  it('does not list a study that is still loading among those left out of the pathway matrix', async () => {
+    const gate = gatedTransport(FILES, (url) => url.includes(MOUSE.id));
+    _setBundleTransport(gate.transport);
+    renderView([E9, WHOLE]);
+    await waitFor(() => expect(screen.getByRole('group', { name: /^Macaque hypothalamus/ })).toHaveTextContent(/Ready/));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
+    // The macaque column is in the matrix; the mouse one is on its way, which
+    // is progress, not an absence.
+    expect(await screen.findByText('GOBP_NEURON_DIFFERENTIATION')).toBeTruthy();
+    expect(screen.queryByText(/Not in this matrix/)).toBeNull();
+    expect(screen.queryByText(/\(loading/)).toBeNull();
+  });
+
+  it('says pathway results are loading, then that none of the studies has any', async () => {
+    const gate = gatedTransport(FILES, () => true);
+    _setBundleTransport(gate.transport);
+    renderView([WHOLE]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
+    expect(screen.getByText('Loading pathway results…')).toBeTruthy();
+    expect(screen.queryByText(/No pathway results to compare yet/)).toBeNull();
+    expect(screen.queryByText(/Not in this matrix/)).toBeNull();
+  });
+
+  it('opens on the sub-tab and the picked study it was left on, for the same columns only', async () => {
+    _setBundleTransport(mapTransport(FILES));
+    const first = render(<CompareSetView items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    fireEvent.click(within(chip(MOUSE.name)).getByRole('button', { name: `Show volcano for ${MOUSE.name}` }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide volcano' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
+    // Opening a study in the explorer unmounts the page; Back mounts it again.
+    first.unmount();
+    const second = render(<CompareSetView items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
+    expect(screen.getByRole('tab', { name: 'Pathways' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Genes' }));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    expect(within(chip(MOUSE.name)).getByRole('button', { name: `Show volcano for ${MOUSE.name}` })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Show volcano' })).toHaveAttribute('aria-expanded', 'false');
+    second.unmount();
+    // A different comparison starts fresh.
+    renderView([E9]);
+    expect(screen.getByRole('tab', { name: 'Genes' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('marks a track the dataset does not have', async () => {
     _setBundleTransport(mapTransport(FILES));
     renderView([E9, { datasetId: MACAQUE.id, trackId: 'zz9' }]);
-    await waitFor(() => expect(screen.getByText(/Track not in this dataset/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Track not in this study/)).toBeTruthy());
   });
 
   it('says when several columns are populations of one study', async () => {
@@ -295,7 +364,7 @@ describe('CompareSetView — the study selector and the volcano', () => {
     // Only Lep clears the default cutoff (p < 0.01) in the mouse fixture.
     const mouse = within(volcano(new RegExp(`^Volcano · ${esc(MOUSE.name)}`)));
     fireEvent.click(mouse.getByRole('button', { name: '1 pass' }));
-    fireEvent.click(mouse.getByRole('menuitem', { name: /Add all 1 to selection/ }));
+    fireEvent.click(mouse.getByRole('menuitem', { name: /Add all 1 to the selection/ }));
 
     const row = summaryRow('LEP');
     expect(row).toHaveTextContent('1.500');
@@ -366,8 +435,10 @@ describe('CompareSetView — the shared picker across species', () => {
     expect(row).toHaveTextContent('-0.350');
     // Each study read in its own namespace: HGNC for the macaque column, MGI
     // for the mouse one. Their current symbols agree up to case, so one note.
-    const note = await screen.findByText('now AARS1');
-    expect(note.getAttribute('title')).toMatch(/HGNC and MGI now call this gene AARS1/);
+    await screen.findByText('now AARS1');
+    // Behind a (?) a keyboard or a finger can reach, not a title.
+    fireEvent.click(screen.getByRole('button', { name: 'About the symbol AARS' }));
+    expect(screen.getByRole('tooltip').textContent).toMatch(/HGNC and MGI now call this gene AARS1/);
   });
 });
 

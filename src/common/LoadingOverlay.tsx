@@ -23,9 +23,9 @@ function progressText({ loaded, total }: { loaded: number; total: number | null 
 
 /**
  * Translucent loading veil. Defaults to covering its nearest positioned
- * ancestor (`absolute`); pass `fixed` to cover the viewport. The faint blur +
- * tint keeps prior content readable underneath so a population switch feels
- * like a refresh rather than a blank wait.
+ * ancestor (`absolute`); pass `fixed` to cover the viewport. The tint keeps
+ * prior content readable underneath so a population switch feels like a
+ * refresh rather than a blank wait.
  *
  * With `progress`, the spinner is joined by a bar and a byte readout. Track
  * bundles run 1–10 MB, so the wait is long enough that "is this moving?" is a
@@ -45,9 +45,9 @@ export function LoadingOverlay({ message = 'Loading…', fixed = false, zIndex =
         position: fixed ? 'fixed' : 'absolute',
         inset: 0,
         zIndex,
+        // A tint alone: a backdrop blur re-rasterises everything under the
+        // veil on every frame it fades, for a 1.5px softening nobody sees.
         background: 'rgba(255, 255, 255, 0.82)',
-        backdropFilter: 'blur(1.5px)',
-        WebkitBackdropFilter: 'blur(1.5px)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-expression-survey",
-  "fingerprint": "c32a33135bf25f0e3479988140bb31836dfe51ba3d85dc81752c36bf3580c68c",
+  "fingerprint": "b9cdfc42c17761c7ddcc8dd511081d02a88f2f32936efab952d4ed5c9dce1fad",
   "outcome": "updated",
-  "explanation": "Expression survey: section tabs and both segmented controls use the sliding indicator; Visium pooled panels say Pooled value and export Cohort values; loading lines are delayed with reserved height; failures use LoadFailed; the download button names its format; Survey this source closes through useModalClose. The survey export returns false when it caught an error, so its button does not say Downloaded.",
+  "explanation": "useSurveyLoad keeps one run per gene set, carries over the sources still selected, discards a failure for a deselected source and releases a skipped queued source at once; results are no longer empty while loading. GeneSurvey keeps settled panels mounted, gathers sources with nothing for the gene into one list (surveyCoverage) and renders failures through LoadFailed. surveySession keeps the input, genes, scope and section for the tab and carries the gene-page handoff. Export input for a settled selection is unchanged.",
   "references": [
-    "src/expression-survey/ExpressionSurveyView.tsx",
+    "src/expression-survey/useSurveyLoad.ts",
     "src/expression-survey/GeneSurvey.tsx",
-    "src/expression-survey/SourceDetail.tsx"
+    "src/expression-survey/surveySession.ts",
+    "src/expression-survey/expressionSurvey.ts"
   ]
 }

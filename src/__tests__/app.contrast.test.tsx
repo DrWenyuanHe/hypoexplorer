@@ -109,7 +109,7 @@ describe('App — contrast selector (multi-contrast dataset)', () => {
     try {
       window.history.replaceState(null, '', '/#/dataset/mouse_fasting_tc');
       const first = render(<App />);
-      fireEvent.change(await screen.findByLabelText('Active contrast'), { target: { value: 'refed_vs_fed' } });
+      fireEvent.change(await screen.findByLabelText('Active comparison'), { target: { value: 'refed_vs_fed' } });
       const search = await screen.findByRole('combobox', { name: 'Search gene' });
       fireEvent.change(search, { target: { value: 'FOS' } });
       fireEvent.keyDown(search, { key: 'Enter' });
@@ -132,7 +132,7 @@ describe('App — contrast selector (multi-contrast dataset)', () => {
       localStorage.clear();
       window.history.replaceState(null, '', `/${copied}`);
       render(<App />);
-      await waitFor(() => expect(screen.getByLabelText('Active contrast')).toHaveValue('refed_vs_fed'));
+      await waitFor(() => expect(screen.getByLabelText('Active comparison')).toHaveValue('refed_vs_fed'));
       expect(await screen.findByRole('button', { name: 'Remove FOS' })).toBeInTheDocument();
       // The restored cutoffs, as the toolbar summarises them (−log₁₀ 3 → 0.0010)…
       const thresholds = screen.getByRole('button', { name: /^Thresholds:/ });
@@ -150,7 +150,7 @@ describe('App — contrast selector (multi-contrast dataset)', () => {
 
   it('renders NO contrast selector for the single-contrast macaque default', () => {
     render(<App initialView="explorer" />);
-    expect(screen.queryByLabelText('Active contrast')).toBeNull();
+    expect(screen.queryByLabelText('Active comparison')).toBeNull();
   });
 
   it('shows the selector with one option per contrast after switching to a multi-contrast dataset, and switching a contrast swaps the resolved baseline→case', async () => {
@@ -159,7 +159,7 @@ describe('App — contrast selector (multi-contrast dataset)', () => {
       render(<App initialView="explorer" />);
 
       // Macaque default: no selector yet.
-      expect(screen.queryByLabelText('Active contrast')).toBeNull();
+      expect(screen.queryByLabelText('Active comparison')).toBeNull();
 
       // Switch dataset to the fasting timecourse through the dataset library,
       // which is how a user changes dataset now that the topbar <select> is gone.
@@ -172,7 +172,7 @@ describe('App — contrast selector (multi-contrast dataset)', () => {
       fireEvent.click(within(record).getByRole('button', { name: /Open in explorer/i }));
 
       // The contrast selector now appears, with both declared contrasts.
-      const contrastSelect = (await screen.findByLabelText('Active contrast')) as HTMLSelectElement;
+      const contrastSelect = (await screen.findByLabelText('Active comparison')) as HTMLSelectElement;
       expect([...contrastSelect.options].map((o) => o.value)).toEqual(['fast24_vs_fed', 'refed_vs_fed']);
       expect([...contrastSelect.options].map((o) => o.textContent)).toEqual([
         'Fasted 24h vs Fed',
@@ -262,7 +262,7 @@ async function openPomcExplorer() {
   // Scoped to the study record — see LIBRARY_SWITCH_TIMEOUT_MS.
   const record = await screen.findByRole('article');
   fireEvent.click(within(record).getByRole('button', { name: /Open in explorer/i }));
-  return (await screen.findByLabelText('Active contrast')) as HTMLSelectElement;
+  return (await screen.findByLabelText('Active comparison')) as HTMLSelectElement;
 }
 
 describe('App — factorial (2×2) dataset surfaces', () => {
@@ -293,7 +293,7 @@ describe('App — factorial (2×2) dataset surfaces', () => {
       // The default contrast is an exploratory re-analysis, so the warning
       // rides beside the volcano.
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: /exploratory contrast/i })).toBeTruthy();
+        expect(screen.getByRole('button', { name: /exploratory comparison/i })).toBeTruthy();
       });
       // The maturation axis IS the published analysis, re-fit. It carries a
       // description too - which is exactly what the old gate keyed on - so it
@@ -302,7 +302,7 @@ describe('App — factorial (2×2) dataset surfaces', () => {
         fireEvent.change(select, { target: { value: 'p21_vs_p0_chow' } });
       });
       await waitFor(() => {
-        expect(screen.queryByRole('button', { name: /exploratory contrast/i })).toBeNull();
+        expect(screen.queryByRole('button', { name: /exploratory comparison/i })).toBeNull();
       });
 
       // ── "Across comparisons" joins the selection's line ─────────────────

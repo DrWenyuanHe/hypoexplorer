@@ -177,7 +177,7 @@ The system is flat by default. Surfaces are defined by 1px borders and the two-t
 
 ### Shadow Vocabulary
 - **Resting lift** (`box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10)`): The hairline shadow under cards and panels. Barely there; it separates a surface from the page without announcing itself.
-- **Hover / active lift** (`box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12)`): The response when a tile or card is hovered or becomes active, usually paired with a 2px upward translate.
+- **Hover / active lift** (`box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12)`): The response when a tile or card is hovered or becomes active. The surface deepens in place; nothing moves under the pointer (§7).
 - **Overlay** (`box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25)`): Modals and the update prompt only. The one place the system goes genuinely dark and deep, because it is taking over the screen.
 - **Accent glow** (`box-shadow: 0 2px 6px rgba(242, 142, 43, 0.3)`): The soft orange halo under the primary action button, the single shadow that carries color.
 
@@ -203,7 +203,7 @@ Quiet chrome around live data. Controls are small, bordered, and rectangular wit
 ### Cards / Containers
 - **Corner Style:** `6px` (`--r-lg`) for cards. There is no larger radius token; the few 12px radii (arm pills, the confirm dialog) are set inline.
 - **Background:** Panel white (`#ffffff`) on the page (`#faf8f5`).
-- **Shadow Strategy:** Resting lift at rest, hover lift plus a 2px translate on interactive cards (see Elevation).
+- **Shadow Strategy:** Resting lift at rest, hover lift on interactive cards, with no travel (see Elevation).
 - **Border:** 1px Hairline (`#e7e3de`), darkening to Edge (`#d4cfc8`) on hover.
 - **Internal Padding:** `16px` (spacing 4) standard; `24px` (spacing 5) for generous panels.
 
@@ -214,7 +214,7 @@ Quiet chrome around live data. Controls are small, bordered, and rectangular wit
 
 ### Navigation
 - **Topbar:** At least 44px tall, panel-white, 1px bottom hairline. Logo left, utilities right. Full-page views add a mono breadcrumb after the logo; the explorer has none, because the study line below names the dataset (its name opens the library), the hero names the population and the active tab names the view. The utilities share one treatment: 28px tall, 1px Edge border, `4px` radius, 12px Sans, with Mono only for figures (the compare-set count, the version).
-- **Tabs:** Underline tabs. Inactive is muted slate; active is ink text with a 2px Signal Orange bottom border and 600 weight. Hover warms the label and adds a 2% wash.
+- **Tabs:** Underline tabs. Inactive is muted slate; active is ink text at 600 weight over a 2px Signal Orange underline, which is one mark that slides between tabs (§7), not a border on each. Hover warms the label and adds a 2% wash.
 - **Sidebar navigator:** A scrollable list of population rows, each a colored dot, a mono id, and a truncated marker label. The active row carries Row Selected fill and a 3px Signal Orange left border.
 
 ### Signature: The Accent Strip
@@ -243,27 +243,31 @@ A 4px horizontal bar. In the explorer it sits at the top of the main column and 
 Motion explains a change: where a surface came from, where it went, what it belongs to. It is never decoration, and it is quiet: a reader working through tables should feel that the interface is steady and answers at once, not that it performs. The tokens are in the `:root` block of `index.html`; the shared primitives are in `src/styles/motion.css`, with `usePresence`, `useExitThen` and `restartAnimation` in `src/common/motion.ts`.
 
 ### Durations and curves
-- **Press** (80ms): the scale-down (`--press-scale`, 0.97) that answers a pointer going down on a button. No delay, ever.
-- **Fast** (140ms): hover and selection colour, chevrons turning, chips arriving.
-- **Base** (200ms): popovers and menus, content replacing a placeholder, a tab body, a disclosure opening.
-- **Slow** (280ms): dialogs and sheets, which take over the screen.
-- **Exit** (140ms): anything leaving is shorter than its entrance.
+- **Press** (70ms): the scale-down (`--press-scale`, 0.97) that answers a pointer going down on a button. No delay, ever.
+- **Fast** (130ms): hover and selection colour, chevrons turning, chips arriving, a label swapping in place.
 - **Pop** (160ms): popovers and menus, and a selection indicator sliding to its new option.
+- **Base** (200ms): content replacing a placeholder, a tab body, a disclosure opening, a notice arriving.
+- **Slow** (260ms): dialogs and sheets, which take over the screen.
+- **Exit** (140ms): anything leaving is shorter than its entrance.
 - **Bump** (480ms): the one soft highlight on a value the reader just changed.
 - **Wait delay** (280ms): a loading veil or spinner appears only if the wait outlasts it, so cached loads never flash.
-- Enter decelerates (`--ease-out`), exit accelerates (`--ease-in`), and state changes in place ease both ends (`--ease-standard`).
+- Enter decelerates (`--ease-out`), exit accelerates (`--ease-exit`), and state changes in place ease both ends (`--ease-standard`).
 
 ### Rules
-- **Explain, don't decorate.** A popover drops 4px out of its trigger; a dialog settles 10px from below; a sheet rises from the edge it is anchored to; a disclosure body drops in under its toggle; content that replaced a placeholder only fades, because nothing travelled.
+- **Explain, don't decorate.** A popover drops 4px out of its trigger; a dialog settles 8px from below; a sheet rises from the edge it is anchored to; a disclosure body drops in under its toggle; content that replaced a placeholder only fades, because nothing travelled.
 - **One language.** The same kind of change uses the same primitive everywhere: `.motion-pop` for popovers, `.motion-fade` for swaps, `.motion-reveal` for disclosures, `.motion-chevron` for every caret (one glyph that turns, never a swapped ▸/▾), `.motion-notice` for a confirmation, `.motion-bump` for a count the reader just changed, `UndoNotice` for the take-back.
 - **A selection that moves, travels.** Tab bars and segmented controls draw one mark (`.motion-indicator`, placed by `useSelectionIndicator` in `src/common/selectionIndicator.ts`) that slides from the old option to the new one; the options draw no underline or fill of their own. Only a change of selection animates: the first placement, a resize or a font swap snaps, so the mark follows a window being dragged instead of trailing it. A label that turns bold when selected sits in `.bold-stable`, which reserves the bold width, so selecting never nudges the neighbours.
-- **A label that changes keeps its place.** A control whose words change (Download CSV → Preparing… → ✓ Downloaded, Share analysis → ✓ Link copied) stacks every label in one cell (`.motion-swap`): the control keeps its width and the labels cross-fade.
+- **A label that changes keeps its place.** A control whose words change (Download CSV → Preparing… → ✓ Downloaded, Share analysis → ✓ Link copied, Show volcano ↔ Hide volcano) stacks every label in one cell (`.motion-swap`; `SwapLabel` in `src/common/SwapLabel.tsx` for a two-state toggle): the control keeps its width and the labels cross-fade. A sortable header's arrow has a slot that is always there, and a count inside a control reserves its figures, so neither changes a width. Every confirmation stays for the same beat (`CONFIRM_DWELL_MS`).
+- **Every × answers the same way.** A button that closes, removes or clears is `.icon-x`: a wash on hover, the press scale, the orange focus ring. A quiet text button is `.text-action`. No clickable element answers with the cursor alone.
 - **Leaving is animated however it happens.** A top-layer menu the browser light-dismisses plays the same exit as one closed by Escape (`.motion-pop[popover]`); a control inside a dialog that closes it uses `useModalClose`, so the dialog's exit plays.
-- **A new view starts at its top.** Moving to another view resets the window's scroll; Back and Forward return to where that view was left (`src/common/viewScroll.ts`). A tab or a filter inside a view keeps its scroll.
+- **A new view starts at its top.** Moving to another view resets the window's scroll; Back and Forward return to where that view was left (`src/common/viewScroll.ts`), including a pane the view scrolls itself (`data-view-scroller`). A tab or a filter inside a view keeps its scroll. While a view's code loads, its header and breadcrumb are already there; only the body waits.
+- **A jump inside a page glides** (`scrollToSection`), and is instant under reduced motion; the contents rail marks the section being read.
 - **Transitions for state, so it can be interrupted.** Popovers and dialogs enter through `@starting-style` and leave through `[data-closing]`; pressing again while one is moving turns it round from where it is.
 - **Restraint.** Frequent actions get less motion, not more: autocomplete lists, menu items under the arrow keys, volcano redraws, a new track in the explorer, scientific plots (bar charts draw at once, with no grow-from-zero) and counts do not animate.
-- **Nothing moves under the pointer.** Space that content will need is held for it: the Gene Explorer's selection strip keeps its height whether it holds no gene or forty, a pager keeps its place when there is one page, a busy label shares its cell with the idle one, and a placeholder has the size of what replaces it. Removing a chip is instant, and so is hover on rows of a long table or list (`.hover-row` has no transition): scrolling under a still pointer changes the hovered row every frame, and a fade on each costs frames (measured on the library).
+- **Nothing moves under the pointer.** Space that content will need is held for it: the Gene Explorer's selection strip keeps its height whether it holds no gene or forty, a pager keeps its place when there is one page, a busy label shares its cell with the idle one, and a placeholder has the size of what replaces it (gene-page tiles, search-row summaries, library counts and the Visium dialog's status row are all sized before their data arrives). A control that lengthens a list sits above what it changes or keeps its place when pressed; an Undo offer or a notice takes a fixed slot, never a row that collapses on a timer; a dialog sized to its content is anchored toward the top, so growing content never re-centres it; a menu's anchor does not move while the menu is open. Results being recomputed stay on screen, dimmed only if the wait outlasts the first beat (`.stale-dim`). Removing a chip is instant, and so is hover on rows of a long table or list (`.hover-row` has no transition): scrolling under a still pointer changes the hovered row every frame, and a fade on each costs frames (measured on the library).
 - **Only compositor properties.** Opacity, translate, scale and rotate, plus colour on small controls. Never width, height, margin or position. Progress fills use `scale`, not `width`.
 - **Reduced motion.** Under `prefers-reduced-motion: reduce` the distance and scale tokens become 0 and 1, so every primitive becomes a short cross-fade; spinners and skeleton pulses stop (the progress sweep becomes a static half bar).
 - **Destructive one-click actions act at once and offer Undo** (`src/common/UndoNotice.tsx`) where the content was, instead of asking first. When the action removed the control that had keyboard focus, focus moves to Undo, and Undo hands it back to the restored control.
-- **A failed load says so one way:** "Could not load … [Try again]" (`src/common/LoadFailed.tsx`), with Try again only where a retry can help; absent data is not a failure and says what is absent instead.
+- **A failed load says so one way:** "Could not load … [Try again]" (`src/common/LoadFailed.tsx`), with Try again only where a retry can help; absent data is not a failure and says what is absent instead. A failed export says so beside its button, never in a browser alert; internal error text stays in the console.
+- **Touch is a pointer, not a width.** Touch-target sizes apply to any coarse pointer; layout follows width. A sheet sits on the bottom edge it rises from. A dialog ignores pointer presses until its entrance has played, so a double tap cannot land on what just appeared, and on a coarse pointer nothing focuses a text field on opening. A row that scrolls sideways fades its trailing edge (`.scroll-fade`).
+- **The control answers first.** A press on a control that drives a long list (the library, Compare's chart grid) paints the control's own state at once; the list follows.

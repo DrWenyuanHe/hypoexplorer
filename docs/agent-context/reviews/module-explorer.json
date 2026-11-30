@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-explorer",
-  "fingerprint": "abb460cabc8407275b4a2534ea4f83157de0311d5956c831293a6634db3c86cc",
+  "fingerprint": "718c1a5c2c894f867c0b7c754fa638aa63b1cc5b33afc1ff4cd87460b3b1bb00",
   "outcome": "updated",
-  "explanation": "Explorer: tabs carry the sliding indicator with bold-stable labels; the tab body fades per tab, not per track; the loading skeleton waits 280 ms; the changelog opens in a Modal over the content; volcano table search, filter and sort survive track switches; the navigator clear button keeps focus; RESET_MATRIX no longer clears genes on a track switch.",
+  "explanation": "The explorer keeps its tab bar and the previous track body (inert, under the delayed veil) while a track loads. explorerSession keeps each statistic's cutoff, the pathway search and the page size across track and comparison changes (RESET_MATRIX updated). CellNavigator predicts one track or several from the registry until metadata loads (expectsSeveralTracks), marks the populations Compare is showing, opens its phone sheet at the active row and labels the entry \"Compare populations\". useExplorer passes Compare its seed. The selector precedes the arm pills, and wording follows the fixed vocabulary.",
   "references": [
     "src/explorer/ExplorerShell.tsx",
+    "src/explorer/explorerSession.ts",
     "src/explorer/CellNavigator.tsx",
-    "src/explorer/explorerSession.ts"
+    "src/explorer/useExplorer.ts"
   ]
 }

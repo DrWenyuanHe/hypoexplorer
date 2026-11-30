@@ -137,7 +137,7 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
             <tr>
               {Th({ label: 'Gene', k: 'gene' })}
               {Th({ label: 'log₂FC', k: 'logFC' })}
-              {Th({ label: 'P value', k: 'PValue' })}
+              {Th({ label: 'p', k: 'PValue' })}
               {Th({ label: 'FDR', k: 'FDR' })}
               <th style={{ padding: '4px 8px', fontSize: 11, color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>Stars</th>
               {Th({ label: `Mean ${baselineLabel} ${unitLabel}`, k: 'meanN', title: unitTitle })}
@@ -156,8 +156,8 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
                 <td style={{ padding: '3px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{r.meanN.toFixed(2)}</td>
                 <td style={{ padding: '3px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{r.meanO.toFixed(2)}</td>
                 <td style={{ padding: '3px 4px' }}>
-                  <button type="button" onClick={() => onRemove(r.gene)} aria-label={`Remove ${r.gene}`}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: NEUTRAL_TEXT_COLOR, padding: '0 4px' }}>×</button>
+                  <button type="button" className="icon-x" onClick={() => onRemove(r.gene)} aria-label={`Remove ${r.gene}`}
+                    style={{ fontSize: 12, color: NEUTRAL_TEXT_COLOR, padding: '0 4px' }}>×</button>
                 </td>
               </tr>
             ))}

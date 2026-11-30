@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "1fa68fc911dfa8b93c9b3b1e8523fef8979cd592f8a4dfa3737aa7e4f99e7282",
+  "fingerprint": "34f5d51c667e9fa38087a9273a6513918be735bc94750b6d57cf21381d2eb7b1",
   "outcome": "updated",
-  "explanation": "CHANGELOG.md records the shorter gene-page header (verdict line, compact key, details behind the switch's (?)); DESIGN.md rules are unchanged and the change follows its quiet-label and meaning-only colour rules.",
+  "explanation": "CHANGELOG.md keeps main's 2026-11-30 entry above the shorter gene-page header entry (worded with \"studies\"). DESIGN.md is main's; no package, lockfile, CI or configuration change.",
   "references": [
     "CHANGELOG.md",
     "DESIGN.md"

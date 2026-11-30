@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "810b2b85583fc674ef720dd800cce2d8ea47dcb299616fbe8aa0ab6a809ff778",
+  "fingerprint": "300a09d354c0d07b55b9bb18695f649b4977a13fc275eb8bf3ce4fa44853c089",
   "outcome": "updated",
-  "explanation": "The ui-change workflow notes that ListingModeToggle's help prop puts a view's own reading notes behind the toggle's (?) instead of a paragraph, alongside the existing listing, tier and QTerm rules.",
+  "explanation": "workflows.md keeps main's ui-change route (search rule, nothing-moves and kept-state rules, vocabulary) and adds that ListingModeToggle's help prop puts a view's own reading notes behind its (?) instead of a paragraph.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/statistics/ListingModeToggle.tsx"
+    "src/statistics/ListingModeToggle.tsx",
+    "DESIGN.md"
   ]
 }

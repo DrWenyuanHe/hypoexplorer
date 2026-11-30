@@ -9,8 +9,10 @@
 // hoisting a single-caller style here would make this file look like a design
 // system it is not.
 
+import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { FONT_HEADING, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { scrollToSection } from './scrollToSection';
 import './prose.css';
 
 /** Line length for running text, inside the 65–75ch range. Tables may be wider. */
@@ -92,27 +94,63 @@ export function ProseSection({ section, children }: { section: ProseSectionEntry
   );
 }
 
+/** The sticky site header's height, which covers the top of the scroll area. */
+function stickyHeaderHeight(): number {
+  const header = document.querySelector('.site-header');
+  return header && getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
+}
+
 // The app routes on the URL hash, so in-page links scroll with scrollIntoView
 // instead of writing #id into the location. The sticky site header would cover
-// the heading, so the target's scroll margin clears its current height.
+// the heading, so the target's scroll margin clears its current height. The
+// page glides there (scrollToSection), so the reader sees which way it went.
 function jumpToSection(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
-  const header = document.querySelector('.site-header');
-  const covered = header && getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().height : 0;
-  target.style.scrollMarginTop = `${Math.round(covered) + 16}px`;
-  target.scrollIntoView?.({ block: 'start' });
+  target.style.scrollMarginTop = `${Math.round(stickyHeaderHeight()) + 16}px`;
+  scrollToSection(target);
   target.focus({ preventScroll: true });
 }
 
+/**
+ * The section the reader is in: the first one crossing a band that starts
+ * under the site header and ends part-way down the window. When no section
+ * crosses the band the last answer stands. Null where there is no
+ * IntersectionObserver.
+ */
+function useCurrentSection(sections: readonly ProseSectionEntry[]): string | null {
+  const [current, setCurrent] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    const inBand = new Set<string>();
+    const top = Math.round(stickyHeaderHeight()) + 24;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inBand.add(entry.target.id);
+        else inBand.delete(entry.target.id);
+      }
+      const first = sections.find((s) => inBand.has(s.id));
+      if (first) setCurrent(first.id);
+    }, { rootMargin: `-${top}px 0px -60% 0px` });
+    for (const s of sections) {
+      const el = document.getElementById(s.id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, [sections]);
+  return current;
+}
+
 function ProseContents({ sections }: { sections: readonly ProseSectionEntry[] }) {
+  const current = useCurrentSection(sections);
   return (
     <nav aria-label="On this page" className="prose-contents">
       <div className="prose-contents__label" aria-hidden="true">On this page</div>
       <ol>
         {sections.map((s) => (
           <li key={s.id}>
-            <button type="button" onClick={() => jumpToSection(s.id)}>{s.title}</button>
+            <button type="button" aria-current={s.id === current ? 'location' : undefined}
+              onClick={() => jumpToSection(s.id)}>{s.title}</button>
           </li>
         ))}
       </ol>

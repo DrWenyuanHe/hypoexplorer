@@ -17,8 +17,9 @@
 // renders nothing until a gene is selected. `GenePicker` is the two stacked,
 // for the Compare tab and the compare set.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useUndo } from './UndoNotice';
+import { HelpTip } from './HelpTip';
 import { restartAnimation } from './motion';
 import type { ReactNode } from 'react';
 import { GeneSearchBox } from '../gene-explorer/GeneSearchBox';
@@ -31,7 +32,10 @@ import { FONT_MONO, FONT_SANS } from '../styles/constants';
 
 interface GenePickerSearchProps {
   selection: BoundGeneSelection;
-  /** Names the vocabulary in the Load dialog: "this dataset", "the selected populations". */
+  /**
+   * Names the vocabulary wherever the picker speaks of it (the Load dialog, the
+   * search box's "no match"): "this study", "the selected populations".
+   */
   scopeLabel?: string;
   /** Filename stem parts for the saved selection, e.g. the track code. */
   filenameParts: Array<string | undefined>;
@@ -40,6 +44,12 @@ interface GenePickerSearchProps {
    * (useSelectionUndo). Omitted, it replaces without an offer.
    */
   onReplace?: (genes: string[]) => void;
+  /**
+   * The Load dialog's "Add N genes to the selection", when the host offers the
+   * previous selection back (useSelectionUndo's `add`). Omitted, it adds
+   * without an offer.
+   */
+  onAdd?: (genes: string[]) => void;
 }
 
 /**
@@ -69,6 +79,9 @@ export function useSelectionUndo(selection: BoundGeneSelection) {
   const { genes } = selection;
   const replaceRef = useRef(selection.replace);
   replaceRef.current = selection.replace;
+  const addManyRef = useRef(selection.addMany);
+  addManyRef.current = selection.addMany;
+  const { keyOf } = selection.vocabulary;
   useEffect(() => {
     if (!active) return;
     if (after.current === null) after.current = genes;
@@ -86,7 +99,19 @@ export function useSelectionUndo(selection: BoundGeneSelection) {
     if (prev.length === 0) return;
     offer(`Replaced ${prev.length.toLocaleString()} gene${prev.length === 1 ? '' : 's'}`, prev);
   }, [genes, offer]);
-  return { offer, replace, notice };
+  /**
+   * Add many genes at once (a loaded list, a pathway's leading edge) and
+   * offer the previous selection back. Nothing new, nothing offered.
+   */
+  const add = useCallback((incoming: string[]) => {
+    const prev = [...genes];
+    const have = new Set(prev);
+    const fresh = new Set(incoming.map(keyOf).filter((key) => !have.has(key))).size;
+    addManyRef.current(incoming);
+    if (fresh === 0) return;
+    offer(`Added ${fresh.toLocaleString()} gene${fresh === 1 ? '' : 's'}`, prev);
+  }, [genes, keyOf, offer]);
+  return { offer, replace, add, notice };
 }
 
 /**
@@ -94,8 +119,10 @@ export function useSelectionUndo(selection: BoundGeneSelection) {
  * Gene Explorer's empty pop-ups, which exist to be typed into: the box there
  * must be the toolbar's, so anything the toolbar can find is findable there.
  */
-export function SelectionSearchBox({ selection, autoFocus, showAliases }: {
+export function SelectionSearchBox({ selection, autoFocus, showAliases, scopeLabel }: {
   selection: BoundGeneSelection; autoFocus?: boolean; showAliases?: boolean;
+  /** Names what is searched in the box's "no match" line; the box's own default otherwise. */
+  scopeLabel?: string;
 }) {
   const { vocabulary } = selection;
   return (
@@ -107,6 +134,7 @@ export function SelectionSearchBox({ selection, autoFocus, showAliases }: {
       nomenclatureAuthority={vocabulary.authority}
       autoFocus={autoFocus}
       showAliases={showAliases}
+      {...(scopeLabel ? { scopeLabel } : {})}
     />
   );
 }
@@ -117,11 +145,11 @@ export function SelectionSearchBox({ selection, autoFocus, showAliases }: {
  * the search box because they are the same act at a different scale: one gene
  * typed, fifty dropped.
  */
-export function GenePickerSearch({ selection, scopeLabel, filenameParts, onReplace }: GenePickerSearchProps) {
+export function GenePickerSearch({ selection, scopeLabel, filenameParts, onReplace, onAdd }: GenePickerSearchProps) {
   const { genes, vocabulary } = selection;
   const [showAliases, setShowAliases] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { busy, run } = useExportAction();
+  const { busy, done, run } = useExportAction();
   // Save writes what the chips print; Load counts "already selected" in the
   // vocabulary's spelling, which is what its resolution returns. The two
   // differ only for a case-folded union.
@@ -130,10 +158,10 @@ export function GenePickerSearch({ selection, scopeLabel, filenameParts, onRepla
 
   return (
     <div className="gx-picker">
-      <SelectionSearchBox selection={selection} showAliases={showAliases} />
+      <SelectionSearchBox selection={selection} showAliases={showAliases} scopeLabel={scopeLabel} />
       <ToolbarPopover kind="menu" label="Gene list" popupLabel="Gene list"
-        title="Load a gene list from a file or pasted text, save the selection, or show other gene names in search"
-        busy={busy} busyLabel="Preparing…">
+        title="Load a gene list from a file or pasted text, download the selection, or show other gene names in search"
+        busy={busy} done={done} busyLabel="Preparing…">
         {(close) => (
           <>
             <MenuItem onSelect={() => { close(); setLoading(true); }}
@@ -143,7 +171,7 @@ export function GenePickerSearch({ selection, scopeLabel, filenameParts, onRepla
             <MenuGroup heading="Download as">
               {GENE_LIST_SAVE_FORMATS.map((f) => (
                 <MenuItem key={f.format} hint={f.hint} disabled={empty}
-                  title={empty ? 'Nothing to save yet' : `Download these ${saveRows.length} genes as a file`}
+                  title={empty ? 'Nothing to download yet' : `Download these ${saveRows.length} genes as a file`}
                   onSelect={() => { close(); run(() => saveGeneList([...filenameParts, 'gene_list'], saveRows, f.format)); }}>
                   {f.label}
                 </MenuItem>
@@ -161,7 +189,7 @@ export function GenePickerSearch({ selection, scopeLabel, filenameParts, onRepla
         <LoadGeneListDialog
           onClose={() => setLoading(false)}
           selectedGenes={selection.offered}
-          onAddGenes={selection.addMany}
+          onAddGenes={onAdd ?? selection.addMany}
           onReplaceGenes={onReplace ?? selection.replace}
           geneNames={vocabulary.names}
           nomenclatureAuthority={vocabulary.authority}
@@ -172,7 +200,7 @@ export function GenePickerSearch({ selection, scopeLabel, filenameParts, onRepla
   );
 }
 
-/** The note's tooltip, in the vocabulary's own terms: one dataset, or a set of studies. */
+/** The note's explanation, in the vocabulary's own terms: one study, or a set of studies. */
 function retiredTitle(chip: GeneChip, caseFolded: boolean): string {
   const to = chip.retiredTo.join(' / ');
   const who = chip.authorities.length === 1
@@ -180,7 +208,7 @@ function retiredTitle(chip: GeneChip, caseFolded: boolean): string {
     : `${chip.authorities.join(' and ')} now call`;
   const where = caseFolded
     ? 'At least one study in this set stores the older spelling.'
-    : 'The dataset stores the older spelling.';
+    : 'The study stores the older spelling.';
   return `${chip.gene} is a previous symbol; ${who} this gene ${to}. ${where}`;
 }
 
@@ -214,6 +242,26 @@ export function GeneSelectionBar({ selection, children, notice, reserve = false 
   };
   const notices = undo.notice || notice ? <>{undo.notice}{notice}</> : null;
   const stripClass = reserve ? 'gx-selection gx-selection--reserve' : 'gx-selection';
+  // A chip removed from its own × hands the focus on: to the × of the chip
+  // that took its place, else the one before it, else the search field. A
+  // reader removing several in a row from the keyboard is never dropped onto
+  // the page. Read on the render that follows the press.
+  const stripRef = useRef<HTMLDivElement>(null);
+  // Where the removed chip stood, and the search field found while the strip
+  // was still there to look from (the last chip takes the strip with it).
+  const removed = useRef<{ at: number; search: HTMLElement | null } | null>(null);
+  const removeChip = (gene: string, fromFocus: boolean) => {
+    removed.current = fromFocus ? { at: genes.indexOf(gene), search: searchFieldNear(stripRef.current) } : null;
+    selection.remove(gene);
+  };
+  useLayoutEffect(() => {
+    const was = removed.current;
+    removed.current = null;
+    if (!was) return;
+    const buttons = stripRef.current?.querySelectorAll<HTMLButtonElement>('button[data-chip-remove]');
+    const next = (buttons?.length ? buttons[Math.min(was.at, buttons.length - 1)] : null) ?? was.search;
+    next?.focus({ preventScroll: true });
+  });
   // In the one-row strip a gene added at the end would land out of sight:
   // keep the newest chip in view as the list grows.
   const shown = useRef(genes.length);
@@ -235,10 +283,10 @@ export function GeneSelectionBar({ selection, children, notice, reserve = false 
     return notices ? <div className={stripClass}>{notices}</div> : null;
   }
   return (
-    <div className={stripClass} style={reserve ? undefined : { display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div ref={stripRef} className={stripClass} style={reserve ? undefined : { display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div className="gx-selection-head" style={reserve ? undefined : { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
         {/* A sentence in sans; only the count is a figure, so only it is mono. */}
-        <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_SANS, whiteSpace: 'nowrap', marginRight: 4 }}>
+        <span className="gx-selection-count" style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_SANS, whiteSpace: 'nowrap', marginRight: 4 }}>
           <span style={{ fontFamily: FONT_MONO }}>{genes.length.toLocaleString()}</span>{` gene${genes.length === 1 ? '' : 's'} selected`}
         </span>
         {children}
@@ -267,15 +315,21 @@ export function GeneSelectionBar({ selection, children, notice, reserve = false 
             }}>
               {chip.gene}
               {retiredTo && (
-                <span
-                  title={retiredTitle(chip, vocabulary.caseFolded)}
-                  style={{ fontFamily: FONT_SANS, fontSize: 10, color: 'var(--text-muted)' }}
-                >
-                  now {retiredTo}
-                </span>
+                <>
+                  <span style={{ fontFamily: FONT_SANS, fontSize: 10, color: 'var(--text-muted)' }}>
+                    now {retiredTo}
+                  </span>
+                  {/* The explanation behind a (?) rather than a title, so a
+                      keyboard or a finger can reach it. */}
+                  <HelpTip label={`About the symbol ${chip.gene}`} width={300}>
+                    {retiredTitle(chip, vocabulary.caseFolded)}
+                  </HelpTip>
+                </>
               )}
-              <button type="button" onClick={() => selection.remove(chip.gene)} aria-label={`Remove ${chip.gene}`}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontSize: 14, color: 'var(--color-selected)', lineHeight: 1 }}>
+              {/* .icon-x: the hover wash, press and focus ring every × shares. */}
+              <button type="button" aria-label={`Remove ${chip.gene}`} data-chip-remove={chip.gene}
+                onClick={(e) => removeChip(chip.gene, document.activeElement === e.currentTarget)}
+                className="icon-x" style={{ padding: 0, fontSize: 14, color: 'var(--color-selected)' }}>
                 ×
               </button>
             </span>
@@ -286,13 +340,24 @@ export function GeneSelectionBar({ selection, children, notice, reserve = false 
   );
 }
 
+/**
+ * The gene search field a selection strip belongs to: the one in its own
+ * picker, else the first on the page (the Gene Explorer keeps its search on
+ * the volcano toolbar, away from the strip).
+ */
+function searchFieldNear(strip: HTMLElement | null): HTMLElement | null {
+  const selector = 'input[aria-label="Search gene"]';
+  return strip?.closest('.gene-picker')?.querySelector<HTMLElement>(selector)
+    ?? document.querySelector<HTMLElement>(`.gx-picker ${selector}`);
+}
+
 /** Search and Gene list ▾ on one row, the selection under it. */
 export function GenePicker({ selection, scopeLabel, filenameParts }: GenePickerSearchProps) {
   const replaceUndo = useSelectionUndo(selection);
   return (
     <div className="gene-picker" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <GenePickerSearch selection={selection} scopeLabel={scopeLabel} filenameParts={filenameParts}
-        onReplace={replaceUndo.replace} />
+        onReplace={replaceUndo.replace} onAdd={replaceUndo.add} />
       <GeneSelectionBar selection={selection} notice={replaceUndo.notice} />
     </div>
   );

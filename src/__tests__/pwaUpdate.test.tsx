@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, renderHook, screen, fireEvent, act } from '@testing-library/react';
 
 vi.mock('../pwa/forceRefresh', () => ({
   forceRefresh: vi.fn().mockResolvedValue(undefined),
@@ -14,6 +14,7 @@ import {
   _resetUpdateStore,
 } from '../pwa/updateStore';
 import { UpdateModal } from '../pwa/UpdateModal';
+import { exportsBusy, useExportAction } from '../utils/exportAction';
 
 beforeEach(() => {
   _resetUpdateStore();
@@ -142,7 +143,7 @@ describe('UpdateModal', () => {
 
     act(() => { vi.advanceTimersByTime(21_000); });
 
-    const recover = screen.getByRole('button', { name: /^Force refresh$/ }) as HTMLButtonElement;
+    const recover = screen.getByRole('button', { name: /^Clear cached files and reload$/ }) as HTMLButtonElement;
     expect(recover.disabled).toBe(false);
     expect(screen.getByText(/has not gone through/i)).toBeTruthy();
 
@@ -159,13 +160,13 @@ describe('UpdateModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Reload now$/ }));
 
     act(() => { vi.advanceTimersByTime(21_000); });
-    fireEvent.click(screen.getByRole('button', { name: /^Force refresh$/ }));
-    expect(screen.queryByRole('button', { name: /^Force refresh$/ })).toBeNull(); // back to pending
+    fireEvent.click(screen.getByRole('button', { name: /^Clear cached files and reload$/ }));
+    expect(screen.queryByRole('button', { name: /^Clear cached files and reload$/ })).toBeNull(); // back to pending
 
     act(() => { vi.advanceTimersByTime(21_000); });
-    expect(screen.getByRole('button', { name: /^Force refresh$/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Clear cached files and reload$/ })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Force refresh$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Clear cached files and reload$/ }));
     expect(forceRefresh).toHaveBeenCalledTimes(2);
   });
 
@@ -177,7 +178,7 @@ describe('UpdateModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Reload now$/ }));
 
     act(() => { vi.advanceTimersByTime(14_000); });
-    expect(screen.queryByRole('button', { name: /^Force refresh$/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Clear cached files and reload$/ })).toBeNull();
   });
 
   it('restarts for a newer update signalled while the tab is still open', () => {
@@ -194,5 +195,39 @@ describe('UpdateModal', () => {
     expect(screen.getByText(/Reloading automatically in 10 seconds/i)).toBeTruthy();
     runOutCountdown();
     expect(second).toHaveBeenCalledTimes(1);
+  });
+
+  // The prompt opens by itself. With the focus on "Reload now", the Enter or
+  // Space the reader was about to press elsewhere would answer it.
+  it('takes the focus itself rather than leaving it on Reload now', () => {
+    render(<UpdateModal />);
+    act(() => markUpdateAvailable((() => {}) as any));
+    expect(document.activeElement).toBe(screen.getByRole('alertdialog'));
+  });
+
+  it('waits while a pointer is held down, then appears once it is released', () => {
+    render(<UpdateModal />);
+    fireEvent.pointerDown(document.body);
+    act(() => markUpdateAvailable((() => {}) as any));
+    act(() => { vi.advanceTimersByTime(2_000); });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    fireEvent.pointerUp(document.body);
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(screen.getByRole('alertdialog')).toBeTruthy();
+  });
+
+  it('waits while a file is being written, then appears once the export settles', async () => {
+    let finish!: () => void;
+    const { result } = renderHook(() => useExportAction(100));
+    act(() => { result.current.run(() => new Promise<void>((resolve) => { finish = resolve; })); });
+    expect(exportsBusy()).toBe(1);
+    render(<UpdateModal />);
+    act(() => markUpdateAvailable((() => {}) as any));
+    act(() => { vi.advanceTimersByTime(2_000); });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    await act(async () => { finish(); await Promise.resolve(); });
+    expect(exportsBusy()).toBe(0);
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(screen.getByRole('alertdialog')).toBeTruthy();
   });
 });

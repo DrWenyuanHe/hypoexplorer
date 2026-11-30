@@ -42,7 +42,9 @@ export function DatasetVerificationContext({ datasetId, contrastId }: { datasetI
           {EVIDENCE_LEVELS[verification.evidenceLevel].label} · {RESULT_AVAILABILITY[verification.resultAvailability].label}
         </span>
       </div>
-      <details><summary style={{ padding: '0 24px 7px', cursor: 'pointer', color: 'var(--accent)' }}>Evidence &amp; limitations</summary>
+      {/* The shared disclosure: one ▾ that turns, instead of the browser's own
+          triangle (.disclosure-summary, src/styles/responsive.css). */}
+      <details><summary className="disclosure-summary" style={{ padding: '0 24px 7px', color: 'var(--accent)' }}><span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Evidence &amp; limitations</summary>
       <div style={{ maxHeight: '36vh', overflowY: 'auto', padding: '0 24px 12px' }}>
         {contrastId && verification.state !== 'excluded' && !verification.fullyVerifiedContrasts.includes(contrastId) && (
           <p style={{ margin: '0 0 10px', color: 'var(--text-primary)', lineHeight: 1.5 }}>

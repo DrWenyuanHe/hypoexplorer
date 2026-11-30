@@ -253,14 +253,14 @@ const CASES: TableCase[] = [
     ),
     sortedColumn: 'Gene', sortedOrder: ['AGRP', 'POMC'],
     column: 'log₂FC', columnOrder: ['POMC', 'AGRP'], firstDir: 'ascending',
-    columns: ['Gene', 'log₂FC', 'P value', 'FDR'],
+    columns: ['Gene', 'log₂FC', 'p', 'FDR'],
   },
   {
     name: 'LeadingEdgeGenesView',
     ui: () => <LeadingEdgeGenesView pathway={LE_PATHWAY} popData={LE_POP} />,
-    sortedColumn: 'P-value', sortedOrder: ['POMC', 'TBX3', 'IP6K1'],
+    sortedColumn: 'p', sortedOrder: ['POMC', 'TBX3', 'IP6K1'],
     column: 'log₂FC', columnOrder: ['TBX3', 'IP6K1', 'POMC'], firstDir: 'ascending',
-    columns: ['Gene', 'log₂FC', 'P-value', 'FDR', 'Stars'],
+    columns: ['Gene', 'log₂FC', 'p', 'FDR', 'Stars'],
   },
   {
     name: 'ContrastMatrix',
@@ -281,7 +281,7 @@ const CASES: TableCase[] = [
     // It opens on no sort at all — source order, and NO column claiming one.
     sortedColumn: null, sortedOrder: ['e9', 'i23', 'e33'],
     column: 'Min cells', columnOrder: ['e33', 'e9', 'i23'], firstDir: 'ascending',
-    columns: ['Population', 'Label', 'n Baseline', 'n Case', 'Design', 'Min cells'],
+    columns: ['Track', 'Label', 'n Baseline', 'n Case', 'Design', 'Min cells'],
     plainColumns: ['Replicate samples'],
   },
   {

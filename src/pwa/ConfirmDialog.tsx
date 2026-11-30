@@ -60,6 +60,11 @@ export function ConfirmDialog({ labelledBy, describedBy, onEscape, closing = fal
     dialog.addEventListener('cancel', onCancel);
     dialog.addEventListener('close', reopen);
     if (!dialog.open) dialog.showModal();
+    // showModal() focuses the first button. A prompt that opens by itself (the
+    // update prompt) would then take the Enter or Space the reader was about
+    // to press somewhere else as its answer. The dialog itself takes the focus;
+    // its buttons are one Tab away.
+    dialog.focus({ preventScroll: true });
     return () => {
       dialog.removeEventListener('cancel', onCancel);
       dialog.removeEventListener('close', reopen);
@@ -86,6 +91,7 @@ export function ConfirmDialog({ labelledBy, describedBy, onEscape, closing = fal
       // motion-dialog: the shared dialog entrance (src/styles/motion.css).
       className="pwa-confirm motion-dialog"
       role="alertdialog"
+      tabIndex={-1}
       // A callback needs the close request to arrive as `cancel`; 'swallow'
       // turns close requests off where `closedby` is supported.
       closedby={swallow ? 'none' : 'closerequest'}
@@ -98,7 +104,7 @@ export function ConfirmDialog({ labelledBy, describedBy, onEscape, closing = fal
         width: 420, maxWidth: 'calc(100% - 32px)', margin: 'auto', padding: 0, border: 'none',
         background: 'var(--bg-panel)', color: 'var(--text-primary)',
         borderRadius: 12, boxShadow: '0 18px 44px rgba(0,0,0,0.28)',
-        overflow: 'hidden', fontFamily: FONT_SANS,
+        overflow: 'hidden', fontFamily: FONT_SANS, outline: 'none',
       }}
     >
       {children}

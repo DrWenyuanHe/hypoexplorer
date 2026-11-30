@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "47b745e4f7fc8b6c458a45cc822515d75ec431cccf2ed51fec96ec5833d5f459",
+  "fingerprint": "27c6e45ba6aa761dea9cc6542136b7291bbb2c4c86fdec194d7774ac78a53699",
   "outcome": "updated",
-  "explanation": "geneReport.test.tsx follows the shorter gene-page header: the verdict is one line, the key reads lower / higher in the first group, and the tallies, the first-group sentence and the stored-symbol note are asserted behind the About this table (?); a new case checks the row's as-symbol mark names its authority.",
+  "explanation": "Merge of main (third UX and motion pass) into the shorter gene-page header. Main's suites (vocabulary, deferred Compare downloads, Visium dialog, changelog, export failure, Compare seeding, survey races, modal guard) are kept. geneReport.test.tsx keeps the one-line verdict, now in main's wording (\"studies\"), the compact key and the tallies, first-group sentence and stored-symbol note behind About this table; main's check that \"Show all\" sits in .report-de-mode beside the listing choice and above the rows holds, with .report-de-mode now inside the header line.",
   "references": [
-    "src/__tests__/geneReport.test.tsx"
+    "src/__tests__/geneReport.test.tsx",
+    "src/__tests__/compareTabDeferred.test.tsx",
+    "src/__tests__/setup.ts"
   ]
 }

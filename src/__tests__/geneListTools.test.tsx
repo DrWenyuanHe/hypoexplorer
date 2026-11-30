@@ -109,7 +109,7 @@ describe('GeneExplorerTab — loading a gene list', () => {
     // The report, before anything is selected.
     expect(within(dialog).getByText(/3 names/)).toBeTruthy();
     expect(within(dialog).getByText('2 genes')).toBeTruthy();
-    expect(within(dialog).getByText(/1 name not in this dataset/)).toBeTruthy();
+    expect(within(dialog).getByText(/1 name not in this study/)).toBeTruthy();
     expect(within(dialog).getByText('NOPE')).toBeTruthy();
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Add 2 genes to the selection/ }));
@@ -118,6 +118,26 @@ describe('GeneExplorerTab — loading a gene list', () => {
     expect(selectedCount()).toBe('2 genes selected');
     expect(screen.getByRole('button', { name: 'Remove TBX3' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Remove POMC' })).toBeTruthy();
+
+    // A whole list arrived in one press, so one press takes it back, as
+    // "Add all N to selection" already offered.
+    const offer = screen.getByText('Added 2 genes').closest('[role="status"]') as HTMLElement;
+    fireEvent.click(within(offer).getByRole('button', { name: 'Undo' }));
+    expect(selectedCount()).toBe('No genes selected');
+  });
+
+  it('says how to write the list in a line that stays, not in the placeholder', async () => {
+    await mount();
+    const dialog = openDialog();
+    const box = within(dialog).getByLabelText(/paste symbols/i) as HTMLTextAreaElement;
+    // The placeholder is an example only; it is gone at the first keystroke.
+    expect(box.placeholder).toBe('POMC\nAGRP\nNPY');
+    const help = within(dialog).getByText('One symbol per line; spaces and commas also work.');
+    expect(box.getAttribute('aria-describedby')).toBe(help.id);
+    pasteList(dialog, 'POMC');
+    expect(within(dialog).getByText('One symbol per line; spaces and commas also work.')).toBeTruthy();
+    // The shared field, with its focus treatment.
+    expect(box.className).toContain('input');
   });
 
   it('reads a CSV file handed to the file input and names the column it used', async () => {
@@ -140,6 +160,11 @@ describe('GeneExplorerTab — loading a gene list', () => {
     pasteList(dialog, 'AARS1');
     expect(await within(dialog).findByText(/matched under another name/)).toBeTruthy();
     expect(within(dialog).getByText('AARS1 → AARS')).toBeTruthy();
+    // The explanation used to be the title of a bare ⓘ: out of reach of a
+    // keyboard or a finger. It is a (?) now, opening inside the dialog.
+    expect(dialog.textContent).not.toContain('ⓘ');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'About names matched under another name' }));
+    expect(within(dialog).getByRole('tooltip').textContent).toMatch(/The symbol on the right is the one stored in this study\./);
     fireEvent.click(within(dialog).getByRole('button', { name: /Add 1 gene to the selection/ }));
     expect(screen.getByRole('button', { name: 'Remove AARS' })).toBeTruthy();
   });
@@ -182,7 +207,12 @@ describe('GeneExplorerTab — loading a gene list', () => {
 describe('GeneExplorerTab — saving the selection', () => {
   it('is disabled with nothing selected', async () => {
     await mount();
-    for (const item of saveFormats().getAllByRole('menuitem')) expect(item).toBeDisabled();
+    for (const item of saveFormats().getAllByRole('menuitem')) {
+      expect(item).toBeDisabled();
+      // A file control downloads; it does not "save".
+      expect(item.getAttribute('title')).toBe('Nothing to download yet');
+    }
+    expect(screen.getByRole('button', { name: 'Gene list' }).getAttribute('title')).not.toMatch(/\bsave\b/i);
   });
 
   it('writes the selection as a text file under the track code', async () => {
@@ -271,10 +301,14 @@ describe('CompareTab — loading a gene list', () => {
     await waitFor(() => expect(screen.queryByText(/Loading whole/)).toBeNull());
     const dialog = openDialog();
     pasteList(dialog, 'IGFBP2\nNOPE');
-    expect(within(dialog).getByText(/1 name not in the selected populations/)).toBeTruthy();
+    expect(within(dialog).getByText(/1 name not in the selected tracks/)).toBeTruthy();
     act(() => { fireEvent.click(within(dialog).getByRole('button', { name: /Add 1 gene to the selection/ })); });
     // Two removes: the picker chip, and the summary row, which is the proof
     // the selection reached the grid.
     expect(screen.getAllByRole('button', { name: 'Remove IGFBP2' })).toHaveLength(2);
+    // The loaded list is offered back here too.
+    const offer = screen.getByText('Added 1 gene').closest('[role="status"]') as HTMLElement;
+    act(() => { fireEvent.click(within(offer).getByRole('button', { name: 'Undo' })); });
+    expect(screen.queryByRole('button', { name: 'Remove IGFBP2' })).toBeNull();
   });
 });

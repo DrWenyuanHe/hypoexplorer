@@ -1,9 +1,9 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 
-import { SearchPage } from '../search/SearchPage';
+import { SearchPage, matchingStudies, nearestSymbols } from '../search/SearchPage';
 import { resetSearchSummaries } from '../search/searchSummaries';
-import { getDataset } from '../data/datasets';
+import { getDataset, listDatasets } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { geneRow, pathwayRow } from '../data/crossDatasetRows';
 import type { GeneHit, PathwayHit, SearchFilter, SearchResults, SearchVocabulary } from '../search/searchTypes';
@@ -160,11 +160,11 @@ describe('SearchPage', () => {
 
     // How it changes, from the index: the tally, then the strongest change.
     await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
-    expect(summaryOf(row).textContent).toMatch(/Significant in 1 of 2 datasets · 1 track up · 0 down/);
+    expect(summaryOf(row).textContent).toMatch(/Significant in 1 of 2 studies · 1 track up · 0 down/);
     const strongest = row.querySelector('.search-row-strongest') as HTMLElement;
     expect(strongest.textContent).toContain('Strongest');
     expect(strongest.textContent).toContain(`${MACAQUE.name} · PVN neurons`);
-    expect(strongest.textContent).toMatch(/PVN neurons log2FC \+1\.80 q 2\.0e-4$/);
+    expect(strongest.textContent).toMatch(/PVN neurons log₂FC \+1\.80 FDR 2\.0e-4$/);
     expect(row.textContent).not.toMatch(/[▲▼]|Name starts with|Gene name/);
     expect(mocks.queryGeneViaIndex).toHaveBeenCalledWith('OXT', expect.any(Array));
     expect(mocks.queryGeneAcrossDatasets).not.toHaveBeenCalled();
@@ -184,13 +184,19 @@ describe('SearchPage', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).not.toHaveClass('search-row--featured');
     expect(rows[0].querySelector('.search-row-sym')?.textContent).toBe('OXTR');
-    expect(rows[0].textContent).toContain('30 datasets');
+    expect(rows[0].textContent).toContain('30 studies');
+    // The summary's box is there, at its settled height's class, before the summary lands.
+    expect(summaryOf(rows[0])).toHaveAttribute('data-summary', 'loading');
+    const box = summaryOf(rows[0]);
 
     await waitFor(() => expect(summaryOf(rows[0])).toHaveAttribute('data-summary', 'done'));
-    expect(summaryOf(rows[0]).textContent).toMatch(/Significant in 1 of 2 datasets · 1 track up · 0 down/);
-    expect(rows[0].querySelector('.search-row-strongest')?.textContent).toMatch(/PVN neurons log2FC \+1\.80 q /);
+    // The same box, filled in place: nothing was remounted under the row.
+    expect(summaryOf(rows[0])).toBe(box);
+    expect(box.querySelector('.search-row-settled')).toHaveClass('motion-fade');
+    expect(summaryOf(rows[0]).textContent).toMatch(/Significant in 1 of 2 studies · 1 track up · 0 down/);
+    expect(rows[0].querySelector('.search-row-strongest')?.textContent).toMatch(/PVN neurons log₂FC \+1\.80 FDR /);
     expect(rows[0].textContent).not.toMatch(/[▲▼]|Name starts with/);
-    expect(rows[0].textContent).not.toContain('30 datasets');
+    expect(rows[0].textContent).not.toContain('30 studies');
     expect(mocks.queryGeneViaIndex).toHaveBeenCalledWith('OXTR', expect.any(Array));
     expect(mocks.queryGeneAcrossDatasets).not.toHaveBeenCalled();
 
@@ -199,14 +205,22 @@ describe('SearchPage', () => {
     expect(onSearch).not.toHaveBeenCalled();
   });
 
-  it('caps the other genes under All, and lists them all on the Genes breakdown', () => {
+  it('caps the other genes under All, opens the rest in place, and lists them all on the Genes breakdown', () => {
     const all = renderPage('G0');
     expect(rowsOf(matchList() as HTMLElement).map((r) => r.querySelector('.search-row-sym')?.textContent)).toEqual(['G0']);
     const also = screen.getByRole('region', { name: 'Also matching 11' });
-    expect(rowsOf(also).map((r) => r.querySelector('.search-row-sym')?.textContent))
-      .toEqual(['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8']);
+    const symbols = () => rowsOf(also).map((r) => r.querySelector('.search-row-sym')?.textContent);
+    expect(symbols()).toEqual(['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8']);
     fireEvent.click(within(also).getByRole('button', { name: 'Show all 12 genes' }));
-    expect(all.onFilterChange).toHaveBeenCalledWith('gene');
+    // The rest opens under the rows already read: no tab switch, so the reader keeps their place.
+    expect(all.onFilterChange).not.toHaveBeenCalled();
+    expect(symbols()).toEqual(['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11']);
+    const added = also.querySelector('.search-list-more') as HTMLElement;
+    expect(added).toHaveClass('motion-fade');
+    expect(rowsOf(added).map((r) => r.querySelector('.search-row-sym')?.textContent)).toEqual(['G9', 'G10', 'G11']);
+    // The pressed button is gone; the first row it revealed has the focus, not the page.
+    expect(within(also).queryByRole('button', { name: /^Show all/ })).toBeNull();
+    expect(rowsOf(added)[0]).toHaveFocus();
     all.view.unmount();
 
     renderPage('G0', 'gene');
@@ -233,7 +247,8 @@ describe('SearchPage', () => {
     expect(rows).toHaveLength(8);
     for (const row of rows) expect(row).not.toHaveClass('search-row--featured');
     fireEvent.click(within(genes).getByRole('button', { name: 'Show all 12 genes' }));
-    expect(onFilterChange).toHaveBeenCalledWith('gene');
+    expect(onFilterChange).not.toHaveBeenCalled();
+    expect(rowsOf(genes)).toHaveLength(12);
   });
 
   it('says when a matching gene does not change, is not measured, or cannot be summarized', async () => {
@@ -261,12 +276,12 @@ describe('SearchPage', () => {
     ));
     renderPage('ox');
     const rows = rowsOf(screen.getByRole('region', { name: 'Genes 4' }));
-    expect(await within(rows[0]).findByText(/Not significant in its 1 dataset/)).toBeTruthy();
-    expect(rows[0].textContent).toContain('(lowest p 0.300, q 0.400)');
-    expect(rows[1].textContent).toContain('Not measured in any indexed study.');
+    expect(await within(rows[0]).findByText(/Not significant in its 1 study/)).toBeTruthy();
+    expect(rows[0].textContent).toContain('(lowest p 0.300, FDR 0.400)');
+    expect(rows[1].textContent).toContain('Not measured in any study.');
     expect(summaryOf(rows[1])).toHaveAttribute('data-summary', 'none');
-    expect(await within(rows[2]).findByText(/Not significant in any of 2 datasets/)).toBeTruthy();
-    expect(rows[2].textContent).toContain('(lowest p 0.080, q 0.900)');
+    expect(await within(rows[2]).findByText(/Not significant in any of 2 studies/)).toBeTruthy();
+    expect(rows[2].textContent).toContain('(lowest p 0.080, FDR 0.900)');
     expect(await within(rows[3]).findByText('Could not load the cross-study summary.')).toBeTruthy();
     // The retry sits beside the row, not inside it: the row is itself a button.
     expect(screen.getByRole('button', { name: 'Try again to load the OXTZ summary' })).toBeTruthy();
@@ -274,7 +289,7 @@ describe('SearchPage', () => {
     expect(mocks.queryGeneAcrossDatasets).not.toHaveBeenCalled();
   });
 
-  it('names the lowest p in the p < 0.05 listing and the lowest q in the FDR listing, even on different tracks', async () => {
+  it('names the lowest p in the p < 0.05 listing and the lowest FDR in the FDR listing, even on different tracks', async () => {
     const split = geneReport();
     split.groups = split.groups.map((g) => ({
       ...g,
@@ -285,9 +300,9 @@ describe('SearchPage', () => {
     renderPage('oxytocin');
     const [row] = rowsOf(matchList() as HTMLElement);
     await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
-    expect(summaryOf(row).textContent).toContain('(lowest p 0.060, q 0.900)');
+    expect(summaryOf(row).textContent).toContain('(lowest p 0.060, FDR 0.900)');
     fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
-    expect(summaryOf(row).textContent).toContain('(lowest q 0.500)');
+    expect(summaryOf(row).textContent).toContain('(lowest FDR 0.500)');
   });
 
   it('shows a gene that reaches p < 0.05 but not FDR as nominal, never as significant', async () => {
@@ -301,12 +316,12 @@ describe('SearchPage', () => {
     const [row] = rowsOf(matchList() as HTMLElement);
     await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
     expect(summaryOf(row).textContent).toMatch(
-      /Not significant after FDR in any of 2 datasets · p < 0\.05 in 2 tracks of 2 datasets \(1 up · 1 down, uncorrected\)/,
+      /Not significant after FDR in any of 2 studies · p < 0\.05 in 2 tracks of 2 studies \(1 up · 1 down, uncorrected\)/,
     );
     expect(summaryOf(row).textContent).not.toMatch(/Significant in/);
     // Closest by p, uncoloured: whole hypothalamus at p 0.004 leads PVN at 0.02.
     const closest = row.querySelector('.search-row-strongest') as HTMLElement;
-    expect(closest.textContent).toMatch(/^Closest.*Whole hypothalamus log2FC -0\.30 p 0\.004 q 0\.300$/);
+    expect(closest.textContent).toMatch(/^Closest.*Whole hypothalamus log₂FC -0\.30 p 0\.004 FDR 0\.300$/);
   });
 
   it('counts the nominal tracks beside the FDR result without adding them to it', async () => {
@@ -318,8 +333,8 @@ describe('SearchPage', () => {
     renderPage('oxytocin');
     const [row] = rowsOf(matchList() as HTMLElement);
     await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
-    expect(summaryOf(row).textContent).toMatch(/Significant in 1 of 2 datasets · 1 track up · 0 down · 1 more track at p < 0\.05 only/);
-    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Strongest.*PVN neurons log2FC \+1\.80 q 2\.0e-4$/);
+    expect(summaryOf(row).textContent).toMatch(/Significant in 1 of 2 studies · 1 track up · 0 down · 1 more track at p < 0\.05 only/);
+    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Strongest.*PVN neurons log₂FC \+1\.80 FDR 2\.0e-4$/);
   });
 
   it('runs a search for a pathway row', () => {
@@ -355,7 +370,9 @@ describe('SearchPage', () => {
     expect(section.textContent).not.toMatch(/p < 0\.05 only|reach p < 0\.05/);
     expect(mocks.queryPathwayViaIndex).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION', expect.any(Array));
     expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
-    fireEvent.click(within(section).getByRole('button', { name: 'Open full pathway report →' }));
+    // The way to the full report is in the portal's head, which the summary landing never moves.
+    expect(within(section).queryByRole('button', { name: 'Open full pathway report →' })).toBeNull();
+    fireEvent.click(within(card.querySelector('.portal-head') as HTMLElement).getByRole('button', { name: 'Open full pathway report →' }));
     expect(onOpenPathway).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION');
     // No "coming soon" card for the member genes: the portal shows only what it has.
     expect(card.querySelector('[data-slot]')).toBeNull();
@@ -364,6 +381,16 @@ describe('SearchPage', () => {
     const [current] = rowsOf(screen.getByRole('region', { name: 'Pathways 1' }));
     expect(current).toHaveAttribute('aria-current', 'true');
     expect(current.textContent).toContain('Shown above');
+  });
+
+  it('explains the low-power mark once under the summary table, not only in a row\'s title', async () => {
+    const report = pathwayReport();
+    report.groups[0].tracks = report.groups[0].tracks.map((t) => (t.trackId === 'PVN' ? { ...t, lowPower: true } : t));
+    mocks.queryPathwayViaIndex.mockResolvedValue(report);
+    renderPage('GOBP_OXYTOCIN_SECRETION');
+    const section = (pathwayPortal() as HTMLElement).querySelector('[data-section="enrichment"]') as HTMLElement;
+    expect(await within(section).findByText(/Low power: fewer than 3 replicates in an arm/)).toBeTruthy();
+    expect(section.querySelector('td .portal-lowpower')?.getAttribute('title')).toMatch(/^Low power: fewer than 3 replicates/);
   });
 
   it('lists nominal pathway tracks after the FDR ones and labels only the FDR survivors', async () => {
@@ -402,7 +429,7 @@ describe('SearchPage', () => {
     expect(summaryOf(row).textContent).toMatch(/at p < 0\.05 only/);
     // One toggle, on the results heading row.
     fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
-    expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Significant in 1 of 2 datasets · 1 track up · 0 down');
+    expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Significant in 1 of 2 studies · 1 track up · 0 down');
     expect(summaryOf(row).textContent).not.toMatch(/p < 0\.05/);
   });
 
@@ -443,15 +470,107 @@ describe('SearchPage', () => {
     expect(await within(section).findByText(/Could not load the cross-study enrichment summary/)).toBeTruthy();
     expect(within(section).getByRole('button', { name: 'Try again' })).toBeTruthy();
     expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
-    fireEvent.click(within(section).getByRole('button', { name: 'Open full pathway report →' }));
+    fireEvent.click(within(pathwayPortal() as HTMLElement).getByRole('button', { name: 'Open full pathway report →' }));
     expect(onOpenPathway).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION');
   });
 
-  it('says so when nothing matches, and offers examples', () => {
+  it('says so when nothing matches, and offers examples and the way to the dataset library', () => {
     const { onSearch } = renderPage('zzzz');
     expect(screen.getByRole('heading', { level: 1, name: 'No genes or pathways match “zzzz”' })).toBeTruthy();
     expect(screen.queryByRole('tablist')).toBeNull();
+    // Nothing near it, and it names no study: one quiet line to the library.
+    expect(screen.queryByText('Did you mean')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Dataset library' })).toHaveAttribute('href', '#/library');
     fireEvent.click(screen.getByRole('button', { name: 'leptin signaling' }));
     expect(onSearch).toHaveBeenCalledWith('leptin signaling', 'all');
+  });
+
+  it('offers the nearest measured symbols for a mistyped one, and never opens one by itself', () => {
+    const entry = (symbol: string, datasets: number) => ({ symbol, name: '', otherNames: [], aliases: [], datasets });
+    mocks.useSearchVocabulary.mockReturnValue({ genes: [entry('POMC', 40), entry('POMP', 12), entry('PONC', 0), entry('AGRP', 30)], pathways: [] });
+    const { onOpenGene, onSearch } = renderPage('POMX');
+    const offer = (screen.getByText('Did you mean').parentElement as HTMLElement);
+    // Within one edit of a four-letter term; PONC is measured nowhere, so it is not offered.
+    expect(within(offer).getAllByRole('button').map((b) => b.textContent)).toEqual(['POMC', 'POMP']);
+    expect(onOpenGene).not.toHaveBeenCalled();
+    expect(onSearch).not.toHaveBeenCalled();
+    fireEvent.click(within(offer).getByRole('button', { name: 'POMC' }));
+    expect(onOpenGene).toHaveBeenCalledWith('POMC');
+  });
+
+  it('links the study a term names instead of leaving a dead end', () => {
+    const study = listDatasets().find((d) => d.geo) as Dataset;
+    renderPage(String(study.geo).toLowerCase());
+    const link = screen.getAllByRole('link').find((a) => a.getAttribute('href') === `#/library/${encodeURIComponent(study.id)}`) as HTMLElement;
+    expect(link).toBeTruthy();
+    expect(link.textContent).toContain(String(study.geo));
+    expect(screen.queryByRole('link', { name: 'Dataset library' })).toBeNull();
+  });
+
+  it('keeps the search box mounted and focused when the query changes', () => {
+    const { view } = renderPage('oxytocin');
+    const box = screen.getByRole('combobox');
+    box.focus();
+    const props = { onSearch: vi.fn(), onFilterChange: vi.fn(), onHome: vi.fn(), onOpenGene: vi.fn(), onOpenPathway: vi.fn() };
+    view.rerender(<SearchPage query="many" filter="all" {...props} />);
+    expect(screen.getByRole('combobox')).toBe(box);
+    expect(box).toHaveFocus();
+    expect(box).toHaveValue('many');
+    expect(screen.getByRole('heading', { level: 1, name: 'Results for “many”' })).toBeTruthy();
+  });
+
+  it('opens a picked suggestion directly: a gene on its page, a pathway on its report', () => {
+    const { onOpenGene, onOpenPathway, onSearch } = renderPage('oxytocin');
+    const box = screen.getByRole('combobox');
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: 'oxytocin' } });
+    const list = screen.getByRole('listbox', { name: 'Search suggestions' });
+    fireEvent.click(within(within(list).getByRole('group', { name: 'Genes' })).getAllByRole('option')[1]);
+    expect(onOpenGene).toHaveBeenCalledWith('OXTR');
+    fireEvent.change(box, { target: { value: 'oxytocin' } });
+    fireEvent.click(within(within(screen.getByRole('listbox', { name: 'Search suggestions' })).getByRole('group', { name: 'Pathways' })).getAllByRole('option')[0]);
+    expect(onOpenPathway).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION');
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
+  it('disables the listing choice, with its reason, where it would change nothing', () => {
+    // The Pathways tab of a gene query: pathway names only, no summary to relist.
+    renderPage('oxytocin', 'pathway');
+    const fdr = screen.getByRole('button', { name: 'FDR < 0.05' });
+    expect(fdr).toHaveAttribute('aria-disabled', 'true');
+    expect(fdr.title).toMatch(/This tab lists pathway names only/);
+    const pressed = screen.getByRole('button', { name: 'p < 0.05' });
+    expect(pressed).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(fdr);
+    expect(screen.getByRole('button', { name: 'p < 0.05' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('keeps the listing choice live on the Pathways tab of a pathway query, whose portal it relists', () => {
+    renderPage('GOBP_OXYTOCIN_SECRETION', 'pathway');
+    expect(screen.getByRole('button', { name: 'FDR < 0.05' })).not.toHaveAttribute('aria-disabled');
+  });
+});
+
+describe('nearestSymbols', () => {
+  const entry = (symbol: string, datasets = 5) => ({ symbol, name: '', otherNames: [], aliases: [], datasets });
+  const genes = [entry('POMC', 40), entry('POMGNT1', 3), entry('PCSK1', 9), entry('PCSK2', 20), entry('AGRP', 30), entry('AGRN', 2)];
+  it('allows one edit for a short term and two for a longer one, nearest and most measured first', () => {
+    expect(nearestSymbols(genes, 'agrr')).toEqual(['AGRP', 'AGRN']);
+    expect(nearestSymbols(genes, 'pcsk9')).toEqual(['PCSK2', 'PCSK1']);
+    expect(nearestSymbols(genes, 'pomcc')).toEqual(['POMC']);
+  });
+  it('offers nothing for a phrase or a term too short to be near anything in particular', () => {
+    expect(nearestSymbols(genes, 'leptin signaling')).toEqual([]);
+    expect(nearestSymbols(genes, 'po')).toEqual([]);
+  });
+});
+
+describe('matchingStudies', () => {
+  it('finds a study by its accession or id, whatever the case, and nothing for a gene-like term', () => {
+    const all = listDatasets();
+    const study = all.find((d) => d.geo) as Dataset;
+    expect(matchingStudies(all, String(study.geo).toLowerCase()).map((d) => d.id)).toContain(study.id);
+    expect(matchingStudies(all, study.id.toUpperCase()).map((d) => d.id)).toEqual([study.id]);
+    expect(matchingStudies(all, 'zzzz')).toEqual([]);
   });
 });

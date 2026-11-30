@@ -69,6 +69,8 @@ afterEach(() => {
   _setBundleTransport(null);
   _resetNomenclature();
   _resetBundleCache();
+  // The page remembers its search and facets for the tab; each test starts a new tab.
+  window.sessionStorage.clear();
 });
 
 const mount = async (props: Partial<Parameters<typeof NomenclatureView>[0]> = {}) => {
@@ -260,5 +262,47 @@ describe('NomenclatureView — the gene-report link', () => {
     await mount();
     expect(screen.queryByRole('button', { name: 'Agrp' })).toBeNull();
     expect(shownSymbols()).toContain('Agrp');
+  });
+});
+
+describe('NomenclatureView — what stays put', () => {
+  it('keeps one line for the status meaning, so choosing a status does not push the table', async () => {
+    seedTable();
+    await mount();
+    const note = document.querySelector('.nm-status-note')!;
+    // The line is there before any status is chosen, saying what Status is.
+    expect(note.textContent).toMatch(/Status compares each stored symbol/);
+    const before = note.previousElementSibling;
+    fireEvent.click(screen.getByRole('button', { name: /Outdated/ }));
+    await act(async () => {});
+    // The same element, in the same place, now carrying the chosen status's meaning.
+    expect(document.querySelector('.nm-status-note')).toBe(note);
+    expect(note.previousElementSibling).toBe(before);
+    expect(note.textContent).toMatch(/^Outdated: The authority has replaced this symbol/);
+    expect(document.querySelectorAll('.nm-status-note')).toHaveLength(1);
+  });
+
+  it('finds the search and the facets as they were left when the page is opened again in the tab', async () => {
+    seedTable();
+    const first = await mount();
+    await search('Aars');
+    fireEvent.click(screen.getByRole('button', { name: /Outdated/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'MGI' }));
+    await act(async () => {});
+    first.unmount();
+
+    await mount();
+    expect(screen.getByLabelText('Search nomenclature')).toHaveValue('Aars');
+    expect(screen.getByRole('button', { name: /Outdated/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'MGI' })).toHaveAttribute('aria-pressed', 'true');
+    expect(shownSymbols()).toEqual(['Aars']);
+  });
+
+  it('drops a saved state it cannot read as its own', async () => {
+    window.sessionStorage.setItem('hx-nomenclature-state', JSON.stringify({ query: 5, status: 'made-up', authority: 'NOPE' }));
+    seedTable();
+    await mount();
+    expect(screen.getByLabelText('Search nomenclature')).toHaveValue('');
+    expect(screen.getByText(/5 of 5 symbols/)).toBeTruthy();
   });
 });

@@ -17,6 +17,7 @@ import { getDataset } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { geneRow } from '../data/crossDatasetRows';
 import type { QueryManifest, TrackPathwayRow } from '../data/queryIndex';
+import { clearSurveyGene, offeredSurveyGene } from '../expression-survey/surveySession';
 import type { CrossDatasetGeneReport, Dataset } from '../types';
 
 // ── Fixtures ────────────────────────────────────────────────────────────────
@@ -208,7 +209,7 @@ describe('ConditionPathwaysSection', () => {
 
     // Recurrence stays visible beside the enrichment over the base rate.
     expect(rows.map((r) => countCell(r).textContent)).toEqual([
-      '2 of 3 · ×13Report →', '2 of 3 · ×8.7Report →', '3 of 3 · ×1.3Report →', '1 of 3 · ×1.3Report →',
+      '2 of 3 · ×13Open report →', '2 of 3 · ×8.7Open report →', '3 of 3 · ×1.3Open report →', '1 of 3 · ×1.3Open report →',
     ]);
     expect(countCell(rows[2]).querySelector('span[title]')?.getAttribute('title'))
       .toMatch(/^Enriched in 3 of 3 conditions here; at its rate across the corpus \(30 of 39 tracks\) 2\.3 were expected\. Hypergeometric tail .+, used for ranking only\.$/);
@@ -251,8 +252,8 @@ describe('ConditionPathwaysSection', () => {
         [OBESE, '+0.70', 'no-analysis'],
         [HFD, '+0.40', 'read'],
       ]);
-    expect(heads[0].title).toMatch(new RegExp(`^${MACAQUE.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · SON cells: Obese vs Normal\\. OXT log2FC -0\\.90, q .+\\. 2 pathways\\.$`));
-    expect(heads[2].title).toMatch(/· ARC cells: Obese vs Normal\. OXT log2FC \+0\.70, q .+\. no pathway analysis\.$/);
+    expect(heads[0].title).toMatch(new RegExp(`^${MACAQUE.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · SON cells: Obese vs Normal\\. OXT log₂FC -0\\.90, FDR .+\\. 2 pathways\\.$`));
+    expect(heads[2].title).toMatch(/· ARC cells: Obese vs Normal\. OXT log₂FC \+0\.70, FDR .+\. no pathway analysis\.$/);
     expect(heads[3].title).toContain(`${MOUSE.name} · whole cells`);
     // The first up column is marked so the groups stand apart.
     expect(heads.map((h) => h.hasAttribute('data-first'))).toEqual([false, true, false, false]);
@@ -312,7 +313,7 @@ describe('ConditionPathwaysSection', () => {
     const { cp } = await matrix();
     const legend = cp.querySelector('.cp-legend') as HTMLElement;
     expect([...legend.querySelectorAll('.cp-key')].map((k) => k.textContent)).toEqual(['NES above 0', 'NES below 0', 'not enriched']);
-    expect(legend.textContent).toContain('Over usual: how much more often than across all 39 tracks with a pathway analysis.');
+    expect(legend.textContent).toMatch(/Enrichment ratio \(×\): how many times more often the pathway is enriched in these\s+conditions than across all 39 tracks with a pathway analysis\./);
     // Four pathways fit: no "Show more".
     expect(legend.querySelector('button.search-more')).toBeNull();
 
@@ -344,11 +345,17 @@ describe('ConditionPathwaysSection', () => {
     expect(verdict(cp)).toMatch(/13 pathways are enriched/);
     expect(rows).toHaveLength(10);
     const legend = cp.querySelector('.cp-legend') as HTMLElement;
-    fireEvent.click(within(legend).getByRole('button', { name: 'Show 3 more' }));
+    const more = within(legend).getByRole('button', { name: 'Show 3 more' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(more);
     expect(cp.querySelectorAll('table.cp-matrix tbody tr')).toHaveLength(13);
-    // The expansion takes itself back.
+    // The expansion takes itself back: the same button, its label swapped in place.
     expect(within(legend).queryByRole('button', { name: 'Show 3 more' })).toBeNull();
-    fireEvent.click(within(legend).getByRole('button', { name: 'Show top 10' }));
+    const fewer = within(legend).getByRole('button', { name: 'Show top 10' });
+    expect(fewer).toBe(more);
+    expect(fewer).toHaveAttribute('aria-expanded', 'true');
+    expect(legend.querySelectorAll('button.search-more')).toHaveLength(1);
+    fireEvent.click(fewer);
     expect(cp.querySelectorAll('table.cp-matrix tbody tr')).toHaveLength(10);
   });
 
@@ -362,8 +369,8 @@ describe('ConditionPathwaysSection', () => {
     expect(names(rows)).toEqual([
       'HALLMARK_OXIDATIVE_PHOSPHORYLATION', 'HALLMARK_HYPOXIA', 'GOBP_FEEDING_BEHAVIOR', 'GOBP_RESPONSE_TO_INSULIN',
     ]);
-    // No base rate, no "over usual".
-    expect(rows.map((r) => countCell(r).textContent)).toEqual(['3 of 3Report →', '2 of 3Report →', '2 of 3Report →', '1 of 3Report →']);
+    // No base rate, no enrichment ratio.
+    expect(rows.map((r) => countCell(r).textContent)).toEqual(['3 of 3Open report →', '2 of 3Open report →', '2 of 3Open report →', '1 of 3Open report →']);
     expect(rows.some((r) => countCell(r).querySelector('span[title]'))).toBe(false);
   });
 
@@ -446,6 +453,9 @@ describe('ConditionPathwaysSection', () => {
       renderSection(null);
       const status = within(section() as HTMLElement).getByRole('status');
       expect(status.textContent).toBe('Reading the pathway results of these conditions…');
+      // No card frame while it waits: the line takes no room, so nothing appears and then leaves.
+      expect(section()).not.toHaveClass('portal-card');
+      expect(status).toHaveClass('visually-hidden');
       // Give any stray load a chance to land before checking nothing ran.
       await new Promise((resolve) => setTimeout(resolve, 20));
       expect(within(section() as HTMLElement).getByRole('status')).toBeTruthy();
@@ -500,7 +510,8 @@ describe('ReferenceAtlasSection', () => {
     expect(card.querySelector('.portal-verdict b')?.textContent).toBe('POMC');
     const gtex = card.querySelector('[data-atlas="gtex"]') as HTMLElement;
     expect(within(gtex).getByText('7.79')).toBeTruthy();
-    expect(within(gtex).getByText(/Median of 257 donors; interquartile 5\.10–15\.0/)).toBeTruthy();
+    expect(gtex.textContent).toMatch(/Median of 257 donors; IQR 5\.10–15\.0/);
+    expect(within(gtex).getByText('IQR')).toHaveAttribute('title', 'Interquartile range (25th–75th percentile)');
     // The donor mean is what the source's full survey ranks; the tile names it so the two agree.
     expect(within(gtex).getByText(/donor mean,\s+52\.6 TPM/)).toBeTruthy();
     const subregions = card.querySelector('[data-atlas="subregions"]') as HTMLElement;
@@ -551,7 +562,7 @@ describe('ReferenceAtlasSection', () => {
     const images = [...dialog.querySelectorAll('img')];
     expect(images.map((image) => image.getAttribute('src')?.split('?')[0])).toEqual(
       Array.from({ length: 9 }, (_, at) => [`/expression/visium/sections/regions/section-${at + 1}.webp`, `/expression/visium/sections/POMC/section-${at + 1}.webp`]).flat());
-    expect(images[0].getAttribute('alt')).toBe('Regional clusters in Section 1 of 9, labelled MPOA, SCN.');
+    expect(images[0].getAttribute('alt')).toBe('Regional clusters in Section 1 of 9, labeled MPOA, SCN.');
     expect(images[1].getAttribute('alt')).toMatch(/^POMC in Section 1 of 9 \(12,373 spots\)/);
     expect([...dialog.querySelectorAll('.visium-sections-tag')].map((tag) => tag.textContent)).toContain('ARC');
     expect(dialog.querySelectorAll('.visium-sections-key li')).toHaveLength(23);
@@ -745,6 +756,9 @@ describe('GeneExpressionCards', () => {
 
     fireEvent.click(within(section).getByRole('button', { name: 'Compare with other genes →' }));
     expect(onOpenExpression).toHaveBeenCalledTimes(1);
+    // The survey opens with this gene typed, ready for the genes to compare it with.
+    expect(offeredSurveyGene()).toBe('OXT');
+    clearSurveyGene();
   });
 
   it('opens every source at once in the scope the survey page handed over', async () => {
@@ -771,10 +785,71 @@ describe('GeneExpressionCards', () => {
       expect(within(section).queryByRole('region', { name: 'Mouse single-cell expression in HypoMap' })).toBeNull();
       fireEvent.click(within(mouse).getByRole('button', { name: 'Open the atlas' }));
       const preview = within(mouse).getByRole('region', { name: 'Mouse single-cell expression in HypoMap' });
-      expect(await within(preview).findByText('No HypoMap feature matched OXT.')).toBeTruthy();
+      expect(await within(preview).findByText('OXT is not in the atlas export.')).toBeTruthy();
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+});
+
+describe('GeneExpressionCards: frames and surveys', () => {
+  beforeEach(() => resetSourceRequests());
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('draws every tile frame at once and announces the atlases in one line that takes no room', async () => {
+    productFetch();
+    render(<GeneExpressionCards symbol="OXT" />);
+    const section = screen.getByRole('region', { name: 'Where OXT is expressed' });
+    const human = section.querySelector('[data-section="reference-atlases"]') as HTMLElement;
+    // The three animal tiles and all five human tiles are there before any source has answered,
+    // so the cards under them never move as the sources land.
+    expect([...section.querySelectorAll('.gene-tile')].map((tile) => tile.getAttribute('data-tile')))
+      .toEqual(['neuroseq', 'studies', 'tissue', 'gtex', 'allen', 'subregions', 'clusters', 'visium']);
+    const status = within(human).getByRole('status');
+    expect(status).toHaveClass('visually-hidden');
+    expect(status.textContent).toBe('Loading the reference atlases…');
+    // A source that has not answered offers no survey yet.
+    expect(within(section).queryByRole('button', { name: /^Every / })).toBeNull();
+
+    await waitFor(() => expect(human.querySelector('[data-atlas="gtex"] .portal-ref-value')).toBeTruthy(), { timeout: 5000 });
+    expect(within(human).queryByRole('status')).toBeNull();
+    // The readouts arrive under the shared fade, inside the frames that were already there.
+    expect(human.querySelector('[data-atlas="gtex"] .portal-ref-value')?.parentElement).toHaveClass('motion-fade');
+    // The Visium credit's links are the site's reference links, not bare anchors.
+    const credit = [...human.querySelectorAll('.portal-credit a')];
+    expect(credit).toHaveLength(3);
+    for (const link of credit) expect(link).toHaveClass('site-reference-link');
+  });
+
+  it('offers a tile\'s survey only where its source holds the gene', async () => {
+    productFetch();
+    render(<GeneExpressionCards symbol="OXT" />);
+    const mouse = screen.getByRole('region', { name: 'Animal hypothalamus' });
+    expect(await within(mouse).findByText('OXT is not among the genes these 6 sources retained.')).toBeTruthy();
+    expect(await within(mouse).findByRole('button', { name: 'Every source group' })).toBeTruthy();
+    // Nothing to open in the tissue sources, so no "Every tissue source".
+    expect(within(mouse).queryByRole('button', { name: 'Every tissue source' })).toBeNull();
+    // A label's second line is cut with an ellipsis on screen; its title carries it in full.
+    const sub = mouse.querySelector('[data-section="study-populations"] .portal-bar-sub') as HTMLElement;
+    expect(sub.title).toBe(sub.textContent);
+  });
+
+  it('sets an open survey in the tile grid, directly after its own tile\'s row', async () => {
+    productFetch();
+    render(<GeneExpressionCards symbol="OXT" />);
+    const mouse = screen.getByRole('region', { name: 'Animal hypothalamus' });
+    fireEvent.click(await within(mouse).findByRole('button', { name: 'Every study population' }));
+    const panel = mouse.querySelector('[data-drill="studies"]') as HTMLElement;
+    const grid = mouse.querySelector('.gene-expr-tiles') as HTMLElement;
+    expect(panel.parentElement).toBe(grid);
+    const order = (tile: string) => (grid.querySelector(`[data-tile="${tile}"]`) as HTMLElement).style.order;
+    expect([order('neuroseq'), order('studies'), order('tissue')]).toEqual(['0', '10', '20']);
+    // One tile across (a phone): straight under the second tile. Two across:
+    // after the first row. Four across: after the row's last place.
+    const style = panel.getAttribute('style') ?? '';
+    expect(style).toContain('--drill-order-1: 15');
+    expect(style).toContain('--drill-order-2: 15');
+    expect(style).toContain('--drill-order-4: 35');
   });
 });
 

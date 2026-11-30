@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-statistics",
-  "fingerprint": "46ef396793ee045e2003ea4b4bf74b7f269fe31ff5e55d0fd610004fcbdd19f8",
+  "fingerprint": "291430e7bc195bca20d9aa44d5326f56f3a2915c9d086dff7f5d735c76ef40f7",
   "outcome": "updated",
-  "explanation": "ListingModeToggle takes optional help and helpLabel props: a view's own reading notes render first inside the same HelpTip, above SignificanceHelp, so the view needs no paragraph. Without them the toggle and its About FDR and p < 0.05 label are unchanged.",
+  "explanation": "ListingModeToggle takes main's disabledReason and this branch's help / helpLabel together. Inside the one HelpTip the order is the disabled reason, the view's own help, then SignificanceHelp; without help the label stays About FDR and p < 0.05.",
   "references": [
-    "src/statistics/ListingModeToggle.tsx"
+    "src/statistics/ListingModeToggle.tsx",
+    "src/statistics/listingMode.css"
   ]
 }
