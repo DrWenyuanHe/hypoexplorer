@@ -1,23 +1,16 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { CsvDialog } from '../search/hypomap/CsvDialog';
+import { describe, it, expect, vi } from 'vitest';
+import { downloadAtlasTable } from '../search/hypomap/atlasCsv';
 import type { AtlasTable } from '../search/hypomap/atlas';
 import { csvDownloadTable } from './csvDownload';
 
-// The HypoMap preview dialog shows the table alone and downloads it through the CSV seam,
-// named and stamped with the atlas release by the export-provenance seam.
+// A HypoMap table downloads at once through the CSV seam, named and stamped with the
+// atlas release by the export-provenance seam.
 
 const downloadFile = vi.hoisted(() => vi.fn());
 vi.mock('../utils/exportAction', async (importOriginal) => ({
   ...(await importOriginal() as Record<string, unknown>),
   downloadFile,
 }));
-
-beforeAll(() => {
-  // jsdom implements <dialog> but not its modal methods.
-  HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
-  HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) { this.open = false; };
-});
 
 const table: AtlasTable = {
   kind: 'hypomap_comparison',
@@ -36,15 +29,9 @@ const table: AtlasTable = {
   settings: { population: 'ARC/VMH' },
 };
 
-describe('CsvDialog', () => {
-  it('previews the table without provenance columns', () => {
-    render(<CsvDialog table={table} onClose={() => {}} />);
-    expect(screen.getAllByRole('columnheader', { hidden: true }).map(header => header.textContent)).toEqual(['Dataset', 'Accession', '% detected']);
-  });
-
-  it('downloads the previewed table under the atlas release with its provenance columns', () => {
-    render(<CsvDialog table={table} onClose={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Download CSV', hidden: true }));
+describe('downloadAtlasTable', () => {
+  it('downloads the table under the atlas release with its provenance columns', () => {
+    downloadAtlasTable(table);
     expect(downloadFile).toHaveBeenCalledTimes(1);
     const [name, href] = downloadFile.mock.calls[0] as [string, string];
     expect(name).toBe('hypomap-atlas-2026-11-05_Pomc × Npy · ARC_VMH.csv');

@@ -17,8 +17,9 @@
 // renders nothing until a gene is selected. `GenePicker` is the two stacked,
 // for the Compare tab and the compare set.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useUndo } from './UndoNotice';
+import { restartAnimation } from './motion';
 import type { ReactNode } from 'react';
 import { GeneSearchBox } from '../gene-explorer/GeneSearchBox';
 import { LoadGeneListDialog } from './GeneListTools';
@@ -34,6 +35,58 @@ interface GenePickerSearchProps {
   scopeLabel?: string;
   /** Filename stem parts for the saved selection, e.g. the track code. */
   filenameParts: Array<string | undefined>;
+  /**
+   * The Load dialog's "Replace the selection", when the host offers it back
+   * (useSelectionUndo). Omitted, it replaces without an offer.
+   */
+  onReplace?: (genes: string[]) => void;
+}
+
+/**
+ * A gene already in the selection was picked again: its chip answers, with
+ * one soft pulse, and comes into view if the strip had scrolled past it.
+ */
+function bumpChip(gene: string): void {
+  if (typeof document === 'undefined') return;
+  const name = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(gene) : gene.replace(/["\\]/g, '\\$&');
+  for (const chip of document.querySelectorAll<HTMLElement>(`[data-chip-gene="${name}"]`)) {
+    chip.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    restartAnimation(chip, 'motion-bump');
+  }
+}
+
+/**
+ * The take-back for an action that changes a whole selection at once (the
+ * volcano's "Add all", the Load dialog's "Replace the selection"): the previous
+ * selection, offered back once. Any later change withdraws the offer, because
+ * undoing would then throw that change away too. Compared by identity, not
+ * size: a replacement list of the same length is still a different selection.
+ */
+export function useSelectionUndo(selection: BoundGeneSelection) {
+  const undo = useUndo();
+  const { dismiss, active, offer: offerUndo, notice } = undo;
+  const after = useRef<readonly string[] | null>(null);
+  const { genes } = selection;
+  const replaceRef = useRef(selection.replace);
+  replaceRef.current = selection.replace;
+  useEffect(() => {
+    if (!active) return;
+    if (after.current === null) after.current = genes;
+    else if (genes !== after.current) dismiss();
+  }, [genes, active, dismiss]);
+  const offer = useCallback((message: string, prev: readonly string[]) => {
+    after.current = null;
+    const snapshot = [...prev];
+    offerUndo(message, () => replaceRef.current(snapshot));
+  }, [offerUndo]);
+  /** Replace the selection and offer the previous one back. */
+  const replace = useCallback((next: string[]) => {
+    const prev = [...genes];
+    replaceRef.current(next);
+    if (prev.length === 0) return;
+    offer(`Replaced ${prev.length.toLocaleString()} gene${prev.length === 1 ? '' : 's'}`, prev);
+  }, [genes, offer]);
+  return { offer, replace, notice };
 }
 
 /**
@@ -48,6 +101,7 @@ export function SelectionSearchBox({ selection, autoFocus, showAliases }: {
   return (
     <GeneSearchBox
       onAdd={selection.add}
+      onReselect={bumpChip}
       selectedGenes={selection.offered}
       geneNames={vocabulary.names}
       nomenclatureAuthority={vocabulary.authority}
@@ -63,7 +117,7 @@ export function SelectionSearchBox({ selection, autoFocus, showAliases }: {
  * the search box because they are the same act at a different scale: one gene
  * typed, fifty dropped.
  */
-export function GenePickerSearch({ selection, scopeLabel, filenameParts }: GenePickerSearchProps) {
+export function GenePickerSearch({ selection, scopeLabel, filenameParts, onReplace }: GenePickerSearchProps) {
   const { genes, vocabulary } = selection;
   const [showAliases, setShowAliases] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -108,7 +162,7 @@ export function GenePickerSearch({ selection, scopeLabel, filenameParts }: GeneP
           onClose={() => setLoading(false)}
           selectedGenes={selection.offered}
           onAddGenes={selection.addMany}
-          onReplaceGenes={selection.replace}
+          onReplaceGenes={onReplace ?? selection.replace}
           geneNames={vocabulary.names}
           nomenclatureAuthority={vocabulary.authority}
           scopeLabel={scopeLabel}
@@ -132,11 +186,20 @@ function retiredTitle(chip: GeneChip, caseFolded: boolean): string {
 
 /**
  * What is selected: the count, controls only the host has (the Gene
- * Explorer's view buttons) between it and Clear all, then the chips. Nothing
- * at all with an empty selection: the search placeholder and the plot's hint
+ * Explorer's view buttons) between it and Clear all, then the chips. With an
+ * empty selection, nothing at all: the search placeholder and the plot's hint
  * already say how to pick a gene.
+ *
+ * `reserve` keeps the strip one row whatever it holds (a quiet line when
+ * nothing is selected; then the count, the controls and the chips, which
+ * scroll sideways), so the plot under it never moves as genes come and go
+ * and the next click lands on the point the reader aimed at.
+ * `notice` is the host's take-back offer, placed after Clear all so its
+ * arrival moves no button.
  */
-export function GeneSelectionBar({ selection, children }: { selection: BoundGeneSelection; children?: ReactNode }) {
+export function GeneSelectionBar({ selection, children, notice, reserve = false }: {
+  selection: BoundGeneSelection; children?: ReactNode; notice?: ReactNode; reserve?: boolean;
+}) {
   const { genes, chips, vocabulary } = selection;
   // Clear all acts at once and offers the selection back (UndoNotice). Any
   // gene picked afterwards withdraws the offer: undoing would then drop it.
@@ -149,10 +212,31 @@ export function GeneSelectionBar({ selection, children }: { selection: BoundGene
     selection.clear();
     undo.offer(`Cleared ${prev.length.toLocaleString()} gene${prev.length === 1 ? '' : 's'}`, () => selection.replace(prev));
   };
-  if (genes.length === 0) return undo.notice ? <div className="gx-selection">{undo.notice}</div> : null;
+  const notices = undo.notice || notice ? <>{undo.notice}{notice}</> : null;
+  const stripClass = reserve ? 'gx-selection gx-selection--reserve' : 'gx-selection';
+  // In the one-row strip a gene added at the end would land out of sight:
+  // keep the newest chip in view as the list grows.
+  const shown = useRef(genes.length);
+  const followNewest = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    if (genes.length > shown.current) el.scrollTo({ left: el.scrollWidth, behavior: 'instant' });
+    shown.current = genes.length;
+  }, [genes.length]);
+  if (genes.length === 0) {
+    if (reserve) {
+      return (
+        <div className={stripClass}>
+          <div className="gx-selection-head">
+            {notices ?? <span className="gx-selection-empty">No genes selected</span>}
+          </div>
+        </div>
+      );
+    }
+    return notices ? <div className={stripClass}>{notices}</div> : null;
+  }
   return (
-    <div className="gx-selection" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+    <div className={stripClass} style={reserve ? undefined : { display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className="gx-selection-head" style={reserve ? undefined : { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
         {/* A sentence in sans; only the count is a figure, so only it is mono. */}
         <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_SANS, whiteSpace: 'nowrap', marginRight: 4 }}>
           <span style={{ fontFamily: FONT_MONO }}>{genes.length.toLocaleString()}</span>{` gene${genes.length === 1 ? '' : 's'} selected`}
@@ -161,10 +245,12 @@ export function GeneSelectionBar({ selection, children }: { selection: BoundGene
         <button type="button" className="gx-btn" onClick={clearAll} title="Remove all selected genes (you can undo)">
           Clear all
         </button>
+        {notice}
       </div>
       {/* Bounded and scrollable: a volcano's "Add all" can hand over hundreds
           of genes, and an unbounded strip would push the plot off the screen. */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 96, overflowY: 'auto', alignContent: 'flex-start' }}>
+      <div className="gx-selection-chips" ref={reserve ? followNewest : undefined}
+        style={reserve ? undefined : { display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 96, overflowY: 'auto', alignContent: 'flex-start' }}>
         {chips.map((chip) => {
           // The symbol a source stores may be one its authority has retired.
           // Saying so ON THE CHIP is the point: this is where the reader's
@@ -173,7 +259,7 @@ export function GeneSelectionBar({ selection, children }: { selection: BoundGene
           // name". Silent until the alias index has loaded.
           const retiredTo = chip.retiredTo.join(' / ');
           return (
-            <span key={chip.gene} className="motion-chip" style={{
+            <span key={chip.gene} className="motion-chip" data-chip-gene={chip.gene} style={{
               display: 'inline-flex', alignItems: 'center', gap: 4,
               border: '1px solid var(--color-selected)', background: 'var(--chip-bg)', color: 'var(--text-primary)',
               borderRadius: 4, padding: '1px 6px 1px 8px', fontSize: 12,
@@ -202,10 +288,12 @@ export function GeneSelectionBar({ selection, children }: { selection: BoundGene
 
 /** Search and Gene list ▾ on one row, the selection under it. */
 export function GenePicker({ selection, scopeLabel, filenameParts }: GenePickerSearchProps) {
+  const replaceUndo = useSelectionUndo(selection);
   return (
     <div className="gene-picker" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <GenePickerSearch selection={selection} scopeLabel={scopeLabel} filenameParts={filenameParts} />
-      <GeneSelectionBar selection={selection} />
+      <GenePickerSearch selection={selection} scopeLabel={scopeLabel} filenameParts={filenameParts}
+        onReplace={replaceUndo.replace} />
+      <GeneSelectionBar selection={selection} notice={replaceUndo.notice} />
     </div>
   );
 }

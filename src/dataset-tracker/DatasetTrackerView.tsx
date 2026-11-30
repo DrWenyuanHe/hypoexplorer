@@ -11,6 +11,7 @@ import { TrackerDetail } from './TrackerDetail';
 import { AuthorValidationBadge } from '../common/AuthorValidation';
 import { requireAuthorValidation } from '../data/authorValidation';
 import { useUndo } from '../common/UndoNotice';
+import { LoadFailed } from '../common/LoadFailed';
 import '../common/siteChrome.css';
 import { BrandLink } from '../common/BrandLink';
 
@@ -150,12 +151,12 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
       <div className="tk-body">
         <div className="tk-wrap">
           {error ? (
-            <div className="loading" role="alert">
-              Could not load the dataset catalog. {error}{' '}
-              <button type="button" className="btn" onClick={retry}>Try again</button>
+            <div className="loading">
+              <LoadFailed what="the dataset catalog" detail={error} onRetry={retry} variant="block" />
             </div>
           ) : loading ? (
-            <div className="loading">Loading dataset catalog…</div>
+            // Held back a beat, so a cached catalog never flashes the line.
+            <div className="loading"><span className="motion-delayed">Loading dataset catalog…</span></div>
           ) : (
             <>
               <TrackerSummary

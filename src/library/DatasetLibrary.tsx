@@ -188,6 +188,8 @@ export function DatasetLibrary({
   // step to draw theirs too.
   const [volcanoWanted, setVolcanoWanted] = useState(false);
   const wantVolcano = useCallback(() => setVolcanoWanted(true), []);
+  // ...and the press that takes it back: hidden again, nothing more downloads.
+  const unwantVolcano = useCallback(() => setVolcanoWanted(false), []);
 
   // The compare set, subscribed ONCE for the whole grid. The library renders
   // every card (the mount is already O(corpus) — see TODOS), so each card is
@@ -329,10 +331,20 @@ export function DatasetLibrary({
     }
   }, [filters, undoActive, dismissUndo]);
 
-  // The toolbar button renders no busy state; the export action still ignores
-  // a second click while the first download is settling.
-  const { run: runExport } = useExportAction();
+  // The toolbar button renders no busy state (a CSV of the list is instant);
+  // it confirms the download in place, and the export action ignores a second
+  // click while the first is settling.
+  const { run: runExport, done: exportDone } = useExportAction();
   const exportView = useCallback(() => runExport(() => exportLibraryCsv(visible)), [runExport, visible]);
+
+  // A new layout or order is a new list: start it from the top rather than at
+  // an offset that pointed into the old one. Not on mount, which restores.
+  const listShape = useRef({ view, sort });
+  useEffect(() => {
+    if (listShape.current.view === view && listShape.current.sort === sort) return;
+    listShape.current = { view, sort };
+    if (resultsRef.current) resultsRef.current.scrollTop = 0;
+  }, [view, sort]);
 
   return (
     <PageShell
@@ -366,7 +378,7 @@ export function DatasetLibrary({
           filters={filters} setFilters={setFilters}
           onToggleFacet={toggleFacet} onToggleTheme={toggleTheme} onClearFilters={clearFilters}
           undoNotice={undo.notice}
-          sort={sort} onSort={setSort} view={view} onView={setView} onExport={exportView}
+          sort={sort} onSort={setSort} view={view} onView={setView} onExport={exportView} exportDone={exportDone}
         />
 
         {/* Say which kind of gap it is. A dash on a card is ambiguous on its own —
@@ -385,10 +397,9 @@ export function DatasetLibrary({
 
         <div ref={resultsRef} className="library-results" style={{ flex: 1, overflowY: 'auto', minHeight: 0, background: 'var(--bg-app)' }}>
           {visible.length === 0 ? (
-            <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+            <div className="motion-fade" style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
               No studies match these filters.{' '}
-              <button type="button" onClick={clearFilters}
-                style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, textDecoration: 'underline' }}>
+              <button type="button" className="inline-action" onClick={clearFilters}>
                 Clear filters
               </button>
             </div>
@@ -396,7 +407,8 @@ export function DatasetLibrary({
             <LibraryTable cards={visible} selectedId={selectedId} onSelect={selectStudy}
               isInSet={isInSet} onToggleCompare={toggleCompare} />
           ) : (
-            <div className="library-cards" style={{ padding: '14px 20px 28px' }}>
+            // Fades in on a switch from the table (the table does the same).
+            <div className="library-cards motion-fade" style={{ padding: '14px 20px 28px' }}>
               {(sort === 'category' ? groupByCategory(visible) : [{ category: '', cards: visible }])
                 .map((group) => (
                   <section key={group.category || 'all'} style={{ marginBottom: 20 }}>
@@ -443,6 +455,7 @@ export function DatasetLibrary({
           onToggleCompare={() => toggleCompare(selected.dataset)}
           volcanoWanted={volcanoWanted}
           onWantVolcano={wantVolcano}
+          onUnwantVolcano={unwantVolcano}
         />
       )}
     </PageShell>
@@ -500,7 +513,7 @@ function footMeta(card: DatasetCard): string {
   const noun = d.trackNoun || 'track';
   const many = card.trackCount != null && card.trackCount > 1;
   if (many && card.discoveries) {
-    return `${card.trackCount} ${noun}s · ${card.discoveries.tracksWithGenes} with DE`;
+    return `${card.trackCount} ${noun}s · ${card.discoveries.tracksWithGenes} with sig. genes`;
   }
   const tail = d.timeSeries
     ? 'time course'
@@ -522,11 +535,10 @@ function StudyCard({ card, selected, inSet, scaleMax, onSelect, onToggleCompare 
 }) {
   const d = card.dataset;
   return (
-    <div style={{
+    // Edge, hover and selection live in responsive.css (.library-card).
+    <div className="library-card" data-selected={selected || undefined} style={{
       position: 'relative', display: 'flex', flexDirection: 'column', width: '100%',
       background: 'var(--bg-panel)', borderRadius: 6,
-      border: `1px solid ${selected ? 'var(--color-selected)' : 'var(--border)'}`,
-      boxShadow: selected ? '0 0 0 2px color-mix(in srgb, var(--color-selected) 22%, transparent)' : undefined,
     }}>
       <button
         type="button"
@@ -655,7 +667,7 @@ function DiscoveryCell({ card, kind }: { card: DatasetCard; kind: 'genes' | 'pat
   const n = !d ? null : kind === 'genes' ? d.genes : d.paths;
   const tested = !d ? null : kind === 'genes' ? d.genesTested : d.pathsTested;
   const title = n == null
-    ? 'Not carried by this build of the query index'
+    ? 'Counts are not available in this catalog version'
     : kind === 'genes'
       ? `${n.toLocaleString()} of ${(tested ?? 0).toLocaleString()} tested genes with FDR < ${DEFAULT_FDR_CUTOFF}`
       : `${n.toLocaleString()} of ${(tested ?? 0).toLocaleString()} tested pathway terms with adjusted P < ${DEFAULT_FDR_CUTOFF}`;
@@ -673,7 +685,7 @@ function LibraryTable({ cards, selectedId, onSelect, isInSet, onToggleCompare }:
   isInSet: (d: Dataset) => boolean; onToggleCompare: (d: Dataset) => CompareSetAddResult;
 }) {
   return (
-    <table className="library-table">
+    <table className="library-table motion-fade">
       <colgroup>
         {COLUMNS.map((col) => <col key={col.label} className={col.col} />)}
       </colgroup>

@@ -1,15 +1,12 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "1948b203f5e209e7f1e7d01a3169577269ef301af649bd444097b785a32d6829",
+  "fingerprint": "ae8585ed8214e31e27d31e0ff7299efb50ae0bd7c50d108f4523bda29b63a051",
   "outcome": "updated",
-  "explanation": "Merges main (#110) into the toolbar popovers. From main: Compare resolves a held pathway against the current columns before deriving leading-edge overlap or exports; figure exports wait for chart entrances and write overlays fully opaque; Genes/Pathways is a keyboard tablist with panels; DownloadMenu cancels its Escape so a dialog around it stays open and returns focus to its trigger. From this branch: DownloadMenu now closes through useMenuPopover: with popover support and CSS anchor positioning it opens as popover=auto anchored to its ExportButton trigger, flipping above it when there is no room below, and elsewhere it keeps its absolute placement. It still focuses the first enabled item on open and keeps its arrow-key handling; Escape now also returns focus to the trigger. Merged with the motion pass: DownloadMenu keeps its exit animation, its close-on-tab-out and focus back to the trigger after a choice, with the trigger reached through ExportButton's new ref.",
+  "explanation": "Compare: Genes and Pathways tabs and the leading-edge tabs use the sliding indicator; loading sits on the tab strip with a delayed spinner instead of inserting a row; downloads pass done and read Download PNG, CSV or Excel; replacing the gene selection offers Undo; compareFigureExport only waits for the lazily loaded chart to mount now that bar charts draw without an entrance.",
   "references": [
-    "src/common/ExportButton.tsx",
-    "src/common/anchoredPopover.ts",
-    "src/compare/ComparePathwayView.tsx",
     "src/compare/CompareTab.tsx",
-    "src/compare/DownloadMenu.tsx",
-    "src/compare/compareFigureExport.ts"
+    "src/compare/compareFigureExport.ts",
+    "src/compare/DownloadMenu.tsx"
   ]
 }

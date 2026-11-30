@@ -1,10 +1,11 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { fmtP, fmtFDR, fmtSigned, truncate } from '../utils/format';
 import { writeWorkbook } from '../utils/workbook';
 import { useExportAction } from '../utils/exportAction';
 import { withExportEvidence } from '../utils/lazyExport';
-import { btnStyle, thStyle, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { btnStyle, thStyle, FONT_MONO, FONT_SANS, UP_TEXT_COLOR, DOWN_TEXT_COLOR } from '../styles/constants';
+import './pathwayTable.css';
 import { PathwayDetailPanel } from './PathwayDetailPanel';
 import { pathwayDetailWorkbook, pathwayTableWorkbook } from './pathwayExport';
 import type { ContrastSlice } from '../gene-explorer/ContrastMatrix';
@@ -43,12 +44,12 @@ export function PathwayExplorerTab({
     sortKey: pathwaySortKey, setSortKey: setPathwaySortKey,
     resetFilters,
   } = pathway;
-  const { busy: exporting, run: runExport } = useExportAction();
+  const { busy: exporting, done: exported, run: runExport } = useExportAction();
   // The detail export's button is rendered by PathwayDetailPanel, so the seam's
   // busy flag is handed down as a prop: the panel disables the button and shows
   // the same Spinner + "Exporting…" label as its siblings, rather than looking
   // idle while the workbook is written.
-  const { busy: exportingDetail, run: runDetailExport } = useExportAction();
+  const { busy: exportingDetail, done: exportedDetail, run: runDetailExport } = useExportAction();
   const [showGenes, setShowGenes] = useState(false);
 
   // "Clear filters" acts at once and offers the way back in place of the
@@ -103,15 +104,18 @@ export function PathwayExplorerTab({
     selected: selectedPathway,
     onDeselect: deselect,
   });
-
+  // A new page starts at its first row.
+  const tableScroll = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new page is the trigger
+  useEffect(() => { if (tableScroll.current) tableScroll.current.scrollTop = 0; }, [safePage]);
 
   // One sortable column header. A render helper CALLED as a function, never
   // rendered as <Th/>: a component declared in the body is a new type on every
   // render, so React would rebuild the header and drop keyboard focus from the
   // sort button the moment it was used. The direction is the comparator's
   // (PATHWAY_SORT_DIRS) because this table selects a sort rather than toggling
-  // one — the same click that the "By magnitude" / "By FDR" / "Alphabetical"
-  // buttons above make.
+  // one. The headers are the only sort control: a second row of sort buttons
+  // above them said the same thing twice.
   const Th = (k: string, label: ReactNode, align: 'left' | 'right') => (
     <SortableTh active={pathwaySortKey === k} dir={PATHWAY_SORT_DIRS[k]}
       onSort={() => setPathwaySortKey(k)} style={thStyle(align)}>
@@ -140,12 +144,12 @@ export function PathwayExplorerTab({
         safePage={safePage}
         total={filtered.length}
         actions={
-          <ExportButton onClick={exportExcel} busy={exporting} busyLabel="Preparing…" spinnerSize={11}
+          <ExportButton onClick={exportExcel} busy={exporting} done={exported} busyLabel="Preparing…" spinnerSize={11}
             disabled={filtered.length === 0}
             title={filtered.length === 0
               ? 'No pathways to download with these filters'
               : `Download the ${filtered.length.toLocaleString()} pathways these filters show as Excel`}
-            style={filtered.length === 0 ? { ...btnStyle, opacity: 0.5, cursor: 'not-allowed' } : btnStyle}>
+            style={btnStyle}>
             Download Excel
           </ExportButton>
         }
@@ -174,19 +178,6 @@ export function PathwayExplorerTab({
           }}
         />
 
-        {/* Sort */}
-        {/* 'pval' is the comparator's historical key; it orders by FDR (padj). */}
-        <fieldset aria-label="Sort pathways" className="pathway-sort"
-          style={{ display: 'flex', border: '1px solid var(--border-dark)', borderRadius: 4, overflow: 'hidden', margin: 0, padding: 0, minInlineSize: 'auto' }}>
-          {[['nes', 'By magnitude'], ['pval', 'By FDR'], ['name', 'Alphabetical']].map(([k, label]) => (
-            <button type="button" key={k} aria-pressed={pathwaySortKey === k} onClick={() => setPathwaySortKey(k)} style={{
-              padding: '3px 8px', fontSize: 11, border: 'none', cursor: 'pointer',
-              background: pathwaySortKey === k ? 'var(--text-primary)' : 'white',
-              color: pathwaySortKey === k ? 'white' : 'var(--text-muted)',
-            }}>{label}</button>
-          ))}
-        </fieldset>
-
         {/* FDR filter */}
         <label style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
           FDR ≤
@@ -202,7 +193,7 @@ export function PathwayExplorerTab({
       {/* Pathway table — always full width; detail opens in a modal */}
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
         {/* biome-ignore lint/a11y/useSemanticElements: div preserves existing flex/scroll layout; region role is intentional */}
-        <div className="pathway-table-scroll" style={{ flex: 1, overflow: 'auto' }} role="region" aria-label="Pathway table">
+        <div ref={tableScroll} className="pathway-table-scroll" style={{ flex: 1, overflow: 'auto' }} role="region" aria-label="Pathway table">
           {displayed.length === 0 && popData.allPathways.length === 0 ? (
             // Nothing to filter: blaming the filters would send the reader
             // looking for a setting that is not there.
@@ -231,19 +222,18 @@ export function PathwayExplorerTab({
                 </tr>
               </thead>
               <tbody>
-                {displayed.map((p, i) => {
+                {displayed.map((p) => {
                   const isSel = selectedPathway?.pathway === p.pathway && selectedPathway?.db === p.db;
                   return (
+                    // Zebra, hover and selection are pathwayTable.css's: an
+                    // inline background would beat the row's hover.
                     <tr key={`${p.db}-${p.pathway}`}
-                      className="hover-row"
+                      className="hover-row pathway-row"
                       tabIndex={0}
                       aria-selected={isSel}
                       onClick={() => setSelectedPathway(isSel ? null : p)}
                       onKeyDown={(e) => activateRow(e, () => setSelectedPathway(isSel ? null : p))}
-                      style={{
-                        cursor: 'pointer', borderBottom: '1px solid var(--border)',
-                        background: isSel ? 'var(--chip-bg)' : i % 2 === 0 ? 'var(--bg-panel)' : 'var(--bg-app)',
-                      }}>
+                      style={{ cursor: 'pointer', borderBottom: '1px solid var(--border)' }}>
                       <td style={{ padding: '3px 8px' }}>
                         <DbPill db={p.db} style={{ display: 'inline-block' }} />
                       </td>
@@ -253,7 +243,7 @@ export function PathwayExplorerTab({
                       </td>
                       <td style={{
                         padding: '3px 8px', textAlign: 'right', fontFamily: FONT_MONO,
-                        fontWeight: 600, color: p.NES > 0 ? 'var(--accent-up)' : 'var(--accent-down)',
+                        fontWeight: 600, color: p.NES > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR,
                         fontVariantNumeric: 'tabular-nums',
                       }}>
                         {fmtSigned(p.NES, 3)}
@@ -286,6 +276,7 @@ export function PathwayExplorerTab({
             onClose={closeDetail}
             onExport={exportPathwayDetail}
             exportBusy={exportingDetail}
+            exportDone={exportedDetail}
             popData={popData}
             contrastSlices={contrastSlices}
             showGenes={showGenes}

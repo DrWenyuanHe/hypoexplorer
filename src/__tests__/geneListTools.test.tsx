@@ -100,8 +100,8 @@ const selectedCount = () => screen.queryByText(/genes? selected/)?.textContent ?
 describe('GeneExplorerTab — loading a gene list', () => {
   it('reports what a pasted list resolves to, then adds it to the selection', async () => {
     await mount();
-    // Nothing selected: no count line at all (the search placeholder says how to start).
-    expect(selectedCount()).toBeNull();
+    // Nothing selected: the strip's quiet placeholder, which keeps its height.
+    expect(selectedCount()).toBe('No genes selected');
 
     const dialog = openDialog();
     pasteList(dialog, 'POMC\ntbx3\nNOPE\n');

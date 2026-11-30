@@ -2,6 +2,13 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { tabKeyTarget } from '../utils/tabKeys';
 import { atlasFiles, fixtureDatasets, memoryTransport } from './hypomapFixture';
+import { csvDownloadTable } from './csvDownload';
+
+const downloadFile = vi.hoisted(() => vi.fn());
+vi.mock('../utils/exportAction', async (importOriginal) => ({
+  ...(await importOriginal() as Record<string, unknown>),
+  downloadFile,
+}));
 
 // The HypoMap export is not checked in; a three-context, 18-dataset fixture export is served
 // to the atlas client through its in-memory transport. Study 3's card is blank.
@@ -47,7 +54,7 @@ describe('HypoMapPreview views', () => {
     const [spatial, datasets] = within(tablist).getAllByRole('tab');
     expect(spatial.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(spatial.id);
-    expect(screen.getByRole('button', { name: /Preview spatial CSV/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeTruthy();
 
     fireEvent.click(datasets);
     expect(datasets.getAttribute('aria-selected')).toBe('true');
@@ -55,8 +62,23 @@ describe('HypoMapPreview views', () => {
     expect(spatial.tabIndex).toBe(-1);
     expect(document.activeElement).toBe(datasets);
     expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(datasets.id);
-    expect(screen.queryByRole('button', { name: /Preview spatial CSV/ })).toBeNull();
+    expect(screen.queryByTitle(/^Spatial expression/)).toBeNull();
     expect(screen.getByRole('combobox', { name: 'Region' })).toBeTruthy();
+  });
+
+  it('downloads every dataset with a value in one press when none is ticked', async () => {
+    const tablist = await renderReady();
+    fireEvent.click(within(tablist).getByRole('tab', { name: /By dataset/ }));
+    const [detection] = screen.getAllByRole('button', { name: 'Download CSV' });
+    expect(detection).not.toBeDisabled();
+    const shown = Number(/\((\d+)\)/.exec(detection.title)?.[1]);
+    expect(shown).toBeGreaterThan(0);
+    downloadFile.mockClear();
+    fireEvent.click(detection);
+    expect(downloadFile).toHaveBeenCalledTimes(1);
+    const [header, ...rows] = csvDownloadTable(downloadFile.mock.calls[0][1] as string);
+    expect(header[0]).toBe('Dataset');
+    expect(rows).toHaveLength(shown);
   });
 
   it('moves selection and focus with the arrow, Home and End keys', async () => {

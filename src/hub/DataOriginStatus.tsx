@@ -8,6 +8,10 @@ import {
   type OriginDiagnosis,
 } from '../data/originHealth';
 import { HelpTip } from '../common/HelpTip';
+import { restartAnimation } from '../common/motion';
+
+/** --delay-wait in index.html: a re-check that answers sooner never says "Checking…". */
+const CHECKING_DELAY_MS = 280;
 
 // A standing light for the DATA origin, on the landing hub.
 //
@@ -78,6 +82,9 @@ export function DataOriginStatus() {
   const [diagnosis, setDiagnosis] = useState<OriginDiagnosis | null>(null);
   // A re-check the visitor asked for, in flight.
   const [checking, setChecking] = useState(false);
+  // "Checking…" only once the re-check has taken a beat; a fast answer just lands.
+  const [showChecking, setShowChecking] = useState(false);
+  const checkButton = useRef<HTMLButtonElement>(null);
   const live = useRef(true);
   useEffect(() => {
     live.current = true;
@@ -89,10 +96,15 @@ export function DataOriginStatus() {
   // visitor's own "check again" is exactly the case it must not answer.
   const recheck = useCallback(() => {
     setChecking(true);
+    const wait = setTimeout(() => { if (live.current) setShowChecking(true); }, CHECKING_DELAY_MS);
     diagnoseDataOrigin({ fresh: true }).then((d) => {
+      clearTimeout(wait);
       if (!live.current) return;
       setDiagnosis(d);
       setChecking(false);
+      setShowChecking(false);
+      // The press is answered even when the verdict is unchanged: one soft pulse.
+      restartAnimation(checkButton.current, 'motion-bump');
     });
   }, []);
 
@@ -138,18 +150,24 @@ export function DataOriginStatus() {
   // role=status: a light that flips while the page is open should be announced,
   // politely, without stealing focus.
   return (
-    <span className={`hub-origin ${view.tone}`} role="status" title={view.title}>
+    // The first "Checking data" waits a beat, so a fast probe never flashes it.
+    // One element throughout: a live region that is replaced is not announced.
+    <span className={`hub-origin ${view.tone}${diagnosis === null ? ' motion-delayed' : ''}`} role="status" title={view.title}>
       <span className="sdot" />
       {diagnosis === null ? (
         view.label
       ) : (
-        <button type="button" className="hub-origin-check" onClick={recheck} disabled={checking}
+        <button ref={checkButton} type="button" className="hub-origin-check" onClick={recheck} disabled={checking}
           aria-label={checking ? 'Checking the data server…' : `${view.label}. Check again`}>
-          {checking ? 'Checking…' : view.label}
+          {/* Both words in one cell: the light keeps its width while it checks. */}
+          <span className="motion-swap">
+            <span data-on={!showChecking || undefined} aria-hidden={showChecking || undefined}>{view.label}</span>
+            {checking && <span data-on={showChecking || undefined} aria-hidden={!showChecking || undefined}>Checking…</span>}
+          </span>
         </button>
       )}
       {explained && (
-        <span className="hub-origin-why">
+        <span className="hub-origin-why motion-fade">
           <HelpTip label="Why the data may not load" width={300}>
             {view.title}
             {shouldLinkStatusPage(diagnosis) && (

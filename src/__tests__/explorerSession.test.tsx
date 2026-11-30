@@ -20,8 +20,10 @@ import { parseExplorerAnalysis } from '../utils/analysisState';
 // test surface.
 
 describe('RESET_MATRIX — what each navigation clears', () => {
-  it('a TRACK switch drops the selection but keeps how the instrument is set up', () => {
-    expect(resetClears('track', 'genes')).toBe(true);
+  it('a TRACK switch drops the pathway selection but keeps the genes and how the instrument is set up', () => {
+    // Following a few genes from population to population is the commonest
+    // walk through a study; the names hold across one dataset's tracks.
+    expect(resetClears('track', 'genes')).toBe(false);
     expect(resetClears('track', 'pathwaySelection')).toBe(true);
     expect(resetClears('track', 'pathwaySearch')).toBe(true);
     // The sidebar filter describes the track LIST, not the selection: clearing
@@ -194,11 +196,11 @@ describe('useExplorerSession — resetFor applies the matrix', () => {
     }
   });
 
-  it('track: clears the selection, keeps the sidebar filter and the thresholds', () => {
+  it('track: clears the pathway selection, keeps the genes, the sidebar filter and the thresholds', () => {
     const { result } = renderHook(() => useExplorerSession<{ id: string }>());
     seed(result);
     act(() => { result.current.resetFor('track'); });
-    expect(result.current.genes.genes).toEqual([]);
+    expect(result.current.genes.genes).toEqual(['POMC', 'AGRP']);
     expect(result.current.pathway.selected).toBeNull();
     expect(result.current.pathway.search).toBe('');
     expect(result.current.cellSearch).toBe('e9');

@@ -211,9 +211,8 @@ export function AuthorValidationSummary({ record, contrastId, onOpenReport }: {
         </p>
       )}
       {onOpenReport && (
-        <button type="button" onClick={onOpenReport} style={{
-          marginTop: 9, padding: 0, border: 'none', background: 'none', cursor: 'pointer',
-          color: 'var(--accent)', fontSize: 12, fontFamily: 'inherit', textAlign: 'left',
+        <button type="button" className="crumb-link" onClick={onOpenReport} style={{
+          marginTop: 9, fontSize: 12, textAlign: 'left',
         }}>
           Full verification report ↓
         </button>
@@ -275,7 +274,9 @@ export function AuthorValidationPanel({ record, contrastId, summaryShownAbove = 
       {verification.state !== 'excluded' && <ComparabilityPanel review={verification.comparability} summary={verification.reason}
         references={record.evidenceLinks.filter((link) => link.kind === 'author_result')} />}
       <details style={{ margin: '0 0 12px', fontSize: 12, lineHeight: 1.55 }}>
-        <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Detailed review note and numerical findings</summary>
+        <summary className="disclosure-summary" style={{ fontWeight: 600 }}>
+          <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Detailed review note and numerical findings
+        </summary>
         <p style={{ margin: '7px 0', color: 'var(--text-primary)' }}>{record.note}</p>
       </details>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>

@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-nomenclature",
-  "fingerprint": "257dfd21e3d16b82a00b8cd9186e8acc319c281dcf949c02d1fc51130804ab0f",
+  "fingerprint": "4ebcca642203963dfbaba968da71b31c9a71d552c4871e496b04989e66dbc579",
   "outcome": "updated",
-  "explanation": "The nomenclature page offers a real Try again (a missing table is not memoized, so it re-requests); Clear filters acts with Undo; its disclosure chevron turns with the shared motion step.",
+  "explanation": "Nomenclature: status chip counts are disjunctive over the authority and query filters, Clear filters shows whenever a filter is active, the search box is type=search, row hover is instant, and loading and failures use the shared delayed and LoadFailed forms.",
   "references": [
-    "src/nomenclature/NomenclatureView.tsx",
-    "src/nomenclature/nomenclature.css"
+    "src/nomenclature/NomenclatureView.tsx"
   ]
 }

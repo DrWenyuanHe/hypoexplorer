@@ -7,6 +7,20 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-11-29',
+    title: 'A steadier, quieter interface',
+    items: [
+      'Tabs and two-way switches slide one marker to your new choice, and a selected label no longer pushes its neighbours aside.',
+      'The genes you select stay selected when you move to another population, or into Compare and back. The volcano keeps its size as you add them, so the next click lands on the point you aimed at.',
+      'Download buttons keep their width and say "✓ Downloaded" when the file has been handed to your browser. Share analysis copies the link and says so on the button; a dialog opens only if your browser refuses the copy.',
+      'Clearing a study selection, removing a compare-set column, replacing a gene list and the population presets now offer Undo. A load that fails says "Could not load …" with a Try again that really retries.',
+      'Gene pages and pathway reports keep their results on screen while a study filter reloads them. A new page opens at its top, and Back returns you to where you were.',
+      'Bar charts draw at once instead of growing from zero. Menus and dialogs fade out however you close them.',
+      'HypoMap tables download in one press. The HYPOMAP Visium sections open at their final size and show the region and value of the spot under your pointer.',
+      'The enrichment plot's dashed line now marks the running score's extreme in the direction of the enrichment (it marked the lowest point for every pathway). No statistic changed.',
+    ],
+  },
+  {
+    date: '2026-11-29',
     title: 'Any gene on the HYPOMAP Visium sections',
     items: [
       'The HYPOMAP Visium tile now opens every measured gene on all nine tissue sections, not only the 12 marker genes with precomputed images. The gene is drawn in your browser from the authors\' per-spot counts, beside the labelled map of their regional clusters, on the same 0–3 log-normalised scale and colours.',

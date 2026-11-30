@@ -7,7 +7,12 @@
   border: 1px solid var(--border-dark); border-radius: 50%;
   cursor: help;
 }
-.help-tip { transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
+.help-tip {
+  transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
+  touch-action: manipulation;
+}
+.help-tip:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .help-tip:hover, .help-tip[aria-expanded="true"] { color: var(--accent); border-color: currentColor; }
 .help-tip[data-pinned] { color: #fff; background: var(--accent); border-color: var(--accent); }
 .help-tip:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }

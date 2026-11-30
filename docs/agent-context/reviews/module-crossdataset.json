@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "ea16979bc18cdce68f15d2ca7a44af54b27c71a7b5f3747d330d712a8765c634",
+  "fingerprint": "5b9d19c02489628bc6da13531fe6b7cd0c186769280f0565278d8661d636d13e",
   "outcome": "updated",
-  "explanation": "Gene and pathway reports: effect previews distinguish a press that pins from hover or focus; Show all rows fade in as one group; empty states offer the way back only when it would change something; failed queries retry the same request; Clear selection acts with Undo. EffectPreview keeps main's anchored popover placement.",
+  "explanation": "Gene page and pathway report: useReportQuery keeps the previous result (stale) while a study filter reloads and ReportResults dims then fades it; useStudyReset gives All datasets and Reset study selection an Undo; EffectPreview leaves through usePresence with motion-pop; failed loads use LoadFailed; breadcrumbs read Gene page and Pathway report; pathway search ranks exact, prefix then substring with arrow keys; carets use motion-chevron.",
   "references": [
-    "src/crossdataset/EffectPreview.tsx",
     "src/crossdataset/GeneReport.tsx",
-    "src/crossdataset/searchLanding.tsx"
+    "src/crossdataset/PathwayReport.tsx",
+    "src/crossdataset/EffectPreview.tsx",
+    "src/crossdataset/studySelection.ts"
   ]
 }

@@ -35,12 +35,13 @@ export function TrackerTable({
 }: TrackerTableProps) {
   const sortBtn = (key: string, label: string, title?: string) => (
     <th
-      aria-sort={sort.key === key ? (sort.dir > 0 ? 'ascending' : 'descending') : undefined}
+      aria-sort={sort.key === key ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}
       title={title}
     >
       <button type="button" className="thsort" onClick={() => setSort((s) => ({ key, dir: s.key === key ? -s.dir : 1 }))}>
         {label}
-        <span aria-hidden="true">{sort.key === key ? (sort.dir > 0 ? ' ▲' : ' ▼') : ''}</span>
+        {/* The arrows every sortable table uses (common/SortableTh). */}
+        <span aria-hidden="true">{sort.key === key ? (sort.dir > 0 ? ' ↑' : ' ↓') : ''}</span>
       </button>
     </th>
   );

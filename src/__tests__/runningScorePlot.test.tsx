@@ -1,0 +1,54 @@
+import { describe, it, expect } from 'vitest';
+import { render } from '@testing-library/react';
+import { RunningScorePlot } from '../pathway-explorer/RunningScorePlot';
+import { UP_COLOR, DOWN_COLOR } from '../styles/constants';
+import type { GeneDERecord, PathwayRecordWithDb } from '../types';
+import { makePopData } from './fixtures';
+
+// The dashed line on the running-score plot marks the enrichment score: the
+// running sum's extreme in the direction of NES. It used to sit at the minimum
+// for every pathway, which for an up-enriched pathway is near zero rather
+// than at the peak the score is read from.
+
+// Twenty ranked genes, strongest positive first.
+const de: GeneDERecord[] = Array.from({ length: 20 }, (_, i) => ({
+  gene: `G${i + 1}`, logFC: 2 - i * 0.2, PValue: 0.01, FDR: 0.05, se: 0.2, rank_score: 10 - i,
+} as GeneDERecord));
+const popData = makePopData({ de });
+
+const pathway = (NES: number, leadingEdge: string[]): PathwayRecordWithDb => ({
+  pathway: 'TEST_PATHWAY', db: 'HALLMARK', NES, padj: 0.01, pval: 0.001, size: leadingEdge.length, leadingEdge,
+});
+
+function peakLine(container: HTMLElement) {
+  const line = container.querySelector('line[data-es-peak]');
+  expect(line).toBeTruthy();
+  return line as SVGLineElement;
+}
+
+/** The y-axis tick labelled with this value (the plot labels min, zero and max). */
+function tickY(container: HTMLElement, value: number): number {
+  const text = [...container.querySelectorAll('svg text')].find((t) => t.textContent === value.toFixed(2));
+  expect(text).toBeTruthy();
+  return Number(text?.getAttribute('y')) - 3.5;
+}
+
+describe('RunningScorePlot — the enrichment-score line', () => {
+  it('marks the maximum for a pathway enriched at the top (NES > 0), in the up colour', () => {
+    const { container } = render(<RunningScorePlot pathway={pathway(1.8, ['G1', 'G2', 'G3'])} popData={popData} />);
+    const line = peakLine(container);
+    const peak = Number(line.getAttribute('data-es-peak'));
+    expect(peak).toBeGreaterThan(0.5);
+    expect(Number(line.getAttribute('y1'))).toBeCloseTo(tickY(container, peak), 5);
+    expect(line.getAttribute('stroke')).toBe(UP_COLOR);
+  });
+
+  it('marks the minimum for a pathway enriched at the bottom (NES < 0), in the down colour', () => {
+    const { container } = render(<RunningScorePlot pathway={pathway(-1.8, ['G18', 'G19', 'G20'])} popData={popData} />);
+    const line = peakLine(container);
+    const peak = Number(line.getAttribute('data-es-peak'));
+    expect(peak).toBeLessThan(-0.5);
+    expect(Number(line.getAttribute('y1'))).toBeCloseTo(tickY(container, peak), 5);
+    expect(line.getAttribute('stroke')).toBe(DOWN_COLOR);
+  });
+});

@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "module-explorer",
-  "fingerprint": "56274eb5df8002e1e7bace368415b4f39958f582446451bff0cd9296f4060c6c",
+  "fingerprint": "abb460cabc8407275b4a2534ea4f83157de0311d5956c831293a6634db3c86cc",
   "outcome": "updated",
-  "explanation": "explorerTabs.ts gates the Circadian tab behind VITE_CIRCADIAN_TAB (off in hosted builds; a /circadian link degrades to the Gene Explorer through explorerTabAvailable). The navigator rail is hidden for one-track studies; explorerSession keeps the volcano display mode; the shell tab bar uses roving focus.",
+  "explanation": "Explorer: tabs carry the sliding indicator with bold-stable labels; the tab body fades per tab, not per track; the loading skeleton waits 280 ms; the changelog opens in a Modal over the content; volcano table search, filter and sort survive track switches; the navigator clear button keeps focus; RESET_MATRIX no longer clears genes on a track switch.",
   "references": [
-    "src/explorer/explorerTabs.ts",
-    "src/explorer/explorerSession.ts",
+    "src/explorer/ExplorerShell.tsx",
     "src/explorer/CellNavigator.tsx",
-    "src/explorer/ExplorerShell.tsx"
+    "src/explorer/explorerSession.ts"
   ]
 }

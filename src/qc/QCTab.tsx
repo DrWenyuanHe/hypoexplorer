@@ -1,6 +1,9 @@
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { Modal } from '../common/Modal';
+import { Spinner } from '../common/Spinner';
+import { useSelectionIndicator } from '../common/selectionIndicator';
+import '../gene-explorer/volcanoToolbar.css';
 import { DatasetQualityBadges } from '../common/QualityBadges';
 import { getAuthorValidation } from '../data/authorValidation';
 import { PopWarningBadge } from '../common/PopWarningBadge';
@@ -10,7 +13,7 @@ import { BUNDLE_BASE } from '../data/bundleBase';
 import {
   commonSamplePrefix, stripSamplePrefix, trackGroupSamples, trackSamplesKept, partitionGroupSamples,
 } from '../utils/sampleIds';
-import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS, btnStyle } from '../styles/constants';
 import type { Dataset, DatasetMeta, QcGlobal, RawTrack, ResolvedContrast } from '../types';
 import {
   compositionTables, deTable, fgseaTable, qcKpis, qcVocabulary, reportTable, runTable, sizeTable,
@@ -32,6 +35,16 @@ function withRenderers<Row>(
     const render = renderers[column.key];
     return render ? { ...column, render } : column;
   });
+}
+
+/** A toggle's two labels in one cell, so the button keeps its width as it flips. */
+function SwapLabel({ on, onLabel, offLabel }: { on: boolean; onLabel: string; offLabel: string }) {
+  return (
+    <span className="motion-swap">
+      <span data-on={on || undefined} aria-hidden={!on || undefined}>{onLabel}</span>
+      <span data-on={!on || undefined} aria-hidden={on || undefined}>{offLabel}</span>
+    </span>
+  );
 }
 
 function KPICard({ number, label, detail }: { number: ReactNode; label: ReactNode; detail: ReactNode }) {
@@ -131,6 +144,9 @@ function QAReportModal({ filename, label, baseUrl, onClose }: {
   baseUrl: string;
   onClose: () => void;
 }) {
+  // The PDF can take a moment; the panel says it is coming (after the usual
+  // beat, so a cached report never flashes a spinner) until the frame loads.
+  const [loaded, setLoaded] = useState(false);
   return (
     <Modal
       ariaLabel={`QA report for ${label}`}
@@ -142,19 +158,28 @@ function QAReportModal({ filename, label, baseUrl, onClose }: {
         // target="_blank": cross-origin (R2) the browser ignores `download` and
         // navigates instead — without a new tab that navigation would replace
         // the app. Same-origin the download attribute still wins.
-        <a href={`${baseUrl}/qc/${filename}`} download target="_blank" rel="noopener"
-          style={{ fontSize: 12, color: 'var(--text-primary)', textDecoration: 'none', padding: '4px 10px', border: '1px solid var(--border)', borderRadius: 3 }}>
+        <a href={`${baseUrl}/qc/${filename}`} download target="_blank" rel="noopener" className="btn"
+          style={{ fontSize: 12, textDecoration: 'none', padding: '4px 10px' }}>
           Download PDF
         </a>
       }
       width="90vw" height="92vh"
       onClose={onClose}
     >
-      <iframe
-        title={`QA report: ${label}`}
-        src={`${baseUrl}/qc/${filename}`}
-        style={{ flex: 1, width: '100%', border: 'none' }}
-      />
+      <div style={{ flex: 1, display: 'flex', position: 'relative', minHeight: 0 }}>
+        {!loaded && (
+          <div role="status" className="motion-delayed"
+            style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Spinner size={14} label="Loading the QA report…" />
+          </div>
+        )}
+        <iframe
+          title={`QA report: ${label}`}
+          src={`${baseUrl}/qc/${filename}`}
+          onLoad={() => setLoaded(true)}
+          style={{ flex: 1, width: '100%', border: 'none', position: 'relative' }}
+        />
+      </div>
     </Modal>
   );
 }
@@ -204,6 +229,7 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
       return next;
     });
   }, []);
+  const compositionSeg = useSelectionIndicator<HTMLFieldSetElement>();
   const containerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
   // Nothing to count yet: the tab shows a loading line instead of its scroll
@@ -239,15 +265,20 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
     scrollTopRef.current = saved.scrollTop;
   }, [qcData, saved.scrollTop]);
 
-  // Scroll to a section (offset for sticky nav).
+  // Scroll to a section (offset for sticky nav). While that scroll runs, the
+  // scroll spy holds the section that was pressed: the sections it passes on
+  // the way are not where the reader asked to go. Smooth only when motion is
+  // welcome; under reduced motion the view jumps.
+  const spyHold = useRef<{ top: number; until: number } | null>(null);
   const scrollTo = useCallback((sid: string) => {
     const el = sectionRefs.current[sid];
     const container = containerRef.current;
     if (!el || !container) return;
-    container.scrollTo({
-      top: el.offsetTop - 58,
-      behavior: 'smooth',
-    });
+    const top = el.offsetTop - 58;
+    const reduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    spyHold.current = { top, until: Date.now() + 1000 };
+    container.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
     setActiveSection(sid);
   }, []);
 
@@ -257,6 +288,14 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
     const container = containerRef.current;
     if (!container) return;
     const onScroll = () => {
+      const hold = spyHold.current;
+      if (hold) {
+        const atEnd = container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
+        const arrived = Math.abs(container.scrollTop - hold.top) <= 2 || atEnd;
+        if (!arrived && Date.now() < hold.until) return;
+        spyHold.current = null;
+        if (arrived) return;
+      }
       const y = container.scrollTop + 80;
       let cur = 'runs';
       for (const sid of SCROLL_SPY_SECTION_IDS) {
@@ -287,7 +326,7 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
   // ── Run status rows ────────────────────────────────────────────────
   const run = useMemo(() => runTable(qcData, meta, v), [qcData, meta, v]);
   const runCols = withRenderers<QcRunRow>(run.columns, {
-    status: (r) => <span style={{ color: r.status === 'ok' ? '#2F7D31' : '#C0392B', fontWeight: 600 }}>{r.status ?? '–'}</span>,
+    status: (r) => <span style={{ color: r.status === 'ok' ? '#2F7D31' : 'var(--danger-text)', fontWeight: 600 }}>{r.status ?? '–'}</span>,
     message: (r) => <span style={{ color: 'var(--text-muted)' }}>{r.message || ''}</span>,
   });
 
@@ -335,13 +374,9 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
     filename: (r) => {
       const filename = r.filename;
       return filename ? (
-        <button type="button"
+        <button type="button" className="btn"
           onClick={(e) => { e.stopPropagation(); setModal({ popId: r.cluster, filename, label: r.label }); }}
-          style={{
-            fontSize: 11, padding: '2px 10px', border: '1px solid var(--border)',
-            borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer',
-            fontFamily: FONT_SANS,
-          }}
+          style={{ ...btnStyle, padding: '2px 10px', fontFamily: FONT_SANS }}
         >View report</button>
       ) : (
         <span title="No QA report was generated for this population."
@@ -439,7 +474,7 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
           rows={run.rows}
           columns={runCols}
           onRowClick={(r) => jumpToPop(r.cluster)}
-          rowBgFn={(r) => r.status && r.status !== 'ok' ? '#fff5f5' : undefined}
+          rowBgFn={(r) => r.status && r.status !== 'ok' ? 'var(--danger-bg)' : undefined}
         />
       </section>
 
@@ -460,8 +495,9 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
           {searchBox(deQuery, setDeQuery, `Search ${v.trackNoun} or label…`, 'Search the DE summary')}
           {de.hasExtraColumns && (
             <button type="button" className="btn" onClick={() => setDeShowAll((v) => !v)} aria-expanded={deShowAll}
-              style={{ fontSize: 11, padding: '3px 10px', border: '1px solid var(--border)', borderRadius: 3, cursor: 'pointer', background: 'var(--bg-panel)' }}>
-              {deShowAll ? 'Hide extra columns' : 'Show all columns'} <span aria-hidden="true" className="motion-chevron">▾</span>
+              style={btnStyle}>
+              <SwapLabel on={deShowAll} onLabel="Hide extra columns" offLabel="Show all columns" />
+              {' '}<span aria-hidden="true" className="motion-chevron">▾</span>
             </button>
           )}
         </div>
@@ -475,8 +511,9 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
           <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>FGSEA summary</h3>
           {searchBox(fgseaQuery, setFgseaQuery, `Search ${v.trackNoun} or label…`, 'Search the FGSEA summary')}
           <button type="button" className="btn" onClick={() => setFgseaShowAll((v) => !v)} aria-expanded={fgseaShowAll}
-            style={{ fontSize: 11, padding: '3px 10px', border: '1px solid var(--border)', borderRadius: 3, cursor: 'pointer', background: 'var(--bg-panel)' }}>
-            {fgseaShowAll ? 'Hide FDR 0.25' : 'Show FDR 0.25'} <span aria-hidden="true" className="motion-chevron">▾</span>
+            style={btnStyle}>
+            <SwapLabel on={fgseaShowAll} onLabel="Hide FDR < 0.25 columns" offLabel="Show FDR < 0.25 columns" />
+            {' '}<span aria-hidden="true" className="motion-chevron">▾</span>
           </button>
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Pathways passing each FDR threshold, by database.</span>
         </div>
@@ -489,15 +526,11 @@ export function QCTab({ onSelectTrack, qcData, meta, dataset, contrast, getTrack
       <section ref={(el) => { sectionRefs.current.composition = el; }} style={{ padding: '18px 24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
           <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>Cell composition</h3>
-          <fieldset aria-label="Composition values"
-            style={{ display: 'flex', border: '1px solid var(--border-dark)', borderRadius: 4, overflow: 'hidden', margin: 0, padding: 0, minInlineSize: 'auto' }}>
+          <fieldset aria-label="Composition values" className="gx-seg motion-indicator motion-indicator--fill" ref={compositionSeg}>
             {([['counts', 'Counts'], ['props', 'Proportions']] as const).map(([k, label]) => (
-              <button key={k} type="button" aria-pressed={compositionTab === k} onClick={() => setCompositionTab(k)}
-                style={{
-                  padding: '3px 10px', fontSize: 11, border: 'none', cursor: 'pointer',
-                  background: compositionTab === k ? 'var(--text-primary)' : 'var(--bg-panel)',
-                  color: compositionTab === k ? 'var(--bg-panel)' : 'var(--text-primary)',
-                }}>{label}</button>
+              <button key={k} type="button" aria-pressed={compositionTab === k} onClick={() => setCompositionTab(k)}>
+                <span className="bold-stable" data-text={label}>{label}</span>
+              </button>
             ))}
           </fieldset>
         </div>

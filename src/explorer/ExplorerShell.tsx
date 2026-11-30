@@ -9,9 +9,10 @@
 //
 // App mounts this only while the explorer is on screen, so its own state (the
 // dataset-info panel) starts closed on each visit. The changelog and the
-// "Study details & verification" disclosure are App's: the hub opens the
-// changelog before entering, and the disclosure stays open as a reviewer steps
-// from study to study through the library.
+// "Study details & verification" disclosure are App's: the changelog closes
+// when a visit ends, and the disclosure stays open as a reviewer steps from
+// study to study through the library. The changelog opens in the same Modal
+// the hub uses, over the explorer rather than in place of it.
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, Dispatch, KeyboardEvent, SetStateAction } from 'react';
@@ -28,6 +29,7 @@ import { ErrorBoundary } from '../ErrorBoundary';
 import { PopWarningBadge } from '../common/PopWarningBadge';
 import { VersionBadge } from '../pwa/VersionBadge';
 import { LoadingOverlay } from '../common/LoadingOverlay';
+import { Modal } from '../common/Modal';
 import { Spinner } from '../common/Spinner';
 import { Skeleton } from '../common/Skeleton';
 import { EmptyState } from '../common/EmptyState';
@@ -45,11 +47,13 @@ import { CompareSetToggle } from '../compareset/CompareSetToggle';
 import { toggleItem, useCompareSet, type CompareSetItem } from '../compareset/compareSetStore';
 import type { CompareSetRouteItem } from '../utils/appLinks';
 import type { PopData } from '../types';
+import type { VolcanoTableQuery } from '../gene-explorer/VolcanoTable';
 import {
   ChangelogTab, CircadianTab, CompareTab, DatasetInfoPanel, DatasetVerificationContext, GeneExplorerTab,
   PathwayExplorerTab, QCTab,
 } from '../appViews';
 import '../common/headerControl.css';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 
 // The hero's provenance controls (the paper link and Dataset info): one
 // neutral bordered treatment, so neither reads as the view's one accent.
@@ -81,6 +85,7 @@ export function ExplorerShell({
   changelogOpen: showChangelog, setChangelogOpen: setShowChangelog,
   studyDetailsOpen: showStudyDetails, setStudyDetailsOpen: setShowStudyDetails,
 }: ExplorerShellProps) {
+  const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   const {
     dataset, contrast, contrasts: datasetContrasts, trackId: activeTrackId, tab: activeTab, isCompare,
     store, session, compare: compareView,
@@ -95,6 +100,9 @@ export function ExplorerShell({
 
   // The dataset-metadata panel (the hero's ⓘ button) — dataset-level provenance.
   const [showDatasetInfo, setShowDatasetInfo] = useState(false);
+  // The volcano table's search, filter and sort. The Gene Explorer tab
+  // remounts on every track switch; the reader's query should not.
+  const volcanoTableMemory = useRef<VolcanoTableQuery | null>(null);
 
   // Selector rows bucketed by their authored `group` (adjacent runs preserve
   // manifest order; `null` = ungrouped, rendered as flat options).
@@ -207,7 +215,7 @@ export function ExplorerShell({
   const datasetLinks = useMemo(() => datasetExternalLinks(dataset), [dataset]);
   const primaryLink = datasetLinks.find((l) => l.kind === 'repository') ?? datasetLinks[0] ?? null;
 
-  const { singular: trackNoun } = trackNouns(dataset);
+  const { singular: trackNoun, plural: trackPlural } = trackNouns(dataset);
   // The selected track failed and nothing is retrying it: the body says so and
   // offers the retry itself, rather than a placeholder that waits forever.
   const trackFailed = Boolean(loadError) && !popData && !loadingTrack && !isCompare && !isQC;
@@ -291,8 +299,7 @@ export function ExplorerShell({
           {/* When the body already carries the retry (the selected track
               failed), the banner explains and the body acts: one button. */}
           {!trackFailed && (
-            <button type="button" className="btn" onClick={retryLoad}
-              style={{ fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer', flexShrink: 0 }}>
+            <button type="button" className="inline-action" onClick={retryLoad}>
               Try again
             </button>
           )}
@@ -472,7 +479,7 @@ export function ExplorerShell({
                 fontSize: 11, fontWeight: 700, letterSpacing: '0.08em',
                 textTransform: 'uppercase', color: 'var(--text-mono)',
               }}>
-                Compare populations
+                Compare {trackPlural}
               </span>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -490,7 +497,7 @@ export function ExplorerShell({
                     {activeTrackId}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                    {`${getCellSubname(activeTrackId, datasetMeta?.labels)}${datasetMeta?.types?.[activeTrackId] ? ` · ${datasetMeta?.types?.[activeTrackId]}` : ''}`}
+                    {[getCellSubname(activeTrackId, datasetMeta?.labels), datasetMeta?.types?.[activeTrackId]].filter(Boolean).join(' · ')}
                   </div>
                 </div>
               </div>
@@ -587,9 +594,7 @@ export function ExplorerShell({
           </div>
 
           {/* Content */}
-          {showChangelog ? (
-            <ErrorBoundary><ChangelogTab onClose={() => setShowChangelog(false)} /></ErrorBoundary>
-          ) : isCompare ? (
+          {isCompare ? (
             <div className="explorer-compare" style={{ flex: 1, overflow: 'hidden' }}>
               <ErrorBoundary key={`compare-${dataset.id}`}>
                 {/* Compare loads its populations itself, as track columns (see
@@ -604,13 +609,13 @@ export function ExplorerShell({
                     defaultPops={comparePops}
                     initialView={compareViewHere} onViewChange={compareView.report} />
                 ) : (
-                  <div role="status" style={{ padding: 24 }}><Spinner size={14} label="Loading populations…" /></div>
+                  <div role="status" className="motion-delayed" style={{ padding: 24 }}><Spinner size={14} label="Loading populations…" /></div>
                 )}
               </ErrorBoundary>
             </div>
           ) : (popData || isQC) ? (
             <>
-              <div className="explorer-tabs" role="tablist" aria-label="Explorer views" style={{
+              <div className="explorer-tabs motion-indicator" ref={tabIndicator} role="tablist" aria-label="Explorer views" style={{
                 flexShrink: 0, background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)',
                 display: 'flex', padding: '0 16px',
               }}>
@@ -626,13 +631,18 @@ export function ExplorerShell({
                     tabIndex={activeTab === id ? 0 : -1}
                     onClick={() => selectTab(id)}
                     onKeyDown={(e) => onTabKeyDown(e, index)}
-                    className={activeTab === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>{label}</button>
+                    className={activeTab === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>
+                    <span className="bold-stable" data-text={label}>{label}</span>
+                  </button>
                 ))}
               </div>
 
-              {/* Keyed by tab AND track, so the fade replays for each new tab and
-                  for a track's content arriving, rather than snapping in. */}
-              <div className="motion-fade explorer-tab-content" key={`${activeTab}|${activeTrackId}`}
+              {/* Keyed by tab, so a new tab fades in. A new track does not:
+                  walking the track list (often with the arrow keys) would
+                  blank the plot to nothing and fade it back on every step,
+                  and the volcano redraws in place by design (DESIGN.md §7).
+                  The tab bodies below are still keyed by track. */}
+              <div className="motion-fade explorer-tab-content" key={activeTab}
                 id="explorer-tabpanel" role="tabpanel" aria-labelledby={`explorer-tab-${activeTab}`}
                 style={{ flex: 1, overflow: 'hidden' }}>
                 {activeTab === 'qc' ? (
@@ -648,6 +658,7 @@ export function ExplorerShell({
                       popData={popData as PopData}
                       contrastSlices={contrastSlices}
                       nomenclatureAuthority={nomenclatureAuthorityForStoredDatasetSymbols(dataset)}
+                      volcanoTableMemory={volcanoTableMemory}
                     />
                   </ErrorBoundary>
                 ) : activeTab === 'circadian' ? (
@@ -677,7 +688,7 @@ export function ExplorerShell({
               hint={`The ${trackNoun}'s data did not arrive. The message above says why, when it is known.`}
               action={(
                 <button type="button" className="btn" onClick={retryLoad}
-                  style={{ fontSize: 12, padding: '5px 14px', border: '1px solid var(--border-dark)', borderRadius: 4, background: 'var(--bg-panel)', cursor: 'pointer' }}>
+                  style={{ fontSize: 12, padding: '5px 14px' }}>
                   Try again
                 </button>
               )}
@@ -686,7 +697,7 @@ export function ExplorerShell({
             // The placeholder holds the content's shape; the loading overlay
             // above it carries the one spinner and the progress, so the two
             // never stack. Its name is still announced.
-            <div role="status" aria-label={`Loading ${trackNoun} data…`}
+            <div role="status" aria-label={`Loading ${trackNoun} data…`} className="motion-delayed"
               style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', position: 'relative', minHeight: 0 }}>
               <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' }}>
                 <Skeleton width={300} height={32} radius="var(--r-md)" />
@@ -707,6 +718,12 @@ export function ExplorerShell({
           )}
         </div>
       </div>
+
+      {showChangelog && (
+        <Modal title="Changelog" onClose={() => setShowChangelog(false)} width="min(760px, 94vw)">
+          <ErrorBoundary scope="page"><ChangelogTab /></ErrorBoundary>
+        </Modal>
+      )}
 
       {showDatasetInfo && (
         <DatasetInfoPanel

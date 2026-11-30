@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-hub",
-  "fingerprint": "fd353698403f40743b0239a49e1741a4c577496a9be9bcfbf326bbccdde6f41e",
+  "fingerprint": "28be7aca80b529a7fbf860a6d4acb7d58c104dd83538f3981fc7a5a4cd3cff59",
   "outcome": "updated",
-  "explanation": "The data-origin light re-probes when pressed (fresh) and explains a failure with a help tip; the home page Changelog opens in a Modal over the hub instead of entering a study; the methods link names the static public guide.",
+  "explanation": "DataOriginStatus says Checking only after the 280 ms wait, swaps its label in place without changing width, and bumps when a re-check finishes; the home page preset tiles and Clear answer a press.",
   "references": [
-    "src/hub/DataOriginStatus.tsx",
-    "src/hub/LandingHub.tsx",
-    "src/App.tsx"
+    "src/hub/DataOriginStatus.tsx"
   ]
 }

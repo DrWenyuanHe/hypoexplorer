@@ -1,0 +1,7 @@
+/* The Pathway Explorer's rows: zebra, hover and selection in one place, so
+   hover is never beaten by an inline background. Instant, like every row
+   hover in a long table (DESIGN.md §7). */
+.pathway-row { background: var(--bg-panel); }
+.pathway-row:nth-child(even) { background: var(--bg-app); }
+.pathway-row:hover, .pathway-row:focus-visible { background: var(--row-hover); }
+.pathway-row[aria-selected="true"] { background: var(--chip-bg); }

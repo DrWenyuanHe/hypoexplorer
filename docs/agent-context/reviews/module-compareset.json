@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-compareset",
-  "fingerprint": "75a38dc30717f866e4b59fc761e69e177a76371b8cd611a7d8736d3b187c0718",
+  "fingerprint": "28f7bd5a7306ebe1d7bb933fdf35218aff2f3827275261a65d11b8259811e0ea",
   "outcome": "updated",
-  "explanation": "The compare-set count pulses on change and hides at zero; Clear acts at once with Undo, withdrawn when the set changes; the Pathways view keeps its search and open pathway across the sub-tab switch; the volcano stays hidden across studies once hidden; failed columns offer Try again.",
+  "explanation": "Compare set: removing a column from the rail or drawer acts at once and offers Undo at its old index (insertItem and setItems in the store); the loading line floats over the content with a delayed spinner; CompareSetToggle swaps its labels in one cell; the volcano panel can remove a selected gene; one empty-set sentence (COMPARE_SET_EMPTY).",
   "references": [
-    "src/compareset/CompareSetButton.tsx",
+    "src/compareset/compareSetStore.ts",
     "src/compareset/CompareSetView.tsx",
-    "src/compareset/CompareSetDrawer.tsx"
+    "src/compareset/CompareSetToggle.tsx"
   ]
 }

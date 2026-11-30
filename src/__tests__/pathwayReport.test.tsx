@@ -1,7 +1,7 @@
 import { useState, type ComponentProps } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { PathwayReport } from '../crossdataset/PathwayReport';
+import { PathwayReport, rankPathways } from '../crossdataset/PathwayReport';
 import { DEFAULT_STUDY_SELECTION } from '../crossdataset/studySelectionLink';
 
 /** The report over a selection held outside it, as the router holds it. */
@@ -30,11 +30,23 @@ describe('PathwayReport — study filters', () => {
   });
 });
 
+// ─── Pathway search ranking ─────────────────────────────────────────────────────
+describe('rankPathways', () => {
+  const index = ['GOBP_RESPONSE_TO_INSULIN', 'HALLMARK_ADIPOGENESIS', 'INSULIN', 'INSULIN_SECRETION', 'KEGG_INSULIN_SIGNALING'];
+  it('lists the exact name first, then names starting with it, then names containing it', () => {
+    expect(rankPathways(index, 'insulin')).toEqual(['INSULIN', 'INSULIN_SECRETION', 'GOBP_RESPONSE_TO_INSULIN', 'KEGG_INSULIN_SIGNALING']);
+  });
+  it('asks for two characters and caps the list', () => {
+    expect(rankPathways(index, 'i')).toEqual([]);
+    expect(rankPathways(index, 'in', 2)).toHaveLength(2);
+  });
+});
+
 // ─── PathwayReport chrome (data path verified live in the preview) ──────────────
 describe('PathwayReport', () => {
   it('renders the view chrome for the requested pathway', () => {
     render(<Report onHome={() => {}} onSearchPathway={() => {}} />);
-    expect(screen.getByText('Pathway Explorer')).toBeTruthy();
+    expect(screen.getByText('Pathway report')).toBeTruthy();
     expect(screen.getAllByText('HALLMARK_ADIPOGENESIS').length).toBeGreaterThan(0);
   });
 

@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { AtlasMap, regions } from './AtlasMap';
 import {
-  type AtlasDataset, type AtlasTable, COHORT, type DatasetMetrics, datasetSummary, datasetTable, EXPRESSION_UNIT, loadAtlasGene, type MetricField, type Metrics,
+  type AtlasDataset, COHORT, type DatasetMetrics, datasetSummary, datasetTable, EXPRESSION_UNIT, loadAtlasGene, type MetricField, type Metrics,
   missMessage, type ReadyAtlas, spatialTable, WHOLE,
 } from './atlas';
-import { CsvDialog } from './CsvDialog';
+import { downloadAtlasTable } from './atlasCsv';
 import { useLoad } from '../../common/useLoad';
+import { LoadFailed } from '../../common/LoadFailed';
+import { ExportButton } from '../../common/ExportButton';
+import { useSelectionIndicator } from '../../common/selectionIndicator';
+import { useUndo } from '../../common/UndoNotice';
+import { useExportAction } from '../../utils/exportAction';
 import { tabKeyTarget } from '../../utils/tabKeys';
 import './preview.css';
 
@@ -82,8 +87,18 @@ function Chart({ rows, field, checked, onExport }: {
   rows: DatasetMetrics[];
   field: MetricField;
   checked: string[];
-  onExport: () => void;
+  /** Download this metric for `ids`: the ticked datasets, or every one with a value. */
+  onExport: (ids: string[]) => void;
 }) {
+  const exportAction = useExportAction();
+  // Nothing ticked is not nothing to download: the CSV then holds every dataset
+  // the chart draws a value for, so the button works in one press.
+  const withValues = rows.filter((row) => row[field] !== null).map((row) => row.id);
+  const ids = checked.length ? checked : withValues;
+  const metric = field === 'detection' ? '% detected' : 'Mean expression';
+  const exportTitle = checked.length
+    ? `${metric} for the ${checked.length} ticked ${checked.length === 1 ? 'dataset' : 'datasets'}`
+    : `${metric} for every dataset with a value (${withValues.length}); tick datasets to download only those`;
   const title = field === 'detection' ? '% detected' : 'Mean expression when detected';
   const { values, mean, sem } = datasetSummary(rows, field);
   const max = field === 'detection' ? 100 : Math.max(1, Math.ceil(Math.max(...values, (mean ?? 0) + (sem ?? 0))));
@@ -111,8 +126,10 @@ function Chart({ rows, field, checked, onExport }: {
         <text x="132" y="209" textAnchor="middle">Contributing datasets</text>
       </svg>
       <p>Dataset mean {value(mean)}{sem !== null && ` ± ${value(sem)} SEM`} · {values.length} with values</p>
-      <button className="portal-secondary" type="button" disabled={!checked.length} onClick={onExport}
-        title={checked.length ? undefined : 'Tick at least one dataset to include it in the CSV'}>Preview CSV</button>
+      <ExportButton className="portal-secondary" busy={exportAction.busy} done={exportAction.done} busyLabel="Preparing…"
+        disabled={!ids.length} onClick={() => exportAction.run(() => onExport(ids))} title={exportTitle}>
+        Download CSV
+      </ExportButton>
     </section>
   );
 }
@@ -122,16 +139,24 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
   const [view, setView] = useState<(typeof views)[number]['id']>('spatial');
   const [region, setRegion] = useState(WHOLE);
   const [checked, setChecked] = useState<string[]>([]);
-  const [table, setTable] = useState<AtlasTable | null>(null);
   const rows = data.byDataset(region);
   const summaries = data.pooled;
   const offPlane = data.namedRegions.filter(context => !Object.values<string>(regions).includes(context));
-  const exportChart = (field: MetricField) => setTable(datasetTable(data, region, field, checked));
+  const exportChart = (field: MetricField, ids: string[]) => downloadAtlasTable(datasetTable(data, region, field, ids));
+  const spatialExport = useExportAction();
+  const tabIndicator = useSelectionIndicator<HTMLDivElement>();
+  // Clear throws away the reader's ticks (and their detail cards), so it offers them back.
+  const undo = useUndo();
+  const clearChecked = () => {
+    const prev = checked;
+    setChecked([]);
+    undo.offer(`Cleared ${prev.length} ${prev.length === 1 ? 'dataset' : 'datasets'}`, () => setChecked(prev));
+  };
 
   return (
     <>
       <div className="hm-view-header">
-        <div className="hm-tabs" role="tablist" aria-label="HypoMap view">
+        <div className="hm-tabs motion-indicator" role="tablist" aria-label="HypoMap view" ref={tabIndicator}>
           {views.map((tab, i) => (
             <button key={tab.id} id={`hm-tab-${tab.id}`} type="button" role="tab"
               aria-selected={view === tab.id} aria-controls="hm-view-panel" tabIndex={view === tab.id ? 0 : -1}
@@ -149,7 +174,13 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
             </button>
           ))}
         </div>
-        {view === 'spatial' && <button className="hm-view-export" type="button" onClick={() => setTable(spatialTable(data))}>Preview spatial CSV</button>}
+        {view === 'spatial' && (
+          <ExportButton className="hm-view-export" busy={spatialExport.busy} done={spatialExport.done} busyLabel="Preparing…"
+            title="Spatial expression: cells, detection and mean expression for every region"
+            onClick={() => spatialExport.run(() => downloadAtlasTable(spatialTable(data)))}>
+            Download CSV
+          </ExportButton>
+        )}
       </div>
       {/* Keyed by view, so switching tabs fades the new view in. */}
       <div key={view} id="hm-view-panel" role="tabpanel" aria-labelledby={`hm-tab-${view}`} className="motion-fade">
@@ -158,7 +189,7 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
           <section className="hm-card">
             <h5>Coronal hypothalamus schematic</h5>
             <AtlasMap summaries={summaries} region={region} onSelect={name => setRegion(region === name ? WHOLE : name)} />
-            {!!offPlane.length && <details className="hm-other-regions"><summary><span>Regions off this plane</span><span className="hm-region-count">{offPlane.length}</span></summary>
+            {!!offPlane.length && <details className="hm-other-regions"><summary><span aria-hidden="true" className="hm-other-regions-chevron motion-chevron motion-chevron--side">▾</span><span>Regions off this plane</span><span className="hm-region-count">{offPlane.length}</span></summary>
               <div className="hm-controls">{offPlane.map(name => (
                 <button key={name} type="button" className="portal-secondary" aria-pressed={region === name} onClick={() => setRegion(region === name ? WHOLE : name)}>
                   {name} · {value(summaries[name].detection, '%')}
@@ -180,17 +211,18 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
             {[WHOLE, ...data.namedRegions].map(name => <option key={name}>{name}</option>)}
           </select></label>
           <div className="hm-grid">
-            <Chart rows={rows} field="detection" checked={checked} onExport={() => exportChart('detection')} />
-            <Chart rows={rows} field="mean" checked={checked} onExport={() => exportChart('mean')} />
+            <Chart rows={rows} field="detection" checked={checked} onExport={(ids) => exportChart('detection', ids)} />
+            <Chart rows={rows} field="mean" checked={checked} onExport={(ids) => exportChart('mean', ids)} />
           </div>
           <fieldset className="hm-legend">
             <legend>Datasets for detail cards and CSV</legend>
             {/* Each disabled when it would change nothing. */}
-            <span style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
+            <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 4 }}>
               <button type="button" className="portal-secondary" disabled={checked.length === rows.length}
                 onClick={() => setChecked(rows.map((row) => row.id))}>Select all</button>
               <button type="button" className="portal-secondary" disabled={checked.length === 0}
-                onClick={() => setChecked([])}>Clear</button>
+                onClick={clearChecked}>Clear</button>
+              {undo.notice}
             </span>
             {rows.map((row, i) => (
               <label key={row.id}>
@@ -205,7 +237,8 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
           <div className="hm-grid">{checked.map(id => {
             const i = rows.findIndex(item => item.id === id);
             return i >= 0 && (
-              <section className="hm-card" key={id} aria-labelledby={`hm-study-${i}`}>
+              // A ticked dataset's card settles in under the list that opened it.
+              <section className="hm-card motion-reveal" key={id} aria-labelledby={`hm-study-${i}`}>
                 <h5 id={`hm-study-${i}`}>{rows[i].label}</h5><small>{id}</small>
                 <StudyDetails study={data.datasets[i]} />
                 <Summary row={rows[i]} />
@@ -216,7 +249,6 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
       )}
       </div>
       <p className="portal-note">Zero detection means no counts were stored for this scope. Per-study feature coverage is unavailable in the atlas export.</p>
-      {table && <CsvDialog table={table} onClose={() => setTable(null)} />}
     </>
   );
 }
@@ -229,8 +261,8 @@ export function HypoMapPreview({ symbol }: { symbol: string }) {
     <section className="hm-preview" id="hypomap-preview" aria-labelledby="hypomap-preview-title">
       <h3 id="hypomap-preview-title">Mouse single-cell expression in HypoMap</h3>
       <p className="portal-note">Among cells included in HypoMap · {count.format(COHORT.cells)} cells from {COHORT.datasets} contributing datasets.</p>
-      {load.state === 'loading' && <p role="status">Loading HypoMap expression…</p>}
-      {load.state === 'failed' && <p role="status">Could not load the HypoMap preview data. <button type="button" className="portal-secondary" onClick={load.retry}>Try again</button></p>}
+      {load.state === 'loading' && <p role="status" className="motion-delayed">Loading HypoMap expression…</p>}
+      {load.state === 'failed' && <LoadFailed variant="block" what="the HypoMap expression" onRetry={load.retry} />}
       {result && (result.state === 'ready' ? <AtlasViews data={result} /> : <p>{missMessage(result, symbol)}</p>)}
     </section>
   );

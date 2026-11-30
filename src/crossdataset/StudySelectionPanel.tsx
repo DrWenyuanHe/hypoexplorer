@@ -3,8 +3,9 @@
 // "Study filters" disclosure. It renders a StudySelectionState (studySelection.ts)
 // and holds no state of its own; only the count wording differs by report kind.
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { DatasetCategory } from '../data/datasetCategories';
+import { useUndo } from '../common/UndoNotice';
 import { QUALITY_BADGES } from '../data/datasetQualityR460';
 import { ICONS } from '../common/toolIcons';
 import { DatasetScopePanel, ScopeSummary } from './searchLanding';
@@ -45,8 +46,32 @@ function studyCount(count: number): string {
   return `${count} ${count === 1 ? 'study' : 'studies'}`;
 }
 
-function SuggestedStudies({ selection }: { selection: StudySelectionState }) {
-  const { cards, eligibleCards, activeCategories, value: { filters, datasetIds }, toggleCategory, setFilters, reset } = selection;
+/**
+ * Going back to every study throws away the categories, ticks and filters the
+ * reader set, so it acts at once and offers them back. One hook per report: the
+ * "All datasets" card and an empty state's "Reset study selection" share it,
+ * and its notice sits just under the filters, where it stays visible whether
+ * the disclosure is open or not.
+ */
+export interface StudyReset {
+  run: () => void;
+  notice: ReactNode;
+}
+
+export function useStudyReset(selection: StudySelectionState): StudyReset {
+  const undo = useUndo();
+  const { value, isDefault, reset, restore } = selection;
+  const run = () => {
+    if (isDefault) return;
+    const prev = value;
+    reset();
+    undo.offer('Reset to all datasets', () => restore(prev));
+  };
+  return { run, notice: undo.notice };
+}
+
+function SuggestedStudies({ selection, reset }: { selection: StudySelectionState; reset: () => void }) {
+  const { cards, eligibleCards, activeCategories, value: { filters, datasetIds }, toggleCategory, setFilters } = selection;
   return (
     <fieldset className="qsearch-presets">
       <legend className="lbl">Study presets</legend>
@@ -81,17 +106,26 @@ function SuggestedStudies({ selection }: { selection: StudySelectionState }) {
   );
 }
 
-/** The collapsed "Study filters" disclosure a report places beside the results it narrows. */
-export function StudySelectionPanel({ selection }: { selection: StudySelectionState }) {
+/**
+ * The collapsed "Study filters" disclosure a report places beside the results
+ * it narrows. `reset` is the report's own useStudyReset, when its empty states
+ * offer the same reset; without one the panel keeps its own.
+ */
+export function StudySelectionPanel({ selection, reset }: { selection: StudySelectionState; reset?: StudyReset }) {
   const { kind, cards, availableDatasets, selectedDatasets, awaitingCounts, value: { filters, datasetIds }, setDatasetIds } = selection;
+  const own = useStudyReset(selection);
+  const studyReset = reset ?? own;
   const population = kind === 'pathway' ? 'pathway-capable datasets' : 'datasets';
   return (
+    <>
     <details className="report-filters">
-      <summary>Study filters <span>{awaitingCounts
+      <summary>
+        <span aria-hidden="true" className="report-filters-chevron motion-chevron motion-chevron--side">▾</span>
+        Study filters <span className="report-filters-count">{awaitingCounts
         ? 'Loading sample counts…'
         : `${selectedDatasets.length} ${selectedDatasets.length === 1 ? 'dataset' : 'datasets'} selected`}</span></summary>
       <div>
-        <SuggestedStudies selection={selection} />
+        <SuggestedStudies selection={selection} reset={studyReset.run} />
         <DatasetScopePanel datasets={availableDatasets} selected={datasetIds} onChange={setDatasetIds} allowEmpty />
         <ScopeSummary>
           <span role="status">{awaitingCounts ? 'Loading sample counts…' : `${selectedDatasets.length} of ${cards.length} ${population} selected`}</span>
@@ -101,5 +135,7 @@ export function StudySelectionPanel({ selection }: { selection: StudySelectionSt
         </ScopeSummary>
       </div>
     </details>
+    {studyReset.notice && <div className="report-filters-undo">{studyReset.notice}</div>}
+    </>
   );
 }

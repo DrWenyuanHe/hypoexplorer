@@ -1,13 +1,10 @@
 {
   "version": 1,
   "area": "platform",
-  "fingerprint": "ededf029cbd831c762226828eb37670bae20ad22d77947619e932a471007b0fe",
+  "fingerprint": "663cbc7979eadcecfb435fbb08770568783cad149522e58b1079ab4fb5add729",
   "outcome": "updated",
-  "explanation": "App.tsx opens the hub Changelog in a Modal and adds Share analysis to the search and compare-set headers; ErrorBoundary gains a page scope with page wording, Try again and Return home; appViews loads ExpressionSurveyView through lazyView so a failed chunk retries; main.tsx imports styles/motion.css.",
+  "explanation": "index.html adds the --dur-bump token and a global .visually-hidden utility, removes the background transition from .hover-row and long-list rows, drops the selected underline from .tab-btn--active (the sliding indicator draws it) and gives the home presets and Clear press feedback.",
   "references": [
-    "src/App.tsx",
-    "src/main.tsx",
-    "src/appViews.tsx",
-    "src/ErrorBoundary.tsx"
+    "index.html"
   ]
 }

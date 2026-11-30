@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ExportButton } from '../common/ExportButton';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 import { Spinner } from '../common/Spinner';
 import { useUndo } from '../common/UndoNotice';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
@@ -48,9 +49,17 @@ function ExportControls({
   disabled?: boolean;
   disabledReason?: string;
 }) {
-  const { busy, run } = useExportAction();
+  const { busy, done, run } = useExportAction();
   const [format, setFormat] = useState<ExportFormat>('samples');
   const [error, setError] = useState('');
+  // Pooled regions and published summaries are exported as stated, so that file holds values, not only means.
+  const statedValues = sources.some((source) => isSummary(source) || source.conditions.some((condition) => condition.poolWeights));
+  const cohortFile = statedValues ? 'Cohort values' : 'Cohort means';
+  const fileTitle: Record<ExportFormat, string> = {
+    samples: 'Every sample value of the selected sources, as CSV',
+    summary: `${cohortFile} of the selected sources, as CSV`,
+    metadata: 'Values with source and sample metadata, as JSON',
+  };
   const exportData = async () => {
     const exportedAt = new Date().toISOString();
     let manifests: ExportManifests | undefined;
@@ -77,7 +86,7 @@ function ExportControls({
         onChange={(e) => setFormat(e.target.value as ExportFormat)}
       >
         <option value="samples">Sample values · CSV</option>
-        <option value="summary">Cohort means · CSV</option>
+        <option value="summary">{cohortFile} · CSV</option>
         <option value="metadata">Values + metadata · JSON</option>
       </select>
       <ExportButton
@@ -96,11 +105,12 @@ function ExportControls({
           })
         }
         busy={busy}
+        done={done}
         busyLabel="Preparing…"
         disabled={disabled || !results.length}
-        title={disabledReason}
+        title={disabledReason ?? fileTitle[format]}
       >
-        Download
+        {format === 'metadata' ? 'Download JSON' : 'Download CSV'}
       </ExportButton>
       {disabledReason && <span className="ex-note">{disabledReason}</span>}
       {error && (
@@ -162,7 +172,7 @@ function ResultPanel({
       )}
       <div className="ex-axis-note">
         <span>
-          {summary ? 'Published value' : 'Mean stored value'} · <strong>{first.unit}</strong>
+          {summary ? 'Published value' : pooled ? 'Pooled value' : 'Mean stored value'} · <strong>{first.unit}</strong>
         </span>
         <span>
           {matrix
@@ -288,7 +298,9 @@ function ResultPanel({
       <p className="ex-caption">
         {summary
           ? `${first.summaryStatistic ?? 'Published summary'} as stated by the provider; no mean is computed.`
-          : 'Arithmetic mean of available profile values within each source cohort.'}{' '}
+          : pooled
+            ? "Each region's pooled value counts every spot across donors and sections; no mean of donors is computed."
+            : 'Arithmetic mean of available profile values within each source cohort.'}{' '}
         {/\.\s*$/.test(first.normalization) ? first.normalization : `${first.normalization}.`}{' '}
         {first.collection !== 'neuroseq'
           ? `Replicate unit: ${first.replicateUnit}.`
@@ -347,24 +359,28 @@ export function CatalogNotices({ catalog, onUseLibrary }: { catalog: SurveyCatal
     <>
       {catalog.error && (
         <div className="ex-notice" role="alert">
-          <strong>NeuroSeq catalog could not be loaded.</strong> {catalog.error} Existing study
+          <strong>Could not load the NeuroSeq catalog.</strong> {catalog.error} Existing study
           sources remain available.{' '}
-          <button type="button" onClick={catalog.retry}>
-            Try again
-          </button>
-          <button type="button" onClick={onUseLibrary}>
-            Use study library
-          </button>
+          <span className="ex-notice-actions">
+            <button type="button" className="inline-action" onClick={catalog.retry}>
+              Try again
+            </button>
+            <button type="button" className="inline-action" onClick={onUseLibrary}>
+              Use study library
+            </button>
+          </span>
         </div>
       )}
       {atlasFailures.length > 0 && (
         <div className="ex-notice" role="alert">
-          <strong>Reference atlas data could not be loaded.</strong>{' '}
+          <strong>Could not load the reference atlas data.</strong>{' '}
           {atlasFailures.map(([provider, error]) => `${provider.toUpperCase()}: ${error}`).join(' ')} Other
           sources remain available.{' '}
-          <button type="button" onClick={catalog.retry}>
-            Try again
-          </button>
+          <span className="ex-notice-actions">
+            <button type="button" className="inline-action" onClick={catalog.retry}>
+              Try again
+            </button>
+          </span>
         </div>
       )}
     </>
@@ -461,6 +477,8 @@ export function GeneSurvey({
       : selection;
   }, [catalog.sources, mode, collection, region, includeSfo, selectedIds, tissueKind, include]);
   const focused = Boolean(focus);
+  const modeIndicator = useSelectionIndicator<HTMLFieldSetElement>();
+  const displayIndicator = useSelectionIndicator<HTMLFieldSetElement>();
   const currentLoad = useSurveyLoad({ enabled: true, sources: selectedSources, genes });
   useEffect(() => {
     if (!currentLoad.loading) onResults?.(currentLoad.results);
@@ -501,8 +519,7 @@ export function GeneSurvey({
       <div className={`ex-query-panel${focused && mode === 'tissue' ? ' ex-query-panel--slim' : ''}`}>
         {form}
         {!focused && (
-        <fieldset className="ex-segment ex-mode">
-          <legend className="ex-sr-only">Sources to survey</legend>
+        <fieldset className="ex-segment ex-mode motion-indicator motion-indicator--fill" ref={modeIndicator} aria-label="Sources to survey">
           {MODES.map((item) => (
             <button
               type="button"
@@ -510,7 +527,7 @@ export function GeneSurvey({
               aria-pressed={mode === item.id}
               onClick={() => update({ mode: item.id })}
             >
-              {item.label}
+              <span className="bold-stable" data-text={item.label}>{item.label}</span>
             </button>
           ))}
         </fieldset>
@@ -664,13 +681,12 @@ export function GeneSurvey({
               />
             </div>
             <div className="ex-controls">
-              <fieldset className="ex-segment">
-                <legend className="ex-sr-only">Result display</legend>
+              <fieldset className="ex-segment motion-indicator motion-indicator--fill" ref={displayIndicator} aria-label="Result display">
                 <button type="button" aria-pressed={!matrix} onClick={() => setMatrix(false)}>
-                  Ranked bars
+                  <span className="bold-stable" data-text="Ranked bars">Ranked bars</span>
                 </button>
                 <button type="button" aria-pressed={matrix} onClick={() => setMatrix(true)}>
-                  Gene matrix
+                  <span className="bold-stable" data-text="Gene matrix">Gene matrix</span>
                 </button>
               </fieldset>
             </div>
@@ -685,7 +701,7 @@ export function GeneSurvey({
           {genes.length === 0 ? (
             <p className="ex-empty">{empty ?? 'Enter a gene to load expression values.'}</p>
           ) : currentLoad.loading || (catalog.loading && collection === 'neuroseq' && mode === 'populations') ? (
-            <div className="ex-loading">
+            <div className="ex-loading motion-delayed">
               <Spinner size={18} /> Loading source expression…
             </div>
           ) : selectedSources.length === 0 ? (
@@ -706,28 +722,35 @@ export function GeneSurvey({
           <div className="ex-notice" role="alert" key={id}>
             <strong>{selectedSources.find((source) => source.id === id)?.label}</strong>
             <p>{error}</p>
-            <button type="button" onClick={() => currentLoad.retry(id)}
+            <button type="button" className="inline-action" onClick={() => currentLoad.retry(id)}
               disabled={currentLoad.retrying.has(id)}
               aria-label={`Try loading ${selectedSources.find((source) => source.id === id)?.label ?? 'this source'} again`}>
-              {currentLoad.retrying.has(id) ? 'Retrying…' : 'Try again'}
+              <span className="motion-swap">
+                <span data-on={!currentLoad.retrying.has(id) || undefined} aria-hidden={currentLoad.retrying.has(id) || undefined}>Try again</span>
+                <span data-on={currentLoad.retrying.has(id) || undefined} aria-hidden={!currentLoad.retrying.has(id) || undefined}>Retrying…</span>
+              </span>
             </button>
           </div>
         ))}
-        {!currentLoad.loading &&
-          groupedPanels.map(
-            ([id, panelSources]) =>
-              currentLoad.results.some((result) => panelSources.some((source) => source.id === result.sourceId)) && (
-                <ResultPanel
-                  key={id}
-                  sources={panelSources}
-                  results={currentLoad.results}
-                  genes={genes}
-                  referenceOnly={referenceOnly}
-                  matrix={matrix}
-                  onDetail={setDetail}
-                />
-              ),
-          )}
+        {!currentLoad.loading && (
+          // Keyed by the display, so Ranked bars and Gene matrix cross-fade instead of cutting.
+          <div key={matrix ? 'matrix' : 'bars'} className="motion-fade">
+            {groupedPanels.map(
+              ([id, panelSources]) =>
+                currentLoad.results.some((result) => panelSources.some((source) => source.id === result.sourceId)) && (
+                  <ResultPanel
+                    key={id}
+                    sources={panelSources}
+                    results={currentLoad.results}
+                    genes={genes}
+                    referenceOnly={referenceOnly}
+                    matrix={matrix}
+                    onDetail={setDetail}
+                  />
+                ),
+            )}
+          </div>
+        )}
         <details className="ex-interpretation">
           <summary>How to read expression values</summary>
           <p className="ex-reading-note">

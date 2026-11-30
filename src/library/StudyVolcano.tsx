@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { VolcanoPlot } from '../gene-explorer/VolcanoPlot';
 import { Spinner } from '../common/Spinner';
+import { LoadFailed } from '../common/LoadFailed';
 import { useVolcanoView } from '../explorer/explorerSession';
 import { useCompareSetColumns } from '../compareset/useCompareSetColumns';
 import type { CompareSetItem } from '../compareset/compareSetStore';
@@ -36,9 +37,11 @@ interface StudyVolcanoProps {
   /** The reader has asked for volcanos in this library visit. */
   wanted: boolean;
   onWant: () => void;
+  /** Hide the volcano again: later records stop drawing (and downloading) theirs. */
+  onUnwant?: () => void;
 }
 
-export function StudyVolcano({ card, onOpen, wanted, onWant }: StudyVolcanoProps) {
+export function StudyVolcano({ card, onOpen, wanted, onWant, onUnwant }: StudyVolcanoProps) {
   const d = card.dataset;
 
   // The item to load: none until wanted, then set once the record has held
@@ -51,7 +54,7 @@ export function StudyVolcano({ card, onOpen, wanted, onWant }: StudyVolcanoProps
   const [attempt, setAttempt] = useState(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the trigger — a retry re-adds the item
   useEffect(() => {
-    if (!wanted) return;
+    if (!wanted) { setItem(null); return; }
     const t = setTimeout(() => setItem({ datasetId: d.id, trackId: d.defaultTrack }), clicked ? 0 : SETTLE_MS);
     return () => clearTimeout(t);
   }, [wanted, clicked, d.id, d.defaultTrack, attempt]);
@@ -68,8 +71,11 @@ export function StudyVolcano({ card, onOpen, wanted, onWant }: StudyVolcanoProps
   // contradict it on the same page.
   const volcano = useVolcanoView({ metric: 'fdr', sigThresh: -Math.log10(DEFAULT_FDR_CUTOFF) });
   const [genes, setGenes] = useState<string[]>([]);
+  // The lists' rows toggle; the plot adds and removes separately, so its hover
+  // card can say "click to remove" on a gene that is already marked.
   const addGene = useCallback((g: string) => setGenes((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g])), []);
   const selectGene = useCallback((g: string) => setGenes((cur) => (cur.includes(g) ? cur : [...cur, g])), []);
+  const removeGene = useCallback((g: string) => setGenes((cur) => cur.filter((x) => x !== g)), []);
   const addGenes = useCallback((gs: string[]) => setGenes((cur) => [...new Set([...cur, ...gs])]), []);
 
   // Each arm with its n, baseline first: which side is "up" is the most common
@@ -95,6 +101,11 @@ export function StudyVolcano({ card, onOpen, wanted, onWant }: StudyVolcanoProps
             {card.trackCount! - 1} more {noun}s in the explorer →
           </button>
         )}
+        {wanted && onUnwant && (
+          <button type="button" className="inline-action study-volcano-hide" onClick={() => { setClicked(false); onUnwant(); }}>
+            Hide volcano
+          </button>
+        )}
       </div>
       {!wanted ? (
         <div className="study-volcano-offer">
@@ -106,26 +117,27 @@ export function StudyVolcano({ card, onOpen, wanted, onWant }: StudyVolcanoProps
       ) : (
       <div className="study-volcano-frame" style={{ height: PLOT_HEIGHT }}>
         {state?.status === 'ready' && state.popData ? (
-          <div className="study-volcano-split">
+          <div className="study-volcano-split motion-fade">
             <div className="study-volcano-plot">
-              <VolcanoPlot selectedGenes={genes} volcano={volcano} onAddGene={addGene} onAddGenes={addGenes}
-                popData={state.popData} />
+              <VolcanoPlot selectedGenes={genes} volcano={volcano} onAddGene={selectGene} onRemoveGene={removeGene}
+                onAddGenes={addGenes} popData={state.popData} />
             </div>
             <TopGenes popData={state.popData} volcano={volcano} caseLabel={caseLabel}
               fileStem={state.popData.meta?.code ?? d.id} selected={genes} onToggle={addGene} onSelect={selectGene} />
           </div>
         ) : state?.status === 'failed' || state?.status === 'unknown-track' ? (
-          <div className="study-volcano-empty" style={{ color: COLOR_WARNING_TEXT }}>
+          <div className="study-volcano-empty">
             {state.status === 'failed'
-              ? <span>
-                  Could not load the {noun}{state.error ? `: ${state.error}` : ''}. The study still opens in the explorer.{' '}
-                  <button type="button" className="study-volcano-show" onClick={retry}>Try again</button>
-                </span>
-              : `This study has no ${noun} named ${d.defaultTrack}.`}
+              ? <LoadFailed what={<>the {noun}{state.error ? `: ${state.error}` : ''}</>}
+                  detail="The study still opens in the explorer." onRetry={retry} />
+              // Absent, not failed: nothing to try again.
+              : <span style={{ color: COLOR_WARNING_TEXT }}>This study has no {noun} named {d.defaultTrack}.</span>}
           </div>
         ) : (
+          // The frame keeps its height, so the plot replaces this in place; a
+          // cached bundle arrives before the spinner would show.
           <div className="study-volcano-empty">
-            <Spinner size={16} label={`Loading the ${noun}…`} />
+            <span className="motion-delayed"><Spinner size={16} label={`Loading the ${noun}…`} /></span>
           </div>
         )}
       </div>
@@ -275,8 +287,8 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
               </span>
               <span style={{ color: 'var(--text-muted)' }}>
                 {livePasses
-                  ? <><span style={{ color: livePasses === 'up' ? UP_COLOR : DOWN_COLOR }}>{livePasses === 'up' ? '↑ Up' : '↓ Down'}</span> in {caseLabel} at {cutoff}; ringed on the plot.</>
-                  : <>Tested, but does not pass {cutoff}; ringed on the plot.</>}
+                  ? <><span style={{ color: livePasses === 'up' ? UP_COLOR : DOWN_COLOR }}>{livePasses === 'up' ? '↑ Up' : '↓ Down'}</span> in {caseLabel} at {cutoff}; marked on the plot as a diamond.</>
+                  : <>Tested, but does not pass {cutoff}; marked on the plot as a diamond.</>}
               </span>
             </>
           )}

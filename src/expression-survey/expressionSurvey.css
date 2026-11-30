@@ -174,7 +174,6 @@
   white-space: nowrap;
 }
 .expression-survey .ex-tabs button[aria-selected="true"] {
-  border-bottom-color: var(--color-selected);
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -403,29 +402,45 @@
   gap: 12px;
   margin-bottom: 10px;
 }
+/* A segmented control: one bordered strip whose pressed option is marked by
+   the sliding thumb (.motion-indicator--fill), as in .gx-seg; the options
+   themselves stay transparent. */
 .expression-survey .ex-segment {
-  display: flex;
+  display: inline-flex;
+  align-self: flex-start;
   gap: 0;
-  border: 0;
+  border: 1px solid var(--border-dark);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-panel);
   padding: 0;
   margin: 0;
   min-width: 0;
+  min-inline-size: auto;
 }
 .expression-survey .ex-segment button {
   font-size: 11px;
   padding: 5px 9px;
+  border: 0;
   border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
 }
-.expression-survey .ex-segment button:first-child {
-  border-radius: 3px 0 0 3px;
+.expression-survey .ex-segment button + button {
+  border-left: 1px solid var(--border);
 }
-.expression-survey .ex-segment button:last-child {
-  border-radius: 0 3px 3px 0;
-  border-left: 0;
+.expression-survey .ex-segment button:hover {
+  background: var(--row-hover);
+  color: var(--text-primary);
 }
-.expression-survey .ex-segment button[aria-pressed="true"] {
-  background: var(--border);
+.expression-survey .ex-segment button[aria-pressed="true"],
+.expression-survey .ex-segment button[aria-pressed="true"]:hover {
+  background: transparent;
+  color: var(--text-primary);
   font-weight: 600;
+}
+.expression-survey .ex-segment button:focus-visible {
+  outline-offset: -2px;
 }
 .expression-survey .ex-reading-note {
   display: flex;
@@ -596,6 +611,8 @@
   margin: 15px 0;
 }
 .expression-survey .ex-loading {
+  /* Holds the line's place while it waits unseen (.motion-delayed). */
+  min-height: 70px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -614,6 +631,22 @@
 .expression-survey .ex-notice button {
   margin: 8px 8px 0 0;
   font-size: 11px;
+}
+/* Try again and its companions: the shared small action (.inline-action), not a boxed survey button. */
+.expression-survey .inline-action {
+  padding: 2px 8px;
+  border-radius: var(--r-md);
+  font-size: 12px;
+  font-weight: 600;
+}
+.expression-survey .ex-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.expression-survey .ex-notice .ex-notice-actions button {
+  margin: 0;
 }
 .expression-survey .ex-error {
   font-size: 12px;

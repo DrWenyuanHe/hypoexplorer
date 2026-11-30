@@ -3,7 +3,10 @@
 .quality-badge-compact { font-size: 10px; padding: 3px 7px; }
 .dataset-quality-badges-icon { flex-wrap: nowrap; gap: 4px; align-items: center; }
 .quality-badge-icon { justify-content: center; width: 22px; height: 22px; padding: 0; border-radius: 6px; font-size: 12px; line-height: 1; }
-.quality-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.quality-badge:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 3px; }
+.quality-badge { transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); touch-action: manipulation; }
+.quality-badge:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.quality-popover-heading button:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
 .quality-popover { position: fixed; z-index: 10000; width: min(420px, calc(100vw - 24px)); max-height: min(520px, calc(100vh - 24px)); overflow-y: auto; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: var(--bg-panel); color: var(--text-primary); box-shadow: 0 8px 32px #0003; font-size: 12px; line-height: 1.5; text-align: left; }
 .quality-popover-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
 .quality-popover-heading button { border: 0; background: none; color: var(--text-muted); cursor: pointer; padding: 2px 8px; font-size: 20px; }

@@ -46,7 +46,10 @@ describe('verification reference page', () => {
     const { unmount } = render(<MethodologyView onHome={vi.fn()} />);
     expect(screen.getByRole('link', { name: /Read the verification process/ })).toHaveAttribute('href', '#/verification');
     unmount(); render(<VerificationView onHome={vi.fn()} />);
-    expect(screen.getByText(`Reviews still underway (${AUTHOR_VALIDATION_REPORT.records.filter(r => r.verification.state === 'in_progress').length})`)).toBeTruthy();
+    // The unfinished reviews keep a disclosure of their own, shown only while there are any.
+    const underway = AUTHOR_VALIDATION_REPORT.records.filter(r => r.verification.state === 'in_progress').length;
+    if (underway > 0) expect(screen.getByText(`Reviews still underway (${underway})`)).toBeTruthy();
+    else expect(screen.queryByText(/Reviews still underway/)).toBeNull();
   });
 });
 

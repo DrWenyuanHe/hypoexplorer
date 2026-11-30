@@ -29,9 +29,8 @@
 .nm-rules > summary { transition: color var(--dur-fast) var(--ease-standard); }
 .nm-rules > summary:hover { color: var(--text-primary); }
 .nm-rules > summary:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
-/* Turns on the shared step (src/styles/motion.css .motion-chevron). */
-.nm-rules-chevron { transition: rotate var(--dur-fast) var(--ease-standard); }
-.nm-rules[open] .nm-rules-chevron { rotate: 90deg; }
+/* The caret is the shared .motion-chevron--side (turns, and snaps under reduced motion). */
+.nm-rules-chevron { font-size: 11px; line-height: 1; }
 .nm-rules > p {
   margin: 6px 0 0; padding: 10px 12px; font-size: 12px; line-height: 1.6; color: var(--text-mono);
   background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px;
@@ -96,14 +95,15 @@
   font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-.nm-chip-check { display: none; flex-shrink: 0; }
+/* Its slot is always kept, so ticking a chip never shifts the chips after it. */
+.nm-chip-check { display: block; flex-shrink: 0; visibility: hidden; }
 /* Selected: a check mark, heavier ink and an orange edge, so the state reads in
    shape and weight as well as colour. */
 .nm-chip[aria-pressed="true"] {
   color: var(--text-primary); font-weight: 600; background: var(--chip-bg);
   border-color: var(--color-selected); box-shadow: inset 0 0 0 1px var(--color-selected);
 }
-.nm-chip[aria-pressed="true"] .nm-chip-check { display: block; }
+.nm-chip[aria-pressed="true"] .nm-chip-check { visibility: visible; }
 .nm-chip[aria-pressed="true"] .nm-chip-count { color: var(--text-mono); }
 
 .nm-status-note {

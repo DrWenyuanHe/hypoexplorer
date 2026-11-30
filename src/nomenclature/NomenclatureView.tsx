@@ -36,6 +36,7 @@ import { PageShell } from '../common/PageShell';
 import { useUndo } from '../common/UndoNotice';
 import { Spinner } from '../common/Spinner';
 import { ExportButton } from '../common/ExportButton';
+import { LoadFailed } from '../common/LoadFailed';
 import { SortableTh } from '../common/SortableTh';
 import { useSortedRows } from '../common/useSortedRows';
 import { useExportAction, exportFilename } from '../utils/exportAction';
@@ -239,7 +240,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<NomenclatureStatus | null>(null);
   const [authorityFilter, setAuthorityFilter] = useState<NomenclatureAuthority | null>(null);
-  const { busy: exporting, run: runExport } = useExportAction();
+  const { busy: exporting, done: exported, run: runExport } = useExportAction();
   // Bumped by "Try again": a missing table is not memoized, so asking again
   // really re-requests it.
   const [attempt, setAttempt] = useState(0);
@@ -318,12 +319,20 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
   // debounce does, in React's own idiom).
   const deferredQuery = useDeferredValue(query);
 
-  const filtered = useMemo(() => {
+  // One pass gives both the rows and the Status chips' counts. The counts are
+  // disjunctive, as the library's facets are: each says how many rows that
+  // status would show under the search and authority in force, so a chip never
+  // promises rows the other filters have already taken away.
+  const { filtered, statusCounts } = useMemo(() => {
     const q = deferredQuery.trim().toUpperCase();
-    const rows = indexed.filter((e) =>
-      (!statusFilter || e.row.status === statusFilter) &&
-      (!authorityFilter || e.row.authority === authorityFilter) &&
-      (!q || e.haystack.includes(q)));
+    const counts: Partial<Record<NomenclatureStatus, number>> = {};
+    const rows: IndexedRow[] = [];
+    for (const e of indexed) {
+      if (authorityFilter && e.row.authority !== authorityFilter) continue;
+      if (q && !e.haystack.includes(q)) continue;
+      counts[e.row.status] = (counts[e.row.status] ?? 0) + 1;
+      if (!statusFilter || e.row.status === statusFilter) rows.push(e);
+    }
     // This IS the default order: useSortedRows hands back the array by reference
     // until a header is clicked, so ordering it here is what the reader sees on
     // arrival, and clicking any column still replaces it wholesale.
@@ -331,8 +340,9 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
       a.rank - b.rank ||
       b.row.datasetCount - a.row.datasetCount ||
       a.row.symbol.localeCompare(b.row.symbol));
-    return rows.map((e) => e.row);
+    return { filtered: rows.map((e) => e.row), statusCounts: counts };
   }, [indexed, deferredQuery, statusFilter, authorityFilter]);
+  const filtering = Boolean(query.trim()) || statusFilter !== null || authorityFilter !== null;
 
   const sortValue = useCallback((row: NomenclatureRow, key: SortKey) => row[key], []);
   const { sortKey, sortDir, sorted, toggle } = useSortedRows<NomenclatureRow, SortKey>(
@@ -392,10 +402,8 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
               up, so they sit one click away instead of in front of the search. */}
           <details className="nm-rules">
             <summary>
-              <svg className="nm-rules-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m9 6 6 6-6 6" />
-              </svg>
+              {/* The one caret, turning (motion.css .motion-chevron--side). */}
+              <span className="motion-chevron motion-chevron--side nm-rules-chevron" aria-hidden="true">▾</span>
               Which authority checks each species
             </summary>
             <p>
@@ -419,8 +427,9 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                 <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4-4" />
               </svg>
             </span>
+            {/* type=search: the browser's own clear (×) and Escape-to-clear. */}
             <input
-              type="text"
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search nomenclature"
@@ -429,7 +438,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
           </div>
           <span className="nm-export">
             <ExportButton
-              onClick={exportExcel} busy={exporting} busyLabel="Preparing…" spinnerSize={11}
+              onClick={exportExcel} busy={exporting} done={exported} busyLabel="Preparing…" spinnerSize={11}
               disabled={!sorted.length}
               title={sorted.length
                 ? `Download all ${sorted.length.toLocaleString()} matching rows as .xlsx`
@@ -445,7 +454,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
             {NOMENCLATURE_AUTHORITIES.map((a) => (
               <FacetChip key={a} on={authorityFilter === a}
                 onToggle={() => setAuthorityFilter((f) => (f === a ? null : a))}>
-                {a}
+                <span className="bold-stable" data-text={a}>{a}</span>
               </FacetChip>
             ))}
           </Facet>
@@ -453,13 +462,13 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
             {NOMENCLATURE_STATUS.map((s) => (
               <FacetChip key={s} on={statusFilter === s} title={STATUS_COPY[s].blurb}
                 onToggle={() => setStatusFilter((f) => (f === s ? null : s))}>
-                {STATUS_COPY[s].label}
+                <span className="bold-stable" data-text={STATUS_COPY[s].label}>{STATUS_COPY[s].label}</span>
                 {/* The separator is for the accessible name ("Outdated · 6,806");
                     on screen the gap and the mono figure do that job. */}
                 {table && (
                   <>
                     <span className="nm-sr"> · </span>
-                    <span className="nm-chip-count">{table.tally[s].toLocaleString()}</span>
+                    <span className="nm-chip-count">{(statusCounts[s] ?? 0).toLocaleString()}</span>
                   </>
                 )}
               </FacetChip>
@@ -478,25 +487,31 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
       {/* Results */}
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {loading ? (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 60, color: 'var(--text-muted)', fontSize: 13, fontFamily: FONT_SANS }}>
+          // Held back a beat, so a cached table never flashes the line.
+          <div className="motion-delayed" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 60, color: 'var(--text-muted)', fontSize: 13, fontFamily: FONT_SANS }}>
             <Spinner size={14} /> Loading the nomenclature table…
           </div>
         ) : !table ? (
           // The loader cannot tell a failed request from a deployment without
           // the table, and a failed request is the case a reader can fix, so
           // the retry is always offered.
-          <div role="status" style={{ padding: 60, textAlign: 'center', color: 'var(--text-muted)', fontSize: 13, fontFamily: FONT_SANS }}>
-            Could not load the nomenclature table.{' '}
-            <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 24px', fontFamily: FONT_SANS }}>
+            <LoadFailed what="the nomenclature table" onRetry={() => setAttempt((n) => n + 1)} variant="block" />
           </div>
         ) : (
           <>
-            <div style={{ padding: `8px ${GUTTER}`, fontSize: 12, color: 'var(--text-muted)', fontFamily: FONT_SANS }}>
-              {sorted.length.toLocaleString()} of {table.rows.length.toLocaleString()} symbols
-              {sorted.length > PAGE_ROWS && (
-                <> · showing the first {PAGE_ROWS}. Narrow the search or download all matching rows as Excel.</>
-              )}
-              {undo.notice && <> {undo.notice}</>}
+            <div className="motion-fade" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 10px', padding: `8px ${GUTTER}`, fontSize: 12, color: 'var(--text-muted)', fontFamily: FONT_SANS }}>
+              <span>
+                {sorted.length.toLocaleString()} of {table.rows.length.toLocaleString()} symbols
+                {sorted.length > PAGE_ROWS && (
+                  <> · showing the first {PAGE_ROWS}. Narrow the search or download all matching rows as Excel.</>
+                )}
+              </span>
+              {/* Clearing is one press away whenever something is narrowing the
+                  table, not only when nothing is left; its Undo takes its place. */}
+              {filtering
+                ? <button type="button" className="inline-action" onClick={clearFilters}>Clear filters</button>
+                : undo.notice}
             </div>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
@@ -549,11 +564,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                     <td colSpan={8} style={{ ...TD, textAlign: 'center', padding: 40, color: 'var(--text-muted)' }}>
                       {query.trim()
                         ? <>No symbol, alias, previous symbol or gene name matches &quot;{query.trim()}&quot; with these filters.</>
-                        : <>No symbols match these filters.</>}{' '}
-                      <button type="button" onClick={clearFilters}
-                        style={{ font: 'inherit', color: 'var(--accent)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline' }}>
-                        Clear filters
-                      </button>
+                        : <>No symbols match these filters.</>}
                     </td>
                   </tr>
                 )}

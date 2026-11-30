@@ -100,6 +100,11 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
   }, [results]);
   const showList = open && options.length > 0;
   const optionId = (i: number) => `${listId}-${i}`;
+  // The option the arrow keys reach stays in view in a list that scrolls.
+  useEffect(() => {
+    if (active < 0) return;
+    document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [active, listId]);
   // With text typed and nothing to suggest, the surface still answers: it says
   // the names are on their way, or that Enter searches the studies anyway. One
   // row OUTSIDE the listbox, so the listbox holds only options and the field's
@@ -271,7 +276,8 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
             </>
           )}
         </div>
-        {statusText && <div className="hub-search-status" role="status">{statusText}</div>}
+        {/* "Loading suggestions…" waits a beat: a warm vocabulary answers first. */}
+        {statusText && <div className={vocab ? 'hub-search-status' : 'hub-search-status motion-delayed'} role="status">{statusText}</div>}
       </div>
     </form>
   );

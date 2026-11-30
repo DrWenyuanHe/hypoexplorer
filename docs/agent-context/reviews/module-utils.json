@@ -1,10 +1,10 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "f0bfd3cf92a103fcd0144554386cdb567c758b6f321bdae2d14a0bf9ae10c3c6",
+  "fingerprint": "2611bbfd57dfa1bbbadb6f3facfafa770a3c1aa2ed8fa55e251be67c65dba9d5",
   "outcome": "updated",
-  "explanation": "exportProvenance.ts: the Circadian scope note says hosted builds open the Gene Explorer while the tab is withdrawn. Export columns and values are unchanged.",
+  "explanation": "useExportAction returns done for the settle after a file landed, which ExportButton turns into a Downloaded label without changing width; filenames and delivery are unchanged.",
   "references": [
-    "src/utils/exportProvenance.ts"
+    "src/utils/exportAction.ts"
   ]
 }

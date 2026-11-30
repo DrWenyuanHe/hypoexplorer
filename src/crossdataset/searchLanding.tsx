@@ -93,6 +93,14 @@ export function DatasetScopePanel({ datasets, selected, onChange, allowEmpty = f
     onChange([]);
     undo.offer(`Cleared ${nSelected} ${nSelected === 1 ? 'study' : 'studies'}`, () => onChange(prev));
   };
+  // "Select all" throws away the reader's ticks just the same, so it is undoable too.
+  const selectAll = () => {
+    if (selected === null) return;
+    const prev = [...selected];
+    clearedAt.current = null;
+    onChange(null);
+    undo.offer('Selected every study', () => onChange(prev));
+  };
   // While the list is open its own "Select all" does what the bar's would.
   const barSelectAll = selected !== null && !(open && allowEmpty && datasets.length > 0);
 
@@ -108,22 +116,23 @@ export function DatasetScopePanel({ datasets, selected, onChange, allowEmpty = f
           <span className="n">{nSelected} of {datasets.length}</span>
         </button>
         {barSelectAll && (
-          <button type="button" className="qsearch-clear" onClick={() => onChange(null)}>
+          <button type="button" className="qsearch-clear" onClick={selectAll}>
             Select all
           </button>
         )}
+        {/* In the bar, so the offer stays in view with the list open or closed. */}
+        {undo.notice}
       </div>
       {open && (
         <div className="qsearch-datasets-body motion-reveal">
           {allowEmpty && datasets.length > 0 && (
             <div className="qsearch-dataset-actions">
-              <button type="button" className="qsearch-clear" onClick={() => onChange(null)}
+              <button type="button" className="qsearch-clear" onClick={selectAll}
                 disabled={selected === null} title={selected === null ? 'Every study is already selected.' : undefined}
                 style={selected === null ? DISABLED : undefined}>Select all</button>
               <button type="button" className="qsearch-clear" onClick={clearSelection}
                 disabled={nSelected === 0} title={nSelected === 0 ? 'No study is selected.' : undefined}
                 style={nSelected === 0 ? DISABLED : undefined}>Clear selection</button>
-              {undo.notice}
             </div>
           )}
           {datasets.length === 0 && <p className="qsearch-empty">No datasets match these filters.</p>}

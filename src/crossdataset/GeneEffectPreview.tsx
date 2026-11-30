@@ -5,6 +5,7 @@ import { resolveGeneCI } from '../compare/resolveGene';
 import { getGroupedValues } from '../utils/sampleValues';
 import { fmtSigned } from '../utils/format';
 import { BarSEMChart } from '../gene-explorer/BarSEMChart';
+import { LoadFailed } from '../common/LoadFailed';
 import type { Dataset, ResolvedContrast, TrackRow } from '../types';
 
 interface PreviewProps {
@@ -20,6 +21,9 @@ interface PreviewProps {
 // meta effect fetched it anyway).
 const PREVIEW_POLICY: TrackColumnPolicy = { pathways: 'omit', trackList: 'trust' };
 
+/** The drawn chart (its ~246 px frame) and its caption line, reserved while it loads. */
+const EXPRESSION_PREVIEW_HEIGHT = 270;
+
 // Mounted only while requested. Loading uses the same track, contrast, symbol
 // resolution and sample-value readers as the full explorer, with no QC/pathways.
 function ExpressionPreview({ gene, dataset, track, contrast }: PreviewProps) {
@@ -30,10 +34,18 @@ function ExpressionPreview({ gene, dataset, track, contrast }: PreviewProps) {
   const record = resolveGeneCI(popData, track.storedAs ?? gene);
   const hasValues = popData && record && getGroupedValues(popData, record.gene, contrast).some((group) => group.n > 0);
 
-  if (column.status === 'failed' || column.status === 'unknown-track') return <div role="status">Expression could not be loaded. <button type="button" onClick={column.retry}>Try again</button></div>;
-  if (column.status === 'loading') return <div role="status" className="report-preview-empty">Loading expression…</div>;
+  // A track the study does not list will not appear on a second try; a failed load may.
+  if (column.status === 'unknown-track') return <div className="report-preview-empty">Sample expression is not available for this population.</div>;
+  if (column.status === 'failed') return <div className="report-preview-empty"><LoadFailed what="the expression" onRetry={column.retry} /></div>;
+  if (column.status === 'loading') return <div role="status" className="report-preview-empty motion-delayed">Loading expression…</div>;
   if (!popData || !record || !hasValues) return <div className="report-preview-empty">Sample expression is not available for this gene and comparison.</div>;
-  return <BarSEMChart gene={record.gene} popData={popData} contrast={contrast} />;
+  return (
+    <div className="motion-fade">
+      <BarSEMChart gene={record.gene} popData={popData} contrast={contrast} />
+      {/* Under the chart it describes, not under a loading or error line. */}
+      <div className="report-preview-caption">Bars show group means with SEM; dots show individual samples.</div>
+    </div>
+  );
 }
 
 export function GeneEffectPreview({ children, ...props }: PreviewProps & { children: ReactNode }) {
@@ -43,7 +55,7 @@ export function GeneEffectPreview({ children, ...props }: PreviewProps & { child
     previewLabel={`${symbol} expression preview`} closeLabel="Close expression preview"
     heading={props.dataset.name} subheading={props.track.label}
     content={<ExpressionPreview {...props} />}
-    caption="Bars show group means with SEM; dots show individual samples.">
+    contentMinHeight={EXPRESSION_PREVIEW_HEIGHT}>
     {children}
   </EffectPreview>;
 }

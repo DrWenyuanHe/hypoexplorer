@@ -22,6 +22,7 @@
 import { useState, useRef, useMemo, useCallback, useEffect, useId } from 'react';
 import type { ChangeEvent, KeyboardEvent } from 'react';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
+import './volcanoToolbar.css';
 import { isImeComposing } from '../utils/imeComposing';
 import { useAliasIndex } from '../data/useAliasIndex';
 import {
@@ -31,6 +32,8 @@ import {
 
 interface GeneSearchBoxProps {
   onAdd: (gene: string) => void;
+  /** A gene already selected was picked again: the host shows where it is. */
+  onReselect?: (gene: string) => void;
   selectedGenes: readonly string[];
   geneNames: readonly string[];
   /** The active dataset's symbol namespace. Omit only for a cross-species union. */
@@ -116,7 +119,7 @@ function outdatedTo(facts: SymbolFacts | null): string[] {
 }
 
 export function GeneSearchBox({
-  onAdd, selectedGenes, geneNames, nomenclatureAuthority, autoFocus, placeholder, showAliases = false,
+  onAdd, onReselect, selectedGenes, geneNames, nomenclatureAuthority, autoFocus, placeholder, showAliases = false,
 }: GeneSearchBoxProps) {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -204,6 +207,7 @@ export function GeneSearchBox({
 
   const handleSelect = (gene: string) => {
     if (gene && !selectedSet.has(gene)) onAdd(gene);
+    else if (gene) onReselect?.(gene);
     setQuery('');
     setSuggestions([]);
     setOpen(false);
@@ -317,7 +321,9 @@ export function GeneSearchBox({
                   style={{
                     display: 'block', width: '100%', textAlign: 'left',
                     padding: '5px 10px', cursor: 'pointer', fontSize: 12,
-                    fontFamily: FONT_MONO, background: i === active ? 'var(--row-hover)' : 'none',
+                    // No inline background: it would beat .hover-row's hover;
+                    // the arrow-key highlight is aria-selected (volcanoToolbar.css).
+                    fontFamily: FONT_MONO,
                     color: selectedSet.has(s.gene) ? 'var(--color-neutral)' : 'var(--text-primary)',
                     border: 'none',
                   }}

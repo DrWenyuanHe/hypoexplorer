@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { getDataset } from '../data/datasets';
@@ -219,7 +220,7 @@ beforeEach(() => {
   summaries.loadBaselineTeaser.mockReset().mockResolvedValue(BASELINE);
   // null keeps the reserved condition-pathways slot.
   summaries.loadConditionPathways.mockReset().mockResolvedValue(null);
-  // null: the reference atlas cards say they could not be loaded.
+  // null: the reference atlas cards say they could not load them.
   summaries.loadReferenceAtlases.mockReset().mockResolvedValue(null);
 });
 
@@ -466,7 +467,7 @@ describe('GeneReport — differential expression table', () => {
     renderReport();
     const card = await findDeCard();
     expect(trackLabels(areaTable(card, 'Primate atlas'))).toEqual(['e9 population', 'e2 population']);
-    fireEvent.click(within(card).getByRole('button', { name: 'FDR (q < 0.05)' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'FDR < 0.05' }));
     expect(trackLabels(areaTable(card, 'Primate atlas'))).toEqual(['e9 population']);
     expect(captionOf(areaTable(card, 'Primate atlas'))).toEqual({ name: 'Primate atlas', count: '1 significant', dirs: '0 up · 1 down' });
     expect(card.querySelector('.portal-verdict')?.textContent).not.toMatch(/p < 0\.05/);
@@ -552,8 +553,10 @@ describe('GeneReport — differential expression table', () => {
     renderReport();
     const card = await findDeCard();
     expect(within(card).getByText(
-      `1 selected study could not be loaded (${broken.dataset.name}), so POMC may be measured there.`,
+      `Could not load 1 selected study (${broken.dataset.name}). POMC may be measured there.`,
     )).toBeTruthy();
+    // Trying again re-runs the report's query.
+    expect(within(card).getByRole('button', { name: 'Try again' })).toBeTruthy();
     expect(card.querySelector('table')).not.toBeNull();
   });
 
@@ -563,7 +566,7 @@ describe('GeneReport — differential expression table', () => {
     renderReport();
     const card = await findDeCard();
     expect(within(card).queryByText(/not measured/)).toBeNull();
-    expect(within(card).getByText(/^1 selected study could not be loaded/)).toBeTruthy();
+    expect(within(card).getByText(/^Could not load 1 selected study/)).toBeTruthy();
   });
 
   it('narrows the table to the active categories', async () => {
@@ -597,6 +600,38 @@ describe('GeneReport — differential expression table', () => {
     expect(within(section).getByRole('heading', { level: 2 })).toHaveTextContent('Differential expression across studies');
     expect(precedes(section.querySelector('details.report-filters') as Element, loading)).toBe(true);
     expect(section.querySelector('table, .portal-verdict')).toBeNull();
+  });
+
+  // A study-filter tick must not wipe the table to a spinner: the previous
+  // result stays, narrowed to the new selection at once and marked as updating.
+  it('keeps the results on screen, narrowed, while a new selection loads', async () => {
+    function Harness() {
+      const [selection, setSelection] = useState(DEFAULT_STUDY_SELECTION);
+      return <GeneReport gene="POMC" selection={selection} onSelectionChange={setSelection} onHome={() => {}} onSearchGene={() => {}} />;
+    }
+    render(<Harness />);
+    const card = await findDeCard();
+    expect(deTables(card).length).toBeGreaterThan(1);
+    vi.mocked(queryGeneAcrossDatasets).mockImplementationOnce(() => new Promise(() => {}));
+    const filters = card.querySelector('details.report-filters') as HTMLElement;
+    fireEvent.click(within(filters).getByRole('button', { name: /^Primate atlas / }));
+    expect(screen.queryByText(/^Loading POMC across /)).toBeNull();
+    expect(deTables(card).map((t) => t.dataset.area)).toEqual(['Primate atlas']);
+    expect(card.querySelector('.report-results')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('resets to every study at once and offers the selection back', async () => {
+    function Harness() {
+      const [selection, setSelection] = useState({ ...DEFAULT_STUDY_SELECTION, categories: ['Primate atlas'] as typeof DEFAULT_STUDY_SELECTION.categories });
+      return <GeneReport gene="POMC" selection={selection} onSelectionChange={setSelection} onHome={() => {}} onSearchGene={() => {}} />;
+    }
+    render(<Harness />);
+    const card = await findDeCard();
+    const filters = card.querySelector('details.report-filters') as HTMLElement;
+    fireEvent.click(within(filters).getByRole('button', { name: /^All datasets / }));
+    expect(within(filters).getByRole('button', { name: /^Primate atlas / })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(await within(card).findByRole('button', { name: /Undo/ }));
+    await waitFor(() => expect(within(filters).getByRole('button', { name: /^Primate atlas / })).toHaveAttribute('aria-pressed', 'true'));
   });
 
   it('reports a failed query inside the section', async () => {
@@ -787,7 +822,7 @@ describe('GeneReport — expression and context cards', () => {
     // The atlases resolve to nothing here, so the human column says so once
     // instead of drawing an empty block per atlas.
     const human = cards.querySelector('[data-section="reference-atlases"]') as HTMLElement;
-    expect(await within(human).findByText('The reference atlases could not be loaded.')).toBeTruthy();
+    expect(await within(human).findByText('Could not load the reference atlases.')).toBeTruthy();
     expect(human.querySelector('[data-section="single-cell-human"]')).toBeNull();
     expect(summaries.loadReferenceAtlases).toHaveBeenCalledWith('POMC');
     // Expression cards, then the DE section with its study filters inside it.
@@ -798,7 +833,7 @@ describe('GeneReport — expression and context cards', () => {
     expect(precedes(filters, deTables(table)[0])).toBe(true);
 
     // A source tile opens that source's survey inside the card; the survey page is one link away.
-    fireEvent.click(within(cards).getByRole('button', { name: 'Every source group →' }));
+    fireEvent.click(within(cards).getByRole('button', { name: 'Every source group' }));
     expect(cards.querySelector('[data-drill="neuroseq"]')).toBeTruthy();
     fireEvent.click(within(cards).getByRole('button', { name: 'Compare with other genes →' }));
     expect(onOpenExpression).toHaveBeenCalledTimes(1);

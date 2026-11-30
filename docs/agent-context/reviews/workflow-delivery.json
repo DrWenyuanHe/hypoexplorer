@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "e1bc5f81448478da4ff9b5d9e6a25a7d124391c452d0e4a89a3680cd5b4d5e2b",
-  "outcome": "updated",
-  "explanation": "delivery.md records that VITE_VISIUM_MAPS is on in .env.production since 2026-11-29, after the visium/<tag>/ release was uploaded (upload:bundles --visium-only), the edge path and burst rules applied, the bucket CORS policy set for the two app origins and verify:edge --visium passed; the next deploy ships it.",
+  "fingerprint": "23bec93ec8f70d15624f07c431e935be452aa03702d8e21b8fd5ff9b38b81f45",
+  "outcome": "no-impact",
+  "explanation": "No delivery change: the build, deploy and verify scripts are untouched; the affected sources are UI files and the documentation of the second UX and motion pass.",
   "references": [
-    "docs/agent-context/delivery.md",
-    ".env.production"
+    "docs/agent-context/delivery.md"
   ]
 }

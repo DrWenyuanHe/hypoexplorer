@@ -75,15 +75,15 @@ describe('ResultBars', () => {
   it('prints the count and its direction split', () => {
     renderBars(discoveries());
     expect(screen.getByText('491')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /491 of 15,242 genes at FDR 0.05/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /491 of 15,242 genes pass FDR < 0.05/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /339 up, 152 down/ })).toBeTruthy();
   });
 
   it('says none in words when the study found nothing', () => {
     // The state 38% of the corpus is in. A stub bar would read as "a few".
     renderBars(discoveries({ genes: 0, genesUp: 0, genesDown: 0, tracksWithGenes: 0 }));
-    expect(screen.getByText(/none at FDR/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /No genes reach FDR 0.05 of 15,242 tested/ })).toBeTruthy();
+    expect(screen.getByText(/none, FDR </)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /No genes pass FDR < 0.05 of 15,242 tested/ })).toBeTruthy();
   });
 
   it('renders nothing at all when the index carries no counts', () => {
@@ -95,7 +95,7 @@ describe('ResultBars', () => {
 
   it('distinguishes a pathway count that was never computed from one of zero', () => {
     const { rerender } = renderBars(discoveries({ paths: 0, pathsUp: 0, pathsDown: 0, pathsByDb: {} }));
-    expect(screen.getAllByText(/none at FDR/).length).toBe(1);
+    expect(screen.getAllByText(/none, FDR </).length).toBe(1);
 
     rerender(<ResultBars dataset={DATASET} scaleMax={10154} trackNoun="track"
       discoveries={discoveries({ paths: null, pathsUp: null, pathsDown: null, pathsTested: null, pathsByDb: null })} />);
@@ -106,10 +106,10 @@ describe('ResultBars', () => {
 
   it('opens a detail panel on hover and closes it on Escape', async () => {
     renderBars(discoveries());
-    const bar = screen.getByRole('button', { name: /genes at FDR/ });
+    const bar = screen.getByRole('button', { name: /genes pass FDR/ });
     fireEvent.mouseEnter(bar);
     const panel = await screen.findByRole('tooltip', { name: 'Differential expression detail' });
-    expect(within(panel).getByText(/of 15,242 genes at FDR 0.05/)).toBeTruthy();
+    expect(within(panel).getByText(/of 15,242 genes pass FDR < 0.05/)).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
   });
@@ -118,11 +118,11 @@ describe('ResultBars', () => {
     // GO:BP and Reactome disagree about direction often enough that a single
     // pooled up/down would hide the interesting half of the result.
     renderBars(discoveries());
-    fireEvent.mouseEnter(screen.getByRole('button', { name: /terms at FDR|pathways at FDR/ }));
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /terms pass FDR|pathways pass FDR/ }));
     const panel = screen.getByRole('tooltip', { name: 'Pathway enrichment detail' });
     expect(within(panel).getByText('GO:BP')).toBeTruthy();
     expect(within(panel).getByText('Reactome')).toBeTruthy();
-    expect(within(panel).getByText(/of 4,866 terms at FDR 0.05/)).toBeTruthy();
+    expect(within(panel).getByText(/of 4,866 terms pass FDR < 0.05/)).toBeTruthy();
   });
 
   it('keeps one panel on screen when a second card opens its own', async () => {
@@ -132,7 +132,7 @@ describe('ResultBars', () => {
       <ResultBars dataset={DATASET} discoveries={discoveries()} scaleMax={10154} trackNoun="track" />
       <ResultBars dataset={DATASET} discoveries={discoveries()} scaleMax={10154} trackNoun="track" />
     </>);
-    const bars = screen.getAllByRole('button', { name: /genes at FDR/ });
+    const bars = screen.getAllByRole('button', { name: /genes pass FDR/ });
     fireEvent.mouseEnter(bars[0]);
     expect(screen.getAllByRole('tooltip').length).toBe(1);
     fireEvent.mouseEnter(bars[1]);
@@ -144,10 +144,10 @@ describe('ResultBars', () => {
     // show the numbers, which came from the manifest and are still true.
     _setBundleTransport(async () => ({ status: 'load-failed' }));
     renderBars(discoveries());
-    fireEvent.mouseEnter(screen.getByRole('button', { name: /genes at FDR/ }));
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /genes pass FDR/ }));
     const panel = await screen.findByRole('tooltip', { name: 'Differential expression detail' });
-    await waitFor(() => expect(within(panel).getByText('Preview plot unavailable')).toBeTruthy());
-    expect(within(panel).getByText(/of 15,242 genes at FDR 0.05/)).toBeTruthy();
+    await waitFor(() => expect(within(panel).getByText('No preview plot for this study')).toBeTruthy());
+    expect(within(panel).getByText(/of 15,242 genes pass FDR < 0.05/)).toBeTruthy();
   });
 });
 
@@ -160,7 +160,7 @@ describe('ResultScaleLegend', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('10 \u00b7 100 \u00b7 1,000 \u00b7 10,000');
     expect(text).toContain('full width at 10,154');
-    expect(text).toContain('FDR 0.05');
+    expect(text).toContain('FDR < 0.05');
   });
 
   it('drops decades past the corpus maximum', () => {

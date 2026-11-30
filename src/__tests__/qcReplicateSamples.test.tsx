@@ -108,14 +108,14 @@ describe('QCTab — the view survives a trip to a track and back', () => {
     const first = renderTab();
     fireEvent.click(screen.getByRole('button', { name: '5/6 kept' }));
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search the DE summary' }), { target: { value: 'e9' } });
-    fireEvent.click(screen.getByRole('button', { name: /^Show FDR 0.25/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Show FDR < 0.25 columns/ }));
     // A QC row click opens the track in the Gene Explorer, which unmounts this tab.
     first.unmount();
 
     renderTab();
     expect(screen.getByRole('button', { name: '5/6 kept' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('searchbox', { name: 'Search the DE summary' })).toHaveValue('e9');
-    expect(screen.getByRole('button', { name: /^Hide FDR 0.25/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /^Hide FDR < 0.25 columns/ })).toHaveAttribute('aria-expanded', 'true');
   });
 });
 

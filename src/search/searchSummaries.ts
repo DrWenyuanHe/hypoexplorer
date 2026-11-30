@@ -502,6 +502,9 @@ export function loadReferenceAtlases(symbol: string): Promise<ReferenceAtlases |
     if (!sources.length) return null;
     const keys = Object.keys(REFERENCE_ATLAS_SOURCES) as ReferenceAtlasKey[];
     const atlases = await Promise.all(keys.map((key) => referenceAtlas(sources, REFERENCE_ATLAS_SOURCES[key], symbol)));
+    // A partial answer is shown but not kept, so Try again (or the next
+    // visit) reads the atlas that failed instead of repeating the gap.
+    if (atlases.some((atlas) => atlas.status === 'unavailable')) referenceCache.delete(symbol.toUpperCase());
     return Object.fromEntries(keys.map((key, index) => [key, atlases[index]])) as ReferenceAtlases;
   });
 }

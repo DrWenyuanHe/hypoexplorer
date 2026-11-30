@@ -1,4 +1,4 @@
-import { useState, useEffect, useId, useMemo, useCallback } from 'react';
+import { useState, useEffect, useId, useMemo, useCallback, useRef } from 'react';
 import type { Dispatch, MouseEvent, ReactNode, SetStateAction } from 'react';
 import { queryGeneAcrossDatasets } from '../data/crossDataset';
 import { datasetCategory, DATASET_CATEGORIES } from '../data/datasets';
@@ -9,11 +9,12 @@ import { isImeComposing } from '../utils/imeComposing';
 import { FONT_MONO } from '../styles/constants';
 import { directionTextColor } from '../statistics/direction';
 import { noneLeads, leadingTracks } from '../statistics/listingWords';
-import { useReportQuery, ReportLoading } from './forestReport';
+import { useReportQuery, ReportLoading, ReportResults } from './forestReport';
 import { categoryColor } from '../library/LibraryToolbar';
 import { useStudySelection, type StudyQuery } from './studySelection';
-import { DEFAULT_STUDY_SELECTION, type StudySelection } from './studySelectionLink';
-import { StudySelectionPanel } from './StudySelectionPanel';
+import type { StudySelection } from './studySelectionLink';
+import { StudySelectionPanel, useStudyReset } from './StudySelectionPanel';
+import { LoadFailed } from '../common/LoadFailed';
 import { PageShell } from '../common/PageShell';
 import { EmptyState } from '../common/EmptyState';
 import { DEFAULT_FDR_CUTOFF, NOMINAL_P_CUTOFF } from '../statistics/policy';
@@ -161,10 +162,12 @@ export function renamedStudies(groups: readonly DatasetGroup[]): Array<{ symbol:
     .sort((a, b) => b.studies - a.studies || a.symbol.localeCompare(b.symbol));
 }
 
-function GeneStudyTable({ gene, groups, onOpenDataset }: {
+function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   gene: string;
   groups: DatasetGroup[];
   onOpenDataset?: OpenDataset;
+  /** Runs the report's query again, for the studies whose data did not load. */
+  onRetry?: () => void;
 }) {
   const mode = useListingMode();
   const nominalMode = mode === 'nominal';
@@ -180,9 +183,11 @@ function GeneStudyTable({ gene, groups, onOpenDataset }: {
   // named rather than counted as not measuring it.
   const failed = groups.filter((g) => g.error);
   const failedNote = failed.length > 0 && (
-    <p className="portal-note" role="status">
-      {failed.length} selected {failed.length === 1 ? 'study' : 'studies'} could not be loaded
-      ({failed.map((g) => g.dataset.name).join(', ')}), so {gene} may be measured there.
+    <p className="portal-note">
+      <LoadFailed
+        what={<>{failed.length} selected {failed.length === 1 ? 'study' : 'studies'} ({failed.map((g) => g.dataset.name).join(', ')})</>}
+        detail={<>{gene} may be measured there.</>}
+        onRetry={onRetry} />
     </p>
   );
   const significantCount = tracks.fdr;
@@ -282,8 +287,8 @@ function GeneStudyTable({ gene, groups, onOpenDataset }: {
               <caption>
                 <button type="button" className="report-de-caption" aria-expanded={open} aria-controls={bodyId}
                   onClick={() => toggleArea(area)}>
-                  <svg className="report-de-chevron" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                  <svg className="report-de-chevron motion-chevron motion-chevron--side" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                   <span className="report-de-dot" aria-hidden="true" style={{ background: categoryColor(area.category) }} />
                   <span className="report-de-area-name">{area.category}</span>
                   <span className="report-de-area-count">
@@ -414,8 +419,8 @@ function GeneStudyTable({ gene, groups, onOpenDataset }: {
         </div>
       )}
       <p className="portal-note">
-        Bars share one ±{bound} log2FC axis. The fold change is 2 to the power |log2FC|. Hover or focus a
-        change to preview the samples behind it. Each estimate belongs to its own dataset and comparison;
+        Bars share one ±{bound} log2FC axis. The fold change is 2 to the power |log2FC|. Select a change
+        to preview the samples behind it. Each estimate belongs to its own dataset and comparison;
         the table does not pool them.
       </p>
     </>
@@ -464,11 +469,12 @@ export function GeneReport({
   const selection = useStudySelection({ kind: 'gene', term: gene, value, onChange: onSelectionChange });
   const { activeCategories, selectedDatasets, awaitingCounts, visibleGroups: selectGroups } = selection;
   // The empty state's way back, offered only when it would change something.
-  const narrowed = value.categories != null || value.datasetIds != null
-    || JSON.stringify(value.filters) !== JSON.stringify(DEFAULT_STUDY_SELECTION.filters);
-  const { result, loading, progress, bytes, error, retry } = useReportQuery(
+  const narrowed = !selection.isDefault;
+  const studyReset = useStudyReset(selection);
+  const { result, loading, progress, bytes, error, stale, retry } = useReportQuery(
     selection.query, queryGene, 'Could not load cross-dataset data.',
   );
+  const searchInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => { setQuery(gene); }, [gene]);
 
@@ -493,7 +499,7 @@ export function GeneReport({
       headerRight={headerRight}
       fill
       breadcrumbs={[
-        { label: 'Gene Explorer' },
+        { label: 'Gene page' },
         { label: gene, current: true },
       ]}
       mainStyle={{ overflowY: 'auto' }}
@@ -507,9 +513,25 @@ export function GeneReport({
           </div>
           <div style={{ position: 'relative', flex: 1, minWidth: 240, maxWidth: 380 }}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-            <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !isImeComposing(e)) submit(); }}
-              aria-label="Search another gene" placeholder="Search another gene…"
-              style={{ width: '100%', height: 38, padding: '0 12px 0 34px', fontSize: 13, fontFamily: 'inherit', border: '1px solid var(--border-dark)', borderRadius: 'var(--r-lg)', background: 'var(--bg-panel)', color: 'var(--text-primary)' }} />
+            {/* The field shows the gene the page is on; focusing it selects that text,
+                so typing replaces it instead of the reader deleting it first. */}
+            <input ref={searchInput} type="text" value={query} onChange={(e) => setQuery(e.target.value)}
+              onFocus={(e) => e.currentTarget.select()}
+              onKeyDown={(e) => {
+                if (isImeComposing(e)) return;
+                if (e.key === 'Enter') submit();
+                else if (e.key === 'Escape' && query) { e.preventDefault(); setQuery(''); }
+              }}
+              aria-label="Search another gene" placeholder="Search another gene…" autoComplete="off" spellCheck={false}
+              style={{ width: '100%', height: 38, padding: query ? '0 38px 0 34px' : '0 12px 0 34px', fontSize: 13, fontFamily: 'inherit', border: '1px solid var(--border-dark)', borderRadius: 'var(--r-lg)', background: 'var(--bg-panel)', color: 'var(--text-primary)' }} />
+            {query && (
+              <button type="button" className="report-search-clear" aria-label="Clear search"
+                onClick={() => { setQuery(''); searchInput.current?.focus(); }}>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
 
@@ -522,9 +544,15 @@ export function GeneReport({
             pathways card below follows the same selection. */}
         <section className="portal-card report-de-card" data-section="differential-expression" aria-labelledby="report-de-title">
           <h2 id="report-de-title" className="portal-card-title">Differential expression across studies</h2>
-          <StudySelectionPanel selection={selection} />
+          <StudySelectionPanel selection={selection} reset={studyReset} />
 
-          {loading || awaitingCounts ? (
+          {/* A newer query over results already on screen keeps them, dimmed,
+              rather than wiping the table to a spinner on every filter tick. */}
+          {stale && result && !awaitingCounts && visibleGroups.length > 0 ? (
+            <ReportResults stale result={result}>
+              <GeneStudyTable gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} onRetry={retry} />
+            </ReportResults>
+          ) : loading || awaitingCounts ? (
             <ReportLoading
               label={awaitingCounts ? 'Loading sample counts…' : `Loading ${gene} across ${progress.total || 'selected'} tracks…`}
               progress={progress}
@@ -533,17 +561,18 @@ export function GeneReport({
               hint="The first search may take longer while datasets load."
             />
           ) : error ? (
-            <EmptyState title="Could not load cross-dataset data." hint="Check your connection, then try again."
-              action={<button type="button" className="btn btn--primary" onClick={retry}>Try again</button>} />
+            <LoadFailed variant="block" what="cross-dataset data" onRetry={retry} />
           ) : result ? (
             visibleGroups.length === 0 ? (
               <EmptyState
                 title={selectedDatasets.length === 0 ? 'No datasets selected.' : 'No results for this selection.'}
                 hint="Change the study selection above, or choose All datasets."
-                action={narrowed ? <button type="button" className="btn" onClick={selection.reset}>Reset study selection</button> : undefined}
+                action={narrowed ? <button type="button" className="btn" onClick={studyReset.run}>Reset study selection</button> : undefined}
               />
             ) : (
-              <GeneStudyTable gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} />
+              <ReportResults stale={false} result={result}>
+                <GeneStudyTable gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} onRetry={retry} />
+              </ReportResults>
             )
           ) : null}
         </section>

@@ -19,6 +19,11 @@ interface ExportAction {
   /** True while an export is in flight, and for `settleMs` after it lands. */
   busy: boolean;
   /**
+   * True for the `settleMs` after an export finished without throwing: the
+   * button says "Downloaded" then, instead of still saying "Preparing…".
+   */
+  done: boolean;
+  /**
    * Start one export. Fire-and-forget: `busy` clears once the returned promise
    * settles (writeWorkbook never rejects) plus the settle delay. A click while
    * an export is already running is ignored, so the state cannot be started
@@ -36,6 +41,7 @@ interface ExportAction {
  */
 export function useExportAction(settleMs = 1000): ExportAction {
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   // Mirrors `busy` for the re-entrancy check, which has to read the CURRENT
   // value from inside a stable callback rather than a closed-over render.
   const busyRef = useRef(false);
@@ -57,12 +63,15 @@ export function useExportAction(settleMs = 1000): ExportAction {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
-    const settle = () => {
+    setDone(false);
+    const settle = (ok: boolean) => {
       if (!mounted.current) return;
+      if (ok) setDone(true);
       timer.current = setTimeout(() => {
         timer.current = null;
         busyRef.current = false;
         setBusy(false);
+        setDone(false);
       }, settleMs);
     };
     // `start()` runs synchronously (the export body is built from render state
@@ -70,14 +79,14 @@ export function useExportAction(settleMs = 1000): ExportAction {
     // outcomes settle — a stuck busy button is worse than a silent failure, and
     // reporting failures is lazyExport's job.
     try {
-      Promise.resolve(start()).then(settle, settle);
+      Promise.resolve(start()).then(() => settle(true), () => settle(false));
     } catch (err) {
-      settle();
+      settle(false);
       throw err;
     }
   }, [settleMs]);
 
-  return { busy, run };
+  return { busy, done, run };
 }
 
 // The characters Windows and macOS reject in a filename. Pathway and gene names

@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-qc",
-  "fingerprint": "878c999cbe9ed67cf35bc996fe88f05f3adc5c3e2c1bf8480eb7bd5be49bc28e",
+  "fingerprint": "1039e2ef4c59da000df5e684775e6d8675a4a5d2cb2d703b79ae2e3398ecc3d5",
   "outcome": "updated",
-  "explanation": "qcViewStore.ts keeps the QC view and scroll position across visits; the scroll container stays mounted through a cold load so section tracking attaches. QC records and their contents are unchanged.",
+  "explanation": "QC: Counts and Proportions is a sliding segmented control; section links scroll instantly under reduced motion and the scroll spy holds the clicked section; the QA report shows a delayed spinner while it loads; the FDR column toggle reads FDR < 0.25.",
   "references": [
-    "src/qc/QCTab.tsx",
-    "src/qc/qcViewStore.ts"
+    "src/qc/QCTab.tsx"
   ]
 }

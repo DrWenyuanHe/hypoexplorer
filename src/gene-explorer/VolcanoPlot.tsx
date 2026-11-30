@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useCallback, useEffect, useId } from 'react';
-import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, RefObject, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { fmtCutoff, fmtP, fmtFDR } from '../utils/format';
 import { groupLabels } from '../utils/sampleValues';
@@ -14,9 +14,10 @@ import { useVolcanoDisplay } from '../explorer/explorerSession';
 import type { VolcanoDisplay, VolcanoView } from '../explorer/explorerSession';
 import { isImeComposing } from '../utils/imeComposing';
 import type { GeneListRow } from '../utils/geneListFile';
-import { VolcanoTable } from './VolcanoTable';
+import { VolcanoTable, type VolcanoTableQuery } from './VolcanoTable';
 import { VOLCANO_SELECTED_BACKGROUND, VOLCANO_SELECTED_COLOR } from './volcanoColors';
 import './volcanoToolbar.css';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 
 function readDpr(): number {
   return typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
@@ -119,12 +120,16 @@ interface VolcanoPlotProps {
   toolbarLead?: ReactNode;
   /** A strip under the toolbar row: the Gene Explorer's selection (count, views, chips). */
   toolbarBelow?: ReactNode;
+  /** The table's search, filter and sort, held by a host that outlives this panel. */
+  tableMemory?: RefObject<VolcanoTableQuery | null>;
 }
 
 export function VolcanoPlot({
   selectedGenes, volcano,
-  onAddGene, onRemoveGene, onAddGenes, popData, display: hostDisplay, toolbarLead, toolbarBelow,
+  onAddGene, onRemoveGene, onAddGenes, popData, display: hostDisplay, toolbarLead, toolbarBelow, tableMemory,
 }: VolcanoPlotProps) {
+  const viewSeg = useSelectionIndicator<HTMLFieldSetElement>();
+  const metricSeg = useSelectionIndicator<HTMLFieldSetElement>();
   const {
     metric: volcanoMetric, selectMetric,
     logFCThresh: volcanoLogFCThresh, setLogFCThresh: setVolcanoLogFCThresh,
@@ -437,19 +442,21 @@ export function VolcanoPlot({
           (volcanoToolbar.css). */}
       <div className="volcano-controls gx-toolbar">
         {toolbarLead}
-        <fieldset aria-label="Volcano view" className="gx-seg">
+        <fieldset aria-label="Volcano view" className="gx-seg motion-indicator motion-indicator--fill" ref={viewSeg}>
           {(['plot', 'table'] as const).map((value) => (
             <button type="button" key={value} aria-pressed={view === value} onClick={() => { setView(value); setTooltip(null); }}>
-              {value === 'plot' ? 'Plot' : 'Table'}
+              <span className="bold-stable" data-text={value === 'plot' ? 'Plot' : 'Table'}>{value === 'plot' ? 'Plot' : 'Table'}</span>
             </button>
           ))}
         </fieldset>
-        <fieldset className="gx-seg" aria-label="Significance statistic">
+        <fieldset className="gx-seg motion-indicator motion-indicator--fill" ref={metricSeg} aria-label="Significance statistic">
           {/* "P value" reads "P" on a phone, so the plot's settings share one line there. */}
           <button type="button" aria-pressed={volcanoMetric === 'pval'} onClick={() => selectMetric('pval')}>
             P<span className="gx-phone-hide"> value</span>
           </button>
-          <button type="button" aria-pressed={volcanoMetric === 'fdr'} onClick={() => selectMetric('fdr')}>FDR</button>
+          <button type="button" aria-pressed={volcanoMetric === 'fdr'} onClick={() => selectMetric('fdr')}>
+            <span className="bold-stable" data-text="FDR">FDR</span>
+          </button>
         </fieldset>
         {/* The cutoffs as one summary, in the figures the dashed lines carry;
             the inputs that set them open under it. */}
@@ -488,7 +495,7 @@ export function VolcanoPlot({
           {(close) => (
             <>
               <MenuItem onSelect={() => { close(); setView('plot'); setShowPassList(view === 'table' || !showPassList); }}>
-                {view === 'plot' && showPassList ? 'Hide list' : 'Show list'}
+                {view === 'table' ? 'Show list on the plot' : showPassList ? 'Hide list' : 'Show list'}
               </MenuItem>
               {onAddGenes && (
                 <MenuItem onSelect={() => { close(); onAddGenes([...upGenes, ...downGenes]); }}
@@ -511,7 +518,7 @@ export function VolcanoPlot({
       {toolbarBelow}
       {/* Collapsible pass-threshold gene list */}
       {view === 'plot' && showPassList && passCount > 0 && (
-        <div style={{
+        <div className="motion-reveal" style={{
           flexShrink: 0, border: '1px solid var(--border)', borderRadius: 4,
           background: 'var(--bg-panel)', padding: '6px 8px', margin: '0 4px',
           maxHeight: 140, overflowY: 'auto', fontSize: 11,
@@ -536,12 +543,12 @@ export function VolcanoPlot({
                     title={selectedSet.has(g) && onRemoveGene ? `Remove ${g} from the selection` : `Add ${g}`}
                     className="volcano-pass-chip"
                     style={{
-                      border: `1px solid ${UP_COLOR}44`, background: selectedSet.has(g) ? VOLCANO_SELECTED_BACKGROUND : 'white',
+                      border: `1px solid ${UP_COLOR}44`, background: selectedSet.has(g) ? VOLCANO_SELECTED_BACKGROUND : 'var(--bg-panel)',
                       color: 'var(--text-primary)', borderRadius: 3,
                       padding: '1px 5px', fontSize: 11, cursor: 'pointer',
                       fontFamily: FONT_MONO,
                     }}>
-                    {g}{selectedSet.has(g) ? ' ✓' : ''}
+                    {g}<span className="volcano-pass-check" aria-hidden="true">✓</span>
                   </button>
                 ))}
               </div>
@@ -559,12 +566,12 @@ export function VolcanoPlot({
                     title={selectedSet.has(g) && onRemoveGene ? `Remove ${g} from the selection` : `Add ${g}`}
                     className="volcano-pass-chip"
                     style={{
-                      border: `1px solid ${DOWN_COLOR}44`, background: selectedSet.has(g) ? VOLCANO_SELECTED_BACKGROUND : 'white',
+                      border: `1px solid ${DOWN_COLOR}44`, background: selectedSet.has(g) ? VOLCANO_SELECTED_BACKGROUND : 'var(--bg-panel)',
                       color: 'var(--text-primary)', borderRadius: 3,
                       padding: '1px 5px', fontSize: 11, cursor: 'pointer',
                       fontFamily: FONT_MONO,
                     }}>
-                    {g}{selectedSet.has(g) ? ' ✓' : ''}
+                    {g}<span className="volcano-pass-check" aria-hidden="true">✓</span>
                   </button>
                 ))}
               </div>
@@ -574,7 +581,9 @@ export function VolcanoPlot({
       )}
 
       {/* Canvas (point cloud) + SVG (axes, threshold, tooltip) stacked */}
-      <div className="volcano-canvas" ref={containerRef} style={{ display: view === 'plot' ? 'block' : 'none', flex: 1, minHeight: 150, position: 'relative' }}>
+      {/* The plot and the table fade in as either replaces the other (a
+          display change replays the fade); a redraw in place does not. */}
+      <div className="volcano-canvas motion-fade" ref={containerRef} style={{ display: view === 'plot' ? 'block' : 'none', flex: 1, minHeight: 150, position: 'relative' }}>
         {totalCount === 0 ? (
           <EmptyState
             style={{ height: '100%' }}
@@ -688,11 +697,15 @@ export function VolcanoPlot({
           {tooltip && (() => {
             const mx = toSvgX(tooltip.logfc) + tooltip.dx;
             const my = toSvgY(volcanoMetric === 'pval' ? tooltip.yPval : tooltip.yFdr) + tooltip.dy;
-            const tx = mx > svgSize.w * 0.6 ? mx - 210 : mx + 12;
+            // Beside the point, on whichever side has room, and never past
+            // either edge: a phone-width plot is barely wider than the box.
+            const TIP_W = 200;
+            const side = mx > svgSize.w * 0.6 ? mx - TIP_W - 10 : mx + 12;
+            const tx = Math.max(4, Math.min(side, svgSize.w - TIP_W - 4));
             const ty = Math.max(M.top, Math.min(my - 40, svgSize.h - 90));
             return (
               <g>
-                <rect x={tx} y={ty} width={200} height={80} fill="white" stroke="var(--border-dark)" strokeWidth={1} rx={3} />
+                <rect x={tx} y={ty} width={TIP_W} height={80} fill="var(--bg-panel)" stroke="var(--border-dark)" strokeWidth={1} rx={3} />
                 <text x={tx + 10} y={ty + 18} fontSize={12} fontWeight={600} fill="var(--text-primary)" fontFamily={FONT_MONO}>{tooltip.gene}</text>
                 {/* Labels in sans, figures in mono (DESIGN.md "Numbers Are Mono"). */}
                 <text x={tx + 10} y={ty + 34} fontSize={11} fill="var(--text-muted)" fontFamily={FONT_SANS}>log₂FC: <tspan fontFamily={FONT_MONO} fill="var(--text-mono)">{tooltip.logfc.toFixed(3)}</tspan></text>
@@ -707,11 +720,12 @@ export function VolcanoPlot({
         )}
       </div>
       {tableMounted && (
-        <div hidden={view !== 'table'}
+        <div hidden={view !== 'table'} className="motion-fade"
           style={{ display: view === 'table' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
           <VolcanoTable points={popData.volcanoPts} passingGenes={passingGenes} selectedGenes={selectedSet}
             metric={volcanoMetric} logFCThresh={volcanoLogFCThresh} sigThresh={volcanoSigThresh}
-            baselineLabel={baseLabel} caseLabel={caseLabel} onAddGene={onAddGene} onRemoveGene={onRemoveGene} />
+            baselineLabel={baseLabel} caseLabel={caseLabel} onAddGene={onAddGene} onRemoveGene={onRemoveGene}
+            memory={tableMemory} />
         </div>
       )}
     </div>

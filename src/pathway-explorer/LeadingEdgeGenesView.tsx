@@ -3,16 +3,11 @@ import { useSortedRows } from '../common/useSortedRows';
 import { mean } from '../utils/math';
 import { pToStar, fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { getValuesForGroups } from '../utils/sampleValues';
-import { writeWorkbook } from '../utils/workbook';
-import { useExportAction } from '../utils/exportAction';
-import { withExportEvidence } from '../utils/lazyExport';
-import { ExportButton } from '../common/ExportButton';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { SortableTh } from '../common/SortableTh';
 import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO } from '../styles/constants';
 import { BarSEMChart, type ChartComparison } from '../gene-explorer/BarSEMChart';
 import type { ContrastSlice } from '../gene-explorer/ContrastMatrix';
-import { leadingEdgeWorkbook } from './pathwayExport';
 import type { Group, PathwayRecordWithDb, PopData } from '../types';
 
 type StatKey = 'gene' | 'logFC' | 'PValue' | 'FDR' | 'star';
@@ -40,7 +35,6 @@ interface LeadingEdgeGenesViewProps {
 }
 
 export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices }: LeadingEdgeGenesViewProps) {
-  const { busy: exporting, run: runExport } = useExportAction(500);
   const [showAll, setShowAll] = useState(false);
   const allGenes = pathway.leadingEdge ?? [];
   const GENE_CAP = 50;
@@ -80,11 +74,6 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
   const { sortKey, sortDir, sorted: sortedRows, toggle } =
     useSortedRows<GeneRow, SortKey>(rows, geneSortValue, { key: 'PValue', dir: 1 });
 
-  const exportXLSX = () => runExport(() => withExportEvidence(() => {
-    const { filename, sheets } = leadingEdgeWorkbook(pathway, popData, allGenes, contrastSlices);
-    return writeWorkbook(filename, sheets);
-  }));
-
   if (allGenes.length === 0) {
     return (
       <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 12 }}>
@@ -105,15 +94,9 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
         <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)' }}>
           Leading-edge gene profiles ({allGenes.length} genes{!showAll && allGenes.length > GENE_CAP ? `, showing ${GENE_CAP}` : ''})
         </span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ChartScaleToggle />
-          <ExportButton onClick={exportXLSX} busy={exporting} busyLabel="Preparing…"
-            title="Download every leading-edge gene's statistics and per-sample values as Excel"
-            style={{ fontSize: 10, padding: '2px 8px', border: '1px solid var(--border)',
-              borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer' }}>
-            Download leading-edge genes (Excel)
-          </ExportButton>
-        </div>
+        {/* The panel header's Download Excel already holds every
+            leading-edge gene's statistics and per-sample values. */}
+        <ChartScaleToggle />
       </div>
 
       {/* BarSEMChart grid */}
@@ -127,9 +110,8 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
       {/* A toggle both ways, as the reports' "Show all" is. */}
       {allGenes.length > GENE_CAP && (
         <div style={{ textAlign: 'center', padding: '8px 0', marginBottom: 12 }}>
-          <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}
-            style={{ fontSize: 11, padding: '3px 12px', border: '1px solid var(--border)',
-              borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer' }}>
+          <button type="button" className="btn" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll}
+            style={{ fontSize: 11, padding: '3px 12px' }}>
             {showAll ? `Show the first ${GENE_CAP} charts` : `Show all ${allGenes.length} gene charts`}
           </button>
         </div>
@@ -168,7 +150,8 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
                   {fmtFDR(FDR)}
                 </td>
                 <td style={{ padding: '3px 6px', textAlign: 'right' }}>
-                  {pToStar(PValue ?? 1)}
+                  {/* No p-value means no test ran: a dash, not "ns". */}
+                  {PValue == null ? '–' : pToStar(PValue)}
                 </td>
                 {displayGroups.map((group) => (
                   <td key={group.key} style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>

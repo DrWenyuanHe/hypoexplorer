@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "1c0bafe32be4020cda1c6bef74d99cdc9f872d1b1a363174fb3202aaed8c6265",
+  "fingerprint": "ce273536d32e09c5adc26a8bce47c961b5a1bec387e0a807995084104af972e7",
   "outcome": "updated",
-  "explanation": "visiumMapFormat.ts defines the interactive Visium map wire format (encoder and decoder) and visiumMaps.ts loads it from the data origin, checking the manifest against the pin and the geometry and shards by their decompressed SHA-256. VisiumSections.tsx keeps the curated images and, with VITE_VISIUM_MAPS on and a pinned release, offers any other measured gene's nine sections drawn on canvases from per-spot counts in the same frames, 0-3 scale and colours, with a retry on failure. Off by default, so hosted builds are unchanged.",
+  "explanation": "Search: result tabs use the sliding indicator; gene rows keep their meta width so summaries fade in without reflow; HypoMap CSV is a direct Download CSV (atlasCsv.ts replaces CsvDialog) that takes every dataset with a value when none is ticked; portal cards use LoadFailed with real retries and a cache that forgets partial atlas results; the Visium dialog opens at its final size, draws one canvas per frame and shows a light spot readout; padj reads FDR.",
   "references": [
-    "src/search/visiumMapFormat.ts",
-    "src/search/visiumMaps.ts",
+    "src/search/SearchPage.tsx",
+    "src/search/hypomap/atlasCsv.ts",
+    "src/search/portalCards.tsx",
     "src/search/VisiumSections.tsx",
-    "src/search/search.css"
+    "src/search/searchSummaries.ts"
   ]
 }

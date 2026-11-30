@@ -39,6 +39,8 @@ interface DownloadMenuProps {
   menuLabel: string;
   /** The export-action seam's busy flag, owned by the caller. */
   busy: boolean;
+  /** The seam's done flag: the trigger says the file has been handed over. */
+  done?: boolean;
   busyLabel: string;
   title?: string;
   /** A line at the top of the open menu — why its items are disabled. */
@@ -57,7 +59,7 @@ export const DownloadIcon = ({ size = 12 }: { size?: number }) => (
 );
 
 export function DownloadMenu({
-  sections, children, menuLabel, busy, busyLabel, title, notice, align = 'right', triggerStyle, disabled = false,
+  sections, children, menuLabel, busy, done, busyLabel, title, notice, align = 'right', triggerStyle, disabled = false,
 }: DownloadMenuProps) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -109,7 +111,7 @@ export function DownloadMenu({
         const next = e.relatedTarget as Node | null;
         if (open && next && !e.currentTarget.contains(next)) setOpen(false);
       }}>
-      <ExportButton buttonRef={triggerRef} onPointerDown={onTriggerPointerDown} onClick={onTriggerClick} busy={busy} busyLabel={busyLabel} spinnerSize={10}
+      <ExportButton buttonRef={triggerRef} onPointerDown={onTriggerPointerDown} onClick={onTriggerClick} busy={busy} done={done} busyLabel={busyLabel} spinnerSize={10}
         disabled={disabled} title={title} style={triggerStyle} aria-haspopup="menu" aria-expanded={open}>
         {children}
       </ExportButton>
@@ -118,7 +120,7 @@ export function DownloadMenu({
           popover={anchored ? 'auto' : undefined}
           className={anchored
             ? `hx-anchored hx-anchored--menu hx-anchored--below-${align === 'right' ? 'end' : 'start'} motion-pop motion-pop--${align}`
-            : 'motion-pop'}
+            : `motion-pop motion-pop--${align}`}
           data-closing={closing || undefined} inert={closing || undefined} style={{
           ...(anchored ? {} : {
             position: 'absolute', top: '100%', ...(align === 'right' ? { right: 0 } : { left: 0 }), zIndex: 100, marginTop: 4,
@@ -145,7 +147,8 @@ export function DownloadMenu({
                   onClick={() => choose(item)}
                   style={{
                     display: 'block', width: '100%', textAlign: 'left', padding: '6px 10px',
-                    border: 'none', background: 'none', borderRadius: 4,
+                    // No inline background: it would beat .hover-row's hover.
+                    border: 'none', borderRadius: 4,
                     cursor: item.disabled ? 'not-allowed' : 'pointer', opacity: item.disabled ? 0.5 : 1,
                     fontFamily: FONT_SANS, fontSize: 12, color: 'var(--text-primary)', lineHeight: 1.35,
                   }}>

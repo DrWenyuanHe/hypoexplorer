@@ -9,10 +9,11 @@
 // Pomc, so the keys are resolved to this study's spelling below, and only the
 // genes this study carries are highlighted.
 
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { VolcanoPlot } from '../gene-explorer/VolcanoPlot';
 import '../gene-explorer/volcanoToolbar.css';
 import { Spinner } from '../common/Spinner';
+import { LoadFailed } from '../common/LoadFailed';
 import { resolveGeneCI } from '../compare/resolveGene';
 import { useSymbolRenames } from '../data/useSymbolRenames';
 import type { CompareColumn } from '../compare/compareColumns';
@@ -41,11 +42,21 @@ export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano, 
   // The shared selection, as this study spells it and only where it has it,
   // renamed symbols included (Gm8773 here for a selected Fam237b).
   const renames = useSymbolRenames();
-  const ownGenes = useMemo(
-    () => geneSelection.genes
-      .map((g) => resolveGeneCI(popData, g, renames)?.gene)
-      .filter((g): g is string => typeof g === 'string'),
-    [geneSelection.genes, popData, renames],
+  // This study's spelling of each selected key, so a click on a marked point
+  // can take the right key back out of the shared selection.
+  const ownToKey = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const key of geneSelection.genes) {
+      const own = resolveGeneCI(popData, key, renames)?.gene;
+      if (own) map.set(own, key);
+    }
+    return map;
+  }, [geneSelection.genes, popData, renames]);
+  const ownGenes = useMemo(() => [...ownToKey.keys()], [ownToKey]);
+  const { remove, vocabulary } = geneSelection;
+  const removeGene = useCallback(
+    (gene: string) => remove(ownToKey.get(gene) ?? vocabulary.keyOf(gene)),
+    [remove, ownToKey, vocabulary],
   );
 
   const title = `Volcano · ${column.label}`;
@@ -70,27 +81,26 @@ export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano, 
       {!collapsed && (
         <div className="compare-volcano-frame motion-reveal" style={{ height: PLOT_HEIGHT, padding: '0 8px 8px', display: 'flex', flexDirection: 'column' }}>
           {state.status === 'ready' && popData ? (
-            <VolcanoPlot
-              selectedGenes={ownGenes}
-              volcano={volcano}
-              onAddGene={geneSelection.add}
-              onAddGenes={geneSelection.addMany}
-              popData={popData}
-            />
+            // Keyed by study: picking another one fades its plot in, in place.
+            <div key={state.key} className="motion-fade" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+              <VolcanoPlot
+                selectedGenes={ownGenes}
+                volcano={volcano}
+                onAddGene={geneSelection.add}
+                onRemoveGene={removeGene}
+                onAddGenes={geneSelection.addMany}
+                popData={popData}
+              />
+            </div>
           ) : state.status === 'loading' ? (
             <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Spinner size={16} label={`Loading ${column.label}…`} />
+              <span className="motion-delayed"><Spinner size={16} label={`Loading ${column.label}…`} /></span>
             </div>
           ) : (
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', justifyContent: 'center', fontSize: 12, color: COLOR_WARNING_TEXT, textAlign: 'center', padding: '0 24px' }}>
-              <span>
-                {state.status === 'failed'
-                  ? `${column.label} could not be loaded${state.error ? `: ${state.error}` : ''}.`
-                  : `${column.label} names a track this dataset does not have.`}
-              </span>
-              {state.status === 'failed' && state.retry && (
-                <button type="button" className="gx-btn" onClick={state.retry}>Try again</button>
-              )}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', justifyContent: 'center', fontSize: 12, textAlign: 'center', padding: '0 24px' }}>
+              {state.status === 'failed'
+                ? <LoadFailed what={column.label} detail={state.error} onRetry={state.retry ?? undefined} variant="block" />
+                : <span style={{ color: COLOR_WARNING_TEXT }}>{column.label} names a track this dataset does not have.</span>}
             </div>
           )}
         </div>
