@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { withExportEvidence, withHtml2Canvas } from '../utils/lazyExport';
 import { pToStar, fmtP, fmtSigned } from '../utils/format';
@@ -19,9 +20,8 @@ import { Modal } from '../common/Modal';
 import { ExportButton } from '../common/ExportButton';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { useChartScale } from '../common/chartScaleStore';
-import { GenePickerSearch, GeneSelectionBar, SelectionSearchBox } from '../common/GenePicker';
+import { GenePickerSearch, GeneSelectionBar, SelectionSearchBox, useSelectionUndo } from '../common/GenePicker';
 import { DbPill } from '../common/DbPill';
-import { useUndo } from '../common/UndoNotice';
 import { PathwayDetailPanel } from '../pathway-explorer/PathwayDetailPanel';
 import { pathwayDetailSheets } from '../pathway-explorer/pathwayExport';
 import { activateRow } from '../pathway-explorer/pathwayTable';
@@ -30,6 +30,8 @@ import type { NomenclatureAuthority } from '../data/nomenclature';
 import type { PathwayRecordWithDb, PopData } from '../types';
 import type { GeneSelection, VolcanoDisplay, VolcanoView } from '../explorer/explorerSession';
 import { geneVocabulary, useBoundGeneSelection, type BoundGeneSelection } from '../explorer/geneVocabulary';
+import { useSelectionIndicator } from '../common/selectionIndicator';
+import type { VolcanoTableQuery } from './VolcanoTable';
 
 /**
  * What a view pop-up shows once its last gene is removed from inside it (the
@@ -87,6 +89,9 @@ interface GeneExplorerTabProps {
    * reads a selected gene from every angle of a factorial design at once.
    */
   contrastSlices?: ContrastSlice[];
+  /** The volcano table's search, filter and sort, held by the explorer so a
+   *  track switch (which remounts this tab) keeps them. */
+  volcanoTableMemory?: RefObject<VolcanoTableQuery | null>;
 }
 
 /** The bar-chart pop-up draws this many charts until asked for all. */
@@ -99,7 +104,9 @@ export function GeneExplorerTab({
   popData,
   contrastSlices,
   nomenclatureAuthority,
+  volcanoTableMemory,
 }: GeneExplorerTabProps) {
+  const chartModeSeg = useSelectionIndicator<HTMLFieldSetElement>();
   // The selection bound to THIS track's vocabulary: one source, the dataset's
   // authority. Everything that enters it — typed, loaded, clicked on the
   // volcano — goes through the vocabulary's case policy, and its chips carry
@@ -111,28 +118,17 @@ export function GeneExplorerTab({
   const selection = useBoundGeneSelection(geneSelection, vocabulary);
   const { genes: selectedGenes, add: addGene, addMany: addGenes, remove: removeGene } = selection;
 
-  // "Add all N to selection" can merge thousands of genes in one press, so it
-  // offers the previous selection back. Any later change to the selection
-  // withdraws the offer: the snapshot would then undo that change too.
-  const addAllUndo = useUndo();
-  const { dismiss: dismissAddAll, active: addAllActive } = addAllUndo;
-  // The selection right after the add (null until that render lands). Compared
-  // by identity, not size: a replacement list of the same length is still a
-  // different selection, and undoing to the snapshot would discard it.
-  const afterAddAll = useRef<readonly string[] | null>(null);
-  useEffect(() => {
-    if (!addAllActive) return;
-    if (afterAddAll.current === null) afterAddAll.current = selectedGenes;
-    else if (selectedGenes !== afterAddAll.current) dismissAddAll();
-  }, [selectedGenes, addAllActive, dismissAddAll]);
+  // "Add all N to selection" can merge thousands of genes in one press, and the
+  // Load dialog's "Replace the selection" throws the current one away, so both
+  // offer the previous selection back (any later change withdraws the offer).
+  const selectionUndo = useSelectionUndo(selection);
   const addAllPassing = (genes: string[]) => {
     const prev = [...selectedGenes];
     const have = new Set(prev);
     const fresh = new Set(genes.filter((g) => !have.has(g))).size;
     addGenes(genes);
     if (fresh === 0) return;
-    afterAddAll.current = null;
-    addAllUndo.offer(`Added ${fresh.toLocaleString()} gene${fresh === 1 ? '' : 's'}`, () => selection.replace(prev));
+    selectionUndo.offer(`Added ${fresh.toLocaleString()} gene${fresh === 1 ? '' : 's'}`, prev);
   };
   const chartScale = useChartScale();
   const exportSettings = useMemo(() => ({
@@ -151,11 +147,11 @@ export function GeneExplorerTab({
   // this replaces had neither a re-entrancy check (a second click started a
   // second html2canvas pass) nor an unmount guard (closing the pop-up mid-render
   // set state on a gone component).
-  const { busy: exportingPNG, run: runPNGExport } = useExportAction();
+  const { busy: exportingPNG, done: donePNG, run: runPNGExport } = useExportAction();
   // The CSV and Excel downloads go through the same seam: the first one loads
   // the QC ledger, so without a busy state a second click wrote a second file.
-  const { busy: exportingCSV, run: runCSVExport } = useExportAction();
-  const { busy: exportingExcel, run: runExcelExport } = useExportAction();
+  const { busy: exportingCSV, done: doneCSV, run: runCSVExport } = useExportAction();
+  const { busy: exportingExcel, done: doneExcel, run: runExcelExport } = useExportAction();
 
   // The PNG covers the whole selection, whatever the pop-up's display cap: it
   // draws every chart for the snapshot and returns to the cap afterwards.
@@ -172,8 +168,7 @@ export function GeneExplorerTab({
       try {
         const el = document.getElementById('bar-chart-grid');
         if (!el) return;
-        // A tile that has just mounted is still growing its bars; capture the
-        // finished picture, never a frame of the entrance.
+        // The chart chunk loads lazily: wait until every tile has drawn.
         await untilChartsDrawn([...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement), 3000);
         // Closing the charts pop-up during the wait cancels the download; it is
         // not a failure to report.
@@ -278,13 +273,18 @@ export function GeneExplorerTab({
   const [modalGene, setModalGene] = useState<string | null>(null);
   const [modalPathway, setModalPathway] = useState<PathwayRecordWithDb | null>(null);
   const [modalShowGenes, setModalShowGenes] = useState(false);
-  const { busy: exportingModal, run: runModalExport } = useExportAction();
+  const { busy: exportingModal, done: doneModal, run: runModalExport } = useExportAction();
+  // Where the pathway list was scrolled, so returning from a pathway's detail
+  // lands on the row the reader opened rather than at the top.
+  const listScroll = useRef(0);
 
   const closeModal = useCallback(() => {
     setModalGene(null);
     setModalPathway(null);
     setModalShowGenes(false);
+    listScroll.current = 0;
   }, []);
+  const backToList = useCallback(() => { setModalPathway(null); setModalShowGenes(false); }, []);
 
   const modalPathways = useMemo<PathwayRecordWithDb[]>(() => {
     if (!modalGene || !popData?.allPathways) return [];
@@ -361,10 +361,10 @@ export function GeneExplorerTab({
           onAddGenes={addAllPassing}
           popData={popData}
           display={volcanoDisplay}
-          toolbarLead={<GenePickerSearch selection={selection} filenameParts={[popData.meta?.code]} />}
+          toolbarLead={<GenePickerSearch selection={selection} filenameParts={[popData.meta?.code]} onReplace={selectionUndo.replace} />}
+          tableMemory={volcanoTableMemory}
           toolbarBelow={
-            <GeneSelectionBar selection={selection}>
-              {addAllUndo.notice}
+            <GeneSelectionBar selection={selection} reserve notice={selectionUndo.notice}>
               <button type="button" onClick={() => setViewModal('charts')}
                 title="Open the per-gene bar charts in a pop-up"
                 className="gx-btn">
@@ -417,7 +417,7 @@ export function GeneExplorerTab({
           headerRight={hasGenes ? (
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               {hasConditionsMode && (
-                <fieldset aria-label="Chart mode" className="gx-seg" style={{ marginRight: 4 }}>
+                <fieldset aria-label="Chart mode" className="gx-seg motion-indicator motion-indicator--fill" ref={chartModeSeg} style={{ marginRight: 4 }}>
                   {([
                     ['contrast', 'Active comparison', 'Two bars: the arms of the comparison the explorer is showing'],
                     ['conditions', `All ${designGroups.length} conditions`,
@@ -425,23 +425,23 @@ export function GeneExplorerTab({
                   ] as const).map(([mode, label, title]) => (
                     <button key={mode} type="button" onClick={() => setChartMode(mode)}
                       aria-pressed={chartMode === mode} title={title}>
-                      {label}
+                      <span className="bold-stable" data-text={label}>{label}</span>
                     </button>
                   ))}
                 </fieldset>
               )}
               <ChartScaleToggle style={{ marginRight: 4 }} />
               <ExportButton onClick={() => runCSVExport(() => withExportEvidence(() => exportGenesCSV(selectedGenes, popData, exportScope)))}
-                busy={exportingCSV} busyLabel="Preparing…" spinnerSize={11} disabled={exportingPNG} style={btnStyle}
+                busy={exportingCSV} done={doneCSV} busyLabel="Preparing…" spinnerSize={11} disabled={exportingPNG} style={btnStyle}
                 title={exportingPNG ? 'Wait for the PNG to finish' : 'Download the selected genes\' statistics and per-sample values as CSV'}>
                 Download CSV
               </ExportButton>
               <ExportButton onClick={() => runExcelExport(() => withExportEvidence(() => exportGenesExcel(selectedGenes, popData, exportScope)))}
-                busy={exportingExcel} busyLabel="Preparing…" spinnerSize={11} disabled={exportingPNG} style={btnStyle}
+                busy={exportingExcel} done={doneExcel} busyLabel="Preparing…" spinnerSize={11} disabled={exportingPNG} style={btnStyle}
                 title={exportingPNG ? 'Wait for the PNG to finish' : 'Download the selected genes\' statistics and per-sample values as Excel'}>
                 Download Excel
               </ExportButton>
-              <ExportButton onClick={exportChartsPNG} busy={exportingPNG} busyLabel="Preparing…" spinnerSize={11}
+              <ExportButton onClick={exportChartsPNG} busy={exportingPNG} done={donePNG} busyLabel="Preparing…" spinnerSize={11}
                 style={btnStyle}
                 title={!showAllCharts && selectedGenes.length > CHART_CAP
                   ? `Download all ${selectedGenes.length.toLocaleString()} charts as PNG (draws every chart first)`
@@ -533,13 +533,8 @@ export function GeneExplorerTab({
           ariaLabel={`Pathways where ${modalGene} is a leading gene`}
           title={<>
             {modalPathway && (
-              <button type="button"
-                onClick={() => { setModalPathway(null); setModalShowGenes(false); }}
-                style={{
-                  fontSize: 12, padding: '4px 10px', border: '1px solid var(--border)',
-                  borderRadius: 3, background: 'var(--bg-app)', cursor: 'pointer',
-                  fontFamily: FONT_SANS, fontWeight: 400, marginRight: 8,
-                }}
+              <button type="button" className="btn" onClick={backToList}
+                style={{ fontSize: 12, padding: '4px 10px', fontFamily: FONT_SANS, fontWeight: 400, marginRight: 8 }}
               >← Back to pathway list</button>
             )}
             {modalPathway
@@ -549,23 +544,20 @@ export function GeneExplorerTab({
           headerRight={
             <ExportButton
               onClick={exportModal}
-              busy={exportingModal} busyLabel="Preparing…" spinnerSize={11}
+              busy={exportingModal} done={doneModal} busyLabel="Preparing…" spinnerSize={11}
               disabled={!modalPathway && modalPathways.length === 0}
               title={modalPathway
                 ? 'Download pathway metadata, leading-edge gene statistics, and per-sample values as Excel'
                 : 'Download the pathway list with this gene\'s DE context and per-sample values as Excel'}
-              style={{
-                fontSize: 12, padding: '4px 12px', border: '1px solid var(--border)',
-                borderRadius: 3, background: 'var(--bg-app)', cursor: 'pointer',
-                fontFamily: FONT_SANS, fontWeight: 500,
-                color: 'var(--text-primary)', flexShrink: 0,
-                opacity: (!modalPathway && modalPathways.length === 0) ? 0.5 : 1,
-              }}
-            >{modalPathway ? 'Download pathway (Excel)' : 'Download pathway list (Excel)'}</ExportButton>
+              style={{ fontSize: 12, padding: '4px 12px', fontFamily: FONT_SANS, fontWeight: 500, flexShrink: 0 }}
+            >Download Excel</ExportButton>
           }
           onClose={closeModal}
         >
-          <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+          {/* Keyed by what it shows, so the list and a pathway's detail
+              cross-fade as one replaces the other. */}
+          <div key={modalPathway ? `detail:${modalPathway.db}:${modalPathway.pathway}` : 'list'} className="motion-fade"
+            style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
             {modalPathway ? (
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                 {/* The modal's own header carries both ways out (the list and
@@ -573,7 +565,7 @@ export function GeneExplorerTab({
                     what it does here: the selection is right behind the modal. */}
                 <PathwayDetailPanel
                   pathway={modalPathway}
-                  onClose={() => { setModalPathway(null); setModalShowGenes(false); }}
+                  onClose={backToList}
                   showClose={false}
                   popData={popData}
                   contrastSlices={contrastSlices}
@@ -588,7 +580,9 @@ export function GeneExplorerTab({
                 {modalGene} is not a leading-edge gene in any pathway for this population.
               </div>
             ) : (
-              <div style={{ flex: 1, overflowY: 'auto' }}>
+              <div style={{ flex: 1, overflowY: 'auto' }}
+                ref={(el) => { if (el && listScroll.current) el.scrollTop = listScroll.current; }}
+                onScroll={(e) => { listScroll.current = e.currentTarget.scrollTop; }}>
                 <table aria-label={`Pathways where ${modalGene} is a leading gene`} style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-panel)', position: 'sticky', top: 0, zIndex: 1, borderBottom: '1px solid var(--border-dark)' }}>

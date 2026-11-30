@@ -41,8 +41,8 @@ describe('export evidence', () => {
     const lazy = await freshLazyExport();
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     await lazy.loadExportEvidence();
-    await expect(lazy.withExportEvidence(() => { throw new Error('boom'); })).resolves.toBeUndefined();
-    await expect(lazy.withExportEvidence(async () => { throw new Error('later boom'); })).resolves.toBeUndefined();
+    await expect(lazy.withExportEvidence(() => { throw new Error('boom'); })).resolves.toBe(false);
+    await expect(lazy.withExportEvidence(async () => { throw new Error('later boom'); })).resolves.toBe(false);
     expect(error).toHaveBeenCalledTimes(2);
   });
 
@@ -56,7 +56,7 @@ describe('export evidence', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const body = vi.fn();
 
-    await expect(lazy.withExportEvidence(body)).resolves.toBeUndefined();
+    await expect(lazy.withExportEvidence(body)).resolves.toBe(false);
     expect(body).not.toHaveBeenCalled();
     expect(error).toHaveBeenCalledTimes(1);
     expect(() => lazy.exportEvidence(dataset.id, contrastId)).toThrow(/not loaded/);

@@ -158,7 +158,8 @@ const SUPERSEDING: SupersedeCase[] = [
     name: 'setCompareSetItems([])',
     before: (r) => r.openCompareSet([{ datasetId: MACAQUE.id, trackId: 'i23' }, { datasetId: MOUSE.id }]),
     beforeHash: `#/compare-set/${MACAQUE.id}:i23,${MOUSE.id}`,
-    change: (r) => r.setCompareSetItems([]), view: 'library', target: '#/library',
+    // An emptied set stays on screen to offer its last column back, under the library's URL.
+    change: (r) => r.setCompareSetItems([]), view: 'compare-set', target: '#/library',
   },
 ];
 

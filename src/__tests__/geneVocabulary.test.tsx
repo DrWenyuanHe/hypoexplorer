@@ -166,7 +166,11 @@ describe('useBoundGeneSelection', () => {
     expect(result.current.session.genes.genes).toEqual(['POMC', 'TBX3']);
     act(() => { result.current.session.resetFor('contrast'); });
     expect(result.current.bound.genes).toEqual(['POMC', 'TBX3']);
+    // A track switch keeps the genes too (followed from population to
+    // population); a dataset switch clears them.
     act(() => { result.current.session.resetFor('track'); });
+    expect(result.current.bound.genes).toEqual(['POMC', 'TBX3']);
+    act(() => { result.current.session.resetFor('dataset'); });
     expect(result.current.bound.genes).toEqual([]);
   });
 });

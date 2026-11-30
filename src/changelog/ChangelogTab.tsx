@@ -36,10 +36,8 @@ export function ChangelogTab({ onClose }: ChangelogTabProps) {
               Release notes. Features and dataset counts reflect each release date.
             </div>
           </div>
-          {onClose && <button type="button" onClick={onClose}
-            style={{ fontSize: 11, padding: '3px 10px', border: '1px solid var(--border)',
-              borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer',
-              color: 'var(--text-muted)' }}>
+          {onClose && <button type="button" className="btn" onClick={onClose}
+            style={{ fontSize: 11, padding: '3px 10px', color: 'var(--text-muted)' }}>
             ← Back
           </button>}
         </div>
@@ -57,8 +55,9 @@ export function ChangelogTab({ onClose }: ChangelogTabProps) {
 
             {/* Divider dot */}
             <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              {/* The newest release is marked in ink, not a colour that would claim a meaning. */}
               <div style={{ width: 8, height: 8, borderRadius: '50%', marginTop: 4,
-                background: i === 0 ? '#4C78A8' : 'var(--border)', border: '2px solid var(--border)' }} />
+                background: i === 0 ? 'var(--text-mono)' : 'var(--border)', border: '2px solid var(--border)' }} />
               {i < CHANGELOG.length - 1 && (
                 <div style={{ flex: 1, width: 1, background: 'var(--border)', marginTop: 4 }} />
               )}

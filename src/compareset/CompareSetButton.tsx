@@ -27,6 +27,8 @@ export function CompareSetButton({ onCompare, onOpenLibrary }: CompareSetButtonP
   const n = items.length;
   // A study added or removed anywhere (a card's ＋ Compare, the topbar toggle)
   // pulses this count once, so the reader sees where it went. Not on mount.
+  // The button already rests on the "on" fill, so its pulse is a step darker
+  // (.header-control--on.motion-bump in responsive.css) or it would be invisible.
   const buttonRef = useRef<HTMLButtonElement>(null);
   const prevN = useRef(n);
   useEffect(() => {

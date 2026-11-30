@@ -12,7 +12,7 @@ function Probe() {
 describe('ListingModeToggle', () => {
   it('starts on the p < 0.05 listing and switches every subscriber to FDR-only', () => {
     render(<><ListingModeToggle /><ListingModeToggle /><Probe /></>);
-    const fdr = screen.getAllByRole('button', { name: 'FDR (q < 0.05)' });
+    const fdr = screen.getAllByRole('button', { name: 'FDR < 0.05' });
     const nominal = screen.getAllByRole('button', { name: 'p < 0.05' });
     expect(screen.getByTestId('mode').textContent).toBe('nominal');
     expect(nominal[0]).toHaveAttribute('aria-pressed', 'true');
@@ -50,7 +50,7 @@ describe('ListingModeToggle', () => {
 
   it('explains each option on hover', () => {
     render(<ListingModeToggle />);
-    expect(screen.getByRole('button', { name: 'FDR (q < 0.05)' }).title).toMatch(/only the tracks that pass FDR/);
+    expect(screen.getByRole('button', { name: 'FDR < 0.05' }).title).toMatch(/only the tracks that pass FDR/);
     expect(screen.getByRole('button', { name: 'p < 0.05' }).title).toMatch(/not corrected for multiple testing/);
   });
 });
@@ -88,8 +88,12 @@ describe('QTerm', () => {
     expect(q.title).toBe(Q_EXPLANATION);
     expect(Q_EXPLANATION).toMatch(/FDR-adjusted p-value/);
     expect(Q_EXPLANATION).toMatch(/Benjamini–Hochberg/);
-    expect(q).toHaveAttribute('tabindex', '0');
+    // Reachable by keyboard and touch through the shared (?), not a title alone.
+    const help = screen.getByRole('button', { name: 'About q' });
+    fireEvent.focus(help);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(Q_EXPLANATION);
+    // Inside a control there is no nested button: the term keeps the title.
     expect(fdr.title).toBe(Q_EXPLANATION);
-    expect(fdr).not.toHaveAttribute('tabindex');
+    expect(screen.queryByRole('button', { name: 'About FDR' })).toBeNull();
   });
 });

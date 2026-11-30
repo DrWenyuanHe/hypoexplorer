@@ -111,7 +111,7 @@ describe('pathway result study cards', () => {
     const { container } = mount();
     await screen.findByText(macaque.name);
     expect(screen.getByTitle('Open e1 in the pathway explorer')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'FDR (q < 0.05)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
     expect(screen.queryByTitle('Open e1 in the pathway explorer')).toBeNull();
     expect(container.textContent).not.toMatch(/p < 0\.05 only/);
     expect(screen.getByRole('button', { name: /Show all 5 tracks \(4 not significant\)/ })).toBeTruthy();
@@ -128,7 +128,7 @@ describe('pathway result study cards', () => {
     ] } satisfies CrossDatasetPathwayReport);
     const { container } = mount();
     await screen.findByText(macaque.name);
-    fireEvent.click(screen.getByRole('button', { name: 'FDR (q < 0.05)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
     fireEvent.click(screen.getByRole('button', { name: /Show all 5 tracks/ }));
     const macaqueRows = [...container.querySelectorAll<HTMLElement>('.report-forest-row')]
       .filter((r) => r.closest('.report-dataset')?.textContent?.includes(macaque.name));

@@ -23,6 +23,29 @@ describe('quality badge checklist interaction', () => {
     expect(panel.querySelector('[data-quality-check="model"]')).toHaveAttribute('data-check-status', 'not_assessed');
     expect(within(panel).getByText('No model audit has been recorded.')).toBeTruthy();
   });
+  it('waits for a resting mouse, so sweeping across a row of badges opens none', () => {
+    // jsdom has no PointerEvent, so the pointer's type would not reach React.
+    vi.stubGlobal('PointerEvent', class extends MouseEvent {
+      pointerType: string;
+      constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerType = init.pointerType ?? ''; }
+    });
+    vi.useFakeTimers();
+    render(<QualityBadge label="Pipeline QC" assessment={assessment} />);
+    const badge = screen.getByRole('button', { name: /Pipeline QC not assessed/ });
+    const hover = () => { fireEvent.pointerEnter(badge, { pointerType: 'mouse' }); fireEvent.mouseEnter(badge); };
+    // Passing through: in and out before the rest delay.
+    hover();
+    act(() => vi.advanceTimersByTime(80));
+    fireEvent.mouseLeave(badge);
+    act(() => vi.advanceTimersByTime(400));
+    expect(screen.queryByRole('region')).toBeNull();
+    // Resting: it opens.
+    hover();
+    expect(screen.queryByRole('region')).toBeNull();
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.getByRole('region', { name: 'Pipeline QC checks' })).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
   it('opens with keyboard focus and dismisses with Escape without reopening', () => {
     render(<QualityBadge label="Pipeline QC" assessment={assessment} />);
     const badge = screen.getByRole('button', { name: /Pipeline QC not assessed/ });

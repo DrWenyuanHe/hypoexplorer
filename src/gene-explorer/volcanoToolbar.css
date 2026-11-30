@@ -47,7 +47,9 @@
 }
 .gx-seg > button + button { border-left: 1px solid var(--border); }
 .gx-seg > button:hover { background: var(--row-hover); color: var(--text-primary); }
-.gx-seg > button[aria-pressed="true"] { background: var(--row-selected); color: var(--text-primary); font-weight: 600; }
+.gx-seg > button[aria-pressed="true"]:hover { background: transparent; }
+/* The pressed option's fill is the sliding thumb (.motion-indicator--fill). */
+.gx-seg > button[aria-pressed="true"] { background: transparent; color: var(--text-primary); font-weight: 600; }
 .gx-seg > button:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
 
 /* The volcano toolbar, one row at rest:
@@ -129,6 +131,37 @@
 
 /* The selection strip under the row: count, view buttons, Clear all, chips. */
 .gx-selection { padding: 2px 4px 0; }
+/* The Gene Explorer's strip keeps one height whatever it holds: the head row
+   (24px, a control tall) and two rows of 20px chips that scroll past that.
+   So the volcano under it is never resized by a gene coming or going. */
+.gx-selection-head { min-height: 24px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+/* The Gene Explorer's strip: one row of one height, empty or full, so the
+   volcano under it never moves. The chips scroll sideways and fade at the
+   edge, and the newest is kept in view (GeneSelectionBar). */
+.gx-selection--reserve {
+  flex-shrink: 0; box-sizing: border-box; height: 28px;
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+}
+.gx-selection--reserve .gx-selection-head { flex: none; flex-wrap: nowrap; }
+.gx-selection--reserve .gx-selection-chips {
+  flex: 1; min-width: 0; display: flex; gap: 4px; align-items: center;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.gx-selection--reserve .gx-selection-chips::-webkit-scrollbar { display: none; }
+.gx-selection--reserve .gx-selection-chips > span { flex: none; box-sizing: border-box; height: 22px; }
+/* On a phone the controls take the 44px touch height, so the chips get a
+   row of their own: still two fixed rows, so nothing below moves. */
+@media (max-width: 600px) {
+  .gx-selection--reserve { height: auto; display: grid; grid-template-rows: 44px 26px; align-items: center; gap: 4px; }
+  .gx-selection--reserve .gx-selection-head { overflow-x: auto; scrollbar-width: none; }
+}
+.gx-selection-empty { font-family: var(--font-sans); font-size: var(--fs-11); color: var(--text-muted); }
+/* A suggestion under the arrow keys: instant, like the row hover (DESIGN.md §7). */
+.gene-suggestions [role="option"][aria-selected="true"] { background: var(--row-hover); }
+/* A pass-list chip's check has its own slot, so selecting a gene never widens it. */
+.volcano-pass-check { display: inline-block; width: 1.1em; text-align: right; visibility: hidden; }
+.volcano-pass-chip[aria-pressed="true"] .volcano-pass-check { visibility: visible; }
 
 /* The key line lives in the plot's own top margin (VolcanoPlot measures it
    and sizes the margin to fit), so it costs no row and never covers a point:

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ResponsiveSidebar } from '../common/ResponsiveSidebar';
 import { trackColor } from '../data/datasetMeta';
 import { getCellSubname } from '../utils/format';
@@ -102,6 +102,25 @@ export function CellNavigator({
   // tissues, not cells.
   const { singular, plural, heading } = trackNouns(dataset);
 
+  // Clearing the search removes its × from under the focus: focus goes back
+  // to the field it cleared, not to the page.
+  const searchRef = useRef<HTMLInputElement>(null);
+  const clearSearch = () => { onSearchChange(''); searchRef.current?.focus(); };
+
+  // The active track is kept in view in the list (a link can land on the
+  // 55th of 60). Only the list scrolls, never the page around it.
+  const listRef = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new active track, or the list arriving, is the trigger
+  useEffect(() => {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !row) return;
+    const r = row.getBoundingClientRect();
+    const c = list.getBoundingClientRect();
+    if (r.top < c.top) list.scrollTop -= c.top - r.top;
+    else if (r.bottom > c.bottom) list.scrollTop += r.bottom - c.bottom;
+  }, [activeTrackId, meta]);
+
   // A dataset with one track has nothing to navigate, filter or compare: no
   // rail, no phone selector, and the main column takes the width. Decided on
   // the loaded track list, so a multi-track study's rail never flashes away
@@ -157,6 +176,7 @@ export function CellNavigator({
         </div>
         <div style={{ position: 'relative' }}>
           <input
+            ref={searchRef}
             type="text"
             aria-label={`Filter ${plural} by id, marker gene, or type`}
             placeholder="Search by id, marker, or type…"
@@ -170,7 +190,7 @@ export function CellNavigator({
             }}
           />
           {search && (
-            <button type="button" onClick={() => onSearchChange('')} title="Clear search" aria-label={`Clear ${singular} search`}
+            <button type="button" onClick={clearSearch} title="Clear search" aria-label={`Clear ${singular} search`}
               style={{
                 position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)',
                 width: 20, height: 20, border: 'none', background: 'transparent',
@@ -183,11 +203,19 @@ export function CellNavigator({
         </div>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
-        {totalMatches === 0 ? (
-          <div style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
-            No {plural} match "{search}".
+      <div ref={listRef} style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
+        {!meta && populations.length === 0 ? (
+          // Still on its way: said after the usual beat, never as "no match".
+          <div role="status" className="motion-delayed" style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
+            Loading {plural}…
           </div>
+        ) : totalMatches === 0 ? (
+          search ? (
+            <div style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <span>No {plural} match &ldquo;{search}&rdquo;.</span>
+              <button type="button" className="inline-action" onClick={clearSearch}>Clear search</button>
+            </div>
+          ) : null
         ) : (
           Object.entries(filteredGroups).map(([type, ids]) => {
             if (!ids.length) return null;

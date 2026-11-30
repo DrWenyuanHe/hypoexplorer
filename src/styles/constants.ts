@@ -26,9 +26,13 @@ export const DIRECTION_DOWN_COLOR = 'var(--color-normal)';
 export const PAGE_ACCENT_GRADIENT =
   'linear-gradient(90deg, #4C78A8, #59A14F 25%, #E45756 50%, #B07AA1 75%, #9C755F)';
 
+/**
+ * The compact size of a `.btn` (index.html), for toolbars and table strips.
+ * Size only: the fill, colour, cursor, hover, press and disabled look come
+ * from the class, so an inline style here can no longer switch them off.
+ */
 export const btnStyle: CSSProperties = {
-  padding: '3px 10px', fontSize: 11, border: '1px solid var(--border-dark)',
-  borderRadius: 4, cursor: 'pointer', background: 'white', color: 'var(--text-primary)',
+  padding: '3px 10px', fontSize: 11, border: '1px solid var(--border-dark)', borderRadius: 4,
 };
 
 export const LP_DB_COLOR: Record<string, string> = {

@@ -156,7 +156,10 @@ describe('ExportButton', () => {
     const onClick = vi.fn();
     render(<ExportButton onClick={onClick} busy={false} busyLabel="Exporting…" spinnerSize={11}>Export Excel</ExportButton>);
     const btn = screen.getByRole('button', { name: 'Export Excel' });
-    expect(btn.querySelector('.spinner')).toBeNull();
+    // The busy label (with its spinner) is laid out but hidden, so the button
+    // keeps one width; only the idle label is shown.
+    expect(btn.querySelector('[data-on]')?.textContent).toBe('Export Excel');
+    expect(btn.querySelector('[data-on] .spinner')).toBeNull();
     expect((btn as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(btn);
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -201,7 +204,8 @@ describe('ExportButton', () => {
         <ExportButton onClick={() => {}} busy={true} busyLabel={busyLabel} spinnerSize={spinnerSize}>Export Excel</ExportButton>,
       );
       const btn = container.querySelector('button') as HTMLButtonElement;
-      expect(btn.textContent).toBe(busyLabel);
+      // The label shown; the idle and done labels sit hidden in the same cell.
+      expect(btn.querySelector('[data-on]')?.textContent).toBe(busyLabel);
       expect((btn.querySelector('.spinner') as HTMLElement | null)?.style.width)
         .toBe(spinnerSize == null ? undefined : `${spinnerSize}px`);
       unmount();

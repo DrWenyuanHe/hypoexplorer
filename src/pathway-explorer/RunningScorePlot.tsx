@@ -75,7 +75,14 @@ export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
   const toX = (rank: number) => ML + ((rank - 1) / Math.max(1, nGenes - 1)) * plotW;
   const toY = (es: number) => plotY + plotH - ((es - yLo) / (yHi - yLo)) * plotH;
   const zeroY = toY(0);
-  const minY = toY(minES);
+  // The enrichment score is the running sum's largest deviation from zero in
+  // the direction of NES: its maximum for a pathway enriched at the top of
+  // the ranking (NES > 0), its minimum for one enriched at the bottom. The
+  // dashed line marks that extreme, in the direction's colour.
+  const enrichedUp = !(NES < 0);
+  const peakES = enrichedUp ? maxES : minES;
+  const peakY = toY(peakES);
+  const peakColor = enrichedUp ? UP_COLOR : DOWN_COLOR;
 
   // Build polyline points string (downsampled)
   const polyPts = pts.map((p) => `${toX(p.x).toFixed(1)},${toY(p.y).toFixed(1)}`).join(' ');
@@ -114,17 +121,17 @@ export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
         ))}
 
         {/* Plot background */}
-        <rect x={ML} y={plotY} width={plotW} height={plotH} fill="#fafafa" stroke="var(--border)" strokeWidth={0.5} />
+        <rect x={ML} y={plotY} width={plotW} height={plotH} fill="var(--bg-app)" stroke="var(--border)" strokeWidth={0.5} />
 
         {/* Zero line */}
-        <line x1={ML} y1={zeroY} x2={ML + plotW} y2={zeroY} stroke="#bbb" strokeWidth={0.5} />
+        <line x1={ML} y1={zeroY} x2={ML + plotW} y2={zeroY} stroke="var(--border-dark)" strokeWidth={0.5} />
 
-        {/* Min ES dashed red line */}
-        <line x1={ML} y1={minY} x2={ML + plotW} y2={minY}
-          stroke="#D62728" strokeWidth={1} strokeDasharray="4 2" />
+        {/* The enrichment score: the curve's extreme in the direction of NES */}
+        <line x1={ML} y1={peakY} x2={ML + plotW} y2={peakY} data-es-peak={peakES}
+          stroke={peakColor} strokeWidth={1} strokeDasharray="4 2" />
 
-        {/* Running score curve */}
-        <polyline points={polyPts} fill="none" stroke="#2CA02C" strokeWidth={1.5} strokeLinejoin="round" />
+        {/* Running score curve: ink, since the line is no direction itself */}
+        <polyline points={polyPts} fill="none" stroke="var(--text-mono)" strokeWidth={1.5} strokeLinejoin="round" />
 
         {/* Y-axis */}
         <line x1={ML} y1={plotY} x2={ML} y2={plotY + plotH} stroke="var(--border-dark)" strokeWidth={0.5} />
@@ -165,7 +172,7 @@ export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
         })}
 
         {/* Annotation box */}
-        <rect x={ML + plotW - 88} y={plotY + 4} width={86} height={51} fill="white" stroke="var(--border)" strokeWidth={0.5} rx={2} />
+        <rect x={ML + plotW - 88} y={plotY + 4} width={86} height={51} fill="var(--bg-panel)" stroke="var(--border)" strokeWidth={0.5} rx={2} />
         <text x={ML + plotW - 84} y={plotY + 14} fontSize={9} fontFamily={FONT_MONO} fill="var(--text-primary)">
           NES = {fmtSigned(NES, 3)}
         </text>

@@ -10,6 +10,7 @@ import { DEFAULT_FDR_CUTOFF, NOMINAL_P_CUTOFF } from './policy';
 import { setListingMode, useListingMode, type ListingMode } from './listingModeStore';
 import { nominalCaveat } from './listingWords';
 import { HelpTip } from '../common/HelpTip';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 import './listingMode.css';
 
 /**
@@ -24,19 +25,30 @@ export const Q_EXPLANATION =
   + 'each study\'s own analysis produced; it computes no q of its own.';
 
 /**
- * A q / FDR / padj label that explains itself on hover or focus. Pass
- * `focusable={false}` inside an element that is already interactive (a row
- * that is a button), where a nested tab stop would be invalid.
+ * A q / FDR / padj label that explains itself. Where it may hold a control (a
+ * table header) the explanation sits behind the shared (?) HelpTip, which
+ * hover, focus and a tap all open; a title alone reached neither a touch
+ * screen nor a keyboard. Pass `focusable={false}` inside an element that is
+ * already interactive (a row that is a button), where a nested control would
+ * be invalid: the term then carries the explanation as its title.
  */
 export function QTerm({ children = 'q', focusable = true }: { children?: ReactNode; focusable?: boolean }) {
-  // Focusable (where allowed) so keyboard users can reach the tooltip too.
-  return <abbr className="q-term" title={Q_EXPLANATION} tabIndex={focusable ? 0 : undefined}>{children}</abbr>;
+  const term = <abbr className="q-term" title={Q_EXPLANATION}>{children}</abbr>;
+  if (!focusable) return term;
+  return (
+    <span className="q-term-wrap">
+      {term}
+      <HelpTip label={`About ${typeof children === 'string' ? children : 'q'}`} width={320}>
+        <p>{Q_EXPLANATION}</p>
+      </HelpTip>
+    </span>
+  );
 }
 
 const OPTIONS: ReadonlyArray<{ value: ListingMode; label: string; title: string }> = [
   {
     value: 'fdr',
-    label: `FDR (q < ${DEFAULT_FDR_CUTOFF})`,
+    label: `FDR < ${DEFAULT_FDR_CUTOFF}`,
     title: `List only the tracks that pass FDR < ${DEFAULT_FDR_CUTOFF}.`,
   },
   {
@@ -55,7 +67,7 @@ export function SignificanceHelp({ kind }: { kind?: 'gene' | 'pathway' }) {
   return (
     <>
       <p>
-        <b>FDR (q &lt; {DEFAULT_FDR_CUTOFF})</b> lists only the tracks that pass the false-discovery-rate cutoff.
+        <b>FDR &lt; {DEFAULT_FDR_CUTOFF}</b> lists only the tracks that pass the false-discovery-rate cutoff.
         {' '}{Q_EXPLANATION}
       </p>
       <p>
@@ -70,10 +82,12 @@ export function SignificanceHelp({ kind }: { kind?: 'gene' | 'pathway' }) {
 
 export function ListingModeToggle({ style, kind }: { style?: CSSProperties; kind?: 'gene' | 'pathway' }) {
   const mode = useListingMode();
+  // The pick's fill slides between the two options (motion.css .motion-indicator--fill).
+  const indicator = useSelectionIndicator<HTMLFieldSetElement>();
   return (
     <div className="listing-mode" style={style}>
       <span className="listing-mode-label" aria-hidden="true">List</span>
-      <fieldset className="listing-mode-options">
+      <fieldset className="listing-mode-options motion-indicator motion-indicator--fill" ref={indicator}>
         {/* Visually hidden: names the group for a screen reader without taking space. */}
         <legend className="listing-mode-legend">Tracks to list</legend>
         {OPTIONS.map((option) => (

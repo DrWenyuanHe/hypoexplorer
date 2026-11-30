@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "cbdbdf87226dfc27e9aadc51facce49bc553b158e797b57eb96a9757a3cd26a3",
+  "fingerprint": "750fa8c45b0029cbd796a47f53ab91a0dad3eb869dcf8cb8eb4093743f8a4bea",
   "outcome": "updated",
-  "explanation": "ComparePathwayView's empty state no longer says the populations 'have no enrichment results' when they failed to load: that hint is kept for columns that were read and have no enrichment table, and otherwise points to the note naming why each is left out. Earlier in this branch: new comparePathways.ts is the Compare pathway matrix: ComparePathwayView now takes every column with its load state (PathwayColumnInput) instead of columns + popDataMap, and pathwayAbsence holds out a column that is loading, failed, an unknown track, without enrichment, or ready while its pathway sibling is in flight, naming it in a 'Not in this matrix' note. The (db, pathway) rows, the leading-edge overlap and both downloads' sheet rows moved out of the component into the module. CompareTab passes every selected population's track-column state, so a population whose sibling has not landed no longer prints as 'not detected'; the empty state and its 'still loading' hint are the view's own.",
+  "explanation": "Merges main (#114, #115) into the Compare pathway matrix branch. From this branch: new comparePathways.ts is the Compare pathway matrix: ComparePathwayView takes every column with its load state (PathwayColumnInput) instead of columns + popDataMap, and pathwayAbsence holds out a column that is loading, failed, an unknown track, without enrichment, or ready while its pathway sibling is in flight, naming it in a 'Not in this matrix' note. The (db, pathway) rows, the leading-edge overlap and both downloads' sheet rows moved out of the component into the module. CompareTab passes every selected population's track-column state, so a population whose sibling has not landed no longer prints as 'not detected'. The empty state keeps 'has no enrichment results' for columns that were read and have none, says the tables are still loading while one may arrive, and otherwise points to the note. From main: Genes and Pathways tabs and the leading-edge tabs use the sliding indicator; loading sits on the tab strip with a delayed spinner instead of inserting a row; downloads pass done and read Download PNG, CSV or Excel; replacing the gene selection offers Undo; compareFigureExport only waits for the lazily loaded chart to mount now that bar charts draw without an entrance. saveElementPng and saveChartBlocksPng resolve true or false, so a download button says Downloaded only for a file that was written.",
   "references": [
     "src/compare/comparePathways.ts",
     "src/compare/ComparePathwayView.tsx",
     "src/compare/CompareTab.tsx",
-    "CONTEXT.md"
+    "CONTEXT.md",
+    "src/compare/compareFigureExport.ts",
+    "src/compare/DownloadMenu.tsx"
   ]
 }

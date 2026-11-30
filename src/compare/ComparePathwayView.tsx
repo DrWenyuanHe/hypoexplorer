@@ -9,6 +9,7 @@ import { BarSEMChart } from '../gene-explorer/BarSEMChart';
 import { PopWarningBadge } from '../common/PopWarningBadge';
 import { DbPill } from '../common/DbPill';
 import { ExportButton } from '../common/ExportButton';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 import { EmptyState } from '../common/EmptyState';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { DEFAULT_FDR_CUTOFF, isFdrSignificant } from '../statistics/policy';
@@ -90,8 +91,10 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
   }, [filterSig, undoActive, dismissUndo]);
   // One busy state per export button: the pathway table's and the leading-edge
   // panel's are different downloads on screen at the same time.
-  const { busy: exporting, run: runExport } = useExportAction();
-  const { busy: exportingLE, run: runLEExport } = useExportAction();
+  const { busy: exporting, done: exported, run: runExport } = useExportAction();
+  const { busy: exportingLE, done: exportedLE, run: runLEExport } = useExportAction();
+  // The open pathway's Overlap / Gene profiles tabs (one detail is open at a time).
+  const leTabs = useSelectionIndicator<HTMLDivElement>();
   const [leView, setLeView] = useState<'overlap' | 'genes'>('overlap');
   const [showAllProfiles, setShowAllProfiles] = useState(false);
   const PROFILE_CAP = 50;
@@ -176,7 +179,8 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
     ]);
   }));
 
-  const btnStyle: CSSProperties = { fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer' };
+  // Size only: the button is a .btn (ExportButton's default), which owns its fill, hover and press.
+  const btnStyle: CSSProperties = { fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 3 };
 
   const shortLabel = (col: CompareColumn) => col.shortLabel ?? col.label;
 
@@ -214,7 +218,7 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
               <span>NES across {noun.plural}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontWeight: 400, fontFamily: FONT_MONO, fontSize: 10 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ width: 11, height: 11, background: columns[0]?.color || '#4C78A8', borderRadius: 2, border: '0.5px solid #1a202c' }} /> FDR &lt; {DEFAULT_FDR_CUTOFF}
+                  <span style={{ width: 11, height: 11, background: columns[0]?.color || '#4C78A8', borderRadius: 2, border: '0.5px solid var(--text-primary)' }} /> FDR &lt; {DEFAULT_FDR_CUTOFF}
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                   <span style={{ width: 11, height: 11, background: '#CBD5E0', opacity: 0.5, borderRadius: 2 }} /> FDR ≥ {DEFAULT_FDR_CUTOFF}
@@ -256,12 +260,12 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
                         </text>
                         <rect x={x} y={y} width={w} height={barH}
                           fill={barFill} opacity={barOp} rx={2}
-                          stroke={isSig ? '#1a202c' : 'none'} strokeWidth={isSig ? 0.8 : 0}>
+                          stroke={isSig ? 'var(--text-primary)' : 'none'} strokeWidth={isSig ? 0.8 : 0}>
                           <title>{b.col.label}: NES={b.data.NES.toFixed(3)}, FDR={fmtFDR(b.data.padj)}{isSig ? ' (significant)' : ''}</title>
                         </rect>
                         <text x={b.data.NES >= 0 ? centerX + w + 5 : centerX + 5} y={y + barH / 2 + 4}
                           fontSize={9} textAnchor="start"
-                          fill={isSig ? '#1a202c' : 'var(--text-muted)'}
+                          fill={isSig ? 'var(--text-primary)' : 'var(--text-muted)'}
                           fontWeight={isSig ? 600 : 400}>
                           {isSig ? '● ' : '○ '}{b.data.NES.toFixed(2)} · FDR {fmtFDR(b.data.padj)}
                         </text>
@@ -313,7 +317,7 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
                           {fmtP(d.pval)}
                         </td>
                         <td style={{ padding: '2px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
-                          color: isSig ? '#1a202c' : 'var(--text-muted)', fontWeight: isSig ? 600 : 400 }}>
+                          color: isSig ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: isSig ? 600 : 400 }}>
                           {fmtFDR(d.padj)}
                         </td>
                       </tr>
@@ -330,33 +334,35 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
               <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)' }}>
                 Leading-edge gene overlap ({leOverlap.length} genes{leView === 'overlap' && leOverlap.length > 100 ? ', showing 100' : ''})
               </span>
-              <div role="tablist" style={{ display: 'flex', gap: 4 }}>
+              {/* The underline is the list's sliding indicator (motion.css). */}
+              <div role="tablist" aria-label="Leading-edge view" className="motion-indicator" ref={leTabs} style={{ display: 'flex', gap: 4 }}>
                 {(['overlap', 'genes'] as const).map((v) => (
                   <button key={v} type="button" role="tab" aria-selected={leView === v} onClick={() => setLeView(v)}
                     style={{ fontSize: 10, padding: '1px 7px', cursor: 'pointer',
-                      border: 'none', background: 'none',
-                      borderBottom: leView === v ? '2px solid #4C78A8' : '2px solid transparent',
+                      border: 'none', background: 'none', borderBottom: '2px solid transparent',
                       fontWeight: leView === v ? 600 : 400,
                       color: leView === v ? 'var(--text-primary)' : 'var(--text-muted)',
+                      transition: 'color var(--dur-fast) var(--ease-standard)',
                       paddingBottom: 3 }}>
-                    {v === 'overlap' ? 'Overlap' : 'Gene profiles'}
+                    <span className="bold-stable" data-text={v === 'overlap' ? 'Overlap' : 'Gene profiles'}>
+                      {v === 'overlap' ? 'Overlap' : 'Gene profiles'}
+                    </span>
                   </button>
                 ))}
               </div>
               {/* The workbook holds the leading edge whichever view shows it,
                   so its download is on both; the scale only concerns the charts. */}
               {leView === 'genes' && <ChartScaleToggle style={{ marginLeft: 'auto' }} />}
-              <ExportButton onClick={exportLeadingEdgeXLSX} busy={exportingLE} busyLabel="Preparing…"
+              <ExportButton onClick={exportLeadingEdgeXLSX} busy={exportingLE} done={exportedLE} busyLabel="Preparing…"
                 title="Download the leading-edge genes' statistics across the compared columns as Excel"
                 style={{ fontSize: 10, padding: '1px 7px', marginLeft: leView === 'genes' ? undefined : 'auto',
-                  border: '1px solid var(--border)', borderRadius: 3,
-                  background: 'var(--bg-panel)', cursor: 'pointer' }}>
+                  border: '1px solid var(--border)', borderRadius: 3 }}>
                 Download Excel
               </ExportButton>
             </div>
 
             {leView === 'overlap' ? (
-              <div style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid var(--border)' }}>
+              <div key="overlap" className="motion-fade" style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid var(--border)' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10, fontFamily: FONT_MONO }}>
                   <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)' }}>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -369,7 +375,7 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
                   </thead>
                   <tbody>
                     {leOverlap.slice(0, 100).map(({ gene, count, pops }) => (
-                      <tr key={gene} style={{ borderBottom: '1px solid var(--border)', background: count >= nDetected ? '#f0fdf4' : 'transparent' }}>
+                      <tr key={gene} style={{ borderBottom: '1px solid var(--border)', background: count >= nDetected ? 'var(--row-selected)' : 'transparent' }}>
                         <td style={{ padding: '2px 4px' }}>{gene}</td>
                         <td style={{ padding: '2px 4px', textAlign: 'center', fontWeight: 600 }}>{count}/{nDetected}</td>
                         {columns.map((col) => (
@@ -383,7 +389,7 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
                 </table>
               </div>
             ) : (
-              <div>
+              <div key="genes" className="motion-fade">
                 {(() => {
                   const profile = ({ gene, count, pops: inPops }: LeadingEdgeGene) => {
                     const inColumns = columns.filter((col) => inPops.includes(col.key));
@@ -423,9 +429,8 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
                   );
                 })()}
                 {leOverlap.length > PROFILE_CAP && (
-                  <button type="button" onClick={() => setShowAllProfiles((v) => !v)} aria-expanded={showAllProfiles}
-                    style={{ fontSize: 11, padding: '4px 12px', border: '1px solid var(--border)',
-                      borderRadius: 4, background: 'var(--bg-panel)', cursor: 'pointer', margin: '4px 0 10px' }}>
+                  <button type="button" className="btn" onClick={() => setShowAllProfiles((v) => !v)} aria-expanded={showAllProfiles}
+                    style={{ fontSize: 11, padding: '4px 12px', margin: '4px 0 10px' }}>
                     {showAllProfiles ? `Show the first ${PROFILE_CAP} gene profiles` : `Show all ${leOverlap.length} gene profiles`}
                   </button>
                 )}
@@ -452,7 +457,7 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
                     <tbody>
                       {leOverlap.map(({ gene, count }) => (
                         <tr key={gene} style={{ borderBottom: '1px solid var(--border)',
-                          background: count >= nDetected ? '#f0fdf4' : 'transparent' }}>
+                          background: count >= nDetected ? 'var(--row-selected)' : 'transparent' }}>
                           <td style={{ padding: '3px 6px' }}>{gene}</td>
                           <td style={{ padding: '3px 6px', textAlign: 'center', fontWeight: 600 }}>{count}/{nDetected}</td>
                           {columns.map((col) => {
@@ -535,7 +540,7 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
         safePage={safePage}
         total={filtered.length}
         actions={
-          <ExportButton onClick={exportPathwayExcel} busy={exporting} busyLabel="Preparing…" style={btnStyle}
+          <ExportButton onClick={exportPathwayExcel} busy={exporting} done={exported} busyLabel="Preparing…" style={btnStyle}
             disabled={filtered.length === 0}
             title={filtered.length === 0 ? 'No pathways to download with these filters' : undefined}>
             Download Excel
@@ -594,7 +599,7 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
                       style={{
                         borderBottom: isSel ? 'none' : '1px solid var(--border)',
                         cursor: 'pointer',
-                        background: isSel ? '#FFF8F0' : undefined,
+                        background: isSel ? 'var(--chip-bg)' : undefined,
                       }}>
                       <td style={{ padding: '3px 6px', maxWidth: 380, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                         title={p.pathway} data-open={isSel || undefined}>
@@ -628,7 +633,7 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
                       <tr>
                         <td colSpan={2 + columns.length * 2}
                           style={{
-                            padding: 0, background: '#FFF8F0',
+                            padding: 0, background: 'var(--chip-bg)',
                             borderTop: '2px solid var(--color-selected)',
                             borderBottom: '1px solid var(--border)',
                           }}>

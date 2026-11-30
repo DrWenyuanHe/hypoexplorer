@@ -27,7 +27,7 @@ describe('useLoad', () => {
     const { result } = renderHook(() => useLoad('POMC', () => d.promise));
     expect(result.current.state).toBe('loading');
     await act(async () => { d.resolve('value'); });
-    expect(result.current).toEqual({ state: 'loaded', value: 'value' });
+    expect(result.current).toMatchObject({ state: 'loaded', value: 'value' });
   });
 
   it('shows loading for a new key at once and drops the older key\'s late answer', async () => {
@@ -36,12 +36,12 @@ describe('useLoad', () => {
       initialProps: { key: 'a' },
     });
     await act(async () => { answers.a.resolve('A'); });
-    expect(result.current).toEqual({ state: 'loaded', value: 'A' });
+    expect(result.current).toMatchObject({ state: 'loaded', value: 'A' });
 
     rerender({ key: 'b' });
     expect(result.current.state).toBe('loading');
     await act(async () => { answers.b.resolve('B'); });
-    expect(result.current).toEqual({ state: 'loaded', value: 'B' });
+    expect(result.current).toMatchObject({ state: 'loaded', value: 'B' });
   });
 
   it('never shows a superseded key\'s answer that settles late', async () => {
@@ -53,7 +53,7 @@ describe('useLoad', () => {
     await act(async () => { answers.a.resolve('A'); });
     expect(result.current.state).toBe('loading');
     await act(async () => { answers.b.resolve('B'); });
-    expect(result.current).toEqual({ state: 'loaded', value: 'B' });
+    expect(result.current).toMatchObject({ state: 'loaded', value: 'B' });
   });
 
   it('fails with a Retry instead of staying loading, and Retry loads again', async () => {
@@ -70,7 +70,7 @@ describe('useLoad', () => {
     act(() => { retry(); });
     expect(result.current.state).toBe('loading');
     await act(async () => {});
-    expect(result.current).toEqual({ state: 'loaded', value: 'second' });
+    expect(result.current).toMatchObject({ state: 'loaded', value: 'second' });
   });
 
   it('aborts the load when the key changes or the view unmounts', () => {

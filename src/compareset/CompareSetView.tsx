@@ -12,7 +12,7 @@
 // up on a shared axis and the one row-level figure — the tally — is a count
 // of per-study verdicts, labelled as such. See the Methods & statistics page.
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { PageShell } from '../common/PageShell';
 import { EmptyState } from '../common/EmptyState';
@@ -37,12 +37,15 @@ import { writeWorkbook, type WorkbookRow } from '../utils/workbook';
 import { fmtBytes } from '../utils/format';
 import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import type { PopData } from '../types';
-import type { CompareSetItem } from './compareSetStore';
+import { compareSetKey, hasItem, insertItem, type CompareSetItem } from './compareSetStore';
+import { COMPARE_SET_EMPTY } from './CompareSetDrawer';
+import { useUndo } from '../common/UndoNotice';
 import { useCompareSetColumns } from './useCompareSetColumns';
-import { columnsForStates, sameStudyGroups } from './compareSetColumns';
+import { columnLabel, columnsForStates, sameStudyGroups } from './compareSetColumns';
 import { CompareSetRail } from './CompareSetRail';
 import { CompareSetVolcanoPanel } from './CompareSetVolcanoPanel';
 import { useTabList } from '../common/tabList';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 
 const COMPARE_SET_MODES = ['genes', 'pathways'] as const;
 
@@ -62,6 +65,7 @@ const strip = {
 } as const;
 
 export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, onOpenLibrary, headerRight }: CompareSetViewProps) {
+  const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   const { states, loadingCount, settled } = useCompareSetColumns(items);
   const columns = useMemo(() => columnsForStates(states), [states]);
   const popDataMap = useMemo(() => {
@@ -86,7 +90,7 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   // one study's volcano is the cutoff on the next — the explorer's own rule
   // that thresholds survive navigation, applied across columns.
   const volcano = useVolcanoView();
-  const { busy: exporting, run: runExport } = useExportAction();
+  const { busy: exporting, done: exported, run: runExport } = useExportAction();
 
   // Whose volcano sits above the tables: the study picked in the sidebar, else
   // the first column. A pick that has since been removed falls back the same
@@ -119,9 +123,39 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   const selection = useBoundGeneSelection(geneSelection, vocabulary);
   const { genes: selectedGenes, remove: removeGene } = selection;
 
+  // A column's × acts at once and offers the column back where it was (the
+  // route, and the reader's own set if it was in it), rather than asking.
+  // Any other change to the columns withdraws the offer.
+  const undo = useUndo();
+  const { offer: offerUndo, dismiss: dismissUndo, active: undoActive } = undo;
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const columnsKey = items.map(compareSetKey).join('|');
+  // The columns before and after the removal: the route may land a render
+  // later, and only a third state means something else changed them.
+  const leftAs = useRef<{ before: string; after: string } | null>(null);
+  useEffect(() => {
+    const left = leftAs.current;
+    if (undoActive && left && columnsKey !== left.after && columnsKey !== left.before) {
+      leftAs.current = null;
+      dismissUndo();
+    }
+  }, [columnsKey, undoActive, dismissUndo]);
   const remove = useCallback((item: CompareSetItem) => {
-    onItemsChange(items.filter((it) => it.datasetId !== item.datasetId || it.trackId !== item.trackId));
-  }, [items, onItemsChange]);
+    const key = compareSetKey(item);
+    const at = items.findIndex((it) => compareSetKey(it) === key);
+    const next = items.filter((it) => compareSetKey(it) !== key);
+    const inStore = hasItem(item);
+    const label = states.find((s) => s.key === key || compareSetKey(s.item) === key);
+    leftAs.current = { before: columnsKey, after: next.map(compareSetKey).join('|') };
+    onItemsChange(next);
+    offerUndo(`Removed ${label ? columnLabel(label) : item.datasetId}`, () => {
+      const now = itemsRef.current;
+      if (now.some((it) => compareSetKey(it) === key)) return;
+      if (inStore) insertItem(item, at);
+      onItemsChange([...now.slice(0, at), item, ...now.slice(at)]);
+    });
+  }, [items, states, columnsKey, onItemsChange, offerUndo]);
 
   const nDatasets = new Set(items.map((it) => it.datasetId)).size;
   const crumb = nDatasets === items.length
@@ -193,13 +227,16 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
       {items.length === 0 ? (
         <EmptyState
           style={{ flex: 1 }}
-          title="Your compare set is empty."
-          hint="Add studies from the dataset library or populations from the explorer to compare them here."
+          title={COMPARE_SET_EMPTY.title}
+          hint={COMPARE_SET_EMPTY.hint}
           action={
-            <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 8 }}>
-              <button type="button" className="btn btn--primary" onClick={onOpenLibrary}>Browse the dataset library →</button>
-              <button type="button" className="btn btn--ghost" onClick={onHome}>Back to home</button>
-            </span>
+            // Removing the last column offers it back here, where it went.
+            undo.notice ?? (
+              <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 8 }}>
+                <button type="button" className="btn btn--primary" onClick={onOpenLibrary}>Browse the dataset library →</button>
+                <button type="button" className="btn btn--ghost" onClick={onHome}>Back to home</button>
+              </span>
+            )
           }
         />
       ) : (
@@ -208,13 +245,18 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
         <CompareSetRail states={states} columns={columns}
           selectedKey={mode === 'genes' ? selectedKey : null}
           onSelect={mode === 'genes' ? setVolcanoKey : undefined}
-          onRemove={remove} onOpenDataset={onOpenDataset} />
-        <div className="compare-set-content" style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          {(loadingCount > 0 || sameStudy.length > 0) && (
-          <div style={{ ...strip, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {loadingCount > 0 && (
+          onRemove={remove} onOpenDataset={onOpenDataset} undoNotice={undo.notice} />
+        <div className="compare-set-content" style={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {/* Progress floats over the top edge instead of taking a row, so the
+              page does not jump up when the last study lands; it is held back
+              a beat, so cached studies never flash it. */}
+          {loadingCount > 0 && (
+            <div className="compare-set-loading motion-delayed" role="status">
               <Spinner size={12} label={`Loading ${loadingCount} of ${states.length} ${states.length === 1 ? 'study' : 'studies'}${bytes > 0 ? ` · ${fmtBytes(bytes)} so far` : ''}`} />
-            )}
+            </div>
+          )}
+          {sameStudy.length > 0 && (
+          <div style={{ ...strip, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {sameStudy.map(({ dataset, count }) => (
               <div key={dataset.id} style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5, maxWidth: '84ch' }}>
                 {count} columns are populations from {dataset.name} and share the same animals.
@@ -225,10 +267,12 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
           )}
 
           {/* Genes / Pathways sub-tab toggle */}
-          <div role="tablist" aria-label="Compare view" style={{ flexShrink: 0, display: 'flex', padding: '0 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)' }}>
+          <div role="tablist" aria-label="Compare view" className="motion-indicator" ref={tabIndicator} style={{ flexShrink: 0, display: 'flex', padding: '0 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)' }}>
             {COMPARE_SET_MODES.map((id, index) => (
               <button type="button" key={id} {...modeTabs.tabProps(id, index)} onClick={() => setMode(id)}
-                className={mode === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>{id === 'genes' ? 'Genes' : 'Pathways'}</button>
+                className={mode === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>
+                <span className="bold-stable" data-text={id === 'genes' ? 'Genes' : 'Pathways'}>{id === 'genes' ? 'Genes' : 'Pathways'}</span>
+              </button>
             ))}
           </div>
 
@@ -259,9 +303,10 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
               <>
                 {/* The selected study, drawn in full above the grid: the way to
                     pick genes by looking rather than by name. */}
+                {/* Not keyed by study: picking another study swaps the plot
+                    inside (a fade), it does not reopen the panel. */}
                 {volcanoIndex >= 0 && (
                   <CompareSetVolcanoPanel
-                    key={states[volcanoIndex].key}
                     state={states[volcanoIndex]}
                     column={columns[volcanoIndex]}
                     geneSelection={selection}
@@ -282,10 +327,10 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
                   hint: 'Add genes to see bar charts and a comparison table for each study. Symbol matching ignores case, so POMC finds Pomc.',
                 }}
                 summaryActions={
-                  <ExportButton onClick={exportExcel} busy={exporting} busyLabel="Preparing…" spinnerSize={10}
+                  <ExportButton onClick={exportExcel} busy={exporting} done={exported} busyLabel="Preparing…" spinnerSize={10}
                     disabled={!settled}
-                    title={!settled ? 'Available once every study has finished loading.' : ''}
-                    style={{ fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-panel)', cursor: 'pointer' }}>
+                    title={!settled ? 'Available once every study has finished loading.' : 'The comparison table, columns and provenance, as an Excel workbook'}
+                    style={{ fontSize: 11, padding: '2px 8px' }}>
                     Download Excel
                   </ExportButton>
                 }

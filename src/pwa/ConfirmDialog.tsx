@@ -18,6 +18,12 @@ interface ConfirmDialogProps {
    *   be lost silently).
    */
   onEscape: (() => void) | 'swallow';
+  /**
+   * The caller's close is under way: the dialog plays its exit (motion.css
+   * .motion-dialog[data-closing]) and the caller unmounts it afterwards.
+   * Pair with `useExitThen` in a component that unmounts with the dialog.
+   */
+  closing?: boolean;
   children: ReactNode;
 }
 
@@ -31,11 +37,12 @@ interface ConfirmDialogProps {
  * close-on-backdrop-click. It opens in the top layer, above
  * any Modal already open, so a wedged service worker can always be escaped from.
  *
- * Only the caller closes it, by unmounting. A close request is cancelled; if the
- * browser closes it anyway (it does not let a repeated Escape or back gesture
- * without user activation be cancelled), it is shown again.
+ * Only the caller closes it, by unmounting (after `closing` has played the
+ * exit). A close request is cancelled; if the browser closes it anyway (it
+ * does not let a repeated Escape or back gesture without user activation be
+ * cancelled), it is shown again.
  */
-export function ConfirmDialog({ labelledBy, describedBy, onEscape, children }: ConfirmDialogProps) {
+export function ConfirmDialog({ labelledBy, describedBy, onEscape, closing = false, children }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const onEscapeRef = useRef(onEscape);
   useLayoutEffect(() => { onEscapeRef.current = onEscape; });
@@ -84,6 +91,7 @@ export function ConfirmDialog({ labelledBy, describedBy, onEscape, children }: C
       closedby={swallow ? 'none' : 'closerequest'}
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
+      data-closing={closing || undefined}
       style={{
         // margin: auto centres a modal dialog. The page-wide reset in
         // index.html sets margin: 0 on everything, which pins it top-left.
@@ -95,12 +103,12 @@ export function ConfirmDialog({ labelledBy, describedBy, onEscape, children }: C
     >
       {children}
 
-      {/* Backdrop and the spinner keyframes for the callers' pending buttons —
-          scoped, injected once with the dialog. */}
+      {/* The backdrop, scoped and injected once with the dialog. The callers'
+          pending spinners are the shared .spin-glyph (motion.css). */}
       <style>{
         '.pwa-confirm::backdrop { background: rgba(16,24,40,0.45); overflow: hidden; overscroll-behavior: contain; }'
         + ' .pwa-confirm:modal { overscroll-behavior: contain; }'
-        + ' @keyframes pwa-spin { to { transform: rotate(360deg); } }'
+        + ' .pwa-confirm p + p { margin-top: 8px; }'
       }</style>
     </dialog>
   );

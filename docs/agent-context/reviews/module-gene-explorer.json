@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "module-gene-explorer",
-  "fingerprint": "b67ed7b5b51c4a84723b2fa9da5cd3a16f65e1c4c2768895cfc86cfb040f2d79",
+  "fingerprint": "11d9f6b655cc3185b50644cca93ea429ad7278291c116b8ccf4a6b8b2af21099",
   "outcome": "updated",
-  "explanation": "Gene Explorer: the bar-chart pop-up draws 50 charts with Show all while PNG exports draw the whole selection and cancel quietly if the pop-up closes; chartEntrance.ts lets exports wait for entrances; GeneSearchBox is a combobox with listbox options, arrow keys, a no-match line and an Escape that stays in the box; cutoff inputs keep a draft; Add all offers Undo keyed on gene identity.",
+  "explanation": "Gene Explorer: chartEntrance.ts is removed and bar charts draw without a grow-from-zero entrance; the selection strip is one reserved row (two on phones) so the volcano never moves; Plot/Table and P/FDR are sliding segmented controls; pass chips reserve their check; the tooltip is clamped; VolcanoTable keeps its query across tracks and resets scroll on paging; GeneSearchBox highlights by aria-selected and bumps a reselected chip. exportGenesExcel resolves the workbook's true or false.",
   "references": [
     "src/gene-explorer/GeneExplorerTab.tsx",
     "src/gene-explorer/GeneSearchBox.tsx",
-    "src/gene-explorer/chartEntrance.ts"
+    "src/gene-explorer/VolcanoPlot.tsx",
+    "src/gene-explorer/VolcanoTable.tsx",
+    "src/gene-explorer/BarSEMChartImpl.tsx"
   ]
 }

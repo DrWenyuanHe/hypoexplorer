@@ -60,7 +60,8 @@ export function PageShell({ onHome, breadcrumbs, children, mainStyle, mainClassN
         <div className="site-header-row" style={{ minHeight: 46, display: 'flex', alignItems: 'center', gap: '8px 16px', padding: '8px var(--site-header-padding)' }}>
           <BrandLink onHome={onHome} />
           <nav className="site-header-breadcrumbs" aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: FONT_MONO, fontSize: 12, color: 'var(--text-muted)' }}>
-            <button type="button" onClick={onHome} style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12, padding: 0 }}>Home</button>
+            {/* The shared crumb link (responsive.css .crumb-link): hover underline and the focus ring. */}
+            <button type="button" className="crumb-link" onClick={onHome}>Home</button>
             {breadcrumbs.map((crumb, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: crumb position is the identity
               <Fragment key={i}>

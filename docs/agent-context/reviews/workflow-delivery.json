@@ -1,15 +1,10 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "c3286436fe64b56a659496ed739df81fbc2ad3c649086901d35f5bf3d200c504",
-  "outcome": "updated",
-  "explanation": "delivery.md adds Visium section maps: the release under visium/<tag>/ (7,299 files, 237.8 MB), its checks, and the operator order (build, edge:apply, CORS, upload:bundles --visium-only, verify:edge --visium, then the flag). The uploader gains --visium-only and includes an installed release in a full upload after scripts/lib/visiumMaps.mts checks it; the edge path and burst rules (payloads re-rendered) admit the pinned tag; verify:edge gains --visium; off-origin builds drop dist/visium/. Nothing was uploaded or applied.",
+  "fingerprint": "23bec93ec8f70d15624f07c431e935be452aa03702d8e21b8fd5ff9b38b81f45",
+  "outcome": "no-impact",
+  "explanation": "No delivery change: the build, deploy and verify scripts are untouched; the affected sources are UI files and the documentation of the second UX and motion pass.",
   "references": [
-    "docs/agent-context/delivery.md",
-    "docs/runbooks/EDGE_PROTECTION.md",
-    "scripts/deploy/upload_bundles_r2.mts",
-    "scripts/deploy/verify_edge.mts",
-    "scripts/lib/edgeRules.mts",
-    "scripts/lib/visiumMaps.mts"
+    "docs/agent-context/delivery.md"
   ]
 }

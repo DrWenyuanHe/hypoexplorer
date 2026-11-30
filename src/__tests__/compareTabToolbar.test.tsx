@@ -67,7 +67,7 @@ describe('CompareTab — loading and failure rows', () => {
 });
 
 const DOWNLOAD_ITEMS = [
-  /Data workbook \(Excel\)/, /Summary \(CSV\)/, /Per-animal values \(CSV\)/,
+  /Data workbook \(Excel\)/, /Summary \(CSV\)/, /Per-sample values \(CSV\)/,
   /All charts in one image \(PNG\)/, /Individual charts \(ZIP of PNG\)/, /Individual charts \(ZIP of SVG\)/,
 ];
 
@@ -111,7 +111,8 @@ describe('CompareTab — download menu', () => {
     await waitFor(() => expect(screen.queryByText(/Loading \d+ of/)).toBeNull());
     selectGene('IGFBP2');
     expect(screen.queryByRole('button', { name: 'Download Excel' })).toBeNull();
-    expect(screen.getByRole('button', { name: /IGFBP2 charts \(PNG\)/ })).toBeTruthy();
+    // "Download PNG", with what it holds in its title.
+    expect(screen.getByRole('button', { name: 'Download PNG' }).getAttribute('title')).toMatch(/every IGFBP2 chart/);
     // The summary table starts folded, says how much it holds, and opens on request.
     const toggle = screen.getByRole('button', { name: /Compare summary/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');

@@ -1,15 +1,21 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "a0fff8bd358bee75d61172f4bc9e1a256e030d8b0887fcd90775759807cafd4e",
+  "fingerprint": "64aeea2e94eec1adee7914bd6ffc86d9f816806adc51b98240641d04634a6c6f",
   "outcome": "updated",
-  "explanation": "compareTabPathways.test.tsx also pins ComparePathwayView's empty state: failed columns are not described as having no enrichment results, a read column with none is, and a pending column says the tables are still loading. Earlier in this branch: comparePathways.test.ts tables pathwayAbsence and pins the matrix (a column with pathways in flight held out and pending, (db, pathway) rows, blanks only for read columns, case-folded leading-edge overlap and its sheet rows). compareTabPathways.test.tsx is the Compare tab regression: a population whose pathway sibling is held is named, not printed as not detected, and joins once it lands. fixtures.ts gains readyPathwayInputs, which the existing ComparePathwayView tests now render through.",
+  "explanation": "Merges main (#114, #115) into the Compare pathway matrix branch. From this branch: comparePathways.test.ts tables pathwayAbsence and pins the matrix (a column with pathways in flight held out and pending, (db, pathway) rows, blanks only for read columns, case-folded leading-edge overlap and its sheet rows). compareTabPathways.test.tsx is the Compare tab regression (a population whose pathway sibling is held is named, not printed as not detected, and joins once it lands) and pins ComparePathwayView's three empty-state hints. fixtures.ts gains readyPathwayInputs, which the existing ComparePathwayView tests render through. From main, the second UX and motion pass: uxPrimitives.test.tsx covers useSelectionIndicator, ExportButton phases and done, LoadFailed, useModalClose and Undo focus hand-back; runningScorePlot.test.tsx pins the extremum line to the NES direction; explorerSession and geneVocabulary tests expect genes to survive a track switch; useLoad, exportAction and smoke tests follow the loaded-state retry and stacked export labels; area tests cover reset Undo, stale report results, atlasCsv downloads, compare-set column Undo and the Visium spot readout; routeRoundTrip, appRouter, navigationAttempts, app.dataset, geneReport, portalCards, exportEvidence and workbook tests follow the review rounds.",
   "references": [
     "src/__tests__/comparePathways.test.ts",
     "src/__tests__/compareTabPathways.test.tsx",
     "src/__tests__/fixtures.ts",
     "src/__tests__/pathwayToolbar.test.tsx",
     "src/__tests__/smoke.test.tsx",
-    "src/__tests__/uxMotionRegressions.test.tsx"
+    "src/__tests__/uxMotionRegressions.test.tsx",
+    "src/__tests__/uxPrimitives.test.tsx",
+    "src/__tests__/runningScorePlot.test.tsx",
+    "src/__tests__/explorerSession.test.tsx",
+    "src/__tests__/atlasCsv.test.ts",
+    "src/__tests__/routeRoundTrip.test.ts",
+    "src/__tests__/exportEvidence.test.ts"
   ]
 }

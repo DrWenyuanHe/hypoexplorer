@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-verification",
-  "fingerprint": "8dd7c80562501e286b314ec5fe80f9006c117965961174f6b3e3c24ac085f00d",
+  "fingerprint": "eff162d24d1eb4476de4fe7b9f929c7ea809de5fb96d114dca12395ef05f0759",
   "outcome": "updated",
-  "explanation": "The author-review coverage table on the verification page gains a header row (Classification, Meaning, Datasets) so its columns explain themselves; evidence states and their rules are unchanged.",
+  "explanation": "Verification disclosures use the shared disclosure summary with a turning motion-chevron instead of swapped marker glyphs.",
   "references": [
     "src/verification/VerificationView.tsx"
   ]

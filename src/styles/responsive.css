@@ -60,14 +60,31 @@
   transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
               border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
 }
-.library-chips > button:active, .library-viewbar > button:active, .library-layout-toggle > button:active {
+.library-chips > button:active:not(:disabled), .library-viewbar > button:active:not(:disabled),
+.library-layout-toggle > button:active, .library-chip-part:active {
   scale: var(--press-scale); transition-duration: var(--dur-press);
 }
-.library-chips > button:hover, .library-viewbar > button:hover { background: var(--row-hover) !important; }
+.library-chips > button:hover, .library-viewbar > button:hover:not(:disabled),
+.library-chip-part:hover { background: var(--row-hover) !important; }
+.library-chips > button:focus-visible, .library-viewbar > button:focus-visible,
+.library-layout-toggle > button:focus-visible, .library-chip-part:focus-visible {
+  outline: 2px solid var(--color-selected); outline-offset: -2px;
+}
 .library-search { position: relative; width: 260px; flex-shrink: 0; }
 .library-menu-row:hover, .library-menu-row:focus-visible { background: var(--row-hover) !important; }
-/* A bar's detail panel: a quick fade in place, opacity only. */
-.library-result-panel { animation: motion-fade var(--dur-fast) var(--ease-out); }
+
+/* A library card (StudyCard): its edge darkens under the pointer, as every
+   interactive card's does (DESIGN.md "Cards"); the selected card keeps the
+   orange edge. Colour only, on the fast step. */
+.library-card {
+  border: 1px solid var(--border);
+  transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+.library-card:hover { border-color: var(--border-dark); }
+.library-card[data-selected] {
+  border-color: var(--color-selected);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-selected) 22%, transparent);
+}
 
 /* Dataset library record grid (LibraryTable).
    Fixed layout: every column except Study has a width sized to its content, and
@@ -151,7 +168,56 @@
 }
 .library-foot-sep { opacity: 0.55; }
 .library-count-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-primary); }
-.crumb-link { color: var(--accent); background: none; border: none; cursor: pointer; font: inherit; padding: 0; }
+.crumb-link { color: var(--accent); background: none; border: none; cursor: pointer; font: inherit; padding: 0; border-radius: 2px; }
+.crumb-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.crumb-link:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
+
+/* A <summary> that turns one ▾ (.motion-chevron--side) instead of the
+   browser's own triangle, which swaps glyphs rather than turning. */
+.disclosure-summary { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; list-style: none; }
+.disclosure-summary::-webkit-details-marker { display: none; }
+.disclosure-summary:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; border-radius: 2px; }
+
+/* The compare-set count's pulse. The button rests on the "on" fill already, so
+   the shared bump (to that same fill) would not show: it steps a shade darker. */
+.header-control--on.motion-bump { animation-name: header-control-bump; }
+@keyframes header-control-bump {
+  0%, 30% { background-color: color-mix(in srgb, var(--text-primary) 9%, var(--row-selected)); }
+}
+
+/* ＋ Compare / ✓ In set (CompareSetToggle) on cards, rows and the record. */
+.compare-toggle {
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  font-family: var(--font-sans); font-weight: 500; color: var(--text-primary); cursor: pointer;
+  border: 1px solid var(--border-dark); border-radius: var(--r-md); background: var(--bg-panel);
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              scale var(--dur-fast) var(--ease-standard);
+  touch-action: manipulation;
+}
+.compare-toggle--sm { font-size: 11px; padding: 2px 8px; }
+.compare-toggle--md { font-size: 12px; padding: 6px 11px; }
+.compare-toggle:hover { background: var(--row-hover); }
+.compare-toggle[aria-pressed="true"] { background: var(--row-selected); color: var(--accent); }
+.compare-toggle:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.compare-toggle:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+
+/* A remove × in the compare set's rail and drawer. */
+.compare-set-remove {
+  flex-shrink: 0; padding: 0 5px; border: none; border-radius: var(--r-sm); background: none; cursor: pointer;
+  font: inherit; font-size: 16px; line-height: 1.2; color: var(--text-muted);
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              scale var(--dur-fast) var(--ease-standard);
+}
+.compare-set-remove:hover { background: var(--row-hover); color: var(--text-primary); }
+.compare-set-remove:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.compare-set-remove:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+.compare-set-failed { font-size: 11px; }
+/* Loading progress floats over the content's top edge rather than taking a row. */
+.compare-set-loading {
+  position: absolute; top: 8px; right: 16px; z-index: 3; pointer-events: none;
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--bg-panel); box-shadow: var(--shadow-sm);
+}
 
 /* Dataset library study record page (StudyRecord). */
 .study-record { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg-panel); }
@@ -207,6 +273,8 @@
   margin-left: auto; border: none; background: none; padding: 0; cursor: pointer;
   font: inherit; font-size: 12px; color: var(--accent);
 }
+.study-volcano-hide { margin-left: auto; }
+.study-volcano-more + .study-volcano-hide { margin-left: 4px; }
 .study-volcano-frame { display: flex; flex-direction: column; padding: 4px 8px 8px; }
 .study-volcano-offer {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -254,8 +322,11 @@
   font-family: var(--font-mono);
   border: 1px solid var(--border); border-radius: 6px; background: var(--bg-panel); color: var(--text-primary);
 }
+/* Floats under the field, so typing never pushes the lists below it down. */
 .study-gene-suggest {
-  display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px;
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 5px;
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow-sm);
 }
 .study-gene-suggest button {
   height: 22px; padding: 0 7px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg-app);
@@ -284,7 +355,9 @@
   transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
 }
 .study-record-tabs [role="tab"]:hover { color: var(--text-primary); }
-.study-record-tabs [role="tab"][aria-selected="true"] { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--color-selected); }
+.study-record-tabs [role="tab"][aria-selected="true"] { color: var(--text-primary); font-weight: 600; }
+/* The record header's actions: the shared .btn, a size up. */
+.study-record-action { height: 32px; padding: 0 12px; gap: 6px; font-size: 13px; border-radius: 7px; white-space: nowrap; }
 .study-record-panel { flex: 1; overflow-y: auto; padding: 18px 20px 28px; }
 .study-record-panel > * { max-width: 760px; }
 .study-record-section {
@@ -387,7 +460,8 @@
   .library-search { order: 1; flex: 1; width: auto; }
   .library-count { order: 1; }
   .library-viewbar > button:not(:first-child) { padding-inline: 9px !important; }
-  .library-hide-compact { display: none; }
+  /* A hiding utility wins over any display a primitive sets (.motion-swap, .bold-stable). */
+  .library-hide-compact { display: none !important; }
   /* The chip frame grows with the 44px touch targets inside it. */
   .library-filterbar .library-chips > span, .library-filterbar .library-chips > button { height: 44px !important; }
   .library-table tfoot td { position: static; }
@@ -427,6 +501,13 @@
   input[type="number"] { min-width: 64px; }
   input[type="range"] { min-height: 32px; }
   button, summary, .report-dataset-actions > a { min-height: 44px; }
+  /* A text-like button inside a sentence (a quiet link, Try again, Undo)
+     keeps its line: an invisible ::before reaches the 44px touch height
+     instead, so the paragraph around it does not open up. */
+  .portal-link, .inline-action, .undo-notice-action { min-height: 0; position: relative; }
+  .portal-link::before, .inline-action::before, .undo-notice-action::before {
+    content: ''; position: absolute; inset: calc(50% - 22px) -4px;
+  }
   /* The search pill grows so its round buttons stay round at the touch size. */
   .hub-search { height: 52px; }
   .hub-search-box { border-radius: 26px; }
@@ -437,6 +518,13 @@
   /* Suggestions show the symbol and title; the match label would crowd them. */
   .hub-search-option .why { display: none; }
   button[aria-label="Close"], button[aria-label^="Remove "] { min-width: 44px; }
+  /* Small round and in-text controls keep their drawn size and take the touch
+     target as an invisible margin around it, rather than being stretched to
+     44px tall inside a line of text (a (?) became a tall pill). */
+  .help-tip, .quality-badge, .crumb-link { position: relative; min-height: 0; min-width: 0; }
+  .help-tip::after, .quality-badge::after, .crumb-link::after { content: ''; position: absolute; inset: -12px; }
+  /* Badges sit 5px apart in a row: their targets grow up and down, not into each other. */
+  .quality-badge::after { inset: -11px 0; }
   .tab-btn { padding-inline: 12px; }
   .responsive-sidebar-content button { min-height: 44px; }
   .report-dataset-actions { gap: 8px; padding-left: 0; }
@@ -459,5 +547,5 @@
 
 @media (max-width: 480px) {
   /* Icon-only layout toggle on narrow phones; each button keeps its label. */
-  .library-hide-narrow { display: none; }
+  .library-hide-narrow { display: none !important; }
 }

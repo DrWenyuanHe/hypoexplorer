@@ -55,12 +55,20 @@ const fetchTransport: MapTransport = async (file) => {
 let transport = fetchTransport;
 let pinnedManifest = release.manifestSha256;
 const cache = new Map<string, Promise<unknown>>();
+/** Each gene's map once it has loaded (null: the maps hold no such gene), for a view's first frame. */
+const settledMaps = new Map<string, GeneMap | null>();
 
 /** Test-only: install a transport and a pinned manifest hash, or restore fetch and the release pin. */
 export function _setMapTransport(next: MapTransport | null, manifestSha256?: string): void {
   transport = next ?? fetchTransport;
   pinnedManifest = manifestSha256 ?? release.manifestSha256;
   cache.clear();
+  settledMaps.clear();
+}
+
+/** A gene's map if it has already loaded, null if the maps are known to lack it, undefined if not yet known. */
+export function peekGeneMap(gene: string): GeneMap | null | undefined {
+  return settledMaps.get(gene);
 }
 
 function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
@@ -128,14 +136,18 @@ const shard = (number: number) => remember(`shard:${number}`, async (): Promise<
 
 /** A gene's per-spot counts and values, or null when the maps hold no such gene. */
 export async function loadGeneMap(gene: string): Promise<GeneMap | null> {
+  const known = settledMaps.get(gene);
+  if (known !== undefined) return known;
   const [m, geo, genes] = await Promise.all([manifest(), geometry(), shard(shardOf(gene))]);
   const payload = genes.get(gene);
-  if (!payload) return null;
+  if (!payload) { settledMaps.set(gene, null); return null; }
   const counts = decodeGene(payload, geo.x.length);
   const values = new Float32Array(geo.x.length);
   for (let k = 0; k < counts.index.length; k++) {
     const spot = counts.index[k];
     values[spot] = spotValue(counts.count[k], geo.library[spot]);
   }
-  return { geometry: geo, counts, values, credit: { text: m.credit, license: m.license, licenseUrl: m.licenseUrl } };
+  const map = { geometry: geo, counts, values, credit: { text: m.credit, license: m.license, licenseUrl: m.licenseUrl } };
+  settledMaps.set(gene, map);
+  return map;
 }

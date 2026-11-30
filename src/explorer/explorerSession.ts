@@ -107,10 +107,14 @@ export type ResettableField =
  *   there usually matches nothing here.
  * - A TRACK switch keeps the sidebar filter, because that filter describes the
  *   track LIST, not the selection; clearing it collapsed a filtered sidebar
- *   back to full on every click.
+ *   back to full on every click. It keeps the gene selection too: following a
+ *   few genes from population to population (and into Compare and back) is
+ *   the commonest walk through a study, and the names hold across one
+ *   dataset's tracks. A gene a track does not measure stays selected and is
+ *   reported as absent there (useBoundGeneSelection).
  */
 export const RESET_MATRIX: Record<NavigationScope, readonly ResettableField[]> = {
-  track: ['genes', 'pathwaySelection', 'pathwaySearch'],
+  track: ['pathwaySelection', 'pathwaySearch'],
   contrast: ['pathwaySelection', 'pathwaySearch'],
   dataset: ['genes', 'pathwaySelection', 'pathwaySearch', 'cellSearch'],
 };

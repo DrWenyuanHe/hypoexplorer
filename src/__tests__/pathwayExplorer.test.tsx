@@ -41,16 +41,17 @@ describe('PathwayExplorerTab — filters', () => {
 });
 
 describe('PathwayExplorerTab — sorting', () => {
-  it('reorders rows by the sort buttons and column headers', () => {
+  it('reorders rows by the column headers, its only sort control', () => {
     const { container } = render(<Harness />);
     // Default sort = By Magnitude (|NES| desc).
     expect(firstRow(container)).toMatch(/GOBP_NEURON_DIFFERENTIATION/);
+    expect(screen.queryByRole('group', { name: 'Sort pathways' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Alphabetical' }));
+    const thead = container.querySelector('thead')!;
+    fireEvent.click(within(thead).getByText('Pathway'));
     expect(firstRow(container)).toMatch(/GOBP_APOPTOSIS/);
 
     // Clicking the FDR column header sorts by padj ascending.
-    const thead = container.querySelector('thead')!;
     fireEvent.click(within(thead).getByText('FDR'));
     expect(firstRow(container)).toMatch(/GOBP_NEURON_DIFFERENTIATION/);
   });

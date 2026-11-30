@@ -1,6 +1,11 @@
 .report-main { max-width: 1160px; margin: 0 auto; padding: 24px 28px 64px; }
 .report-filters { margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
-.report-filters > summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
+.report-filters > summary { display: flex; align-items: baseline; gap: 6px; cursor: pointer; font-weight: 600; color: var(--text-primary); list-style: none; }
+.report-filters > summary::-webkit-details-marker { display: none; }
+.report-filters-chevron { width: 12px; font-size: 11px; color: var(--text-muted); text-align: center; }
+.report-filters > summary:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; border-radius: 2px; }
+/* The Undo offer after a reset to every study, just under the filters. */
+.report-filters-undo { margin: -6px 0 16px; }
 .report-filters > div { padding-top: 18px; }
 .report-category-results { padding: 0 16px 14px; }
 .report-dataset { border-top: 1px solid var(--border); padding: 14px 0 10px; }
@@ -15,19 +20,40 @@
 .report-dataset-actions > a:hover { text-decoration: underline; }
 .report-dataset-results { overflow-x: auto; padding: 2px 0; }
 .report-forest-table { min-width: 700px; }
-.report-effect-trigger { grid-column: 2 / 4; display: grid; grid-template-columns: minmax(0, 1fr) 60px; align-items: center; gap: 12px; min-width: 0; padding: 4px 0; border: 0; border-radius: 4px; background: transparent; font: inherit; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard); }
+.report-effect-trigger { grid-column: 2 / 4; display: grid; grid-template-columns: minmax(0, 1fr) 60px; align-items: center; gap: 12px; min-width: 0; padding: 4px 0; border: 0; border-radius: 4px; background: transparent; font: inherit; cursor: pointer; }
+/* Instant, like every row hover in a long table (DESIGN.md §7 Restraint). */
 .report-effect-trigger:hover, .report-effect-trigger[aria-expanded="true"] { background: var(--bg-app); }
-.report-effect-trigger:focus-visible, .report-dataset-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.report-effect-trigger:focus-visible, .report-dataset-toggle:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 3px; }
 .report-effect-preview { position: fixed; z-index: 100; box-sizing: border-box; width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; padding: 14px; background: var(--bg-panel); color: var(--text-primary); border: 1px solid var(--border-dark); border-radius: 10px; box-shadow: 0 8px 32px #0002; }
 .report-preview-heading { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
 .report-preview-heading > div { flex: 1; min-width: 0; }
 .report-preview-heading strong { display: block; font-size: 13px; line-height: 1.4; }
 .report-preview-heading span, .report-preview-caption { display: block; font-size: 11px; line-height: 1.4; color: var(--text-muted); margin-top: 5px; }
-.report-filters > summary span { margin-left: 12px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.report-filters-count { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
 .report-preview-heading button { border: 0; background: transparent; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 0 4px; }
 .report-preview-empty { padding: 24px 4px; font-size: 13px; }
+/* The chart's height, held from the first frame: "Loading…" swapping for the
+   chart never grows the panel under the pointer. */
+.report-preview-body { display: flex; flex-direction: column; justify-content: center; min-height: var(--preview-min-h, 0px); }
+.report-preview-heading button:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; border-radius: var(--r-sm); }
 .report-show-tracks { display: block; width: 100%; padding: 6px 8px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--accent); font: inherit; font-size: 11px; text-align: left; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard); }
 .report-show-tracks:hover { background: var(--row-hover); }
+/* The pathway report's suggestions. The highlight is instant under the pointer
+   and the arrow keys alike: nothing in an autocomplete list animates. */
+.report-pathway-suggest { position: absolute; top: 100%; left: 0; z-index: 100; width: 100%; max-height: 300px; overflow-y: auto; margin-top: 2px; background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+.report-pathway-option { padding: 6px 10px; font-family: var(--font-mono); font-size: 11px; color: var(--text-primary); cursor: pointer; overflow-wrap: anywhere; }
+.report-pathway-option:hover, .report-pathway-option[aria-selected="true"] { background: var(--row-hover); }
+.report-pathway-none { padding: 6px 10px; font-size: 11px; color: var(--text-muted); }
+/* The gene page's search box: a clear button inside the field's right end. */
+.report-search-clear { position: absolute; right: 4px; top: 50%; translate: 0 -50%; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; color: var(--text-muted); background: none; border: 0; border-radius: var(--r-md); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
+.report-search-clear:hover { background: var(--row-hover); color: var(--text-primary); }
+.report-search-clear:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.report-search-clear:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+/* Results kept on screen while a newer query runs (forestReport.tsx ReportResults):
+   dimmed only after the first beat, so a fast query never flickers; they come
+   back at once when the new result lands. */
+.report-results { transition: opacity var(--dur-base) var(--ease-standard); }
+.report-results[data-stale] { opacity: 0.55; transition-delay: var(--delay-wait); }
 .report-methods { margin-top: 18px; max-width: 80ch; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
 .report-methods > summary { cursor: pointer; }
 @media (max-width: 640px) {
@@ -70,11 +96,9 @@
 .report-de-caption { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 14px; font: inherit; text-align: left; color: inherit; background: none; border: 0; border-radius: inherit; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard); }
 .report-de-caption:hover { background: var(--row-hover); }
 .report-de-caption:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
-/* The chevron turns with the motion language's chevron timing (motion.css .motion-chevron). */
-.report-de-chevron { flex-shrink: 0; color: var(--text-muted); transition: rotate var(--dur-fast) var(--ease-standard); }
-.report-de-caption[aria-expanded="true"] .report-de-chevron { rotate: 90deg; }
+/* The chevron is the shared .motion-chevron--side (motion.css), which turns it and honours reduced motion. */
+.report-de-chevron { flex-shrink: 0; color: var(--text-muted); }
 .report-de-area-lead { min-width: 0; overflow: hidden; font-size: 12px; color: var(--text-muted); white-space: nowrap; text-overflow: ellipsis; }
-@media (prefers-reduced-motion: reduce) { .report-de-chevron { transition: none; } }
 .report-de-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .report-de-area-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
 .report-de-area-count { font-size: 12px; color: var(--text-muted); }

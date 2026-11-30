@@ -401,7 +401,7 @@ export async function exportWorkbook(
   rows: RhythmRow[],
   rawGenes: string[],
   ctx: ExportContext,
-): Promise<void> {
+): Promise<boolean> {
   let parts: WorkbookParts;
   try {
     parts = workbookParts(rows, rawGenes, ctx);
@@ -412,7 +412,7 @@ export async function exportWorkbook(
   if (typeof Worker !== 'undefined') {
     try {
       deliverWorkbook(await buildInWorker(parts), filename);
-      return;
+      return true;
     } catch (err) {
       // A worker that cannot load or that fails mid-build is not the user's
       // problem yet: build the same workbook here instead.

@@ -7,7 +7,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { BaselineSection, ConditionPathwaysSection, FamilySection, GeneExpressionCards, ReferenceAtlasSection, speciesPhrase } from '../search/portalCards';
 import { resetSearchSummaries } from '../search/searchSummaries';
 import { resetSourceRequests } from '../expression-survey/sourceJson';
-import { resetSectionIndex } from '../search/VisiumSections';
+import { resetSectionIndex, sectionSummary, spotAt, spotReadout } from '../search/VisiumSections';
 import { _setMapTransport } from '../search/visiumMaps';
 import {
   encodeGene, encodeGeometry, encodeShard, GEOMETRY_FILE, MANIFEST_FILE, SHARD_COUNT, SHARD_HASHES_FILE, shardFile, shardOf,
@@ -191,7 +191,7 @@ describe('ConditionPathwaysSection', () => {
     const { onShowPathway, onOpenPathway } = renderSection();
     const { cp, rows, heads } = await matrix();
     expect(verdict(cp)).toBe(
-      'In the 3 conditions where OXT changes with a pathway analysis, 4 pathways are enriched; 3 in two or more (padj < 0.05)',
+      'In the 3 conditions where OXT changes with a pathway analysis, 4 pathways are enriched; 3 in two or more (FDR < 0.05)',
     );
     expect(cp.querySelector('ul.portal-conditions')).toBeNull();
     expect(cp.querySelector('table.cp-matrix caption')?.textContent).toMatch(/Pathway enrichment \(NES\) in each condition where OXT changes/);
@@ -237,7 +237,7 @@ describe('ConditionPathwaysSection', () => {
     const groups = [...cp.querySelectorAll<HTMLTableCellElement>('tr.cp-groups th.cp-group')];
     expect(groups.map((g) => [g.dataset.group, g.textContent, g.colSpan, g.getAttribute('scope')])).toEqual([
       ['down', 'OXT lower in the first group', 1, 'colgroup'],
-      ['up', 'OXT higher', 3, 'colgroup'],
+      ['up', 'OXT higher in the first group', 3, 'colgroup'],
     ]);
 
     // SON (down) leads; PVN, ARC and whole keep their followed (q) order.
@@ -273,7 +273,7 @@ describe('ConditionPathwaysSection', () => {
     const [son, pvn, arc, whole] = rows[0].querySelectorAll<HTMLTableCellElement>('td.cp-cell');
     // Enriched: direction and a filled swatch, blue below 0.
     expect(son.dataset.nes).toBe('down');
-    expect(son.title).toMatch(/^GOBP_FEEDING_BEHAVIOR in Obese: NES -1\.80, padj .+$/);
+    expect(son.title).toMatch(/^GOBP_FEEDING_BEHAVIOR in Obese: NES -1\.80, FDR .+$/);
     expect((son.querySelector('.cp-fill') as HTMLElement).style.background).toMatch(/^rgba\(76, 120, 168, /);
     expect(pvn.dataset.nes).toBe('down');
     // The column without an analysis is marked, never read as "not enriched".
@@ -322,13 +322,13 @@ describe('ConditionPathwaysSection', () => {
     const note = how.querySelector('.portal-note')?.textContent;
     expect(note).toMatch(/across all 39 tracks with a pathway analysis/);
     expect(note).toMatch(/It is not a significance test/);
-    expect(note).toMatch(/Ties fall back to studies, then conditions, direction agreement and padj\./);
+    expect(note).toMatch(/Ties fall back to studies, then conditions, direction agreement and FDR\./);
   });
 
   it('follows the one condition where the gene changes', async () => {
     renderSection();
     const { cp, heads } = await matrix();
-    expect(verdict(cp)).toBe('In the 1 condition where OXT changes with a pathway analysis, 3 pathways are enriched (padj < 0.05)');
+    expect(verdict(cp)).toBe('In the 1 condition where OXT changes with a pathway analysis, 3 pathways are enriched (FDR < 0.05)');
     // Only an up column, so the down group is omitted.
     const groups = [...cp.querySelectorAll<HTMLTableCellElement>('tr.cp-groups th.cp-group')];
     expect(groups.map((g) => [g.dataset.group, g.colSpan])).toEqual([['up', 1]]);
@@ -419,7 +419,7 @@ describe('ConditionPathwaysSection', () => {
       renderSection([MACAQUE]);
       const { cp, rows, heads } = await matrix();
       expect(verdict(cp)).toBe(
-        'In the 2 conditions where OXT changes with a pathway analysis, 3 pathways are enriched; 2 in two or more (padj < 0.05)',
+        'In the 2 conditions where OXT changes with a pathway analysis, 3 pathways are enriched; 2 in two or more (FDR < 0.05)',
       );
       // SON | PVN, ARC: the mouse condition is out of scope.
       expect(heads.map((h) => [h.querySelector('.cp-cond-fc')?.textContent, h.dataset.status])).toEqual([
@@ -541,7 +541,7 @@ describe('ReferenceAtlasSection', () => {
     expect(within(visium).getByText(/converted to CPM by HypoExplorer/)).toBeTruthy();
   });
 
-  it('opens the precomputed Visium section images of a curated gene, and names the curated set elsewhere', async () => {
+  it('opens the precomputed Visium section images of a curated gene', async () => {
     productFetch();
     render(<ReferenceAtlasSection symbol="Pomc" />);
     const open = await screen.findByRole('button', { name: 'POMC on all 9 sections' });
@@ -560,11 +560,14 @@ describe('ReferenceAtlasSection', () => {
     expect(dialog.querySelector('a[href="https://creativecommons.org/licenses/by/4.0/"]')).toBeTruthy();
   });
 
-  it('names the curated section-image genes on the tile of any other measured gene', async () => {
+  it('offers no sections for any other measured gene without interactive maps', async () => {
     productFetch();
     render(<ReferenceAtlasSection symbol="GLP1R" />);
-    expect(await screen.findByText(/Section images are precomputed for 12 marker genes: POMC, AGRP/)).toBeTruthy();
+    await screen.findByText(/7 donors in all/);
+    // Let the section index settle: still no button, and no unclickable list of curated genes.
+    await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.queryByRole('button', { name: /on all 9 sections/ })).toBeNull();
+    expect(screen.queryByText(/Section images are precomputed/)).toBeNull();
   });
 
   it('draws any other measured gene from its spot counts when interactive maps are on', async () => {
@@ -622,6 +625,27 @@ describe('ReferenceAtlasSection', () => {
     }
   });
 
+  it('finds the spot under a point of a drawn section, and reads out its region and value', () => {
+    // Positions are quarter pixels; discs of radius 3 px at (5, 5), (11, 5) and, in Section 2, (5, 5).
+    const geometry = {
+      regions: ['ARC', 'VMH'],
+      sections: [{ section: 1, width: 20, height: 12, spots: 2, radius: 3 }, { section: 2, width: 10, height: 10, spots: 1, radius: 3 }],
+      x: Uint16Array.from([20, 44, 20]), y: Uint16Array.from([20, 20, 20]),
+      region: Uint8Array.from([0, 1, 1]), library: Uint32Array.from([1000, 1000, 1000]),
+    };
+    expect(spotAt(geometry, 0, 5.5, 4.5)).toBe(0);
+    expect(spotAt(geometry, 0, 10, 6)).toBe(1);
+    expect(spotAt(geometry, 0, 19, 11)).toBe(-1);
+    expect(spotAt(geometry, 1, 5, 5)).toBe(2);
+    const map = { geometry, counts: { index: Uint32Array.from([1]), count: Uint32Array.from([4]) }, values: Float32Array.from([0, 3.7, 0]),
+      credit: { text: '', license: '', licenseUrl: '' } };
+    expect(spotReadout(map, 1)).toBe('VMH · 3.70');
+    expect(spotReadout(map, 0)).toBe('ARC · 0');
+    // The same values in words, for a reader who cannot point at a spot.
+    expect(sectionSummary(map, 0)).toBe('1 spot has a count; highest in VMH (up to 3.70).');
+    expect(sectionSummary(map, 1)).toBe('No spot in this section has a count.');
+  });
+
   it('says a gene outside the Visium probe panel is not measured there', async () => {
     productFetch();
     render(<ReferenceAtlasSection symbol="IGF2" />);
@@ -637,7 +661,7 @@ describe('ReferenceAtlasSection', () => {
       expect(column).toBeTruthy();
       return column;
     });
-    expect(within(allen).getByText('This atlas could not be loaded.')).toBeTruthy();
+    expect(within(allen).getByText('Could not load this atlas.')).toBeTruthy();
     expect(within(card.querySelector('[data-atlas="gtex"]') as HTMLElement).getByText('7.79')).toBeTruthy();
     // The query is the human gene's own symbol, so there is no match line.
     expect(card.querySelector('.portal-verdict')).toBeNull();
@@ -691,10 +715,11 @@ describe('GeneExpressionCards', () => {
     expect(section.querySelector('[data-section="expression-survey"]')).toBeNull();
 
     // An animal tile opens its source alone, under the animal row.
-    const open = within(mouse).getByRole('button', { name: 'Every source group →' });
+    const open = within(mouse).getByRole('button', { name: 'Every source group' });
     expect(open).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(open);
-    const close = within(mouse).getByRole('button', { name: 'Close' });
+    // The tile keeps its label; its chevron turns while the panel is open.
+    const close = within(mouse).getByRole('button', { name: 'Every source group' });
     expect(close).toHaveAttribute('aria-expanded', 'true');
     const panel = within(mouse).getByRole('region', { name: /^NeuroSeq sorted populations OXT in each cohort/ });
     expect(close.getAttribute('aria-controls')).toBe(panel.id);
@@ -707,7 +732,7 @@ describe('GeneExpressionCards', () => {
     expect(await within(panel).findByRole('combobox', { name: 'Source collection' }, { timeout: 5000 })).toHaveValue('neuroseq');
 
     // A human tile replaces it, under the human row.
-    fireEvent.click(within(human).getByRole('button', { name: 'Every donor →' }));
+    fireEvent.click(within(human).getByRole('button', { name: 'Every donor' }));
     expect(mouse.querySelector('[data-drill]')).toBeNull();
     const gtex = within(section).getByRole('region', { name: /^GTEx v10 hypothalamus OXT in each cohort/ });
     expect(mouse.contains(gtex)).toBe(false);
@@ -715,6 +740,8 @@ describe('GeneExpressionCards', () => {
     expect(await within(gtex).findByRole('heading', { name: 'Human hypothalamus · GTEx v10' }, { timeout: 5000 })).toBeTruthy();
     fireEvent.click(within(gtex).getByRole('button', { name: 'Close GTEx v10 hypothalamus' }));
     expect(section.querySelector('[data-section="expression-survey"]')).toBeNull();
+    // The panel's × hands focus back to the tile that opened it.
+    expect(document.activeElement).toBe(within(human).getByRole('button', { name: 'Every donor' }));
 
     fireEvent.click(within(section).getByRole('button', { name: 'Compare with other genes →' }));
     expect(onOpenExpression).toHaveBeenCalledTimes(1);
@@ -742,7 +769,7 @@ describe('GeneExpressionCards', () => {
       expect(mouse.querySelector('[data-tile="single-cell"]')).toBeTruthy();
       expect(section.querySelector('[data-section="reference-atlases"]')).toBeTruthy();
       expect(within(section).queryByRole('region', { name: 'Mouse single-cell expression in HypoMap' })).toBeNull();
-      fireEvent.click(within(mouse).getByRole('button', { name: 'Open the atlas →' }));
+      fireEvent.click(within(mouse).getByRole('button', { name: 'Open the atlas' }));
       const preview = within(mouse).getByRole('region', { name: 'Mouse single-cell expression in HypoMap' });
       expect(await within(preview).findByText('No HypoMap feature matched OXT.')).toBeTruthy();
     } finally {
@@ -783,10 +810,13 @@ describe('FamilySection', () => {
     expect(await screen.findByText(/Pomc is not among the genes the 3 populations that loaded retained\. 2 of the 5 populations could not be read/)).toBeTruthy();
   });
 
-  it('says the family could not be loaded when nothing was read', async () => {
+  it('says it could not load the family when nothing was read, and tries again', async () => {
     mocks.loadFamilyTeaser.mockResolvedValueOnce(null);
     render(<FamilySection symbol="Pomc" family="studies" />);
-    expect(await screen.findByText('These populations could not be loaded.')).toBeTruthy();
+    expect(await screen.findByText('Could not load these populations.')).toBeTruthy();
+    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'retried', mean: 2 }]));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('retried')).toBeTruthy();
   });
 
   it('names species by common name', () => {

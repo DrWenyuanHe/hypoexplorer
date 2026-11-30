@@ -78,6 +78,10 @@ export interface StudySelectionState {
   setDatasetIds: Dispatch<SetStateAction<string[] | null>>;
   /** Back to every study: categories, individual selection and filters together. */
   reset: () => void;
+  /** True when the selection already is every study (reset would change nothing). */
+  isDefault: boolean;
+  /** Put back a selection taken before a reset (its Undo). */
+  restore: (value: StudySelection) => void;
 }
 
 /**
@@ -157,9 +161,12 @@ export function useStudySelection({ kind, term, value, onChange }: {
     onChange((prev) => ({ ...prev, datasetIds: typeof action === 'function' ? action(prev.datasetIds) : action }));
   }, [onChange]);
   const reset = useCallback(() => onChange(DEFAULT_STUDY_SELECTION), [onChange]);
+  const restore = useCallback((prev: StudySelection) => onChange(prev), [onChange]);
+  const isDefault = value.categories == null && value.datasetIds == null
+    && JSON.stringify(value.filters) === JSON.stringify(DEFAULT_STUDY_SELECTION.filters);
 
   return {
     kind, value, cards, eligibleCards, availableDatasets, selectedDatasets, activeCategories,
-    awaitingCounts, query, visibleGroups, toggleCategory, setFilters, setDatasetIds, reset,
+    awaitingCounts, query, visibleGroups, toggleCategory, setFilters, setDatasetIds, reset, isDefault, restore,
   };
 }

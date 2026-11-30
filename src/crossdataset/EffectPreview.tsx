@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { portalHost } from '../common/portalHost';
 import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
+import { usePresence } from '../common/motion';
 
 interface EffectPreviewProps {
   label: string;
@@ -14,11 +15,17 @@ interface EffectPreviewProps {
   content: ReactNode;
   caption?: ReactNode;
   width?: number;
+  /**
+   * The height the content takes once its chart is drawn, reserved from the
+   * first frame, so the panel does not grow under the pointer when "Loading…"
+   * is replaced by the chart.
+   */
+  contentMinHeight?: number;
 }
 
 // Shared interaction and viewport placement for gene and pathway previews.
 // The content only mounts after hover, keyboard focus or a tap requests it.
-export function EffectPreview({ label, previewLabel, closeLabel, heading, subheading, children, content, caption, width = 360 }: EffectPreviewProps) {
+export function EffectPreview({ label, previewLabel, closeLabel, heading, subheading, children, content, caption, width = 360, contentMinHeight }: EffectPreviewProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ left: 8, top: 8 });
   const trigger = useRef<HTMLButtonElement>(null);
@@ -41,7 +48,10 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
 
   useEffect(() => cancelTimer, [cancelTimer]);
   useEffect(() => { if (!open) pressed.current = false; }, [open]);
-  useAnchoredPopover(open, trigger, panel);
+  // The panel stays mounted (and in the top layer) through its exit, then
+  // leaves toward the trigger it dropped out of (motion.css .motion-pop).
+  const { mounted, closing } = usePresence(open);
+  useAnchoredPopover(mounted, trigger, panel);
   useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
@@ -61,7 +71,14 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
     if (panel.current) observer.observe(panel.current);
     const dismiss = () => setOpen(false);
     // Cancelled, so the Escape that closes the preview leaves a dialog it sits in open.
-    const onEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); cancelTimer(); dismiss(); } };
+    // Focus inside the panel goes back to the trigger, not to the page body.
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      cancelTimer();
+      if (panel.current?.contains(document.activeElement)) trigger.current?.focus();
+      dismiss();
+    };
     const onScroll = (event: Event) => { if (!(event.target instanceof Node) || !panel.current?.contains(event.target)) dismiss(); };
     const outside = (event: PointerEvent) => {
       if (event.target instanceof Node && !trigger.current?.contains(event.target) && !panel.current?.contains(event.target)) dismiss();
@@ -88,9 +105,10 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
       onClick={press}>
       {children}
     </button>
-    {open && createPortal(
+    {mounted && createPortal(
       <section ref={panel} id={id} aria-label={previewLabel}
-        className="report-effect-preview motion-fade hx-anchored hx-anchored--below-end" popover="manual"
+        className="report-effect-preview motion-pop motion-pop--right hx-anchored hx-anchored--below-end" popover="manual"
+        data-closing={closing || undefined} inert={closing || undefined}
         style={SUPPORTS_ANCHOR
           ? { width: `min(${width}px, calc(100vw - 16px))` }
           : { ...position, width: `min(${width}px, calc(100vw - 16px))` }}
@@ -102,7 +120,10 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
           <div><strong>{heading}</strong><span>{subheading}</span></div>
           <button type="button" aria-label={closeLabel} onClick={() => { trigger.current?.focus(); setOpen(false); }}>×</button>
         </div>
-        {content}
+        <div className="report-preview-body"
+          style={contentMinHeight ? ({ '--preview-min-h': `${contentMinHeight}px` } as CSSProperties) : undefined}>
+          {content}
+        </div>
         {caption && <div className="report-preview-caption">{caption}</div>}
       </section>, portalHost(trigger.current),
     )}

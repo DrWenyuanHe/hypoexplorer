@@ -147,14 +147,14 @@ describe('CompareSetView — columns', () => {
     const macaque = await screen.findByRole('group', { name: /^Macaque hypothalamus/ });
     await waitFor(() => expect(macaque).toHaveTextContent(/Obese vs Normal/));
     expect(macaque).toHaveTextContent(/3 Normal v 3 Obese/);
-    expect(chip(MOUSE.name)).toHaveTextContent(/loading/);
+    expect(chip(MOUSE.name)).toHaveTextContent(/Loading/);
 
     await act(async () => { gate.release(metaUrl(MOUSE)); });
     await waitFor(() => expect(gate.pending.has(resolveTrackUrl(MOUSE, 'whole'))).toBe(true));
     await act(async () => { gate.release(resolveTrackUrl(MOUSE, 'whole')); });
 
     const mouse = chip(MOUSE.name);
-    await waitFor(() => expect(mouse).toHaveTextContent(/ready/));
+    await waitFor(() => expect(mouse).toHaveTextContent(/Ready/));
     expect(mouse).toHaveTextContent(MOUSE_CONTRAST);
     expect(mouse).toHaveTextContent(new RegExp(`3 ${MOUSE_BASE?.label} v 3 ${MOUSE_CASE?.label}`));
   });
@@ -164,8 +164,8 @@ describe('CompareSetView — columns', () => {
     renderView([E9, WHOLE, { datasetId: ARC.id, trackId: ARC.defaultTrack }]);
 
     const arc = chip(ARC.name);
-    await waitFor(() => expect(arc).toHaveTextContent(/failed/));
-    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
+    await waitFor(() => expect(arc).toHaveTextContent(/Could not load this study/));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
 
     selectGene('POMC');
     const row = summaryRow('POMC');
@@ -182,7 +182,7 @@ describe('CompareSetView — columns', () => {
   it('marks a track the dataset does not have', async () => {
     _setBundleTransport(mapTransport(FILES));
     renderView([E9, { datasetId: MACAQUE.id, trackId: 'zz9' }]);
-    await waitFor(() => expect(screen.getByText(/track not in this dataset/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Track not in this dataset/)).toBeTruthy());
   });
 
   it('says when several columns are populations of one study', async () => {
@@ -194,16 +194,27 @@ describe('CompareSetView — columns', () => {
   it('removes a column through its chip', async () => {
     _setBundleTransport(mapTransport(FILES));
     const props = renderView([E9, WHOLE]);
-    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
     fireEvent.click(within(chip(MOUSE.name)).getByRole('button', { name: `Remove ${MOUSE.name} from compare set` }));
     expect(props.onItemsChange).toHaveBeenCalledWith([E9]);
+  });
+
+  it('offers a removed column back, in its place', async () => {
+    _setBundleTransport(mapTransport(FILES));
+    const props = renderView([E9, WHOLE]);
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    fireEvent.click(within(chip(MOUSE.name)).getByRole('button', { name: `Remove ${MOUSE.name} from compare set` }));
+    expect(props.onItemsChange).toHaveBeenLastCalledWith([E9]);
+    props.rerender([E9]);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(props.onItemsChange).toHaveBeenLastCalledWith([E9, WHOLE]);
   });
 
   it('keeps evidence and explorer navigation in a collapsed study disclosure', async () => {
     _setBundleTransport(mapTransport(FILES));
     const props = renderView([E9, WHOLE]);
     const mouse = chip(MOUSE.name);
-    await waitFor(() => expect(mouse).toHaveTextContent(/ready/));
+    await waitFor(() => expect(mouse).toHaveTextContent(/Ready/));
     const details = within(mouse).getByText('Details').closest('details');
     expect(details).not.toHaveAttribute('open');
     expect(within(mouse).getByRole('link', { name: /Verification evidence/ })).not.toBeVisible();
@@ -219,7 +230,7 @@ describe('CompareSetView — genes', () => {
   it('matches a gene across species and tallies per-study calls as a count', async () => {
     _setBundleTransport(mapTransport(FILES));
     renderView([E9, WHOLE]);
-    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
     expect(screen.getByText(/absolute expression levels are not comparable/i)).toBeTruthy();
 
     selectGene('POMC');
@@ -236,7 +247,7 @@ describe('CompareSetView — genes', () => {
   it('shows an honest empty tile for a column that lacks the gene', async () => {
     _setBundleTransport(mapTransport(FILES));
     renderView([E9, WHOLE]);
-    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
 
     selectGene('TBX3');
     expect(screen.getAllByText('No detected expression')).toHaveLength(1);
@@ -253,7 +264,7 @@ describe('CompareSetView — the study selector and the volcano', () => {
   it('lists every column and shows the first study\'s volcano until another is picked — no going back', async () => {
     _setBundleTransport(mapTransport(FILES));
     renderView([E9, WHOLE]);
-    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
 
     const rows = within(rail()).getAllByRole('button', { name: /^Show volcano for / });
     expect(rows.map((r) => r.textContent)).toEqual([
@@ -278,7 +289,7 @@ describe('CompareSetView — the study selector and the volcano', () => {
   it('adds a study\'s threshold-passing genes to every column\'s table, uppercase', async () => {
     _setBundleTransport(mapTransport(FILES));
     renderView([E9, WHOLE]);
-    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
 
     fireEvent.click(railRow(MOUSE.name));
     // Only Lep clears the default cutoff (p < 0.01) in the mouse fixture.
@@ -295,7 +306,7 @@ describe('CompareSetView — the study selector and the volcano', () => {
   it('keeps a volcano on screen when the shown study is removed', async () => {
     _setBundleTransport(mapTransport(FILES));
     const view = renderView([E9, WHOLE]);
-    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
     fireEvent.click(railRow(MOUSE.name));
     expect(volcano(new RegExp(`^Volcano · ${esc(MOUSE.name)}`))).toBeTruthy();
 
@@ -310,7 +321,7 @@ describe('CompareSetView — pathways', () => {
   it('lines up a shared pathway with one NES per study', async () => {
     _setBundleTransport(mapTransport(FILES));
     renderView([E9, WHOLE]);
-    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
 
     fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
     const cell = await screen.findByText('GOBP_NEURON_DIFFERENTIATION');
@@ -344,7 +355,7 @@ describe('CompareSetView — the shared picker across species', () => {
   it('selects "aars" as one gene, resolves each study\'s own spelling, and notes it under both authorities', async () => {
     _setBundleTransport(mapTransport(files));
     renderView([E9, WHOLE]);
-    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/ready/));
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
 
     selectGene('aars');
     // One gene: its picker chip and its chart row each carry the same remove.

@@ -48,7 +48,9 @@ export function TrackerDetail({
       {r.integrated && r.match && (
         <button
           type="button"
-          className="open-explorer"
+          // The dossier's one primary action; the shared button carries its
+          // hover, press and focus (it sits in the Modal header, outside .tk-dossier).
+          className="btn btn--primary tk-open-explorer"
           onClick={() => { if (r.match) onOpenInExplorer(r.match.id); }}
         >
           Open in explorer →
@@ -81,7 +83,8 @@ export function TrackerDetail({
           </div>
         )}
 
-        <div className="sectlabel">{r.title}</div>
+        {/* The study's own title, as a heading, not as one more eyebrow label. */}
+        <h3 className="tk-dossier-title">{r.title}</h3>
 
         <div className="sectlabel">Data verification and evidence</div>
         {validation ? (
@@ -146,7 +149,7 @@ export function TrackerDetail({
           ))}
         </div>
 
-        <div className="sectlabel">Recorded intake methods</div>
+        <div className="sectlabel">Recorded study design</div>
         <table className="metatbl">
           <tbody>
             <tr>
@@ -216,7 +219,7 @@ export function TrackerDetail({
                 <tr>
                   <th>Raw data</th>
                   <td>
-                    raw {r.feas.raw_present} · matrix {r.feas.processed_matrix} · FASTQ{' '}
+                    Raw files {r.feas.raw_present} · Processed matrix {r.feas.processed_matrix} · FASTQ{' '}
                     {r.feas.fastq_sra}
                   </td>
                 </tr>

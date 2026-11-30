@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "77b70c43b44847621b9890fc1f2c0743c8c906ee51a64e602154cc77dd49a921",
+  "fingerprint": "449949c1df83e15e8f1e9ae6270c6481fd790a18fe576b2ba2bbf3756475d67b",
   "outcome": "updated",
-  "explanation": "Checked before and after in the browser against the live data origin: every row of the Compare (4,617 pathways) and compare-set (5,542) matrices and every pathway's detail panel render identically; with a pathway sibling held or a population failed, the held-out column is named instead of printed as not detected, and the empty state no longer calls failed populations ones with no enrichment results. The ui-change runbook now names src/compare/comparePathways.ts beside compareCell: a Compare pathway matrix holds only the columns whose enrichment table was read and names the rest beside it. ComparePathwayView takes each column with its load state, so the Compare tab no longer prints a population whose pathway sibling is still loading as not detected. Covered by comparePathways.test.ts and compareTabPathways.test.tsx; the existing Compare and compare-set view tests pass unchanged apart from the new prop.",
+  "explanation": "Merges main (#114, #115) into the Compare pathway matrix branch. From this branch: the ui-change runbook names src/compare/comparePathways.ts beside compareCell: a Compare pathway matrix holds only the columns whose enrichment table was read and names the rest beside it, so the Compare tab no longer prints a population whose pathway sibling is still loading as not detected. Checked before and after in the browser against the live data origin before the merge: every row of the Compare (4,617 pathways) and compare-set (5,542) matrices and every pathway's detail panel rendered identically. From main: the ui-change route names LoadFailed, ExportButton done, Share copying in place, btnStyle as size only, genes surviving track switches, viewScroll, .motion-indicator with useSelectionIndicator, .bold-stable, .motion-swap and useModalClose; an emptied compare set stays on screen under the library URL while it offers Undo; export bodies return the wrapper's boolean so the Downloaded label reflects their own outcome.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/compare/comparePathways.ts",

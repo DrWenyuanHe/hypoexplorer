@@ -35,8 +35,8 @@ interface SummaryTableProps {
 export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight = 160, exportSettings }: SummaryTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('gene');
   const [sortDir, setSortDir] = useState(1);
-  const { busy: exporting, run: runExport } = useExportAction();
-  const { busy: exportingCSV, run: runCSVExport } = useExportAction();
+  const { busy: exporting, done: exported, run: runExport } = useExportAction();
+  const { busy: exportingCSV, done: exportedCSV, run: runCSVExport } = useExportAction();
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => -d);
@@ -123,10 +123,10 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px', borderBottom: '1px solid var(--border)' }}>
         <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)' }}>Summary</span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
-          <ExportButton onClick={exportCSV} busy={exportingCSV} busyLabel="Preparing…" style={btnStyle}>
+          <ExportButton onClick={exportCSV} busy={exportingCSV} done={exportedCSV} busyLabel="Preparing…" style={btnStyle}>
             Download CSV
           </ExportButton>
-          <ExportButton onClick={exportExcel} busy={exporting} busyLabel="Preparing…" style={btnStyle}>
+          <ExportButton onClick={exportExcel} busy={exporting} done={exported} busyLabel="Preparing…" style={btnStyle}>
             Download Excel
           </ExportButton>
         </div>

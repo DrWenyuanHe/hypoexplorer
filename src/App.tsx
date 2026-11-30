@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useSurveyHandoff } from './expression-survey/useSurveyHandoff';
 import { useAppRouter } from './appRouter';
+import { useViewScroll } from './common/viewScroll';
 import { getDefaultDataset, getDataset, listDatasets } from './data/datasets';
 import { ErrorBoundary } from './ErrorBoundary';
 import { UpdateModal } from './pwa/UpdateModal';
@@ -74,10 +75,14 @@ function AppViews({ initialView = 'hub' }: AppProps) {
     searchQuery, searchFilter, search, setSearchFilter, supersede, routePending,
   } = useAppRouter(initialView, explorer.nav, explorer.at);
 
-  // The changelog replaces the explorer's content, and it belongs to one
+  // A view the reader opens starts at its top; Back and Forward return to
+  // where it was left. A tab or a filter inside a view keeps its scroll.
+  useViewScroll(`${view}|${reportGene ?? ''}|${reportPathway ?? ''}|${searchQuery ?? ''}|${libraryDatasetId ?? ''}`);
+
+  // The changelog opens in a dialog over the explorer, and it belongs to one
   // visit: leaving the explorer closes it, so entering again (a hub tool link,
   // a report row, Back) shows the explorer rather than release notes opened on
-  // an earlier visit. A refused link ends a visit too: its error page replaces
+  // an earlier visit. A refused link ends a visit too: its error page covers
   // the explorer while the view stays on it, so `routeError` closes it as well.
   // The hub's Changelog link sets it in the same update that enters, so it is
   // never cleared on its way in.

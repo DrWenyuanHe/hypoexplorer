@@ -95,6 +95,8 @@
       --dur-slow: 260ms;
       --dur-exit: 140ms;
       --delay-wait: 280ms;
+      /* A soft highlight on a value the reader just changed; long enough to be seen once. */
+      --dur-bump: 480ms;
       /* In place: eases both ends. Enter: decelerates without a long crawl.
          Exit: moves at once, with no hesitation before the dismissal shows. */
       --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -195,6 +197,8 @@
     }
     .btn--primary:hover { background: #e07a1e; }
     .btn--ghost { background: transparent; }
+    /* Read by assistive technology, not drawn. */
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     .input {
       width: 100%; padding: var(--sp-2) var(--sp-3); font-size: var(--fs-12); font-family: inherit;
@@ -227,11 +231,14 @@
     }
     .tab-btn:hover { color: var(--text-primary); background: rgba(0, 0, 0, 0.02); }
     .tab-btn:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
-    .tab-btn--active { color: var(--text-primary); border-bottom-color: var(--color-selected); font-weight: 600; }
+    .tab-btn--active { color: var(--text-primary); font-weight: 600; }
+    /* The selected tab's underline is the sliding .motion-indicator on its list. */
 
     /* Hover + keyboard-focus highlight for list/table rows (replaces inline onMouseEnter/Leave).
-       Transparent base so it overrides the native <button> background on opt-in elements. */
-    .hover-row { background: transparent; transition: background var(--t-fast) var(--ease); }
+       Transparent base so it overrides the native <button> background on opt-in elements.
+       Instant on purpose (DESIGN.md §7): rows scroll under a still pointer and
+       menus are walked with the arrow keys, and a fade would trail behind both. */
+    .hover-row { background: transparent; }
     .hover-row:hover { background: var(--row-hover); }
     .hover-row:focus-visible { background: var(--row-hover); outline: 2px solid var(--color-selected); outline-offset: -2px; }
 
@@ -346,7 +353,8 @@
     .qsearch-presets .lbl { display: block; font-size: var(--fs-10); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
     .qsearch-preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 6px; }
     .qsearch-quality-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 6px; margin-top: 10px; }
-    .qsearch-preset-tile { display: grid; grid-template-columns: 20px 1fr; grid-template-areas: "ico nm" "ico term"; align-items: center; column-gap: 8px; text-align: left; padding: 8px 10px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-lg); cursor: pointer; font-family: inherit; transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+    .qsearch-preset-tile { display: grid; grid-template-columns: 20px 1fr; grid-template-areas: "ico nm" "ico term"; align-items: center; column-gap: 8px; text-align: left; padding: 8px 10px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-lg); cursor: pointer; font-family: inherit; touch-action: manipulation; transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
+    .qsearch-preset-tile:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
     .qsearch-preset-tile:hover { border-color: var(--tone, var(--accent)); box-shadow: var(--shadow-sm); }
     .qsearch-preset-tile[aria-pressed="true"] { border-color: var(--accent); background: var(--row-selected); box-shadow: inset 0 0 0 1px var(--accent); }
     .qsearch-preset-tile:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
@@ -362,11 +370,12 @@
     .qsearch-datasets-head { display: flex; align-items: center; gap: var(--sp-2); flex: 1; padding: 8px 12px; background: none; border: none; cursor: pointer; font-family: inherit; font-size: var(--fs-12); font-weight: 600; color: var(--text-mono); text-align: left; }
     .qsearch-datasets-head .caret { color: var(--text-muted); font-size: var(--fs-10); }
     .qsearch-datasets-head .n { font-family: var(--font-mono); font-weight: 400; color: var(--text-muted); font-size: var(--fs-11); }
-    .qsearch-clear { flex-shrink: 0; padding: 8px 12px; background: none; border: none; font-family: inherit; font-size: var(--fs-11); font-weight: 600; color: var(--accent); cursor: pointer; }
+    .qsearch-clear { flex-shrink: 0; padding: 8px 12px; background: none; border: none; font-family: inherit; font-size: var(--fs-11); font-weight: 600; color: var(--accent); cursor: pointer; touch-action: manipulation; transition: scale var(--dur-fast) var(--ease-standard); }
+    .qsearch-clear:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
     .qsearch-datasets-body { max-height: 320px; overflow-y: auto; padding: 0 12px 10px; border-top: 1px solid var(--border); }
     .qsearch-dsgroup { margin-top: 10px; }
     .qsearch-dsgroup-head { font-size: var(--fs-10); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); padding: 2px 0 4px; }
-    .qsearch-dsrow { display: flex; align-items: center; gap: 8px; padding: 3px 2px; font-size: var(--fs-12); color: var(--text-mono); cursor: pointer; border-radius: var(--r-md); transition: background-color var(--dur-fast) var(--ease-standard); }
+    .qsearch-dsrow { display: flex; align-items: center; gap: 8px; padding: 3px 2px; font-size: var(--fs-12); color: var(--text-mono); cursor: pointer; border-radius: var(--r-md); }
     .qsearch-dsrow:hover { background: var(--row-hover); }
     .qsearch-dsrow input { accent-color: var(--accent); margin: 0; }
     .qsearch-dsrow .nm { flex: 1; min-width: 0; }

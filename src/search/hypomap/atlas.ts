@@ -1,7 +1,7 @@
 import { BUNDLE_BASE } from '../../data/bundleBase';
 import type { AtlasExportKind, AtlasSubject, ExportSettings } from '../../utils/exportProvenance';
 import release from '../../../hypomap-release.json';
-import type { Csv } from './CsvDialog';
+import type { Csv } from './atlasCsv';
 
 /**
  * Client for the static HypoMap atlas export (installed by `scripts/lib/hypomapAtlas.mts`

@@ -1,7 +1,9 @@
 // A small (?) button that keeps an explanation out of the reading flow.
 //
-// Hover or focus shows the panel; a click pins it open (so touch screens can
-// read it), and Escape or a click elsewhere closes it. The panel stays open
+// Hover (after the shared mouse rest, src/common/hoverIntent.ts) or focus
+// shows the panel; a click pins it open (so touch screens can read it), and
+// Escape or a click elsewhere closes it. It leaves the way it arrived
+// (.motion-pop, held mounted by usePresence for the exit). The panel stays open
 // while the pointer moves onto it, so its text can be selected. It is drawn in
 // a portal and shown as a popover in the top layer, so a scrolling or clipping
 // parent never cuts it off. CSS anchor positioning places it where supported;
@@ -11,11 +13,12 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { createPortal } from 'react-dom';
 import { portalHost } from './portalHost';
 import { SUPPORTS_ANCHOR, useAnchoredPopover } from './anchoredPopover';
+import { useHoverIntent } from './hoverIntent';
+import { usePresence } from './motion';
 import './helpTip.css';
 
 const GAP = 6;
 const MARGIN = 8;
-const CLOSE_DELAY_MS = 120;
 
 interface HelpTipProps {
   /** The button's accessible name, e.g. "About FDR and p < 0.05". */
@@ -29,23 +32,22 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const closeTimer = useRef<number | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const intent = useHoverIntent();
+  const { cancel: cancelIntent } = intent;
 
-  const cancelClose = () => window.clearTimeout(closeTimer.current);
-  const show = () => { cancelClose(); setOpen(true); };
+  const show = () => { intent.cancel(); setOpen(true); };
   const hideSoon = () => {
     if (pinned) return;
-    cancelClose();
-    closeTimer.current = window.setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
+    intent.leave(() => setOpen(false));
   };
-  const close = useCallback(() => { window.clearTimeout(closeTimer.current); setPinned(false); setOpen(false); }, []);
+  const close = useCallback(() => { cancelIntent(); setPinned(false); setOpen(false); }, [cancelIntent]);
 
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
-
-  useAnchoredPopover(open, button, panel);
+  // Mounted through the exit, and kept in the top layer while it plays.
+  const { mounted, closing } = usePresence(open);
+  useAnchoredPopover(mounted, button, panel);
 
   const place = useCallback(() => {
     const anchor = button.current;
@@ -63,12 +65,13 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
   }, [width]);
 
   useLayoutEffect(() => {
-    if (!open) { setPos(null); return; }
+    if (!mounted) { setPos(null); return; }
+    if (!open) return;
     place();
     // Once more after the panel has a measured height, to flip above if needed.
     const frame = requestAnimationFrame(place);
     return () => cancelAnimationFrame(frame);
-  }, [open, place]);
+  }, [open, mounted, place]);
 
   useEffect(() => {
     if (!open) return;
@@ -108,7 +111,8 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
         aria-controls={open ? id : undefined}
         aria-describedby={open ? id : undefined}
         data-pinned={pinned || undefined}
-        onMouseEnter={show}
+        onPointerEnter={intent.onPointerEnter}
+        onMouseEnter={() => intent.enter(() => setOpen(true))}
         onMouseLeave={hideSoon}
         onFocus={show}
         onBlur={() => { if (!pinned) setOpen(false); }}
@@ -120,16 +124,17 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
       >
         <span aria-hidden="true">?</span>
       </button>
-      {open && createPortal(
+      {mounted && createPortal(
         <div
           ref={panel}
           id={id}
           role="tooltip"
-          // Placed by CSS anchoring at once, or measured hidden first and then
-          // placed; the entrance plays once it is placed.
-          className={SUPPORTS_ANCHOR || pos
-            ? 'help-tip-panel hx-anchored hx-anchored--below-end motion-pop-in'
-            : 'help-tip-panel hx-anchored hx-anchored--below-end'}
+          // Placed by CSS anchoring at once, or measured (hidden) and placed in
+          // a layout effect, before the first paint either way; the entrance
+          // and the exit are the shared popover's (motion.css .motion-pop).
+          className="help-tip-panel hx-anchored hx-anchored--below-end motion-pop motion-pop--right"
+          data-closing={closing || undefined}
+          inert={closing || undefined}
           popover="manual"
           onMouseEnter={show}
           onMouseLeave={hideSoon}

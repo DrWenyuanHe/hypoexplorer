@@ -22,7 +22,8 @@ export interface WorkbookSheet {
   rows: readonly WorkbookRow[];
 }
 
-export function writeWorkbook(filename: string, sheets: readonly WorkbookSheet[]): Promise<void> {
+/** Resolves true when the file was written, false when the failure was reported. */
+export function writeWorkbook(filename: string, sheets: readonly WorkbookSheet[]): Promise<boolean> {
   return withXLSX((XLSX) => {
     const wb = XLSX.utils.book_new();
     for (const sheet of sheets) {

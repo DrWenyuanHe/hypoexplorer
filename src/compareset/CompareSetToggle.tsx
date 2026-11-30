@@ -13,9 +13,10 @@
 // pressed toggle reads as selected through the same fill the rail's ticked
 // rows use, plus its text.
 
-import { useEffect, useState } from 'react';
-import type { CSSProperties, MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { COLOR_WARNING_TEXT, FONT_SANS } from '../styles/constants';
+import { usePresence } from '../common/motion';
 import { COMPARE_SET_MAX, type CompareSetAddResult } from './compareSetStore';
 import '../common/headerControl.css';
 
@@ -40,6 +41,13 @@ export function CompareSetToggle({ inSet, name, onToggle, size = 'sm' }: Compare
     return () => clearTimeout(timer);
   }, [notice]);
 
+  // The refusal arrives and leaves as a notice (motion.css .motion-notice);
+  // its last words stay on screen through the exit.
+  const { mounted: noticeMounted, closing: noticeClosing } = usePresence(notice !== null);
+  const lastNotice = useRef<string | null>(null);
+  if (notice) lastNotice.current = notice;
+  const shownNotice = notice ?? (noticeMounted ? lastNotice.current : null);
+
   const label = inSet ? `Remove ${name} from compare set` : `Add ${name} to compare set`;
 
   const onClick = (e: MouseEvent) => {
@@ -56,26 +64,26 @@ export function CompareSetToggle({ inSet, name, onToggle, size = 'sm' }: Compare
     }
   };
 
-  const style: CSSProperties = {
-    display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap',
-    fontSize: size === 'sm' ? 11 : 12, padding: size === 'sm' ? '2px 8px' : '6px 11px',
-    fontFamily: FONT_SANS, fontWeight: inSet ? 600 : 500, cursor: 'pointer',
-    border: `1px solid ${inSet ? 'var(--border-dark)' : 'var(--border-dark)'}`, borderRadius: 'var(--r-md)',
-    background: inSet ? 'var(--row-selected)' : 'var(--bg-panel)',
-    color: inSet ? 'var(--accent)' : 'var(--text-primary)',
-  };
-
-  const headerClass = inSet ? 'header-control header-control--on header-control--strong' : 'header-control';
+  // Look, hover and press live in responsive.css (.compare-toggle); the header
+  // size wears the header utilities' own treatment.
+  const className = size === 'header'
+    ? (inSet ? 'header-control header-control--on header-control--strong' : 'header-control')
+    : `compare-toggle compare-toggle--${size}`;
 
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-      <button type="button" aria-pressed={inSet} aria-label={label} title={label} onClick={onClick}
-        {...(size === 'header' ? { className: headerClass } : { style })}>
-        {inSet ? '✓ In set' : '＋ Compare'}
+      <button type="button" aria-pressed={inSet} aria-label={label} title={label} onClick={onClick} className={className}>
+        {/* Both labels share one cell, so the toggle keeps its width when it
+            flips and the words cross-fade (motion.css .motion-swap). */}
+        <span className="motion-swap">
+          <span data-on={inSet || undefined} aria-hidden={!inSet || undefined} style={{ fontWeight: 600 }}>✓ In set</span>
+          <span data-on={!inSet || undefined} aria-hidden={inSet || undefined}>＋ Compare</span>
+        </span>
       </button>
-      {notice && (
-        <span role="status" aria-live="polite" style={{ fontSize: 10.5, color: COLOR_WARNING_TEXT, fontFamily: FONT_SANS }}>
-          {notice}
+      {shownNotice && (
+        <span role="status" aria-live="polite" className="motion-notice" data-closing={noticeClosing || undefined}
+          style={{ fontSize: 10.5, color: COLOR_WARNING_TEXT, fontFamily: FONT_SANS }}>
+          {shownNotice}
         </span>
       )}
     </span>

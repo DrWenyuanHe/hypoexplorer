@@ -173,7 +173,7 @@ export function exportGenesCSV(genes: string[], popData: PopData, scope?: GeneEx
 // about a dataset's expression unit again.
 // Returns a promise that never rejects (writeWorkbook contains the failure), so
 // callers may fire-and-forget it exactly as they did when this was synchronous.
-export function exportGenesExcel(genes: string[], popData: PopData, scope?: GeneExportScope): Promise<void> {
+export function exportGenesExcel(genes: string[], popData: PopData, scope?: GeneExportScope): Promise<boolean> {
   const groups = exportGroups(popData, scope);
   const blocks = statBlocks(popData, scope);
   const rows = buildRows(genes, popData, groups, blocks);

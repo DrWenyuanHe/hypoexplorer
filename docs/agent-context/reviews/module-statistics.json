@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-statistics",
-  "fingerprint": "91a430877bf7b6ada627f0d587332c1bf074af2248e0585534c9449d6b7fb965",
+  "fingerprint": "2dcbf9a8dcf70e41ede50b502541c43fce589a902bfa4047d4f6619fb419a72a",
   "outcome": "updated",
-  "explanation": "ListingModeToggle explanation now says q is labelled FDR or padj in some tables, so the term means the same everywhere; the significance policy, thresholds and the FDR / p < 0.05 listing are unchanged.",
+  "explanation": "ListingModeToggle is a sliding segmented control with press feedback, and QTerm renders a focusable HelpTip so the FDR explanation reaches keyboard and touch; threshold wording is FDR < 0.05.",
   "references": [
-    "src/statistics/ListingModeToggle.tsx",
-    "src/statistics/policy.ts"
+    "src/statistics/ListingModeToggle.tsx"
   ]
 }

@@ -1,6 +1,6 @@
 import release from '../../../hypomap-release.json';
 import { type Gene, type ReadyAtlas, WHOLE } from './atlas';
-import type { Csv } from './CsvDialog';
+import type { Csv } from './atlasCsv';
 
 /**
  * Client for the gated HypoMap co-detection service (`services/hypomap/comparison_service.py`).

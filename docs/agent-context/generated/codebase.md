@@ -45,7 +45,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (281):
+Covered source files (283):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -64,6 +64,7 @@ Covered source files (281):
 - [src/__tests__/appUpdatePrompt.test.tsx](<../../../src/__tests__/appUpdatePrompt.test.tsx>)
 - [src/__tests__/armPills.test.tsx](<../../../src/__tests__/armPills.test.tsx>)
 - [src/__tests__/armStatsStrip.test.tsx](<../../../src/__tests__/armStatsStrip.test.tsx>)
+- [src/__tests__/atlasCsv.test.ts](<../../../src/__tests__/atlasCsv.test.ts>)
 - [src/__tests__/authorComparability.test.tsx](<../../../src/__tests__/authorComparability.test.tsx>)
 - [src/__tests__/authorConcordance.test.ts](<../../../src/__tests__/authorConcordance.test.ts>)
 - [src/__tests__/authorConcordanceRoutes.test.ts](<../../../src/__tests__/authorConcordanceRoutes.test.ts>)
@@ -124,7 +125,6 @@ Covered source files (281):
 - [src/__tests__/crossDatasetRows.test.ts](<../../../src/__tests__/crossDatasetRows.test.ts>)
 - [src/__tests__/crossStudyListing.test.ts](<../../../src/__tests__/crossStudyListing.test.ts>)
 - [src/__tests__/csv.test.ts](<../../../src/__tests__/csv.test.ts>)
-- [src/__tests__/csvDialog.test.tsx](<../../../src/__tests__/csvDialog.test.tsx>)
 - [src/__tests__/csvDownload.ts](<../../../src/__tests__/csvDownload.ts>)
 - [src/__tests__/currentIntakePathwayEvidence.test.ts](<../../../src/__tests__/currentIntakePathwayEvidence.test.ts>)
 - [src/__tests__/dataOriginLayout.test.ts](<../../../src/__tests__/dataOriginLayout.test.ts>)
@@ -277,6 +277,7 @@ Covered source files (281):
 - [src/__tests__/routeLanding.test.ts](<../../../src/__tests__/routeLanding.test.ts>)
 - [src/__tests__/routeLandingRegressions.test.tsx](<../../../src/__tests__/routeLandingRegressions.test.tsx>)
 - [src/__tests__/routeRoundTrip.test.ts](<../../../src/__tests__/routeRoundTrip.test.ts>)
+- [src/__tests__/runningScorePlot.test.tsx](<../../../src/__tests__/runningScorePlot.test.tsx>)
 - [src/__tests__/sampleValues.test.ts](<../../../src/__tests__/sampleValues.test.ts>)
 - [src/__tests__/seRecovery.test.ts](<../../../src/__tests__/seRecovery.test.ts>)
 - [src/__tests__/sealedEvidenceProjection.test.ts](<../../../src/__tests__/sealedEvidenceProjection.test.ts>)
@@ -319,6 +320,7 @@ Covered source files (281):
 - [src/__tests__/useExplorer.test.tsx](<../../../src/__tests__/useExplorer.test.tsx>)
 - [src/__tests__/useLoad.test.tsx](<../../../src/__tests__/useLoad.test.tsx>)
 - [src/__tests__/uxMotionRegressions.test.tsx](<../../../src/__tests__/uxMotionRegressions.test.tsx>)
+- [src/__tests__/uxPrimitives.test.tsx](<../../../src/__tests__/uxPrimitives.test.tsx>)
 - [src/__tests__/verificationAdvancement.test.ts](<../../../src/__tests__/verificationAdvancement.test.ts>)
 - [src/__tests__/verificationView.test.tsx](<../../../src/__tests__/verificationView.test.tsx>)
 - [src/__tests__/versionBadge.test.tsx](<../../../src/__tests__/versionBadge.test.tsx>)
@@ -395,7 +397,7 @@ Start here:
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [brand/README.md](<../../../brand/README.md>)
 
-Covered source files (46):
+Covered source files (50):
 - [src/common/AuthorValidation.tsx](<../../../src/common/AuthorValidation.tsx>)
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [src/common/CellSelectorPopup.tsx](<../../../src/common/CellSelectorPopup.tsx>)
@@ -408,6 +410,7 @@ Covered source files (46):
 - [src/common/GeneListTools.tsx](<../../../src/common/GeneListTools.tsx>)
 - [src/common/GenePicker.tsx](<../../../src/common/GenePicker.tsx>)
 - [src/common/HelpTip.tsx](<../../../src/common/HelpTip.tsx>)
+- [src/common/LoadFailed.tsx](<../../../src/common/LoadFailed.tsx>)
 - [src/common/LoadingOverlay.tsx](<../../../src/common/LoadingOverlay.tsx>)
 - [src/common/Modal.tsx](<../../../src/common/Modal.tsx>)
 - [src/common/PageShell.tsx](<../../../src/common/PageShell.tsx>)
@@ -430,18 +433,21 @@ Covered source files (46):
 - [src/common/chartScaleStore.ts](<../../../src/common/chartScaleStore.ts>)
 - [src/common/headerControl.css](<../../../src/common/headerControl.css>)
 - [src/common/helpTip.css](<../../../src/common/helpTip.css>)
+- [src/common/hoverIntent.ts](<../../../src/common/hoverIntent.ts>)
 - [src/common/lazyView.tsx](<../../../src/common/lazyView.tsx>)
 - [src/common/modal.css](<../../../src/common/modal.css>)
 - [src/common/motion.ts](<../../../src/common/motion.ts>)
 - [src/common/portalHost.ts](<../../../src/common/portalHost.ts>)
 - [src/common/prose.css](<../../../src/common/prose.css>)
 - [src/common/prose.tsx](<../../../src/common/prose.tsx>)
+- [src/common/selectionIndicator.ts](<../../../src/common/selectionIndicator.ts>)
 - [src/common/siteChrome.css](<../../../src/common/siteChrome.css>)
 - [src/common/tabList.ts](<../../../src/common/tabList.ts>)
 - [src/common/toolIcons.tsx](<../../../src/common/toolIcons.tsx>)
 - [src/common/useCompactLayout.ts](<../../../src/common/useCompactLayout.ts>)
 - [src/common/useLoad.ts](<../../../src/common/useLoad.ts>)
 - [src/common/useSortedRows.ts](<../../../src/common/useSortedRows.ts>)
+- [src/common/viewScroll.ts](<../../../src/common/viewScroll.ts>)
 
 ## compare
 
@@ -670,7 +676,7 @@ Start here:
 - [src/gene-explorer/BarSEMChart.tsx](<../../../src/gene-explorer/BarSEMChart.tsx>)
 - [src/gene-explorer/BarSEMChartImpl.tsx](<../../../src/gene-explorer/BarSEMChartImpl.tsx>)
 
-Covered source files (12):
+Covered source files (11):
 - [src/gene-explorer/BarSEMChart.tsx](<../../../src/gene-explorer/BarSEMChart.tsx>)
 - [src/gene-explorer/BarSEMChartImpl.tsx](<../../../src/gene-explorer/BarSEMChartImpl.tsx>)
 - [src/gene-explorer/ContrastMatrix.tsx](<../../../src/gene-explorer/ContrastMatrix.tsx>)
@@ -679,7 +685,6 @@ Covered source files (12):
 - [src/gene-explorer/SummaryTable.tsx](<../../../src/gene-explorer/SummaryTable.tsx>)
 - [src/gene-explorer/VolcanoPlot.tsx](<../../../src/gene-explorer/VolcanoPlot.tsx>)
 - [src/gene-explorer/VolcanoTable.tsx](<../../../src/gene-explorer/VolcanoTable.tsx>)
-- [src/gene-explorer/chartEntrance.ts](<../../../src/gene-explorer/chartEntrance.ts>)
 - [src/gene-explorer/geneExport.ts](<../../../src/gene-explorer/geneExport.ts>)
 - [src/gene-explorer/volcanoColors.ts](<../../../src/gene-explorer/volcanoColors.ts>)
 - [src/gene-explorer/volcanoToolbar.css](<../../../src/gene-explorer/volcanoToolbar.css>)
@@ -746,7 +751,7 @@ Start here:
 - [src/pathway-explorer/PathwayExplorerTab.tsx](<../../../src/pathway-explorer/PathwayExplorerTab.tsx>)
 - [src/pathway-explorer/pathwayTable.ts](<../../../src/pathway-explorer/pathwayTable.ts>)
 
-Covered source files (9):
+Covered source files (10):
 - [src/pathway-explorer/LeadingEdgeGenesView.tsx](<../../../src/pathway-explorer/LeadingEdgeGenesView.tsx>)
 - [src/pathway-explorer/LeadingEdgeHeatmap.tsx](<../../../src/pathway-explorer/LeadingEdgeHeatmap.tsx>)
 - [src/pathway-explorer/PathwayComparisons.tsx](<../../../src/pathway-explorer/PathwayComparisons.tsx>)
@@ -755,6 +760,7 @@ Covered source files (9):
 - [src/pathway-explorer/PathwayToolbar.tsx](<../../../src/pathway-explorer/PathwayToolbar.tsx>)
 - [src/pathway-explorer/RunningScorePlot.tsx](<../../../src/pathway-explorer/RunningScorePlot.tsx>)
 - [src/pathway-explorer/pathwayExport.ts](<../../../src/pathway-explorer/pathwayExport.ts>)
+- [src/pathway-explorer/pathwayTable.css](<../../../src/pathway-explorer/pathwayTable.css>)
 - [src/pathway-explorer/pathwayTable.ts](<../../../src/pathway-explorer/pathwayTable.ts>)
 
 ## pwa
@@ -806,9 +812,9 @@ Covered source files (23):
 - [src/search/VisiumSections.tsx](<../../../src/search/VisiumSections.tsx>)
 - [src/search/hypomap/AtlasMap.tsx](<../../../src/search/hypomap/AtlasMap.tsx>)
 - [src/search/hypomap/Coexpression.tsx](<../../../src/search/hypomap/Coexpression.tsx>)
-- [src/search/hypomap/CsvDialog.tsx](<../../../src/search/hypomap/CsvDialog.tsx>)
 - [src/search/hypomap/HypoMapPreview.tsx](<../../../src/search/hypomap/HypoMapPreview.tsx>)
 - [src/search/hypomap/atlas.ts](<../../../src/search/hypomap/atlas.ts>)
+- [src/search/hypomap/atlasCsv.ts](<../../../src/search/hypomap/atlasCsv.ts>)
 - [src/search/hypomap/codetection.ts](<../../../src/search/hypomap/codetection.ts>)
 - [src/search/hypomap/coexpression.css](<../../../src/search/hypomap/coexpression.css>)
 - [src/search/hypomap/preview.css](<../../../src/search/hypomap/preview.css>)
@@ -879,7 +885,7 @@ Start here:
 - [src/utils/sampleValues.ts](<../../../src/utils/sampleValues.ts>)
 - [src/utils/geneListFile.ts](<../../../src/utils/geneListFile.ts>)
 
-Covered source files (26):
+Covered source files (27):
 - [src/utils/analysisState.ts](<../../../src/utils/analysisState.ts>)
 - [src/utils/appLinks.ts](<../../../src/utils/appLinks.ts>)
 - [src/utils/axes.ts](<../../../src/utils/axes.ts>)
@@ -888,6 +894,7 @@ Covered source files (26):
 - [src/utils/datasetLinks.ts](<../../../src/utils/datasetLinks.ts>)
 - [src/utils/excelExport.ts](<../../../src/utils/excelExport.ts>)
 - [src/utils/exportAction.ts](<../../../src/utils/exportAction.ts>)
+- [src/utils/exportFailures.ts](<../../../src/utils/exportFailures.ts>)
 - [src/utils/exportProvenance.ts](<../../../src/utils/exportProvenance.ts>)
 - [src/utils/exportProvenanceFormat.ts](<../../../src/utils/exportProvenanceFormat.ts>)
 - [src/utils/fdr.ts](<../../../src/utils/fdr.ts>)

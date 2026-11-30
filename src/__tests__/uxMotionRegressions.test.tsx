@@ -50,38 +50,38 @@ describe('ComparePathwayView — a pathway kept open across a column change', ()
   });
 });
 
-// ── Figure exports never capture the chart entrance ──────────────────────────
+// ── Figure exports wait for the lazily loaded chart, and nothing else ───────
 
-function tileWithOverlay(animating: boolean): HTMLElement {
+function tileWithChart(): HTMLElement {
   const tile = document.createElement('div');
-  if (animating) tile.setAttribute('data-animating', 'true');
   tile.innerHTML = `
     <svg class="recharts-surface" width="220" height="200">
       <rect width="10" height="40" fill="#4C78A8"/>
-      <g class="bar-dot-overlay" style="opacity: 0; transition: opacity 140ms ease-out;"><circle r="2"/></g>
+      <g class="bar-dot-overlay"><circle r="2"/></g>
     </svg>`;
   document.body.appendChild(tile);
   return tile;
 }
 
-describe('chart entrance and figure exports', () => {
-  it('writes the overlay fully opaque into the SVG even mid-entrance', () => {
-    const tile = tileWithOverlay(true);
+describe('figure exports', () => {
+  it('serialises the drawn chart as it stands', () => {
+    const tile = tileWithChart();
     const markup = chartSvgMarkup(tile, { title: 'POMC' })!;
     tile.remove();
+    expect(markup).toMatch(/class="bar-dot-overlay"/);
     expect(markup).not.toMatch(/opacity:\s*0(?![.\d])/);
-    expect(markup).toMatch(/class="bar-dot-overlay"[^>]*opacity:\s*1/);
   });
 
-  it('waits for a tile to finish its entrance before a download reads it', async () => {
-    const tile = tileWithOverlay(true);
-    let settled = false;
-    const wait = untilChartsDrawn([tile], 2000).then(() => { settled = true; });
+  it('waits for a tile whose chart has not mounted yet, then reads it', async () => {
+    const tile = document.createElement('div');
+    document.body.appendChild(tile);
+    let drawn: boolean | null = null;
+    const wait = untilChartsDrawn([tile], 2000).then((ok) => { drawn = ok; });
     await new Promise((r) => setTimeout(r, 60));
-    expect(settled).toBe(false);
-    tile.removeAttribute('data-animating');
+    expect(drawn).toBeNull();
+    tile.innerHTML = '<svg class="recharts-surface" width="220" height="200"></svg>';
     await wait;
-    expect(settled).toBe(true);
+    expect(drawn).toBe(true);
     tile.remove();
   });
 });

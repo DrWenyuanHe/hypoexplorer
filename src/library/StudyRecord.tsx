@@ -25,6 +25,7 @@ import { CompareSetToggle } from '../compareset/CompareSetToggle';
 import type { CompareSetAddResult } from '../compareset/compareSetStore';
 import { categoryColor, Icon, type IconName } from './LibraryToolbar';
 import { isImeComposing } from '../utils/imeComposing';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 
 type TabId = 'overview' | 'verification';
 
@@ -41,6 +42,8 @@ interface StudyRecordProps {
   /** Volcanos are drawn only once the reader asks; the library remembers it. */
   volcanoWanted: boolean;
   onWantVolcano: () => void;
+  /** "Hide volcano": the second press that takes the first one back. */
+  onUnwantVolcano?: () => void;
 }
 
 /** "Mus musculus" → "Mm": the species, which is what tells two otherwise
@@ -55,12 +58,6 @@ const SR_ONLY = {
   clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap',
 } as const;
 
-const actionBtn = {
-  display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px',
-  borderRadius: 7, border: '1px solid var(--border)', background: 'var(--bg-panel)',
-  color: 'var(--text-primary)', fontSize: 13, fontFamily: 'inherit', cursor: 'pointer',
-  whiteSpace: 'nowrap' as const,
-};
 
 function Fact({ icon, children, title }: { icon: IconName; children: ReactNode; title?: string }) {
   return (
@@ -77,7 +74,9 @@ function SectionHeading({ children }: { children: ReactNode }) {
 
 export function StudyRecord({
   card, position, onStep, onBack, onOpen, onOpenTracker, inSet, onToggleCompare, volcanoWanted, onWantVolcano,
+  onUnwantVolcano,
 }: StudyRecordProps) {
+  const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   const d = card.dataset;
   const trackerAcc = (TRACKER_REVERSE_INDEX as Record<string, string>)[d.id];
   const contrasts = listContrasts(d);
@@ -158,9 +157,10 @@ export function StudyRecord({
         </div>
 
         <div className="study-record-actions">
-          <button type="button" onClick={onBack} style={actionBtn}>
+          {/* The shared .btn (hover, press, focus); the record's larger size is study-record-action. */}
+          <button type="button" onClick={onBack} className="btn study-record-action">
             <span aria-hidden="true">←</span>
-            All studies
+            Dataset library
           </button>
           {position && position.total > 1 && (
             <span className="study-record-stepper" ref={stepperRef}>
@@ -179,14 +179,13 @@ export function StudyRecord({
             </span>
           )}
           {onOpenTracker && trackerAcc && (
-            <button type="button" onClick={() => onOpenTracker(trackerAcc)} style={actionBtn}>
+            <button type="button" onClick={() => onOpenTracker(trackerAcc)} className="btn study-record-action">
               <Icon name="layers" color="var(--text-muted)" />
               Dataset tracker
             </button>
           )}
           <CompareSetToggle size="md" inSet={inSet} name={d.name} onToggle={onToggleCompare} />
-          <button type="button" onClick={onOpen}
-            style={{ ...actionBtn, border: 'none', background: 'var(--color-selected)', color: '#fff', fontWeight: 600 }}>
+          <button type="button" onClick={onOpen} className="btn btn--primary study-record-action" style={{ fontWeight: 600 }}>
             Open in explorer →
           </button>
         </div>
@@ -204,12 +203,12 @@ export function StudyRecord({
           </Fact>
         )}
         {disc && (
-          <Fact icon="hash" title={`At FDR ${DEFAULT_FDR_CUTOFF}`}>
+          <Fact icon="hash" title={`Significant genes and pathways, FDR < ${DEFAULT_FDR_CUTOFF}`}>
             <span style={{ fontFamily: FONT_MONO }}>{disc.genes.toLocaleString()}</span> genes
             <span style={{ color: 'var(--border-dark)' }}>·</span>
             <span style={{ fontFamily: FONT_MONO }}>{disc.paths == null ? '—' : disc.paths.toLocaleString()}</span> pathways
             {/* Said, not only hovered: bare "491 genes" read as genes measured. */}
-            <span style={{ color: 'var(--text-muted)' }}>at FDR {DEFAULT_FDR_CUTOFF}</span>
+            <span style={{ color: 'var(--text-muted)' }}>FDR &lt; {DEFAULT_FDR_CUTOFF}</span>
           </Fact>
         )}
       </div>
@@ -217,19 +216,23 @@ export function StudyRecord({
       {/* ── Body: tabs | details ────────────────────────────────────── */}
       <div className="study-record-body">
         <div className="study-record-main">
-          <div role="tablist" aria-label="Study record sections" className="study-record-tabs" onKeyDown={onTabKey}>
+          <div role="tablist" aria-label="Study record sections" className="study-record-tabs motion-indicator" ref={tabIndicator} onKeyDown={onTabKey}>
             {(['overview', 'verification'] as const).map((id) => (
               <button key={id} ref={tabRefs[id]} type="button" role="tab" id={`${titleId}-tab-${id}`}
                 aria-selected={tab === id} aria-controls={`${titleId}-panel-${id}`} tabIndex={tab === id ? 0 : -1}
                 onClick={() => setTab(id)}>
                 <Icon name={id === 'overview' ? 'table' : 'shield'} size={13} />
-                {id === 'overview' ? 'Overview' : 'Verification'}
+                {/* The bold label's width is reserved, so selecting never nudges the other tab. */}
+                <span className="bold-stable" data-text={id === 'overview' ? 'Overview' : 'Verification'}>
+                  {id === 'overview' ? 'Overview' : 'Verification'}
+                </span>
               </button>
             ))}
           </div>
 
-          {/* Keyed by tab, so each swap fades the new section in. */}
-          <div key={tab} role="tabpanel" id={`${titleId}-panel-${tab}`} aria-labelledby={`${titleId}-tab-${tab}`}
+          {/* Keyed by study and tab, so each swap (a tab, or Previous / Next)
+              fades the new section in and starts it from the top. */}
+          <div key={`${d.id}:${tab}`} role="tabpanel" id={`${titleId}-panel-${tab}`} aria-labelledby={`${titleId}-tab-${tab}`}
             className="study-record-panel motion-fade">
             {tab === 'overview' ? (
               <>
@@ -242,9 +245,10 @@ export function StudyRecord({
                     result bars, which were a stand-in for it. The exact counts
                     stay below, since the bars' tooltips carried them. */}
                 <SectionHeading>Result</SectionHeading>
-                <StudyVolcano key={d.id} card={card} onOpen={onOpen} wanted={volcanoWanted} onWant={onWantVolcano} />
+                <StudyVolcano key={d.id} card={card} onOpen={onOpen} wanted={volcanoWanted} onWant={onWantVolcano}
+                  onUnwant={onUnwantVolcano} />
                 {disc && <>
-                  <SectionHeading>Significant at FDR {DEFAULT_FDR_CUTOFF}</SectionHeading>
+                  <SectionHeading>Significant, FDR &lt; {DEFAULT_FDR_CUTOFF}</SectionHeading>
                   <ResultSummaryRows discoveries={disc} />
                 </>}
               </>
@@ -254,7 +258,8 @@ export function StudyRecord({
           </div>
         </div>
 
-        <aside className="study-record-details" aria-label="Study details">
+        {/* Keyed by study too: the details swap with the record and start at the top. */}
+        <aside key={d.id} className="study-record-details motion-fade" aria-label="Study details">
           <div className="study-record-details-head">
             <Icon name="view" size={13} color="var(--text-muted)" />
             Details

@@ -62,6 +62,14 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
     const z = values.map((v) => (v == null ? null : (v - m) / sd));
     return { gene, logFC, values, z };
   });
+  // An empty grid of headers says nothing: say why there is no heatmap.
+  if (zData.length === 0) {
+    return (
+      <div style={{ color: 'var(--text-muted)', fontSize: 12, padding: 8 }}>
+        None of the {leadingEdge.length} leading-edge genes is in this track&apos;s expression table.
+      </div>
+    );
+  }
 
   // Per-sample group membership (baseline vs case) from the resolved contrast.
   const baseline = popData.groups[0] ?? null;

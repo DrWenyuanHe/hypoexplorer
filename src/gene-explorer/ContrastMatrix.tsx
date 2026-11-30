@@ -55,7 +55,7 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
   // Sort by gene name or by any contrast's logFC (activate that column's header
   // control — see SortableTh).
   const [sortBy, setSortBy] = useState<string>('gene');
-  const { busy: exporting, run: runExport } = useExportAction();
+  const { busy: exporting, done: exported, run: runExport } = useExportAction();
   const [sortDir, setSortDir] = useState(1);
   const toggleSort = (key: string) => {
     if (sortBy === key) setSortDir((d) => -d);
@@ -118,7 +118,7 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
           Stars follow each comparison's own p-value; hover a cell for exact stats.
         </span>
         <div style={{ marginLeft: 'auto', flexShrink: 0 }}>
-          <ExportButton onClick={exportCSV} busy={exporting} busyLabel="Preparing…" style={btnStyle}>Download CSV</ExportButton>
+          <ExportButton onClick={exportCSV} busy={exporting} done={exported} busyLabel="Preparing…" style={btnStyle}>Download CSV</ExportButton>
         </div>
       </div>
       <div style={{ overflow: 'auto', maxHeight: '65vh' }}>

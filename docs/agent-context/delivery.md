@@ -289,8 +289,9 @@ A new tag repeats steps 1, 2, 4 and 5, because the path rule names the tag.
 
 ## Visium section maps
 
-The interactive HYPOMAP Visium maps are build-flagged and off:
-`VITE_VISIUM_MAPS`. When on (and `visium-maps-release.json` pins a manifest), the
+The interactive HYPOMAP Visium maps are build-flagged: `VITE_VISIUM_MAPS`,
+on in `.env.production` since 2026-11-29, when the release was uploaded, the edge
+rules applied, the bucket CORS policy set and `verify:edge --visium` passed. When on (and `visium-maps-release.json` pins a manifest), the
 gene page's Visium tile offers "<GENE> on all 9 sections" for every measured gene,
 not only the 12 with precomputed images, and draws the gene on a canvas from its
 per-spot counts ([visiumMaps.ts](../../src/search/visiumMaps.ts),

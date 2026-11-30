@@ -29,6 +29,9 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { portalHost } from '../common/portalHost';
 import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
+import { useHoverIntent } from '../common/hoverIntent';
+import { LoadFailed } from '../common/LoadFailed';
+import { usePresence } from '../common/motion';
 import { loadCardDetail, type CardDetail, type DiscoverySummary } from '../data/queryIndex';
 import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { FONT_MONO, FONT_SANS, UP_COLOR, DOWN_COLOR, UP_TEXT_COLOR, DOWN_TEXT_COLOR, COLOR_WARNING_TEXT } from '../styles/constants';
@@ -100,7 +103,7 @@ export function ResultScaleLegend({ scaleMax }: { scaleMax: number }) {
       <span>
         Both bars read the same way: length is the count on a shared log axis, ticks at{' '}
         {decades.map((d) => fmt(d)).join(' \u00b7 ')}, full width at {fmt(scaleMax)}; the split
-        inside is the up/down ratio. Counts are at FDR {DEFAULT_FDR_CUTOFF}.
+        inside is the up/down ratio. Counts use FDR &lt; {DEFAULT_FDR_CUTOFF}.
       </span>
     </p>
   );
@@ -182,12 +185,15 @@ export function ResultBars({ dataset, discoveries, scaleMax, trackNoun }: {
   const [open, setOpen] = useState<'genes' | 'paths' | null>(null);
   const [pinned, setPinned] = useState(false);
   const anchors = useRef<Partial<Record<'genes' | 'paths', HTMLSpanElement | null>>>({});
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The shared hover rhythm (src/common/hoverIntent.ts): a mouse passing over
+  // the grid opens nothing until it rests; moving between a card's two bars
+  // while one is open switches at once.
+  const intent = useHoverIntent();
   // Escape returns focus to the bar, and the bar opens on focus. Without this
   // the panel reopens the instant it closes and Escape appears to do nothing.
   // The same guard QualityBadge carries, for the same reason.
   const suppressFocus = useRef(false);
-  const cancelClose = useCallback(() => clearTimeout(closeTimer.current), []);
+  const { cancel: cancelClose, leave: leaveSoon } = intent;
   const close = useCallback((returningFocus = false) => {
     cancelClose();
     suppressFocus.current = returningFocus;
@@ -195,10 +201,16 @@ export function ResultBars({ dataset, discoveries, scaleMax, trackNoun }: {
     setPinned(false);
   }, [cancelClose]);
   const scheduleClose = useCallback(() => {
-    cancelClose();
-    if (!pinned) closeTimer.current = setTimeout(() => setOpen(null), 180);
-  }, [cancelClose, pinned]);
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
+    if (pinned) { cancelClose(); return; }
+    leaveSoon(() => setOpen(null));
+  }, [cancelClose, leaveSoon, pinned]);
+
+  // The panel stays drawn through its exit (motion.css .motion-pop); `shown`
+  // is the bar it belongs to meanwhile.
+  const { mounted, closing } = usePresence(open !== null);
+  const lastOpen = useRef<'genes' | 'paths' | null>(null);
+  if (open) lastOpen.current = open;
+  const shown = open ?? (mounted ? lastOpen.current : null);
 
   // One panel on screen at a time, across cards.
   //
@@ -209,14 +221,14 @@ export function ResultBars({ dataset, discoveries, scaleMax, trackNoun }: {
   useEffect(() => {
     const otherOpened = (event: Event) => {
       if ((event as CustomEvent<string>).detail !== instanceId) {
-        clearTimeout(closeTimer.current);
+        cancelClose();
         setOpen(null);
         setPinned(false);
       }
     };
     document.addEventListener(SOLO_EVENT, otherOpened);
     return () => document.removeEventListener(SOLO_EVENT, otherOpened);
-  }, [instanceId]);
+  }, [instanceId, cancelClose]);
 
   const announce = useCallback(() => {
     document.dispatchEvent(new CustomEvent(SOLO_EVENT, { detail: instanceId }));
@@ -232,12 +244,12 @@ export function ResultBars({ dataset, discoveries, scaleMax, trackNoun }: {
           spec={spec}
           scaleMax={scaleMax}
           anchorRef={(el) => { anchors.current[spec.kind] = el; }}
+          onPointerEnter={intent.onPointerEnter}
           onOpen={(viaFocus) => {
             if (viaFocus && suppressFocus.current) { suppressFocus.current = false; return; }
             suppressFocus.current = false;
-            cancelClose();
-            announce();
-            setOpen(spec.kind);
+            const openThis = () => { announce(); setOpen(spec.kind); };
+            if (viaFocus) { cancelClose(); openThis(); } else intent.enter(openThis, open !== null);
           }}
           onLeave={scheduleClose}
           onToggle={() => {
@@ -247,10 +259,11 @@ export function ResultBars({ dataset, discoveries, scaleMax, trackNoun }: {
           expanded={open === spec.kind}
         />
       ))}
-      {open && anchors.current[open] && (
+      {shown && anchors.current[shown] && (
         <ResultPanel
-          anchor={anchors.current[open] as HTMLSpanElement}
-          kind={open}
+          anchor={anchors.current[shown] as HTMLSpanElement}
+          kind={shown}
+          closing={closing}
           dataset={dataset}
           discoveries={discoveries}
           trackNoun={trackNoun}
@@ -276,9 +289,10 @@ const BAR_ROW: React.CSSProperties = {
  * already a button and a button cannot contain one. Same split the compare
  * toggle makes, for the same reason.
  */
-function ResultBar({ spec, scaleMax, expanded, anchorRef, onOpen, onLeave, onToggle }: {
+function ResultBar({ spec, scaleMax, expanded, anchorRef, onPointerEnter, onOpen, onLeave, onToggle }: {
   spec: BarSpec; scaleMax: number; expanded: boolean;
   anchorRef: (el: HTMLSpanElement | null) => void;
+  onPointerEnter: (e: React.PointerEvent) => void;
   onOpen: (viaFocus: boolean) => void; onLeave: () => void; onToggle: () => void;
 }) {
   const n = spec.count;
@@ -292,8 +306,8 @@ function ResultBar({ spec, scaleMax, expanded, anchorRef, onOpen, onLeave, onTog
   const title = unmeasured
     ? `No pathway enrichment was computed for this study`
     : none
-      ? `No ${spec.label} reach FDR ${DEFAULT_FDR_CUTOFF} of ${fmt(spec.tested ?? 0)} tested`
-      : `${fmt(n)} of ${fmt(spec.tested ?? 0)} ${spec.label} at FDR ${DEFAULT_FDR_CUTOFF} — ${fmt(spec.up ?? 0)} up, ${fmt(spec.down ?? 0)} down`;
+      ? `No ${spec.label} pass FDR < ${DEFAULT_FDR_CUTOFF} of ${fmt(spec.tested ?? 0)} tested`
+      : `${fmt(n)} of ${fmt(spec.tested ?? 0)} ${spec.label} pass FDR < ${DEFAULT_FDR_CUTOFF} — ${fmt(spec.up ?? 0)} up, ${fmt(spec.down ?? 0)} down`;
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a <button> cannot nest inside the card's own button; the bar is keyboard-operable via role + tabIndex + onKeyDown
@@ -305,6 +319,7 @@ function ResultBar({ spec, scaleMax, expanded, anchorRef, onOpen, onLeave, onTog
       aria-label={title}
       title={title}
       style={{ ...BAR_ROW, cursor: unmeasured ? 'default' : 'help' }}
+      onPointerEnter={unmeasured ? undefined : onPointerEnter}
       onMouseEnter={unmeasured ? undefined : () => onOpen(false)}
       onMouseLeave={unmeasured ? undefined : onLeave}
       onFocus={unmeasured ? undefined : () => onOpen(true)}
@@ -331,7 +346,7 @@ function ResultBar({ spec, scaleMax, expanded, anchorRef, onOpen, onLeave, onTog
             position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', paddingLeft: 5,
             fontFamily: FONT_MONO, fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap',
           }}>
-            none at FDR {String(DEFAULT_FDR_CUTOFF).replace(/^0/, '')}
+            none, FDR &lt; {String(DEFAULT_FDR_CUTOFF).replace(/^0/, '')}
           </span>
         )}
         {!none && !unmeasured && (
@@ -368,9 +383,11 @@ const PANEL_W = 272;
  * that module's too — flip above when there is no room below, clamp to the
  * viewport, reposition on scroll and resize.
  */
-function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, onLeave, onClose, pinned }: {
+function ResultPanel({ anchor, kind, closing, dataset, discoveries, trackNoun, onEnter, onLeave, onClose, pinned }: {
   anchor: HTMLSpanElement;
   kind: 'genes' | 'paths';
+  /** Its exit is playing: still drawn, no longer listening or reachable. */
+  closing: boolean;
   dataset: Dataset;
   discoveries: DiscoverySummary;
   trackNoun: string;
@@ -385,6 +402,7 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
   useAnchoredPopover(true, anchor, panel);
 
   useLayoutEffect(() => {
+    if (closing) return;
     const reposition = () => {
       const r = anchor.getBoundingClientRect();
       // The bar scrolled out of view: a panel pointing at nothing is noise.
@@ -420,7 +438,7 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
       document.removeEventListener('keydown', onEscape, true);
       document.removeEventListener('pointerdown', onOutside, true);
     };
-  }, [anchor, onClose]);
+  }, [anchor, onClose, closing]);
 
   return createPortal(
     // biome-ignore lint/a11y/useKeyWithClickEvents: the panel is not a control; its onClick only stops the outside-click close from firing
@@ -428,9 +446,12 @@ function ResultPanel({ anchor, kind, dataset, discoveries, trackNoun, onEnter, o
       ref={panel}
       id={id}
       role="tooltip"
-      // A quick fade in, opacity only: it is anchored to the bar, and moving
-      // between bars keeps it mounted, so it never re-fades while scanning.
-      className="library-result-panel hx-anchored hx-anchored--below-start"
+      // The shared popover entrance and exit, out of the bar it explains.
+      // Moving between a card's bars keeps it mounted, so it never re-plays
+      // while scanning.
+      className="library-result-panel hx-anchored hx-anchored--below-start motion-pop motion-pop--left"
+      data-closing={closing || undefined}
+      inert={closing || undefined}
       popover="manual"
       aria-label={kind === 'genes' ? 'Differential expression detail' : 'Pathway enrichment detail'}
       onMouseEnter={onEnter}
@@ -500,9 +521,9 @@ function GenePanel({ dataset, d, trackNoun }: { dataset: Dataset; d: DiscoverySu
     </div>
     <div style={STAT}>
       {none
-        ? <><span style={{ color: COLOR_WARNING_TEXT, fontWeight: 600 }}>No genes</span> reach FDR {DEFAULT_FDR_CUTOFF}
+        ? <><span style={{ color: COLOR_WARNING_TEXT, fontWeight: 600 }}>No genes</span> pass FDR &lt; {DEFAULT_FDR_CUTOFF}
           <span style={{ color: 'var(--text-muted)' }}> of {fmt(d.genesTested)} tested</span></>
-        : <><b style={{ fontSize: 14 }}>{fmt(d.genes)}</b> of {fmt(d.genesTested)} genes at FDR {DEFAULT_FDR_CUTOFF}</>}
+        : <><b style={{ fontSize: 14 }}>{fmt(d.genes)}</b> of {fmt(d.genesTested)} genes pass FDR &lt; {DEFAULT_FDR_CUTOFF}</>}
     </div>
     {!none && <Split up={d.genesUp} down={d.genesDown} />}
     <Volcano dataset={dataset} />
@@ -533,9 +554,9 @@ function PathPanel({ d }: { d: DiscoverySummary }) {
     </div>
     <div style={STAT}>
       {d.paths === 0
-        ? <><span style={{ color: COLOR_WARNING_TEXT, fontWeight: 600 }}>No terms</span> reach FDR {DEFAULT_FDR_CUTOFF}
+        ? <><span style={{ color: COLOR_WARNING_TEXT, fontWeight: 600 }}>No terms</span> pass FDR &lt; {DEFAULT_FDR_CUTOFF}
           <span style={{ color: 'var(--text-muted)' }}> of {fmt(d.pathsTested ?? 0)} tested</span></>
-        : <><b style={{ fontSize: 14 }}>{fmt(d.paths ?? 0)}</b> of {fmt(d.pathsTested ?? 0)} terms at FDR {DEFAULT_FDR_CUTOFF}</>}
+        : <><b style={{ fontSize: 14 }}>{fmt(d.paths ?? 0)}</b> of {fmt(d.pathsTested ?? 0)} terms pass FDR &lt; {DEFAULT_FDR_CUTOFF}</>}
     </div>
     {(d.paths ?? 0) > 0 && <Split up={d.pathsUp ?? 0} down={d.pathsDown ?? 0} />}
     <div style={{ marginTop: 8, display: 'grid', gap: 4 }}>
@@ -578,23 +599,29 @@ const PLOT = { w: 246, h: 128, r: 1.35 };
  * count rather than introducing a second one.
  */
 function Volcano({ dataset }: { dataset: Dataset }) {
-  const [detail, setDetail] = useState<CardDetail | null | 'pending' | 'absent'>('pending');
+  // 'absent': this catalog carries no plot for the study (nothing to retry);
+  // 'failed': the request failed, which Try again can help.
+  const [detail, setDetail] = useState<CardDetail | null | 'pending' | 'absent' | 'failed'>('pending');
+  const [attempt, setAttempt] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [cutY, setCutY] = useState<number | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the trigger — Try again re-requests the plot
   useEffect(() => {
     let live = true;
     const buildId = typeof __QUERY_CATALOG_BUILD_ID__ === 'string' ? __QUERY_CATALOG_BUILD_ID__ : '';
     if (!buildId) { setDetail('absent'); return () => { live = false; }; }
+    setDetail('pending');
     loadCardDetail(dataset, buildId)
       .then((d) => { if (live) setDetail(d ?? 'absent'); })
-      .catch(() => { if (live) setDetail('absent'); });
+      .catch(() => { if (live) setDetail('failed'); });
     return () => { live = false; };
-  }, [dataset]);
+  }, [dataset, attempt]);
+  const drawn = detail && detail !== 'pending' && detail !== 'absent' && detail !== 'failed' ? detail : null;
 
   useLayoutEffect(() => {
     const el = canvas.current;
-    if (!el || !detail || detail === 'pending' || detail === 'absent') return;
+    if (!el || !detail || detail === 'pending' || detail === 'absent' || detail === 'failed') return;
     const dpr = window.devicePixelRatio || 1;
     el.width = PLOT.w * dpr; el.height = PLOT.h * dpr;
     const ctx = el.getContext('2d');
@@ -644,9 +671,13 @@ function Volcano({ dataset }: { dataset: Dataset }) {
   return (
     <figure style={{ marginTop: 8 }}>
       <div style={frame}>
-        {detail === 'pending' && <span style={note}>Loading plot…</span>}
-        {detail === 'absent' && <span style={note}>Preview plot unavailable</span>}
-        {detail && detail !== 'pending' && detail !== 'absent' && <>
+        {/* Held back a beat, so a cached plot never flashes the line. */}
+        {detail === 'pending' && <span className="motion-delayed" style={note}>Loading plot…</span>}
+        {detail === 'absent' && <span style={note}>No preview plot for this study</span>}
+        {detail === 'failed' && (
+          <span style={note}><LoadFailed what="the preview plot" onRetry={() => setAttempt((n) => n + 1)} /></span>
+        )}
+        {drawn && <>
           <canvas ref={canvas} style={{ display: 'block', width: '100%', height: '100%' }} />
           <span style={{
             position: 'absolute', left: 3, top: 3, padding: '0 3px', borderRadius: 2,
@@ -662,12 +693,12 @@ function Volcano({ dataset }: { dataset: Dataset }) {
           )}
         </>}
       </div>
-      {detail && detail !== 'pending' && detail !== 'absent' && (
+      {drawn && (
         <figcaption style={{
           marginTop: 5, display: 'flex', justifyContent: 'space-between', gap: 8,
           fontFamily: FONT_MONO, fontSize: 9, color: 'var(--text-muted)',
         }}>
-          <span>−{detail.xlim} logFC</span><span>0</span><span>+{detail.xlim}</span>
+          <span>−{drawn.xlim} logFC</span><span>0</span><span>+{drawn.xlim}</span>
         </figcaption>
       )}
     </figure>

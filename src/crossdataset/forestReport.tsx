@@ -10,7 +10,9 @@
 // PathwayReport doesn't have, and a schema wide enough to express all of it
 // would expose GeneReport's implementation as an interface. Each report keeps its own ForestRow; what lives here is what
 // they genuinely share.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { restartAnimation } from '../common/motion';
 import { ProgressBar } from '../common/ProgressBar';
 import { Spinner } from '../common/Spinner';
 import { useBundleBytes } from '../data/useBundleProgress';
@@ -85,6 +87,12 @@ export interface ReportQueryState<TResult> {
    */
   bytes: number;
   error: string | null;
+  /**
+   * True while a new query runs over the previous one's result, which stays in
+   * `result` so the report can keep it on screen (dimmed) instead of collapsing
+   * to a spinner on every study-filter tick.
+   */
+  stale: boolean;
   /** Run the same query again (after a failed load). */
   retry: () => void;
 }
@@ -122,16 +130,44 @@ export function useReportQuery<TRequest, TResult>(
       return;
     }
     let cancelled = false;
-    setLoading(true); setError(null); setResult(null); setProgress({ loaded: 0, total: 0 });
+    // The previous result stays until this one lands: the reports keep it on
+    // screen, dimmed, so a study-filter tick never wipes the page to a spinner.
+    // Each report is remounted per term, so it is always the same gene's or
+    // pathway's result, and the report filters it to the new selection at once.
+    setLoading(true); setError(null); setProgress({ loaded: 0, total: 0 });
     load(request, {
       onProgress: (loaded, total) => { if (!cancelled) setProgress({ loaded, total }); },
     })
       .then((r) => { if (!cancelled) { setResult(r); setLoading(false); } })
-      .catch(() => { if (!cancelled) { setError(errorMessage); setLoading(false); } });
+      .catch(() => { if (!cancelled) { setResult(null); setError(errorMessage); setLoading(false); } });
     return () => { cancelled = true; };
   }, [request, attempt]);
 
-  return { result, loading, progress, bytes, error, retry };
+  return { result, loading, progress, bytes, error, stale: loading && result !== null, retry };
+}
+
+/**
+ * The results a report shows while a newer query runs: still readable, dimmed
+ * after the first beat (so a fast or cached query never flickers), and faded in
+ * again when the new result replaces them. The fade replays on the wrapper
+ * instead of remounting it, so folded areas and "Show all" keep their state.
+ */
+export function ReportResults({ stale, result, children }: { stale: boolean; result: unknown; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: replays on a new result only
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    restartAnimation(ref.current, 'motion-fade');
+  }, [result]);
+  return (
+    // The dim (outer) and the fade (inner) sit on different boxes, so the
+    // opacity transition and the fade animation never fight over one element.
+    <div className="report-results" data-stale={stale || undefined} aria-busy={stale || undefined}>
+      {stale && <span className="visually-hidden" role="status">Updating the results for the new selection…</span>}
+      <div ref={ref} className="motion-fade">{children}</div>
+    </div>
+  );
 }
 
 /**
@@ -157,7 +193,8 @@ export function ReportLoading(
 ) {
   const { loaded, total } = progress;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '64px 0', color: 'var(--text-muted)' }}>
+    // Held back for the first beat, so a cached or index-fast query never flashes it.
+    <div className="motion-delayed" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '64px 0', color: 'var(--text-muted)' }}>
       <Spinner size={22} label={label} />
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, width: 260 }}>
         <ProgressBar label={label} value={total > 0 ? loaded / total : null} />

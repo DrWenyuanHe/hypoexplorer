@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Modal } from './Modal';
+import { Modal, useModalClose } from './Modal';
 import { useCompactLayout } from './useCompactLayout';
 
 interface ResponsiveSidebarProps {
@@ -33,12 +33,28 @@ export function ResponsiveSidebar({ label, summary, width = 'var(--sidebar-w)', 
       </button>
       {open && (
         <Modal title={label} onClose={close} width="420px" height="85dvh" panelClassName="motion-sheet">
-          <div id={id} className="responsive-sidebar-content">{children(close)}</div>
-          <div className="mobile-sidebar-footer">
-            <button type="button" className="btn btn--primary" onClick={close}>Show results</button>
-          </div>
+          <SheetBody id={id} onClose={close}>{children}</SheetBody>
         </Modal>
       )}
     </div>
+  );
+}
+
+/**
+ * The sheet's contents. Rendered inside the Modal so that Done, and a choice
+ * in the navigator that ends the sheet, close it through the Modal: the sheet
+ * then sinks back to the edge it rose from instead of vanishing.
+ */
+function SheetBody({ id, onClose, children }: {
+  id: string; onClose: () => void; children: (close: () => void) => ReactNode;
+}) {
+  const close = useModalClose(onClose);
+  return (
+    <>
+      <div id={id} className="responsive-sidebar-content">{children(close)}</div>
+      <div className="mobile-sidebar-footer">
+        <button type="button" className="btn btn--primary" onClick={close}>Done</button>
+      </div>
+    </>
   );
 }

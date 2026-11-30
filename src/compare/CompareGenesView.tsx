@@ -19,6 +19,7 @@ import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { ExportButton } from '../common/ExportButton';
 import { useChartScale } from '../common/chartScaleStore';
 import { useExportAction } from '../utils/exportAction';
+import { usePresence } from '../common/motion';
 import { withExportEvidence } from '../utils/lazyExport';
 import { columnsSubject, exportName } from '../utils/exportProvenance';
 import { COLOR_WARNING_TEXT, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS, UP_TEXT_COLOR } from '../styles/constants';
@@ -165,7 +166,7 @@ export function CompareGenesView({
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              background: '#f9f9f9',
+              background: 'var(--bg-app)',
               borderRadius: 4,
               gap: 6,
               padding: '0 12px',
@@ -175,14 +176,14 @@ export function CompareGenesView({
                 {col.chartLabel ?? col.label}
               </span>
               {status === 'loading' ? (
-                <Spinner size={12} label={UNAVAILABLE_LABEL.loading} />
+                <span className="motion-delayed"><Spinner size={12} label={UNAVAILABLE_LABEL.loading} /></span>
               ) : status ? (
                 <span style={{ fontSize: 12, color: status === 'failed' ? COLOR_WARNING_TEXT : 'var(--text-muted)' }}>
                   {UNAVAILABLE_LABEL[status]}
                   {status === 'failed' && unavailable?.message && unavailable.message !== UNAVAILABLE_LABEL.failed ? `: ${unavailable.message}` : ''}
                 </span>
               ) : (
-                <span style={{ fontSize: 12, color: '#999', fontStyle: 'italic' }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>
                   No detected expression
                 </span>
               )}
@@ -220,9 +221,8 @@ export function CompareGenesView({
           </>
         )}
         {selectedGenes.length > CHART_CAP && (
-          <button type="button" onClick={() => setShowAllCharts((v) => !v)} aria-expanded={showAllCharts}
-            style={{ fontSize: 11, padding: '4px 12px', border: '1px solid var(--border)',
-              borderRadius: 4, background: 'var(--bg-panel)', cursor: 'pointer', margin: '4px 0 10px' }}>
+          <button type="button" className="btn" onClick={() => setShowAllCharts((v) => !v)} aria-expanded={showAllCharts}
+            style={{ fontSize: 11, padding: '4px 12px', margin: '4px 0 10px' }}>
             {showAllCharts
               ? `Show the first ${CHART_CAP} charts only`
               : `Show charts for all ${selectedGenes.length} genes (first ${CHART_CAP} shown; the table below lists every gene)`}
@@ -330,7 +330,7 @@ export function CompareGenesView({
                         const de = cellDE(cell);
                         return (
                           <Fragment key={key}>
-                            <td style={{ padding: '3px 4px', textAlign: 'right', borderBottom: '1px solid var(--border)', color: (de?.logFC ?? 0) > 0 ? 'var(--accent-up)' : 'var(--accent-down)' }}>
+                            <td style={{ padding: '3px 4px', textAlign: 'right', borderBottom: '1px solid var(--border)', color: de ? (de.logFC > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : undefined }}>
                               {de ? de.logFC.toFixed(3) : '–'}
                             </td>
                             <td style={{ padding: '3px 4px', textAlign: 'right', borderBottom: '1px solid var(--border)' }}>{de ? fmtP(de.PValue) : '–'}</td>
@@ -411,7 +411,7 @@ function LongSummaryTable({ columns, popDataMap, genes, renames }: {
                   </td>
                 ) : (
                   <>
-                    <td style={{ ...LONG_CELL, ...rule, textAlign: 'right', color: de ? (de.logFC > 0 ? 'var(--accent-up)' : 'var(--accent-down)') : undefined }}>
+                    <td style={{ ...LONG_CELL, ...rule, textAlign: 'right', color: de ? (de.logFC > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : undefined }}>
                       {de ? de.logFC.toFixed(3) : '–'}
                     </td>
                     <td style={{ ...LONG_CELL, ...rule, textAlign: 'right' }}>{de ? fmtP(de.PValue) : '–'}</td>
@@ -431,10 +431,7 @@ function LongSummaryTable({ columns, popDataMap, genes, renames }: {
 // ── Figure downloads ────────────────────────────────────────────────────────
 
 const ICON_BTN: CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-  width: 24, height: 24, padding: 0, cursor: 'pointer',
-  background: 'var(--bg-panel)', color: 'var(--text-muted)',
-  border: '1px solid var(--border)', borderRadius: 4,
+  width: 24, height: 24, padding: 0, color: 'var(--text-muted)', border: '1px solid var(--border)', borderRadius: 4,
 };
 
 /**
@@ -454,6 +451,8 @@ function ChartTile({ col, pd, gene, pValue, downloads, children }: {
   // <svg> yet. The save waits a moment for it; only if it still has not drawn
   // does the tile say so, in place (never a blocking alert).
   const [stillDrawing, setStillDrawing] = useState(false);
+  // The note leaves as it came (motion-notice), rather than vanishing.
+  const drawingNote = usePresence(stillDrawing);
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (noteTimer.current) clearTimeout(noteTimer.current); }, []);
   const notDrawn = () => {
@@ -503,8 +502,8 @@ function ChartTile({ col, pd, gene, pValue, downloads, children }: {
           </DownloadMenu>
         </div>
       )}
-      {stillDrawing && (
-        <span role="status" className="motion-notice" style={{
+      {drawingNote.mounted && (
+        <span role="status" className="motion-notice" data-closing={drawingNote.closing || undefined} style={{
           position: 'absolute', top: 32, right: 4, zIndex: 2, padding: '3px 7px',
           background: 'var(--bg-panel)', border: '1px solid var(--border)', borderRadius: 4,
           fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_SANS,
@@ -522,7 +521,7 @@ function GeneRowPngButton({ gene, columns, popDataMap }: {
   gene: string; columns: readonly CompareColumn[]; popDataMap: Record<string, PopData | null>;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const { busy, run } = useExportAction();
+  const { busy, done, run } = useExportAction();
   const save = () => {
     const block = ref.current?.closest<HTMLElement>(`[${GENE_BLOCK_ATTR}]`);
     if (!block) return;
@@ -530,14 +529,13 @@ function GeneRowPngButton({ gene, columns, popDataMap }: {
   };
   return (
     <span ref={ref} {...{ [EXPORT_IGNORE_ATTR]: '' }} style={{ marginLeft: 'auto' }}>
-      <ExportButton onClick={save} busy={busy} busyLabel="Preparing…" spinnerSize={10}
+      <ExportButton onClick={save} busy={busy} done={done} busyLabel="Preparing…" spinnerSize={10}
         title={`Download every ${gene} chart in this row as one PNG image`}
         style={{
-          display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, padding: '2px 8px',
-          border: '1px solid var(--border)', borderRadius: 4, background: 'var(--bg-panel)',
-          color: 'var(--text-muted)', cursor: 'pointer', fontFamily: FONT_SANS,
+          gap: 5, fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)',
+          color: 'var(--text-muted)', fontFamily: FONT_SANS,
         }}>
-        <DownloadIcon size={11} />{gene} charts (PNG)
+        <DownloadIcon size={11} />Download PNG
       </ExportButton>
     </span>
   );

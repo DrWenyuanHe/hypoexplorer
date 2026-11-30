@@ -4,6 +4,7 @@ import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/
 import { DbPill } from '../common/DbPill';
 import '../gene-explorer/volcanoToolbar.css';
 import { ExportButton } from '../common/ExportButton';
+import { useModalClose } from '../common/Modal';
 import { LeadingEdgeHeatmap } from './LeadingEdgeHeatmap';
 import { RunningScorePlot } from './RunningScorePlot';
 import { LeadingEdgeGenesView } from './LeadingEdgeGenesView';
@@ -11,6 +12,7 @@ import { PathwayComparisons } from './PathwayComparisons';
 import { designCells } from '../data/contrasts';
 import type { ContrastSlice } from '../gene-explorer/ContrastMatrix';
 import type { PathwayRecordWithDb, PopData } from '../types';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 
 interface PathwayDetailPanelProps {
   pathway: PathwayRecordWithDb;
@@ -23,6 +25,8 @@ interface PathwayDetailPanelProps {
    *  a host that doesn't track it (the gene modal renders its own button) gets
    *  the previous always-idle behaviour. */
   exportBusy?: boolean;
+  /** The owner's export just handed its file over: the button says so. */
+  exportDone?: boolean;
   popData: PopData;
   contrastSlices?: ContrastSlice[];
   showGenes: boolean;
@@ -40,9 +44,18 @@ interface PathwayDetailPanelProps {
 const ADDED_MS = 2000;
 
 export function PathwayDetailPanel({
-  pathway, onClose, showClose = true, onExport, exportBusy, popData, contrastSlices, showGenes, setShowGenes, onSendGenes,
+  pathway, onClose, showClose = true, onExport, exportBusy, exportDone, popData, contrastSlices, showGenes, setShowGenes, onSendGenes,
   sendTarget = 'gene-explorer',
 }: PathwayDetailPanelProps) {
+  const chartModeSeg = useSelectionIndicator<HTMLFieldSetElement>();
+  const viewSeg = useSelectionIndicator<HTMLFieldSetElement>();
+  // Inside a Modal (the Pathway Explorer on a phone) the × closes through it,
+  // so the dialog plays its exit; beside the table it is the host's close.
+  const closePanel = useModalClose(onClose);
+  // A new view starts at its top, not wherever the last one was scrolled.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the view switch is the trigger
+  useEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, [showGenes]);
   const leadingEdge = pathway.leadingEdge ?? [];
   const designGroups = useMemo(() => designCells(contrastSlices?.map((slice) => slice.contrast)), [contrastSlices]);
   const [chartMode, setChartMode] = useState<'conditions' | 'contrast'>('conditions');
@@ -77,24 +90,19 @@ export function PathwayDetailPanel({
           <DbPill db={pathway.db} style={{ fontFamily: FONT_SANS }} />
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
             {onExport && (
-              <ExportButton onClick={onExport} busy={!!exportBusy} busyLabel="Preparing…" spinnerSize={11}
+              <ExportButton onClick={onExport} busy={!!exportBusy} done={exportDone} busyLabel="Preparing…" spinnerSize={11}
                 title={hasConditions
                   ? 'Download pathway metadata, all-condition values, and statistics for each comparison as Excel'
                   : 'Download pathway metadata, leading-edge gene statistics, and per-sample values as Excel'}
-                style={{
-                  fontSize: 12, padding: '4px 12px', border: '1px solid var(--border)',
-                  borderRadius: 3, background: 'var(--bg-app)', cursor: 'pointer',
-                  fontFamily: FONT_SANS, fontWeight: 500,
-                  color: 'var(--text-primary)',
-                }}>
-                {/* One workbook, one name: it holds the pathway, its
-                    leading-edge statistics and per-sample values whichever
-                    view is showing. */}
-                Download pathway (Excel)
+                style={{ fontSize: 12, padding: '4px 12px', fontFamily: FONT_SANS, fontWeight: 500 }}>
+                {/* One workbook, whichever view is showing: the pathway, its
+                    leading-edge statistics and per-sample values. So the
+                    leading-edge view carries no second download. */}
+                Download Excel
               </ExportButton>
             )}
             {showClose && (
-              <button type="button" onClick={onClose} aria-label="Close pathway detail" title="Close"
+              <button type="button" onClick={closePanel} aria-label="Close pathway detail" title="Close"
                 className="modal-close"
                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: 'var(--text-muted)', lineHeight: 1, padding: '0 4px' }}>×</button>
             )}
@@ -120,10 +128,12 @@ export function PathwayDetailPanel({
         <div style={{ padding: '7px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
           {/* The same segmented control, order and words as the Gene Explorer's
               bar-chart mode, so the two read as one setting. */}
-          <fieldset aria-label="Pathway condition view" className="gx-seg" style={{ margin: '0 0 5px' }}>
+          <fieldset aria-label="Pathway condition view" className="gx-seg motion-indicator motion-indicator--fill" ref={chartModeSeg} style={{ margin: '0 0 5px' }}>
             {(['contrast', 'conditions'] as const).map((mode) => (
               <button key={mode} type="button" aria-pressed={chartMode === mode} onClick={() => setChartMode(mode)}>
-                {mode === 'conditions' ? `All ${designGroups.length} conditions` : 'Active comparison'}
+                <span className="bold-stable" data-text={mode === 'conditions' ? `All ${designGroups.length} conditions` : 'Active comparison'}>
+                  {mode === 'conditions' ? `All ${designGroups.length} conditions` : 'Active comparison'}
+                </span>
               </button>
             ))}
           </fieldset>
@@ -135,16 +145,18 @@ export function PathwayDetailPanel({
       )}
 
       {/* Action row */}
-      <div style={{ borderBottom: '1px solid var(--border)', padding: '6px 10px', display: 'flex', gap: 6, flexShrink: 0 }}>
-        <button type="button" onClick={() => setShowGenes((g) => !g)}
-          style={{ flex: 1, fontSize: 13, fontWeight: 500, padding: '8px 12px', border: '1px solid var(--border)',
-            borderRadius: 4, background: showGenes ? '#4C78A8' : 'var(--bg-panel)',
-            color: showGenes ? '#fff' : 'var(--text-primary)', cursor: 'pointer',
-            textAlign: 'left' }}>
-          {showGenes ? '← Heatmap & enrichment' : '⊞ Explore leading-edge genes'}
-        </button>
+      {/* Which view the body shows: one segmented control, so both choices
+          are always named and the pressed one is the view on screen. */}
+      <div style={{ borderBottom: '1px solid var(--border)', padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, flexWrap: 'wrap' }}>
+        <fieldset aria-label="Pathway detail view" className="gx-seg motion-indicator motion-indicator--fill" ref={viewSeg}>
+          {([[false, 'Heatmap & enrichment'], [true, 'Leading-edge genes']] as const).map(([genesView, label]) => (
+            <button key={label} type="button" aria-pressed={showGenes === genesView} onClick={() => setShowGenes(genesView)}>
+              <span className="bold-stable" data-text={label}>{label}</span>
+            </button>
+          ))}
+        </fieldset>
         {onSendGenes && (
-          <button type="button"
+          <button type="button" className="btn"
             onClick={sendGenes}
             disabled={leadingEdge.length === 0}
             title={leadingEdge.length === 0
@@ -152,33 +164,27 @@ export function PathwayDetailPanel({
               : sendTarget === 'selection'
                 ? `Add all ${leadingEdge.length} leading-edge genes to the selection`
                 : `Add all ${leadingEdge.length} leading-edge genes to the Gene Explorer`}
-            style={{
-              fontSize: 13, fontWeight: 600, padding: '8px 14px',
-              border: '1px solid #F28E2B', borderRadius: 4,
-              background: leadingEdge.length === 0 ? 'var(--bg-panel)' : '#FFF8F0',
-              color: '#F28E2B',
-              cursor: leadingEdge.length === 0 ? 'not-allowed' : 'pointer',
-              opacity: leadingEdge.length === 0 ? 0.5 : 1,
-              whiteSpace: 'nowrap', flexShrink: 0,
-            }}>
+            style={{ fontSize: 12, fontWeight: 600, padding: '4px 12px', whiteSpace: 'nowrap', flexShrink: 0, marginLeft: 'auto' }}>
             {sendTarget === 'selection' ? (
-              // Both labels share one grid cell, so the confirmation never
-              // changes the button's width.
-              <span style={{ display: 'inline-grid' }}>
-                <span style={{ gridArea: '1 / 1', visibility: added ? 'hidden' : undefined }}>
-                  + Add {leadingEdge.length} to selection
-                </span>
-                {added && (
-                  <span role="status" className="motion-notice" style={{ gridArea: '1 / 1', textAlign: 'center' }}>Added ✓</span>
-                )}
+              // Both labels share one cell (.motion-swap), so the confirmation
+              // cross-fades in and out without changing the button's width.
+              <span className="motion-swap">
+                <span data-on={!added || undefined} aria-hidden={added || undefined}>+ Add {leadingEdge.length} to selection</span>
+                <span data-on={added || undefined} aria-hidden={!added || undefined}>✓ Added</span>
               </span>
             ) : `+ Add ${leadingEdge.length} → Gene Explorer`}
           </button>
         )}
+        {sendTarget === 'selection' && (
+          <span role="status" className="visually-hidden">
+            {added ? `Added ${leadingEdge.length} leading-edge genes to the selection` : ''}
+          </span>
+        )}
       </div>
 
-      {/* Content */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '8px 10px' }}>
+      {/* Content: the two views cross-fade as one replaces the other. */}
+      <div ref={bodyRef} key={showGenes ? 'genes' : 'overview'} className="motion-fade"
+        style={{ flex: 1, overflowY: 'auto', padding: '8px 10px' }}>
         {showGenes ? (
           <LeadingEdgeGenesView pathway={pathway} popData={popData} groups={displayGroups}
             contrastSlices={conditionsMode ? contrastSlices : undefined} />

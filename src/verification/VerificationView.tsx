@@ -121,7 +121,7 @@ export function VerificationView({ onHome }: { onHome: () => void }) {
         <P>The earlier review asks whether effects, inference and full result coverage have all been reconciled with the authors.
           Its notes and classifications are retained for scientific context. They do not determine the three badges.
           A method or FDR difference can remain in that review while biological-effect concordance passes.</P>
-        <details><summary style={SUMMARY}>Detailed review classifications and coverage</summary>
+        <details><summary className="disclosure-summary" style={SUMMARY}><span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Detailed review classifications and coverage</summary>
           <table style={TABLE} aria-label="Detailed author-review coverage">
             <thead><tr><th scope="col" style={thStyle}>Classification</th><th scope="col" style={thStyle}>Meaning</th><th scope="col" style={TH_NUMBER}>Datasets</th></tr></thead>
             <tbody>{Object.entries(VERIFICATION_CLAIMS).map(([key, claim]) => <tr key={key}>
@@ -134,12 +134,14 @@ export function VerificationView({ onHome }: { onHome: () => void }) {
         {/* Review notes quote checksums and file names, which must wrap on a phone. */}
         <ul style={{ ...LIST, margin: '0 0 16px' }}>{unresolved.map((record) => <li key={record.datasetId} style={{ marginBottom: 16 }}>
           <a href={libraryHref(record.datasetId)} style={{ ...ACCESSION, marginRight: 8 }}>{record.accession}</a><AuthorValidationBadge record={record} compact />
-          <div>{record.verification.reason}</div><div style={{ color: 'var(--text-muted)' }}>Next: {record.verification.nextStep}</div>
+          <div>{record.verification.reason}</div>
+          {record.verification.nextStep && <div style={{ color: 'var(--text-muted)' }}>Next: {record.verification.nextStep}</div>}
         </li>)}</ul>
-        <details><summary style={SUMMARY}>Reviews still underway ({pending.length})</summary>
+        {/* Nothing underway, nothing to open. */}
+        {pending.length > 0 && <details><summary className="disclosure-summary" style={SUMMARY}><span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Reviews still underway ({pending.length})</summary>
           <P>These detailed reviews are unfinished. The three badges separately show which checks have evidence.</P>
-          <ul style={{ ...LIST, margin: '0 0 12px' }}>{pending.map((record) => <li key={record.datasetId} style={{ marginBottom: 8 }}><a href={libraryHref(record.datasetId)} style={ACCESSION}>{record.accession}</a><div>{record.verification.nextStep}</div></li>)}</ul>
-        </details>
+          <ul style={{ ...LIST, margin: '0 0 12px' }}>{pending.map((record) => <li key={record.datasetId} style={{ marginBottom: 8 }}><a href={libraryHref(record.datasetId)} style={ACCESSION}>{record.accession}</a>{record.verification.nextStep && <div>{record.verification.nextStep}</div>}</li>)}</ul>
+        </details>}
       </Section>
     </ProsePage>
   </PageShell>;
