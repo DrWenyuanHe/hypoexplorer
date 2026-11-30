@@ -78,6 +78,17 @@ describe('useExportAction done', () => {
     expect(result.current.done).toBe(false);
   });
 
+  it('stays false when an export wrapper reported a failure and resolved', async () => {
+    // withXLSX / withExportEvidence catch, report and resolve: the promise
+    // alone cannot say whether a file was written.
+    vi.useFakeTimers();
+    const { noteExportFailure } = await import('../utils/exportFailures');
+    const { result } = renderHook(() => useExportAction(500));
+    await act(async () => { result.current.run(async () => { noteExportFailure(); }); });
+    expect(result.current.busy).toBe(true);
+    expect(result.current.done).toBe(false);
+  });
+
   it('stays false when the export failed', async () => {
     vi.useFakeTimers();
     const { result } = renderHook(() => useExportAction(500));

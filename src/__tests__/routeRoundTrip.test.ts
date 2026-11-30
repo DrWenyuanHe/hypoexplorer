@@ -83,6 +83,11 @@ describe('routeOf → landHash: full pages', () => {
     expect(routeOf(HOME, 'native')).toBe('');
   });
 
+  it('an emptied compare set (on screen to offer its last column back) writes the library URL', () => {
+    // A comparison of nothing is not a view a reload or a copied link opens.
+    expect(routeOf({ ...HOME, view: 'compare-set', compareSetItems: [] }, 'native')).toBe('#/library');
+  });
+
   it('the fixed pages', () => {
     for (const view of ['methodology', 'verification', 'nomenclature', 'expression'] as const) {
       expectPageRoundTrip({ ...HOME, view });

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "166863338029cb08b42b0c9e7e7271fdd1fa2f7206449a09091dd178e06d4a35",
+  "fingerprint": "2d3327d164ebeca31c12c95ce2b0a0dd818131472db522f0a1ca31e0eb5f3722",
   "outcome": "updated",
-  "explanation": "ChangelogTab keeps a neutral ink dot instead of Down Blue and a .btn back control; the explorer now shows the changelog in the same Modal as the hub, and the changelog entry for the second UX and motion pass is added.",
+  "explanation": "ChangelogTab keeps a neutral ink dot instead of Down Blue and a .btn back control; the explorer now shows the changelog in the same Modal as the hub, and the changelog entry for the second UX and motion pass is added. The new entry's apostrophes use a double-quoted string.",
   "references": [
     "src/changelog/ChangelogTab.tsx",
     "src/changelog/changelog.ts"

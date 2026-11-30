@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "ce273536d32e09c5adc26a8bce47c961b5a1bec387e0a807995084104af972e7",
+  "fingerprint": "4f844f47e7affd13a801826c7ffd025a6e9592cdb8bf84d5356d4f0572030ba1",
   "outcome": "updated",
-  "explanation": "Search: result tabs use the sliding indicator; gene rows keep their meta width so summaries fade in without reflow; HypoMap CSV is a direct Download CSV (atlasCsv.ts replaces CsvDialog) that takes every dataset with a value when none is ticked; portal cards use LoadFailed with real retries and a cache that forgets partial atlas results; the Visium dialog opens at its final size, draws one canvas per frame and shows a light spot readout; padj reads FDR.",
+  "explanation": "Search: result tabs use the sliding indicator; gene rows keep their meta width so summaries fade in without reflow; HypoMap CSV is a direct Download CSV (atlasCsv.ts replaces CsvDialog) that takes every dataset with a value when none is ticked; portal cards use LoadFailed with real retries and a cache that forgets partial atlas results; the Visium dialog opens at its final size, draws one canvas per frame and shows a light spot readout; padj reads FDR. After review, HypoMap's Clear Undo is withdrawn once a dataset is ticked again, and each Visium canvas label carries sectionSummary (spots with a count and the regions with the highest values) for readers who cannot point at a spot.",
   "references": [
     "src/search/SearchPage.tsx",
     "src/search/hypomap/atlasCsv.ts",

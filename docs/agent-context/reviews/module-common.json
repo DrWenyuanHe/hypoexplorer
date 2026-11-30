@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "45b1329f5e7c136e15e542e7aec199cecc300a0a8bc3a915526f64f32993231b",
+  "fingerprint": "583439e648ebc14b854b69e8ccbe0ba6aa4eaed02363e7b94fa594ff5bb8ec0e",
   "outcome": "updated",
-  "explanation": "Shared primitives of the second UX and motion pass: selectionIndicator.ts (one sliding tab or segment mark), LoadFailed.tsx (Could not load ... with Try again only where a retry helps), viewScroll.ts (a new view opens at its top, Back restores its offset once the view is tall enough), hoverIntent.ts (one hover delay for HelpTip, QualityBadge and ResultBars), Modal useModalClose so in-dialog controls play the exit, UndoNotice moving keyboard focus to Undo and back, ExportButton as a .btn with stacked idle, busy and done labels, ShareAnalysisButton copying in place and opening its dialog only when the clipboard refuses, useLoad retry on loaded results, and GenePicker's one-row reserved selection strip and selection Undo.",
+  "explanation": "Shared primitives of the second UX and motion pass: selectionIndicator.ts (one sliding tab or segment mark), LoadFailed.tsx (Could not load ... with Try again only where a retry helps), viewScroll.ts (a new view opens at its top, Back restores its offset once the view is tall enough), hoverIntent.ts (one hover delay for HelpTip, QualityBadge and ResultBars), Modal useModalClose so in-dialog controls play the exit, UndoNotice moving keyboard focus to Undo and back, ExportButton as a .btn with stacked idle, busy and done labels, ShareAnalysisButton copying in place and opening its dialog only when the clipboard refuses, useLoad retry on loaded results, and GenePicker's one-row reserved selection strip and selection Undo. After review, viewScroll cancels a restore still waiting when the view changes again or the app unmounts, and the selection strip keeps its newest chip in view through scrollLeft.",
   "references": [
     "src/common/selectionIndicator.ts",
     "src/common/LoadFailed.tsx",

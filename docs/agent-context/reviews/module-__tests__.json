@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "cdc3e2acbfaa057cbc62e19b9642b3e30a696ac335416eb99b3c9d2e1cd361a0",
+  "fingerprint": "b3e5781685514f126212c26c3959c9055a9c0391b01604181689be122d2448e4",
   "outcome": "updated",
-  "explanation": "Second UX and motion pass: uxPrimitives.test.tsx covers useSelectionIndicator, ExportButton phases and done, LoadFailed, useModalClose and Undo focus hand-back; runningScorePlot.test.tsx pins the extremum line to the NES direction; explorerSession and geneVocabulary tests now expect genes to survive a track switch; useLoad, exportAction and smoke tests follow the loaded-state retry and stacked export labels; area tests cover reset Undo, stale report results, atlasCsv downloads, compare-set column Undo and the Visium spot readout.",
+  "explanation": "Second UX and motion pass: uxPrimitives.test.tsx covers useSelectionIndicator, ExportButton phases and done, LoadFailed, useModalClose and Undo focus hand-back; runningScorePlot.test.tsx pins the extremum line to the NES direction; explorerSession and geneVocabulary tests now expect genes to survive a track switch; useLoad, exportAction and smoke tests follow the loaded-state retry and stacked export labels; area tests cover reset Undo, stale report results, atlasCsv downloads, compare-set column Undo and the Visium spot readout. After the external review: routeRoundTrip pins the library URL for an emptied compare set, appRouter and navigationAttempts expect the emptied set to stay on screen, app.dataset keeps genes across a track switch, geneReport withdraws a stale reset Undo, portalCards covers sectionSummary and uxPrimitives keeps done false after a reported export failure.",
   "references": [
     "src/__tests__/uxPrimitives.test.tsx",
     "src/__tests__/runningScorePlot.test.tsx",
     "src/__tests__/explorerSession.test.tsx",
-    "src/__tests__/atlasCsv.test.ts"
+    "src/__tests__/atlasCsv.test.ts",
+    "src/__tests__/routeRoundTrip.test.ts"
   ]
 }

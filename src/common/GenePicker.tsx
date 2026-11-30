@@ -219,7 +219,7 @@ export function GeneSelectionBar({ selection, children, notice, reserve = false 
   const shown = useRef(genes.length);
   const followNewest = useCallback((el: HTMLDivElement | null) => {
     if (!el) return;
-    if (genes.length > shown.current) el.scrollTo({ left: el.scrollWidth, behavior: 'instant' });
+    if (genes.length > shown.current) el.scrollLeft = el.scrollWidth;
     shown.current = genes.length;
   }, [genes.length]);
   if (genes.length === 0) {

@@ -26,6 +26,7 @@
 // chunk, and nothing would fail — the app would just quietly get slow again.
 
 import type { QualityAssessment } from '../data/qualityChecks';
+import { noteExportFailure } from './exportFailures';
 
 /** The `xlsx` module namespace (`XLSX.utils`, `XLSX.writeFile`, …). */
 export function loadXLSX() {
@@ -46,6 +47,7 @@ export function loadHtml2Canvas() {
 //
 // Route every export through this so the failure is contained and visible.
 function reportExportFailure(err: unknown): void {
+  noteExportFailure();
   console.error('[export] failed to load the export library', err);
   if (typeof window !== 'undefined' && typeof window.alert === 'function') {
     window.alert('The export tools could not be loaded. Check your connection and try again — reloading the page will also fix it if the app was just updated.');

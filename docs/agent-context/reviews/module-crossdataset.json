@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "5b9d19c02489628bc6da13531fe6b7cd0c186769280f0565278d8661d636d13e",
+  "fingerprint": "56c8a178964664327e17e252063e99ff6a4a925a192e72f861f9a78f788d7032",
   "outcome": "updated",
-  "explanation": "Gene page and pathway report: useReportQuery keeps the previous result (stale) while a study filter reloads and ReportResults dims then fades it; useStudyReset gives All datasets and Reset study selection an Undo; EffectPreview leaves through usePresence with motion-pop; failed loads use LoadFailed; breadcrumbs read Gene page and Pathway report; pathway search ranks exact, prefix then substring with arrow keys; carets use motion-chevron.",
+  "explanation": "Gene page and pathway report: useReportQuery keeps the previous result (stale) while a study filter reloads and ReportResults dims then fades it; useStudyReset gives All datasets and Reset study selection an Undo; EffectPreview leaves through usePresence with motion-pop; failed loads use LoadFailed; breadcrumbs read Gene page and Pathway report; pathway search ranks exact, prefix then substring with arrow keys; carets use motion-chevron. After review, the reset Undo is withdrawn once the selection changes again, so it never throws a later change away.",
   "references": [
     "src/crossdataset/GeneReport.tsx",
     "src/crossdataset/PathwayReport.tsx",

@@ -882,7 +882,7 @@ Start here:
 - [src/utils/sampleValues.ts](<../../../src/utils/sampleValues.ts>)
 - [src/utils/geneListFile.ts](<../../../src/utils/geneListFile.ts>)
 
-Covered source files (26):
+Covered source files (27):
 - [src/utils/analysisState.ts](<../../../src/utils/analysisState.ts>)
 - [src/utils/appLinks.ts](<../../../src/utils/appLinks.ts>)
 - [src/utils/axes.ts](<../../../src/utils/axes.ts>)
@@ -891,6 +891,7 @@ Covered source files (26):
 - [src/utils/datasetLinks.ts](<../../../src/utils/datasetLinks.ts>)
 - [src/utils/excelExport.ts](<../../../src/utils/excelExport.ts>)
 - [src/utils/exportAction.ts](<../../../src/utils/exportAction.ts>)
+- [src/utils/exportFailures.ts](<../../../src/utils/exportFailures.ts>)
 - [src/utils/exportProvenance.ts](<../../../src/utils/exportProvenance.ts>)
 - [src/utils/exportProvenanceFormat.ts](<../../../src/utils/exportProvenanceFormat.ts>)
 - [src/utils/fdr.ts](<../../../src/utils/fdr.ts>)

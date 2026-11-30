@@ -634,6 +634,21 @@ describe('GeneReport — differential expression table', () => {
     await waitFor(() => expect(within(filters).getByRole('button', { name: /^Primate atlas / })).toHaveAttribute('aria-pressed', 'true'));
   });
 
+  it('withdraws the reset Undo once the selection changes again', async () => {
+    // Undoing would throw the later change away, so the stale offer leaves.
+    function Harness() {
+      const [selection, setSelection] = useState({ ...DEFAULT_STUDY_SELECTION, categories: ['Primate atlas'] as typeof DEFAULT_STUDY_SELECTION.categories });
+      return <GeneReport gene="POMC" selection={selection} onSelectionChange={setSelection} onHome={() => {}} onSearchGene={() => {}} />;
+    }
+    render(<Harness />);
+    const card = await findDeCard();
+    const filters = card.querySelector('details.report-filters') as HTMLElement;
+    fireEvent.click(within(filters).getByRole('button', { name: /^All datasets / }));
+    await within(card).findByRole('button', { name: /Undo/ });
+    fireEvent.click(within(filters).getByRole('button', { name: /^Primate atlas / }));
+    await waitFor(() => expect(within(card).queryByRole('button', { name: /Undo/ })).toBeNull());
+  });
+
   it('reports a failed query inside the section', async () => {
     vi.mocked(queryGeneAcrossDatasets).mockImplementationOnce(async () => { throw new Error('offline'); });
     renderReport();

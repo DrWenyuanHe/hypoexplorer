@@ -3,6 +3,7 @@
 // "Study filters" disclosure. It renders a StudySelectionState (studySelection.ts)
 // and holds no state of its own; only the count wording differs by report kind.
 
+import { useEffect } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { DatasetCategory } from '../data/datasetCategories';
 import { useUndo } from '../common/UndoNotice';
@@ -61,6 +62,10 @@ export interface StudyReset {
 export function useStudyReset(selection: StudySelectionState): StudyReset {
   const undo = useUndo();
   const { value, isDefault, reset, restore } = selection;
+  // Any later change to the selection makes the snapshot stale: undoing would
+  // throw that change away, so the offer is withdrawn.
+  const { dismiss } = undo;
+  useEffect(() => { if (!isDefault) dismiss(); }, [isDefault, dismiss]);
   const run = () => {
     if (isDefault) return;
     const prev = value;

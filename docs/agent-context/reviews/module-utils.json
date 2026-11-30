@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "2611bbfd57dfa1bbbadb6f3facfafa770a3c1aa2ed8fa55e251be67c65dba9d5",
+  "fingerprint": "7ac97144d7dc9d438e0cf30892bb05b668d5e0ea1995f3168278c72f2ae20a21",
   "outcome": "updated",
-  "explanation": "useExportAction returns done for the settle after a file landed, which ExportButton turns into a Downloaded label without changing width; filenames and delivery are unchanged.",
+  "explanation": "useExportAction returns done for the settle after a file landed, which ExportButton turns into a Downloaded label without changing width; filenames and delivery are unchanged. exportFailures.ts counts failures that the export wrappers report and resolve, so useExportAction sets done only when no failure was reported during its export.",
   "references": [
-    "src/utils/exportAction.ts"
+    "src/utils/exportAction.ts",
+    "src/utils/exportFailures.ts"
   ]
 }

@@ -14,6 +14,7 @@
 // The delay is per-site (1000 ms everywhere except the leading-edge view's
 // 500 ms), so it is an argument, not a constant.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { exportFailureCount } from './exportFailures';
 
 interface ExportAction {
   /** True while an export is in flight, and for `settleMs` after it lands. */
@@ -64,9 +65,12 @@ export function useExportAction(settleMs = 1000): ExportAction {
     busyRef.current = true;
     setBusy(true);
     setDone(false);
+    // The export wrappers report a failure and resolve, so success is read
+    // from the failure count rather than from the promise.
+    const failuresBefore = exportFailureCount();
     const settle = (ok: boolean) => {
       if (!mounted.current) return;
-      if (ok) setDone(true);
+      if (ok && exportFailureCount() === failuresBefore) setDone(true);
       timer.current = setTimeout(() => {
         timer.current = null;
         busyRef.current = false;

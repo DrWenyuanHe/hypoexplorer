@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AtlasMap, regions } from './AtlasMap';
 import {
   type AtlasDataset, COHORT, type DatasetMetrics, datasetSummary, datasetTable, EXPRESSION_UNIT, loadAtlasGene, type MetricField, type Metrics,
@@ -147,6 +147,9 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   // Clear throws away the reader's ticks (and their detail cards), so it offers them back.
   const undo = useUndo();
+  // A tick after Clear makes the snapshot stale (Undo would drop it).
+  const { dismiss } = undo;
+  useEffect(() => { if (checked.length > 0) dismiss(); }, [checked.length, dismiss]);
   const clearChecked = () => {
     const prev = checked;
     setChecked([]);

@@ -200,7 +200,10 @@ export function routeOf(page: PageState, chartScale: ChartScale, explorerAt?: Ex
                 : { datasetId: item.datasetId, trackId: item.trackId };
             }),
           })
-        : null;
+        // The view stays up, empty, while it offers the last column back
+        // (Undo); its URL is the library's, since a comparison of nothing is
+        // not a view a reload or a copied link should open.
+        : routeHref({ view: 'library', datasetId: null, categories: null });
     case 'explorer': {
       if (!explorerAt) return null;
       // Compare is its own segment and carries no tab, so it always names itself.

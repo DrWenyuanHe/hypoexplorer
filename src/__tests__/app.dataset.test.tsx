@@ -120,28 +120,31 @@ describe('App — hero replicate counts are data-driven (no hardcoded 3)', () =>
 });
 
 describe('App — a track switch resets per-track state, preserves thresholds', () => {
-  it('clears the selected-gene chips when switching to another track', async () => {
-    render(<App initialView="explorer" />);
+  it('keeps the selected genes when switching to another track', async () => {
+    // Following a few genes from population to population is the commonest
+    // walk through a study, so a track switch keeps them (RESET_MATRIX).
+    const prevE33 = (window as any).HX_MACAQUE_SNRNA_E33;
+    (window as any).HX_MACAQUE_SNRNA_E33 = {
+      ...HX_MACAQUE_SNRNA_E9_FIXTURE,
+      meta: { ...HX_MACAQUE_SNRNA_E9_FIXTURE.meta, code: 'e33', label: 'e33 (KISS1/ESR1)', type: 'Glutamatergic' },
+    };
+    _resetTrackCache();
+    try {
+      render(<App initialView="explorer" />);
+      const search = screen.getByPlaceholderText(/Search gene/i);
+      fireEvent.change(search, { target: { value: 'POMC' } });
+      await waitFor(() => expect(screen.getAllByText('POMC').length).toBeGreaterThan(0));
+      fireEvent.keyDown(search, { key: 'Enter', code: 'Enter' });
+      await waitFor(() => expect(screen.getByLabelText(/Remove POMC/i)).toBeTruthy());
 
-    // Add POMC via the gene search so a chip appears.
-    const search = screen.getByPlaceholderText(/Search gene/i);
-    fireEvent.change(search, { target: { value: 'POMC' } });
-    await waitFor(
-      () => expect(screen.getAllByText('POMC').length).toBeGreaterThan(0),
-    );
-    fireEvent.keyDown(search, { key: 'Enter', code: 'Enter' });
-    await waitFor(() => {
-      expect(screen.getByLabelText(/Remove POMC/i)).toBeTruthy();
-    });
-
-    // Switch to another track from the sidebar. e33 is in the fixture meta and is
-    // seeded as a track global? No — only e9 is eager. Switching triggers a load;
-    // wrap in act so the resulting state settles. The selection must reset
-    // regardless of load completion.
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /e33/i }));
-    });
-    expect(screen.queryByLabelText(/Remove POMC/i)).toBeNull();
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /e33/i }));
+      });
+      await waitFor(() => expect(screen.getByLabelText(/Remove POMC/i)).toBeTruthy());
+    } finally {
+      (window as any).HX_MACAQUE_SNRNA_E33 = prevE33;
+      _resetTrackCache();
+    }
   });
 
   it('preserves the significance threshold across a track switch (cross-track cutoff sweep)', async () => {

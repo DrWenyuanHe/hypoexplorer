@@ -7,7 +7,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { BaselineSection, ConditionPathwaysSection, FamilySection, GeneExpressionCards, ReferenceAtlasSection, speciesPhrase } from '../search/portalCards';
 import { resetSearchSummaries } from '../search/searchSummaries';
 import { resetSourceRequests } from '../expression-survey/sourceJson';
-import { resetSectionIndex, spotAt, spotReadout } from '../search/VisiumSections';
+import { resetSectionIndex, sectionSummary, spotAt, spotReadout } from '../search/VisiumSections';
 import { _setMapTransport } from '../search/visiumMaps';
 import {
   encodeGene, encodeGeometry, encodeShard, GEOMETRY_FILE, MANIFEST_FILE, SHARD_COUNT, SHARD_HASHES_FILE, shardFile, shardOf,
@@ -641,6 +641,9 @@ describe('ReferenceAtlasSection', () => {
       credit: { text: '', license: '', licenseUrl: '' } };
     expect(spotReadout(map, 1)).toBe('VMH · 3.70');
     expect(spotReadout(map, 0)).toBe('ARC · 0');
+    // The same values in words, for a reader who cannot point at a spot.
+    expect(sectionSummary(map, 0)).toBe('1 spot has a count; highest in VMH (up to 3.70).');
+    expect(sectionSummary(map, 1)).toBe('No spot in this section has a count.');
   });
 
   it('says a gene outside the Visium probe panel is not measured there', async () => {

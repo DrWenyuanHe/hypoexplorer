@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "platform",
-  "fingerprint": "663cbc7979eadcecfb435fbb08770568783cad149522e58b1079ab4fb5add729",
+  "fingerprint": "653aac4d19119415021b7af6f6649fe94a5b524ebe83f79e8296f1aeb3826d0b",
   "outcome": "updated",
-  "explanation": "index.html adds the --dur-bump token and a global .visually-hidden utility, removes the background transition from .hover-row and long-list rows, drops the selected underline from .tab-btn--active (the sliding indicator draws it) and gives the home presets and Clear press feedback.",
+  "explanation": "index.html adds the --dur-bump token and a global .visually-hidden utility, removes the background transition from .hover-row and long-list rows, drops the selected underline from .tab-btn--active (the sliding indicator draws it) and gives the home presets and Clear press feedback. appRouter keeps an emptied compare set on screen so the view can offer its last column back, and routeLanding writes the library URL for it, so a reload or a copied link still opens the library.",
   "references": [
-    "index.html"
+    "index.html",
+    "src/appRouter.ts",
+    "src/routeLanding.ts"
   ]
 }

@@ -16,7 +16,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Gene pages and pathway reports keep their results on screen while a study filter reloads them. A new page opens at its top, and Back returns you to where you were.',
       'Bar charts draw at once instead of growing from zero. Menus and dialogs fade out however you close them.',
       'HypoMap tables download in one press. The HYPOMAP Visium sections open at their final size and show the region and value of the spot under your pointer.',
-      'The enrichment plot's dashed line now marks the running score's extreme in the direction of the enrichment (it marked the lowest point for every pathway). No statistic changed.',
+      "The enrichment plot's dashed line now marks the running score's extreme in the direction of the enrichment (it marked the lowest point for every pathway). No statistic changed.",
     ],
   },
   {

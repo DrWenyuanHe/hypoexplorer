@@ -30,13 +30,19 @@ const READER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
  * its content asynchronously, so an early scroll would be clamped short. Any
  * scrolling of the reader's own (wheel, touch, keys) ends the wait.
  */
+/** The restore in progress, if any: a later view change or unmount ends it. */
+let stopRestore: (() => void) | null = null;
+
 function restore(target: number): void {
+  stopRestore?.();
   const started = performance.now();
   let frame = 0;
   const stop = () => {
     cancelAnimationFrame(frame);
     for (const type of READER_INPUT) window.removeEventListener(type, stop, true);
+    if (stopRestore === stop) stopRestore = null;
   };
+  stopRestore = stop;
   for (const type of READER_INPUT) window.addEventListener(type, stop, { capture: true, passive: true });
   const step = () => {
     const reachable = document.documentElement.scrollHeight - window.innerHeight;
@@ -77,7 +83,11 @@ export function useViewScroll(viewKey: string): void {
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); if (frame) cancelAnimationFrame(frame); };
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      stopRestore?.();
+    };
   }, []);
 
   // After the router's URL write (its effect is declared before this one).
@@ -88,6 +98,8 @@ export function useViewScroll(viewKey: string): void {
     const last = previous.current;
     previous.current = viewKey;
     if (last === null || last === viewKey) return;
+    // A restore still waiting for the previous view must not scroll this one.
+    stopRestore?.();
     const entry = entryKey();
     const traversal = settledEntry.current !== null && entry !== settledEntry.current;
     if (traversal) {

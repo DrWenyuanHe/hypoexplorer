@@ -184,6 +184,31 @@ export function spotAt(geometry: MapGeometry, at: number, x: number, y: number):
 
 const fmtSpotValue = (value: number): string => (value === 0 ? '0' : value.toFixed(2));
 
+/**
+ * What a section shows, in words, for a reader who cannot point at its spots:
+ * how many spots carry a count and the regions holding its highest values.
+ * The per-region values themselves are in the tile's region table.
+ */
+export function sectionSummary(map: GeneMap, at: number): string {
+  const section = map.geometry.sections[at];
+  if (!section) return '';
+  const start = map.geometry.sections.slice(0, at).reduce((sum, s) => sum + s.spots, 0);
+  const top = new Map<string, number>();
+  let counted = 0;
+  for (let k = start; k < start + section.spots; k++) {
+    const value = map.values[k];
+    if (!(value > 0)) continue;
+    counted += 1;
+    const region = map.geometry.regions[map.geometry.region[k]] ?? 'Unassigned';
+    if (region !== 'Unassigned' && value > (top.get(region) ?? 0)) top.set(region, value);
+  }
+  if (counted === 0) return 'No spot in this section has a count.';
+  const leaders = [...top].sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([region, value]) => `${region} (up to ${fmtSpotValue(value)})`);
+  const spots = counted === 1 ? '1 spot has' : `${counted.toLocaleString('en-US')} spots have`;
+  return `${spots} a count${leaders.length ? `; highest in ${leaders.join(', ')}` : ''}.`;
+}
+
 /** "ARC · 1.42": the spot's regional cluster and its value. */
 export function spotReadout(map: GeneMap, k: number): string {
   return `${map.geometry.regions[map.geometry.region[k]] ?? 'Unassigned'} · ${fmtSpotValue(map.values[k])}`;
@@ -389,7 +414,7 @@ function DrawnSections({ gene, index }: { gene: string; index: VisiumSectionInde
       overlay={<div ref={readout} className="visium-sections-readout" aria-hidden="true" hidden />}
       geneFigure={(frame) => (ready ? (
         <SpotCanvas map={ready} frame={frame} palette={palette} max={index.scale.max}
-          label={`${gene} in ${frame.label} of 9 (${frame.spots.toLocaleString('en-US')} spots), coloured by log-normalised expression.`} />
+          label={`${gene} in ${frame.label} of 9 (${frame.spots.toLocaleString('en-US')} spots), coloured by log-normalised expression. ${sectionSummary(ready, frame.section - 1)}`} />
       ) : (
         <span className="visium-sections-placeholder" style={{ aspectRatio: `${frame.width} / ${frame.height}` }} />
       ))} />
