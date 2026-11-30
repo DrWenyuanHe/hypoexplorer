@@ -15,7 +15,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, CSSProperties, DragEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { Modal } from './Modal';
+import { Modal, useModalClose } from './Modal';
 import { Spinner } from './Spinner';
 import { ExportButton } from './ExportButton';
 import { useMenuPopover } from './anchoredPopover';
@@ -28,15 +28,12 @@ import {
   resolveGeneList, saveGeneList,
   type GeneListRow, type GeneListSaveFormat, type ParsedGeneList,
 } from '../utils/geneListFile';
-import { FONT_MONO, FONT_SANS } from '../styles/constants';
+import { COLOR_WARNING_TEXT, FONT_MONO, FONT_SANS } from '../styles/constants';
 
 /** SaveGeneListMenu's own trigger look, for hosts outside the `.gx-*` toolbars. */
 const TOOL_BTN: CSSProperties = {
-  flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 5,
-  fontSize: 11, padding: '4px 9px', cursor: 'pointer',
-  border: '1px solid var(--border-dark)', borderRadius: 4,
-  fontFamily: FONT_SANS, fontWeight: 600,
-  background: 'var(--bg-panel)', color: 'var(--text-muted)',
+  flexShrink: 0, gap: 5, fontSize: 11, padding: '4px 9px',
+  fontFamily: FONT_SANS, fontWeight: 600, color: 'var(--text-muted)',
 };
 
 const ACCEPT = [
@@ -75,7 +72,7 @@ export function SaveGeneListMenu({
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const { busy, run } = useExportAction();
+  const { busy, done, run } = useExportAction();
   const empty = rows.length === 0;
 
   const { mounted, closing } = usePresence(open);
@@ -122,10 +119,10 @@ export function SaveGeneListMenu({
         buttonRef={triggerRef}
         onPointerDown={onTriggerPointerDown}
         onClick={onTriggerClick}
-        busy={busy} busyLabel="Preparing…" spinnerSize={10}
+        busy={busy} done={done} busyLabel="Preparing…" spinnerSize={10}
         disabled={empty}
         title={title ?? (empty ? 'Nothing to save yet' : `Download these ${rows.length} genes as a file`)}
-        style={{ ...TOOL_BTN, ...style, opacity: empty ? 0.55 : 1, cursor: empty ? 'not-allowed' : 'pointer' }}
+        style={{ ...TOOL_BTN, ...style }}
         aria-haspopup="menu"
         aria-expanded={open}
       >
@@ -146,7 +143,7 @@ export function SaveGeneListMenu({
               onClick={() => choose(f.format)}
               style={{
                 display: 'block', width: '100%', textAlign: 'left', padding: '6px 10px',
-                border: 'none', background: 'none', cursor: 'pointer', borderRadius: 3,
+                border: 'none', cursor: 'pointer', borderRadius: 3,
                 fontFamily: FONT_SANS, fontSize: 12, color: 'var(--text-primary)',
               }}>
               <span style={{ fontWeight: 600 }}>{f.label}</span>
@@ -197,7 +194,19 @@ function NameList({ names, color }: { names: readonly string[]; color?: string }
   );
 }
 
-export function LoadGeneListDialog({
+export function LoadGeneListDialog(props: LoadGeneListDialogProps) {
+  return (
+    <Modal title="Load a gene list" width="min(640px, 94vw)" height="auto" onClose={props.onClose}>
+      <LoadGeneListBody {...props} />
+    </Modal>
+  );
+}
+
+/**
+ * The dialog's contents, rendered inside its Modal: Add and Replace end the
+ * dialog through the Modal, so it plays its exit rather than vanishing.
+ */
+function LoadGeneListBody({
   onClose, selectedGenes, onAddGenes, onReplaceGenes, geneNames, nomenclatureAuthority,
   scopeLabel = 'this dataset',
 }: LoadGeneListDialogProps) {
@@ -216,7 +225,7 @@ export function LoadGeneListDialog({
   const aliasIndex = useAliasIndex();
 
   // Every field is local to the dialog, so unmounting it is the reset.
-  const close = onClose;
+  const close = useModalClose(onClose);
 
   // Resolution is derived, not stored: the alias index can land AFTER the file
   // was read, and re-deriving is what turns a "not found" into a redirect
@@ -282,7 +291,6 @@ export function LoadGeneListDialog({
   const plural = (k: number, word: string) => `${k.toLocaleString()} ${word}${k === 1 ? '' : 's'}`;
 
   return (
-    <Modal title="Load a gene list" width="min(640px, 94vw)" height="auto" onClose={close}>
       <div style={{ padding: '14px 18px 18px', display: 'flex', flexDirection: 'column', gap: 14, fontFamily: FONT_SANS }}>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: the drop zone is a target for a drag, not a control; the button inside it is the keyboard path */}
         <div
@@ -293,18 +301,15 @@ export function LoadGeneListDialog({
             border: `2px dashed ${dragging ? 'var(--color-selected)' : 'var(--border-dark)'}`,
             borderRadius: 6, padding: '18px 16px', textAlign: 'center',
             background: dragging ? 'var(--chip-bg)' : 'var(--bg-app)',
+            transition: 'border-color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard)',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
           }}
         >
           <div style={{ fontSize: 13, color: 'var(--text-primary)' }}>
             Drop a file here, or
             {' '}
-            <button type="button" onClick={() => fileRef.current?.click()}
-              style={{
-                fontSize: 12, padding: '4px 12px', border: '1px solid var(--border-dark)', borderRadius: 4,
-                background: 'var(--bg-panel)', color: 'var(--text-primary)', cursor: 'pointer',
-                fontFamily: FONT_SANS, fontWeight: 600,
-              }}>
+            <button type="button" className="btn" onClick={() => fileRef.current?.click()}
+              style={{ fontSize: 12, padding: '4px 12px', fontFamily: FONT_SANS, fontWeight: 600 }}>
               Choose a file
             </button>
             <input ref={fileRef} type="file" accept={ACCEPT} onChange={onFileChange}
@@ -332,9 +337,9 @@ export function LoadGeneListDialog({
             }} />
         </div>
 
-        {reading && <Spinner size={12} label="Reading the file…" />}
+        {reading && <div className="motion-delayed"><Spinner size={12} label="Reading the file…" /></div>}
         {error && (
-          <div role="alert" style={{ fontSize: 12, color: 'var(--accent-up)', lineHeight: 1.5 }}>{error}</div>
+          <div role="alert" style={{ fontSize: 12, color: 'var(--danger-text)', lineHeight: 1.5 }}>{error}</div>
         )}
 
         {loaded && resolution && (
@@ -376,7 +381,7 @@ export function LoadGeneListDialog({
                 )}
                 {resolution.ambiguous.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 11.5, color: 'var(--accent-up)', marginBottom: 2 }}>
+                    <div style={{ fontSize: 11.5, color: COLOR_WARNING_TEXT, marginBottom: 2 }}>
                       {plural(resolution.ambiguous.length, 'name')} left out: each is an alias of several genes here
                     </div>
                     <NameList names={resolution.ambiguous.map((a) => `${a.from} (${a.to.join(' / ')})`)} />
@@ -384,19 +389,15 @@ export function LoadGeneListDialog({
                 )}
                 {resolution.missing.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 11.5, color: 'var(--accent-up)', marginBottom: 2 }}>
+                    <div style={{ fontSize: 11.5, color: COLOR_WARNING_TEXT, marginBottom: 2 }}>
                       {plural(resolution.missing.length, 'name')} not in {scopeLabel}
                     </div>
                     <NameList names={resolution.missing} color="var(--text-muted)" />
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
-                  <button type="button" onClick={() => apply('add')} disabled={n === 0 || newCount <= 0}
-                    style={{
-                      fontSize: 12.5, padding: '6px 14px', border: 'none', borderRadius: 5,
-                      background: n === 0 || newCount <= 0 ? 'var(--border-dark)' : 'var(--color-selected)', color: '#fff',
-                      cursor: n === 0 || newCount <= 0 ? 'not-allowed' : 'pointer', fontFamily: FONT_SANS, fontWeight: 700,
-                    }}>
+                  <button type="button" className="btn btn--primary" onClick={() => apply('add')} disabled={n === 0 || newCount <= 0}
+                    style={{ fontSize: 12.5, padding: '6px 14px', borderRadius: 5, fontFamily: FONT_SANS, fontWeight: 700 }}>
                     {n > 0 && newCount <= 0
                       ? (n === 1 ? 'This gene is already selected' : `All ${n.toLocaleString()} genes are already selected`)
                       : selectedGenes.length > 0 && newCount !== n
@@ -404,13 +405,9 @@ export function LoadGeneListDialog({
                         : `Add ${plural(n, 'gene')} to the selection`}
                   </button>
                   {onReplaceGenes && selectedGenes.length > 0 && n > 0 && (
-                    <button type="button" onClick={() => apply('replace')}
-                      title={`Clear the ${selectedGenes.length} selected gene${selectedGenes.length === 1 ? '' : 's'} first`}
-                      style={{
-                        fontSize: 12, padding: '5px 12px', border: '1px solid var(--border-dark)', borderRadius: 5,
-                        background: 'var(--bg-panel)', color: 'var(--text-primary)', cursor: 'pointer',
-                        fontFamily: FONT_SANS, fontWeight: 600,
-                      }}>
+                    <button type="button" className="btn" onClick={() => apply('replace')}
+                      title={`Clear the ${selectedGenes.length} selected gene${selectedGenes.length === 1 ? '' : 's'} first (you can undo)`}
+                      style={{ fontSize: 12, padding: '5px 12px', borderRadius: 5, fontFamily: FONT_SANS, fontWeight: 600 }}>
                       Replace the selection
                     </button>
                   )}
@@ -420,6 +417,5 @@ export function LoadGeneListDialog({
           </div>
         )}
       </div>
-    </Modal>
   );
 }

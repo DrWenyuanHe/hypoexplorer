@@ -89,20 +89,26 @@ export function PathwayToolbar({
         </select>
         {/* Page navigation. `pageSize !== 'all'` is not redundant with
             `totalPages > 1`: it states the intent (an unpaged table has no
-            pager) rather than leaning on the seam's totalPages === 1. */}
-        {pageSize !== 'all' && totalPages > 1 && (
-          <>
-            <button type="button" className="pager-step" aria-label="Previous page"
-              onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage === 1}
-              style={{ ...btnStyle, padding: '1px 6px' }}>‹</button>
-            <span style={{ fontSize: 11, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
-              {safePage} / {totalPages}
+            pager) rather than leaning on the seam's totalPages === 1.
+            With one page the pager is hidden but keeps its place, so a
+            filter that crosses a page boundary does not shift the row. */}
+        {(() => {
+          const paged = pageSize !== 'all' && totalPages > 1;
+          return (
+            <span aria-hidden={!paged || undefined}
+              style={{ display: 'inline-flex', gap: 6, alignItems: 'center', visibility: paged ? undefined : 'hidden' }}>
+              <button type="button" className="btn pager-step" aria-label="Previous page" tabIndex={paged ? undefined : -1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={!paged || safePage === 1}
+                style={{ ...btnStyle, padding: '1px 6px' }}>‹</button>
+              <span style={{ fontSize: 11, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                {paged ? safePage : 1} / {paged ? totalPages : 1}
+              </span>
+              <button type="button" className="btn pager-step" aria-label="Next page" tabIndex={paged ? undefined : -1}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={!paged || safePage === totalPages}
+                style={{ ...btnStyle, padding: '1px 6px' }}>›</button>
             </span>
-            <button type="button" className="pager-step" aria-label="Next page"
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage === totalPages}
-              style={{ ...btnStyle, padding: '1px 6px' }}>›</button>
-          </>
-        )}
+          );
+        })()}
         <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
           ({total} total)
         </span>

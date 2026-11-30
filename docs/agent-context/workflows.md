@@ -274,17 +274,31 @@ done, the flags stay off in hosted builds.
 Interaction and motion follow DESIGN.md §6–7. A press always answers; a
 one-click action that throws work away (Clear all, Clear filters, the compare
 set's Clear) acts at once and offers `useUndo` (`src/common/UndoNotice.tsx`)
-where the content was, never a confirm dialog; a failed load says "Could not
-load …" with a "Try again" that really retries; files are offered as
-"Download <format>" with the busy label "Preparing…"; a control that can do
-nothing right now is hidden (a one-track study has no navigator) or disabled
-with its reason in `title`. Motion uses only the tokens in `index.html` and the
+where the content was, never a confirm dialog; a failed load renders
+`LoadFailed` (`src/common/LoadFailed.tsx`: "Could not load …" with a "Try
+again" that really retries, offered only when a retry can help); files are
+offered by `ExportButton` as "Download <format>" (`.btn` by default), which
+reads "Preparing…" and then "✓ Downloaded" from `useExportAction`'s `busy`
+and `done` without changing width; Share copies the link and says so on the
+button, opening its dialog only when the clipboard refuses; a control that can
+do nothing right now is hidden (a one-track study has no navigator) or
+disabled with its reason in `title`. `btnStyle` is size only, so an element
+that uses it carries `.btn` for its fill, hover, press and disabled looks. The
+gene selection survives track switches and Compare (`RESET_MATRIX` in
+`src/explorer/explorerSession.ts`); a new view opens at its top and Back
+restores its scroll (`src/common/viewScroll.ts`). Motion uses only the tokens in `index.html` and the
 primitives in `src/styles/motion.css`: popovers and menus render through
 `usePresence` (`src/common/motion.ts`) with `.motion-pop` so they leave as well
 as arrive, the shared `Modal` plays its own exit, carets are one `▾` with
 `.motion-chevron`, swapped content uses `.motion-fade`, disclosures
-`.motion-reveal`. Nothing animates width, height or position, autocomplete
-lists and plots do not animate, and reduced motion turns travel into fades.
+`.motion-reveal`. A tab list or segmented control carries `.motion-indicator`
+(`--fill` for a segmented thumb) with `useSelectionIndicator`
+(`src/common/selectionIndicator.ts`), so one mark slides between its options;
+option labels that turn bold sit in `.bold-stable`; a label that changes in
+place stacks its alternatives in `.motion-swap`. A control inside a `Modal`
+that closes it calls `useModalClose`, so the exit plays. Nothing animates
+width, height or position, autocomplete lists, row hovers and plots do not
+animate, and reduced motion turns travel into fades.
 
 Responsive layouts share the 900px breakpoint in `useCompactLayout` and
 `src/styles/responsive.css`. `ResponsiveSidebar` keeps cell navigation and

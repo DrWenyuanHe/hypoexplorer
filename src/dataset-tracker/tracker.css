@@ -26,7 +26,8 @@
   font-family: var(--font-sans);
 }
 .tracker-root a {
-  color: var(--color-selected);
+  /* Link blue: Signal Orange is the view's one selection colour (DESIGN.md). */
+  color: var(--accent);
   text-decoration: none;
 }
 .tracker-root a:hover {
@@ -401,22 +402,38 @@
   flex: 1;
 }
 .tracker-root .viewtoggle {
-  display: flex;
-  gap: 4px;
+  /* A segmented control (one edge, a sliding thumb: motion.css
+     .motion-indicator--fill), neutral like every other view switch; Signal
+     Orange stays for the view's one primary action. */
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  min-inline-size: auto;
+  border: 1px solid var(--t-line);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--bg-panel);
 }
 .tracker-root .viewtoggle button {
   transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
-              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
-  background: var(--bg-app);
-  border: 1px solid var(--t-line);
+              scale var(--dur-fast) var(--ease-standard);
+  background: transparent;
+  border: 0;
   color: var(--t-mut);
   padding: 5px 12px;
-  border-radius: 7px;
 }
-.tracker-root .viewtoggle button.on {
-  background: var(--color-selected);
-  border-color: var(--color-selected);
-  color: #fff;
+.tracker-root .viewtoggle button + button {
+  border-left: 1px solid var(--t-line);
+}
+.tracker-root .viewtoggle button:hover {
+  background: var(--row-hover);
+  color: var(--t-ink);
+}
+.tracker-root .viewtoggle button[aria-pressed="true"],
+.tracker-root .viewtoggle button[aria-pressed="true"]:hover {
+  background: transparent;
+  color: var(--t-ink);
+  font-weight: 600;
 }
 .tracker-root .savestate {
   font-size: 12px;
@@ -525,7 +542,6 @@
   color: var(--t-ink);
 }
 .tracker-root td {
-  transition: background-color var(--dur-fast) var(--ease-standard);
   padding: 7px 10px;
   border-bottom: 1px solid var(--t-line);
   vertical-align: middle;
@@ -972,15 +988,16 @@
   border: 1px solid var(--border);
   color: var(--text-muted);
 }
-.tk-dossier .open-explorer {
-  font-size: 12px;
+.tk-open-explorer {
   font-weight: 600;
-  padding: 5px 12px;
-  border: 1px solid #0d9488;
-  color: #0a6b63;
-  background: rgba(13, 148, 136, 0.08);
-  border-radius: 8px;
   margin-left: 8px;
+}
+.tk-dossier .tk-dossier-title {
+  margin: 14px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
 }
 .tk-headbadge {
   font-size: 11px;
@@ -1002,3 +1019,17 @@
   scale: var(--press-scale);
   transition-duration: var(--dur-press);
 }
+
+/* Keyboard focus: the app's one ring (index.html .btn), on every tracker control. */
+.tracker-root button:focus-visible,
+.tracker-root select:focus-visible,
+.tracker-root input:focus-visible,
+.tracker-root a:focus-visible,
+.tracker-root tr[role="button"]:focus-visible,
+.tk-dossier button:focus-visible,
+.tk-dossier a:focus-visible,
+.tk-dossier textarea:focus-visible {
+  outline: 2px solid var(--color-selected);
+  outline-offset: 1px;
+}
+.tracker-root tr[role="button"]:focus-visible { outline-offset: -2px; }

@@ -18,6 +18,8 @@
 import type { CSSProperties } from 'react';
 import type { ChartScale } from '../utils/chartScale';
 import { setChartScale, useChartScale } from './chartScaleStore';
+import { useSelectionIndicator } from './selectionIndicator';
+import '../gene-explorer/volcanoToolbar.css';
 
 const OPTIONS: ReadonlyArray<{ value: ChartScale; label: string; title: string }> = [
   {
@@ -40,40 +42,25 @@ const OPTIONS: ReadonlyArray<{ value: ChartScale; label: string; title: string }
 
 export function ChartScaleToggle({ style }: { style?: CSSProperties }) {
   const scale = useChartScale();
+  // The shared segmented control: the pressed option's fill is one thumb that
+  // slides between the options (motion.css .motion-indicator--fill).
+  const seg = useSelectionIndicator<HTMLFieldSetElement>();
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, ...style }}>
       <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>Scale</span>
-      <fieldset
-        style={{
-          display: 'flex', border: '1px solid var(--border-dark)', borderRadius: 4,
-          overflow: 'hidden', margin: 0, padding: 0, minInlineSize: 'auto',
-        }}
-      >
+      <fieldset ref={seg} className="gx-seg motion-indicator motion-indicator--fill">
         {/* Visually hidden, so the group is named for a screen reader without
             the label taking space in a toolbar that already carries exports. */}
-        <legend style={{
-          position: 'absolute', width: 1, height: 1, overflow: 'hidden',
-          clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap',
-        }}>
-          Bar chart scale
-        </legend>
-        {OPTIONS.map((option, i) => (
+        <legend className="visually-hidden">Bar chart scale</legend>
+        {OPTIONS.map((option) => (
           <button
             key={option.value}
             type="button"
             aria-pressed={scale === option.value}
             title={option.title}
             onClick={() => setChartScale(option.value)}
-            style={{
-              fontSize: 10.5, padding: '2px 8px', border: 'none', cursor: 'pointer',
-              fontFamily: 'inherit', lineHeight: 1.6,
-              borderLeft: i > 0 ? '1px solid var(--border)' : undefined,
-              background: scale === option.value ? 'var(--row-selected)' : 'var(--bg-panel)',
-              fontWeight: scale === option.value ? 600 : 400,
-              color: scale === option.value ? 'var(--text-primary)' : 'var(--text-muted)',
-            }}
           >
-            {option.label}
+            <span className="bold-stable" data-text={option.label}>{option.label}</span>
           </button>
         ))}
       </fieldset>

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { portalHost } from './portalHost';
 import { SUPPORTS_ANCHOR, useAnchoredPopover } from './anchoredPopover';
+import { useHoverIntent } from './hoverIntent';
+import { usePresence } from './motion';
 import type { AuthorValidationRecord } from '../data/authorValidation';
 import type { QualityAssessment } from '../data/qualityChecks';
 import { datasetQuality, QUALITY_BADGES, QUALITY_STATUS } from '../data/datasetQualityR460';
@@ -31,26 +33,30 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const suppressFocus = useRef(false);
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0, maxHeight: 400 });
   const meta = QUALITY_STATUS[assessment.status];
-  const cancelClose = useCallback(() => clearTimeout(closeTimer.current), []);
-  const show = () => { cancelClose(); document.dispatchEvent(new CustomEvent('quality-popover-open', { detail: id })); setOpen(true); };
+  // A mouse sweeping along a row of badges opens none of them; only a rest
+  // does (src/common/hoverIntent.ts). Focus and taps open at once.
+  const intent = useHoverIntent();
+  const { cancel: cancelClose } = intent;
+  const openNow = () => { document.dispatchEvent(new CustomEvent('quality-popover-open', { detail: id })); setOpen(true); };
+  const show = () => { cancelClose(); openNow(); };
   const close = useCallback((returningFocus = false) => { cancelClose(); suppressFocus.current = returningFocus; setOpen(false); setPinned(false); }, [cancelClose]);
   const scheduleClose = () => {
-    cancelClose();
-    if (!pinned) closeTimer.current = setTimeout(() => setOpen(false), 180);
+    if (pinned) { cancelClose(); return; }
+    intent.leave(() => setOpen(false));
   };
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
   useEffect(() => {
     const otherOpened = (event: Event) => { if ((event as CustomEvent<string>).detail !== id) close(); };
     document.addEventListener('quality-popover-open', otherOpened);
     return () => document.removeEventListener('quality-popover-open', otherOpened);
   }, [id, close]);
-  useAnchoredPopover(open, trigger, panel);
+  // Mounted through its exit, and kept in the top layer while it plays.
+  const { mounted, closing } = usePresence(open);
+  useAnchoredPopover(mounted, trigger, panel);
   useLayoutEffect(() => {
     if (!open) return;
     const reposition = () => {
@@ -86,15 +92,17 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
       aria-expanded={open} aria-controls={open ? id : undefined} aria-describedby={open ? id : undefined}
       data-quality-badge={label.toLowerCase().replace(/ /g, '-')} data-quality-status={assessment.status}
       style={{ '--quality-color': meta.color } as React.CSSProperties}
-      onMouseEnter={() => { suppressFocus.current = false; show(); }} onMouseLeave={scheduleClose}
+      onPointerEnter={intent.onPointerEnter}
+      onMouseEnter={() => { suppressFocus.current = false; intent.enter(openNow); }} onMouseLeave={scheduleClose}
       onFocus={() => { if (!suppressFocus.current) show(); }}
-      onBlur={(event) => { suppressFocus.current = false; if (!panel.current?.contains(event.relatedTarget as Node)) { cancelClose(); closeTimer.current = setTimeout(close, 180); } }}
+      onBlur={(event) => { suppressFocus.current = false; if (!panel.current?.contains(event.relatedTarget as Node)) intent.leave(() => close()); }}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation(); }}
       onClick={(event) => { event.preventDefault(); event.stopPropagation(); cancelClose(); if (pinned) close(); else { setPinned(true); show(); } }}>
       <span aria-hidden="true">{meta.symbol}</span>{icon ? null : <>{label} {meta.suffix}</>}
     </button>
-    {open && createPortal(<section ref={panel} id={id} aria-label={`${label} checks`}
-      className="quality-popover motion-pop hx-anchored hx-anchored--below-start" popover="manual"
+    {mounted && createPortal(<section ref={panel} id={id} aria-label={`${label} checks`}
+      className="quality-popover motion-pop motion-pop--left hx-anchored hx-anchored--below-start" popover="manual"
+      data-closing={closing || undefined} inert={closing || undefined}
       style={SUPPORTS_ANCHOR ? { fontFamily: FONT_SANS } : { ...position, fontFamily: FONT_SANS }}
       onMouseEnter={show} onMouseLeave={scheduleClose}
       onClick={(event) => event.stopPropagation()}

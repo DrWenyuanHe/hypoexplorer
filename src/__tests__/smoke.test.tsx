@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import App from '../App';
 import { preloadAppViews } from '../appViews';
 // buildPopData takes the dataset + contrast explicitly (it used to fall back to
@@ -815,8 +815,11 @@ describe('SummaryTable raw-value export', () => {
 
     // The modal header offers all three exports.
     const dialog = await screen.findByRole('dialog', { name: /Bar charts/i });
-    const labels = [...dialog.querySelectorAll('button')].map(b => (b.textContent || '').trim());
-    expect(labels).toEqual(expect.arrayContaining(['Download CSV', 'Download Excel', 'Download PNG']));
+    // Accessible names: an export button stacks its busy and done labels
+    // (hidden) beside the idle one, so its textContent holds all three.
+    for (const name of ['Download CSV', 'Download Excel', 'Download PNG']) {
+      expect(within(dialog).getByRole('button', { name })).toBeDefined();
+    }
 
     // Download CSV from the bar charts pop-up produces the same per-sample CSV.
     const origCreate = document.createElement.bind(document);

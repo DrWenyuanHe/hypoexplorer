@@ -44,6 +44,23 @@
   transition-duration: var(--dur-exit);
   transition-timing-function: var(--ease-exit);
 }
+/* A top-layer popover (popover="auto") that the browser light-dismisses is
+   hidden before React hears of it. These keep it rendered through the same
+   exit: display and overlay flip only when the fade has finished. */
+.motion-pop[popover] {
+  transition:
+    opacity var(--dur-pop) var(--ease-out),
+    translate var(--dur-pop) var(--ease-out),
+    scale var(--dur-pop) var(--ease-out),
+    display var(--dur-exit) var(--ease-exit) allow-discrete,
+    overlay var(--dur-exit) var(--ease-exit) allow-discrete;
+}
+.motion-pop[popover]:not(:popover-open) {
+  opacity: 0; translate: var(--pop-shift) var(--pop-y); scale: var(--motion-scale);
+  pointer-events: none;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-exit);
+}
 .motion-pop--left, .gx-popup--left.motion-pop { --pop-ox: left; }
 .motion-pop--right, .gx-popup--right.motion-pop { --pop-ox: right; }
 /* A popover that opens upwards rises out of its trigger instead. */
@@ -139,9 +156,74 @@ details[open] > summary .motion-chevron { rotate: 180deg; }
 [data-open="true"] > .motion-chevron--side,
 details[open] > summary .motion-chevron--side { rotate: 0deg; }
 
+/* A selection that moves between siblings: tab bars and segmented controls.
+   One mark slides from the old choice to the new one (useSelectionIndicator
+   in src/common/selectionIndicator.ts writes --ind-x and --ind-w), so the
+   options themselves draw no underline or fill of their own. The mark is 1px
+   wide and scaled to the option's width, so only translate and scale move.
+   Default: a 2px underline. `--fill`: a thumb behind a segmented control. */
+.motion-indicator { position: relative; isolation: isolate; }
+.motion-indicator::after {
+  content: ''; position: absolute; left: 0; top: 0; z-index: -1;
+  width: 1px; height: 2px;
+  background: var(--color-selected);
+  transform-origin: 0 0;
+  translate: var(--ind-x, 0) calc(var(--ind-y, 0px) + var(--ind-h, 0) * 1px - 2px);
+  scale: var(--ind-w, 0) 1;
+  opacity: 0; pointer-events: none;
+}
+.motion-indicator[data-ind]::after { opacity: 1; }
+.motion-indicator[data-ind="on"]::after {
+  transition:
+    translate var(--dur-pop) var(--ease-standard),
+    scale var(--dur-pop) var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard);
+}
+.motion-indicator--fill::after {
+  height: 1px; background: var(--row-selected);
+  translate: var(--ind-x, 0) var(--ind-y, 0px); scale: var(--ind-w, 0) var(--ind-h, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Travel becomes a jump; the option's own colour change still eases. */
+  .motion-indicator[data-ind="on"]::after { transition: opacity var(--dur-fast) var(--ease-standard); }
+}
+
+/* A label that turns bold when its option is selected (tabs, segments)
+   without nudging its neighbours: a hidden bold copy (data-text) reserves the
+   bold width, so selecting changes weight but never layout.
+   <span className="bold-stable" data-text="Gene Explorer">Gene Explorer</span> */
+.bold-stable { display: inline-flex; flex-direction: column; align-items: center; }
+.bold-stable::after {
+  content: attr(data-text);
+  /* An empty alternative, so the copy never doubles the accessible name; the
+     line above is the fallback for an engine without alternative text. */
+  /* biome-ignore lint/suspicious/noDuplicateProperties: deliberate fallback pair */
+  content: attr(data-text) / "";
+  height: 0; overflow: hidden; visibility: hidden;
+  font-weight: 600; pointer-events: none; user-select: none;
+}
+
+/* A control whose label changes in place (Download CSV → Preparing… →
+   Downloaded, Share analysis → Link copied). Every label sits in one grid
+   cell, so the control keeps the width of its longest label and never jumps;
+   the outgoing label fades and the incoming one settles from a small scale.
+   The label being shown carries data-on; the others are aria-hidden. */
+.motion-swap { display: inline-grid; justify-items: center; align-items: center; }
+.motion-swap > * {
+  grid-area: 1 / 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  white-space: nowrap;
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    scale var(--dur-fast) var(--ease-standard),
+    visibility var(--dur-fast) allow-discrete;
+}
+.motion-swap > :not([data-on]) { opacity: 0; scale: var(--motion-chip-scale); visibility: hidden; }
+.motion-swap > :not([data-on]) .spinner { animation-play-state: paused; }
+
 /* A value that just changed (a count the user's own action moved): a single
    soft pulse of the background, never a colour that means something. */
-.motion-bump { animation: motion-bump 480ms var(--ease-standard); }
+.motion-bump { animation: motion-bump var(--dur-bump) var(--ease-standard); }
 @keyframes motion-bump {
   0%, 30% { background-color: var(--row-selected); }
 }
@@ -184,11 +266,17 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 12px; color: var(--text-muted);
 }
-.undo-notice-action {
+/* The small bordered action beside a status sentence: Undo, Try again. */
+.undo-notice-action, .inline-action {
   padding: 2px 8px; border: 1px solid var(--border-dark); border-radius: var(--r-md);
   background: var(--bg-panel); color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
 }
-.undo-notice-action:hover { background: var(--row-hover); }
-.undo-notice-action:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
-.undo-notice-action:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+.undo-notice-action:hover, .inline-action:hover { background: var(--row-hover); }
+.undo-notice-action:active, .inline-action:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.undo-notice-action:focus-visible, .inline-action:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+.inline-action { flex: none; font-size: 12px; white-space: nowrap; touch-action: manipulation; }
+
+/* A failed load (src/common/LoadFailed.tsx). */
+.load-failed { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--text-muted); }
+.load-failed--block { display: flex; padding: 12px 0; font-size: 13px; }

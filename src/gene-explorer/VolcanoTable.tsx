@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { SortableTh } from '../common/SortableTh';
 import { useSortedRows } from '../common/useSortedRows';
 import { fmtFDR, fmtP, fmtSigned } from '../utils/format';
@@ -10,6 +11,18 @@ type SortKey = 'gene' | 'logfc' | 'pval' | 'fdr';
 type Filter = 'all' | 'passing' | 'up' | 'down' | 'selected';
 const PAGE_SIZE = 50;
 const sortValue = (point: VolcanoPoint, key: SortKey) => point[key];
+
+/**
+ * What the reader asked of the table: its search, filter and sort. A host that
+ * outlives the table (the explorer, across track switches) holds it in a ref
+ * the table reads at mount and writes as it changes. The page is not kept: a
+ * new track is new rows, and the first page of them.
+ */
+export interface VolcanoTableQuery {
+  search: string;
+  filter: Filter;
+  sort: { key: SortKey; dir: number } | null;
+}
 
 interface VolcanoTableProps {
   points: VolcanoPoint[];
@@ -23,11 +36,16 @@ interface VolcanoTableProps {
   onAddGene: (gene: string) => void;
   /** Take a selected gene back out. Omitted, a selected row's button is inert. */
   onRemoveGene?: (gene: string) => void;
+  /** Search, filter and sort to start from and keep up to date (see VolcanoTableQuery). */
+  memory?: RefObject<VolcanoTableQuery | null>;
 }
 
-export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logFCThresh, sigThresh, baselineLabel, caseLabel, onAddGene, onRemoveGene }: VolcanoTableProps) {
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
+export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logFCThresh, sigThresh, baselineLabel, caseLabel, onAddGene, onRemoveGene, memory }: VolcanoTableProps) {
+  const remembered = memory?.current ?? null;
+  const [search, setSearch] = useState(remembered?.search ?? '');
+  // "Selected genes" names nothing once the selection is empty.
+  const [filter, setFilter] = useState<Filter>(() => (
+    remembered?.filter === 'selected' && selectedGenes.size === 0 ? 'all' : remembered?.filter ?? 'all'));
   const [page, setPage] = useState(1);
   const filtered = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -39,7 +57,10 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
       return filter === 'passing' || (filter === 'up' ? point.logfc > 0 : point.logfc < 0);
     });
   }, [points, search, filter, passingGenes, selectedGenes]);
-  const { sorted, sortKey, sortDir, toggle } = useSortedRows<VolcanoPoint, SortKey>(filtered, sortValue, { key: metric, dir: 1 });
+  const { sorted, sortKey, sortDir, toggle } = useSortedRows<VolcanoPoint, SortKey>(filtered, sortValue, remembered?.sort ?? { key: metric, dir: 1 });
+  useEffect(() => {
+    if (memory) memory.current = { search, filter, sort: sortKey ? { key: sortKey, dir: sortDir } : null };
+  }, [memory, search, filter, sortKey, sortDir]);
 
   // A new search, sort or threshold starts at the first result, including when
   // a contrast switch replaces the points while the table stays open.
@@ -49,14 +70,18 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
   const safePage = Math.min(page, pageCount);
   const start = (safePage - 1) * PAGE_SIZE;
   const pageRows = sorted.slice(start, start + PAGE_SIZE);
+  // Turning a page starts at its first row, not where the last page was left.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new page is the trigger
+  useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [safePage]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, gap: 6, padding: '0 4px 4px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 11 }}>
         <input type="search" aria-label="Search volcano genes" placeholder="Search genes…" value={search}
           onChange={(event) => setSearch(event.target.value)}
-          style={{ ...btnStyle, cursor: 'text', width: 170 }} />
-        <select aria-label="Filter volcano genes" value={filter} onChange={(event) => setFilter(event.target.value as Filter)} style={btnStyle}>
+          style={{ ...btnStyle, background: 'var(--bg-panel)', color: 'var(--text-primary)', cursor: 'text', width: 170 }} />
+        <select aria-label="Filter volcano genes" value={filter} onChange={(event) => setFilter(event.target.value as Filter)} style={{ ...btnStyle, background: 'var(--bg-panel)', color: 'var(--text-primary)' }}>
           <option value="all">All genes</option>
           <option value="passing">Passing thresholds</option>
           <option value="up">Up in {caseLabel}</option>
@@ -67,7 +92,7 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
         </select>
         <span style={{ color: 'var(--text-muted)' }}>log₂FC: {caseLabel} / {baselineLabel}</span>
       </div>
-      <div style={{ overflow: 'auto', flex: 1, minHeight: 0, border: '1px solid var(--border)', borderRadius: 4 }}>
+      <div ref={scrollRef} style={{ overflow: 'auto', flex: 1, minHeight: 0, border: '1px solid var(--border)', borderRadius: 4 }}>
         <table aria-label="Volcano gene results" style={{ width: '100%', borderCollapse: 'collapse', fontFamily: FONT_MONO, fontSize: 11 }}>
           <thead style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--bg-app)' }}>
             <tr>
@@ -97,7 +122,7 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
                   </td>
                   <td style={{ padding: '3px 8px' }}>
                     {/* A toggle: the press that added the gene takes it back. */}
-                    <button type="button" disabled={selected && !onRemoveGene}
+                    <button className="btn" type="button" disabled={selected && !onRemoveGene}
                       onClick={() => (selected ? onRemoveGene?.(point.gene) : onAddGene(point.gene))}
                       aria-label={selected ? (onRemoveGene ? `Remove ${point.gene} from the selection` : `${point.gene} selected`) : `Add ${point.gene}`}
                       title={selected && onRemoveGene ? `Remove ${point.gene} from the selection` : undefined}
@@ -114,7 +139,7 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
                 {(search.trim() || filter !== 'all') && (
                   <>
                     {' '}
-                    <button type="button" onClick={() => { setSearch(''); setFilter('all'); }}
+                    <button className="btn" type="button" onClick={() => { setSearch(''); setFilter('all'); }}
                       style={{ ...btnStyle, padding: '2px 8px', marginLeft: 4 }}>Clear filters</button>
                   </>
                 )}
@@ -125,9 +150,9 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>
         <span aria-live="polite">{sorted.length ? `${start + 1}–${Math.min(start + PAGE_SIZE, sorted.length)} of ${sorted.length.toLocaleString()}` : '0'} genes</span>
-        <button type="button" aria-label="Previous gene page" disabled={safePage === 1} onClick={() => setPage(safePage - 1)} style={{ ...btnStyle, marginLeft: 'auto' }}>Previous</button>
+        <button className="btn" type="button" aria-label="Previous gene page" disabled={safePage === 1} onClick={() => setPage(safePage - 1)} style={{ ...btnStyle, marginLeft: 'auto' }}>Previous</button>
         <span>Page {safePage} of {pageCount}</span>
-        <button type="button" aria-label="Next gene page" disabled={safePage === pageCount} onClick={() => setPage(safePage + 1)} style={btnStyle}>Next</button>
+        <button className="btn" type="button" aria-label="Next gene page" disabled={safePage === pageCount} onClick={() => setPage(safePage + 1)} style={btnStyle}>Next</button>
       </div>
     </div>
   );

@@ -205,7 +205,7 @@ export interface AppRouter {
    * lands in the library instead, which is where columns come from.
    */
   openCompareSet: (items: readonly CompareSetRouteItem[]) => void;
-  /** The view reporting a column removed. An emptied set leaves for the library. */
+  /** The view reporting a column removed. An emptied set stays, empty, to offer the column back. */
   setCompareSetItems: (items: readonly CompareSetItem[]) => void;
   /**
    * Retire whatever navigation attempt is in flight, for a user-originated
@@ -285,9 +285,6 @@ function bootFrom(initialView: AppView): Boot {
       return { page, routeError: null, landing };
   }
 }
-
-/** The library entered fresh: no record, no scope. */
-const PLAIN_LIBRARY: PageLanding = { view: 'library', datasetId: null, categories: null };
 
 export function useAppRouter(
   initialView: string,
@@ -515,9 +512,11 @@ export function useAppRouter(
     go(compareSetPage(items));
   }, [go]);
 
-  // The view reporting a column removed. Same floor: an emptied set leaves.
+  // The view reporting a column removed. An emptied set stays on screen,
+  // empty, so the view can offer the last column back (Undo); it writes the
+  // library's URL (routeOf), so a reload or a copied link opens the library.
   const setCompareSetItems = useCallback((items: readonly CompareSetItem[]) => {
-    report((state) => (items.length ? { ...state, compareSetItems: [...items] } : applyPage(state, PLAIN_LIBRARY)));
+    report((state) => ({ ...state, compareSetItems: [...items] }));
   }, [report]);
 
   // ── Reading the URL ────────────────────────────────────────────────────────

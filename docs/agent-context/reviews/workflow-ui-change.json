@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "a0dec7ad9b32a1c01519b40885cf2595f860dfa766c4bda4d6878c3acc845025",
+  "fingerprint": "6345038f556a1abc2693a3562aebf2daee14d983bb1a846d20385dc5727f0c5a",
   "outcome": "updated",
-  "explanation": "With VITE_VISIUM_MAPS on, the Visium tile's \"<GENE> on all 9 sections\" button appears for every measured gene and opens the same modal with the gene drawn on canvases (2x pixel density) beside the precomputed regions maps; loading, missing and failed states are shown, with Try again. Checked in the browser against a local release; the flag is off by default.",
+  "explanation": "The ui-change route now names LoadFailed, ExportButton done, Share copying in place, btnStyle as size only, genes surviving track switches, viewScroll, .motion-indicator with useSelectionIndicator, .bold-stable, .motion-swap and useModalClose. An emptied compare set stays on screen under the library URL while it offers Undo. Export bodies return the wrapper's boolean so the Downloaded label reflects their own outcome.",
   "references": [
-    "src/search/VisiumSections.tsx",
-    "src/search/search.css"
+    "docs/agent-context/workflows.md"
   ]
 }

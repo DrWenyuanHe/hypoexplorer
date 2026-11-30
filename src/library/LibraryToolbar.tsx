@@ -13,6 +13,8 @@
 
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LibraryPopover } from './LibraryPopover';
+import { usePresence } from '../common/motion';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 import { DATASET_CATEGORIES, type DatasetCategory } from '../data/datasetCategories';
 import { DATASET_THEMES, type DatasetTheme } from '../data/datasetThemes';
 import { DATASET_PERTURBATIONS, DATASET_PREPARATIONS, DATASET_REGIONS } from '../data/datasetFacets';
@@ -275,8 +277,9 @@ function FilterChip({ facet, filters, onOpen, onClear, anchorRef, expanded }: {
 }) {
   const n = selectedCount(filters, facet.key);
   return (
-    <span style={{ ...chipBase, padding: 0, gap: 0, cursor: 'default', overflow: 'hidden' }}>
-      <button ref={anchorRef} type="button" onClick={onOpen} aria-haspopup="dialog" aria-expanded={expanded}
+    // A chip joining the row settles into its slot; removal is instant (motion.css).
+    <span className="motion-chip" style={{ ...chipBase, padding: 0, gap: 0, cursor: 'default', overflow: 'hidden' }}>
+      <button ref={anchorRef} type="button" className="library-chip-part" onClick={onOpen} aria-haspopup="dialog" aria-expanded={expanded}
         aria-label={`${facet.title}, ${n} selected`}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 6, height: '100%', padding: '0 9px',
@@ -288,7 +291,7 @@ function FilterChip({ facet, filters, onOpen, onClear, anchorRef, expanded }: {
         {facet.key !== 'minN' && <span style={{ color: 'var(--text-muted)' }}>is</span>}
         <span style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis' }}>{chipValue(filters, facet.key)}</span>
       </button>
-      <button type="button" onClick={onClear} aria-label={`Remove ${facet.title} filter`}
+      <button type="button" className="library-chip-part" onClick={onClear} aria-label={`Remove ${facet.title} filter`}
         style={{
           alignSelf: 'stretch', display: 'grid', placeItems: 'center', width: 26,
           border: 'none', borderLeft: '1px solid var(--border)', background: 'transparent',
@@ -334,13 +337,21 @@ interface LibraryToolbarProps {
   view: 'cards' | 'table';
   onView: (view: 'cards' | 'table') => void;
   onExport: () => void;
+  /** The CSV has just been handed to the browser: the button says so for a moment. */
+  exportDone?: boolean;
 }
 
 export function LibraryToolbar({
   all, visibleCount, filters, setFilters, onToggleFacet, onToggleTheme, onClearFilters, undoNotice,
-  sort, onSort, view, onView, onExport,
+  sort, onSort, view, onView, onExport, exportDone = false,
 }: LibraryToolbarProps) {
   const [menu, setMenu] = useState<Menu | null>(null);
+  // A closed menu stays drawn for its exit; `shown` is the one on screen.
+  const { mounted: menuMounted, closing: menuClosing } = usePresence(menu !== null);
+  const lastMenu = useRef<Menu | null>(null);
+  if (menu) lastMenu.current = menu;
+  const shown = menu ?? (menuMounted ? lastMenu.current : null);
+  const layoutIndicator = useSelectionIndicator<HTMLFieldSetElement>();
   const [viewQuery, setViewQuery] = useState('');
   const close = useCallback(() => setMenu(null), []);
 
@@ -386,7 +397,11 @@ export function LibraryToolbar({
   }, [all]);
   const views = DATASET_THEMES.filter((t) => t.title.toLowerCase().includes(viewQuery.trim().toLowerCase()));
 
-  const active = FACETS.filter((f) => selectedCount(filters, f.key) > 0);
+  // The view button already names a category selection it can say in full (a
+  // view, or one category), so the Category chip appears only when the button
+  // can merely count them ("3 categories").
+  const viewNamesCategories = theme != null || filters.category.length === 1;
+  const active = FACETS.filter((f) => selectedCount(filters, f.key) > 0 && !(f.key === 'category' && viewNamesCategories));
   const filtering = hasActiveFilters(filters);
 
   const optionProps = { all, filters, onToggle: onToggleFacet, onToggleTheme, onMinN };
@@ -400,7 +415,8 @@ export function LibraryToolbar({
           style={{ ...chipBase, height: 32, fontWeight: 600, color: 'var(--text-primary)', fontSize: 13 }}>
           <Icon name="view" color="var(--accent)" />
           <span style={{ maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis' }}>{viewLabel}</span>
-          <Icon name="chevron" size={12} color="var(--text-muted)" />
+          {/* Turns with the menu (motion.css .motion-chevron). */}
+          <span className="motion-chevron" style={{ display: 'flex' }}><Icon name="chevron" size={12} color="var(--text-muted)" /></span>
         </button>
 
         <span className="library-viewbar-spacer" />
@@ -409,10 +425,17 @@ export function LibraryToolbar({
           disabled={visibleCount === 0}
           title={visibleCount === 0 ? 'No studies in this view to download' : 'Download the studies in this view, as shown, as a CSV file'}>
           <Icon name="download" color="var(--text-muted)" />
-          <span className="library-hide-compact">Download CSV</span>
+          {/* Both labels in one cell, so the button keeps its width when it
+              confirms the download (motion.css .motion-swap). */}
+          <span className="library-hide-compact motion-swap">
+            <span data-on={!exportDone || undefined} aria-hidden={exportDone || undefined}>Download CSV</span>
+            <span data-on={exportDone || undefined} aria-hidden={!exportDone || undefined}>✓ Downloaded</span>
+          </span>
         </button>
 
-        <fieldset className="library-layout-toggle">
+        {/* A segmented control: one thumb slides to the pick (motion.css
+            .motion-indicator--fill), and the bold label reserves its width. */}
+        <fieldset className="library-layout-toggle motion-indicator motion-indicator--fill" ref={layoutIndicator}>
           <legend className="visually-hidden-legend">Result layout</legend>
           {(['table', 'cards'] as const).map((mode) => (
             <button key={mode} type="button" onClick={() => onView(mode)} aria-pressed={view === mode}
@@ -420,13 +443,12 @@ export function LibraryToolbar({
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 11px',
                 border: 'none', borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5,
-                background: view === mode ? 'var(--bg-panel)' : 'transparent',
-                boxShadow: view === mode ? '0 1px 2px rgba(15, 22, 28, 0.08), 0 0 0 1px var(--border)' : undefined,
+                background: 'transparent',
                 color: view === mode ? 'var(--text-primary)' : 'var(--text-muted)',
                 fontWeight: view === mode ? 600 : 400,
               }}>
               <Icon name={mode === 'table' ? 'table' : 'cards'} />
-              <span className="library-hide-narrow">{mode === 'table' ? 'Table' : 'Cards'}</span>
+              <span className="library-hide-narrow"><span className="bold-stable" data-text={mode === 'table' ? 'Table' : 'Cards'}>{mode === 'table' ? 'Table' : 'Cards'}</span></span>
             </button>
           ))}
         </fieldset>
@@ -493,8 +515,8 @@ export function LibraryToolbar({
         </span>
 
         {/* ── Menus. Inside the section, so they belong to its landmark. ── */}
-        {menu?.kind === 'view' && (
-          <LibraryPopover anchorRef={viewRef} onClose={close} label="Views" width={300}>
+        {shown?.kind === 'view' && (
+          <LibraryPopover anchorRef={viewRef} onClose={close} closing={menuClosing} label="Views" width={300}>
             {/* The shared .input field, so focus shows its ring. */}
             <input type="search" className="input" aria-label="Search views" placeholder="Search views…" value={viewQuery}
               onChange={(e) => setViewQuery(e.target.value)}
@@ -514,8 +536,8 @@ export function LibraryToolbar({
           </LibraryPopover>
         )}
 
-        {menu?.kind === 'sort' && (
-          <LibraryPopover anchorRef={sortRef} onClose={close} label="Sort studies" width={240}>
+        {shown?.kind === 'sort' && (
+          <LibraryPopover anchorRef={sortRef} onClose={close} closing={menuClosing} label="Sort studies" width={240}>
             <div role="radiogroup" aria-label="Sort studies by">
               {(Object.keys(SORT_LABELS) as LibrarySort[]).map((k) => (
                 // biome-ignore lint/a11y/useSemanticElements: the rung is a styled row; role + aria-checked keep it a radio to assistive tech
@@ -533,21 +555,21 @@ export function LibraryToolbar({
           </LibraryPopover>
         )}
 
-        {menu?.kind === 'add' && (
+        {shown?.kind === 'add' && (
           // Keyed by the drilled-in facet: the button just pressed unmounts, so
           // the popover remounts and puts focus on its first control again.
-          <LibraryPopover key={menu.facet?.key ?? 'facets'} anchorRef={addRef} onClose={close}
-            label={menu.facet ? `Filter by ${menu.facet.title}` : 'Add filter'} width={320}>
-            {menu.facet
+          <LibraryPopover key={shown.facet?.key ?? 'facets'} anchorRef={addRef} onClose={close} closing={menuClosing}
+            label={shown.facet ? `Filter by ${shown.facet.title}` : 'Add filter'} width={320}>
+            {shown.facet
               ? <>
                   <button type="button" className="library-menu-row" onClick={() => setMenu({ kind: 'add', facet: null })}
-                    aria-label={`Back to all filters (${menu.facet.title})`}
+                    aria-label={`Back to all filters (${shown.facet.title})`}
                     style={{ ...menuRow, color: 'var(--text-muted)' }}>
                     <Icon name="back" />
-                    <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{menu.facet.title}</span>
+                    <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{shown.facet.title}</span>
                   </button>
                   <div style={{ height: 1, background: 'var(--border)', margin: '4px -4px' }} />
-                  <FacetOptions facet={menu.facet} {...optionProps} />
+                  <FacetOptions facet={shown.facet} {...optionProps} />
                 </>
               : <>
                   <div style={menuHeading}>Filter by</div>
@@ -567,10 +589,10 @@ export function LibraryToolbar({
           </LibraryPopover>
         )}
 
-        {menu?.kind === 'chip' && (
-          <LibraryPopover anchorRef={chipRefs[menu.facet.key]} onClose={close}
-            label={`Filter by ${menu.facet.title}`} width={320}>
-            <FacetOptions facet={menu.facet} {...optionProps} />
+        {shown?.kind === 'chip' && (
+          <LibraryPopover anchorRef={chipRefs[shown.facet.key]} onClose={close} closing={menuClosing}
+            label={`Filter by ${shown.facet.title}`} width={320}>
+            <FacetOptions facet={shown.facet} {...optionProps} />
           </LibraryPopover>
         )}
       </section>

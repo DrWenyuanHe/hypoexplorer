@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "648a64c75eb7eb873dc3d8d03c2de85343da1876190cedd953c3df8e3f8e729f",
+  "fingerprint": "2d3327d164ebeca31c12c95ce2b0a0dd818131472db522f0a1ca31e0eb5f3722",
   "outcome": "updated",
-  "explanation": "A 2026-11-29 entry (changelog.ts and CHANGELOG.md) announces any measured gene on the HYPOMAP Visium sections, drawn in the browser from per-spot counts beside the regional-cluster maps, fetched once per gene and checked against published SHA-256.",
+  "explanation": "ChangelogTab keeps a neutral ink dot instead of Down Blue and a .btn back control; the explorer now shows the changelog in the same Modal as the hub, and the changelog entry for the second UX and motion pass is added. The new entry's apostrophes use a double-quoted string.",
   "references": [
-    "src/changelog/changelog.ts",
-    "CHANGELOG.md"
+    "src/changelog/ChangelogTab.tsx",
+    "src/changelog/changelog.ts"
   ]
 }

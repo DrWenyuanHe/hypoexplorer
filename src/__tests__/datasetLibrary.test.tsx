@@ -343,10 +343,12 @@ describe('DatasetLibrary', () => {
     const total = listDatasets().length;
 
     expect(await screen.findByText(countText(9, total))).toBeTruthy();
-    // Arriving on one category names it in a chip, whose menu has it ticked.
-    const chip = filterBar().getByRole('button', { name: 'Category, 1 selected' });
-    expect(chip.textContent).toContain('Aging');
-    fireEvent.click(chip);
+    // Arriving on one category names it once, on the view button, rather than
+    // again in a Category chip; the Category filter still has it ticked.
+    expect(screen.getByRole('button', { name: 'Aging' })).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(filterBar().queryByRole('button', { name: /^Category, / })).toBeNull();
+    fireEvent.click(filterBar().getByRole('button', { name: 'Filter' }));
+    fireEvent.click(filterBar().getByRole('button', { name: /^Category/ }));
     expect(filterBar().getByRole('button', { name: (name: string) => name.startsWith('Aging') }))
       .toHaveAttribute('aria-pressed', 'true');
     closeMenus();

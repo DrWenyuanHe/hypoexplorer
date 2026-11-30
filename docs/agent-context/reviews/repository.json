@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "21eed8713bb29e5f2be72efdc00255cfd481c01467d32947d25ae59cf2644b87",
+  "fingerprint": "93c93baef92925fdc1067c55878a4bd0d0cf1ac1b70d9705a2a31e103d71309e",
   "outcome": "updated",
-  "explanation": ".env.production turns on VITE_VISIUM_MAPS for hosted builds, after the Visium maps release was uploaded to R2, the edge rules applied, the bucket CORS policy set and verify:edge --visium passed; .env.example says so; CHANGELOG.md records the change.",
+  "explanation": "DESIGN.md section 7 documents the second UX and motion pass (sliding selection, steady labels, exits however a surface leaves, view scroll, reserved space, Undo focus and LoadFailed) and CHANGELOG.md records it.",
   "references": [
-    ".env.production",
-    ".env.example",
+    "DESIGN.md",
     "CHANGELOG.md"
   ]
 }

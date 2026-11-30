@@ -9,6 +9,10 @@
 //
 // Escape and an outside press close it and hand focus back to the chip that
 // opened it, so a keyboard user lands where they were.
+//
+// It leaves as it arrived (motion.css .motion-pop): the toolbar keeps it
+// mounted through the exit with usePresence and passes `closing`, during which
+// it is inert and listens for nothing.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
@@ -19,12 +23,14 @@ interface LibraryPopoverProps {
   /** Accessible name for the dialog. */
   label: string;
   width?: number;
+  /** The exit is playing: drawn for its fade, no longer reachable. */
+  closing?: boolean;
   children: ReactNode;
 }
 
 const GUTTER = 12;
 
-export function LibraryPopover({ anchorRef, onClose, label, width = 280, children }: LibraryPopoverProps) {
+export function LibraryPopover({ anchorRef, onClose, label, width = 280, closing = false, children }: LibraryPopoverProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: GUTTER, top: 0 });
 
@@ -39,6 +45,12 @@ export function LibraryPopover({ anchorRef, onClose, label, width = 280, childre
 
   useEffect(() => {
     const anchor = anchorRef.current;
+    if (closing) {
+      // A pick inside (a sort, a view) closed it: focus goes back to the chip
+      // rather than falling to the page when the box turns inert.
+      if (boxRef.current?.contains(document.activeElement)) anchor?.focus();
+      return;
+    }
     // Focus the first control inside, or the box itself when it has none.
     const first = boxRef.current?.querySelector<HTMLElement>('input, button, [tabindex="0"]');
     (first ?? boxRef.current)?.focus();
@@ -76,7 +88,7 @@ export function LibraryPopover({ anchorRef, onClose, label, width = 280, childre
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onResize);
     };
-  }, [anchorRef, onClose]);
+  }, [anchorRef, onClose, closing]);
 
   return (
     <div
@@ -84,7 +96,9 @@ export function LibraryPopover({ anchorRef, onClose, label, width = 280, childre
       role="dialog"
       aria-label={label}
       tabIndex={-1}
-      className="library-popover hx-anchored hx-anchored--below-start"
+      className="library-popover hx-anchored hx-anchored--below-start motion-pop motion-pop--left"
+      data-closing={closing || undefined}
+      inert={closing || undefined}
       popover="manual"
       style={{
         position: 'fixed', zIndex: 70,

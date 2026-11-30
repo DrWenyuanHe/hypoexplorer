@@ -286,7 +286,7 @@ describe('SearchPage', () => {
     const [row] = rowsOf(matchList() as HTMLElement);
     await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
     expect(summaryOf(row).textContent).toContain('(lowest p 0.060, q 0.900)');
-    fireEvent.click(screen.getByRole('button', { name: 'FDR (q < 0.05)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
     expect(summaryOf(row).textContent).toContain('(lowest q 0.500)');
   });
 
@@ -401,7 +401,7 @@ describe('SearchPage', () => {
     await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
     expect(summaryOf(row).textContent).toMatch(/at p < 0\.05 only/);
     // One toggle, on the results heading row.
-    fireEvent.click(screen.getByRole('button', { name: 'FDR (q < 0.05)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
     expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Significant in 1 of 2 datasets · 1 track up · 0 down');
     expect(summaryOf(row).textContent).not.toMatch(/p < 0\.05/);
   });
@@ -415,7 +415,7 @@ describe('SearchPage', () => {
     await within(section).findByText(/Enriched/);
     const labels = () => (within(section).getAllByRole('row').slice(1) as HTMLTableRowElement[]).map((r) => r.cells[1].textContent);
     expect(labels()).toEqual(['PVN', 'SON', 'VMH']);
-    fireEvent.click(screen.getByRole('button', { name: 'FDR (q < 0.05)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
     expect(labels()).toEqual(['PVN', 'SON']);
     expect(section.textContent).not.toMatch(/reach p < 0\.05/);
     // The q column explains itself.

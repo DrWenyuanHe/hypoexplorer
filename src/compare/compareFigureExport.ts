@@ -24,7 +24,6 @@ import { exportName, exportProvenance, trackSubject } from '../utils/exportProve
 import { fmtP } from '../utils/format';
 import { zipStore, type ZipEntry } from '../utils/zip';
 import { FONT_MONO, FONT_SANS, NEUTRAL_TEXT_COLOR } from '../styles/constants';
-import { chartAnimating, settleChartEntrance } from '../gene-explorer/chartEntrance';
 import type { ChartScale } from '../utils/chartScale';
 import type { PopData } from '../types';
 
@@ -55,29 +54,23 @@ function fitScale(width: number, height: number): number {
   return Math.min(PREFERRED_SCALE, byArea, bySide);
 }
 
-/**
- * html2canvas options every figure snapshot shares: a white ground, and the
- * charts' entrance forced to its final state in the copy it draws (see
- * gene-explorer/chartEntrance), so no snapshot carries a half-faded overlay.
- */
+/** html2canvas options every figure snapshot shares: a white ground and the scale. */
 export function snapshotOptions(scale: number, ignoreAttr?: string): Record<string, unknown> {
   return {
     backgroundColor: '#ffffff',
     scale,
-    onclone: (doc: Document) => settleChartEntrance(doc),
     ...(ignoreAttr ? { ignoreElements: (node: Element) => node.hasAttribute(ignoreAttr) } : {}),
   };
 }
 
 async function snapshot(html2canvas: Html2Canvas, el: HTMLElement, scale: number): Promise<HTMLCanvasElement> {
-  await untilChartsSettled([el]);
   return html2canvas(el, snapshotOptions(scale, EXPORT_IGNORE_ATTR));
 }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** Save one element (a chart tile, a gene's row of tiles) as a PNG. */
-export function saveElementPng(el: HTMLElement, filename: string): Promise<void> {
+export function saveElementPng(el: HTMLElement, filename: string): Promise<boolean> {
   return withHtml2Canvas(async (html2canvas) => {
     const { width, height } = el.getBoundingClientRect();
     const canvas = await snapshot(html2canvas, el, Math.max(0.5, fitScale(width, height)));
@@ -96,7 +89,7 @@ export interface ChartBlock {
  * canvas at readable resolution, otherwise one PNG per gene (the description
  * in the export menu says so).
  */
-export function saveChartBlocksPng(blocks: readonly ChartBlock[], combinedFilename: string): Promise<void> {
+export function saveChartBlocksPng(blocks: readonly ChartBlock[], combinedFilename: string): Promise<boolean> {
   return withHtml2Canvas(async (html2canvas) => {
     if (!blocks.length) return;
     const rects = blocks.map((b) => b.el.getBoundingClientRect());
@@ -204,25 +197,14 @@ function chartSvgIn(tile: HTMLElement): SVGSVGElement | null {
 }
 
 /**
- * Wait, up to `timeoutMs`, for every tile's chart <svg> to mount and its
- * entrance (bars growing, overlay fading in) to finish. The chart chunk loads
- * lazily, so a download pressed the moment the tiles appear finishes on its
- * own instead of failing, and captures the final picture. Resolves whether
- * they all drew.
+ * Wait, up to `timeoutMs`, for every tile's chart <svg> to mount. The chart
+ * chunk loads lazily, so a download pressed the moment the tiles appear
+ * finishes on its own instead of failing. Resolves whether they all drew.
  */
 export async function untilChartsDrawn(tiles: readonly HTMLElement[], timeoutMs = 1000): Promise<boolean> {
   const drawn = () => tiles.every((tile) => chartSvgIn(tile) !== null);
-  await until(() => drawn() && !tiles.some(chartAnimating), timeoutMs);
+  await until(drawn, timeoutMs);
   return drawn();
-}
-
-/**
- * Wait, up to `timeoutMs`, until no chart inside `roots` is running its
- * entrance. For snapshots of a row or a grid, which may hold tiles with no
- * chart at all (a gene a column did not detect).
- */
-export function untilChartsSettled(roots: readonly HTMLElement[], timeoutMs = 1000): Promise<boolean> {
-  return until(() => !roots.some(chartAnimating), timeoutMs);
 }
 
 function until(done: () => boolean, timeoutMs: number): Promise<boolean> {
@@ -273,8 +255,6 @@ function chartSvg(
 
   const clone = src.cloneNode(true) as SVGSVGElement;
   inlineStyles(src, clone);
-  // The final picture even if the entrance is still running on screen.
-  settleChartEntrance(clone);
   clone.setAttribute('x', '0');
   clone.setAttribute('y', String(captionHeight));
   clone.setAttribute('width', String(width));

@@ -151,6 +151,30 @@ export function addItem(item: CompareSetItem): CompareSetAddResult {
   return { ok: true };
 }
 
+/**
+ * Put one pair back at a position: Undo after a removal, so the column returns
+ * to where it was rather than to the end. Refused like addItem.
+ */
+export function insertItem(item: CompareSetItem, index: number): CompareSetAddResult {
+  ensureLoaded();
+  if (!item.trackId || !getDataset(item.datasetId)) return { ok: false, reason: 'invalid' };
+  if (hasItem(item)) return { ok: true };
+  if (items.length >= COMPARE_SET_MAX) return { ok: false, reason: 'full' };
+  const at = Math.max(0, Math.min(index, items.length));
+  commit([...items.slice(0, at), { datasetId: item.datasetId, trackId: item.trackId }, ...items.slice(at)]);
+  return { ok: true };
+}
+
+/**
+ * Replace the whole set in one change (Undo after Clear): one save and one
+ * notification, not one per study. Unknown ids, duplicates and anything past
+ * the cap are dropped, as on load.
+ */
+export function setItems(next: readonly CompareSetItem[]): void {
+  ensureLoaded();
+  commit(sanitize({ v: 1, items: next }));
+}
+
 export function removeItem(item: CompareSetItem): void {
   ensureLoaded();
   const key = compareSetKey(item);

@@ -1,7 +1,19 @@
-import { useLayoutEffect, useRef } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import './modal.css';
 import { useExitThen } from './motion';
+
+/** The open modal's own close, which plays the exit before calling onClose. */
+const ModalCloseContext = createContext<(() => void) | null>(null);
+
+/**
+ * For a control inside a Modal that closes it (a panel's own ×, an action that
+ * finishes with the dialog): close it the way the modal's own × does, exit
+ * first. Outside a modal it returns `fallback`.
+ */
+export function useModalClose(fallback: () => void): () => void {
+  return useContext(ModalCloseContext) ?? fallback;
+}
 
 interface ModalProps {
   title?: ReactNode;
@@ -137,7 +149,7 @@ export function Modal({
         </div>
       )}
       <div className="modal-body">
-        {children}
+        <ModalCloseContext.Provider value={close}>{children}</ModalCloseContext.Provider>
       </div>
     </dialog>
   );

@@ -78,14 +78,14 @@ describe('factorial pathway visualizations', () => {
     const bars = [...heatmap.querySelectorAll('rect')].filter((rect) => rect.getAttribute('height') === '8');
     expect(bars.map((bar) => bar.querySelector('title')?.textContent)).toEqual(['p0c · Chow · P0', 'p0h · HFD · P0']);
     expect(screen.queryByRole('region', { name: 'Pathway enrichment across comparisons' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Explore leading-edge genes/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Leading-edge genes' }));
     expect(JSON.parse(screen.getByTestId('chart-Pomc').textContent ?? '{}')).toEqual({});
     expect(screen.queryByRole('button', { name: 'Mean HFD · P21' })).toBeNull();
   });
 
   it('uses four means and each comparison’s own gene p-value, marking missing results as n/a', () => {
     render(<DetailHarness />);
-    fireEvent.click(screen.getByRole('button', { name: /Explore leading-edge genes/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Leading-edge genes' }));
     const chart = JSON.parse(screen.getByTestId('chart-Pomc').textContent ?? '{}');
     expect(chart.groups).toEqual(cells);
     expect(chart.comparisons.map((comparison: ChartComparison) => comparison.star)).toEqual(['**', '*', 'ns', '**']);

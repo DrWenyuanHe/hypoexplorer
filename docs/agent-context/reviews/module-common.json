@@ -1,18 +1,19 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "b540089e622c139f1204c9e12a69da505211a5a2560c55ef4e0a24e29c29f67f",
+  "fingerprint": "a49d21a12a237d5ad72d918098cd4b8134d0e974c92f82474981ddd61443c5b6",
   "outcome": "updated",
-  "explanation": "Merges main (#110) into the toolbar popovers. From main: New motion.ts (usePresence, useExitThen, restartAnimation) and UndoNotice.tsx (useUndo: 8 s offer that pauses while hovered or focused). Modal keeps the native dialog from main and adds an exit on data-closing before onClose plus panelClassName for the phone sheet; ToolbarPopover, GeneListTools menus, HelpTip and QualityBadge animate in (and the menus out) on top of the anchored popover placement; closing popups are inert; tabList.ts gives roving tab focus; ShareAnalysisButton copies on open. From this branch: anchoredPopover.ts adds ANCHORED_MENUS and useMenuPopover for toolbar menus. Where the Popover API and CSS anchor positioning both exist, an open menu is shown as popover=auto anchored under its trigger, so the browser light-dismisses it and the stylesheet flips it at the viewport edges; otherwise it stays an absolutely positioned dropdown closed by an outside mousedown. Escape is the hook's in both cases: taken on the menu's wrapper in React's bubbling, after any control inside that claims it (a cutoff field taking back an edit), then cancelled and stopped, so it reaches neither a dialog nor a page handler such as the study record's. ToolbarPopover and SaveGeneListMenu use it, ToolbarPopover's JavaScript edge shift runs only in place, ExportButton takes a trigger ref and pointerdown, and anchoredPopover.css adds hx-anchored--menu with the 4px gap and page text colour. Merged with the motion pass: ToolbarPopover and SaveGeneListMenu pass usePresence's mounted to useMenuPopover as shown, so an anchored menu stays in the top layer through its .motion-pop exit (a light dismiss hides it at once), and SaveGeneListMenu keeps the motion pass's first-item focus, arrow keys and Download as label.",
+  "explanation": "Shared primitives of the second UX and motion pass: selectionIndicator.ts (one sliding tab or segment mark), LoadFailed.tsx (Could not load ... with Try again only where a retry helps), viewScroll.ts (a new view opens at its top, Back restores its offset once the view is tall enough), hoverIntent.ts (one hover delay for HelpTip, QualityBadge and ResultBars), Modal useModalClose so in-dialog controls play the exit, UndoNotice moving keyboard focus to Undo and back, ExportButton as a .btn with stacked idle, busy and done labels, ShareAnalysisButton copying in place and opening its dialog only when the clipboard refuses, useLoad retry on loaded results, and GenePicker's one-row reserved selection strip and selection Undo. After review, viewScroll cancels a restore still waiting when the view changes again or the app unmounts, and the selection strip keeps its newest chip in view through scrollLeft. viewScroll keys offsets by history entry (an id kept in history.state), so a page visited twice keeps two offsets, and tracks the PageShell main pane that scrolls desktop reports as well as the window.",
   "references": [
-    "src/common/ExportButton.tsx",
-    "src/common/GeneListTools.tsx",
+    "src/common/selectionIndicator.ts",
+    "src/common/LoadFailed.tsx",
+    "src/common/viewScroll.ts",
+    "src/common/hoverIntent.ts",
     "src/common/Modal.tsx",
-    "src/common/ToolbarPopover.tsx",
     "src/common/UndoNotice.tsx",
-    "src/common/anchoredPopover.css",
-    "src/common/anchoredPopover.ts",
-    "src/common/motion.ts",
-    "src/common/tabList.ts"
+    "src/common/ExportButton.tsx",
+    "src/common/ShareAnalysisButton.tsx",
+    "src/common/GenePicker.tsx",
+    "src/common/useLoad.ts"
   ]
 }

@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import { ResponsiveSidebar } from '../common/ResponsiveSidebar';
+import { LoadFailed } from '../common/LoadFailed';
 // Left-side study navigation. Each row selects the volcano and discloses
 // sample counts, evidence and explorer navigation on demand.
 
@@ -28,16 +30,16 @@ interface StudyRowProps {
 function statusLine(state: CompareSetColumnState, progress: { loaded: number; total: number | null } | null): { text: string; warn: boolean } {
   switch (state.status) {
     case 'loading': {
-      if (progress?.total) return { text: `loading · ${fmtBytes(progress.loaded)} / ${fmtBytes(progress.total)}`, warn: false };
-      if (state.expectedBytes) return { text: `loading · ~${fmtBytes(state.expectedBytes)}`, warn: false };
-      return { text: 'loading…', warn: false };
+      if (progress?.total) return { text: `Loading · ${fmtBytes(progress.loaded)} / ${fmtBytes(progress.total)}`, warn: false };
+      if (state.expectedBytes) return { text: `Loading · ~${fmtBytes(state.expectedBytes)}`, warn: false };
+      return { text: 'Loading…', warn: false };
     }
     case 'failed':
-      return { text: `failed: ${state.error ?? 'could not load'}`, warn: true };
+      return { text: `Could not load this study${state.error ? `: ${state.error}` : ''}.`, warn: true };
     case 'unknown-track':
-      return { text: 'track not in this dataset', warn: true };
+      return { text: 'Track not in this dataset', warn: true };
     case 'ready':
-      return { text: `ready · ${(state.popData?.geneNames.length ?? 0).toLocaleString()} genes`, warn: false };
+      return { text: `Ready · ${(state.popData?.geneNames.length ?? 0).toLocaleString()} genes`, warn: false };
   }
 }
 
@@ -56,6 +58,8 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
         padding: '8px 10px', border: 0,
         borderLeft: `3px solid ${selected ? 'var(--color-selected)' : 'transparent'}`,
         background: selected ? 'var(--row-selected)' : 'transparent',
+        // The selection moves between rows: both ends ease on the fast step.
+        transition: 'background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard)',
       }}
     >
       <legend style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>
@@ -80,9 +84,8 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
               {ds?.name ?? state.item.datasetId}
             </span>
           )}
-        <button type="button" onClick={() => onRemove(state.item)}
-          aria-label={`Remove ${column.label} from compare set`}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, lineHeight: 1, color: 'var(--text-muted)', padding: '0 2px', flexShrink: 0 }}>
+        <button type="button" className="compare-set-remove" onClick={() => onRemove(state.item)}
+          aria-label={`Remove ${column.label} from compare set`}>
           ×
         </button>
       </div>
@@ -92,20 +95,16 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
         </div>
       )}
       {state.contrast && <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{state.contrast.label}</div>}
-      {state.status !== 'ready' && <div role="status" style={{ fontSize: 11, color: status.warn ? COLOR_WARNING_TEXT : 'var(--text-muted)' }}>
+      {state.status === 'failed' ? (
+        // The shared failure line; Try again only when a second read can help.
+        <LoadFailed what="this study" detail={state.error} onRetry={state.retry ?? undefined} className="compare-set-failed" />
+      ) : state.status !== 'ready' && <div role="status" style={{ fontSize: 11, color: status.warn ? COLOR_WARNING_TEXT : 'var(--text-muted)' }}>
         {status.text}
-        {state.status === 'failed' && state.retry && (
-          <>
-            {' '}
-            <button type="button" onClick={state.retry} aria-label={`Try loading ${column.label} again`}
-              style={{ background: 'none', border: 'none', padding: 0, color: 'var(--accent)', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
-              Try again
-            </button>
-          </>
-        )}
       </div>}
       <details style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-        <summary style={{ cursor: 'pointer', width: 'fit-content' }}>Details</summary>
+        <summary className="disclosure-summary" style={{ width: 'fit-content' }}>
+          <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Details
+        </summary>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 7 }}>
       {state.contrast && (
         <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -123,8 +122,8 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
           {ds && <span style={{ fontStyle: 'italic' }}>{ds.organism}</span>}
           <DatasetVerificationLink datasetId={state.item.datasetId} />
           {state.status === 'ready' && <span>{status.text}</span>}
-          {ds && <button type="button" onClick={() => onOpenDataset(ds.id, trackId)}
-            style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, color: 'var(--accent)', cursor: 'pointer', font: 'inherit', textDecoration: 'underline' }}>
+          {ds && <button type="button" className="inline-action" onClick={() => onOpenDataset(ds.id, trackId)}
+            style={{ alignSelf: 'flex-start' }}>
             Open in explorer
           </button>}
         </div>
@@ -140,15 +139,18 @@ interface CompareSetRailProps {
   onSelect?: (key: string) => void;
   onRemove: (item: CompareSetItem) => void;
   onOpenDataset: (datasetId: string, trackId?: string) => void;
+  /** "Removed X · Undo", under the header, where the list just shortened. */
+  undoNotice?: ReactNode;
 }
 
-export function CompareSetRail({ states, columns, selectedKey, onSelect, onRemove, onOpenDataset }: CompareSetRailProps) {
+export function CompareSetRail({ states, columns, selectedKey, onSelect, onRemove, onOpenDataset, undoNotice }: CompareSetRailProps) {
   return (
     <ResponsiveSidebar label="Studies in this compare set" summary={`${states.length} ${states.length === 1 ? 'study' : 'studies'}`}>
       {(close) => <>
       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', borderBottom: '1px solid var(--border)', fontSize: 10, fontWeight: 600, color: 'var(--text-muted)' }}>
         <span>Studies</span><span>{states.length}</span>
       </div>
+      {undoNotice && <div style={{ padding: '8px 12px 0' }}>{undoNotice}</div>}
       <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '6px 0' }}>
       {states.map((state, i) => (
         <StudyRow key={state.key} state={state} column={columns[i]} selected={selectedKey === state.key} onSelect={onSelect && ((key) => { onSelect(key); close(); })} onRemove={onRemove} onOpenDataset={onOpenDataset} />

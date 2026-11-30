@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-dataset-tracker",
-  "fingerprint": "76329937787692bbb6abab3118d31fa1406e76f8ebce5ac8912542f02c7733e3",
+  "fingerprint": "ab037d1856dbe4814a219dabeb7681e2473766e14445440501c0e54ad0266fb2",
   "outcome": "updated",
-  "explanation": "Tracker filters, sort and layout persist for the browser tab (sessionStorage, validated on read); Clear filters acts with Undo; notes save as typed so Escape keeps them; chip removal hands focus on; failed catalog loads retry. Editorial data and review files are unchanged.",
+  "explanation": "Tracker: row hover is instant, filter chips enter with motion-chip, the Table and Board toggle is a sliding segmented control, sort arrows match SortableTh, failed loads use LoadFailed and the loading line is delayed.",
   "references": [
     "src/dataset-tracker/DatasetTrackerView.tsx",
     "src/dataset-tracker/TrackerFilters.tsx",
-    "src/dataset-tracker/useTrackerData.ts"
+    "src/dataset-tracker/TrackerTable.tsx"
   ]
 }

@@ -269,7 +269,7 @@ function Band({ title, children }: { title: string; children: ReactNode }) {
 function ExtLink({ href, title, children }: { href: string; title?: string; children: ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" title={title}
-      style={{ color: 'var(--color-selected)', textDecoration: 'none', fontWeight: 600 }}>
+      style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 600 }}>
       {children}
     </a>
   );
@@ -282,8 +282,10 @@ export function LinkChip({ href, title, children }: { href: string; title?: stri
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999,
         fontSize: 11.5, fontWeight: 600, fontFamily: FONT_MONO, textDecoration: 'none',
-        color: 'var(--color-selected)', background: 'color-mix(in srgb, var(--color-selected) 10%, transparent)',
-        border: '1px solid color-mix(in srgb, var(--color-selected) 28%, transparent)',
+        // Link blue, not Signal Orange: the orange belongs to the view's one
+        // primary action (DESIGN.md "one accent per view").
+        color: 'var(--accent)', background: 'color-mix(in srgb, var(--accent) 8%, transparent)',
+        border: '1px solid color-mix(in srgb, var(--accent) 28%, transparent)',
       }}>
       {children}
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -300,7 +302,7 @@ function StudyLinks({ dataset }: { dataset: Dataset }) {
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
       <a href={studyPageHref(dataset.id)} style={{
         display: 'inline-flex', alignItems: 'center', padding: '3px 8px',
-        fontSize: 12, color: 'var(--color-selected)', textUnderlineOffset: 3,
+        fontSize: 12, color: 'var(--accent)', textUnderlineOffset: 3,
       }}>
         Study overview &amp; citation
       </a>

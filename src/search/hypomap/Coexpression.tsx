@@ -1,20 +1,19 @@
 import { useState } from 'react';
-import { type AtlasTable, atlasTable, findAtlasGene, type Gene, loadAtlasGene, missMessage, type ReadyAtlas, WHOLE } from './atlas';
+import { atlasTable, findAtlasGene, type Gene, loadAtlasGene, missMessage, type ReadyAtlas, WHOLE } from './atlas';
 import {
   CATEGORIES, type Category, categoryLabels, comparisonCsv, type DatasetOutcome, loadComparison, loadRanking, unsupportedReason,
 } from './codetection';
-import { CsvDialog } from './CsvDialog';
+import { downloadAtlasTable } from './atlasCsv';
 import { useLoad } from '../../common/useLoad';
+import { LoadFailed } from '../../common/LoadFailed';
+import { ExportButton } from '../../common/ExportButton';
+import { useExportAction } from '../../utils/exportAction';
 import './preview.css';
 import './coexpression.css';
 
 const format = new Intl.NumberFormat('en-US');
 const colors = ['#225d88', '#618bb1', '#bc753d', '#e1e8ef'];
 const percent = (n: number | null) => n === null ? '—' : `${n.toFixed(2)}%`;
-
-function Retry({ children, onClick }: { children: string; onClick: () => void }) {
-  return <button type="button" className="portal-secondary" onClick={onClick}>{children}</button>;
-}
 
 function UnsupportedList({ rows, query, partner }: { rows: DatasetOutcome[]; query: Gene; partner: Gene }) {
   return (
@@ -34,7 +33,7 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
   const [datasets, setDatasets] = useState(ids);
   const [population, setPopulation] = useState('');
   const [expanded, setExpanded] = useState<Category | null>(null);
-  const [table, setTable] = useState<AtlasTable | null>(null);
+  const comparisonExport = useExportAction();
 
   const ranking = useLoad(gene.id, signal => loadRanking(atlas, signal));
   const comparison = useLoad(partner && datasets.length ? `${partner.id}|${datasets.join(',')}` : null,
@@ -94,12 +93,18 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
         if (query.trim() && !lookingUp) void findPartner(query.trim());
       }}>
         <label>Compare with a mouse gene <input value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. Agrp" /></label>
-        <button type="submit" className="portal-secondary" disabled={lookingUp || !query.trim()}>{lookingUp ? 'Looking up…' : 'Compare genes'}</button>
+        <button type="submit" className="portal-secondary" disabled={lookingUp || !query.trim()}>
+          {/* One cell for both labels, so the button keeps its width while it looks up. */}
+          <span className="motion-swap">
+            <span data-on={!lookingUp || undefined} aria-hidden={lookingUp || undefined}>Compare genes</span>
+            <span data-on={lookingUp || undefined} aria-hidden={!lookingUp || undefined}>Looking up…</span>
+          </span>
+        </button>
       </form>
       {queryError && <p role="status">{queryError}</p>}
       <h4>Top 5 co-detected genes</h4>
-      {ranking.state === 'loading' && <p role="status">Loading recommendations…</p>}
-      {ranking.state === 'failed' && <p role="status">Could not load recommendations. <Retry onClick={ranking.retry}>Try again</Retry></p>}
+      {ranking.state === 'loading' && <p role="status" className="motion-delayed">Loading recommendations…</p>}
+      {ranking.state === 'failed' && <LoadFailed variant="block" what="recommendations" onRetry={ranking.retry} />}
       {rankingValue?.state === 'rejected' && <p role="alert">{rankingValue.message}</p>}
       {rankingValue?.state === 'ready' && (
         <>
@@ -116,15 +121,20 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
           ))}</ol> : <p>No co-detected partners in the atlas.</p>}
         </>
       )}
-      {partner && labels && <section className="hm-card hm-pair" aria-label={`${gene.symbol} × ${partner.symbol}`}>
+      {/* Keyed by partner: a new pair settles in under the list that picked it. */}
+      {partner && labels && <section key={partner.id} className="hm-card hm-pair motion-reveal" aria-label={`${gene.symbol} × ${partner.symbol}`}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <h4 style={{ flex: 1 }}>{gene.symbol} × {partner.symbol}</h4>
           <button type="button" className="modal-close" aria-label="Close comparison" title="Close comparison" onClick={clearPartner}
             style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, lineHeight: 1, color: 'var(--text-muted)', padding: '0 4px' }}>×</button>
         </div>
-        {comparison.state === 'idle' ? <p>Select at least one dataset.</p>
-          : comparison.state === 'failed' ? <p role="status">Could not load the comparison. <Retry onClick={comparison.retry}>Try again</Retry></p>
-          : !result ? <p role="status">Loading measured comparison…</p>
+        {comparison.state === 'idle' ? (
+          // The way out is one press, not a hunt through the list below.
+          <p className="hm-empty-datasets">No dataset is selected.{' '}
+            <button type="button" className="inline-action" onClick={() => setDatasets(ids)}>Select all datasets</button></p>
+        )
+          : comparison.state === 'failed' ? <LoadFailed variant="block" what="the comparison" onRetry={comparison.retry} />
+          : !result ? <p role="status" className="motion-delayed">Loading measured comparison…</p>
           : result.state === 'rejected' ? <p role="alert">{result.message}</p>
           : result.state === 'unsupported' ? (
             <>
@@ -159,14 +169,19 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
               </button>
               ))}</div>
             </div>
-            {expanded && !group && <section className="motion-reveal" aria-label={`C7 breakdown of ${labels[expanded]}`}>
+            {/* Keyed by quadrant, so switching quadrants replays the reveal. */}
+            {expanded && !group && <section key={expanded} className="motion-reveal" aria-label={`C7 breakdown of ${labels[expanded]}`}>
               <h5>{labels[expanded]} · C7 composition</h5>
               <ul>{[...data.c7].sort((a, b) => b.counts[expanded] - a.counts[expanded]).map(entry => (
                 <li key={entry.label}>{entry.label} · {format.format(entry.counts[expanded])} cells · {percent(row.counts[expanded] ? 100 * entry.counts[expanded] / row.counts[expanded] : null)}</li>
               ))}</ul>
             </section>}
-            <button type="button" className="portal-secondary" onClick={() => setTable(atlasTable(atlas, comparisonCsv(data, gene, partner, group?.label ?? null),
-              { partner: { id: partner.id, symbol: partner.symbol }, population: group?.label ?? null, datasets }))}>Preview comparison CSV</button>
+            <ExportButton className="portal-secondary" busy={comparisonExport.busy} done={comparisonExport.done} busyLabel="Preparing…"
+              title={`The measured ${gene.symbol} × ${partner.symbol} comparison for ${(group?.label ?? 'all hypothalamic cells').toLowerCase()}`}
+              onClick={() => comparisonExport.run(() => downloadAtlasTable(atlasTable(atlas, comparisonCsv(data, gene, partner, group?.label ?? null),
+                { partner: { id: partner.id, symbol: partner.symbol }, population: group?.label ?? null, datasets })))}>
+              Download CSV
+            </ExportButton>
           </>
         )}
         <fieldset className="hm-legend">
@@ -184,7 +199,6 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
         <summary>How co-detection is calculated</summary>
         <p>A gene is detected when a cell has at least one stored raw count. The conditional score divides cells detecting both genes by cells detecting {gene.symbol}. Reverse rank is the position of {gene.symbol} among all genes co-detected with the partner. Ties use higher total detection, then atlas index order. Category percentages divide by all eligible cells. Counts are pooled across the selected datasets before percentages are calculated; a selected dataset that does not measure both genes is listed and left out of the pool.</p>
       </details>
-      {table && <CsvDialog table={table} onClose={() => setTable(null)} />}
     </>
   );
 }
@@ -196,8 +210,8 @@ export function Coexpression({ symbol }: { symbol: string }) {
     <section className="portal-card portal-card--wide hm-coexpression" aria-labelledby="hm-coexpression-title">
       <h2 id="hm-coexpression-title" className="portal-card-title">Co-expression</h2>
       <p className="portal-note">Single-cell co-detection in the mouse HypoMap atlas.</p>
-      {atlas.state === 'loading' && <p role="status">Loading HypoMap gene…</p>}
-      {atlas.state === 'failed' && <p role="status">Could not load HypoMap. <Retry onClick={atlas.retry}>Try again</Retry></p>}
+      {atlas.state === 'loading' && <p role="status" className="motion-delayed">Loading HypoMap gene…</p>}
+      {atlas.state === 'failed' && <LoadFailed variant="block" what="HypoMap" onRetry={atlas.retry} />}
       {value && (value.state === 'ready' ? <PairExplorer atlas={value} /> : <p>{missMessage(value, symbol)}</p>)}
     </section>
   );

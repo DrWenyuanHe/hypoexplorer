@@ -201,13 +201,16 @@ export function UpdateModal() {
           A new version of HypoExplorer is available. This tab will reload to
           keep the app and its data files up to date.
         </p>
+        {/* Tabular figures, so the countdown does not shift the line each second.
+            While the reload runs, the button says so; this line says what it is doing. */}
         <p style={{
           fontSize: 13, lineHeight: 1.5, color: 'var(--text-muted)', margin: '8px 0 0',
+          fontVariantNumeric: 'tabular-nums',
         }}>
           {stuck
             ? 'The reload has not gone through. Clearing this tab’s cached app files should finish it.'
             : pending
-              ? 'Reloading…'
+              ? 'Fetching the new version for this tab.'
               : `Reloading automatically in ${secondsLeft} second${secondsLeft === 1 ? '' : 's'}.`}
         </p>
       </div>
@@ -216,29 +219,28 @@ export function UpdateModal() {
         padding: '12px 18px 16px',
         display: 'flex', justifyContent: 'flex-end', gap: 8,
       }}>
+        {/* The shared primary button (index.html .btn--primary); its three
+            labels share one cell, so it never changes width (motion.css .motion-swap). */}
         <button
           type="button"
+          className="btn btn--primary"
           onClick={stuck ? forceNow : reloadNow}
           disabled={pending && !stuck}
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            padding: '7px 16px', fontSize: 13, fontWeight: 600, fontFamily: 'inherit',
-            border: 'none', borderRadius: 7,
-            background: 'var(--color-selected)', color: '#fff',
-            cursor: pending && !stuck ? 'default' : 'pointer',
-            opacity: pending && !stuck ? 0.8 : 1,
-            boxShadow: '0 2px 6px rgba(242, 142, 43, 0.3)',
-          }}
+          style={{ padding: '7px 16px', fontSize: 13, fontWeight: 600, borderRadius: 7 }}
         >
-          {pending && !stuck && (
-            <svg width={14} height={14} viewBox="0 0 24 24" fill="none"
-              aria-hidden="true" focusable="false"
-              stroke="#fff" strokeWidth="2.4" strokeLinecap="round"
-              className="spin-glyph">
-              <path d="M21 12a9 9 0 1 1-6.2-8.5" />
-            </svg>
-          )}
-          {stuck ? 'Force refresh' : pending ? 'Reloading…' : 'Reload now'}
+          <span className="motion-swap">
+            <span data-on={(!pending && !stuck) || undefined} aria-hidden={pending || stuck || undefined}>Reload now</span>
+            <span data-on={(pending && !stuck) || undefined} aria-hidden={!pending || stuck || undefined}>
+              <svg width={14} height={14} viewBox="0 0 24 24" fill="none"
+                aria-hidden="true" focusable="false"
+                stroke="#fff" strokeWidth="2.4" strokeLinecap="round"
+                className="spin-glyph">
+                <path d="M21 12a9 9 0 1 1-6.2-8.5" />
+              </svg>
+              Reloading…
+            </span>
+            <span data-on={stuck || undefined} aria-hidden={!stuck || undefined}>Force refresh</span>
+          </span>
         </button>
       </div>
     </ConfirmDialog>

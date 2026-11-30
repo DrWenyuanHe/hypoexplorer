@@ -32,12 +32,14 @@ import { searchAll, describePathway } from './searchVocabulary';
 import { useSearchVocabulary } from './useSearchVocabulary';
 import { UnifiedSearchBox } from './UnifiedSearchBox';
 import { useLoad } from '../common/useLoad';
+import { LoadFailed } from '../common/LoadFailed';
 import { Effect } from './portalCards';
 import { TierLabel } from '../statistics/TierLabel';
 import { SUMMARY_TOP, loadGeneSummary, loadPathwaySummary, type GeneSummary } from './searchSummaries';
 import type { GeneHit, PathwayHit, SearchFilter, SearchResults } from './searchTypes';
 import type { Dataset, PathwayTrackRow, ResolvedContrast } from '../types';
 import './search.css';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 
 export interface SearchPageProps {
   /** The submitted query; '' shows the empty state. */
@@ -99,7 +101,8 @@ export function SearchPage({
           <Examples onSearch={search} />
         </section>
       ) : !results ? (
-        <p className="search-loading" role="status">Loading gene and pathway names…</p>
+        // Held back a beat: a cached vocabulary answers before this would show.
+        <p className="search-loading motion-delayed" role="status">Loading gene and pathway names…</p>
       ) : (
         <Results
           results={results}
@@ -141,6 +144,7 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
   onOpenGene: (symbol: string) => void;
   onOpenPathway: (pathwayId: string) => void;
 }) {
+  const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   const tabsId = useId();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const { genes, pathways, best } = results;
@@ -200,7 +204,7 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
         <h1 className="search-title search-title--results">Results for “{query}”</h1>
         <ListingModeToggle />
       </div>
-      <div role="tablist" aria-label="Result types" className="search-tabs" onKeyDown={onTabKey}>
+      <div role="tablist" aria-label="Result types" className="search-tabs motion-indicator" ref={tabIndicator} onKeyDown={onTabKey}>
         {TABS.map((tab, i) => (
           <button
             key={tab.filter}
@@ -213,7 +217,8 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
             tabIndex={filter === tab.filter ? 0 : -1}
             onClick={() => onFilterChange(tab.filter)}
           >
-            {tab.label} <span className="search-tab-count">{countLabel[tab.filter]}</span>
+            {/* bold-stable: the selected tab's heavier weight does not widen it and nudge its neighbours. */}
+            <span className="bold-stable" data-text={tab.label}>{tab.label}</span> <span className="search-tab-count">{countLabel[tab.filter]}</span>
           </button>
         ))}
       </div>
@@ -330,6 +335,7 @@ function GeneRow({ hit, featured, eager, onOpenGene }: {
   // Off screen the load is idle; the row is still waiting, not unavailable.
   const pending = wanted && (!seen || load.state === 'loading');
   const summary = load.state === 'loaded' ? load.value : null;
+  const phase = !wanted ? 'none' : pending ? 'loading' : summary ? 'done' : 'failed';
   return (
     <li ref={ref} className={load.state === 'failed' ? 'search-row-wrap search-row-wrap--failed' : undefined}>
       <button type="button" className={featured ? 'search-row search-row--featured' : 'search-row'} onClick={() => onOpenGene(symbol)}>
@@ -340,11 +346,13 @@ function GeneRow({ hit, featured, eager, onOpenGene }: {
         <span className="search-row-meta">
           {featured ? <span className="search-row-open">Open gene page →</span> : !summary && datasets > 0 ? plural(datasets, 'dataset') : ''}
         </span>
-        <span className="search-row-summary" data-summary={summary ? 'done' : pending ? 'loading' : 'none'}>
+        {/* Keyed by phase, so the verdict fades in where the waiting line was
+            (the line itself waits a beat, so a cached shard never flashes it). */}
+        <span key={phase} className={`search-row-summary${phase === 'loading' ? '' : ' motion-fade'}`} data-summary={summary ? 'done' : pending ? 'loading' : 'none'}>
           {!wanted ? (
             <span className="search-row-note">Not measured in any indexed study.</span>
           ) : pending ? (
-            <span className="search-row-note">Reading the cross-study index…</span>
+            <span className="search-row-note motion-delayed">Reading the cross-study index…</span>
           ) : !summary ? (
             <span className="search-row-note">Could not load the cross-study summary.</span>
           ) : (
@@ -354,7 +362,7 @@ function GeneRow({ hit, featured, eager, onOpenGene }: {
       </button>
       {/* A sibling, not inside the row: the row is itself a button. */}
       {load.state === 'failed' && (
-        <button type="button" className="search-more search-row-retry" onClick={load.retry}
+        <button type="button" className="inline-action search-row-retry" onClick={load.retry}
           aria-label={`Try again to load the ${symbol} summary`}>
           Try again
         </button>
@@ -553,8 +561,7 @@ async function requireSummary<T>(load: Promise<T | null>): Promise<T> {
 function IndexUnavailable({ what, onRetry }: { what: string; onRetry: () => void }) {
   return (
     <p className="portal-note">
-      Could not load the cross-study {what} summary. The full report can still read every study.{' '}
-      <button type="button" className="portal-link portal-link--quiet" onClick={onRetry}>Try again</button>
+      <LoadFailed what={`the cross-study ${what} summary`} detail="The full report can still read every study." onRetry={onRetry} />
     </p>
   );
 }
@@ -580,7 +587,7 @@ function PathwaySection({ pathwayId, onOpenPathway }: { pathwayId: string; onOpe
     <section className="portal-card portal-card--wide" data-section="enrichment" aria-labelledby="portal-enrichment-title">
       <h3 id="portal-enrichment-title" className="portal-card-title">Enrichment across studies</h3>
       {load.state === 'loading' ? (
-        <p className="portal-note" role="status">Reading the cross-study index…</p>
+        <p className="portal-note motion-delayed" role="status">Reading the cross-study index…</p>
       ) : load.state === 'failed' ? (
         <IndexUnavailable what="enrichment" onRetry={load.retry} />
       ) : !listing ? null : listing.tracks.measured === 0 ? (
@@ -616,7 +623,7 @@ function PathwaySection({ pathwayId, onOpenPathway }: { pathwayId: string; onOpe
             effect={(t) => <Effect value={t.NES} direction={t.direction} tier={t.tier} />}
             p={(t) => t.pval}
             q={(t) => t.padj}
-            qHeader="padj"
+            qHeader="FDR"
           />
           {more && <p className="portal-note">{more}</p>}
         </>

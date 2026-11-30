@@ -27,6 +27,7 @@ import { compareLink, openCompareView, sameCompareLink, type CompareMode } from 
 import { useGeneSelection } from '../explorer/explorerSession';
 import { geneVocabulary, useBoundGeneSelection } from '../explorer/geneVocabulary';
 import { useTabList } from '../common/tabList';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 
 const COMPARE_MODES = ['genes', 'pathways'] as const satisfies readonly CompareMode[];
 const COMPARE_MODE_LABELS: Record<CompareMode, string> = { genes: 'Genes', pathways: 'Pathways' };
@@ -84,19 +85,12 @@ function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-const smallBtn: CSSProperties = {
-  fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 3,
-  background: 'var(--bg-panel)', cursor: 'pointer',
-};
-
 const downloadTrigger: CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: 6,
-  fontSize: 12, fontWeight: 600, padding: '5px 12px', fontFamily: FONT_SANS,
-  border: '1px solid var(--border-dark)', borderRadius: 6,
-  background: 'var(--bg-panel)', color: 'var(--text-primary)', cursor: 'pointer',
+  gap: 6, fontSize: 12, fontWeight: 600, padding: '5px 12px', fontFamily: FONT_SANS, borderRadius: 6,
 };
 
 export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, onViewChange }: CompareTabProps) {
+  const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   // Where to start, read once: the link's view with its left-out defaults
   // filled back in (compareView.ts).
   const [opened] = useState(() => openCompareView(initialView, defaultPops));
@@ -105,7 +99,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   // Explorer's. Two instances of the same concept is what makes useGeneSelection
   // a seam rather than a hoist.
   const geneSelection = useGeneSelection(opened.genes);
-  const { busy: exporting, run: runExport } = useExportAction();
+  const { busy: exporting, done: exported, run: runExport } = useExportAction();
   const chartScale = useChartScale();
   const [chosenMode, setCompareMode] = useState<CompareMode>(opened.mode);
   // A dataset without enrichment results has no Pathways sub-tab, so a link
@@ -270,14 +264,19 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   const figuresBlocked = blocked || !hasTiles;
   const figureNote = (description: string) => (!blocked && !hasTiles ? NO_TILES : description);
   const nPops = selectedPops.length;
+  // A gene no population detected has no chart to put in its image.
+  const geneHasTiles = (gene: string) => columns.some((col) => compareCell(col, popDataMap, gene, renames).kind === 'measured');
   const geneItems: DownloadMenuItem[] = selectedGenes.length > 1
-    ? selectedGenes.slice(0, MAX_GENE_MENU_ITEMS).map((gene) => ({
-      key: `gene:${gene}`,
-      label: `${gene} charts (PNG)`,
-      description: `Every population's ${gene} chart, in one image.`,
-      onSelect: () => exportGeneCharts(gene),
-      disabled: blocked,
-    }))
+    ? selectedGenes.slice(0, MAX_GENE_MENU_ITEMS).map((gene) => {
+      const drawn = blocked || geneHasTiles(gene);
+      return {
+        key: `gene:${gene}`,
+        label: `${gene} charts (PNG)`,
+        description: drawn ? `Every population's ${gene} chart, in one image.` : `No population detected ${gene}, so there is no chart to download.`,
+        onSelect: () => exportGeneCharts(gene),
+        disabled: blocked || !drawn,
+      };
+    })
     : [];
   const downloadSections = [
     {
@@ -285,15 +284,15 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       items: [
         {
           key: 'xlsx', label: 'Data workbook (Excel)', disabled: blocked, onSelect: exportExcel,
-          description: `One row per gene × population (${nPops}): logFC, P, FDR, group n, mean and SEM. A Values sheet lists every animal's value for replotting.`,
+          description: `One row per gene × population (${nPops}): logFC, P, FDR, group n, mean and SEM. A Values sheet lists every sample's value for replotting.`,
         },
         {
           key: 'csv', label: 'Summary (CSV)', disabled: blocked, onSelect: exportCsv,
           description: 'The Excel summary sheet as one CSV, one row per gene × population.',
         },
         {
-          key: 'values-csv', label: 'Per-animal values (CSV)', disabled: blocked, onSelect: exportValuesCsv,
-          description: 'One row per animal: gene, population, group, sample and value, for replotting.',
+          key: 'values-csv', label: 'Per-sample values (CSV)', disabled: blocked, onSelect: exportValuesCsv,
+          description: 'One row per sample: gene, population, group, sample and value, for replotting.',
         },
       ],
     },
@@ -334,28 +333,41 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
         {/* Genes is the only view a dataset without enrichment results has,
             so it gets no tab of its own there. */}
         {pathwaysSupported && (
-          <div role="tablist" aria-label="Compare view" style={{ display: 'flex' }}>
+          <div role="tablist" aria-label="Compare view" className="motion-indicator" ref={tabIndicator} style={{ display: 'flex' }}>
             {COMPARE_MODES.map((id, index) => (
               <button type="button" key={id} {...modeTabs.tabProps(id, index)} onClick={() => setCompareMode(id)}
-                className={compareMode === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>{COMPARE_MODE_LABELS[id]}</button>
+                className={compareMode === id ? 'tab-btn tab-btn--active' : 'tab-btn'}>
+                <span className="bold-stable" data-text={COMPARE_MODE_LABELS[id]}>{COMPARE_MODE_LABELS[id]}</span>
+              </button>
             ))}
           </div>
         )}
-        {compareMode === 'genes' && (
-          <div style={{ marginLeft: 'auto', padding: '4px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+        {/* Populations still on their way: a count, not the ids (sixty ids on
+            one line said nothing a count does not). On this strip, which is
+            always there, rather than a row of its own that pushed the charts
+            down while it lasted; after the usual beat, so a cached load never
+            flashes it. */}
+        <div style={{ marginLeft: 'auto', padding: '4px 0', display: 'flex', alignItems: 'center', gap: 8, minHeight: 28 }}>
+          {loadingPops.length > 0 && (
+            <span className="motion-delayed" title={loadingPops.map((c) => c.trackId).join(', ')}
+              style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <Spinner size={12} label={`Loading ${loadingPops.length} of ${selectedPops.length} population${selectedPops.length === 1 ? '' : 's'}…`} />
+            </span>
+          )}
+          {compareMode === 'genes' && (<>
             {chartsNotDrawn && (
               <span role="status" className="motion-notice" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                 The charts are still drawing. Try again in a moment.
               </span>
             )}
             <DownloadMenu menuLabel="Download comparison" sections={downloadSections}
-              busy={exporting} busyLabel="Preparing…" notice={blockedReason}
+              busy={exporting} done={exported} busyLabel="Preparing…" notice={blockedReason}
               title={blockedReason ?? 'Download the summary data or the charts'}
               triggerStyle={downloadTrigger}>
               <DownloadIcon />Download <span aria-hidden="true" className="motion-chevron" style={{ fontSize: 9, color: 'var(--text-muted)' }}>▾</span>
             </DownloadMenu>
-          </div>
-        )}
+          </>)}
+        </div>
       </div>
 
       {/* Gene search — own fixed row, genes mode only. Below the Genes /
@@ -366,21 +378,13 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
         </div>
       )}
 
-      {/* Loading indicator for populations still on their way: a count, not
-          the ids — sixty ids on one line said nothing a count does not. */}
-      {loadingPops.length > 0 && (
-        <div title={loadingPops.map((c) => c.trackId).join(', ')}
-          style={{ flexShrink: 0, padding: '6px 12px', background: '#fffbe6', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center' }}>
-          <Spinner size={12} label={`Loading ${loadingPops.length} of ${selectedPops.length} population${selectedPops.length === 1 ? '' : 's'}…`} />
-        </div>
-      )}
       {/* A population that could not be read is said so, with a retry, while
           the populations that did load stay on screen below. */}
       {failedPops.length > MAX_FAILED_ROWS ? (
         <div role="alert" style={{ flexShrink: 0, padding: '6px 12px', background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)', fontSize: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span>Could not load {failedPops.length} of {selectedPops.length} populations.{othersShown}</span>
-            <button type="button" onClick={() => { for (const c of failedPops) c.retry(); }} style={smallBtn}>Try all again</button>
+            <button type="button" onClick={() => { for (const c of failedPops) c.retry(); }} className="inline-action">Try all again</button>
           </div>
           <details style={{ marginTop: 4 }}>
             <summary style={{ cursor: 'pointer', fontSize: 11, color: 'var(--text-muted)' }}>Show which</summary>
@@ -388,7 +392,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
               {failedPops.map((c) => (
                 <li key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0' }}>
                   <span>{meta?.labels?.[c.trackId] ? `${c.trackId} (${meta.labels[c.trackId]})` : c.trackId}</span>
-                  <button type="button" onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} style={smallBtn}>Try again</button>
+                  <button type="button" onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} className="inline-action">Try again</button>
                 </li>
               ))}
             </ul>
@@ -397,7 +401,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       ) : failedPops.map((c) => (
         <div key={c.key} role="alert" style={{ flexShrink: 0, padding: '6px 12px', background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
           <span>Could not load {meta?.labels?.[c.trackId] ? `${c.trackId} (${meta.labels[c.trackId]})` : c.trackId}.{othersShown}</span>
-          <button type="button" onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} style={smallBtn}>Try again</button>
+          <button type="button" onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} className="inline-action">Try again</button>
         </div>
       ))}
 

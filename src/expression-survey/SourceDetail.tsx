@@ -1,7 +1,8 @@
 // A survey source's record: its definition, cohorts, original sample metadata
 // and, once a survey has loaded them, its stored values. Opened from a result
 // panel on the gene page or the survey page, and from the population catalog.
-import { Modal } from '../common/Modal';
+import { LoadFailed } from '../common/LoadFailed';
+import { Modal, useModalClose } from '../common/Modal';
 import { downloadFile } from '../utils/exportAction';
 import { loadExternalManifest } from './expressionData';
 import { providerOf } from './externalReference';
@@ -35,6 +36,14 @@ export function saveText(filename: string, content: string, type: string): void 
   const url = URL.createObjectURL(new Blob([content], { type }));
   downloadFile(filename, url);
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Surveys the source and ends the dialog with its own exit. */
+function SurveySourceButton({ onSurvey, onClose }: { onSurvey: () => void; onClose: () => void }) {
+  const close = useModalClose(onClose);
+  return (
+    <button type="button" className="ex-primary" onClick={() => { onSurvey(); close(); }}>Survey this source →</button>
+  );
 }
 
 export function SourceDetail({
@@ -188,12 +197,9 @@ export function SourceDetail({
           <>
             <h3>Original library metadata</h3>
             {libraries.error ? (
-              <p role="alert">
-                {libraries.error}{' '}
-                <button type="button" onClick={libraries.retry}>Try again</button>
-              </p>
+              <LoadFailed variant="block" what="the library metadata" onRetry={libraries.retry} />
             ) : !metadata ? (
-              <p role="status">Loading library metadata…</p>
+              <p role="status" className="ex-loading motion-delayed">Loading library metadata…</p>
             ) : (
               <div className="ex-table-scroll">
                 <table className="ex-sample-table">
@@ -248,12 +254,9 @@ export function SourceDetail({
           <>
             <h3>Original sample metadata</h3>
             {atlasSamples.error ? (
-              <p role="alert">
-                {atlasSamples.error}{' '}
-                <button type="button" onClick={atlasSamples.retry}>Try again</button>
-              </p>
+              <LoadFailed variant="block" what="the sample metadata" onRetry={atlasSamples.retry} />
             ) : !externalSamples ? (
-              <p role="status">Loading sample metadata…</p>
+              <p role="status" className="ex-loading motion-delayed">Loading sample metadata…</p>
             ) : (
               <div className="ex-table-scroll">
                 <table className="ex-sample-table">
@@ -297,7 +300,7 @@ export function SourceDetail({
         {!sourceResults.length ? (
           <p className="ex-empty">
             {onSurvey
-              ? <button type="button" className="ex-primary" onClick={onSurvey}>Survey this source →</button>
+              ? <SurveySourceButton onSurvey={onSurvey} onClose={onClose} />
               : 'Survey this source to load expression values.'}
           </p>
         ) : (

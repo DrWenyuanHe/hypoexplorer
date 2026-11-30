@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-styles",
-  "fingerprint": "9f50ed5a4d2d0049e2daf0bb9b02fe3ce3afd1055fcb1baa747ee3045b791f3e",
+  "fingerprint": "4e712d770c2eef6b552e98d16595569772c0763d1569660624c3c74eff4c2f68",
   "outcome": "updated",
-  "explanation": "New styles/motion.css holds the shared motion primitives (pop, dialog on dialog[open] and ::backdrop, sheet, fade, reveal, delayed veil, notice, chip, chevron, bump, press scale) driven by the tokens in index.html; responsive.css drops the library row hover transition that cost scroll frames.",
+  "explanation": "motion.css adds .motion-indicator, .motion-swap, .bold-stable, .inline-action, the load-failed styles and the light-dismiss exit for top-layer popovers; constants.ts makes btnStyle size only; responsive.css keeps inline text actions on their line at the 44px touch height and makes the hiding utilities win over a primitive's display.",
   "references": [
     "src/styles/motion.css",
-    "src/styles/responsive.css",
-    "index.html"
+    "src/styles/constants.ts",
+    "src/styles/responsive.css"
   ]
 }

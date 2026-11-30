@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal } from './Modal';
 import { btnStyle, FONT_MONO } from '../styles/constants';
 import './headerControl.css';
@@ -14,28 +14,48 @@ async function copyText(text: string): Promise<boolean> {
 const COPIED = 'Link copied to the clipboard.';
 const COPY_BY_HAND = 'Select the link above and copy it.';
 
+/** How long the button says "Link copied" before it reads "Share analysis" again. */
+const COPIED_MS = 1800;
+
 /**
  * The address bar is always current; this makes its analysis contract
- * explicit. Pressing Share copies the link straight away (the one thing the
- * press is for), and the dialog says what the link does and does not
- * preserve, with the link itself in case the clipboard refused.
+ * explicit. Pressing Share copies the link (the one thing the press is for)
+ * and says so on the button itself, without covering the work. The dialog,
+ * with the link to copy by hand, opens only when the clipboard refuses; what
+ * the link restores is in the button's description.
  */
 export function ShareAnalysisButton() {
   const [link, setLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const [status, setStatusText] = useState('');
   // Each answer re-enters, so copying twice visibly answers twice.
   const [nonce, setNonce] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const setStatus = (text: string) => { setStatusText(text); if (text) setNonce((n) => n + 1); };
   const open = () => {
     const href = window.location.href;
-    setLink(href);
-    setStatus('');
-    void copyText(href).then((ok) => setStatus(ok ? COPIED : COPY_BY_HAND));
+    void copyText(href).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => { timer.current = null; setCopied(false); }, COPIED_MS);
+        return;
+      }
+      setLink(href);
+      setStatus(COPY_BY_HAND);
+    });
   };
   return <>
-    <button type="button" className="header-control" onClick={open}>
-      Share analysis
+    <button type="button" className="header-control" onClick={open}
+      title="Copy a link that restores this study selection, its filters and analysis settings. For a fixed scientific record, keep the data export with it.">
+      <span className="motion-swap">
+        <span data-on={!copied || undefined} aria-hidden={copied || undefined}>Share analysis</span>
+        <span data-on={copied || undefined} aria-hidden={!copied || undefined}>✓ Link copied</span>
+      </span>
     </button>
+    {/* Announced once per copy, for a reader who cannot see the label change. */}
+    <span role="status" className="visually-hidden">{copied ? 'Link copied to the clipboard.' : ''}</span>
     {link && <Modal title="Share analysis" onClose={() => setLink(null)} width="600px" height="auto"
       initialFocusSelector="[data-share-copy]">
       <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, color: 'var(--text-primary)', fontSize: 13, lineHeight: 1.6 }}>

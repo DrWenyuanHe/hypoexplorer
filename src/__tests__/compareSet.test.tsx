@@ -137,7 +137,8 @@ describe('compare set — the library', () => {
     const dialog = drawer();
     fireEvent.click(within(dialog).getByRole('button', { name: `Remove ${MACAQUE} from compare set` }));
     expect(headerCount()).toBe('Compare set, 0 studies');
-    expect(within(dialog).getByText(/Nothing in the compare set yet/)).toBeTruthy();
+    // The removal acts at once and offers the study back where the list was.
+    expect(within(dialog).getByText(`Removed ${MACAQUE}`)).toBeTruthy();
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     expect(addToggle(MACAQUE)).toHaveAttribute('aria-pressed', 'false');
@@ -157,6 +158,18 @@ describe('compare set — the library', () => {
     fireEvent.click(within(drawer()).getByRole('button', { name: 'Undo' }));
     expect(getSnapshot()).toEqual([MACAQUE_E9, MOUSE_WHOLE]);
     expect(headerCount()).toBe('Compare set, 2 studies');
+  });
+
+  it('offers a study removed from the drawer back, in its place', () => {
+    addItem(MACAQUE_E9);
+    addItem(MOUSE_WHOLE);
+    renderLibrary();
+    fireEvent.click(header());
+    fireEvent.click(within(drawer()).getByRole('button', { name: `Remove ${MACAQUE} from compare set` }));
+    expect(getSnapshot()).toEqual([MOUSE_WHOLE]);
+    fireEvent.click(within(drawer()).getByRole('button', { name: 'Undo' }));
+    // Back first, where it was, not appended after the mouse study.
+    expect(getSnapshot()).toEqual([MACAQUE_E9, MOUSE_WHOLE]);
   });
 
   it('refuses a thirteenth study and says so beside the toggle', () => {

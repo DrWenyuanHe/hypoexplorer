@@ -66,8 +66,8 @@ beforeEach(() => {
 afterEach(() => { window.history.replaceState(null, '', '/'); });
 const requestedIds = () => (queryPathway.mock.lastCall![1].datasets as Dataset[]).map((dataset) => dataset.id);
 async function search(pathway = PATHWAY) {
-  fireEvent.change(screen.getByRole('textbox', { name: 'Search a pathway' }), { target: { value: pathway } });
-  fireEvent.click(await screen.findByRole('button', { name: pathway }));
+  fireEvent.change(screen.getByRole('combobox', { name: 'Search a pathway' }), { target: { value: pathway } });
+  fireEvent.click(await screen.findByRole('option', { name: pathway }));
 }
 const filtersPanel = () => document.querySelector('details.report-filters') as HTMLDetailsElement;
 // The filter panel's own live count; the report carries other status regions.

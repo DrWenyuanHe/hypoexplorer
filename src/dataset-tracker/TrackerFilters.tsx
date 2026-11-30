@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { SPECIES_GROUPS, MOD_GROUPS, MODEL_GROUPS, DEFAULT_TRACKER_FILTERS } from './trackerLogic';
 import type { TrackerFilterState } from './trackerLogic';
@@ -105,6 +106,8 @@ export function TrackerFilters({ f, setF, tags, view, setView, canEdit, save }: 
   // Opens by itself when a hidden filter arrives already set (a saved filter).
   const [moreOpen, setMoreOpen] = useState(activeSecondary > 0);
   const panelId = useId();
+  // Table | Board is a segmented control: one thumb slides to the pick.
+  const viewIndicator = useSelectionIndicator<HTMLFieldSetElement>();
 
   return (
     <div className="filterbar">
@@ -139,24 +142,13 @@ export function TrackerFilters({ f, setF, tags, view, setView, canEdit, save }: 
                   : ''}
           </span>
         )}
-        <div className="viewtoggle">
-          <button
-            type="button"
-            className={view === 'table' ? 'on' : ''}
-            aria-pressed={view === 'table'}
-            onClick={() => setView('table')}
-          >
-            Table
-          </button>
-          <button
-            type="button"
-            className={view === 'board' ? 'on' : ''}
-            aria-pressed={view === 'board'}
-            onClick={() => setView('board')}
-          >
-            Board
-          </button>
-        </div>
+        <fieldset className="viewtoggle motion-indicator motion-indicator--fill" ref={viewIndicator} aria-label="Layout">
+          {(['table', 'board'] as const).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+              <span className="bold-stable" data-text={v === 'table' ? 'Table' : 'Board'}>{v === 'table' ? 'Table' : 'Board'}</span>
+            </button>
+          ))}
+        </fieldset>
       </div>
       {moreOpen && (
         <div className="morefilters motion-reveal" id={panelId}>
@@ -207,7 +199,8 @@ export function TrackerActiveFilters({ f, setF, tags, shown, total, onClearFilte
           <button
             type="button"
             key={def.key}
-            className="fchip"
+            // Arrives like every chip (motion.css); removal is instant.
+            className="fchip motion-chip"
             aria-label={`Remove filter ${def.label}: ${label}`}
             onClick={(e) => removeChip(def.key, e.currentTarget)}
           >

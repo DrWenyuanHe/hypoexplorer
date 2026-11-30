@@ -201,7 +201,8 @@ describe('VolcanoPlot — selected markers', () => {
       // The pass count still includes the selected gene, and its menu shows the list.
       fireEvent.click(screen.getByRole('button', { name: '2 pass' }));
       fireEvent.click(screen.getByRole('menuitem', { name: 'Show list' }));
-      expect(screen.getByRole('button', { name: 'Pomc ✓' })).toBeTruthy();
+      // Marked selected by its pressed state; the check has its own slot, so it adds no width.
+      expect(screen.getByRole('button', { name: 'Pomc', pressed: true })).toBeTruthy();
       expect(screen.getByText('↑ Up in Case (1)')).toBeTruthy();
     } finally { spy.mockRestore(); }
   });

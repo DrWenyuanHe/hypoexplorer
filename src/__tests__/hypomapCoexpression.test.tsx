@@ -81,7 +81,7 @@ describe('Coexpression', () => {
     const pair = await compare(['D3']);
     expect(await within(pair).findByText('No selected dataset measures both Agrp and Npy, so there is no co-detection to show.')).toBeTruthy();
     expect(within(pair).queryByText(/eligible cells/)).toBeNull();
-    expect(within(pair).queryByRole('button', { name: 'Preview comparison CSV' })).toBeNull();
+    expect(within(pair).queryByRole('button', { name: 'Download CSV' })).toBeNull();
   });
 
   it('refuses results from a service built on another export', async () => {

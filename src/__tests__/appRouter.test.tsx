@@ -183,14 +183,17 @@ describe('appRouter — the compare set', () => {
     expect(result.current.view).toBe('library');
   });
 
-  it('takes a column removal from the view, and leaves when the last one goes', () => {
+  it('takes a column removal from the view, and stays, empty, when the last one goes', () => {
+    // The emptied view offers its last column back (Undo); its URL is the
+    // library's (routeOf), so a reload or a copied link opens the library.
     const { result } = renderRouter();
     act(() => { result.current.openCompareSet([MACAQUE_I23, MOUSE_WHOLE]); });
     act(() => { result.current.setCompareSetItems([MOUSE_WHOLE]); });
     expect(result.current.view).toBe('compare-set');
     expect(result.current.compareSetItems).toEqual([MOUSE_WHOLE]);
     act(() => { result.current.setCompareSetItems([]); });
-    expect(result.current.view).toBe('library');
+    expect(result.current.view).toBe('compare-set');
+    expect(result.current.compareSetItems).toEqual([]);
   });
 });
 

@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-pwa",
-  "fingerprint": "74d7edf0ec85f382ea81e8e1cae710522a3160b4966c40958a925fc589575ebc",
+  "fingerprint": "4a8c5af1b5d636a83c22fa49cca37749aea39c78bf12996576738e0ec58fcda5",
   "outcome": "updated",
-  "explanation": "ConfirmDialog keeps main's native alertdialog and adds the shared motion-dialog entrance; UpdateModal holds the update prompt while the visitor is typing (4 s pause, 120 s cap); VersionBadge uses the shared spin glyph for its busy state.",
+  "explanation": "PWA prompts: ConfirmDialog takes a closing prop and VersionBadge closes its refresh dialog through useExitThen so Cancel plays the exit; dialog buttons use .btn; the unused pwa-spin keyframes are removed; UpdateModal no longer repeats Reloading.",
   "references": [
     "src/pwa/ConfirmDialog.tsx",
-    "src/pwa/UpdateModal.tsx",
-    "src/pwa/VersionBadge.tsx"
+    "src/pwa/VersionBadge.tsx",
+    "src/pwa/UpdateModal.tsx"
   ]
 }

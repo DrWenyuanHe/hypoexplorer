@@ -4,7 +4,8 @@ export type Load<T> =
   | { state: 'idle' }
   | { state: 'loading' }
   | { state: 'failed'; retry: () => void }
-  | { state: 'loaded'; value: T };
+  /** `retry` reloads a partial answer (a source that failed inside a loaded result). */
+  | { state: 'loaded'; value: T; retry: () => void };
 
 type Settled<T> = { key: string; attempt: number; ok: true; value: T } | { key: string; attempt: number; ok: false };
 
@@ -35,5 +36,5 @@ export function useLoad<T>(key: string | null, load: (signal: AbortSignal) => Pr
   const retry = useCallback(() => setAttempt(n => n + 1), []);
   if (key === null) return { state: 'idle' };
   if (!settled || settled.key !== key || settled.attempt !== attempt) return { state: 'loading' };
-  return settled.ok ? { state: 'loaded', value: settled.value } : { state: 'failed', retry };
+  return settled.ok ? { state: 'loaded', value: settled.value, retry } : { state: 'failed', retry };
 }

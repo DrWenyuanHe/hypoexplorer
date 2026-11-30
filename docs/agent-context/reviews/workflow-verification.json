@@ -1,25 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "99b91fa97b9d40e6a6545c8ff966d565f2724f5e92601f1e6548ee4786f67fc6",
-  "outcome": "updated",
-  "explanation": "Merges main (#105-#110) into the data-2026-11-27 release. From main: Verification evidence, QC rules and review procedures are unchanged: QCTab and VerificationView changes are view state and labels, the smoke edits follow labels and roles, and originHealth only adds a fresh probe. The verification runbook stays accurate. The Visium builder still reads back every value (now 18,085 x 143 = 2,586,155) and recomputes each CPM from its count and library size; the R 4.6.0 re-extraction reproduced the pinned tables. The new pooled value is tested against the summed ARC POMC counts. The section images are verified file by file on every build, and a --fetch --sections re-render from the RDS under R 4.6.0 reproduced every section file byte for byte. From this branch: Verification evidence for the data-2026-11-27 release is in data/author-validation/release-2026-11-27/README.md: the copied-text and author-table-value checks (check_copied_text.py, source-tree and --part modes), the hand-reviewed author-tables.json withhold and kept lists, three read-only Codex reviews, the app's public-safety rules over the parts, and integrity (files.tsv membership and hashes, reproducible archives, fetch:data's tar reader). The turbo-2026-11-15 and codex-2026-11-24 READMEs say which evidence a clean checkout now restores and which records stay withheld. From this branch (data-2026-11-29): verification for the reissued evidence-codex-2026-11-21 part is in data/author-validation/release-2026-11-29/README.md: byte-for-byte reproduction of the 2026-11-22 archive under the old rule, the five-file diff, build_release_metadata.mts's signing-parameter scan of the part and merged metadata (which fails on the old archive), the public-safety rules over both archives, and a real fetch:data --no-matrices from a fresh worktree. The Visium maps builder verifies every gene against counts.tsv.gz and every spot library against its summed counts before writing, and the pin holds both a zlib-independent content hash and the manifest hash; the app and the uploader verify decompressed shard hashes. A rebuild from the same export reproduced both pinned hashes.",
+  "fingerprint": "f20389c89c55fb1b9bdf485ce6bec22258c50c60eb4c34b54b82b3a798734ecd",
+  "outcome": "no-impact",
+  "explanation": "No verification change: evidence, ledgers and scientific checks are untouched; RunningScorePlot only moves where its dashed extremum line is drawn, and no computed statistic or exported value changed.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/qc/QCTab.tsx",
-    "src/verification/VerificationView.tsx",
-    "scripts/build_visium_reference.mts",
-    "data/expression/visium/README.md",
-    "src/expression-survey/externalReference.ts",
-    "scripts/render_visium_sections.R",
-    "data/author-validation/release-2026-11-27/README.md",
-    "data/author-validation/release-2026-11-27/check_copied_text.py",
-    "data/author-validation/release-2026-11-27/author-tables.json",
-    "data/author-validation/turbo-2026-11-15/README.md",
-    "data/author-validation/codex-2026-11-24/README.md",
-    "data/author-validation/release-2026-11-29/README.md",
-    "data/author-validation/release-2026-11-29/build_release_metadata.mts",
-    "scripts/build_visium_maps.mts",
-    "scripts/lib/visiumMaps.mts"
+    "src/pathway-explorer/RunningScorePlot.tsx"
   ]
 }

@@ -3,6 +3,7 @@ import type { ExpressionGeneResult } from './expressionTypes';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { PageShell } from '../common/PageShell';
 import { ExportButton } from '../common/ExportButton';
+import { LoadFailed } from '../common/LoadFailed';
 import { Spinner } from '../common/Spinner';
 import { useExportAction } from '../utils/exportAction';
 import { tabKeyTarget } from '../utils/tabKeys';
@@ -25,6 +26,7 @@ import { CatalogNotices, GeneSurvey, SURVEY_STYLE, useSurveyCatalog, withCollect
 import { SourceDetail, saveText } from './SourceDetail';
 import { useExternalValidation, useKeyedLoad } from './useSurveyLoad';
 import './expressionSurvey.css';
+import { useSelectionIndicator } from '../common/selectionIndicator';
 
 // The expression survey page: several genes compared across the survey's
 // sources, the population catalog, and the sources with their validation. One
@@ -45,6 +47,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
   /** Opens a gene's page with this survey's scope; a single symbol is surveyed there. */
   onOpenGene: (symbol: string, scope: SurveyScope) => void;
 }) {
+  const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   const [section, setSection] = useState<SurveySection>('survey');
   const [scope, setScope] = useState<SurveyScope>(DEFAULT_SURVEY_SCOPE);
   const [input, setInput] = useState('');
@@ -170,7 +173,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
         <header className="ex-page-heading">
           <h1>Expression survey</h1>
         </header>
-        <div className="ex-tabs" role="tablist" aria-label="Expression survey sections">
+        <div className="ex-tabs motion-indicator" ref={tabIndicator} role="tablist" aria-label="Expression survey sections">
           {SECTIONS.map((tab) => (
             <button
               type="button"
@@ -183,7 +186,8 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
               onKeyDown={(event) => tabKey(event, tab.id)}
               onClick={() => setSection(tab.id)}
             >
-              {tab.label}
+              {/* The bold selected label keeps the tab's width, so its neighbours never shift. */}
+              <span className="bold-stable" data-text={tab.label}>{tab.label}</span>
             </button>
           ))}
         </div>
@@ -215,6 +219,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                 </div>
                 <ExportButton
                   busy={catalogExport.busy}
+                  done={catalogExport.done}
                   disabled={catalogEntries.length === 0}
                   title={catalogEntries.length === 0 ? 'No records to download' : 'Download the visible catalog records as JSON'}
                   busyLabel="Preparing…"
@@ -277,7 +282,8 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                   including 2 SFO boundary records.
                 </span>
               </div>
-              {catalog.loading && <p role="status">Loading source catalog…</p>}
+              {/* Only while there is nothing to show: records already listed just update, with no line coming and going above them. */}
+              {catalogPending && <p role="status" className="ex-loading motion-delayed">Loading source catalog…</p>}
               {!catalogPending && (
               <div className="ex-table-scroll">
                 <table className="ex-catalog-table">
@@ -442,14 +448,9 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                     </span>
                   </div>
                   {validationError ? (
-                    <div role="alert">
-                      <p>{validationError}</p>
-                      <button type="button" onClick={retryReports}>
-                        Try again
-                      </button>
-                    </div>
+                    <LoadFailed variant="block" what="the validation report" onRetry={retryReports} />
                   ) : !validation ? (
-                    <p className="ex-loading">
+                    <p className="ex-loading motion-delayed">
                       <Spinner size={16} /> Loading retained validation…
                     </p>
                   ) : (
@@ -574,7 +575,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                                 </a>
                               </>
                             ) : (
-                              <span role={report ? 'alert' : 'status'}>{report ?? 'Loading…'}</span>
+                              <span role={report ? 'alert' : 'status'} className={report ? undefined : 'motion-delayed'}>{report ?? 'Loading…'}</span>
                             )}
                           </td>
                           <td>
@@ -676,7 +677,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
             results={surveyResults}
             referenceOnly={scope.referenceOnly}
             onClose={() => setDetail(null)}
-            onSurvey={() => { surveySource(detail); setDetail(null); }}
+            onSurvey={() => surveySource(detail)}
           />
         )}
       </div>

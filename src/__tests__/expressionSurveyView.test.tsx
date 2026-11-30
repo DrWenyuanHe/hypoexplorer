@@ -135,7 +135,7 @@ describe('expression survey user flows', () => {
     expect(screen.queryByRole('button', { name: 'Agrp' })).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Result display' })).not.toBeInTheDocument();
     expect(screen.getByText(/Choose your sources, then enter one gene/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Download' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Download CSV' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: 'Tissue & bulk' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Gene survey' }));
@@ -185,7 +185,7 @@ describe('expression survey user flows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
     await waitFor(() => expect(loadExpressionGenes).toHaveBeenCalledWith(source, ['Lepr', 'Agrp']));
     expect(screen.getByRole('button', { name: 'Gene matrix' })).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Download' })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled());
   });
 
   it('keeps unknown genes distinct from measured zero and removes old bars', async () => {
@@ -206,12 +206,12 @@ describe('expression survey user flows', () => {
     });
     render(<GenePageSurvey symbol="Lepr" />);
     await screen.findByText(/Source unavailable/);
-    expect(screen.getByRole('button', { name: 'Download' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
     expect(downloadFile).not.toHaveBeenCalled();
     expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
     unavailable = false;
     fireEvent.click(screen.getByRole('button', { name: /^Try loading .* again$/ }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Download' })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled());
     expect(screen.queryByText('Source unavailable')).not.toBeInTheDocument();
     // Retrying a source re-requests that source alone, not the catalog or the other sources.
     expect(loadExpressionGenes).toHaveBeenCalledTimes(3);
@@ -227,7 +227,7 @@ describe('expression survey user flows', () => {
     await screen.findByRole('img', { name: `11 ${UNIT}` });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Fed / reference cohorts only' }));
     expect(screen.queryByRole('img', { name: `99 ${UNIT}` })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Download' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
     await waitFor(() => expect(downloadFile).toHaveBeenCalled());
     const text = await new Promise<string>((resolve) => {
       const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.readAsText(exported!);
@@ -244,7 +244,7 @@ describe('expression survey user flows', () => {
     await screen.findByText('1 source records selected');
     submit('Lepr, Agrp');
     await waitFor(() => expect(loadExpressionGenes).toHaveBeenCalledWith(source, ['Lepr', 'Agrp']));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Download' })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled());
     fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
     fireEvent.click(screen.getAllByRole('button', { name: source.populationLabel })[0]);
     expect((await screen.findAllByText('fed-library')).length).toBeGreaterThan(0);

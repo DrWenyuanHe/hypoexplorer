@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "8c51fa3f1afd0a2513d06729e59d08c8ca870ed8059d2869d9f3b8df4a18e0a3",
+  "fingerprint": "2a21383234ee909064e2084f085d8ce4874fa89aeb4538c2b1e1d888128fc26b",
   "outcome": "updated",
-  "explanation": "visiumMaps.test.ts round-trips the map format (geometry, multi-byte varint genes, shards sorted by symbol), refuses inconsistent data, loads a gene from an in-memory release with every SHA-256 checked, accepts files a host already decompressed, refuses another manifest and an altered shard, and checks the uploader-side directory check (extra, missing and altered shards). portalCards.test.tsx draws a non-curated gene on nine canvases with VITE_VISIUM_MAPS on; dataOriginLayout and edgeRules tests cover the visium/<tag>/ branch of the layout and the path and burst rules. The drawn-map case waits for the canvas fills, which an effect draws after the text renders.",
+  "explanation": "Second UX and motion pass: uxPrimitives.test.tsx covers useSelectionIndicator, ExportButton phases and done, LoadFailed, useModalClose and Undo focus hand-back; runningScorePlot.test.tsx pins the extremum line to the NES direction; explorerSession and geneVocabulary tests now expect genes to survive a track switch; useLoad, exportAction and smoke tests follow the loaded-state retry and stacked export labels; area tests cover reset Undo, stale report results, atlasCsv downloads, compare-set column Undo and the Visium spot readout. After the external review: routeRoundTrip pins the library URL for an emptied compare set, appRouter and navigationAttempts expect the emptied set to stay on screen, app.dataset keeps genes across a track switch, geneReport withdraws a stale reset Undo, portalCards covers sectionSummary and uxPrimitives keeps done false after a reported export failure. Second review round: uxPrimitives trusts an export's own true over the shared failure count, and exportEvidence and workbook tests expect a failed export to resolve false.",
   "references": [
-    "src/__tests__/visiumMaps.test.ts",
-    "src/__tests__/portalCards.test.tsx",
-    "src/__tests__/dataOriginLayout.test.ts",
-    "src/__tests__/edgeRules.test.ts"
+    "src/__tests__/uxPrimitives.test.tsx",
+    "src/__tests__/runningScorePlot.test.tsx",
+    "src/__tests__/explorerSession.test.tsx",
+    "src/__tests__/atlasCsv.test.ts",
+    "src/__tests__/routeRoundTrip.test.ts",
+    "src/__tests__/exportEvidence.test.ts"
   ]
 }

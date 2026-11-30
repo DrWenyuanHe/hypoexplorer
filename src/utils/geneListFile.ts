@@ -414,16 +414,16 @@ export function saveGeneList(
   nameParts: Array<string | undefined>,
   rows: readonly GeneListRow[],
   format: GeneListSaveFormat,
-): Promise<void> {
+): Promise<boolean> {
   if (format === 'xlsx') {
     return writeWorkbook(exportFilename(nameParts, 'xlsx'), [{ name: 'GeneList', rows }]);
   }
   if (format === 'csv') {
     const columns = rows.length ? Object.keys(rows[0]) : ['Gene'];
     writeCsv(exportFilename(nameParts, 'csv'), columns, rows.map((r) => columns.map((c) => r[c])));
-    return Promise.resolve();
+    return Promise.resolve(true);
   }
   const text = rows.map((r) => `${r.Gene}\n`).join('');
   downloadFile(exportFilename(nameParts, 'txt'), `data:text/plain;charset=utf-8,${encodeURIComponent(text)}`);
-  return Promise.resolve();
+  return Promise.resolve(true);
 }

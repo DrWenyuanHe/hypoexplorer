@@ -1,6 +1,7 @@
-import { useState, useMemo, useCallback, useLayoutEffect, useRef } from 'react';
-import type { ChangeEvent, CSSProperties } from 'react';
-import { Modal } from './Modal';
+import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import type { ChangeEvent, CSSProperties, ReactNode } from 'react';
+import { Modal, useModalClose } from './Modal';
+import { useUndo } from './UndoNotice';
 import { trackColor } from '../data/datasetMeta';
 import { matchesCellQuery } from '../explorer/CellNavigator';
 import { getCellSubname } from '../utils/format';
@@ -49,9 +50,31 @@ export function CellSelectorPopup({
     onChange(isIn ? selectedPops.filter((p) => p !== id) : [...selectedPops, id]);
   }, [selectedPops, onChange, minSelection]);
 
-  const selectAll = () => onChange([...allPops]);
-  const clearSelection = () => onChange([...dflt]);
-  const selectGroup = (type: string) => { if (grouped[type]) onChange([...grouped[type]]); };
+  // A preset replaces the whole selection in one press (Select all loads every
+  // population), so it acts at once and offers the previous selection back.
+  // Any later change to the selection withdraws the offer: undoing would then
+  // throw that change away too.
+  const presetUndo = useUndo();
+  const { dismiss: dismissPreset, active: presetActive } = presetUndo;
+  const afterPreset = useRef<string | null>(null);
+  const selectionKey = selectedPops.join('\u0000');
+  useEffect(() => {
+    if (presetActive && afterPreset.current !== null && selectionKey !== afterPreset.current) dismissPreset();
+  }, [selectionKey, presetActive, dismissPreset]);
+  const applyPreset = (next: string[], message: string) => {
+    const prev = [...selectedPops];
+    const nextKey = next.join('\u0000');
+    if (nextKey === selectionKey) return;
+    afterPreset.current = nextKey;
+    onChange(next);
+    presetUndo.offer(message, () => onChange(prev));
+  };
+  const plural = (n: number) => `${n} population${n === 1 ? '' : 's'}`;
+  const selectAll = () => applyPreset([...allPops], `Selected all ${plural(allPops.length)}`);
+  const clearSelection = () => applyPreset([...dflt], 'Reset to the default selection');
+  const selectGroup = (type: string) => {
+    if (grouped[type]) applyPreset([...grouped[type]], `Selected the ${grouped[type].length} ${type} populations`);
+  };
 
   const removeChip = useCallback((id: string) => {
     if (selectedPops.length <= minSelection) return;
@@ -123,7 +146,7 @@ export function CellSelectorPopup({
         aria-haspopup="dialog"
         aria-expanded={open}
         title="Select populations to compare"
-        style={triggerStyle}>
+        className="btn" style={triggerStyle}>
         <span style={{ fontWeight: 500 }}>Populations</span>
         <span style={countPillStyle}>{selectedPops.length} selected</span>
         <span className="motion-chevron" style={{ color: 'var(--text-muted)', fontSize: 9 }} aria-hidden="true">▾</span>
@@ -140,7 +163,7 @@ export function CellSelectorPopup({
         {rendered.map((id, i) => {
           const hidden = i >= shownCount;
           return (
-            <span key={id} style={{ ...chipStyle, flexShrink: 0, visibility: hidden ? 'hidden' : undefined }}
+            <span key={id} className="motion-chip" style={{ ...chipStyle, flexShrink: 0, visibility: hidden ? 'hidden' : undefined }}
               aria-hidden={hidden || undefined}>
               <span style={{ width: 7, height: 7, borderRadius: '50%', background: trackColor(meta, id) }} />
               <strong style={{ fontWeight: 600 }}>{id}</strong>
@@ -163,23 +186,24 @@ export function CellSelectorPopup({
       {!expanded && hiddenCount > 0 && (
         <button type="button" onClick={() => setExpanded(true)} aria-expanded={false}
           aria-label={`Show all ${selectedPops.length} selected populations`}
-          style={moreBtnStyle}>
+          className="btn" style={moreBtnStyle}>
           {shownCount === 0 ? `Show ${selectedPops.length}` : `+${hiddenCount} more`}
         </button>
       )}
       {expanded && (
-        <button type="button" onClick={() => setExpanded(false)} aria-expanded={true} style={moreBtnStyle}>
+        <button type="button" onClick={() => setExpanded(false)} aria-expanded={true} className="btn" style={moreBtnStyle}>
           Show less
         </button>
       )}
       {!isDefault && (
-        <button type="button" onClick={() => { setExpanded(false); onChange([...dflt]); }}
+        <button type="button" onClick={() => { setExpanded(false); clearSelection(); }}
           aria-label="Reset to the default selection"
           title={`Reset to the default selection (${dflt.join(', ')})`}
           style={resetBtnStyle}>
           Reset
         </button>
       )}
+      {!open && presetUndo.notice}
 
       {open && (
         // No `title`: the picker brings its own header (heading + × + search),
@@ -190,26 +214,28 @@ export function CellSelectorPopup({
           <div style={{ padding: '14px 18px 10px', borderBottom: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>Select populations to compare</h3>
-              <button type="button" onClick={closeDialog} aria-label="Close"
-                style={{ background: 'none', border: 'none', fontSize: 20, color: 'var(--text-muted)', cursor: 'pointer', padding: '0 4px', lineHeight: 1 }}>×</button>
+              <ClosesModal fallback={closeDialog} aria-label="Close" className="modal-close"
+                style={{ background: 'none', border: 'none', fontSize: 20, color: 'var(--text-muted)', cursor: 'pointer', padding: '0 4px', lineHeight: 1 }}>×</ClosesModal>
             </div>
             <input type="search" className="input" aria-label="Search populations"
               placeholder="Search by id, marker, or type (e.g. POMC, AGRP, Glutamatergic)…"
               value={search} onChange={(e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
               style={{ padding: '6px 10px', border: '1px solid var(--border-dark)' }} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-              <button type="button" onClick={selectAll} style={btnPrimary}>
+              <button type="button" onClick={selectAll} className="btn" style={btnGhost}
+                title={`Select all ${allPops.length} populations (you can undo)`}>
                 Select all <span style={countBadge}>{allPops.length}</span>
               </button>
-              <button type="button" onClick={clearSelection} style={btnGhost}
+              <button type="button" onClick={clearSelection} className="btn" style={btnGhost}
                 title={`Reset to the default selection (${dflt.join(', ')})`}>Reset</button>
               {GROUP_ORDER.filter((g) => grouped[g]).map((g) => (
-                <button key={g} type="button" onClick={() => selectGroup(g)} style={btnGhost}
+                <button key={g} type="button" onClick={() => selectGroup(g)} className="btn" style={btnGhost}
                   title={`Replace the selection with the ${grouped[g].length} ${g} populations`}>
                   Only {g} <span style={countBadge}>{grouped[g].length}</span>
                 </button>
               ))}
             </div>
+            {presetUndo.notice && <div style={{ marginTop: 8 }}>{presetUndo.notice}</div>}
           </div>
 
           <div style={{ flex: 1, overflowY: 'auto', padding: '6px 0' }}>
@@ -243,7 +269,7 @@ export function CellSelectorPopup({
                             display: 'flex', alignItems: 'center', gap: 10,
                             padding: '5px 18px', cursor: lockUncheck ? 'default' : 'pointer',
                             fontSize: 12,
-                            background: on ? '#FFF8F0' : 'transparent',
+                            background: on ? 'var(--chip-bg)' : 'transparent',
                           }}>
                           <input type="checkbox" checked={on} disabled={lockUncheck}
                             title={lockUncheck ? `At least ${minSelection} populations must stay selected` : undefined}
@@ -276,13 +302,8 @@ export function CellSelectorPopup({
               {selectedPops.length} of {allPops.length} selected
               <span style={{ marginLeft: 8 }}>· minimum {minSelection} required</span>
             </span>
-            <button type="button" onClick={closeDialog}
-              style={{
-                padding: '5px 14px', fontSize: 12, fontWeight: 600,
-                background: 'var(--color-selected)', color: '#fff',
-                border: 'none', borderRadius: 6, cursor: 'pointer',
-                fontFamily: 'inherit',
-              }}>Done</button>
+            <ClosesModal fallback={closeDialog} className="btn btn--primary"
+              style={{ padding: '5px 14px', fontWeight: 600 }}>Done</ClosesModal>
           </div>
         </Modal>
       )}
@@ -290,12 +311,19 @@ export function CellSelectorPopup({
   );
 }
 
+/**
+ * A button inside the picker's Modal that ends the dialog: it closes through
+ * the Modal, so the panel plays its exit instead of vanishing.
+ */
+function ClosesModal({ fallback, children, ...props }: {
+  fallback: () => void; children: ReactNode; className?: string; style?: CSSProperties; 'aria-label'?: string;
+}) {
+  const close = useModalClose(fallback);
+  return <button type="button" onClick={close} {...props}>{children}</button>;
+}
+
 const triggerStyle: CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, whiteSpace: 'nowrap',
-  padding: '4px 10px', background: 'var(--bg-panel)',
-  border: '1px solid var(--border-dark)', borderRadius: 6,
-  cursor: 'pointer', fontFamily: 'inherit', fontSize: 12,
-  color: 'var(--text-primary)',
+  gap: 6, flexShrink: 0, whiteSpace: 'nowrap', padding: '4px 10px', borderRadius: 6,
 };
 const countPillStyle: CSSProperties = {
   fontFamily: FONT_MONO, fontSize: 11, fontWeight: 600,
@@ -316,9 +344,7 @@ const chipSubnameStyle: CSSProperties = {
 };
 const moreBtnStyle: CSSProperties = {
   flexShrink: 0, fontSize: 11, padding: '2px 9px', whiteSpace: 'nowrap',
-  background: 'var(--bg-panel)', color: 'var(--color-selected)',
-  border: '1px solid var(--border)', borderRadius: 999,
-  cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600,
+  color: 'var(--text-mono)', borderRadius: 999, fontWeight: 600,
 };
 const resetBtnStyle: CSSProperties = {
   flexShrink: 0, fontSize: 11, padding: '2px 6px', whiteSpace: 'nowrap',
@@ -326,17 +352,8 @@ const resetBtnStyle: CSSProperties = {
   textDecoration: 'underline', textUnderlineOffset: 2,
   cursor: 'pointer', fontFamily: 'inherit',
 };
-const btnPrimary: CSSProperties = {
-  fontSize: 11, padding: '3px 9px',
-  background: 'var(--color-selected)', color: '#fff',
-  border: '1px solid var(--color-selected)', borderRadius: 999,
-  cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600,
-};
 const btnGhost: CSSProperties = {
-  fontSize: 11, padding: '3px 9px',
-  background: 'var(--bg-app)', color: 'var(--text-mono)',
-  border: '1px solid var(--border)', borderRadius: 999,
-  cursor: 'pointer', fontFamily: 'inherit',
+  fontSize: 11, padding: '3px 9px', color: 'var(--text-mono)', borderRadius: 999,
 };
 const countBadge: CSSProperties = {
   fontFamily: FONT_MONO, fontSize: 10,

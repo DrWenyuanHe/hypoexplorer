@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "module-library",
-  "fingerprint": "c83b3844eb6b1635babd47e288d96cbdb0145dafd33c2f632df70a15b038b22c",
+  "fingerprint": "12415a370d46f9a993ac28a45bf0571b98f2e51f0bd6236f5ac701b5f43e6a98",
   "outcome": "updated",
-  "explanation": "Library search, facets, sort and layout persist for the browser tab in sessionStorage, each field validated (own keys only); Clear filters acts with Undo; result panels close when their bar scrolls away and keep main's anchored popover; the study volcano saves its gene list through the shared menu.",
+  "explanation": "Library: toolbar menus enter and leave through usePresence with motion-pop; the Category chip hides when the view already names it; table and cards fade and reset scroll on a view or sort change; the study record keys its panel by study so Previous and Next fade and start at the top; record actions use .btn; ResultBars uses hover intent, a presence exit and LoadFailed.",
   "references": [
+    "src/library/LibraryToolbar.tsx",
+    "src/library/LibraryPopover.tsx",
     "src/library/DatasetLibrary.tsx",
-    "src/library/ResultBars.tsx",
-    "src/library/LibraryToolbar.tsx"
+    "src/library/StudyRecord.tsx",
+    "src/library/ResultBars.tsx"
   ]
 }

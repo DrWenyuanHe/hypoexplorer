@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "f0bfd3cf92a103fcd0144554386cdb567c758b6f321bdae2d14a0bf9ae10c3c6",
+  "fingerprint": "2f7b19aa5414f54a729f464d07abf88ae231e718d60f5f162e41002f6256d1d0",
   "outcome": "updated",
-  "explanation": "exportProvenance.ts: the Circadian scope note says hosted builds open the Gene Explorer while the tab is withdrawn. Export columns and values are unchanged.",
+  "explanation": "useExportAction returns done for the settle after a file landed, which ExportButton turns into a Downloaded label without changing width; filenames and delivery are unchanged. exportFailures.ts counts failures that the export wrappers report and resolve, so useExportAction sets done only when no failure was reported during its export. withXLSX, withHtml2Canvas and withExportEvidence resolve true when the file was written and false when the failure was reported; writeWorkbook and saveGeneList pass that through, and useExportAction prefers that result to the shared failure count, so a concurrent failure elsewhere does not hide a real download.",
   "references": [
-    "src/utils/exportProvenance.ts"
+    "src/utils/exportAction.ts",
+    "src/utils/exportFailures.ts",
+    "src/utils/lazyExport.ts",
+    "src/utils/workbook.ts"
   ]
 }

@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-pathway-explorer",
-  "fingerprint": "8ac9c6f87e5cdeaba665f61079f74b3c882fad84f17f7ea86cbd93730a85a770",
+  "fingerprint": "a6d658d24fd168cc7b6c1fc78b6e4b1b55483bd9201ba87c3871811b65ea2ace",
   "outcome": "updated",
-  "explanation": "Leading-edge tables list every leading-edge gene, not the chart cap; Show all toggles both ways; PathwayDetailPanel can hide its own close inside a host that already offers one, and can add genes to the selection behind it with an in-place confirmation. Enrichment values are unchanged.",
+  "explanation": "Pathway explorer: RunningScorePlot marks the extremum in the direction of NES (maxES for NES >= 0) with no statistic changed; the leading-edge toggle is a sliding segmented control and its body fades; the duplicate sort segment and duplicate leading-edge download are removed; the pager keeps its place and paging resets scroll; the detail close button uses useModalClose; table rows hover from pathwayTable.css.",
   "references": [
-    "src/pathway-explorer/LeadingEdgeGenesView.tsx",
+    "src/pathway-explorer/RunningScorePlot.tsx",
     "src/pathway-explorer/PathwayDetailPanel.tsx",
-    "src/pathway-explorer/pathwayTable.ts"
+    "src/pathway-explorer/PathwayExplorerTab.tsx",
+    "src/pathway-explorer/pathwayTable.css"
   ]
 }
