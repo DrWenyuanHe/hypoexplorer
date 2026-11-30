@@ -1,15 +1,11 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "2a21383234ee909064e2084f085d8ce4874fa89aeb4538c2b1e1d888128fc26b",
+  "fingerprint": "019310ea86e6b93b428be95b1f4f526b6e8205dfee1dcb873ea56ac9df6c9765",
   "outcome": "updated",
-  "explanation": "Second UX and motion pass: uxPrimitives.test.tsx covers useSelectionIndicator, ExportButton phases and done, LoadFailed, useModalClose and Undo focus hand-back; runningScorePlot.test.tsx pins the extremum line to the NES direction; explorerSession and geneVocabulary tests now expect genes to survive a track switch; useLoad, exportAction and smoke tests follow the loaded-state retry and stacked export labels; area tests cover reset Undo, stale report results, atlasCsv downloads, compare-set column Undo and the Visium spot readout. After the external review: routeRoundTrip pins the library URL for an emptied compare set, appRouter and navigationAttempts expect the emptied set to stay on screen, app.dataset keeps genes across a track switch, geneReport withdraws a stale reset Undo, portalCards covers sectionSummary and uxPrimitives keeps done false after a reported export failure. Second review round: uxPrimitives trusts an export's own true over the shared failure count, and exportEvidence and workbook tests expect a failed export to resolve false.",
+  "explanation": "symbolRenames.test.ts tables readStored (own row by case and over a stored partner, one partner with storedAs as the authority spells it, the current symbol among several partners, none for two retired partners or no member, authority and table isolation, a symbol in no group) and storedPartnerKeys, replacing the pickStoredMember test. queryIndex.test.ts adds three renamed-symbol cases: a partner listed twice for one track answers with the first row; partner rows of a study the query did not ask about or a track outside the manifest are ignored; and a partner stored under two casings reads the same on the full-download path as in Compare's resolveGeneCI (this one fails on the previous code).",
   "references": [
-    "src/__tests__/uxPrimitives.test.tsx",
-    "src/__tests__/runningScorePlot.test.tsx",
-    "src/__tests__/explorerSession.test.tsx",
-    "src/__tests__/atlasCsv.test.ts",
-    "src/__tests__/routeRoundTrip.test.ts",
-    "src/__tests__/exportEvidence.test.ts"
+    "src/__tests__/symbolRenames.test.ts",
+    "src/__tests__/queryIndex.test.ts"
   ]
 }

@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "13f85b36379b5a84d9e66fb736ef470dd4ef9a34eae3ef808adf05ae25be65fd",
+  "fingerprint": "534961fb7021520fc61b77cb7f1fbda0e2bc5f9a6e3d5e440deb9c188d3f336a",
   "outcome": "updated",
-  "explanation": "Compare: Genes and Pathways tabs and the leading-edge tabs use the sliding indicator; loading sits on the tab strip with a delayed spinner instead of inserting a row; downloads pass done and read Download PNG, CSV or Excel; replacing the gene selection offers Undo; compareFigureExport only waits for the lazily loaded chart to mount now that bar charts draw without an entrance. saveElementPng and saveChartBlocksPng resolve true or false, so a download button says Downloaded only for a file that was written.",
+  "explanation": "resolveGeneCI keeps its exact-spelling lookup first and otherwise reads the column through readStored (src/data/symbolRenames.ts), the same rule as the cross-dataset reports, instead of its own copy of the rename loop; its behaviour is unchanged, which a side-by-side run of the old and new lookup over real tracks checked.",
   "references": [
-    "src/compare/CompareTab.tsx",
-    "src/compare/compareFigureExport.ts",
-    "src/compare/DownloadMenu.tsx"
+    "src/compare/resolveGene.ts",
+    "src/data/symbolRenames.ts"
   ]
 }

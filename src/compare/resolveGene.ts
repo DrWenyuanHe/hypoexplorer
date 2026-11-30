@@ -12,7 +12,7 @@
 // popCache hands out one PopData per (raw, dataset, contrast), and a pathway
 // hydration that replaces it simply gets a fresh index.
 
-import { pickStoredMember, renameAuthorityOf, renameGroupOf, type SymbolRenames } from '../data/symbolRenames';
+import { readStored, renameAuthorityOf, type SymbolRenames } from '../data/symbolRenames';
 import type { GeneDERecord, PopData } from '../types';
 
 const upperIndex = new WeakMap<PopData, Map<string, string>>();
@@ -49,16 +49,9 @@ export function resolveGeneCI(
   const direct = pd.deByGene[gene];
   if (direct) return direct;
   const index = indexFor(pd);
-  const own = index.get(gene.toUpperCase());
-  if (own) return pd.deByGene[own];
-  const group = renameGroupOf(renames ?? null, gene, renameAuthorityOf(pd.dataset));
-  if (!group) return undefined;
-  const found: Array<{ symbol: string; value: GeneDERecord }> = [];
-  for (const member of group.members) {
-    if (member.toUpperCase() === gene.toUpperCase()) continue;
-    const stored = index.get(member.toUpperCase());
-    const record = stored ? pd.deByGene[stored] : undefined;
-    if (record) found.push({ symbol: member, value: record });
-  }
-  return pickStoredMember(found, group)?.value;
+  // The cross-dataset reports' rule (readStored): own row by case, else a partner.
+  return readStored(renames ?? null, renameAuthorityOf(pd.dataset), gene, (KEY) => {
+    const stored = index.get(KEY);
+    return stored ? pd.deByGene[stored] : undefined;
+  })?.value;
 }

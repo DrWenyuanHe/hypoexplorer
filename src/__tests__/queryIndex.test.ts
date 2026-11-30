@@ -3,7 +3,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { queryGeneAcrossDatasets, queryPathwayAcrossDatasets, loadPathwayIndex, loadGeneIndex } from '../data/crossDataset';
 import { loadDatasetMeta } from '../data/loadDatasetMeta';
 import { _resetTrackCache } from '../data/loadTrack';
-import { _resetSymbolRenames } from '../data/symbolRenames';
+import { _resetSymbolRenames, buildSymbolRenames } from '../data/symbolRenames';
+import { buildPopData } from '../data/buildPopData';
+import { getActiveContrast } from '../data/contrasts';
+import { resolveGeneCI } from '../compare/resolveGene';
 import { geneShard, geneShardFile } from '../data/queryWire';
 import {
   BULK_DATASET_FIXTURE,
@@ -688,7 +691,7 @@ describe('cross-dataset query — renamed symbols', () => {
   const RENAMES = { v: 1, authorities: ['MGI'], groups: [[0, 'Fam237b', 'Gm8773']] };
 
   // Every gene shard carries every key, so the test never recomputes the hash.
-  function stubRenamed(keys: Record<string, unknown[]>, renames: unknown = RENAMES, missingKey?: string) {
+  function stubRenamed(keys: Record<string, unknown[]>, renames: unknown = RENAMES, missingKey?: string, manifest: unknown = RENAME_MANIFEST) {
     const orig = document.createElement.bind(document);
     const requested: string[] = [];
     vi.spyOn(document, 'createElement').mockImplementation((tag: any) => {
@@ -698,7 +701,7 @@ describe('cross-dataset query — renamed symbols', () => {
           const src: string = el.src || '';
           requested.push(src);
           if (src.includes('/query/tracks.js')) {
-            (window as any).HX_QUERY_TRACKS = RENAME_MANIFEST;
+            (window as any).HX_QUERY_TRACKS = manifest;
             el.onload?.(new Event('load'));
           } else if (missingKey && src.includes(geneShardFile(geneShard(missingKey)))) {
             el.onerror?.(new Event('error'));
@@ -764,6 +767,28 @@ describe('cross-dataset query — renamed symbols', () => {
     expect(fromNew.groups[0].tracks.map((t) => [t.trackId, t.storedAs])).toEqual([['b', undefined]]);
   });
 
+  it('reads a partner the index lists twice for one track as one row, the first', async () => {
+    stubRenamed({ FAM237B: [], GM8773: [[1, 2.0, 0.001, 0.004, 0.2], [1, 9.0, 0.5, 0.9, 0.2]] });
+    const report = await queryGeneAcrossDatasets('Fam237b', { datasets: [DS] });
+    expect(report.groups[0].tracks.map((t) => [t.trackId, t.logFC, t.storedAs])).toEqual([['b', 2.0, 'Gm8773']]);
+  });
+
+  it('reads partner rows only for the studies asked about and tracks the manifest lists', async () => {
+    // Track 3 belongs to another MGI study the query did not ask about; track 99 is not in the manifest.
+    const OTHER = { ...DS, id: 'ds_other_mouse', name: 'Other mouse' } as typeof DS;
+    const manifest = {
+      ...RENAME_MANIFEST,
+      tracks: [...RENAME_MANIFEST.tracks, { ds: OTHER.id, trackId: 'o', label: 'O', type: 'Tissue', lowPower: false }],
+      datasets: [...RENAME_MANIFEST.datasets, { ...MANIFEST.datasets[0], ds: OTHER.id }],
+    };
+    stubRenamed({
+      FAM237B: [[0, 1.0, 0.01, 0.02, 0.1]],
+      GM8773: [[3, 2.0, 0.001, 0.004, 0.2], [99, 3.0, 0.001, 0.004, 0.2]],
+    }, RENAMES, undefined, manifest);
+    const report = await queryGeneAcrossDatasets('Fam237b', { datasets: [DS] });
+    expect(report.groups.flatMap((g) => g.tracks.map((t) => [g.dataset.id, t.trackId, t.storedAs]))).toEqual([[DS.id, 'a', undefined]]);
+  });
+
   it('falls back to the full download when a partner shard cannot be read, rather than answer partly', async () => {
     const { requested } = stubRenamed({ FAM237B: [[0, 1.0, 0.01, 0.02, 0.1]], GM8773: [[1, 2.0, 0.001, 0.004, 0.2]] }, RENAMES, 'GM8773');
     await queryGeneAcrossDatasets('Fam237b', { datasets: [DS] });
@@ -787,6 +812,32 @@ describe('cross-dataset query — renamed symbols', () => {
     const report = await queryGeneAcrossDatasets('Pomc2', { datasets: [DS] });
     expect(requested.some((r) => r.includes('track_whole.js'))).toBe(true);
     expect(report.groups[0].tracks.map((t) => [t.logFC, t.storedAs])).toEqual([[1.5, 'Lep']]);
+  });
+
+  // The full-download path and the Compare columns used to spell this rule
+  // apart: a track storing one partner under two casings gave the report two
+  // candidates (so no answer) while Compare took the first. Both go through
+  // readStored now, and agree.
+  it('reads a partner stored under two casings the way Compare does', async () => {
+    const track = {
+      ...BULK_TRACK_FIXTURE,
+      de: [
+        { gene: 'Lep', logFC: 1.5, PValue: 0.001, FDR: 0.01 },
+        { gene: 'LEP', logFC: 7, PValue: 0.5, FDR: 0.9 },
+        ...(BULK_TRACK_FIXTURE.de ?? []).filter((r) => r.gene.toUpperCase() !== 'LEP'),
+      ],
+    };
+    const renames = { v: 1, authorities: ['MGI'], groups: [[0, 'Pomc2', 'Lep']] };
+    stubQueryFiles({
+      '/nomenclature/renames.js': { global: 'HX_SYMBOL_RENAMES', value: renames },
+      'meta.js': { global: 'HX_MOUSE_BULK_HFD_META', value: { populations: ['whole'], labels: { whole: 'Whole' }, types: {}, qcFlags: {} } },
+      'track_whole.js': { global: 'HX_MOUSE_BULK_HFD_WHOLE', value: track },
+    });
+    const report = await queryGeneAcrossDatasets('Pomc2', { datasets: [DS] });
+    expect(report.groups[0].tracks.map((t) => [t.logFC, t.storedAs])).toEqual([[1.5, 'Lep']]);
+
+    const pd = buildPopData(track, DS, getActiveContrast(DS))!;
+    expect(resolveGeneCI(pd, 'Pomc2', buildSymbolRenames(renames))?.logFC).toBe(1.5);
   });
 });
 

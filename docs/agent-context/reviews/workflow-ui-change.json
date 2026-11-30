@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "6345038f556a1abc2693a3562aebf2daee14d983bb1a846d20385dc5727f0c5a",
+  "fingerprint": "62c9448a3046806d80702d35f28ef920793433cf853fbbf8368fadfe480e99f3",
   "outcome": "updated",
-  "explanation": "The ui-change route now names LoadFailed, ExportButton done, Share copying in place, btnStyle as size only, genes surviving track switches, viewScroll, .motion-indicator with useSelectionIndicator, .bold-stable, .motion-swap and useModalClose. An emptied compare set stays on screen under the library URL while it offers Undo. Export bodies return the wrapper's boolean so the Downloaded label reflects their own outcome.",
+  "explanation": "The gene report, search summaries and Compare columns read renamed symbols through one rule, readStored (src/data/symbolRenames.ts). Checked side by side against the previous code over the live data origin: every one of the 14,872 symbols in the rename table answered identically on the index path except Pramel12, where one study lists Pramef8 twice with identical values and now answers instead of being dropped (the deliberate alignment); with the index refused, the full-download path answered 1,465 sampled symbols (every symbol of a 3+ member group among them) identically over the 30 studies with the most renamed rows, naming the same rows as the index; and Compare's resolveGeneCI gave the same answer in 340,928 track-and-symbol checks, each agreeing with the report's stored row. The runbook now names readStored for both query paths.",
   "references": [
-    "docs/agent-context/workflows.md"
+    "docs/agent-context/workflows.md",
+    "src/data/symbolRenames.ts",
+    "src/data/crossDataset.ts",
+    "src/compare/resolveGene.ts"
   ]
 }

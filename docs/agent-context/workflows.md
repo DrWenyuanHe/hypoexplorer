@@ -389,7 +389,8 @@ retired placeholder member gets its own row, and an alias its own authority
 uses as another stored gene's current symbol is dropped. The gene report and
 search summaries read a study under another member of the queried symbol's
 group in that study's authority (`queryGeneViaIndex` and the full-download
-path in `src/data/crossDataset.ts`, one row per track by `pickStoredMember`),
+path in `src/data/crossDataset.ts`, one row per track by `readStored`, the
+rule `resolveGeneCI` also uses),
 mark such rows `storedAs`, and the gene page names those studies above the
 table and tags each row; the expression preview looks the row up under its
 stored symbol. Compare and the compare set pass the table to `compareCell`.
@@ -406,7 +407,8 @@ retired placeholder member gets its own row, and an alias its own authority
 uses as another stored gene's current symbol is dropped. The gene report and
 search summaries read a study under another member of the queried symbol's
 group in that study's authority (`queryGeneViaIndex` and the full-download
-path in `src/data/crossDataset.ts`, one row per track by `pickStoredMember`),
+path in `src/data/crossDataset.ts`, one row per track by `readStored`, the
+rule `resolveGeneCI` also uses),
 mark such rows `storedAs`, and the gene page names those studies above the
 table and tags each row; the expression preview looks the row up under its
 stored symbol. Compare and the compare set pass the table to `compareCell`.
