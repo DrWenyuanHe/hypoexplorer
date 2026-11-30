@@ -29,7 +29,7 @@ beforeEach(() => { _resetChartScaleStore(); });
 
 async function renderChart(ui: ReactElement) {
   const result = render(ui);
-  await waitFor(() => expect(result.queryByText('loading chart…')).toBeNull());
+  await waitFor(() => expect(result.queryByText('Loading chart…')).toBeNull());
   return result;
 }
 

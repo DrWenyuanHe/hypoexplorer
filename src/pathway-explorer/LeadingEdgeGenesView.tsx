@@ -22,6 +22,9 @@ interface GeneRow {
   means: Record<string, number | null>;
 }
 
+/** A table cell with no value: the en dash, read out as "not available". */
+const MISSING = <><span aria-hidden="true">–</span><span className="visually-hidden">not available</span></>;
+
 // The gene summary's sort keys ARE its row keys, so the selector is a plain
 // read: the old `if (sortKey === 'gene')` special case re-read the very field
 // the index already resolved to.
@@ -46,9 +49,10 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
     const de = slice.popData.deByGene[gene];
     return {
       from: slice.contrast.baseline.key, to: slice.contrast.caseGroup.key,
+      // Drawn into the chart, and so into a downloaded image of it: kept as it was.
       star: de ? pToStar(de.PValue) : 'n/a',
       title: de
-        ? `${slice.contrast.label}: log₂FC ${fmtSigned(de.logFC, 3)} · P ${fmtP(de.PValue)} · FDR ${fmtFDR(de.FDR)}`
+        ? `${slice.contrast.label}: log₂FC ${fmtSigned(de.logFC, 3)} · p = ${fmtP(de.PValue)} · FDR ${fmtFDR(de.FDR)}`
         : `${slice.contrast.label}: not detected`,
     };
   });
@@ -83,7 +87,7 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
   }
 
   const columns: Array<[SortKey, string]> = [
-    ['gene', 'Gene'], ['logFC', 'log₂FC'], ['PValue', 'P-value'], ['FDR', 'FDR'],
+    ['gene', 'Gene'], ['logFC', 'log₂FC'], ['PValue', 'p'], ['FDR', 'FDR'],
     ['star', 'Stars'], ...displayGroups.map((group): [SortKey, string] => [`mean:${group.key}`, `Mean ${group.label}`]),
   ];
 
@@ -141,21 +145,21 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
                 <td style={{ padding: '3px 6px' }}>{gene}</td>
                 <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
                   color: logFC != null ? (logFC > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : 'var(--text-muted)', fontWeight: 600 }}>
-                  {logFC != null ? fmtSigned(logFC, 3) : '–'}
+                  {logFC != null ? fmtSigned(logFC, 3) : MISSING}
                 </td>
                 <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                  {fmtP(PValue)}
+                  {PValue == null ? MISSING : fmtP(PValue)}
                 </td>
                 <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                  {fmtFDR(FDR)}
+                  {FDR == null ? MISSING : fmtFDR(FDR)}
                 </td>
                 <td style={{ padding: '3px 6px', textAlign: 'right' }}>
                   {/* No p-value means no test ran: a dash, not "ns". */}
-                  {PValue == null ? '–' : pToStar(PValue)}
+                  {PValue == null ? MISSING : pToStar(PValue)}
                 </td>
                 {displayGroups.map((group) => (
                   <td key={group.key} style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                    {means[group.key]?.toFixed(2) ?? '–'}
+                    {means[group.key]?.toFixed(2) ?? MISSING}
                   </td>
                 ))}
               </tr>

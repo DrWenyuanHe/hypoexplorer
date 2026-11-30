@@ -46,7 +46,7 @@ export function sourceJson<T>(family: SourceFamily, path: string): Promise<T> {
   let request = requests.get(path);
   if (!request) {
     request = fetch(`${path}?v=${encodeURIComponent(__APP_VERSION__)}`, { cache: 'no-cache' }).then(async (response) => {
-      if (!response.ok) throw new Error(`${rule.name} unavailable (${response.status}). Please retry.`);
+      if (!response.ok) throw new Error(`${rule.name} did not load (${response.status}).`);
       return response.json();
     }).catch((error: unknown) => { requests.delete(path); throw error; });
     requests.set(path, request);

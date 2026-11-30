@@ -16,12 +16,28 @@ import { compareSetKey, removeItem, type CompareSetItem } from './compareset/com
 import type { SurveyScope } from './expression-survey/expressionSurvey';
 import { Modal } from './common/Modal';
 import {
-  ChangelogTab, CompareSetView, DatasetLibrary, DatasetTrackerView, ExpressionSurveyView, GeneReport, MethodologyView,
-  NomenclatureView, PathwayReport, SearchPage, VerificationView,
+  ChangelogTab, CompareSetView, CompareTab, DatasetInfoPanel, DatasetLibrary, DatasetTrackerView, DatasetVerificationContext,
+  ExpressionSurveyView, GeneExplorerTab, GeneReport, MethodologyView, NomenclatureView, PathwayExplorerTab, PathwayReport,
+  QCTab, SearchPage, VerificationView,
 } from './appViews';
 import { preloadWhenIdle } from './common/lazyView';
+import { ExportFailureFallback } from './common/ExportFailure';
 
 const DEFAULT_DATASET = getDefaultDataset();
+
+/** Which chunks a hub control leads to, by the words on it (see the effect in AppViews). */
+const HUB_INTENT: ReadonlyArray<readonly [RegExp, ReadonlyArray<{ preload(): Promise<unknown> }>]> = [
+  [/library/i, [DatasetLibrary]],
+  [/expression/i, [ExpressionSurveyView]],
+  [/tracker/i, [DatasetTrackerView]],
+  [/methods & statistics/i, [MethodologyView]],
+  [/data verification/i, [VerificationView]],
+  [/nomenclature/i, [NomenclatureView]],
+  [/atlas/i, [GeneExplorerTab]],
+  [/quality control/i, [QCTab]],
+  [/^compare cell/i, [CompareTab]],
+  [/changelog/i, [ChangelogTab]],
+];
 
 interface AppProps {
   initialView?: string;
@@ -34,6 +50,7 @@ export default function App(props: AppProps = {}) {
   return (
     <>
       <UpdateModal />
+      <ExportFailureFallback />
       <AppViews {...props} />
     </>
   );
@@ -69,7 +86,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
     searchGene: searchGeneFromHub,
     searchPathway: searchPathwayFromHub,
     openTracker, openInExplorer, openMethodology, openVerification, openNomenclature, openExpression,
-    openLibrary, setLibraryDataset, setLibraryCategories, libraryDatasetId, libraryCategories,
+    openLibrary, setLibraryDataset, setLibraryCategories, setTrackerSelected, libraryDatasetId, libraryCategories,
     compareSetItems, openCompareSet, setCompareSetItems,
     geneStudySelection, pathwayStudySelection, setGeneStudySelection, setPathwayStudySelection,
     searchQuery, searchFilter, search, setSearchFilter, supersede, routePending,
@@ -175,7 +192,36 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   useEffect(() => {
     if (view === 'hub') return preloadWhenIdle(SearchPage);
     if (view === 'search') return preloadWhenIdle(GeneReport, PathwayReport);
+    // In the explorer: the other tabs, the Dataset info dialog and the study
+    // line's verification body, so the first press on each opens it rather
+    // than starting a download.
+    if (view === 'explorer') return preloadWhenIdle(DatasetInfoPanel, DatasetVerificationContext, PathwayExplorerTab, QCTab, CompareTab);
     return undefined;
+  }, [view]);
+
+  // On the hub, a view starts downloading when the reader shows where they are
+  // going: the pointer arriving on one of its links, or the keyboard focus.
+  // Delegated from here so the hub (in the entry bundle) imports no view; a
+  // control is matched by its own words (HUB_INTENT), and one that matches
+  // nothing simply loads on the press, as before.
+  useEffect(() => {
+    if (view !== 'hub' || typeof document === 'undefined') return undefined;
+    const seen = new WeakSet<Element>();
+    const onIntent = (event: Event) => {
+      const control = event.target instanceof Element ? event.target.closest('.hub button') : null;
+      if (!control || seen.has(control)) return;
+      seen.add(control);
+      const words = control.textContent ?? '';
+      for (const [pattern, views] of HUB_INTENT) {
+        if (pattern.test(words)) for (const lazy of views) lazy.preload().catch(() => { /* retried on mount */ });
+      }
+    };
+    document.addEventListener('pointerover', onIntent, { passive: true });
+    document.addEventListener('focusin', onIntent);
+    return () => {
+      document.removeEventListener('pointerover', onIntent);
+      document.removeEventListener('focusin', onIntent);
+    };
   }, [view]);
 
   // ── Full-page views outside the explorer shell ──
@@ -210,6 +256,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         selection={geneStudySelection}
         onSelectionChange={setGeneStudySelection}
         onHome={goHome}
+        onSearch={searchFromHub}
         onSearchGene={searchGeneFromHub}
         onOpenDataset={openInExplorer}
         onShowPathway={(pathwayId) => search(pathwayId, 'all')}
@@ -227,7 +274,9 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         selection={pathwayStudySelection}
         onSelectionChange={setPathwayStudySelection}
         onHome={goHome}
+        onSearch={searchFromHub}
         onSearchPathway={searchPathwayFromHub}
+        onOpenGene={(symbol) => searchGeneFromHub(symbol)}
         headerRight={<><ShareAnalysisButton /><CompareSetButton onCompare={openCompareSet} onOpenLibrary={openLibraryPlain} /></>}
       />
     </ErrorBoundary>
@@ -240,11 +289,12 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   const termlessReport = view === 'report' || view === 'pathway-report';
 
   // ── Unified search results (the hub box's destination) ──────────────
-  // Keyed by the query alone: a new search starts the page fresh, while
-  // switching All / Genes / Pathways keeps it mounted.
+  // One page for every query: the search box stays mounted (and keeps focus)
+  // when the reader searches again. The page keys its own results by the
+  // query, so a new search still starts them fresh.
   if (view === 'search') {
     return (
-      <ErrorBoundary scope="page" onHome={goHome} key={`search-${searchQuery}`}>
+      <ErrorBoundary scope="page" onHome={goHome} key="search">
         <SearchPage
           query={searchQuery}
           filter={searchFilter}
@@ -264,7 +314,8 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   if (view === 'tracker') {
     return (
       <ErrorBoundary scope="page" onHome={goHome} key="tracker">
-        <DatasetTrackerView onHome={goHome} onOpenInExplorer={openInExplorer} initialSelectedAcc={trackerSelectedAcc} />
+        <DatasetTrackerView onHome={goHome} onOpenInExplorer={openInExplorer} initialSelectedAcc={trackerSelectedAcc}
+          onSelectedAccChange={setTrackerSelected} />
       </ErrorBoundary>
     );
   }
@@ -351,6 +402,8 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         datasets={listDatasets()}
         onEnterTool={enterTool}
         onSearch={searchFromHub}
+        onOpenGene={(symbol) => searchGeneFromHub(symbol)}
+        onOpenPathway={(pathwayId) => searchPathwayFromHub(pathwayId)}
         onOpenTracker={openTracker}
         onOpenLibrary={(categories) => openLibrary({ categories })}
         onOpenMethodology={openMethodology}

@@ -50,7 +50,7 @@ const ATLAS_AND_DIET: readonly DatasetCategory[] = [...ATLAS, ...DIET];
 // Keep role/name assertions inside their actual landmark. A document-wide
 // button query computes names for every study card's styled descendants too;
 // repeated queries block the jsdom worker long enough to delay Vitest RPCs.
-const filterBar = () => within(screen.getByRole('region', { name: 'Filter datasets' }));
+const filterBar = () => within(screen.getByRole('region', { name: 'Filter studies' }));
 
 /** Close whatever filter menu is open, the way a user would. */
 const closeMenus = () => fireEvent.keyDown(document, { key: 'Escape' });
@@ -126,7 +126,9 @@ describe('DatasetLibrary', () => {
     // caveat as the same asterisk the table has always used.
     const varies = await screen.findAllByTitle("Counts vary across this study's populations");
     expect(varies.length).toBe(1);
-    expect(varies[0].textContent).toBe('*');
+    expect(varies[0].querySelector('[aria-hidden="true"]')?.textContent).toBe('*');
+    // ...and in words, for a reader who cannot hover the asterisk.
+    expect(varies[0].textContent).toContain("counts vary across this study's populations");
     unseed();
   });
 
@@ -277,10 +279,10 @@ describe('DatasetLibrary', () => {
     expect(within(record).getAllByText(/Macaca fascicularis/).length).toBeGreaterThan(0);
     // A page, not a popup: the list behind it is hidden rather than dimmed, and
     // the breadcrumb names the way back.
-    expect(screen.queryByRole('region', { name: 'Filter datasets' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Filter studies' })).toBeNull();
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', { name: 'Dataset library' }));
     expect(screen.queryByRole('article')).toBeNull();
-    expect(screen.getByRole('region', { name: 'Filter datasets' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Filter studies' })).toBeTruthy();
     unseed();
   });
 
@@ -292,7 +294,7 @@ describe('DatasetLibrary', () => {
     // behind it (or, in jsdom, never), and either way nothing is opened.
     const volcano = within(record).getByRole('region', { name: 'Volcano plot' });
     // Each arm is named with its n, baseline first, once the catalog lands.
-    expect(await within(volcano).findByText('Chow (n=7) → HFD (n=8)')).toBeTruthy();
+    expect(await within(volcano).findByText('Chow (n = 7) → HFD (n = 8)')).toBeTruthy();
     // Opening a record downloads nothing: the plot waits to be asked for.
     expect(within(volcano).queryByText(/Loading the track/)).toBeNull();
     fireEvent.click(within(volcano).getByRole('button', { name: 'Show volcano plot' }));
@@ -388,7 +390,7 @@ describe('DatasetLibrary', () => {
 
   it('keeps the table\'s arm order and its N order aligned', async () => {
     // Regression. The Contrast column read "HFD vs Chow" while the N column read
-    // "7 v 8" (baseline-first), so the row claimed HFD=7 when HFD is 8. Every
+    // "7 vs 8" (baseline-first), so the row claimed HFD=7 when HFD is 8. Every
     // other seeded dataset is 3v3, which is exactly why this survived: with
     // symmetric arms a reversal is invisible.
     const unseed = seedQueryManifest();
@@ -401,9 +403,9 @@ describe('DatasetLibrary', () => {
     const row = screen.getByRole('button', { name: /^Mouse whole hypothalamus \(bulk RNA-seq\)$/ })
       .closest('tr') as HTMLElement;
     const cells = [...row.querySelectorAll('td')].map((c) => c.textContent?.trim());
-    // Baseline first in BOTH columns: Chow → HFD, and 7 (Chow) v 8 (HFD).
+    // Baseline first in BOTH columns: Chow → HFD, and 7 (Chow) vs 8 (HFD).
     expect(cells).toContain('Chow → HFD');
-    expect(cells.some((c) => c === '7 v 8')).toBe(true);
+    expect(cells.some((c) => c === '7 vs 8')).toBe(true);
     // The same two counts the card leads with. Before these columns existed the
     // Cards/Table toggle swapped the subject, not just the layout.
     expect(cells.some((c) => c === '491')).toBe(true);
@@ -422,7 +424,7 @@ describe('DatasetLibrary', () => {
       .closest('tr') as HTMLElement;
     const genes = within(row).getByTitle('0 of 12,627 tested genes with FDR < 0.05');
     expect(genes.textContent).toBe('0');
-    expect(within(row).getByTitle('57 of 4,584 tested pathway terms with adjusted P < 0.05').textContent).toBe('57');
+    expect(within(row).getByTitle('57 of 4,584 tested pathway terms with FDR < 0.05').textContent).toBe('57');
     // The headers say these are significant counts, and the footer says at what
     // cutoff where hover tooltips are unavailable.
     const table = row.closest('table') as HTMLElement;
@@ -505,6 +507,255 @@ describe('DatasetLibrary', () => {
     expect(screen.getAllByText('Macaque hypothalamus (snRNA-seq)').length).toBeGreaterThan(0);
     // No premature claim about the numbers while they are still in flight.
     expect(screen.queryByText(/Replicate and feature counts are unavailable/i)).toBeNull();
+  });
+});
+
+/** The counts catalog has settled, one way or the other. */
+const countsSettled = () => waitFor(() => expect(document.querySelector('.library-results')).not.toHaveAttribute('aria-busy'));
+
+describe('DatasetLibrary — while the counts are loading', () => {
+  it('holds each number\'s place instead of printing a dash or a zero', () => {
+    // No manifest and no transport: the catalog request stays in flight.
+    renderLibrary({ initialCategories: ATLAS });
+    showTable();
+    const row = screen.getByRole('button', { name: /^Macaque hypothalamus \(snRNA-seq\)$/ }).closest('tr') as HTMLElement;
+    // N, Sig. genes, Sig. pathways and Tracks each hold a block for their value.
+    expect(row.querySelectorAll('.library-pending')).toHaveLength(4);
+    // Not a dash with "not available" (the counts are on their way), and never
+    // a 0 standing in for a number: zero is a finding.
+    expect([...row.querySelectorAll('td.num')].map((td) => td.textContent?.trim())).toEqual(['', '', '', '']);
+    expect(row.textContent).not.toContain('not available');
+    expect(within(row).queryByTitle(/Counts are not available/)).toBeNull();
+    // The list is marked busy for assistive technology.
+    expect(document.querySelector('.library-results')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('claims neither an empty list nor "0 studies" for a filter that needs the counts', () => {
+    // A replicate floor restored from the tab's session: no study can pass it
+    // until the counts arrive, which is not the same as none passing it.
+    window.sessionStorage.setItem('hx-library-state', JSON.stringify({ filters: { q: '', minN: 6 }, sort: 'category', view: 'table' }));
+    renderLibrary();
+    expect(screen.queryByText(/No studies match these filters/)).toBeNull();
+    const count = document.querySelector('.library-count') as HTMLElement;
+    expect(count.textContent).toBe(` of ${listDatasets().length} studies`);
+    expect(count.textContent).not.toMatch(/^0 of/);
+    expect(screen.getByText('Loading study counts…').closest('[role="status"]')).not.toBeNull();
+    // The filter itself is on show, so the reader can see why the list waits.
+    expect(filterBar().getByRole('button', { name: 'Replicates, 1 selected' })).toBeTruthy();
+  });
+
+  it('does not rule out a filter value before the counts say so', () => {
+    renderLibrary();
+    openFacet('Replicates');
+    // Every floor counts 0 studies against registry-only cards; none may be
+    // offered as a dead end on that evidence.
+    for (const rung of filterBar().getAllByRole('radio')) expect(rung).not.toHaveAttribute('aria-disabled');
+    // The caveat is in view once, not in a tooltip on each rung.
+    expect(filterBar().getByText('Studies with unmeasured replicate counts are left out while a minimum is set.')).toBeTruthy();
+    expect(filterBar().getAllByRole('radio').every((rung) => !rung.getAttribute('title'))).toBe(true);
+  });
+
+  it('keeps the dash, with its reason, once the counts have failed to load', async () => {
+    const restore = failEveryBundleLoad();
+    renderLibrary({ initialCategories: ATLAS });
+    await countsSettled();
+    showTable();
+    const row = screen.getByRole('button', { name: /^Macaque hypothalamus \(snRNA-seq\)$/ }).closest('tr') as HTMLElement;
+    expect(row.querySelectorAll('.library-pending')).toHaveLength(0);
+    const genes = within(row).getAllByTitle('Counts are not available for this study in this data version')[0];
+    expect(genes.textContent).toBe('–not available');
+    restore();
+  });
+});
+
+describe('DatasetLibrary — the filter row', () => {
+  it('keeps the Filter button ahead of the chips and its menu open across several ticks', async () => {
+    const unseed = seedQueryManifest();
+    renderLibrary();
+    await countsSettled();
+    const filterButton = () => filterBar().getByRole('button', { name: /^(Filter|Add filter)$/ });
+    const before = filterButton();
+    const menu = openFacet('Region');
+    for (const region of [/^Arcuate nucleus/, /^Whole hypothalamus/, /^Preoptic area/]) {
+      fireEvent.click(menu.getByRole('button', { name: region }));
+      // Still open, still the same menu, after each tick.
+      expect(filterBar().getByRole('dialog', { name: 'Filter by Region' })).toBeTruthy();
+    }
+    expect(menu.getAllByRole('button', { pressed: true })).toHaveLength(3);
+    // The chip the ticks made comes AFTER the button, so it cannot push it.
+    const chip = filterBar().getByRole('button', { name: 'Region, 3 selected' });
+    expect(filterButton()).toBe(before);
+    expect(before.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The chips have a row of their own; Sort, Filter and Clear stand outside it.
+    const chipRow = chip.closest('.library-chips') as HTMLElement;
+    expect(chipRow).toHaveClass('scroll-fade');
+    expect(chipRow.contains(before)).toBe(false);
+    expect(chipRow.contains(filterBar().getByRole('button', { name: 'Clear filters' }))).toBe(false);
+    expect(chipRow.contains(filterBar().getByRole('button', { name: /^Sorted by/ }))).toBe(false);
+    unseed();
+  });
+
+  it('drills into a facet inside the same menu, and moves focus with it', async () => {
+    const unseed = seedQueryManifest();
+    renderLibrary();
+    await countsSettled();
+    fireEvent.click(filterBar().getByRole('button', { name: 'Filter' }));
+    const box = filterBar().getByRole('dialog', { name: 'Add filter' });
+    fireEvent.click(within(box).getByRole('button', { name: 'Region' }));
+    // The same element, renamed: the menu was not torn down and re-entered.
+    expect(filterBar().getByRole('dialog', { name: 'Filter by Region' })).toBe(box);
+    // The row just pressed is gone; focus is on the new page's first control.
+    expect(document.activeElement).toBe(within(box).getByRole('button', { name: 'Back to all filters (Region)' }));
+    fireEvent.click(within(box).getByRole('button', { name: 'Back to all filters (Region)' }));
+    expect(filterBar().getByRole('dialog', { name: 'Add filter' })).toBe(box);
+    expect(document.activeElement).toBe(within(box).getByRole('button', { name: 'Category' }));
+    unseed();
+  });
+
+  it('lists a value no study carries without offering it', async () => {
+    const unseed = seedQueryManifest();
+    // The primate atlas is one whole-hypothalamus study: every other region is a dead end.
+    renderLibrary({ initialCategories: ATLAS });
+    await countsSettled();
+    const total = listDatasets().length;
+    const menu = openFacet('Region');
+    const dead = menu.getByRole('button', { name: /^Arcuate nucleus/ });
+    expect(dead).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(dead);
+    expect(dead).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText(countText(1, total))).toBeTruthy();
+    // A value with studies behind it is offered as before.
+    const live = menu.getByRole('button', { name: /^Whole hypothalamus/ });
+    expect(live).not.toHaveAttribute('aria-disabled');
+    fireEvent.click(live);
+    expect(live).toHaveAttribute('aria-pressed', 'true');
+    unseed();
+  });
+
+  it('offers "Clear filters" only for a filter, and leaves a named view alone', async () => {
+    const unseed = seedQueryManifest();
+    const props = renderLibrary({ initialCategories: ATLAS, onCategoriesChange: vi.fn() });
+    await countsSettled();
+    // A view on its own is where the reader chose to stand, not a filter.
+    expect(filterBar().queryByRole('button', { name: 'Clear filters' })).toBeNull();
+    fireEvent.change(filterBar().getByRole('searchbox', { name: 'Search studies' }), { target: { value: 'macaque' } });
+    fireEvent.click(filterBar().getByRole('button', { name: 'Clear filters' }));
+    expect(filterBar().getByRole('searchbox', { name: 'Search studies' })).toHaveValue('');
+    // The view is still the one category, in the button and in the URL.
+    expect(screen.getByRole('button', { name: 'Primate atlas' })).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(props.onCategoriesChange).not.toHaveBeenCalled();
+    expect(filterBar().getByText('Cleared filters')).toBeTruthy();
+    unseed();
+  });
+
+  it('offers a chip of several values back when its × drops them all', async () => {
+    const unseed = seedQueryManifest();
+    renderLibrary();
+    await countsSettled();
+    const menu = openFacet('Region');
+    fireEvent.click(menu.getByRole('button', { name: /^Arcuate nucleus/ }));
+    fireEvent.click(menu.getByRole('button', { name: /^Whole hypothalamus/ }));
+    closeMenus();
+    fireEvent.click(filterBar().getByRole('button', { name: 'Remove Region filter' }));
+    expect(filterBar().queryByRole('button', { name: /^Region, / })).toBeNull();
+    expect(filterBar().getByText('Removed Region filter')).toBeTruthy();
+    fireEvent.click(filterBar().getByRole('button', { name: 'Undo' }));
+    expect(filterBar().getByRole('button', { name: 'Region, 2 selected' })).toBeTruthy();
+
+    // One value is one press to put back: no offer for that.
+    fireEvent.click(filterBar().getByRole('button', { name: 'Region, 2 selected' }));
+    fireEvent.click(filterBar().getByRole('button', { name: /^Whole hypothalamus/ }));
+    closeMenus();
+    fireEvent.click(filterBar().getByRole('button', { name: 'Remove Region filter' }));
+    expect(filterBar().queryByText('Removed Region filter')).toBeNull();
+    unseed();
+  });
+
+  it('announces the count, names its controls for studies, and has no view search for nine views', async () => {
+    const unseed = seedQueryManifest();
+    renderLibrary();
+    await countsSettled();
+    expect(document.querySelector('.library-count')).toHaveAttribute('aria-live', 'polite');
+    expect(filterBar().getByRole('searchbox', { name: 'Search studies' })).toBeTruthy();
+    // The sort chip uses the table's own column words.
+    expect(filterBar().getByRole('button', { name: 'Sorted by Category' })).toBeTruthy();
+    fireEvent.click(filterBar().getByRole('button', { name: 'Sorted by Category' }));
+    expect(filterBar().getAllByRole('radio').map((r) => r.textContent)).toEqual([
+      'Category', 'Sig. genes (most first)', 'N (most first)', 'Tracks (most first)', 'Study (A–Z)',
+    ]);
+    closeMenus();
+    fireEvent.click(screen.getByRole('button', { name: 'All studies' }));
+    expect(filterBar().getByRole('dialog', { name: 'Views' })).toBeTruthy();
+    expect(filterBar().queryByRole('searchbox', { name: 'Search views' })).toBeNull();
+    unseed();
+  });
+
+  it('remembers the layout beyond the tab, and names the pane the list scrolls in', async () => {
+    const unseed = seedQueryManifest();
+    renderLibrary({ initialCategories: ATLAS });
+    await countsSettled();
+    expect(document.querySelector('.library-results')).toHaveAttribute('data-view-scroller');
+    const layout = within(screen.getByRole('group', { name: 'Result layout' }));
+    fireEvent.click(layout.getByRole('button', { name: /^cards$/i }));
+    expect(window.localStorage.getItem('hx-library-layout')).toBe('cards');
+    fireEvent.click(layout.getByRole('button', { name: /^table$/i }));
+    expect(window.localStorage.getItem('hx-library-layout')).toBe('table');
+    unseed();
+  });
+});
+
+describe('DatasetLibrary — what a study record remembers', () => {
+  it('keeps the tab across Previous / Next and starts a record opened from the list on its overview', async () => {
+    const unseed = seedQueryManifest();
+    renderLibrary({ initialSelectedId: 'macaque_snrna', initialCategories: ATLAS_AND_DIET });
+    const tab = (name: string) => within(screen.getByRole('article')).getByRole('tab', { name });
+    await screen.findByRole('article', { name: /Macaque hypothalamus/i });
+    fireEvent.click(tab('Verification'));
+    fireEvent.click(within(screen.getByRole('article')).getByRole('button', { name: 'Next study' }));
+    expect(screen.queryByRole('article', { name: /Macaque hypothalamus/i })).toBeNull();
+    // A reader comparing verification across studies stays on Verification...
+    expect(tab('Verification')).toHaveAttribute('aria-selected', 'true');
+    // ...and the step swaps at once: only a tab change fades its section in.
+    expect(within(screen.getByRole('article')).getByRole('tabpanel')).not.toHaveClass('motion-fade');
+    fireEvent.click(tab('Overview'));
+    expect(within(screen.getByRole('article')).getByRole('tabpanel')).toHaveClass('motion-fade');
+    fireEvent.click(tab('Verification'));
+
+    // Back to the list, then a study opened from it: the overview.
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', { name: 'Dataset library' }));
+    fireEvent.click(screen.getAllByText('Macaque hypothalamus (snRNA-seq)')[0].closest('button') as HTMLElement);
+    expect(tab('Overview')).toHaveAttribute('aria-selected', 'true');
+    unseed();
+  });
+
+  it('finds the record on its tab and its volcano asked for after leaving and coming back', async () => {
+    const unseed = seedQueryManifest();
+    const first = render(<DatasetLibrary onHome={vi.fn()} onOpenInExplorer={vi.fn()} onCompareSet={vi.fn()}
+      initialSelectedId="mouse_hypo_hfd_gse220533" initialCategories={DIET} />);
+    const record = await screen.findByRole('article');
+    fireEvent.click(within(within(record).getByRole('region', { name: 'Volcano plot' })).getByRole('button', { name: 'Show volcano plot' }));
+    fireEvent.click(within(record).getByRole('tab', { name: 'Verification' }));
+    // Opening the study in the explorer unmounts the library; Back mounts it again.
+    first.unmount();
+    renderLibrary({ initialSelectedId: 'mouse_hypo_hfd_gse220533', initialCategories: DIET });
+    const again = await screen.findByRole('article');
+    expect(within(again).getByRole('tab', { name: 'Verification' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(within(again).getByRole('tab', { name: 'Overview' }));
+    // Asked for once in this tab: the plot loads without being asked again.
+    expect(within(again).queryByRole('button', { name: 'Show volcano plot' })).toBeNull();
+    expect(within(again).getByRole('button', { name: 'Hide volcano' })).toBeTruthy();
+    unseed();
+  });
+
+  it('starts a different record on its overview, whatever tab the last one was left on', async () => {
+    const unseed = seedQueryManifest();
+    window.sessionStorage.setItem('hx-library-state', JSON.stringify({ record: { id: 'macaque_snrna', tab: 'verification' } }));
+    renderLibrary({ initialSelectedId: 'mouse_hypo_hfd_gse220533', initialCategories: DIET });
+    const record = await screen.findByRole('article');
+    expect(within(record).getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+    // Nothing was asked for in this tab, so nothing downloads.
+    expect(within(record).getByRole('button', { name: 'Show volcano plot' })).toBeTruthy();
+    unseed();
   });
 });
 

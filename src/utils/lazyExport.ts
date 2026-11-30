@@ -46,12 +46,12 @@ export function loadHtml2Canvas() {
 // the user sees, and in some hosts a crash report).
 //
 // Route every export through this so the failure is contained and visible.
+// "Visible" is a notice beside the button that started the export
+// (ExportButton, via the claim in exportFailures.ts), or the page-level
+// fallback when no button claimed it: never a blocking browser alert.
 function reportExportFailure(err: unknown): void {
-  noteExportFailure();
   console.error('[export] failed to load the export library', err);
-  if (typeof window !== 'undefined' && typeof window.alert === 'function') {
-    window.alert('The export tools could not be loaded. Check your connection and try again — reloading the page will also fix it if the app was just updated.');
-  }
+  noteExportFailure();
 }
 
 /**

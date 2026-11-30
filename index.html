@@ -102,7 +102,6 @@
       --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-exit: cubic-bezier(0.3, 0, 0.6, 1);
-      --ease-in: var(--ease-exit);
       --motion-rise: 4px;
       --motion-rise-lg: 8px;
       --motion-rise-sheet: 24px;
@@ -111,10 +110,6 @@
       --motion-scale-modal: 0.99;
       --motion-chip-scale: 0.94;
       --press-scale: 0.97;
-      /* Older names, kept so existing rules join the same language. */
-      --t-fast: var(--dur-fast);
-      --t-med: var(--dur-base);
-      --ease: var(--ease-standard);
 
       /* Semantic colors (centralize scattered hex) */
       --accent: #4C78A8;
@@ -186,7 +181,7 @@
       background: var(--bg-panel); color: var(--text-primary); cursor: pointer;
       transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
                   box-shadow var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
-                  scale var(--dur-fast) var(--ease-standard);
+                  opacity var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
     }
     .btn:hover { background: var(--row-hover); }
     .btn:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
@@ -204,7 +199,7 @@
       width: 100%; padding: var(--sp-2) var(--sp-3); font-size: var(--fs-12); font-family: inherit;
       border: 1px solid var(--border); border-radius: var(--r-lg);
       background: var(--bg-panel); color: var(--text-primary); outline: none;
-      transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+      transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
     }
     .input:focus-visible {
       border-color: var(--color-selected);
@@ -226,8 +221,8 @@
       padding: var(--sp-2) var(--sp-4); font-size: var(--fs-13); font-family: inherit;
       border: none; background: transparent; cursor: pointer;
       color: var(--text-muted); border-bottom: 2px solid transparent;
-      transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
-                  background var(--t-fast) var(--ease);
+      transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+                  background var(--dur-fast) var(--ease-standard);
     }
     .tab-btn:hover { color: var(--text-primary); background: rgba(0, 0, 0, 0.02); }
     .tab-btn:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
@@ -279,9 +274,7 @@
     }
 
     /* Entrance and exit primitives (dialogs, popovers, disclosures) live in
-       src/styles/motion.css. `.fade-in` is the older name for .motion-fade. */
-    .fade-in { animation: fade-in var(--dur-base) var(--ease-out); }
-    @keyframes fade-in { from { opacity: 0; } }
+       src/styles/motion.css. */
     @media (prefers-reduced-motion: reduce) {
       /* Travel becomes a cross-fade: every primitive keeps its opacity change
          and loses its distance and scale. */
@@ -403,7 +396,7 @@
        the go button. Suggestions open inside the same surface, which floats over
        the page, so opening the list never moves the layout below it. */
     .hub-search { position: relative; height: 48px; }
-    .hub-search-box { position: absolute; top: 0; left: 0; right: 0; z-index: 1; background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: 24px; transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+    .hub-search-box { position: absolute; top: 0; left: 0; right: 0; z-index: 1; background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: 24px; transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard); }
     .hub-search-box:hover { border-color: transparent; box-shadow: 0 1px 6px rgba(39, 37, 30, 0.18); }
     .hub-search-box:focus-within { border-color: transparent; box-shadow: 0 1px 8px rgba(39, 37, 30, 0.24); }
     .hub-search-box.is-open { z-index: 30; box-shadow: 0 4px 18px rgba(39, 37, 30, 0.18), 0 1px 4px rgba(39, 37, 30, 0.12); }
@@ -443,6 +436,23 @@
        and orange stays reserved for the one selected thing. */
     .hub-search-go { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #2F5D8A; color: #ffffff; cursor: pointer; }
     .hub-search-go:hover { background: #264d73; }
+    /* The same box in a report's header (variant "report"): a header's height,
+       the same pill, suggestions, focus shadow and buttons. On a phone it is
+       the hub's box as it stands: full-size touch targets, and 16px type so
+       the page does not zoom on focus. */
+    @media (min-width: 601px) {
+      .usearch--report { height: 40px; }
+      .usearch--report .hub-search-box { border-radius: 20px; }
+      .usearch--report .hub-search-bar { height: 38px; gap: 10px; padding: 0 4px 0 14px; }
+      .usearch--report .hub-search-bar input { font-size: 14px; }
+      .usearch--report .hub-search-icon svg { width: 16px; height: 16px; }
+      .usearch--report .hub-search-go { width: 30px; height: 30px; }
+      .usearch--report .hub-search-clear { width: 30px; height: 30px; }
+      .usearch--report .hub-search-suggest { border-radius: 0 0 19px 19px; }
+      .usearch--report .hub-search-suggest [role="option"] { padding: 0 14px; gap: 10px; }
+      .usearch--report .hub-search-group-label { padding-left: 42px; }
+      .usearch--report .hub-search-status { padding-left: 42px; }
+    }
 
     /* The entry rows under the search box: one hairline-framed list, one row per
        route. Titles stay on one line; a count is set in the mono face. Each

@@ -4,7 +4,7 @@ import { EXISTING_EXPRESSION_SOURCES } from '../expression-survey/existingCatalo
 import { loadExpressionGenes, loadExternalValidation } from '../expression-survey/expressionData';
 import { EXTERNAL_PROVIDERS } from '../expression-survey/externalReferenceFormat';
 import type { ExternalValidation } from '../expression-survey/externalReferenceFormat';
-import { createSourceQueue, useExternalValidation, useKeyedLoad, useSurveyLoad } from '../expression-survey/useSurveyLoad';
+import { createSourceQueue, failureKind, failureReason, useExternalValidation, useKeyedLoad, useSurveyLoad } from '../expression-survey/useSurveyLoad';
 import type { ExpressionGeneResult, ExpressionSource } from '../types';
 
 vi.mock('../expression-survey/expressionData', () => ({ loadExpressionGenes: vi.fn(), loadExternalValidation: vi.fn() }));
@@ -64,6 +64,78 @@ describe('useSurveyLoad', () => {
     expect(load.current.loading).toBe(false);
     expect(load.current.results.map((r) => r.sourceId)).toEqual(['a', 'c']);
     expect(load.current.errors).toEqual({ b: 'b is down' });
+    expect(load.current.failures).toEqual({ b: 'data' });
+  });
+
+  it('keeps the settled sources when the selection changes, and requests only the ones it gained', async () => {
+    const gates = new Map(['a', 'b', 'c', 'd'].map((id) => [id, deferred<ExpressionGeneResult[]>()]));
+    vi.mocked(loadExpressionGenes).mockImplementation((selected) => gates.get(selected.id)!.promise);
+    const [a, b, c] = sources;
+    const d = source('d');
+    const { result: load, rerender } = renderHook(
+      ({ selection }) => useSurveyLoad({ enabled: true, sources: selection, genes: ['Agrp'] }),
+      { initialProps: { selection: [a, b] } },
+    );
+    await act(async () => { gates.get('a')!.resolve([result('a', 'Agrp')]); gates.get('b')!.resolve([result('b', 'Agrp')]); });
+    expect(load.current).toMatchObject({ loading: false });
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
+
+    // A source removed: nothing loads and nothing is blanked.
+    rerender({ selection: [a] });
+    expect(load.current.loading).toBe(false);
+    expect(load.current.results.map((r) => r.sourceId)).toEqual(['a']);
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
+
+    // Sources added: what was on show stays while only the new ones are requested.
+    rerender({ selection: [a, b, c, d] });
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(4);
+    expect(vi.mocked(loadExpressionGenes).mock.calls.slice(2).map(([selected]) => selected.id)).toEqual(['c', 'd']);
+    expect(load.current.loading).toBe(true);
+    expect(load.current.results.map((r) => r.sourceId)).toEqual(['a', 'b']);
+    expect([...load.current.settled]).toEqual(['a', 'b']);
+    // The new sources arrive together, never one at a time.
+    await act(async () => { gates.get('c')!.resolve([result('c', 'Agrp')]); });
+    expect(load.current.results.map((r) => r.sourceId)).toEqual(['a', 'b']);
+    await act(async () => { gates.get('d')!.resolve([result('d', 'Agrp')]); });
+    expect(load.current.loading).toBe(false);
+    // Selection order, exactly as a fresh load of the same selection reports it.
+    expect(load.current.results.map((r) => r.sourceId)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('asks a failed source again when it returns to the selection', async () => {
+    let bDown = true;
+    vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => {
+      if (selected.id === 'b' && bDown) throw new TypeError('Failed to fetch');
+      return genes.map((gene) => result(selected.id, gene));
+    });
+    const [a, b] = sources;
+    const { result: load, rerender } = renderHook(
+      ({ selection }) => useSurveyLoad({ enabled: true, sources: selection, genes: ['Agrp'] }),
+      { initialProps: { selection: [a, b] } },
+    );
+    await waitFor(() => expect(load.current.failures).toEqual({ b: 'network' }));
+    rerender({ selection: [a] });
+    expect(load.current).toMatchObject({ loading: false, errors: {} });
+    bDown = false;
+    rerender({ selection: [a, b] });
+    await waitFor(() => expect(load.current.results.map((r) => r.sourceId)).toEqual(['a', 'b']));
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(3);
+    expect(load.current.errors).toEqual({});
+  });
+
+  it('starts afresh when the genes change', async () => {
+    vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => result(selected.id, gene)));
+    const { result: load, rerender } = renderHook(
+      ({ genes }) => useSurveyLoad({ enabled: true, sources, genes }),
+      { initialProps: { genes: ['Agrp'] } },
+    );
+    await waitFor(() => expect(load.current.loading).toBe(false));
+    rerender({ genes: ['Lepr'] });
+    // No value of the previous gene is carried into the new survey.
+    expect(load.current).toMatchObject({ loading: true, results: [], errors: {} });
+    await waitFor(() => expect(load.current.loading).toBe(false));
+    expect(new Set(load.current.results.map((r) => r.query))).toEqual(new Set(['Lepr']));
+    expect(loadExpressionGenes).toHaveBeenCalledTimes(6);
   });
 
   it('retries only the failed source and keeps the others\' values', async () => {
@@ -117,6 +189,17 @@ describe('useSurveyLoad', () => {
     rerender({ enabled: true, genes: [] });
     expect(loadExpressionGenes).not.toHaveBeenCalled();
     expect(load.current).toMatchObject({ loading: false, results: [], errors: {} });
+  });
+});
+
+describe('failure wording', () => {
+  it('tells a file that never arrived from one the app refused', () => {
+    expect(failureKind(new TypeError('Failed to fetch'))).toBe('network');
+    expect(failureKind(new Error('NeuroSeq expression did not load (503).'))).toBe('network');
+    expect(failureKind(new Error('Reference shard hash mismatch.'))).toBe('data');
+    expect(failureKind('GTEx manifest is inconsistent')).toBe('data');
+    expect(failureReason('network')).toBe('The file did not arrive.');
+    expect(failureReason('data')).toBe("The stored values for this source did not pass the app's consistency check.");
   });
 });
 

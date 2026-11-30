@@ -133,7 +133,7 @@ const FEAS: Record<string, FeasMeta> = {
 };
 export function feasMeta(r: TrackerRow): FeasMeta {
   const t = r.feas?.tier;
-  return (t && FEAS[t]) || { label: '—', cls: 'fz-na', rank: 4 };
+  return (t && FEAS[t]) || { label: '–', cls: 'fz-na', rank: 4 };
 }
 
 // n>=3 state keyed off the immutable catalog fact nadeq.min (NOT review status).
@@ -145,7 +145,7 @@ export function nState(r: TrackerRow): { s: 'unknown' | 'excluded' | 'ok'; min: 
 export function firstN(n?: string | number): string {
   // Thousands separators only: "6, 6 and 12" must read 6, not "6,".
   const m = String(n || '').match(/\d+(?:,\d{3})*/);
-  return m ? m[0] : '—';
+  return m ? m[0] : '–';
 }
 
 export const SPECIES_GROUPS = ['Human', 'Primate', 'Mouse', 'Rat', 'Livestock/bird', 'Other'];

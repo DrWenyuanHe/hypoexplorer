@@ -23,7 +23,7 @@ test('a gene search leads from the hub to a study', async ({ page }) => {
 
   await expect(page).toHaveURL(/#\/search\/POMC$/);
   await page
-    .getByRole('button', { name: /^POMC .*in [1-9]\d* of [1-9]\d* datasets/ })
+    .getByRole('button', { name: /^POMC .*in [1-9]\d* of [1-9]\d* studies/ })
     .click({ timeout: DATA_TIMEOUT });
 
   await expect(page).toHaveURL(/#\/gene\/POMC/);
@@ -38,6 +38,30 @@ test('a gene search leads from the hub to a study', async ({ page }) => {
 
   await expect(page).toHaveURL(new RegExp(`#/dataset/${datasetId}(?:[/?]|$)`));
   await expect(volcanoPlot(page)).toBeVisible({ timeout: DATA_TIMEOUT });
+  await expectHealthy(page, problems);
+});
+
+// One search rule on every page: a picked suggestion opens its own page
+// directly; typed text goes to the results page.
+test('a picked suggestion opens its gene page, whose own box searches on', async ({ page }) => {
+  test.slow();
+  const problems = watchForProblems(page);
+  const box = { name: 'Search genes and pathways across all studies' };
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('combobox', box).fill('oxytocin');
+  await page
+    .getByRole('listbox', { name: 'Search suggestions' })
+    .getByRole('option', { name: /^OXT\b/ })
+    .first()
+    .click({ timeout: DATA_TIMEOUT });
+  await expect(page).toHaveURL(/#\/gene\/OXT$/);
+
+  // The gene page's header holds the same box, showing the gene it is on.
+  const again = page.getByRole('combobox', box);
+  await expect(again).toHaveValue('OXT');
+  await again.fill('leptin');
+  await again.press('Enter');
+  await expect(page).toHaveURL(/#\/search\/leptin$/);
   await expectHealthy(page, problems);
 });
 
@@ -95,7 +119,7 @@ test('Back and Forward retrace views and explorer tabs', async ({ page }) => {
   test.slow();
   const problems = watchForProblems(page);
   const hub = page.getByRole('search', { name: 'Search genes and pathways' });
-  const librarySearch = page.getByRole('searchbox', { name: 'Search datasets' });
+  const librarySearch = page.getByRole('searchbox', { name: 'Search studies' });
   const pathways = page.getByRole('region', { name: 'Pathway table' });
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });

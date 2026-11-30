@@ -9,11 +9,16 @@
 // portal for it: its enrichment across the studies, with the full report one
 // click away.
 //
+// The search box stays mounted from one query to the next (only the results
+// are keyed by the query), so a reader who searches again keeps the field and
+// its focus. A term that matches nothing is not a dead end: the page offers
+// the nearest gene symbols and, when the text names a study, that study's record.
+//
 // Everything this page reads is cheap: the query index, one small shard per
 // gene row and two small requests per pathway. The gene and pathway pages
 // hold everything else. See ./searchSummaries.
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { PageShell } from '../common/PageShell';
 import { listDatasets } from '../data/datasets';
@@ -27,6 +32,8 @@ import { leadingTracks } from '../statistics/listingWords';
 import type { ListingMode } from '../statistics/listingModeStore';
 import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
 import { tabKeyTarget } from '../utils/tabKeys';
+import { libraryHref } from '../utils/appLinks';
+import { LOW_POWER_EXPLANATION } from '../utils/qcFlags';
 import { DbBadge } from './DbBadge';
 import { searchAll, describePathway } from './searchVocabulary';
 import { useSearchVocabulary } from './useSearchVocabulary';
@@ -36,7 +43,7 @@ import { LoadFailed } from '../common/LoadFailed';
 import { Effect } from './portalCards';
 import { TierLabel } from '../statistics/TierLabel';
 import { SUMMARY_TOP, loadGeneSummary, loadPathwaySummary, type GeneSummary } from './searchSummaries';
-import type { GeneHit, PathwayHit, SearchFilter, SearchResults } from './searchTypes';
+import type { GeneEntry, GeneHit, PathwayHit, SearchFilter, SearchResults } from './searchTypes';
 import type { Dataset, PathwayTrackRow, ResolvedContrast } from '../types';
 import './search.css';
 import { useSelectionIndicator } from '../common/selectionIndicator';
@@ -88,7 +95,7 @@ export function SearchPage({
       headerRight={headerRight}
     >
       <div className="search-top">
-        <UnifiedSearchBox variant="page" initialQuery={q} onSearch={(term) => onSearch(term, filter)} />
+        <UnifiedSearchBox variant="page" initialQuery={q} onSearch={search} onPickGene={onOpenGene} onPickPathway={onOpenPathway} />
       </div>
 
       {!q ? (
@@ -104,8 +111,12 @@ export function SearchPage({
         // Held back a beat: a cached vocabulary answers before this would show.
         <p className="search-loading motion-delayed" role="status">Loading gene and pathway names…</p>
       ) : (
+        // Keyed by the query: a new search starts its results fresh (tabs,
+        // "Show all"), while the page and the box above stay as they are.
         <Results
+          key={q}
           results={results}
+          genes={vocab?.genes ?? []}
           query={q}
           filter={filter}
           onSearch={search}
@@ -135,8 +146,106 @@ const TABS: ReadonlyArray<{ filter: SearchFilter; label: string }> = [
   { filter: 'pathway', label: 'Pathways' },
 ];
 
-function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene, onOpenPathway }: {
+/** Levenshtein distance between two strings, or `limit + 1` as soon as it must exceed `limit`. */
+function editDistance(a: string, b: string, limit: number): number {
+  if (Math.abs(a.length - b.length) > limit) return limit + 1;
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      const value = Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      row.push(value);
+      if (value < best) best = value;
+    }
+    if (best > limit) return limit + 1;
+    previous = row;
+  }
+  return previous[b.length];
+}
+
+/**
+ * The stored symbols nearest a term that matched nothing: within two edits (one
+ * for a term of four characters or fewer, where two edits reach half the
+ * genome), among the genes some study measures, nearest first. A term with a
+ * space is a name or a phrase, not a mistyped symbol, and gets none.
+ */
+export function nearestSymbols(genes: readonly GeneEntry[], query: string, max = 6): string[] {
+  const term = query.trim().toUpperCase();
+  if (term.length < 3 || /\s/.test(term)) return [];
+  const limit = term.length <= 4 ? 1 : 2;
+  const near: Array<{ symbol: string; distance: number; datasets: number }> = [];
+  for (const gene of genes) {
+    if (gene.datasets <= 0) continue;
+    const distance = editDistance(term, gene.symbol, limit);
+    if (distance <= limit) near.push({ symbol: gene.symbol, distance, datasets: gene.datasets });
+  }
+  return near
+    .sort((a, b) => a.distance - b.distance || b.datasets - a.datasets || a.symbol.localeCompare(b.symbol))
+    .slice(0, max)
+    .map((entry) => entry.symbol);
+}
+
+/** The registered studies a term names: by accession or id exactly, or by the start of the study's name. */
+export function matchingStudies(datasets: readonly Dataset[], query: string, max = 3): Dataset[] {
+  const term = query.trim().toLowerCase();
+  if (term.length < 3) return [];
+  return datasets.filter((d) => d.geo?.toLowerCase() === term || d.id.toLowerCase() === term
+    || (term.length >= 4 && d.name.toLowerCase().startsWith(term))).slice(0, max);
+}
+
+/**
+ * Nothing matched. The page still offers a next step and never takes one by
+ * itself: the nearest symbols, the study the text names, or the way to the
+ * dataset library.
+ */
+function NoResults({ query, genes, onSearch, onOpenGene }: {
+  query: string;
+  genes: readonly GeneEntry[];
+  onSearch: (term: string) => void;
+  onOpenGene: (symbol: string) => void;
+}) {
+  const nearest = useMemo(() => nearestSymbols(genes, query), [genes, query]);
+  const studies = useMemo(() => matchingStudies(listDatasets(), query), [query]);
+  return (
+    <section className="search-none" aria-labelledby="search-none-title">
+      <h1 id="search-none-title" className="search-title">No genes or pathways match “{query}”</h1>
+      <p className="search-lede">
+        Try a gene symbol (POMC), a gene name (oxytocin) or a pathway term (insulin secretion).
+        Names are matched from the start of a word, so a shorter term finds more.
+      </p>
+      {nearest.length > 0 && (
+        <div className="search-examples" data-suggest="symbols">
+          <span className="search-examples-label">Did you mean</span>
+          {nearest.map((symbol) => (
+            <button key={symbol} type="button" className="search-chip" onClick={() => onOpenGene(symbol)}>{symbol}</button>
+          ))}
+        </div>
+      )}
+      {studies.length > 0 ? (
+        <p className="search-hint" data-suggest="studies">
+          {studies.length === 1 ? 'This text names a study: ' : 'This text names studies: '}
+          {studies.map((d, i) => (
+            <Fragment key={d.id}>
+              {i > 0 && ' · '}
+              <a className="text-action" href={libraryHref(d.id)}>{d.name}{d.geo ? ` (${d.geo})` : ''}</a>
+            </Fragment>
+          ))}
+        </p>
+      ) : (
+        <p className="search-hint" data-suggest="library">
+          Looking for a study? Browse the <a className="text-action" href={libraryHref()}>Dataset library</a>.
+        </p>
+      )}
+      <Examples onSearch={onSearch} />
+    </section>
+  );
+}
+
+function Results({ results, genes: vocabularyGenes, query, filter, onSearch, onFilterChange, onOpenGene, onOpenPathway }: {
   results: SearchResults;
+  /** Every gene of the vocabulary, for the nearest symbols when nothing matches. */
+  genes: readonly GeneEntry[];
   query: string;
   filter: SearchFilter;
   onSearch: (term: string) => void;
@@ -169,18 +278,7 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
     );
   }
 
-  if (counts.all === 0) {
-    return (
-      <section className="search-none" aria-labelledby="search-none-title">
-        <h1 id="search-none-title" className="search-title">No genes or pathways match “{query}”</h1>
-        <p className="search-lede">
-          Try a gene symbol (POMC), a gene name (oxytocin) or a pathway term (insulin secretion).
-          Names are matched from the start of a word, so a shorter term finds more.
-        </p>
-        <Examples onSearch={onSearch} />
-      </section>
-    );
-  }
+  if (counts.all === 0) return <NoResults query={query} genes={vocabularyGenes} onSearch={onSearch} onOpenGene={onOpenGene} />;
 
   const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const next = tabKeyTarget(event.key, TABS.findIndex((t) => t.filter === filter), TABS.length);
@@ -197,12 +295,18 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
   const showPathwayPortal = best?.kind === 'pathway' && filter !== 'gene';
   const currentPathway = best?.kind === 'pathway' ? best.hit.id : null;
   const activeTab = `${tabsId}-${filter}`;
+  // The listing choice changes the gene rows' summaries and the pathway
+  // portal. The Pathways tab without a portal shows neither, so the control
+  // says so instead of answering with nothing.
+  const listingUnused = filter === 'pathway' && !showPathwayPortal
+    ? 'The listing applies to the gene summaries and to a pathway\'s own summary. This tab lists pathway names only.'
+    : undefined;
 
   return (
     <>
       <div className="search-results-head">
         <h1 className="search-title search-title--results">Results for “{query}”</h1>
-        <ListingModeToggle />
+        <ListingModeToggle disabledReason={listingUnused} />
       </div>
       <div role="tablist" aria-label="Result types" className="search-tabs motion-indicator" ref={tabIndicator} onKeyDown={onTabKey}>
         {TABS.map((tab, i) => (
@@ -223,7 +327,7 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
         ))}
       </div>
 
-      {/* Keyed by tab, so a swap (a tab, or a group's "Show all") fades the new lists in. */}
+      {/* Keyed by tab, so a swap fades the new lists in. A group's "Show all" opens in place. */}
       <div key={filter} id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={activeTab} className="search-panel motion-fade">
         {match && (
           <GeneList title="Gene" className="search-list--match" featured genes={[match]} total={1} onOpenGene={onOpenGene} />
@@ -238,22 +342,22 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
         {filter !== 'pathway' && (!match || others.length > 0) && (
           <GeneList
             title={match ? 'Also matching' : 'Genes'}
-            genes={filter === 'all' ? others.slice(0, ALL_PREVIEW) : others}
+            genes={others}
+            preview={filter === 'all' ? ALL_PREVIEW : undefined}
             // A capped result list leaves more genes beyond these, so the count
             // must read "100+" here as on the Genes tab, not the visible remainder.
             total={genes.length >= RESULT_LIMIT ? RESULT_LIMIT : others.length}
             onOpenGene={onOpenGene}
-            onShowAll={filter === 'all' && others.length > ALL_PREVIEW ? () => onFilterChange('gene') : undefined}
             showAllCount={genes.length}
           />
         )}
         {filter !== 'gene' && (
           <PathwayList
-            pathways={filter === 'all' ? pathways.slice(0, ALL_PREVIEW) : pathways}
+            pathways={pathways}
+            preview={filter === 'all' ? ALL_PREVIEW : undefined}
             total={pathways.length}
             current={currentPathway}
             onPick={onSearch}
-            onShowAll={filter === 'all' && pathways.length > ALL_PREVIEW ? () => onFilterChange('pathway') : undefined}
           />
         )}
       </div>
@@ -263,19 +367,39 @@ function Results({ results, query, filter, onSearch, onFilterChange, onOpenGene,
 
 // ── Lists ──────────────────────────────────────────────────────────────────
 
-function GeneList({ title, className, featured = false, genes, total, onOpenGene, onShowAll, showAllCount = total }: {
+/**
+ * A group's "Show all": the rows past the preview open in place, under the ones
+ * already read, and focus moves to the first of them. Switching to the group's
+ * tab instead kept the scroll offset of a page that had just changed under it.
+ */
+function useShowAll(count: number, preview?: number) {
+  const [all, setAll] = useState(false);
+  const more = useRef<HTMLDivElement>(null);
+  const limit = preview === undefined || all ? count : Math.min(preview, count);
+  const opened = all && preview !== undefined && count > preview;
+  // The button that was pressed is gone: the first row it revealed takes the focus.
+  useLayoutEffect(() => {
+    if (opened) more.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }, [opened]);
+  return { limit, opened, more, canShowAll: preview !== undefined && !all && count > preview, showAll: () => setAll(true) };
+}
+
+function GeneList({ title, className, featured = false, genes, preview, total, onOpenGene, showAllCount = total }: {
   title: string;
   className?: string;
   /** The direct match: one larger row, no count. */
   featured?: boolean;
   genes: GeneHit[];
+  /** Rows shown before "Show all"; omitted, every row. */
+  preview?: number;
   total: number;
   onOpenGene: (symbol: string) => void;
-  onShowAll?: () => void;
   /** The Genes breakdown's count, when this list shows only part of it. */
   showAllCount?: number;
 }) {
   const titleId = useId();
+  const { limit, opened, more, canShowAll, showAll } = useShowAll(genes.length, preview);
+  const head = opened && preview !== undefined ? preview : limit;
   return (
     <section className={className ? `search-list ${className}` : 'search-list'} aria-labelledby={titleId}>
       <h2 id={titleId} className="search-list-title">
@@ -285,13 +409,23 @@ function GeneList({ title, className, featured = false, genes, total, onOpenGene
         <p className="search-list-empty">No gene matches this search.</p>
       ) : (
         <ul>
-          {genes.map((hit, i) => (
+          {genes.slice(0, head).map((hit, i) => (
             <GeneRow key={hit.entry.symbol} hit={hit} featured={featured} eager={i < ALL_PREVIEW} onOpenGene={onOpenGene} />
           ))}
         </ul>
       )}
-      {onShowAll && (
-        <button type="button" className="search-more" onClick={onShowAll}>Show all {fmtCount(showAllCount)} genes</button>
+      {/* The rows "Show all" adds, as one group that fades in under the first ones. */}
+      {opened && (
+        <div ref={more} className="search-list-more motion-fade">
+          <ul>
+            {genes.slice(head).map((hit) => (
+              <GeneRow key={hit.entry.symbol} hit={hit} featured={featured} eager={false} onOpenGene={onOpenGene} />
+            ))}
+          </ul>
+        </div>
+      )}
+      {canShowAll && (
+        <button type="button" className="search-more" onClick={showAll}>Show all {fmtCount(showAllCount)} genes</button>
       )}
     </section>
   );
@@ -344,19 +478,21 @@ function GeneRow({ hit, featured, eager, onOpenGene }: {
           {name && <span className="search-row-name">{name}</span>}
         </span>
         <span className="search-row-meta">
-          {featured ? <span className="search-row-open">Open gene page →</span> : !summary && datasets > 0 ? plural(datasets, 'dataset') : ''}
+          {featured ? <span className="search-row-open">Open gene page →</span> : !summary && datasets > 0 ? plural(datasets, 'study', 'studies') : ''}
         </span>
-        {/* Keyed by phase, so the verdict fades in where the waiting line was
-            (the line itself waits a beat, so a cached shard never flashes it). */}
-        <span key={phase} className={`search-row-summary${phase === 'loading' ? '' : ' motion-fade'}`} data-summary={summary ? 'done' : pending ? 'loading' : 'none'}>
+        {/* The summary's box is there from the first frame at its settled
+            height (search.css), so the rows below do not move when the verdict
+            lands; the verdict fades in where the waiting line was (the line
+            itself waits a beat, so a cached shard never flashes it). */}
+        <span className="search-row-summary" data-phase={phase} data-summary={summary ? 'done' : pending ? 'loading' : 'none'}>
           {!wanted ? (
-            <span className="search-row-note">Not measured in any indexed study.</span>
+            <span className="search-row-note">Not measured in any study.</span>
           ) : pending ? (
-            <span className="search-row-note motion-delayed">Reading the cross-study index…</span>
+            <span className="search-row-note motion-delayed">Loading results across studies…</span>
           ) : !summary ? (
-            <span className="search-row-note">Could not load the cross-study summary.</span>
+            <span className="search-row-note motion-fade">Could not load the cross-study summary.</span>
           ) : (
-            <GeneRowSummary summary={summary} />
+            <span className="search-row-settled motion-fade"><GeneRowSummary summary={summary} /></span>
           )}
         </span>
       </button>
@@ -382,11 +518,11 @@ function GeneRowSummary({ summary }: { summary: GeneSummary }) {
   const { fdr: tracksSignificant, up, down } = tracks;
   // FDR-only mode lists no nominal tier, so it counts none either.
   const tracksNominal = nominal?.tracks ?? 0;
-  if (studiesMeasured === 0) return <span className="search-row-note">Not measured in any indexed study.</span>;
-  const inAll = studiesMeasured === 1 ? 'its 1 dataset' : `any of ${studiesMeasured} datasets`;
+  if (studiesMeasured === 0) return <span className="search-row-note">Not measured in any study.</span>;
+  const inAll = studiesMeasured === 1 ? 'its 1 study' : `any of ${studiesMeasured} studies`;
   if (lead.length === 0) {
     // Nothing leads, so the rest is in the mode's order: lowest p first in the
-    // p < 0.05 listing, lowest q first in the FDR listing. A missing key sorts
+    // p < 0.05 listing, lowest FDR first in the FDR listing. A missing key sorts
     // last, so when the first row lacks it every row does: there is no lowest.
     const lowest = rest[0]?.track;
     const key = lowest && (nominalMode ? lowest.pval : lowest.fdr);
@@ -395,7 +531,7 @@ function GeneRowSummary({ summary }: { summary: GeneSummary }) {
         Not significant in {inAll}
         {lowest && key != null && Number.isFinite(key) && (
           <span className="portal-cutoff">
-            {' '}(lowest {nominalMode && <>p {fmtP(lowest.pval)}, </>}<QTerm focusable={false} /> {fmtFDR(lowest.fdr)})
+            {' '}(lowest {nominalMode && <>p {fmtP(lowest.pval)}, </>}<QTerm focusable={false}>FDR</QTerm> {fmtFDR(lowest.fdr)})
           </span>
         )}
       </span>
@@ -411,7 +547,7 @@ function GeneRowSummary({ summary }: { summary: GeneSummary }) {
     <>
       {tracksSignificant > 0 ? (
         <span className="search-row-verdict">
-          Significant in <b>{studiesSignificant}</b> of <b>{studiesMeasured}</b> datasets
+          Significant in <b>{studiesSignificant}</b> of <b>{studiesMeasured}</b> studies
           {' · '}<span style={{ color: directionTextColor('up', 'fdr') }}><b>{up}</b> {up === 1 ? 'track' : 'tracks'} up</span>
           {' · '}<span style={{ color: directionTextColor('down', 'fdr') }}><b>{down}</b> down</span>
           {tracksNominal > 0 && (
@@ -423,7 +559,7 @@ function GeneRowSummary({ summary }: { summary: GeneSummary }) {
           Not significant after FDR in {inAll}
           {' · '}<span className="search-row-nominal">
             p &lt; {NOMINAL_P_CUTOFF} in <b>{tracksNominal}</b> {tracksNominal === 1 ? 'track' : 'tracks'}
-            {' '}of <b>{studiesNominal}</b> {studiesNominal === 1 ? 'dataset' : 'datasets'} ({nominalUp} up · {nominalDown} down, uncorrected)
+            {' '}of <b>{studiesNominal}</b> {studiesNominal === 1 ? 'study' : 'studies'} ({nominalUp} up · {nominalDown} down, uncorrected)
           </span>
         </span>
       )}
@@ -431,48 +567,55 @@ function GeneRowSummary({ summary }: { summary: GeneSummary }) {
         <span className="search-row-strongest-label">{passes ? 'Strongest' : 'Closest'}</span>
         {strongest.group.dataset.name} · {strongest.track.label || strongest.track.trackId}
         {/* The sign carries the direction, so the colour is not its only cue. */}
-        {' '}<span className="mono" style={{ color: directionTextColor(strongest.track.direction, strongest.track.tier) }}>log2FC {fmtSigned(strongest.track.logFC, 2)}</span>
+        {' '}<span className="mono" style={{ color: directionTextColor(strongest.track.direction, strongest.track.tier) }}>log₂FC {fmtSigned(strongest.track.logFC, 2)}</span>
         {!passes && <>{' '}<span className="mono">p {fmtP(strongest.track.pval)}</span></>}
-        {' '}<span className="mono"><QTerm focusable={false} /> {fmtFDR(strongest.track.fdr)}</span>
+        {' '}<span className="mono"><QTerm focusable={false}>FDR</QTerm> {fmtFDR(strongest.track.fdr)}</span>
       </span>
     </>
   );
 }
 
-function PathwayList({ pathways, total, current, onPick, onShowAll }: {
+function PathwayList({ pathways, preview, total, current, onPick }: {
   pathways: PathwayHit[];
+  /** Rows shown before "Show all"; omitted, every row. */
+  preview?: number;
   total: number;
   current: string | null;
   onPick: (id: string) => void;
-  onShowAll?: () => void;
 }) {
+  const { limit, opened, more, canShowAll, showAll } = useShowAll(pathways.length, preview);
+  const head = opened && preview !== undefined ? preview : limit;
+  const row = (hit: PathwayHit) => {
+    const isCurrent = hit.id === current;
+    return (
+      <li key={hit.id}>
+        <button type="button" className="search-row search-row--pathway" aria-current={isCurrent || undefined} onClick={() => onPick(hit.id)}>
+          <span className="search-row-main">
+            <span className="search-row-title">{hit.title}</span>
+            <span className="search-row-id">{hit.id}</span>
+          </span>
+          <span className="search-row-meta">
+            {isCurrent ? 'Shown above' : <DbBadge db={hit.db} label={hit.dbLabel} />}
+          </span>
+        </button>
+      </li>
+    );
+  };
   return (
     <section className="search-list" aria-labelledby="search-pathways-title">
       <h2 id="search-pathways-title" className="search-list-title">Pathways <span className="search-list-count">{fmtCount(total)}</span></h2>
       {total === 0 ? (
         <p className="search-list-empty">No pathway matches this search.</p>
       ) : (
-        <ul>
-          {pathways.map((hit) => {
-            const isCurrent = hit.id === current;
-            return (
-              <li key={hit.id}>
-                <button type="button" className="search-row search-row--pathway" aria-current={isCurrent || undefined} onClick={() => onPick(hit.id)}>
-                  <span className="search-row-main">
-                    <span className="search-row-title">{hit.title}</span>
-                    <span className="search-row-id">{hit.id}</span>
-                  </span>
-                  <span className="search-row-meta">
-                    {isCurrent ? 'Shown above' : <DbBadge db={hit.db} label={hit.dbLabel} />}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <ul>{pathways.slice(0, head).map(row)}</ul>
       )}
-      {onShowAll && (
-        <button type="button" className="search-more" onClick={onShowAll}>Show all {fmtCount(total)} pathways</button>
+      {opened && (
+        <div ref={more} className="search-list-more motion-fade">
+          <ul>{pathways.slice(head).map(row)}</ul>
+        </div>
+      )}
+      {canShowAll && (
+        <button type="button" className="search-more" onClick={showAll}>Show all {fmtCount(total)} pathways</button>
       )}
     </section>
   );
@@ -485,13 +628,20 @@ function PathwayPortal({ hit, onOpenPathway }: { hit: PathwayHit; onOpenPathway:
   const title = hit.title || described.title;
   return (
     <article className="portal portal--pathway" data-portal="pathway" aria-labelledby="portal-pathway-title">
+      {/* The way to the full report sits in the head, which never changes
+          height: under the summary it moved by the summary's height when that landed. */}
       <header className="portal-head">
-        <span className="portal-kind">Pathway <DbBadge db={hit.db} label={hit.dbLabel || described.dbLabel} /></span>
-        <h2 id="portal-pathway-title" className="portal-title">{title}</h2>
-        <p className="portal-id">{hit.id}</p>
+        <div className="portal-head-text">
+          <span className="portal-kind">Pathway <DbBadge db={hit.db} label={hit.dbLabel || described.dbLabel} /></span>
+          <h2 id="portal-pathway-title" className="portal-title">{title}</h2>
+          <p className="portal-id">{hit.id}</p>
+        </div>
+        <div className="portal-actions">
+          <button type="button" className="portal-primary" onClick={() => onOpenPathway(hit.id)}>Open full pathway report →</button>
+        </div>
       </header>
       <div className="portal-grid">
-        <PathwaySection pathwayId={hit.id} onOpenPathway={onOpenPathway} />
+        <PathwaySection pathwayId={hit.id} />
       </div>
     </article>
   );
@@ -531,18 +681,23 @@ function SummaryTable<Row extends { trackId: string; label: string; lowPower?: b
               <td>
                 {track.label || track.trackId}
                 {track.lowPower && (
-                  <span className="portal-lowpower" title="Fewer than 3 replicates in a group: treat this result with caution.">low power</span>
+                  <span className="portal-lowpower" title={LOW_POWER_EXPLANATION}>low power</span>
                 )}
               </td>
               <td className="portal-contrast">{contrastLabel(contrast) || '–'}</td>
-              <td className="num">{effect(track)}</td>
-              <td className="num mono">{fmtP(p(track))}</td>
-              <td className="num mono">{fmtFDR(q(track))}</td>
+              {/* Each figure names itself when the row stacks on a phone, where the header row is hidden (search.css). */}
+              <td className="num" data-label={effectHeader}>{effect(track)}</td>
+              <td className="num mono" data-label="p">{fmtP(p(track))}</td>
+              <td className="num mono" data-label={qHeader}>{fmtFDR(q(track))}</td>
               <td><TierLabel tier={track.tier} /></td>
             </tr>
           ))}
         </tbody>
       </table>
+      {/* Said once in the open, for a reader who cannot hover the mark on a row. */}
+      {rows.some(({ track }) => track.lowPower) && (
+        <p className="portal-note"><span className="portal-lowpower portal-lowpower--key">low power</span> {LOW_POWER_EXPLANATION}</p>
+      )}
     </div>
   );
 }
@@ -572,7 +727,7 @@ function moreNote(hidden: number, mode: ListingMode): string | null {
   return `${leadingTracks(mode, hidden, { more: true })} in the full report.`;
 }
 
-function PathwaySection({ pathwayId, onOpenPathway }: { pathwayId: string; onOpenPathway: (id: string) => void }) {
+function PathwaySection({ pathwayId }: { pathwayId: string }) {
   const load = useLoad(pathwayId, () => requireSummary(loadPathwaySummary(pathwayId)));
   const mode = useListingMode();
   const summary = load.state === 'loaded' ? load.value : null;
@@ -587,13 +742,13 @@ function PathwaySection({ pathwayId, onOpenPathway }: { pathwayId: string; onOpe
     <section className="portal-card portal-card--wide" data-section="enrichment" aria-labelledby="portal-enrichment-title">
       <h3 id="portal-enrichment-title" className="portal-card-title">Enrichment across studies</h3>
       {load.state === 'loading' ? (
-        <p className="portal-note motion-delayed" role="status">Reading the cross-study index…</p>
+        <p className="portal-note motion-delayed" role="status">Loading results across studies…</p>
       ) : load.state === 'failed' ? (
         <IndexUnavailable what="enrichment" onRetry={load.retry} />
       ) : !listing ? null : listing.tracks.measured === 0 ? (
-        <p className="portal-note">This pathway has no enrichment result in any indexed study.</p>
+        <p className="portal-note motion-fade">This pathway has no enrichment result in any study.</p>
       ) : (
-        <>
+        <div className="motion-fade">
           <p className="portal-verdict">
             Enriched (FDR &lt; {DEFAULT_FDR_CUTOFF}) in <b>{listing.tracks.fdr}</b> of <b>{listing.tracks.measured}</b> tracks
             across <b>{listing.datasets.fdr}</b> {listing.datasets.fdr === 1 ? 'study' : 'studies'}
@@ -606,13 +761,13 @@ function PathwaySection({ pathwayId, onOpenPathway }: { pathwayId: string; onOpe
           </p>
           {!listing.nominal ? (
             listing.tracks.fdr === 0 && (
-              <p className="portal-note">No track reaches FDR &lt; {DEFAULT_FDR_CUTOFF}. The lowest adjusted p-values are listed.</p>
+              <p className="portal-note">No track reaches FDR &lt; {DEFAULT_FDR_CUTOFF}. The lowest FDR values are listed.</p>
             )
           ) : listing.nominal.tracks > 0 ? (
             <p className="portal-note">
-              {listing.tracks.fdr > 0 ? 'A further' : 'None passes FDR; '} <b>{listing.nominal.tracks}</b>
-              {' '}{listing.nominal.tracks === 1 ? 'track reaches' : 'tracks reach'} p &lt; {NOMINAL_P_CUTOFF} without
-              passing FDR ({listing.nominal.up} up · {listing.nominal.down} down).
+              {listing.tracks.fdr > 0 ? 'A further ' : 'No track passes FDR; '}<b>{listing.nominal.tracks}</b>
+              {' '}{listing.nominal.tracks === 1 ? 'track reaches' : 'tracks reach'} p &lt; {NOMINAL_P_CUTOFF}
+              {listing.tracks.fdr > 0 ? ' without passing FDR' : ''} ({listing.nominal.up} up · {listing.nominal.down} down).
             </p>
           ) : listing.tracks.fdr === 0 && (
             <p className="portal-note">No track reaches p &lt; {NOMINAL_P_CUTOFF}. The lowest p-values are listed.</p>
@@ -626,11 +781,8 @@ function PathwaySection({ pathwayId, onOpenPathway }: { pathwayId: string; onOpe
             qHeader="FDR"
           />
           {more && <p className="portal-note">{more}</p>}
-        </>
+        </div>
       )}
-      <div className="portal-actions">
-        <button type="button" className="portal-primary" onClick={() => onOpenPathway(pathwayId)}>Open full pathway report →</button>
-      </div>
     </section>
   );
 }

@@ -1,5 +1,6 @@
-import { Fragment, useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { Fragment, memo, useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import type { CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { rawValueRows } from '../utils/excelExport';
 import { writeWorkbook } from '../utils/workbook';
@@ -11,6 +12,7 @@ import { PopWarningBadge } from '../common/PopWarningBadge';
 import { DbPill } from '../common/DbPill';
 import { ExportButton } from '../common/ExportButton';
 import { useSelectionIndicator } from '../common/selectionIndicator';
+import { useTabList } from '../common/tabList';
 import { EmptyState } from '../common/EmptyState';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { DEFAULT_FDR_CUTOFF, isFdrSignificant } from '../statistics/policy';
@@ -80,7 +82,21 @@ export function useComparePathwayView(): PathwayView<UnifiedPathway> {
   return usePathwayView<UnifiedPathway>();
 }
 
-export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayView: heldView }: ComparePathwayViewProps) {
+const LE_VIEWS = ['overlap', 'genes'] as const;
+type LeView = typeof LE_VIEWS[number];
+const LE_VIEW_LABELS: Record<LeView, string> = { overlap: 'Overlap', genes: 'Gene profiles' };
+/** How many leading-edge genes the Overlap table lists. */
+const OVERLAP_CAP = 100;
+
+/** The row a pathway's detail opens under, for the focus and the scroll to return to. */
+const ROW_ATTR = 'data-pathway-row';
+
+/**
+ * Memoised: its host re-renders for things this view does not draw (a tick in
+ * the population picker, a population still loading), and the unified matrix
+ * is not cheap to draw again for nothing.
+ */
+export const ComparePathwayView = memo(function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayView: heldView }: ComparePathwayViewProps) {
   const ownView = useComparePathwayView();
   const pathwayView = heldView ?? ownView;
   const noun = columnNoun ?? POPULATION_NOUN;
@@ -109,7 +125,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
     const prevDb = { ...pathwayDBFilter };
     resetFilters();
     clearedAt.current = null;
-    undo.offer('Cleared the pathway filters', () => {
+    undo.offer('Cleared filters', () => {
       setPathwaySearch(prevSearch);
       for (const [db, on] of Object.entries(prevDb)) setDatabaseEnabled(db, on);
     });
@@ -125,7 +141,8 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
   const { busy: exportingLE, done: exportedLE, run: runLEExport } = useExportAction();
   // The open pathway's Overlap / Gene profiles tabs (one detail is open at a time).
   const leTabs = useSelectionIndicator<HTMLDivElement>();
-  const [leView, setLeView] = useState<'overlap' | 'genes'>('overlap');
+  const [leView, setLeView] = useState<LeView>('overlap');
+  const leTabList = useTabList(LE_VIEWS, leView);
   const [showAllProfiles, setShowAllProfiles] = useState(false);
   const PROFILE_CAP = 50;
 
@@ -134,6 +151,37 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
   // gene per pop unbounded freezes the tab — same cap as LeadingEdgeGenesView).
   // biome-ignore lint/correctness/useExhaustiveDependencies: selectedPathway is the reset trigger, not read inside.
   useEffect(() => { setLeView('overlap'); setShowAllProfiles(false); }, [selectedPathway]);
+
+  // The table's own scroller, and the page where the layout stacks.
+  const tableScroll = useRef<HTMLDivElement>(null);
+
+  // Opening a row while another's detail is open ABOVE it folds that detail
+  // away, and everything under it moves up by its height: the row the reader
+  // has just pressed would slide out from under the pointer. The row's place
+  // is measured before and after, and the scroller gives the difference back
+  // (as the volcano does for its plot), so the pressed row stays where it was.
+  const selectFromRow = useCallback((row: HTMLElement, next: UnifiedPathway | null) => {
+    const before = row.getBoundingClientRect().top;
+    flushSync(() => setSelectedPathway(next));
+    let shift = row.getBoundingClientRect().top - before;
+    const scroller = tableScroll.current;
+    if (shift !== 0 && scroller) {
+      const was = scroller.scrollTop;
+      scroller.scrollTop = was + shift;
+      shift -= scroller.scrollTop - was;
+    }
+    // Where the panel does not scroll by itself (a phone), the page does.
+    if (Math.abs(shift) >= 1) window.scrollBy({ top: shift, behavior: 'instant' });
+  }, [setSelectedPathway]);
+
+  // Folding the detail away from inside it (its ×, Escape) removes whatever
+  // held the focus there; the focus goes back to the pathway's row.
+  const closeDetail = useCallback(() => {
+    const row = tableScroll.current?.querySelector<HTMLElement>(`[${ROW_ATTR}][aria-expanded="true"]`);
+    flushSync(() => deselect());
+    const active = document.activeElement;
+    if (row?.isConnected && (!active || active === document.body || !active.isConnected)) row.focus({ preventScroll: true });
+  }, [deselect]);
 
   // Escape folds the open pathway back into the table, as a second press on
   // its row does. Not while a dialog is over it, nor from inside a field.
@@ -144,11 +192,11 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
       if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
       if (document.querySelector('dialog[open], [aria-modal="true"]')) return;
       if ((e.target as Element | null)?.closest?.('input, textarea, select, [role="menu"]')) return;
-      deselect();
+      closeDetail();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [pathwayOpen, deselect]);
+  }, [pathwayOpen, closeDetail]);
 
   // Build unified pathway list across all selected columns.
   // Key by (db, pathway) — not by pathway alone — so same-named pathways in
@@ -284,7 +332,6 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
   const shortLabel = (col: CompareColumn) => col.shortLabel ?? col.label;
 
   function renderPathwayDetail(p: UnifiedPathway) {
-    const fullWidthGenes = leView === 'genes';
     const nDetected = columns.filter((col) => p.pops[col.key]).length;
     return (
       <div className="motion-reveal" style={{ padding: '12px 16px', fontFamily: FONT_SANS }}>
@@ -299,13 +346,20 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
               Size: {p.size} genes · {nDetected} / {columns.length} {noun.plural} detected
             </div>
           </div>
-          <button type="button" onClick={() => setSelectedPathway(null)} aria-label="Close pathway detail"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--text-muted)', padding: '0 4px', lineHeight: 1 }}>×</button>
+          {/* .icon-x: the hover wash, press and focus ring every × shares. */}
+          <button type="button" onClick={closeDetail} aria-label="Close pathway detail"
+            className="icon-x" style={{ fontSize: 18, padding: '0 4px' }}>×</button>
         </div>
 
+        {/* Two columns in both leading-edge views: the statistics on the left,
+            and on the right the leading-edge header (title, tabs, scale,
+            download) over the view's table. The header used to sit in a grid
+            that collapsed to one column for "Gene profiles", which carried the
+            tabs the reader had just pressed down the page and to the left. The
+            charts, which need the full width, are a row of their own below. */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: fullWidthGenes ? '1fr' : 'minmax(420px, 480px) 1fr',
+          gridTemplateColumns: 'minmax(420px, 480px) 1fr',
           gap: 20,
         }}>
           {/* Left: NES chart + stats */}
@@ -360,13 +414,13 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
                         <rect x={x} y={y} width={w} height={barH}
                           fill={barFill} opacity={barOp} rx={2}
                           stroke={isSig ? 'var(--text-primary)' : 'none'} strokeWidth={isSig ? 0.8 : 0}>
-                          <title>{b.col.label}: NES={b.data.NES.toFixed(3)}, FDR={fmtFDR(b.data.padj)}{isSig ? ' (significant)' : ''}</title>
+                          <title>{b.col.label}: NES {fmtSigned(b.data.NES, 3)}, FDR {fmtFDR(b.data.padj)}{isSig ? ' (significant)' : ''}</title>
                         </rect>
                         <text x={b.data.NES >= 0 ? centerX + w + 5 : centerX + 5} y={y + barH / 2 + 4}
                           fontSize={9} textAnchor="start"
                           fill={isSig ? 'var(--text-primary)' : 'var(--text-muted)'}
                           fontWeight={isSig ? 600 : 400}>
-                          {isSig ? '● ' : '○ '}{b.data.NES.toFixed(2)} · FDR {fmtFDR(b.data.padj)}
+                          {isSig ? '● ' : '○ '}{fmtSigned(b.data.NES, 2)} · FDR {fmtFDR(b.data.padj)}
                         </text>
                       </g>
                     );
@@ -385,7 +439,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
                     <th style={{ padding: '2px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 500, textTransform: 'capitalize' }}>{noun.singular}</th>
                     <th style={{ padding: '2px 6px', textAlign: 'right', color: 'var(--text-muted)', fontWeight: 500 }}>NES</th>
-                    <th style={{ padding: '2px 6px', textAlign: 'right', color: 'var(--text-muted)', fontWeight: 500 }}>p-value</th>
+                    <th style={{ padding: '2px 6px', textAlign: 'right', color: 'var(--text-muted)', fontWeight: 500 }}>p</th>
                     <th style={{ padding: '2px 6px', textAlign: 'right', color: 'var(--text-muted)', fontWeight: 500 }}>FDR</th>
                   </tr>
                 </thead>
@@ -429,39 +483,43 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
 
           {/* Right: Leading-edge (tabs) */}
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 8px', marginBottom: 6 }}>
+              {/* The same words in both views, so the tabs beside it never
+                  shift; what a view leaves out is said under its table. */}
               <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)' }}>
-                Leading-edge gene overlap ({leOverlap.length} genes{leView === 'overlap' && leOverlap.length > 100 ? ', showing 100' : ''})
+                Leading-edge genes ({leOverlap.length})
               </span>
-              {/* The underline is the list's sliding indicator (motion.css). */}
+              {/* A tab list like every other (common/tabList): arrow keys move
+                  between the tabs, and the underline is the list's sliding
+                  indicator (motion.css). */}
               <div role="tablist" aria-label="Leading-edge view" className="motion-indicator" ref={leTabs} style={{ display: 'flex', gap: 4 }}>
-                {(['overlap', 'genes'] as const).map((v) => (
-                  <button key={v} type="button" role="tab" aria-selected={leView === v} onClick={() => setLeView(v)}
-                    style={{ fontSize: 10, padding: '1px 7px', cursor: 'pointer',
-                      border: 'none', background: 'none', borderBottom: '2px solid transparent',
-                      fontWeight: leView === v ? 600 : 400,
-                      color: leView === v ? 'var(--text-primary)' : 'var(--text-muted)',
-                      transition: 'color var(--dur-fast) var(--ease-standard)',
-                      paddingBottom: 3 }}>
-                    <span className="bold-stable" data-text={v === 'overlap' ? 'Overlap' : 'Gene profiles'}>
-                      {v === 'overlap' ? 'Overlap' : 'Gene profiles'}
-                    </span>
+                {LE_VIEWS.map((v, index) => (
+                  <button key={v} type="button" {...leTabList.tabProps(v, index)} onClick={() => setLeView(v)}
+                    className={leView === v ? 'tab-btn tab-btn--active' : 'tab-btn'}
+                    style={{ fontSize: 10, padding: '1px 7px 3px' }}>
+                    <span className="bold-stable" data-text={LE_VIEW_LABELS[v]}>{LE_VIEW_LABELS[v]}</span>
                   </button>
                 ))}
               </div>
               {/* The workbook holds the leading edge whichever view shows it,
-                  so its download is on both; the scale only concerns the charts. */}
-              {leView === 'genes' && <ChartScaleToggle style={{ marginLeft: 'auto' }} />}
+                  so its download is on both; the scale only concerns the
+                  charts. Its place is kept in the Overlap view (hidden, and
+                  out of reach), so the row is the same height in both and
+                  the tabs do not shift by the difference. */}
+              <span style={{ marginLeft: 'auto', display: 'inline-flex', visibility: leView === 'genes' ? undefined : 'hidden' }}
+                aria-hidden={leView === 'genes' ? undefined : true} inert={leView === 'genes' ? undefined : true}>
+                <ChartScaleToggle />
+              </span>
               <ExportButton onClick={exportLeadingEdgeXLSX} busy={exportingLE} done={exportedLE} busyLabel="Preparing…"
                 title="Download the leading-edge genes' statistics across the compared columns as Excel"
-                style={{ fontSize: 10, padding: '1px 7px', marginLeft: leView === 'genes' ? undefined : 'auto',
-                  border: '1px solid var(--border)', borderRadius: 3 }}>
+                style={{ fontSize: 10, padding: '1px 7px', border: '1px solid var(--border)', borderRadius: 3 }}>
                 Download Excel
               </ExportButton>
             </div>
 
             {leView === 'overlap' ? (
-              <div key="overlap" className="motion-fade" style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid var(--border)' }}>
+              <div key="overlap" className="motion-fade" {...leTabList.panelProps}>
+              <div style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid var(--border)' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10, fontFamily: FONT_MONO }}>
                   <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)' }}>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -473,7 +531,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
                     </tr>
                   </thead>
                   <tbody>
-                    {leOverlap.slice(0, 100).map(({ gene, count, pops }) => (
+                    {leOverlap.slice(0, OVERLAP_CAP).map(({ gene, count, pops }) => (
                       <tr key={gene} style={{ borderBottom: '1px solid var(--border)', background: count >= nDetected ? 'var(--row-selected)' : 'transparent' }}>
                         <td style={{ padding: '2px 4px' }}>{gene}</td>
                         <td style={{ padding: '2px 4px', textAlign: 'center', fontWeight: 600 }}>{count}/{nDetected}</td>
@@ -487,8 +545,24 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
                   </tbody>
                 </table>
               </div>
+              {leOverlap.length > OVERLAP_CAP && (
+                <div style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 4 }}>
+                  The first {OVERLAP_CAP} of {leOverlap.length} genes, by how many {noun.plural} share them. The download lists them all.
+                </div>
+              )}
+              </div>
             ) : (
-              <div key="genes" className="motion-fade">
+              // Each gene's statistics in every column, beside the pathway's
+              // own; its charts follow below, at full width.
+              <div key="genes" className="motion-fade" {...leTabList.panelProps}>
+                {geneSummary(nDetected)}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {leView === 'genes' && (
+              <section key="profiles" className="motion-fade" aria-label="Gene profiles" style={{ marginTop: 16 }}>
                 {(() => {
                   const profile = ({ gene, count, pops: inPops }: LeOverlapEntry) => {
                     const inColumns = columns.filter((col) => inPops.includes(col.key));
@@ -533,75 +607,88 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
                     {showAllProfiles ? `Show the first ${PROFILE_CAP} gene profiles` : `Show all ${leOverlap.length} gene profiles`}
                   </button>
                 )}
-
-                {/* Multi-column DE summary table */}
-                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', margin: '16px 0 4px' }}>
-                  Gene summary
-                </div>
-                <div style={{ border: '1px solid var(--border)', overflowX: 'auto' }}>
-                  <table style={{ borderCollapse: 'collapse', fontSize: 10, fontFamily: FONT_MONO, whiteSpace: 'nowrap' }}>
-                    <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)' }}>
-                      <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                        <th style={{ padding: '3px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 500 }}>Gene</th>
-                        <th style={{ padding: '3px 6px', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 500 }}>{noun.short}</th>
-                        {columns.map((col) => (
-                          <Fragment key={col.key}>
-                            <th style={{ padding: '3px 6px', textAlign: 'right', color: col.color, fontWeight: 500 }}>{shortLabel(col)} logFC</th>
-                            <th style={{ padding: '3px 6px', textAlign: 'right', color: col.color, fontWeight: 500 }}>{shortLabel(col)} p-val</th>
-                            <th style={{ padding: '3px 6px', textAlign: 'right', color: col.color, fontWeight: 500 }}>{shortLabel(col)} FDR</th>
-                          </Fragment>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {leOverlap.map(({ gene, count }) => (
-                        <tr key={gene} style={{ borderBottom: '1px solid var(--border)',
-                          background: count >= nDetected ? 'var(--row-selected)' : 'transparent' }}>
-                          <td style={{ padding: '3px 6px' }}>{gene}</td>
-                          <td style={{ padding: '3px 6px', textAlign: 'center', fontWeight: 600 }}>{count}/{nDetected}</td>
-                          {columns.map((col) => {
-                            const de = cellDE(compareCell(col, popDataMap, gene));
-                            const lfc = de?.logFC ?? null;
-                            return (
-                              <Fragment key={col.key}>
-                                <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
-                                  color: lfc != null ? (lfc > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : 'var(--text-muted)', fontWeight: lfc != null ? 600 : 400 }}>
-                                  {lfc != null ? fmtSigned(lfc, 3) : '–'}
-                                </td>
-                                <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                                  {fmtP(de?.PValue)}
-                                </td>
-                                <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                                  {fmtFDR(de?.FDR)}
-                                </td>
-                              </Fragment>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+              </section>
+        )}
       </div>
+    );
+  }
+
+  /** Every leading-edge gene's statistics in every column: the Gene profiles view's table. */
+  function geneSummary(nDetected: number) {
+    return (
+      <>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', margin: '0 0 4px' }}>
+          Gene summary
+        </div>
+        {/* Bounded like the Overlap table it replaces, so switching views
+            does not change the height of the row the two columns share. */}
+        <div style={{ border: '1px solid var(--border)', overflow: 'auto', maxHeight: 320 }}>
+          <table style={{ borderCollapse: 'collapse', fontSize: 10, fontFamily: FONT_MONO, whiteSpace: 'nowrap' }}>
+            <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)' }}>
+              <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                <th style={{ padding: '3px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 500 }}>Gene</th>
+                <th style={{ padding: '3px 6px', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 500 }}>{noun.short}</th>
+                {columns.map((col) => (
+                  <Fragment key={col.key}>
+                    <th style={{ padding: '3px 6px', textAlign: 'right', color: col.color, fontWeight: 500 }}>{shortLabel(col)} log₂FC</th>
+                    <th style={{ padding: '3px 6px', textAlign: 'right', color: col.color, fontWeight: 500 }}>{shortLabel(col)} p</th>
+                    <th style={{ padding: '3px 6px', textAlign: 'right', color: col.color, fontWeight: 500 }}>{shortLabel(col)} FDR</th>
+                  </Fragment>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {leOverlap.map(({ gene, count }) => (
+                <tr key={gene} style={{ borderBottom: '1px solid var(--border)',
+                  background: count >= nDetected ? 'var(--row-selected)' : 'transparent' }}>
+                  <td style={{ padding: '3px 6px' }}>{gene}</td>
+                  <td style={{ padding: '3px 6px', textAlign: 'center', fontWeight: 600 }}>{count}/{nDetected}</td>
+                  {columns.map((col) => {
+                    const de = cellDE(compareCell(col, popDataMap, gene));
+                    const lfc = de?.logFC ?? null;
+                    return (
+                      <Fragment key={col.key}>
+                        <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
+                          color: lfc != null ? (lfc > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : 'var(--text-muted)', fontWeight: lfc != null ? 600 : 400 }}>
+                          {lfc != null ? fmtSigned(lfc, 3) : '–'}
+                        </td>
+                        <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                          {fmtP(de?.PValue)}
+                        </td>
+                        <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                          {fmtFDR(de?.FDR)}
+                        </td>
+                      </Fragment>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
     );
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       {/* Pathway search — own fixed row so DB filters / pagination never push it around */}
-      <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center' }}>
+      <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 12, minHeight: 27 }}>
+        {/* The single-track Pathway Explorer's field: a search input (with the
+            browser's own clear ×), the shared .input and its orange focus. */}
         <input
-          type="text"
+          type="search"
+          className="input"
           value={pathwaySearch}
           onChange={(e) => setPathwaySearch(e.target.value)}
           placeholder="Search pathways…"
           aria-label="Search pathways"
-          style={{ width: '100%', maxWidth: 360, padding: '4px 8px', fontSize: 12, fontFamily: FONT_MONO, border: '1px solid var(--border-dark)', borderRadius: 4 }}
+          style={{ width: '100%', maxWidth: 360, padding: '4px 8px', fontSize: 12, fontFamily: FONT_SANS, border: '1px solid var(--border-dark)', borderRadius: 4 }}
         />
+        {/* "Cleared filters · Undo", beside the filter it put back: on this
+            row, which is always there, so its coming and going moves no row
+            of the table. */}
+        {undo.notice}
       </div>
       {/* DB filters + pagination — the shared toolbar; this view adds no controls
           of its own between them, so it passes no children. */}
@@ -624,17 +711,15 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
       />
 
       {/* Pathway comparison table — full-width with inline accordion row when selected */}
-      <div style={{ flex: 1, overflow: 'auto' }}>
+      <div ref={tableScroll} style={{ flex: 1, overflow: 'auto' }}>
         {unifiedPathways.length === 0 ? (
           <EmptyState title={`These ${noun.plural} have no enrichment results.`} />
         ) : displayed.length === 0 ? (
           <EmptyState
             title="No pathways match these filters."
-            action={<button type="button" className="btn btn--ghost" onClick={clearFilters}>Clear filters</button>}
+            action={<button type="button" className="inline-action" onClick={clearFilters}>Clear filters</button>}
           />
         ) : (
-          <>
-          {undo.notice && <div style={{ padding: '6px 12px' }}>{undo.notice}</div>}
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11, fontFamily: FONT_MONO }}>
             <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)', zIndex: 2 }}>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
@@ -657,7 +742,7 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
                 const isSel = selectedPathway?.pathway === p.pathway && selectedPathway?.db === p.db;
                 return (
                   <Fragment key={`${p.db}:${p.pathway}`}>
-                    <tr onClick={() => setSelectedPathway(isSel ? null : p)}
+                    <tr onClick={(e) => selectFromRow(e.currentTarget, isSel ? null : p)}
                       // Reachable and openable from the keyboard: Tab to the
                       // row, Enter or Space opens (or closes) its detail below.
                       // hover-row supplies the hover wash and focus outline.
@@ -665,11 +750,12 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
                       tabIndex={0}
                       aria-selected={isSel}
                       aria-expanded={isSel}
+                      {...{ [ROW_ATTR]: '' }}
                       onKeyDown={(e) => {
                         if (e.target !== e.currentTarget) return;
                         if (e.key !== 'Enter' && e.key !== ' ') return;
                         e.preventDefault();
-                        setSelectedPathway(isSel ? null : p);
+                        selectFromRow(e.currentTarget, isSel ? null : p);
                       }}
                       style={{
                         borderBottom: isSel ? 'none' : '1px solid var(--border)',
@@ -721,9 +807,8 @@ export function ComparePathwayView({ columns, popDataMap, columnNoun, pathwayVie
               })}
             </tbody>
           </table>
-          </>
         )}
       </div>
     </div>
   );
-}
+});

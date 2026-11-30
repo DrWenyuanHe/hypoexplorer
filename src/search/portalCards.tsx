@@ -11,11 +11,13 @@
 // the expression index and the same-origin external reference shards. See
 // ./searchSummaries.
 
-import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { lazyView, ViewLoading } from '../common/lazyView';
 import { LoadFailed } from '../common/LoadFailed';
 import { usePresence } from '../common/motion';
+import { scrollToSection } from '../common/scrollToSection';
+import { SwapLabel } from '../common/SwapLabel';
 import { useLoad } from '../common/useLoad';
 import { barGeometry, type SurveyScope } from '../expression-survey/expressionSurvey';
 import { dirGlyph, directionTextColor } from '../statistics/direction';
@@ -31,6 +33,7 @@ import {
   type ReferenceLevel, type SourceFamily,
 } from './searchSummaries';
 import type { SurveyFocus } from '../expression-survey/GeneSurvey';
+import { offerSurveyGene } from '../expression-survey/surveySession';
 import type { Dataset, Direction, ExpressionSource } from '../types';
 import './search.css';
 import { Coexpression } from './hypomap/Coexpression';
@@ -94,8 +97,8 @@ function conditionLabel(c: ConditionRef): string {
 
 function conditionTitle(c: ConditionRef, symbol: string): string {
   const comparison = c.contrast?.label ? `: ${c.contrast.label}` : '';
-  return `${c.dataset.name} · ${c.track.label || c.track.trackId}${comparison}. ${symbol} log2FC `
-    + `${fmtSigned(c.track.logFC, 2)}, q ${fmtFDR(c.track.fdr)}. ${conditionStatus(c)}.`;
+  return `${c.dataset.name} · ${c.track.label || c.track.trackId}${comparison}. ${symbol} log₂FC `
+    + `${fmtSigned(c.track.logFC, 2)}, FDR ${fmtFDR(c.track.fdr)}. ${conditionStatus(c)}.`;
 }
 
 /** Cell fill: the direction's colour, stronger for larger |NES| (1.3 to 2.4 spans the range). */
@@ -134,22 +137,31 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
     );
   }
 
-  const shown = data ? data.pathways.slice(0, expanded ? CONDITION_PATHWAYS_MAX : CONDITION_PATHWAYS_TOP) : [];
-  const recurring = data ? data.pathways.filter((p) => p.hits.length > 1).length : 0;
-  const hidden = data ? Math.min(data.pathways.length, CONDITION_PATHWAYS_MAX) - shown.length : 0;
-  // Columns: where the gene went down, then where it went up, each in followed (q) order.
-  const indexed = data ? data.conditions.map((c, index) => ({ c, index })) : [];
+  // Until the read lands there is no card: a frame that showed "loading" and
+  // then left (an index that cannot answer) would be a card for nothing. The
+  // wait is still announced, in a line that takes no room.
+  if (!data) {
+    return (
+      <section data-section="condition-pathways" aria-label={PLACEHOLDER_TITLE}>
+        <p className="visually-hidden" role="status">Reading the pathway results of these conditions…</p>
+      </section>
+    );
+  }
+
+  const listed = Math.min(data.pathways.length, CONDITION_PATHWAYS_MAX);
+  const shown = data.pathways.slice(0, expanded ? CONDITION_PATHWAYS_MAX : CONDITION_PATHWAYS_TOP);
+  const recurring = data.pathways.filter((p) => p.hits.length > 1).length;
+  // Columns: where the gene went down, then where it went up, each in followed (FDR) order.
+  const indexed = data.conditions.map((c, index) => ({ c, index }));
   const groups = [
     { key: 'down', label: `${symbol} lower in the first group`, color: DOWN_TEXT_COLOR, columns: indexed.filter(({ c }) => c.track.direction === 'down') },
     { key: 'up', label: `${symbol} higher in the first group`, color: UP_TEXT_COLOR, columns: indexed.filter(({ c }) => c.track.direction !== 'down') },
   ].filter((g) => g.columns.length > 0);
   const columns = groups.flatMap((g) => g.columns.map((col, i) => ({ ...col, group: g.key, first: i === 0 })));
   return (
-    <section className="portal-card portal-card--wide" data-section="condition-pathways" aria-labelledby="portal-cp-title">
+    <section className="portal-card portal-card--wide motion-fade" data-section="condition-pathways" aria-labelledby="portal-cp-title">
       <h3 id="portal-cp-title" className="portal-card-title">{PLACEHOLDER_TITLE}</h3>
-      {!data ? (
-        <p className="portal-note portal-pending motion-delayed" role="status">Reading the pathway results of these conditions…</p>
-      ) : data.conditionsTotal === 0 ? (
+      {data.conditionsTotal === 0 ? (
         <p className="portal-note">
           {symbol} is not significant (FDR &lt; {DEFAULT_FDR_CUTOFF}) in any track{studies ? ' of the selected studies' : ''}, so
           there are no conditions to follow.
@@ -204,7 +216,7 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
                           </span>
                         </th>
                       ))}
-                      <th scope="col" className="cp-count-head">Conditions · over usual</th>
+                      <th scope="col" className="cp-count-head">Conditions · enrichment ratio</th>
                     </tr>
                   </thead>
                   {/* Two row groups: the first ten, then what "Show more" appended,
@@ -244,7 +256,7 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
                             )}
                             <button type="button" className="portal-link portal-link--quiet" aria-label={`Open full pathway report for ${described.title}`}
                               onClick={() => onOpenPathway(p.id)}>
-                              Report →
+                              Open report →
                             </button>
                           </td>
                         </tr>
@@ -258,16 +270,19 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
                 <span className="cp-key"><span className="cp-swatch" style={{ background: 'rgba(228, 87, 86, 0.75)' }} />NES above 0</span>
                 <span className="cp-key"><span className="cp-swatch" style={{ background: 'rgba(76, 120, 168, 0.75)' }} />NES below 0</span>
                 <span className="cp-key"><span className="cp-swatch cp-swatch--empty" />not enriched</span>
-                <span>Darker is a larger |NES|. Over usual: how much more often than across all {data.corpusTracks} tracks with a pathway analysis.</span>
+                <span>
+                  Darker is a larger |NES|. Enrichment ratio (×): how many times more often the pathway is enriched in these
+                  conditions than across all {data.corpusTracks} tracks with a pathway analysis.
+                </span>
                 <span className="cp-legend-gap" />
-                {hidden > 0 && (
-                  <button type="button" className="search-more" aria-expanded={false} onClick={() => setExpanded(true)}>Show {hidden} more</button>
-                )}
-                {expanded && shown.length > CONDITION_PATHWAYS_TOP && (
-                  <button type="button" className="search-more" aria-expanded onClick={() => setExpanded(false)}>Show top {CONDITION_PATHWAYS_TOP}</button>
+                {/* One control for both directions: it keeps its place and its width as the label swaps. */}
+                {listed > CONDITION_PATHWAYS_TOP && (
+                  <button type="button" className="search-more" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+                    <SwapLabel on={expanded} onLabel={`Show top ${CONDITION_PATHWAYS_TOP}`} offLabel={`Show ${listed - CONDITION_PATHWAYS_TOP} more`} />
+                  </button>
                 )}
               </div>
-              {data.pathways.length > shown.length && hidden === 0 && (
+              {data.pathways.length > shown.length && expanded && (
                 <p className="portal-note">
                   Showing the top {shown.length} of {data.pathways.length}. Open a pathway for its result in every study.
                 </p>
@@ -278,7 +293,7 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
                   Ranked by how specific each pathway is to these conditions: how often it is enriched here against
                   how often it is enriched across all {data.corpusTracks} tracks with a pathway analysis (a one-sided
                   hypergeometric tail). Sets enriched almost everywhere, such as ribosome or oxidative phosphorylation,
-                  rank low however often they recur. Conditions is the raw recurrence; over usual is that recurrence
+                  rank low however often they recur. Conditions is the raw recurrence; the enrichment ratio is that recurrence
                   divided by the count the corpus rate predicts. The tail only orders the list. It is not a
                   significance test, because tracks of one study share animals and these conditions were chosen by
                   the gene. Ties fall back to studies, then conditions, direction agreement and FDR.
@@ -320,7 +335,19 @@ function SourceTitle({ id, name, method }: { id: string; name: string; method: s
 
 /** The sources a tile can open, and the survey each one opens. */
 export type SourceDrillId = 'neuroseq' | 'studies' | 'tissue' | 'single-cell' | 'gtex' | 'allen' | 'subregions' | 'clusters' | 'visium';
+/** The tiles of each row, in the order they are set. */
 const MOUSE_DRILLS: readonly SourceDrillId[] = ['neuroseq', 'studies', 'tissue', 'single-cell'];
+const HUMAN_DRILLS: readonly SourceDrillId[] = ['gtex', 'allen', 'subregions', 'clusters', 'visium'];
+
+/** The box that scrolls `el`: its nearest scrolling ancestor, else the page. */
+function scrollerOf(el: Element): Element {
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    if (parent.scrollHeight <= parent.clientHeight + 1) continue;
+    const overflow = getComputedStyle(parent).overflowY;
+    if (overflow === 'auto' || overflow === 'scroll') return parent;
+  }
+  return document.scrollingElement ?? document.documentElement;
+}
 
 /** A tile's way into its source: the button that opens (or closes) the source's full survey. */
 interface TileOpen {
@@ -329,22 +356,41 @@ interface TileOpen {
   panelId: string;
 }
 
-function Tile({ id, label, nav, wide, children }: {
+/**
+ * What a tile's source says about the gene: 'pending' until it has answered,
+ * 'lacks' when the source does not hold the gene at all. A tile offers its
+ * "Every …" survey only for a source that has something to open.
+ */
+type TileSourceState = 'pending' | 'has' | 'lacks';
+const TileSource = createContext<(state: TileSourceState) => void>(() => {});
+
+/** A source tells its tile what it holds, before the tile paints. */
+function useTileSource(state: TileSourceState): void {
+  const report = useContext(TileSource);
+  useLayoutEffect(() => { report(state); }, [report, state]);
+}
+
+function Tile({ id, label, nav, wide, order, children }: {
   id: SourceDrillId;
   label?: string;
   nav?: TileOpen;
   /** Spans the whole row (the regional Visium tile). */
   wide?: boolean;
+  /** The tile's place in its row, so an open survey can be set directly after its row (search.css). */
+  order?: number;
   children: ReactNode;
 }) {
   const open = nav?.open === id;
+  // A tile whose content reports nothing (the atlas tile) always has its survey.
+  const [source, setSource] = useState<TileSourceState>('has');
   return (
-    <div className={`gene-tile${wide ? ' gene-tile--wide' : ''}${open ? ' gene-tile--open' : ''}`} data-tile={id}>
-      {children}
-      {nav?.onOpen && label && (
+    <div className={`gene-tile${wide ? ' gene-tile--wide' : ''}${open ? ' gene-tile--open' : ''}`} data-tile={id}
+      style={order === undefined ? undefined : { order: order * 10 }}>
+      <TileSource.Provider value={setSource}>{children}</TileSource.Provider>
+      {nav?.onOpen && label && source === 'has' && (
         <button
           type="button"
-          className="gene-tile-open"
+          className="gene-tile-open motion-fade"
           aria-expanded={open}
           aria-controls={open ? nav.panelId : undefined}
           onClick={() => nav.onOpen?.(id)}
@@ -378,6 +424,8 @@ export function BaselineSection({ symbol }: { symbol: string }) {
   // A null teaser is a read that failed (searchSummaries forgets it), so it fails here and offers the retry.
   const load = useLoad<BaselineTeaser>(symbol, () => loadBaselineTeaser(symbol).then(orFail));
   const teaser = load.state === 'loaded' ? load.value : null;
+  // A read that failed may still open: the survey reads the source itself.
+  useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.status === 'absent' ? 'lacks' : 'has');
   return (
     <section className="portal-source" data-section="baseline-expression" aria-labelledby="portal-baseline-title">
       <SourceTitle id="portal-baseline-title" name="NeuroSeq" method="sorted populations · TPM" />
@@ -386,18 +434,19 @@ export function BaselineSection({ symbol }: { symbol: string }) {
       ) : !teaser ? (
         <p className="portal-note portal-pending motion-delayed" role="status">Loading population expression…</p>
       ) : teaser.status === 'absent' ? (
-        <p className="portal-note">{symbol} is not in the NeuroSeq gene list.</p>
+        <p className="portal-note motion-fade">{symbol} is not in the NeuroSeq gene list.</p>
       ) : teaser.status === 'ambiguous' ? (
-        <p className="portal-note">{symbol} matches more than one NeuroSeq gene ({teaser.candidates.join(', ')}). Open the survey to choose one.</p>
+        <p className="portal-note motion-fade">{symbol} matches more than one NeuroSeq gene ({teaser.candidates.join(', ')}). Open the survey to choose one.</p>
       ) : (
-        <>
+        // The readout fades in where the loading line was (the tile holds its height, search.css).
+        <div className="motion-fade">
           <ul className="portal-bars" aria-label={`Highest mean expression of ${teaser.gene}, TPM`}>
             {teaser.groups.slice(0, BASELINE_TOP).map((g) => (
               <li key={g.id}>
                 <span className="portal-bar-label" title={g.group ? `${g.label}, source group ${g.group}` : g.label}>
                   {g.label}
                   {/* A population with several source groups gets a row per group, named as the survey names it. */}
-                  {g.group && <span className="portal-card-sub" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }}>{g.group}</span>}
+                  {g.group && <span className="portal-card-sub portal-bar-sub" title={g.group}>{g.group}</span>}
                 </span>
                 <span className="portal-bar-track" aria-hidden="true">
                   <span className="portal-bar" style={{ width: `${teaser.max > 0 ? Math.max(1, (g.meanTpm / teaser.max) * 100) : 0}%` }} />
@@ -408,9 +457,9 @@ export function BaselineSection({ symbol }: { symbol: string }) {
           </ul>
           <p className="portal-note">
             Mean TPM of each source group's sorted-neuron libraries; top {Math.min(BASELINE_TOP, teaser.groups.length)} of{' '}
-            {teaser.groups.length} source groups in {teaser.populationCount} populations, without the SFO boundary records.
+            {teaser.groups.length} source groups in {teaser.populationCount} populations, excluding subfornical organ (SFO) boundary records.
           </p>
-        </>
+        </div>
       )}
     </section>
   );
@@ -419,7 +468,7 @@ export function BaselineSection({ symbol }: { symbol: string }) {
 // Each study-library source is one population (GSE210311 has two), so the
 // tile counts populations, not studies.
 const FAMILY_TEXT: Record<SourceFamily, { name: string; method: string; noun: string }> = {
-  studies: { name: 'Study library', method: 'sorted and tagged populations', noun: 'populations' },
+  studies: { name: 'Dataset library', method: 'sorted and tagged populations', noun: 'populations' },
   tissue: { name: 'Tissue & bulk', method: 'animal tissue', noun: 'sources' },
 };
 
@@ -449,6 +498,7 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
   const maximum = Math.max(0, ...shown.map((level) => level.mean));
   const minimum = Math.min(0, ...shown.map((level) => level.mean));
   const axis = { minimum, maximum, range: maximum - minimum || 1 };
+  useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.levels.length ? 'has' : 'lacks');
   return (
     <section className="portal-source" data-section={family === 'studies' ? 'study-populations' : 'tissue'} aria-labelledby={titleId}>
       <SourceTitle id={titleId} name={text.name} method={method} />
@@ -457,13 +507,13 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
       ) : !teaser ? (
         <p className="portal-note portal-pending motion-delayed" role="status">Loading {text.noun}…</p>
       ) : !teaser.levels.length ? (
-        <p className="portal-note">
+        <p className="portal-note motion-fade">
           {teaser.unread > 0
             ? <>{symbol} is not among the genes the {read} {text.noun} that loaded retained.{unreadNote}</>
             : <>{symbol} is not among the genes these {teaser.total} {text.noun} retained.</>}
         </p>
       ) : (
-        <>
+        <div className="motion-fade">
           <ul className="portal-bars" aria-label={`Highest cohort mean of ${symbol} per source, ${teaser.unit}`}>
             {shown.map((level) => {
               const bar = barGeometry(level.mean, axis);
@@ -471,7 +521,7 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
               <li key={level.sourceId}>
                 <span className="portal-bar-label" title={`${level.label}, ${level.study}, ${level.cohort}, n = ${level.n}`}>
                   {level.label}
-                  <span className="portal-card-sub" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }}>{level.study} · {level.cohort}</span>
+                  <span className="portal-card-sub portal-bar-sub" title={`${level.study} · ${level.cohort}`}>{level.study} · {level.cohort}</span>
                 </span>
                 <span className="portal-bar-track portal-bar-track--signed" aria-hidden="true">
                   {minimum < 0 && <span className="portal-bar-zero" style={{ left: `${bar.zero}%` }} />}
@@ -486,7 +536,7 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
             Highest cohort mean per source, {teaser.unit}. {teaser.inUnit} of the {teaser.measured} {text.noun} with {symbol} use
             this unit{teaser.measured > teaser.inUnit ? '; the rest are listed in their own units inside' : ''}.{unreadNote}
           </p>
-        </>
+        </div>
       )}
     </section>
   );
@@ -510,7 +560,18 @@ function AtlasLoadFailed() {
   return <LoadFailed what="this atlas" onRetry={useContext(AtlasRetry)} />;
 }
 
-function atlasGap(atlas: ReferenceAtlas, symbol: string): ReactNode {
+/** What an atlas tells its tile: pending until the atlases load; a gene the atlas does not carry has no survey to open. */
+function atlasSource(atlas: ReferenceAtlas | null): TileSourceState {
+  return !atlas ? 'pending' : atlas.status === 'not-retained' ? 'lacks' : 'has';
+}
+
+/** A tile's body while the atlases load. The row's one status line (ReferenceAtlasSection) announces the wait. */
+function AtlasPending() {
+  return <p className="portal-note portal-pending motion-delayed" aria-hidden="true">Loading…</p>;
+}
+
+function atlasGap(atlas: ReferenceAtlas | null, symbol: string): ReactNode {
+  if (!atlas) return null;
   // The other atlases of the same load answered, so a retry here would return the same answer.
   // A partial answer is not cached (loadReferenceAtlases), so the section's
   // retry reads the failed atlas again.
@@ -523,67 +584,72 @@ function atlasGap(atlas: ReferenceAtlas, symbol: string): ReactNode {
   return null;
 }
 
-function GtexAtlas({ atlas, symbol }: { atlas: ReferenceAtlas; symbol: string }) {
+function GtexAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: string }) {
   const gap = atlasGap(atlas, symbol);
-  const spread = atlas.status === 'available' ? atlas.rows[0]?.spread : null;
+  const spread = atlas?.status === 'available' ? atlas.rows[0]?.spread : null;
+  useTileSource(atlasSource(atlas));
   return (
     <section className="portal-source" data-atlas="gtex" aria-labelledby="portal-gtex-title">
       <SourceTitle id="portal-gtex-title" name="GTEx v10" method="bulk RNA-seq" />
-      {gap ? <p className="portal-note">{gap}</p> : !spread ? <p className="portal-note">No donor has a value.</p> : (
-        <>
+      {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !spread ? <p className="portal-note motion-fade">No donor has a value.</p> : (
+        <div className="motion-fade">
           <p className="portal-ref-value"><b className="mono">{fmtTpm(spread.median)}</b> TPM</p>
           <p className="portal-note">
-            Median of {spread.donors} donors; interquartile {fmtTpm(spread.low)}–{fmtTpm(spread.high)}. The donor mean,{' '}
+            Median of {spread.donors} donors; <abbr title="Interquartile range (25th–75th percentile)">IQR</abbr>{' '}
+            {fmtTpm(spread.low)}–{fmtTpm(spread.high)}. The donor mean,{' '}
             {fmtTpm(spread.mean)} TPM, is what the full survey ranks.
           </p>
-        </>
+        </div>
       )}
     </section>
   );
 }
 
-function SubregionAtlas({ atlas, symbol }: { atlas: ReferenceAtlas; symbol: string }) {
+function SubregionAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: string }) {
   const gap = atlasGap(atlas, symbol);
-  const levels = atlas.status === 'available' ? atlas.rows[0]?.levels ?? [] : [];
+  const levels = atlas?.status === 'available' ? atlas.rows[0]?.levels ?? [] : [];
+  useTileSource(atlasSource(atlas));
   return (
     <section className="portal-source" data-atlas="subregions" aria-labelledby="portal-subregions-title">
       <SourceTitle id="portal-subregions-title" name="Human Protein Atlas" method="subregions" />
-      {gap ? <p className="portal-note">{gap}</p> : (
-        <>
+      {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : (
+        <div className="motion-fade">
           <LevelBars levels={levels} top={REFERENCE_LEVELS_TOP} unit="nTPM" gene={atlas.status === 'available' ? atlas.gene : symbol} />
           <p className="portal-note">Published nTPM; top {Math.min(REFERENCE_LEVELS_TOP, levels.length)} of {levels.length} subregions.</p>
-        </>
+        </div>
       )}
     </section>
   );
 }
 
 /** Human single-cell: the HPA hypothalamus snRNA-seq clusters' published nCPM. */
-function ClustersAtlas({ atlas, symbol }: { atlas: ReferenceAtlas; symbol: string }) {
+function ClustersAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: string }) {
   const gap = atlasGap(atlas, symbol);
-  const levels = atlas.status === 'available' ? atlas.rows[0]?.levels ?? [] : [];
+  const levels = atlas?.status === 'available' ? atlas.rows[0]?.levels ?? [] : [];
+  useTileSource(atlasSource(atlas));
   return (
     <section className="portal-source" data-section="single-cell-human" aria-labelledby="portal-clusters-title">
       <SourceTitle id="portal-clusters-title" name="Human Protein Atlas" method="snRNA-seq clusters" />
-      {gap ? <p className="portal-note">{gap}</p> : (
-        <>
+      {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : (
+        <div className="motion-fade">
           <LevelBars levels={levels} top={CLUSTERS_TOP} unit="nCPM" gene={atlas.status === 'available' ? atlas.gene : symbol} />
           <p className="portal-note">Published cluster nCPM; top {Math.min(CLUSTERS_TOP, levels.length)} of {levels.length} clusters.</p>
-        </>
+        </div>
       )}
     </section>
   );
 }
 
-function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas; symbol: string }) {
+function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: string }) {
   const gap = atlasGap(atlas, symbol);
-  const rows = atlas.status === 'available' ? atlas.rows.flatMap((row) => (row.spread ? [{ probe: row.probe ?? '', spread: row.spread }] : [])) : [];
+  const rows = atlas?.status === 'available' ? atlas.rows.flatMap((row) => (row.spread ? [{ probe: row.probe ?? '', spread: row.spread }] : [])) : [];
   const first = rows[0]?.spread;
+  useTileSource(atlasSource(atlas));
   return (
     <section className="portal-source" data-atlas="allen" aria-labelledby="portal-allen-title">
       <SourceTitle id="portal-allen-title" name="Allen Human Brain Atlas" method="microarray" />
-      {gap ? <p className="portal-note">{gap}</p> : !first ? <p className="portal-note">No probe has a value.</p> : (
-        <>
+      {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !first ? <p className="portal-note motion-fade">No probe has a value.</p> : (
+        <div className="motion-fade">
           <table className="portal-probes">
             <caption className="portal-sr">Signal per microarray probe, log2 intensity</caption>
             <thead>
@@ -607,7 +673,7 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas; symbol: string }
             One row per probe for {atlas.status === 'available' ? atlas.gene : symbol}, in log2 signal: the median and range of
             each donor's mean over their hypothalamic samples ({first.samples} across {first.donors} donors). Not comparable with TPM.
           </p>
-        </>
+        </div>
       )}
     </section>
   );
@@ -651,18 +717,19 @@ function RegionBar({ region, max }: { region: ReferenceRegion; max: number }) {
  * never summarizing regions as if they were donors. As in the authors' region
  * assignment, Unassigned spots are not ranked as a region.
  */
-function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas; symbol: string }) {
+function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: string }) {
   const gap = atlasGap(atlas, symbol);
-  const row = atlas.status === 'available' ? atlas.rows[0] : null;
+  const row = atlas?.status === 'available' ? atlas.rows[0] : null;
+  useTileSource(atlasSource(atlas));
   const ranked = (row?.regions ?? []).filter((region) => !region.unassigned);
   const shown = ranked.slice(0, VISIUM_TOP);
   const max = Math.max(0, ...shown.flatMap((region) => [region.value, ...region.donors.map((donor) => donor.value)]));
-  const gene = atlas.status === 'available' ? atlas.gene : symbol;
+  const gene = atlas?.status === 'available' ? atlas.gene : symbol;
   return (
     <section className="portal-source" data-atlas="visium" aria-labelledby="portal-visium-title">
       <SourceTitle id="portal-visium-title" name="HYPOMAP Visium" method="spatial, by region" />
-      {gap ? <p className="portal-note">{gap}</p> : !shown.length ? <p className="portal-note">No region has a value.</p> : (
-        <>
+      {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !shown.length ? <p className="portal-note motion-fade">No region has a value.</p> : (
+        <div className="motion-fade">
           <ul className="portal-bars portal-bars--regions" aria-label={`Regional clusters with the highest pooled ${gene}, FFPE Visium probe-count CPM`}>
             {shown.map((region) => <RegionBar key={region.key} region={region} max={max} />)}
           </ul>
@@ -673,12 +740,12 @@ function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas; symbol: string 
             so values are tissue averages, not cell types.
           </p>
           <p className="portal-note portal-credit">
-            Tadross et al. 2025, <a href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>.
-            Data <a href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">doi:10.17863/CAM.111988</a>,{' '}
-            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, summed per donor and region and converted to CPM by HypoExplorer.
+            Tadross et al. 2025, <a className="site-reference-link" href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>.
+            Data <a className="site-reference-link" href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">doi:10.17863/CAM.111988</a>,{' '}
+            <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, summed per donor and region and converted to CPM by HypoExplorer.
           </p>
           <VisiumSectionsButton gene={gene} />
-        </>
+        </div>
       )}
     </section>
   );
@@ -697,7 +764,12 @@ function matchedGene(atlases: ReferenceAtlases | null, symbol: string): string |
  * HYPOMAP Visium by region across the row. One
  * load serves every atlas; a provider that fails leaves only its own tile empty.
  */
-export function ReferenceAtlasSection({ symbol, nav }: { symbol: string; nav?: TileOpen }) {
+export function ReferenceAtlasSection({ symbol, nav, drill }: {
+  symbol: string;
+  nav?: TileOpen;
+  /** The open human source's survey, set in the tile grid directly after its row. */
+  drill?: ReactNode;
+}) {
   const load = useLoad<ReferenceAtlases>(symbol, () => loadReferenceAtlases(symbol).then(orFail));
   const atlases = load.state === 'loaded' ? load.value : null;
   // The Visium tile's section index loads beside the atlases, so its button arrives with the tile.
@@ -709,23 +781,29 @@ export function ReferenceAtlasSection({ symbol, nav }: { symbol: string; nav?: T
         Human hypothalamus <span className="portal-card-sub">Reference atlases of postmortem adult tissue</span>
       </h3>
       {load.state === 'failed' ? (
-        <LoadFailed variant="block" what="the reference atlases" onRetry={load.retry} />
-      ) : !atlases ? (
-        <p className="portal-note portal-pending motion-delayed" role="status">Loading the reference atlases…</p>
+        <>
+          <LoadFailed variant="block" what="the reference atlases" onRetry={load.retry} />
+          {drill}
+        </>
       ) : (
         <>
+          {/* Every tile's frame is on screen from the first paint, at about its
+              settled height (search.css), so the cards below never move as the
+              atlases land. The wait is announced once, in a line that takes no room. */}
+          {!atlases && <p className="visually-hidden" role="status">Loading the reference atlases…</p>}
           {human && (
-            <p className="portal-verdict">
+            <p className="portal-verdict motion-fade">
               {symbol} → <b>{human}</b>, the human gene of the same symbol. Shown apart from the mouse data and never pooled with it.
             </p>
           )}
           <AtlasRetry.Provider value={load.state === 'loaded' ? load.retry : undefined}>
           <div className="gene-expr-tiles">
-            <Tile id="gtex" label="Every donor" nav={nav}><GtexAtlas atlas={atlases.gtex} symbol={symbol} /></Tile>
-            <Tile id="allen" label="Every probe and donor" nav={nav}><AllenAtlas atlas={atlases.allen} symbol={symbol} /></Tile>
-            <Tile id="subregions" label="Every subregion" nav={nav}><SubregionAtlas atlas={atlases.subregions} symbol={symbol} /></Tile>
-            <Tile id="clusters" label="Every cluster" nav={nav}><ClustersAtlas atlas={atlases.clusters} symbol={symbol} /></Tile>
-            <Tile id="visium" label="Every region and donor" nav={nav} wide><VisiumAtlas atlas={atlases.visium} symbol={symbol} /></Tile>
+            <Tile id="gtex" label="Every donor" nav={nav} order={0}><GtexAtlas atlas={atlases?.gtex ?? null} symbol={symbol} /></Tile>
+            <Tile id="allen" label="Every probe and donor" nav={nav} order={1}><AllenAtlas atlas={atlases?.allen ?? null} symbol={symbol} /></Tile>
+            <Tile id="subregions" label="Every subregion" nav={nav} order={2}><SubregionAtlas atlas={atlases?.subregions ?? null} symbol={symbol} /></Tile>
+            <Tile id="clusters" label="Every cluster" nav={nav} order={3}><ClustersAtlas atlas={atlases?.clusters ?? null} symbol={symbol} /></Tile>
+            <Tile id="visium" label="Every region and donor" nav={nav} wide order={4}><VisiumAtlas atlas={atlases?.visium ?? null} symbol={symbol} /></Tile>
+            {drill}
           </div>
           </AtlasRetry.Provider>
         </>
@@ -754,7 +832,7 @@ const REFERENCES: SurveyScope = { ...POPULATIONS, mode: 'tissue', tissueKind: 'e
 /** What each tile opens: a title, the survey scope, and the sources it is held to. */
 const DRILLS: Record<Exclude<SourceDrillId, 'single-cell'>, { title: string; scope: SurveyScope; focus: SurveyFocus }> = {
   neuroseq: { title: 'NeuroSeq sorted populations', scope: POPULATIONS, focus: {} },
-  studies: { title: 'Study library populations', scope: { ...POPULATIONS, collection: 'existing' }, focus: {} },
+  studies: { title: 'Dataset library populations', scope: { ...POPULATIONS, collection: 'existing' }, focus: {} },
   tissue: { title: 'Animal tissue', scope: TISSUE, focus: { include: isNonHuman } },
   gtex: { title: 'GTEx v10 hypothalamus', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.gtex) } },
   allen: { title: 'Allen Human Brain Atlas', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.allen) } },
@@ -771,11 +849,13 @@ const DRILLS: Record<Exclude<SourceDrillId, 'single-cell'>, { title: string; sco
  * The survey a tile (or the survey page's handover) opened, under its row. A
  * tile's survey is held to its source; "All sources and filters" releases it.
  */
-function SourceDrill({ id, drill, symbol, panelId, closing, onClose }: {
+function SourceDrill({ id, drill, symbol, panelId, after, closing, onClose }: {
   id: SourceDrillId | 'handoff';
   drill: { title: string; scope?: SurveyScope; focus?: SurveyFocus };
   symbol: string;
   panelId: string;
+  /** The place of the tile that opened it; the panel is set after that tile's row (search.css). */
+  after?: number;
   /** The panel is leaving: it plays its exit (search.css) before it unmounts. */
   closing: boolean;
   onClose: () => void;
@@ -788,13 +868,16 @@ function SourceDrill({ id, drill, symbol, panelId, closing, onClose }: {
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls once, when the panel opens.
   useEffect(() => {
     // A glide shows where the panel opened; under reduced motion it jumps.
-    const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ref.current?.scrollIntoView?.({ block: id === 'handoff' ? 'start' : 'nearest', behavior: still ? 'auto' : 'smooth' });
+    scrollToSection(ref.current, { block: id === 'handoff' ? 'start' : 'nearest' });
   }, []);
   const focused = Boolean(drill.focus) && !wide;
+  // The row ends at a different tile in each layout: one, two or four tiles across.
+  const place = after === undefined ? undefined : {
+    '--drill-order-1': after * 10 + 5, '--drill-order-2': (after | 1) * 10 + 5, '--drill-order-4': (after | 3) * 10 + 5,
+  } as CSSProperties;
   return (
     <section ref={ref} id={panelId} className="gene-expr-drill motion-reveal" data-section="expression-survey" data-drill={id}
-      data-closing={closing || undefined} aria-labelledby={`${panelId}-title`}>
+      data-closing={closing || undefined} aria-labelledby={`${panelId}-title`} style={place}>
       <div className="gene-expr-drill-head">
         <h3 id={`${panelId}-title`} className="gene-expr-lane-title">
           {focused ? drill.title : 'Every source and sample'}{' '}
@@ -842,14 +925,37 @@ export function GeneExpressionCards({ symbol, surveyScope, onOpenExpression }: {
   const current = open ?? (presence.mounted ? last : null);
   const panelId = useId();
   const sectionRef = useRef<HTMLElement>(null);
-  const toggle = (id: SourceDrillId) => setOpen((now) => (now === id ? null : id));
-  // The panel's × leaves focus on the tile that opened it (or the section heading), not on the page.
+  // The pressed tile stays where it is on screen. Opening one tile's survey
+  // closes another's at once, and a panel that closes ABOVE the pressed tile
+  // would otherwise pull the tile out from under the pointer.
+  const held = useRef<{ tile: HTMLElement; top: number } | null>(null);
+  // Where the page stood when the open panel was opened, for its × to return to.
+  const openedAt = useRef<{ scroller: Element; top: number } | null>(null);
+  const toggle = (id: SourceDrillId) => {
+    const tile = sectionRef.current?.querySelector<HTMLElement>(`[data-tile="${id}"]`);
+    held.current = tile ? { tile, top: tile.getBoundingClientRect().top } : null;
+    setOpen((now) => (now === id ? null : id));
+  };
+  useLayoutEffect(() => {
+    const press = held.current;
+    held.current = null;
+    if (!press) return;
+    const scroller = scrollerOf(press.tile);
+    const moved = press.tile.getBoundingClientRect().top - press.top;
+    if (moved !== 0) scroller.scrollTop += moved;
+    openedAt.current = open ? { scroller, top: scroller.scrollTop } : null;
+  }, [open]);
+  // The panel's × leaves focus on the tile that opened it (or the section heading), not on the page,
+  // and returns the page to where it stood when that tile was pressed.
   const close = () => {
     const from = open;
+    const back = openedAt.current;
+    openedAt.current = null;
     setOpen(null);
     const section = sectionRef.current;
     const tile = from && from !== 'handoff' ? section?.querySelector<HTMLElement>(`[data-tile="${from}"] .gene-tile-open`) : null;
-    (tile ?? section?.querySelector<HTMLElement>('#gene-expr-title'))?.focus();
+    (tile ?? section?.querySelector<HTMLElement>('#gene-expr-title'))?.focus({ preventScroll: Boolean(tile && back) });
+    if (tile && back) back.scroller.scrollTop = back.top;
   };
   const nav: TileOpen = { open: open === 'handoff' ? null : open, onOpen: toggle, panelId };
   const drill = (id: SourceDrillId | 'handoff') => (id === 'handoff'
@@ -858,39 +964,40 @@ export function GeneExpressionCards({ symbol, surveyScope, onOpenExpression }: {
   const panel = (where: 'mouse' | 'human' | 'handoff') => {
     if (!current) return null;
     const here = current === 'handoff' ? 'handoff' : MOUSE_DRILLS.includes(current) ? 'mouse' : 'human';
-    return here === where
-      ? <SourceDrill key={current} id={current} drill={drill(current)} symbol={symbol} panelId={panelId} closing={presence.closing} onClose={close} />
-      : null;
+    if (here !== where) return null;
+    const after = current === 'handoff' ? undefined : (here === 'mouse' ? MOUSE_DRILLS : HUMAN_DRILLS).indexOf(current);
+    return <SourceDrill key={current} id={current} drill={drill(current)} symbol={symbol} panelId={panelId} after={after} closing={presence.closing} onClose={close} />;
   };
   return (
     <section ref={sectionRef} className="portal-card gene-expr" data-cards="expression" aria-labelledby="gene-expr-title">
       <div className="gene-expr-head">
         <h2 id="gene-expr-title" className="portal-card-title" tabIndex={-1}>Where {symbol} is expressed</h2>
         {onOpenExpression && (
-          <button type="button" className="portal-link portal-link--quiet" onClick={onOpenExpression}>Compare with other genes →</button>
+          <button type="button" className="portal-link portal-link--quiet" onClick={() => { offerSurveyGene(symbol); onOpenExpression(); }}>Compare with other genes →</button>
         )}
       </div>
       <section className="gene-expr-row" data-species="mouse" aria-labelledby="gene-expr-mouse-title">
         <h3 id="gene-expr-mouse-title" className="gene-expr-lane-title">Animal hypothalamus</h3>
-        <div className="gene-expr-tiles">
-          <Tile id="neuroseq" label="Every source group" nav={nav}><BaselineSection symbol={symbol} /></Tile>
-          <Tile id="studies" label="Every study population" nav={nav}><FamilySection symbol={symbol} family="studies" /></Tile>
-          <Tile id="tissue" label="Every tissue source" nav={nav}><FamilySection symbol={symbol} family="tissue" /></Tile>
+        {/* The row is as many tiles wide as it has tiles: three without the atlas build, so no empty fourth place. */}
+        <div className="gene-expr-tiles" data-count={showHypoMap ? 4 : 3}>
+          <Tile id="neuroseq" label="Every source group" nav={nav} order={0}><BaselineSection symbol={symbol} /></Tile>
+          <Tile id="studies" label="Every study population" nav={nav} order={1}><FamilySection symbol={symbol} family="studies" /></Tile>
+          <Tile id="tissue" label="Every tissue source" nav={nav} order={2}><FamilySection symbol={symbol} family="tissue" /></Tile>
           {/* Without the atlas build there is no tile: a "coming soon" card
               would take a quarter of the row and do nothing. */}
           {showHypoMap && (
-            <Tile id="single-cell" label="Open the atlas" nav={nav}>
+            <Tile id="single-cell" label="Open the atlas" nav={nav} order={3}>
               <section className="portal-source" aria-labelledby="gene-expr-sc-title">
                 <SourceTitle id="gene-expr-sc-title" name="HypoMap" method="mouse single-cell" />
                 <p className="portal-note">{symbol} by cell type across the HypoMap mouse hypothalamus atlas.</p>
               </section>
             </Tile>
           )}
+          {/* Inside the tile grid, so the survey opens directly after its tile's row (under the tile itself on a phone). */}
+          {panel('mouse')}
         </div>
-        {panel('mouse')}
       </section>
-      <ReferenceAtlasSection symbol={symbol} nav={nav} />
-      {panel('human')}
+      <ReferenceAtlasSection symbol={symbol} nav={nav} drill={panel('human')} />
       {panel('handoff')}
       <p className="portal-note gene-expr-foot-note">
         Each source keeps its own published unit, and its bars are scaled to its own highest value. Choose a source for

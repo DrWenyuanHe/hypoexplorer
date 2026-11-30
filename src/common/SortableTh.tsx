@@ -5,16 +5,11 @@ import type { CSSProperties, ReactNode } from 'react';
 // descending, nothing at all when the column is not the active one).
 const arrowFor = (active: boolean, dir: number) => (active ? (dir === 1 ? ' ↑' : ' ↓') : '');
 
-// The bare-button reset. The control inherits the header cell's own type,
-// colour, alignment and wrapping, so it renders exactly like the bare text it
-// replaced; the cell's padding is MOVED onto it (see below), which is why
-// there is no padding of its own here.
-const SORT_BUTTON: CSSProperties = {
-  font: 'inherit', color: 'inherit', letterSpacing: 'inherit',
-  textTransform: 'inherit', textAlign: 'inherit', whiteSpace: 'inherit',
-  background: 'none', border: 'none', width: '100%',
-  cursor: 'pointer', userSelect: 'none',
-};
+// The button's look is `.sort-th` in src/styles/motion.css: a bare-button reset
+// that inherits the header cell's own type, colour, alignment and wrapping, so
+// it renders like the bare text it replaced, plus the hover and focus answer.
+// The cell's padding is MOVED onto it (see below), which is why the class has
+// no padding of its own.
 
 interface SortableThProps {
   /** True when this column is the one the table is currently sorted by. */
@@ -50,11 +45,13 @@ export function SortableTh({ active, dir, onSort, style, title, scope, children 
   const { padding, ...cell } = style ?? {};
   return (
     <th scope={scope} aria-sort={active ? (dir === 1 ? 'ascending' : 'descending') : 'none'} style={cell}>
-      <button type="button" onClick={onSort} title={title} style={{ ...SORT_BUTTON, padding }}>
+      <button type="button" className="sort-th" onClick={onSort} title={title} style={{ padding }}>
         {children}
         {/* Decoration only: `aria-sort` above is what reports the state, so the
-            arrow stays out of the button's accessible name. */}
-        <span aria-hidden="true">{arrowFor(active, dir)}</span>
+            arrow stays out of the button's accessible name. Its slot is always
+            there (empty when the column is not the sort key), so moving the
+            sort never changes a column's width. */}
+        <span aria-hidden="true" className="sort-th-arrow">{arrowFor(active, dir)}</span>
       </button>
     </th>
   );

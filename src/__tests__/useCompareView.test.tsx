@@ -37,6 +37,35 @@ describe('useCompareView', () => {
     expect(result.current.link).toBe(held);
   });
 
+  // A landed link is opened as written, once: `landed` tells the shell not to
+  // seed Compare from the explorer for that one opening.
+  it('marks a landed link until the Compare it opened reports back', () => {
+    const { result, rerender } = renderHook(({ id }) => useCompareView(id), { initialProps: { id: 'a' } });
+    expect(result.current.landed).toBe(false);
+
+    act(() => { result.current.land('a', {}); });
+    expect(result.current.landed).toBe(true);
+    expect(result.current.link).toEqual({});
+    // Another dataset's landing is not this dataset's.
+    rerender({ id: 'b' });
+    expect(result.current.landed).toBe(false);
+    rerender({ id: 'a' });
+
+    // Compare mounts and reports the very view that landed: the landing is
+    // spent, the link is the same object, and the epoch does not move.
+    const { link, epoch } = result.current;
+    act(() => { result.current.report({}); });
+    expect(result.current.landed).toBe(false);
+    expect(result.current.link).toBe(link);
+    expect(result.current.epoch).toBe(epoch);
+  });
+
+  it('is not landed for a view Compare reported itself', () => {
+    const { result } = renderHook(() => useCompareView('a'));
+    act(() => { result.current.report({ genes: ['POMC'] }); });
+    expect(result.current.landed).toBe(false);
+  });
+
   it('keeps land stable, and report stable for one dataset', () => {
     const { result, rerender } = renderHook(({ id }) => useCompareView(id), { initialProps: { id: 'a' } });
     const { land, report } = result.current;

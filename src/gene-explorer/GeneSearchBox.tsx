@@ -44,6 +44,11 @@ interface GeneSearchBoxProps {
   /** List each suggestion's alias and previous symbols beside it. The toggle
    *  lives in the host's Gene list menu (GenePicker), not on the box. */
   showAliases?: boolean;
+  /**
+   * What `geneNames` covers, as the "no match" line names it: "this study"
+   * (default), "the selected populations", "the studies in this set".
+   */
+  scopeLabel?: string;
 }
 
 /** Why a suggestion is in the list. Also its sort rank — lower wins. */
@@ -120,6 +125,7 @@ function outdatedTo(facts: SymbolFacts | null): string[] {
 
 export function GeneSearchBox({
   onAdd, onReselect, selectedGenes, geneNames, nomenclatureAuthority, autoFocus, placeholder, showAliases = false,
+  scopeLabel = 'this study',
 }: GeneSearchBoxProps) {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -272,12 +278,10 @@ export function GeneSearchBox({
           aria-controls={open ? listId : undefined}
           aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
           placeholder={placeholder ?? 'Search gene, e.g. POMC, NPY, AGRP'}
-          style={{
-            width: '100%', padding: '5px 10px', fontSize: 13,
-            fontFamily: FONT_MONO,
-            border: '1px solid var(--border-dark)', borderRadius: 4,
-            color: 'var(--text-primary)',
-          }}
+          // Border, radius and the orange focus are .gene-search-input
+          // (volcanoToolbar.css): an inline border would beat the focus colour.
+          className="gene-search-input"
+          style={{ width: '100%', padding: '5px 10px', fontSize: 13, fontFamily: FONT_MONO }}
         />
         {open && query.trim() && suggestions.length === 0 && (
           <div className="gene-suggestions" role="status" style={{
@@ -287,7 +291,7 @@ export function GeneSearchBox({
             width: '100%', padding: '6px 10px', fontSize: 12, fontFamily: FONT_SANS,
             color: 'var(--text-muted)',
           }}>
-            No matching gene in this dataset.
+            No matching gene in {scopeLabel}.
           </div>
         )}
         {open && suggestions.length > 0 && (

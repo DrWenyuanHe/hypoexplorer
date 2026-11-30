@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { portalHost } from '../common/portalHost';
 import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
 import { usePresence } from '../common/motion';
+import { useHoverIntent } from '../common/hoverIntent';
 
 interface EffectPreviewProps {
   label: string;
@@ -25,20 +26,24 @@ interface EffectPreviewProps {
 
 // Shared interaction and viewport placement for gene and pathway previews.
 // The content only mounts after hover, keyboard focus or a tap requests it.
+// Hover follows the app's one hover rhythm (src/common/hoverIntent.ts): a mouse
+// must rest on the trigger before the preview opens, and the preview stays for
+// a beat after the pointer leaves, so it can cross onto the panel.
 export function EffectPreview({ label, previewLabel, closeLabel, heading, subheading, children, content, caption, width = 360, contentMinHeight }: EffectPreviewProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ left: 8, top: 8 });
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const intent = useHoverIntent();
+  const { cancel: cancelTimer } = intent;
   const id = useId();
   // Whether a press (click, tap, Enter) holds the preview open, as opposed to
   // hover or focus showing it in passing. A press on a preview a press opened
   // closes it; a press on one hover or focus opened keeps it.
   const pressed = useRef(false);
-  const cancelTimer = useCallback(() => { clearTimeout(timer.current); }, []);
+  const close = useCallback(() => setOpen(false), []);
   const show = () => { cancelTimer(); setOpen(true); };
-  const hideSoon = () => { cancelTimer(); timer.current = setTimeout(() => setOpen(false), 160); };
+  const hideSoon = () => intent.leave(close);
   const press = () => {
     cancelTimer();
     if (open && pressed.current) { setOpen(false); return; }
@@ -46,7 +51,6 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
     setOpen(true);
   };
 
-  useEffect(() => cancelTimer, [cancelTimer]);
   useEffect(() => { if (!open) pressed.current = false; }, [open]);
   // The panel stays mounted (and in the top layer) through its exit, then
   // leaves toward the trigger it dropped out of (motion.css .motion-pop).
@@ -99,7 +103,8 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
   return <>
     <button ref={trigger} type="button" className="report-effect-trigger"
       aria-label={label} aria-expanded={open} aria-controls={open ? id : undefined}
-      onMouseEnter={() => { cancelTimer(); timer.current = setTimeout(() => setOpen(true), 180); }}
+      onPointerEnter={intent.onPointerEnter}
+      onMouseEnter={() => intent.enter(() => setOpen(true))}
       onMouseLeave={hideSoon} onFocus={show}
       onBlur={(event) => { if (!panel.current?.contains(event.relatedTarget)) hideSoon(); }}
       onClick={press}>

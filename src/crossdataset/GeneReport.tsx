@@ -1,11 +1,11 @@
-import { useState, useEffect, useId, useMemo, useCallback, useRef } from 'react';
+import { useState, useId, useMemo, useCallback, useRef } from 'react';
 import type { Dispatch, MouseEvent, ReactNode, SetStateAction } from 'react';
 import { queryGeneAcrossDatasets } from '../data/crossDataset';
 import { datasetCategory, DATASET_CATEGORIES } from '../data/datasets';
 import type { DatasetCategory } from '../data/datasets';
 import { datasetHref, libraryHref, isPlainLeftClick } from '../utils/appLinks';
 import { fmtFDR, fmtP, fmtSigned } from '../utils/format';
-import { isImeComposing } from '../utils/imeComposing';
+import { LOW_POWER_EXPLANATION } from '../utils/qcFlags';
 import { FONT_MONO } from '../styles/constants';
 import { directionTextColor } from '../statistics/direction';
 import { noneLeads, leadingTracks } from '../statistics/listingWords';
@@ -27,6 +27,9 @@ import { toggleItem, useCompareSet } from '../compareset/compareSetStore';
 import { GeneEffectPreview } from './GeneEffectPreview';
 import { renameAuthorityOf } from '../data/symbolRenames';
 import { GeneContextCards, GeneExpressionCards } from '../search/portalCards';
+import { UnifiedSearchBox } from '../search/UnifiedSearchBox';
+import { SwapLabel } from '../common/SwapLabel';
+import { scrollToSection } from '../common/scrollToSection';
 import type { SurveyScope } from '../expression-survey/expressionSurvey';
 import './forestReport.css';
 import type {
@@ -43,7 +46,8 @@ import type {
 // Dataset details live in the library record; tracks can be saved to the
 // shared compare set. Expression previews load their track only when requested.
 //
-// Searching another gene from the box in its header keeps the chosen scope.
+// Its header holds the same search box as the hub and the results page; a gene
+// picked there opens under the study categories the reader is reading under.
 //
 // Not to be confused with the explorer's per-dataset "Gene Explorer" tab, which
 // draws one study's volcano. This one spans the corpus; that one goes deep on a
@@ -90,7 +94,8 @@ function AppLink({
 // study's actions: the library record, the explorer at that track, and the
 // compare set. The tracks at raw p < 0.05 lead: FDR survivors first, labelled
 // FDR < 0.05, then the nominal ones, labelled p < 0.05 only and never counted
-// as significant. The rest are one toggle away.
+// as significant. The rest are one toggle away: the toggle sits at the head of
+// the table, beside the listing choice, so pressing it never moves it.
 
 type StudyRow = Listed<DatasetGroup, TrackRow>;
 
@@ -135,7 +140,11 @@ function areaGroups(groups: DatasetGroup[], mode: ListingMode, showRest: boolean
     const rows = showRest ? [...lead, ...rest] : lead;
     if (rows.length === 0) return [];
     return [{ category, rows, significant: tracks.fdr, nominal: nominal?.tracks ?? 0, up: tracks.up, down: tracks.down }];
-  }).sort((a, b) => b.significant - a.significant || b.nominal - a.nominal || b.rows.length - a.rows.length
+    // The areas that lead keep one order whether or not the rest is listed
+    // (their row counts differ between the two, and must not reshuffle them);
+    // the areas with nothing leading follow, the most measured first.
+  }).sort((a, b) => b.significant - a.significant || b.nominal - a.nominal
+    || (a.significant + a.nominal === 0 ? b.rows.length - a.rows.length : 0)
     || DATASET_CATEGORIES.indexOf(a.category) - DATASET_CATEGORIES.indexOf(b.category));
 }
 
@@ -209,8 +218,15 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
       .filter((c) => !shown.has(c))
       .sort((a, b) => DATASET_CATEGORIES.indexOf(a) - DATASET_CATEGORIES.indexOf(b));
   }, [showRest, areas, measured]);
-  // One axis for every bar on the page: |log2FC| rounded up, 1 to 8.
-  const bound = Math.min(8, Math.max(1, Math.ceil(Math.max(0, ...areas.flatMap((a) => a.rows.map((r) => Math.abs(r.track.logFC)))))));
+  // One axis for every bar on the page: |log2FC| rounded up, 1 to 8. Taken over
+  // every measured track of the selection, listed or not, so choosing a listing
+  // or "Show all" never rescales the bars already on screen.
+  const bound = useMemo(() => {
+    let largest = 0;
+    for (const g of groups) for (const t of g.tracks) largest = Math.max(largest, Math.abs(t.logFC) || 0);
+    return Math.min(8, Math.max(1, Math.ceil(largest)));
+  }, [groups]);
+  const anyLowPower = areas.some((a) => a.rows.some((r) => r.track.lowPower));
   const compareSet = useCompareSet();
   // Each area folds. An area with a track the table leads with starts open; one
   // without (listed by "Show all") starts closed, unless nothing leads at all.
@@ -221,7 +237,14 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   const renamed = useMemo(() => renamedStudies(groups), [groups]);
 
   if (measured.length === 0) {
-    if (failed.length === 0) return <p className="portal-note">{gene} is not measured in any selected study.</p>;
+    if (failed.length === 0) {
+      return (
+        <p className="portal-note">
+          {gene} is not measured in the selected studies. Widen the study filters above, or check the symbol in{' '}
+          <a className="text-action" href="#/nomenclature">Gene nomenclature</a>.
+        </p>
+      );
+    }
     return (
       <>
         {failed.length < groups.length && <p className="portal-note">{gene} is not measured in any selected study that loaded.</p>}
@@ -245,9 +268,17 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
           {' '}Their results are listed here and marked with the symbol they store.
         </p>
       )}
-      <div className="report-de-mode"><ListingModeToggle kind="gene" /></div>
+      <div className="report-de-mode">
+        {/* At the head of the table, so the rows it adds or removes are all below it and the control stays under the pointer. */}
+        {lead.length > 0 && tracks.measured > lead.length && (
+          <button type="button" className="search-more" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
+            <SwapLabel on={showAll} onLabel={`Show only the ${leadingTracks(mode, lead.length)}`} offLabel={`Show all ${tracks.measured} measured tracks`} />
+          </button>
+        )}
+        <ListingModeToggle kind="gene" />
+      </div>
       <p className="portal-verdict">
-        Significant in <b>{studiesSignificant}</b> of <b>{measured.length}</b> datasets
+        Significant in <b>{studiesSignificant}</b> of <b>{measured.length}</b> studies
         {significantCount > 0 && (
           <>
             , across <b>{areasSignificant}</b> research {areasSignificant === 1 ? 'area' : 'areas'}
@@ -263,7 +294,7 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
       {nominal === 0 && significantCount === 0 && (
         nominalMode
           ? <p className="portal-note">No track reaches p &lt; {NOMINAL_P_CUTOFF}. Every measured track is listed, lowest p first.</p>
-          : <p className="portal-note">No track reaches FDR &lt; {DEFAULT_FDR_CUTOFF}. Every measured track is listed, lowest q first.</p>
+          : <p className="portal-note">No track reaches FDR &lt; {DEFAULT_FDR_CUTOFF}. Every measured track is listed, lowest FDR first.</p>
       )}
       <div className="report-de-legend">
         <span>
@@ -322,13 +353,13 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
                   <th scope="col">Population and source</th>
                   <th scope="col">Effect bar</th>
                   <th scope="col">Change</th>
-                  <th scope="col">q (FDR) and call</th>
+                  <th scope="col">FDR and call</th>
                   <th scope="col">Study actions</th>
                 </tr>
               </thead>
-              {/* motion-fade replays each time the body is shown: `hidden` takes
+              {/* motion-reveal replays each time the body is shown: `hidden` takes
                   it out of rendering, and coming back starts the animation over. */}
-              <tbody id={bodyId} hidden={!open} className="motion-fade">
+              <tbody id={bodyId} hidden={!open} className="motion-reveal">
                 {area.rows.map(({ group, track }) => {
                   const { dataset, contrast } = group;
                   const item = { datasetId: dataset.id, trackId: track.trackId };
@@ -346,7 +377,7 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
                       <td className="report-de-study" title={dataset.name}>
                         <span className="report-de-population">{track.label || track.trackId}</span>
                         {track.lowPower && (
-                          <span className="portal-lowpower" title="Fewer than 3 replicates in a group: treat this result with caution.">low power</span>
+                          <span className="portal-lowpower" title={LOW_POWER_EXPLANATION}>low power</span>
                         )}
                         {track.storedAs && (
                           <span className="report-de-stored" title={`This study stores the gene as ${track.storedAs}, the same gene under another symbol.`}>
@@ -368,7 +399,7 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
                         <GeneEffectPreview gene={gene} dataset={dataset} track={track} contrast={contrast}>
                           <span className="report-de-phrase" style={{ color }}>{foldPhrase(track, contrast)}</span>
                           <span className="report-de-fc">
-                            log2FC {fmtSigned(track.logFC, 2)}
+                            log₂FC {fmtSigned(track.logFC, 2)}
                             {tier === 'nominal' ? ` · p ${fmtP(track.pval)}` : tier === 'none' ? ' · n.s.' : ''}
                           </span>
                         </GeneEffectPreview>
@@ -377,8 +408,8 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
                         {/* Named in the cell: the column headers are for screen readers only, and a bare
                             number above "p < 0.05 only" reads as the p-value. */}
                         {/* Hover-only per row: one tab stop per row would bury the actions.
-                            The legend's q is the keyboard-reachable copy. */}
-                        <span className="report-de-qlabel"><QTerm focusable={false} /></span> {fmtFDR(track.fdr)}
+                            The listing choice's (?) is the keyboard-reachable copy. */}
+                        <span className="report-de-qlabel"><QTerm focusable={false}>FDR</QTerm></span> {fmtFDR(track.fdr)}
                         {/* The change cell already says "n.s." for the untiered rows. */}
                         {tier !== 'none' && <TierLabel tier={tier} className="report-de-tier" />}
                       </td>
@@ -402,27 +433,21 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
         })}
       </div>
 
-      {(quietAreas.length > 0 || (lead.length > 0 && tracks.measured > lead.length)) && (
+      {quietAreas.length > 0 && (
         <div className="report-de-quiet">
-          {quietAreas.length > 0 && (
-            <>
-              <span className="report-de-quiet-label">{noneLeads(mode)}</span>
-              <span>{quietAreas.join(' · ')}</span>
-            </>
-          )}
-          <span className="report-de-quiet-gap" />
-          {lead.length > 0 && tracks.measured > lead.length && (
-            <button type="button" className="search-more" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
-              {showAll ? `Show only the ${leadingTracks(mode, lead.length)}` : `Show all ${tracks.measured} measured tracks`}
-            </button>
-          )}
+          <span className="report-de-quiet-label">{noneLeads(mode)}</span>
+          <span>{quietAreas.join(' · ')}</span>
         </div>
       )}
       <p className="portal-note">
-        Bars share one ±{bound} log2FC axis. The fold change is 2 to the power |log2FC|. Select a change
-        to preview the samples behind it. Each estimate belongs to its own dataset and comparison;
+        Bars share one ±{bound} log₂FC axis. Fold change = 2<sup>|log₂FC|</sup>. Select a change
+        to preview the samples behind it. Each estimate belongs to its own study and comparison;
         the table does not pool them.
       </p>
+      {/* Said once in the open, for a reader who cannot hover the mark on a row. */}
+      {anyLowPower && (
+        <p className="portal-note"><span className="portal-lowpower report-de-lowpower-key">low power</span> {LOW_POWER_EXPLANATION}</p>
+      )}
     </>
   );
 }
@@ -440,7 +465,9 @@ interface GeneReportProps {
   selection: StudySelection;
   onSelectionChange: Dispatch<SetStateAction<StudySelection>>;
   onHome: () => void;
-  /** Search a gene, carrying the scope it was searched under. */
+  /** Typed text submitted in the header's search box: opens the results page. */
+  onSearch: (query: string) => void;
+  /** Open a gene picked in the search box, carrying the scope it was searched under. */
   onSearchGene: (gene: string, scope?: DatasetCategory[] | null) => void;
   /** Open a dataset (optionally at one track) in the explorer — the report's in-app links. */
   onOpenDataset?: OpenDataset;
@@ -462,10 +489,12 @@ async function queryGene({ term, datasets }: StudyQuery, options: { onProgress: 
 }
 
 export function GeneReport({
-  gene, selection: value, onSelectionChange,
-  onHome, onSearchGene, onOpenDataset, onShowPathway, onOpenPathway, onOpenExpression, expressionScope, headerRight,
+  gene: named, selection: value, onSelectionChange,
+  onHome, onSearch, onSearchGene, onOpenDataset, onShowPathway, onOpenPathway, onOpenExpression, expressionScope, headerRight,
 }: GeneReportProps) {
-  const [query, setQuery] = useState(gene);
+  // The page is about the stored symbol, which is upper case, however the
+  // address spelled it: #/gene/pomc titles itself POMC and queries POMC.
+  const gene = named.trim().toUpperCase();
   const selection = useStudySelection({ kind: 'gene', term: gene, value, onChange: onSelectionChange });
   const { activeCategories, selectedDatasets, awaitingCounts, visibleGroups: selectGroups } = selection;
   // The empty state's way back, offered only when it would change something.
@@ -474,18 +503,22 @@ export function GeneReport({
   const { result, loading, progress, bytes, error, stale, retry } = useReportQuery(
     selection.query, queryGene, 'Could not load cross-dataset data.',
   );
-  const searchInput = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { setQuery(gene); }, [gene]);
-
-  // A follow-up search keeps the categories the user is currently reading
-  // under. Dropping them here (as an unscoped search would) silently widens the
-  // report back to the whole corpus on every gene change.
+  // A gene picked in the header's box keeps the categories the user is
+  // currently reading under. Dropping them here (as an unscoped search would)
+  // silently widens the report back to the whole corpus on every gene change.
   const categories = value.categories;
-  const submit = useCallback(() => {
-    const g = query.trim();
-    if (g && g !== gene) onSearchGene(g, categories);
-  }, [query, gene, onSearchGene, categories]);
+  const pickGene = useCallback((symbol: string) => {
+    if (symbol !== gene) onSearchGene(symbol, categories);
+  }, [gene, onSearchGene, categories]);
+
+  // The cross-study table sits under a screen or two of expression tiles (more
+  // on a phone); the header offers the way straight to it.
+  const deHeading = useRef<HTMLHeadingElement>(null);
+  const jumpToTable = useCallback(() => {
+    deHeading.current?.focus({ preventScroll: true });
+    scrollToSection(deHeading.current?.closest('section') ?? null);
+  }, []);
 
   const visibleGroups = useMemo(() => (result ? selectGroups(result.groups) : []), [result, selectGroups]);
   const scopeLabel = activeCategories ? [...activeCategories].join(' + ') : null;
@@ -509,29 +542,13 @@ export function GeneReport({
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 20 }}>
           <div>
             <div style={{ fontFamily: FONT_MONO, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', lineHeight: 1 }}>{gene}</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{scopeLabel ? `Across the ${scopeLabel} datasets` : 'Where it is expressed and how it changes across datasets'}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{scopeLabel ? `Across the ${scopeLabel} studies` : 'Where it is expressed and how it changes across studies'}</div>
+            <button type="button" className="text-action report-jump" onClick={jumpToTable}>Jump to differential expression <span aria-hidden="true">↓</span></button>
           </div>
-          <div style={{ position: 'relative', flex: 1, minWidth: 240, maxWidth: 380 }}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }}><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-            {/* The field shows the gene the page is on; focusing it selects that text,
-                so typing replaces it instead of the reader deleting it first. */}
-            <input ref={searchInput} type="text" value={query} onChange={(e) => setQuery(e.target.value)}
-              onFocus={(e) => e.currentTarget.select()}
-              onKeyDown={(e) => {
-                if (isImeComposing(e)) return;
-                if (e.key === 'Enter') submit();
-                else if (e.key === 'Escape' && query) { e.preventDefault(); setQuery(''); }
-              }}
-              aria-label="Search another gene" placeholder="Search another gene…" autoComplete="off" spellCheck={false}
-              style={{ width: '100%', height: 38, padding: query ? '0 38px 0 34px' : '0 12px 0 34px', fontSize: 13, fontFamily: 'inherit', border: '1px solid var(--border-dark)', borderRadius: 'var(--r-lg)', background: 'var(--bg-panel)', color: 'var(--text-primary)' }} />
-            {query && (
-              <button type="button" className="report-search-clear" aria-label="Clear search"
-                onClick={() => { setQuery(''); searchInput.current?.focus(); }}>
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                  <path d="M4 4l8 8M12 4l-8 8" />
-                </svg>
-              </button>
-            )}
+          {/* The same box as the hub and the results page. It shows the gene the
+              page is on and selects it on focus, so typing replaces it. */}
+          <div className="report-search">
+            <UnifiedSearchBox variant="report" initialQuery={gene} onSearch={onSearch} onPickGene={pickGene} onPickPathway={onOpenPathway} />
           </div>
         </div>
 
@@ -543,7 +560,7 @@ export function GeneReport({
         {/* How it changes. The study filters sit with the table they narrow; the
             pathways card below follows the same selection. */}
         <section className="portal-card report-de-card" data-section="differential-expression" aria-labelledby="report-de-title">
-          <h2 id="report-de-title" className="portal-card-title">Differential expression across studies</h2>
+          <h2 id="report-de-title" ref={deHeading} tabIndex={-1} className="portal-card-title">Differential expression across studies</h2>
           <StudySelectionPanel selection={selection} reset={studyReset} />
 
           {/* A newer query over results already on screen keeps them, dimmed,
@@ -558,15 +575,15 @@ export function GeneReport({
               progress={progress}
               bytes={bytes}
               unit="tracks"
-              hint="The first search may take longer while datasets load."
+              hint="The first search may take longer while studies load."
             />
           ) : error ? (
             <LoadFailed variant="block" what="cross-dataset data" onRetry={retry} />
           ) : result ? (
             visibleGroups.length === 0 ? (
               <EmptyState
-                title={selectedDatasets.length === 0 ? 'No datasets selected.' : 'No results for this selection.'}
-                hint="Change the study selection above, or choose All datasets."
+                title={selectedDatasets.length === 0 ? 'No studies selected.' : 'No results for this selection.'}
+                hint="Change the study filters above, or choose All studies."
                 action={narrowed ? <button type="button" className="btn" onClick={studyReset.run}>Reset study selection</button> : undefined}
               />
             ) : (

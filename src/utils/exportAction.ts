@@ -11,10 +11,21 @@
 //  2. The filename: the same forbidden-character class, spelled five times.
 //  3. The transport: create an <a>, set href + download, click it. Twice.
 //
-// The delay is per-site (1000 ms everywhere except the leading-edge view's
-// 500 ms), so it is an argument, not a constant.
+// The delay is an argument; every site takes the default, the app's one
+// confirmation dwell (CONFIRM_DWELL_MS in common/motion.ts).
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CONFIRM_DWELL_MS } from '../common/motion';
 import { exportFailureCount } from './exportFailures';
+
+// Exports in flight across the whole tab, whichever component started them.
+// The update prompt reads it: asking to reload while a file is still being
+// written would interrupt the reader and could lose the file.
+let inFlight = 0;
+
+/** How many exports started through `useExportAction` have yet to settle. */
+export function exportsBusy(): number {
+  return inFlight;
+}
 
 /** What an export body may return: true or false when it knows whether a file was written. */
 type ExportOutcome = void | boolean;
@@ -43,7 +54,7 @@ interface ExportAction {
  * browser's own save step follows the resolve, and a label that vanished on the
  * same frame read as if nothing had happened.
  */
-export function useExportAction(settleMs = 1000): ExportAction {
+export function useExportAction(settleMs = CONFIRM_DWELL_MS): ExportAction {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   // Mirrors `busy` for the re-entrancy check, which has to read the CURRENT
@@ -71,7 +82,10 @@ export function useExportAction(settleMs = 1000): ExportAction {
     // The export wrappers report a failure and resolve, so success is read
     // from the failure count rather than from the promise.
     const failuresBefore = exportFailureCount();
+    inFlight += 1;
     const settle = (ok: boolean) => {
+      // Counted down whether or not the button is still on screen.
+      inFlight = Math.max(0, inFlight - 1);
       if (!mounted.current) return;
       if (ok) setDone(true);
       timer.current = setTimeout(() => {

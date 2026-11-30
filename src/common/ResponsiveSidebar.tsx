@@ -52,8 +52,10 @@ function SheetBody({ id, onClose, children }: {
   return (
     <>
       <div id={id} className="responsive-sidebar-content">{children(close)}</div>
+      {/* A plain .btn: the sheet's orange action is the navigator's own
+          (Compare), and a surface carries one. */}
       <div className="mobile-sidebar-footer">
-        <button type="button" className="btn btn--primary" onClick={close}>Done</button>
+        <button type="button" className="btn" onClick={close}>Done</button>
       </div>
     </>
   );

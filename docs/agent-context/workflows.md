@@ -300,6 +300,56 @@ that closes it calls `useModalClose`, so the exit plays. Nothing animates
 width, height or position, autocomplete lists, row hovers and plots do not
 animate, and reduced motion turns travel into fades.
 
+Nothing moves under the pointer, and the system keeps what the reader set.
+Space that late content needs is held from the first frame (gene-page tiles,
+search-row summaries, library counts, a compare-set row's status line, the
+Visium dialog's status row); a control that changes a long list sits above
+what it changes ("Show all measured tracks" is beside the listing toggle) or
+keeps its place when pressed; an Undo offer or a notice has a fixed slot and
+never a row of its own that collapses on a timer. A toggle's two labels use
+`SwapLabel` (`src/common/SwapLabel.tsx`); every close, remove or clear × is
+`.icon-x`; a sortable header is `SortableTh`, whose arrow slot is always
+there; a quiet text button is `.text-action`; recomputing results stay on
+screen under `.stale-dim`; a sideways scroller with a hidden scrollbar is
+`.scroll-fade`; an in-page jump uses `scrollToSection`
+(`src/common/scrollToSection.ts`); every `<details>` summary is
+`.disclosure-summary` with the turning chevron. A confirmation ("✓ Downloaded",
+"✓ Link copied", "✓ Added", "Saved") stays for `CONFIRM_DWELL_MS`
+(`src/common/motion.ts`). A failed export says so beside its button
+(`src/common/ExportFailure.tsx`), never in a browser alert. A view that scrolls
+a pane of its own marks it `data-view-scroller`, so `viewScroll` restores it on
+Back. A removed control hands keyboard focus to its neighbour, never to the
+page. A `Modal` with `height="auto"` is the size of its content and anchored
+toward the top, so growing content never re-centres it; pointer presses inside
+a dialog are ignored until its entrance has played, and on a coarse pointer
+(`prefersCoarsePointer()`) a dialog or menu does not focus a text field on
+opening. Touch-target sizes apply under `(max-width: 600px), (pointer: coarse)`;
+layout rules stay keyed to width. Heavy lists answer the control first: the
+library and Compare's chart grid keep the input urgent and give the list a
+deferred copy. Compare opened from the explorer with nothing held is
+seeded with the population on screen and the selected genes
+(`untouchedCompareLink` in `src/compare/compareView.ts`); a link that names
+anything opens as written. The explorer keeps its tab bar and the previous
+track's body under the delayed veil while a track loads; the pathway search,
+page size, each statistic's cutoff and the chart mode
+(`src/common/chartModeStore.ts`) survive a track switch. The expression survey
+keeps settled panels mounted while new sources load and gathers sources that
+hold nothing for the gene into one list (`surveyCoverage`); its input and the
+nomenclature filters persist for the tab (`src/expression-survey/surveySession.ts`).
+A full-page view's `lazyView` fallback is a `PageShell` with its breadcrumb, so
+the chrome stays while a chunk loads, and likely next chunks are preloaded on
+idle (`preloadWhenIdle`) or when the pointer or focus reaches a hub control
+that leads to them (`HUB_INTENT` in `src/App.tsx`, matched by the control's
+own words; a control that matches nothing loads on the press).
+
+On-screen vocabulary is fixed (export column names are not affected): "study"
+for the unit a reader selects or counts, "comparison" for a contrast, `p` /
+"p-value", "FDR" (never q or padj outside the Circadian tab), "log₂FC", an en
+dash for a missing value, "Could not load …" for a failure, "Cleared filters"
+for that notice, sentence case for names ("Quality control"). The low-power
+sentence is `LOW_POWER_EXPLANATION` in `src/utils/qcFlags.ts`. Text drawn into
+a chart that can be downloaded as an image keeps its wording.
+
 Responsive layouts share the 900px breakpoint in `useCompactLayout` and
 `src/styles/responsive.css`. `ResponsiveSidebar` keeps cell navigation and
 compare-set studies in a desktop rail or a mobile dialog, using the shared Modal,
@@ -370,10 +420,17 @@ The hub is search-first: the logo, `HubSearch` and one list of entry rows
 (library, expression survey and, when the atlas study is registered, the macaque
 atlas with its own Compare button); a top nav and the footer route to every
 other tool. Search
-is unified: `HubSearch` and the results page share `UnifiedSearchBox`, one
-combobox whose suggestions list genes and pathways in two groups, and every
-submission or pick opens `SearchPage` at `#/search/<query>` (`/genes` or
-`/pathways` appended for a breakdown other than the default All). Matching lives
+is unified: `HubSearch`, the results page and both reports' headers (variant
+`report`) share `UnifiedSearchBox`, one combobox whose suggestions list genes
+and pathways in two groups, and one rule holds wherever it is mounted: Enter on
+typed text opens `SearchPage` at `#/search/<query>` (`/genes` or `/pathways`
+appended for a breakdown other than the default All), a picked gene suggestion
+opens that gene's page (`onPickGene`; from a gene page the study-category scope
+is carried) and a picked pathway suggestion opens that pathway's report
+(`onPickPathway`). A box mounted without a pick handler falls back to
+`onSearch`. An empty results page offers the nearest symbols ("Did you mean"),
+a registered study when the query is its accession or name, and the dataset
+library; a suggestion never redirects by itself. Matching lives
 in `src/search/searchVocabulary.ts`: symbols, authority gene names and selected
 aliases from the generated `public/nomenclature/names.js`
 (`pnpm run build:search-names`, built from `data/nomenclature/nomenclature.tsv`),
@@ -463,7 +520,8 @@ significance test across independent samples. The base rate is on the rows,
 not in `tracks.js`, to keep the
 manifest small; `--check` compares the rows, counts included, exactly. Full
 reports stay one click away. The hub's search box is its only gene and pathway
-search; the hub nav has no separate Genes or Pathways entrance. A report always
+search; the hub nav has no separate Genes or Pathways entrance, and a report's
+header carries the same box rather than a search of its own. A report always
 names its term (`#/gene/<symbol>`, `#/pathway/<id>`) and carries its study
 filters in a collapsed Study filters section. The term-less `#/gene`,
 `#/gene/in/<cats>` and `#/pathway` landings are retired:
@@ -490,8 +548,10 @@ A sample-count filter waits for the catalog request to settle, including
 registry-only fallback, then excludes unknown counts. Without that filter,
 queries may start from registry cards. Gene/pathway categories narrow the
 requested studies. Pathway selection always excludes studies
-without pathway support. Preserve incoming term spelling in gene/pathway
-queries and uppercase it for bars. Selection rules, parameterized by report
+without pathway support. The gene page is about the stored symbol: it
+upper-cases the term from the address for its title and its query, which
+matches symbols without regard to case, so `#/gene/pomc` is the POMC page.
+Pathway queries keep the incoming spelling. Selection rules, parameterized by report
 kind, and the link form are tested at the module's interface in
 `src/__tests__/studySelection.test.tsx`; the App scope tests keep one copied-link
 smoke per report and the check that a category toggle does not remount a report.

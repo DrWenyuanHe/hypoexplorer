@@ -122,8 +122,13 @@ describe('gene selection across settings', () => {
     expect(screen.getByTestId('trace')).toHaveTextContent('Middle');
     expect(screen.getByTestId('circadian-figure')).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByText('Rescanning…')).toBeInTheDocument();
+    // The dim and its tag wait a beat (the shared .stale-dim and .motion-delayed), so a quick rescan shows neither.
+    expect(screen.getByTestId('circadian-figure')).toHaveClass('stale-dim');
+    expect(screen.getByTestId('circadian-figure')).toHaveAttribute('data-stale');
+    expect(screen.getByText('Rescanning…')).toHaveClass('motion-delayed');
     await finishScans();
     expect(screen.getByTestId('circadian-figure')).not.toHaveAttribute('aria-busy');
+    expect(screen.getByTestId('circadian-figure')).not.toHaveAttribute('data-stale');
     expect(screen.getByTestId('trace')).toHaveTextContent('Middle');
 
     fireEvent.change(screen.getByLabelText('Period'), { target: { value: 'scan' } });
@@ -668,12 +673,12 @@ describe('settings and loading across visits', () => {
     _setBundleTransport(() => Promise.resolve(fail ? { status: 'load-failed' } : { status: 'ok', value: fixture() }));
     render(<CircadianTab dataset={dataset} trackId="scn" />);
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
-    expect(screen.getByText('Could not load the time course')).toBeTruthy();
+    expect(screen.getByText('Could not load the time course.')).toBeTruthy();
     expect(screen.queryByText('No time course for this track')).toBeNull();
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await act(async () => { await Promise.resolve(); await Promise.resolve(); });
-    expect(screen.queryByText('Could not load the time course')).toBeNull();
+    expect(screen.queryByText('Could not load the time course.')).toBeNull();
     expect(screen.getByLabelText('Rhythm test')).toBeTruthy();
   });
 });

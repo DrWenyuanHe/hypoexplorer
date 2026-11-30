@@ -25,6 +25,7 @@ import { getDataset } from '../data/datasets';
 import { useExplorerStore, type ExplorerStore } from '../data/explorerStore';
 import { setChartScale, useChartScale } from '../common/chartScaleStore';
 import { useCompareView, type CompareViewHold } from '../compare/useCompareView';
+import type { CompareSeed } from '../compare/compareView';
 import type { CompareViewState, ExplorerAnalysisState } from '../utils/analysisState';
 import type { Dataset, PathwayRecordWithDb, ResolvedContrast } from '../types';
 import { DEFAULT_EXPLORER_TAB } from './explorerTabs';
@@ -86,7 +87,10 @@ export interface ExplorerScreen {
   /** What the user selected and configured inside the dataset. */
   session: Pick<ExplorerSession<PathwayRecordWithDb>, 'genes' | 'volcano' | 'volcanoDisplay' | 'pathway' | 'cellSearch' | 'setCellSearch'>;
   /** Compare's view: the held link, the epoch that remounts CompareTab, and where it reports changes. */
-  compare: Pick<CompareViewHold, 'epoch' | 'link' | 'report'>;
+  compare: Pick<CompareViewHold, 'epoch' | 'link' | 'report'> & {
+    /** What an untouched Compare opens on: the track it was entered from and the selected genes. None for a link that has just landed. */
+    seed: CompareSeed | undefined;
+  };
 }
 
 export interface Explorer {
@@ -163,7 +167,13 @@ export function useExplorer(initialDataset: Dataset): Explorer {
     screen: {
       dataset, contrast, contrasts, trackId, tab, isCompare, store,
       session: { genes, volcano, volcanoDisplay, pathway, cellSearch, setCellSearch },
-      compare: { epoch: compareView.epoch, link: compareLink, report: compareView.report },
+      compare: {
+        epoch: compareView.epoch, link: compareLink, report: compareView.report,
+        seed: compareView.landed ? undefined : {
+          trackId: position.focus.kind === 'compare' ? position.focus.returnTo.trackId : trackId,
+          genes: genes.genes,
+        },
+      },
     },
   };
 }

@@ -418,7 +418,7 @@ export function StudyFactTable({
           </Row>
         )}
         {contrasts.length > 0 && (
-          <Row field={contrasts.length > 1 ? 'Contrasts' : 'Contrast'}>
+          <Row field={contrasts.length > 1 ? 'Comparisons' : 'Comparison'}>
             {contrasts.map((c, i) => (
               <span key={c.id} title={c.description}>
                 {i > 0 ? ', ' : ''}
@@ -456,7 +456,7 @@ export function StudyFactTable({
         <Row field={nounPlural}>
           {facts.trackCount != null
             ? `${facts.trackCount} ${trackNoun}${facts.trackCount === 1 ? '' : 's'}`
-            : <span style={{ color: 'var(--text-muted)' }}>—</span>}
+            : <span style={{ color: 'var(--text-muted)' }}><span aria-hidden="true">–</span><span className="visually-hidden">not available</span></span>}
           {facts.nGenes ? <span style={{ color: 'var(--text-muted)' }}> · {facts.nGenes.toLocaleString()} {(dataset.featureLabel || 'gene').toLowerCase()}s detected</span> : null}
           {facts.lowPowerTracks > 0 && (
             <span style={{ color: 'var(--text-muted)' }}> · {facts.lowPowerTracks} below n=3</span>

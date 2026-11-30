@@ -8,9 +8,9 @@
 // dataset lacks). Such a column renders its reason; it must never render "No
 // detected expression", which is a claim about data nobody has read.
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { pToStar, fmtP, fmtFDR } from '../utils/format';
+import { pToStar, fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { BarSEMChart } from '../gene-explorer/BarSEMChart';
 import { PopWarningBadge } from '../common/PopWarningBadge';
 import { Spinner } from '../common/Spinner';
@@ -64,6 +64,8 @@ interface CompareGenesViewProps {
   summaryLayout?: 'wide' | 'long';
   /** Whether the summary table starts open (default) or as a bar to expand. */
   summaryStartsOpen?: boolean;
+  /** The long summary's column of columns, as the dataset names them: "Population" unless told otherwise. */
+  columnHeading?: string;
 }
 
 /** The attribute each gene's block of charts carries, for whole-grid export. */
@@ -79,12 +81,12 @@ const VISUALLY_HIDDEN: CSSProperties = {
 const UNAVAILABLE_LABEL: Record<UnavailableStatus, string> = {
   loading: 'Loading…',
   failed: 'Could not load',
-  'unknown-track': 'Track not in this dataset',
+  'unknown-track': 'Track not in this study',
 };
 
-/** The table text for a column that has no data to show, and why. */
+/** The table text for a column that has no data to show, and why: the tile's words, in a cell. */
 function unavailableText(status: UnavailableStatus): string {
-  return status === 'failed' ? 'failed' : status === 'loading' ? 'loading…' : 'no such track';
+  return status === 'failed' ? 'could not load' : status === 'loading' ? 'loading…' : 'not in this study';
 }
 
 // The first cell of every row stays put while the rest scroll: twelve studies
@@ -103,9 +105,16 @@ const STICKY_FIRST = {
 // question a list that long asks.
 const CHART_CAP = 50;
 
-export function CompareGenesView({
+/**
+ * Memoised: its host re-renders for things this view does not draw (a tick in
+ * the population picker, a population still loading), and a grid of charts is
+ * the most expensive thing on the page to draw again for nothing. So a host
+ * passes props that keep their identity while their content is the same.
+ */
+export const CompareGenesView = memo(function CompareGenesView({
   columns, popDataMap, selectedGenes, onRemoveGene, showTally = false, summaryActions, caveat, emptyState,
   chartDownloads = false, layout = 'fill', summaryLayout = 'wide', summaryStartsOpen = true,
+  columnHeading = 'Population',
 }: CompareGenesViewProps) {
   const long = summaryLayout === 'long';
   // A study that stores a gene under a renamed symbol (Gm8773 for Fam237b) is
@@ -124,37 +133,45 @@ export function CompareGenesView({
   useEffect(() => { if (nGenes <= CHART_CAP) setShowAllCharts(false); }, [nGenes]);
   const chartGenes = showAllCharts ? selectedGenes : selectedGenes.slice(0, CHART_CAP);
 
+  // A gene removed from its own row's × takes that × with it. The focus goes
+  // to the × of the row that moved into its place, else the last row's, else
+  // the gene search: never to the page. Read on the render after the press.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const removedAt = useRef<number | null>(null);
+  const removeFromRow = (gene: string, fromFocus: boolean) => {
+    removedAt.current = fromFocus ? selectedGenes.indexOf(gene) : null;
+    onRemoveGene(gene);
+  };
+  useLayoutEffect(() => {
+    const at = removedAt.current;
+    removedAt.current = null;
+    if (at === null) return;
+    const buttons = gridRef.current?.querySelectorAll<HTMLButtonElement>('button[data-remove-gene]');
+    const next = (buttons?.length ? buttons[Math.min(at, buttons.length - 1)] : null)
+      ?? document.querySelector<HTMLElement>('.gene-picker input[aria-label="Search gene"]');
+    next?.focus({ preventScroll: true });
+  });
+
   const geneBlock = (gene: string) => (
     // The block is what a gene's PNG captures: its name and every tile,
     // minus the buttons marked EXPORT_IGNORE_ATTR.
     <div key={gene} {...{ [GENE_BLOCK_ATTR]: gene }} style={{ marginBottom: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
         <span style={{ fontWeight: 600, fontSize: 13, fontFamily: FONT_MONO }}>{gene}</span>
-        <button type="button" onClick={() => onRemoveGene(gene)} aria-label={`Remove ${gene}`} title={`Remove ${gene}`}
-          {...{ [EXPORT_IGNORE_ATTR]: '' }}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: '0 2px', color: 'var(--text-muted)' }}>×</button>
+        <button type="button" aria-label={`Remove ${gene}`} title={`Remove ${gene}`} data-remove-gene=""
+          onClick={(e) => removeFromRow(gene, document.activeElement === e.currentTarget)}
+          {...{ [EXPORT_IGNORE_ATTR]: '' }} className="icon-x"
+          style={{ fontSize: 16, padding: '0 2px' }}>×</button>
         {chartDownloads && <GeneRowPngButton gene={gene} columns={columns} popDataMap={popDataMap} />}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 6 }}>
         {columns.map((col) => {
           const cell = compareCell(col, popDataMap, gene, renames);
-          const qc = col.qc;
           if (cell.kind === 'measured') {
             const { pd, de } = cell;
-            return (
-              <ChartTile key={col.key} col={col} pd={pd} gene={de.gene} pValue={de.PValue} downloads={chartDownloads}>
-                {qc && qc.is3v3 === false && (
-                  // Shifted left of the download button when there is one.
-                  <div style={{ position: 'absolute', top: 2, right: chartDownloads ? 30 : 2, zIndex: 1 }}>
-                    <PopWarningBadge is3v3={false} nNormal={qc.nNormal} nObese={qc.nObese} samplesKept={qc.samplesKept} compact />
-                  </div>
-                )}
-                {/* The column's own spelling of the gene, so a mouse
-                    column captions its bars Pomc while the row is
-                    headed POMC. */}
-                <BarSEMChart gene={de.gene} popData={pd} contrast={pd.contrast} popLabel={col.chartLabel ?? col.label} />
-              </ChartTile>
-            );
+            // The column's own spelling of the gene, so a mouse column
+            // captions its bars Pomc while the row is headed POMC.
+            return <ChartTile key={col.key} col={col} pd={pd} gene={de.gene} pValue={de.PValue} downloads={chartDownloads} />;
           }
           const unavailable = cell.kind === 'unavailable' ? cell : null;
           const status = unavailable?.status;
@@ -197,7 +214,7 @@ export function CompareGenesView({
   return (
     <>
       {/* Bar chart comparison grid */}
-      <div style={flow ? { flexShrink: 0, padding: 8 } : { flex: 1, minHeight: 0, overflowY: 'auto', padding: 8 }}>
+      <div ref={gridRef} style={flow ? { flexShrink: 0, padding: 8 } : { flex: 1, minHeight: 0, overflowY: 'auto', padding: 8 }}>
         {caveat && (
           <div style={{ fontSize: 11, color: 'var(--text-muted)', margin: '2px 4px 10px', maxWidth: '78ch', lineHeight: 1.5 }}>
             {caveat}
@@ -244,9 +261,10 @@ export function CompareGenesView({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: tableOpen ? 4 : 0 }}>
             <button type="button" onClick={() => setTableOpen((v) => !v)} aria-expanded={tableOpen}
               title={tableOpen ? 'Hide the summary table to give the charts more room' : 'Show the summary table'}
+              // .text-action: no fill of its own, an underline on hover, the shared focus ring.
+              className="text-action"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 0',
-                background: 'none', border: 'none', cursor: 'pointer',
                 fontSize: 11.5, fontWeight: 600, color: 'var(--text-primary)', fontFamily: FONT_SANS,
               }}>
               <span aria-hidden="true" className="motion-chevron motion-chevron--side" style={{ width: 8, textAlign: 'center' }}>▾</span>
@@ -260,7 +278,7 @@ export function CompareGenesView({
             </button>
             {summaryActions}
           </div>
-          {tableOpen && long && <div className="motion-reveal"><LongSummaryTable columns={columns} popDataMap={popDataMap} genes={selectedGenes} renames={renames} /></div>}
+          {tableOpen && long && <div className="motion-reveal"><LongSummaryTable columns={columns} popDataMap={popDataMap} genes={selectedGenes} renames={renames} columnHeading={columnHeading} /></div>}
           {tableOpen && !long && <div className="motion-reveal" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', minWidth: 'max-content', borderCollapse: 'separate', borderSpacing: 0, fontSize: 11, fontFamily: FONT_MONO }}>
               <thead>
@@ -271,7 +289,7 @@ export function CompareGenesView({
                       title="A tally of per-study FDR < 0.05 calls. Each FDR was computed within its own study; this is a count, not a combined test."
                       style={{ padding: '3px 6px', textAlign: 'center', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}
                     >
-                      Sig (tally)
+                      Sig. (tally)
                     </th>
                   )}
                   {columns.map((col) => (
@@ -286,8 +304,8 @@ export function CompareGenesView({
                   {showTally && <th style={{ borderBottom: '1px solid var(--border)' }} />}
                   {columns.map((col) => (
                     <Fragment key={col.key}>
-                      <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>logFC</th>
-                      <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>P</th>
+                      <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>log₂FC</th>
+                      <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>p</th>
                       <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>FDR</th>
                       <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>Stars</th>
                     </Fragment>
@@ -331,7 +349,7 @@ export function CompareGenesView({
                         return (
                           <Fragment key={key}>
                             <td style={{ padding: '3px 4px', textAlign: 'right', borderBottom: '1px solid var(--border)', color: de ? (de.logFC > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : undefined }}>
-                              {de ? de.logFC.toFixed(3) : '–'}
+                              {de ? fmtSigned(de.logFC, 3) : '–'}
                             </td>
                             <td style={{ padding: '3px 4px', textAlign: 'right', borderBottom: '1px solid var(--border)' }}>{de ? fmtP(de.PValue) : '–'}</td>
                             <td style={{ padding: '3px 4px', textAlign: 'right', borderBottom: '1px solid var(--border)', color: 'var(--text-muted)' }}>{de && de.FDR != null ? fmtFDR(de.FDR) : '–'}</td>
@@ -349,7 +367,7 @@ export function CompareGenesView({
       )}
     </>
   );
-}
+});
 
 // ── Long summary table ──────────────────────────────────────────────────────
 
@@ -367,18 +385,18 @@ const LONG_HEAD: CSSProperties = {
  * named on its block's first row, and a heavier rule separates blocks, so a
  * long block stays attributable without repeating the name on every row.
  */
-function LongSummaryTable({ columns, popDataMap, genes, renames }: {
+function LongSummaryTable({ columns, popDataMap, genes, renames, columnHeading }: {
   columns: readonly CompareColumn[]; popDataMap: Record<string, PopData | null>; genes: readonly string[];
-  renames: SymbolRenames | null;
+  renames: SymbolRenames | null; columnHeading: string;
 }) {
   return (
     <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: 11, fontFamily: FONT_MONO }}>
       <thead>
         <tr>
           <th style={{ ...LONG_HEAD, textAlign: 'left' }}>Gene</th>
-          <th style={{ ...LONG_HEAD, textAlign: 'left' }}>Population</th>
-          <th style={{ ...LONG_HEAD, textAlign: 'right' }}>logFC</th>
-          <th style={{ ...LONG_HEAD, textAlign: 'right' }}>P</th>
+          <th style={{ ...LONG_HEAD, textAlign: 'left' }}>{columnHeading}</th>
+          <th style={{ ...LONG_HEAD, textAlign: 'right' }}>log₂FC</th>
+          <th style={{ ...LONG_HEAD, textAlign: 'right' }}>p</th>
           <th style={{ ...LONG_HEAD, textAlign: 'right' }}>FDR</th>
           <th style={{ ...LONG_HEAD, textAlign: 'center' }}>Stars</th>
         </tr>
@@ -412,7 +430,7 @@ function LongSummaryTable({ columns, popDataMap, genes, renames }: {
                 ) : (
                   <>
                     <td style={{ ...LONG_CELL, ...rule, textAlign: 'right', color: de ? (de.logFC > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : undefined }}>
-                      {de ? de.logFC.toFixed(3) : '–'}
+                      {de ? fmtSigned(de.logFC, 3) : '–'}
                     </td>
                     <td style={{ ...LONG_CELL, ...rule, textAlign: 'right' }}>{de ? fmtP(de.PValue) : '–'}</td>
                     <td style={{ ...LONG_CELL, ...rule, textAlign: 'right', color: 'var(--text-muted)' }}>{de && de.FDR != null ? fmtFDR(de.FDR) : '–'}</td>
@@ -434,16 +452,31 @@ const ICON_BTN: CSSProperties = {
   width: 24, height: 24, padding: 0, color: 'var(--text-muted)', border: '1px solid var(--border)', borderRadius: 4,
 };
 
+interface ChartTileProps {
+  col: CompareColumn; pd: PopData; gene: string; pValue: number | null | undefined;
+  downloads: boolean;
+}
+
+/**
+ * A tile draws the same chart for as long as these are the same. The column
+ * is compared by what the tile reads from it, not by identity: the columns are
+ * rebuilt whenever a population joins or leaves, and the tiles that stayed
+ * must not be drawn again for it.
+ */
+function sameTile(a: ChartTileProps, b: ChartTileProps): boolean {
+  return a.pd === b.pd && a.gene === b.gene && a.pValue === b.pValue && a.downloads === b.downloads
+    && a.col.key === b.col.key && a.col.label === b.col.label && a.col.chartLabel === b.col.chartLabel
+    && a.col.color === b.col.color && a.col.qc === b.col.qc;
+}
+
 /**
  * One chart tile, with (when enabled) its own download menu in the corner:
  * this population's chart for this gene as PNG, or as SVG for a figure.
  */
-function ChartTile({ col, pd, gene, pValue, downloads, children }: {
-  col: CompareColumn; pd: PopData; gene: string; pValue: number | null | undefined;
-  downloads: boolean; children: ReactNode;
-}) {
+const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads }: ChartTileProps) {
   const tileRef = useRef<HTMLDivElement>(null);
-  const { busy, run } = useExportAction();
+  const { busy, done, run } = useExportAction();
+  const qc = col.qc;
   const chartScale = useChartScale();
   const label = col.chartLabel ?? col.label;
   const file = chartTileExport({ pd, gene, label, pValue, chartScale });
@@ -470,6 +503,8 @@ function ChartTile({ col, pd, gene, pValue, downloads, children }: {
       // Drawn from the chart's own SVG, exactly as in the "individual charts" ZIP.
       const saved = await saveChartPng(el, file.filename('png'), file.caption);
       if (!saved) notDrawn();
+      // The tick is for a file that was written.
+      return saved;
     });
   };
   const saveSvg = () => {
@@ -481,6 +516,7 @@ function ChartTile({ col, pd, gene, pValue, downloads, children }: {
       await untilChartsDrawn([el]);
       const saved = saveChartSvg(el, file.filename('svg'), file.caption, file.provenance());
       if (!saved) notDrawn();
+      return saved;
     }));
   };
 
@@ -488,13 +524,15 @@ function ChartTile({ col, pd, gene, pValue, downloads, children }: {
     <div ref={tileRef} {...{ [TILE_ATTR]: col.key }} style={{ borderTop: `2px solid ${col.color}`, position: 'relative' }}>
       {downloads && (
         <div style={{ position: 'absolute', top: 4, right: 4, zIndex: 2 }}>
-          <DownloadMenu menuLabel={`Download ${gene} chart for ${label}`} busy={busy} busyLabel="" align="right"
+          {/* Icon-sized: the icon gives way to a ring while the file is
+              prepared, then to a tick (ExportButton, busyLabel=""). */}
+          <DownloadMenu menuLabel={`Download ${gene} chart for ${label}`} busy={busy} done={done} busyLabel="" align="right"
             title={`Download this chart (${gene}, ${label})`} triggerStyle={ICON_BTN}
             sections={[{
               heading: `${gene} · ${col.key}`,
               items: [
                 { key: 'png', label: 'PNG image', description: 'This chart as shown, at 2× resolution.', onSelect: savePng },
-                { key: 'svg', label: 'SVG (vector)', description: 'Editable vector for figures; fonts and colours embedded.', onSelect: saveSvg },
+                { key: 'svg', label: 'SVG (vector)', description: 'Editable vector for figures; fonts and colors embedded.', onSelect: saveSvg },
               ],
             }]}>
             <DownloadIcon size={13} />
@@ -511,10 +549,16 @@ function ChartTile({ col, pd, gene, pValue, downloads, children }: {
           The chart is still drawing. Try again in a moment.
         </span>
       )}
-      {children}
+      {qc && qc.is3v3 === false && (
+        // Shifted left of the download button when there is one.
+        <div style={{ position: 'absolute', top: 2, right: downloads ? 30 : 2, zIndex: 1 }}>
+          <PopWarningBadge is3v3={false} nNormal={qc.nNormal} nObese={qc.nObese} samplesKept={qc.samplesKept} compact />
+        </div>
+      )}
+      <BarSEMChart gene={gene} popData={pd} contrast={pd.contrast} popLabel={label} />
     </div>
   );
-}
+}, sameTile);
 
 /** One gene's row of charts (every column) as a single PNG. */
 function GeneRowPngButton({ gene, columns, popDataMap }: {
