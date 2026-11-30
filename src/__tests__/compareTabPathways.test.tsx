@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { CompareTab } from '../compare/CompareTab';
+import { ComparePathwayView } from '../compare/ComparePathwayView';
+import type { PathwayColumnInput, PathwaySource } from '../compare/comparePathways';
 import { _resetTrackCache } from '../data/loadTrack';
 import { _resetBundleCache, _setBundleTransport, type BundleOutcome } from '../data/bundleSource';
 import { resolvePathwayUrl, resolveTrackUrl } from '../data/bundleLocators';
@@ -53,5 +55,30 @@ describe('CompareTab — pathways still landing', () => {
     held.get(resolvePathwayUrl(DS, 'i23'))?.();
     await waitFor(() => expect(screen.getByText('i23 NES')).toBeTruthy());
     expect(screen.queryByText(/Not in this matrix/)).toBeNull();
+  });
+});
+
+describe('ComparePathwayView — nothing to compare', () => {
+  const input = (key: string, source: Partial<PathwaySource>): PathwayColumnInput => ({
+    column: { key, label: key, color: '#000', qc: null },
+    source: { status: 'ready', pathwaysSettled: true, dataset: { supportsPathways: true }, popData: null, ...source },
+  });
+
+  it('does not say "no enrichment results" about populations that failed to load', () => {
+    render(<ComparePathwayView inputs={[input('e10', { status: 'failed' }), input('e11', { status: 'failed' })]} />);
+    expect(screen.getByText('No pathway results to compare yet.')).toBeTruthy();
+    expect(screen.getByText(/Not in this matrix/).textContent).toContain('e10 (failed to load) · e11 (failed to load)');
+    expect(screen.queryByText(/has enrichment results/)).toBeNull();
+    expect(screen.getByText('The note above says why each population is left out.')).toBeTruthy();
+  });
+
+  it('says so when every population was read and has no enrichment table', () => {
+    render(<ComparePathwayView inputs={[input('e10', { dataset: { supportsPathways: false } })]} />);
+    expect(screen.getByText('None of the populations in this comparison has enrichment results.')).toBeTruthy();
+  });
+
+  it('says the tables are still loading while one may arrive', () => {
+    render(<ComparePathwayView inputs={[input('e10', { status: 'failed' }), input('e11', { status: 'loading', pathwaysSettled: false })]} />);
+    expect(screen.getByText('Enrichment tables are still loading.')).toBeTruthy();
   });
 });

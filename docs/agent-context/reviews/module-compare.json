@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "e5f7f25ccf512470c81bca1caef655d94ec469c0c6a0ac6187842aae72b0ba33",
+  "fingerprint": "cbdbdf87226dfc27e9aadc51facce49bc553b158e797b57eb96a9757a3cd26a3",
   "outcome": "updated",
-  "explanation": "New comparePathways.ts is the Compare pathway matrix: ComparePathwayView now takes every column with its load state (PathwayColumnInput) instead of columns + popDataMap, and pathwayAbsence holds out a column that is loading, failed, an unknown track, without enrichment, or ready while its pathway sibling is in flight, naming it in a 'Not in this matrix' note. The (db, pathway) rows, the leading-edge overlap and both downloads' sheet rows moved out of the component into the module. CompareTab passes every selected population's track-column state, so a population whose sibling has not landed no longer prints as 'not detected'; the empty state and its 'still loading' hint are the view's own.",
+  "explanation": "ComparePathwayView's empty state no longer says the populations 'have no enrichment results' when they failed to load: that hint is kept for columns that were read and have no enrichment table, and otherwise points to the note naming why each is left out. Earlier in this branch: new comparePathways.ts is the Compare pathway matrix: ComparePathwayView now takes every column with its load state (PathwayColumnInput) instead of columns + popDataMap, and pathwayAbsence holds out a column that is loading, failed, an unknown track, without enrichment, or ready while its pathway sibling is in flight, naming it in a 'Not in this matrix' note. The (db, pathway) rows, the leading-edge overlap and both downloads' sheet rows moved out of the component into the module. CompareTab passes every selected population's track-column state, so a population whose sibling has not landed no longer prints as 'not detected'; the empty state and its 'still loading' hint are the view's own.",
   "references": [
     "src/compare/comparePathways.ts",
     "src/compare/ComparePathwayView.tsx",

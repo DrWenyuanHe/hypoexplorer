@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "81f8183c0099e3930ffb6140a864efcba87aeea3fb1c4cfde0fbd339d9253d2a",
+  "fingerprint": "77b70c43b44847621b9890fc1f2c0743c8c906ee51a64e602154cc77dd49a921",
   "outcome": "updated",
-  "explanation": "The ui-change runbook now names src/compare/comparePathways.ts beside compareCell: a Compare pathway matrix holds only the columns whose enrichment table was read and names the rest beside it. ComparePathwayView takes each column with its load state, so the Compare tab no longer prints a population whose pathway sibling is still loading as not detected. Covered by comparePathways.test.ts and compareTabPathways.test.tsx; the existing Compare and compare-set view tests pass unchanged apart from the new prop.",
+  "explanation": "Checked before and after in the browser against the live data origin: every row of the Compare (4,617 pathways) and compare-set (5,542) matrices and every pathway's detail panel render identically; with a pathway sibling held or a population failed, the held-out column is named instead of printed as not detected, and the empty state no longer calls failed populations ones with no enrichment results. The ui-change runbook now names src/compare/comparePathways.ts beside compareCell: a Compare pathway matrix holds only the columns whose enrichment table was read and names the rest beside it. ComparePathwayView takes each column with its load state, so the Compare tab no longer prints a population whose pathway sibling is still loading as not detected. Covered by comparePathways.test.ts and compareTabPathways.test.tsx; the existing Compare and compare-set view tests pass unchanged apart from the new prop.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/compare/comparePathways.ts",

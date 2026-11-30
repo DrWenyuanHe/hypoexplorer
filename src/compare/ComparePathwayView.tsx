@@ -499,7 +499,11 @@ export function ComparePathwayView({ inputs, columnNoun, pathwayView: heldView }
           title="No pathway results to compare yet."
           hint={matrix.pending
             ? 'Enrichment tables are still loading.'
-            : `None of the ${noun.plural} in this comparison has enrichment results.`}
+            // "Has no enrichment results" is a claim about a table that was
+            // read; a column that failed to load says only that.
+            : matrix.absent.every((a) => a.reason === 'no enrichment results')
+              ? `None of the ${noun.plural} in this comparison has enrichment results.`
+              : `The note above says why each ${noun.singular} is left out.`}
         />
       </div>
     );

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "086a86504cc7f4878d0d626a10182c9b913e585cfd6fb0325478d96797b96489",
+  "fingerprint": "a0fff8bd358bee75d61172f4bc9e1a256e030d8b0887fcd90775759807cafd4e",
   "outcome": "updated",
-  "explanation": "comparePathways.test.ts tables pathwayAbsence and pins the matrix (a column with pathways in flight held out and pending, (db, pathway) rows, blanks only for read columns, case-folded leading-edge overlap and its sheet rows). compareTabPathways.test.tsx is the Compare tab regression: a population whose pathway sibling is held is named, not printed as not detected, and joins once it lands. fixtures.ts gains readyPathwayInputs, which the existing ComparePathwayView tests now render through.",
+  "explanation": "compareTabPathways.test.tsx also pins ComparePathwayView's empty state: failed columns are not described as having no enrichment results, a read column with none is, and a pending column says the tables are still loading. Earlier in this branch: comparePathways.test.ts tables pathwayAbsence and pins the matrix (a column with pathways in flight held out and pending, (db, pathway) rows, blanks only for read columns, case-folded leading-edge overlap and its sheet rows). compareTabPathways.test.tsx is the Compare tab regression: a population whose pathway sibling is held is named, not printed as not detected, and joins once it lands. fixtures.ts gains readyPathwayInputs, which the existing ComparePathwayView tests now render through.",
   "references": [
     "src/__tests__/comparePathways.test.ts",
     "src/__tests__/compareTabPathways.test.tsx",
