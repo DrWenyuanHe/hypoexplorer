@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "0484aabd783fcfe36c95e298b44721da668efda0ce61845d139980b9e2aeb991",
+  "fingerprint": "810b2b85583fc674ef720dd800cce2d8ea47dcb299616fbe8aa0ab6a809ff778",
   "outcome": "updated",
   "explanation": "The ui-change workflow notes that ListingModeToggle's help prop puts a view's own reading notes behind the toggle's (?) instead of a paragraph, alongside the existing listing, tier and QTerm rules.",
   "references": [
