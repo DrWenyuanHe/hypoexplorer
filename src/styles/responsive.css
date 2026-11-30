@@ -19,7 +19,12 @@
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px;
   padding: 8px 12px; border: 1px solid var(--border-dark); border-radius: 7px;
   color: var(--text-primary); background: var(--bg-panel); font: inherit; font-weight: 600; cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
 }
+.mobile-sidebar-trigger:hover { background: var(--row-hover); }
+.mobile-sidebar-trigger:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.mobile-sidebar-trigger:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
 .mobile-sidebar-summary { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; color: var(--text-muted); }
 .mobile-sidebar-footer { padding: 10px 12px; border-top: 1px solid var(--border); }
 .mobile-sidebar-footer button { width: 100%; }
@@ -28,7 +33,9 @@
 .explorer-tabs > button { flex-shrink: 0; white-space: nowrap; }
 .gene-suggestions { min-width: min(280px, calc(100vw - 110px)); }
 .library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
-.library-results { overflow-x: auto; }
+/* Positioned, so the visually hidden text inside table cells (absolutely placed)
+   belongs to this scroller and cannot widen the page when the table is wider. */
+.library-results { overflow-x: auto; position: relative; }
 .library-results > table { min-width: 760px; }
 
 /* Dataset library header rows (LibraryToolbar). */
@@ -48,30 +55,48 @@
   display: flex; align-items: center; gap: 10px; flex-shrink: 0;
   padding: 8px 20px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
 }
-.library-chips {
-  display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
-  overflow-x: auto; scrollbar-width: none;
-}
-.library-chips::-webkit-scrollbar { display: none; }
+/* The filter row: Sort and Filter (fixed), the active chips (the only part
+   that scrolls sideways), then Clear filters / Undo (fixed). The Filter button
+   stands before the chips, so a chip it adds never moves it or its open menu. */
+.library-filter-row { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; }
+.library-filter-lead { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.library-filter-lead .motion-swap { justify-items: start; }
+/* The trailing 20px is the row's fading edge (.scroll-fade): padded, so the
+   last chip is drawn whole when the row is not scrolling. */
+.library-chips { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; padding-right: 20px; }
+.library-chips:empty { display: none; }
+.library-filter-trail { display: flex; align-items: center; flex-shrink: 0; min-width: 0; }
+.library-filter-trail .undo-notice { min-width: 0; }
+.library-filter-trail .undo-notice > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-count-pending { display: inline-block; width: 3ch; height: 10px; vertical-align: -1px; }
+.library-export:disabled { opacity: 0.55; }
+/* A menu hung from a chip stays drawn while its chip is part-way off the row. */
+.library-popover { position-visibility: always; }
 /* Motion (src/styles/motion.css): the toolbar's chips and buttons ease their
    hover colour and answer a press. Menu rows stay instant, since arrowing
    through a menu must not trail a fade behind the highlight. */
-.library-chips > button, .library-viewbar > button, .library-layout-toggle > button, .library-chips > span > button {
+.library-filter-lead > button, .library-viewbar > button, .library-layout-toggle > button, .library-chips > span > button {
   transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
               border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
 }
-.library-chips > button:active:not(:disabled), .library-viewbar > button:active:not(:disabled),
+.library-filter-lead > button:active:not(:disabled), .library-viewbar > button:active:not(:disabled),
 .library-layout-toggle > button:active, .library-chip-part:active {
   scale: var(--press-scale); transition-duration: var(--dur-press);
 }
-.library-chips > button:hover, .library-viewbar > button:hover:not(:disabled),
+.library-filter-lead > button:hover, .library-viewbar > button:hover:not(:disabled),
 .library-chip-part:hover { background: var(--row-hover) !important; }
-.library-chips > button:focus-visible, .library-viewbar > button:focus-visible,
+.library-filter-lead > button:focus-visible, .library-viewbar > button:focus-visible,
 .library-layout-toggle > button:focus-visible, .library-chip-part:focus-visible {
   outline: 2px solid var(--color-selected); outline-offset: -2px;
 }
 .library-search { position: relative; width: 260px; flex-shrink: 0; }
-.library-menu-row:hover, .library-menu-row:focus-visible { background: var(--row-hover) !important; }
+.library-search input:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+/* A value no study carries is listed but not offered: no hover, no pointer. */
+.library-menu-row:not([aria-disabled="true"]):hover, .library-menu-row:focus-visible { background: var(--row-hover) !important; }
+@media (max-width: 600px), (pointer: coarse) {
+  /* Menu rows are the touch target: the 30px desktop row is too short for a finger. */
+  .library-menu-row { min-height: 44px !important; }
+}
 
 /* A library card (StudyCard): its edge darkens under the pointer, as every
    interactive card's does (DESIGN.md "Cards"); the selected card keeps the
@@ -85,19 +110,34 @@
   border-color: var(--color-selected);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-selected) 22%, transparent);
 }
+.library-card-face:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
+
+/* The library while its counts are still loading (DatasetLibrary). A value's
+   place is held by a quiet block of the settled size: not a dash, which says
+   "not available", and never a zero, which is a finding. The blocks are still
+   (one per cell of a 162-row table must not each run a pulse), and the numbers
+   fade into their places once, when the counts land ([data-arriving]). */
+.library-pending { display: block; height: 10px; border-radius: var(--r-sm); background: var(--border); }
+.library-list-pending { display: flex; flex-direction: column; background: var(--bg-panel); }
+.library-list-pending > span[aria-hidden] {
+  display: flex; align-items: center; height: 38px; padding: 0 20px; border-bottom: 1px solid var(--border);
+}
+.library-results[data-arriving] .library-num { animation: motion-fade var(--dur-base) var(--ease-out) both; }
 
 /* Dataset library record grid (LibraryTable).
    Fixed layout: every column except Study has a width sized to its content, and
-   Study takes the remainder (two lines, then an ellipsis). The minimum keeps
-   Study at 200px or more; below it the results container scrolls sideways. */
-.library-results > table.library-table { min-width: 1244px; }
+   Study takes the remainder (three lines, then an ellipsis). The minimum keeps
+   Study at 200px or more; below it the results container scrolls sideways,
+   with Study pinned to the left edge and Compare set to the right. */
+.library-results > table.library-table { min-width: 1264px; }
 .library-table {
   width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 12.5px;
   background: var(--bg-panel);
 }
 .library-col-region { width: 146px; }
 .library-col-contrast { width: 176px; }
-.library-col-n { width: 80px; }
+/* Wide enough for two three-digit arms and the asterisk: "199 vs 201*". */
+.library-col-n { width: 100px; }
 .library-col-genes { width: 70px; }
 .library-col-paths { width: 84px; }
 .library-col-tracks { width: 64px; }
@@ -126,6 +166,10 @@
   box-shadow: 1px 0 0 var(--border);
 }
 .library-table thead th:first-child { position: sticky; left: 0; z-index: 4; box-shadow: 1px 0 0 var(--border); }
+/* Compare set is pinned to the right edge as Study is to the left: on a window
+   narrower than the table, the toggle is still there without a sideways scroll. */
+.library-table .library-compare-cell { position: sticky; right: 0; z-index: 1; background: inherit; box-shadow: -1px 0 0 var(--border); }
+.library-table thead th:last-child { right: 0; z-index: 4; box-shadow: -1px 0 0 var(--border); }
 /* Row hover stays instant: in a long table scrolled under a still pointer the
    hovered row changes every frame, and a fade on each would cost frames. */
 .library-table tbody tr { background: var(--bg-panel); cursor: pointer; }
@@ -136,7 +180,8 @@
   border: none; background: none; cursor: pointer; font: inherit; font-weight: 500;
   color: var(--text-primary); text-align: left;
 }
-.library-table .library-study-cell button:hover .clip-2 { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-dark); }
+.library-table .library-study-cell button:hover .clip-3 { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-dark); }
+.library-table .library-study-cell button:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; border-radius: 2px; }
 /* The three quality badges shrink to their status symbols (the label stays in
    the accessible name and the hover checklist); the evidence label sits beside
    them and wraps to two lines at most, its full text in a title. */
@@ -150,11 +195,13 @@
 }
 .library-evidence > span { display: inline !important; margin: 0 !important; font-size: 11px !important; line-height: inherit !important; }
 .library-table .clip { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-/* Study names, regions and contrasts take a second line before they truncate. */
-.library-table .clip-2 {
+/* Regions and comparisons take a second line before they truncate; a study's
+   name, the one thing a row is found by, takes a third. */
+.library-table .clip-2, .library-table .clip-3 {
   min-width: 0; white-space: normal; line-height: 1.25; overflow: hidden; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
+.library-table .clip-3 { -webkit-line-clamp: 3; padding-block: 3px; }
 /* The footer: one quiet bar across the whole table, pinned to the bottom of the
    scroll area. Its content is sticky on the left so sideways scrolling keeps it. */
 .library-table tfoot td {
@@ -164,7 +211,10 @@
 }
 .library-foot { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; white-space: nowrap; }
 @media (max-width: 600px) {
-  .library-results > table.library-table { min-width: 1204px; }
+  .library-results > table.library-table { min-width: 1224px; }
+  /* A phone has room for one pinned column, and it is the study's name. */
+  .library-table .library-compare-cell { position: static; box-shadow: none; }
+  .library-table thead th:last-child { right: auto; box-shadow: none; }
 }
 .library-foot-sep { opacity: 0.55; }
 .library-count-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-primary); }
@@ -198,20 +248,37 @@
 .compare-toggle--md { font-size: 12px; padding: 6px 11px; }
 .compare-toggle:hover { background: var(--row-hover); }
 .compare-toggle[aria-pressed="true"] { background: var(--row-selected); color: var(--accent); }
+/* A pressed toggle still answers the pointer: one step past its resting fill. */
+.compare-toggle[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--text-primary) 5%, var(--row-selected)); }
 .compare-toggle:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .compare-toggle:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
-
-/* A remove × in the compare set's rail and drawer. */
-.compare-set-remove {
-  flex-shrink: 0; padding: 0 5px; border: none; border-radius: var(--r-sm); background: none; cursor: pointer;
-  font: inherit; font-size: 16px; line-height: 1.2; color: var(--text-muted);
-  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
-              scale var(--dur-fast) var(--ease-standard);
+/* The toggle's refusal ("Compare set is full"): a small popover out of the
+   button, in the top layer, so a table cell or a card cannot clip it. */
+.compare-toggle-notice {
+  width: max-content; max-width: min(260px, calc(100vw - 24px)); padding: 6px 10px;
+  border: 1px solid var(--border-dark); border-radius: var(--r-md); background: var(--bg-panel);
+  box-shadow: var(--shadow-sm); font-size: 11.5px; line-height: 1.4; white-space: normal; text-align: left;
 }
-.compare-set-remove:hover { background: var(--row-hover); color: var(--text-primary); }
-.compare-set-remove:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
-.compare-set-remove:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+
+/* A remove × in the compare set's rail and drawer: the shared .icon-x
+   (motion.css) at this size. */
+.icon-x.compare-set-remove { padding: 0 5px; font-size: 16px; line-height: 1.2; }
 .compare-set-failed { font-size: 11px; }
+/* The rail's header row: tall enough to hold the Undo offer, which takes the
+   count's place for as long as it is up, so the list under it never moves. */
+.compare-set-rail-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+  min-height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border);
+  font-size: 10px; font-weight: 600; color: var(--text-muted);
+}
+.compare-set-rail-head .undo-notice { min-width: 0; font-weight: 400; }
+.compare-set-rail-head .undo-notice > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A study's one status line (Loading · … / Ready · …): a line of its own
+   height from the first frame, so the row never loses it. */
+.compare-set-status { min-height: 15px; font-size: 11px; line-height: 15px; }
+.compare-set-study { border-radius: 2px; }
+.compare-set-study:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-dark); }
+.compare-set-study:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 /* Loading progress floats over the content's top edge rather than taking a row. */
 .compare-set-loading {
   position: absolute; top: 8px; right: 16px; z-index: 3; pointer-events: none;
@@ -221,8 +288,14 @@
 
 /* Dataset library study record page (StudyRecord). */
 .study-record { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg-panel); }
+/* The actions (Back, Previous / Next, Open) hold still from study to study,
+   whatever the title does. Side by side with the title they are pinned to the
+   top of the row, so a title that wraps to a second line grows downwards and
+   does not re-centre them; when the row is too narrow for both they go ABOVE
+   the title (wrap-reverse), where its height cannot reach them at all. Under
+   wrap-reverse the cross axis runs bottom to top, so flex-end is the top. */
 .study-record-header {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap-reverse;
   padding: 14px 20px; border-bottom: 1px solid var(--border);
 }
 .study-record-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 360px; }
@@ -232,7 +305,15 @@
 }
 .study-record-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--text-primary); outline: none; }
 .study-record-subtitle { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: var(--text-muted); }
-.study-record-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Pinned to the right edge whether beside the title or on a line above it, so
+   the controls after the optional first one (Dataset tracker) never shift. */
+.study-record-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-block: 3px; margin-left: auto; }
+/* The record's name in the breadcrumb: a slot of one width, so the header row
+   wraps the same way for every study. */
+.library-crumb-study {
+  display: inline-block; width: min(420px, 40vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  vertical-align: bottom;
+}
 .study-record-stepper {
   display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 2px;
   border: 1px solid var(--border); border-radius: 7px;
@@ -246,6 +327,7 @@
 .study-record-stepper button:active:not(:disabled) { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .study-record-stepper button:hover:not(:disabled) { background: var(--row-hover); }
 .study-record-stepper button:disabled { color: var(--border-dark); cursor: default; }
+.study-record-stepper button:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
 .study-record-actions .study-record-stepper > span { padding: 0 4px; }
 .study-record-strip {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
@@ -271,8 +353,12 @@
 .study-volcano-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .study-volcano-more {
   margin-left: auto; border: none; background: none; padding: 0; cursor: pointer;
-  font: inherit; font-size: 12px; color: var(--accent);
+  font: inherit; font-size: 12px; color: var(--accent); border-radius: 2px;
+  transition: scale var(--dur-fast) var(--ease-standard);
 }
+.study-volcano-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.study-volcano-more:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.study-volcano-more:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .study-volcano-hide { margin-left: auto; }
 .study-volcano-more + .study-volcano-hide { margin-left: 4px; }
 .study-volcano-frame { display: flex; flex-direction: column; padding: 4px 8px 8px; }
@@ -289,6 +375,7 @@
 }
 .study-volcano-show:hover { background: var(--row-hover); }
 .study-volcano-show:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.study-volcano-show:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
 .study-volcano-split { flex: 1; display: flex; gap: 12px; min-height: 0; }
 .study-volcano-plot { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .study-top-genes {
@@ -305,13 +392,18 @@
   display: flex; align-items: center; gap: 5px; padding: 5px 6px; margin-bottom: 2px;
   border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text-primary);
 }
+/* A row of the top-gene lists: the hover wash is instant, like every other row
+   hover; only the row being selected eases into its fill. */
 .study-top-gene {
   width: 100%; min-height: 24px; padding: 2px 6px; border: none; border-radius: 4px; background: none;
   cursor: pointer; font: inherit; font-size: 12px; text-align: left; color: var(--text-mono);
-  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
 }
 .study-top-gene:hover { background: var(--row-hover); }
-.study-top-gene[aria-pressed="true"] { background: var(--row-selected); }
+.study-top-gene:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
+.study-top-gene[aria-pressed="true"] {
+  background: var(--row-selected);
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
 .study-top-gene-name { font-family: var(--font-mono); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 .study-top-gene[aria-pressed="true"] .study-top-gene-name { color: var(--color-selected); }
 .study-top-genes-none { padding: 4px 6px; color: var(--text-muted); font-size: 11.5px; }
@@ -355,6 +447,7 @@
   transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
 }
 .study-record-tabs [role="tab"]:hover { color: var(--text-primary); }
+.study-record-tabs [role="tab"]:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
 .study-record-tabs [role="tab"][aria-selected="true"] { color: var(--text-primary); font-weight: 600; }
 /* The record header's actions: the shared .btn, a size up. */
 .study-record-action { height: 32px; padding: 0 12px; gap: 6px; font-size: 13px; border-radius: 7px; white-space: nowrap; }
@@ -375,6 +468,25 @@
 }
 .study-record-details .study-record-section:first-of-type { margin-top: 14px; }
 
+/* The study line. Its groups (the name · organism and modality · the design)
+   are parted by a hairline that belongs to the group AFTER it and sits in that
+   group's left margin. Every item carries that margin and the bar starts the
+   same distance further left, clipping its own left edge: a group that wraps
+   to a new row starts flush, and no hairline is left at the end of the row
+   above or the start of the row below. */
+.explorer-study-bar {
+  --study-pad: 24px; --study-gap: 21px;
+  display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px;
+  padding: 5px var(--study-pad) 5px 0;
+  margin-left: calc(var(--study-pad) - var(--study-gap));
+  clip-path: inset(-4px -4px -4px calc(var(--study-gap) - 4px));
+}
+.explorer-study-bar > * { margin-left: var(--study-gap); }
+.explorer-study-group { position: relative; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+.explorer-study-group::before {
+  content: ''; position: absolute; left: -11px; top: 50%; width: 1px; height: 14px; translate: 0 -50%;
+  background: var(--border);
+}
 /* The study line's dataset name doubles as the way back into the library: a
    quiet hairline control in the line's own type, warming on hover. */
 .explorer-study-dataset {
@@ -402,22 +514,55 @@
 .explorer-study-toggle { transition: color var(--dur-fast) var(--ease-standard); }
 .explorer-study-toggle:hover { color: var(--text-primary) !important; }
 .explorer-study-toggle:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; border-radius: 2px; }
-/* Track navigator rows: selection and hover change colour only, fast, so the
-   rail answers at once and nothing moves. The 3px left edge carries the
-   selected colour, so it transitions with the fill. */
-.cell-nav-row {
+/* Track navigator rows: the row being selected eases into its fill and its
+   3px left edge; the hover wash is instant, like every other row hover. */
+.cell-nav-row { transition: border-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard); }
+.cell-nav-row[aria-current="page"] {
   transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
               color var(--dur-fast) var(--ease-standard);
 }
-/* Compare all / Back to single: the rail's one action. */
+.cell-nav-row:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
+/* The compare-set toggle's place in the explorer header while Compare is open
+   (no single track to add): nothing on a wide header, an empty cell of the
+   phone's 3 × 2 grid, so the other five controls keep their cells. */
+.explorer-header-slot { display: none; }
+/* In Compare: the mark on a population that is in the comparison. */
+.cell-nav-compared { flex-shrink: 0; font-size: 11px; font-weight: 700; color: var(--text-mono); }
+/* Compare / Back to single: the rail's one action. */
 .cell-nav-action {
   transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
               box-shadow var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
 }
-.cell-nav-action:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.cell-nav-action--primary { background: var(--color-selected); }
+.cell-nav-action--primary:hover:not(:disabled) { background: #e07a1e; }
+.cell-nav-action--quiet { background: var(--bg-panel); }
+.cell-nav-action--quiet:hover { background: var(--row-hover); }
+.cell-nav-action:disabled { opacity: 0.55; cursor: default !important; }
+.cell-nav-action:active:not(:disabled) { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .cell-nav-action:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .explorer-study-dataset:active, .explorer-hero-link:active, .cell-nav-action:active { scale: none; }
+/* The explorer's own fields (the comparison selector) take the orange focus
+   of every other field instead of the browser's ring. */
+.explorer-field {
+  outline: none; border-color: var(--border-dark);
+  transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+.explorer-field:focus-visible { border-color: var(--color-selected); box-shadow: 0 0 0 3px rgba(242, 142, 43, 0.15); }
+/* The study line's caveat pill (an exploratory comparison): a button, so it
+   answers the pointer and the press like one. */
+.explorer-study-caveat {
+  padding: 2px 7px; border: 1px solid rgba(217, 119, 6, 0.34); border-radius: 999px;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: #B45309; background: #FEF3C7; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+              scale var(--dur-fast) var(--ease-standard);
+}
+.explorer-study-caveat:hover { background: #FDE9A8; border-color: rgba(217, 119, 6, 0.6); }
+.explorer-study-caveat:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.explorer-study-caveat:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+@media (max-width: 600px) {
+  /* The pill keeps its drawn size on a phone and takes the 44px touch height
+     as an invisible margin, like the other in-line marks (.quality-badge). */
+  .explorer-study-caveat { position: relative; min-height: 0; }
+  .explorer-study-caveat::before { content: ''; position: absolute; inset: -13px 0; }
 }
 @media (max-width: 1100px) {
   .explorer-hero { gap: 8px 12px !important; padding: 8px 16px !important; }
@@ -440,7 +585,7 @@
   .explorer-content, .explorer-compare, .explorer-tab-content, .explorer-tab,
   .compare-set-content, .compare-set-results { flex: none !important; overflow: visible !important; height: auto !important; }
   .explorer-content { width: 100%; }
-  .explorer-study-bar { padding: 6px 12px !important; gap: 4px 10px !important; }
+  .explorer-study-bar { --study-pad: 12px; padding-block: 6px; }
   .explorer-study-facts, .explorer-study-details [data-explorer-verification] > div,
   .explorer-study-details [data-explorer-verification] summary,
   .explorer-study-details [data-explorer-verification] details > div { padding-inline: 12px !important; }
@@ -454,16 +599,32 @@
   .volcano-canvas { flex: none !important; height: clamp(280px, 52svh, 460px); }
   .compare-volcano-frame { height: auto !important; }
   .library-viewbar, .library-filterbar, .library-cards { padding-inline: 12px !important; }
-  /* Search on its own full-width row; the chips scroll sideways above it. */
+  /* Search on its own full-width row. Under it, Sort and Filter with Clear
+     filters / Undo at the far end, all three always on screen; the chips take
+     a row of their own beneath and are the only thing that scrolls sideways. */
   .library-filterbar { flex-wrap: wrap; row-gap: 8px; }
-  .library-chips { flex-basis: 100%; order: 2; }
+  /* A grid, not a wrapping row: the Undo offer is wider than "Clear filters",
+     and in a wrapping row it would drop to a line of its own and push the
+     list down. Here it has the rest of the first line and shortens its words. */
+  .library-filter-row {
+    flex-basis: 100%; order: 2; display: grid; grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "lead trail" "chips chips"; gap: 8px 6px;
+  }
+  .library-filter-lead { grid-area: lead; }
+  .library-filter-trail { grid-area: trail; justify-self: end; max-width: 100%; }
+  .library-chips { grid-area: chips; }
   .library-search { order: 1; flex: 1; width: auto; }
   .library-count { order: 1; }
   .library-viewbar > button:not(:first-child) { padding-inline: 9px !important; }
   /* A hiding utility wins over any display a primitive sets (.motion-swap, .bold-stable). */
   .library-hide-compact { display: none !important; }
+  /* The download button is its icon here. Its words stay its accessible name;
+     the icon stays put while the file is prepared and handed over. */
+  .library-export-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .library-export .motion-swap > :first-child { opacity: 1 !important; scale: 1 !important; visibility: visible !important; }
+  .library-export .motion-swap > :not(:first-child) { display: none !important; }
   /* The chip frame grows with the 44px touch targets inside it. */
-  .library-filterbar .library-chips > span, .library-filterbar .library-chips > button { height: 44px !important; }
+  .library-filterbar .library-chips > span, .library-filterbar .library-filter-lead > button { height: 44px !important; }
   .library-table tfoot td { position: static; }
   /* The record reads top to bottom on a phone: header, facts, tabs, details. */
   .study-record-header, .study-record-strip { padding-inline: 12px; }
@@ -471,8 +632,11 @@
   .study-record-panel { overflow: visible; padding-inline: 12px; }
   .study-record-details { width: auto; overflow: visible; border-left: none; border-top: 1px solid var(--border); padding-inline: 12px; }
   .study-record-details-head { margin-inline: -12px; padding-inline: 12px; }
-  .study-record-actions { width: 100%; }
+  .study-record-actions { width: 100%; margin-left: 0; }
   .study-record-actions > button:last-child { flex: 1; justify-content: center; }
+  /* The row runs from the left here: the optional tracker button goes to its
+     end, so Back and Previous / Next stay first and stay put. */
+  .study-record-tracker { order: 1; }
   /* The top-gene lists move under the plot; the frame grows to hold both. */
   .study-volcano-frame { height: auto !important; }
   .study-volcano-split { flex-direction: column; }
@@ -482,6 +646,9 @@
   .pathway-table-scroll { min-width: 0; }
   .pathway-table-scroll table { min-width: 620px; }
   .modal-panel { width: calc(100vw - 16px) !important; max-width: 640px !important; max-height: calc(100dvh - 16px) !important; }
+  /* A content-sized dialog hangs from its top margin (modal.css); its cap
+     leaves that margin and the 8px gutter below it. */
+  .modal-panel[data-fit] { max-height: calc(100dvh - max(5vh, 24px) - 8px) !important; }
   .modal-panel > div { min-width: 0; }
   .modal-header { display: grid !important; grid-template-columns: minmax(0, 1fr) 44px; padding: 6px 10px !important; }
   .modal-header-actions { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -490,13 +657,10 @@
   .report-effect-preview { max-height: calc(100dvh - 16px); }
 }
 
-@media (max-width: 600px) {
-  .site-header { position: static !important; --site-header-padding: 12px; }
-  .site-header-controls { gap: 4px !important; width: 100%; }
-  .site-header-breadcrumbs { flex-basis: 100%; }
-  .page-shell .site-header-breadcrumbs { order: 3; }
-  /* 16px text prevents mobile Safari's focus zoom on form controls. */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+/* Touch targets. Sized for a finger wherever the pointer is one: a phone, and
+   equally a tablet, whose window is wider than any phone breakpoint. Only the
+   sizes of controls live here; the phone LAYOUT is the block after this one. */
+@media (max-width: 600px), (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
   input[type="number"] { min-width: 64px; }
   input[type="range"] { min-height: 32px; }
@@ -515,9 +679,13 @@
   .hub-search-suggest { border-radius: 0 0 25px 25px; }
   .hub-search-go, .hub-search-clear { width: 44px; height: 44px; }
   .hub-search-clear { margin-right: -10px; }
-  /* Suggestions show the symbol and title; the match label would crowd them. */
-  .hub-search-option .why { display: none; }
-  button[aria-label="Close"], button[aria-label^="Remove "] { min-width: 44px; }
+  button[aria-label^="Close"], button[aria-label^="Remove "] { min-width: 44px; }
+  /* A chip's or a row's × (.icon-x) keeps its drawn size, so the chip does
+     not swell to 44px around it; the target is an invisible margin instead.
+     It grows mostly up and down: sideways it would reach over the chip's own
+     label and the next chip, and a slip there removes something. */
+  button.icon-x { position: relative; min-height: 0; min-width: 0; }
+  button.icon-x::after { content: ''; position: absolute; inset: -12px -10px; }
   /* Small round and in-text controls keep their drawn size and take the touch
      target as an invisible margin around it, rather than being stretched to
      44px tall inside a line of text (a (?) became a tall pill). */
@@ -525,24 +693,51 @@
   .help-tip::after, .quality-badge::after, .crumb-link::after { content: ''; position: absolute; inset: -12px; }
   /* Badges sit 5px apart in a row: their targets grow up and down, not into each other. */
   .quality-badge::after { inset: -11px 0; }
+  .pager-step { min-width: 44px; }
+  /* A checkbox row in a picker or a toolbar: the whole label is the target. */
+  .touch-row { min-height: 44px; }
+  /* The hero's paper link takes the same 44px touch height as Dataset info. */
+  .explorer-hero-link { min-height: 44px; }
+}
+
+@media (max-width: 600px) {
+  .site-header { position: static !important; --site-header-padding: 12px; }
+  .site-header-controls { gap: 4px !important; width: 100%; }
+  .site-header-breadcrumbs { flex-basis: 100%; }
+  .page-shell .site-header-breadcrumbs { order: 3; }
+  /* 16px text prevents mobile Safari's focus zoom on form controls. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+  /* Suggestions show the symbol and title; the match label would crowd them. */
+  .hub-search-option .why { display: none; }
   .tab-btn { padding-inline: 12px; }
-  .responsive-sidebar-content button { min-height: 44px; }
   .report-dataset-actions { gap: 8px; padding-left: 0; }
   .report-dataset-actions > a { display: inline-flex; align-items: center; }
   .report-dataset-name, .report-preview-heading strong { overflow-wrap: anywhere; }
-  .pager-step { min-width: 44px; }
+  /* The navigator sheet (.motion-sheet) sits on the bottom edge it rises
+     from: full width, square where it meets the edge. */
+  .modal-panel.motion-sheet {
+    width: 100vw !important; max-width: 100vw !important; margin: auto 0 0;
+    border-width: 1px 0 0; border-radius: 12px 12px 0 0;
+  }
+  .motion-sheet .mobile-sidebar-footer { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   /* The explorer's six header controls sit in an even 3 × 2 grid of 44px
      targets instead of three ragged wrapped rows of mixed heights. */
   .explorer-shell .site-header-controls { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px !important; }
   .explorer-shell .site-header-controls > span { display: flex !important; min-width: 0; }
-  /* The hero's paper link takes the same 44px touch height as Dataset info. */
-  .explorer-hero-link { min-height: 44px; }
   .explorer-shell .site-header-controls > button,
   .explorer-shell .site-header-controls > a,
   .explorer-shell .site-header-controls > span > button {
     display: inline-flex !important; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 44px;
     padding-inline: 6px !important; font-size: 11.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+}
+
+/* A short window (a phone on its side): the navigator sheet takes the height
+   there is, and its footer less of it, so the list keeps the room. */
+@media (max-width: 900px) and (max-height: 480px) {
+  .modal-panel.motion-sheet { height: calc(100dvh - 8px) !important; max-height: none !important; }
+  .motion-sheet .modal-header { padding-block: 2px !important; }
+  .motion-sheet .mobile-sidebar-footer { padding-block: 6px; }
 }
 
 @media (max-width: 480px) {

@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-qc",
-  "fingerprint": "1039e2ef4c59da000df5e684775e6d8675a4a5d2cb2d703b79ae2e3398ecc3d5",
+  "fingerprint": "61f36274e16515870dc64942f4f6da8b527c7ae62b08cc4fc2677c5668289eb9",
   "outcome": "updated",
-  "explanation": "QC: Counts and Proportions is a sliding segmented control; section links scroll instantly under reduced motion and the scroll spy holds the clicked section; the QA report shows a delayed spinner while it loads; the FDR column toggle reads FDR < 0.25.",
+  "explanation": "QCTab shows a loading state for the qc-derived parts and LoadFailed on failure, driven by the store's qcStatus; its section rail is a motion-indicator with bold-stable labels and jumps through scrollToSection; an empty search names the query and offers Clear search; the tab is \"Quality control\" and qcVocabulary falls back to \"track\". Table contents and the low-power rule (isLowPower) are unchanged.",
   "references": [
-    "src/qc/QCTab.tsx"
+    "src/qc/QCTab.tsx",
+    "src/qc/qcTables.ts",
+    "src/utils/qcFlags.ts"
   ]
 }

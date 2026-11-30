@@ -27,6 +27,12 @@ interface StudyRowProps {
   onOpenDataset: (datasetId: string, trackId?: string) => void;
 }
 
+/**
+ * The row's one status line. It is there for the row's whole life, so the row
+ * keeps its height as the study loads: "Loading · 1.2 MB / 2.5 MB" becomes
+ * "Ready · 18,432 genes" in the same place. (A failed load says so through the
+ * shared LoadFailed line instead, in that same place.)
+ */
 function statusLine(state: CompareSetColumnState, progress: { loaded: number; total: number | null } | null): { text: string; warn: boolean } {
   switch (state.status) {
     case 'loading': {
@@ -37,7 +43,7 @@ function statusLine(state: CompareSetColumnState, progress: { loaded: number; to
     case 'failed':
       return { text: `Could not load this study${state.error ? `: ${state.error}` : ''}.`, warn: true };
     case 'unknown-track':
-      return { text: 'Track not in this dataset', warn: true };
+      return { text: 'Track not in this study', warn: true };
     case 'ready':
       return { text: `Ready · ${(state.popData?.geneNames.length ?? 0).toLocaleString()} genes`, warn: false };
   }
@@ -69,6 +75,7 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
           <span aria-hidden="true" style={{ width: 7, height: 7, marginTop: 5, borderRadius: '50%', background: column.color, flexShrink: 0 }} />
           {onSelect ? (
             <button type="button" onClick={() => onSelect(state.key)}
+              className="compare-set-study"
               aria-label={`Show volcano for ${column.label}`}
               aria-pressed={selected}
               title="Show this study's volcano"
@@ -84,7 +91,8 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
               {ds?.name ?? state.item.datasetId}
             </span>
           )}
-        <button type="button" className="compare-set-remove" onClick={() => onRemove(state.item)}
+        {/* The shared × (motion.css .icon-x); .compare-set-remove is its size here. */}
+        <button type="button" className="icon-x compare-set-remove" onClick={() => onRemove(state.item)}
           aria-label={`Remove ${column.label} from compare set`}>
           ×
         </button>
@@ -98,9 +106,14 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
       {state.status === 'failed' ? (
         // The shared failure line; Try again only when a second read can help.
         <LoadFailed what="this study" detail={state.error} onRetry={state.retry ?? undefined} className="compare-set-failed" />
-      ) : state.status !== 'ready' && <div role="status" style={{ fontSize: 11, color: status.warn ? COLOR_WARNING_TEXT : 'var(--text-muted)' }}>
-        {status.text}
-      </div>}
+      ) : (
+        // One line, there from the first frame to the last, so the row never
+        // loses a line when its study lands. While loading, its words wait out
+        // the first beat (a cached study goes straight to "Ready").
+        <div role="status" className="compare-set-status" style={{ color: status.warn ? COLOR_WARNING_TEXT : 'var(--text-muted)' }}>
+          <span key={state.status} className={state.status === 'loading' ? 'motion-delayed' : undefined}>{status.text}</span>
+        </div>
+      )}
       <details style={{ fontSize: 11, color: 'var(--text-muted)' }}>
         <summary className="disclosure-summary" style={{ width: 'fit-content' }}>
           <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Details
@@ -110,7 +123,7 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
         <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           <span>
             {counts.nBaseline ?? '–'} {state.contrast.baseline.label}
-            <span style={{ color: 'var(--text-muted)' }}> v </span>
+            <span style={{ color: 'var(--text-muted)' }}> vs </span>
             {counts.nCase ?? '–'} {state.contrast.caseGroup.label}
           </span>
           {lowPower && (
@@ -121,7 +134,6 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
       )}
           {ds && <span style={{ fontStyle: 'italic' }}>{ds.organism}</span>}
           <DatasetVerificationLink datasetId={state.item.datasetId} />
-          {state.status === 'ready' && <span>{status.text}</span>}
           {ds && <button type="button" className="inline-action" onClick={() => onOpenDataset(ds.id, trackId)}
             style={{ alignSelf: 'flex-start' }}>
             Open in explorer
@@ -139,7 +151,7 @@ interface CompareSetRailProps {
   onSelect?: (key: string) => void;
   onRemove: (item: CompareSetItem) => void;
   onOpenDataset: (datasetId: string, trackId?: string) => void;
-  /** "Removed X · Undo", under the header, where the list just shortened. */
+  /** "Removed X · Undo", in the header row's own slot. */
   undoNotice?: ReactNode;
 }
 
@@ -147,10 +159,13 @@ export function CompareSetRail({ states, columns, selectedKey, onSelect, onRemov
   return (
     <ResponsiveSidebar label="Studies in this compare set" summary={`${states.length} ${states.length === 1 ? 'study' : 'studies'}`}>
       {(close) => <>
-      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 12px', borderBottom: '1px solid var(--border)', fontSize: 10, fontWeight: 600, color: 'var(--text-muted)' }}>
-        <span>Studies</span><span>{states.length}</span>
+      {/* The header row is tall enough for the Undo offer, which takes the
+          count's place there for as long as it is up. The list under it never
+          moves when the offer arrives or runs out. */}
+      <div className="compare-set-rail-head">
+        <span>Studies</span>
+        {undoNotice ?? <span>{states.length}</span>}
       </div>
-      {undoNotice && <div style={{ padding: '8px 12px 0' }}>{undoNotice}</div>}
       <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '6px 0' }}>
       {states.map((state, i) => (
         <StudyRow key={state.key} state={state} column={columns[i]} selected={selectedKey === state.key} onSelect={onSelect && ((key) => { onSelect(key); close(); })} onRemove={onRemove} onOpenDataset={onOpenDataset} />

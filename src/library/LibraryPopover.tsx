@@ -16,6 +16,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
+import { prefersCoarsePointer } from '../common/useCompactLayout';
 
 interface LibraryPopoverProps {
   anchorRef: RefObject<HTMLElement | null>;
@@ -25,16 +26,43 @@ interface LibraryPopoverProps {
   width?: number;
   /** The exit is playing: drawn for its fade, no longer reachable. */
   closing?: boolean;
+  /**
+   * Names the page of a menu that swaps its contents in place (the filter
+   * menu drilling into one facet). The box stays mounted, so its entrance does
+   * not replay; a new page only moves focus to its first control.
+   */
+  page?: string;
   children: ReactNode;
 }
 
 const GUTTER = 12;
 
-export function LibraryPopover({ anchorRef, onClose, label, width = 280, closing = false, children }: LibraryPopoverProps) {
+/**
+ * Where focus goes inside the box. A finger has no use for a focused text
+ * field, which would only raise the on-screen keyboard over the menu: on a
+ * coarse pointer the first button takes it instead, else the box itself.
+ */
+function focusFirst(box: HTMLElement | null): void {
+  if (!box) return;
+  const selector = prefersCoarsePointer() ? 'button, [tabindex="0"]' : 'input, button, [tabindex="0"]';
+  (box.querySelector<HTMLElement>(selector) ?? box).focus();
+}
+
+export function LibraryPopover({ anchorRef, onClose, label, width = 280, closing = false, page, children }: LibraryPopoverProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: GUTTER, top: 0 });
 
   useAnchoredPopover(true, anchorRef, boxRef);
+
+  // A new page of the same menu: the control just pressed is gone, so focus
+  // moves to the first one of the page that replaced it. Not on mount, which
+  // the effect below handles.
+  const shownPage = useRef(page);
+  useEffect(() => {
+    if (shownPage.current === page) return;
+    shownPage.current = page;
+    if (!closing) focusFirst(boxRef.current);
+  }, [page, closing]);
 
   useLayoutEffect(() => {
     const rect = anchorRef.current?.getBoundingClientRect();
@@ -52,8 +80,7 @@ export function LibraryPopover({ anchorRef, onClose, label, width = 280, closing
       return;
     }
     // Focus the first control inside, or the box itself when it has none.
-    const first = boxRef.current?.querySelector<HTMLElement>('input, button, [tabindex="0"]');
-    (first ?? boxRef.current)?.focus();
+    focusFirst(boxRef.current);
 
     const close = (restore: boolean) => {
       onClose();
@@ -73,8 +100,12 @@ export function LibraryPopover({ anchorRef, onClose, label, width = 280, closing
       close(true);
     };
     // A scroll INSIDE the popover is its own list scrolling, not the page.
+    // Nor does a scroller the chip is not in move the chip: the chip row
+    // sliding to show a filter just added must not close the menu that added it.
     const onScroll = (e: Event) => {
-      if (boxRef.current?.contains(e.target as Node)) return;
+      const scrolled = e.target as Node;
+      if (boxRef.current?.contains(scrolled)) return;
+      if (anchor && scrolled !== document && !scrolled.contains(anchor)) return;
       close(false);
     };
     const onResize = () => close(false);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { VolcanoPlot } from '../gene-explorer/VolcanoPlot';
 import { stubVolcanoView } from './fixtures';
 import type { PopData, VolcanoPoint } from '../types';
@@ -94,6 +94,59 @@ describe('VolcanoPlot — table view', () => {
     expect(tableGenes()).toEqual(['Agrp']);
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'up' } });
     expect(tableGenes()).toEqual(['Pomc']);
+  });
+
+  it('"Clear filters" clears at once and offers the search and filter back', async () => {
+    renderVolcano(dataFor());
+    openTable();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'pom' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filter volcano genes' }), { target: { value: 'down' } });
+    const clear = screen.getByRole('button', { name: 'Clear filters' });
+    // The small bordered action beside the sentence, like every other one.
+    expect(clear.className).toContain('inline-action');
+    fireEvent.click(clear);
+    expect(tableGenes()).toEqual(['Agrp', 'Pomc', 'Lepr', 'Npy']);
+    expect(screen.getByText('Cleared filters')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('pom');
+    expect((screen.getByRole('combobox', { name: 'Filter volcano genes' }) as HTMLSelectElement).value).toBe('down');
+    expect(screen.getByText('No genes match these filters.')).toBeTruthy();
+  });
+
+  it('withdraws the Undo offer when the reader filters again', async () => {
+    renderVolcano(dataFor());
+    openTable();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
+    // The snapshot is stale once the search changes: undoing would throw this away.
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'a' } });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
+  });
+
+  it('says why "Selected genes" cannot be chosen while nothing is selected', () => {
+    renderVolcano(dataFor());
+    openTable();
+    const option = screen.getByRole('option', { name: 'Selected genes (none selected)' }) as HTMLOptionElement;
+    expect(option.disabled).toBe(true);
+  });
+
+  it('keeps both labels of a row\'s add toggle in one cell, so the column never changes width', () => {
+    renderVolcano(dataFor());
+    openTable();
+    const add = screen.getByRole('button', { name: 'Add Pomc' });
+    const swap = add.querySelector('.motion-swap');
+    expect(swap?.querySelector('[data-on]')?.textContent).toBe('+ Add');
+    expect(swap?.querySelector('[aria-hidden="true"]')?.textContent).toBe('◆ Selected');
+  });
+
+  it('names the statistic "p-value", with a bold-stable short form for a phone', () => {
+    renderVolcano(dataFor());
+    const seg = screen.getByRole('button', { name: 'p-value' });
+    expect(seg).toHaveAttribute('aria-pressed', 'true');
+    expect([...seg.querySelectorAll('.bold-stable')].map((s) => s.getAttribute('data-text'))).toEqual(['p-value', 'p']);
+    expect(within(screen.getByRole('img', { name: /Volcano plot/ })).getByText(/log₁₀\(p-value\)/)).toBeTruthy();
   });
 
   it('updates the passing list when the metric or contrast data changes', () => {
@@ -324,7 +377,7 @@ describe('VolcanoPlot — the clicked point', () => {
 
 describe('VolcanoPlot — cutoff fields', () => {
   function openThresholds() { fireEvent.click(screen.getByRole('button', { name: /^Thresholds:/ })); }
-  const sigField = () => screen.getByLabelText('P <') as HTMLInputElement;
+  const sigField = () => screen.getByLabelText('p <') as HTMLInputElement;
   const lfcField = () => screen.getByLabelText('|log₂FC| >') as HTMLInputElement;
 
   it('keeps an in-progress cutoff as typed and commits it only on Enter', () => {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { GeneEffectPreview } from '../crossdataset/GeneEffectPreview';
+import { HOVER_CLOSE_MS, HOVER_OPEN_MS } from '../common/hoverIntent';
 import { _resetBundleCache, _setBundleTransport } from '../data/bundleSource';
 import { _resetTrackCache } from '../data/loadTrack';
 import { getActiveContrast } from '../data/contrasts';
@@ -72,6 +73,38 @@ describe('gene effect expression preview', () => {
     expect(screen.getByRole('region')).toBeVisible();
     fireEvent.scroll(window);
     expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  // The app's one hover rhythm (src/common/hoverIntent.ts), not a timing of its own.
+  it('opens for a mouse only once it has rested, and stays a beat after it leaves', () => {
+    // jsdom has no PointerEvent, so the pointer's type would not reach React.
+    vi.stubGlobal('PointerEvent', class extends MouseEvent {
+      pointerType: string;
+      constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerType = init.pointerType ?? ''; }
+    });
+    vi.useFakeTimers();
+    mount();
+    const button = screen.getByRole('button', { name: /^Preview/ });
+    fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+    fireEvent.mouseEnter(button);
+    act(() => { vi.advanceTimersByTime(HOVER_OPEN_MS - 1); });
+    // A pointer sweeping down the column opens nothing and requests nothing.
+    expect(screen.queryByRole('region')).toBeNull();
+    expect(requests).toEqual([]);
+    fireEvent.mouseLeave(button);
+    act(() => { vi.advanceTimersByTime(HOVER_OPEN_MS + HOVER_CLOSE_MS); });
+    expect(screen.queryByRole('region')).toBeNull();
+
+    fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+    fireEvent.mouseEnter(button);
+    act(() => { vi.advanceTimersByTime(HOVER_OPEN_MS); });
+    expect(screen.getByRole('region')).toBeVisible();
+    fireEvent.mouseLeave(button);
+    act(() => { vi.advanceTimersByTime(HOVER_CLOSE_MS - 1); });
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    vi.unstubAllGlobals();
   });
 
   it('shows missing samples as unavailable rather than drawing zero bars', async () => {

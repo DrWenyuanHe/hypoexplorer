@@ -1,6 +1,5 @@
 // The study-scope controls the cross-dataset gene and pathway reports share:
-// the expandable per-dataset picker, its summary line and the lazily loaded
-// search vocabulary.
+// the expandable per-dataset picker and its summary line.
 //
 // The category and quality cards and the panel that assembles these pieces
 // live in StudySelectionPanel.tsx.
@@ -99,7 +98,7 @@ export function DatasetScopePanel({ datasets, selected, onChange, allowEmpty = f
     const prev = [...selected];
     clearedAt.current = null;
     onChange(null);
-    undo.offer('Selected every study', () => onChange(prev));
+    undo.offer('Selected all studies', () => onChange(prev));
   };
   // While the list is open its own "Select all" does what the bar's would.
   const barSelectAll = selected !== null && !(open && allowEmpty && datasets.length > 0);
@@ -112,7 +111,7 @@ export function DatasetScopePanel({ datasets, selected, onChange, allowEmpty = f
       <div className="qsearch-datasets-bar">
         <button type="button" className="qsearch-datasets-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           <span aria-hidden="true" className="caret motion-chevron motion-chevron--side">▾</span>
-          Datasets
+          Studies
           <span className="n">{nSelected} of {datasets.length}</span>
         </button>
         {barSelectAll && (
@@ -135,7 +134,7 @@ export function DatasetScopePanel({ datasets, selected, onChange, allowEmpty = f
                 style={nSelected === 0 ? DISABLED : undefined}>Clear selection</button>
             </div>
           )}
-          {datasets.length === 0 && <p className="qsearch-empty">No datasets match these filters.</p>}
+          {datasets.length === 0 && <p className="qsearch-empty">No studies match these filters.</p>}
           {grouped.map(({ category, datasets: list }) => (
             <div key={category} className="qsearch-dsgroup">
               <div className="qsearch-dsgroup-head">{category}</div>
@@ -152,28 +151,6 @@ export function DatasetScopePanel({ datasets, selected, onChange, allowEmpty = f
       )}
     </div>
   );
-}
-
-/**
- * Load a search vocabulary once per mount, tolerating failure.
- *
- * Both explorers warm their autocomplete the same way and neither treats a
- * failure as an error: the box still works, it just stops suggesting.
- */
-export function useSearchIndex(load: () => Promise<string[]>): string[] {
-  const [index, setIndex] = useState<string[]>([]);
-  const started = useRef(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-once; `load` is a stable module function per call site
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    let cancelled = false;
-    load()
-      .then((names) => { if (!cancelled) setIndex(names); })
-      .catch(() => { /* autocomplete just stays empty */ });
-    return () => { cancelled = true; };
-  }, []);
-  return index;
 }
 
 /** The mono count line under the scope controls. */

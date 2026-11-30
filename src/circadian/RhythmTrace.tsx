@@ -361,7 +361,7 @@ export function RhythmTrace({
     if (h.replicate === null) {
       return {
         x: xOf(tp.time + h.off), y: yOf(tp.mean), label, color: arm.arm.color,
-        detail: `mean ${fmtValue(tp.mean)} ± ${fmtValue(tp.sem)} SEM (n=${tp.n})`,
+        detail: `mean ${fmtValue(tp.mean)} ± ${fmtValue(tp.sem)} SEM (n = ${tp.n})`,
       };
     }
     const v = tp.points[h.replicate];

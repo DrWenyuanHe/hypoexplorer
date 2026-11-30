@@ -1,14 +1,14 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "4f844f47e7affd13a801826c7ffd025a6e9592cdb8bf84d5356d4f0572030ba1",
+  "fingerprint": "1c5b5313894c4c4024f656f42e427a89446c88f45c2681fca55146a6ba62350e",
   "outcome": "updated",
-  "explanation": "Search: result tabs use the sliding indicator; gene rows keep their meta width so summaries fade in without reflow; HypoMap CSV is a direct Download CSV (atlasCsv.ts replaces CsvDialog) that takes every dataset with a value when none is ticked; portal cards use LoadFailed with real retries and a cache that forgets partial atlas results; the Visium dialog opens at its final size, draws one canvas per frame and shows a light spot readout; padj reads FDR. After review, HypoMap's Clear Undo is withdrawn once a dataset is ticked again, and each Visium canvas label carries sectionSummary (spots with a count and the regions with the highest values) for readers who cannot point at a spot.",
+  "explanation": "UnifiedSearchBox gains onPickGene, onPickPathway and the report variant; the results page keeps its shell and box mounted across queries, reserves each row summary's settled height, expands \"Show all\" in place and offers nearest symbols, a matching study or the dataset library when nothing matches. Gene-page tiles hold their frames before data arrives and offer a drill only when the source has the gene, and the survey a tile opens (and the \"Compare with other genes\" handoff) keeps the address's spelling through surveySymbol so its downloads are named as before; the drill opens under its tile on phones. VisiumSections keeps a constant status row, clamps and positions the readout with one translate, shows it on a tap only and never unmounts its opener under the pointer. HypoMap views are worded as co-detection and render lookup failures through LoadFailed.",
   "references": [
+    "src/search/UnifiedSearchBox.tsx",
     "src/search/SearchPage.tsx",
-    "src/search/hypomap/atlasCsv.ts",
     "src/search/portalCards.tsx",
     "src/search/VisiumSections.tsx",
-    "src/search/searchSummaries.ts"
+    "src/search/search.css"
   ]
 }

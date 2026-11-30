@@ -47,9 +47,9 @@ describe('qcVocabulary', () => {
     expect(legacyVocabulary).toMatchObject({
       baseLabel: 'Baseline',
       caseLabel: 'Case',
-      trackNoun: 'population',
-      trackNounPlural: 'populations',
-      trackNounCap: 'Population',
+      trackNoun: 'track',
+      trackNounPlural: 'tracks',
+      trackNounCap: 'Track',
       supportsPathways: true,
       hasDataset: false,
       sampleGroups: [
@@ -94,14 +94,14 @@ describe('runTable', () => {
       makeMeta(),
       legacyVocabulary,
     );
-    expect(columnLabels(empty)).toEqual(['Population', 'Label', 'Status']);
+    expect(columnLabels(empty)).toEqual(['Track', 'Label', 'Status']);
 
     const populated = runTable(
       { runStatus: [{ cluster: 'a', elapsed_sec: 12, message: 'low cells' }] },
       makeMeta(),
       legacyVocabulary,
     );
-    expect(columnLabels(populated)).toEqual(['Population', 'Label', 'Status', 'Elapsed (s)', 'Message']);
+    expect(columnLabels(populated)).toEqual(['Track', 'Label', 'Status', 'Elapsed (s)', 'Message']);
     expect(populated.columns.find((column) => column.key === 'message')?.sortable).toBe(false);
   });
 });
@@ -122,7 +122,7 @@ describe('sizeTable', () => {
       { _key: 'unknown', cluster: 'unknown', label: 'unknown', nNormal: null, nObese: null, is3v3: undefined, minCells: null },
     ]);
     expect(columnLabels(spec)).toEqual([
-      'Population', 'Label', 'n Baseline', 'n Case', 'Design', 'Min cells', 'Replicate samples',
+      'Track', 'Label', 'n Baseline', 'n Case', 'Design', 'Min cells', 'Replicate samples',
     ]);
 
     const design = spec.columns.find((column) => column.key === 'is3v3');
@@ -160,9 +160,9 @@ describe('deTable', () => {
       ],
     };
     const all = deTable(qc, makeMeta(), legacyVocabulary, { query: '', showAll: true });
-    expect(columnLabels(all)).toEqual(['Population', 'Label', 'Genes tested', 'Sig (FDR<0.05)']);
+    expect(columnLabels(all)).toEqual(['Track', 'Label', 'Genes tested', 'Sig. (FDR < 0.05)']);
     // The heading states the one rule the bundle writer counts deSummary.nSig with.
-    expect(columnLabels(all)).toContain(`Sig (FDR<${NSIG_FDR_THRESHOLD})`);
+    expect(columnLabels(all)).toContain(`Sig. (FDR < ${NSIG_FDR_THRESHOLD})`);
     expect(deTable(qc, makeMeta(), legacyVocabulary, { query: 'ALP', showAll: false }).rows[0].cluster).toBe('alpha');
     expect(deTable(qc, makeMeta(), legacyVocabulary, { query: 'second', showAll: false }).rows[0].cluster).toBe('BETA');
   });

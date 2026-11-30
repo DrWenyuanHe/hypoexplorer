@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-pwa",
-  "fingerprint": "4a8c5af1b5d636a83c22fa49cca37749aea39c78bf12996576738e0ec58fcda5",
+  "fingerprint": "292ab2be3aefe51c6b00547600326d6387d03d08663a127e0f856fcae895426d",
   "outcome": "updated",
-  "explanation": "PWA prompts: ConfirmDialog takes a closing prop and VersionBadge closes its refresh dialog through useExitThen so Cancel plays the exit; dialog buttons use .btn; the unused pwa-spin keyframes are removed; UpdateModal no longer repeats Reloading.",
+  "explanation": "The update prompt also waits (same cap) while an export is in flight (exportsBusy) or a pointer is down, the confirm dialog focuses itself rather than its primary button, and wording is \"Reload\" throughout with \"Clear cached files and reload\" and \"Current version:\". The mandatory-update policy and version polling are unchanged.",
   "references": [
+    "src/pwa/UpdateModal.tsx",
     "src/pwa/ConfirmDialog.tsx",
-    "src/pwa/VersionBadge.tsx",
-    "src/pwa/UpdateModal.tsx"
+    "src/pwa/VersionBadge.tsx"
   ]
 }

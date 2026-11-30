@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "93c93baef92925fdc1067c55878a4bd0d0cf1ac1b70d9705a2a31e103d71309e",
+  "fingerprint": "ad25491bb72cc74b6500f71b4b6ee1218bf095cafb70446afc6155ab0cd6dc7e",
   "outcome": "updated",
-  "explanation": "DESIGN.md section 7 documents the second UX and motion pass (sliding selection, steady labels, exits however a surface leaves, view scroll, reserved space, Undo focus and LoadFailed) and CHANGELOG.md records it.",
+  "explanation": "DESIGN.md section 7 matches the motion tokens again and records the new rules (every × answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. No package, lockfile, CI or configuration change.",
   "references": [
     "DESIGN.md",
     "CHANGELOG.md"

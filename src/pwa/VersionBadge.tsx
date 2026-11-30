@@ -47,7 +47,7 @@ export function VersionBadge() {
         type="button"
         onClick={() => { setStuck(false); setConfirming(true); }}
         title={`Release ${RELEASE_IDENTITY.releaseId.slice(0, 12)}. Clear cached app files and data, then reload the latest version`}
-        aria-label={`Version ${APP_VERSION}. Refresh to the latest version.`}
+        aria-label={`Version ${APP_VERSION}. Reload to the latest version.`}
         className="header-control"
       >
         <span className="header-control-figure">v{APP_VERSION}</span>
@@ -90,7 +90,7 @@ function RefreshDialog({ pending, stuck, onRefresh, onClose }: {
         <h3 id="version-refresh-title" style={{
           fontSize: 15, fontWeight: 600, margin: 0, color: 'var(--text-primary)',
         }}>
-          Refresh to the latest version?
+          Reload to the latest version?
         </h3>
       </div>
 
@@ -100,7 +100,7 @@ function RefreshDialog({ pending, stuck, onRefresh, onClose }: {
         }}>
           This clears HypoExplorer&apos;s cached app and data, then reloads from
           the server. Use it if data fails to load or the app looks out of date.
-          You&apos;re currently on <strong>v{APP_VERSION}</strong>.
+          Current version: <strong>v{APP_VERSION}</strong>.
         </p>
         <p style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--text-mono)' }}>
           Release: <code>{RELEASE_IDENTITY.releaseId.slice(0, 12)}</code>
@@ -128,7 +128,7 @@ function RefreshDialog({ pending, stuck, onRefresh, onClose }: {
           style={{ padding: '7px 16px', fontSize: 13, fontWeight: 600, borderRadius: 7 }}>
           {/* Both labels in one cell, so the button keeps its width (motion.css .motion-swap). */}
           <span className="motion-swap">
-            <span data-on={!pending || undefined} aria-hidden={pending || undefined}>Refresh now</span>
+            <span data-on={!pending || undefined} aria-hidden={pending || undefined}>Reload now</span>
             <span data-on={pending || undefined} aria-hidden={!pending || undefined}>
               <svg width={14} height={14} viewBox="0 0 24 24" fill="none"
                 aria-hidden="true" focusable="false"
@@ -136,7 +136,7 @@ function RefreshDialog({ pending, stuck, onRefresh, onClose }: {
                 className="spin-glyph">
                 <path d="M21 12a9 9 0 1 1-6.2-8.5" />
               </svg>
-              Refreshing…
+              Reloading…
             </span>
           </span>
         </button>

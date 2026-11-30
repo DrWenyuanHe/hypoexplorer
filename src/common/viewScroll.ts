@@ -7,24 +7,72 @@
 // Forward return to where that view was left, as a browser does for pages.
 //
 // What scrolls depends on the layout: the window on phones and on reference
-// pages, the page's <main> pane on desktop reports (PageShell `fill`). Both
-// are tracked. Offsets are kept per history ENTRY, not per URL: the same page
-// visited twice keeps two offsets, as the browser would.
+// pages, the page's <main> pane on desktop reports (PageShell `fill`), or a
+// pane of the view's own that it marks with `data-view-scroller` (a table
+// that scrolls under fixed controls). All are tracked. Offsets are kept per
+// history ENTRY, not per URL: the same page visited twice keeps two offsets,
+// as the browser would.
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
-/** The scroller a view uses: its <main> pane when that scrolls, else the window. */
-function viewScroller(): Element {
-  const main = document.querySelector('.page-shell > main');
-  if (main && main.scrollHeight > main.clientHeight + 1) {
-    const overflow = getComputedStyle(main).overflowY;
-    if (overflow === 'auto' || overflow === 'scroll') return main;
+/** Whether an element is a scroll container with somewhere to scroll to. */
+function scrolls(el: Element): boolean {
+  if (el.scrollHeight <= el.clientHeight + 1) return false;
+  const overflow = getComputedStyle(el).overflowY;
+  return overflow === 'auto' || overflow === 'scroll';
+}
+
+/**
+ * A scroll container the current view declared as its own with
+ * `data-view-scroller` (the library's table pane, the tracker's board), when
+ * it is the thing that scrolls. Where the layout collapses and the page
+ * scrolls instead (phones), the attribute is there but the element does not
+ * scroll, and the view falls back to the shared scrollers below.
+ */
+function ownScroller(): Element | null {
+  for (const el of Array.from(document.querySelectorAll('[data-view-scroller]'))) {
+    if (scrolls(el)) return el;
   }
+  return null;
+}
+
+/** The scroller shared by views without one of their own: the <main> pane when it scrolls, else the window. */
+function sharedScroller(): Element {
+  const main = document.querySelector('.page-shell > main');
+  if (main && scrolls(main)) return main;
   return document.scrollingElement ?? document.documentElement;
 }
 
-/** Offsets by history entry id, for Back and Forward. */
-const saved = new Map<string, number>();
+/** The scroller a view uses: its own, else the shared one. */
+function viewScroller(): Element {
+  return ownScroller() ?? sharedScroller();
+}
+
+/**
+ * Whether the view's marked pane is on the page in a layout where the page
+ * scrolls instead of it (its overflow is not a scrolling one). A window
+ * narrowed between leaving a view and coming Back to it is in this state: the
+ * saved offset was the pane's, but the pane no longer scrolls.
+ */
+function paneYieldsToPage(): boolean {
+  const marked = document.querySelector('[data-view-scroller]');
+  if (!marked) return false;
+  // Under the shared 900px breakpoint every view scrolls as one document
+  // (responsive.css, tracker.css). The media query is asked as well as the
+  // pane's overflow, because a pane that still scrolls sideways there
+  // (`overflow-x: auto`) computes `overflow-y: auto` however it is declared.
+  if (window.matchMedia?.('(max-width: 900px)').matches) return true;
+  const overflow = getComputedStyle(marked).overflowY;
+  return overflow !== 'auto' && overflow !== 'scroll';
+}
+
+/**
+ * Offsets by history entry id, for Back and Forward. `own` records that the
+ * offset belongs to the view's own scroll container, so a restore waits for
+ * that container instead of scrolling the page while the view is loading.
+ */
+interface SavedOffset { top: number; own: boolean }
+const saved = new Map<string, SavedOffset>();
 let nextId = 1;
 const ENTRY = 'hxScrollEntry';
 
@@ -60,7 +108,7 @@ let stopRestore: (() => void) | null = null;
  * its content asynchronously, so an early scroll would be clamped short. Any
  * scrolling of the reader's own (wheel, touch, keys) ends the wait.
  */
-function restore(target: number): void {
+function restore(target: SavedOffset): void {
   stopRestore?.();
   const started = performance.now();
   let frame = 0;
@@ -72,10 +120,21 @@ function restore(target: number): void {
   stopRestore = stop;
   for (const type of READER_INPUT) window.addEventListener(type, stop, { capture: true, passive: true });
   const step = () => {
-    const scroller = viewScroller();
+    const expired = performance.now() - started > RESTORE_WAIT_MS;
+    // An offset of the view's own container waits for that container: until
+    // the view has mounted it, the page is not the thing to scroll.
+    // Where the layout has since handed scrolling to the page, the page it is.
+    const scroller = target.own
+      ? (ownScroller() ?? (paneYieldsToPage() ? sharedScroller() : null))
+      : viewScroller();
+    if (!scroller) {
+      if (expired) stop();
+      else frame = requestAnimationFrame(step);
+      return;
+    }
     const reachable = scroller.scrollHeight - scroller.clientHeight;
-    scroller.scrollTop = Math.min(target, Math.max(0, reachable));
-    if (reachable >= target || performance.now() - started > RESTORE_WAIT_MS) { stop(); return; }
+    scroller.scrollTop = Math.min(target.top, Math.max(0, reachable));
+    if (reachable >= target.top || expired) { stop(); return; }
     frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
@@ -108,7 +167,8 @@ export function useViewScroll(viewKey: string): void {
         const entry = entryId();
         if (entry === leaving) return;
         leaving = null;
-        saved.set(entry, viewScroller().scrollTop);
+        const own = ownScroller();
+        saved.set(entry, { top: (own ?? viewScroller()).scrollTop, own: own !== null });
       });
     };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
@@ -133,8 +193,8 @@ export function useViewScroll(viewKey: string): void {
     const traversal = settledEntry.current !== null && entry !== settledEntry.current;
     const scroller = viewScroller();
     if (traversal) {
-      const target = saved.get(entry) ?? 0;
-      if (target > 0) restore(target);
+      const target = saved.get(entry);
+      if (target && target.top > 0) restore(target);
       else if (scroller.scrollTop > 0) scroller.scrollTop = 0;
       return;
     }
@@ -142,7 +202,7 @@ export function useViewScroll(viewKey: string): void {
     // offset is the one the scroll listener last recorded: by now the new
     // view's shorter first render may already have clamped the scroll.
     leaving = entry;
-    if (!saved.has(entry)) saved.set(entry, scroller.scrollTop);
+    if (!saved.has(entry)) saved.set(entry, { top: scroller.scrollTop, own: false });
     if (scroller.scrollTop > 0) scroller.scrollTop = 0;
     // A window that scrolled too (phones) starts at the top as well.
     if (scroller !== document.scrollingElement && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });

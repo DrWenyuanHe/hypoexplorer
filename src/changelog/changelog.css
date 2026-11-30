@@ -1,0 +1,32 @@
+/* The release notes inside the "Changelog" dialog (ChangelogTab.tsx): a date
+   column, a timeline rule and the entry. On a phone the date sits above the
+   title and the rule goes, so the text has the dialog's whole width. */
+
+.changelog { flex: 1; overflow-y: auto; background: var(--bg-app); padding: 24px; font-family: var(--font-sans); }
+.changelog-inner { max-width: 660px; margin: 0 auto; }
+.changelog-sub { margin: 0 0 24px; font-size: 11px; color: var(--text-muted); }
+
+.changelog-entry { display: flex; gap: 20px; margin-bottom: 28px; }
+.changelog-date {
+  flex-shrink: 0; width: 96px; padding-top: 2px; text-align: right;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.02em; color: var(--text-muted);
+}
+.changelog-rail { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+.changelog-dot {
+  width: 8px; height: 8px; margin-top: 4px; border-radius: 50%; box-sizing: content-box;
+  background: var(--border); border: 2px solid var(--border);
+}
+.changelog-dot[data-latest] { background: var(--text-mono); }
+.changelog-line { flex: 1; width: 1px; margin-top: 4px; background: var(--border); }
+.changelog-body { flex: 1; min-width: 0; padding-bottom: 8px; }
+.changelog-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.changelog-body ul { margin: 0; padding: 0 0 0 16px; list-style: disc; }
+.changelog-body li { margin-bottom: 4px; font-size: 12px; line-height: 1.6; color: var(--text-muted); overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .changelog { padding: 16px; }
+  .changelog-entry { display: block; margin-bottom: 22px; }
+  .changelog-date { width: auto; padding: 0; margin-bottom: 2px; text-align: left; font-size: 11px; }
+  .changelog-rail { display: none; }
+  .changelog-body li { font-size: 13px; }
+}

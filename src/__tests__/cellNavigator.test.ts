@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { matchesCellQuery } from '../explorer/CellNavigator';
+import { expectsSeveralTracks, matchesCellQuery } from '../explorer/CellNavigator';
+import { listDatasets } from '../data/datasets';
 import type { DatasetMeta } from '../types';
 
 // The sidebar search deliberately spans three fields — track id, marker-gene
@@ -38,5 +39,27 @@ describe('matchesCellQuery', () => {
   it('null meta still matches by id but not by label or type', () => {
     expect(matchesCellQuery(null, 'e9', 'e9')).toBe(true);
     expect(matchesCellQuery(null, 'e9', 'pomc')).toBe(false);
+  });
+});
+
+// Before a study's metadata loads, the explorer holds the layout the registry
+// expects: no rail for the standard one-track bulk shape, a rail for an atlas
+// or a study that declares a pair to compare. The loaded list always decides.
+describe('expectsSeveralTracks', () => {
+  it('expects one track from the standard bulk shape', () => {
+    expect(expectsSeveralTracks({ id: 'bulk-a', trackNoun: 'track' })).toBe(false);
+    expect(expectsSeveralTracks({ id: 'bulk-b' })).toBe(false);
+  });
+
+  it('expects several from an atlas noun or a declared pair', () => {
+    expect(expectsSeveralTracks({ id: 'atlas-a', trackNoun: 'population' })).toBe(true);
+    expect(expectsSeveralTracks({ id: 'bulk-c', trackNoun: 'track', defaultCompareTracks: ['a', 'b'] })).toBe(true);
+  });
+
+  it('holds for the registry: the atlas has a rail, a bulk study does not', () => {
+    const atlas = listDatasets().find((d) => d.id === 'macaque_snrna');
+    const bulk = listDatasets().find((d) => d.id === 'mouse_arc_hfd_gse225038');
+    expect(atlas && expectsSeveralTracks(atlas)).toBe(true);
+    expect(bulk && expectsSeveralTracks(bulk)).toBe(false);
   });
 });

@@ -12,6 +12,10 @@
 // dropped-sample 2v3 (ISSUE-001). Keep it single-sourced.
 import type { QCFlags } from '../types';
 
+/** The one sentence that explains the low-power mark, wherever it is shown. */
+export const LOW_POWER_EXPLANATION =
+  'Low power: fewer than 3 replicates in an arm. Treat this result as exploratory.';
+
 export function isLowPower(flags: QCFlags | null | undefined): boolean {
   if (!flags) return false;
   return Math.min(flags.nNormal ?? 3, flags.nObese ?? 3) < 3;

@@ -141,7 +141,8 @@ export function qcVocabulary(
   contrast: ResolvedContrast | null | undefined,
 ): QcVocabulary {
   const { baselineLabel: baseLabel, caseLabel } = groupLabels(contrast);
-  const trackNoun = dataset?.trackNoun ?? 'population';
+  // A dataset that declares no noun says "track", as the navigator does (trackNouns).
+  const trackNoun = dataset?.trackNoun ?? 'track';
   return {
     baseLabel,
     caseLabel,
@@ -253,8 +254,8 @@ export function deTable(
     { key: 'cluster', label: v.trackNounCap, align: 'left', color: (r: QcDeRow) => trackColor(meta, r.cluster) },
     { key: 'label', label: 'Label', align: 'left' },
     deHas('nGenes') && { key: 'nGenes', label: 'Genes tested', align: 'right' },
-    deHas('nDEG_lfc025') && { key: 'nDEG_lfc025', label: 'DEG (FDR<.05, lfc≥.25)', align: 'right' },
-    deHas('nSig') && { key: 'nSig', label: `Sig (FDR<${NSIG_FDR_CUTOFF})`, align: 'right' },
+    deHas('nDEG_lfc025') && { key: 'nDEG_lfc025', label: 'DEG (FDR < 0.05, log₂FC ≥ 0.25)', align: 'right' },
+    deHas('nSig') && { key: 'nSig', label: `Sig. (FDR < ${NSIG_FDR_CUTOFF})`, align: 'right' },
     deHas('nDEG_fragile') && { key: 'nDEG_fragile', label: 'Fragile LOO', align: 'right' },
     deHas('top5_up') && { key: 'top5_up', label: 'Top 5 ↑', align: 'left', sortable: false },
     deHas('top5_down') && { key: 'top5_down', label: 'Top 5 ↓', align: 'left', sortable: false },

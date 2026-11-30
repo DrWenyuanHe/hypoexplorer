@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "13f85b36379b5a84d9e66fb736ef470dd4ef9a34eae3ef808adf05ae25be65fd",
+  "fingerprint": "fd87c92d9a7d6d0fb083bcbc54fad1fffed2bf8a93c4a9758004fea7ffaec47c",
   "outcome": "updated",
-  "explanation": "Compare: Genes and Pathways tabs and the leading-edge tabs use the sliding indicator; loading sits on the tab strip with a delayed spinner instead of inserting a row; downloads pass done and read Download PNG, CSV or Excel; replacing the gene selection offers Undo; compareFigureExport only waits for the lazily loaded chart to mount now that bar charts draw without an entrance. saveElementPng and saveChartBlocksPng resolve true or false, so a download button says Downloaded only for a file that was written.",
+  "explanation": "Compare opened from the explorer for the first time in a visit is seeded with the population on screen and the selected genes (untouchedCompareLink is link === undefined, so a Compare the reader emptied stays empty and a landed link opens as written). The chart grid follows a deferred copy of the selection, and every download (menu, per-gene PNG, per-tile, pathway Excel) waits on the same readiness. The leading-edge header sits outside the collapsing grid, the Undo offer shares the search row, a pressed pathway row keeps its place, and a removed chip hands focus on. Export contents are unchanged.",
   "references": [
+    "src/compare/compareView.ts",
+    "src/compare/useCompareView.ts",
     "src/compare/CompareTab.tsx",
-    "src/compare/compareFigureExport.ts",
-    "src/compare/DownloadMenu.tsx"
+    "src/compare/CompareGenesView.tsx",
+    "src/compare/ComparePathwayView.tsx"
   ]
 }

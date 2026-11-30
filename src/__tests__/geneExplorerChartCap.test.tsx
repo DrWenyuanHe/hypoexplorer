@@ -87,3 +87,61 @@ describe('GeneExplorerTab "Add all" undo', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
   });
 });
+
+// "Active comparison / All N conditions" is one pick for the session, shared
+// by the bar charts and the pathway detail panel. Until the reader picks,
+// each surface shows its own default, so an untouched download covers what it
+// always has.
+describe('chart mode — one remembered pick, each surface\'s own default until then', () => {
+  it('starts on each surface\'s default and follows the first pick everywhere', async () => {
+    const { renderHook } = await import('@testing-library/react');
+    const { useChartMode, _resetChartModeStore } = await import('../common/chartModeStore');
+    _resetChartModeStore();
+    const charts = renderHook(() => useChartMode('contrast'));
+    const pathway = renderHook(() => useChartMode('conditions'));
+    expect(charts.result.current[0]).toBe('contrast');
+    expect(pathway.result.current[0]).toBe('conditions');
+
+    act(() => { pathway.result.current[1]('contrast'); });
+    expect(charts.result.current[0]).toBe('contrast');
+    expect(pathway.result.current[0]).toBe('contrast');
+
+    act(() => { charts.result.current[1]('conditions'); });
+    expect(pathway.result.current[0]).toBe('conditions');
+    // A surface that mounts later (a pop-up reopened) finds the pick, not its default.
+    expect(renderHook(() => useChartMode('contrast')).result.current[0]).toBe('conditions');
+    _resetChartModeStore();
+  });
+});
+
+// A pathway's "+ Add N → Gene Explorer" adds a whole leading edge and leaves
+// for this tab. The way back is offered here, where the reader lands: the
+// shell hands the tab the selection as it was.
+describe('GeneExplorerTab — genes that arrive from another tab', () => {
+  function ArrivalHarness({ onShown }: { onShown: () => void }) {
+    // The selection as the shell leaves it: the two genes already there, plus the arrivals.
+    const selection = useGeneSelection(['G0', 'G1', 'G5', 'G6', 'G7']);
+    const [volcano] = useState(() => stubVolcanoView());
+    const [arrival, setArrival] = useState<import('../gene-explorer/GeneExplorerTab').GeneArrival | null>(
+      () => ({ id: 1, previous: ['G0', 'G1'], added: 3, onShown: () => { onShown(); setArrival(null); } }),
+    );
+    return (
+      <>
+        <output data-testid="selection">{selection.genes.join(',')}</output>
+        <GeneExplorerTab geneSelection={selection} volcano={volcano} popData={popData} arrival={arrival} />
+      </>
+    );
+  }
+
+  it('offers the previous selection back, once, and Undo restores it', async () => {
+    const onShown = vi.fn();
+    render(<ArrivalHarness onShown={onShown} />);
+    expect(await screen.findByText('Added 3 genes')).toBeTruthy();
+    expect(onShown).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('selection').textContent).toBe('G0,G1,G5,G6,G7');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(screen.getByTestId('selection').textContent).toBe('G0,G1'));
+    expect(onShown).toHaveBeenCalledTimes(1);
+  });
+});

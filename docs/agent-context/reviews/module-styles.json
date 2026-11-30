@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-styles",
-  "fingerprint": "4e712d770c2eef6b552e98d16595569772c0763d1569660624c3c74eff4c2f68",
+  "fingerprint": "2115a8de995fb37c02e8b8bdc94e078e512cecd8e3f20df144eb7b6c3cb1a6ef",
   "outcome": "updated",
-  "explanation": "motion.css adds .motion-indicator, .motion-swap, .bold-stable, .inline-action, the load-failed styles and the light-dismiss exit for top-layer popovers; constants.ts makes btnStyle size only; responsive.css keeps inline text actions on their line at the 44px touch height and makes the hiding utilities win over a primitive's display.",
+  "explanation": "motion.css adds .icon-x, .sort-th, .text-action, .stale-dim, .scroll-fade, sortable-row hover and the chevron-in-swap rule, and drops the unused .motion-pop-in and .motion-pop--up and the fill-mode on from-only keyframes. responsive.css applies touch-target sizes under (max-width: 600px), (pointer: coarse), anchors sheets to the bottom edge on phones and carries the library, record and compare-set layout fixes.",
   "references": [
     "src/styles/motion.css",
-    "src/styles/constants.ts",
     "src/styles/responsive.css"
   ]
 }

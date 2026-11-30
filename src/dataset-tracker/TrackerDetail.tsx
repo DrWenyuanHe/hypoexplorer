@@ -78,7 +78,7 @@ export function TrackerDetail({
           <div className="intnote none">
             Not yet in HypoExplorer.
             {canEdit
-              ? ' Its integration status will update when it is added to the explorer registry.'
+              ? ' Its integration status will update when the study is added to HypoExplorer.'
               : ''}
           </div>
         )}
@@ -246,7 +246,7 @@ export function TrackerDetail({
             </tr>
             {r.nadeq?.contrast ? (
               <tr>
-                <th>Contrast</th>
+                <th>Comparison</th>
                 <td>{r.nadeq.contrast}</td>
               </tr>
             ) : null}

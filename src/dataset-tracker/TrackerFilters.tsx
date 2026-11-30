@@ -132,7 +132,9 @@ export function TrackerFilters({ f, setF, tags, view, setView, canEdit, save }: 
         </button>
         <span className="spacer" />
         {canEdit && (
-          <span className={`savestate ${save}`}>
+          // A status region, there from the start (empty), so "Saving…" and
+          // "Saved" are announced as they are written into it.
+          <span role="status" className={`savestate ${save}`}>
             {save === 'saving'
               ? 'Saving…'
               : save === 'saved'
@@ -167,7 +169,7 @@ interface TrackerActiveFiltersProps {
   total: number;
   /** Clear every filter; the caller offers the Undo. */
   onClearFilters: () => void;
-  /** The "Filters cleared · Undo" offer, shown where "Clear filters" was. */
+  /** The "Cleared filters · Undo" offer, shown where "Clear filters" was. */
   undoNotice?: ReactNode;
 }
 
@@ -210,7 +212,8 @@ export function TrackerActiveFilters({ f, setF, tags, shown, total, onClearFilte
       })}
       <span className="shown" aria-live="polite">{shown === total ? `${total} shown` : `${shown} of ${total} shown`}</span>
       {anything ? (
-        <button type="button" className="clearall" onClick={onClearFilters}>
+        // The same small action as the library's "Clear filters" (motion.css .inline-action).
+        <button type="button" className="inline-action" onClick={onClearFilters}>
           Clear filters
         </button>
       ) : undoNotice}

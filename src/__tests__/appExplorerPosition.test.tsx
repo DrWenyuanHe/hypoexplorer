@@ -16,7 +16,7 @@ const activeTab = () => document.querySelector('.tab-btn--active')?.textContent;
 describe('App — explorer position', () => {
   it('the hub "Quality control" link opens QC even when Compare was showing', async () => {
     render(<App initialView="explorer" />);
-    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare populations/i }));
     await screen.findByRole('button', { name: /Back to single population/i });
 
     fireEvent.click(screen.getByRole('link', { name: /HypoExplorer home/i }));
@@ -24,7 +24,7 @@ describe('App — explorer position', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Quality control' }));
 
     // Before: the tab was set underneath Compare, which kept rendering.
-    await waitFor(() => expect(activeTab()).toBe('Quality Control'));
+    await waitFor(() => expect(activeTab()).toBe('Quality control'));
     expect(screen.queryByRole('button', { name: /Back to single population/i })).toBeNull();
   });
 
@@ -52,12 +52,36 @@ describe('App — explorer position', () => {
     }
   });
 
+  it('marks the populations being compared in the navigator, and drops the marks on the way out', async () => {
+    render(<App initialView="explorer" />);
+    const compared = () => [...document.querySelectorAll('.cell-nav-row')]
+      .filter((row) => row.querySelector('.cell-nav-compared'))
+      .map((row) => row.textContent ?? '');
+    // Outside Compare no row carries the mark.
+    expect(compared()).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: /Compare populations/i }));
+    await screen.findByRole('button', { name: /Back to single population/i });
+    // The pair Compare opened on: named by its chips, marked in the list, and
+    // said in words for a screen reader.
+    const chips = await screen.findAllByRole('button', { name: /^Remove (e|i)\d+$/ });
+    const ids = chips.map((chip) => chip.getAttribute('aria-label')!.replace('Remove ', ''));
+    await waitFor(() => expect(compared().length).toBe(ids.length));
+    for (const id of ids) expect(compared().some((text) => text.startsWith(id) && text.includes('in the comparison'))).toBe(true);
+
+    expect(ids.length).toBeGreaterThanOrEqual(2);
+
+    // Back on a single population there is no comparison to mark.
+    fireEvent.click(screen.getByRole('button', { name: /Back to single population/i }));
+    await waitFor(() => expect(compared()).toEqual([]));
+  });
+
   it('leaving Compare returns to the tab it was entered from', async () => {
     render(<App initialView="explorer" />);
     fireEvent.click(await screen.findByRole('tab', { name: 'Pathway Explorer' }));
     await waitFor(() => expect(activeTab()).toBe('Pathway Explorer'));
 
-    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare populations/i }));
     fireEvent.click(await screen.findByRole('button', { name: /Back to single population/i }));
 
     await waitFor(() => expect(activeTab()).toBe('Pathway Explorer'));

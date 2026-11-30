@@ -87,10 +87,13 @@ interface LandingHubProps {
   datasets?: Dataset[];
   onEnterTool: (tool: string) => void;
   /**
-   * Submit the hub's search box to the unified results page: typed text as
-   * typed, or the gene symbol / pathway id of a picked suggestion.
+   * Submit the hub's search box to the unified results page: typed text as typed.
    */
   onSearch: (query: string) => void;
+  /** A gene suggestion picked in the search box: open that gene's page. */
+  onOpenGene?: (symbol: string) => void;
+  /** A pathway suggestion picked in the search box: open that pathway's report. */
+  onOpenPathway?: (pathwayId: string) => void;
   onOpenTracker: () => void;
   onOpenLibrary: (categories?: readonly DatasetCategory[]) => void;
   onOpenMethodology: () => void;
@@ -105,6 +108,8 @@ export function LandingHub({
   datasets = [],
   onEnterTool,
   onSearch,
+  onOpenGene,
+  onOpenPathway,
   onOpenTracker,
   onOpenLibrary,
   onOpenMethodology,
@@ -167,7 +172,7 @@ export function LandingHub({
           <h1 className="hub-mark">
             <img src={BRAND.logo} width={320} height={72} alt="HypoExplorer" />
           </h1>
-          <HubSearch onSearch={onSearch} />
+          <HubSearch onSearch={onSearch} onOpenGene={onOpenGene} onOpenPathway={onOpenPathway} />
           <ul className="hub-entries">
             {ENTRIES.map(({ item, title, detail, figures }) => item && (
               <li key={item.name} className="hub-entry">

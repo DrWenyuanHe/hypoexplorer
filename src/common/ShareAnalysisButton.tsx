@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Modal } from './Modal';
+import { CONFIRM_DWELL_MS } from './motion';
 import { btnStyle, FONT_MONO } from '../styles/constants';
 import './headerControl.css';
 
@@ -15,7 +16,7 @@ const COPIED = 'Link copied to the clipboard.';
 const COPY_BY_HAND = 'Select the link above and copy it.';
 
 /** How long the button says "Link copied" before it reads "Share analysis" again. */
-const COPIED_MS = 1800;
+const COPIED_MS = CONFIRM_DWELL_MS;
 
 /**
  * The address bar is always current; this makes its analysis contract
@@ -59,7 +60,7 @@ export function ShareAnalysisButton() {
     {link && <Modal title="Share analysis" onClose={() => setLink(null)} width="600px" height="auto"
       initialFocusSelector="[data-share-copy]">
       <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, color: 'var(--text-primary)', fontSize: 13, lineHeight: 1.6 }}>
-      <p style={{ margin: 0 }}>The link restores your study selection, filters and analysis settings using the data available in the recipient&apos;s deployed release.</p>
+      <p style={{ margin: 0 }}>The link restores your study selection, filters and analysis settings using the data in the version of HypoExplorer the recipient opens.</p>
       <p style={{ margin: 0, color: 'var(--text-muted)' }}>For a fixed scientific record, keep the data export and its provenance alongside this link.</p>
       <label style={{ fontSize: 12, fontWeight: 600 }}>Analysis link
         <input readOnly value={link} onFocus={(event) => event.target.select()}

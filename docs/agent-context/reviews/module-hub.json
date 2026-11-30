@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-hub",
-  "fingerprint": "28be7aca80b529a7fbf860a6d4acb7d58c104dd83538f3981fc7a5a4cd3cff59",
+  "fingerprint": "bba9de12e090cd597ebd8199135f479438a9f4056f4123b0cb1ba9e551d099a8",
   "outcome": "updated",
-  "explanation": "DataOriginStatus says Checking only after the 280 ms wait, swaps its label in place without changing width, and bumps when a re-check finishes; the home page preset tiles and Clear answer a press.",
+  "explanation": "HubSearch passes pick handlers, so a picked gene or pathway opens its page while typed text opens the results page; the placeholder names examples. The hub still imports no view: App preloads a likely next chunk when the pointer or focus reaches a hub control (HUB_INTENT).",
   "references": [
-    "src/hub/DataOriginStatus.tsx"
+    "src/hub/LandingHub.tsx",
+    "src/App.tsx"
   ]
 }

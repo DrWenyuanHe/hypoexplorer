@@ -14,10 +14,10 @@
 // study to study through the library. The changelog opens in the same Modal
 // the hub uses, over the explorer rather than in place of it.
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, Dispatch, KeyboardEvent, SetStateAction } from 'react';
 import { trackColor } from '../data/datasetMeta';
-import { COLOR_WARNING_BG, COLOR_WARNING_TEXT, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { FONT_MONO, FONT_SANS } from '../styles/constants';
 import { popDataFor } from '../data/trackData';
 import { useOriginDiagnosis } from '../data/useOriginDiagnosis';
 import { CLOUDFLARE_STATUS_URL, explainOrigin, shouldLinkStatusPage } from '../data/originHealth';
@@ -38,7 +38,8 @@ import { CellNavigator, trackNouns } from './CellNavigator';
 import { EXPLORER_TABS, explorerTabAvailable } from './explorerTabs';
 import type { NavigationIntent } from './explorerPosition';
 import type { ExplorerScreen } from './useExplorer';
-import { comparePair } from '../compare/compareView';
+import { comparePair, openCompareView } from '../compare/compareView';
+import type { CompareViewState } from '../utils/analysisState';
 import { ArmPills, ArmVariesBadge, factsFromMeta } from '../common/StudyMetadata';
 import { datasetExternalLinks } from '../utils/datasetLinks';
 import { ShareAnalysisButton } from '../common/ShareAnalysisButton';
@@ -48,6 +49,8 @@ import { toggleItem, useCompareSet, type CompareSetItem } from '../compareset/co
 import type { CompareSetRouteItem } from '../utils/appLinks';
 import type { PopData } from '../types';
 import type { VolcanoTableQuery } from '../gene-explorer/VolcanoTable';
+import type { ContrastSlice } from '../gene-explorer/ContrastMatrix';
+import type { GeneArrival } from '../gene-explorer/GeneExplorerTab';
 import {
   ChangelogTab, CircadianTab, CompareTab, DatasetInfoPanel, DatasetVerificationContext, GeneExplorerTab,
   PathwayExplorerTab, QCTab,
@@ -63,6 +66,14 @@ const HERO_LINK_STYLE: CSSProperties = {
   textDecoration: 'none', whiteSpace: 'nowrap', cursor: 'pointer',
   border: '1px solid var(--border-dark)', background: 'var(--bg-panel)', color: 'var(--text-mono)',
 };
+
+/** What a track tab draws from: one track's data, under the dataset it belongs to. */
+interface TrackBody {
+  datasetId: string;
+  trackId: string;
+  popData: PopData;
+  contrastSlices: ContrastSlice[];
+}
 
 export interface ExplorerShellProps {
   screen: ExplorerScreen;
@@ -91,7 +102,7 @@ export function ExplorerShell({
     store, session, compare: compareView,
   } = screen;
   const {
-    meta: datasetMeta, qc: datasetQC, getTrack, loadingTrack, loadingProgress, loadError, retry: retryLoad,
+    meta: datasetMeta, qc: datasetQC, qcStatus, getTrack, loadingTrack, loadingProgress, loadError, retry: retryLoad,
   } = store;
   const { genes: geneSelection, volcano, volcanoDisplay, pathway, cellSearch, setCellSearch } = session;
   const isQC = !isCompare && activeTab === 'qc';
@@ -162,13 +173,40 @@ export function ExplorerShell({
 
   // Cross-tab action: merge a list of genes into the Gene Explorer selection
   // and switch to the Gene Explorer tab. Used by Pathway Explorer's
-  // "Send leading-edge genes →" button.
+  // "Send leading-edge genes →" button. One press can add a whole leading
+  // edge, so the selection as it was is handed to the Gene Explorer, which
+  // offers it back (Undo) where the reader lands.
   const { addMany: addGenes } = geneSelection;
+  const [geneArrival, setGeneArrival] = useState<GeneArrival | null>(null);
+  const arrivalId = useRef(0);
+  // Read through a ref so the callback keeps one identity as the selection changes.
+  const genesNow = useRef(geneSelection.genes);
+  genesNow.current = geneSelection.genes;
   const sendGenesToGeneExplorer = useCallback((genes: string[]) => {
     if (!genes?.length) return;
+    const previous = [...genesNow.current];
+    const have = new Set(previous);
+    const added = new Set(genes.filter((g) => !have.has(g))).size;
     addGenes(genes);
+    if (added > 0) {
+      arrivalId.current += 1;
+      setGeneArrival({ id: arrivalId.current, previous, added, onShown: () => setGeneArrival(null) });
+    }
     navigateByUser({ type: 'tab', tab: 'gene' });
   }, [addGenes, navigateByUser]);
+
+  // The track body on screen. While a switched-to track downloads, the body of
+  // the track just left stays under the loading veil (inert, see the tab panel)
+  // instead of the view blanking to a placeholder: the veil then reads as a
+  // refresh of what is there. Only within one dataset; a new dataset starts
+  // from the placeholder. The ref is written after each commit, so a render
+  // that has no data yet still finds the last body that had some.
+  const lastBody = useRef<TrackBody | null>(null);
+  const liveBody = useMemo<TrackBody | null>(
+    () => (popData ? { datasetId: dataset.id, trackId: activeTrackId, popData, contrastSlices } : null),
+    [popData, dataset.id, activeTrackId, contrastSlices],
+  );
+  useEffect(() => { if (liveBody) lastBody.current = liveBody; }, [liveBody]);
 
   // The compare set, for the topbar's toggle — subscribed here so the toggle
   // follows a change made from any other surface. The toggle names the ACTIVE
@@ -188,6 +226,28 @@ export function ExplorerShell({
   const comparePops = useMemo(
     () => comparePair(dataset, datasetMeta?.populations ?? []),
     [dataset, datasetMeta],
+  );
+  // The populations Compare is showing, for the navigator to mark. Compare
+  // reports its view (defaults left out) on mount and on every change; until
+  // the first report of a visit, it is the view Compare opens on.
+  const [reportedPops, setReportedPops] = useState<string[] | null>(null);
+  const reportView = compareView.report;
+  const reportCompareView = useCallback((link: CompareViewState) => {
+    setReportedPops(link.pops ?? comparePops);
+    reportView(link);
+  }, [reportView, comparePops]);
+  useEffect(() => { if (!isCompare) setReportedPops(null); }, [isCompare]);
+  // Only the seed's track decides the pair (its genes do not), and the seed is
+  // a fresh object on every render: the memo keys on the track id.
+  const hasSeed = Boolean(compareView.seed);
+  const seedTrack = compareView.seed?.trackId;
+  const comparedTracks = useMemo(
+    () => (isCompare
+      ? reportedPops ?? openCompareView(
+        compareViewHere, comparePops, hasSeed ? { trackId: seedTrack } : undefined, datasetMeta?.populations ?? [],
+      ).pops
+      : undefined),
+    [isCompare, reportedPops, compareViewHere, comparePops, hasSeed, seedTrack, datasetMeta],
   );
   // Guard: getActiveContrast returns null for a (hypothetical) dataset authored
   // with no contrasts. Every registered dataset has one, so this never fires
@@ -219,6 +279,10 @@ export function ExplorerShell({
   // The selected track failed and nothing is retrying it: the body says so and
   // offers the retry itself, rather than a placeholder that waits forever.
   const trackFailed = Boolean(loadError) && !popData && !loadingTrack && !isCompare && !isQC;
+  // The QC tab says its own summary failed, and carries that retry itself.
+  const qcFailedHere = isQC && qcStatus === 'failed';
+  const heldBody = !liveBody && !trackFailed && lastBody.current?.datasetId === dataset.id ? lastBody.current : null;
+  const body = liveBody ? { ...liveBody, held: false } : heldBody ? { ...heldBody, held: true } : null;
 
   // The tab bar is one tablist: arrows move between tabs, Home/End to the ends,
   // and Enter or Space opens the focused one (manual activation, because
@@ -250,13 +314,18 @@ export function ExplorerShell({
             {/* Puts the ACTIVE track into the compare set — the way a single
                 population joins a set of whole studies. The Compare pseudo-track
                 is not a track, so it has no toggle. */}
-            {!isCompare && (
+            {!isCompare ? (
               <CompareSetToggle
                 size="header"
                 inSet={topbarInSet}
                 name={activeTrackId === dataset.defaultTrack ? dataset.name : `${dataset.name} ${activeTrackId}`}
                 onToggle={() => toggleItem(topbarItem)}
               />
+            ) : (
+              // The toggle's place, kept: on a phone these controls are a 3 × 2
+              // grid, and without it the other five would each move one cell
+              // on the way into Compare. Takes no room on a wider header.
+              <span className="explorer-header-slot" aria-hidden="true" />
             )}
             <CompareSetButton onCompare={openCompareSet} onOpenLibrary={openLibraryPlain} />
             <ShareAnalysisButton />
@@ -288,7 +357,7 @@ export function ExplorerShell({
                     {' '}
                     <a href={CLOUDFLARE_STATUS_URL} target="_blank" rel="noreferrer noopener"
                       style={{ color: 'var(--text-link, var(--danger-text))' }}>
-                      Check Cloudflare status
+                      Provider status page
                     </a>
                     .
                   </>
@@ -298,7 +367,7 @@ export function ExplorerShell({
           </div>
           {/* When the body already carries the retry (the selected track
               failed), the banner explains and the body acts: one button. */}
-          {!trackFailed && (
+          {!trackFailed && !qcFailedHere && (
             <button type="button" className="inline-action" onClick={retryLoad}>
               Try again
             </button>
@@ -314,10 +383,7 @@ export function ExplorerShell({
           Full width rather than inside the main column, because it describes the
           dataset and the sidebar beside it describes tracks within that dataset. */}
       <div className="explorer-study" style={{ flexShrink: 0, background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)' }}>
-      <div className="explorer-study-bar" style={{
-        padding: '5px 24px', display: 'flex', alignItems: 'center', gap: '4px 10px', flexWrap: 'wrap',
-        fontSize: 11.5, color: 'var(--text-muted)',
-      }}>
+      <div className="explorer-study-bar" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
         {/* The dataset name. With more than one dataset registered it is the
             way back into the library — the surface that can show a study's
             design and replicate counts before you commit to it. A
@@ -326,8 +392,8 @@ export function ExplorerShell({
           <button
             type="button"
             className="explorer-study-dataset"
-            aria-label={`Active dataset: ${dataset.name}. Open it in the study library to switch study`}
-            title="Open this study in the library; every other study is one step back"
+            aria-label={`Active dataset: ${dataset.name}. Open it in the Dataset library to switch study`}
+            title="Open this study in the Dataset library; every other study is one step back"
             onClick={() => openLibrary({ datasetId: dataset.id })}
           >
             <span className="explorer-study-dataset-name">{dataset.name}</span>
@@ -340,9 +406,13 @@ export function ExplorerShell({
         ) : (
           <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}>{dataset.name}</span>
         )}
-        <span aria-hidden="true" style={{ width: 1, height: 14, background: 'var(--border)' }} />
-        <span style={{ fontStyle: 'italic' }}>{dataset.organism}</span>
-        <span>{dataset.modality}</span>
+        {/* The hairline between groups belongs to the group after it
+            (.explorer-study-group), so a group that wraps takes it along and
+            the bar clips it at the row start: no hairline is left dangling. */}
+        <span className="explorer-study-group">
+          <span style={{ fontStyle: 'italic' }}>{dataset.organism}</span>
+          <span>{dataset.modality}</span>
+        </span>
         {/* Outside Compare this shows the DESIGN only: the hero below already
             carries N for the selected track, and a second dataset-level N beside
             it would read as a contradiction on any dataset whose tracks disagree
@@ -351,8 +421,7 @@ export function ExplorerShell({
             Compare mode has no hero pills, so there the count has nowhere else
             to live and this shows it. */}
         {baselineGroup && caseGroup && (
-          <>
-            <span aria-hidden="true" style={{ width: 1, height: 14, background: 'var(--border)' }} />
+          <span className="explorer-study-group">
             <ArmPills
               size="sm"
               variant={isCompare ? 'counts' : 'design'}
@@ -378,28 +447,24 @@ export function ExplorerShell({
               // the contrast row carries the same text as readable content.
               <button
                 type="button"
+                className="explorer-study-caveat"
                 onClick={() => setShowDatasetInfo(true)}
                 title={contrast.description}
-                aria-label={`Exploratory contrast. ${contrast.description} Open the full dataset record.`}
-                style={{
-                  fontSize: 10, fontFamily: FONT_MONO, fontWeight: 600, cursor: 'pointer',
-                  padding: '2px 7px', borderRadius: 999, color: COLOR_WARNING_TEXT,
-                  background: COLOR_WARNING_BG, border: '1px solid rgba(217, 119, 6, 0.34)',
-                }}
+                aria-label={`Exploratory comparison. ${contrast.description} Open the full dataset record.`}
               >
-                exploratory contrast
+                exploratory comparison
               </button>
             )}
             {!isCompare && datasetFacts.nVaries && (
               <ArmVariesBadge
                 trackNoun={dataset.trackNoun || 'track'}
                 fontSize={10}
-                title={`Replicate counts differ across this dataset's ${dataset.trackNoun || 'track'}s — the hero shows the selected one's.`}
+                title={`Replicate counts differ across this study's ${trackNoun}s. The counts beside the ${trackNoun} name are for the selected one.`}
               />
             )}
-          </>
+          </span>
         )}
-        <span className="explorer-study-actions" style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span className="explorer-study-actions" style={{ marginLeft: 'auto', paddingLeft: 12, display: 'flex', alignItems: 'center', gap: 12 }}>
           <button type="button" className="explorer-study-toggle"
             aria-expanded={showStudyDetails} aria-controls="explorer-study-details"
             onClick={() => setShowStudyDetails((open) => !open)}
@@ -452,6 +517,7 @@ export function ExplorerShell({
           populations={populations}
           activeTrackId={activeTrackId}
           isCompare={isCompare}
+          comparedTracks={comparedTracks}
           search={cellSearch}
           onSearchChange={setCellSearch}
           onSelectTrack={selectTrack}
@@ -505,45 +571,32 @@ export function ExplorerShell({
 
             {!isCompare && baselineGroup && caseGroup && (
               <>
-                {/* Low-power warning judged on the ACTIVE contrast's arm
-                    counts (a factorial cell contrast can be 3v4 while the
-                    pooled track is 8v9, and vice versa). The badge itself
-                    stays silent when both arms have ≥3 replicates. */}
-                <ArmPills
-                  size="lg"
-                  baseline={baselineGroup} caseGroup={caseGroup}
-                  nBaseline={nBaseline} nCase={nCase}
-                  baselineTitle={baselineTitle} caseTitle={caseTitle}
-                  after={currentQC && (
-                    <PopWarningBadge
-                      nNormal={nBaseline ?? undefined}
-                      nObese={nCase ?? undefined}
-                      samplesKept={currentQC.samplesKept}
-                    />
-                  )}
-                />
-                {/* Contrast selector — only when the dataset declares >1 contrast.
-                    Single-contrast datasets render nothing here (unchanged UX).
-                    Contrasts sharing an authored `group` (the axes of a
+                {/* Comparison selector — only when the dataset declares >1
+                    comparison. Single-comparison datasets render nothing here
+                    (unchanged UX). It comes BEFORE the arm pills: the pills
+                    are its consequence (they name the arms of the comparison
+                    it selects), so the cause reads first.
+                    Comparisons sharing an authored `group` (the axes of a
                     factorial design — diet effect vs maturation) render under
                     one <optgroup>, so the 2×2's structure is visible in the
-                    selector itself; ungrouped contrasts stay flat. */}
+                    selector itself; ungrouped ones stay flat. */}
                 {datasetContrasts.length > 1 && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{
                       fontSize: 10, fontWeight: 700, letterSpacing: '0.1em',
                       textTransform: 'uppercase', color: 'var(--text-muted)',
                     }}>
-                      Contrast
+                      Comparison
                     </span>
                     <select
-                      aria-label="Active contrast"
+                      aria-label="Active comparison"
+                      className="explorer-field"
                       value={contrast?.id ?? ''}
                       onChange={(e) => navigate({ type: 'contrast', contrastId: e.target.value })}
                       style={{
                         fontSize: 12, fontFamily: FONT_MONO,
                         color: 'var(--text-primary)', background: 'var(--bg-panel)',
-                        border: '1px solid var(--border-dark)', borderRadius: 6,
+                        borderWidth: 1, borderStyle: 'solid', borderRadius: 6,
                         padding: '3px 8px', cursor: 'pointer',
                       }}>
                       {contrastOptGroups.map((og) => og.group === null
@@ -560,13 +613,30 @@ export function ExplorerShell({
                     </select>
                   </div>
                 )}
+                {/* Low-power warning judged on the ACTIVE comparison's arm
+                    counts (a factorial cell comparison can be 3v4 while the
+                    pooled track is 8v9, and vice versa). The badge itself
+                    stays silent when both arms have ≥3 replicates. */}
+                <ArmPills
+                  size="lg"
+                  baseline={baselineGroup} caseGroup={caseGroup}
+                  nBaseline={nBaseline} nCase={nCase}
+                  baselineTitle={baselineTitle} caseTitle={caseTitle}
+                  after={currentQC && (
+                    <PopWarningBadge
+                      nNormal={nBaseline ?? undefined}
+                      nObese={nCase ?? undefined}
+                      samplesKept={currentQC.samplesKept}
+                    />
+                  )}
+                />
                 {/* The count is a figure (ink, mono); the words around it are
                     prose (muted, sans). Not Signal Orange: that marks the one
                     active element, and this is a readout. */}
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                   <strong style={{ fontFamily: FONT_MONO, color: 'var(--text-primary)', fontWeight: 600, fontSize: 13 }}>
-                    {/* "—" while the count is unknown: a 0 would claim an empty track. */}
-                    {(currentMeta?.nGenes || datasetMeta?.nGenes?.[activeTrackId])?.toLocaleString() ?? '—'}
+                    {/* "–" while the count is unknown: a 0 would claim an empty track. */}
+                    {(currentMeta?.nGenes || datasetMeta?.nGenes?.[activeTrackId])?.toLocaleString() ?? '–'}
                   </strong>
                   {' '}{dataset.featureLabel?.toLowerCase() || 'gene'}s detected
                 </div>
@@ -607,14 +677,18 @@ export function ExplorerShell({
                 {datasetMeta ? (
                   <CompareTab key={compareView.epoch} meta={datasetMeta} dataset={dataset} contrast={contrast}
                     defaultPops={comparePops}
-                    initialView={compareViewHere} onViewChange={compareView.report} />
+                    initialView={compareViewHere} seed={compareView.seed} onViewChange={reportCompareView} />
                 ) : (
-                  <div role="status" className="motion-delayed" style={{ padding: 24 }}><Spinner size={14} label="Loading populations…" /></div>
+                  <div role="status" className="motion-delayed" style={{ padding: 24 }}><Spinner size={14} label={`Loading ${trackPlural}…`} /></div>
                 )}
               </ErrorBoundary>
             </div>
-          ) : (popData || isQC) ? (
+          ) : (
             <>
+              {/* The tab bar is there for every track view, loaded or not: a
+                  switch to a track that still has to download keeps the bar
+                  (and the reader's place in it) and only the panel below it
+                  waits. */}
               <div className="explorer-tabs motion-indicator" ref={tabIndicator} role="tablist" aria-label="Explorer views" style={{
                 flexShrink: 0, background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)',
                 display: 'flex', padding: '0 16px',
@@ -644,67 +718,74 @@ export function ExplorerShell({
                   The tab bodies below are still keyed by track. */}
               <div className="motion-fade explorer-tab-content" key={activeTab}
                 id="explorer-tabpanel" role="tabpanel" aria-labelledby={`explorer-tab-${activeTab}`}
+                // A body held from the track just left is a picture of it, not
+                // a control surface: nothing in it takes focus or a press.
+                inert={(activeTab !== 'qc' && body?.held) || undefined}
                 style={{ flex: 1, overflow: 'hidden' }}>
                 {activeTab === 'qc' ? (
                   <ErrorBoundary key={`qc-${dataset.id}`}>
-                    <QCTab onSelectTrack={selectTrack} qcData={datasetQC} meta={datasetMeta} dataset={dataset} contrast={contrast} getTrack={getTrack} />
+                    <QCTab onSelectTrack={selectTrack} qcData={datasetQC} qcStatus={qcStatus} onRetry={retryLoad}
+                      meta={datasetMeta} dataset={dataset} contrast={contrast} getTrack={getTrack} />
                   </ErrorBoundary>
+                ) : !body ? (
+                  trackFailed ? (
+                    <EmptyState
+                      style={{ height: '100%', boxSizing: 'border-box' }}
+                      title={`Could not load this ${trackNoun}.`}
+                      hint={`The ${trackNoun}'s data did not arrive. The message above says why, when it is known.`}
+                      action={(
+                        <button type="button" className="btn" onClick={retryLoad}
+                          style={{ fontSize: 12, padding: '5px 14px' }}>
+                          Try again
+                        </button>
+                      )}
+                    />
+                  ) : (
+                    // The placeholder holds the content's shape; the loading overlay
+                    // above it carries the one spinner and the progress, so the two
+                    // never stack. Its name is still announced.
+                    <div role="status" aria-label={`Loading ${trackNoun} data…`} className="motion-delayed"
+                      style={{ height: '100%', minHeight: 200, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', position: 'relative' }}>
+                      <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' }}>
+                        <Skeleton width={300} height={32} radius="var(--r-md)" />
+                        <Skeleton width={90} height={24} radius="var(--r-md)" />
+                      </div>
+                      <Skeleton height="auto" style={{ flex: 1, minHeight: 120 }} />
+                    </div>
+                  )
                 ) : activeTab === 'gene' ? (
-                  <ErrorBoundary key={`gene-${dataset.id}-${activeTrackId}`}>
+                  <ErrorBoundary key={`gene-${dataset.id}-${body.trackId}`}>
                     <GeneExplorerTab
                       geneSelection={geneSelection}
                       volcano={volcano}
                       volcanoDisplay={volcanoDisplay}
-                      popData={popData as PopData}
-                      contrastSlices={contrastSlices}
+                      popData={body.popData}
+                      contrastSlices={body.contrastSlices}
                       nomenclatureAuthority={nomenclatureAuthorityForStoredDatasetSymbols(dataset)}
                       volcanoTableMemory={volcanoTableMemory}
+                      arrival={geneArrival}
                     />
                   </ErrorBoundary>
                 ) : activeTab === 'circadian' ? (
-                  <ErrorBoundary key={`circadian-${dataset.id}-${activeTrackId}`}>
+                  <ErrorBoundary key={`circadian-${dataset.id}-${body.trackId}`}>
                     <CircadianTab
                       dataset={dataset}
-                      trackId={activeTrackId}
+                      trackId={body.trackId}
                       initialGene={geneSelection.genes[0]}
                     />
                   </ErrorBoundary>
                 ) : (
-                  <ErrorBoundary key={`pathway-${activeTrackId}`}>
+                  <ErrorBoundary key={`pathway-${body.trackId}`}>
                     <PathwayExplorerTab
                       pathway={pathway}
-                      popData={popData as PopData}
-                      contrastSlices={contrastSlices}
+                      popData={body.popData}
+                      contrastSlices={body.contrastSlices}
                       onSendGenesToGeneExplorer={sendGenesToGeneExplorer}
                     />
                   </ErrorBoundary>
                 )}
               </div>
             </>
-          ) : trackFailed ? (
-            <EmptyState
-              style={{ flex: 1 }}
-              title={`Could not load this ${trackNoun}`}
-              hint={`The ${trackNoun}'s data did not arrive. The message above says why, when it is known.`}
-              action={(
-                <button type="button" className="btn" onClick={retryLoad}
-                  style={{ fontSize: 12, padding: '5px 14px' }}>
-                  Try again
-                </button>
-              )}
-            />
-          ) : (
-            // The placeholder holds the content's shape; the loading overlay
-            // above it carries the one spinner and the progress, so the two
-            // never stack. Its name is still announced.
-            <div role="status" aria-label={`Loading ${trackNoun} data…`} className="motion-delayed"
-              style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--sp-3)', padding: 'var(--sp-4)', position: 'relative', minHeight: 0 }}>
-              <div style={{ display: 'flex', gap: 'var(--sp-2)', alignItems: 'center' }}>
-                <Skeleton width={300} height={32} radius="var(--r-md)" />
-                <Skeleton width={90} height={24} radius="var(--r-md)" />
-              </div>
-              <Skeleton height="auto" style={{ flex: 1, minHeight: 120 }} />
-            </div>
           )}
 
           {/* Loading overlay: covers the content only. The track list beside

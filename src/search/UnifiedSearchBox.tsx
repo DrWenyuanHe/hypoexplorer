@@ -1,11 +1,13 @@
-// The one search box for genes and pathways, used on the homepage ('hub') and
-// at the top of the results page ('page').
+// The one search box for genes and pathways, used on the homepage ('hub'), at
+// the top of the results page ('page') and in the header of the gene page and
+// the pathway report ('report', the same box at a header's size).
 //
 // There is no mode switch: a term is looked up as a gene and as a pathway at
-// once, and the suggestion list shows both, in two labelled groups. Submitting
-// typed text opens the results page for that text as typed; picking a
-// suggestion opens the results page for that gene symbol or pathway id, so the
-// page lands on exactly what was picked.
+// once, and the suggestion list shows both, in two labelled groups. One rule
+// everywhere: submitting typed text opens the results page for that text as
+// typed, where an ambiguous term is sorted out; picking a suggestion opens
+// that gene's page or that pathway's report directly, because the reader has
+// already said which one they mean.
 //
 // The box follows the familiar web-search shape: a pill with a magnifier, a
 // clear button and the go button, and a suggestion list that opens as part of
@@ -20,6 +22,7 @@
 // results page wants it at once and loads it immediately. Suggestions follow
 // the vocabulary's partial stages, so named genes show as soon as the
 // same-origin names file lands, without waiting for the data origin's indexes.
+// A report's box loads as the hub's does: on the first reach, not on mount.
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
@@ -32,11 +35,16 @@ import { isImeComposing } from '../utils/imeComposing';
 export interface UnifiedSearchBoxProps {
   /** The text the field starts with, and follows when it changes (the results page's query). */
   initialQuery?: string;
-  /** Called with the trimmed typed text, a picked gene's symbol or a picked pathway's id. */
+  /** Called with the trimmed typed text: opens the results page. Also takes a pick when its own handler is absent. */
   onSearch: (query: string) => void;
+  /** A gene suggestion was picked: open that gene's page (its stored symbol). */
+  onPickGene?: (symbol: string) => void;
+  /** A pathway suggestion was picked: open that pathway's report (its stored id). */
+  onPickPathway?: (pathwayId: string) => void;
   /** Load the vocabulary on mount instead of on first focus. Defaults to true on the page variant. */
   autoLoad?: boolean;
-  variant: 'hub' | 'page';
+  /** 'report' is the compact box in a report's header; it selects its text on focus, so typing replaces the page's term. */
+  variant: 'hub' | 'page' | 'report';
 }
 
 /** Suggestions shown per group. */
@@ -72,12 +80,16 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 }
 
-export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, variant }: UnifiedSearchBoxProps) {
+export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPickPathway, autoLoad, variant }: UnifiedSearchBoxProps) {
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [wanted, setWanted] = useState(autoLoad ?? variant === 'page');
   const vocab = useSearchVocabulary(wanted, { partial: true });
+  // The whole vocabulary, once every source has answered. Until then a term
+  // with nothing to suggest may only be waiting for the pathway names, so the
+  // box does not yet say there are no suggestions.
+  const complete = useSearchVocabulary(wanted) !== null;
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
 
@@ -100,6 +112,10 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
   }, [results]);
   const showList = open && options.length > 0;
   const optionId = (i: number) => `${listId}-${i}`;
+  // A later stage of the vocabulary reorders the list under the highlight, so
+  // the highlight goes back to the typed text rather than landing on another option.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resets when the vocabulary changes, whatever it changed to
+  useEffect(() => { setActive(-1); }, [vocab]);
   // The option the arrow keys reach stays in view in a list that scrolls.
   useEffect(() => {
     if (active < 0) return;
@@ -111,7 +127,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
   // aria-expanded stays false while there are none to move through.
   const typed = query.trim();
   const statusText = open && typed && options.length === 0
-    ? (vocab ? `No suggestions. Press Enter to search all studies for “${typed}”.` : 'Loading suggestions…')
+    ? (complete ? `No suggestions. Press Enter to search all studies for “${typed}”.` : 'Loading suggestions…')
     : null;
 
   // "/" jumps to the search box from anywhere on the page, as on most search
@@ -139,9 +155,15 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
     onSearch(q);
   };
 
+  // A pick names one gene or one pathway, so it opens that page; without a
+  // handler for its kind it is searched like typed text.
   const pick = (option: Option) => {
     setQuery(option.value);
-    submit(option.value);
+    const direct = option.kind === 'gene' ? onPickGene : onPickPathway;
+    if (!direct) { submit(option.value); return; }
+    setOpen(false);
+    setActive(-1);
+    direct(option.value);
   };
 
   const clear = () => {
@@ -232,12 +254,12 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
             aria-expanded={showList}
             aria-controls={listId}
             aria-activedescendant={showList && active >= 0 ? optionId(active) : undefined}
-            placeholder="Search a gene or pathway — e.g. insulin, oxytocin, POMC"
+            placeholder={variant === 'report' ? 'Search a gene or pathway' : 'Search a gene or pathway, e.g. insulin, oxytocin, POMC'}
             autoComplete="off"
             spellCheck={false}
             value={query}
             onChange={(event) => { setQuery(event.target.value); setOpen(true); setActive(-1); }}
-            onFocus={() => { setWanted(true); setOpen(true); }}
+            onFocus={(event) => { setWanted(true); setOpen(true); if (variant === 'report') event.currentTarget.select(); }}
             // Clicking into a field that kept focus (after Escape or a search) reopens the list.
             onMouseDown={() => setOpen(true)}
             onBlur={() => setOpen(false)}
@@ -277,7 +299,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, autoLoad, varian
           )}
         </div>
         {/* "Loading suggestions…" waits a beat: a warm vocabulary answers first. */}
-        {statusText && <div className={vocab ? 'hub-search-status' : 'hub-search-status motion-delayed'} role="status">{statusText}</div>}
+        {statusText && <div className={complete ? 'hub-search-status' : 'hub-search-status motion-delayed'} role="status">{statusText}</div>}
       </div>
     </form>
   );

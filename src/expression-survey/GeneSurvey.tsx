@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ExportButton } from '../common/ExportButton';
+import { LoadFailed } from '../common/LoadFailed';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 import { Spinner } from '../common/Spinner';
 import { useUndo } from '../common/UndoNotice';
@@ -23,15 +24,16 @@ import {
   groupValue,
   isSummary,
   missingLabel,
-  panelGroups,
   selectSources,
   sourceCollection,
+  surveyCoverage,
   surveyExport,
   surveyPanel,
 } from './expressionSurvey';
 import type { Collection, ExportFormat, ExportManifests, SurveyMode, SurveyScope, TissueKind } from './expressionSurvey';
 import { ProviderCredit, SourceDetail, saveText } from './SourceDetail';
-import { useKeyedLoad, useSurveyLoad } from './useSurveyLoad';
+import { failureKind, failureReason, useKeyedLoad, useSurveyLoad } from './useSurveyLoad';
+import type { FailureKind } from './useSurveyLoad';
 import './expressionSurvey.css';
 
 function ExportControls({
@@ -96,12 +98,9 @@ function ExportControls({
             try {
               await exportData();
               return true;
-            } catch (cause: unknown) {
-              setError(
-                cause instanceof Error
-                  ? cause.message
-                  : 'The file could not be created. Try again.',
-              );
+            } catch {
+              // The thrown text is the loader's own; the reader is told what to do.
+              setError('Could not create the file. Try again.');
               return false;
             }
           })
@@ -179,7 +178,8 @@ function ResultPanel({
         <span>
           {matrix
             ? 'Values retain source units'
-            : `Axis ${formatValue(axis.minimum)}–${formatValue(axis.maximum)}`}
+            // No bar, no axis to state.
+            : rows.length > 0 && `Axis ${formatValue(axis.minimum)}–${formatValue(axis.maximum)}`}
         </span>
       </div>
       {matrix ? (
@@ -285,7 +285,8 @@ function ResultPanel({
       {panel.empty && <p className="ex-empty">{panel.empty}</p>}
       {panel.unavailable.length > 0 && (
         <details className="ex-unavailable">
-          <summary>
+          <summary className="disclosure-summary">
+            <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>
             {panel.unavailable.length} gene / source {panel.unavailable.length === 1 ? 'lookup' : 'lookups'}{' '}
             unavailable
           </summary>
@@ -321,14 +322,16 @@ function ResultPanel({
 
 // ── Source catalog ─────────────────────────────────────────────────────────
 
-/** The study-library sources ship with the app, so the survey works before (or without) the catalog. */
+/** The dataset-library sources ship with the app, so the survey works before (or without) the catalog. */
 const BUNDLED_SOURCES: ExpressionSource[] = [...EXISTING_EXPRESSION_SOURCES];
 
 export interface SurveyCatalog {
-  /** Every survey source; the bundled study-library sources until the catalog loads. */
+  /** Every survey source; the bundled dataset-library sources until the catalog loads. */
   sources: ExpressionSource[];
   loading: boolean;
   error: string;
+  /** The kind of the catalog's failure, for the sentence the reader is given. */
+  failure: FailureKind | null;
   /** Reference-atlas providers whose products could not be read, with the reason. */
   externalErrors: Partial<Record<string, string>>;
   /** Re-requests the catalog and the atlas status, and nothing else. */
@@ -337,6 +340,7 @@ export interface SurveyCatalog {
 
 /** The survey's source catalog and the reference-atlas status, each with its own retry. */
 export function useSurveyCatalog(): SurveyCatalog {
+  // The failure texts are kept for tests and debugging; the notices word the failure for the reader.
   const catalog = useKeyedLoad('catalog', loadExpressionSources, 'Source catalog could not be loaded.');
   const atlasErrors = useKeyedLoad('atlas-errors', loadExternalSourceErrors, 'Reference atlas status could not be loaded.');
   const { retry: retryCatalog } = catalog;
@@ -349,35 +353,39 @@ export function useSurveyCatalog(): SurveyCatalog {
     sources: catalog.value ?? BUNDLED_SOURCES,
     loading: catalog.loading,
     error: catalog.error,
+    failure: catalog.failure,
     externalErrors: atlasErrors.value ?? {},
     retry,
   };
 }
 
-/** Catalog and atlas failures, each with a retry; the study library stays usable without the catalog. */
+/** Catalog and atlas failures, each with a retry; the dataset library stays usable without the catalog. */
 export function CatalogNotices({ catalog, onUseLibrary }: { catalog: SurveyCatalog; onUseLibrary: () => void }) {
   const atlasFailures = Object.entries(catalog.externalErrors);
+  // One sentence per kind of failure; the loaders' own text stays out of the page.
+  const atlasReasons = [...new Set(atlasFailures.map(([, error]) => failureReason(failureKind(error), 'these atlases')))];
   return (
     <>
       {catalog.error && (
         <div className="ex-notice" role="alert">
-          <strong>Could not load the NeuroSeq catalog.</strong> {catalog.error} Existing study
-          sources remain available.{' '}
+          <strong>Could not load the NeuroSeq catalog.</strong> {failureReason(catalog.failure ?? 'data', 'the catalog')}{' '}
+          Existing study sources remain available.{' '}
           <span className="ex-notice-actions">
             <button type="button" className="inline-action" onClick={catalog.retry}>
               Try again
             </button>
             <button type="button" className="inline-action" onClick={onUseLibrary}>
-              Use study library
+              Use dataset library
             </button>
           </span>
         </div>
       )}
       {atlasFailures.length > 0 && (
         <div className="ex-notice" role="alert">
-          <strong>Could not load the reference atlas data.</strong>{' '}
-          {atlasFailures.map(([provider, error]) => `${provider.toUpperCase()}: ${error}`).join(' ')} Other
-          sources remain available.{' '}
+          <strong>
+            Could not load the reference atlas data ({atlasFailures.map(([provider]) => provider.toUpperCase()).join(', ')}).
+          </strong>{' '}
+          {atlasReasons.join(' ')} Other sources remain available.{' '}
           <span className="ex-notice-actions">
             <button type="button" className="inline-action" onClick={catalog.retry}>
               Try again
@@ -485,7 +493,21 @@ export function GeneSurvey({
   useEffect(() => {
     if (!currentLoad.loading) onResults?.(currentLoad.results);
   }, [currentLoad.loading, currentLoad.results, onResults]);
-  const groupedPanels = useMemo(() => panelGroups(selectedSources), [selectedSources]);
+  // The sources whose values are in: each holds the gene (a panel) or does not
+  // (one line in the closing list). A failed source is neither; it has a notice.
+  const coverage = useMemo(
+    () => surveyCoverage(
+      selectedSources.filter((source) => currentLoad.settled.has(source.id) && !(source.id in currentLoad.errors)),
+      currentLoad.results,
+      genes,
+    ),
+    [selectedSources, currentLoad.settled, currentLoad.errors, currentLoad.results, genes],
+  );
+  // Waiting on values, or on the catalog that names the NeuroSeq populations.
+  const waiting = genes.length > 0
+    && (currentLoad.loading || (catalog.loading && collection === 'neuroseq' && mode === 'populations'));
+  const noneMeasured = !waiting && coverage.measured.length === 0
+    && coverage.unmeasuredCount > 0 && coverage.unmeasuredCount === selectedSources.length;
 
   // "Clear selection" acts at once and offers the ticks back; a later change
   // to the ticks withdraws the offer (its snapshot is then stale). The undo
@@ -547,7 +569,7 @@ export function GeneSurvey({
                 >
                   <option value="neuroseq">NeuroSeq</option>
                   <option value="reference">OXT cell reference</option>
-                  <option value="existing">Existing study library</option>
+                  <option value="existing">Existing dataset library</option>
                   <option value="external">Reference atlases (HPA)</option>
                   <option value="agrp">AgRP across studies</option>
                   <option value="all">All population sources</option>
@@ -574,11 +596,12 @@ export function GeneSurvey({
                   checked={includeSfo}
                   onChange={(event) => update({ includeSfo: event.target.checked })}
                 />
-                <span>Include SFO boundary records</span>
+                <span>Include subfornical organ (SFO) boundary records</span>
               </label>
               )}
               <details className="ex-population-picker">
-                <summary>
+                <summary className="disclosure-summary">
+                  <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>
                   Populations{' '}
                   <span className="ex-mono">
                     {selectedSources.length}/{choices.length}
@@ -699,10 +722,72 @@ export function GeneSurvey({
             Bars display {genes[0]}. Open the gene matrix to view all {genes.length} genes.
           </p>
         )}
+        {Object.keys(currentLoad.errors).map((id) => {
+          const label = selectedSources.find((source) => source.id === id)?.label;
+          return (
+            <LoadFailed
+              key={id}
+              variant="block"
+              className="ex-source-failed"
+              what={label ?? 'this source'}
+              detail={failureReason(currentLoad.failures[id] ?? 'data')}
+              onRetry={() => currentLoad.retry(id)}
+              retrying={currentLoad.retrying.has(id)}
+              retryLabel={`Try loading ${label ?? 'this source'} again`}
+            />
+          );
+        })}
+        {genes.length > 0 && (
+          // What has loaded stays while a wider selection loads beneath it. Keyed
+          // by the display, so Ranked bars and Gene matrix cross-fade instead of cutting.
+          <div key={matrix ? 'matrix' : 'bars'} className="motion-fade" aria-busy={waiting || undefined}>
+            {coverage.measured.map(([id, panelSources]) => (
+              <ResultPanel
+                key={id}
+                sources={panelSources}
+                results={currentLoad.results}
+                genes={genes}
+                referenceOnly={referenceOnly}
+                matrix={matrix}
+                onDetail={setDetail}
+              />
+            ))}
+            {noneMeasured && (
+              <p className="ex-empty">
+                {selectedSources.length === 1
+                  ? `The selected source holds no value for ${genes.join(', ')}.`
+                  : `None of the ${selectedSources.length} selected sources holds a value for ${genes.join(', ')}.`}
+              </p>
+            )}
+            {coverage.unmeasured.length > 0 && (
+              <section className="ex-unmeasured" aria-label="Sources without a value">
+                {!noneMeasured && (
+                  <h3>
+                    Not measured in {coverage.unmeasuredCount} of {selectedSources.length} selected sources
+                  </h3>
+                )}
+                <ul>
+                  {coverage.unmeasured.map((item) => (
+                    <li key={item.key}>
+                      {item.source ? (
+                        <button type="button" className="ex-text-button" onClick={() => setDetail(item.source)}>
+                          {item.label}
+                        </button>
+                      ) : (
+                        <span>{item.label}</span>
+                      )}
+                      <span className="ex-unmeasured-reason">{item.reason}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
         <div aria-live="polite" aria-atomic="true">
           {genes.length === 0 ? (
             <p className="ex-empty">{empty ?? 'Enter a gene to load expression values.'}</p>
-          ) : currentLoad.loading || (catalog.loading && collection === 'neuroseq' && mode === 'populations') ? (
+          ) : waiting ? (
             <div className="ex-loading motion-delayed">
               <Spinner size={18} /> Loading source expression…
             </div>
@@ -720,41 +805,11 @@ export function GeneSurvey({
             <span className="ex-sr-only">Expression survey loaded for {genes.join(', ')}.</span>
           )}
         </div>
-        {Object.entries(currentLoad.errors).map(([id, error]) => (
-          <div className="ex-notice" role="alert" key={id}>
-            <strong>{selectedSources.find((source) => source.id === id)?.label}</strong>
-            <p>{error}</p>
-            <button type="button" className="inline-action" onClick={() => currentLoad.retry(id)}
-              disabled={currentLoad.retrying.has(id)}
-              aria-label={`Try loading ${selectedSources.find((source) => source.id === id)?.label ?? 'this source'} again`}>
-              <span className="motion-swap">
-                <span data-on={!currentLoad.retrying.has(id) || undefined} aria-hidden={currentLoad.retrying.has(id) || undefined}>Try again</span>
-                <span data-on={currentLoad.retrying.has(id) || undefined} aria-hidden={!currentLoad.retrying.has(id) || undefined}>Retrying…</span>
-              </span>
-            </button>
-          </div>
-        ))}
-        {!currentLoad.loading && (
-          // Keyed by the display, so Ranked bars and Gene matrix cross-fade instead of cutting.
-          <div key={matrix ? 'matrix' : 'bars'} className="motion-fade">
-            {groupedPanels.map(
-              ([id, panelSources]) =>
-                currentLoad.results.some((result) => panelSources.some((source) => source.id === result.sourceId)) && (
-                  <ResultPanel
-                    key={id}
-                    sources={panelSources}
-                    results={currentLoad.results}
-                    genes={genes}
-                    referenceOnly={referenceOnly}
-                    matrix={matrix}
-                    onDetail={setDetail}
-                  />
-                ),
-            )}
-          </div>
-        )}
         <details className="ex-interpretation">
-          <summary>How to read expression values</summary>
+          <summary className="disclosure-summary">
+            <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>
+            How to read expression values
+          </summary>
           <p className="ex-reading-note">
             {referenceOnly
               ? 'NeuroSeq excludes libraries with unreported feeding state. Existing studies use their curated control cohorts; reference eligibility does not imply a shared physiological state.'
@@ -797,7 +852,7 @@ export function GenePageSurvey({ symbol, initialScope, focus, onUseLibrary }: {
   /** Hold the survey to the source a tile opened; omitted, every scope control shows. */
   focus?: SurveyFocus;
   /**
-   * The host's half of "Use study library" while a tile holds the survey to
+   * The host's half of "Use dataset library" while a tile holds the survey to
    * its source: the library has none of that source's populations, so the host
    * releases the tile (and its heading) and reopens on this scope.
    */

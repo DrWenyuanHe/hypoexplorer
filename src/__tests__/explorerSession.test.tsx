@@ -25,7 +25,9 @@ describe('RESET_MATRIX — what each navigation clears', () => {
     // walk through a study; the names hold across one dataset's tracks.
     expect(resetClears('track', 'genes')).toBe(false);
     expect(resetClears('track', 'pathwaySelection')).toBe(true);
-    expect(resetClears('track', 'pathwaySearch')).toBe(true);
+    // The search is a question, not a row: it holds for the next track and
+    // through a trip into Compare and back (both are 'track' moves).
+    expect(resetClears('track', 'pathwaySearch')).toBe(false);
     // The sidebar filter describes the track LIST, not the selection: clearing
     // it collapsed a filtered sidebar back to full on every click, which broke
     // opening several matches of one query in a row.
@@ -37,7 +39,9 @@ describe('RESET_MATRIX — what each navigation clears', () => {
     expect(resetClears('contrast', 'cellSearch')).toBe(false);
     // …but drops the pathway selection, whose row carries THIS contrast's stats.
     expect(resetClears('contrast', 'pathwaySelection')).toBe(true);
-    expect(resetClears('contrast', 'pathwaySearch')).toBe(true);
+    // …and keeps the search with it: a contrast switch clears no more than a
+    // track switch does (the hierarchy below).
+    expect(resetClears('contrast', 'pathwaySearch')).toBe(false);
   });
 
   it('a DATASET switch also clears the sidebar filter', () => {
@@ -51,7 +55,7 @@ describe('RESET_MATRIX — what each navigation clears', () => {
     // The cross-track / cross-dataset cutoff sweep is a real workflow: the way
     // the user has configured the instrument survives every navigation. This is
     // asserted over the whole matrix so a new scope cannot quietly opt in.
-    const configurable = ['logFCThresh', 'sigThresh', 'metric', 'dbFilter', 'sortKey', 'fdrThresh'];
+    const configurable = ['logFCThresh', 'sigThresh', 'metric', 'dbFilter', 'sortKey', 'fdrThresh', 'pageSize'];
     for (const fields of Object.values(RESET_MATRIX)) {
       for (const f of configurable) expect(fields).not.toContain(f);
     }
@@ -133,6 +137,37 @@ describe('useVolcanoView', () => {
     expect(result.current.logFCThresh).toBe(1);
     expect(result.current.sigThresh).toBe(3.5);
   });
+
+  it('pressing the metric already selected changes nothing', () => {
+    // The segmented control's selected option is still a button: a press on
+    // it used to snap a hand-set cutoff back to the default.
+    const { result } = renderHook(() => useVolcanoView());
+    act(() => { result.current.setSigThresh(3.5); });
+    act(() => { result.current.selectMetric('pval'); });
+    expect(result.current.metric).toBe('pval');
+    expect(result.current.sigThresh).toBe(3.5);
+  });
+
+  it('remembers each metric\'s own cutoff across a look at the other', () => {
+    const { result } = renderHook(() => useVolcanoView());
+    act(() => { result.current.setSigThresh(3.5); });
+    // A first visit to FDR opens at its default…
+    act(() => { result.current.selectMetric('fdr'); });
+    expect(result.current.sigThresh).toBe(METRIC_DEFAULT_SIG_THRESH.fdr);
+    act(() => { result.current.setSigThresh(1.3); });
+    // …and each side comes back as it was left.
+    act(() => { result.current.selectMetric('pval'); });
+    expect(result.current.sigThresh).toBe(3.5);
+    act(() => { result.current.selectMetric('fdr'); });
+    expect(result.current.sigThresh).toBe(1.3);
+  });
+
+  it('composes two selections made in one batch', () => {
+    const { result } = renderHook(() => useVolcanoView());
+    act(() => { result.current.selectMetric('fdr'); result.current.selectMetric('pval'); });
+    expect(result.current.metric).toBe('pval');
+    expect(result.current.sigThresh).toBe(METRIC_DEFAULT_SIG_THRESH.pval);
+  });
 });
 
 describe('usePathwayView', () => {
@@ -196,26 +231,37 @@ describe('useExplorerSession — resetFor applies the matrix', () => {
     }
   });
 
-  it('track: clears the pathway selection, keeps the genes, the sidebar filter and the thresholds', () => {
+  it('track: clears the pathway selection, keeps the genes, the pathway search, the sidebar filter and the thresholds', () => {
     const { result } = renderHook(() => useExplorerSession<{ id: string }>());
     seed(result);
     act(() => { result.current.resetFor('track'); });
     expect(result.current.genes.genes).toEqual(['POMC', 'AGRP']);
     expect(result.current.pathway.selected).toBeNull();
-    expect(result.current.pathway.search).toBe('');
+    expect(result.current.pathway.search).toBe('glycolysis');
     expect(result.current.cellSearch).toBe('e9');
     expect(result.current.volcano.logFCThresh).toBe(1.5);
   });
 
-  it('contrast: keeps the genes and the sidebar filter', () => {
+  it('contrast: keeps the genes, the pathway search and the sidebar filter', () => {
     const { result } = renderHook(() => useExplorerSession<{ id: string }>());
     seed(result);
     act(() => { result.current.resetFor('contrast'); });
     expect(result.current.genes.genes).toEqual(['POMC', 'AGRP']);
     expect(result.current.pathway.selected).toBeNull();
-    expect(result.current.pathway.search).toBe('');
+    expect(result.current.pathway.search).toBe('glycolysis');
     expect(result.current.cellSearch).toBe('e9');
     expect(result.current.volcano.logFCThresh).toBe(1.5);
+  });
+
+  it('keeps the pathway page size through every navigation and through "Clear filters"', () => {
+    const { result } = renderHook(() => useExplorerSession<{ id: string }>());
+    act(() => { result.current.pathway.setPageSize(250); });
+    for (const scope of ['track', 'contrast', 'dataset'] as const) {
+      act(() => { result.current.resetFor(scope); });
+      expect(result.current.pathway.pageSize).toBe(250);
+    }
+    act(() => { result.current.pathway.resetFilters(); });
+    expect(result.current.pathway.pageSize).toBe(250);
   });
 
   it('dataset: clears everything selection-shaped, including the sidebar filter', () => {

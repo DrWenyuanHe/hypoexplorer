@@ -65,14 +65,16 @@ export function DatasetInfoPanel({
         {(onOpenMethods || (onOpenTracker && trackerAcc)) && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
             {onOpenMethods && (
-              <button type="button" onClick={onOpenMethods}
-                style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-selected)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
+              // .text-action: the quiet link-like button, with its hover
+              // underline and the shared focus ring.
+              <button type="button" className="text-action" onClick={onOpenMethods}
+                style={{ fontSize: 12, fontWeight: 600 }}>
                 Methods &amp; statistics →
               </button>
             )}
             {onOpenTracker && trackerAcc && (
-              <button type="button" onClick={() => onOpenTracker(trackerAcc)}
-                style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-selected)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
+              <button type="button" className="text-action" onClick={() => onOpenTracker(trackerAcc)}
+                style={{ fontSize: 12, fontWeight: 600 }}>
                 View in dataset tracker →
               </button>
             )}

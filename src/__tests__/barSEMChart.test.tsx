@@ -33,7 +33,7 @@ vi.mock('recharts', async (importOriginal) => {
 // skeleton and the real SVG arrives once the chunk resolves.
 async function renderChart(ui: ReactElement) {
   const result = render(ui);
-  await waitFor(() => expect(result.queryByText('loading chart…')).toBeNull());
+  await waitFor(() => expect(result.queryByText('Loading chart…')).toBeNull());
   return result;
 }
 
@@ -51,7 +51,7 @@ describe('BarSEMChart — lazy boundary', () => {
     // list in dist/index.html.
     const popData = buildPopData(HX_MACAQUE_SNRNA_E9_FIXTURE, MACAQUE_DATASET, MACAQUE_CONTRAST)!;
     const { queryByText } = render(<BarSEMChart gene="POMC" popData={popData} />);
-    expect(queryByText('loading chart…')).toBeTruthy();
+    expect(queryByText('Loading chart…')).toBeTruthy();
   });
 });
 

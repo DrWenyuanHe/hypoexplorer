@@ -18,6 +18,7 @@ import type { ChangeEvent, CSSProperties, DragEvent, KeyboardEvent as ReactKeybo
 import { Modal, useModalClose } from './Modal';
 import { Spinner } from './Spinner';
 import { ExportButton } from './ExportButton';
+import { HelpTip } from './HelpTip';
 import { useMenuPopover } from './anchoredPopover';
 import { usePresence } from './motion';
 import { useAliasIndex } from '../data/useAliasIndex';
@@ -121,7 +122,7 @@ export function SaveGeneListMenu({
         onClick={onTriggerClick}
         busy={busy} done={done} busyLabel="Preparing…" spinnerSize={10}
         disabled={empty}
-        title={title ?? (empty ? 'Nothing to save yet' : `Download these ${rows.length} genes as a file`)}
+        title={title ?? (empty ? 'Nothing to download yet' : `Download these ${rows.length} genes as a file`)}
         style={{ ...TOOL_BTN, ...style }}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -172,7 +173,7 @@ interface LoadGeneListDialogProps {
   /** The symbols this dataset actually stores — what the list resolves against. */
   geneNames: readonly string[];
   nomenclatureAuthority?: NomenclatureAuthority | null;
-  /** Names the view for the dialog's copy: "this dataset", "the selected populations". */
+  /** Names the view for the dialog's copy: "this study", "the selected populations". */
   scopeLabel?: string;
 }
 
@@ -208,7 +209,7 @@ export function LoadGeneListDialog(props: LoadGeneListDialogProps) {
  */
 function LoadGeneListBody({
   onClose, selectedGenes, onAddGenes, onReplaceGenes, geneNames, nomenclatureAuthority,
-  scopeLabel = 'this dataset',
+  scopeLabel = 'this study',
 }: LoadGeneListDialogProps) {
   // A restored paste draft is read at once, as typing it would be, so its
   // report and Add button are there on reopen without another keystroke.
@@ -327,14 +328,19 @@ function LoadGeneListBody({
           <label htmlFor="gene-list-paste" style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', letterSpacing: 0.3 }}>
             Or paste symbols
           </label>
+          {/* .input: the shared field, with its orange focus treatment. The
+              rule for the box is a line of its own under it: a placeholder is
+              gone the moment the reader starts typing. */}
           <textarea id="gene-list-paste" value={pasted} onChange={(e) => setPasted(e.target.value)}
-            placeholder={'POMC\nAGRP\nNPY\nOne symbol per line. Spaces and commas also work.'}
-            rows={3} spellCheck={false}
+            placeholder={'POMC\nAGRP\nNPY'} aria-describedby="gene-list-paste-help"
+            rows={3} spellCheck={false} className="input"
             style={{
-              width: '100%', boxSizing: 'border-box', resize: 'vertical', padding: '6px 10px',
+              boxSizing: 'border-box', resize: 'vertical', padding: '6px 10px',
               fontFamily: FONT_MONO, fontSize: 12, border: '1px solid var(--border-dark)', borderRadius: 4,
-              color: 'var(--text-primary)', background: 'var(--bg-panel)',
             }} />
+          <div id="gene-list-paste-help" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            One symbol per line; spaces and commas also work.
+          </div>
         </div>
 
         {reading && <div className="motion-delayed"><Spinner size={12} label="Reading the file…" /></div>}
@@ -372,9 +378,14 @@ function LoadGeneListBody({
                 </div>
                 {resolution.redirected.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 2 }}>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
                       {plural(resolution.redirected.length, 'name')} matched under another name
-                      <span title="This name matches an alias, a previous symbol or a current symbol for a retired name. The dataset stores the symbol shown on the right."> ⓘ</span>
+                      {/* Behind a (?) rather than a title, so a keyboard or a
+                          finger can reach it; HelpTip opens inside this dialog. */}
+                      <HelpTip label="About names matched under another name" width={320}>
+                        Each of these names is an alias, a previous symbol, or the current symbol of a
+                        retired name. The symbol on the right is the one stored in {scopeLabel}.
+                      </HelpTip>
                     </div>
                     <NameList names={resolution.redirected.map((r) => `${r.from} → ${r.to}`)} />
                   </div>

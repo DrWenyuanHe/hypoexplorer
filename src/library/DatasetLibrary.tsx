@@ -13,12 +13,21 @@
 // Only "Open in explorer" navigates, because entering a dataset eagerly loads a
 // track bundle and resets the explorer's per-track state — that is a real cost
 // and it must be the user's explicit act, not a side effect of looking.
+//
+// CONTROLS ANSWER FIRST, THE LIST FOLLOWS
+// ---------------------------------------
+// The list is every study in the corpus, and drawing it is the slow part of
+// any change here. So the controls keep their own state (the text in the
+// search field, the pressed layout, a ticked filter) and the list is drawn
+// from a DEFERRED copy of it (useDeferredValue): a keystroke paints at once
+// and the rows catch up, instead of each key waiting on 162 rows. Rows and
+// cards are memoised, so adding one study to the compare set redraws one row.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { PageShell } from '../common/PageShell';
 import { AuthorValidationBadge, AuthorEvidenceLabel, authorEvidenceText } from '../common/AuthorValidation';
 import { ArmPills } from '../common/StudyMetadata';
-import { ResultBars, ResultScaleLegend, discoveryScaleMax } from './ResultBars';
+import { ResultBars, ResultBarsPending, ResultScaleLegend, discoveryScaleMax } from './ResultBars';
 import { loadDatasetCatalog, registryCards, type CatalogState, type DatasetCard } from '../data/datasetCatalog';
 import type { DatasetCategory } from '../data/datasetCategories';
 import { COLOR_WARNING_BG, COLOR_WARNING_TEXT, FONT_MONO } from '../styles/constants';
@@ -26,27 +35,30 @@ import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { CompareSetButton } from '../compareset/CompareSetButton';
 import { CompareSetToggle } from '../compareset/CompareSetToggle';
 import {
-  compareSetKey, toggleItem, useCompareSet, type CompareSetAddResult, type CompareSetItem,
+  COMPARE_SET_MAX, compareSetKey, toggleItem, useCompareSet, type CompareSetAddResult, type CompareSetItem,
 } from '../compareset/compareSetStore';
 import type { Dataset } from '../types';
 import {
-  EMPTY_FILTERS, SORT_LABELS, filterCards, groupByCategory, sortCards,
+  EMPTY_FILTERS, SORT_LABELS, filterCards, groupByCategory, needsMeasuredCounts, sortCards,
   type FacetKey, type LibraryFilters, type LibrarySort,
 } from './libraryFilters';
-import { LibraryToolbar, categoryColor } from './LibraryToolbar';
+import { LibraryToolbar, categoryColor, viewNamesCategories } from './LibraryToolbar';
 import { exportLibraryCsv } from './libraryExport';
 import { useExportAction } from '../utils/exportAction';
 import { useUndo } from '../common/UndoNotice';
-import { StudyRecord } from './StudyRecord';
+import { StudyRecord, type StudyRecordTab } from './StudyRecord';
 
 /** Phone width, the `src/styles/responsive.css` touch-layout breakpoint. */
 const PHONE_QUERY = '(max-width: 600px)';
 
+type LibraryView = 'cards' | 'table';
+
 // ── Remembered for the tab ───────────────────────────────────────────────────
 //
 // Opening a study in the explorer unmounts the library; coming back must find
-// the search, facets, sort and layout as they were left. Kept for the browser
-// tab (sessionStorage), not forever: a new visit starts from the whole corpus.
+// the search, facets, sort and layout as they were left, and a record on the
+// tab it was on with its volcano as it was. Kept for the browser tab
+// (sessionStorage), not forever: a new visit starts from the whole corpus.
 // The category facet and the open record are NOT kept here — the URL names
 // them, and a second source of truth for the same state would disagree with it.
 
@@ -55,7 +67,12 @@ const LIBRARY_STATE_KEY = 'hx-library-state';
 interface SavedLibraryState {
   filters: Omit<LibraryFilters, 'category'>;
   sort: LibrarySort;
-  view: 'cards' | 'table';
+  view: LibraryView;
+  /** The reader asked to see a record's volcano. */
+  volcano: boolean;
+  /** The record last shown and the tab it was on: a return to THAT record
+   *  (Back from the explorer) finds its tab; any other record starts on its overview. */
+  record: { id: string; tab: StudyRecordTab } | null;
 }
 
 const strings = (v: unknown): string[] | undefined =>
@@ -83,6 +100,11 @@ function readLibraryState(): Partial<SavedLibraryState> {
     }
     if (typeof saved.sort === 'string' && Object.keys(SORT_LABELS).includes(saved.sort)) out.sort = saved.sort as LibrarySort;
     if (saved.view === 'cards' || saved.view === 'table') out.view = saved.view;
+    if (typeof saved.volcano === 'boolean') out.volcano = saved.volcano;
+    const record = saved.record as Record<string, unknown> | null | undefined;
+    if (record && typeof record.id === 'string' && (record.tab === 'overview' || record.tab === 'verification')) {
+      out.record = { id: record.id, tab: record.tab };
+    }
     return out;
   } catch {
     return {};
@@ -94,6 +116,27 @@ function writeLibraryState(state: SavedLibraryState): void {
     window.sessionStorage.setItem(LIBRARY_STATE_KEY, JSON.stringify(state));
   } catch {
     // Storage full or blocked: the library still works, it just forgets.
+  }
+}
+
+// The layout alone outlives the tab: Table or Cards is how a reader likes to
+// read a list, not something about one visit. The filters stay per tab.
+const LIBRARY_LAYOUT_KEY = 'hx-library-layout';
+
+function readLayout(): LibraryView | null {
+  try {
+    const raw = window.localStorage.getItem(LIBRARY_LAYOUT_KEY);
+    return raw === 'cards' || raw === 'table' ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLayout(view: LibraryView): void {
+  try {
+    window.localStorage.setItem(LIBRARY_LAYOUT_KEY, view);
+  } catch {
+    // Storage blocked: the layout is remembered for the tab only.
   }
 }
 
@@ -164,6 +207,9 @@ export function DatasetLibrary({
   // catalog then upgrades the cards in place with the measured numbers.
   const [cards, setCards] = useState<DatasetCard[]>(registryCards);
   const [state, setState] = useState<CatalogState>('loading');
+  // The measured numbers have not arrived: their cells hold their place, and
+  // nothing that depends on them (a count, an empty list) is claimed yet.
+  const pending = state === 'loading';
   // Read once, on mount; see "Remembered for the tab" above.
   const [saved] = useState(readLibraryState);
   const [filters, setFilters] = useState<LibraryFilters>(() => {
@@ -175,21 +221,44 @@ export function DatasetLibrary({
   // across a grid of cards. Cards stay one click away for the result bars.
   // A phone starts on cards: its viewport shows only the table's truncated
   // study column, while a card keeps the full name, design and findings.
-  const [view, setView] = useState<'cards' | 'table'>(
-    () => saved.view ?? (window.matchMedia?.(PHONE_QUERY).matches ? 'cards' : 'table'),
+  const [view, setView] = useState<LibraryView>(
+    () => saved.view ?? readLayout() ?? (window.matchMedia?.(PHONE_QUERY).matches ? 'cards' : 'table'),
   );
-  useEffect(() => {
-    const { category: _urlOwned, ...rest } = filters;
-    writeLibraryState({ filters: rest, sort, view });
-  }, [filters, sort, view]);
+  // The reader's own pick is remembered beyond the tab; a default is not.
+  const pickView = useCallback((next: LibraryView) => { setView(next); writeLayout(next); }, []);
+
+  // The list is drawn from these, a beat behind the controls (see the header).
+  const listFilters = useDeferredValue(filters);
+  const listSort = useDeferredValue(sort);
+  const listView = useDeferredValue(view);
+  const listBehind = listFilters !== filters || listSort !== sort || listView !== view;
+
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
-  // Whether the reader has asked to see a record's volcano in this visit. Off
-  // until they do, so opening a record downloads nothing; once on, records they
-  // step to draw theirs too.
-  const [volcanoWanted, setVolcanoWanted] = useState(false);
+  // Whether the reader has asked to see a record's volcano. Off until they do,
+  // so opening a record downloads nothing; once on, records they step to draw
+  // theirs too, and it is still on when they come back to the library.
+  const [volcanoWanted, setVolcanoWanted] = useState(saved.volcano ?? false);
   const wantVolcano = useCallback(() => setVolcanoWanted(true), []);
   // ...and the press that takes it back: hidden again, nothing more downloads.
   const unwantVolcano = useCallback(() => setVolcanoWanted(false), []);
+  // The open record's tab. Kept while stepping Previous / Next and across a
+  // trip to the explorer and Back; a record opened from the list starts on
+  // its overview.
+  const [recordTab, setRecordTab] = useState<StudyRecordTab>(
+    () => (saved.record && saved.record.id === initialSelectedId ? saved.record.tab : 'overview'),
+  );
+  // The record the saved tab belongs to: the one showing, else the last one shown.
+  const tabOwner = useRef<string | null>(saved.record?.id ?? null);
+  if (selectedId) tabOwner.current = selectedId;
+
+  useEffect(() => {
+    const { category: _urlOwned, ...rest } = filters;
+    const owner = selectedId ?? tabOwner.current;
+    writeLibraryState({
+      filters: rest, sort, view, volcano: volcanoWanted,
+      record: owner ? { id: owner, tab: recordTab } : null,
+    });
+  }, [filters, sort, view, volcanoWanted, recordTab, selectedId]);
 
   // The compare set, subscribed ONCE for the whole grid. The library renders
   // every card (the mount is already O(corpus) — see TODOS), so each card is
@@ -200,6 +269,7 @@ export function DatasetLibrary({
   const inCompareSet = useMemo(() => new Set(compareSet.map(compareSetKey)), [compareSet]);
   const isInSet = useCallback((d: Dataset) => inCompareSet.has(compareSetKey(defaultItem(d))), [inCompareSet]);
   const toggleCompare = useCallback((d: Dataset) => toggleItem(defaultItem(d)), []);
+  const setFull = compareSet.length >= COMPARE_SET_MAX;
 
   // Every selection goes through here so the URL cannot miss one — the three
   // call sites (table row, card, record back and step) are easy to grow a fourth of.
@@ -214,15 +284,30 @@ export function DatasetLibrary({
     setSelectedId(id);
     onSelectedIdChange?.(id);
   }, [onSelectedIdChange]);
+  /** A study opened from the list: its record starts on the overview. */
+  const openStudy = useCallback((id: string) => {
+    setRecordTab('overview');
+    selectStudy(id);
+  }, [selectStudy]);
 
   useEffect(() => {
     let alive = true;
+    let settle: ReturnType<typeof setTimeout> | undefined;
     loadDatasetCatalog().then((catalog) => {
       if (!alive) return;
+      // The numbers fade into the places held for them (responsive.css
+      // .library-results[data-arriving]). Marked on the element, not in
+      // state: a second render of every row only to end a fade would cost more
+      // than the fade explains.
+      const results = resultsRef.current;
+      if (results) {
+        results.setAttribute('data-arriving', '');
+        settle = setTimeout(() => results.removeAttribute('data-arriving'), 600);
+      }
       setCards(catalog.cards);
       setState(catalog.state);
     });
-    return () => { alive = false; };
+    return () => { alive = false; if (settle) clearTimeout(settle); };
   }, []);
 
   useEffect(() => { setSelectedId(initialSelectedId); }, [initialSelectedId]);
@@ -258,7 +343,12 @@ export function DatasetLibrary({
 
   const all = cards;
   const missingCount = useMemo(() => all.filter((c) => c.trackCount == null).length, [all]);
-  const visible = useMemo(() => sortCards(filterCards(all, filters), sort), [all, filters, sort]);
+  const visible = useMemo(() => sortCards(filterCards(all, listFilters), listSort), [all, listFilters, listSort]);
+  // While the counts are still loading, a list that depends on them (a
+  // replicate floor, an order by results) is not known, and neither is an
+  // empty one: the search also reads each study's track label, which the
+  // catalog carries. Such a list is held back rather than shown as "0 studies".
+  const listUnknown = pending && (needsMeasuredCounts(listFilters, listSort) || visible.length === 0);
   // Over the WHOLE corpus, not `visible`: a bar that grew when you ticked a
   // facet would be comparing each study against whatever else is on screen.
   const scaleMax = useMemo(() => discoveryScaleMax(all), [all]);
@@ -275,7 +365,9 @@ export function DatasetLibrary({
   // The list stays mounted (hidden) while a record shows, so its filters and
   // layout survive. Its scroll offset does not survive display:none, so it is
   // kept here, and focus goes back to the study the reader left from — or, after
-  // stepping through records, to the one they ended on.
+  // stepping through records, to the one they ended on. Back and Forward also
+  // restore the offset through the app's own scroll memory (the results pane
+  // is its `data-view-scroller`); both write the same offset.
   const lastRecord = useRef<string | null>(null);
   useEffect(() => {
     if (selectedId) {
@@ -317,34 +409,58 @@ export function DatasetLibrary({
   // cleared category facet back rebuilds an equal object.
   const undo = useUndo();
   const { offer: offerUndo, dismiss: dismissUndo, active: undoActive } = undo;
-  const clearedTo = useRef<string | null>(null);
-  const clearFilters = useCallback(() => {
+  const leftAs = useRef<string | null>(null);
+  const changeWithUndo = useCallback((next: LibraryFilters, said: string) => {
     const before = filters;
-    clearedTo.current = JSON.stringify(EMPTY_FILTERS);
-    setFilters(EMPTY_FILTERS);
-    offerUndo('Filters cleared', () => setFilters(before));
+    leftAs.current = JSON.stringify(next);
+    setFilters(next);
+    offerUndo(said, () => setFilters(before));
   }, [filters, offerUndo]);
+  // A view the button names (All studies, a theme, one category) is where the
+  // reader chose to stand, not a filter on top of it: clearing leaves it.
+  const clearFilters = useCallback(() => {
+    const category = viewNamesCategories(filters.category) ? filters.category : [];
+    changeWithUndo({ ...EMPTY_FILTERS, category }, 'Cleared filters');
+  }, [filters.category, changeWithUndo]);
+  // A chip's ×. One value is one press to put back; several were built up one
+  // by one, so dropping them all at once offers the way back.
+  const removeFacet = useCallback((key: FacetKey | 'minN', title: string) => {
+    if (key === 'minN') { setFilters((f) => ({ ...f, minN: 0 })); return; }
+    if ((filters[key] ?? []).length > 1) changeWithUndo({ ...filters, [key]: [] }, `Removed ${title} filter`);
+    else setFilters((f) => ({ ...f, [key]: [] }));
+  }, [filters, changeWithUndo]);
   useEffect(() => {
-    if (undoActive && clearedTo.current !== null && JSON.stringify(filters) !== clearedTo.current) {
-      clearedTo.current = null;
+    if (undoActive && leftAs.current !== null && JSON.stringify(filters) !== leftAs.current) {
+      leftAs.current = null;
       dismissUndo();
     }
   }, [filters, undoActive, dismissUndo]);
 
-  // The toolbar button renders no busy state (a CSV of the list is instant);
-  // it confirms the download in place, and the export action ignores a second
-  // click while the first is settling.
-  const { run: runExport, done: exportDone } = useExportAction();
-  const exportView = useCallback(() => runExport(() => exportLibraryCsv(visible)), [runExport, visible]);
+  // The CSV of the list is instant; the button still confirms it in place, and
+  // the export action ignores a second click while the first is settling.
+  const { run: runExport, busy: exportBusy, done: exportDone } = useExportAction();
+  // The file is the list the CONTROLS describe at the press, not the one on
+  // screen. The list is drawn a beat behind them (see the header), and a press
+  // inside that beat would otherwise write the previous filter's studies, or
+  // the previous order, under the new selection. These are the two functions
+  // the list itself is made by, over the same corpus, so once the list has
+  // caught up it and the file are the same rows. Nothing is written for a list
+  // the button would not offer either: an empty one, or one that needs counts
+  // that have not arrived.
+  const exportView = useCallback(() => {
+    const rows = sortCards(filterCards(all, filters), sort);
+    if (rows.length === 0 || (pending && needsMeasuredCounts(filters, sort))) return;
+    runExport(() => exportLibraryCsv(rows));
+  }, [runExport, all, filters, sort, pending]);
 
   // A new layout or order is a new list: start it from the top rather than at
   // an offset that pointed into the old one. Not on mount, which restores.
-  const listShape = useRef({ view, sort });
+  const listShape = useRef({ view: listView, sort: listSort });
   useEffect(() => {
-    if (listShape.current.view === view && listShape.current.sort === sort) return;
-    listShape.current = { view, sort };
+    if (listShape.current.view === listView && listShape.current.sort === listSort) return;
+    listShape.current = { view: listView, sort: listSort };
     if (resultsRef.current) resultsRef.current.scrollTop = 0;
-  }, [view, sort]);
+  }, [listView, listSort]);
 
   return (
     <PageShell
@@ -358,7 +474,13 @@ export function DatasetLibrary({
                 </button>
               ),
             },
-            { label: selected.dataset.name, current: true, maxWidth: 'min(420px, 40vw)' },
+            // A slot of one width whatever the name: the header row wraps (or
+            // does not) the same for every study, so stepping Previous / Next
+            // never pushes the record down a line.
+            {
+              label: <span className="library-crumb-study" title={selected.dataset.name}>{selected.dataset.name}</span>,
+              current: true,
+            },
           ]
         : [{ label: 'Dataset library', current: true }]}
       // The toolbar and the results share one column; the results scroll inside
@@ -374,68 +496,39 @@ export function DatasetLibrary({
            list in without touching the hidden element itself. */}
        <div className="motion-fade" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
         <LibraryToolbar
-          all={all} visibleCount={visible.length}
+          all={all} visibleCount={listUnknown ? null : visible.length} pending={pending}
           filters={filters} setFilters={setFilters}
           onToggleFacet={toggleFacet} onToggleTheme={toggleTheme} onClearFilters={clearFilters}
+          onRemoveFacet={removeFacet}
           undoNotice={undo.notice}
-          sort={sort} onSort={setSort} view={view} onView={setView} onExport={exportView} exportDone={exportDone}
+          sort={sort} onSort={setSort} view={view} onView={pickView}
+          onExport={exportView} exportBusy={exportBusy} exportDone={exportDone}
         />
 
         {/* Say which kind of gap it is. A dash on a card is ambiguous on its own —
             it could mean "this study has no replicates", which is never true —
             so whenever any number is missing the reason is stated once, here. */}
         {(state === 'registry-only' || state === 'partial') && (
-          <div style={{
+          <div className="motion-fade" style={{
             flexShrink: 0, padding: '7px 20px', background: COLOR_WARNING_BG,
             borderBottom: '1px solid rgba(217, 119, 6, 0.34)', fontSize: 12, color: COLOR_WARNING_TEXT,
           }}>
             {state === 'registry-only'
-              ? 'Replicate and feature counts are unavailable because the catalog is missing or uses a different data version. You can still open each study.'
-              : `${missingCount} of ${all.length} studies have no counts because the published catalog is older than this version. You can still open those studies.`}
+              ? 'Replicate and feature counts are unavailable: the counts file is missing or belongs to a different data version. You can still open each study.'
+              : `${missingCount} of ${all.length} studies have no counts because the counts file is older than this version of the site. You can still open those studies.`}
           </div>
         )}
 
-        <div ref={resultsRef} className="library-results" style={{ flex: 1, overflowY: 'auto', minHeight: 0, background: 'var(--bg-app)' }}>
-          {visible.length === 0 ? (
-            <div className="motion-fade" style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
-              No studies match these filters.{' '}
-              <button type="button" className="inline-action" onClick={clearFilters}>
-                Clear filters
-              </button>
-            </div>
-          ) : view === 'table' ? (
-            <LibraryTable cards={visible} selectedId={selectedId} onSelect={selectStudy}
-              isInSet={isInSet} onToggleCompare={toggleCompare} />
-          ) : (
-            // Fades in on a switch from the table (the table does the same).
-            <div className="library-cards motion-fade" style={{ padding: '14px 20px 28px' }}>
-              {(sort === 'category' ? groupByCategory(visible) : [{ category: '', cards: visible }])
-                .map((group) => (
-                  <section key={group.category || 'all'} style={{ marginBottom: 20 }}>
-                    {group.category && (
-                      <div style={{
-                        display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 9px',
-                        ...eyebrow,
-                      }}>
-                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: categoryColor(group.category) }} />
-                        <span>{group.category}</span>
-                        <span style={{ fontFamily: FONT_MONO, fontWeight: 500, letterSpacing: 0 }}>{group.cards.length}</span>
-                      </div>
-                    )}
-                    <div className="library-grid">
-                      {group.cards.map((card) => (
-                        <StudyCard key={card.dataset.id} card={card} scaleMax={scaleMax}
-                          selected={card.dataset.id === selectedId}
-                          inSet={isInSet(card.dataset)}
-                          onSelect={() => selectStudy(card.dataset.id)}
-                          onToggleCompare={() => toggleCompare(card.dataset)} />
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              {visible.some((c) => c.discoveries) && <ResultScaleLegend scaleMax={scaleMax} />}
-            </div>
-          )}
+        {/* The pane the list scrolls in: named to the app's scroll memory, so
+            Back returns to the row the reader left (src/common/viewScroll.ts).
+            While the list is catching up with a control it stays on screen,
+            dimmed only if the wait outlasts the first beat (.stale-dim). */}
+        <div ref={resultsRef} className="library-results stale-dim" data-view-scroller=""
+          data-stale={listBehind || undefined} aria-busy={pending || undefined}
+          style={{ flex: 1, overflowY: 'auto', minHeight: 0, background: 'var(--bg-app)' }}>
+          <LibraryResults cards={visible} unknown={listUnknown} pending={pending} view={listView} sort={listSort}
+            scaleMax={scaleMax} selectedId={selectedId} inCompareSet={inCompareSet} setFull={setFull}
+            onSelect={openStudy} onToggleCompare={toggleCompare} onClearFilters={clearFilters} />
         </div>
        </div>
       </div>
@@ -452,13 +545,136 @@ export function DatasetLibrary({
           onOpen={() => onOpenInExplorer(selected.dataset.id)}
           onOpenTracker={onOpenTracker}
           inSet={isInSet(selected.dataset)}
+          setFull={setFull}
           onToggleCompare={() => toggleCompare(selected.dataset)}
           volcanoWanted={volcanoWanted}
           onWantVolcano={wantVolcano}
           onUnwantVolcano={unwantVolcano}
+          tab={recordTab}
+          onTabChange={setRecordTab}
         />
       )}
     </PageShell>
+  );
+}
+
+// ── The list ──────────────────────────────────────────────────────────────
+
+interface LibraryResultsProps {
+  cards: DatasetCard[];
+  /** The list cannot be known until the counts arrive: hold its place. */
+  unknown: boolean;
+  /** The counts are still loading: cells hold their place for them. */
+  pending: boolean;
+  view: LibraryView;
+  sort: LibrarySort;
+  scaleMax: number;
+  selectedId: string | null;
+  inCompareSet: ReadonlySet<string>;
+  setFull: boolean;
+  onSelect: (id: string) => void;
+  onToggleCompare: (d: Dataset) => CompareSetAddResult;
+  onClearFilters: () => void;
+}
+
+/**
+ * Everything under the toolbar. Memoised, and handed only what the list is
+ * made of: a keystroke in the search field re-renders the toolbar at once and
+ * this not at all, until the deferred filters it is drawn from catch up.
+ */
+const LibraryResults = memo(function LibraryResults({
+  cards, unknown, pending, view, sort, scaleMax, selectedId, inCompareSet, setFull, onSelect, onToggleCompare, onClearFilters,
+}: LibraryResultsProps) {
+  const inSet = (d: Dataset) => inCompareSet.has(compareSetKey(defaultItem(d)));
+  if (unknown) return <ListPending />;
+  if (cards.length === 0) {
+    return (
+      <div className="motion-fade" style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
+        No studies match these filters.{' '}
+        <button type="button" className="inline-action" onClick={onClearFilters}>
+          Clear filters
+        </button>
+      </div>
+    );
+  }
+  if (view === 'table') {
+    return (
+      <LibraryTable cards={cards} pending={pending} selectedId={selectedId} inSet={inSet} setFull={setFull}
+        onSelect={onSelect} onToggleCompare={onToggleCompare} />
+    );
+  }
+  return (
+    // Fades in on a switch from the table (the table does the same).
+    <div className="library-cards motion-fade" style={{ padding: '14px 20px 28px' }}>
+      {(sort === 'category' ? groupByCategory(cards) : [{ category: '', cards }])
+        .map((group) => (
+          <section key={group.category || 'all'} style={{ marginBottom: 20 }}>
+            {group.category && (
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 9px',
+                ...eyebrow,
+              }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: categoryColor(group.category) }} />
+                <span>{group.category}</span>
+                <span style={{ fontFamily: FONT_MONO, fontWeight: 500, letterSpacing: 0 }}>{group.cards.length}</span>
+              </div>
+            )}
+            <div className="library-grid">
+              {group.cards.map((card) => (
+                <StudyCard key={card.dataset.id} card={card} scaleMax={scaleMax} pending={pending}
+                  selected={card.dataset.id === selectedId}
+                  inSet={inSet(card.dataset)} setFull={setFull}
+                  onSelect={onSelect} onToggleCompare={onToggleCompare} />
+              ))}
+            </div>
+          </section>
+        ))}
+      {cards.some((c) => c.discoveries) && <ResultScaleLegend scaleMax={scaleMax} />}
+    </div>
+  );
+});
+
+/**
+ * The list while it cannot be known: rows of the table's own height, quiet
+ * and unnumbered, shown only if the wait outlasts the first beat. Not an empty
+ * state ("No studies match") and not a count of zero: neither is true yet.
+ */
+function ListPending() {
+  return (
+    <div className="library-list-pending motion-delayed" role="status">
+      <span className="visually-hidden">Loading study counts…</span>
+      {Array.from({ length: 10 }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: ten identical placeholders, never reordered
+        <span key={i} aria-hidden="true"><span className="library-pending" style={{ width: `${46 - (i % 3) * 9}%` }} /></span>
+      ))}
+    </div>
+  );
+}
+
+/** A number the counts catalog has not delivered yet: a quiet block the size
+ *  of the settled value, shown only if the wait outlasts the first beat. Never
+ *  a dash (which says "not available") and never a zero (which is a finding). */
+function PendingValue({ width }: { width: number }) {
+  return (
+    <span className="motion-delayed" aria-hidden="true" style={{ display: 'inline-block' }}>
+      <span className="library-pending" style={{ width }} />
+    </span>
+  );
+}
+
+/** A value this version of the data does not carry. */
+function Missing() {
+  return <><span aria-hidden="true">–</span><span className="visually-hidden">not available</span></>;
+}
+
+/** The asterisk beside an N that is not the same on every track, said in words too. */
+function VariesMark({ noun }: { noun: string }) {
+  const said = `Counts vary across this study's ${noun}s`;
+  return (
+    <span title={said} style={{ color: COLOR_WARNING_TEXT }}>
+      <span aria-hidden="true">*</span>
+      <span className="visually-hidden"> ({said.toLowerCase()})</span>
+    </span>
   );
 }
 
@@ -468,10 +684,11 @@ export function DatasetLibrary({
  * The design's N, demoted.
  *
  * It used to be the card's emphasised row. Counted across the corpus it earns
- * the corner and not much more: the two largest studies here (23v22, 18v18)
- * return one and two significant genes while a 3v4 translatome returns 491, so
- * N is context for the result bars rather than a stand-in for them. The two arm
- * dots keep the colours doing the labelling, so "3v4" reads without the words.
+ * the corner and not much more: the two largest studies here (23 vs 22, 18 vs
+ * 18) return one and two significant genes while a 3 vs 4 translatome returns
+ * 491, so N is context for the result bars rather than a stand-in for them. The
+ * two arm dots keep the colours doing the labelling, so "3 vs 4" reads without
+ * the words.
  */
 function ArmCorner({ card }: { card: DatasetCard }) {
   const { baselineGroup, caseGroup, nBaseline, nCase } = card;
@@ -481,6 +698,7 @@ function ArmCorner({ card }: { card: DatasetCard }) {
   );
   return (
     <span
+      className="library-num"
       title={`${nBaseline} ${baselineGroup.label} vs ${nCase} ${caseGroup.label}`}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 3, cursor: 'help',
@@ -489,12 +707,9 @@ function ArmCorner({ card }: { card: DatasetCard }) {
       }}
     >
       {dot(baselineGroup.color)}{nBaseline}
-      <span style={{ color: 'var(--text-muted)', padding: '0 1px' }}>v</span>
+      <span style={{ color: 'var(--text-muted)', padding: '0 1px' }}>vs</span>
       {nCase}{dot(caseGroup.color)}
-      {card.nVaries && (
-        <span title={`Counts vary across this study's ${card.dataset.trackNoun || 'track'}s`}
-          style={{ color: COLOR_WARNING_TEXT }}>*</span>
-      )}
+      {card.nVaries && <VariesMark noun={card.dataset.trackNoun || 'track'} />}
     </span>
   );
 }
@@ -523,16 +738,28 @@ function footMeta(card: DatasetCard): string {
   return tail ? `${d.preparation} · ${tail}` : d.preparation;
 }
 
+interface StudyCardProps {
+  card: DatasetCard;
+  selected: boolean;
+  inSet: boolean;
+  setFull: boolean;
+  /** The counts are still loading: the bars' place is held for them. */
+  pending: boolean;
+  scaleMax: number;
+  onSelect: (id: string) => void;
+  onToggleCompare: (d: Dataset) => CompareSetAddResult;
+}
+
 // A container holding THREE kinds of control, not one big button: the card's
 // face opens the record, the compare toggle in its footer adds the study to the
 // compare set, and each result bar opens its own detail panel. A button cannot
 // contain a button, so none of them sit inside the face — which is also what
 // freed the title from the padding-right that used to dodge a floating compare
 // button.
-function StudyCard({ card, selected, inSet, scaleMax, onSelect, onToggleCompare }: {
-  card: DatasetCard; selected: boolean; inSet: boolean; scaleMax: number;
-  onSelect: () => void; onToggleCompare: () => CompareSetAddResult;
-}) {
+//
+// Memoised on what one card shows, so a change to another card (its study
+// joining the compare set) does not redraw this one.
+const StudyCard = memo(function StudyCard({ card, selected, inSet, setFull, pending, scaleMax, onSelect, onToggleCompare }: StudyCardProps) {
   const d = card.dataset;
   return (
     // Edge, hover and selection live in responsive.css (.library-card).
@@ -542,7 +769,8 @@ function StudyCard({ card, selected, inSet, scaleMax, onSelect, onToggleCompare 
     }}>
       <button
         type="button"
-        onClick={onSelect}
+        className="library-card-face"
+        onClick={() => onSelect(d.id)}
         aria-pressed={selected}
         data-study-id={d.id}
         style={{
@@ -586,16 +814,20 @@ function StudyCard({ card, selected, inSet, scaleMax, onSelect, onToggleCompare 
         {card.discoveries
           ? <ResultBars dataset={d} discoveries={card.discoveries} scaleMax={scaleMax}
               trackNoun={d.trackNoun || 'track'} />
-          : (
-            // No counts in this index. Fall back to the design rather than to
-            // empty bars: a card with nothing on it would read as a study with
-            // nothing in it.
-            <ArmPills
-              baseline={card.baselineGroup} caseGroup={card.caseGroup}
-              nBaseline={card.nBaseline} nCase={card.nCase}
-              nVaries={card.nVaries} trackNoun={d.trackNoun || 'track'} size="sm"
-            />
-          )}
+          : pending
+            // Not known yet: the two bars' place is held at their settled
+            // height, so the card does not grow when the counts land.
+            ? <ResultBarsPending />
+            : (
+              // No counts for this study in this data version. Fall back to the
+              // design rather than to empty bars: a card with nothing on it would
+              // read as a study with nothing in it.
+              <ArmPills
+                baseline={card.baselineGroup} caseGroup={card.caseGroup}
+                nBaseline={card.nBaseline} nCase={card.nCase}
+                nVaries={card.nVaries} trackNoun={d.trackNoun || 'track'} size="sm"
+              />
+            )}
       </div>
 
       <div style={{
@@ -608,11 +840,11 @@ function StudyCard({ card, selected, inSet, scaleMax, onSelect, onToggleCompare 
         }}>
           {footMeta(card)}
         </span>
-        <CompareSetToggle size="sm" inSet={inSet} name={d.name} onToggle={onToggleCompare} />
+        <CompareSetToggle size="sm" inSet={inSet} full={setFull} name={d.name} onToggle={() => onToggleCompare(d)} />
       </div>
     </div>
   );
-}
+});
 
 // ── Table ───────────────────────────────────────────────────────────────────
 //
@@ -625,7 +857,9 @@ function StudyCard({ card, selected, inSet, scaleMax, onSelect, onToggleCompare 
 // width sized to its content (the `col` class below); Study takes what is left
 // and truncates first, its full name one hover away. Left to the auto layout,
 // the longest study name and evidence label set their columns and pushed the
-// verification badges — the trust signal — off the right edge at 1440px.
+// verification badges — the trust signal — off the right edge at 1440px. The
+// Compare set column is pinned to the right edge as Study is to the left, so
+// on a narrower window the toggle is still there after a sideways scroll.
 
 interface ColumnSpec {
   label: string;
@@ -638,8 +872,8 @@ interface ColumnSpec {
 const COLUMNS: ColumnSpec[] = [
   { label: 'Study', col: 'library-col-study' },
   { label: 'Region', col: 'library-col-region' },
-  { label: 'Contrast', col: 'library-col-contrast' },
-  { label: 'N', col: 'library-col-n', align: 'right', title: 'Replicates, baseline v case, on the default track' },
+  { label: 'Comparison', col: 'library-col-contrast' },
+  { label: 'N', col: 'library-col-n', align: 'right', title: 'Replicates, baseline vs case, on the default track' },
   // The same two numbers the cards lead with. Without them the layout toggle
   // swaps not just the layout but the subject: cards about what a study found,
   // table about how big it was.
@@ -648,10 +882,10 @@ const COLUMNS: ColumnSpec[] = [
   { label: 'Sig. genes', col: 'library-col-genes', align: 'right',
     title: `Genes with FDR < ${DEFAULT_FDR_CUTOFF} in each study's default comparison, on its default track. Hover a count for how many were tested.` },
   { label: 'Sig. pathways', col: 'library-col-paths', align: 'right',
-    title: `Pathway terms with fgsea adjusted P < ${DEFAULT_FDR_CUTOFF} in each study's default comparison, on its default track, summed across its gene-set collections.` },
+    title: `Pathway terms with fgsea FDR < ${DEFAULT_FDR_CUTOFF} in each study's default comparison, on its default track, summed across its gene-set collections.` },
   { label: 'Tracks', col: 'library-col-tracks', align: 'right' },
   { label: 'Accession', col: 'library-col-accession' },
-  { label: 'Validation', col: 'library-col-validation' },
+  { label: 'Verification', col: 'library-col-validation' },
   { label: 'Compare set', col: 'library-col-compare' },
 ];
 
@@ -660,29 +894,110 @@ const COLUMNS: ColumnSpec[] = [
  *
  * Three states, and the table has to keep them apart exactly as the card does:
  * a number, a measured zero (printed 0 in the warning ink, because it is a
- * finding), and an em dash for a count this index does not carry.
+ * finding), and a dash for a count this data version does not carry. While the
+ * counts are still loading it is none of the three: the cell holds its place.
  */
-function DiscoveryCell({ card, kind }: { card: DatasetCard; kind: 'genes' | 'paths' }) {
+function DiscoveryCell({ card, kind, pending }: { card: DatasetCard; kind: 'genes' | 'paths'; pending: boolean }) {
   const d = card.discoveries;
   const n = !d ? null : kind === 'genes' ? d.genes : d.paths;
   const tested = !d ? null : kind === 'genes' ? d.genesTested : d.pathsTested;
+  if (n == null && pending) return <td className="num"><PendingValue width={kind === 'genes' ? 30 : 24} /></td>;
   const title = n == null
-    ? 'Counts are not available in this catalog version'
+    ? 'Counts are not available for this study in this data version'
     : kind === 'genes'
       ? `${n.toLocaleString()} of ${(tested ?? 0).toLocaleString()} tested genes with FDR < ${DEFAULT_FDR_CUTOFF}`
-      : `${n.toLocaleString()} of ${(tested ?? 0).toLocaleString()} tested pathway terms with adjusted P < ${DEFAULT_FDR_CUTOFF}`;
+      : `${n.toLocaleString()} of ${(tested ?? 0).toLocaleString()} tested pathway terms with FDR < ${DEFAULT_FDR_CUTOFF}`;
   return (
     <td title={title} className="num" style={{
       color: n == null ? 'var(--text-muted)' : n === 0 ? COLOR_WARNING_TEXT : 'var(--text-mono)',
     }}>
-      {n == null ? '—' : n.toLocaleString()}
+      {n == null ? <Missing /> : <span className="library-num">{n.toLocaleString()}</span>}
     </td>
   );
 }
 
-function LibraryTable({ cards, selectedId, onSelect, isInSet, onToggleCompare }: {
-  cards: DatasetCard[]; selectedId: string | null; onSelect: (id: string) => void;
-  isInSet: (d: Dataset) => boolean; onToggleCompare: (d: Dataset) => CompareSetAddResult;
+interface LibraryRowProps {
+  card: DatasetCard;
+  selected: boolean;
+  inSet: boolean;
+  setFull: boolean;
+  pending: boolean;
+  onSelect: (id: string) => void;
+  onToggleCompare: (d: Dataset) => CompareSetAddResult;
+}
+
+/** One study's row. Memoised on what the row shows, so a study joining the
+ *  compare set redraws its own row and no other. */
+const LibraryRow = memo(function LibraryRow({ card, selected: on, inSet, setFull, pending, onSelect, onToggleCompare }: LibraryRowProps) {
+  const d = card.dataset;
+  const noun = d.trackNoun || 'track';
+  const measured = card.nBaseline != null && card.nCase != null;
+  return (
+    <tr onClick={() => onSelect(d.id)} aria-selected={on} className={on ? 'is-selected' : undefined}>
+      {/* The row's onClick is a mouse convenience; the real control is
+          this button. A row with only an onClick is unreachable by
+          keyboard, which would make the whole table view inoperable
+          without a pointer. */}
+      <td className="library-study-cell">
+        <button type="button" aria-pressed={on} data-study-id={d.id} title={d.name}
+          onClick={(e) => { e.stopPropagation(); onSelect(d.id); }}>
+          <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, background: categoryColor(d.category) }} />
+          <span className="clip-3">{d.name}</span>
+        </button>
+      </td>
+      <td style={{ color: 'var(--text-muted)' }}><span className="clip-2" title={d.region}>{d.region}</span></td>
+      {/* Baseline FIRST, with an arrow rather than "vs", so this column
+          reads in the same order as the N column beside it. Written
+          "HFD vs Chow" against an N of "7 vs 8" it claimed HFD=7 — the
+          two columns disagreed, and on the symmetric 3 vs 3 designs that
+          make up most of the corpus the reversal was invisible. */}
+      <td className="mono">
+        {card.baselineGroup && card.caseGroup
+          ? <span className="clip-2" title={`${card.baselineGroup.label} → ${card.caseGroup.label}`}>
+              {`${card.baselineGroup.label} → ${card.caseGroup.label}`}
+            </span>
+          : <Missing />}
+      </td>
+      <td className="num"
+        title={card.baselineGroup && card.caseGroup && measured
+          ? `${card.nBaseline} ${card.baselineGroup.label} vs ${card.nCase} ${card.caseGroup.label}`
+          : undefined}>
+        {measured
+          ? <span className="library-num">{`${card.nBaseline} vs ${card.nCase}`}</span>
+          : pending ? <PendingValue width={44} /> : <Missing />}
+        {card.nVaries && <VariesMark noun={noun} />}
+      </td>
+      <DiscoveryCell card={card} kind="genes" pending={pending} />
+      <DiscoveryCell card={card} kind="paths" pending={pending} />
+      <td className="num" style={{ color: 'var(--text-muted)' }}>
+        {card.trackCount != null
+          ? <span className="library-num">{card.trackCount}</span>
+          : pending ? <PendingValue width={14} /> : <Missing />}
+      </td>
+      <td className="mono" style={{ color: 'var(--accent)' }}>
+        <span className="clip" title={d.geo || d.doi || undefined}>{d.geo || (d.doi ? 'DOI' : <Missing />)}</span>
+      </td>
+      <td>
+        <span className="library-validation">
+          <AuthorValidationBadge record={card.validation} compact />
+          {/* Two lines at most; the whole label stays on hover. */}
+          <span className="library-evidence" title={authorEvidenceText(card.validation)}>
+            <AuthorEvidenceLabel record={card.validation} />
+          </span>
+        </span>
+      </td>
+      {/* The toggle stops its click, so the row does not open the record. */}
+      <td className="library-compare-cell">
+        <CompareSetToggle size="sm" inSet={inSet} full={setFull} name={d.name} onToggle={() => onToggleCompare(d)} />
+      </td>
+    </tr>
+  );
+});
+
+function LibraryTable({ cards, pending, selectedId, inSet, setFull, onSelect, onToggleCompare }: {
+  cards: DatasetCard[]; pending: boolean; selectedId: string | null;
+  inSet: (d: Dataset) => boolean; setFull: boolean;
+  onSelect: (id: string) => void; onToggleCompare: (d: Dataset) => CompareSetAddResult;
 }) {
   return (
     <table className="library-table motion-fade">
@@ -699,67 +1014,11 @@ function LibraryTable({ cards, selectedId, onSelect, isInSet, onToggleCompare }:
         </tr>
       </thead>
       <tbody>
-        {cards.map((card) => {
-          const d = card.dataset;
-          const on = d.id === selectedId;
-          const noun = d.trackNoun || 'track';
-          return (
-            <tr key={d.id} onClick={() => onSelect(d.id)} aria-selected={on} className={on ? 'is-selected' : undefined}>
-              {/* The row's onClick is a mouse convenience; the real control is
-                  this button. A row with only an onClick is unreachable by
-                  keyboard, which would make the whole table view inoperable
-                  without a pointer. */}
-              <td className="library-study-cell">
-                <button type="button" aria-pressed={on} data-study-id={d.id} title={d.name}
-                  onClick={(e) => { e.stopPropagation(); onSelect(d.id); }}>
-                  <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, background: categoryColor(d.category) }} />
-                  <span className="clip-2">{d.name}</span>
-                </button>
-              </td>
-              <td style={{ color: 'var(--text-muted)' }}><span className="clip-2" title={d.region}>{d.region}</span></td>
-              {/* Baseline FIRST, with an arrow rather than "vs", so this column
-                  reads in the same order as the N column beside it. Written
-                  "HFD vs Chow" against an N of "7 v 8" it claimed HFD=7 — the
-                  two columns disagreed, and on the symmetric 3v3 designs that
-                  make up most of the corpus the reversal was invisible. */}
-              <td className="mono">
-                {card.baselineGroup && card.caseGroup
-                  ? <span className="clip-2" title={`${card.baselineGroup.label} → ${card.caseGroup.label}`}>
-                      {`${card.baselineGroup.label} → ${card.caseGroup.label}`}
-                    </span>
-                  : '—'}
-              </td>
-              <td className="num"
-                title={card.baselineGroup && card.caseGroup && card.nBaseline != null && card.nCase != null
-                  ? `${card.nBaseline} ${card.baselineGroup.label} vs ${card.nCase} ${card.caseGroup.label}`
-                  : undefined}>
-                {card.nBaseline == null || card.nCase == null ? '—' : `${card.nBaseline} v ${card.nCase}`}
-                {card.nVaries && (
-                  <span title={`Counts vary across this study's ${noun}s`} style={{ color: COLOR_WARNING_TEXT }}>*</span>
-                )}
-              </td>
-              <DiscoveryCell card={card} kind="genes" />
-              <DiscoveryCell card={card} kind="paths" />
-              <td className="num" style={{ color: 'var(--text-muted)' }}>{card.trackCount ?? '—'}</td>
-              <td className="mono" style={{ color: 'var(--accent)' }}>
-                <span className="clip" title={d.geo || d.doi || undefined}>{d.geo || (d.doi ? 'DOI' : '—')}</span>
-              </td>
-              <td>
-                <span className="library-validation">
-                  <AuthorValidationBadge record={card.validation} compact />
-                  {/* Two lines at most; the whole label stays on hover. */}
-                  <span className="library-evidence" title={authorEvidenceText(card.validation)}>
-                    <AuthorEvidenceLabel record={card.validation} />
-                  </span>
-                </span>
-              </td>
-              {/* The toggle stops its click, so the row does not open the record. */}
-              <td>
-                <CompareSetToggle size="sm" inSet={isInSet(d)} name={d.name} onToggle={() => onToggleCompare(d)} />
-              </td>
-            </tr>
-          );
-        })}
+        {cards.map((card) => (
+          <LibraryRow key={card.dataset.id} card={card} selected={card.dataset.id === selectedId}
+            inSet={inSet(card.dataset)} setFull={setFull} pending={pending}
+            onSelect={onSelect} onToggleCompare={onToggleCompare} />
+        ))}
       </tbody>
       {/* One bar across the whole table. The Sig. definition is visible here, not
           only in the header tooltips, which touch screens never show; its content

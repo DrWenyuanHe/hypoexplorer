@@ -35,7 +35,7 @@ describe('App — the changelog belongs to one visit to the explorer', () => {
     await goHome();
     fireEvent.click(screen.getByRole('button', { name: 'Quality control' }));
 
-    await waitFor(() => expect(activeTab()).toBe('Quality Control'));
+    await waitFor(() => expect(activeTab()).toBe('Quality control'));
     expect(changelogShown()).toBe(false);
   });
 
@@ -50,7 +50,7 @@ describe('App — the changelog belongs to one visit to the explorer', () => {
     await screen.findByRole('heading', { name: /Analysis link unavailable/i });
     await follow('/#/dataset/macaque_snrna/e9/qc');
 
-    await waitFor(() => expect(activeTab()).toBe('Quality Control'));
+    await waitFor(() => expect(activeTab()).toBe('Quality control'));
     expect(changelogShown()).toBe(false);
   });
 
@@ -58,7 +58,7 @@ describe('App — the changelog belongs to one visit to the explorer', () => {
     render(<App initialView="explorer" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Changelog' }));
     await waitFor(() => expect(changelogShown()).toBe(true));
-    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare populations/i }));
     await waitFor(() => expect(changelogShown()).toBe(false));
 
     fireEvent.click(screen.getByRole('button', { name: 'Changelog' }));

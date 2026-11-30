@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "f20389c89c55fb1b9bdf485ce6bec22258c50c60eb4c34b54b82b3a798734ecd",
+  "fingerprint": "1b5828ed68109865665c8dd7f6a4658a54296647cdb1261b06ed4e3ad4910fac",
   "outcome": "no-impact",
-  "explanation": "No verification change: evidence, ledgers and scientific checks are untouched; RunningScorePlot only moves where its dashed extremum line is drawn, and no computed statistic or exported value changed.",
+  "explanation": "No evidence ledger, audit, quality or author-validation source changed. The area is touched only through shared view sources it fingerprints (AuthorValidation.tsx labels now read log₂FC and \"adjusted p < 0.05\"; QualityBadges close button styling); verdicts, checks and their wording of record are unchanged.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "src/pathway-explorer/RunningScorePlot.tsx"
+    "src/common/AuthorValidation.tsx",
+    "data/author-validation/README.md"
   ]
 }

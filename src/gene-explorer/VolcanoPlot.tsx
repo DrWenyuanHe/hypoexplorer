@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useCallback, useEffect, useId } from 'react';
+import { useState, useRef, useMemo, useCallback, useEffect, useId, useLayoutEffect } from 'react';
 import type { KeyboardEvent, MouseEvent, RefObject, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { fmtCutoff, fmtP, fmtFDR } from '../utils/format';
@@ -157,8 +157,8 @@ export function VolcanoPlot({
   const [dpr, setDpr] = useState(readDpr);
   const lastMove = useRef(0);
   const uid = useId();
-  const { busy: savingPass, run: runSavePass } = useExportAction();
-  const sigName = volcanoMetric === 'pval' ? 'P' : 'FDR';
+  const { busy: savingPass, done: savedPass, run: runSavePass } = useExportAction();
+  const sigName = volcanoMetric === 'pval' ? 'p' : 'FDR';
   // The same figures as the dashed lines' own labels.
   const thresholdSummary = `${sigName} < ${fmtCutoff(10 ** -volcanoSigThresh)} · |log₂FC| > ${+volcanoLogFCThresh.toFixed(2)}`;
   const selectedSet = useMemo(() => new Set(selectedGenes), [selectedGenes]);
@@ -168,23 +168,40 @@ export function VolcanoPlot({
     else onAddGene(gene);
   }, [selectedSet, onRemoveGene, onAddGene]);
 
-  useEffect(() => {
-    if (!containerRef.current) return;
+  // The plot takes its container's size. Measured BEFORE the first paint (a
+  // layout effect, whose state update React renders at once), so the plot is
+  // never drawn at the 600 × 360 placeholder first: on a phone that placeholder
+  // was wider than the screen and widened the page for a few frames on every
+  // mount. A container with no size yet (hidden behind the table view, or
+  // jsdom) keeps the placeholder until the observer reports one.
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const resizeTo = (width: number, height: number) => {
+      const w = Math.max(280, width);
+      const h = Math.max(180, height);
+      setSvgSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+    };
+    if (el.clientWidth > 0 && el.clientHeight > 0) resizeTo(el.clientWidth, el.clientHeight);
     const obs = new ResizeObserver((entries) => {
       const { width, height } = entries[0].contentRect;
-      setSvgSize({ w: Math.max(280, width), h: Math.max(180, height) });
+      resizeTo(width, height);
     });
-    obs.observe(containerRef.current);
+    obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
   // The legend's own height sets the plot's top margin. The legend is absent
   // in the table view and the empty state, so re-attach when either changes.
+  // Measured before paint for the same reason as the plot's size: the axes
+  // then start where they will stay.
   const hasPoints = popData.volcanoPts.length > 0;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = legendRef.current;
     if (!el || view !== 'plot' || !hasPoints) return;
-    const obs = new ResizeObserver(() => setLegendH(Math.ceil(el.getBoundingClientRect().height)));
+    const read = () => setLegendH(Math.ceil(el.getBoundingClientRect().height));
+    read();
+    const obs = new ResizeObserver(read);
     obs.observe(el);
     return () => obs.disconnect();
   }, [view, hasPoints]);
@@ -450,18 +467,26 @@ export function VolcanoPlot({
           ))}
         </fieldset>
         <fieldset className="gx-seg motion-indicator motion-indicator--fill" ref={metricSeg} aria-label="Significance statistic">
-          {/* "P value" reads "P" on a phone, so the plot's settings share one line there. */}
-          <button type="button" aria-pressed={volcanoMetric === 'pval'} onClick={() => selectMetric('pval')}>
-            P<span className="gx-phone-hide"> value</span>
+          {/* "p-value" reads "p" on a phone, so the plot's settings share one
+              line there. Each form reserves its own bold width (.bold-stable),
+              so pressing the other statistic never nudges the row. */}
+          <button type="button" aria-pressed={volcanoMetric === 'pval'} onClick={() => selectMetric('pval')}
+            aria-label="p-value">
+            <span className="bold-stable gx-phone-hide" data-text="p-value">p-value</span>
+            <span className="bold-stable gx-phone-only" data-text="p">p</span>
           </button>
           <button type="button" aria-pressed={volcanoMetric === 'fdr'} onClick={() => selectMetric('fdr')}>
             <span className="bold-stable" data-text="FDR">FDR</span>
           </button>
         </fieldset>
+        {/* The cutoffs and what passes them wrap as ONE unit (.gx-toolbar-end):
+            when the row runs out, both go to the next line together, so the
+            passing genes' menu is never stranded on a line of its own. */}
+        <div className="gx-toolbar-end">
         {/* The cutoffs as one summary, in the figures the dashed lines carry;
             the inputs that set them open under it. */}
         <ToolbarPopover kind="dialog" popupLabel="Plot thresholds"
-          label={<span className="gx-num">{thresholdSummary}</span>}
+          label={<span className="gx-num gx-threshold-summary">{thresholdSummary}</span>}
           ariaLabel={`Thresholds: ${thresholdSummary}`}
           title="Change the significance and fold-change cutoffs">
           {() => (
@@ -471,7 +496,7 @@ export function VolcanoPlot({
                 aria-label="|log₂FC| threshold slider"
                 onChange={(e) => setVolcanoLogFCThresh(+e.target.value)} />
               <CutoffInput id={`${uid}-lfc`} value={String(+volcanoLogFCThresh.toFixed(2))}
-                parse={parseLogFC} onCommit={setVolcanoLogFCThresh} width={56} />
+                parse={parseLogFC} onCommit={setVolcanoLogFCThresh} width={72} />
               <label className="gx-label" htmlFor={`${uid}-sig`}>{sigName} &lt;</label>
               <input type="range" className="gx-range" min={0} max={5} step={0.05}
                 aria-label={`${sigName} threshold slider (−log₁₀)`}
@@ -488,7 +513,7 @@ export function VolcanoPlot({
         <ToolbarPopover kind="menu" align="right" popupLabel="Threshold-passing genes"
           label={<><span className="gx-num">{passCount.toLocaleString()}</span> pass</>}
           disabled={passCount === 0}
-          busy={savingPass} busyLabel="Preparing…"
+          busy={savingPass} done={savedPass} busyLabel="Preparing…"
           title={passCount === 0
             ? 'No genes pass the current threshold'
             : `The ${passCount.toLocaleString()} threshold-passing genes: show, add to the selection, or download`}>
@@ -500,7 +525,7 @@ export function VolcanoPlot({
               {onAddGenes && (
                 <MenuItem onSelect={() => { close(); onAddGenes([...upGenes, ...downGenes]); }}
                   title={`Add all ${passCount.toLocaleString()} threshold-passing genes to the selection`}>
-                  Add all {passCount.toLocaleString()} to selection
+                  Add all {passCount.toLocaleString()} to the selection
                 </MenuItem>
               )}
               <MenuGroup heading="Download as">
@@ -514,6 +539,7 @@ export function VolcanoPlot({
             </>
           )}
         </ToolbarPopover>
+        </div>
       </div>
       {toolbarBelow}
       {/* Collapsible pass-threshold gene list */}
@@ -524,13 +550,13 @@ export function VolcanoPlot({
           maxHeight: 140, overflowY: 'auto', fontSize: 11,
           fontFamily: FONT_MONO, position: 'relative',
         }}>
-          {/* Its own way out, where the list is, rather than back in the menu. */}
-          <button type="button" onClick={() => setShowPassList(false)} aria-label="Hide the threshold-passing list" title="Hide list"
-            style={{
-              position: 'sticky', top: 0, float: 'right', marginLeft: 6, padding: '0 4px', lineHeight: 1,
-              border: 'none', background: 'var(--bg-panel)', color: 'var(--text-muted)', cursor: 'pointer',
-              fontSize: 14, fontFamily: FONT_SANS,
-            }}>×</button>
+          {/* Its own way out, where the list is, rather than back in the menu.
+              The backing that keeps scrolled chips from showing through is the
+              wrapper's, so the × itself can take the shared hover wash. */}
+          <span style={{ position: 'sticky', top: 0, float: 'right', marginLeft: 6, background: 'var(--bg-panel)', borderRadius: 4 }}>
+            <button type="button" className="icon-x" onClick={() => setShowPassList(false)} aria-label="Hide the threshold-passing list" title="Hide list"
+              style={{ padding: '0 4px', fontSize: 14, fontFamily: FONT_SANS }}>×</button>
+          </span>
           {upGenes.length > 0 && (
             <div style={{ marginBottom: downGenes.length > 0 ? 6 : 0 }}>
               <div style={{ color: UP_TEXT_COLOR, fontWeight: 600, fontSize: 10, marginBottom: 2, fontFamily: FONT_SANS }}>
@@ -615,7 +641,7 @@ export function VolcanoPlot({
               <span aria-hidden="true">◆</span> <span className="gx-num">{selectedPts.length.toLocaleString()}</span> selected
             </span>
           )}
-          {!narrow && selectedGenes.length === 0 && <span className="gx-legend-hint">Click a point to add the gene</span>}
+          {!narrow && selectedGenes.length === 0 && <span className="gx-legend-hint">Press a point to add the gene</span>}
         </div>
         <canvas
           ref={canvasRef}
@@ -658,7 +684,7 @@ export function VolcanoPlot({
             x={14} y={M.top + chartH / 2} textAnchor="middle" fontSize={12} fill="var(--text-primary)"
             transform={`rotate(-90, 14, ${M.top + chartH / 2})`}
           >
-            &minus;log₁₀({volcanoMetric === 'pval' ? 'P value' : 'FDR'})
+            &minus;log₁₀({volcanoMetric === 'pval' ? 'p-value' : 'FDR'})
           </text>
 
           {/* Threshold lines */}
@@ -682,7 +708,7 @@ export function VolcanoPlot({
             return (
               <g fontSize={10} fill="var(--text-muted)" fontFamily={FONT_MONO} pointerEvents="none">
                 <text x={M.left + chartW - 2} y={labelY} textAnchor="end" style={halo}>
-                  {volcanoMetric === 'pval' ? 'P' : 'FDR'} &lt; {fmtCutoff(10 ** -volcanoSigThresh)}
+                  {sigName} &lt; {fmtCutoff(10 ** -volcanoSigThresh)}
                 </text>
                 {volcanoLogFCThresh > 0 && toSvgX(volcanoLogFCThresh) < M.left + chartW - 70 && (
                   <text x={toSvgX(volcanoLogFCThresh) + 4} y={M.top + 10} textAnchor="start" style={halo}>
@@ -709,9 +735,9 @@ export function VolcanoPlot({
                 <text x={tx + 10} y={ty + 18} fontSize={12} fontWeight={600} fill="var(--text-primary)" fontFamily={FONT_MONO}>{tooltip.gene}</text>
                 {/* Labels in sans, figures in mono (DESIGN.md "Numbers Are Mono"). */}
                 <text x={tx + 10} y={ty + 34} fontSize={11} fill="var(--text-muted)" fontFamily={FONT_SANS}>log₂FC: <tspan fontFamily={FONT_MONO} fill="var(--text-mono)">{tooltip.logfc.toFixed(3)}</tspan></text>
-                <text x={tx + 10} y={ty + 48} fontSize={11} fill="var(--text-muted)" fontFamily={FONT_SANS}>P = <tspan fontFamily={FONT_MONO} fill="var(--text-mono)">{fmtP(tooltip.pval)}</tspan></text>
+                <text x={tx + 10} y={ty + 48} fontSize={11} fill="var(--text-muted)" fontFamily={FONT_SANS}>p = <tspan fontFamily={FONT_MONO} fill="var(--text-mono)">{fmtP(tooltip.pval)}</tspan></text>
                 <text x={tx + 10} y={ty + 62} fontSize={11} fill="var(--text-muted)" fontFamily={FONT_SANS}>FDR = <tspan fontFamily={FONT_MONO} fill="var(--text-mono)">{fmtFDR(tooltip.fdr)}</tspan></text>
-                <text x={tx + 10} y={ty + 74} fontSize={10} fill={VOLCANO_SELECTED_COLOR} fontFamily={FONT_SANS}>{selectedSet.has(tooltip.gene) ? (onRemoveGene ? '◆ Selected · click to remove' : '◆ Selected') : 'Click to add →'}</text>
+                <text x={tx + 10} y={ty + 74} fontSize={10} fill={VOLCANO_SELECTED_COLOR} fontFamily={FONT_SANS}>{selectedSet.has(tooltip.gene) ? (onRemoveGene ? '◆ Selected · press to remove' : '◆ Selected') : 'Press to add →'}</text>
               </g>
             );
           })()}

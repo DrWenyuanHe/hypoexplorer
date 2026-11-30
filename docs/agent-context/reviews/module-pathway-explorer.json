@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-pathway-explorer",
-  "fingerprint": "a6d658d24fd168cc7b6c1fc78b6e4b1b55483bd9201ba87c3871811b65ea2ace",
+  "fingerprint": "050d7e0489dc155cc1c246e235133dbb884e882c0be70d0dc37dcd4295a80573",
   "outcome": "updated",
-  "explanation": "Pathway explorer: RunningScorePlot marks the extremum in the direction of NES (maxES for NES >= 0) with no statistic changed; the leading-edge toggle is a sliding segmented control and its body fades; the duplicate sort segment and duplicate leading-edge download are removed; the pager keeps its place and paging resets scroll; the detail close button uses useModalClose; table rows hover from pathwayTable.css.",
+  "explanation": "The pathway search and page size live in the explorer session and survive a track switch (pathwayTable takes pageSize and onPageSizeChange), the detail panel reads the shared chart mode, the leading-edge add offers Undo through the host, headers read p and log₂FC, and the database checkboxes are touch rows. The chart bracket label for an untested comparison stays \"n/a\" because it is drawn into downloadable images. pathwayExport.ts is unchanged.",
   "references": [
-    "src/pathway-explorer/RunningScorePlot.tsx",
-    "src/pathway-explorer/PathwayDetailPanel.tsx",
     "src/pathway-explorer/PathwayExplorerTab.tsx",
-    "src/pathway-explorer/pathwayTable.css"
+    "src/pathway-explorer/pathwayTable.ts",
+    "src/pathway-explorer/PathwayDetailPanel.tsx",
+    "src/pathway-explorer/LeadingEdgeGenesView.tsx"
   ]
 }

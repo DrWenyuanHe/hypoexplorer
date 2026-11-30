@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { ResponsiveSidebar } from '../common/ResponsiveSidebar';
+import { useCompactLayout } from '../common/useCompactLayout';
 import { trackColor } from '../data/datasetMeta';
 import { getCellSubname } from '../utils/format';
-import { isLowPower } from '../utils/qcFlags';
+import { isLowPower, LOW_POWER_EXPLANATION } from '../utils/qcFlags';
 import { groupByType } from '../utils/popGroups';
 import { FONT_MONO } from '../styles/constants';
 import type { Dataset, DatasetMeta } from '../types';
@@ -36,8 +37,42 @@ export function matchesCellQuery(
   return id.toLowerCase().includes(q) || label.includes(q) || type.includes(q);
 }
 
-/** The low-power warning's words, as the QC tab's "Low power" figure counts it. */
-const LOW_POWER_NOTE = 'Low power: fewer than 3 replicates in an arm';
+/**
+ * Bring the active row into the list's view. Only the list scrolls, never the
+ * page around it. `center` puts the row mid-list (a list that has just
+ * opened); otherwise the list moves just far enough to show it.
+ */
+function revealActiveRow(list: HTMLElement, center = false): void {
+  const row = list.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!row) return;
+  const r = row.getBoundingClientRect();
+  const c = list.getBoundingClientRect();
+  if (c.height === 0) return;
+  if (center) {
+    if (r.top < c.top || r.bottom > c.bottom) list.scrollTop += (r.top + r.height / 2) - (c.top + c.height / 2);
+  } else if (r.top < c.top) list.scrollTop -= c.top - r.top;
+  else if (r.bottom > c.bottom) list.scrollTop += r.bottom - c.bottom;
+}
+
+/** Track counts the loaded metadata reported this session, by dataset id. */
+const seenTrackCounts = new Map<string, number>();
+
+/**
+ * Whether a study is expected to have several tracks, asked before its
+ * metadata has loaded. A count seen earlier in the session answers exactly.
+ * Otherwise the registry does: the standard bulk shape (`defineBulkStudy`)
+ * has one track and calls it a "track", while an atlas or a sorted-population
+ * study names its tracks otherwise or declares a pair to compare. Only the
+ * layout held while the metadata loads depends on this; the loaded list
+ * always decides what is drawn.
+ */
+export function expectsSeveralTracks(
+  dataset: Pick<Dataset, 'id' | 'trackNoun' | 'defaultCompareTracks'>,
+): boolean {
+  const seen = seenTrackCounts.get(dataset.id);
+  if (seen != null) return seen > 1;
+  return (dataset.defaultCompareTracks?.length ?? 0) >= 2 || (dataset.trackNoun ?? 'track') !== 'track';
+}
 
 /**
  * The dataset's track noun in the forms the navigator needs: "population" /
@@ -60,6 +95,8 @@ interface CellNavigatorProps {
   activeTrackId: string;
   /** Whether the Compare pseudo-track is selected. */
   isCompare: boolean;
+  /** In Compare: the tracks being compared, which the list marks. */
+  comparedTracks?: readonly string[];
   /** The current search query (owned by the shell, so it survives a re-render). */
   search: string;
   onSearchChange: (next: string) => void;
@@ -70,8 +107,10 @@ interface CellNavigatorProps {
 }
 
 export function CellNavigator({
-  dataset, meta, populations, activeTrackId, isCompare, search, onSearchChange, onSelectTrack, onLeaveCompare,
+  dataset, meta, populations, activeTrackId, isCompare, comparedTracks, search, onSearchChange, onSelectTrack, onLeaveCompare,
 }: CellNavigatorProps) {
+  const compared = useMemo(() => new Set(isCompare ? comparedTracks ?? [] : []), [isCompare, comparedTracks]);
+  const compact = useCompactLayout();
   // Group tracks by category. Headers are skipped when every track shares a
   // single category (e.g. a whole-tissue bulk dataset).
   const popGroups = useMemo(
@@ -109,56 +148,82 @@ export function CellNavigator({
 
   // The active track is kept in view in the list (a link can land on the
   // 55th of 60). Only the list scrolls, never the page around it.
-  const listRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new active track, or the list arriving, is the trigger
   useEffect(() => {
-    const list = listRef.current;
-    const row = list?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!list || !row) return;
-    const r = row.getBoundingClientRect();
-    const c = list.getBoundingClientRect();
-    if (r.top < c.top) list.scrollTop -= c.top - r.top;
-    else if (r.bottom > c.bottom) list.scrollTop += r.bottom - c.bottom;
+    if (listRef.current) revealActiveRow(listRef.current);
   }, [activeTrackId, meta]);
+  // On a phone the list lives in a sheet that mounts each time it opens, long
+  // after the effect above last ran: the list finds its active row as it
+  // mounts. A frame later, because the sheet's dialog is not shown (and has no
+  // size to measure) until its own mount has finished.
+  const frame = useRef(0);
+  const setList = useCallback((el: HTMLDivElement | null) => {
+    listRef.current = el;
+    cancelAnimationFrame(frame.current);
+    if (el) frame.current = requestAnimationFrame(() => { if (el.isConnected) revealActiveRow(el, true); });
+  }, []);
+
+  // Remember what the loaded list said, so a return to this study is exact.
+  const loadedCount = meta ? populations.length : null;
+  useEffect(() => {
+    if (loadedCount != null) seenTrackCounts.set(dataset.id, loadedCount);
+  }, [dataset.id, loadedCount]);
 
   // A dataset with one track has nothing to navigate, filter or compare: no
-  // rail, no phone selector, and the main column takes the width. Decided on
-  // the loaded track list, so a multi-track study's rail never flashes away
-  // while its metadata loads.
-  if (meta && populations.length === 1 && !isCompare) return null;
+  // rail, no phone selector, and the main column takes the width. The loaded
+  // track list decides. Until it loads, the registry's expectation holds the
+  // layout: all but a handful of studies have one track, and drawing a rail
+  // for each of them only to take it away moved the whole page sideways.
+  const oneTrack = meta ? populations.length === 1 : !expectsSeveralTracks(dataset);
+  if (oneTrack && !isCompare) return null;
+
+  // Whether Compare can be offered: the loaded track list says so, or, before
+  // it has loaded, the registry already names a pair to compare.
+  const canCompare = populations.length >= 2 || (!meta && (dataset.defaultCompareTracks?.length ?? 0) >= 2);
+  const awaitingTracks = !meta;
 
   return (
-    <ResponsiveSidebar label={heading} summary={isCompare ? `Compare all ${plural}` : activeTrackId}>
+    // In Compare on a phone the Compare tab has its own "Populations" picker
+    // (which ones are compared), so this sheet's trigger is named for what it
+    // does there: change the view.
+    <ResponsiveSidebar label={compact && isCompare ? 'View' : heading} summary={isCompare ? `Compare ${plural}` : activeTrackId}>
       {(close) => {
         const select = (id: string) => { onSelectTrack(id); close(); };
         return <>
-      {/* Compare toggle at top — primary sidebar action */}
+      {/* Compare toggle at top — primary sidebar action. The slot is there
+          from the first frame (the action waits, disabled, for the track list),
+          so the list under it never moves down when the metadata lands. */}
       <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)' }}>
         {isCompare ? (
-          <button type="button" className="cell-nav-action" onClick={() => { onLeaveCompare(); close(); }}
+          <button type="button" className="cell-nav-action cell-nav-action--quiet" onClick={() => { onLeaveCompare(); close(); }}
             style={{
-              width: '100%', padding: '8px 12px', background: 'var(--bg-panel)',
+              width: '100%', padding: '8px 12px',
               color: 'var(--text-primary)', border: '1px solid var(--border-dark)',
               borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: 'pointer',
               fontFamily: 'inherit',
             }}>
             ← Back to single {singular}
           </button>
-        ) : populations.length >= 2 ? (
+        ) : canCompare || awaitingTracks ? (
           // Compare only makes sense across ≥2 tracks; single-track datasets
-          // (bulk whole-tissue) don't offer it.
-          <button type="button" className="cell-nav-action" onClick={() => select('compare')}
+          // (bulk whole-tissue) don't offer it. Until the track list says
+          // which this is, the action holds its place unseen, so the list
+          // below does not move when it is drawn.
+          <button type="button" className="cell-nav-action cell-nav-action--primary" onClick={() => select('compare')}
+            disabled={!canCompare} aria-hidden={!canCompare || undefined}
             style={{
-              width: '100%', padding: '8px 12px', background: 'var(--color-selected)',
+              width: '100%', padding: '8px 12px',
               color: '#fff', border: 'none', borderRadius: 7,
               fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
               boxShadow: '0 2px 6px rgba(242, 142, 43, 0.3)',
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              visibility: canCompare ? undefined : 'hidden',
             }}>
-            <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" role="img" aria-label="Compare icon">
+            <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
               <path d="M8 3v18M16 3v18M3 8h5M3 16h5M16 8h5M16 16h5"/>
             </svg>
-            Compare all {plural}
+            Compare {plural}
           </button>
         ) : null}
       </div>
@@ -175,27 +240,24 @@ export function CellNavigator({
           </span>
         </div>
         <div style={{ position: 'relative' }}>
+          {/* The placeholder says what the box does in the study's own noun;
+              the three fields it matches are its accessible name and its hint. */}
           <input
             ref={searchRef}
             type="text"
+            className="input"
             aria-label={`Filter ${plural} by id, marker gene, or type`}
-            placeholder="Search by id, marker, or type…"
+            title="Matches the id, the marker gene or the type"
+            placeholder={`Filter ${plural}…`}
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            style={{
-              width: '100%', padding: '6px 26px 6px 10px', fontSize: 12,
-              border: '1px solid var(--border)', borderRadius: 6,
-              background: 'var(--bg-panel)', fontFamily: 'inherit',
-              color: 'var(--text-primary)',
-            }}
+            style={{ padding: '6px 26px 6px 10px', fontSize: 12, borderRadius: 6 }}
           />
           {search && (
-            <button type="button" onClick={clearSearch} title="Clear search" aria-label={`Clear ${singular} search`}
+            <button type="button" className="icon-x" onClick={clearSearch} title="Clear search" aria-label={`Clear ${singular} search`}
               style={{
-                position: 'absolute', right: 4, top: '50%', transform: 'translateY(-50%)',
-                width: 20, height: 20, border: 'none', background: 'transparent',
-                cursor: 'pointer', color: 'var(--text-muted)', fontSize: 14, lineHeight: 1,
-                borderRadius: 4,
+                position: 'absolute', right: 4, top: '50%', translate: '0 -50%',
+                width: 20, height: 20, fontSize: 14,
               }}>
               ×
             </button>
@@ -203,7 +265,7 @@ export function CellNavigator({
         </div>
       </div>
 
-      <div ref={listRef} style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
+      <div ref={setList} style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
         {!meta && populations.length === 0 ? (
           // Still on its way: said after the usual beat, never as "no match".
           <div role="status" className="motion-delayed" style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
@@ -242,9 +304,12 @@ export function CellNavigator({
                   // and PopWarningBadge. Balanced bulk designs (7v8, 3v4) are normal.
                   const is2v3 = isLowPower(meta?.qcFlags?.[id]);
                   const subname = getCellSubname(id, meta?.labels);
+                  const inComparison = compared.has(id);
                   return (
                     <button key={id} type="button" onClick={() => select(id)}
-                      title={(meta?.labels?.[id] || id) + (is2v3 ? ` · ${LOW_POWER_NOTE}` : '')}
+                      title={(meta?.labels?.[id] || id)
+                        + (inComparison ? ' · in the comparison' : '')
+                        + (is2v3 ? ` · ${LOW_POWER_EXPLANATION}` : '')}
                       aria-current={active ? 'page' : undefined}
                       className={active ? 'cell-nav-row' : 'cell-nav-row hover-row'}
                       style={{
@@ -269,11 +334,20 @@ export function CellNavigator({
                       }}>
                         {subname}
                       </span>
+                      {/* In Compare a press on a row leaves for that track, so
+                          the rows only SAY which ones are being compared: a
+                          quiet check, and the words for a screen reader. */}
+                      {inComparison && (
+                        <>
+                          <span className="cell-nav-compared" aria-hidden="true">✓</span>
+                          <span className="visually-hidden">, in the comparison</span>
+                        </>
+                      )}
                       {is2v3 && (
                         <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="#D97706"
                           strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
                           style={{ flexShrink: 0 }}>
-                          <title>{LOW_POWER_NOTE}</title>
+                          <title>{LOW_POWER_EXPLANATION}</title>
                           <path d="M12 3 L22 20 L2 20 Z" />
                           <line x1="12" y1="10" x2="12" y2="14" />
                           <circle cx="12" cy="17" r="0.6" fill="#D97706" stroke="none" />
