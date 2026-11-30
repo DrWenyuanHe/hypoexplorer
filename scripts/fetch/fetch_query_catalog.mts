@@ -20,9 +20,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generationFiles, httpOrigin, readQueryGeneration } from '../lib/queryGeneration.mjs';
+import { bundleBaseFrom } from '../../src/data/bundleBase';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const base = (process.env.VITE_BUNDLE_BASE_URL || 'https://data.hypoexplorer.com').replace(/\/+$/, '');
+const base = bundleBaseFrom(process.env.VITE_BUNDLE_BASE_URL || 'https://data.hypoexplorer.com');
 
 // Read and validate the whole generation before writing any of it, so a
 // malformed or half-published origin leaves public/query untouched.

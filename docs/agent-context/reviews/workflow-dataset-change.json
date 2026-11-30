@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "0a9557ab9fd97d40a1a220626337854379dff5c06afc8294848bd768b12c0507",
-  "outcome": "updated",
-  "explanation": "The HYPOMAP Visium interactive maps are now read by production builds (.env.production); the release, its pin and the tracked Visium extract are unchanged.",
+  "fingerprint": "c87919637b3c06ffb77a7a52b821c67c529d6497cf1ecfb21fbbd437f7846e42",
+  "outcome": "no-impact",
+  "explanation": "No dataset-change impact: bundles, the registry, the query index and their builders are unchanged. Only how the deploy scripts and build plugins resolve and normalise the data origin moved behind bundleBaseFrom and buildDataOrigin; fetch_query_catalog keeps its own default origin and now normalises it the same way.",
   "references": [
-    ".env.production",
-    "data/expression/visium/README.md",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "src/data/bundleBase.ts",
+    "scripts/fetch/fetch_query_catalog.mts"
   ]
 }

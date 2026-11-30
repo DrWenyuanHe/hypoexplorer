@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "6345038f556a1abc2693a3562aebf2daee14d983bb1a846d20385dc5727f0c5a",
-  "outcome": "updated",
-  "explanation": "The ui-change route now names LoadFailed, ExportButton done, Share copying in place, btnStyle as size only, genes surviving track switches, viewScroll, .motion-indicator with useSelectionIndicator, .bold-stable, .motion-swap and useModalClose. An emptied compare set stays on screen under the library URL while it offers Undo. Export bodies return the wrapper's boolean so the Downloaded label reflects their own outcome.",
+  "fingerprint": "0e6b66d371454a14092c620af7851037f4e1000ec2450e83ea3593c8513883e9",
+  "outcome": "no-impact",
+  "explanation": "No view or route change: the app's BUNDLE_BASE has the same value, now built by bundleBaseFrom (src/data/bundleBase.ts), and every loader keeps prepending it as before. The change is to how build plugins and deploy scripts resolve the configured origin.",
   "references": [
-    "docs/agent-context/workflows.md"
+    "src/data/bundleBase.ts",
+    "vite.config.ts"
   ]
 }

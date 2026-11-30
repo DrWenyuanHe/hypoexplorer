@@ -1,10 +1,15 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "23bec93ec8f70d15624f07c431e935be452aa03702d8e21b8fd5ff9b38b81f45",
-  "outcome": "no-impact",
-  "explanation": "No delivery change: the build, deploy and verify scripts are untouched; the affected sources are UI files and the documentation of the second UX and motion pass.",
+  "fingerprint": "8b7dd5ce4dcc1cde489c335b9ad649a522407774327bcfee7ea9c88a32449c96",
+  "outcome": "updated",
+  "explanation": "verify:deploy and prepare:deploy now take the data origin the build compiles in from buildDataOrigin (scripts/lib/buildOrigin.mts), Vite's own loadEnv with build()'s NODE_ENV, instead of verify:deploy reading the env files itself with .env.local above .env.production; that order made the .env.example setup (empty .env.local beside the tracked .env.production) fail 'deployed bundle origin matches this checkout's build env' falsely. Its failure messages and the build's same-origin warning now name the overrides that can empty the origin (the environment, .env.production.local, another mode) instead of a missing .env.local, and an empty-origin build is described as redirected to R2, not as a 404. delivery.md states the resolution. The deploy sequence and its checks are otherwise unchanged; verify:deploy now imports vite, about 0.8-1.5 s of cold start.",
   "references": [
-    "docs/agent-context/delivery.md"
+    "docs/agent-context/delivery.md",
+    "scripts/lib/buildOrigin.mts",
+    "scripts/deploy/verify_deploy.mts",
+    "scripts/deploy/prepare_deploy.mts",
+    "vite.config.ts",
+    ".env.example"
   ]
 }

@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "93c93baef92925fdc1067c55878a4bd0d0cf1ac1b70d9705a2a31e103d71309e",
+  "fingerprint": "4b81e364754665356972b5b8f0d1756e7cb16aedfedc1daafd12f726ae52d42e",
   "outcome": "updated",
-  "explanation": "DESIGN.md section 7 documents the second UX and motion pass (sliding selection, steady labels, exits however a surface leaves, view scroll, reserved space, Undo focus and LoadFailed) and CHANGELOG.md records it.",
+  "explanation": "CONTEXT.md gains the Build data origin entry (bundleBaseFrom, buildDataOrigin through Vite's loadEnv, the tracked .env.production outranking .env.local). .env.example states Vite's precedence and that the tracked .env.production and .env.development set the R2 origin above .env.local, instead of claiming a build without .env.local compiles to same-origin. vite.config.ts's three plugins read the origin through bundleBaseFrom, and its same-origin warning names the overrides that can cause it instead of advising .env.local, which cannot override .env.production.",
   "references": [
-    "DESIGN.md",
-    "CHANGELOG.md"
+    "CONTEXT.md",
+    ".env.example",
+    "vite.config.ts"
   ]
 }

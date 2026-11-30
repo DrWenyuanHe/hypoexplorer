@@ -15,10 +15,17 @@
 // ("/datasets/..."), so a configured base of "https://host/" would otherwise
 // concatenate to "https://host//datasets/...", which object stores treat as a
 // different key and 404 — silently breaking every bundle while the build still
-// succeeds. Normalizing once here covers every consumer.
-export const BUNDLE_BASE: string = (
-  (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_BUNDLE_BASE_URL ?? ''
-).replace(/\/+$/, '');
+// succeeds. `bundleBaseFrom` is that rule, and every reader of the configured
+// value uses it: this constant, the build plugins in vite.config.ts and the
+// deploy scripts (scripts/lib/buildOrigin.mts), so the stamp a build records,
+// the origin its loaders prepend and the origin a deploy gate expects agree.
+export function bundleBaseFrom(configured: string | null | undefined): string {
+  return (configured ?? '').replace(/\/+$/, '');
+}
+
+export const BUNDLE_BASE: string = bundleBaseFrom(
+  (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_BUNDLE_BASE_URL,
+);
 
 // Whether the configured bundle origin sends CORS headers.
 //

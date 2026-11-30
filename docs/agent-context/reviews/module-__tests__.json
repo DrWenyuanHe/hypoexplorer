@@ -1,15 +1,11 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "2a21383234ee909064e2084f085d8ce4874fa89aeb4538c2b1e1d888128fc26b",
+  "fingerprint": "018c42d1cebe3fcd0caa4aad55ad38384a3c14433a39c1254c9a4d293814bbdf",
   "outcome": "updated",
-  "explanation": "Second UX and motion pass: uxPrimitives.test.tsx covers useSelectionIndicator, ExportButton phases and done, LoadFailed, useModalClose and Undo focus hand-back; runningScorePlot.test.tsx pins the extremum line to the NES direction; explorerSession and geneVocabulary tests now expect genes to survive a track switch; useLoad, exportAction and smoke tests follow the loaded-state retry and stacked export labels; area tests cover reset Undo, stale report results, atlasCsv downloads, compare-set column Undo and the Visium spot readout. After the external review: routeRoundTrip pins the library URL for an emptied compare set, appRouter and navigationAttempts expect the emptied set to stay on screen, app.dataset keeps genes across a track switch, geneReport withdraws a stale reset Undo, portalCards covers sectionSummary and uxPrimitives keeps done false after a reported export failure. Second review round: uxPrimitives trusts an export's own true over the shared failure count, and exportEvidence and workbook tests expect a failed export to resolve false.",
+  "explanation": "buildOrigin.test.ts writes real env files to a temp directory and holds buildDataOrigin to Vite's resolved build config (resolveConfig with build()'s production mode and NODE_ENV): .env.production over an empty .env.local (the case verify:deploy got wrong), the full precedence ladder and a non-empty and an empty environment override, quotes, comments and trailing slashes, ${NODE_ENV} expansion with NODE_ENV unset (and left unset), and same-origin when nothing sets it; bundleBaseFrom's normalisation is tabled.",
   "references": [
-    "src/__tests__/uxPrimitives.test.tsx",
-    "src/__tests__/runningScorePlot.test.tsx",
-    "src/__tests__/explorerSession.test.tsx",
-    "src/__tests__/atlasCsv.test.ts",
-    "src/__tests__/routeRoundTrip.test.ts",
-    "src/__tests__/exportEvidence.test.ts"
+    "src/__tests__/buildOrigin.test.ts",
+    "scripts/lib/buildOrigin.mts"
   ]
 }

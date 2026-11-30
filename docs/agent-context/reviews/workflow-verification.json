@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "f20389c89c55fb1b9bdf485ce6bec22258c50c60eb4c34b54b82b3a798734ecd",
+  "fingerprint": "882800621d8eb56363970acbe5f4bb80078139b0d494ae2cf0bb4a3d17169378",
   "outcome": "no-impact",
-  "explanation": "No verification change: evidence, ledgers and scientific checks are untouched; RunningScorePlot only moves where its dashed extremum line is drawn, and no computed statistic or exported value changed.",
+  "explanation": "No scientific verification change: evidence, ledgers and statistics are untouched. The deploy gate's origin check now resolves the build's origin through Vite (scripts/lib/buildOrigin.mts); an exhaustive check over 254 env-file setups matched Vite's build in every case, where the previous resolver disagreed in 15.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/pathway-explorer/RunningScorePlot.tsx"
+    "scripts/lib/buildOrigin.mts"
   ]
 }
