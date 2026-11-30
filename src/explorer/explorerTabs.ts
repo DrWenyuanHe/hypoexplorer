@@ -15,7 +15,7 @@ export const EXPLORER_TABS = [
   ['gene', 'Gene Explorer'],
   ['pathway', 'Pathway Explorer'],
   ['circadian', 'Circadian'],
-  ['qc', 'Quality Control'],
+  ['qc', 'Quality control'],
 ] as const;
 
 /** The tab shown when nothing else is asked for — and the one every dataset has. */
@@ -30,7 +30,7 @@ export function isExplorerTab(value: string): value is ExplorerTab {
 /**
  * What a tab's content follows: the selected TRACK, or the whole DATASET.
  *
- * Quality Control describes every track of the study at once,
+ * Quality control describes every track of the study at once,
  * so picking a track while one of them is showing is a request to look at that
  * track — staying put would make the click appear to do nothing. The track-
  * scoped tabs redraw for the new track and can stay. The explorer position

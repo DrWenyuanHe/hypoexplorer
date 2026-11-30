@@ -35,7 +35,7 @@ Source directories are ownership/navigation areas, not separately installed plug
 | gene | Gene Explorer | gene-explorer |
 | pathway | Pathway Explorer | pathway-explorer |
 | circadian | Circadian | circadian |
-| qc | Quality Control | qc |
+| qc | Quality control | qc |
 
 ## __tests__
 
@@ -45,7 +45,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (282):
+Covered source files (286):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -96,6 +96,7 @@ Covered source files (282):
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 - [src/__tests__/cellNavigator.test.ts](<../../../src/__tests__/cellNavigator.test.ts>)
 - [src/__tests__/cellSelector.test.tsx](<../../../src/__tests__/cellSelector.test.tsx>)
+- [src/__tests__/changelogTab.test.tsx](<../../../src/__tests__/changelogTab.test.tsx>)
 - [src/__tests__/changelogVisit.test.tsx](<../../../src/__tests__/changelogVisit.test.tsx>)
 - [src/__tests__/chartScale.test.ts](<../../../src/__tests__/chartScale.test.ts>)
 - [src/__tests__/chartScaleToggle.test.tsx](<../../../src/__tests__/chartScaleToggle.test.tsx>)
@@ -113,6 +114,7 @@ Covered source files (282):
 - [src/__tests__/compareSetStore.test.ts](<../../../src/__tests__/compareSetStore.test.ts>)
 - [src/__tests__/compareSetView.test.tsx](<../../../src/__tests__/compareSetView.test.tsx>)
 - [src/__tests__/compareTabContrast.test.tsx](<../../../src/__tests__/compareTabContrast.test.tsx>)
+- [src/__tests__/compareTabDeferred.test.tsx](<../../../src/__tests__/compareTabDeferred.test.tsx>)
 - [src/__tests__/compareTabLoading.test.tsx](<../../../src/__tests__/compareTabLoading.test.tsx>)
 - [src/__tests__/compareTabToolbar.test.tsx](<../../../src/__tests__/compareTabToolbar.test.tsx>)
 - [src/__tests__/compareView.test.ts](<../../../src/__tests__/compareView.test.ts>)
@@ -180,6 +182,7 @@ Covered source files (282):
 - [src/__tests__/geneListFile.test.ts](<../../../src/__tests__/geneListFile.test.ts>)
 - [src/__tests__/geneListTools.test.tsx](<../../../src/__tests__/geneListTools.test.tsx>)
 - [src/__tests__/geneModal.test.tsx](<../../../src/__tests__/geneModal.test.tsx>)
+- [src/__tests__/genePageSurveySymbol.test.tsx](<../../../src/__tests__/genePageSurveySymbol.test.tsx>)
 - [src/__tests__/genePicker.test.tsx](<../../../src/__tests__/genePicker.test.tsx>)
 - [src/__tests__/geneReport.test.tsx](<../../../src/__tests__/geneReport.test.tsx>)
 - [src/__tests__/geneSymbol.test.ts](<../../../src/__tests__/geneSymbol.test.ts>)
@@ -325,6 +328,7 @@ Covered source files (282):
 - [src/__tests__/versionBadge.test.tsx](<../../../src/__tests__/versionBadge.test.tsx>)
 - [src/__tests__/versionWatch.test.ts](<../../../src/__tests__/versionWatch.test.ts>)
 - [src/__tests__/visiumMaps.test.ts](<../../../src/__tests__/visiumMaps.test.ts>)
+- [src/__tests__/visiumSections.test.tsx](<../../../src/__tests__/visiumSections.test.tsx>)
 - [src/__tests__/volcanoPlot.test.tsx](<../../../src/__tests__/volcanoPlot.test.tsx>)
 - [src/__tests__/workbook.test.ts](<../../../src/__tests__/workbook.test.ts>)
 - [src/__tests__/zip.test.ts](<../../../src/__tests__/zip.test.ts>)
@@ -348,8 +352,9 @@ Start here:
 - [src/changelog/changelog.ts](<../../../src/changelog/changelog.ts>)
 - [CHANGELOG.md](<../../../CHANGELOG.md>)
 
-Covered source files (2):
+Covered source files (3):
 - [src/changelog/ChangelogTab.tsx](<../../../src/changelog/ChangelogTab.tsx>)
+- [src/changelog/changelog.css](<../../../src/changelog/changelog.css>)
 - [src/changelog/changelog.ts](<../../../src/changelog/changelog.ts>)
 
 ## circadian
@@ -396,7 +401,7 @@ Start here:
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [brand/README.md](<../../../brand/README.md>)
 
-Covered source files (50):
+Covered source files (54):
 - [src/common/AuthorValidation.tsx](<../../../src/common/AuthorValidation.tsx>)
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [src/common/CellSelectorPopup.tsx](<../../../src/common/CellSelectorPopup.tsx>)
@@ -406,6 +411,7 @@ Covered source files (50):
 - [src/common/DbPill.tsx](<../../../src/common/DbPill.tsx>)
 - [src/common/EmptyState.tsx](<../../../src/common/EmptyState.tsx>)
 - [src/common/ExportButton.tsx](<../../../src/common/ExportButton.tsx>)
+- [src/common/ExportFailure.tsx](<../../../src/common/ExportFailure.tsx>)
 - [src/common/GeneListTools.tsx](<../../../src/common/GeneListTools.tsx>)
 - [src/common/GenePicker.tsx](<../../../src/common/GenePicker.tsx>)
 - [src/common/HelpTip.tsx](<../../../src/common/HelpTip.tsx>)
@@ -424,11 +430,13 @@ Covered source files (50):
 - [src/common/SortableTh.tsx](<../../../src/common/SortableTh.tsx>)
 - [src/common/Spinner.tsx](<../../../src/common/Spinner.tsx>)
 - [src/common/StudyMetadata.tsx](<../../../src/common/StudyMetadata.tsx>)
+- [src/common/SwapLabel.tsx](<../../../src/common/SwapLabel.tsx>)
 - [src/common/ToolbarPopover.tsx](<../../../src/common/ToolbarPopover.tsx>)
 - [src/common/UndoNotice.tsx](<../../../src/common/UndoNotice.tsx>)
 - [src/common/anchoredPopover.css](<../../../src/common/anchoredPopover.css>)
 - [src/common/anchoredPopover.ts](<../../../src/common/anchoredPopover.ts>)
 - [src/common/brand.ts](<../../../src/common/brand.ts>)
+- [src/common/chartModeStore.ts](<../../../src/common/chartModeStore.ts>)
 - [src/common/chartScaleStore.ts](<../../../src/common/chartScaleStore.ts>)
 - [src/common/headerControl.css](<../../../src/common/headerControl.css>)
 - [src/common/helpTip.css](<../../../src/common/helpTip.css>)
@@ -439,6 +447,7 @@ Covered source files (50):
 - [src/common/portalHost.ts](<../../../src/common/portalHost.ts>)
 - [src/common/prose.css](<../../../src/common/prose.css>)
 - [src/common/prose.tsx](<../../../src/common/prose.tsx>)
+- [src/common/scrollToSection.ts](<../../../src/common/scrollToSection.ts>)
 - [src/common/selectionIndicator.ts](<../../../src/common/selectionIndicator.ts>)
 - [src/common/siteChrome.css](<../../../src/common/siteChrome.css>)
 - [src/common/tabList.ts](<../../../src/common/tabList.ts>)
@@ -644,7 +653,7 @@ Start here:
 - [src/expression-survey/referenceExpression.ts](<../../../src/expression-survey/referenceExpression.ts>)
 - [data/expression/oxt-reference/README.md](<../../../data/expression/oxt-reference/README.md>)
 
-Covered source files (19):
+Covered source files (20):
 - [src/expression-survey/ExpressionSurveyView.tsx](<../../../src/expression-survey/ExpressionSurveyView.tsx>)
 - [src/expression-survey/GeneSurvey.tsx](<../../../src/expression-survey/GeneSurvey.tsx>)
 - [src/expression-survey/SourceDetail.tsx](<../../../src/expression-survey/SourceDetail.tsx>)
@@ -662,6 +671,7 @@ Covered source files (19):
 - [src/expression-survey/neuroseqExpression.ts](<../../../src/expression-survey/neuroseqExpression.ts>)
 - [src/expression-survey/referenceExpression.ts](<../../../src/expression-survey/referenceExpression.ts>)
 - [src/expression-survey/sourceJson.ts](<../../../src/expression-survey/sourceJson.ts>)
+- [src/expression-survey/surveySession.ts](<../../../src/expression-survey/surveySession.ts>)
 - [src/expression-survey/useSurveyHandoff.ts](<../../../src/expression-survey/useSurveyHandoff.ts>)
 - [src/expression-survey/useSurveyLoad.ts](<../../../src/expression-survey/useSurveyLoad.ts>)
 

@@ -8,7 +8,7 @@
      it went, what it relates to. Nothing moves for decoration.
    - Only opacity, translate and scale animate. Layout never does.
    - Enter decelerates (--ease-out), exit accelerates and is shorter
-     (--ease-in, --dur-exit), state moves use --ease-standard.
+     (--ease-exit, --dur-exit), state moves use --ease-standard.
    - State changes are CSS TRANSITIONS, not keyframes, so a second press while
      a surface is still moving reverses it from where it is.
    - Under prefers-reduced-motion the distance tokens become 0, so every
@@ -63,15 +63,6 @@
 }
 .motion-pop--left, .gx-popup--left.motion-pop { --pop-ox: left; }
 .motion-pop--right, .gx-popup--right.motion-pop { --pop-ox: right; }
-/* A popover that opens upwards rises out of its trigger instead. */
-.motion-pop--up { --pop-oy: bottom; --pop-y: var(--motion-rise); }
-
-/* The same entrance as a keyframe, for a surface that is mounted hidden (to
-   be measured) and only then placed, where @starting-style would not fire. */
-.motion-pop-in { animation: motion-pop-in var(--dur-pop) var(--ease-out) both; }
-@keyframes motion-pop-in {
-  from { opacity: 0; translate: 0 calc(var(--motion-rise) * -1); scale: var(--motion-scale); }
-}
 
 /* Dialogs (a native <dialog> in the top layer, see src/common/Modal.tsx and
    src/pwa/ConfirmDialog.tsx): the backdrop dims, the panel settles from
@@ -108,15 +99,15 @@
 
 /* Content arriving in place of a placeholder, a tab body, a page: a fade.
    No travel, because nothing moved; something was swapped. */
-.motion-fade { animation: motion-fade var(--dur-base) var(--ease-out) both; }
+.motion-fade { animation: motion-fade var(--dur-base) var(--ease-out); }
 @keyframes motion-fade { from { opacity: 0; } }
 
 /* A disclosure body opening under its toggle: a fade plus a short drop that
    ties it to the row above. Layout height changes instantly (no reflow
    animation); only the new content moves. */
-.motion-reveal { animation: motion-reveal var(--dur-base) var(--ease-out) both; }
+.motion-reveal { animation: motion-reveal var(--dur-base) var(--ease-out); }
 @keyframes motion-reveal { from { opacity: 0; translate: 0 calc(var(--motion-rise) * -1); } }
-details[open] > :not(summary) { animation: motion-reveal var(--dur-base) var(--ease-out) both; }
+details[open] > :not(summary) { animation: motion-reveal var(--dur-base) var(--ease-out); }
 
 /* Waits that might be instant: show nothing for the first beat, so a cached
    load never flashes a spinner, then fade the indicator in. */
@@ -139,7 +130,7 @@ details[open] > :not(summary) { animation: motion-reveal var(--dur-base) var(--e
 /* A chip joining a selection settles into its slot. Removal is instant: the
    chips after it close the gap at once, which is what keeps a row of them
    steady under a pointer that is removing several in a row. */
-.motion-chip { animation: motion-chip var(--dur-fast) var(--ease-out) both; }
+.motion-chip { animation: motion-chip var(--dur-fast) var(--ease-out); }
 @keyframes motion-chip { from { opacity: 0; scale: var(--motion-chip-scale); } }
 
 /* Chevrons and carets turn; they never swap glyphs. Put the class on the
@@ -151,7 +142,11 @@ details[open] > :not(summary) { animation: motion-reveal var(--dur-base) var(--e
 [aria-expanded="true"] > .motion-chevron,
 [data-open="true"] > .motion-chevron,
 details[open] > summary .motion-chevron { rotate: 180deg; }
+/* A caret inside a label that swaps in place (ExportButton's "Download ▾"):
+   the glyph is a grandchild of the button there, and turns all the same. */
+[aria-expanded="true"] > .motion-swap > [data-on] > .motion-chevron { rotate: 180deg; }
 .motion-chevron--side { rotate: -90deg; }
+[aria-expanded="true"] > .motion-swap > [data-on] > .motion-chevron--side { rotate: 0deg; }
 [aria-expanded="true"] > .motion-chevron--side,
 [data-open="true"] > .motion-chevron--side,
 details[open] > summary .motion-chevron--side { rotate: 0deg; }
@@ -220,6 +215,20 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
 }
 .motion-swap > :not([data-on]) { opacity: 0; scale: var(--motion-chip-scale); visibility: hidden; }
 .motion-swap > :not([data-on]) .spinner { animation-play-state: paused; }
+/* An icon-only control keeps its name in the idle content (a visually hidden
+   label): faded out like the others, but left in the accessibility tree. */
+.motion-swap > [data-named]:not([data-on]) { visibility: visible; }
+
+/* A failed export's notice (src/common/ExportFailure.tsx): fixed under the
+   button that started it, or at the foot of the window. */
+.export-failed {
+  position: fixed; z-index: 400; width: max-content;
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px 8px 8px 12px;
+  border: 1px solid var(--border-dark); border-radius: var(--r-md);
+  background: var(--bg-panel); box-shadow: var(--shadow-lg);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 400; line-height: 1.45;
+  color: var(--text-primary); text-align: left; white-space: normal;
+}
 
 /* A value that just changed (a count the user's own action moved): a single
    soft pulse of the background, never a colour that means something. */
@@ -229,9 +238,11 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
 }
 
 /* Press feedback. A press must answer before the release, so it is the
-   fastest step in the system and has no delay; the release eases back. */
-.btn, .header-control, .gx-btn, .gx-seg > button, .hub-search-go,
-.portal-primary, .portal-secondary, .search-chip, .tab-btn, .modal-close {
+   fastest step in the system and has no delay; the release eases back.
+   The transition itself is declared here only for the controls that have no
+   other home for it; .btn (index.html), .header-control (headerControl.css)
+   and .gx-btn / .gx-seg (volcanoToolbar.css) declare their own, once. */
+.hub-search-go, .portal-primary, .portal-secondary, .search-chip, .modal-close {
   transition-property: background-color, border-color, color, box-shadow, opacity, scale;
   transition-duration: var(--dur-fast);
   transition-timing-function: var(--ease-standard);
@@ -245,7 +256,9 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
 
 /* No double-tap zoom delay on the controls people press most. */
 .btn, .header-control, .gx-btn, .gx-seg > button, .hub-search-go, .portal-primary,
-.portal-secondary, .search-chip, .modal-close, .undo-notice-action { touch-action: manipulation; }
+.portal-secondary, .search-chip, .modal-close, .undo-notice-action,
+.tab-btn, .hub-entry-sub, .study-volcano-show, .study-volcano-more, .explorer-study-dataset,
+.library-chips button, .cell-nav-action { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
   /* --press-scale is 1 here, so a press only changes colour. Turning is
@@ -276,6 +289,73 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
 .undo-notice-action:active, .inline-action:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .undo-notice-action:focus-visible, .inline-action:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
 .inline-action { flex: none; font-size: 12px; white-space: nowrap; touch-action: manipulation; }
+
+/* The × that closes, removes or clears (a chip's remove, a row's remove, a
+   popover's close, a field's clear). One answer everywhere: a wash on hover,
+   the press scale, the orange focus ring. The button sets its own size and
+   colour; it must not set an inline background, which would beat the wash. */
+.icon-x {
+  flex-shrink: 0; border: none; border-radius: var(--r-sm); background: none; cursor: pointer;
+  font: inherit; line-height: 1; color: var(--text-muted); touch-action: manipulation;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
+              scale var(--dur-fast) var(--ease-standard);
+}
+.icon-x:hover:not(:disabled) { background: var(--row-hover); color: var(--text-primary); }
+.icon-x:active:not(:disabled) { scale: var(--press-scale); transition-duration: var(--dur-press); }
+.icon-x:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+.icon-x:disabled { cursor: default; opacity: 0.45; }
+.modal-close { background: none; color: var(--text-muted); border-radius: var(--r-sm); }
+.modal-close:hover { background: var(--row-hover); color: var(--text-primary); }
+.modal-close:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+
+/* A sortable column header's button (src/common/SortableTh.tsx). The arrow
+   has a slot of its own that is always there, so sorting never changes a
+   column's width; the label answers hover and focus like any other control. */
+.sort-th {
+  /* The bare-button reset: the control inherits the header cell's own type,
+     colour, alignment and wrapping, and takes the cell's padding inline. */
+  font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit;
+  text-align: inherit; white-space: inherit;
+  background: none; border: none; width: 100%; cursor: pointer; user-select: none;
+  touch-action: manipulation;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+.sort-th:hover { color: var(--text-primary); }
+.sort-th:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; border-radius: 2px; }
+.sort-th-arrow { display: inline-block; width: 1.3em; text-align: center; white-space: pre; }
+
+/* Rows of the shared sortable table (src/common/SortableTable.tsx): striped
+   here rather than inline, so a row that opens something can answer the
+   pointer. Like every row hover it is instant; a colour the table sets inline
+   (a flagged row) still wins. */
+.sortable-row { background: var(--bg-app); border-bottom: 1px solid var(--border); }
+.sortable-row:nth-child(odd) { background: var(--bg-panel); }
+.sortable-row--action { cursor: pointer; }
+.sortable-row--action:hover, .sortable-row--action:focus-visible { background: var(--row-hover); }
+.sortable-row--action:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
+
+/* A quiet text action in running text or a caption (Reset, a fold header, a
+   "show more"): the link colour, an underline on hover, the shared focus ring. */
+.text-action {
+  padding: 0; border: none; background: none; font: inherit; color: var(--accent); cursor: pointer;
+  touch-action: manipulation; border-radius: 2px;
+}
+.text-action:hover { text-decoration: underline; }
+.text-action:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
+
+/* Results that are being recomputed stay on screen, dimmed, and only if the
+   wait outlasts the first beat; they come back at once. */
+.stale-dim { transition: opacity var(--dur-base) var(--ease-standard); }
+.stale-dim[data-stale] { opacity: 0.55; transition-delay: var(--delay-wait); }
+
+/* A row that scrolls sideways with its scrollbar hidden (phone tab bars and
+   chip rows): the trailing edge fades, which is the only sign there is more. */
+.scroll-fade {
+  overflow-x: auto; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+}
+.scroll-fade::-webkit-scrollbar { display: none; }
 
 /* A failed load (src/common/LoadFailed.tsx). */
 .load-failed { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--text-muted); }

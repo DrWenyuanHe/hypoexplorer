@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import type React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { PathwayDetailPanel } from '../pathway-explorer/PathwayDetailPanel';
 import { pathwayDetailSheets } from '../pathway-explorer/pathwayExport';
@@ -7,6 +8,10 @@ import type { ChartComparison } from '../gene-explorer/BarSEMChart';
 import type { ContrastSlice } from '../gene-explorer/ContrastMatrix';
 import type { Group, PathwayRecordWithDb, ResolvedContrast } from '../types';
 import { makePopData } from './fixtures';
+import { _resetChartModeStore } from '../common/chartModeStore';
+
+// The chart mode is one pick shared for the session: each test starts without one.
+beforeEach(() => { _resetChartModeStore(); });
 
 vi.mock('../gene-explorer/BarSEMChart', () => ({
   BarSEMChart: ({ gene, groups, comparisons }: { gene: string; groups?: Group[]; comparisons?: ChartComparison[] }) => (
@@ -55,6 +60,43 @@ function DetailHarness() {
   return <PathwayDetailPanel pathway={pathway} popData={active} contrastSlices={slices}
     onClose={() => {}} showGenes={showGenes} setShowGenes={setShowGenes} />;
 }
+
+// "+ Add N to selection" merges a whole leading edge in one press. The host's
+// take-back offer is shown in the panel, beside the button, because the panel
+// is where the reader is looking and often covers the selection.
+describe('PathwayDetailPanel — adding the leading edge to the selection', () => {
+  it('shows the host\'s Undo offer beside the add button, which keeps its place', () => {
+    const onSendGenes = vi.fn();
+    const undo = vi.fn();
+    const panel = (notice?: React.ReactNode) => (
+      <PathwayDetailPanel pathway={pathway} popData={active} onClose={() => {}} showGenes={false} setShowGenes={() => {}}
+        onSendGenes={onSendGenes} sendTarget="selection" sendNotice={notice} />
+    );
+    const { rerender } = render(panel());
+    const add = screen.getByRole('button', { name: /Add 2 to selection/ });
+    expect(add.getAttribute('title')).toBe('Add all 2 leading-edge genes to the selection (you can undo)');
+    fireEvent.click(add);
+    expect(onSendGenes).toHaveBeenCalledWith(['Pomc', 'Agrp']);
+
+    rerender(panel(<span role="status">Added 2 genes <button type="button" onClick={undo}>Undo</button></span>));
+    const offer = screen.getByText(/Added 2 genes/);
+    // In the button's own row, before it: the button is still the row's last control.
+    expect(offer.closest('div')).toBe(add.parentElement);
+    expect(add.parentElement?.lastElementChild?.previousElementSibling).toBe(add);
+    expect(offer.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(undo).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes with the shared ×, which carries no inline fill to beat its hover', () => {
+    render(<DetailHarness />);
+    const close = screen.getByRole('button', { name: 'Close pathway detail' });
+    expect(close.className).toContain('icon-x');
+    expect(close.style.background).toBe('');
+    // Figures are spaced as the rest of the app writes them.
+    expect(screen.getByText('n = 3')).toBeTruthy();
+  });
+});
 
 describe('factorial pathway visualizations', () => {
   it('opens with all four conditions and shows each comparison’s own enrichment result', () => {

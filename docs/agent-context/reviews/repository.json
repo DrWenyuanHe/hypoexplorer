@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "f39eb2c0841dc5e78351eee1ea886d29a237741fca93be99dcc76705e9241512",
+  "fingerprint": "8970c1f38986341828ca7cfff217c646b64744f9748206ecfe2e7e5be5809938",
   "outcome": "updated",
-  "explanation": "CONTEXT.md gains the Query-index handle entry (openQueryIndex: the one data origin, the build id, answers(datasets), track lookups, the keyed families, name unions and the track-pathways family; loadCardDetail reading the compiled catalog build). PERF_BASELINE.md names the expression family's reader as QueryIndex.exprRows. Earlier on this stack: CONTEXT.md's Rename group entry names readStored.",
+  "explanation": "Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: CONTEXT.md gains the Query-index handle entry (openQueryIndex: the one data origin, the build id, answers(datasets), track lookups, the keyed families, name unions and the track-pathways family; loadCardDetail reading the compiled catalog build). PERF_BASELINE.md names the expression family's reader as QueryIndex.exprRows. Earlier on this stack: CONTEXT.md's Rename group entry names readStored. From the rename lookup: CONTEXT.md's Rename group entry names readStored as the one rule for which stored row answers (pickStoredMember is private to it), which callers read rows through it, how a partner stored twice answers, and storedPartnerKeys; the dataset-change runbook in workflows.md says both query paths decide by readStored, the rule resolveGeneCI also uses. From main's UX pass: DESIGN.md section 7 matches the motion tokens again and records the new rules (every × answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. No package, lockfile, CI or configuration change.",
   "references": [
     "CONTEXT.md",
     "docs/runbooks/PERF_BASELINE.md"

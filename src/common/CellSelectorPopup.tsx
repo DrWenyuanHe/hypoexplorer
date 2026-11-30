@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } fr
 import type { ChangeEvent, CSSProperties, ReactNode } from 'react';
 import { Modal, useModalClose } from './Modal';
 import { useUndo } from './UndoNotice';
+import { SwapLabel } from './SwapLabel';
 import { trackColor } from '../data/datasetMeta';
 import { matchesCellQuery } from '../explorer/CellNavigator';
 import { getCellSubname } from '../utils/format';
@@ -19,7 +20,17 @@ interface CellSelectorPopupProps {
   /** The most chips the collapsed row renders before "+N more" (fewer when
    *  they do not fit on one line). */
   collapsedChipCount?: number;
+  /** What the dataset calls its tracks (trackNouns); populations unless told otherwise. */
+  nouns?: TrackNouns;
+  /**
+   * The narrow layout: the expanded chips take a line of their own, at full
+   * width, instead of the sliver left beside the controls.
+   */
+  compact?: boolean;
 }
+
+interface TrackNouns { singular: string; plural: string; heading: string }
+const POPULATIONS: TrackNouns = { singular: 'population', plural: 'populations', heading: 'Populations' };
 
 export function CellSelectorPopup({
   meta,
@@ -28,6 +39,8 @@ export function CellSelectorPopup({
   minSelection = 2,
   defaultSelection,
   collapsedChipCount = 8,
+  nouns = POPULATIONS,
+  compact = false,
 }: CellSelectorPopupProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -69,15 +82,22 @@ export function CellSelectorPopup({
     onChange(next);
     presetUndo.offer(message, () => onChange(prev));
   };
-  const plural = (n: number) => `${n} population${n === 1 ? '' : 's'}`;
+  const plural = (n: number) => `${n} ${n === 1 ? nouns.singular : nouns.plural}`;
   const selectAll = () => applyPreset([...allPops], `Selected all ${plural(allPops.length)}`);
-  const clearSelection = () => applyPreset([...dflt], 'Reset to the default selection');
+  const clearSelection = () => applyPreset([...dflt], 'Restored the default selection');
   const selectGroup = (type: string) => {
-    if (grouped[type]) applyPreset([...grouped[type]], `Selected the ${grouped[type].length} ${type} populations`);
+    if (grouped[type]) applyPreset([...grouped[type]], `Selected the ${grouped[type].length} ${type} ${nouns.plural}`);
   };
+  const pickerTitle = `Select ${nouns.plural} to compare`;
+  const minimumNote = `At least ${minSelection} ${nouns.plural} must stay selected`;
 
-  const removeChip = useCallback((id: string) => {
+  // A chip removed while its × had focus hands the focus on (below), so a
+  // keyboard user removing several in a row is never dropped onto the page.
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const removedAt = useRef<number | null>(null);
+  const removeChip = useCallback((id: string, fromFocus: boolean) => {
     if (selectedPops.length <= minSelection) return;
+    removedAt.current = fromFocus ? selectedPops.indexOf(id) : null;
     onChange(selectedPops.filter((p) => p !== id));
   }, [selectedPops, onChange, minSelection]);
 
@@ -111,6 +131,50 @@ export function CellSelectorPopup({
   const rendered = expanded ? selectedPops : selectedPops.slice(0, collapsedChipCount);
   const shownCount = expanded ? selectedPops.length : Math.min(rendered.length, fitCount ?? rendered.length);
   const hiddenCount = selectedPops.length - shownCount;
+  // One control shows the rest and folds them away again, so it stays where
+  // it was pressed and keeps the focus. Its folded label is remembered while
+  // it reads "Show less": both labels share one cell (SwapLabel).
+  const moreShown = expanded || hiddenCount > 0;
+  const foldedLabel = useRef('');
+  if (!expanded) foldedLabel.current = shownCount === 0 ? `Show ${selectedPops.length} selected` : `+${hiddenCount} more`;
+  // Folding a list that now fits takes this control away, and Reset removes
+  // itself. A press notes that the control held the focus (cleared when the
+  // focus moves on by itself); once the control is gone and the focus with
+  // it, the focus goes to the picker's trigger, never to the page. Checked
+  // after every render, because the control can go a render after the press
+  // (the fold is measured first). The Undo offer that Reset raises is a child,
+  // so it has already taken a keyboard user's focus by then.
+  const heldFocus = useRef<Element | null>(null);
+  const holdFocus = {
+    onBlur: () => { heldFocus.current = null; },
+  };
+  const pressed = (control: Element) => { heldFocus.current = document.activeElement === control ? control : null; };
+  useLayoutEffect(() => {
+    const held = heldFocus.current;
+    if (!held) return;
+    const active = document.activeElement;
+    if (active === held) return;
+    heldFocus.current = null;
+    // The focus is somewhere real (the Undo offer took it): leave it there.
+    if (active && active !== document.body && active.isConnected) return;
+    triggerRef.current?.focus({ preventScroll: true });
+  });
+
+  // After a chip is removed from its own ×: the × of the chip that took its
+  // place, else the one before it, else the trigger (when the minimum is
+  // reached every × is disabled, and a disabled button cannot hold focus).
+  // Read on the render that follows the press, whatever it changed.
+  useLayoutEffect(() => {
+    const at = removedAt.current;
+    removedAt.current = null;
+    if (at === null) return;
+    const candidates = [selectedPops[at], selectedPops[at - 1]].filter((id): id is string => id !== undefined);
+    const buttons = Array.from(rowRef.current?.querySelectorAll<HTMLButtonElement>('button[data-chip-remove]') ?? []);
+    const next = candidates
+      .map((id) => buttons.find((b) => b.dataset.chipRemove === id))
+      .find((b) => b && !b.disabled && b.tabIndex !== -1);
+    (next ?? triggerRef.current)?.focus({ preventScroll: true });
+  });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: selectedPops and collapsedChipCount change which chips are rendered, so the row must be re-measured when they change.
   useLayoutEffect(() => {
@@ -138,27 +202,43 @@ export function CellSelectorPopup({
   // default pair used to be open picker, Clear, Done.
   const isDefault = selectedPops.length === dflt.length && dflt.every((id) => selectedPops.includes(id));
 
+  // On a narrow window the expanded chips drop to a line of their own and take
+  // its whole width; the controls stay on the first line, where they were.
+  const chipsBelow = expanded && compact;
+
   return (
-    <div style={{ display: 'flex', alignItems: expanded ? 'flex-start' : 'center', gap: 8, flexWrap: 'nowrap', minWidth: 0, width: '100%' }}>
+    // Top-aligned on a wide window, where the expanded chips wrap beside the
+    // controls: every control is one height (CONTROL_HEIGHT), so the first
+    // line reads the same folded or not and no control moves when the list
+    // opens under the pointer. A narrow window centres each line instead (its
+    // touch targets are taller than the chips).
+    <div style={{
+      display: 'flex', alignItems: compact ? 'center' : 'flex-start', gap: 8,
+      flexWrap: chipsBelow ? 'wrap' : 'nowrap', minWidth: 0, width: '100%',
+    }}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title="Select populations to compare"
+        title={pickerTitle}
         className="btn" style={triggerStyle}>
-        <span style={{ fontWeight: 500 }}>Populations</span>
+        <span style={{ fontWeight: 500 }}>{nouns.heading}</span>
         <span style={countPillStyle}>{selectedPops.length} selected</span>
         <span className="motion-chevron" style={{ color: 'var(--text-muted)', fontSize: 9 }} aria-hidden="true">▾</span>
       </button>
 
       <div ref={rowRef} data-testid="cell-chip-row" style={expanded ? {
         display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center',
-        flex: '1 1 0', minWidth: 0, maxHeight: '40vh', overflowY: 'auto',
+        flex: chipsBelow ? '1 1 100%' : '1 1 0', order: chipsBelow ? 1 : undefined,
+        minWidth: 0, maxHeight: '40vh', overflowY: 'auto',
+        // The first line of chips where the folded line had them.
+        minHeight: CONTROL_HEIGHT, boxSizing: 'border-box', padding: chipsBelow ? undefined : '4px 0', alignContent: 'flex-start',
       } : {
         // position: relative makes this the chips' offsetParent for measuring.
         position: 'relative', display: 'flex', flexWrap: 'nowrap', gap: 4, alignItems: 'center',
-        flex: '0 1 auto', minWidth: 0, overflow: 'hidden',
+        flex: '0 1 auto', minWidth: 0, overflow: 'hidden', minHeight: CONTROL_HEIGHT,
       }}>
         {rendered.map((id, i) => {
           const hidden = i >= shownCount;
@@ -168,38 +248,32 @@ export function CellSelectorPopup({
               <span style={{ width: 7, height: 7, borderRadius: '50%', background: trackColor(meta, id) }} />
               <strong style={{ fontWeight: 600 }}>{id}</strong>
               <span title={getCellSubname(id, meta?.labels)} style={chipSubnameStyle}>{getCellSubname(id, meta?.labels)}</span>
-              <button type="button" onClick={() => removeChip(id)} aria-label={`Remove ${id}`}
+              <button type="button" aria-label={`Remove ${id}`} data-chip-remove={id}
+                onClick={(e) => removeChip(id, document.activeElement === e.currentTarget)}
                 disabled={lockRemove}
-                title={lockRemove ? `At least ${minSelection} populations must stay selected` : `Remove ${id}`}
+                title={lockRemove ? minimumNote : `Remove ${id}`}
                 tabIndex={hidden ? -1 : undefined}
-                style={{
-                  background: 'none', border: 'none', color: 'var(--text-muted)',
-                  fontSize: 14, lineHeight: 1, padding: '0 3px',
-                  cursor: lockRemove ? 'default' : 'pointer',
-                  opacity: lockRemove ? 0.35 : 1,
-                }}>×</button>
+                // .icon-x: the hover wash, press and focus ring every × shares.
+                className="icon-x" style={{ fontSize: 14, padding: '0 3px' }}>×</button>
             </span>
           );
         })}
       </div>
 
-      {!expanded && hiddenCount > 0 && (
-        <button type="button" onClick={() => setExpanded(true)} aria-expanded={false}
-          aria-label={`Show all ${selectedPops.length} selected populations`}
+      {moreShown && (
+        <button type="button" aria-expanded={expanded} {...holdFocus}
+          onClick={(e) => { pressed(e.currentTarget); setExpanded((v) => !v); }}
+          aria-label={expanded ? 'Show less' : `Show all ${selectedPops.length} selected ${nouns.plural}`}
           className="btn" style={moreBtnStyle}>
-          {shownCount === 0 ? `Show ${selectedPops.length}` : `+${hiddenCount} more`}
-        </button>
-      )}
-      {expanded && (
-        <button type="button" onClick={() => setExpanded(false)} aria-expanded={true} className="btn" style={moreBtnStyle}>
-          Show less
+          <SwapLabel on={expanded} onLabel="Show less" offLabel={foldedLabel.current} />
         </button>
       )}
       {!isDefault && (
-        <button type="button" onClick={() => { setExpanded(false); clearSelection(); }}
+        <button type="button" {...holdFocus}
+          onClick={(e) => { pressed(e.currentTarget); setExpanded(false); clearSelection(); }}
           aria-label="Reset to the default selection"
           title={`Reset to the default selection (${dflt.join(', ')})`}
-          style={resetBtnStyle}>
+          className="text-action" style={resetBtnStyle}>
           Reset
         </button>
       )}
@@ -209,28 +283,32 @@ export function CellSelectorPopup({
         // No `title`: the picker brings its own header (heading + × + search),
         // so Modal renders none and takes its accessible name from `ariaLabel`.
         // `height: auto` keeps the panel content-sized (Modal caps it at 90vh).
-        <Modal onClose={closeDialog} ariaLabel="Select populations to compare"
+        <Modal onClose={closeDialog} ariaLabel={pickerTitle}
           width="min(560px, 92vw)" height="auto" initialFocusSelector="input[type=search]">
           <div style={{ padding: '14px 18px 10px', borderBottom: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>Select populations to compare</h3>
-              <ClosesModal fallback={closeDialog} aria-label="Close" className="modal-close"
-                style={{ background: 'none', border: 'none', fontSize: 20, color: 'var(--text-muted)', cursor: 'pointer', padding: '0 4px', lineHeight: 1 }}>×</ClosesModal>
+              <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>{pickerTitle}</h3>
+              {/* .icon-x supplies the fill, hover wash, press and focus ring;
+                  an inline background would beat the wash. */}
+              <ClosesModal fallback={closeDialog} aria-label="Close" className="modal-close icon-x"
+                style={{ fontSize: 20, padding: '0 4px' }}>×</ClosesModal>
             </div>
-            <input type="search" className="input" aria-label="Search populations"
-              placeholder="Search by id, marker, or type (e.g. POMC, AGRP, Glutamatergic)…"
+            <input type="search" className="input" aria-label={`Search ${nouns.plural}`}
+              placeholder={nouns.singular === 'population'
+                ? 'Search by id, marker, or type (e.g. POMC, AGRP, Glutamatergic)…'
+                : 'Search by id, name or type…'}
               value={search} onChange={(e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
               style={{ padding: '6px 10px', border: '1px solid var(--border-dark)' }} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
               <button type="button" onClick={selectAll} className="btn" style={btnGhost}
-                title={`Select all ${allPops.length} populations (you can undo)`}>
+                title={`Select all ${plural(allPops.length)} (you can undo)`}>
                 Select all <span style={countBadge}>{allPops.length}</span>
               </button>
               <button type="button" onClick={clearSelection} className="btn" style={btnGhost}
                 title={`Reset to the default selection (${dflt.join(', ')})`}>Reset</button>
               {GROUP_ORDER.filter((g) => grouped[g]).map((g) => (
                 <button key={g} type="button" onClick={() => selectGroup(g)} className="btn" style={btnGhost}
-                  title={`Replace the selection with the ${grouped[g].length} ${g} populations`}>
+                  title={`Replace the selection with the ${grouped[g].length} ${g} ${nouns.plural}`}>
                   Only {g} <span style={countBadge}>{grouped[g].length}</span>
                 </button>
               ))}
@@ -241,7 +319,7 @@ export function CellSelectorPopup({
           <div style={{ flex: 1, overflowY: 'auto', padding: '6px 0' }}>
             {totalMatches === 0 ? (
               <div style={{ padding: 16, fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>
-                No populations match “{search}”.
+                No {nouns.plural} match “{search}”.
               </div>
             ) : (
               Object.entries(filteredGroups).map(([type, ids]) => {
@@ -264,22 +342,25 @@ export function CellSelectorPopup({
                       const on = selectedPops.includes(id);
                       const lockUncheck = on && selectedPops.length <= minSelection;
                       return (
-                        <label key={id}
+                        <label key={id} className="touch-row"
                           style={{
                             display: 'flex', alignItems: 'center', gap: 10,
                             padding: '5px 18px', cursor: lockUncheck ? 'default' : 'pointer',
                             fontSize: 12,
                             background: on ? 'var(--chip-bg)' : 'transparent',
                           }}>
+                          {/* Named by its row (the id and the cell's name),
+                              as a sighted reader reads it. The space between
+                              the two is for that name; a flex row draws none. */}
                           <input type="checkbox" checked={on} disabled={lockUncheck}
-                            title={lockUncheck ? `At least ${minSelection} populations must stay selected` : undefined}
-                            onChange={() => togglePop(id)}
-                            aria-label={`Toggle ${id}`} />
-                          <span style={{ width: 9, height: 9, borderRadius: '50%', background: trackColor(meta, id), flexShrink: 0 }} />
+                            title={lockUncheck ? minimumNote : undefined}
+                            onChange={() => togglePop(id)} />
+                          <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: '50%', background: trackColor(meta, id), flexShrink: 0 }} />
                           <span style={{
                             fontFamily: FONT_MONO, fontWeight: 600, minWidth: 36,
                             color: on ? 'var(--color-selected)' : 'inherit',
                           }}>{id}</span>
+                          {' '}
                           <span style={{
                             color: 'var(--text-muted)', flex: 1,
                             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
@@ -322,8 +403,10 @@ function ClosesModal({ fallback, children, ...props }: {
   return <button type="button" onClick={close} {...props}>{children}</button>;
 }
 
+/** The height every control on the chip line shares, so the line has one baseline. */
+const CONTROL_HEIGHT = 28;
 const triggerStyle: CSSProperties = {
-  gap: 6, flexShrink: 0, whiteSpace: 'nowrap', padding: '4px 10px', borderRadius: 6,
+  gap: 6, flexShrink: 0, whiteSpace: 'nowrap', padding: '4px 10px', borderRadius: 6, minHeight: CONTROL_HEIGHT,
 };
 const countPillStyle: CSSProperties = {
   fontFamily: FONT_MONO, fontSize: 11, fontWeight: 600,
@@ -342,15 +425,17 @@ const chipSubnameStyle: CSSProperties = {
   color: 'var(--text-muted)', maxWidth: 110,
   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
 };
+// At the line's free end, folded or not: opening the list must not carry the
+// control away from the pointer that pressed it.
 const moreBtnStyle: CSSProperties = {
   flexShrink: 0, fontSize: 11, padding: '2px 9px', whiteSpace: 'nowrap',
   color: 'var(--text-mono)', borderRadius: 999, fontWeight: 600,
+  marginLeft: 'auto', minHeight: CONTROL_HEIGHT,
 };
+// A .text-action (motion.css): the link colour, an underline on hover, the shared focus ring.
 const resetBtnStyle: CSSProperties = {
-  flexShrink: 0, fontSize: 11, padding: '2px 6px', whiteSpace: 'nowrap',
-  background: 'none', color: 'var(--text-muted)', border: 'none',
-  textDecoration: 'underline', textUnderlineOffset: 2,
-  cursor: 'pointer', fontFamily: 'inherit',
+  flexShrink: 0, fontSize: 11, padding: '2px 6px', whiteSpace: 'nowrap', textUnderlineOffset: 2,
+  minHeight: CONTROL_HEIGHT,
 };
 const btnGhost: CSSProperties = {
   fontSize: 11, padding: '3px 9px', color: 'var(--text-mono)', borderRadius: 999,

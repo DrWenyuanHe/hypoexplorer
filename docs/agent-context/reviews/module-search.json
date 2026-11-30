@@ -1,11 +1,16 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "39d286d3a128de12d6ac52ddc2b9a88faadb68bf3474cd80d0b5a1004c6768bc",
+  "fingerprint": "efd00ea05889a7f61f5c33802931dd6cf3c04eedc0348b5c7bbfcfaabf255350",
   "outcome": "updated",
-  "explanation": "loadConditionPathways opens the query index through openQueryIndex instead of loading the manifest, spelling the freshness needs and building a position map itself: it reads index.trackPathways (null unless built at this cutoff), index.answers(studies) and index.trackIndex, and counts the corpus from the family's size. Its contract is unchanged: an unreadable manifest rejects (Try again), a missing family or a stale index for the followed studies resolves null. 300 genes' cards matched the previous code over the live data origin.",
+  "explanation": "Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: loadConditionPathways opens the query index through openQueryIndex instead of loading the manifest, spelling the freshness needs and building a position map itself: it reads index.trackPathways (null unless built at this cutoff), index.answers(studies) and index.trackIndex, and counts the corpus from the family's size. Its contract is unchanged: an unreadable manifest rejects (Try again), a missing family or a stale index for the followed studies resolves null. 300 genes' cards matched the previous code over the live data origin. From main's UX pass, via the base: UnifiedSearchBox gains onPickGene, onPickPathway and the report variant; the results page keeps its shell and box mounted across queries, reserves each row summary's settled height, expands \"Show all\" in place and offers nearest symbols, a matching study or the dataset library when nothing matches. Gene-page tiles hold their frames before data arrives and offer a drill only when the source has the gene, and the survey a tile opens (and the \"Compare with other genes\" handoff) keeps the address's spelling through surveySymbol so its downloads are named as before; the drill opens under its tile on phones. VisiumSections keeps a constant status row, clamps and positions the readout with one translate, shows it on a tap only and never unmounts its opener under the pointer. HypoMap views are worded as co-detection and render lookup failures through LoadFailed.",
   "references": [
     "src/search/searchSummaries.ts",
-    "src/data/queryIndex.ts"
+    "src/data/queryIndex.ts",
+    "src/search/UnifiedSearchBox.tsx",
+    "src/search/SearchPage.tsx",
+    "src/search/portalCards.tsx",
+    "src/search/VisiumSections.tsx",
+    "src/search/search.css"
   ]
 }

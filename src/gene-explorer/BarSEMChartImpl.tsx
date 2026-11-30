@@ -6,7 +6,7 @@
 // BarSEMChart.tsx; import it directly and you put recharts back on the landing
 // page's critical path, which is exactly what the split exists to prevent.
 //
-import { useMemo, useState, type JSX } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import {
   ComposedChart, Bar, XAxis, YAxis, ErrorBar,
   ResponsiveContainer, Cell, useXAxisTicks, useYAxisScale, ZIndexLayer, DefaultZIndexes,
@@ -382,7 +382,23 @@ export default function BarSEMChartImpl({
   // The ticks wrap against the plot width recharts hands them; the axis height
   // has to be fixed before that render, so it wraps against the container's
   // last reported width instead (the two agree once the container has measured).
+  // The tile is measured before its first paint, so the chart is drawn once at
+  // the height it keeps: waiting for the container's first report drew it at
+  // the fallback width and then moved everything under it by a wrapped line.
+  // A tile with no width yet (jsdom, a hidden parent) keeps the fallback.
+  // Measured again when the number of bars changes: the charts pop-up widens
+  // its grid for the all-conditions view, and the tile with it.
   const [chartWidth, setChartWidth] = useState(FALLBACK_CHART_WIDTH);
+  const tileRef = useRef<HTMLDivElement>(null);
+  const barCount = drawn.length;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new bar count is the trigger; the tile is read from the DOM
+  useLayoutEffect(() => {
+    const tile = tileRef.current;
+    if (!tile || tile.clientWidth === 0) return;
+    const style = getComputedStyle(tile);
+    const width = tile.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+    if (width > 0) setChartWidth(width);
+  }, [barCount]);
   const plotWidth = chartWidth - MARGIN.left - MARGIN.right - Y_AXIS_WIDTH;
   const xAxisHeight = axisHeight(tickLayout, plotWidth);
   // The axis's extra height is added to the chart rather than taken from the
@@ -392,21 +408,16 @@ export default function BarSEMChartImpl({
   const chartHeight = (drawn.length > 2 ? 226 : 200) + xAxisHeight - singleLineAxis;
 
   return (
-    <div
+    <div ref={tileRef}
       style={{ position: 'relative', background: 'var(--bg-panel)', border: '1px solid var(--border)', padding: '8px 8px 4px' }}>
       {/* The tile's controls are left out of the PNG download: it is a figure. */}
       {onRemove && (
-        <button type="button"
+        <button type="button" className="icon-x"
           data-html2canvas-ignore="true"
           onClick={onRemove}
           aria-label={`Remove ${gene}`}
           title={`Remove ${gene}`}
-          style={{
-            position: 'absolute', top: 4, right: 4,
-            background: 'none', border: 'none', cursor: 'pointer',
-            color: 'var(--text-muted)', fontSize: 14, lineHeight: 1,
-            padding: '2px 4px', borderRadius: 2,
-          }}
+          style={{ position: 'absolute', top: 4, right: 4, fontSize: 14, padding: '2px 4px' }}
         >×</button>
       )}
       <div style={{ fontSize: 12, fontWeight: 600, fontFamily: FONT_MONO, color: 'var(--text-primary)' }}>{gene}</div>

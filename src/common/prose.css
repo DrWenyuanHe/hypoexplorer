@@ -67,6 +67,9 @@
   color: var(--accent);
 }
 .prose-contents button:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* The section being read: ink instead of the link colour. No weight change,
+   so a title never rewraps as the page scrolls. */
+.prose-contents button[aria-current] { color: var(--text-primary); }
 .prose-contents li { break-inside: avoid; }
 
 /* The inline box runs its list in two columns where there is room for them. */

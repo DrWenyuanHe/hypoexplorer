@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { SortableTh } from '../common/SortableTh';
+import { SwapLabel } from '../common/SwapLabel';
+import { useUndo } from '../common/UndoNotice';
+import './volcanoToolbar.css';
 import { useSortedRows } from '../common/useSortedRows';
 import { fmtFDR, fmtP, fmtSigned } from '../utils/format';
 import { btnStyle, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS, UP_TEXT_COLOR, NEUTRAL_TEXT_COLOR } from '../styles/constants';
@@ -75,28 +78,43 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new page is the trigger
   useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [safePage]);
 
+  // "Clear filters" acts at once and offers the search and filter back beside
+  // the controls it emptied; typing or choosing a filter withdraws the offer.
+  const { offer: offerUndo, dismiss: dismissUndo, notice: undoNotice } = useUndo();
+  const clearFilters = () => {
+    const before = { search, filter };
+    setSearch('');
+    setFilter('all');
+    offerUndo('Cleared filters', () => { setSearch(before.search); setFilter(before.filter); });
+  };
+  const noneSelected = selectedGenes.size === 0 && filter !== 'selected';
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, gap: 6, padding: '0 4px 4px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 11 }}>
-        <input type="search" aria-label="Search volcano genes" placeholder="Search genes…" value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          style={{ ...btnStyle, background: 'var(--bg-panel)', color: 'var(--text-primary)', cursor: 'text', width: 170 }} />
-        <select aria-label="Filter volcano genes" value={filter} onChange={(event) => setFilter(event.target.value as Filter)} style={{ ...btnStyle, background: 'var(--bg-panel)', color: 'var(--text-primary)' }}>
+        <input type="search" className="gx-input" aria-label="Search volcano genes" placeholder="Search genes…" value={search}
+          onChange={(event) => { dismissUndo(); setSearch(event.target.value); }}
+          style={{ fontFamily: FONT_SANS, width: 170 }} />
+        <select className="gx-input" aria-label="Filter volcano genes" value={filter}
+          onChange={(event) => { dismissUndo(); setFilter(event.target.value as Filter); }}
+          style={{ fontFamily: FONT_SANS, cursor: 'pointer' }}>
           <option value="all">All genes</option>
           <option value="passing">Passing thresholds</option>
           <option value="up">Up in {caseLabel}</option>
           <option value="down">Down in {caseLabel}</option>
-          {/* Nothing to list until a gene is selected (kept while chosen, so the
-              select never shows a value it does not offer). */}
-          <option value="selected" disabled={selectedGenes.size === 0 && filter !== 'selected'}>Selected genes</option>
+          {/* Nothing to list until a gene is selected, and the option says so
+              (kept while chosen, so the select never shows a value it does not
+              offer). */}
+          <option value="selected" disabled={noneSelected}>{noneSelected ? 'Selected genes (none selected)' : 'Selected genes'}</option>
         </select>
         <span style={{ color: 'var(--text-muted)' }}>log₂FC: {caseLabel} / {baselineLabel}</span>
+        {undoNotice}
       </div>
       <div ref={scrollRef} style={{ overflow: 'auto', flex: 1, minHeight: 0, border: '1px solid var(--border)', borderRadius: 4 }}>
         <table aria-label="Volcano gene results" style={{ width: '100%', borderCollapse: 'collapse', fontFamily: FONT_MONO, fontSize: 11 }}>
           <thead style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--bg-app)' }}>
             <tr>
-              {([['gene', 'Gene'], ['logfc', 'log₂FC'], ['pval', 'P value'], ['fdr', 'FDR']] as const).map(([key, label]) => (
+              {([['gene', 'Gene'], ['logfc', 'log₂FC'], ['pval', 'p'], ['fdr', 'FDR']] as const).map(([key, label]) => (
                 <SortableTh key={key} scope="col" active={sortKey === key} dir={sortDir} onSort={() => toggle(key)}
                   style={{ padding: '6px 8px', textAlign: key === 'gene' ? 'left' : 'right', whiteSpace: 'nowrap', borderBottom: '1px solid var(--border)' }}>
                   {label}
@@ -121,13 +139,16 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
                     {passing ? (point.logfc > 0 ? `↑ Up in ${caseLabel}` : `↓ Down in ${caseLabel}`) : 'Below thresholds'}
                   </td>
                   <td style={{ padding: '3px 8px' }}>
-                    {/* A toggle: the press that added the gene takes it back. */}
+                    {/* A toggle: the press that added the gene takes it back.
+                        Both labels share one cell (SwapLabel), so the button
+                        keeps one width and the column never shifts as rows
+                        are selected. */}
                     <button className="btn" type="button" disabled={selected && !onRemoveGene}
                       onClick={() => (selected ? onRemoveGene?.(point.gene) : onAddGene(point.gene))}
                       aria-label={selected ? (onRemoveGene ? `Remove ${point.gene} from the selection` : `${point.gene} selected`) : `Add ${point.gene}`}
                       title={selected && onRemoveGene ? `Remove ${point.gene} from the selection` : undefined}
                       style={{ ...btnStyle, padding: '2px 7px', whiteSpace: 'nowrap', color: selected ? VOLCANO_SELECTED_COLOR : 'var(--text-primary)', cursor: selected && !onRemoveGene ? 'default' : 'pointer' }}>
-                      {selected ? '◆ Selected' : '+ Add'}
+                      <SwapLabel on={selected} onLabel="◆ Selected" offLabel="+ Add" />
                     </button>
                   </td>
                 </tr>
@@ -139,8 +160,8 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
                 {(search.trim() || filter !== 'all') && (
                   <>
                     {' '}
-                    <button className="btn" type="button" onClick={() => { setSearch(''); setFilter('all'); }}
-                      style={{ ...btnStyle, padding: '2px 8px', marginLeft: 4 }}>Clear filters</button>
+                    <button className="inline-action" type="button" onClick={clearFilters}
+                      style={{ marginLeft: 4 }}>Clear filters</button>
                   </>
                 )}
               </td></tr>

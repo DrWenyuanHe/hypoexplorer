@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ExpressionGeneResult } from './expressionTypes';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { PageShell } from '../common/PageShell';
+import { scrollToSection } from '../common/scrollToSection';
+import { prefersCoarsePointer } from '../common/useCompactLayout';
 import { ExportButton } from '../common/ExportButton';
 import { LoadFailed } from '../common/LoadFailed';
 import { Spinner } from '../common/Spinner';
@@ -24,6 +26,9 @@ import {
 import type { Collection, SurveyScope, SurveySection } from './expressionSurvey';
 import { CatalogNotices, GeneSurvey, SURVEY_STYLE, useSurveyCatalog, withCollection } from './GeneSurvey';
 import { SourceDetail, saveText } from './SourceDetail';
+import {
+  clearSurveyGene, MAX_SURVEY_GENES, offeredSurveyGene, readSurveySession, STABLE_GENE_ID, writeSurveySession,
+} from './surveySession';
 import { useExternalValidation, useKeyedLoad } from './useSurveyLoad';
 import './expressionSurvey.css';
 import { useSelectionIndicator } from '../common/selectionIndicator';
@@ -38,9 +43,15 @@ const SECTIONS: { id: SurveySection; label: string }[] = [
   { id: 'catalog', label: 'Population catalog' },
   { id: 'sources', label: 'Sources & validation' },
 ];
-const MAX_GENES = 12;
-/** A stable Ensembl gene ID; the gene page is keyed on symbols, so an ID is surveyed here. */
-const STABLE_ID = /^ENS[A-Z]*G\d{6,}(\.\d+)?$/i;
+const MAX_GENES = MAX_SURVEY_GENES;
+const STABLE_ID = STABLE_GENE_ID;
+/** The catalog's collections, as its note names them. */
+const CATALOG_COLLECTION_NAMES: Record<string, string> = {
+  reference: 'The OXT cell reference',
+  existing: 'The existing dataset library',
+  external: 'The reference atlases',
+  all: 'The catalog',
+};
 
 export function ExpressionSurveyView({ onHome, onOpenGene }: {
   onHome: () => void;
@@ -48,10 +59,33 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
   onOpenGene: (symbol: string, scope: SurveyScope) => void;
 }) {
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
-  const [section, setSection] = useState<SurveySection>('survey');
-  const [scope, setScope] = useState<SurveyScope>(DEFAULT_SURVEY_SCOPE);
-  const [input, setInput] = useState('');
-  const [genes, setGenes] = useState<string[]>([]);
+  // The survey as this tab left it (surveySession.ts), unless a gene page sent
+  // its gene: that opens the gene survey with the gene typed and a comma after
+  // it, ready for the genes to compare it with. Nothing is surveyed until the
+  // reader submits, and one gene alone still opens its gene page.
+  const [opened] = useState(() => {
+    const saved = readSurveySession();
+    const offered = offeredSurveyGene();
+    return offered
+      ? { ...saved, section: 'survey' as SurveySection, input: `${offered}, `, genes: [], prefilled: true }
+      : { ...saved, prefilled: false };
+  });
+  const [section, setSection] = useState<SurveySection>(opened.section ?? 'survey');
+  const [scope, setScope] = useState<SurveyScope>(opened.scope ?? DEFAULT_SURVEY_SCOPE);
+  const [input, setInput] = useState(opened.input ?? '');
+  const [genes, setGenes] = useState<string[]>(opened.genes ?? []);
+  useEffect(() => { writeSurveySession({ section, scope, input, genes }); }, [section, scope, input, genes]);
+  const root = useRef<HTMLDivElement>(null);
+  const geneField = useRef<HTMLInputElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the offer is taken once, when the page opens.
+  useEffect(() => {
+    clearSurveyGene();
+    if (!opened.prefilled) return;
+    const field = geneField.current;
+    if (!field) return;
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }, []);
   const [queryError, setQueryError] = useState('');
   const [catalogQuery, setCatalogQuery] = useState('');
   const [catalogCollection, setCatalogCollection] = useState('neuroseq');
@@ -81,7 +115,8 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
   const catalogEntries = filterCatalog(sources, { collection: catalogCollection, region: catalogRegion, query: catalogQuery });
   // The region menu offers the chosen collection's regions only: one from
   // another collection would always come back empty.
-  const collectionRegions = catalogRegions(filterCatalog(sources, { collection: catalogCollection, region: 'all', query: '' }));
+  const collectionRecords = filterCatalog(sources, { collection: catalogCollection, region: 'all', query: '' });
+  const collectionRegions = catalogRegions(collectionRecords);
   // Still arriving: no table and no "no match" line yet, only the status.
   const catalogPending = catalog.loading && catalogEntries.length === 0;
 
@@ -111,9 +146,27 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
     setGenes(next);
   }
 
+  // "Survey →" from the catalog or a source record lands on the gene survey
+  // where the reader acts next: the gene field when no gene is given yet (the
+  // query panel brought to the top), the results when genes are on show. It
+  // waits for the record's dialog to close, which would otherwise take the
+  // focus back to a button the catalog no longer shows.
+  const [arrival, setArrival] = useState(0);
+  const arrived = useRef(0);
+  useEffect(() => {
+    if (arrival === arrived.current || detail || section !== 'survey') return;
+    arrived.current = arrival;
+    const surveyed = genes.length > 0;
+    scrollToSection(root.current?.querySelector(surveyed ? '.ex-results-heading' : '.ex-query-panel') ?? null);
+    // On a touch screen the field would raise the keyboard over results the reader came to see.
+    const target = surveyed && prefersCoarsePointer() ? document.getElementById('ex-tab-survey') : geneField.current;
+    target?.focus({ preventScroll: true });
+  }, [arrival, detail, section, genes]);
+
   function surveyCollection(collection: Collection) {
     setScope((current) => withCollection({ ...current, mode: 'populations' }, collection));
     setSection('survey');
+    setArrival((count) => count + 1);
   }
 
   function surveySource(source: ExpressionSource) {
@@ -123,6 +176,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
       includeSfo: current.includeSfo || isBoundary(source),
     }));
     setSection('survey');
+    setArrival((count) => count + 1);
   }
 
   function tabKey(event: KeyboardEvent<HTMLButtonElement>, current: SurveySection) {
@@ -140,6 +194,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
       <div className="ex-search-row">
         <input
           id="expression-gene-input"
+          ref={geneField}
           value={input}
           // A new keystroke answers the "enter a gene" error, so it goes.
           onChange={(event) => { setInput(event.target.value); if (queryError) setQueryError(''); }}
@@ -169,7 +224,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
       breadcrumbs={[{ label: 'Expression survey', current: true }]}
       mainStyle={{ minWidth: 0 }}
     >
-      <div className="expression-survey" style={SURVEY_STYLE}>
+      <div className="expression-survey" style={SURVEY_STYLE} ref={root}>
         <header className="ex-page-heading">
           <h1>Expression survey</h1>
         </header>
@@ -257,7 +312,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                   >
                     <option value="neuroseq">NeuroSeq</option>
                     <option value="reference">OXT cell reference</option>
-                    <option value="existing">Existing study library</option>
+                    <option value="existing">Existing dataset library</option>
                     <option value="external">Reference atlases (HPA)</option>
                     <option value="all">All sources</option>
                   </select>
@@ -277,9 +332,11 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
               </div>
               <div className="ex-reading-note">
                 <span className="ex-mono">{catalogEntries.length} visible records</span>
+                {/* Totals of the chosen collection only; the NeuroSeq sentence is NeuroSeq's. */}
                 <span>
-                  NeuroSeq retains all 15 HY display labels, 17 source groups and 54 libraries,
-                  including 2 SFO boundary records.
+                  {catalogCollection === 'neuroseq'
+                    ? 'NeuroSeq retains all 15 HY display labels, 17 source groups and 54 libraries, including 2 subfornical organ (SFO) boundary records.'
+                    : `${CATALOG_COLLECTION_NAMES[catalogCollection] ?? 'This collection'} holds ${collectionRecords.length} population ${collectionRecords.length === 1 ? 'record' : 'records'}${collectionRegions.length > 1 ? ` across ${collectionRegions.length} regions` : ''}.`}
                 </span>
               </div>
               {/* Only while there is nothing to show: records already listed just update, with no line coming and going above them. */}
@@ -397,8 +454,8 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                       <h4>Population coverage</h4>
                       <p>
                         15 HY display populations map to 17 original source groups and 54 libraries.
-                        SFO records remain in the catalog; the population survey excludes them by
-                        default.
+                        Subfornical organ (SFO) records remain in the catalog; the population survey
+                        excludes them by default.
                       </p>
                     </div>
                   </div>
@@ -420,7 +477,9 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                       <p>
                         {validation
                           ? `${validation.comparedValues.toLocaleString()} imported values compared with the retained source. Maximum absolute difference: ${formatValue(validation.maxAbsoluteDifference)} TPM.`
-                          : 'Load the retained comparison report to inspect matrix fidelity and the browser checkpoints.'}
+                          : validationError
+                            ? 'Could not load the comparison report.'
+                            : 'Comparing imported values with the retained source…'}
                       </p>
                     </div>
                   </div>
@@ -439,13 +498,12 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                 <section className="ex-validation-report">
                   <div className="ex-panel-head">
                     <h3>Agreement report</h3>
-                    <span className="ex-tag">
-                      {validation
-                        ? 'Report available'
-                        : validationError
-                          ? 'Unavailable'
-                          : 'Loading'}
-                    </span>
+                    {/* A report that arrives at once never shows "Loading": the tag waits (.motion-delayed). */}
+                    {validation || validationError ? (
+                      <span key="settled" className="ex-tag">{validation ? 'Report available' : 'Unavailable'}</span>
+                    ) : (
+                      <span key="loading" className="ex-tag motion-delayed">Loading</span>
+                    )}
                   </div>
                   {validationError ? (
                     <LoadFailed variant="block" what="the validation report" onRetry={retryReports} />
@@ -575,7 +633,10 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
                                 </a>
                               </>
                             ) : (
-                              <span role={report ? 'alert' : 'status'} className={report ? undefined : 'motion-delayed'}>{report ?? 'Loading…'}</span>
+                              // The provider's own failure text is not the reader's; the sentence and its retry are.
+                              report
+                                ? <LoadFailed what="this agreement report" onRetry={externalValidation.retry} />
+                                : <span role="status" className="motion-delayed">Loading…</span>
                             )}
                           </td>
                           <td>
@@ -596,7 +657,7 @@ export function ExpressionSurveyView({ onHome, onOpenGene }: {
               <div className="ex-source-list-heading">
                 <h3>Existing study sources</h3>
                 <p className="ex-note">
-                  Per-sample arrays from the explorer's retained study bundles. A missing gene can
+                  Per-sample values from the studies already in HypoExplorer. A missing gene can
                   reflect the retained analysis universe. This panel does not claim that every study
                   has been independently revalidated.
                 </p>

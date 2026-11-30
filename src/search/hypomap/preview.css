@@ -14,7 +14,9 @@
 .hm-map [role="button"] { cursor: pointer; }
 /* A region's outline eases when it is picked or reached by the keyboard. */
 .hm-map :is(path, ellipse) { transition: fill var(--dur-fast) var(--ease-standard), stroke var(--dur-fast) var(--ease-standard); }
-.hm-map [aria-pressed="true"] :is(path, ellipse), .hm-map [role="button"]:focus-visible :is(path, ellipse) { stroke: #102c43; stroke-width: 3; }
+/* A region answers the pointer before it is picked: a lighter outline than the picked one. */
+.hm-map [role="button"]:hover :is(path, ellipse) { stroke: #102c43; stroke-width: 2; }
+.hm-map [role="button"][aria-pressed="true"] :is(path, ellipse), .hm-map [role="button"]:focus-visible :is(path, ellipse) { stroke: #102c43; stroke-width: 3; }
 .hm-map text { text-anchor: middle; font-size: 13px; font-weight: 650; fill: #142e45; paint-order: stroke; stroke: #f8fafb; stroke-width: 2.5px; pointer-events: none; }
 .hm-chart { max-width: 320px; }
 .hm-chart text { font-size: 9px; fill: var(--text-muted); }
@@ -66,7 +68,7 @@
    so the selected tab stays joined to the header rule at any container width. */
 .hm-view-header { display: flex; align-items: center; flex-wrap: wrap-reverse; gap: 8px 16px; margin: 20px 0 16px; border-bottom: 1px solid var(--border-dark); }
 .hm-tabs { display: flex; gap: 4px; align-self: stretch; }
-.hm-tabs [role="tab"] { position: relative; display: grid; gap: 2px; min-width: 136px; padding: 11px 16px 12px; margin-bottom: -1px; border: 1px solid transparent; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; color: var(--text-muted); background: transparent; text-align: left; cursor: pointer; font: inherit; transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
+.hm-tabs [role="tab"] { position: relative; display: grid; gap: 2px; min-width: 136px; padding: 11px 16px 12px; margin-bottom: -1px; border: 1px solid transparent; border-bottom: 3px solid transparent; border-radius: 7px 7px 0 0; color: var(--text-muted); background: transparent; text-align: left; cursor: pointer; font: inherit; transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard); }
 .hm-tabs [role="tab"] > span { transition: color var(--dur-fast) var(--ease-standard); }
 .hm-tabs [role="tab"] > span { font-size: 15px; font-weight: 600; }
 .hm-tabs [role="tab"] small { font-size: 12px; font-weight: 400; }
@@ -78,8 +80,9 @@
 .hm-tabs.motion-indicator::after { z-index: 1; }
 .hm-tabs [role="tab"]:focus-visible, .hm-view-export:focus-visible, .hm-scope-reset:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 3px; }
 .hm-view-export, .hm-scope-reset { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; font-size: 14px; font-weight: 500; min-height: 44px; padding: 10px 12px; border-radius: 5px; text-align: left; text-underline-offset: 3px; transition: background-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
-/* Press answers before release, as on every other control (motion.css). */
-.hm-tabs [role="tab"]:active, .hm-view-export:active:not(:disabled), .hm-scope-reset:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
+/* Press answers before release, as on every other control (motion.css). The tabs do not shrink:
+   a tab is joined to the rule beneath it, and the sliding underline is its answer. */
+.hm-view-export:active:not(:disabled), .hm-scope-reset:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .hm-view-export:hover, .hm-scope-reset:hover { text-decoration: underline; background: var(--row-hover); }
 .hm-view-export { margin-left: auto; white-space: nowrap; }
 .hm-summary-header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-dark); }

@@ -47,8 +47,8 @@ const TH: CSSProperties = {
 
 function cellTitle(c: ResolvedContrast, de: GeneDERecord | undefined): string {
   if (!de) return `${c.label}: not detected`;
-  const fdr = de.FDR == null ? 'n/a' : fmtP(de.FDR);
-  return `${c.label}\nlog₂FC ${fmtSigned(de.logFC, 3)} · p ${fmtP(de.PValue)} · FDR ${fdr}`;
+  const fdr = de.FDR == null ? '–' : fmtP(de.FDR);
+  return `${c.label}\nlog₂FC ${fmtSigned(de.logFC, 3)} · p = ${fmtP(de.PValue)} · FDR ${fdr}`;
 }
 
 export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemove }: ContrastMatrixProps) {
@@ -114,7 +114,7 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
     <div style={{ background: 'var(--bg-panel)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px', borderBottom: '1px solid var(--border)' }}>
         <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_SANS }}>
-          log₂ fold change of each selected gene in every comparison in this dataset.
+          log₂ fold change of each selected gene in every comparison in this study.
           Stars follow each comparison's own p-value; hover a cell for exact stats.
         </span>
         <div style={{ marginLeft: 'auto', flexShrink: 0 }}>
@@ -199,14 +199,14 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
                           </span>
                         </>
                       ) : (
-                        <span style={{ color: 'var(--text-muted)' }}>–</span>
+                        <span style={{ color: 'var(--text-muted)' }}><span aria-hidden="true">–</span><span className="visually-hidden">not detected</span></span>
                       )}
                     </td>
                   );
                 })}
                 <td style={{ padding: '4px 6px' }}>
-                  <button type="button" onClick={() => onRemove(gene)} aria-label={`Remove ${gene}`}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: NEUTRAL_TEXT_COLOR, padding: '0 4px' }}>×</button>
+                  <button type="button" className="icon-x" onClick={() => onRemove(gene)} aria-label={`Remove ${gene}`}
+                    style={{ fontSize: 12, color: NEUTRAL_TEXT_COLOR, padding: '0 4px' }}>×</button>
                 </td>
               </tr>
             ))}

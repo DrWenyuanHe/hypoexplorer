@@ -89,7 +89,7 @@ describe('App — hero replicate counts are data-driven (no hardcoded 3)', () =>
         const chips = [...container.querySelectorAll('span')].map(s => (s.textContent || '').trim());
         expect(chips.some(t => /^2\s+Normal$/.test(t))).toBe(true);
         expect(chips.some(t => /^3\s+Obese$/.test(t))).toBe(true);
-        expect(screen.getAllByText(/n=2 vs 3 · low power/).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/n = 2 vs 3 · low power/).length).toBeGreaterThan(0);
       });
     } finally {
       restore();
@@ -177,14 +177,14 @@ describe('App — a track switch resets per-track state, preserves thresholds', 
         sigSlider().dispatchEvent(new Event('input', { bubbles: true }));
       });
       expect((sigSlider() as HTMLInputElement).value).toBe('3');
-      expect(thresholds()).toHaveAccessibleName(/P < 0\.0010/);
+      expect(thresholds()).toHaveAccessibleName(/p < 0\.0010/);
 
       // Switch tracks; thresholds are intentionally NOT in a track switch's reset set.
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: /e33/i }));
       });
       // Gene tab stays mounted (e33 resolved synchronously); the cutoff persists.
-      expect(thresholds()).toHaveAccessibleName(/P < 0\.0010/);
+      expect(thresholds()).toHaveAccessibleName(/p < 0\.0010/);
     } finally {
       if (prevE33 === undefined) delete (window as any).HX_MACAQUE_SNRNA_E33;
       else (window as any).HX_MACAQUE_SNRNA_E33 = prevE33;
@@ -209,13 +209,13 @@ describe('App — load-error banner + Retry (S2)', () => {
     try {
       render(<App initialView="explorer" />);
       // e9 is eager-cached → no failure on initial load.
-      expect(screen.queryByText(/Failed to load/i)).toBeNull();
+      expect(screen.queryByText(/Could not load/i)).toBeNull();
 
       // Switch to e33 (not cached) → loadTrack injects a script → stub fails it.
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: /e33/i }));
       });
-      await waitFor(() => expect(screen.getByText(/Failed to load e33 data/i)).toBeTruthy());
+      await waitFor(() => expect(screen.getByText(/Could not load e33/i)).toBeTruthy());
       const retry = screen.getByRole('button', { name: /^Try again$/i });
 
       // Make e33 resolvable: seed its global + clear the failed in-flight, stop
@@ -229,10 +229,42 @@ describe('App — load-error banner + Retry (S2)', () => {
       await act(async () => {
         fireEvent.click(retry);
       });
-      await waitFor(() => expect(screen.queryByText(/Failed to load e33 data/i)).toBeNull());
+      await waitFor(() => expect(screen.queryByText(/Could not load e33/i)).toBeNull());
     } finally {
       spy.mockRestore();
       delete (window as any).HX_MACAQUE_SNRNA_E33;
+      _resetTrackCache();
+    }
+  });
+});
+
+describe('App — a track that still has to download', () => {
+  it('keeps the tab bar, and the body of the track just left under the veil, until the new one lands', async () => {
+    _resetTrackCache();
+    // The injected <script> for e33 never fires (jsdom runs none), so the load
+    // stays pending for as long as the test looks.
+    const prevE33 = (window as any).HX_MACAQUE_SNRNA_E33;
+    delete (window as any).HX_MACAQUE_SNRNA_E33;
+    try {
+      const { container } = render(<App initialView="explorer" />);
+      expect(container.querySelector('canvas')).toBeTruthy();
+      const panel = () => container.querySelector('#explorer-tabpanel') as HTMLElement;
+      expect(panel().hasAttribute('inert')).toBe(false);
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /e33/i }));
+      });
+      // The bar did not go: the reader's place among the tabs is still there.
+      const tablist = screen.getByRole('tablist', { name: 'Explorer views' });
+      expect(within(tablist).getByRole('tab', { name: 'Gene Explorer' })).toHaveAttribute('aria-selected', 'true');
+      // The plot of the track just left is still drawn, as a picture: nothing
+      // in it takes focus or a press while the new track loads.
+      expect(container.querySelector('canvas')).toBeTruthy();
+      expect(panel().hasAttribute('inert')).toBe(true);
+      expect(screen.getByText(/^Loading .*e33/)).toBeInTheDocument();
+    } finally {
+      if (prevE33 === undefined) delete (window as any).HX_MACAQUE_SNRNA_E33;
+      else (window as any).HX_MACAQUE_SNRNA_E33 = prevE33;
       _resetTrackCache();
     }
   });
@@ -242,7 +274,7 @@ describe('App — logo home button returns to the hub', () => {
   it('clicking the logo returns to the landing hub', async () => {
     render(<App initialView="explorer" />);
     // Enter compare mode, then click the logo to go home (the hub).
-    fireEvent.click(screen.getByRole('button', { name: /Compare all populations/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Compare populations/i }));
     await screen.findByRole('button', { name: /Populations.*selected/i });
     const logo = screen.getByRole('link', { name: /HypoExplorer home/i });
     fireEvent.click(logo);

@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 function mount(onCompare = vi.fn()) {
-  return render(<PathwayReport pathway={pathway} selection={DEFAULT_STUDY_SELECTION} onSelectionChange={() => {}} onHome={() => {}} onSearchPathway={() => {}} headerRight={<CompareSetButton onCompare={onCompare} />} />);
+  return render(<PathwayReport pathway={pathway} selection={DEFAULT_STUDY_SELECTION} onSelectionChange={() => {}} onHome={() => {}} onSearch={() => {}} onSearchPathway={() => {}} headerRight={<CompareSetButton onCompare={onCompare} />} />);
 }
 
 describe('pathway forest colours', () => {
@@ -66,11 +66,35 @@ describe('pathway result study cards', () => {
     await screen.findByText(macaque.name);
     expect(screen.getAllByTitle('Open e9 in the pathway explorer')).toHaveLength(1);
     expect(screen.queryByTitle('Open i23 in the pathway explorer')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Show all 5 tracks/ }));
-    expect(screen.getByTitle('Open i23 in the pathway explorer')).toBeVisible();
+    const more = screen.getByRole('button', { name: /Show all 5 tracks/ });
+    fireEvent.click(more);
+    const i23 = screen.getByTitle('Open i23 in the pathway explorer');
+    expect(i23).toBeVisible();
     expect(screen.getAllByTitle('Open e9 in the pathway explorer')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: /Show only the 1 track at p < 0\.05/ }));
+    // The same button, its label swapped in place. It sits between the tracks
+    // that lead and the rest, so every row it adds or removes is below it and
+    // pressing it never moves it.
+    const fewer = screen.getByRole('button', { name: /Show only the 1 track at p < 0\.05/ });
+    expect(fewer).toBe(more);
+    const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(screen.getByTitle('Open e9 in the pathway explorer'), more)).toBe(true);
+    expect(follows(more, i23)).toBe(true);
+    fireEvent.click(fewer);
     expect(screen.queryByTitle('Open i23 in the pathway explorer')).toBeNull();
+  });
+
+  it('folds a research area from the gene page\'s header, and types its column heads in sentence case', async () => {
+    const { container } = mount();
+    await screen.findByText(macaque.name);
+    const header = screen.getByRole('button', { name: /^Primate atlas 1 study · 1 significant/ });
+    // The shared caption: hover, press and a 44px target (forestReport.css .report-de-caption).
+    expect(header).toHaveClass('report-de-caption');
+    expect(header).toHaveAttribute('aria-expanded', 'true');
+    const axis = container.querySelector('.report-forest-axis') as HTMLElement;
+    expect([...axis.children].map((cell) => cell.textContent)).toEqual(['Track', '−3.00+3.0', 'NES', 'p', 'FDR', 'Call']);
+    fireEvent.click(header);
+    expect(header).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(macaque.name)).toBeNull();
   });
 
   it('lists nominal tracks after the FDR ones and labels each call', async () => {

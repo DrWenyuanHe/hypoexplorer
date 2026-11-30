@@ -44,7 +44,7 @@ const GLOSSARY: Array<{ term: string; field: string; meaning: ReactNode }> = [
   { term: 'Significance stars', field: '* to ****', meaning: 'Shorthand for the raw p-value, using the thresholds above. Stars and FDR can disagree.' },
   { term: 'NES', field: 'NES', meaning: "Normalized enrichment score. It describes the direction and strength of a gene set's coordinated shift. Its sign follows the log2FC convention." },
   { term: 'CPM (TMM-normalized)', field: 'cpm', meaning: "Counts per million after TMM normalization, using the normalization factors of that dataset's own edgeR fit. Shown for count data; datasets analysed from a deposited normalized matrix keep that matrix's unit." },
-  { term: '95% CI', field: 'se', meaning: "The approximate interval through a forest-plot dot, log2FC ± 1.96 × SE. It uses the standard error from that dataset's model and describes uncertainty for that dataset only." },
+  { term: '95% CI', field: 'se', meaning: "The approximate interval log2FC ± 1.96 × SE, shown only where an interval is plotted or exported. It uses the standard error from that dataset's model and describes uncertainty for that dataset only." },
 ];
 
 // Worked-example rows: how a cluster's ranked-gene universe size decides
@@ -375,7 +375,7 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
           </P>
           <Callout tone="warn">
             <strong>A significant-dataset count is a tally.</strong> The report&apos;s
-            &quot;significant in N of M datasets&quot; line counts per-dataset results, where M is the
+            &quot;significant in N of M studies&quot; line counts per-dataset results, where M is the
             selected studies that measured the gene, not all {DATASETS.length} in the collection. Each
             FDR applies within its own dataset, so across many datasets some results will pass{' '}
             <Mono>FDR &lt; {FDR}</Mono> by chance. The tally does not test significance across datasets.

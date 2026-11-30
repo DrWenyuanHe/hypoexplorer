@@ -61,7 +61,10 @@ describe('lazyView', () => {
     expect(load).toHaveBeenCalledTimes(1);
     const later = Date.now() + 5000;
     vi.spyOn(Date, 'now').mockReturnValue(later);
-    fireEvent.click(screen.getByRole('button', { name: 'Reload this tab' }));
+    // A failed download is a chunk failure: the page offers a real reload, and
+    // "Try again" still downloads the chunk again in place.
+    expect(screen.getByRole('button', { name: 'Reload the page' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Hello again')).toBeInTheDocument();
     expect(load).toHaveBeenCalledTimes(2);
     vi.restoreAllMocks();

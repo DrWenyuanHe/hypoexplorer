@@ -163,7 +163,7 @@ describe('symbol resolution', () => {
   });
 
   it('spells a miss the same way for every card', () => {
-    expect(missMessage({ state: 'missing' }, 'Oxt')).toBe('No HypoMap feature matched Oxt.');
+    expect(missMessage({ state: 'missing' }, 'Oxt')).toBe('Oxt is not in the atlas export.');
     expect(missMessage({ state: 'ambiguous', candidates: ['Cartpt', 'Cart-ps'] }, 'cart'))
       .toBe('Multiple HypoMap features match cart. Search a canonical symbol: Cartpt, Cart-ps.');
   });

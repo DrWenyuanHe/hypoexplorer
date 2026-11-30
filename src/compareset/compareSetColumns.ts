@@ -30,7 +30,7 @@ export function columnShortLabel(state: CompareSetColumnState): string {
 const UNAVAILABLE_MESSAGE: Record<Exclude<CompareSetColumnState['status'], 'ready'>, string> = {
   loading: 'Loading…',
   failed: 'Could not load',
-  'unknown-track': 'Track not in this dataset',
+  'unknown-track': 'Track not in this study',
 };
 
 export function columnsForStates(states: readonly CompareSetColumnState[]): CompareColumn[] {
@@ -71,6 +71,16 @@ export function pathwayAbsenceReason(state: CompareSetColumnState): string | nul
 
 export function pathwayEligible(state: CompareSetColumnState): boolean {
   return pathwayAbsenceReason(state) === null;
+}
+
+/**
+ * Whether a column's place in the pathway matrix is still undecided: the
+ * study, or its enrichment tables, are on their way. A wait, not an absence,
+ * so the view reports it as progress and never among the studies left out.
+ */
+export function pathwayPending(state: CompareSetColumnState): boolean {
+  if (state.status === 'loading') return true;
+  return state.status === 'ready' && !!state.dataset?.supportsPathways && !state.pathwaysSettled;
 }
 
 /** Datasets contributing more than one column — populations of ONE study. */

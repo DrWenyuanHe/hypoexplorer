@@ -98,21 +98,82 @@ describe('UnifiedSearchBox', () => {
     expect(box).toHaveAttribute('aria-activedescendant', options[3].id);
   });
 
-  it('opens a picked gene by its symbol', () => {
+  // One rule everywhere the box is used: a pick names one gene or one pathway
+  // and opens it directly; typed text goes to the results page.
+  it('opens a picked gene\'s page directly, by its symbol', () => {
+    const onPickGene = vi.fn();
+    const { onSearch, form, box } = renderBox({ onPickGene });
+    typeInto(box, 'insulin');
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    fireEvent.submit(form);
+    expect(onPickGene).toHaveBeenCalledWith('INS');
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(box).toHaveValue('INS');
+    expect(box).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('opens a picked pathway\'s report directly, by its id', () => {
+    const onPickPathway = vi.fn();
+    const { onSearch, form, box } = renderBox({ onPickPathway });
+    typeInto(box, 'insulin');
+    const list = within(form).getByRole('listbox');
+    fireEvent.click(within(within(list).getByRole('group', { name: 'Pathways' })).getAllByRole('option')[0]);
+    expect(onPickPathway).toHaveBeenCalledWith('GOBP_INSULIN_SECRETION');
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
+  it('sends typed text to the results page even when it spells a suggestion', () => {
+    const onPickGene = vi.fn();
+    const { onSearch, form, box } = renderBox({ onPickGene });
+    typeInto(box, 'ins');
+    fireEvent.submit(form);
+    expect(onSearch).toHaveBeenCalledWith('ins');
+    expect(onPickGene).not.toHaveBeenCalled();
+  });
+
+  it('searches a pick like typed text where no page handler is given', () => {
     const { onSearch, form, box } = renderBox();
     typeInto(box, 'insulin');
     fireEvent.keyDown(box, { key: 'ArrowDown' });
     fireEvent.submit(form);
     expect(onSearch).toHaveBeenCalledWith('INS');
-    expect(box).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('opens a picked pathway by its id', () => {
-    const { onSearch, form, box } = renderBox();
+  it('says "No suggestions" only once the whole vocabulary has loaded', () => {
+    // The partial stage (the names file) has landed; the pathway names have not.
+    useSearchVocabulary.mockImplementation((enabled = true, options?: { partial?: boolean }) => (enabled && options?.partial ? VOCAB : null));
+    const { form, box } = renderBox();
+    typeInto(box, 'zzz');
+    expect(within(form).getByRole('status').textContent).toBe('Loading suggestions…');
+    useSearchVocabulary.mockImplementation((enabled = true) => (enabled ? VOCAB : null));
+    fireEvent.change(box, { target: { value: 'zzzz' } });
+    expect(within(form).getByRole('status').textContent).toBe('No suggestions. Press Enter to search all studies for “zzzz”.');
+  });
+
+  it('drops the highlight when a later stage of the vocabulary replaces the list', () => {
+    const { rerender } = render(<UnifiedSearchBox variant="hub" onSearch={() => {}} />);
+    const box = screen.getByRole('combobox');
     typeInto(box, 'insulin');
-    const list = within(form).getByRole('listbox');
-    fireEvent.click(within(within(list).getByRole('group', { name: 'Pathways' })).getAllByRole('option')[0]);
-    expect(onSearch).toHaveBeenCalledWith('GOBP_INSULIN_SECRETION');
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    expect(box).toHaveAttribute('aria-activedescendant');
+    // The full vocabulary lands: a new object, and a list that may be ordered differently.
+    const full: SearchVocabulary = { genes: [], pathways: [] };
+    useSearchVocabulary.mockImplementation((enabled = true) => (enabled ? full : null));
+    rerender(<UnifiedSearchBox variant="hub" onSearch={() => {}} />);
+    expect(screen.getAllByRole('option').length).toBeGreaterThan(0);
+    expect(box).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('is the same box in a report header: compact, and its text selected on focus', () => {
+    const { form, box } = renderBox({ variant: 'report', initialQuery: 'POMC' });
+    expect(form).toHaveClass('usearch--report');
+    expect(box).toHaveValue('POMC');
+    // Loads as the hub does: on the first reach, not on mount.
+    expect(useSearchVocabulary.mock.calls.every(([enabled]) => enabled === false)).toBe(true);
+    const input = box as HTMLInputElement;
+    input.setSelectionRange(0, 0);
+    fireEvent.focus(box);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 4]);
   });
 
   it('submits typed text trimmed, in the case it was typed', () => {
@@ -199,14 +260,21 @@ describe('UnifiedSearchBox', () => {
     expect(useSearchVocabulary.mock.calls.every(([enabled]) => enabled === false)).toBe(true);
     fireEvent.focus(box);
     // Suggestions follow the partial stages rather than waiting for every source.
-    expect(useSearchVocabulary).toHaveBeenLastCalledWith(true, { partial: true });
+    expect(useSearchVocabulary).toHaveBeenCalledWith(true, { partial: true });
   });
 
   it('starts the hub load when a pointer reaches the box, before focus', () => {
     const { form } = renderBox();
     expect(useSearchVocabulary.mock.calls.every(([enabled]) => enabled === false)).toBe(true);
     fireEvent.pointerEnter(form.querySelector('.hub-search-box') as HTMLElement);
-    expect(useSearchVocabulary).toHaveBeenLastCalledWith(true, { partial: true });
+    expect(useSearchVocabulary).toHaveBeenCalledWith(true, { partial: true });
+  });
+
+  it('gives one example line on the hub and the results page, and a short prompt in a report header', () => {
+    const { box } = renderBox();
+    expect(box).toHaveAttribute('placeholder', 'Search a gene or pathway, e.g. insulin, oxytocin, POMC');
+    const report = render(<UnifiedSearchBox variant="report" onSearch={() => {}} />);
+    expect(within(report.container).getByRole('combobox')).toHaveAttribute('placeholder', 'Search a gene or pathway');
   });
 
   it('loads the vocabulary at once on the results page, prefilled with the query', () => {

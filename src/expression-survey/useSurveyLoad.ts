@@ -42,6 +42,8 @@ export interface KeyedLoad<T> {
   /** The last loaded value; kept while a later key or retry loads, and after a failure. */
   value: T | undefined;
   error: string;
+  /** The kind of the last failure, or null: what a view tells the reader in place of `error`. */
+  failure: FailureKind | null;
   loading: boolean;
   retry: () => void;
 }
@@ -54,9 +56,10 @@ export interface KeyedLoad<T> {
  * A late result of a superseded key is dropped.
  */
 export function useKeyedLoad<T>(key: string | null, load: () => Promise<T>, failure: string): KeyedLoad<T> {
-  const [state, setState] = useState<{ value: T | undefined; error: string; loading: boolean }>({
+  const [state, setState] = useState<{ value: T | undefined; error: string; failure: FailureKind | null; loading: boolean }>({
     value: undefined,
     error: '',
+    failure: null,
     loading: key !== null,
   });
   const [attempt, setAttempt] = useState(0);
@@ -66,15 +69,15 @@ export function useKeyedLoad<T>(key: string | null, load: () => Promise<T>, fail
   useEffect(() => {
     if (key === null || (loaded.current?.key === key && loaded.current.attempt === attempt)) return;
     let cancelled = false;
-    setState((current) => ({ ...current, error: '', loading: true }));
+    setState((current) => ({ ...current, error: '', failure: null, loading: true }));
     latest.current.load().then(
       (value) => {
         if (cancelled) return;
         loaded.current = { key, attempt };
-        setState({ value, error: '', loading: false });
+        setState({ value, error: '', failure: null, loading: false });
       },
       (error: unknown) => {
-        if (!cancelled) setState((current) => ({ ...current, error: message(error, latest.current.failure), loading: false }));
+        if (!cancelled) setState((current) => ({ ...current, error: message(error, latest.current.failure), failure: failureKind(error), loading: false }));
       },
     );
     return () => { cancelled = true; };
@@ -115,16 +118,55 @@ export function useExternalValidation(active: boolean): { reports: ExternalRepor
   return { reports, retry };
 }
 
-type SourceEntry = { results: ExpressionGeneResult[]; error: string | null };
-type Run = { key: string; cancelled: boolean };
+/** Why a load failed, as far as the reader needs to know: the file never came, or what came was not usable. */
+export type FailureKind = 'network' | 'data';
+
+/**
+ * A failed request's kind. A `fetch` that never completes rejects with a
+ * TypeError, and the loaders name an HTTP status in their message; anything
+ * else is the app refusing what arrived (a hash, a count or a schema check).
+ */
+export function failureKind(error: unknown): FailureKind {
+  if (error instanceof TypeError) return 'network';
+  const text = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+  return /\(\d{3}\)|\bHTTP \d{3}\b|\bstatus \d{3}\b|failed to fetch|network/i.test(text) ? 'network' : 'data';
+}
+
+/** The one sentence a reader is given for a failed load; the thrown text stays out of the page. */
+export function failureReason(kind: FailureKind, subject = 'this source'): string {
+  return kind === 'network'
+    ? 'The file did not arrive.'
+    : `The stored values for ${subject} did not pass the app's consistency check.`;
+}
+
+type SourceEntry = { results: ExpressionGeneResult[]; error: string | null; failure: FailureKind | null };
+type Run = {
+  /** The genes this run loads; a selection change keeps the run. */
+  key: string;
+  cancelled: boolean;
+  /** Sources asked for and not yet answered. */
+  inflight: Set<string>;
+  /** Sources that have an entry. */
+  settled: Set<string>;
+  /** Sources whose entry is a failure. */
+  failed: Set<string>;
+};
 
 export interface SurveyLoad {
   /** True until every selected source has settled. */
   loading: boolean;
-  /** Settled results in selection order; empty while loading. */
+  /**
+   * Results in selection order. While loading, only what the reader already
+   * had for these genes: the sources that had settled before the selection
+   * grew. Nothing arrives piecemeal, and removing a source loads nothing.
+   */
   results: ExpressionGeneResult[];
-  /** Error text by source id; empty while loading. */
+  /** Error text by source id, for the sources `results` covers. */
   errors: Record<string, string>;
+  /** Each failed source's kind of failure, by source id. */
+  failures: Record<string, FailureKind>;
+  /** The sources `results` and `errors` cover: every selected source once loaded, fewer while loading. */
+  settled: ReadonlySet<string>;
   /** Re-requests one failed source's values; other sources keep theirs. */
   retry: (sourceId: string) => void;
   /**
@@ -140,25 +182,36 @@ const QUEUE_LIMIT = 4;
 
 async function loadSource(source: ExpressionSource, genes: string[]): Promise<SourceEntry> {
   try {
-    return { results: await loadExpressionGenes(source, genes), error: null };
+    return { results: await loadExpressionGenes(source, genes), error: null, failure: null };
   } catch (error: unknown) {
-    return { results: [], error: message(error, 'Expression values could not be loaded.') };
+    return { results: [], error: message(error, 'Expression values could not be loaded.'), failure: failureKind(error) };
   }
+}
+
+interface LoadState {
+  /** The genes the entries belong to. */
+  key: string;
+  entries: Record<string, SourceEntry>;
+  /** The sources whose entries were on show when the selection last settled. */
+  shown: ReadonlySet<string>;
 }
 
 /**
  * Expression values for the selected sources and genes. Requests start when
- * `enabled` and at least one gene is given, and restart when the selection or
- * the genes change; work queued for a superseded survey is skipped.
+ * `enabled` and at least one gene is given. New genes start afresh; a changed
+ * selection of the same genes keeps every source it still holds and requests
+ * only the ones it gained. Work queued for a superseded survey, or for a
+ * source no longer selected, is skipped.
  */
 export function useSurveyLoad({ enabled, sources, genes }: {
   enabled: boolean;
   sources: readonly ExpressionSource[];
   genes: readonly string[];
 }): SurveyLoad {
-  const key = JSON.stringify([sources.map((source) => source.id), genes]);
+  const genesKey = JSON.stringify(genes);
+  const sourcesKey = JSON.stringify(sources.map((source) => source.id));
   const [queue] = useState(() => createSourceQueue(QUEUE_LIMIT));
-  const [state, setState] = useState<{ key: string; entries: Record<string, SourceEntry> }>({ key: '', entries: {} });
+  const [state, setState] = useState<LoadState>({ key: '', entries: {}, shown: NONE });
   const latest = useRef({ sources, genes });
   latest.current = { sources, genes };
   const run = useRef<Run | null>(null);
@@ -171,30 +224,77 @@ export function useSurveyLoad({ enabled, sources, genes }: {
   }), []);
 
   const request = useCallback((current: Run, source: ExpressionSource, genes: string[]) => {
-    void queue(() => loadSource(source, genes), () => current.cancelled).then((entry) => {
-      if (!entry || current.cancelled) return;
-      setState((previous) => previous.key === current.key
-        ? { key: previous.key, entries: { ...previous.entries, [source.id]: entry } }
-        : previous);
+    current.inflight.add(source.id);
+    const selected = () => latest.current.sources.some((candidate) => candidate.id === source.id);
+    // Skipped work gives the source up in the same step as the decision. Were
+    // it given up only when the empty answer is read, a selection taking the
+    // source back in between would find it still asked for and never ask again.
+    const skipped = () => {
+      if (!current.cancelled && selected()) return false;
+      current.inflight.delete(source.id);
+      return true;
+    };
+    void queue(() => loadSource(source, genes), skipped).then((entry) => {
+      if (entry) current.inflight.delete(source.id);
+      if (current.cancelled) return;
       settled(source.id);
+      // A failure for a source that has left the selection is not kept: the
+      // eviction at deselection ran before it existed, and keeping it would
+      // stop the source being asked again when it returns.
+      if (!entry || (entry.error && !selected())) return;
+      current.settled.add(source.id);
+      if (entry.error) current.failed.add(source.id);
+      else current.failed.delete(source.id);
+      setState((previous) => {
+        if (previous.key !== current.key) return previous;
+        const entries = { ...previous.entries, [source.id]: entry };
+        // The selection has settled: everything it holds is now on show.
+        const complete = latest.current.sources.every((candidate) => entries[candidate.id]);
+        return { key: previous.key, entries, shown: complete ? new Set(Object.keys(entries)) : previous.shown };
+      });
     });
   }, [queue, settled]);
 
+  // One run per set of genes; only its cleanup cancels it.
   useEffect(() => {
     if (!enabled || latest.current.genes.length === 0) return;
-    const current: Run = { key, cancelled: false };
+    const current: Run = { key: genesKey, cancelled: false, inflight: new Set(), settled: new Set(), failed: new Set() };
     run.current = current;
-    setState({ key, entries: {} });
+    setState({ key: genesKey, entries: {}, shown: NONE });
     setRetrying(NONE);
-    const genes = [...latest.current.genes];
-    for (const source of latest.current.sources) request(current, source, genes);
     return () => { current.cancelled = true; };
-  }, [key, enabled, request]);
+  }, [genesKey, enabled]);
+
+  // The selection within a run: ask for what it gained, keep what it still holds.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `sourcesKey` stands for the selection, which is read through `latest`.
+  useEffect(() => {
+    const current = run.current;
+    if (!enabled || !current || current.cancelled || current.key !== genesKey) return;
+    const selection = latest.current.sources;
+    const ids = new Set(selection.map((source) => source.id));
+    // A failed source that left the selection is asked again if it returns.
+    const dropped = [...current.failed].filter((id) => !ids.has(id));
+    for (const id of dropped) { current.failed.delete(id); current.settled.delete(id); }
+    setState((previous) => {
+      if (previous.key !== current.key) return previous;
+      const entries = dropped.length
+        ? Object.fromEntries(Object.entries(previous.entries).filter(([id]) => !dropped.includes(id)))
+        : previous.entries;
+      const complete = selection.every((source) => entries[source.id]);
+      if (!dropped.length && !complete) return previous;
+      return { key: previous.key, entries, shown: complete ? new Set(Object.keys(entries)) : previous.shown };
+    });
+    const genes = [...latest.current.genes];
+    for (const source of selection) {
+      if (current.settled.has(source.id) || current.inflight.has(source.id)) continue;
+      request(current, source, genes);
+    }
+  }, [sourcesKey, genesKey, enabled, request]);
 
   const retry = useCallback((sourceId: string) => {
     const current = run.current;
     const source = latest.current.sources.find((candidate) => candidate.id === sourceId);
-    if (!current || current.cancelled || !source) return;
+    if (!current || current.cancelled || !source || current.inflight.has(sourceId)) return;
     // The failed entry stays until the new answer replaces it, so the survey
     // is not "loading" again and every settled panel stays on screen.
     setRetrying((previous) => (previous.has(sourceId) ? previous : new Set(previous).add(sourceId)));
@@ -202,20 +302,24 @@ export function useSurveyLoad({ enabled, sources, genes }: {
   }, [request]);
 
   return useMemo(() => {
-    const entries = state.key === key ? state.entries : {};
+    const entries = state.key === genesKey ? state.entries : {};
     const loading = genes.length > 0 && sources.some((source) => !entries[source.id]);
-    if (loading) return { loading, results: [], errors: {}, retry, retrying };
+    // While loading, only the sources already on show; once settled, all of them.
+    const held = sources.filter((source) => entries[source.id] && (!loading || state.shown.has(source.id)));
     return {
       loading,
-      results: sources.flatMap((source) => entries[source.id]?.results ?? []),
-      errors: Object.fromEntries(
-        sources.flatMap((source) => {
-          const error = entries[source.id]?.error;
-          return error ? [[source.id, error]] : [];
-        }),
-      ),
+      results: held.flatMap((source) => entries[source.id].results),
+      errors: Object.fromEntries(held.flatMap((source) => {
+        const error = entries[source.id].error;
+        return error ? [[source.id, error]] : [];
+      })),
+      failures: Object.fromEntries(held.flatMap((source) => {
+        const failure = entries[source.id].failure;
+        return failure ? [[source.id, failure]] : [];
+      })),
+      settled: new Set(held.map((source) => source.id)),
       retry,
       retrying,
     };
-  }, [state, key, genes, sources, retry, retrying]);
+  }, [state, genesKey, genes, sources, retry, retrying]);
 }

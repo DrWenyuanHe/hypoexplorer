@@ -1,11 +1,15 @@
 {
   "version": 1,
   "area": "module-library",
-  "fingerprint": "fb3e2138c2cd3902c6928971a4d310d58616b0a090f6b1343a4a0e694feb0a3b",
+  "fingerprint": "0f6cc657f66b04374250971ecea13679846b37241f853b9ca89c334ed3225510",
   "outcome": "updated",
-  "explanation": "ResultBars' card volcano calls loadCardDetail(dataset), which now owns the compile-time catalog build id (__QUERY_CATALOG_BUILD_ID__) and resolves null without a request when the build has none; the component no longer reads the global or passes a build id. The popover's pending, absent and failed states are unchanged, and all 162 card plots matched the previous code over the live data origin.",
+  "explanation": "Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: ResultBars' card volcano calls loadCardDetail(dataset), which now owns the compile-time catalog build id (__QUERY_CATALOG_BUILD_ID__) and resolves null without a request when the build has none; the component no longer reads the global or passes a build id. The popover's pending, absent and failed states are unchanged, and all 162 card plots matched the previous code over the live data origin. From main's UX pass, via the base: The list follows a deferred copy of the filters, sort and view with memoised rows and cards, while the CSV export is built from the current filters at the press. Loading has its own state (skeleton cells of settled size; no empty state or zero count while counts load). The Filter button precedes the chips so its menu never moves, facet pages swap inside one popover, zero-count options are aria-disabled, a multi-value chip offers Undo, the results pane is marked data-view-scroller, the record keeps its tab and volcano for the tab, and the table pins its Compare column.",
   "references": [
     "src/library/ResultBars.tsx",
-    "src/data/queryIndex.ts"
+    "src/data/queryIndex.ts",
+    "src/library/DatasetLibrary.tsx",
+    "src/library/LibraryToolbar.tsx",
+    "src/library/LibraryPopover.tsx",
+    "src/library/StudyRecord.tsx"
   ]
 }

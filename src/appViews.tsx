@@ -6,23 +6,85 @@
 // preloadWhenIdle in ./common/lazyView). The two evidence ledgers and recharts
 // are reachable only through these views, so they no longer load on the hub.
 
+import type { ComponentType, ReactNode } from 'react';
+import { PageShell, type PageShellBreadcrumb } from './common/PageShell';
 import { ViewLoading, lazyView } from './common/lazyView';
 
 // ── Full-page views ──
-export const SearchPage = lazyView(() => import('./search/SearchPage').then((m) => m.SearchPage));
-export const GeneReport = lazyView(() => import('./crossdataset/GeneReport').then((m) => m.GeneReport));
-export const PathwayReport = lazyView(() => import('./crossdataset/PathwayReport').then((m) => m.PathwayReport));
-export const DatasetLibrary = lazyView(() => import('./library/DatasetLibrary').then((m) => m.DatasetLibrary));
+//
+// While a page's chunk downloads, its chrome is already there: the accent
+// strip, the header with the logo, the breadcrumb the route already knows and
+// the header's own controls, around a loading indicator in <main>. The page
+// then arrives inside a frame that did not move, instead of the whole window
+// blanking to a spinner and the header appearing with the content. PageShell
+// is the one piece of a page kept in the entry bundle for this (the logo and
+// the header's stylesheet were there already, for the hub and the explorer).
+
+interface PageProps {
+  onHome?: () => void;
+  headerRight?: ReactNode;
+}
+
+function lazyPage<P extends PageProps>(
+  load: () => Promise<ComponentType<P>>,
+  crumbs: (props: P) => readonly PageShellBreadcrumb[],
+  shell: { fill?: boolean; label?: string } = {},
+) {
+  return lazyView<P>(load, (props) => (
+    <PageShell onHome={props.onHome ?? (() => {})} breadcrumbs={crumbs(props)} fill={shell.fill} headerRight={props.headerRight}>
+      <ViewLoading label={shell.label} />
+    </PageShell>
+  ));
+}
+
+export const SearchPage = lazyPage(
+  () => import('./search/SearchPage').then((m) => m.SearchPage),
+  ({ query }) => (query.trim()
+    ? [{ label: 'Search' }, { label: query.trim(), current: true, maxWidth: 280 }]
+    : [{ label: 'Search', current: true }]),
+);
+export const GeneReport = lazyPage(
+  () => import('./crossdataset/GeneReport').then((m) => m.GeneReport),
+  ({ gene }) => [{ label: 'Gene page' }, { label: gene, current: true }],
+  { fill: true },
+);
+export const PathwayReport = lazyPage(
+  () => import('./crossdataset/PathwayReport').then((m) => m.PathwayReport),
+  ({ pathway }) => [{ label: 'Pathway report' }, { label: pathway, current: true, maxWidth: 360 }],
+  { fill: true },
+);
+export const DatasetLibrary = lazyPage(
+  () => import('./library/DatasetLibrary').then((m) => m.DatasetLibrary),
+  () => [{ label: 'Dataset library', current: true }],
+  { fill: true },
+);
+// The tracker draws its own chrome (CSS-driven, like the hub's), so it keeps
+// the plain placeholder.
 export const DatasetTrackerView = lazyView(() => import('./dataset-tracker/DatasetTrackerView').then((m) => m.DatasetTrackerView));
-export const MethodologyView = lazyView(() => import('./methodology/MethodologyView').then((m) => m.MethodologyView));
-export const VerificationView = lazyView(() => import('./verification/VerificationView').then((m) => m.VerificationView));
-export const NomenclatureView = lazyView(() => import('./nomenclature/NomenclatureView').then((m) => m.NomenclatureView));
-export const CompareSetView = lazyView(() => import('./compareset/CompareSetView').then((m) => m.CompareSetView));
+export const MethodologyView = lazyPage(
+  () => import('./methodology/MethodologyView').then((m) => m.MethodologyView),
+  () => [{ label: 'Methods & statistics', current: true }],
+);
+export const VerificationView = lazyPage(
+  () => import('./verification/VerificationView').then((m) => m.VerificationView),
+  () => [{ label: 'Data verification', current: true }],
+);
+export const NomenclatureView = lazyPage(
+  () => import('./nomenclature/NomenclatureView').then((m) => m.NomenclatureView),
+  () => [{ label: 'Gene nomenclature', current: true }],
+  { fill: true },
+);
+export const CompareSetView = lazyPage(
+  () => import('./compareset/CompareSetView').then((m) => m.CompareSetView),
+  () => [{ label: 'Compare set', current: true }],
+  { fill: true },
+);
 // Through lazyView like the rest, so a chunk that failed to download loads
 // again on the error boundary's retry (React.lazy alone caches the failure).
-export const ExpressionSurveyView = lazyView(
+export const ExpressionSurveyView = lazyPage(
   () => import('./expression-survey/ExpressionSurveyView').then((m) => m.ExpressionSurveyView),
-  <ViewLoading label="Opening expression survey…" />,
+  () => [{ label: 'Expression survey', current: true }],
+  { label: 'Opening expression survey…' },
 );
 
 // ── Explorer tabs and panels ──

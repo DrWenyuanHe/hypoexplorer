@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-statistics",
-  "fingerprint": "2dcbf9a8dcf70e41ede50b502541c43fce589a902bfa4047d4f6619fb419a72a",
-  "outcome": "updated",
-  "explanation": "ListingModeToggle is a sliding segmented control with press feedback, and QTerm renders a focusable HelpTip so the FDR explanation reaches keyboard and touch; threshold wording is FDR < 0.05.",
+  "fingerprint": "191cbbc52a978dbcf4a0f10850f93433b0423af40c9977ca20a7dea7a3713e9e",
+  "outcome": "no-impact",
+  "explanation": "Wording only: QTerm and the listing explanation say FDR rather than q, and the toggle can be disabled with a reason where it has no effect. The significance policy, tiers, listing order and counts (policy.ts, crossStudyListing.ts) are unchanged.",
   "references": [
-    "src/statistics/ListingModeToggle.tsx"
+    "src/statistics/ListingModeToggle.tsx",
+    "src/statistics/policy.ts"
   ]
 }

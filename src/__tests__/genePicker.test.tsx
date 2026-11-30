@@ -68,7 +68,13 @@ describe('GenePicker — the retired-symbol note on a chip', () => {
     pick('aars');
     expect(screen.getByRole('button', { name: 'Remove AARS' })).toBeTruthy();
     const note = await screen.findByText('now AARS1');
-    expect(note.getAttribute('title')).toMatch(/HGNC now calls this gene AARS1\. The dataset stores the older spelling/);
+    // The explanation is behind a (?) a keyboard or a finger can reach, not a
+    // title that only a resting mouse sees.
+    expect(note.getAttribute('title')).toBeNull();
+    const about = screen.getByRole('button', { name: 'About the symbol AARS' });
+    fireEvent.click(about);
+    expect(screen.getByRole('tooltip').textContent)
+      .toMatch(/HGNC now calls this gene AARS1\. The study stores the older spelling/);
   });
 
   it('Compare: shows the same note over the union of the loaded populations', async () => {
@@ -92,6 +98,49 @@ describe('GenePicker — the retired-symbol note on a chip', () => {
     // The count is a mono figure inside a sans sentence, so match the whole line.
     expect(screen.getByText(/genes? selected/).textContent).toBe('2 genes selected');
     expect(await screen.findByText('now AARS1')).toBeTruthy();
+  });
+});
+
+// Removing a chip from the keyboard used to leave the focus on the page: the
+// × that held it had gone with its chip.
+describe('GenePicker — focus after a chip is removed', () => {
+  function Compare() {
+    const vocabulary = useMemo(() => {
+      const authority = nomenclatureAuthorityForOrganism(MACAQUE_DATASET.organism);
+      return geneVocabulary([I23, E9].map((pd) => ({ geneNames: pd.geneNames, authority })));
+    }, []);
+    const selection = useBoundGeneSelection(useGeneSelection(), vocabulary);
+    return <GenePicker selection={selection} scopeLabel="the selected populations" filenameParts={['hypoexplorer_compare']} />;
+  }
+  const remove = (gene: string) => screen.getByRole('button', { name: `Remove ${gene}` });
+  const press = (button: HTMLElement) => { button.focus(); fireEvent.click(button); };
+
+  it('hands it to the chip that took its place, then the one before, then the search field', async () => {
+    await mount(<Compare />);
+    pick('pomc');
+    pick('aars');
+    pick('agrp');
+    expect(remove('POMC').className).toContain('icon-x');
+    expect(remove('POMC').style.background).toBe('');
+
+    press(remove('AARS'));
+    expect(document.activeElement).toBe(remove('AGRP'));
+    // Nothing after the last chip: the one before it.
+    press(remove('AGRP'));
+    expect(document.activeElement).toBe(remove('POMC'));
+    // No chip left: the search field, never the page.
+    press(remove('POMC'));
+    expect(document.activeElement).toBe(screen.getByPlaceholderText(/Search gene/i));
+  });
+
+  it('leaves the focus alone when the × was pressed without it', async () => {
+    await mount(<Compare />);
+    pick('pomc');
+    pick('agrp');
+    const search = screen.getByPlaceholderText(/Search gene/i);
+    search.focus();
+    fireEvent.click(remove('POMC'));
+    expect(document.activeElement).toBe(search);
   });
 });
 

@@ -2,6 +2,11 @@
 // cards, the individual-study picker and the count line, inside the collapsed
 // "Study filters" disclosure. It renders a StudySelectionState (studySelection.ts)
 // and holds no state of its own; only the count wording differs by report kind.
+//
+// Beside the disclosure's summary line is one fixed slot: "Reset" while the
+// selection is narrowed, and the Undo offer once it has been reset. Neither
+// takes a line of its own, so the results under the filters do not move when
+// one appears or leaves.
 
 import { useEffect } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -50,9 +55,9 @@ function studyCount(count: number): string {
 /**
  * Going back to every study throws away the categories, ticks and filters the
  * reader set, so it acts at once and offers them back. One hook per report: the
- * "All datasets" card and an empty state's "Reset study selection" share it,
- * and its notice sits just under the filters, where it stays visible whether
- * the disclosure is open or not.
+ * "All studies" card, the summary line's "Reset" and an empty state's "Reset
+ * study selection" share it, and its notice sits beside the summary line,
+ * where it stays visible whether the disclosure is open or not.
  */
 export interface StudyReset {
   run: () => void;
@@ -70,7 +75,7 @@ export function useStudyReset(selection: StudySelectionState): StudyReset {
     if (isDefault) return;
     const prev = value;
     reset();
-    undo.offer('Reset to all datasets', () => restore(prev));
+    undo.offer('Selected all studies', () => restore(prev));
   };
   return { run, notice: undo.notice };
 }
@@ -81,7 +86,7 @@ function SuggestedStudies({ selection, reset }: { selection: StudySelectionState
     <fieldset className="qsearch-presets">
       <legend className="lbl">Study presets</legend>
       <div className="qsearch-preset-grid">
-        <ScopeCard name="All datasets" detail={`${cards.length} studies`} icon="library"
+        <ScopeCard name="All studies" detail={`${cards.length} studies`} icon="library"
           active={activeCategories === null && !filters.minSamples && filters.requiredChecks.length === 0 && datasetIds === null}
           onClick={reset} />
         {STUDY_CATEGORY_CARDS.map(({ category, icon, tone }) => (
@@ -117,30 +122,42 @@ function SuggestedStudies({ selection, reset }: { selection: StudySelectionState
  * offer the same reset; without one the panel keeps its own.
  */
 export function StudySelectionPanel({ selection, reset }: { selection: StudySelectionState; reset?: StudyReset }) {
-  const { kind, cards, availableDatasets, selectedDatasets, awaitingCounts, value: { filters, datasetIds }, setDatasetIds } = selection;
+  const { kind, cards, availableDatasets, selectedDatasets, awaitingCounts, isDefault, value: { filters, datasetIds }, setDatasetIds } = selection;
   const own = useStudyReset(selection);
   const studyReset = reset ?? own;
-  const population = kind === 'pathway' ? 'pathway-capable datasets' : 'datasets';
+  const population = kind === 'pathway' ? 'pathway-capable studies' : 'studies';
   return (
-    <>
+    <div className="report-filters-wrap">
     <details className="report-filters">
       <summary>
         <span aria-hidden="true" className="report-filters-chevron motion-chevron motion-chevron--side">▾</span>
         Study filters <span className="report-filters-count">{awaitingCounts
         ? 'Loading sample counts…'
-        : `${selectedDatasets.length} ${selectedDatasets.length === 1 ? 'dataset' : 'datasets'} selected`}</span></summary>
+        : `${selectedDatasets.length} of ${cards.length} studies`}</span></summary>
       <div>
         <SuggestedStudies selection={selection} reset={studyReset.run} />
         <DatasetScopePanel datasets={availableDatasets} selected={datasetIds} onChange={setDatasetIds} allowEmpty />
         <ScopeSummary>
           <span role="status">{awaitingCounts ? 'Loading sample counts…' : `${selectedDatasets.length} of ${cards.length} ${population} selected`}</span>
           {filters.minSamples > 0 && <span className="qsearch-filter-note">Sample counts apply to the default population and comparison; other populations may differ. Unknown counts are excluded.</span>}
-          {filters.requiredChecks.length > 0 && <span className="qsearch-filter-note">Only datasets passing each selected quality check are included.</span>}
-          {!awaitingCounts && selectedDatasets.length === 0 && <span className="qsearch-filter-note">No datasets match. Change the filters or choose All datasets.</span>}
+          {filters.requiredChecks.length > 0 && <span className="qsearch-filter-note">Only studies passing each selected quality check are included.</span>}
+          {!awaitingCounts && selectedDatasets.length === 0 && <span className="qsearch-filter-note">No studies match. Change the filters or choose All studies.</span>}
         </ScopeSummary>
       </div>
     </details>
-    {studyReset.notice && <div className="report-filters-undo">{studyReset.notice}</div>}
-    </>
+    {/* Outside the summary (a control inside it would toggle the disclosure) and
+        beside it: the way back while the selection is narrowed, then the Undo offer. */}
+    <div className="report-filters-slot">
+      {studyReset.notice ?? (!isDefault && !awaitingCounts && (
+        // Reset removes itself: focus goes to the disclosure's own line, not to the page.
+        <button type="button" className="inline-action" aria-label="Reset the study filters to all studies"
+          onClick={(event) => {
+            const summary = event.currentTarget.closest('.report-filters-wrap')?.querySelector<HTMLElement>('summary');
+            studyReset.run();
+            summary?.focus();
+          }}>Reset</button>
+      ))}
+    </div>
+    </div>
   );
 }

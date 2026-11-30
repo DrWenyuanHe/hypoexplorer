@@ -1,13 +1,13 @@
 import { useState, type ComponentProps } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { PathwayReport, rankPathways } from '../crossdataset/PathwayReport';
+import { PathwayReport } from '../crossdataset/PathwayReport';
 import { DEFAULT_STUDY_SELECTION } from '../crossdataset/studySelectionLink';
 
 /** The report over a selection held outside it, as the router holds it. */
-function Report(props: Omit<ComponentProps<typeof PathwayReport>, 'pathway' | 'selection' | 'onSelectionChange'>) {
+function Report(props: Omit<ComponentProps<typeof PathwayReport>, 'pathway' | 'selection' | 'onSelectionChange' | 'onSearch'> & { onSearch?: (query: string) => void }) {
   const [selection, setSelection] = useState(DEFAULT_STUDY_SELECTION);
-  return <PathwayReport pathway="HALLMARK_ADIPOGENESIS" selection={selection} onSelectionChange={setSelection} {...props} />;
+  return <PathwayReport pathway="HALLMARK_ADIPOGENESIS" selection={selection} onSelectionChange={setSelection} onSearch={() => {}} {...props} />;
 }
 
 // The report's study filters: category cards narrow the report in place, and
@@ -23,22 +23,10 @@ describe('PathwayReport — study filters', () => {
     expect(onSearchPathway).not.toHaveBeenCalled();
   });
 
-  it('offers the study picker, closed, over the pathway-capable datasets', () => {
+  it('offers the study picker, closed, over the pathway-capable studies', () => {
     render(<Report onHome={() => {}} onSearchPathway={() => {}} />);
-    const toggle = screen.getByRole('button', { name: /^Datasets/ });
+    const toggle = screen.getByRole('button', { name: /^Studies/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  });
-});
-
-// ─── Pathway search ranking ─────────────────────────────────────────────────────
-describe('rankPathways', () => {
-  const index = ['GOBP_RESPONSE_TO_INSULIN', 'HALLMARK_ADIPOGENESIS', 'INSULIN', 'INSULIN_SECRETION', 'KEGG_INSULIN_SIGNALING'];
-  it('lists the exact name first, then names starting with it, then names containing it', () => {
-    expect(rankPathways(index, 'insulin')).toEqual(['INSULIN', 'INSULIN_SECRETION', 'GOBP_RESPONSE_TO_INSULIN', 'KEGG_INSULIN_SIGNALING']);
-  });
-  it('asks for two characters and caps the list', () => {
-    expect(rankPathways(index, 'i')).toEqual([]);
-    expect(rankPathways(index, 'in', 2)).toHaveLength(2);
   });
 });
 

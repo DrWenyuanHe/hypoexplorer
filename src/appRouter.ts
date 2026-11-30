@@ -199,6 +199,8 @@ export interface AppRouter {
    */
   setLibraryDataset: (datasetId: string | null) => void;
   setLibraryCategories: (categories: DatasetCategory[]) => void;
+  /** The tracker reporting which candidate's dossier it has open, the same way. */
+  setTrackerSelected: (acc: string | null) => void;
   /**
    * Open the compare-set view on these columns. Unknown datasets are dropped
    * and a missing track is the dataset's default; fewer than one usable column
@@ -498,6 +500,12 @@ export function useAppRouter(
     report((state) => ({ ...state, libraryDatasetId: datasetId }));
   }, [report]);
 
+  // The tracker's open dossier, reported from inside it like the library's
+  // open record: the address then names it, and Back closes it.
+  const setTrackerSelected = useCallback((acc: string | null) => {
+    report((state) => ({ ...state, trackerSelectedAcc: acc }));
+  }, [report]);
+
   // An empty rail is "all categories", which is what a scopeless URL means, so
   // clearing the last checkbox has to shorten the URL rather than write an empty
   // `/in/` segment that would not round-trip.
@@ -596,7 +604,7 @@ export function useAppRouter(
     geneStudySelection, pathwayStudySelection, setGeneStudySelection, setPathwayStudySelection,
     goHome, enterTool, enterExplorer, searchGene, searchPathway, search, setSearchFilter,
     openTracker, openInExplorer, openMethodology, openVerification, openNomenclature, openExpression, openLibrary,
-    setLibraryDataset, setLibraryCategories,
+    setLibraryDataset, setLibraryCategories, setTrackerSelected,
     openCompareSet, setCompareSetItems, supersede, routePending,
   };
 }

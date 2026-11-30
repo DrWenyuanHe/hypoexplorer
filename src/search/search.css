@@ -29,7 +29,10 @@
 
 /* ── Portal ─────────────────────────────────────────────────────────────── */
 .portal { margin-bottom: 32px; }
-.portal-head { display: grid; gap: 4px; margin-bottom: 16px; }
+/* The portal's name on the left, the way to its full report on the right. The
+   head never changes height, so that button does not move when the summary lands. */
+.portal-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 16px; }
+.portal-head-text { display: grid; gap: 4px; flex: 1 1 320px; min-width: 0; }
 .portal-kind { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-10); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
 .portal-kind .db-badge { letter-spacing: normal; text-transform: none; font-weight: 500; }
 .portal-title { margin: 0; font-family: var(--font-heading); font-size: var(--fs-24); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--text-primary); overflow-wrap: anywhere; }
@@ -62,8 +65,11 @@
 .portal-table tr[data-tier="nominal"] td, .portal-table tr[data-tier="none"] td { color: var(--text-muted); }
 .search-row-nominal { color: var(--text-muted); }
 .portal-lowpower { margin-left: 6px; padding: 1px 6px; font-size: var(--fs-10); font-weight: 600; color: #B45309; background: #FEF3C7; border-radius: 999px; white-space: nowrap; }
+/* The mark again, at the start of the one line under a table that says what it means. */
+.portal-lowpower--key { margin-left: 0; margin-right: 4px; }
 
 .portal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.portal-head .portal-actions { margin-top: 0; }
 .portal-primary, .portal-secondary { padding: 7px 12px; font-family: inherit; font-size: var(--fs-13); font-weight: 600; border-radius: var(--r-lg); cursor: pointer; }
 /* Brand dark blue, as on the hub's go button: navigation, not selection. */
 .portal-primary { color: #ffffff; background: #2F5D8A; border: 1px solid #2F5D8A; }
@@ -94,12 +100,27 @@
 .gene-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; }
 .gene-tile > .portal-source { flex: 1; }
 .gene-tile { transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard); }
+/* The regional Visium tile spans the row. */
+.gene-tile--wide { grid-column: 1 / -1; }
+/* Every tile's frame is drawn at once at about the height its readout settles
+   at (measured on POMC, AGRP, FOS and LEPR at 1440, 1024 and 390 px), so the
+   cards under the tiles do not move as each source lands. A readout that runs
+   longer still grows its row; one that is shorter leaves the frame as it is.
+   The wide Visium tile keeps the height it has without its section images
+   button, which only some genes have. */
+.gene-expr-row[data-species="mouse"] .gene-tile { min-height: 300px; }
+.gene-expr-row[data-section="reference-atlases"] .gene-tile { min-height: 276px; }
+.gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 272px; }
 .gene-tile--open { border-color: var(--color-selected); box-shadow: 0 0 0 1px var(--color-selected); }
 .gene-tile-open .motion-chevron { margin-left: 2px; }
 .gene-tile-open { align-self: flex-start; min-height: 32px; padding: 4px 0; font: inherit; font-size: var(--fs-12); font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; }
 .gene-tile-open:hover { text-decoration: underline; text-underline-offset: 3px; }
 .gene-tile-open:focus-visible, .gene-expr-close:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .gene-expr-drill { display: grid; gap: 12px; min-width: 0; padding: 16px; background: var(--bg-app); border: 1px solid var(--border); border-radius: 8px; scroll-margin-top: 16px; }
+/* An open survey sits in the tile grid, across it, directly after the row of
+   the tile that opened it: portalCards.tsx gives each tile its place and the
+   panel the place its row ends at, for four, two and one tile across. */
+:where(.gene-expr-tiles) > .gene-expr-drill { grid-column: 1 / -1; order: var(--drill-order-4, 999); }
 /* The panel leaves the way it came (.motion-reveal), shorter; the space it held closes when it unmounts. */
 .gene-expr-drill[data-closing] {
   opacity: 0; translate: 0 calc(var(--motion-rise) * -0.5); pointer-events: none;
@@ -113,22 +134,52 @@
 .gene-expr-close:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .gene-expr-close:hover { background: var(--row-hover); color: var(--text-primary); }
 .gene-expr-foot-note { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: var(--fs-12); }
-@media (max-width: 1100px) { .gene-expr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .gene-expr-tiles { grid-template-columns: minmax(0, 1fr); } .gene-expr-drill { padding: 12px; } }
+/* A row of three tiles fills the row instead of leaving a fourth place empty. */
+@media (min-width: 1101px) {
+  .gene-expr-tiles[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Wider tiles wrap less, so they settle shorter. */
+  .gene-expr-row[data-species="mouse"] .gene-expr-tiles[data-count="3"] .gene-tile { min-height: 264px; }
+}
+@media (max-width: 1100px) {
+  .gene-expr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :where(.gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-2, 999); }
+  .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 246px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile { min-height: 240px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 180px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 290px; }
+}
+@media (max-width: 560px) {
+  .gene-expr-tiles { grid-template-columns: minmax(0, 1fr); }
+  :where(.gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-1, 999); }
+  .gene-expr-drill { padding: 12px; }
+  .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 318px; }
+  .gene-expr-row[data-species="mouse"] .gene-tile[data-tile="neuroseq"] { min-height: 270px; }
+  .gene-expr-row[data-species="mouse"] .gene-tile[data-tile="single-cell"] { min-height: 0; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="gtex"] { min-height: 158px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="allen"] { min-height: 258px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 234px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 516px; }
+}
 .portal-source { min-width: 0; }
 .portal-source-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 8px; font-size: var(--fs-12); font-weight: 600; color: var(--text-mono); }
 .portal-source .portal-note { font-size: var(--fs-12); }
 .portal-ref-value { margin: 0; font-size: var(--fs-13); color: var(--text-muted); }
 .portal-ref-value b { font-size: var(--fs-18); font-weight: 600; color: var(--text-primary); }
-.portal-source .portal-bars li { grid-template-columns: minmax(0, 1.6fr) minmax(48px, 1fr) 3.5em; }
+/* The label takes the free width: a cohort line cut at a third of the tile said too little. The bar keeps a readable run. */
+.portal-source .portal-bars li { grid-template-columns: minmax(0, 1fr) minmax(48px, 0.45fr) 3.5em; }
+/* A label's second line (the source group, or the study and cohort): cut with an ellipsis, in full in its title. */
+.portal-bar-sub { display: block; overflow: hidden; text-overflow: ellipsis; }
 /* HYPOMAP Visium by region: a bar at each region's donor mean, a dot per donor on the same scale. */
-.gene-tile--wide { grid-column: 1 / -1; }
 .portal-bars--regions { max-width: 760px; }
 .portal-source .portal-bars--regions li { grid-template-columns: minmax(0, 11em) minmax(80px, 1fr) 4.5em; }
 .portal-bar-track--dots { position: relative; overflow: visible; }
 .portal-bar-dot { position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--text-primary); border: 1px solid var(--bg-panel); border-radius: 50%; }
 .portal-region-n { color: var(--text-muted); }
 .portal-credit { color: var(--text-muted); }
+/* The site's reference link, set inside a sentence: ink, underlined, darker on hover. */
+.portal-credit .site-reference-link { color: var(--text-mono); text-decoration: underline; text-underline-offset: 3px; transition: color var(--dur-fast) var(--ease-standard); }
+.portal-credit .site-reference-link:hover { color: var(--text-primary); }
+.portal-credit .site-reference-link:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; border-radius: 2px; }
 .portal-probes { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-13); }
 .portal-probe-cell { padding: 3px 0; text-align: left; vertical-align: baseline; }
 .portal-probe-col { padding: 0 0 3px; text-align: left; font-size: var(--fs-11); font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); }
@@ -151,6 +202,8 @@
 .search-list-count { font-family: var(--font-mono); font-size: var(--fs-11); font-weight: 400; letter-spacing: normal; }
 .search-list ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
 .search-list li { border-bottom: 1px solid var(--border); }
+/* The rows "Show all" opens, continuing the list above them. */
+.search-list-more ul { border-top: 0; }
 .search-list-empty { margin: 0; font-size: var(--fs-13); color: var(--text-muted); }
 .search-row { display: grid; grid-template-columns: minmax(64px, 8em) minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; width: 100%; padding: 9px 8px; text-align: left; font: inherit; color: var(--text-primary); background: none; border: 0; cursor: pointer; }
 /* A row whose summary failed: Try again sits under it, beside the row rather
@@ -170,8 +223,13 @@
    does not reflow when the summary lands. */
 .search-row:not(.search-row--pathway):not(.search-row--featured) .search-row-meta { min-width: 12ch; text-align: right; }
 /* A gene row's cross-study summary: verdict, then the strongest change. Under the name column. */
-.search-row-summary { grid-column: 2 / -1; display: grid; gap: 3px; min-width: 0; font-size: var(--fs-13); color: var(--text-mono); }
-.search-row-summary[data-summary="loading"] { min-height: 1.5em; }
+.search-row-summary { grid-column: 2 / -1; display: grid; align-content: start; gap: 3px; min-width: 0; font-size: var(--fs-13); line-height: 1.5; color: var(--text-mono); }
+/* A measured gene's summary keeps the height it settles at (the verdict, then
+   the strongest change) from the first frame, so no row below it moves when
+   the summary lands. The direct match's larger verdict may take a second line. */
+.search-row-summary:not([data-summary="none"]) { min-height: calc(1.5em + 3px + 1.5 * var(--fs-12)); }
+.search-row--featured .search-row-summary:not([data-summary="none"]) { min-height: calc(3em + 3px + 1.5 * var(--fs-12)); }
+.search-row-settled { display: grid; gap: 3px; min-width: 0; }
 .search-row-note { font-size: var(--fs-12); color: var(--text-muted); }
 .search-row-verdict b { font-family: var(--font-mono); font-weight: 600; }
 .search-row-strongest { font-size: var(--fs-12); color: var(--text-muted); overflow-wrap: anywhere; }
@@ -199,6 +257,8 @@
 .cp-cond[data-status="no-analysis"] .cp-cond-label, .cp-cond[data-status="unreadable"] .cp-cond-label { color: var(--text-muted); font-style: italic; }
 .cp-matrix tbody tr > * { padding: 3px 0; border-top: 1px solid var(--border); }
 .cp-pathway { padding-right: 12px; font-weight: 400; text-align: left; }
+/* The pathway names stay in view while the conditions scroll sideways under them. */
+.cp-pathway, .cp-pathway-head, .cp-groups > td:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-panel); }
 .cp-pathway .portal-link { margin-right: 6px; font-weight: 600; }
 .cp-cell { height: 30px; }
 .cp-cell:not([data-nes]) { background: var(--row-hover); border-radius: 4px; background-clip: content-box; }
@@ -244,12 +304,51 @@
   .search-row--pathway .search-row-main { grid-row: auto; grid-column: 1; }
   .portal-bars li, .portal-source .portal-bars li, .portal-source .portal-bars--regions li { grid-template-columns: minmax(0, 1fr) 4.5em; }
   .portal-bar-track { grid-column: 1 / -1; grid-row: 2; }
+  /* A phone wraps the verdict: three lines are kept for it and the strongest change. */
+  .search-row-summary:not([data-summary="none"]) { min-height: calc(3em + 3px + 1.5 * var(--fs-12)); }
+  .portal-head .portal-actions { flex-basis: 100%; }
+  /* The summary table stacks: each track is one block (study, population and
+     call, comparison, then the three figures, each named in its cell) instead
+     of a 620px table scrolled sideways. The header row is not drawn; the
+     figures carry their own labels (SearchPage.tsx data-label). */
+  .portal-table { display: block; min-width: 0; }
+  .portal-table thead { display: none; }
+  .portal-table tbody { display: block; }
+  .portal-table tbody tr {
+    display: grid; grid-template-columns: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "study study study study" "track track track call" "contrast contrast contrast contrast" "effect p q q";
+    align-items: baseline; gap: 2px 16px; padding: 10px 4px; border-bottom: 1px solid var(--border);
+  }
+  .portal-table tbody tr:last-child { border-bottom: 0; }
+  .portal-table td { display: block; min-width: 0; padding: 0; border-bottom: 0; }
+  .portal-table td:nth-child(1) { grid-area: study; }
+  .portal-table td:nth-child(2) { grid-area: track; }
+  .portal-table td:nth-child(3) { grid-area: contrast; }
+  .portal-table td:nth-child(4) { grid-area: effect; }
+  .portal-table td:nth-child(5) { grid-area: p; }
+  .portal-table td:nth-child(6) { grid-area: q; }
+  .portal-table td:nth-child(7) { grid-area: call; justify-self: end; }
+  .portal-table .num { text-align: left; }
+  .portal-table td[data-label]::before { content: attr(data-label) " "; font-family: var(--font-sans); font-size: var(--fs-11); color: var(--text-muted); }
+  /* The matrix still scrolls sideways; its sticky name column takes less of a narrow screen. */
+  .cp-pathway-head { min-width: 148px; }
+  .cp-pathway { max-width: 168px; }
 }
 
 /* HYPOMAP Visium section images (VisiumSections.tsx). */
 /* The button is a .portal-secondary; this only places it under the credit. */
 .visium-sections-open { margin-top: 8px; }
-.visium-sections { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 8px; }
+/* The maps turned out to hold no spots for the gene: the button stays where it was and says so. */
+.visium-sections-open[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.visium-sections-open[aria-disabled="true"]:hover { background: var(--bg-panel); }
+.portal-secondary.visium-sections-open[aria-disabled="true"]:active { scale: none; }
+/* The dialog's own gutter (the modal body has none); the clip is a guard for the readout. */
+.visium-sections { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 12px; overflow-x: clip; }
+/* One row above the maps, there from the first frame: loading, how to read a spot, absent or failed.
+   Its height is fixed by the row, not by what it says, so the maps do not step when the answer comes. */
+.visium-sections-status { display: flex; align-items: center; min-height: 24px; }
+.visium-sections-status .portal-note { margin: 0; }
+.visium-sections-status .load-failed--block { padding: 0; }
 .visium-sections-legend { display: grid; grid-template-columns: minmax(120px, 220px) 1fr; column-gap: 12px; align-items: center; }
 .visium-sections-scale { grid-column: 1; height: 10px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.08); }
 .visium-sections-ticks { grid-column: 1; display: flex; justify-content: space-between; font-size: var(--fs-12); color: var(--text-muted); }
@@ -260,16 +359,20 @@
 .visium-sections-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
 .visium-sections-map { position: relative; margin: 0; }
 .visium-sections-map img, .visium-sections-map canvas { width: 100%; height: auto; display: block; }
-/* A section's frame before its gene is drawn: the final size, so nothing moves when the spots arrive. */
-.visium-sections-placeholder { display: block; width: 100%; background: var(--row-hover); border-radius: 2px; }
+/* A section's frame: the final size and a tint from the first frame. The gene's canvas is laid over it and
+   fades in once drawn, so the frame goes from tint to map without passing through blank. */
+.visium-sections-placeholder { position: relative; display: block; width: 100%; background: var(--row-hover); border-radius: 2px; overflow: hidden; }
+.visium-sections-map .visium-sections-placeholder > canvas { position: absolute; inset: 0; height: 100%; }
+/* What the section shows, in words, under its pair. Two lines are kept for it before the map is in. */
+.visium-sections-summary { margin: 0; min-height: 2.8em; font-size: var(--fs-11); line-height: 1.4; color: var(--text-muted); }
 /* Images and drawn canvases fade in once they have pixels; a cached image is marked at once and shows without a fade. */
 .visium-sections-map img, .visium-sections-canvas { transition: opacity var(--dur-base) var(--ease-out); }
 .visium-sections-map img:not([data-loaded]), .visium-sections-canvas:not([data-drawn]) { opacity: 0; }
 .visium-sections-canvas { cursor: crosshair; touch-action: manipulation; }
-/* The spot under the pointer (VisiumSections.tsx writes its text and translate): above the spot's centre, instant. */
+/* The spot under the pointer: VisiumSections.tsx writes its text and its one `translate` (above the spot's
+   centre, held inside the map), instant. */
 .visium-sections-readout {
   position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none;
-  transform: translate(-50%, calc(-100% - 6px));
   padding: 2px 6px; border-radius: var(--r-md);
   font-family: var(--font-mono); font-size: var(--fs-11); line-height: 1.4; white-space: nowrap;
   color: var(--bg-panel); background: var(--text-primary); box-shadow: var(--shadow-sm);
@@ -289,7 +392,12 @@
 .visium-sections-name { color: var(--text-muted); opacity: 0.8; }
 @media (max-width: 900px) { .visium-sections-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
+  .visium-sections { padding-inline: 12px; }
   .visium-sections-grid { grid-template-columns: 1fr; }
+  /* The regions and the gene one above the other: each map at twice the width. */
+  .visium-sections-pair { grid-template-columns: 1fr; }
+  /* The status may wrap to two lines here; the row is that tall from the start. */
+  .visium-sections-status { min-height: 40px; }
   .visium-sections-legend { grid-template-columns: 1fr; }
   .visium-sections-legend .portal-note { grid-column: 1; grid-row: auto; }
 }

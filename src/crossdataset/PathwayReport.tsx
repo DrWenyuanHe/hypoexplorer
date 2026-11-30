@@ -1,14 +1,15 @@
 // Cross-dataset pathway report: the FGSEA analog of GeneReport. Search a
 // pathway, see its enrichment (NES) across every track of every pathway-capable
-// dataset on one shared NES axis, grouped by model category.
+// dataset on one shared NES axis, grouped by model category. Its header holds
+// the same search box as the hub, the results page and the gene page.
 //
 // FGSEA is computed for both macaque (per cell population) and the mouse datasets
 // (scripts/run_mouse_fgsea.R), so the report resolves across the whole resource;
 // the methods note states how the ranking/coverage work.
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { Dispatch, FocusEvent as ReactFocusEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, SetStateAction } from 'react';
-import { queryPathwayAcrossDatasets, loadPathwayIndex } from '../data/crossDataset';
+import { useMemo, useState } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
+import { queryPathwayAcrossDatasets } from '../data/crossDataset';
 import { datasetCategory, DATASET_CATEGORIES } from '../data/datasets';
 import { contrastLabel } from '../data/contrasts';
 import { datasetHref, libraryHref } from '../utils/appLinks';
@@ -18,7 +19,6 @@ import { PathwayEffectPreview } from './PathwayEffectPreview';
 import './forestReport.css';
 import type { DatasetCategory } from '../data/datasets';
 import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
-import { isImeComposing } from '../utils/imeComposing';
 import { FONT_MONO } from '../styles/constants';
 import { directionTextColor } from '../statistics/direction';
 import { leadingTracks, noneLeads, notLeading } from '../statistics/listingWords';
@@ -26,7 +26,6 @@ import {
   FOREST_GRID, axisPct, directionFill, groupForestCategories, useReportQuery,
   ReportLoading, ReportResults,
 } from './forestReport';
-import { useSearchIndex } from './searchLanding';
 import { useStudySelection, type StudyQuery } from './studySelection';
 import type { StudySelection } from './studySelectionLink';
 import { StudySelectionPanel, useStudyReset } from './StudySelectionPanel';
@@ -38,6 +37,10 @@ import { TierLabel } from '../statistics/TierLabel';
 import { useListingMode } from '../statistics/listingModeStore';
 import { ListingModeToggle, QTerm } from '../statistics/ListingModeToggle';
 import { EmptyState } from '../common/EmptyState';
+import { SwapLabel } from '../common/SwapLabel';
+import { UnifiedSearchBox } from '../search/UnifiedSearchBox';
+import { describePathway } from '../search/searchVocabulary';
+import { DbBadge } from '../search/DbBadge';
 import type { PathwayDatasetGroup, PathwayTrackRow } from '../types';
 
 function fmtNes(nes: number): string {
@@ -86,12 +89,12 @@ function categorize(groups: PathwayDatasetGroup[]) {
 
 function AxisHeader({ bound }: { bound: number }) {
   return <div className="report-forest-axis" style={{ display: 'grid', gridTemplateColumns: FOREST_GRID, gap: 12, padding: '2px 8px 4px', fontSize: 10, fontWeight: 700, color: 'var(--text-muted)' }}>
-    <span>TRACK</span>
+    <span>Track</span>
     <span style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--border-dark)', fontFamily: FONT_MONO, fontSize: 9, fontWeight: 400 }}>
       <span>−{bound.toFixed(1)}</span><span>0</span><span>+{bound.toFixed(1)}</span>
     </span>
     {/* Hover-only here, one header per dataset block; the legend's FDR is the keyboard-reachable copy. */}
-    <span style={{ textAlign: 'right' }}>NES</span><span style={{ textAlign: 'right' }}>P</span><span style={{ textAlign: 'right' }}><QTerm focusable={false}>FDR</QTerm></span><span style={{ justifySelf: 'end' }}>CALL</span>
+    <span style={{ textAlign: 'right' }}>NES</span><span style={{ textAlign: 'right' }}>p</span><span style={{ textAlign: 'right' }}><QTerm focusable={false}>FDR</QTerm></span><span style={{ justifySelf: 'end' }}>Call</span>
   </div>;
 }
 
@@ -145,21 +148,24 @@ function DatasetBlock({ group, bound, pathway, onRetry }: { group: PathwayDatase
       <div className="report-forest-table">
         <AxisHeader bound={bound} />
         {shown.map((track) => <ForestRow key={track.trackId} track={track} bound={bound} group={group} pathway={pathway} />)}
+        {shown.length === 0 && !showAll && <div style={{ padding: '6px 8px', fontSize: 12, color: 'var(--text-muted)' }}>
+          {group.error ? <LoadFailed what="this study" onRetry={onRetry} />
+            : measured === 0 ? 'Pathway not present in any track.'
+              : `${noneLeads(mode)}. Show the full list below.`}
+        </div>}
+        {/* Between the tracks that lead and the rest: the rows it adds or
+            removes are all below it, so pressing it never moves it. */}
+        {hidden > 0 && <button type="button" className="report-show-tracks" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>
+          <span aria-hidden="true" className="motion-chevron motion-chevron--side">▾</span>{' '}
+          <SwapLabel on={showAll}
+            // With nothing leading, folding back hides the list rather than "showing only the 0".
+            onLabel={lead.length > 0 ? `Show only the ${leadingTracks(mode, lead.length)}` : `Hide all ${measured} tracks`}
+            offLabel={<>Show all {measured} tracks<span style={{ color: 'var(--text-muted)' }}> ({hidden} {notLeading(mode)})</span></>} />
+        </button>}
         {/* The rest of the list, on request, fades in as one group under the lead. */}
         {showAll && hidden > 0 && <div className="motion-fade">
           {listOrder.slice(shown.length).map((track) => <ForestRow key={track.trackId} track={track} bound={bound} group={group} pathway={pathway} />)}
         </div>}
-        {shown.length === 0 && !showAll && <div style={{ padding: '6px 8px', fontSize: 12, color: 'var(--text-muted)' }}>
-          {group.error ? <LoadFailed what="this dataset" onRetry={onRetry} />
-            : measured === 0 ? 'Pathway not present in any track.'
-              : `${noneLeads(mode)}. Show the full list below.`}
-        </div>}
-        {hidden > 0 && <button type="button" className="report-show-tracks" aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>
-          <span aria-hidden="true" className="motion-chevron motion-chevron--side">▾</span>{' '}
-          {/* With nothing leading, folding back hides the list rather than "showing only the 0". */}
-          {showAll ? (lead.length > 0 ? `Show only the ${leadingTracks(mode, lead.length)}` : `Hide all ${measured} tracks`) : `Show all ${measured} tracks`}
-          {!showAll && <span style={{ color: 'var(--text-muted)' }}> ({hidden} {notLeading(mode)})</span>}
-        </button>}
       </div>
     </div>}
   </div>;
@@ -180,123 +186,16 @@ function CategorySection({ category, groups, bound, pathway, forceOpen, onRetry 
   const open = openPick ?? (forceOpen || significant + nominalOnly > 0);
   const isOpen = open;
   return <section className="card" style={{ padding: 0, marginBottom: 14, overflow: 'hidden' }}>
-    <button type="button" aria-expanded={isOpen} onClick={() => setOpen(!open)}
-      style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '12px 16px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', flexWrap: 'wrap' }}>
+    {/* The gene page's fold header (forestReport.css .report-de-caption): the same hover, press and 44px target. */}
+    <button type="button" className="report-de-caption report-category-caption" aria-expanded={isOpen} onClick={() => setOpen(!open)}>
       <span aria-hidden="true" className="motion-chevron motion-chevron--side" style={{ color: 'var(--text-muted)', fontSize: 12, width: 12, textAlign: 'center' }}>▾</span>
       <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{category}</span>
-      <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_MONO }}>{groups.length} dataset{groups.length === 1 ? '' : 's'} · {significant} significant{nominalOnly > 0 && <> · {nominalOnly} at p &lt; {NOMINAL_P_CUTOFF} only</>}</span>
+      <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_MONO }}>{groups.length} {groups.length === 1 ? 'study' : 'studies'} · {significant} significant{nominalOnly > 0 && <> · {nominalOnly} at p &lt; {NOMINAL_P_CUTOFF} only</>}</span>
     </button>
     {isOpen && <div className="report-category-results motion-reveal">
       {groups.map((group) => <DatasetBlock key={group.dataset.id} group={group} bound={bound} pathway={pathway} onRetry={onRetry} />)}
     </div>}
   </section>;
-}
-
-/**
- * Rank pathway names for a query: an exact name first, then names that start
- * with it, then names that contain it, each band in index order. Pathway tokens
- * are long, so a substring still matters (INSULIN finds
- * HALLMARK_..._INSULIN_...), but it no longer outranks the name typed in full.
- */
-export function rankPathways(index: readonly string[], query: string, limit = 15): string[] {
-  const q = query.trim().toUpperCase();
-  if (q.length < 2) return [];
-  const exact: string[] = [];
-  const prefix: string[] = [];
-  const inside: string[] = [];
-  for (const p of index) {
-    const u = p.toUpperCase();
-    if (u === q) exact.push(p);
-    else if (u.startsWith(q)) prefix.push(p);
-    else if (u.includes(q)) inside.push(p);
-  }
-  return [...exact, ...prefix, ...inside].slice(0, limit);
-}
-
-// Pathway search autocomplete over the loaded gs_name index: a combobox whose
-// arrow keys move the highlight (instantly; nothing animates under the keys)
-// and whose Enter picks the highlighted name, or the best-ranked one.
-function PathwaySearch({ index, onPick }: { index: string[]; onPick: (p: string) => void }) {
-  const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
-  const listId = useId();
-  const listRef = useRef<HTMLDivElement>(null);
-  const trimmed = query.trim();
-  const suggestions = useMemo(() => rankPathways(index, trimmed), [trimmed, index]);
-  const pick = (p: string) => { onPick(p); setQuery(''); setOpen(false); setActive(-1); };
-  // The list closes when focus leaves the box AND its suggestions; Tab from the
-  // box into a suggestion keeps it open, so Tab then Enter picks it.
-  const onBlur = (e: ReactFocusEvent<HTMLDivElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) { setOpen(false); setActive(-1); }
-  };
-  // An index still loading has nothing to say "no match" about.
-  const showList = open && trimmed.length >= 2 && index.length > 0;
-  const hasOptions = showList && suggestions.length > 0;
-  const optionId = (i: number) => `${listId}-${i}`;
-  // The highlighted option stays in view as the arrows walk a long list.
-  useEffect(() => {
-    if (active < 0) return;
-    listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView?.({ block: 'nearest' });
-  }, [active]);
-  const onInputKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (isImeComposing(e)) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      if (!suggestions.length) return;
-      e.preventDefault();
-      setOpen(true);
-      const step = e.key === 'ArrowDown' ? 1 : -1;
-      setActive((i) => {
-        const next = i + step;
-        if (next >= suggestions.length) return -1;
-        if (next < -1) return suggestions.length - 1;
-        return next;
-      });
-    } else if (e.key === 'Enter' && suggestions.length) {
-      pick(suggestions[active >= 0 && active < suggestions.length ? active : 0]);
-    }
-  };
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only observes focus leaving and Escape inside the box and its list
-    <div style={{ position: 'relative', flex: 1, minWidth: 260, maxWidth: 460 }} onBlur={onBlur}
-      onKeyDown={(e) => {
-        if (e.key !== 'Escape' || !open || isImeComposing(e)) return;
-        e.stopPropagation();
-        setOpen(false);
-        setActive(-1);
-      }}>
-      <input type="text" value={query} onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(-1); }}
-        onFocus={() => setOpen(true)}
-        onKeyDown={onInputKey}
-        role="combobox" aria-autocomplete="list" aria-expanded={hasOptions} aria-controls={listId}
-        aria-activedescendant={hasOptions && active >= 0 ? optionId(active) : undefined}
-        autoComplete="off" spellCheck={false}
-        aria-label="Search a pathway" placeholder="Search a pathway, e.g. ADIPOGENESIS"
-        style={{ width: '100%', height: 38, padding: '0 12px', fontSize: 13, fontFamily: FONT_MONO, border: '1px solid var(--border-dark)', borderRadius: 'var(--r-lg)', background: 'var(--bg-panel)', color: 'var(--text-primary)' }} />
-      {showList && (
-        <div ref={listRef} className="report-pathway-suggest">
-          {suggestions.length === 0 ? (
-            <div role="status" className="report-pathway-none">
-              No pathway matches “{trimmed}”
-            </div>
-          ) : (
-            <div id={listId} role="listbox" aria-label="Pathway suggestions">
-              {suggestions.map((p, i) => (
-                // onMouseDown keeps focus in the box (no blur before the click
-                // lands); the pick itself is onClick.
-                // biome-ignore lint/a11y/useFocusableInteractive: combobox pattern; focus stays in the field and the arrow keys move aria-activedescendant
-                // biome-ignore lint/a11y/useKeyWithClickEvents: the field's onKeyDown picks options (arrows + Enter); the click is the pointer path
-                <div key={p} id={optionId(i)} role="option" aria-selected={i === active} data-index={i}
-                  className="report-pathway-option" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(p)}>
-                  {p}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
 }
 
 interface PathwayReportProps {
@@ -311,7 +210,12 @@ interface PathwayReportProps {
   onSelectionChange: Dispatch<SetStateAction<StudySelection>>;
   headerRight?: ReactNode;
   onHome: () => void;
+  /** Typed text submitted in the header's search box: opens the results page. */
+  onSearch: (query: string) => void;
+  /** Open a pathway picked in the search box. */
   onSearchPathway: (pathway: string) => void;
+  /** Open a gene picked in the search box. */
+  onOpenGene?: (symbol: string) => void;
 }
 
 /** Query the selected pathway-capable studies; an empty selection asks for nothing. */
@@ -321,9 +225,10 @@ async function queryPathway({ term, datasets }: StudyQuery, options: { onProgres
 }
 
 export function PathwayReport({
-  pathway, selection: value, onSelectionChange, headerRight, onHome, onSearchPathway,
+  pathway, selection: value, onSelectionChange, headerRight, onHome, onSearch, onSearchPathway, onOpenGene,
 }: PathwayReportProps) {
-  const index = useSearchIndex(loadPathwayIndex);
+  // The readable title and its collection, as the search results name the pathway.
+  const described = useMemo(() => describePathway(pathway), [pathway]);
   const selection = useStudySelection({ kind: 'pathway', term: pathway, value, onChange: onSelectionChange });
   const { selectedDatasets, awaitingCounts, visibleGroups: selectGroups } = selection;
   // The empty states' way back, offered only when it would change something.
@@ -370,11 +275,17 @@ export function PathwayReport({
       <div className="report-main">
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontFamily: FONT_MONO, fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--text-primary)', lineHeight: 1.15, wordBreak: 'break-word' }}>{pathway}</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>FGSEA enrichment across datasets with pathway results</div>
+            {/* The readable title leads, with its collection; the stored id sits under it in mono, as on the results page. */}
+            <div className="report-pathway-title">
+              {described.title || pathway}
+              {described.dbLabel && <DbBadge db={described.db} label={described.dbLabel} />}
+            </div>
+            <div className="report-pathway-id">{pathway}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>FGSEA enrichment across studies with pathway results</div>
           </div>
-          <div style={{ flex: '1 1 300px', maxWidth: 460 }}>
-            <PathwaySearch index={index} onPick={onSearchPathway} />
+          <div className="report-search">
+            <UnifiedSearchBox variant="report" onSearch={onSearch} onPickGene={onOpenGene}
+              onPickPathway={(id) => { if (id !== pathway) onSearchPathway(id); }} />
           </div>
         </div>
 
@@ -382,17 +293,17 @@ export function PathwayReport({
 
         {/* A newer query over results already on screen keeps them (dimmed) until it lands. */}
         {(loading || awaitingCounts) && !(stale && !awaitingCounts && summary && summary.nTracks > 0) ? (
-          <ReportLoading label={awaitingCounts ? 'Loading sample counts…' : 'Loading pathway across selected datasets…'} progress={progress} bytes={bytes} unit="tracks" />
+          <ReportLoading label={awaitingCounts ? 'Loading sample counts…' : 'Loading pathway across selected studies…'} progress={progress} bytes={bytes} unit="tracks" />
         ) : error ? (
           <LoadFailed variant="block" what="pathway data" onRetry={retry} />
         ) : result && summary ? (
             summary.nTracks === 0 ? (
               <EmptyState
                 title={selectedDatasets.length === 0
-                  ? 'No datasets selected.'
-                  : `No enrichment found for "${pathway}".`}
+                  ? 'No studies selected.'
+                  : `No enrichment found for “${pathway}”.`}
                 hint={selectedDatasets.length === 0
-                  ? 'Change the study selection above, or choose All datasets.'
+                  ? 'Change the study filters above, or choose All studies.'
                   : 'Check the MSigDB name in the search box. The pathway may also fall outside the gene-set size limits in every track.'}
                 action={narrowed ? <button type="button" className="btn" onClick={studyReset.run}>Reset study selection</button> : undefined}
               />
@@ -423,10 +334,10 @@ export function PathwayReport({
                     signed quasi-likelihood F from edgeR or moderated t from limma. Enrichment is computed
                     against the MSigDB collections for each track. Each score belongs to its own study and comparison.</p>
                   <p>Previews use the available leading-edge genes to approximate the running enrichment score.
-                    Open a study or population for the full pathway explorer. Info opens its study record in the data library.</p>
+                    Open a study or population for the full pathway explorer. Info opens its study record in the dataset library.</p>
                 </details>
                 {visibleCategorized.length === 0 && (
-                  <EmptyState title="No categories selected." hint="Change the study selection above, or choose All datasets."
+                  <EmptyState title="No categories selected." hint="Change the study filters above, or choose All studies."
                     action={narrowed ? <button type="button" className="btn" onClick={studyReset.run}>Reset study selection</button> : undefined} />
                 )}
               </ReportResults>
