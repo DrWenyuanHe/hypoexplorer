@@ -349,6 +349,7 @@ export interface DatasetGroup {
     contrast: ResolvedContrast | null;
     tracks: TrackRow[];
     error?: boolean;
+    retryable?: boolean;
 }
 ```
 
@@ -395,6 +396,7 @@ export interface PathwayDatasetGroup {
     contrast: ResolvedContrast | null;
     tracks: PathwayTrackRow[];
     error?: boolean;
+    retryable?: boolean;
 }
 ```
 

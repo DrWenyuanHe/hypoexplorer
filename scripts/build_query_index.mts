@@ -405,6 +405,7 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
   const legacyPlainPathways = new Set<string>();
   const refusedPathwayDefaults = new Set<string>();
   const malformedPathwayBlocks: string[] = [];
+  const refusedPathwayPositions: number[] = [];
 
   // The corpus is the registry's datasets that have a bundle directory, in
   // directory-name order (scripts/lib/queryIndexCorpus.mts). A directory the
@@ -531,6 +532,7 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       // pathway reports agree about it. Published siblings all pass.
       if (!isPathwayBlock(pathDb)) {
         malformedPathwayBlocks.push(`${ds}/${trackId}`);
+        refusedPathwayPositions.push(ti);
         continue;
       }
       pathwayTracks.add(ti);
@@ -1026,6 +1028,9 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       // the cutoff that selected their rows. The search portal reads the family
       // only when both are present and the cutoff is its own.
       trackPathways: { fdr: SIG_FDR, tracks: [...trackPathRows.keys()] },
+      // Additive and conditional: only an index with a refused pathway block
+      // names it, so a valid corpus's manifest bytes do not change.
+      ...(refusedPathwayPositions.length > 0 ? { refusedPathwayTracks: [...refusedPathwayPositions].sort((a, b) => a - b) } : {}),
     };
 
   return {

@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "78f0a120599bcc966dd212e9a5fe91f24a5126645c91a8abadfd707eca5c4722",
+  "fingerprint": "89edb6e1f7356849c37be3127ec5d0794ec42f9102eb6dde80362489f792e63d",
   "outcome": "updated",
-  "explanation": "The HYPOMAP Visium tile leads the human reference row (order -1, first in the DOM; HUMAN_DRILLS starts with visium at place -1 and its survey is rendered right after the tile via drillId) and leads with VisiumCarousel (VisiumSections.tsx): one section pair per slide in a native scroll-snap track, opening on the first section labelling the top region (startSection). Moves from buttons, dots and keys keep a target ref while the glide runs (scrollend or a 900 ms fallback releases it; a pointer or wheel takes over), so quick clicks keep every step; the spot readout hides on scroll; map loads are shared across views of a gene (announceSettled); summaries are memoised. A tile at least 720 px wide (container query) sets the carousel beside the bars, notes and credit (.visium-tile-aside); the reserved tile heights are the measured settled heights. Region bars show the top 3.",
+  "explanation": "Fixes issue #135. VisiumSectionsButton reads a map another reader settled: its prefetch treats a cached null (the tile's carousel found no map) as absent and switches the button in place to 'No <gene> spots in the sections', and a click checks the same before opening, so a tap with no pointer-enter never opens a dialog known to hold no spots.",
   "references": [
-    "src/search/VisiumSections.tsx",
-    "src/search/portalCards.tsx",
-    "src/search/search.css"
+    "src/search/VisiumSections.tsx"
   ]
 }

@@ -73,6 +73,24 @@ describe('VisiumSectionsButton', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  // Issue #135: the tile's carousel may settle the map as absent after the
+  // opener first renders; the opener reads that settled result and says so in
+  // place rather than opening a dialog already known to hold no spots.
+  it.each([
+    ['pointed at', (b: HTMLElement) => fireEvent.pointerEnter(b)],
+    ['tapped with no pointer-enter first', (b: HTMLElement) => fireEvent.click(b)],
+  ])('says there are no spots when %s after the carousel found none', async (_how, touch) => {
+    render(<VisiumSectionsButton gene="GLP1R" />);
+    const button = await screen.findByRole('button', { name: 'GLP1R on all 2 sections' });
+    vi.mocked(peekGeneMap).mockReturnValue(null);   // the carousel's lookup settled: no map
+    touch(button);
+    expect(screen.getByRole('button', { name: 'No GLP1R spots in the sections' })).toBe(button);
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(button);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(loadGeneMap).not.toHaveBeenCalled();
+  });
+
   it('shows no opener when the absence is known before it first renders', async () => {
     vi.mocked(peekGeneMap).mockReturnValue(null);
     const { container } = render(<VisiumSectionsButton gene="GLP1R" />);

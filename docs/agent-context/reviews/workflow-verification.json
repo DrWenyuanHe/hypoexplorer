@@ -1,15 +1,10 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "00cd0d3de2d14ec40a91e9949643c892aa2a21f722ac141b6bb00000c99e569e",
-  "outcome": "updated",
-  "explanation": "Merges main (#129) into the pathway-row validation branch. From main (#129, a placeholder for the HypoExplorer paper and the lab contact): siteInfo.ts, the SEO guide and page builders and their tests, and public-safety.json; none touches pathway reading, the index builder or the report. From this branch: Third Codex review of the #133 fix. No evidence ledger, audit or scientific check changed. Before that: Second Codex review of the #133 fix. No evidence ledger, audit or scientific check changed; the index builder only refuses blocks the app would not show. Before that: Codex review of the #133 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #133. No evidence ledger, audit or scientific check changed; the app only refuses malformed pathway rows it would have misdrawn.",
+  "fingerprint": "58f50d4934d108844a39dbfc4268c6f7ce13a047696baa4bf690f397a4a089b8",
+  "outcome": "no-impact",
+  "explanation": "Fixes issue #135. No evidence ledger, audit or scientific check changed.",
   "references": [
-    "src/data/rawTrack.ts",
-    "scripts/build_query_index.mts",
-    "src/data/trackData.ts",
-    "src/compare/comparePathways.ts",
-    "src/data/siteInfo.ts",
-    "public-safety.json"
+    "src/data/crossDataset.ts"
   ]
 }

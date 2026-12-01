@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-types",
-  "fingerprint": "fa68be8a55078e2cf4b9fdb82b6373dba868a925558f6d153509bff534734b11",
+  "fingerprint": "e2bd07363896f5231d9a4ddf9e47dd0ae7eef2fff5e46a2d979ad2f1fd3f1c13",
   "outcome": "updated",
-  "explanation": "Fixes issue #128, the three follow-ups from the fourth Codex review of #117. PopData gains hasPathwayTable: whether an enrichment table exists for the popData's own contrast (the dataset supports pathways and the track carries the contrast's block, or the default block for the default contrast). It separates an empty allPathways for want of a table from a table with no rows.",
+  "explanation": "Fixes issue #135. DatasetGroup and PathwayDatasetGroup gain retryable beside error: false when asking again cannot change the failure (a refused or cached-unusable table); absent means it may.",
   "references": [
-    "src/types/index.ts",
-    "src/data/buildPopData.ts"
+    "src/types/index.ts"
   ]
 }

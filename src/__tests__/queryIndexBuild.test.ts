@@ -200,6 +200,13 @@ describe('buildQueryIndex', () => {
     expect(manifestOf(built).trackCounts).toEqual({ corpus_a: 2, corpus_b: 1 });
     expect(manifestOf(built).trackPathways).toEqual({ fdr: 0.05, tracks: [0] });
     expect(warnings.some((line) => line.includes('corpus_a/b: the pathway block does not match the dataset contract'))).toBe(true);
+    // Issue #135: the manifest names it, so the indexed query can say so.
+    expect(manifestOf(built).refusedPathwayTracks).toEqual([1]);
+  });
+
+  it('writes no refusedPathwayTracks for a corpus with none, so its manifest is unchanged', () => {
+    const root = tempRoot();
+    expect(manifestOf(build(root, writeCorpus(root)))).not.toHaveProperty('refusedPathwayTracks');
   });
 
   // The same rows with a different set of track-pathways files must not share

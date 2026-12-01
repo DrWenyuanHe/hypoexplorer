@@ -212,6 +212,14 @@ export interface QueryManifest {
    * condition-pathways card checks it (QueryIndex.trackPathways is null otherwise).
    */
   trackPathways?: { fdr: number; tracks: number[] };
+  /**
+   * Manifest positions of the tracks whose pathway block the builder refused
+   * (rawTrack.isPathwayBlock): they have gene rows but no pathway rows, and a
+   * pathway query must read their study as unreadable, not as a miss, as the
+   * full-download path does. Written only when there are any, so an index of
+   * a valid corpus is byte-for-byte what it was.
+   */
+  refusedPathwayTracks?: number[];
 }
 
 /** The manifest the CURRENT generator writes: every additive field present. */

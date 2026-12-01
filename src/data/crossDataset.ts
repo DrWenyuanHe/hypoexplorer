@@ -23,6 +23,8 @@ import {
   loadSymbolRenames, readStored, renameAuthorityOf, storedPartnerKeys,
 } from './symbolRenames';
 import { isPathwayBlock, strictDeTableFor, strictSiblingPathwaysFor } from './rawTrack';
+import { resolvePathwayUrl } from './bundleLocators';
+import { optionalBundleSettled } from './bundleSource';
 import { isLowPower } from '../utils/qcFlags';
 import { mapLimit } from '../utils/mapLimit';
 import type {
@@ -69,7 +71,7 @@ interface TrackJob {
 // aborting the whole query — and contributes no jobs.
 async function planQuery(datasets: Dataset[]): Promise<{
   jobs: TrackJob[];
-  groups: Array<{ dataset: Dataset; contrast: ResolvedContrast | null; error?: boolean }>;
+  groups: Array<{ dataset: Dataset; contrast: ResolvedContrast | null; error?: boolean; retryable?: boolean }>;
   total: number;
 }> {
   const metas = await Promise.all(
@@ -81,12 +83,12 @@ async function planQuery(datasets: Dataset[]): Promise<{
   );
 
   const jobs: TrackJob[] = [];
-  const groups: Array<{ dataset: Dataset; contrast: ResolvedContrast | null; error?: boolean }> = [];
+  const groups: Array<{ dataset: Dataset; contrast: ResolvedContrast | null; error?: boolean; retryable?: boolean }> = [];
   for (const { ds, m } of metas) {
     const contrast = getActiveContrast(ds);
     const groupIndex = groups.length;
     if (!m) {
-      groups.push({ dataset: ds, contrast, error: true });
+      groups.push({ dataset: ds, contrast, error: true, retryable: true });
       continue;
     }
     groups.push({ dataset: ds, contrast });
@@ -103,7 +105,7 @@ async function planQuery(datasets: Dataset[]): Promise<{
 interface TrackQueryResult<Row> {
   total: number;
   loaded: number;
-  groups: Array<{ dataset: Dataset; contrast: ResolvedContrast | null; error?: boolean; tracks: Row[] }>;
+  groups: Array<{ dataset: Dataset; contrast: ResolvedContrast | null; error?: boolean; retryable?: boolean; tracks: Row[] }>;
 }
 
 /** What a step needs beyond its job: the dataset's active contrast, and the
@@ -125,6 +127,18 @@ interface TrackQueryContext {
  * arrived, so progress advances on the LOAD — the part the user waits on —
  * rather than on the shaping that follows it.
  */
+/**
+ * A track the query read but cannot use, or could not read. Thrown from a
+ * track step; `retryable` says whether asking again could change it (a failed
+ * request may; a value the session has cached, or one the app refuses, will
+ * read the same). Any other thrown error is a failed load, retryable.
+ */
+class TrackUnreadable extends Error {
+  constructor(message: string, readonly retryable: boolean) {
+    super(message);
+  }
+}
+
 async function runTrackQuery<Row>(
   datasets: Dataset[],
   onProgress: ((loaded: number, total: number) => void) | undefined,
@@ -134,8 +148,9 @@ async function runTrackQuery<Row>(
   let loaded = 0;
   const tick = () => { loaded++; onProgress?.(loaded, total); };
 
-  // ONE queue across every dataset (see the FANOUT comment).
-  const failed = new Set<number>();
+  // ONE queue across every dataset (see the FANOUT comment). Per study with a
+  // failed track: whether any of its failures could change on another try.
+  const failed = new Map<number, boolean>();
   const rows = await mapLimit(jobs, FANOUT, async (job): Promise<{ groupIndex: number; row: Row } | null> => {
     // One tick per job however it settles: a step may tick once its bundle
     // lands and then throw on what it read (a refused pathway table), and the
@@ -145,8 +160,9 @@ async function runTrackQuery<Row>(
     try {
       const row = await step(job, { contrast: plan[job.groupIndex].contrast, tick: jobTick });
       return row === null ? null : { groupIndex: job.groupIndex, row };
-    } catch {
-      failed.add(job.groupIndex);
+    } catch (err) {
+      const retryable = !(err instanceof TrackUnreadable) || err.retryable;
+      failed.set(job.groupIndex, (failed.get(job.groupIndex) ?? false) || retryable);
       jobTick();
       return null;
     }
@@ -158,7 +174,9 @@ async function runTrackQuery<Row>(
   for (const r of rows) if (r) groups[r.groupIndex].tracks.push(r.row);
   // A dataset left with no rows because its track loads failed is flagged like
   // one whose meta failed, so it never reads as "not measured".
-  for (const index of failed) if (groups[index].tracks.length === 0) groups[index].error = true;
+  for (const [index, retryable] of failed) {
+    if (groups[index].tracks.length === 0) Object.assign(groups[index], { error: true, retryable });
+  }
 
   return { total, loaded, groups };
 }
@@ -345,9 +363,10 @@ export async function queryPathwayViaIndex(
   pathway: string,
   datasets: Dataset[],
 ): Promise<CrossDatasetPathwayReport | null> {
+  let opened: QueryIndex | null = null;
   const res = await runIndexQuery<PathwayIndexRow, PathwayTrackRow>(
     datasets,
-    (index) => index.pathwayRows(pathway),
+    (index) => { opened = index; return index.pathwayRows(pathway); },
     (row, entry, manifest) => {
       const { NES, padj, pval, size, dbIdx } = decodePathwayRow(row);
       // pval is required too: `pval ?? 0` would render a missing p-value as
@@ -366,7 +385,21 @@ export async function queryPathwayViaIndex(
       });
     },
   );
-  return res && { pathway, ...res };
+  if (!res) return null;
+  // A study whose pathway blocks the builder refused has no pathway rows in the
+  // index; left alone it would read as a pathway found in no track. As on the
+  // full-download path, a study with no rows and a refused track is unreadable,
+  // and for good: the index answers the same until it is rebuilt.
+  const refused = new Set((opened as QueryIndex | null)?.manifest.refusedPathwayTracks ?? []);
+  if (refused.size > 0 && opened) {
+    const index: QueryIndex = opened;
+    for (const group of res.groups) {
+      if (group.tracks.length === 0 && index.tracksOf(group.dataset.id).some(({ idx }) => refused.has(idx))) {
+        Object.assign(group, { error: true, retryable: false });
+      }
+    }
+  }
+  return { pathway, ...res };
 }
 
 export async function queryGeneAcrossDatasets(
@@ -468,6 +501,13 @@ export async function queryPathwayAcrossDatasets(
     async ({ ds, meta: m, trackId }, { contrast, tick }) => {
       const db = await loadPathways(ds, trackId);
       tick();
+      // No sibling read for a pathway-capable study is not "pathway absent":
+      // the table was never read. A failed request may succeed next time; a
+      // value the session has cached (a miss, or null) will not.
+      if (db === null && ds.supportsPathways) {
+        throw new TrackUnreadable(`${ds.id}/${trackId}: the pathway table could not be read`,
+          !optionalBundleSettled(resolvePathwayUrl(ds, trackId)));
+      }
       const rec = findPathway(db, ds, contrast?.id, NAME);
       if (!rec) return null;
       return pathwayRow({
@@ -505,7 +545,7 @@ function findPathway(
   // block is a table that could not be read, not a search that found nothing:
   // thrown, runTrackQuery counts the track as failed, and a study left with no
   // rows is flagged as unreadable rather than as "not present".
-  if (!isPathwayBlock(db)) throw new Error(`${dataset.id}: the pathway table does not match the dataset contract`);
+  if (!isPathwayBlock(db)) throw new TrackUnreadable(`${dataset.id}: the pathway table does not match the dataset contract`, false);
   for (const [dbName, recs] of Object.entries(db) as Array<[DbName, PathwayRecord[] | undefined]>) {
     if (!recs) continue;
     const rec = recs.find((p) => p.pathway.toUpperCase() === NAME);
