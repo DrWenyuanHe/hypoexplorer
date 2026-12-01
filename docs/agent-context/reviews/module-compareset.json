@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "module-compareset",
-  "fingerprint": "4580e9f45f1debd02e516a2e7f5123fd43e911e75620f57fc534e02c13befdf1",
+  "fingerprint": "2fd52b87f78f4832cd15ab6dcde2cc8aa4b683c6fa162b05ecc39ab97bd740de",
   "outcome": "updated",
-  "explanation": "Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: the pathway rules left compareSetColumns.ts (pathwayAbsenceReason, pathwayEligible, pathwayPending) for src/compare/comparePathways.ts, which the Compare tab shares; compareSetColumns.ts is back to column labels and same-study groups. CompareSetView passes each column with its state to ComparePathwayView, which lists only settled absences in its 'Not in this matrix' note and draws the empty state itself; the floating loading line counts the studies whose pathways are still arriving (pathwayPending). From main: each rail row keeps one status line for its whole life and the Undo offer sits in the rail head; the page remembers its sub-tab, picked study and hidden volcano for the tab; the refusal at the 12-study cap is an anchored popover and the header pill reserves its count.",
+  "explanation": "Addresses the Codex review of the Compare pathway matrix. useCompareSetColumns carries the track column's pathwaysUnreadable into each compare-set column state (false for an item this build does not know), so the compare set's matrix names an unread enrichment table the same way. Before that: Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: the pathway rules left compareSetColumns.ts (pathwayAbsenceReason, pathwayEligible, pathwayPending) for src/compare/comparePathways.ts, which the Compare tab shares; compareSetColumns.ts is back to column labels and same-study groups. CompareSetView passes each column with its state to ComparePathwayView, which lists only settled absences in its 'Not in this matrix' note and draws the empty state itself; the floating loading line counts the studies whose pathways are still arriving (pathwayPending). From main: each rail row keeps one status line for its whole life and the Undo offer sits in the rail head; the page remembers its sub-tab, picked study and hidden volcano for the tab; the refusal at the 12-study cap is an anchored popover and the header pill reserves its count.",
   "references": [
+    "src/compareset/useCompareSetColumns.ts",
+    "src/compare/comparePathways.ts",
     "src/compareset/CompareSetView.tsx",
     "src/compareset/compareSetColumns.ts",
-    "src/compare/comparePathways.ts",
     "src/compareset/CompareSetRail.tsx",
     "src/compareset/CompareSetToggle.tsx",
     "src/compareset/CompareSetButton.tsx"

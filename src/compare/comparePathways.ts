@@ -33,6 +33,11 @@ export interface PathwaySource {
   status: TrackColumnStatus;
   /** The pathway sibling has landed, or definitively has not. */
   pathwaysSettled: boolean;
+  /**
+   * The sibling settled without a table being read (absent or failed), so the
+   * column's enrichment is unknown rather than empty.
+   */
+  pathwaysUnreadable?: boolean;
   /** Null when the dataset is not in this build's registry. */
   dataset: { supportsPathways: boolean } | null;
   popData: PopData | null;
@@ -48,6 +53,7 @@ export type PathwayAbsence =
   | 'failed to load'
   | 'track not in this dataset'
   | 'no enrichment results'
+  | 'enrichment table not read'
   | 'loading pathways…';
 
 /**
@@ -60,7 +66,11 @@ export function pathwayAbsence(source: PathwaySource): PathwayAbsence | null {
   if (source.status === 'unknown-track') return 'track not in this dataset';
   if (!source.dataset?.supportsPathways) return 'no enrichment results';
   if (!source.pathwaysSettled) return 'loading pathways…';
-  if (!source.popData || source.popData.allPathways.length === 0) return 'no enrichment results';
+  const rows = source.popData?.allPathways.length ?? 0;
+  // A sibling that could not be read says nothing about the enrichment: it is
+  // not "no results", which would claim a table somebody read was empty.
+  if (rows === 0 && source.pathwaysUnreadable) return 'enrichment table not read';
+  if (!source.popData || rows === 0) return 'no enrichment results';
   return null;
 }
 

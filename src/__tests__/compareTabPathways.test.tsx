@@ -50,12 +50,35 @@ describe('CompareTab — pathways still landing', () => {
     expect(screen.queryByText('i23 NES')).toBeNull();
     fireEvent.click(cell);
     expect(screen.queryByText(/not detected/i)).toBeNull();
+    // No workbook while a selected population's table is on its way: it would
+    // silently leave i23 out.
+    const downloads = () => screen.getAllByRole('button', { name: 'Download Excel' }) as HTMLButtonElement[];
+    expect(downloads().length).toBe(2);
+    expect(downloads().every((b) => b.disabled)).toBe(true);
 
     // Once the sibling lands, i23 joins the matrix and the note goes.
     await waitFor(() => expect(held.has(resolvePathwayUrl(DS, 'i23'))).toBe(true));
     held.get(resolvePathwayUrl(DS, 'i23'))?.();
     await waitFor(() => expect(screen.getByText('i23 NES')).toBeTruthy());
     expect(screen.queryByText(/pathway tables…/)).toBeNull();
+    await waitFor(() => expect(downloads().every((b) => !b.disabled)).toBe(true));
+  });
+});
+
+describe('CompareTab — a pathway table that cannot be read', () => {
+  it('names the population as not read, not as having no enrichment results', async () => {
+    _setBundleTransport((url): Promise<BundleOutcome> => {
+      if (url === resolveTrackUrl(DS, 'e9') || url === resolveTrackUrl(DS, 'i23')) {
+        return Promise.resolve({ status: 'ok', value: { ...TRACK } });
+      }
+      if (url === resolvePathwayUrl(DS, 'e9')) return Promise.resolve({ status: 'ok', value: SIBLING });
+      return Promise.resolve({ status: 'load-failed' });   // i23's sibling among them
+    });
+    render(<CompareTab meta={null} dataset={DS} contrast={MACAQUE_CONTRAST} defaultPops={['e9', 'i23']} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
+    await waitFor(() => expect(screen.getByText(/Not in this matrix/).textContent).toContain('i23 (enrichment table not read)'));
+    expect(screen.getByText('e9 NES')).toBeTruthy();
+    expect(screen.queryByText(/no enrichment results/)).toBeNull();
   });
 });
 
@@ -76,6 +99,26 @@ describe('ComparePathwayView — nothing to compare', () => {
   it('says so when every population was read and has no enrichment table', () => {
     render(<ComparePathwayView inputs={[input('e10', { dataset: { supportsPathways: false } })]} />);
     expect(screen.getByText('None of the selected populations includes pathway enrichment.')).toBeTruthy();
+  });
+
+  it('names a column whose enrichment table could not be read, and never calls it "no enrichment results"', () => {
+    render(<ComparePathwayView inputs={[input('e10', { pathwaysUnreadable: true }), input('e11', { pathwaysUnreadable: true })]} />);
+    expect(screen.getByText(/Not in this matrix/).textContent).toContain('e10 (enrichment table not read) · e11 (enrichment table not read)');
+    expect(screen.queryByText(/includes pathway enrichment/)).toBeNull();
+    expect(screen.queryByText(/no enrichment results/)).toBeNull();
+    expect(screen.getByText('No pathway results to compare.')).toBeTruthy();
+  });
+
+  it('names the first six held-out columns and opens the rest from "and N more" by keyboard or tap', () => {
+    const keys = ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8'];
+    render(<ComparePathwayView inputs={keys.map((k) => input(k, { status: 'failed' }))} />);
+    const more = screen.getByText(/and 2 more/);
+    expect(more.tagName).toBe('SUMMARY');
+    const details = more.closest('details')!;
+    expect(details.open).toBe(false);
+    fireEvent.click(more);
+    expect(details.open).toBe(true);
+    expect(details.textContent).toContain('e7 (failed to load) · e8 (failed to load)');
   });
 
   it('says the results are still loading while one may arrive, and names only the column that failed', () => {

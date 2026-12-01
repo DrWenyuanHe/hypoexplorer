@@ -131,6 +131,7 @@ function samePathwayInputs(a: readonly PathwayColumnInput[], b: readonly Pathway
     return x.column.key === y.column.key && x.column.label === y.column.label && x.column.color === y.column.color
       && x.column.chartLabel === y.column.chartLabel && x.column.qc === y.column.qc
       && x.source.status === y.source.status && x.source.pathwaysSettled === y.source.pathwaysSettled
+      && x.source.pathwaysUnreadable === y.source.pathwaysUnreadable
       && x.source.popData === y.source.popData && x.source.dataset === y.source.dataset;
   });
 }
@@ -536,6 +537,9 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       {compareMode === 'pathways' ? (
         <ComparePathwayView inputs={shownPathwayInputs} pathwayView={pathwayView} columnNoun={columnNoun}
           downloadsBlocked={inlineBlockedReason
+            // A pathway table still on its way is held out of the matrix, so a
+            // workbook made now would silently drop that column.
+            ?? (pathwaysLoading > 0 ? `Downloads are available once every selected ${nouns.singular}'s pathway table has loaded.` : undefined)
             // The matrix draws from a deferred copy too: its workbooks wait for it.
             ?? (shownPathwayInputs === pathwayInputs ? undefined : `Downloads are available once every selected ${nouns.singular} has loaded.`)} />
       ) : (

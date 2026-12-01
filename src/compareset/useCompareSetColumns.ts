@@ -45,6 +45,8 @@ export interface CompareSetColumnState {
   popData: PopData | null;
   /** The pathway sibling has settled, either way; the pathway matrix waits for it. */
   pathwaysSettled: boolean;
+  /** The sibling settled without a table being read (see TrackColumn.pathwaysUnreadable). */
+  pathwaysUnreadable: boolean;
   /** The bundle URL, for a progress readout while loading. */
   trackUrl: string | null;
   /** Track bundle + sibling, from the build-time size map; null when unknown. */
@@ -70,7 +72,7 @@ function unavailableState(item: CompareSetItem): CompareSetColumnState {
     item, key: compareSetKey(item), dataset: null, meta: null, contrast: null,
     // Completes "Could not load this study." where the column says why.
     status: 'failed', error: 'It is not in this version of HypoExplorer.',
-    raw: null, popData: null, pathwaysSettled: true, trackUrl: null, expectedBytes: null, retry: null,
+    raw: null, popData: null, pathwaysSettled: true, pathwaysUnreadable: false, trackUrl: null, expectedBytes: null, retry: null,
   };
 }
 
@@ -87,6 +89,7 @@ function columnState(item: CompareSetItem, column: TrackColumn): CompareSetColum
     raw: column.raw,
     popData: column.popData,
     pathwaysSettled: column.pathwaysSettled,
+    pathwaysUnreadable: column.pathwaysUnreadable,
     trackUrl: resolveTrackUrl(ds, item.trackId),
     expectedBytes: expectedBytesFor(ds, item.trackId),
     retry: column.retry,

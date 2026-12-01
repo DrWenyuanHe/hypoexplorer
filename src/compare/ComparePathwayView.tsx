@@ -752,18 +752,26 @@ export const ComparePathwayView = memo(function ComparePathwayView({
 
 /**
  * "Not in this matrix: e9 (failed to load) · …" — every column held out for
- * good and why, the first few by name and the rest as a count (all of them in
- * the tooltip).
+ * good and why, the first few by name and the rest behind "and N more", a
+ * disclosure a tap or the keyboard opens (a tooltip alone reached neither).
  */
 function AbsentNote({ matrix }: { matrix: ComparePathwayMatrix }) {
   const parts = matrix.absent.map(({ column, reason }) => `${column.label} (${reason})`);
   const named = parts.slice(0, ABSENT_NAMED);
-  const more = parts.length - named.length;
+  const rest = parts.slice(ABSENT_NAMED);
   return (
-    <div role="status" title={more > 0 ? parts.join('\n') : undefined}
+    <div role="status"
       style={{ flexShrink: 0, padding: '8px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)',
         fontSize: 11, color: COLOR_WARNING_TEXT, lineHeight: 1.5 }}>
-      Not in this matrix: {named.join(' · ')}{more > 0 ? ` · and ${more} more` : ''}
+      Not in this matrix: {named.join(' · ')}
+      {rest.length > 0 && (
+        <details style={{ display: 'inline' }}>
+          <summary className="inline-action" style={{ display: 'inline', cursor: 'pointer' }}>
+            {` · and ${rest.length} more`}
+          </summary>
+          {` · ${rest.join(' · ')}`}
+        </details>
+      )}
     </div>
   );
 }
