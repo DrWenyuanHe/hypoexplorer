@@ -134,6 +134,8 @@ function DatasetBlock({ group, bound, pathway, onRetry }: { group: PathwayDatase
           <span className="report-dataset-summary">
             {measured} track{measured === 1 ? '' : 's'} · {significant} significant
             {nominal > 0 && <> · {nominal} at p &lt; {NOMINAL_P_CUTOFF} only</>}
+            {/* A partial study: its other tracks were not read, so its counts are not the study's. */}
+            {!group.error && group.failedTracks ? <> · {group.failedTracks} not read</> : null}
             {!open && strongest && <span style={{ color: directionTextColor(strongest.direction, strongest.tier) }}> · strongest {fmtNes(strongest.NES)}</span>}
           </span>
         </span>
@@ -146,6 +148,13 @@ function DatasetBlock({ group, bound, pathway, onRetry }: { group: PathwayDatase
     </div>
     {open && <div className="report-dataset-results motion-reveal">
       <div className="report-forest-table">
+        {!group.error && group.failedTracks ? (
+          <div style={{ padding: '4px 8px', fontSize: 12 }}>
+            <LoadFailed what={`${group.failedTracks} ${group.failedTracks === 1 ? 'track' : 'tracks'} of this study`}
+              detail="The tracks below are the ones that could be read."
+              onRetry={group.retryable === false ? undefined : onRetry} />
+          </div>
+        ) : null}
         <AxisHeader bound={bound} />
         {shown.map((track) => <ForestRow key={track.trackId} track={track} bound={bound} group={group} pathway={pathway} />)}
         {shown.length === 0 && !showAll && <div style={{ padding: '6px 8px', fontSize: 12, color: 'var(--text-muted)' }}>

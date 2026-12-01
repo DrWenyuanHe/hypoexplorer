@@ -103,8 +103,12 @@ Pathways:
   counts a refused block as an unreadable study rather than a pathway found nowhere;
   `build_query_index.mts` indexes no rows from such a block, warns, and lists its
   track in the manifest's `refusedPathwayTracks`, so the indexed pathway query also
-  reads that study as unreadable. A pathway file that fails to download is
-  unreadable too, never an absence; only a failed request is offered a retry.
+  reads that study as unreadable. A pathway file that is present but holds no
+  sibling (`null`, a string, a wrapper whose `byContrast` is not an object) is
+  refused the same way on both paths. A pathway file that fails to download is
+  unreadable too, never an absence; only a failed request is offered a retry. A
+  study with some tracks read and others not keeps its rows and counts the rest
+  (`failedTracks`), so a partial answer never reads as the whole study.
 - Consumers unwrap a sibling through `src/data/rawTrack.ts`, never by checking
   `'byContrast' in v` at the call site. Views use the permissive accessors. The
   cross-dataset pathway query and `scripts/build_query_index.mts` use

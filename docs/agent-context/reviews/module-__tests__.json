@@ -1,14 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "0af0870a1cdac5a42a18e28752e38d07c583370c3d4eb934c91328310670af39",
+  "fingerprint": "c9d58bbaf4db633b783bad8066317bfb0d9d5f1f585aa556d15666470e8c35a2",
   "outcome": "updated",
-  "explanation": "Merges main (#136) into the unreadable-pathway branch. From main (#136): portalCards.test.tsx covers the Visium carousel starting its map load a screen before the tile is visible; this branch's visiumSections tests of the opener after an empty carousel pass beside it. From this branch: Fixes issue #135. queryIndex.test.ts adds: the indexed pathway query reads a study whose block the manifest lists as refused as unreadable and not retryable; the full-download query reads a pathway file that failed to download as unreadable and retryable, and one cached as null as unreadable for good; the refused-sibling case is not retryable. queryIndexBuild.test.ts: the manifest names the refused track and has no such field for a valid corpus. pathwayReportResults.test.tsx: no Try again when no failed study is retryable. visiumSections.test.tsx: the opener says there are no spots, pointed at or tapped, after the carousel found none. Each fails on main except the valid-corpus guard.",
+  "explanation": "Fixes issue #138, after reproducing all three findings against main. queryIndex.test.ts adds: a study with one readable and one failed pathway file keeps its row and counts the failed track as retryable; a cached { byContrast: null } is unreadable for good; the indexed query counts a refused track beside one with rows without calling the study unreadable, and the existing refused case now pins failedTracks. queryIndexBuild.test.ts: a present pathway file holding null, a string or a wrapper whose byContrast is null is listed in refusedPathwayTracks (the string crashed the build before). pathwayReportResults.test.tsx: a partial study names its unread tracks with a retry. All fail on main.",
   "references": [
     "src/__tests__/queryIndex.test.ts",
     "src/__tests__/queryIndexBuild.test.ts",
-    "src/__tests__/pathwayReportResults.test.tsx",
-    "src/__tests__/visiumSections.test.tsx",
-    "src/__tests__/portalCards.test.tsx"
+    "src/__tests__/pathwayReportResults.test.tsx"
   ]
 }

@@ -60,6 +60,17 @@ describe('pathway report with unreadable studies and no tracks', () => {
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
+  // Issue #138: a study with rows and failed tracks says it is partial.
+  it('names the tracks a study could not read beside the ones it could, with a retry', async () => {
+    query.mockResolvedValue({ pathway, total: 3, loaded: 3, groups: [
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [track(mouse.defaultTrack, true)], failedTracks: 2, retryable: true },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText(/· 2 not read/)).toBeTruthy();
+    expect(screen.getByText(/Could not load 2 tracks of this study\./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
   it('limits the miss to the studies that could be read when only some failed', async () => {
     query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
       { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [] },

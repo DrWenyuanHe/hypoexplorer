@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "58f50d4934d108844a39dbfc4268c6f7ce13a047696baa4bf690f397a4a089b8",
+  "fingerprint": "e0498718ea96a448ac189cc0cc2a4d4e97170ca6e8581cdeefa8609a6d92533a",
   "outcome": "no-impact",
-  "explanation": "Fixes issue #135. No evidence ledger, audit or scientific check changed.",
+  "explanation": "Fixes issue #138, after reproducing all three findings against main. No evidence ledger, audit or scientific check changed.",
   "references": [
     "src/data/crossDataset.ts"
   ]

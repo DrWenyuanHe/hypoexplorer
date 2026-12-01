@@ -350,6 +350,7 @@ export interface DatasetGroup {
     tracks: TrackRow[];
     error?: boolean;
     retryable?: boolean;
+    failedTracks?: number;
 }
 ```
 
@@ -397,6 +398,7 @@ export interface PathwayDatasetGroup {
     tracks: PathwayTrackRow[];
     error?: boolean;
     retryable?: boolean;
+    failedTracks?: number;
 }
 ```
 

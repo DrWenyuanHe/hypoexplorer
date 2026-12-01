@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "09eaf3ca76c23982055f019b910353431caa8081cffc2fc3f1e90055ce803a00",
+  "fingerprint": "e7aed77f7f3ccfbef580419d1ff254d25079f7b6bcad947b6a2389e59d4bbb80",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. DATASET_CONTRACT.md says the builder lists a refused block's track in the manifest's refusedPathwayTracks so the indexed query reads that study as unreadable, that a pathway file that fails to download is unreadable too, and that only a failed request is offered a retry. generated/contracts.md shows retryable on the report groups.",
+  "explanation": "Fixes issue #138, after reproducing all three findings against main. DATASET_CONTRACT.md: a present pathway file that holds no sibling is refused on both query paths, and a study with some tracks unread keeps its rows and counts the rest (failedTracks). generated/contracts.md shows failedTracks on the report groups.",
   "references": [
     "docs/DATASET_CONTRACT.md",
     "docs/agent-context/generated/contracts.md"

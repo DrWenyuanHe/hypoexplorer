@@ -204,6 +204,22 @@ describe('buildQueryIndex', () => {
     expect(manifestOf(built).refusedPathwayTracks).toEqual([1]);
   });
 
+  // Issue #138: the same bytes the full-download path reads as unreadable are
+  // refused here too, not taken for a track without a pathway analysis.
+  it.each<[string, string]>([
+    ['a global set to null', 'null'],
+    ['a string', '"not a sibling"'],
+    ['a wrapper whose byContrast is null', '{"byContrast":null}'],
+  ])('lists a present pathway file holding %s as refused', (_name, payload) => {
+    const root = tempRoot();
+    const registry = writeCorpus(root);
+    const sibling = datasetBundlePaths(registry[0], { publicRoot: root }).pathways('b');
+    writeFileSync(sibling.file, `var ${sibling.global} = ${payload};\n`);
+    const built = build(root, registry);
+    expect(manifestOf(built).refusedPathwayTracks).toEqual([1]);
+    expect(manifestOf(built).trackPathways).toEqual({ fdr: 0.05, tracks: [0] });
+  });
+
   it('writes no refusedPathwayTracks for a corpus with none, so its manifest is unchanged', () => {
     const root = tempRoot();
     expect(manifestOf(build(root, writeCorpus(root)))).not.toHaveProperty('refusedPathwayTracks');

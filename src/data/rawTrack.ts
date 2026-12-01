@@ -206,6 +206,26 @@ export type StrictSiblingSource = 'explicit' | 'legacy-default' | 'legacy-plain'
  * index's treatment of legacy bundles. Wrapper fallback additionally requires a
  * named contrast, so an unregistered caller is 'refused' there.
  */
+/**
+ * strictSiblingPathwaysFor over a value read from a file, which may be
+ * anything. 'malformed' when it is not a sibling the contract allows: not an
+ * object, or a wrapper whose `byContrast` is not an object (`{ byContrast:
+ * null }` would otherwise throw a TypeError mid-selection). null and undefined
+ * are no sibling, as strictSiblingPathwaysFor reads them. The selected block
+ * still goes through isPathwayBlock. Both the cross-dataset pathway query and
+ * the index builder select through this, so they classify a value alike.
+ */
+export function strictSiblingBlockFor(
+  sibling: unknown,
+  contrastId: string | undefined,
+  registeredDefaultId: string | undefined,
+): { db: PathwayDatabase | null; source: StrictSiblingSource } | 'malformed' {
+  if (sibling === null || sibling === undefined) return strictSiblingPathwaysFor(null, contrastId, registeredDefaultId);
+  if (!isPlainObject(sibling)) return 'malformed';
+  if ('byContrast' in sibling && !isPlainObject(sibling.byContrast)) return 'malformed';
+  return strictSiblingPathwaysFor(sibling as PathwaySibling, contrastId, registeredDefaultId);
+}
+
 export function strictSiblingPathwaysFor(
   sibling: PathwaySibling | null | undefined,
   contrastId: string | undefined,

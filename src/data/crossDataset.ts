@@ -22,7 +22,7 @@ import { REBUILD_HINT } from './indexFreshness';
 import {
   loadSymbolRenames, readStored, renameAuthorityOf, storedPartnerKeys,
 } from './symbolRenames';
-import { isPathwayBlock, strictDeTableFor, strictSiblingPathwaysFor } from './rawTrack';
+import { isPathwayBlock, strictDeTableFor, strictSiblingBlockFor } from './rawTrack';
 import { resolvePathwayUrl } from './bundleLocators';
 import { optionalBundleSettled } from './bundleSource';
 import { isLowPower } from '../utils/qcFlags';
@@ -149,8 +149,8 @@ async function runTrackQuery<Row>(
   const tick = () => { loaded++; onProgress?.(loaded, total); };
 
   // ONE queue across every dataset (see the FANOUT comment). Per study with a
-  // failed track: whether any of its failures could change on another try.
-  const failed = new Map<number, boolean>();
+  // failed track: how many failed, and whether any could change on another try.
+  const failed = new Map<number, { count: number; retryable: boolean }>();
   const rows = await mapLimit(jobs, FANOUT, async (job): Promise<{ groupIndex: number; row: Row } | null> => {
     // One tick per job however it settles: a step may tick once its bundle
     // lands and then throw on what it read (a refused pathway table), and the
@@ -162,7 +162,8 @@ async function runTrackQuery<Row>(
       return row === null ? null : { groupIndex: job.groupIndex, row };
     } catch (err) {
       const retryable = !(err instanceof TrackUnreadable) || err.retryable;
-      failed.set(job.groupIndex, (failed.get(job.groupIndex) ?? false) || retryable);
+      const seen = failed.get(job.groupIndex);
+      failed.set(job.groupIndex, { count: (seen?.count ?? 0) + 1, retryable: (seen?.retryable ?? false) || retryable });
       jobTick();
       return null;
     }
@@ -174,8 +175,11 @@ async function runTrackQuery<Row>(
   for (const r of rows) if (r) groups[r.groupIndex].tracks.push(r.row);
   // A dataset left with no rows because its track loads failed is flagged like
   // one whose meta failed, so it never reads as "not measured".
-  for (const [index, retryable] of failed) {
-    if (groups[index].tracks.length === 0) Object.assign(groups[index], { error: true, retryable });
+  // A study with some rows and some failed tracks keeps its rows and says how
+  // many tracks it could not read, so a partial answer never reads as whole.
+  for (const [index, { count, retryable }] of failed) {
+    Object.assign(groups[index], { failedTracks: count, retryable });
+    if (groups[index].tracks.length === 0) groups[index].error = true;
   }
 
   return { total, loaded, groups };
@@ -394,9 +398,12 @@ export async function queryPathwayViaIndex(
   if (refused.size > 0 && opened) {
     const index: QueryIndex = opened;
     for (const group of res.groups) {
-      if (group.tracks.length === 0 && index.tracksOf(group.dataset.id).some(({ idx }) => refused.has(idx))) {
-        Object.assign(group, { error: true, retryable: false });
-      }
+      const count = index.tracksOf(group.dataset.id).filter(({ idx }) => refused.has(idx)).length;
+      if (count === 0) continue;
+      // As on the full-download path: a refused track is counted whether or
+      // not the study has rows, and the study is unreadable when it has none.
+      Object.assign(group, { failedTracks: count, retryable: false });
+      if (group.tracks.length === 0) group.error = true;
     }
   }
   return { pathway, ...res };
@@ -538,7 +545,10 @@ function findPathway(
   NAME: string,
 ): (PathwayRecord & { db: DbName }) | null {
   if (!sibling || !contrastId) return null;
-  const { db } = strictSiblingPathwaysFor(sibling, contrastId, getActiveContrast(dataset)?.id);
+  // A cached value that is no sibling at all reads the same on every retry.
+  const selected = strictSiblingBlockFor(sibling, contrastId, getActiveContrast(dataset)?.id);
+  if (selected === 'malformed') throw new TrackUnreadable(`${dataset.id}: the pathway file is not a pathway sibling`, false);
+  const { db } = selected;
   if (!db) return null;
   // The same block check as a track's own pathway table (rawTrack), so the
   // report never lists a row its track's preview refuses to show. A refused
