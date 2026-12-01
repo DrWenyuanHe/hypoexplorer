@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "11712aef2b3e22f90ca974ce62065ee8f8ebda279935b9023bed37f50f3f794d",
+  "fingerprint": "3681dfcc080bd362ad66221656241f0c89919157f95b666868d1e29cbe9ed731",
   "outcome": "updated",
-  "explanation": "Merges main (#136) into the unreadable-pathway branch. From main (#136): VisiumCarousel starts its gene map load a screen before the tile scrolls into view, so the map is more often settled before the reader reaches the sections button; this branch's opener reads that settled result (a cached null) in place, which the earlier load makes the common case. From this branch: Fixes issue #135. VisiumSectionsButton reads a map another reader settled: its prefetch treats a cached null (the tile's carousel found no map) as absent and switches the button in place to 'No <gene> spots in the sections', and a click checks the same before opening, so a tap with no pointer-enter never opens a dialog known to hold no spots.",
+  "explanation": "Prototype, development builds only (VITE_ALLEN_SAMPLE_MAP, set in .env.development, absent from .env.production): AllenSampleMap.tsx adds a button on the Allen tile opening a dialog of the 102 Allen Human Brain Atlas hypothalamus samples as dots at their MNI coordinates, in a coronal (x/z) and a sagittal (y/z) view on one millimetre scale (sampleExtents), coloured by the gene's log2 signal for one probe (opening on the strongest, strongestProbe), with structure acronyms at their samples' centres. Coordinates come from the Allen reference manifest; values from loadExternalExpression, matched to samples through the manifest columns. No anatomical outline.",
   "references": [
-    "src/search/VisiumSections.tsx"
+    "src/search/AllenSampleMap.tsx",
+    "src/search/portalCards.tsx",
+    "src/search/search.css",
+    ".env.development"
   ]
 }

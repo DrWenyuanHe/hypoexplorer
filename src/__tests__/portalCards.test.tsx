@@ -8,6 +8,7 @@ import { BaselineSection, ConditionPathwaysSection, FamilySection, GeneExpressio
 import { resetSearchSummaries } from '../search/searchSummaries';
 import { resetSourceRequests } from '../expression-survey/sourceJson';
 import { resetSectionIndex, scrollContainer, sectionSummary, spotAt, spotReadout, startSection } from '../search/VisiumSections';
+import { sampleExtents } from '../search/AllenSampleMap';
 import { _setMapTransport } from '../search/visiumMaps';
 import {
   encodeGene, encodeGeometry, encodeShard, GEOMETRY_FILE, MANIFEST_FILE, SHARD_COUNT, SHARD_HASHES_FILE, shardFile, shardOf,
@@ -800,6 +801,46 @@ describe('ReferenceAtlasSection', () => {
     // The same values in words, for a reader who cannot point at a spot.
     expect(sectionSummary(map, 0)).toBe('1 spot has a count; highest in VMH (up to 3.70).');
     expect(sectionSummary(map, 1)).toBe('No spot in this section has a count.');
+  });
+
+  it('offers the Allen samples in brain space only with the prototype flag on', async () => {
+    productFetch();
+    render(<ReferenceAtlasSection symbol="Pomc" />);
+    await screen.findByText(/7 donors in all/);
+    expect(screen.queryByRole('button', { name: /samples in brain space/ })).toBeNull();
+  });
+
+  it('draws every Allen sample at its MNI coordinates in a coronal and a sagittal view (prototype)', async () => {
+    productFetch();
+    vi.stubEnv('VITE_ALLEN_SAMPLE_MAP', '1');
+    try {
+      render(<ReferenceAtlasSection symbol="Pomc" />);
+      fireEvent.click(await screen.findByRole('button', { name: 'POMC samples in brain space' }));
+      const dialog = await screen.findByRole('dialog', { name: 'POMC · Allen samples in brain space (prototype)' });
+      const views = await within(dialog).findAllByRole('img', { name: /samples by MNI/ });
+      expect(views.map((view) => view.getAttribute('aria-label'))).toEqual([
+        expect.stringMatching(/^Coronal \(seen from the front\): 102 samples by MNI x and z/),
+        expect.stringMatching(/^Sagittal \(seen from the side\): 102 samples by MNI y and z/),
+      ]);
+      for (const view of views) expect(view.querySelectorAll('circle')).toHaveLength(102);
+      // It opens on the strongest probe, where the arcuate nucleus stands out.
+      expect((within(dialog).getByRole('combobox', { name: 'Probe' }) as HTMLSelectElement).selectedOptions[0].textContent).toBe('A_23_P5875');
+      // Each dot names its structure, donor and value; the arcuate nucleus is labelled at its samples' centre.
+      expect(views[0].querySelector('circle title')?.textContent).toMatch(/^[A-Za-z]+ · .+ · donor H\d+\.\d+ · (-?\d+\.\d{2} log2|no value)$/);
+      expect([...views[0].querySelectorAll('.allen-map-label')].map((label) => label.textContent)).toContain('ARH');
+      expect(within(dialog).getByText(/Prototype\. Each dot is the centre of one dissected tissue sample/)).toBeTruthy();
+      expect(dialog.querySelector('a[href="https://doi.org/10.1038/nature11405"]')).toBeTruthy();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('gives both Allen views one padded millimetre scale', () => {
+    const points = [
+      { donor: 'a', acronym: 'ARH', structure: '', hemisphere: 'left', x: -3.2, y: -6.4, z: -10.1, value: 1 },
+      { donor: 'b', acronym: 'PVH', structure: '', hemisphere: 'left', x: 2.5, y: 1.1, z: 4.9, value: 2 },
+    ];
+    expect(sampleExtents(points)).toEqual({ x: { min: -6, max: 5 }, y: { min: -9, max: 4 }, z: { min: -13, max: 7 } });
   });
 
   it('says a gene outside the Visium probe panel is not measured there', async () => {

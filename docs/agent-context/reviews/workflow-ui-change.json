@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "f9a30fdf3375973cf34e4a18a24a2600e685a3507ccff379a458ec97f272f8f1",
+  "fingerprint": "2bc568fa8a2a8082e05184d92d22b74fa9e5fb304e2e9f79ceedddd7d594fce2",
   "outcome": "updated",
-  "explanation": "Merges main (#136) into the unreadable-pathway branch. From main (#136): the Visium carousel prefetches its map a screen early; this branch's opener follows the carousel's settled empty map. From this branch: Fixes issue #135. The pathway report reads a study whose pathway table failed to download or was refused as unreadable on both query paths, offers Try again only when a failed request could succeed, and the Visium sections opener follows the carousel's settled empty map.",
+  "explanation": "A development-only prototype (VITE_ALLEN_SAMPLE_MAP) shows the Allen hypothalamus samples in MNI space from the Allen tile. Checked in the browser on POMC: 102 dots in each view, ARH highest on the strongest probe, the views stacking without overflow at 375 px. Hosted builds are unchanged. The route's instructions are unchanged and still accurate.",
   "references": [
-    "src/crossdataset/PathwayReport.tsx",
-    "src/search/VisiumSections.tsx"
+    "src/search/AllenSampleMap.tsx"
   ]
 }

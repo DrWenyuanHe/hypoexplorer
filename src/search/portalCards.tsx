@@ -24,6 +24,7 @@ import { dirGlyph, directionTextColor } from '../statistics/direction';
 import { DEFAULT_FDR_CUTOFF, type SignificanceTier } from '../statistics/policy';
 import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
+import { AllenSampleMapButton, allenSampleMapEnabled } from './AllenSampleMap';
 import { DbBadge } from './DbBadge';
 import { prefetchVisiumSections, VisiumCarousel, VisiumSectionsButton } from './VisiumSections';
 import { describePathway } from './searchVocabulary';
@@ -674,6 +675,8 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
             One row per probe for {atlas.status === 'available' ? atlas.gene : symbol}, in log2 signal: the median and range of
             each donor's mean over their hypothalamic samples ({first.samples} across {first.donors} donors). Not comparable with TPM.
           </p>
+          {/* Prototype, development builds only (VITE_ALLEN_SAMPLE_MAP). */}
+          {allenSampleMapEnabled() && atlas.status === 'available' && <AllenSampleMapButton source={atlas.source} gene={atlas.gene} />}
         </div>
       )}
     </section>
