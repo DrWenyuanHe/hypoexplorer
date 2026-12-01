@@ -25,7 +25,7 @@
 // honest about it — a dash that means "not loaded" must not be readable as a
 // dash that means "zero".
 
-import { loadQueryManifest, type DatasetSummary, type DiscoverySummary } from './queryIndex';
+import { openQueryIndex, type DatasetSummary, type DiscoverySummary } from './queryIndex';
 import { queryCatalogContent } from './queryCatalogIdentity';
 import { listDatasets } from './datasets';
 import { getActiveContrast } from './contrasts';
@@ -156,8 +156,9 @@ export function registryCards(): DatasetCard[] {
  */
 export function loadDatasetCatalog(): Promise<DatasetCatalog> {
   const datasets = listDatasets();
-  return loadQueryManifest(datasets)
-    .then((manifest) => {
+  return openQueryIndex()
+    .then((index) => {
+      const manifest = index?.manifest;
       const summaries = manifest?.datasets;
       if (!manifest || !summaries?.length) return { cards: datasets.map(bareCard), state: 'registry-only' as const };
       // Matching dataset/contrast names does not detect changed sample membership.

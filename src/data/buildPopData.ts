@@ -132,7 +132,7 @@ export function buildPopData(
   return {
     dataset,
     de,
-    deByGene: Object.fromEntries(de.map((d) => [d.gene, d])) as Record<string, GeneDERecord>,
+    deByGene: firstRowByGene(de),
     geneNames: de.map((d) => d.gene),
     cpm: rawTrack.cpm,
     qc: rawTrack.qc ?? null,
@@ -158,4 +158,14 @@ export function buildPopData(
     // authoritative; fall back to the count-dataset unit.
     expressionUnit: resolveExpressionUnit(dataset, rawTrack),
   };
+}
+
+// A symbol listed twice (a duplicated row) answers with its FIRST row, the
+// row the cross-dataset reports read, so Compare, the explorer and the gene
+// page's preview show the same statistics as the report for it.
+function firstRowByGene(de: readonly GeneDERecord[]): Record<string, GeneDERecord> {
+  // No prototype, so `in` sees only the table's own symbols (Object.hasOwn is ES2022).
+  const out: Record<string, GeneDERecord> = Object.create(null);
+  for (const d of de) if (!(d.gene in out)) out[d.gene] = d;
+  return out;
 }
