@@ -1,15 +1,17 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "298a1059896d5e564218e56b52579e9e8c9046907fd5c4092267705e34e9ca16",
+  "fingerprint": "8b89dd0ba7fd63cfa06d4379b94c05e93ba55a02043de41ff73903b61e5b8706",
   "outcome": "updated",
-  "explanation": "Merges main (#127, #132) into the pathway-row validation branch. From main: #127 cites the mouse HypoMap atlas on How to cite and #132 leads the Visium tile with a section carousel; this branch's DATASET_CONTRACT.md pathway rule is untouched by them. From this branch: Third Codex review of the #133 fix. DATASET_CONTRACT.md adds that a pathway block holds no key other than the four databases. Before that: Second Codex review of the #133 fix. DATASET_CONTRACT.md says the cross-dataset query counts a refused block as an unreadable study, and build_query_index.mts indexes no rows from one and warns. Before that: Codex review of the #133 fix. docs/DATASET_CONTRACT.md's Pathways rule names isPathwayBlock in rawTrack.ts as the one check every app reader uses (lazy hydration, eager seed, cross-dataset pathway query). Before that: Fixes issue #133. docs/DATASET_CONTRACT.md's Pathways rule states what the app attaches: every present database a list of whole PathwayRecord rows, a database absent but never null, and a failing block read as no table for its contrast.",
+  "explanation": "Merges main (#129) into the pathway-row validation branch. From main (#129, a placeholder for the HypoExplorer paper and the lab contact): siteInfo.ts, the SEO guide and page builders and their tests, and public-safety.json; none touches pathway reading, the index builder or the report. From this branch: Merges main (#127, #132) into the pathway-row validation branch. From main: #127 cites the mouse HypoMap atlas on How to cite and #132 leads the Visium tile with a section carousel; this branch's DATASET_CONTRACT.md pathway rule is untouched by them. From this branch: Third Codex review of the #133 fix. DATASET_CONTRACT.md adds that a pathway block holds no key other than the four databases. Before that: Second Codex review of the #133 fix. DATASET_CONTRACT.md says the cross-dataset query counts a refused block as an unreadable study, and build_query_index.mts indexes no rows from one and warns. Before that: Codex review of the #133 fix. docs/DATASET_CONTRACT.md's Pathways rule names isPathwayBlock in rawTrack.ts as the one check every app reader uses (lazy hydration, eager seed, cross-dataset pathway query). Before that: Fixes issue #133. docs/DATASET_CONTRACT.md's Pathways rule states what the app attaches: every present database a list of whole PathwayRecord rows, a database absent but never null, and a failing block read as no table for its contrast.",
   "references": [
     "docs/DATASET_CONTRACT.md",
     "src/data/rawTrack.ts",
     "src/data/trackData.ts",
     "CONTEXT.md",
     "docs/agent-context/generated/contracts.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "public-safety.json",
+    "src/data/siteInfo.ts"
   ]
 }
