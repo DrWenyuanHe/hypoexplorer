@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "3681dfcc080bd362ad66221656241f0c89919157f95b666868d1e29cbe9ed731",
+  "fingerprint": "2878eecce7b137c0af4a13eda896da69d1f884c8f2dcfb7b185f45de13922548",
   "outcome": "updated",
-  "explanation": "Prototype, development builds only (VITE_ALLEN_SAMPLE_MAP, set in .env.development, absent from .env.production): AllenSampleMap.tsx adds a button on the Allen tile opening a dialog of the 102 Allen Human Brain Atlas hypothalamus samples as dots at their MNI coordinates, in a coronal (x/z) and a sagittal (y/z) view on one millimetre scale (sampleExtents), coloured by the gene's log2 signal for one probe (opening on the strongest, strongestProbe), with structure acronyms at their samples' centres. Coordinates come from the Allen reference manifest; values from loadExternalExpression, matched to samples through the manifest columns. No anatomical outline.",
+  "explanation": "The development-only Allen samples-in-brain-space prototype (VITE_ALLEN_SAMPLE_MAP) gains outlines of the human hypothalamus from the Neudorfer et al. 2020 MNI152 2009b atlas (Zenodo 3942115, CC BY 4.0), traced by scripts/build_allen_mni_outlines.mts from a pinned label file kept out of git into src/search/allenMniOutlines.json (whole hypothalamus shaded, eight nuclei, two dashed landmarks), loaded lazily and drawn under the sample dots. The frame widens for the atlas (withOutlines); the note states the Allen coordinates sit about 5 mm dorsal of the matching nuclei, so the outlines are context.",
   "references": [
     "src/search/AllenSampleMap.tsx",
-    "src/search/portalCards.tsx",
-    "src/search/search.css",
-    ".env.development"
+    "src/search/allenMniOutlines.json",
+    "src/search/search.css"
   ]
 }

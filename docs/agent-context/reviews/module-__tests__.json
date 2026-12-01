@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "55c814a3d71cc6b874a30ee0b015392486c66fd11ba43a98c76702057ac2bb4e",
+  "fingerprint": "a489c6e240d1e98e17beea4280a0ce3cf52ddb185e2b4870e2f8ecfb7bc77ac9",
   "outcome": "updated",
-  "explanation": "portalCards.test.tsx covers the Allen sample-map prototype: no button without VITE_ALLEN_SAMPLE_MAP; with it, a dialog with a coronal and a sagittal view of 102 samples each, a hover title per dot (structure, donor, value), the ARH label, the prototype note and the Allen citation, opening on POMC's strongest probe (A_23_P5875); and sampleExtents' shared padded scale.",
+  "explanation": "portalCards.test.tsx covers the Allen prototype dialog: 102 samples per view, the strongest-probe default, the eleven atlas outlines (region, eight nuclei, two landmarks) with a named title, the CC BY atlas credit and the alignment note; and the shared scale widened for the atlas nuclei but not its landmarks (withOutlines).",
   "references": [
     "src/__tests__/portalCards.test.tsx"
   ]

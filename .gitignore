@@ -161,3 +161,6 @@ data/raw/results/*/de/rawcpm.csv
 # the builder writes the browser export, its release archive and the comparison index.
 data/hypomap/source/
 data/hypomap/build/
+
+# Downloaded MNI hypothalamus atlas (Neudorfer et al. 2020, CC BY 4.0); only the derived outlines are tracked.
+data/expression/allen-human/mni-hypothalamus-atlas/source/

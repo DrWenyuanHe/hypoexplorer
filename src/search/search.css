@@ -492,3 +492,7 @@
 .allen-map-dot { stroke: var(--bg-panel); stroke-width: 1.5; }
 .allen-map-dot:hover { stroke: var(--text-primary); stroke-width: 2; }
 @media (max-width: 700px) { .allen-map-views { grid-template-columns: 1fr; } }
+.allen-map-region { fill: rgba(140, 120, 90, 0.12); stroke: rgba(140, 120, 90, 0.55); stroke-width: 1; }
+.allen-map-nucleus { fill: none; stroke: #7d6a48; stroke-width: 1.1; }
+.allen-map-nucleus:hover { stroke-width: 2.2; }
+.allen-map-landmark { fill: none; stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }

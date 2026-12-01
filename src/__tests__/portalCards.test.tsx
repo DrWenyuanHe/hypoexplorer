@@ -8,7 +8,7 @@ import { BaselineSection, ConditionPathwaysSection, FamilySection, GeneExpressio
 import { resetSearchSummaries } from '../search/searchSummaries';
 import { resetSourceRequests } from '../expression-survey/sourceJson';
 import { resetSectionIndex, scrollContainer, sectionSummary, spotAt, spotReadout, startSection } from '../search/VisiumSections';
-import { sampleExtents } from '../search/AllenSampleMap';
+import { sampleExtents, withOutlines } from '../search/AllenSampleMap';
 import { _setMapTransport } from '../search/visiumMaps';
 import {
   encodeGene, encodeGeometry, encodeShard, GEOMETRY_FILE, MANIFEST_FILE, SHARD_COUNT, SHARD_HASHES_FILE, shardFile, shardOf,
@@ -830,17 +830,32 @@ describe('ReferenceAtlasSection', () => {
       expect([...views[0].querySelectorAll('.allen-map-label')].map((label) => label.textContent)).toContain('ARH');
       expect(within(dialog).getByText(/Prototype\. Each dot is the centre of one dissected tissue sample/)).toBeTruthy();
       expect(dialog.querySelector('a[href="https://doi.org/10.1038/nature11405"]')).toBeTruthy();
+      // The MNI atlas outlines lie under the dots, credited under CC BY 4.0: the hypothalamus, eight nuclei, two landmarks.
+      await waitFor(() => expect(views[0].querySelectorAll('path[data-outline]')).toHaveLength(11));
+      expect([...views[1].querySelectorAll('path[data-outline]')].map((path) => `${path.getAttribute('class')}:${path.getAttribute('data-outline')}`)).toEqual([
+        'allen-map-region:HYP', ...['MPO', 'SC', 'SO', 'Pa', 'VM', 'DM', 'AN', 'MM'].map((key) => `allen-map-nucleus:${key}`),
+        'allen-map-landmark:AC', 'allen-map-landmark:FX',
+      ]);
+      expect(views[0].querySelector('path[data-outline="AN"] title')?.textContent).toBe('arcuate hypothalamic nucleus (AN), atlas outline');
+      expect(dialog.querySelector('a[href="https://doi.org/10.1038/s41597-020-00644-6"]')).toBeTruthy();
+      expect(within(dialog).getByText(/sit about 5 mm dorsal of the matching atlas nuclei/)).toBeTruthy();
     } finally {
       vi.unstubAllEnvs();
     }
   });
 
-  it('gives both Allen views one padded millimetre scale', () => {
+  it('gives both Allen views one padded millimetre scale, widened for the atlas but not its landmarks', () => {
     const points = [
       { donor: 'a', acronym: 'ARH', structure: '', hemisphere: 'left', x: -3.2, y: -6.4, z: -10.1, value: 1 },
       { donor: 'b', acronym: 'PVH', structure: '', hemisphere: 'left', x: 2.5, y: 1.1, z: 4.9, value: 2 },
     ];
-    expect(sampleExtents(points)).toEqual({ x: { min: -6, max: 5 }, y: { min: -9, max: 4 }, z: { min: -13, max: 7 } });
+    const extents = sampleExtents(points);
+    expect(extents).toEqual({ x: { min: -6, max: 5 }, y: { min: -9, max: 4 }, z: { min: -13, max: 7 } });
+    const outlines = [
+      { abbreviation: 'AN', name: 'arcuate', kind: 'nucleus' as const, coronal: [[[-4.8, -18.8], [4.3, -13.3]]] as Array<Array<[number, number]>>, sagittal: [[[-5.8, -18.8], [0.3, -13.3]]] as Array<Array<[number, number]>> },
+      { abbreviation: 'AC', name: 'commissure', kind: 'landmark' as const, coronal: [[[-30, -15], [30, -3]]] as Array<Array<[number, number]>>, sagittal: [[[-5, -15], [6, -3]]] as Array<Array<[number, number]>> },
+    ];
+    expect(withOutlines(extents, outlines)).toEqual({ x: { min: -7, max: 7 }, y: { min: -9, max: 4 }, z: { min: -21, max: 7 } });
   });
 
   it('says a gene outside the Visium probe panel is not measured there', async () => {

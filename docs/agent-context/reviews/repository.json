@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "09eaf3ca76c23982055f019b910353431caa8081cffc2fc3f1e90055ce803a00",
+  "fingerprint": "3a2b59c390aff376c85b63fd7602412bd1b554823b4b41554c0040300b54a69e",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. DATASET_CONTRACT.md says the builder lists a refused block's track in the manifest's refusedPathwayTracks so the indexed query reads that study as unreadable, that a pathway file that fails to download is unreadable too, and that only a failed request is offered a retry. generated/contracts.md shows retryable on the report groups.",
+  "explanation": ".gitignore keeps the downloaded MNI hypothalamus atlas (data/expression/allen-human/mni-hypothalamus-atlas/source/) out of git; only its derived outlines (src/search/allenMniOutlines.json), the build script and a provenance README are tracked. No package, lockfile, CI or configuration change.",
   "references": [
-    "docs/DATASET_CONTRACT.md",
-    "docs/agent-context/generated/contracts.md"
+    ".gitignore",
+    "scripts/build_allen_mni_outlines.mts",
+    "data/expression/allen-human/mni-hypothalamus-atlas/README.md"
   ]
 }

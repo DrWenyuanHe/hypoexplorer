@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "2bc568fa8a2a8082e05184d92d22b74fa9e5fb304e2e9f79ceedddd7d594fce2",
+  "fingerprint": "c788c64720aa7c2c57f7a7edf0162eb4b3b41b6ad8c4a58ea602eea3463014bb",
   "outcome": "updated",
-  "explanation": "A development-only prototype (VITE_ALLEN_SAMPLE_MAP) shows the Allen hypothalamus samples in MNI space from the Allen tile. Checked in the browser on POMC: 102 dots in each view, ARH highest on the strongest probe, the views stacking without overflow at 375 px. Hosted builds are unchanged. The route's instructions are unchanged and still accurate.",
+  "explanation": "The development-only Allen prototype draws MNI atlas outlines of the hypothalamus under its sample dots. Checked in the browser on POMC: eleven outlines per view, smoothed, with the samples visibly about 5 mm dorsal of the shaded hypothalamus, as the note states. Hosted builds are unchanged. The route's instructions are unchanged and still accurate.",
   "references": [
-    "src/search/AllenSampleMap.tsx"
+    "src/search/AllenSampleMap.tsx",
+    "src/search/search.css"
   ]
 }

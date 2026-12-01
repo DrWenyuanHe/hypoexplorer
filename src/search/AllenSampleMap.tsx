@@ -10,7 +10,7 @@
 // (public/expression/allen-human/manifest.json), so nothing new is fetched
 // beyond the gene's value shard the Allen tile already reads.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { LoadFailed } from '../common/LoadFailed';
 import { Modal } from '../common/Modal';
 import { loadExternalExpression, loadExternalManifest } from '../expression-survey/externalReference';
@@ -101,6 +101,42 @@ export function sampleExtents(points: readonly AllenSamplePoint[]): Record<'x' |
   return { x: extent((point) => point.x), y: extent((point) => point.y), z: extent((point) => point.z) };
 }
 
+/**
+ * Outlines of the human hypothalamic nuclei in MNI152 2009b space (Neudorfer
+ * et al. 2020, CC BY 4.0), as projected silhouettes for each view, built by
+ * scripts/build_allen_mni_outlines.mts. Landmarks (anterior commissure,
+ * fornix) are drawn fainter and do not widen the frame.
+ */
+export interface AtlasOutline {
+  abbreviation: string;
+  name: string;
+  kind: 'region' | 'nucleus' | 'landmark';
+  coronal: Array<Array<[number, number]>>;
+  sagittal: Array<Array<[number, number]>>;
+}
+
+let outlineRequest: Promise<AtlasOutline[]> | null = null;
+/** Loaded on first use, as its own chunk: only the prototype dialog needs it. */
+function loadOutlines(): Promise<AtlasOutline[]> {
+  outlineRequest ??= import('./allenMniOutlines.json').then((module) => module.default.structures as AtlasOutline[]);
+  return outlineRequest;
+}
+
+/** The sample extents widened to hold every nucleus outline too (not the landmarks). */
+export function withOutlines(extents: Record<'x' | 'y' | 'z', Extent>, outlines: readonly AtlasOutline[]): Record<'x' | 'y' | 'z', Extent> {
+  const out = { x: { ...extents.x }, y: { ...extents.y }, z: { ...extents.z } };
+  const grow = (axis: 'x' | 'y' | 'z', value: number) => {
+    out[axis].min = Math.min(out[axis].min, Math.floor(value - PAD));
+    out[axis].max = Math.max(out[axis].max, Math.ceil(value + PAD));
+  };
+  for (const outline of outlines) {
+    if (outline.kind === 'landmark') continue;
+    for (const [x, z] of outline.coronal.flat()) { grow('x', x); grow('z', z); }
+    for (const [y, z] of outline.sagittal.flat()) { grow('y', y); grow('z', z); }
+  }
+  return out;
+}
+
 const ticks = ({ min, max }: Extent): number[] => {
   const out: number[] = [];
   for (let value = Math.ceil(min / 5) * 5; value <= max; value += 5) out.push(value);
@@ -109,7 +145,7 @@ const ticks = ({ min, max }: Extent): number[] => {
 
 const fmt = (value: number): string => value.toFixed(2);
 
-function View({ points, extents, across, title, low, high, colour }: {
+function View({ points, extents, across, title, low, high, colour, outlines }: {
   points: readonly AllenSamplePoint[];
   extents: Record<'x' | 'y' | 'z', Extent>;
   across: Across;
@@ -117,7 +153,9 @@ function View({ points, extents, across, title, low, high, colour }: {
   low: string;
   high: string;
   colour: (value: number | null) => string;
+  outlines: readonly AtlasOutline[];
 }) {
+  const clip = useId();
   const h = extents[across];
   const v = extents.z;
   const width = (h.max - h.min) * MM;
@@ -157,6 +195,20 @@ function View({ points, extents, across, title, low, high, colour }: {
         <text x={MARGIN.left + width} y={MARGIN.top + height + 28} className="allen-map-axis" textAnchor="end">{high} →</text>
         <text x={MARGIN.left + width / 2} y={MARGIN.top + height + 28} className="allen-map-axis" textAnchor="middle">MNI {across} (mm)</text>
         <text transform={`translate(12 ${MARGIN.top + height / 2}) rotate(-90)`} className="allen-map-axis" textAnchor="middle">ventral ← z (mm) → dorsal</text>
+        <clipPath id={clip}><rect x={MARGIN.left} y={MARGIN.top} width={width} height={height} /></clipPath>
+        {/* The atlas nuclei, under the samples; landmarks fainter. One path per structure, its loops as subpaths. */}
+        <g clipPath={`url(#${clip})`}>
+          {outlines.map((outline) => {
+            const loops = across === 'x' ? outline.coronal : outline.sagittal;
+            const d = loops.map((loop) => `M${loop.map(([a, z]) => `${px(a).toFixed(1)},${py(z).toFixed(1)}`).join('L')}Z`).join('');
+            return (
+              <path key={outline.abbreviation} d={d} fillRule="evenodd"
+                className={`allen-map-${outline.kind}`} data-outline={outline.abbreviation}>
+                <title>{`${outline.name} (${outline.abbreviation}), atlas outline`}</title>
+              </path>
+            );
+          })}
+        </g>
         {ordered.map((point) => (
           <circle key={`${point.donor}:${point.acronym}:${point.x}:${point.y}:${point.z}`} cx={px(point[across])} cy={py(point.z)} r={6}
             fill={colour(point.value)} className="allen-map-dot">
@@ -185,6 +237,13 @@ function SampleMap({ source, gene }: { source: ExpressionSource; gene: string })
     );
     return () => { live = false; };
   }, [source, gene, attempt]);
+  // The atlas outlines are a background: without them the samples still show.
+  const [outlines, setOutlines] = useState<AtlasOutline[]>([]);
+  useEffect(() => {
+    let live = true;
+    loadOutlines().then((loaded) => { if (live) setOutlines(loaded); }, () => {});
+    return () => { live = false; };
+  }, []);
   const palette = useMemo(() => valuePalette(STOPS), []);
   if (state.status === 'loading') return <p className="portal-note" role="status">Loading the {gene} samples…</p>;
   if (state.status === 'failed') return <LoadFailed variant="block" what={`the ${gene} samples`} onRetry={() => setAttempt((n) => n + 1)} />;
@@ -195,7 +254,7 @@ function SampleMap({ source, gene }: { source: ExpressionSource; gene: string })
   const hi = Math.max(...values);
   const colour = (value: number | null) => (value == null ? 'transparent'
     : palette[Math.round(((value - lo) / Math.max(hi - lo, 1e-9)) * 255)]);
-  const extents = sampleExtents(state.probes.flatMap((entry) => entry.points));
+  const extents = withOutlines(sampleExtents(state.probes.flatMap((entry) => entry.points)), outlines);
   const donors = new Set(current.points.map((point) => point.donor)).size;
   return (
     <div className="allen-map">
@@ -213,17 +272,25 @@ function SampleMap({ source, gene }: { source: ExpressionSource; gene: string })
       </div>
       <div className="allen-map-views">
         {VIEWS.map((view) => (
-          <View key={view.key} points={current.points} extents={extents} across={view.across} title={view.title} low={view.low} high={view.high} colour={colour} />
+          <View key={view.key} points={current.points} extents={extents} across={view.across} title={view.title} low={view.low} high={view.high} colour={colour} outlines={outlines} />
         ))}
       </div>
       <p className="portal-note">
         Prototype. Each dot is the centre of one dissected tissue sample at its MNI coordinates ({current.points.length} samples from {donors} donors,
         most from the left hemisphere), not a cell; the acronym marks the centre of each structure's samples. Point at a dot for its structure,
-        donor and value. There is no anatomical outline, and the colours span this probe's range, so they do not compare across genes.
+        donor and value, or at an outline for its nucleus. The outlines are the silhouettes of a population-average atlas of the hypothalamic
+        nuclei (the whole hypothalamus shaded, eight nuclei outlined), projected like the dots (both hemispheres overlap in the side view), with
+        the anterior commissure and fornix dashed. The Allen coordinates come from the original release's registration of six individual brains,
+        and sit about 5 mm dorsal of the matching atlas nuclei (median over nine structures), so read the outlines as context, not as the
+        nucleus each sample came from.
+        The colours span this probe's range, so they do not compare across genes.
       </p>
       <p className="portal-note portal-credit">
         Allen Human Brain Atlas, Allen Institute for Brain Science (<a className="site-reference-link" href="https://human.brain-map.org" target="_blank" rel="noreferrer">human.brain-map.org</a>);
         Hawrylycz et al. 2012, <a className="site-reference-link" href="https://doi.org/10.1038/nature11405" target="_blank" rel="noreferrer">Nature</a>. Used under the Allen Institute's terms of use.
+        Nucleus outlines: Neudorfer et al. 2020, <a className="site-reference-link" href="https://doi.org/10.1038/s41597-020-00644-6" target="_blank" rel="noreferrer">Sci Data</a>,
+        MNI152 2009b labels (<a className="site-reference-link" href="https://zenodo.org/records/3942115" target="_blank" rel="noreferrer">Zenodo 3942115</a>),{' '}
+        <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, traced into outlines by HypoExplorer.
       </p>
     </div>
   );
