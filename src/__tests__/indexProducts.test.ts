@@ -99,7 +99,8 @@ describe('index generations', () => {
     await writeIndexGeneration(gen);
     expect(await checkIndexGeneration(gen)).toEqual([]);
     await writeFile(file, Buffer.from([0x61, 0xff, 0x62]));
-    expect((await checkIndexGeneration(gen)).map((problem) => problem.kind)).toEqual(['stale']);
+    expect((await checkIndexGeneration(gen)).map((problem) => describeIndexProblem(problem, dir)))
+      .toEqual(['label.js differs from a rebuild (at byte 1: found ff62, expected efbfbd62)']);
     await expect(writeIndexProduct(file, 'a�b', { immutable: false, check: true })).rejects.toThrow(/missing or stale/);
   });
 

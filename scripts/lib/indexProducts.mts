@@ -85,10 +85,8 @@ export async function checkIndexGeneration(generation: IndexGeneration): Promise
     if (found === null) { problems.push({ file, kind: 'missing' }); continue; }
     // Compared as bytes: decoding first would let an invalid byte read as the
     // U+FFFD an expected label happens to contain. Text is only for the report.
-    const expected = textOf(body);
-    if (!found.equals(Buffer.from(expected, 'utf8'))) {
-      problems.push({ file, kind: 'stale', detail: firstDifference(found.toString('utf8'), expected) });
-    }
+    const expected = Buffer.from(textOf(body), 'utf8');
+    if (!found.equals(expected)) problems.push({ file, kind: 'stale', detail: firstDifference(found, expected) });
   }
   // A pointer the caller placed inside the directory (evidence written next to
   // the products) is the generation's own file too.
@@ -152,8 +150,20 @@ async function filesUnder(dir: string): Promise<string[]> {
   return files;
 }
 
-/** Where two texts first part, with a little of each side. */
-function firstDifference(found: string, expected: string): string {
+/**
+ * Where two files first part, with a little of each side: as text, or by byte
+ * offset when the bytes differ but decode to the same text (an invalid byte
+ * read as the U+FFFD the expected text holds).
+ */
+function firstDifference(foundBytes: Buffer, expectedBytes: Buffer): string {
+  const found = foundBytes.toString('utf8');
+  const expected = expectedBytes.toString('utf8');
+  if (found === expected) {
+    let b = 0;
+    while (b < foundBytes.length && b < expectedBytes.length && foundBytes[b] === expectedBytes[b]) b++;
+    const hex = (bytes: Buffer) => bytes.subarray(b, b + 8).toString('hex') || '(end of file)';
+    return `at byte ${b}: found ${hex(foundBytes)}, expected ${hex(expectedBytes)}`;
+  }
   let i = 0;
   while (i < found.length && i < expected.length && found[i] === expected[i]) i++;
   const around = (text: string) => JSON.stringify(text.slice(Math.max(0, i - 20), i + 40));
