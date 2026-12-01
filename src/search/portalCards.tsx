@@ -337,7 +337,8 @@ function SourceTitle({ id, name, method }: { id: string; name: string; method: s
 export type SourceDrillId = 'neuroseq' | 'studies' | 'tissue' | 'single-cell' | 'gtex' | 'allen' | 'subregions' | 'clusters' | 'visium';
 /** The tiles of each row, in the order they are set. */
 const MOUSE_DRILLS: readonly SourceDrillId[] = ['neuroseq', 'studies', 'tissue', 'single-cell'];
-const HUMAN_DRILLS: readonly SourceDrillId[] = ['gtex', 'allen', 'subregions', 'clusters', 'visium'];
+/** In tile order. The wide Visium tile is a row of its own above the other four, at place -1. */
+const HUMAN_DRILLS: readonly SourceDrillId[] = ['visium', 'gtex', 'allen', 'subregions', 'clusters'];
 
 /** The box that scrolls `el`: its nearest scrolling ancestor, else the page. */
 function scrollerOf(el: Element): Element {
@@ -800,11 +801,12 @@ export function ReferenceAtlasSection({ symbol, nav, drill }: {
           )}
           <AtlasRetry.Provider value={load.state === 'loaded' ? load.retry : undefined}>
           <div className="gene-expr-tiles">
+            {/* The spatial sections lead, in a row of their own above the four atlas tiles. */}
+            <Tile id="visium" label="Every region and donor" nav={nav} wide order={-1}><VisiumAtlas atlas={atlases?.visium ?? null} symbol={symbol} /></Tile>
             <Tile id="gtex" label="Every donor" nav={nav} order={0}><GtexAtlas atlas={atlases?.gtex ?? null} symbol={symbol} /></Tile>
             <Tile id="allen" label="Every probe and donor" nav={nav} order={1}><AllenAtlas atlas={atlases?.allen ?? null} symbol={symbol} /></Tile>
             <Tile id="subregions" label="Every subregion" nav={nav} order={2}><SubregionAtlas atlas={atlases?.subregions ?? null} symbol={symbol} /></Tile>
             <Tile id="clusters" label="Every cluster" nav={nav} order={3}><ClustersAtlas atlas={atlases?.clusters ?? null} symbol={symbol} /></Tile>
-            <Tile id="visium" label="Every region and donor" nav={nav} wide order={4}><VisiumAtlas atlas={atlases?.visium ?? null} symbol={symbol} /></Tile>
             {drill}
           </div>
           </AtlasRetry.Provider>
@@ -975,7 +977,8 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope
     if (!current) return null;
     const here = current === 'handoff' ? 'handoff' : MOUSE_DRILLS.includes(current) ? 'mouse' : 'human';
     if (here !== where) return null;
-    const after = current === 'handoff' ? undefined : (here === 'mouse' ? MOUSE_DRILLS : HUMAN_DRILLS).indexOf(current);
+    // A tile's place in its grid; the human grid starts with the wide Visium row at -1.
+    const after = current === 'handoff' ? undefined : here === 'mouse' ? MOUSE_DRILLS.indexOf(current) : HUMAN_DRILLS.indexOf(current) - 1;
     return <SourceDrill key={current} id={current} drill={drill(current)} symbol={symbol} surveySymbol={surveySymbol} panelId={panelId} after={after} closing={presence.closing} onClose={close} />;
   };
   return (

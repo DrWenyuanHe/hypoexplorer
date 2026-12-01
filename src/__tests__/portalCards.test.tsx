@@ -874,9 +874,10 @@ describe('GeneExpressionCards: frames and surveys', () => {
     const section = screen.getByRole('region', { name: 'Where OXT is expressed' });
     const human = section.querySelector('[data-section="reference-atlases"]') as HTMLElement;
     // The three animal tiles and all five human tiles are there before any source has answered,
-    // so the cards under them never move as the sources land.
+    // so the cards under them never move as the sources land. The Visium sections lead the human row.
     expect([...section.querySelectorAll('.gene-tile')].map((tile) => tile.getAttribute('data-tile')))
-      .toEqual(['neuroseq', 'studies', 'tissue', 'gtex', 'allen', 'subregions', 'clusters', 'visium']);
+      .toEqual(['neuroseq', 'studies', 'tissue', 'visium', 'gtex', 'allen', 'subregions', 'clusters']);
+    expect((human.querySelector('[data-tile="visium"]') as HTMLElement).style.order).toBe('-10');
     const status = within(human).getByRole('status');
     expect(status).toHaveClass('visually-hidden');
     expect(status.textContent).toBe('Loading the reference atlases…');
