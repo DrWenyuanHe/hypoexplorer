@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-styles",
-  "fingerprint": "2115a8de995fb37c02e8b8bdc94e078e512cecd8e3f20df144eb7b6c3cb1a6ef",
+  "fingerprint": "8b9773ed460e7e5e268d20b343dff08adab031c1dd381fe0b87d1d4e44e15935",
   "outcome": "updated",
-  "explanation": "motion.css adds .icon-x, .sort-th, .text-action, .stale-dim, .scroll-fade, sortable-row hover and the chevron-in-swap rule, and drops the unused .motion-pop-in and .motion-pop--up and the fill-mode on from-only keyframes. responsive.css applies touch-target sizes under (max-width: 600px), (pointer: coarse), anchors sheets to the bottom edge on phones and carries the library, record and compare-set layout fixes.",
+  "explanation": "Codex review of the #128 fix. motion.css adds .focus-handoff: no outline for pointer focus, and an inset 2px --color-selected ring under :focus-visible, for a region that receives focus from script when the control holding it is removed. Before that: motion.css adds .icon-x, .sort-th, .text-action, .stale-dim, .scroll-fade, sortable-row hover and the chevron-in-swap rule, and drops the unused .motion-pop-in and .motion-pop--up and the fill-mode on from-only keyframes. responsive.css applies touch-target sizes under (max-width: 600px), (pointer: coarse), anchors sheets to the bottom edge on phones and carries the library, record and compare-set layout fixes.",
   "references": [
     "src/styles/motion.css",
     "src/styles/responsive.css"

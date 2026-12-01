@@ -120,6 +120,25 @@ describe('CompareTab — a pathway table that cannot be read', () => {
   });
 
   // Its track is ready, so no failed-load alert offers a retry: the note does.
+  // The button unmounts with the column it retried; focus goes to its
+  // neighbour (the view), never to the page.
+  it('hands keyboard focus to the view when Try again leaves with its column', async () => {
+    render(<CompareTab meta={null} dataset={DS} contrast={MACAQUE_CONTRAST} defaultPops={['e9', 'i23']} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
+    const retry = await screen.findByRole('button', { name: 'Try reading the enrichment table again' });
+    retry.focus();
+    expect(document.activeElement).toBe(retry);
+    i23Sibling = 'ok';
+    fireEvent.click(retry);
+    await waitFor(() => expect(screen.getByText('i23 NES')).toBeTruthy());
+    expect(retry.isConnected).toBe(false);
+    expect(document.activeElement).not.toBe(document.body);
+    expect((document.activeElement as HTMLElement).contains(screen.getByText('i23 NES'))).toBe(true);
+    // Visible to the keyboard: the shared ring, not a bare outline: none.
+    expect((document.activeElement as HTMLElement).className).toContain('focus-handoff');
+    expect((document.activeElement as HTMLElement).style.outline).toBe('');
+  });
+
   it('reads the table again from the note, and the population joins the matrix', async () => {
     render(<CompareTab meta={null} dataset={DS} contrast={MACAQUE_CONTRAST} defaultPops={['e9', 'i23']} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));

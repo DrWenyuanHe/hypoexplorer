@@ -300,6 +300,7 @@ export interface PopData {
     qc: TrackQC | null;
     volcanoPts: VolcanoPoint[];
     allPathways: PathwayRecordWithDb[];
+    hasPathwayTable: boolean;
     meta?: TrackMeta;
     contrast: ResolvedContrast | null;
     groups: Group[];

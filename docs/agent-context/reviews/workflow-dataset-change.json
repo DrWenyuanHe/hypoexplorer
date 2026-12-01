@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "bc3e5ddeebaf58e7cc085171d27f59346ff9325796b57bc674c1b15a240213cb",
+  "fingerprint": "5fd62e00060dfda97db2600aed31b017c9fd0521b7cd1208f453ff1d37ae6f33",
   "outcome": "updated",
-  "explanation": "No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it fingerprints (siteInfo.ts, the static page builders and the public-safety allowances); its instructions are unchanged and still accurate.",
+  "explanation": "Second Codex review of the #128 fix. A pathway sibling with one malformed block now keeps its other blocks; no builder, bundle or registry change. Before that: Codex review of the #128 fix. A malformed pathway sibling now reads as unread for good rather than failing the popData build; no bundle or builder change. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. No bundle, builder or registry change. A multi-contrast study whose pathway sibling has only a default block now reports the missing per-contrast table as absent; rebuilding the sibling with per-contrast blocks is still how such a study gains them. Also, from the publication placeholder and lab contact: No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it fingerprints (siteInfo.ts, the static page builders and the public-safety allowances); its instructions are unchanged and still accurate.",
   "references": [
+    "src/data/trackData.ts",
+    "docs/DATASET_CONTRACT.md",
+    "src/data/buildPopData.ts",
     "src/data/siteInfo.ts",
     "public-safety.json"
   ]

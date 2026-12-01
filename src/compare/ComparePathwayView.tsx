@@ -92,6 +92,28 @@ export const ComparePathwayView = memo(function ComparePathwayView({
   const downloadsBlocked = hostBlocked
     ?? (matrix.pending > 0 ? `Downloads are available once every selected ${noun.singular}'s pathway table has loaded.` : undefined);
   const { columns, popDataMap } = matrix;
+
+  // Try again unmounts with the columns it retried (they turn from held out to
+  // pending), and the keyboard focus it held would fall to the page. Once it is
+  // gone, focus goes to its neighbour: the note if it is still shown, else the
+  // view itself. A reader who has moved focus elsewhere meanwhile keeps it.
+  const viewRoot = useRef<HTMLDivElement>(null);
+  const focusAfterRetry = useRef(false);
+  const onRetry = useCallback(() => { focusAfterRetry.current = true; }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: matrix is the trigger: it changes when the retried columns leave the note.
+  useEffect(() => {
+    if (!focusAfterRetry.current) return;
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active !== document.body) {
+      // Still on Try again: its columns have not gone pending yet, so wait.
+      if (active.dataset.absentRetry !== undefined) return;
+      focusAfterRetry.current = false;
+      return;
+    }
+    focusAfterRetry.current = false;
+    const root = viewRoot.current;
+    (root?.querySelector<HTMLElement>('[data-absent-note]') ?? root)?.focus();
+  }, [matrix]);
   // The Compare view's own pathway view state — the second instance of the
   // slice, over its own row type — held by the parent (see the prop).
   const {
@@ -605,11 +627,11 @@ export const ComparePathwayView = memo(function ComparePathwayView({
   // The columns held out for good are named above the matrix, never shown as
   // a column of dashes. One still on its way is not named: that is a wait, and
   // the host's loading line says so.
-  const absentNote = matrix.absent.length > 0 && <AbsentNote matrix={matrix} />;
+  const absentNote = matrix.absent.length > 0 && <AbsentNote matrix={matrix} onRetry={onRetry} />;
 
   if (columns.length === 0) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+      <div ref={viewRoot} tabIndex={-1} className="focus-handoff" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
         {absentNote}
         {matrix.pending > 0
           // Still arriving: a wait, said as one, and only if it lasts.
@@ -624,7 +646,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+    <div ref={viewRoot} tabIndex={-1} className="focus-handoff" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       {absentNote}
       {/* Pathway search — own fixed row so DB filters / pagination never push it around */}
       <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 12, minHeight: 27 }}>
@@ -775,20 +797,22 @@ export const ComparePathwayView = memo(function ComparePathwayView({
  * enrichment table was not read has a ready track, so no failed-load alert
  * offers it a retry: the note does.
  */
-function AbsentNote({ matrix }: { matrix: ComparePathwayMatrix }) {
+function AbsentNote({ matrix, onRetry }: { matrix: ComparePathwayMatrix; onRetry: () => void }) {
   const parts = matrix.absent.map(({ column, reason }) => `${column.label} (${reason})`);
   const named = parts.slice(0, ABSENT_NAMED);
   const rest = parts.slice(ABSENT_NAMED);
   const retries = matrix.absent.flatMap((a) => (a.retry ? [a.retry] : []));
   return (
-    <div role="status"
+    // Focusable from script only: where Try again hands focus when it goes.
+    <div role="status" data-absent-note tabIndex={-1} className="focus-handoff"
       style={{ flexShrink: 0, padding: '8px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)',
         fontSize: 11, color: COLOR_WARNING_TEXT, lineHeight: 1.5 }}>
       Not in this matrix: {named.join(' · ')}
       {retries.length > 0 && (
         <>
           {' '}
-          <button type="button" className="inline-action" onClick={() => { for (const retry of retries) retry(); }}
+          <button type="button" className="inline-action" data-absent-retry
+            onClick={() => { onRetry(); for (const retry of retries) retry(); }}
             aria-label={retries.length === 1 ? 'Try reading the enrichment table again' : `Try reading the ${retries.length} enrichment tables again`}>
             Try again
           </button>

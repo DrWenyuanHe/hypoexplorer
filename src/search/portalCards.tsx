@@ -25,7 +25,7 @@ import { DEFAULT_FDR_CUTOFF, type SignificanceTier } from '../statistics/policy'
 import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
 import { DbBadge } from './DbBadge';
-import { prefetchVisiumSections, VisiumSectionsButton } from './VisiumSections';
+import { prefetchVisiumSections, VisiumCarousel, VisiumSectionsButton } from './VisiumSections';
 import { describePathway } from './searchVocabulary';
 import {
   loadBaselineTeaser, loadConditionPathways, loadFamilyTeaser, loadReferenceAtlases, REFERENCE_ATLAS_SOURCES,
@@ -337,7 +337,8 @@ function SourceTitle({ id, name, method }: { id: string; name: string; method: s
 export type SourceDrillId = 'neuroseq' | 'studies' | 'tissue' | 'single-cell' | 'gtex' | 'allen' | 'subregions' | 'clusters' | 'visium';
 /** The tiles of each row, in the order they are set. */
 const MOUSE_DRILLS: readonly SourceDrillId[] = ['neuroseq', 'studies', 'tissue', 'single-cell'];
-const HUMAN_DRILLS: readonly SourceDrillId[] = ['gtex', 'allen', 'subregions', 'clusters', 'visium'];
+/** In tile order. The wide Visium tile is a row of its own above the other four, at place -1. */
+const HUMAN_DRILLS: readonly SourceDrillId[] = ['visium', 'gtex', 'allen', 'subregions', 'clusters'];
 
 /** The box that scrolls `el`: its nearest scrolling ancestor, else the page. */
 function scrollerOf(el: Element): Element {
@@ -679,7 +680,7 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
   );
 }
 
-const VISIUM_TOP = 5;
+const VISIUM_TOP = 3;
 
 function fmtCpm(value: number): string {
   if (value === 0) return '0';
@@ -729,22 +730,27 @@ function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: 
     <section className="portal-source" data-atlas="visium" aria-labelledby="portal-visium-title">
       <SourceTitle id="portal-visium-title" name="HYPOMAP Visium" method="spatial, by region" />
       {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !shown.length ? <p className="portal-note motion-fade">No region has a value.</p> : (
-        <div className="motion-fade">
-          <ul className="portal-bars portal-bars--regions" aria-label={`Regional clusters with the highest pooled ${gene}, FFPE Visium probe-count CPM`}>
-            {shown.map((region) => <RegionBar key={region.key} region={region} max={max} />)}
-          </ul>
-          <p className="portal-note">
-            FFPE Visium probe-count CPM, not comparable with TPM or nCPM. A bar pools every spot of one of the authors'
-            regional clusters; a dot is one donor ({row?.donors} donors in all; the number after a region counts its donors).
-            Top {shown.length} of {ranked.length} regions; unassigned spots are not ranked. A 55 µm spot mixes several cells,
-            so values are tissue averages, not cell types.
-          </p>
-          <p className="portal-note portal-credit">
-            Tadross et al. 2025, <a className="site-reference-link" href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>.
-            Data <a className="site-reference-link" href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">doi:10.17863/CAM.111988</a>,{' '}
-            <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, summed per donor and region and converted to CPM by HypoExplorer.
-          </p>
-          <VisiumSectionsButton gene={gene} />
+        <div className="motion-fade visium-tile-body">
+          {/* The sections lead; the bars after them give each region's value and its donors.
+              A wide tile sets the two side by side (search.css); a narrow one stacks them. */}
+          <VisiumCarousel gene={gene} regions={ranked.map((region) => region.key)} />
+          <div className="visium-tile-aside">
+            <ul className="portal-bars portal-bars--regions" aria-label={`Regional clusters with the highest pooled ${gene}, FFPE Visium probe-count CPM`}>
+              {shown.map((region) => <RegionBar key={region.key} region={region} max={max} />)}
+            </ul>
+            <p className="portal-note">
+              FFPE Visium probe-count CPM, not comparable with TPM or nCPM. A bar pools every spot of one of the authors'
+              regional clusters; a dot is one donor ({row?.donors} donors in all; the number after a region counts its donors).
+              Top {shown.length} of {ranked.length} regions; unassigned spots are not ranked. A 55 µm spot mixes several cells,
+              so values are tissue averages, not cell types.
+            </p>
+            <p className="portal-note portal-credit">
+              Tadross et al. 2025, <a className="site-reference-link" href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>.
+              Data <a className="site-reference-link" href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">doi:10.17863/CAM.111988</a>,{' '}
+              <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, summed per donor and region and converted to CPM by HypoExplorer.
+            </p>
+            <VisiumSectionsButton gene={gene} />
+          </div>
         </div>
       )}
     </section>
@@ -764,12 +770,17 @@ function matchedGene(atlases: ReferenceAtlases | null, symbol: string): string |
  * HYPOMAP Visium by region across the row. One
  * load serves every atlas; a provider that fails leaves only its own tile empty.
  */
-export function ReferenceAtlasSection({ symbol, nav, drill }: {
+export function ReferenceAtlasSection({ symbol, nav, drill, drillId }: {
   symbol: string;
   nav?: TileOpen;
   /** The open human source's survey, set in the tile grid directly after its row. */
   drill?: ReactNode;
+  /** Which tile's survey `drill` is (kept while it closes), so the Visium survey follows its tile in the DOM too. */
+  drillId?: SourceDrillId | 'handoff';
 }) {
+  // Visium's row is first on screen, so its survey sits right after it in the
+  // DOM as well: the next Tab from its opener lands in the survey, not in GTEx.
+  const visiumDrill = drillId === 'visium';
   const load = useLoad<ReferenceAtlases>(symbol, () => loadReferenceAtlases(symbol).then(orFail));
   const atlases = load.state === 'loaded' ? load.value : null;
   // The Visium tile's section index loads beside the atlases, so its button arrives with the tile.
@@ -798,12 +809,14 @@ export function ReferenceAtlasSection({ symbol, nav, drill }: {
           )}
           <AtlasRetry.Provider value={load.state === 'loaded' ? load.retry : undefined}>
           <div className="gene-expr-tiles">
+            {/* The spatial sections lead, in a row of their own above the four atlas tiles. */}
+            <Tile id="visium" label="Every region and donor" nav={nav} wide order={-1}><VisiumAtlas atlas={atlases?.visium ?? null} symbol={symbol} /></Tile>
+            {visiumDrill && drill}
             <Tile id="gtex" label="Every donor" nav={nav} order={0}><GtexAtlas atlas={atlases?.gtex ?? null} symbol={symbol} /></Tile>
             <Tile id="allen" label="Every probe and donor" nav={nav} order={1}><AllenAtlas atlas={atlases?.allen ?? null} symbol={symbol} /></Tile>
             <Tile id="subregions" label="Every subregion" nav={nav} order={2}><SubregionAtlas atlas={atlases?.subregions ?? null} symbol={symbol} /></Tile>
             <Tile id="clusters" label="Every cluster" nav={nav} order={3}><ClustersAtlas atlas={atlases?.clusters ?? null} symbol={symbol} /></Tile>
-            <Tile id="visium" label="Every region and donor" nav={nav} wide order={4}><VisiumAtlas atlas={atlases?.visium ?? null} symbol={symbol} /></Tile>
-            {drill}
+            {!visiumDrill && drill}
           </div>
           </AtlasRetry.Provider>
         </>
@@ -973,7 +986,8 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope
     if (!current) return null;
     const here = current === 'handoff' ? 'handoff' : MOUSE_DRILLS.includes(current) ? 'mouse' : 'human';
     if (here !== where) return null;
-    const after = current === 'handoff' ? undefined : (here === 'mouse' ? MOUSE_DRILLS : HUMAN_DRILLS).indexOf(current);
+    // A tile's place in its grid; the human grid starts with the wide Visium row at -1.
+    const after = current === 'handoff' ? undefined : here === 'mouse' ? MOUSE_DRILLS.indexOf(current) : HUMAN_DRILLS.indexOf(current) - 1;
     return <SourceDrill key={current} id={current} drill={drill(current)} symbol={symbol} surveySymbol={surveySymbol} panelId={panelId} after={after} closing={presence.closing} onClose={close} />;
   };
   return (
@@ -1005,7 +1019,7 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope
           {panel('mouse')}
         </div>
       </section>
-      <ReferenceAtlasSection symbol={symbol} nav={nav} drill={panel('human')} />
+      <ReferenceAtlasSection symbol={symbol} nav={nav} drill={panel('human')} drillId={current ?? undefined} />
       {panel('handoff')}
       <p className="portal-note gene-expr-foot-note">
         Each source keeps its own published unit, and its bars are scaled to its own highest value. Choose a source for
