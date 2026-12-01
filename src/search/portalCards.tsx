@@ -25,7 +25,7 @@ import { DEFAULT_FDR_CUTOFF, type SignificanceTier } from '../statistics/policy'
 import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
 import { DbBadge } from './DbBadge';
-import { prefetchVisiumSections, VisiumSectionsButton } from './VisiumSections';
+import { prefetchVisiumSections, VisiumCarousel, VisiumSectionsButton } from './VisiumSections';
 import { describePathway } from './searchVocabulary';
 import {
   loadBaselineTeaser, loadConditionPathways, loadFamilyTeaser, loadReferenceAtlases, REFERENCE_ATLAS_SOURCES,
@@ -679,7 +679,7 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
   );
 }
 
-const VISIUM_TOP = 5;
+const VISIUM_TOP = 3;
 
 function fmtCpm(value: number): string {
   if (value === 0) return '0';
@@ -730,6 +730,8 @@ function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: 
       <SourceTitle id="portal-visium-title" name="HYPOMAP Visium" method="spatial, by region" />
       {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !shown.length ? <p className="portal-note motion-fade">No region has a value.</p> : (
         <div className="motion-fade">
+          {/* The sections lead; the bars below give each region's value and its donors. */}
+          <VisiumCarousel gene={gene} regions={ranked.map((region) => region.key)} />
           <ul className="portal-bars portal-bars--regions" aria-label={`Regional clusters with the highest pooled ${gene}, FFPE Visium probe-count CPM`}>
             {shown.map((region) => <RegionBar key={region.key} region={region} max={max} />)}
           </ul>

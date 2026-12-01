@@ -7,7 +7,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { BaselineSection, ConditionPathwaysSection, FamilySection, GeneExpressionCards, ReferenceAtlasSection, speciesPhrase } from '../search/portalCards';
 import { resetSearchSummaries } from '../search/searchSummaries';
 import { resetSourceRequests } from '../expression-survey/sourceJson';
-import { resetSectionIndex, sectionSummary, spotAt, spotReadout } from '../search/VisiumSections';
+import { resetSectionIndex, sectionSummary, spotAt, spotReadout, startSection } from '../search/VisiumSections';
 import { _setMapTransport } from '../search/visiumMaps';
 import {
   encodeGene, encodeGeometry, encodeShard, GEOMETRY_FILE, MANIFEST_FILE, SHARD_COUNT, SHARD_HASHES_FILE, shardFile, shardOf,
@@ -563,9 +563,10 @@ describe('ReferenceAtlasSection', () => {
       return column;
     });
     const rows = [...visium.querySelectorAll('.portal-bars li')];
-    // Every regional cluster is ranked as the authors list them, except Unassigned (pooled 48.4, above ME).
+    // Regional clusters ranked as the authors list them, except Unassigned; the top 3 under the sections.
     expect(rows.map((row) => row.querySelector('.portal-bar-label')?.textContent))
-      .toEqual(['ARC · 7', 'VMH · 7', 'LTN · 6', 'Vascular · 7', 'ME · 4']);
+      .toEqual(['ARC · 7', 'VMH · 7', 'LTN · 6']);
+    expect(within(visium).getByText(/Top 3 of \d+ regions/)).toBeTruthy();
     expect(rows[0].querySelectorAll('.portal-bar-dot')).toHaveLength(7);
     expect(within(rows[0] as HTMLElement).getByText('1208')).toBeTruthy();
     expect(within(visium).getByText(/unassigned spots are not ranked/)).toBeTruthy();
@@ -596,6 +597,48 @@ describe('ReferenceAtlasSection', () => {
     expect(dialog.querySelector('a[href="https://creativecommons.org/licenses/by/4.0/"]')).toBeTruthy();
   });
 
+  it('leads the Visium tile with a carousel of the sections, opening on one that holds the top region', async () => {
+    productFetch();
+    render(<ReferenceAtlasSection symbol="Pomc" />);
+    const carousel = await screen.findByRole('region', { name: 'POMC on the HYPOMAP Visium sections' });
+    expect(carousel.getAttribute('aria-roledescription')).toBe('carousel');
+    const slides = [...carousel.querySelectorAll('.visium-carousel-slide')];
+    expect(slides).toHaveLength(9);
+    // Each slide is one section's pair: the regional clusters, then the precomputed gene image.
+    expect([...slides[0].querySelectorAll('img')].map((image) => image.getAttribute('src')?.split('?')[0]))
+      .toEqual(['/expression/visium/sections/regions/section-1.webp', '/expression/visium/sections/POMC/section-1.webp']);
+    // ARC ranks first, so it opens on the first section that labels ARC.
+    const index = JSON.parse(readFileSync('public/expression/visium/sections/index.json', 'utf8'));
+    const start = startSection(index, ['ARC']);
+    expect(index.regions.labels.some((label: { region: string; section: number }) => label.region === 'ARC' && label.section === index.sections[start].section)).toBe(true);
+    const position = carousel.querySelector('.visium-carousel-position')!;
+    expect(position.textContent).toBe(`${index.sections[start].label} of 9`);
+    const dots = [...carousel.querySelectorAll('.visium-carousel-dots button')];
+    expect(dots.map((dot) => dot.getAttribute('aria-current'))).toEqual(dots.map((_, at) => (at === start ? 'true' : null)));
+    // Only the slide in view is exposed to assistive technology.
+    expect(slides.filter((slide) => !slide.hasAttribute('aria-hidden'))).toEqual([slides[start]]);
+    // The buttons, the dots and the keys step it.
+    fireEvent.click(within(carousel).getByRole('button', { name: 'Next section' }));
+    expect(position.textContent).toBe(`${index.sections[start + 1].label} of 9`);
+    fireEvent.keyDown(carousel.querySelector('.visium-carousel-track')!, { key: 'Home' });
+    expect(position.textContent).toBe('Section 1 of 9');
+    expect((within(carousel).getByRole('button', { name: 'Previous section' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(dots[8]);
+    expect(position.textContent).toBe('Section 9 of 9');
+    expect((within(carousel).getByRole('button', { name: 'Next section' }) as HTMLButtonElement).disabled).toBe(true);
+    // The full grid stays one click away.
+    expect(screen.getByRole('button', { name: 'POMC on all 9 sections' })).toBeTruthy();
+  });
+
+  it('picks the carousel start from the highest-ranked region that a section labels', () => {
+    const sections = [1, 2, 3].map((section) => ({ section, label: `Section ${section}`, width: 10, height: 10, spots: 1 }));
+    const index = { sections, regions: { labels: [{ region: 'PVN', section: 2, x: 1, y: 1 }, { region: 'ARC', section: 3, x: 1, y: 1 }] } } as unknown as Parameters<typeof startSection>[0];
+    expect(startSection(index, ['ME', 'ARC', 'PVN'])).toBe(2);
+    expect(startSection(index, ['PVN', 'ARC'])).toBe(1);
+    expect(startSection(index, ['Vascular'])).toBe(0);
+    expect(startSection(index, [])).toBe(0);
+  });
+
   it('offers no sections for any other measured gene without interactive maps', async () => {
     productFetch();
     render(<ReferenceAtlasSection symbol="GLP1R" />);
@@ -604,6 +647,7 @@ describe('ReferenceAtlasSection', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.queryByRole('button', { name: /on all 9 sections/ })).toBeNull();
     expect(screen.queryByText(/Section images are precomputed/)).toBeNull();
+    expect(screen.queryByRole('region', { name: /HYPOMAP Visium sections/ })).toBeNull();
   });
 
   it('draws any other measured gene from its spot counts when interactive maps are on', async () => {
@@ -639,6 +683,9 @@ describe('ReferenceAtlasSection', () => {
     }) as unknown as CanvasRenderingContext2D);
     try {
       render(<ReferenceAtlasSection symbol="GLP1R" />);
+      // The tile's carousel draws the gene too, one canvas per slide.
+      const carousel = await screen.findByRole('region', { name: 'GLP1R on the HYPOMAP Visium sections' });
+      await waitFor(() => expect(carousel.querySelectorAll('canvas')).toHaveLength(9));
       fireEvent.click(await screen.findByRole('button', { name: 'GLP1R on all 9 sections' }));
       const dialog = await screen.findByRole('dialog', { name: 'GLP1R · HYPOMAP Visium sections' });
       await within(dialog).findByText(/2 of 9 spots have a GLP1R count/);
