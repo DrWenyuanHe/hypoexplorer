@@ -129,15 +129,76 @@ export function renamePartners(
  * One stored partner answers; several answer through the group's current
  * symbol, or not at all when it is not among them: two retired names in one
  * study are two features, and choosing between them would be a guess.
- * Every reader of renamed rows (the reports, Compare columns) uses this rule.
+ * Every reader of renamed rows reaches it through readStored.
  */
-export function pickStoredMember<T>(
+function pickStoredMember<T>(
   found: ReadonlyArray<{ symbol: string; value: T }>,
   group: RenameGroup,
 ): { symbol: string; value: T } | null {
   if (found.length === 1) return found[0];
   const current = group.current.toUpperCase();
   return found.find((f) => f.symbol.toUpperCase() === current) ?? null;
+}
+
+/** What answers for a symbol in one study, and the partner it was stored as. */
+export interface StoredRow<T> {
+  value: T;
+  /** The member the study stores it under, as the authority spells it; absent for the queried symbol itself. */
+  storedAs?: string;
+}
+
+/**
+ * The one rule for which stored row answers for `symbol` in one study, given
+ * that study's rename authority. `stored(UPPER)` returns the study's row for a
+ * symbol, matched case-insensitively (each caller decides which of two
+ * case-duplicate rows it keeps).
+ *
+ * The queried symbol's own row answers first, and any partner row the study
+ * also stores is ignored. Otherwise the study's partners in its own authority
+ * are read and pickStoredMember decides: one stored partner answers, several
+ * only through the group's current symbol. Without the table, an authority or
+ * a group, only the own row can answer.
+ *
+ * Every reader of a study's rows by symbol uses this: both cross-dataset query
+ * paths (the index and the full download) and the Compare columns.
+ */
+export function readStored<T>(
+  renames: SymbolRenames | null,
+  authority: NomenclatureAuthority | null | undefined,
+  symbol: string,
+  stored: (upperSymbol: string) => T | undefined,
+): StoredRow<T> | null {
+  const SYMBOL = symbol.toUpperCase();
+  const own = stored(SYMBOL);
+  if (own !== undefined) return { value: own };
+  const group = renameGroupOf(renames, symbol, authority);
+  if (!group) return null;
+  const found: Array<{ symbol: string; value: T }> = [];
+  for (const member of group.members) {
+    const MEMBER = member.toUpperCase();
+    if (MEMBER === SYMBOL) continue;
+    const value = stored(MEMBER);
+    if (value !== undefined) found.push({ symbol: member, value });
+  }
+  const pick = pickStoredMember(found, group);
+  return pick ? { value: pick.value, storedAs: pick.symbol } : null;
+}
+
+/**
+ * The uppercase symbols, other than `symbol` itself, that any of `datasets`
+ * could store `symbol` under: the index shards a query must read so
+ * readStored can decide for every study.
+ */
+export function storedPartnerKeys(
+  renames: SymbolRenames | null,
+  symbol: string,
+  datasets: ReadonlyArray<{ id: string; organism: string }>,
+): string[] {
+  const keys = new Set<string>();
+  for (const ds of datasets) {
+    for (const partner of renamePartners(renames, symbol, renameAuthorityOf(ds))) keys.add(partner.toUpperCase());
+  }
+  return [...keys];
 }
 
 /** The authority whose rename groups apply to a dataset's stored symbols. */

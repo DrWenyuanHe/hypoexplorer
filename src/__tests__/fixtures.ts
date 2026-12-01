@@ -472,7 +472,7 @@ export function seedQueryManifest(): () => void {
   (window as any).HX_QUERY_TRACKS = {
     v: 2,
     buildId: 'test',
-    // Must mirror the client's GENE_SHARDS / PATHWAY_SHARDS, or loadQueryManifest
+    // Must mirror the client's GENE_SHARDS / PATHWAY_SHARDS, or openQueryIndex
     // rejects the manifest as a shard-count mismatch and returns null.
     geneShards: 512,
     pathwayShards: 256,

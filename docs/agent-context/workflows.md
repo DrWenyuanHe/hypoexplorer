@@ -454,10 +454,12 @@ retired placeholder member gets its own row, and an alias its own authority
 uses as another stored gene's current symbol is dropped. The gene report and
 search summaries read a study under another member of the queried symbol's
 group in that study's authority (`queryGeneViaIndex` and the full-download
-path in `src/data/crossDataset.ts`, one row per track by `pickStoredMember`),
+path in `src/data/crossDataset.ts`, one row per track by `readStored`, the
+rule `resolveGeneCI` also uses),
 mark such rows `storedAs`, and the gene page names those studies above the
 table and tags each row; the expression preview looks the row up under its
-stored symbol. Compare and the compare set pass the table to `compareCell`.
+stored symbol (`resolveReportedGene`: the first row by case, the one the
+report listed). Compare and the compare set pass the table to `compareCell`.
 vocabulary loads when a pointer first reaches the box or it is first focused, so
 the hub fetches no query data until a visitor reaches for the search. The box's
 suggestions follow `subscribeSearchVocabulary`: named genes show as soon as the
@@ -471,10 +473,12 @@ retired placeholder member gets its own row, and an alias its own authority
 uses as another stored gene's current symbol is dropped. The gene report and
 search summaries read a study under another member of the queried symbol's
 group in that study's authority (`queryGeneViaIndex` and the full-download
-path in `src/data/crossDataset.ts`, one row per track by `pickStoredMember`),
+path in `src/data/crossDataset.ts`, one row per track by `readStored`, the
+rule `resolveGeneCI` also uses),
 mark such rows `storedAs`, and the gene page names those studies above the
 table and tags each row; the expression preview looks the row up under its
-stored symbol. Compare and the compare set pass the table to `compareCell`.
+stored symbol (`resolveReportedGene`: the first row by case, the one the
+report listed). Compare and the compare set pass the table to `compareCell`.
 A direct gene match leads the page as one featured
 row, followed by "Also matching": the other genes the query matched (POMCA and
 POMCB for POMC), eight under All and every one on the Genes breakdown. Every

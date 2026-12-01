@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  buildSymbolRenames, pickStoredMember, renameAuthorityOf, renameGroupOf, renameGroupsFor, renamePartners,
+  buildSymbolRenames, readStored, renameAuthorityOf, renameGroupOf, renameGroupsFor, renamePartners, storedPartnerKeys,
 } from '../data/symbolRenames';
 import { compareCell } from '../compare/compareCell';
 import {
@@ -63,12 +63,45 @@ describe('the rename table', () => {
     expect(renameAuthorityOf(undefined)).toBeNull();
   });
 
-  it('lets one stored partner answer, several only through the current symbol', () => {
-    const group = renameGroupOf(renames, 'Newa', 'MGI')!;
-    expect(pickStoredMember([{ symbol: 'Oldb', value: 1 }], group)?.value).toBe(1);
-    expect(pickStoredMember([{ symbol: 'Olda', value: 1 }, { symbol: 'NEWA', value: 2 }], group)?.value).toBe(2);
-    expect(pickStoredMember([{ symbol: 'Olda', value: 1 }, { symbol: 'Oldb', value: 2 }], group)).toBeNull();
-    expect(pickStoredMember([], group)).toBeNull();
+});
+
+describe('readStored — which stored row answers for a symbol in one study', () => {
+  // A study's rows by symbol, looked up as readStored asks: by UPPERCASE symbol.
+  const study = (rows: Record<string, number>) => (KEY: string) =>
+    Object.entries(rows).find(([symbol]) => symbol.toUpperCase() === KEY)?.[1];
+
+  it.each<[string, string, Record<string, number>, ReturnType<typeof readStored<number>>]>([
+    ['its own row, by case', 'fam237b', { Fam237b: 1 }, { value: 1 }],
+    ['its own row over a partner the study also stores', 'Fam237b', { Gm8773: 9, Fam237b: 1 }, { value: 1 }],
+    ['the one stored partner, as the authority spells it', 'Fam237b', { GM8773: 2 }, { value: 2, storedAs: 'Gm8773' }],
+    ['a retired symbol read under the current one', 'Gm8773', { Fam237b: 3 }, { value: 3, storedAs: 'Fam237b' }],
+    ['the current symbol among several stored partners', 'Olda', { Oldb: 1, Newa: 2 }, { value: 2, storedAs: 'Newa' }],
+    ['nothing when several retired partners leave no current one', 'Newa', { Olda: 1, Oldb: 2 }, null],
+    ['nothing when the study stores no member', 'Fam237b', { Pomc: 1 }, null],
+  ])('%s', (_name, symbol, rows, expected) => {
+    expect(readStored(renames, 'MGI', symbol, study(rows))).toEqual(expected);
+  });
+
+  it('reads partners only in the study\'s own authority, and only with the table', () => {
+    expect(readStored(renames, 'HGNC', 'Fam237b', study({ Gm8773: 2 }))).toBeNull();
+    expect(readStored(renames, null, 'Fam237b', study({ Gm8773: 2 }))).toBeNull();
+    expect(readStored(null, 'MGI', 'Fam237b', study({ Gm8773: 2 }))).toBeNull();
+    // Its own row still answers without any rename knowledge.
+    expect(readStored(null, null, 'Pomc', study({ POMC: 5 }))).toEqual({ value: 5 });
+  });
+
+  it('reads a symbol in no group only under itself, even with the table', () => {
+    expect(readStored(renames, 'MGI', 'Pomc', study({ Gm8773: 2 }))).toBeNull();
+    expect(readStored(renames, 'MGI', 'Pomc', study({ Pomc: 4, Gm8773: 2 }))).toEqual({ value: 4 });
+  });
+
+  it('names the shards a query must read: each study authority\'s partners, once', () => {
+    const mouse = { id: 'm', organism: 'Mus musculus' };
+    const human = { id: 'h', organism: 'Homo sapiens' };
+    expect(storedPartnerKeys(renames, 'fam237b', [mouse, { ...mouse, id: 'm2' }])).toEqual(['GM8773']);
+    expect(storedPartnerKeys(renames, 'Olda', [mouse])).toEqual(['NEWA', 'OLDB']);
+    expect(storedPartnerKeys(renames, 'Fam237b', [human])).toEqual([]);
+    expect(storedPartnerKeys(null, 'Fam237b', [mouse])).toEqual([]);
   });
 });
 
