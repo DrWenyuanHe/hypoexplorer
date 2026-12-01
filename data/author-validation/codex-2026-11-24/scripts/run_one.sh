@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Worker then refuter for one dataset; skips steps whose outputs already exist.
 set -u
-id="$1"; WT="C:/Github Projects/hypoexplorer/.claude/worktrees/dataset-validation"; D="$WT/data/author-validation/codex-2026-11-24"
+# WT is the repository checkout: the one holding this script unless HYPOEXPLORER_CHECKOUT names another.
+id="$1"; WT="${HYPOEXPLORER_CHECKOUT:-$(cd "$(dirname "$0")/../../../.." && pwd)}"; D="$WT/data/author-validation/codex-2026-11-24"
 LOG="$D/logs"; mkdir -p "$LOG" "$D/findings" "$D/verdicts" "$D/corrected"
 read -r cat acc < <(node -e "const q=require(process.argv[1]);const x=q.find(e=>e.datasetId===process.argv[2]);console.log(x.category,x.accession)" "$D/queue.json" "$id")
 fill(){ sed -e "s/{{DATASET_ID}}/$id/g" -e "s/{{CATEGORY}}/$cat/g" -e "s/{{ACCESSION}}/$acc/g" "$1"; }

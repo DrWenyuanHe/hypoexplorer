@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "a4261259b74e4224def0f8520fc03491370efed501fa0c9f3863af81f0700920",
+  "fingerprint": "6bcd5659e02683c977b0d82d64636fa509d85996caadeff298a9987dbe644d3f",
   "outcome": "updated",
-  "explanation": "The Visium README records that production builds read the interactive maps (VITE_VISIUM_MAPS on in .env.production) since the release was published on 2026-11-29. No data, analysis or pin changed.",
+  "explanation": "The Codex author-validation passes of 2026-11-21 and 2026-11-24 no longer carry a local checkout or home-folder path. run_one.sh resolves the repository root from its own location (HYPOEXPLORER_CHECKOUT overrides it), launch.sh puts NODE_DIR first on PATH only when it is set, and GSE242187's worker log links its SEARCH_LOG.md by a repository-relative path. Each pass README records the 2026-12-01 change. No finding, verdict, ledger, comparison spec or pinned file changed, and nothing hashes these scripts or logs.",
   "references": [
-    "data/expression/visium/README.md",
-    ".env.production"
+    "data/author-validation/codex-2026-11-21/README.md",
+    "data/author-validation/codex-2026-11-24/README.md",
+    "data/author-validation/codex-2026-11-21/scripts/run_one.sh",
+    "data/author-validation/codex-2026-11-24/scripts/run_one.sh",
+    "data/author-validation/codex-2026-11-21/build_release_bundle.mts"
   ]
 }
