@@ -18,7 +18,7 @@ derives both prompts from the earlier ones.
 | `findings/`, `verdicts/`, `corrected/` | Worker proposals, refuter verdicts, final proposals |
 | `check_proposals.cjs`, `check_specs.mts`, `merge.cjs` | Proposal keys and enums, spec rules, ledger merge (`merge.cjs` is the version on main after the held-six merge) |
 | `logs/` | Final messages, `progress.log` and merge output; the full Codex transcripts (`*.log`) stay with the evidence, not in git |
-| `scripts/` | `run_one.sh` (worker then refuter, resumable), `run_wave.sh`, `launch.sh` (detached) |
+| `scripts/` | `run_one.sh` (worker then refuter, resumable), `run_wave.sh`, `launch.sh` (detached). On 2026-12-01 their machine paths were replaced with the repository root and an optional `NODE_DIR` |
 
 ## Results
 
