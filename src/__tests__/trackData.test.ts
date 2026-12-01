@@ -149,6 +149,8 @@ describe('loadTrackData — pathway policy', () => {
     ['a database that is not a list', { GO_BP: {} }],
     ['a per-contrast block that is not a block', { default: undefined, byContrast: { fast24_vs_fed: 'x' } }],
     ['a global set to null', null],
+    ['a row the views cannot draw (no name, no NES)', { GO_BP: [{}] }],
+    ['a wrapper missing its byContrast, read as a block naming no database', { default: { GO_BP: [] } }],
   ])("'include' never attaches %s, and reports it unread for good", async (_name, value) => {
     (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
     stubScripts((el) => {
@@ -253,6 +255,23 @@ describe('loadTrackData — pathway sibling shapes', () => {
       }
     });
   }
+
+  // The contract stores each contrast's table separately, so one malformed
+  // block costs only its own contrast, never the default's readable table.
+  it('keeps every valid block when another is malformed', async () => {
+    (window as any).HX_MOUSE_FASTING_TC_WHOLE = pathwaylessMulticontrast();
+    serveSibling({ default: DEFAULT_PW, byContrast: { refed_vs_fed: { GO_BP: [{}] } } });
+
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(MC, 'whole', { pathways: 'include' });
+    expect(await pathwaysReady).toBe(raw);
+    await expect(pathwaysUnreadable).resolves.toBe(false);
+    expect(raw.pathways).toEqual(DEFAULT_PW);
+    expect(raw.pathwaysByContrast?.refed_vs_fed).toBeUndefined();
+    expect(popDataFor(raw, MC, getActiveContrast(MC))!.allPathways.map((p) => p.pathway)).toEqual(['GOBP_DEFAULT_BLOCK']);
+    // The malformed contrast reads as having no table, not as an empty one.
+    const refed = popDataFor(raw, MC, getActiveContrast(MC, 'refed_vs_fed'))!;
+    expect([refed.allPathways.length, refed.hasPathwayTable]).toEqual([0, false]);
+  });
 
   it('unwraps the WRAPPER sibling so each contrast reads its own enrichment', async () => {
     (window as any).HX_MOUSE_FASTING_TC_WHOLE = pathwaylessMulticontrast();

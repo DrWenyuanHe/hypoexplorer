@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "f3c32fa9e541711ad6e73c915d8a7b9dec59403afe5bb74447e350c1be64a2b8",
+  "fingerprint": "0eb14a00ee520e71566bcb767c68ed3d74c00ce38f41c0d24225a1299482549b",
   "outcome": "no-impact",
-  "explanation": "Codex review of the #128 fix. A malformed pathway sibling now reads as unread for good rather than failing the popData build; no bundle or builder change. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. No bundle, builder or registry change. A multi-contrast study whose pathway sibling has only a default block now reports the missing per-contrast table as absent; rebuilding the sibling with per-contrast blocks is still how such a study gains them.",
+  "explanation": "Second Codex review of the #128 fix. A pathway sibling with one malformed block now keeps its other blocks; no builder, bundle or registry change. Before that: Codex review of the #128 fix. A malformed pathway sibling now reads as unread for good rather than failing the popData build; no bundle or builder change. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. No bundle, builder or registry change. A multi-contrast study whose pathway sibling has only a default block now reports the missing per-contrast table as absent; rebuilding the sibling with per-contrast blocks is still how such a study gains them.",
   "references": [
     "src/data/trackData.ts",
-    "src/data/buildPopData.ts",
-    "docs/DATASET_CONTRACT.md"
+    "docs/DATASET_CONTRACT.md",
+    "src/data/buildPopData.ts"
   ]
 }

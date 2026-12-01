@@ -29,7 +29,7 @@ import { optionalBundleSettled } from './bundleSource';
 import { DB_NAMES } from './constants';
 import { siblingDefaultPathways, siblingPathwaysByContrast } from './rawTrack';
 import { getPopData, invalidatePopData } from './popCache';
-import type { Dataset, PopData, RawTrack, ResolvedContrast } from '../types';
+import type { Dataset, PathwayDatabase, PopData, RawTrack, ResolvedContrast } from '../types';
 
 /**
  * Whether the pathway sibling bundle (track_<id>.pathways.js) is wanted.
@@ -130,29 +130,36 @@ function hydratePathways(
       // wrapper; hydrate BOTH fields buildPopData reads. The default block
       // lands on raw.pathways (the fallback for the default contrast), the
       // per-contrast blocks on raw.pathwaysByContrast.
-      // The bundle seam has cached this value as a successful load, so one
-      // that is not a pathway sibling (a global set to a string, or a block
-      // whose database is not a list) is the same on every later read: unread
-      // for good, never worth a retry, and never attached to the track, where
-      // buildPopData would fail on it. Only a fetch that failed (the catch
-      // below) is retryable.
-      let defaultBlock: ReturnType<typeof siblingDefaultPathways>;
-      let byContrast: ReturnType<typeof siblingPathwaysByContrast>;
+      //
+      // The bundle seam has cached this value as a successful load, so a part
+      // that is not a pathway block is the same on every later read. Each
+      // block is checked on its own (the contract stores them separately): a
+      // valid one is attached, a malformed one never is, so buildPopData and
+      // the views never meet it and its contrast reads as having no table.
+      // When nothing usable remains the sibling is unread for good, never
+      // worth a retry. Only a fetch that failed (the catch below) is retryable.
+      let rawDefault: unknown;
+      let rawByContrast: unknown;
       try {
-        defaultBlock = siblingDefaultPathways(sibling);
-        byContrast = siblingPathwaysByContrast(sibling);
+        rawDefault = siblingDefaultPathways(sibling);
+        rawByContrast = siblingPathwaysByContrast(sibling);
       } catch {
         return { reread: null, unreadable: 'final' };
       }
-      if ((defaultBlock && !isPathwayBlock(defaultBlock))
-        || (byContrast && (!isPlainObject(byContrast) || !Object.values(byContrast).every(isPathwayBlock)))) {
-        return { reread: null, unreadable: 'final' };
+      const defaultBlock = isPathwayBlock(rawDefault) ? rawDefault : null;
+      const byContrast = isPlainObject(rawByContrast)
+        ? Object.fromEntries(Object.entries(rawByContrast).filter(([, block]) => isPathwayBlock(block))) as Record<string, PathwayDatabase>
+        : null;
+      const usable = defaultBlock !== null || (byContrast !== null && Object.keys(byContrast).length > 0);
+      const malformed = (rawDefault != null && defaultBlock === null)
+        || (rawByContrast != null && (byContrast === null || Object.keys(byContrast).length < Object.keys(rawByContrast as object).length));
+      if (!usable) {
+        // A sibling read with no block at all holds no table; one whose blocks
+        // were all malformed was not read in any useful sense.
+        return { reread: null, unreadable: malformed ? 'final' : false };
       }
-      // Read, and it holds no enrichment block: nothing unread, but no table
-      // either (popData's hasPathwayTable says so for each contrast).
-      if (!defaultBlock && !byContrast) return { reread: null, unreadable: false };
       if (defaultBlock) raw.pathways = defaultBlock;
-      if (byContrast) raw.pathwaysByContrast = { ...raw.pathwaysByContrast, ...byContrast };
+      if (byContrast && Object.keys(byContrast).length > 0) raw.pathwaysByContrast = { ...raw.pathwaysByContrast, ...byContrast };
       // Drops EVERY cached contrast transform for this raw, not just the one
       // that happens to be on screen — the pathway table is per-contrast, so a
       // narrower invalidation would leave the others serving pathway-less
@@ -169,14 +176,29 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 }
 
 /**
- * Whether a value has the shape buildPopData reads from a pathway block: an
- * object whose databases, where present, are lists of row objects.
+ * Whether a value is a pathway row the views can draw: a named pathway with a
+ * finite NES, and a leading edge (when given) that is a list of symbols. The
+ * p-values are not required here; the builder drops rows without them.
  */
-function isPathwayBlock(v: unknown): boolean {
+function isPathwayRow(v: unknown): boolean {
   if (!isPlainObject(v)) return false;
+  if (typeof v.pathway !== 'string' || typeof v.NES !== 'number' || !Number.isFinite(v.NES)) return false;
+  return v.leadingEdge === undefined || (Array.isArray(v.leadingEdge) && v.leadingEdge.every((g) => typeof g === 'string'));
+}
+
+/**
+ * Whether a value has the shape buildPopData reads from a pathway block: an
+ * object whose databases, where present, are lists of pathway rows. An empty
+ * object is an empty block; a nonempty one naming no database (a wrapper
+ * missing its `byContrast`, say) is not a block at all.
+ */
+function isPathwayBlock(v: unknown): v is PathwayDatabase {
+  if (!isPlainObject(v)) return false;
+  const keys = Object.keys(v);
+  if (keys.length > 0 && !DB_NAMES.some((db) => db in v)) return false;
   return DB_NAMES.every((db) => {
     const rows = v[db];
-    return rows === undefined || rows === null || (Array.isArray(rows) && rows.every(isPlainObject));
+    return rows === undefined || rows === null || (Array.isArray(rows) && rows.every(isPathwayRow));
   });
 }
 
