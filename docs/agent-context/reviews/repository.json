@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "24e3764e31c23b878dae562714f94ad5f96eb0f31aa94aa7a479f2294ea18b26",
+  "fingerprint": "03257f732eb1e8aeaa8b2fb2da4903f1c4b5100b3df9c0bba302db1b3b115ccf",
   "outcome": "updated",
-  "explanation": "Codex review of the #128 fix. No root documentation change in this round beyond the earlier CONTEXT.md entry, which still describes it (an uninterpretable cached value is not retryable). Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. CONTEXT.md's Compare pathway matrix entry names the new reason and PopData.hasPathwayTable, a cached value that cannot be interpreted as not retryable, and Try again's focus handoff. generated/contracts.md lists hasPathwayTable on PopData. Also, from the Visium carousel: CHANGELOG.md records the Visium carousel on the gene page (2026-12-01), the tile leading the human row, its two-column layout and reserved heights, and the glide fix. No package, lockfile, CI or configuration change.",
+  "explanation": "Codex review of the #128 fix. No root documentation change in this round beyond the earlier CONTEXT.md entry, which still describes it (an uninterpretable cached value is not retryable). Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. CONTEXT.md's Compare pathway matrix entry names the new reason and PopData.hasPathwayTable, a cached value that cannot be interpreted as not retryable, and Try again's focus handoff. generated/contracts.md lists hasPathwayTable on PopData. Also, from the Visium carousel: CHANGELOG.md records the Visium carousel on the gene page (2026-12-01), the tile leading the human row, its two-column layout and reserved heights, and the glide fix. No package, lockfile, CI or configuration change. Also, from the publication placeholder and lab contact: public-safety.json gains one reviewed allowance: src/data/siteInfo.ts may name the lab and PI, for the lab contact on About added at the maintainer's request; it is the only file that spells the name. No package, lockfile, CI or configuration change.",
   "references": [
     "CONTEXT.md",
     "docs/agent-context/generated/contracts.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "public-safety.json",
+    "src/data/siteInfo.ts"
   ]
 }

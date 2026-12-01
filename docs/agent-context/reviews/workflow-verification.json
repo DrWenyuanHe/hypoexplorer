@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "d54ce523edcf2e8d8fc201efb046c713199f230997e3b062a1bd4a62ebeb4019",
-  "outcome": "no-impact",
-  "explanation": "Second Codex review of the #128 fix. No evidence ledger, audit or scientific check changed. Before that: Codex review of the #128 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. No evidence ledger, audit or scientific check changed; only how the app labels and retries pathway tables.",
+  "fingerprint": "b162e0f753dfc12a47fa821ea9fcc2ffb3c6d52f355da22a4942027740d42c4f",
+  "outcome": "updated",
+  "explanation": "Second Codex review of the #128 fix. No evidence ledger, audit or scientific check changed. Before that: Codex review of the #128 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. No evidence ledger, audit or scientific check changed; only how the app labels and retries pathway tables. Also, from the publication placeholder and lab contact: No evidence ledger, audit, quality or author-validation source changed. The area is touched only through shared sources (siteInfo.ts, the public-safety allowances and the static page tests); verdicts, checks and their wording of record are unchanged.",
   "references": [
     "src/data/trackData.ts",
-    "src/compare/comparePathways.ts"
+    "src/compare/comparePathways.ts",
+    "src/data/siteInfo.ts",
+    "public-safety.json"
   ]
 }
