@@ -359,8 +359,6 @@ describe('cross-dataset query — fallback when the index is absent', () => {
 
   it.each([
     ['plain legacy sibling', BULK_TRACK_FIXTURE.pathways, 1],
-    // Issue #133: the report never lists a row its track's own table refuses.
-    ['plain legacy sibling whose rows lack leading edges', withoutLeadingEdges, 0],
     [
       'wrapper carrying the registered default id',
       { default: BULK_TRACK_FIXTURE.pathways, byContrast: { new_default: BULK_TRACK_FIXTURE.pathways } },
@@ -390,6 +388,23 @@ describe('cross-dataset query — fallback when the index is absent', () => {
     const report = await queryPathwayAcrossDatasets('GOBP_ENERGY_HOMEOSTASIS', { datasets: [replacementDataset] });
 
     expect(report.groups[0].tracks).toHaveLength(expectedTracks);
+  });
+
+  // Issue #133: the report never lists a row its track's own table refuses,
+  // and a refused table is an unreadable study, not a pathway found nowhere.
+  it('reads a sibling whose rows break the contract as an unreadable study, not a miss', async () => {
+    stubQueryFiles({
+      'meta.js': {
+        global: 'HX_MOUSE_FASTING_TC_META',
+        value: { populations: ['whole'], labels: { whole: 'Whole' }, types: {}, qcFlags: {} },
+      },
+      'track_whole.pathways.js': { global: 'HX_MOUSE_FASTING_TC_WHOLE_PATH', value: withoutLeadingEdges },
+    });
+
+    const report = await queryPathwayAcrossDatasets('GOBP_ENERGY_HOMEOSTASIS', { datasets: [replacementDataset] });
+
+    expect(report.groups[0].tracks).toEqual([]);
+    expect(report.groups[0].error).toBe(true);
   });
 
   it('refuses a shard from a different build and falls back (mixed manifest/shard = wrong tracks)', async () => {

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "b1a9774b3171878b58315c998a8404771b08a290d98fee1179ace98cc80bb6f3",
+  "fingerprint": "ea2e3406dfa0c55c5ad02438e3f0a1230fde06441b008c6d7695775330cf5c97",
   "outcome": "updated",
-  "explanation": "Codex review of the #133 fix. docs/DATASET_CONTRACT.md's Pathways rule names isPathwayBlock in rawTrack.ts as the one check every app reader uses (lazy hydration, eager seed, cross-dataset pathway query). Before that: Fixes issue #133. docs/DATASET_CONTRACT.md's Pathways rule states what the app attaches: every present database a list of whole PathwayRecord rows, a database absent but never null, and a failing block read as no table for its contrast.",
+  "explanation": "Second Codex review of the #133 fix. DATASET_CONTRACT.md says the cross-dataset query counts a refused block as an unreadable study, and build_query_index.mts indexes no rows from one and warns. Before that: Codex review of the #133 fix. docs/DATASET_CONTRACT.md's Pathways rule names isPathwayBlock in rawTrack.ts as the one check every app reader uses (lazy hydration, eager seed, cross-dataset pathway query). Before that: Fixes issue #133. docs/DATASET_CONTRACT.md's Pathways rule states what the app attaches: every present database a list of whole PathwayRecord rows, a database absent but never null, and a failing block read as no table for its contrast.",
   "references": [
     "docs/DATASET_CONTRACT.md",
     "src/data/rawTrack.ts",

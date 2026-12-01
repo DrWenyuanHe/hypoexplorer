@@ -494,9 +494,13 @@ function findPathway(
 ): (PathwayRecord & { db: DbName }) | null {
   if (!sibling || !contrastId) return null;
   const { db } = strictSiblingPathwaysFor(sibling, contrastId, getActiveContrast(dataset)?.id);
+  if (!db) return null;
   // The same block check as a track's own pathway table (rawTrack), so the
-  // report never lists a row its track's preview refuses to show.
-  if (!db || !isPathwayBlock(db)) return null;
+  // report never lists a row its track's preview refuses to show. A refused
+  // block is a table that could not be read, not a search that found nothing:
+  // thrown, runTrackQuery counts the track as failed, and a study left with no
+  // rows is flagged as unreadable rather than as "not present".
+  if (!isPathwayBlock(db)) throw new Error(`${dataset.id}: the pathway table does not match the dataset contract`);
   for (const [dbName, recs] of Object.entries(db) as Array<[DbName, PathwayRecord[] | undefined]>) {
     if (!recs) continue;
     const rec = recs.find((p) => p.pathway.toUpperCase() === NAME);

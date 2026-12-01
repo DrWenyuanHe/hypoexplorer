@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "66dc4beeda27cf7fcbfc0469f441529a8c13bfa7f1f6d676ba8783cb37a28b3e",
+  "fingerprint": "dd0859e727d95ad988f2a0f42789818920f4f41f1fb869d63ba29ceb9490c68e",
   "outcome": "no-impact",
-  "explanation": "Codex review of the #133 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #133. No evidence ledger, audit or scientific check changed; the app only refuses malformed pathway rows it would have misdrawn.",
+  "explanation": "Second Codex review of the #133 fix. No evidence ledger, audit or scientific check changed; the index builder only refuses blocks the app would not show. Before that: Codex review of the #133 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #133. No evidence ledger, audit or scientific check changed; the app only refuses malformed pathway rows it would have misdrawn.",
   "references": [
+    "scripts/build_query_index.mts",
     "src/data/rawTrack.ts",
     "src/data/trackData.ts"
   ]

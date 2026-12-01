@@ -125,10 +125,21 @@ function isPathwayRow(v: unknown): boolean {
  */
 export function isPathwayBlock(v: unknown): v is PathwayDatabase {
   if (!isPlainObject(v)) return false;
+  // Remembered by identity: the bundle seam hands out the same cached block on
+  // every read, and a full-download pathway search scans every track's block,
+  // so each is checked once per session rather than once per search.
+  const known = checkedBlocks.get(v);
+  if (known !== undefined) return known;
   const keys = Object.keys(v);
-  if (keys.length > 0 && !DB_NAMES.some((db) => db in v)) return false;
-  return DB_NAMES.every((db) => !(db in v) || (Array.isArray(v[db]) && (v[db] as unknown[]).every(isPathwayRow)));
+  const ok = !(keys.length > 0 && !DB_NAMES.some((db) => db in v))
+    && DB_NAMES.every((db) => !(db in v) || (Array.isArray(v[db]) && (v[db] as unknown[]).every(isPathwayRow)));
+  checkedBlocks.set(v, ok);
+  return ok;
 }
+
+// Blocks are read-only once loaded (only their track is hydrated, never the
+// block), so a verdict per object stays true.
+const checkedBlocks = new WeakMap<object, boolean>();
 
 /**
  * A sibling value's blocks that the app may attach to a track: the default

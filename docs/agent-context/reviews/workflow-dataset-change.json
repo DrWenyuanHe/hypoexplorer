@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "66c1a02b464810d9e6169da5364e8cb73a0150424bca49057438f6b875fd2a57",
+  "fingerprint": "18c5cbf01816327c7da677d1d6d67d399c6e0b11c308a4fdad9718e43e7ef184",
   "outcome": "updated",
-  "explanation": "Codex review of the #133 fix. The dataset contract names rawTrack.isPathwayBlock as the check every app reader applies to a pathway sibling. Published siblings already meet it; the query-index builder's strict selection is untouched. Before that: Fixes issue #133. The dataset contract now states the pathway-row shape the app enforces. Every published sibling already meets it (checked across all 162 studies' default tracks), and the FGSEA writer keeps only rows with finite pval, padj and NES, so no bundle needs rebuilding; a new builder must keep writing whole rows.",
+  "explanation": "Second Codex review of the #133 fix. build_query_index.mts skips the pathway rows of a block rawTrack.isPathwayBlock refuses and warns with the study and track, so the indexed and full-download pathway reports agree about it. Every published sibling passes, so a rebuild of the current corpus indexes the same rows. Before that: Codex review of the #133 fix. The dataset contract names rawTrack.isPathwayBlock as the check every app reader applies to a pathway sibling. Published siblings already meet it; the query-index builder's strict selection is untouched. Before that: Fixes issue #133. The dataset contract now states the pathway-row shape the app enforces. Every published sibling already meets it (checked across all 162 studies' default tracks), and the FGSEA writer keeps only rows with finite pval, padj and NES, so no bundle needs rebuilding; a new builder must keep writing whole rows.",
   "references": [
+    "scripts/build_query_index.mts",
     "docs/DATASET_CONTRACT.md",
     "src/data/rawTrack.ts",
     "scripts/lib/fgseaProvenance.mts"

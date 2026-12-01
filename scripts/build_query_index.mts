@@ -125,7 +125,7 @@ import { isEntryPoint } from './lib/entryPoint.mjs';
 // emitted summary speak in each dataset's own arm names instead of macaque's.
 // The corpus carries each dataset's registry entry (src/data/datasets.ts by
 // default), so a test corpus brings its own.
-import { deTableFor, groupSamplesOf, strictSiblingPathwaysFor } from '../src/data/rawTrack';
+import { deTableFor, groupSamplesOf, isPathwayBlock, strictSiblingPathwaysFor } from '../src/data/rawTrack';
 import { defaultArmCounts, getActiveContrast } from '../src/data/contrasts';
 import type { DatasetMeta } from '../src/types';
 import {
@@ -404,6 +404,7 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
   const legacyPathwayDefaults = new Set<string>();
   const legacyPlainPathways = new Set<string>();
   const refusedPathwayDefaults = new Set<string>();
+  const malformedPathwayBlocks: string[] = [];
 
   // The corpus is the registry's datasets that have a bundle directory, in
   // directory-name order (scripts/lib/queryIndexCorpus.mts). A directory the
@@ -525,6 +526,13 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       }
       const pathDb = resolvedSibling.db as Record<string, PathRec[]> | null;
       if (!pathDb) continue;
+      // The app's own check (rawTrack.isPathwayBlock): a block the app would
+      // refuse to show is not indexed either, so the indexed and full-download
+      // pathway reports agree about it. Published siblings all pass.
+      if (!isPathwayBlock(pathDb)) {
+        malformedPathwayBlocks.push(`${ds}/${trackId}`);
+        continue;
+      }
       pathwayTracks.add(ti);
       for (const [dbName, recs] of Object.entries(pathDb)) {
         if (!Array.isArray(recs)) continue;
@@ -584,6 +592,12 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       `  !!! ${ds}: pathway rows for the registered default contrast come from a PLAIN pre-wrapper `
       + 'sibling on a multi-contrast dataset; CONTRAST ATTRIBUTION IS UNVERIFIABLE-BY-CONTENT because '
       + 'that sibling names no contrast at all. Dataset remains indexed.',
+    );
+  }
+  for (const track of malformedPathwayBlocks) {
+    out.warn(
+      `  ! ${track}: the pathway block does not match the dataset contract (whole PathwayRecord rows, `
+      + 'every present database a list); no pathway rows were indexed for it.',
     );
   }
   for (const ds of refusedPathwayDefaults) {

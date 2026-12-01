@@ -184,6 +184,24 @@ describe('buildQueryIndex', () => {
     expect(other.buildId).not.toBe(first.buildId);
   });
 
+  // Issue #133: the builder indexes only blocks the app would show
+  // (rawTrack.isPathwayBlock), so the indexed and full-download pathway
+  // reports agree about a malformed one.
+  it('indexes no pathway rows from a block that breaks the dataset contract, and says so', () => {
+    const root = tempRoot();
+    const registry = writeCorpus(root);
+    const sibling = datasetBundlePaths(registry[0], { publicRoot: root }).pathways('b');
+    const malformed = { GO_BP: [{ pathway: 'GOBP_FEEDING', pval: 0.001, padj: 0.01, NES: 2.1, size: 12 }] };
+    writeFileSync(sibling.file, `var ${sibling.global} = ${JSON.stringify(malformed)};\n`);
+    const warnings: string[] = [];
+    const built = buildQueryIndex(openQueryCorpus({ publicRoot: root, registry }), { ...SILENT, warn: (line: string) => { warnings.push(line); } });
+
+    // Track b (position 1) keeps its gene rows but carries no pathway file.
+    expect(manifestOf(built).trackCounts).toEqual({ corpus_a: 2, corpus_b: 1 });
+    expect(manifestOf(built).trackPathways).toEqual({ fdr: 0.05, tracks: [0] });
+    expect(warnings.some((line) => line.includes('corpus_a/b: the pathway block does not match the dataset contract'))).toBe(true);
+  });
+
   it('reports tracks it could not index', () => {
     const root = tempRoot();
     const registry = writeCorpus(root);

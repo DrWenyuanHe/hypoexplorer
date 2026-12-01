@@ -98,7 +98,9 @@ Pathways:
   `leadingEdge` list); a database may be absent but never `null`. A block that
   fails is never shown and reads as no table for its contrast. Every app reader
   checks through `isPathwayBlock` in `src/data/rawTrack.ts`: the lazy hydration and
-  the eager seed (`readSiblingBlocks`) and the cross-dataset pathway query.
+  the eager seed (`readSiblingBlocks`) and the cross-dataset pathway query, which
+  counts a refused block as an unreadable study rather than a pathway found nowhere;
+  `build_query_index.mts` indexes no rows from such a block and warns.
 - Consumers unwrap a sibling through `src/data/rawTrack.ts`, never by checking
   `'byContrast' in v` at the call site. Views use the permissive accessors. The
   cross-dataset pathway query and `scripts/build_query_index.mts` use
