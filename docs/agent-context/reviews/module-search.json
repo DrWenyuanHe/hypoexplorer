@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "11712aef2b3e22f90ca974ce62065ee8f8ebda279935b9023bed37f50f3f794d",
+  "fingerprint": "2878eecce7b137c0af4a13eda896da69d1f884c8f2dcfb7b185f45de13922548",
   "outcome": "updated",
-  "explanation": "Merges main (#136) into the unreadable-pathway branch. From main (#136): VisiumCarousel starts its gene map load a screen before the tile scrolls into view, so the map is more often settled before the reader reaches the sections button; this branch's opener reads that settled result (a cached null) in place, which the earlier load makes the common case. From this branch: Fixes issue #135. VisiumSectionsButton reads a map another reader settled: its prefetch treats a cached null (the tile's carousel found no map) as absent and switches the button in place to 'No <gene> spots in the sections', and a click checks the same before opening, so a tap with no pointer-enter never opens a dialog known to hold no spots.",
+  "explanation": "The development-only Allen samples-in-brain-space prototype (VITE_ALLEN_SAMPLE_MAP) gains outlines of the human hypothalamus from the Neudorfer et al. 2020 MNI152 2009b atlas (Zenodo 3942115, CC BY 4.0), traced by scripts/build_allen_mni_outlines.mts from a pinned label file kept out of git into src/search/allenMniOutlines.json (whole hypothalamus shaded, eight nuclei, two dashed landmarks), loaded lazily and drawn under the sample dots. The frame widens for the atlas (withOutlines); the note states the Allen coordinates sit about 5 mm dorsal of the matching nuclei, so the outlines are context.",
   "references": [
-    "src/search/VisiumSections.tsx"
+    "src/search/AllenSampleMap.tsx",
+    "src/search/allenMniOutlines.json",
+    "src/search/search.css"
   ]
 }

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "687c9667dc8c3f5d4292a13cec6f3f26c2001d7ff48f5267ce6ffed6117e28c0",
+  "fingerprint": "1dbd2a5595f74bbc75e9bde38c29586d087dff906773fc35d2f5051af209351b",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. build_query_index.mts writes refusedPathwayTracks (manifest positions of refused pathway blocks) only when there are any, so a valid corpus's manifest and build are byte-for-byte unchanged; every published track passes. The contract states it.",
+  "explanation": "No dataset, registry entry, builder of published bundles or evidence file changed. A development-only prototype adds a pinned, CC BY 4.0 atlas input under data/expression/allen-human/mni-hypothalamus-atlas (source gitignored, provenance README tracked) and a script that derives outlines from it; the route's instructions are unchanged and still accurate.",
   "references": [
-    "scripts/build_query_index.mts",
-    "docs/DATASET_CONTRACT.md"
+    "data/expression/allen-human/mni-hypothalamus-atlas/README.md",
+    "scripts/build_allen_mni_outlines.mts"
   ]
 }

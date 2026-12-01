@@ -1,14 +1,11 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "6bcd5659e02683c977b0d82d64636fa509d85996caadeff298a9987dbe644d3f",
+  "fingerprint": "c7110f2fd414bd9f1e7579424c15e2cad8d270a576090e150754c3a7bd9d1158",
   "outcome": "updated",
-  "explanation": "The Codex author-validation passes of 2026-11-21 and 2026-11-24 no longer carry a local checkout or home-folder path. run_one.sh resolves the repository root from its own location (HYPOEXPLORER_CHECKOUT overrides it), launch.sh puts NODE_DIR first on PATH only when it is set, and GSE242187's worker log links its SEARCH_LOG.md by a repository-relative path. Each pass README records the 2026-12-01 change. No finding, verdict, ledger, comparison spec or pinned file changed, and nothing hashes these scripts or logs.",
+  "explanation": "The development-only Allen samples-in-brain-space prototype (VITE_ALLEN_SAMPLE_MAP) gains outlines of the human hypothalamus from the Neudorfer et al. 2020 MNI152 2009b atlas (Zenodo 3942115, CC BY 4.0), traced by scripts/build_allen_mni_outlines.mts from a pinned label file kept out of git into src/search/allenMniOutlines.json (whole hypothalamus shaded, eight nuclei, two dashed landmarks), loaded lazily and drawn under the sample dots. No analysis, value or reference data changed; data/expression/allen-human/mni-hypothalamus-atlas/README.md records the source, hashes and the measured offset of the Allen sample coordinates (about 5 mm dorsal of the atlas nuclei).",
   "references": [
-    "data/author-validation/codex-2026-11-21/README.md",
-    "data/author-validation/codex-2026-11-24/README.md",
-    "data/author-validation/codex-2026-11-21/scripts/run_one.sh",
-    "data/author-validation/codex-2026-11-24/scripts/run_one.sh",
-    "data/author-validation/codex-2026-11-21/build_release_bundle.mts"
+    "data/expression/allen-human/mni-hypothalamus-atlas/README.md",
+    "scripts/build_allen_mni_outlines.mts"
   ]
 }
