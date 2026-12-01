@@ -14,6 +14,7 @@ import { readReleaseBuild } from './scripts/lib/releaseBuild.mjs';
 import type { ReleaseIdentity } from './src/data/releaseIdentity';
 import { isPointerRequest, POINTER_MAX_AGE_SECONDS, POINTERS } from './src/data/dataOriginLayout';
 import { BRAND, BRAND_HEAD } from './src/common/brand';
+import { bundleBaseFrom } from './src/data/bundleBase';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 function queryCatalogDefinitions(mode: string): Record<string, string> {
@@ -105,10 +106,10 @@ function cacheBustPublicScripts(): Plugin {
     name: 'cache-bust-public-scripts',
     apply: 'build',
     configResolved(config) {
-      // Strip any trailing slash, matching BUNDLE_BASE in src/data/datasets.ts.
-      // The paths below are absolute, so "https://host/" would produce
-      // "https://host//datasets/..." and 404 on every eager bundle.
-      bundleBase = ((config.env.VITE_BUNDLE_BASE_URL as string | undefined) ?? '').replace(/\/+$/, '');
+      // The same normalisation as BUNDLE_BASE (bundleBaseFrom): the paths below
+      // are absolute, so "https://host/" would produce "https://host//datasets/..."
+      // and 404 on every eager bundle.
+      bundleBase = bundleBaseFrom(config.env.VITE_BUNDLE_BASE_URL as string | undefined);
     },
     transformIndexHtml(html: string) {
       // Guard the OTHER direction too. The loop below asserts every listed path
@@ -189,15 +190,16 @@ function dropOffOriginData(): Plugin {
     name: 'drop-off-origin-data',
     apply: 'build',
     configResolved(config) {
-      bundleBase = ((config.env.VITE_BUNDLE_BASE_URL as string | undefined) ?? '').replace(/\/+$/, '');
+      bundleBase = bundleBaseFrom(config.env.VITE_BUNDLE_BASE_URL as string | undefined);
       outDir = config.build.outDir;
       if (!bundleBase) {
         console.warn(
           '\n[drop-off-origin-data] VITE_BUNDLE_BASE_URL is EMPTY: this build is SAME-ORIGIN. It will request ' +
           '/datasets/**, /query/** and /qc/** from the app host and ship them inside dist/. Production serves ' +
-          'data from R2 — if this dist is headed for hypoexplorer.com, create .env.local with ' +
-          'VITE_BUNDLE_BASE_URL=https://data.hypoexplorer.com and rebuild. `npm run verify:deploy` will ' +
-          'reject the upload otherwise.\n',
+          'data from R2, and the tracked .env.production sets VITE_BUNDLE_BASE_URL=https://data.hypoexplorer.com, ' +
+          'so something with higher precedence emptied it: the environment, .env.production.local, or a build ' +
+          'in another mode. If this dist is headed for hypoexplorer.com, remove that override and rebuild ' +
+          '(.env.local cannot override .env.production). `npm run verify:deploy` will reject the upload otherwise.\n',
         );
       }
     },
@@ -240,8 +242,9 @@ function dropOffOriginData(): Plugin {
 // The stamp also records the bundle origin this build was compiled against
 // (`bundleBase`, '' for same-origin). It is the only place a deploy states which
 // host its data URLs point at, and it exists because the failure it witnesses
-// is silent: a build made without the gitignored .env.local compiles to
-// same-origin, asks the app host for /query/tracks.js, gets a 404, and every
+// is silent: a build whose VITE_BUNDLE_BASE_URL resolves empty (before the
+// tracked .env.production set it, a clone without .env.local did exactly that)
+// compiles to same-origin, asks the app host for /query/tracks.js, gets a 404, and every
 // cross-dataset query falls back to downloading every track bundle — while the
 // site loads, the data is right, and nothing errors. verify_deploy.mts reads
 // this field and probes the origin the DEPLOYED build uses, not the one the
@@ -252,9 +255,9 @@ function emitVersionManifest(release: ReleaseIdentity | null): Plugin {
     name: 'emit-version-manifest',
     apply: 'build',
     configResolved(config) {
-      // Same normalisation as src/data/bundleBase.ts, so the stamp says what the
-      // loaders actually prepend.
-      bundleBase = ((config.env.VITE_BUNDLE_BASE_URL as string | undefined) ?? '').replace(/\/+$/, '');
+      // bundleBaseFrom, as BUNDLE_BASE uses it, so the stamp says what the
+      // loaders actually prepend (and what verify:deploy's buildDataOrigin expects).
+      bundleBase = bundleBaseFrom(config.env.VITE_BUNDLE_BASE_URL as string | undefined);
     },
     generateBundle() {
       this.emitFile({

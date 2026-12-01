@@ -34,6 +34,7 @@ import { MANIFEST_GLOBAL } from '../../src/data/queryWire';
 import { parseJsonp } from '../lib/bundleReader.mjs';
 import { readReleaseBuild } from '../lib/releaseBuild.mjs';
 import { ATLAS_DIRS, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
+import { buildDataOrigin } from '../lib/buildOrigin.mjs';
 import { verifyServedReleaseData } from '../lib/deployedDataVerification.mjs';
 import { releaseBundleVersion } from '../../src/data/releaseIdentity';
 
@@ -65,30 +66,11 @@ const ORIGIN = (process.argv[2] ?? 'https://hypoexplorer.com').replace(/\/+$/, '
 // down the download-everything path — while this gate, aimed at R2 by the local
 // env, reported the index fresh.
 //
-// The file list below is Vite's own precedence for `vite build`, which runs in
-// production mode: process env first, then .env.production.local, .env.local,
-// .env.production, .env — highest first, first match wins. It must stay in
-// lockstep with the build. A gate that reads a DIFFERENT env file than the
-// build it is verifying is worse than no gate: it goes green against an origin
-// no visitor uses, which is exactly the silent pass this script exists to
-// prevent. Note .env.production.local outranks .env.local, so dropping the
-// mode-specific files would not merely miss a case — it would pick the wrong
-// origin whenever both exist.
-const BUILD_ENV_FILES = ['.env.production.local', '.env.local', '.env.production', '.env'];
-function resolveBundleBase(): string {
-  if (process.env.VITE_BUNDLE_BASE_URL !== undefined) return process.env.VITE_BUNDLE_BASE_URL;
-  for (const f of BUILD_ENV_FILES) {
-    try {
-      const text = readFileSync(path.resolve(__dirname, '../..', f), 'utf8');
-      const m = text.match(/^VITE_BUNDLE_BASE_URL=(.*)$/m);
-      if (m) return m[1].trim().replace(/^["']|["']$/g, '');
-    } catch {
-      // File absent — try the next one.
-    }
-  }
-  return '';
-}
-const LOCAL_BUNDLE_BASE = resolveBundleBase().replace(/\/+$/, '');
+// LOCAL_BUNDLE_BASE comes from Vite itself (scripts/lib/buildOrigin.mts), so
+// it cannot drift from the build. A gate that reads a DIFFERENT env file than
+// the build it is verifying is worse than no gate: it goes green against an
+// origin no visitor uses, or red against one the build never used.
+const LOCAL_BUNDLE_BASE = buildDataOrigin(path.resolve(__dirname, '../..'));
 
 // A large track bundle: the file class the whole compression story exists for.
 // Small files compress so similarly under every algorithm that they cannot
@@ -621,8 +603,9 @@ check(
   //     nothing on the live site says where its data URLs go and the probes
   //     above had to guess (they used the local env);
   //   * the deployed base differs from what this checkout compiles in — most
-  //     often '' (same-origin) from a build made on a clone without .env.local,
-  //     which then asks the app host for /query/** and /datasets/** that live
+  //     often '' (same-origin) from a build whose origin was overridden empty
+  //     (the environment or .env.production.local of the machine that built
+  //     it), which then asks the app host for /query/** and /datasets/** that live
   //     on R2. The gene explorer degrades to downloading every track bundle.
   const describe = (base: string | null) =>
     base === null ? '(not recorded)' : base === '' ? "'' (same-origin)" : base;
@@ -638,9 +621,10 @@ check(
   // ── The production pairing, asserted independently of any local file ──
   //
   // The comparison below (deployed vs this checkout's env) has a hole big enough
-  // to drive the original bug through: on a clone with NO .env.local, both sides
-  // are '' , so a same-origin build — the exact defect — compares equal and the
-  // gate goes green. Every signal it consults is absent in precisely the
+  // to drive the original bug through: on a checkout whose origin resolves
+  // empty (before .env.production was tracked, any clone without .env.local),
+  // both sides are '', so a same-origin build — the exact defect — compares
+  // equal and the gate goes green. Every signal it consults is absent in precisely the
   // situation that produces the defect, which makes it self-defeating rather
   // than merely incomplete.
   //
@@ -657,6 +641,13 @@ check(
   // either spelling skip this check and fall back to the comparison that passes when
   // both sides are empty — the very hole this exists to close.
   const PRODUCTION = { origin: 'https://hypoexplorer.com', bundleBase: 'https://data.hypoexplorer.com' };
+  // What a same-origin build does on production. public/_redirects covers only
+  // the three legacy data trees; anything else read from the data origin (the
+  // interactive Visium maps' /visium/ files) has no redirect and fails.
+  const SAME_ORIGIN_EFFECT =
+    'It asks the app host for its data: /datasets/**, /query/** and /qc/** are 302-redirected to R2 by ' +
+    'public/_redirects and pay an extra round trip each, but other data paths, such as the interactive ' +
+    'Visium maps under /visium/, have no redirect and fail.';
   const canonical = (u: string) => { try { return new URL(u).origin.toLowerCase(); } catch { return u.toLowerCase(); } };
   if (canonical(ORIGIN) === canonical(PRODUCTION.origin) && STAMP.bundleBase !== null) {
     check(
@@ -667,9 +658,9 @@ check(
         : `${PRODUCTION.origin} is serving a build whose data origin is ${describe(STAMP.bundleBase)}, but its ` +
           `data lives at ${PRODUCTION.bundleBase}. ` +
           (STAMP.bundleBase === ''
-            ? 'A same-origin build reaches production only when it was built without .env.local. Its data URLs ' +
-              'now hit public/_redirects and 302 to R2, so the site still works — it just pays an extra ' +
-              'round trip on every bundle, and dist/ carries ~900 MB nothing serves.'
+            ? 'The tracked .env.production sets the R2 origin, so a same-origin build reaches production only when ' +
+              'VITE_BUNDLE_BASE_URL was overridden empty (the environment or .env.production.local) or the build ran ' +
+              'in another mode. ' + SAME_ORIGIN_EFFECT + ' dist/ also carries ~900 MB nothing serves.'
             : 'Check VITE_BUNDLE_BASE_URL in the environment that produced this build.'),
     );
   }
@@ -684,9 +675,14 @@ check(
         ? `both ${describe(LOCAL_BUNDLE_BASE)}`
         : `deployed ${describe(STAMP.bundleBase)} != local ${describe(LOCAL_BUNDLE_BASE)} — ` +
           (STAMP.bundleBase === ''
-            ? 'the live build compiled to same-origin, so it asks the app host for /query/tracks.js (404 since the ' +
-              'R2 cutover) and every cross-dataset query falls back to downloading every track bundle. The usual ' +
-              'cause is building on a checkout without the gitignored .env.local (VITE_BUNDLE_BASE_URL). '
+            ? 'the live build compiled to same-origin. '
+              // How a same-origin build's data requests are served is a fact
+              // about production's Worker (public/_redirects); another host,
+              // such as an Apache staging build, may serve them itself.
+              + (canonical(ORIGIN) === canonical(PRODUCTION.origin) ? SAME_ORIGIN_EFFECT + ' ' : '')
+              + 'The tracked ' +
+              '.env.production sets the R2 origin, so look for an empty VITE_BUNDLE_BASE_URL in the environment or ' +
+              '.env.production.local of the machine that built it, or a build in another mode. '
             : 'the live build points its data URLs somewhere this checkout does not. ') +
           'Rebuild and redeploy with `pnpm run deploy:cf`.',
     );

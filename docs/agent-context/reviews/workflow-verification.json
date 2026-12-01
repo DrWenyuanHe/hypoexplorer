@@ -1,18 +1,19 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "142b3727c3e1b24a64633db1ce14fb8f9383b69627936590a944f0abdd5c47a8",
-  "outcome": "no-impact",
-  "explanation": "Addresses the Codex review of the query-index builder (two rounds). Only the wording of a failed index check changes (a byte offset when the texts decode alike); no evidence or verification input changes. No evidence ledger, audit or scientific check changed; the index check became stricter (bytes, any path spelling) without changing what a correct index contains. Before that: Merges main (#118, the rename lookup with its review fixes; #119, the query-index handle) into the query-index builder branch. Main's changes alter only which duplicate bundle row the app shows and how it opens the index; no evidence, ledger or verification input changed, and this branch's builder still writes identical bytes. From this branch: No evidence ledger, audit or scientific check changed. The query-index build moved into buildQueryIndex with its rounding, thresholds and drop rules untouched; checked against the previous script over the real corpus (1.1 GB of bundles): both builds wrote the same 1,675 query-index files byte for byte under the same build id, and the expression index's 514 files and its evidence file were identical too.",
+  "fingerprint": "7e7b7494eb012a67113a1c365d59adcff98c4c9198a67681f94e086db88fe23c",
+  "outcome": "updated",
+  "explanation": "Addresses the Codex review of the build data origin (two rounds). Only the wording of a deploy diagnosis changes; no evidence or verification input. No evidence ledger, audit or scientific check changed; only deploy-time origin resolution and its messages. Before that: Merges main (#124, the query-index builder with its review fixes) into the build data origin branch. From main: the index builder refactor and stricter --check; no evidence ledger, audit or scientific check changed. From this branch: Merges main (#118, the rename lookup, and #119, the query-index handle) into the build data origin branch. From this branch: Merges main (third UX and motion pass) into the build data origin branch. No evidence ledger, audit, quality or author-validation source changed. From main: the area is touched only through shared view sources it fingerprints (AuthorValidation.tsx labels now read log2FC and \"adjusted p < 0.05\"; QualityBadges close button styling); verdicts, checks and their wording of record are unchanged. From this branch: the deploy gate's origin check resolves the build's origin through Vite (scripts/lib/buildOrigin.mts); an exhaustive check over 254 env-file setups matched Vite's build in every case, where the previous resolver disagreed in 15. From main: Merges the rename lookup's Codex review fixes into the query index branch: Keeping the first duplicated DE row changes only which bundle row the app displays; no evidence or verification status changes. The review fixes change only which of a bundle's duplicate rows the app shows; no evidence, ledger or verification status changes. Before that: Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: No verification change: evidence, ledgers and scientific checks are untouched. The query-index refactor changes how the app opens and reads the index, not any computed statistic or published value; every gene and pathway answer checked against the previous code over the live data origin was identical. From the rename lookup: No verification change: evidence, ledgers and scientific checks are untouched. The rename lookup's refactor changes which code decides a renamed symbol's stored row, not any computed statistic or published value; the one deliberate difference is a partner stored twice for one track now answering with its first row instead of none. From main's UX pass: No evidence ledger, audit, quality or author-validation source changed. The area is touched only through shared view sources it fingerprints (AuthorValidation.tsx labels now read log₂FC and \"adjusted p < 0.05\"; QualityBadges close button styling); verdicts, checks and their wording of record are unchanged.",
   "references": [
-    "scripts/lib/indexProducts.mts",
+    "scripts/lib/buildOrigin.mts",
     "docs/agent-context/workflows.md",
-    "scripts/build_query_index.mts",
     "src/data/queryIndex.ts",
     "src/data/symbolRenames.ts",
     "src/common/AuthorValidation.tsx",
     "data/author-validation/README.md",
     "src/data/crossDataset.ts",
-    "src/data/buildPopData.ts"
+    "src/data/buildPopData.ts",
+    "scripts/lib/indexProducts.mts",
+    "scripts/build_query_index.mts"
   ]
 }
