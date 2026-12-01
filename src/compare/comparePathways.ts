@@ -38,6 +38,8 @@ export interface PathwaySource {
    * column's enrichment is unknown rather than empty.
    */
   pathwaysUnreadable?: boolean;
+  /** Load the column again; for an unread pathway table this re-asks for the sibling. */
+  retry?: (() => void) | null;
   /** Null when the dataset is not in this build's registry. */
   dataset: { supportsPathways: boolean } | null;
   popData: PopData | null;
@@ -124,7 +126,15 @@ export interface ComparePathwayMatrix {
    * unknown track, or no enrichment results. A column still on its way is
    * not here; it is counted in `pending`.
    */
-  absent: Array<{ column: CompareColumn; reason: PathwayAbsence }>;
+  absent: Array<{
+    column: CompareColumn;
+    reason: PathwayAbsence;
+    /**
+     * Ask again, for a column whose enrichment table was not read: its track
+     * is ready, so no failed-load alert offers a retry for it.
+     */
+    retry?: () => void;
+  }>;
   /** Columns held out that may still arrive (loading, or their pathways are). */
   pending: number;
   /** Every (db, pathway) any of the columns reports, unordered. */
@@ -146,7 +156,8 @@ export function comparePathwayMatrix(inputs: readonly PathwayColumnInput[]): Com
       continue;
     }
     if (reason !== null || !pd) {
-      absent.push({ column, reason: reason ?? 'no enrichment results' });
+      const retry = reason === 'enrichment table not read' ? source.retry ?? undefined : undefined;
+      absent.push({ column, reason: reason ?? 'no enrichment results', ...(retry ? { retry } : {}) });
       continue;
     }
     columns.push(column);

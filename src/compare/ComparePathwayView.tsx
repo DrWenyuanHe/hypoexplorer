@@ -193,7 +193,9 @@ export const ComparePathwayView = memo(function ComparePathwayView({
     compare: byMaxAbsNES,
     initialPageSize: 50,
     selected: selectedPathway,
-    onDeselect: deselect,
+    // A pathway missing from the rows while columns are still arriving may be
+    // in one of them: keep it open until nothing is pending, then decide.
+    onDeselect: matrix.pending > 0 ? undefined : deselect,
   });
 
   // The held selection is only an identity (db + pathway): it outlives a
@@ -215,6 +217,13 @@ export const ComparePathwayView = memo(function ComparePathwayView({
   // first export (withExportEvidence). Both refuse while the host holds the
   // downloads back, however the press arrived: the buttons are disabled too,
   // but the file must not depend on that.
+  //
+  // A workbook holds only the matrix's columns. Every column asked for but
+  // held out is recorded with its reason, so a file made for e9 and i23 with
+  // i23's table unread is not mistaken for one made for e9 alone.
+  const notInMatrix = matrix.absent.length === 0 ? {} : {
+    columnsNotInMatrix: matrix.absent.map(({ column, reason }) => ({ key: column.key, label: column.label, reason })),
+  };
   const exportPathwayExcel = () => !downloadsBlocked && runExport(() => withExportEvidence(() => {
     const rows = pathwayMatrixRows(matrix, filtered);
     const subject = columnsSubject(columns, popDataMap);
@@ -223,6 +232,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
       metadataSheet(exportProvenance('pathway_compare', subject, {
         search: pathwaySearch, dbFilter: { ...pathwayDBFilter }, rowCount: rows.length,
         rowSelection: 'Rows passing the database and search filters, ranked by the strongest |NES| in any column; paging does not limit the export.',
+        ...notInMatrix,
       })),
     ]);
   }));
@@ -236,6 +246,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
       metadataSheet(exportProvenance('compare_leadingedge', subject, {
         selectedPathway: { database: openPathway.db, pathway: openPathway.pathway },
         leadingEdgeGenes: leOverlap.length,
+        ...notInMatrix,
       })),
     ]);
   }));
@@ -753,23 +764,37 @@ export const ComparePathwayView = memo(function ComparePathwayView({
 /**
  * "Not in this matrix: e9 (failed to load) · …" — every column held out for
  * good and why, the first few by name and the rest behind "and N more", a
- * disclosure a tap or the keyboard opens (a tooltip alone reached neither).
+ * disclosure a tap or the keyboard opens (a tooltip alone reached neither),
+ * with the shared turning chevron so its state shows. A column whose
+ * enrichment table was not read has a ready track, so no failed-load alert
+ * offers it a retry: the note does.
  */
 function AbsentNote({ matrix }: { matrix: ComparePathwayMatrix }) {
   const parts = matrix.absent.map(({ column, reason }) => `${column.label} (${reason})`);
   const named = parts.slice(0, ABSENT_NAMED);
   const rest = parts.slice(ABSENT_NAMED);
+  const retries = matrix.absent.flatMap((a) => (a.retry ? [a.retry] : []));
   return (
     <div role="status"
       style={{ flexShrink: 0, padding: '8px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)',
         fontSize: 11, color: COLOR_WARNING_TEXT, lineHeight: 1.5 }}>
       Not in this matrix: {named.join(' · ')}
+      {retries.length > 0 && (
+        <>
+          {' '}
+          <button type="button" className="inline-action" onClick={() => { for (const retry of retries) retry(); }}
+            aria-label={retries.length === 1 ? 'Try reading the enrichment table again' : `Try reading the ${retries.length} enrichment tables again`}>
+            Try again
+          </button>
+        </>
+      )}
       {rest.length > 0 && (
-        <details style={{ display: 'inline' }}>
-          <summary className="inline-action" style={{ display: 'inline', cursor: 'pointer' }}>
-            {` · and ${rest.length} more`}
+        <details style={{ marginTop: 2 }}>
+          <summary className="disclosure-summary">
+            <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>
+            and {rest.length} more
           </summary>
-          {` · ${rest.join(' · ')}`}
+          <div>{rest.join(' · ')}</div>
         </details>
       )}
     </div>
