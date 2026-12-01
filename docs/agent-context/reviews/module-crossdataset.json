@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "04fa3a88599f5aa66197701e53b1ffa605c4b0952a1897f41ced41794831ed10",
+  "fingerprint": "6e41f7bb3705def56fda73fe086c8038f619827a6c0ac6fe0e393c990d77e7a1",
   "outcome": "updated",
-  "explanation": "GeneReport merges both passes. The cross-study table opens with one header line: the verdict (\"Significant in N of M studies\"), the compact direction key, and .report-de-mode holding main's SwapLabel \"Show all N measured tracks\" beside the listing switch, so both stay above every row they change. The tallies, first-group sentence and renamedStudies note sit behind the switch's (?) via its help prop. Main's UnifiedSearchBox header, bar axis over every measured track, jump link and study / FDR / log2FC wording are kept. On phones the verdict and key take their own lines and the two controls follow; main's three-line verdict reservation is dropped because the verdict no longer changes with the listing.",
+  "explanation": "GeneEffectPreview resolves its row through resolveReportedGene instead of resolveGeneCI, so when a track stores one symbol under two casings (LEP before Lep) the preview charts the row whose statistics the report listed rather than the exact authority spelling carried in storedAs. Report layout and wording are unchanged.",
   "references": [
-    "src/crossdataset/GeneReport.tsx",
-    "src/crossdataset/forestReport.css",
-    "src/crossdataset/PathwayReport.tsx"
+    "src/crossdataset/GeneEffectPreview.tsx",
+    "src/compare/resolveGene.ts"
   ]
 }

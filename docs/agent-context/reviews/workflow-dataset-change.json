@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "c26eedaa0fc6fabc0910e40b2ec93935ed712118faa8c322732142648a859a97",
+  "fingerprint": "31048c53e8897ffd4dbe87ec646c0abe767c584a0d4d33528f2ddbc8a073626c",
   "outcome": "updated",
-  "explanation": "Merges main's third UX and motion pass into the rename lookup branch. From this branch: The runbook's rename-group paragraph now says the index and full-download query paths decide one row per track by readStored (src/data/symbolRenames.ts), the rule resolveGeneCI also uses, rather than by pickStoredMember. The rename table, its builder and the published bundles are unchanged. From main: No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it also fingerprints (on-screen wording in views and the workflows.md ui-change section); its own instructions are unchanged and still accurate.",
+  "explanation": "The renamed-symbols paragraph of the dataset-change runbook names resolveReportedGene as the preview's lookup (the first row by case, the row the report listed). Adding or changing a dataset needs no new step; duplicate rows in a bundle are still answered by the first one.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/data/symbolRenames.ts",
-    "src/data/datasets.ts"
+    "src/compare/resolveGene.ts",
+    "src/data/crossDataset.ts"
   ]
 }

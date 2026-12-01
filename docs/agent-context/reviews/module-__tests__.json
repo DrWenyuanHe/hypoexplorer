@@ -1,14 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "29165e9018d8b5fbae3eaba5751682cb80c25249a6151e0b41a919b96b423b60",
+  "fingerprint": "94162c3603e536a29f12bc614bdc2829b9fa7e34c0a26d255bb5f79593e64f34",
   "outcome": "updated",
-  "explanation": "Merges main (#116, the shorter gene-page header) into the rename lookup branch. From this branch: Merges main's third UX and motion pass into the rename lookup branch. From this branch: symbolRenames.test.ts tables readStored (own row by case and over a stored partner, one partner with storedAs as the authority spells it, the current symbol among several partners, none for two retired partners or no member, authority and table isolation, a symbol in no group) and storedPartnerKeys, replacing the pickStoredMember test. queryIndex.test.ts adds three renamed-symbol cases: a partner listed twice for one track answers with the first row; partner rows of a study the query did not ask about or a track outside the manifest are ignored; and a partner stored under two casings reads the same on the full-download path as in Compare's resolveGeneCI (this one fails on the previous code). From main: Tests follow the third UX and motion pass: on-screen vocabulary (study, comparison, p / p-value, FDR, log₂FC, Quality control) in the queries that pin it, new regression suites for deferred Compare downloads (compareTabDeferred), the Visium dialog (visiumSections), the changelog (changelogTab), export failure ownership (exportAction), the library export built from current filters, Compare seeding and clearing, the survey load races, the modal entrance guard and the navigator expectation (cellNavigator). setup.ts clears the new storage keys between tests. From main: Merge of main (third UX and motion pass) into the shorter gene-page header. Main's suites (vocabulary, deferred Compare downloads, Visium dialog, changelog, export failure, Compare seeding, survey races, modal guard) are kept. geneReport.test.tsx keeps the one-line verdict, now in main's wording (\"studies\"), the compact key and the tallies, first-group sentence and stored-symbol note behind About this table; main's check that \"Show all\" sits in .report-de-mode beside the listing choice and above the rows holds, with .report-de-mode now inside the header line.",
+  "explanation": "queryIndex.test.ts gains two regressions that fail on the previous code: a key the index lists twice for one track answers with the first row under either member of its rename group (direct Gm8773 and renamed Fam237b agree), and a report read through a partner stored as LEP before Lep previews the LEP row whose statistics it listed.",
   "references": [
-    "src/__tests__/symbolRenames.test.ts",
     "src/__tests__/queryIndex.test.ts",
-    "src/__tests__/compareTabDeferred.test.tsx",
-    "src/__tests__/setup.ts",
-    "src/__tests__/geneReport.test.tsx"
+    "src/data/crossDataset.ts",
+    "src/compare/resolveGene.ts"
   ]
 }

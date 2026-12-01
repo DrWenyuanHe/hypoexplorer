@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "066545a61af20fca1e00ec47f6d30ebeb9b1a0a35a5288eea9beacf8277dc86b",
-  "outcome": "updated",
-  "explanation": "Merges main's third UX and motion pass into the rename lookup branch. From this branch: No verification change: evidence, ledgers and scientific checks are untouched. The rename lookup's refactor changes which code decides a renamed symbol's stored row, not any computed statistic or published value; the one deliberate difference is a partner stored twice for one track now answering with its first row instead of none. From main: No evidence ledger, audit, quality or author-validation source changed. The area is touched only through shared view sources it fingerprints (AuthorValidation.tsx labels now read log₂FC and \"adjusted p < 0.05\"; QualityBadges close button styling); verdicts, checks and their wording of record are unchanged.",
+  "fingerprint": "7acda0acd505657c3b332a02f3e92fb4e8c0ab76b2ae8a9451f85b65e0f59e15",
+  "outcome": "no-impact",
+  "explanation": "The duplicate-row and preview fixes change how the app picks among rows a bundle already holds; no QC table, evidence ledger, verification status or author-concordance input is read or written differently.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "src/data/symbolRenames.ts",
-    "src/common/AuthorValidation.tsx",
-    "data/author-validation/README.md"
+    "src/data/crossDataset.ts",
+    "docs/agent-context/workflows.md"
   ]
 }
