@@ -675,7 +675,12 @@ check(
         ? `both ${describe(LOCAL_BUNDLE_BASE)}`
         : `deployed ${describe(STAMP.bundleBase)} != local ${describe(LOCAL_BUNDLE_BASE)} — ` +
           (STAMP.bundleBase === ''
-            ? 'the live build compiled to same-origin. ' + SAME_ORIGIN_EFFECT + ' The tracked ' +
+            ? 'the live build compiled to same-origin. '
+              // How a same-origin build's data requests are served is a fact
+              // about production's Worker (public/_redirects); another host,
+              // such as an Apache staging build, may serve them itself.
+              + (canonical(ORIGIN) === canonical(PRODUCTION.origin) ? SAME_ORIGIN_EFFECT + ' ' : '')
+              + 'The tracked ' +
               '.env.production sets the R2 origin, so look for an empty VITE_BUNDLE_BASE_URL in the environment or ' +
               '.env.production.local of the machine that built it, or a build in another mode. '
             : 'the live build points its data URLs somewhere this checkout does not. ') +
