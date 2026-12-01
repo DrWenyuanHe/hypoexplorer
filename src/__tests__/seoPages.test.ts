@@ -7,7 +7,7 @@ import {
   generateSeoPages, renderAboutPage, renderSeoRoute, renderStudiesPage, renderStudyPage, studyPath,
 } from '../../scripts/lib/seoPages.mjs';
 import { listDatasets } from '../data/datasets';
-import { AUTHOR_EMAIL, AUTHOR_NAME, DATA_REPO_URL, SITE_URL, SOURCE_REPO_URL } from '../data/siteInfo';
+import { AUTHOR_EMAIL, AUTHOR_NAME, DATA_REPO_URL, LAB_CONTACT, SITE_URL, SOURCE_REPO_URL } from '../data/siteInfo';
 import type { Dataset, DatasetMeta } from '../types';
 import { getGuideDocuments } from '../../scripts/lib/seoGuides.mjs';
 import { studyRecord, type StudySource } from '../../scripts/lib/studyRecord.mjs';
@@ -235,6 +235,16 @@ describe('study provenance and safe rendering', () => {
     expect(document.body.textContent).not.toMatch(/beta testing|; beta\]/i);
     const graph = JSON.parse(document.querySelector('script')!.textContent!)['@graph'];
     expect(graph.find((node: { '@type': string }) => node['@type'] === 'Person')).toMatchObject({ name: AUTHOR_NAME, email: AUTHOR_EMAIL });
+  });
+
+  it('shows the lab contact on About, with address and phone but no company email', () => {
+    const document = parse(renderAboutPage());
+    const lab = document.getElementById('lab-contact')!;
+    expect(lab.querySelector('h2')?.textContent).toBe(LAB_CONTACT.name);
+    expect(lab.textContent).toContain(LAB_CONTACT.institution);
+    expect(lab.querySelector('address')?.textContent).toContain(LAB_CONTACT.address);
+    expect(lab.querySelector(`a[href="${LAB_CONTACT.phoneHref}"]`)?.textContent).toBe(LAB_CONTACT.phone);
+    expect(lab.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
   it('renders the same SEO routes for development and rejects unknown or unsafe routes', () => {
