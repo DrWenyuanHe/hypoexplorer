@@ -630,6 +630,40 @@ describe('ReferenceAtlasSection', () => {
     expect(screen.getByRole('button', { name: 'POMC on all 9 sections' })).toBeTruthy();
   });
 
+  it('keeps every step of quick clicks while the carousel is still gliding', async () => {
+    productFetch();
+    render(<ReferenceAtlasSection symbol="Pomc" />);
+    const carousel = await screen.findByRole('region', { name: 'POMC on the HYPOMAP Visium sections' });
+    const track = carousel.querySelector('.visium-carousel-track') as HTMLElement;
+    Object.defineProperty(track, 'clientWidth', { configurable: true, value: 100 });
+    Object.defineProperty(track, 'scrollLeft', { configurable: true, writable: true, value: 0 });
+    const glidesTo: number[] = [];
+    track.scrollTo = ((options: ScrollToOptions) => { glidesTo.push(options.left ?? 0); }) as typeof track.scrollTo;
+    const scrollTo = async (left: number) => {
+      track.scrollLeft = left;
+      fireEvent.scroll(track);
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    };
+    const position = carousel.querySelector('.visium-carousel-position')!;
+    fireEvent.keyDown(track, { key: 'Home' });
+    await scrollTo(0);
+    expect(position.textContent).toBe('Section 1 of 9');
+    const next = within(carousel).getByRole('button', { name: 'Next section' });
+    fireEvent.click(next);
+    // The glide's first frames still round to Section 1: the label holds Section 2, and the next click counts from it.
+    await scrollTo(20);
+    expect(position.textContent).toBe('Section 2 of 9');
+    fireEvent.click(next);
+    expect(position.textContent).toBe('Section 3 of 9');
+    expect(glidesTo.slice(-2)).toEqual([100, 200]);
+    // Arrived: the scroll position leads again, and a finger moves the label with the track.
+    await scrollTo(200);
+    expect(position.textContent).toBe('Section 3 of 9');
+    fireEvent.pointerDown(track);
+    await scrollTo(300);
+    expect(position.textContent).toBe('Section 4 of 9');
+  });
+
   it('picks the carousel start from the highest-ranked region that a section labels', () => {
     const sections = [1, 2, 3].map((section) => ({ section, label: `Section ${section}`, width: 10, height: 10, spots: 1 }));
     const index = { sections, regions: { labels: [{ region: 'PVN', section: 2, x: 1, y: 1 }, { region: 'ARC', section: 3, x: 1, y: 1 }] } } as unknown as Parameters<typeof startSection>[0];
@@ -825,6 +859,13 @@ describe('GeneExpressionCards', () => {
     expect(section.querySelector('[data-section="expression-survey"]')).toBeNull();
     // The panel's × hands focus back to the tile that opened it.
     expect(document.activeElement).toBe(within(human).getByRole('button', { name: 'Every donor' }));
+
+    // The Visium row is first on screen, and its survey follows it in the DOM too, so Tab reaches it next.
+    fireEvent.click(within(human).getByRole('button', { name: 'Every region and donor' }));
+    const visiumTile = human.querySelector('[data-tile="visium"]') as HTMLElement;
+    expect(visiumTile.nextElementSibling?.getAttribute('data-drill')).toBe('visium');
+    expect(human.querySelector('[data-tile="clusters"]')?.nextElementSibling).toBeNull();
+    fireEvent.click(within(human).getByRole('button', { name: 'Every region and donor' }));
 
     fireEvent.click(within(section).getByRole('button', { name: 'Compare with other genes →' }));
     expect(onOpenExpression).toHaveBeenCalledTimes(1);

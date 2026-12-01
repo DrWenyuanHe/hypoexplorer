@@ -337,7 +337,7 @@ function useSpotReadout(map: GeneMap | null, root: RefObject<HTMLElement | null>
 function SectionImage({ image, frame, alt }: { image: VisiumSectionIndex['regions']['images'][number]; frame: VisiumSectionFrame; alt: string }) {
   const shown = (event: SyntheticEvent<HTMLImageElement>) => { event.currentTarget.dataset.loaded = ''; };
   return (
-    <img src={sectionImageUrl(image)} width={frame.width} height={frame.height} loading="lazy" decoding="async" alt={alt}
+    <img src={sectionImageUrl(image)} width={frame.width} height={frame.height} loading="lazy" decoding="async" draggable={false} alt={alt}
       ref={(element) => { if (element?.complete && element.naturalWidth > 0) element.dataset.loaded = ''; }}
       onLoad={shown} onError={shown} />
   );
@@ -461,6 +461,16 @@ function knownMap(gene: string): MapState {
 function useGeneMap(gene: string, enabled: boolean): [MapState, () => void] {
   const [map, setMap] = useState<MapState>(() => knownMap(gene));
   const [attempt, setAttempt] = useState(0);
+  // Another view of the same gene (the tile's carousel, the dialog) settling
+  // its map settles this one too: a load that failed here and succeeded there
+  // never leaves this view showing the failure.
+  useEffect(() => {
+    let listeners = settledListeners.get(gene);
+    if (!listeners) { listeners = new Set(); settledListeners.set(gene, listeners); }
+    const listener = (settled: MapState) => setMap(settled);
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  }, [gene]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the retry trigger, not read inside.
   useEffect(() => {
     let live = true;
@@ -472,12 +482,18 @@ function useGeneMap(gene: string, enabled: boolean): [MapState, () => void] {
     setMap(known);
     if (!enabled) return;
     loadGeneMap(gene).then(
-      (loaded) => { if (live) setMap(loaded ? { state: 'ready', map: loaded } : { state: 'missing' }); },
+      (loaded) => { if (live) announceSettled(gene, loaded ? { state: 'ready', map: loaded } : { state: 'missing' }); },
       () => { if (live) setMap({ state: 'failed' }); },
     );
     return () => { live = false; };
   }, [gene, attempt, enabled]);
   return [map, () => setAttempt((n) => n + 1)];
+}
+
+/** The mounted views of each gene's map, told when any of them settles it. */
+const settledListeners = new Map<string, Set<(settled: MapState) => void>>();
+function announceSettled(gene: string, settled: MapState): void {
+  for (const listener of settledListeners.get(gene) ?? []) listener(settled);
 }
 
 /** The gene's drawn section: the frame and its tint stay, and the canvas fades in over them once drawn. */
@@ -649,37 +665,77 @@ function Carousel({ gene, index, entry, regions }: {
     if (element) element.scrollLeft = start * element.clientWidth;
   }, []);
 
+  // A move the carousel itself started (a button, a dot, a key): the slide it is
+  // heading for. While it is set, the scroll it caused does not move `active`
+  // back through the slides it passes, and further steps count from it, so fast
+  // clicks never lose a step and the label, dots and hidden slides do not flicker.
+  const target = useRef<number | null>(null);
+  const settle = useRef(0);
+
   // The slide in view follows the scroll, once per frame.
   useEffect(() => {
     const element = track.current;
     if (!element) return;
     let frame = 0;
+    const clearTarget = () => { target.current = null; window.clearTimeout(settle.current); };
+    const at = () => Math.max(0, Math.min(count - 1, Math.round(element.scrollLeft / element.clientWidth)));
     const update = () => {
       frame = 0;
       if (!element.clientWidth) return;
-      setActive(Math.max(0, Math.min(count - 1, Math.round(element.scrollLeft / element.clientWidth))));
+      if (target.current !== null) {
+        // Arrived: hand the slide back to the scroll position.
+        if (Math.abs(element.scrollLeft - target.current * element.clientWidth) > 1) return;
+        clearTarget();
+      }
+      setActive(at());
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const onScroll = () => {
+      // A spot's value belongs to the slide it was read on.
+      if (readout.current) readout.current.hidden = true;
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const onScrollEnd = () => { if (target.current !== null && element.clientWidth) { clearTarget(); setActive(at()); } };
+    // A finger or a wheel takes the track over from a move in progress.
+    const takeOver = () => { if (target.current !== null) clearTarget(); };
     element.addEventListener('scroll', onScroll, { passive: true });
-    return () => { element.removeEventListener('scroll', onScroll); if (frame) cancelAnimationFrame(frame); };
+    element.addEventListener('scrollend', onScrollEnd, { passive: true });
+    element.addEventListener('pointerdown', takeOver, { passive: true });
+    element.addEventListener('wheel', takeOver, { passive: true });
+    return () => {
+      element.removeEventListener('scroll', onScroll);
+      element.removeEventListener('scrollend', onScrollEnd);
+      element.removeEventListener('pointerdown', takeOver);
+      element.removeEventListener('wheel', takeOver);
+      if (frame) cancelAnimationFrame(frame);
+      window.clearTimeout(settle.current);
+    };
   }, [count]);
 
   const go = (to: number) => {
-    const target = Math.max(0, Math.min(count - 1, to));
+    const next = Math.max(0, Math.min(count - 1, to));
     const element = track.current;
-    element?.scrollTo?.({ left: target * element.clientWidth, behavior: reducedMotion() ? 'auto' : 'smooth' });
-    setActive(target);
+    target.current = next;
+    setActive(next);
+    if (readout.current) readout.current.hidden = true;
+    element?.scrollTo?.({ left: next * (element?.clientWidth ?? 0), behavior: reducedMotion() ? 'auto' : 'smooth' });
+    // Where scrollend is missing (Safari before 26), give the slide back after the glide.
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => { target.current = null; }, 900);
   };
-  const steps: Record<string, number> = { ArrowRight: active + 1, ArrowLeft: active - 1, Home: 0, End: count - 1 };
+  /** Steps count from the slide a move in progress is heading for. */
+  const from = () => target.current ?? active;
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const to = steps[event.key];
+    const to = ({ ArrowRight: from() + 1, ArrowLeft: from() - 1, Home: 0, End: count - 1 } as Record<string, number>)[event.key];
     if (to === undefined) return;
     event.preventDefault();
     go(to);
   };
 
+  const summaries = useMemo(
+    () => (ready ? index.sections.map((frame) => sectionSummary(ready, frame.section - 1)) : null),
+    [ready, index.sections],
+  );
   if (!entry && map.state === 'missing') return null;
-  const summaries = ready ? index.sections.map((frame) => sectionSummary(ready, frame.section - 1)) : null;
   const geneFigure = (frame: VisiumSectionFrame) => entry
     ? <SectionImage image={entry.images[frame.section - 1]} frame={frame}
         alt={`${gene} in ${frame.label} of ${count} (${frame.spots.toLocaleString('en-US')} spots), colored by log-normalized expression.`} />
@@ -711,7 +767,7 @@ function Carousel({ gene, index, entry, regions }: {
         ))}
       </ol>
       <div className="visium-carousel-nav">
-        <button type="button" className="visium-carousel-step" aria-label="Previous section" disabled={active === 0} onClick={() => go(active - 1)}>‹</button>
+        <button type="button" className="visium-carousel-step" aria-label="Previous section" disabled={active === 0} onClick={() => go(from() - 1)}>‹</button>
         <ol className="visium-carousel-dots" aria-label="Sections">
           {index.sections.map((frame, at) => (
             <li key={frame.section}>
@@ -719,7 +775,7 @@ function Carousel({ gene, index, entry, regions }: {
             </li>
           ))}
         </ol>
-        <button type="button" className="visium-carousel-step" aria-label="Next section" disabled={active === count - 1} onClick={() => go(active + 1)}>›</button>
+        <button type="button" className="visium-carousel-step" aria-label="Next section" disabled={active === count - 1} onClick={() => go(from() + 1)}>›</button>
       </div>
       {!entry && map.state === 'failed' && <LoadFailed variant="block" what={`the ${gene} spot map`} onRetry={retry} />}
       {summaries && <p className="visium-sections-summary visium-carousel-summary" aria-hidden="true">{summaries[active]}</p>}

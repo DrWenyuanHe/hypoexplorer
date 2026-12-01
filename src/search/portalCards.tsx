@@ -767,12 +767,17 @@ function matchedGene(atlases: ReferenceAtlases | null, symbol: string): string |
  * HYPOMAP Visium by region across the row. One
  * load serves every atlas; a provider that fails leaves only its own tile empty.
  */
-export function ReferenceAtlasSection({ symbol, nav, drill }: {
+export function ReferenceAtlasSection({ symbol, nav, drill, drillId }: {
   symbol: string;
   nav?: TileOpen;
   /** The open human source's survey, set in the tile grid directly after its row. */
   drill?: ReactNode;
+  /** Which tile's survey `drill` is (kept while it closes), so the Visium survey follows its tile in the DOM too. */
+  drillId?: SourceDrillId | 'handoff';
 }) {
+  // Visium's row is first on screen, so its survey sits right after it in the
+  // DOM as well: the next Tab from its opener lands in the survey, not in GTEx.
+  const visiumDrill = drillId === 'visium';
   const load = useLoad<ReferenceAtlases>(symbol, () => loadReferenceAtlases(symbol).then(orFail));
   const atlases = load.state === 'loaded' ? load.value : null;
   // The Visium tile's section index loads beside the atlases, so its button arrives with the tile.
@@ -803,11 +808,12 @@ export function ReferenceAtlasSection({ symbol, nav, drill }: {
           <div className="gene-expr-tiles">
             {/* The spatial sections lead, in a row of their own above the four atlas tiles. */}
             <Tile id="visium" label="Every region and donor" nav={nav} wide order={-1}><VisiumAtlas atlas={atlases?.visium ?? null} symbol={symbol} /></Tile>
+            {visiumDrill && drill}
             <Tile id="gtex" label="Every donor" nav={nav} order={0}><GtexAtlas atlas={atlases?.gtex ?? null} symbol={symbol} /></Tile>
             <Tile id="allen" label="Every probe and donor" nav={nav} order={1}><AllenAtlas atlas={atlases?.allen ?? null} symbol={symbol} /></Tile>
             <Tile id="subregions" label="Every subregion" nav={nav} order={2}><SubregionAtlas atlas={atlases?.subregions ?? null} symbol={symbol} /></Tile>
             <Tile id="clusters" label="Every cluster" nav={nav} order={3}><ClustersAtlas atlas={atlases?.clusters ?? null} symbol={symbol} /></Tile>
-            {drill}
+            {!visiumDrill && drill}
           </div>
           </AtlasRetry.Provider>
         </>
@@ -1010,7 +1016,7 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope
           {panel('mouse')}
         </div>
       </section>
-      <ReferenceAtlasSection symbol={symbol} nav={nav} drill={panel('human')} />
+      <ReferenceAtlasSection symbol={symbol} nav={nav} drill={panel('human')} drillId={current ?? undefined} />
       {panel('handoff')}
       <p className="portal-note gene-expr-foot-note">
         Each source keeps its own published unit, and its bars are scaled to its own highest value. Choose a source for
