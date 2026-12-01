@@ -325,7 +325,8 @@ screen under `.stale-dim`; a sideways scroller with a hidden scrollbar is
 (`src/common/ExportFailure.tsx`), never in a browser alert. A view that scrolls
 a pane of its own marks it `data-view-scroller`, so `viewScroll` restores it on
 Back. A removed control hands keyboard focus to its neighbour, never to the
-page. A `Modal` with `height="auto"` is the size of its content and anchored
+page; a region that takes that focus from script is `.focus-handoff`, whose
+inset ring shows it to the keyboard. A `Modal` with `height="auto"` is the size of its content and anchored
 toward the top, so growing content never re-centres it; pointer presses inside
 a dialog are ignored until its entrance has played, and on a coarse pointer
 (`prefersCoarsePointer()`) a dialog or menu does not focus a text field on

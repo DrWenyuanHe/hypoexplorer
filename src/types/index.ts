@@ -288,6 +288,14 @@ export interface PopData {
   volcanoPts: VolcanoPoint[];
   /** Flattened pathways tagged with their DB; [] when !supportsPathways. */
   allPathways: PathwayRecordWithDb[];
+  /**
+   * Whether an enrichment table exists for THIS contrast: the dataset supports
+   * pathways and the track carries a block for the contrast (its own
+   * per-contrast block, or the default block when this is the default). False
+   * leaves `allPathways` empty for want of a table, not because a table had no
+   * rows: a legacy default-only sibling has none for a non-default contrast.
+   */
+  hasPathwayTable: boolean;
   meta?: TrackMeta;
   contrast: ResolvedContrast | null;
   /** [] or [baseline, caseGroup]. */
