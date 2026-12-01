@@ -55,3 +55,18 @@ export function resolveGeneCI(
     return stored ? pd.deByGene[stored] : undefined;
   })?.value;
 }
+
+/**
+ * The record a cross-dataset report row describes: the column's FIRST row whose
+ * symbol matches `symbol` regardless of case, the row both report paths read
+ * (the index lists a track's rows in bundle order). Unlike resolveGeneCI it
+ * does not prefer an exact spelling, so a track storing LEP before Lep previews
+ * LEP for a report that listed LEP's statistics. The gene page's expression
+ * preview resolves through this, given the report row's symbol (its `storedAs`
+ * when read under a renamed partner).
+ */
+export function resolveReportedGene(pd: PopData | null | undefined, symbol: string): GeneDERecord | undefined {
+  if (!pd) return undefined;
+  const stored = indexFor(pd).get(symbol.toUpperCase());
+  return stored ? pd.deByGene[stored] : undefined;
+}

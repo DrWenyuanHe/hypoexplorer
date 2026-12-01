@@ -6,7 +6,7 @@ import { _resetTrackCache } from '../data/loadTrack';
 import { _resetSymbolRenames, buildSymbolRenames } from '../data/symbolRenames';
 import { buildPopData } from '../data/buildPopData';
 import { getActiveContrast } from '../data/contrasts';
-import { resolveGeneCI } from '../compare/resolveGene';
+import { resolveGeneCI, resolveReportedGene } from '../compare/resolveGene';
 import { geneShard, geneShardFile } from '../data/queryWire';
 import {
   BULK_DATASET_FIXTURE,
@@ -773,6 +773,14 @@ describe('cross-dataset query — renamed symbols', () => {
     expect(report.groups[0].tracks.map((t) => [t.trackId, t.logFC, t.storedAs])).toEqual([['b', 2.0, 'Gm8773']]);
   });
 
+  it('answers a key listed twice for one track with the first row, under either member of the group', async () => {
+    stubRenamed({ FAM237B: [], GM8773: [[1, 2.0, 0.001, 0.004, 0.2], [1, 9.0, 0.5, 0.9, 0.2]] });
+    const direct = await queryGeneAcrossDatasets('Gm8773', { datasets: [DS] });
+    const renamed = await queryGeneAcrossDatasets('Fam237b', { datasets: [DS] });
+    expect(direct.groups[0].tracks.map((t) => [t.trackId, t.logFC, t.fdr])).toEqual([['b', 2.0, 0.004]]);
+    expect(renamed.groups[0].tracks.map((t) => [t.trackId, t.logFC, t.fdr])).toEqual([['b', 2.0, 0.004]]);
+  });
+
   it('reads partner rows only for the studies asked about and tracks the manifest lists', async () => {
     // Track 3 belongs to another MGI study the query did not ask about; track 99 is not in the manifest.
     const OTHER = { ...DS, id: 'ds_other_mouse', name: 'Other mouse' } as typeof DS;
@@ -838,6 +846,33 @@ describe('cross-dataset query — renamed symbols', () => {
 
     const pd = buildPopData(track, DS, getActiveContrast(DS))!;
     expect(resolveGeneCI(pd, 'Pomc2', buildSymbolRenames(renames))?.logFC).toBe(1.5);
+  });
+
+  // The expression preview is given the row's storedAs (the authority's
+  // spelling, Lep). When the track stores LEP first, the report listed LEP's
+  // statistics, so the preview must chart LEP, not the exact-spelling Lep.
+  it('previews the row the report listed when the authority spelling comes second', async () => {
+    const track = {
+      ...BULK_TRACK_FIXTURE,
+      de: [
+        { gene: 'LEP', logFC: 7, PValue: 0.5, FDR: 0.9 },
+        { gene: 'Lep', logFC: 1.5, PValue: 0.001, FDR: 0.01 },
+        ...(BULK_TRACK_FIXTURE.de ?? []).filter((r) => r.gene.toUpperCase() !== 'LEP'),
+      ],
+    };
+    const renames = { v: 1, authorities: ['MGI'], groups: [[0, 'Pomc2', 'Lep']] };
+    stubQueryFiles({
+      '/nomenclature/renames.js': { global: 'HX_SYMBOL_RENAMES', value: renames },
+      'meta.js': { global: 'HX_MOUSE_BULK_HFD_META', value: { populations: ['whole'], labels: { whole: 'Whole' }, types: {}, qcFlags: {} } },
+      'track_whole.js': { global: 'HX_MOUSE_BULK_HFD_WHOLE', value: track },
+    });
+    const report = await queryGeneAcrossDatasets('Pomc2', { datasets: [DS] });
+    const row = report.groups[0].tracks[0];
+    expect([row.logFC, row.storedAs]).toEqual([7, 'Lep']);
+
+    const pd = buildPopData(track, DS, getActiveContrast(DS))!;
+    const previewed = resolveReportedGene(pd, row.storedAs!);
+    expect([previewed?.gene, previewed?.logFC]).toEqual(['LEP', 7]);
   });
 });
 

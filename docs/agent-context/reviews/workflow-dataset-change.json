@@ -1,14 +1,16 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "a8807ac120821335a7e4f3e4218963ad70fd444ab3d41ad15b61b7f83758e65e",
+  "fingerprint": "d29222cc5fb92ea5cccf99ddf5318b07a5969aa6deffaf6aa5d82ed73118ed7b",
   "outcome": "updated",
-  "explanation": "Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: No dataset-change impact: the query index's files, wire format, builder and freshness rules are unchanged; only how the app opens and reads the index moved behind openQueryIndex in src/data/queryIndex.ts, which still reads the files the builder writes through queryWire.ts. From the rename lookup: The runbook's rename-group paragraph now says the index and full-download query paths decide one row per track by readStored (src/data/symbolRenames.ts), the rule resolveGeneCI also uses, rather than by pickStoredMember. The rename table, its builder and the published bundles are unchanged. From main's UX pass: No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it also fingerprints (on-screen wording in views and the workflows.md ui-change section); its own instructions are unchanged and still accurate.",
+  "explanation": "Merges the rename lookup's Codex review fixes into the query index branch: The runbook's renamed-symbols paragraph names resolveReportedGene as the preview's lookup (the first row by case); no dataset-change step is added. Before that: Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: No dataset-change impact: the query index's files, wire format, builder and freshness rules are unchanged; only how the app opens and reads the index moved behind openQueryIndex in src/data/queryIndex.ts, which still reads the files the builder writes through queryWire.ts. From the rename lookup: The runbook's rename-group paragraph now says the index and full-download query paths decide one row per track by readStored (src/data/symbolRenames.ts), the rule resolveGeneCI also uses, rather than by pickStoredMember. The rename table, its builder and the published bundles are unchanged. From main's UX pass: No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it also fingerprints (on-screen wording in views and the workflows.md ui-change section); its own instructions are unchanged and still accurate.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/data/queryIndex.ts",
     "src/data/queryWire.ts",
     "src/data/symbolRenames.ts",
-    "src/data/datasets.ts"
+    "src/data/datasets.ts",
+    "src/compare/resolveGene.ts",
+    "src/data/crossDataset.ts"
   ]
 }

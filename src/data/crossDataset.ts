@@ -31,6 +31,7 @@ import type {
   Dataset,
   DatasetMeta,
   DbName,
+  GeneDERecord,
   PathwayRecord,
   PathwaySibling,
   PathwayTrackRow,
@@ -208,8 +209,10 @@ async function runIndexQuery<R extends [number, ...unknown[]], Row>(
   if (rows === null) return null;   // index absent — NOT the same as "in no track"
 
   // trackIdx -> row, so each dataset's tracks can be read off in its own order.
+  // A track that lists a key twice (two casings, or a duplicated row) answers
+  // with its first row, the one the full download and Compare read too.
   const byTrackIdx = new Map<number, R>();
-  for (const r of rows) byTrackIdx.set(r[0], r);
+  for (const r of rows) if (!byTrackIdx.has(r[0])) byTrackIdx.set(r[0], r);
 
   const { manifest } = index;
   let total = 0;
@@ -389,8 +392,21 @@ export async function queryGeneAcrossDatasets(
       tick();
       const de = strictDeTableFor(raw, contrast?.id, getActiveContrast(ds)?.id);
       // The same one-row-per-track rule as the index path (Renamed symbols);
-      // of two rows that differ only by case, the first answers.
-      const hit = readStored(renames, renameAuthorityOf(ds), GENE, (KEY) => de.find((x) => x.gene && x.gene.toUpperCase() === KEY));
+      // of two rows that differ only by case, the first answers. One pass
+      // collects the first row for the queried symbol and every partner, so
+      // a large rename group does not rescan the table once per member.
+      const authority = renameAuthorityOf(ds);
+      const wanted = new Set([GENE, ...storedPartnerKeys(renames, GENE, [ds])]);
+      const first = new Map<string, GeneDERecord>();
+      for (const x of de) {
+        if (!x.gene) continue;
+        const KEY = x.gene.toUpperCase();
+        if (wanted.has(KEY) && !first.has(KEY)) {
+          first.set(KEY, x);
+          if (first.size === wanted.size) break;
+        }
+      }
+      const hit = readStored(renames, authority, GENE, (KEY) => first.get(KEY));
       if (!hit) return null;
       const { value: d, storedAs } = hit;
       return geneRow({
