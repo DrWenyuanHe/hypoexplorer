@@ -31,16 +31,16 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadEnv } from 'vite';
 import { ATLAS_DIRS, atlasProblems, BUILT_ATLASES, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
+import { buildDataOrigin } from '../lib/buildOrigin.mjs';
 import { diskOrigin, httpOrigin, readQueryGeneration } from '../lib/queryGeneration.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PUBLIC = path.join(ROOT, 'public');
 const refreshQuery = process.argv.includes('--refresh-query');
 const app = (process.env.HYPOEXPLORER_APP_ORIGIN || 'https://hypoexplorer.com').replace(/\/+$/, '');
-// The origin `vite build` compiles in, resolved the way Vite resolves it.
-const bundleBase = (loadEnv('production', ROOT, 'VITE_').VITE_BUNDLE_BASE_URL ?? '').replace(/\/+$/, '');
+// The origin `vite build` compiles in, resolved by Vite (scripts/lib/buildOrigin.mts).
+const bundleBase = buildDataOrigin(ROOT);
 
 const local = (relative: string) => path.join(PUBLIC, relative);
 const readLocal = (relative: string) => existsSync(local(relative)) ? readFileSync(local(relative), 'utf8') : null;

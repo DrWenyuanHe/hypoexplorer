@@ -489,8 +489,9 @@ if (staleness.length) {
 // year, so publishing that pairing is not a transient inconsistency — it is
 // last month's numbers served forever from a deploy that reported success.
 //
-// The generator's --check re-reads the corpus and compares every emitted row
-// against it, which is the only thing that actually witnesses value drift. It
+// The generator's --check re-reads the corpus, rebuilds the index in memory and
+// compares every emitted file with it byte for byte (card files included), which
+// is the only thing that actually witnesses value drift. It
 // costs one full pass over public/datasets/ (~357 MB off local disk); an upload
 // about to push hundreds of megabytes over the network can afford it.
 // --skip-index-check exists for re-running an upload that already passed.

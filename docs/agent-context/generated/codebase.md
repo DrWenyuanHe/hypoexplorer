@@ -45,7 +45,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (286):
+Covered source files (290):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -87,6 +87,7 @@ Covered source files (286):
 - [src/__tests__/bootLinkLoads.test.tsx](<../../../src/__tests__/bootLinkLoads.test.tsx>)
 - [src/__tests__/brand.test.tsx](<../../../src/__tests__/brand.test.tsx>)
 - [src/__tests__/browseArmCounts.test.ts](<../../../src/__tests__/browseArmCounts.test.ts>)
+- [src/__tests__/buildOrigin.test.ts](<../../../src/__tests__/buildOrigin.test.ts>)
 - [src/__tests__/buildPopData.test.ts](<../../../src/__tests__/buildPopData.test.ts>)
 - [src/__tests__/bundleProgress.test.ts](<../../../src/__tests__/bundleProgress.test.ts>)
 - [src/__tests__/bundleReader.test.ts](<../../../src/__tests__/bundleReader.test.ts>)
@@ -147,6 +148,7 @@ Covered source files (286):
 - [src/__tests__/direction.test.ts](<../../../src/__tests__/direction.test.ts>)
 - [src/__tests__/edgePurge.test.ts](<../../../src/__tests__/edgePurge.test.ts>)
 - [src/__tests__/edgeRules.test.ts](<../../../src/__tests__/edgeRules.test.ts>)
+- [src/__tests__/entryPoint.test.ts](<../../../src/__tests__/entryPoint.test.ts>)
 - [src/__tests__/errorBoundary.test.tsx](<../../../src/__tests__/errorBoundary.test.tsx>)
 - [src/__tests__/excelExport.test.ts](<../../../src/__tests__/excelExport.test.ts>)
 - [src/__tests__/existingExpression.test.ts](<../../../src/__tests__/existingExpression.test.ts>)
@@ -251,7 +253,9 @@ Covered source files (286):
 - [src/__tests__/queryCatalogIdentity.test.ts](<../../../src/__tests__/queryCatalogIdentity.test.ts>)
 - [src/__tests__/queryGeneration.test.ts](<../../../src/__tests__/queryGeneration.test.ts>)
 - [src/__tests__/queryIndex.test.ts](<../../../src/__tests__/queryIndex.test.ts>)
+- [src/__tests__/queryIndexBuild.test.ts](<../../../src/__tests__/queryIndexBuild.test.ts>)
 - [src/__tests__/queryIndexCorpus.test.ts](<../../../src/__tests__/queryIndexCorpus.test.ts>)
+- [src/__tests__/queryIndexHandle.test.ts](<../../../src/__tests__/queryIndexHandle.test.ts>)
 - [src/__tests__/queryWire.test.ts](<../../../src/__tests__/queryWire.test.ts>)
 - [src/__tests__/r2Incremental.test.ts](<../../../src/__tests__/r2Incremental.test.ts>)
 - [src/__tests__/r2PutRetry.test.ts](<../../../src/__tests__/r2PutRetry.test.ts>)

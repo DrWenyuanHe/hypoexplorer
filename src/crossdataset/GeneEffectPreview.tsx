@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { EffectPreview } from './EffectPreview';
 import { useTrackColumn, type TrackColumnPolicy } from '../data/trackColumns';
-import { resolveGeneCI } from '../compare/resolveGene';
+import { resolveReportedGene } from '../compare/resolveGene';
 import { getGroupedValues } from '../utils/sampleValues';
 import { fmtSigned } from '../utils/format';
 import { BarSEMChart } from '../gene-explorer/BarSEMChart';
@@ -30,8 +30,9 @@ function ExpressionPreview({ gene, dataset, track, contrast }: PreviewProps) {
   const column = useTrackColumn({ dataset, trackId: track.trackId, contrast }, PREVIEW_POLICY);
   const { popData } = column;
   // A row read under a renamed symbol (Gm8773 on a Fam237b report) is looked
-  // up under the symbol the track stores, or the preview would find nothing.
-  const record = resolveGeneCI(popData, track.storedAs ?? gene);
+  // up under the symbol the track stores, or the preview would find nothing;
+  // of two rows differing only by case it takes the first, as the report did.
+  const record = resolveReportedGene(popData, track.storedAs ?? gene);
   const hasValues = popData && record && getGroupedValues(popData, record.gene, contrast).some((group) => group.n > 0);
 
   // A track the study does not list will not appear on a second try; a failed load may.

@@ -16,7 +16,10 @@ intakes build through `buildIntakeStudies` in `scripts/lib/intakeStudies.mts`
 (staged publish, `--check`, `--only`), as the September 5 builder does.
 Expected outputs are registry metadata, bundles and their retained evidence.
 Use `pnpm exec tsx scripts/check_datasets.mts` for structural closure (`--all-tracks`
-for full track coverage) and `pnpm run check:query-index` for index freshness.
+for full track coverage) and `pnpm run check:query-index` for index freshness: it
+rebuilds the index in memory (`buildQueryIndex`) and compares every file the
+writer emits, card files included, byte for byte, through the shared index
+generation in `scripts/lib/indexProducts.mts`.
 Analysis runs use R 4.6.0 through the `scripts/regen-r460/` drivers and
 `scripts/lib/de_common.R`, which write a session record and provenance file per
 output and record the depositor's processing in
@@ -451,10 +454,12 @@ retired placeholder member gets its own row, and an alias its own authority
 uses as another stored gene's current symbol is dropped. The gene report and
 search summaries read a study under another member of the queried symbol's
 group in that study's authority (`queryGeneViaIndex` and the full-download
-path in `src/data/crossDataset.ts`, one row per track by `pickStoredMember`),
+path in `src/data/crossDataset.ts`, one row per track by `readStored`, the
+rule `resolveGeneCI` also uses),
 mark such rows `storedAs`, and the gene page names those studies above the
 table and tags each row; the expression preview looks the row up under its
-stored symbol. Compare and the compare set pass the table to `compareCell`.
+stored symbol (`resolveReportedGene`: the first row by case, the one the
+report listed). Compare and the compare set pass the table to `compareCell`.
 vocabulary loads when a pointer first reaches the box or it is first focused, so
 the hub fetches no query data until a visitor reaches for the search. The box's
 suggestions follow `subscribeSearchVocabulary`: named genes show as soon as the
@@ -468,10 +473,12 @@ retired placeholder member gets its own row, and an alias its own authority
 uses as another stored gene's current symbol is dropped. The gene report and
 search summaries read a study under another member of the queried symbol's
 group in that study's authority (`queryGeneViaIndex` and the full-download
-path in `src/data/crossDataset.ts`, one row per track by `pickStoredMember`),
+path in `src/data/crossDataset.ts`, one row per track by `readStored`, the
+rule `resolveGeneCI` also uses),
 mark such rows `storedAs`, and the gene page names those studies above the
 table and tags each row; the expression preview looks the row up under its
-stored symbol. Compare and the compare set pass the table to `compareCell`.
+stored symbol (`resolveReportedGene`: the first row by case, the one the
+report listed). Compare and the compare set pass the table to `compareCell`.
 A direct gene match leads the page as one featured
 row, followed by "Also matching": the other genes the query matched (POMCA and
 POMCB for POMC), eight under All and every one on the Genes breakdown. Every

@@ -53,7 +53,12 @@ extract instead of fetching it, keeps complete local atlases, and stops
 when the local query pointers differ from the data origin's, because the app
 would pin an index R2 does not serve (`--refresh-query` takes the origin's).
 `verify:release` fails when `dist/` lacks an atlas file or the tracker catalog,
-and `verify:deploy` checks that the live site serves them. Keep the
+and `verify:deploy` checks that the live site serves them. Both `prepare:deploy`
+and `verify:deploy` take the data origin the build compiles in from
+`buildDataOrigin` ([buildOrigin.mts](../../scripts/lib/buildOrigin.mts)), which
+asks Vite's own `loadEnv`; the tracked `.env.production` sets the R2 origin and
+outranks `.env.local`, so only `.env.production.local` or the environment changes
+it. Keep the
 assets-only site on native Cloudflare delivery. Cloudflare compresses at the
 edge and ignores the sidecars, so `public/.htaccess`, `scripts/deploy/precompress_dist.mts`
 and `deploy:dist` are kept only as an Apache rollback; `public/_headers` is the

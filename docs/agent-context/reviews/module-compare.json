@@ -1,14 +1,11 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "fd87c92d9a7d6d0fb083bcbc54fad1fffed2bf8a93c4a9758004fea7ffaec47c",
+  "fingerprint": "d773dfcdaa48753c97a0f7f973b1d678acf80e079494be4cc8d5070497371c76",
   "outcome": "updated",
-  "explanation": "Compare opened from the explorer for the first time in a visit is seeded with the population on screen and the selected genes (untouchedCompareLink is link === undefined, so a Compare the reader emptied stays empty and a landed link opens as written). The chart grid follows a deferred copy of the selection, and every download (menu, per-gene PNG, per-tile, pathway Excel) waits on the same readiness. The leading-edge header sits outside the collapsing grid, the Undo offer shares the search row, a pressed pathway row keeps its place, and a removed chip hands focus on. Export contents are unchanged.",
+  "explanation": "Adds resolveReportedGene beside resolveGeneCI: the column's first row whose symbol matches regardless of case, the row both cross-dataset report paths list (the index stores a track's rows in bundle order). resolveGeneCI itself is unchanged and keeps its exact-spelling lookup first for Compare columns; only the gene page's expression preview switches to the new resolver.",
   "references": [
-    "src/compare/compareView.ts",
-    "src/compare/useCompareView.ts",
-    "src/compare/CompareTab.tsx",
-    "src/compare/CompareGenesView.tsx",
-    "src/compare/ComparePathwayView.tsx"
+    "src/compare/resolveGene.ts",
+    "src/crossdataset/GeneEffectPreview.tsx"
   ]
 }

@@ -54,6 +54,6 @@ Re-check these when you change the files named below.
   index rather than tolerating it.
 
 The query index still builds an expression family (`expr/` shards). Since the
-"Compare as bars" view was removed on 2026-11-20, its reader `loadExprRows` has
+"Compare as bars" view was removed on 2026-11-20, its reader `QueryIndex.exprRows` has
 no caller outside `queryWire.test.ts`. Either remove the family or give it a
 consumer.

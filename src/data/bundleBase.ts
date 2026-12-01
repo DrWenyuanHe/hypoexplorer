@@ -3,9 +3,10 @@
 // Deliberately its own module, and deliberately DOM-free: `datasets.ts` needs
 // this value and is also type-checked under tsconfig.node.json (the Node scripts
 // import it), so it cannot reach into a module that touches window/document.
-// datasets.ts is the sole importer — every dataset's bundleBaseUrl is a
-// projection of this constant, so the app and any script share one authority
-// instead of redefining it.
+// Every dataset's bundleBaseUrl (datasets.ts) is a projection of this
+// constant, and the files that belong to no one dataset (the query index,
+// the expression index) read it directly, so the app and any script share one
+// authority instead of redefining it.
 //
 // Defaults to '' (same-origin), so bundles ship from the app host. Set
 // VITE_BUNDLE_BASE_URL at build time (e.g. a Cloudflare R2 origin) to serve them
@@ -15,10 +16,17 @@
 // ("/datasets/..."), so a configured base of "https://host/" would otherwise
 // concatenate to "https://host//datasets/...", which object stores treat as a
 // different key and 404 — silently breaking every bundle while the build still
-// succeeds. Normalizing once here covers every consumer.
-export const BUNDLE_BASE: string = (
-  (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_BUNDLE_BASE_URL ?? ''
-).replace(/\/+$/, '');
+// succeeds. `bundleBaseFrom` is that rule, and every reader of the configured
+// value uses it: this constant, the build plugins in vite.config.ts and the
+// deploy scripts (scripts/lib/buildOrigin.mts), so the stamp a build records,
+// the origin its loaders prepend and the origin a deploy gate expects agree.
+export function bundleBaseFrom(configured: string | null | undefined): string {
+  return (configured ?? '').replace(/\/+$/, '');
+}
+
+export const BUNDLE_BASE: string = bundleBaseFrom(
+  (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_BUNDLE_BASE_URL,
+);
 
 // Whether the configured bundle origin sends CORS headers.
 //
