@@ -16,7 +16,10 @@ intakes build through `buildIntakeStudies` in `scripts/lib/intakeStudies.mts`
 (staged publish, `--check`, `--only`), as the September 5 builder does.
 Expected outputs are registry metadata, bundles and their retained evidence.
 Use `pnpm exec tsx scripts/check_datasets.mts` for structural closure (`--all-tracks`
-for full track coverage) and `pnpm run check:query-index` for index freshness.
+for full track coverage) and `pnpm run check:query-index` for index freshness: it
+rebuilds the index in memory (`buildQueryIndex`) and compares every file the
+writer emits, card files included, byte for byte, through the shared index
+generation in `scripts/lib/indexProducts.mts`.
 Analysis runs use R 4.6.0 through the `scripts/regen-r460/` drivers and
 `scripts/lib/de_common.R`, which write a session record and provenance file per
 output and record the depositor's processing in

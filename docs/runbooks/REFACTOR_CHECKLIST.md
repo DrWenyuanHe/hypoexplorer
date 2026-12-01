@@ -124,7 +124,8 @@ leave them byte-for-byte unchanged:
 - [ ] Query-index freshness → `manifestFreshness` in `src/data/indexFreshness.ts`
       (declare needs; unverifiable = degrade to per-track). Offline closure:
       `pnpm exec tsx scripts/check_datasets.mts` (structural; default tracks only —
-      `--all-tracks` parses every track) + `build_query_index.mts --check` (values).
+      `--all-tracks` parses every track) + `build_query_index.mts --check` (every
+      emitted file, byte for byte).
 - [ ] popData reads → `popDataFor(raw, dataset, contrast)` in `src/data/trackData.ts`
       (dataset and contrast are **required** — no default-dataset fallback).
 
