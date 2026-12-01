@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-acknowledgements",
-  "fingerprint": "bc5580cdb2952f18def0ab17447de74fb682b08ee8049df5891e0ec33e74cdf2",
+  "fingerprint": "dd07bea80981551e3ccf1f7336e1bfc6050c99a049cac5849f57c27e11d99d4d",
   "outcome": "updated",
-  "explanation": "references.ts gains the HYPOMAP human Visium entry (Tadross et al., Nature 2025;639(8055):708-716, doi:10.1038/s41586-024-08504-8, checked against PubMed 39910307) naming the Cambridge dataset DOI, CC BY 4.0 and the HypoExplorer transformation, and the acknowledgements thank the HYPOMAP authors. How to cite renders the entry from the same list.",
+  "explanation": "The mouse HypoMap atlas (Steuernagel et al. 2022, Nat Metab, doi:10.1038/s42255-022-00657-y, PMID 36266547) is now in SOFTWARE_REFERENCES as \"Mouse HypoMap\", citing its CELLxGENE Discover source under CC BY 4.0 as transformed by HypoExplorer, and the acknowledgements thank its authors. The HypoMap views and co-detection service read that atlas (data/hypomap); before this it had no entry on How to cite.",
   "references": [
     "src/acknowledgements/references.ts",
-    "data/expression/visium/README.md"
+    "data/hypomap/README.md"
   ]
 }
