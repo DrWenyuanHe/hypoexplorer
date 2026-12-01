@@ -50,7 +50,8 @@ export const WRITING_RULES: Rule[] = [
 ];
 
 export const PRIVATE_RULES: Rule[] = [
-  ['Windows user path', /[Cc]:[\\/]+Users[\\/]+(?!Public)[A-Za-z]/],
+  // Drive form (C:/Users/name) and the Git Bash form (/c/Users/name).
+  ['Windows user path', /[Cc]:[\\/]+Users[\\/]+(?!Public)[A-Za-z]|(?<![\w.~/-])\/[Cc]\/Users\/(?!Public)[A-Za-z]/],
 ];
 
 // Reported, not blocking: placeholders like C:/path/to/... are common in docs.

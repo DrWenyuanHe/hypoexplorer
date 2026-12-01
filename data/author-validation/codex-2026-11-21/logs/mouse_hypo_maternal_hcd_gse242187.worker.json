@@ -1,7 +1,7 @@
 {
   "datasetId": "mouse_hypo_maternal_hcd_gse242187",
   "outcome": "needs_author_contact",
-  "summary": "Independent expression profiles support all six library assignments. Across all 15,358 registered genes, both numerical author-concordance-v2 criteria pass. The author’s FDR calculation reproduces, but the discovery sets differ: among 15,290 genes with finite FDR in both tables, the author called 20 and HypoExplorer called zero. The original model fit and dam or litter assignments remain unresolved. [GEO source](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE242187) · [Evidence review](<C:/Github Projects/hypoexplorer-review/data/author-validation/continued-sources/GSE242187/codex-2026-11-21/SEARCH_LOG.md>)",
+  "summary": "Independent expression profiles support all six library assignments. Across all 15,358 registered genes, both numerical author-concordance-v2 criteria pass. The author’s FDR calculation reproduces, but the discovery sets differ: among 15,290 genes with finite FDR in both tables, the author called 20 and HypoExplorer called zero. The original model fit and dam or litter assignments remain unresolved. [GEO source](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE242187) · [Evidence review](data/author-validation/continued-sources/GSE242187/codex-2026-11-21/SEARCH_LOG.md)",
   "filesWritten": [
     "data/author-validation/codex-2026-11-21/findings/mouse_hypo_maternal_hcd_gse242187.json",
     "data/author-validation/continued-sources/GSE242187/codex-2026-11-21/SEARCH_LOG.md",

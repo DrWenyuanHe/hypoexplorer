@@ -20,7 +20,7 @@ break the worker's proposal. Workers write only their evidence folder and
 | `findings/`, `verdicts/`, `corrected/` | Worker proposals, refuter verdicts, final proposals |
 | `check_proposals.cjs` | Checks proposals use only keys and enum values already in the ledgers |
 | `logs/` | Final messages, `progress.log` and merge output; the full Codex transcripts (about 136 MB) stay with the evidence, not in git |
-| `scripts/` | `run_one.sh` (worker then refuter, resumable), `run_wave.sh`, `launch.sh` (detached) and dataset lists |
+| `scripts/` | `run_one.sh` (worker then refuter, resumable), `run_wave.sh`, `launch.sh` (detached) and dataset lists. The pass ran from a separate local checkout; on 2026-12-01 these scripts and one worker log (GSE242187's evidence link) had that machine's paths replaced with the repository root, an optional `NODE_DIR` and a repository-relative link |
 | `check_specs.mts`, `merge.cjs` | Spec rule check and the ledger merge |
 | `rebuild_gse299412.py`, `check_torpor_sign.py` | Byte-exact rebuild of GSE299412's withheld inputs; GSE179663 sign check from deposited counts |
 | `build_release_bundle.mts` | Builds this pass's data-release part, `sources.json` and `scrubbed.json` |
