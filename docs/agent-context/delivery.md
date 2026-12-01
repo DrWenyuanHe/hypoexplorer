@@ -114,8 +114,13 @@ objects are skipped; verified compressed bytes are reused locally. A no-op run
 performs metadata reads and zero PUTs. Only current referenced query generations
 are candidates for upload; old remote objects are retained. Non-MD5 remote ETags
 cannot authorize a skip. The publisher verifies every required payload at R2 before
-writing either mutable pointer, then verifies the result. Failed uploads withhold
-pointers and a rerun skips the objects that already succeeded.
+writing either mutable pointer, then verifies the result. Each object PUT is tried
+up to three times (`R2_PUT_ATTEMPTS`), 2 s and then 8 s apart
+([retry](../../scripts/lib/r2PutRetry.mts)). An object that still fails is reported
+with the last line of Wrangler's error output, with credentials and token-shaped
+strings removed. Failed uploads withhold pointers and a rerun skips the objects
+that already succeeded. On 2026-11-29, before retries, 897 of 7,299 Visium PUTs
+failed transiently (exit 1, or the Windows crash code 0xC0000409) and needed two reruns.
 
 Use `pnpm run upload:bundles --remote-dry-run --env-file .env.local` for a
 read-only remote comparison; `.env.local` must set `CLOUDFLARE_ACCOUNT_ID`

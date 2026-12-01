@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "3f552abaac246b44fcfc86922c3ee5278b53160f732350015591993b7103f667",
+  "fingerprint": "fb755fb73d833617e0083a43de4a8ab3f09c567fe26895cc2cc998ff1a34eadb",
   "outcome": "updated",
-  "explanation": "Tests follow the third UX and motion pass: on-screen vocabulary (study, comparison, p / p-value, FDR, log₂FC, Quality control) in the queries that pin it, new regression suites for deferred Compare downloads (compareTabDeferred), the Visium dialog (visiumSections), the changelog (changelogTab), export failure ownership (exportAction), the library export built from current filters, Compare seeding and clearing, the survey load races, the modal entrance guard and the navigator expectation (cellNavigator). setup.ts clears the new storage keys between tests.",
+  "explanation": "r2PutRetry.test.ts covers the uploader's object PUT retries (transient failure then success with 2 s and 8 s waits, exhausted tries rethrow the last error, one try when R2_PUT_ATTEMPTS is 1, strict R2_PUT_ATTEMPTS parsing) and the failure detail (last error line without ANSI codes, length cap, known secrets and token-shaped runs removed while the object key stays).",
   "references": [
-    "src/__tests__/compareTabDeferred.test.tsx",
-    "src/__tests__/exportAction.test.tsx",
-    "src/__tests__/cellNavigator.test.ts",
-    "src/__tests__/setup.ts"
+    "src/__tests__/r2PutRetry.test.ts",
+    "scripts/lib/r2PutRetry.mts"
   ]
 }

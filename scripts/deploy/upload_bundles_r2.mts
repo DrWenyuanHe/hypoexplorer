@@ -23,6 +23,7 @@
 //   pnpm run upload:bundles --skip-index-check   # skip the index/corpus verify
 //   R2_BUCKET=other-bucket pnpm run upload:bundles   # override bucket name
 //   R2_CONCURRENCY=4 pnpm run upload:bundles     # parallel uploads (default 8)
+//   R2_PUT_ATTEMPTS=5 pnpm run upload:bundles    # tries per object PUT (default 3)
 //   pnpm run upload:bundles --no-purge           # skip the post-upload edge purge (see below)
 //   pnpm run upload:bundles --allow-reduced-bundles  # publish bundles that look like the public release
 //   pnpm run upload:bundles --hypomap-only       # the pinned HypoMap atlas alone
@@ -107,6 +108,7 @@ import { installedVisiumMaps } from '../lib/visiumMaps.mjs';
 import { diskOrigin, generationOf, readQueryGeneration } from '../lib/queryGeneration.mjs';
 import { BundleReadError, listDiskCorpus, readOptionalJsonp } from '../lib/bundleReader.mjs';
 import { MANIFEST_FILE, MANIFEST_GLOBAL } from '../../src/data/queryWire';
+import { putAttemptsFromEnv, putRetryDelayMs, withPutRetries, wranglerFailureDetail } from '../lib/r2PutRetry.mjs';
 
 const BUCKET = process.env.R2_BUCKET ?? 'hypoexplorer-datasets';
 const PUBLIC_ROOT = path.resolve('public'); // keys are computed relative to here
@@ -114,6 +116,8 @@ const CONCURRENCY = Number(process.env.R2_CONCURRENCY ?? 8);
 if (!Number.isInteger(CONCURRENCY) || CONCURRENCY < 1) {
   throw new Error('R2_CONCURRENCY must be a positive integer.');
 }
+// A failed object PUT is retried (scripts/lib/r2PutRetry.mts) before it counts as a failure.
+const PUT_ATTEMPTS = putAttemptsFromEnv(process.env.R2_PUT_ATTEMPTS);
 
 // The immutable contract for the data bundles. The cache headers themselves are
 // defined per key in src/data/dataOriginLayout.ts (IMMUTABLE_CACHE_CONTROL /
@@ -294,6 +298,24 @@ async function* walk(dir: string): AsyncGenerator<string> {
 
 const toKey = (absFile: string): string => path.relative(PUBLIC_ROOT, absFile).split(path.sep).join('/');
 
+// Credential values that must never reach the log, from the Wrangler env and the
+// resolved token. wranglerFailureDetail also removes anything token-shaped.
+function secretValues(): string[] {
+  const named = Object.entries(wranglerEnv)
+    .filter(([name, value]) => /TOKEN|SECRET|KEY|PASSWORD/i.test(name) && typeof value === 'string')
+    .map(([, value]) => value as string);
+  return resolvedToken ? [resolvedToken, ...named] : named;
+}
+let resolvedToken = '';
+
+function putWithRetries(object: R2PreparedObject): Promise<void> {
+  return withPutRetries(() => putObject(object), {
+    attempts: PUT_ATTEMPTS,
+    delayMs: putRetryDelayMs,
+    onRetry: (attempt, error) => console.warn(`  ↻ ${object.key}: try ${attempt}/${PUT_ATTEMPTS} after ${error instanceof Error ? error.message : 'a failed PUT'}`),
+  });
+}
+
 function putObject(object: R2PreparedObject): Promise<void> {
   // Content-Type stays the SOURCE file's type — encoding is carried separately,
   // so the object is "javascript, brotli-encoded", not "a .br file".
@@ -310,9 +332,16 @@ function putObject(object: R2PreparedObject): Promise<void> {
       ],
       { stdio: ['ignore', 'ignore', 'pipe'], env: wranglerEnv },
     );
-    child.stderr.resume();
+    // Keep only the tail, and print only a redacted line of it (wranglerFailureDetail).
+    let stderr = '';
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk: string) => { stderr = (stderr + chunk).slice(-8192); });
     child.on('error', reject);
-    child.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`Wrangler object PUT failed (exit ${code}): ${object.key}`))));
+    child.on('close', (code) => {
+      if (code === 0) { resolve(); return; }
+      const detail = wranglerFailureDetail(stderr, secretValues());
+      reject(new Error(`Wrangler object PUT failed (exit ${code}): ${object.key}${detail ? ` (${detail})` : ''}`));
+    });
   });
 }
 
@@ -546,6 +575,7 @@ try {
   const auth = JSON.parse(authentication.stdout);
   if ((auth.type !== 'api_token' && auth.type !== 'oauth') || typeof auth.token !== 'string') throw new Error();
   token = auth.token;
+  resolvedToken = token;
 } catch { throw new Error('Wrangler did not return a supported API/OAuth token.'); }
 const releasePrefixes = [...(hypomapFiles.length ? [HYPOMAP_KEY_PREFIX] : []), ...(visiumFiles.length ? [VISIUM_KEY_PREFIX] : [])];
 const list = createR2InventoryReader({ account, bucket: BUCKET, token, prefixes: releaseOnly ? releasePrefixes
@@ -571,7 +601,7 @@ try {
     result = await synchronizeR2Objects(prepared, {
       concurrency: CONCURRENCY, dryRun: remoteDryRun,
       list,
-      put: (object) => { attemptedKeys.push(object.key); return putObject(object); },
+      put: (object) => { attemptedKeys.push(object.key); return putWithRetries(object); },
       onSettled: () => { settled++; if (settled % 20 === 0) console.log(`  ${settled} changed objects processed`); },
     });
   } finally {

@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "1b5828ed68109865665c8dd7f6a4658a54296647cdb1261b06ed4e3ad4910fac",
-  "outcome": "no-impact",
-  "explanation": "No evidence ledger, audit, quality or author-validation source changed. The area is touched only through shared view sources it fingerprints (AuthorValidation.tsx labels now read log₂FC and \"adjusted p < 0.05\"; QualityBadges close button styling); verdicts, checks and their wording of record are unchanged.",
+  "fingerprint": "36b332b06751cff43cfc93a8dfb7186cdece239419de4bdd7681f17a82eb2f6c",
+  "outcome": "updated",
+  "explanation": "No evidence ledger, audit, quality or author-validation source changed. The area is touched only through the shared test directory (a new uploader retry test); verdicts, checks and their wording of record are unchanged.",
   "references": [
-    "src/common/AuthorValidation.tsx",
-    "data/author-validation/README.md"
+    "src/__tests__/r2PutRetry.test.ts"
   ]
 }
