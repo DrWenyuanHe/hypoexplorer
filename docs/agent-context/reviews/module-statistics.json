@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-statistics",
-  "fingerprint": "191cbbc52a978dbcf4a0f10850f93433b0423af40c9977ca20a7dea7a3713e9e",
-  "outcome": "no-impact",
-  "explanation": "Wording only: QTerm and the listing explanation say FDR rather than q, and the toggle can be disabled with a reason where it has no effect. The significance policy, tiers, listing order and counts (policy.ts, crossStudyListing.ts) are unchanged.",
+  "fingerprint": "291430e7bc195bca20d9aa44d5326f56f3a2915c9d086dff7f5d735c76ef40f7",
+  "outcome": "updated",
+  "explanation": "ListingModeToggle takes main's disabledReason and this branch's help / helpLabel together. Inside the one HelpTip the order is the disabled reason, the view's own help, then SignificanceHelp; without help the label stays About FDR and p < 0.05.",
   "references": [
     "src/statistics/ListingModeToggle.tsx",
-    "src/statistics/policy.ts"
+    "src/statistics/listingMode.css"
   ]
 }

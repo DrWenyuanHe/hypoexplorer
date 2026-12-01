@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "3f552abaac246b44fcfc86922c3ee5278b53160f732350015591993b7103f667",
+  "fingerprint": "27c6e45ba6aa761dea9cc6542136b7291bbb2c4c86fdec194d7774ac78a53699",
   "outcome": "updated",
-  "explanation": "Tests follow the third UX and motion pass: on-screen vocabulary (study, comparison, p / p-value, FDR, log₂FC, Quality control) in the queries that pin it, new regression suites for deferred Compare downloads (compareTabDeferred), the Visium dialog (visiumSections), the changelog (changelogTab), export failure ownership (exportAction), the library export built from current filters, Compare seeding and clearing, the survey load races, the modal entrance guard and the navigator expectation (cellNavigator). setup.ts clears the new storage keys between tests.",
+  "explanation": "Merge of main (third UX and motion pass) into the shorter gene-page header. Main's suites (vocabulary, deferred Compare downloads, Visium dialog, changelog, export failure, Compare seeding, survey races, modal guard) are kept. geneReport.test.tsx keeps the one-line verdict, now in main's wording (\"studies\"), the compact key and the tallies, first-group sentence and stored-symbol note behind About this table; main's check that \"Show all\" sits in .report-de-mode beside the listing choice and above the rows holds, with .report-de-mode now inside the header line.",
   "references": [
+    "src/__tests__/geneReport.test.tsx",
     "src/__tests__/compareTabDeferred.test.tsx",
-    "src/__tests__/exportAction.test.tsx",
-    "src/__tests__/cellNavigator.test.ts",
     "src/__tests__/setup.ts"
   ]
 }

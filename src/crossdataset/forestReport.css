@@ -96,13 +96,16 @@
 /* The gene page (GeneReport): context cards around the cross-study table. */
 .report-gene-cards { margin-bottom: 24px; }
 .report-gene-cards--after { margin: 28px 0 0; }
-/* The gene page's cross-study table, grouped by research area: a legend for
-   direction, then one table per area. The effect cell is the preview trigger,
-   and the last cell holds the study's actions. */
+/* The gene page's cross-study table, grouped by research area: one header line
+   (verdict, direction key, then "Show all" beside the listing switch), then one
+   table per area. The effect cell is the preview trigger, and the last cell
+   holds the study's actions. */
 .report-de-card .report-filters-wrap { margin-bottom: 14px; }
-.report-de-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 10px; padding: 8px 14px; font-size: 12px; color: var(--text-mono); background: var(--bg-app); border: 1px solid var(--border); border-radius: 8px; }
-.report-de-legend-dirs { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; font-weight: 600; }
-.report-de-legend-rule { width: 1px; height: 14px; background: var(--border-dark); }
+.report-de-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin: 0 0 12px; }
+.report-de-head .portal-verdict { flex: 1 1 auto; margin: 0; }
+.report-de-key { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.report-de-key > span:not(:last-child) { font-weight: 600; }
+.report-de-key-rule { width: 1px; height: 12px; background: var(--border-dark); }
 .report-de-areas { display: flex; flex-direction: column; gap: 12px; }
 .report-de-area { margin: 0; border: 1px solid var(--border); border-radius: 8px; }
 .report-de-table { width: 100%; min-width: 900px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
@@ -128,9 +131,9 @@
 .report-de-col-effect { width: 200px; }
 .report-de-col-q { width: 96px; }
 .report-de-qlabel { color: var(--text-muted); }
-/* The table's head: "Show all … tracks" and the listing choice, on one line.
+/* The head's controls: "Show all … tracks" and the listing choice, side by side.
    Both sit above every row they change, so neither moves when pressed. */
-.report-de-mode { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 18px; margin-bottom: 6px; }
+.report-de-mode { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 18px; }
 .report-de-mode .search-more { margin: 0; padding: 4px 2px; }
 .report-de-lowpower-key { margin-left: 0; margin-right: 4px; }
 /* Paired with .portal-tier on the same element, so it wins whatever order the sheets load in. */
@@ -148,6 +151,8 @@
 .report-de-population { font-size: 13px; color: var(--text-mono); }
 .report-de-source { display: block; margin-top: 1px; overflow: hidden; font-size: 12px; color: var(--text-muted); white-space: nowrap; text-overflow: ellipsis; }
 .report-de-acc { font-family: var(--font-mono); font-size: 11px; }
+/* In the (?) note, the stored symbol keeps the note's size. */
+.report-de-renamed .report-de-acc { font-size: inherit; }
 /* A row read under another member of the gene's rename group (Gm8773 on Fam237b). */
 .report-de-stored { margin-left: 6px; padding: 0 6px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; white-space: nowrap; }
 .report-de-bar { position: relative; display: block; height: 16px; }
@@ -167,12 +172,10 @@
    scrolled sideways, which left the change, q and actions off screen. The
    cells, their order and the hidden column headers stay as they are. */
 @media (max-width: 640px) {
-  /* The summary sentence runs to three lines here in the p < 0.05 listing and
-     two in the FDR one: it keeps three, so choosing a listing does not move the table. */
-  .report-de-card .report-results .portal-verdict { min-height: calc(3 * 1.55em); }
-  .report-de-mode { justify-content: space-between; }
-  .report-de-legend { padding: 8px 12px; }
-  .report-de-legend-dirs { margin-left: 0; }
+  /* The verdict takes its own line, then the key; the controls share the last
+     one. The verdict no longer changes with the listing, so no line is reserved. */
+  .report-de-head .portal-verdict { flex-basis: 100%; }
+  .report-de-mode { flex: 1 1 100%; justify-content: space-between; }
   .report-de-area.portal-table-wrap { overflow-x: visible; }
   .report-de-table { display: block; min-width: 0; }
   .report-de-table caption { display: block; }

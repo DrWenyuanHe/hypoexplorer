@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "ad25491bb72cc74b6500f71b4b6ee1218bf095cafb70446afc6155ab0cd6dc7e",
+  "fingerprint": "34f5d51c667e9fa38087a9273a6513918be735bc94750b6d57cf21381d2eb7b1",
   "outcome": "updated",
-  "explanation": "DESIGN.md section 7 matches the motion tokens again and records the new rules (every × answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. No package, lockfile, CI or configuration change.",
+  "explanation": "CHANGELOG.md keeps main's 2026-11-30 entry above the shorter gene-page header entry (worded with \"studies\"). DESIGN.md is main's; no package, lockfile, CI or configuration change.",
   "references": [
-    "DESIGN.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "DESIGN.md"
   ]
 }
