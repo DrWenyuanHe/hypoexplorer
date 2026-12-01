@@ -4,6 +4,8 @@ import { getDefaultDataset, listDatasets } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { queryCatalogContent } from '../data/queryCatalogIdentity';
 import { METRIC_DEFAULT_SIG_THRESH } from '../explorer/explorerSession';
+import { columnsForPops } from '../compare/compareColumns';
+import type { PathwayColumnInput } from '../compare/comparePathways';
 import type { GeneSelection, VolcanoView } from '../explorer/explorerSession';
 import type {
   Dataset, DatasetMeta, GeneDERecord, PathwayDatabase, PopData, QcGlobal, RawTrack,
@@ -438,6 +440,9 @@ export function makePopData(overrides: Partial<PopData> = {}): PopData {
     qc: null,
     volcanoPts: [],
     allPathways: [],
+    // A table read for the contrast, with no rows: a pathway test that gives
+    // allPathways rows keeps a coherent flag without saying so.
+    hasPathwayTable: true,
     meta: { sampleOrder: POPDATA_SAMPLE_ORDER },
     contrast: POPDATA_CONTRAST,
     groups: [POPDATA_CONTRAST.baseline, POPDATA_CONTRAST.caseGroup],
@@ -535,6 +540,18 @@ export function seedQueryManifest(): () => void {
 // are the production implementations and exercising them is the point.
 
 /** A gene selection that holds `genes` and swallows every mutation. */
+/**
+ * The pathway matrix's inputs for populations whose bundle and pathway
+ * sibling have both landed — what ComparePathwayView sees once Compare has
+ * finished loading.
+ */
+export function readyPathwayInputs(pops: readonly string[], popDataMap: Record<string, PopData | null>): PathwayColumnInput[] {
+  return columnsForPops(null, pops, popDataMap).map((column) => ({
+    column,
+    source: { status: 'ready', pathwaysSettled: true, dataset: { supportsPathways: true }, popData: popDataMap[column.key] ?? null },
+  }));
+}
+
 export function stubGeneSelection(genes: string[] = []): GeneSelection {
   return { genes, add: () => {}, addMany: () => {}, remove: () => {}, clear: () => {}, replace: () => {} };
 }

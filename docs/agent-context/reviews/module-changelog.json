@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "537e94ba2b2855b8adf06872a48ac810a0f41eff0ebf00f8a4220f09f3960721",
+  "fingerprint": "31721b24a2953dbe66a51e55014a03f0317b72364fb50bd107a98a7bc0f889d5",
   "outcome": "updated",
-  "explanation": "Both entries are kept: main's 2026-11-30 pass, then the 2026-11-29 shorter gene-page header, reworded to \"studies\" to match the fixed on-screen vocabulary. ChangelogTab and changelog.css are main's.",
+  "explanation": "The 2026-12-01 entry (changelog.ts and CHANGELOG.md) announces the Visium sections on the gene page: a carousel that leads the human reference atlases, side by side with the region bars on wide screens and stacked on phones, starting on a section holding the gene's top region, with the top 3 region bars and the full dialog one click away.",
   "references": [
     "src/changelog/changelog.ts",
-    "src/changelog/ChangelogTab.tsx",
-    "src/changelog/changelog.css"
+    "CHANGELOG.md"
   ]
 }

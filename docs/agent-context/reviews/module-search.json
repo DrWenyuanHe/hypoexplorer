@@ -1,16 +1,12 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "efd00ea05889a7f61f5c33802931dd6cf3c04eedc0348b5c7bbfcfaabf255350",
+  "fingerprint": "78f0a120599bcc966dd212e9a5fe91f24a5126645c91a8abadfd707eca5c4722",
   "outcome": "updated",
-  "explanation": "Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: loadConditionPathways opens the query index through openQueryIndex instead of loading the manifest, spelling the freshness needs and building a position map itself: it reads index.trackPathways (null unless built at this cutoff), index.answers(studies) and index.trackIndex, and counts the corpus from the family's size. Its contract is unchanged: an unreadable manifest rejects (Try again), a missing family or a stale index for the followed studies resolves null. 300 genes' cards matched the previous code over the live data origin. From main's UX pass, via the base: UnifiedSearchBox gains onPickGene, onPickPathway and the report variant; the results page keeps its shell and box mounted across queries, reserves each row summary's settled height, expands \"Show all\" in place and offers nearest symbols, a matching study or the dataset library when nothing matches. Gene-page tiles hold their frames before data arrives and offer a drill only when the source has the gene, and the survey a tile opens (and the \"Compare with other genes\" handoff) keeps the address's spelling through surveySymbol so its downloads are named as before; the drill opens under its tile on phones. VisiumSections keeps a constant status row, clamps and positions the readout with one translate, shows it on a tap only and never unmounts its opener under the pointer. HypoMap views are worded as co-detection and render lookup failures through LoadFailed.",
+  "explanation": "The HYPOMAP Visium tile leads the human reference row (order -1, first in the DOM; HUMAN_DRILLS starts with visium at place -1 and its survey is rendered right after the tile via drillId) and leads with VisiumCarousel (VisiumSections.tsx): one section pair per slide in a native scroll-snap track, opening on the first section labelling the top region (startSection). Moves from buttons, dots and keys keep a target ref while the glide runs (scrollend or a 900 ms fallback releases it; a pointer or wheel takes over), so quick clicks keep every step; the spot readout hides on scroll; map loads are shared across views of a gene (announceSettled); summaries are memoised. A tile at least 720 px wide (container query) sets the carousel beside the bars, notes and credit (.visium-tile-aside); the reserved tile heights are the measured settled heights. Region bars show the top 3.",
   "references": [
-    "src/search/searchSummaries.ts",
-    "src/data/queryIndex.ts",
-    "src/search/UnifiedSearchBox.tsx",
-    "src/search/SearchPage.tsx",
-    "src/search/portalCards.tsx",
     "src/search/VisiumSections.tsx",
+    "src/search/portalCards.tsx",
     "src/search/search.css"
   ]
 }

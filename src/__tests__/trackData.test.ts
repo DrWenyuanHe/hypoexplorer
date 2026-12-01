@@ -78,11 +78,13 @@ describe('loadTrackData — pathway policy', () => {
       }
     });
 
-    const { raw, pathwaysReady } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    const loaded = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    const { raw, pathwaysReady } = loaded;
     // Resolving before the sibling lands is the point: first paint isn't blocked.
     expect(popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!.allPathways).toEqual([]);
 
     const hydrated = await pathwaysReady;
+    await expect(loaded.pathwaysUnreadable).resolves.toBe(false);
     // Same object — popCache's WeakMap key depends on that identity holding.
     expect(hydrated).toBe(raw);
     // And the stale pathway-less transform was dropped, so the re-read is fresh.
@@ -106,10 +108,65 @@ describe('loadTrackData — pathway policy', () => {
       if (String(el.src).includes('.pathways.js')) el.onerror?.();
     });
 
-    const { raw, pathwaysReady } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
     // Graceful: resolves null rather than rejecting, so an ignored pathwaysReady
     // can never surface as an unhandled rejection.
     await expect(pathwaysReady).resolves.toBeNull();
+    // But no table was read, which a view must not report as "no results";
+    // a failed script load stays retryable.
+    await expect(pathwaysUnreadable).resolves.toBe('retryable');
+    expect(popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!.allPathways).toEqual([]);
+  });
+
+  it("'include' reports a sibling that loaded without its global as unread for good", async () => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    // The script loads but never sets HX_MOUSE_BULK_HFD_WHOLE_PATH: a miss the
+    // bundle seam caches, so asking again cannot read it.
+    stubScripts((el) => { if (String(el.src).includes('.pathways.js')) el.onload?.(); });
+
+    const { pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    await expect(pathwaysReady).resolves.toBeNull();
+    await expect(pathwaysUnreadable).resolves.toBe('final');
+  });
+
+  it("'include' reports a sibling it cannot interpret as unread for good, not retryable", async () => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    // Loads, and sets its global, but to something that is no pathway block:
+    // the bundle seam caches it as read, so asking again returns the same.
+    stubScripts((el) => {
+      if (String(el.src).includes('.pathways.js')) {
+        (window as any).HX_MOUSE_BULK_HFD_WHOLE_PATH = 'not a pathway block';
+        el.onload?.();
+      }
+    });
+
+    const { pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    await expect(pathwaysReady).resolves.toBeNull();
+    await expect(pathwaysUnreadable).resolves.toBe('final');
+  });
+
+  it.each<[string, unknown]>([
+    ['a database that is not a list', { GO_BP: {} }],
+    ['a per-contrast block that is not a block', { default: undefined, byContrast: { fast24_vs_fed: 'x' } }],
+    ['a global set to null', null],
+    ['a row the views cannot draw (no name, no NES)', { GO_BP: [{}] }],
+    ['a wrapper missing its byContrast, read as a block naming no database', { default: { GO_BP: [] } }],
+  ])("'include' never attaches %s, and reports it unread for good", async (_name, value) => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    stubScripts((el) => {
+      if (String(el.src).includes('.pathways.js')) {
+        (window as any).HX_MOUSE_BULK_HFD_WHOLE_PATH = value;
+        el.onload?.();
+      }
+    });
+
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    await expect(pathwaysReady).resolves.toBeNull();
+    // Cached by the bundle seam, so a retry would read the same value.
+    await expect(pathwaysUnreadable).resolves.toBe('final');
+    // Not attached, so building the popData does not fail on it.
+    expect(raw.pathways).toBeUndefined();
+    expect(raw.pathwaysByContrast).toBeUndefined();
     expect(popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!.allPathways).toEqual([]);
   });
 
@@ -118,8 +175,10 @@ describe('loadTrackData — pathway policy', () => {
     (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
     const { requested } = stubScripts(() => {});
 
-    const { pathwaysReady } = await loadTrackData(noPathways, 'whole', { pathways: 'include' });
+    const { pathwaysReady, pathwaysUnreadable } = await loadTrackData(noPathways, 'whole', { pathways: 'include' });
     await expect(pathwaysReady).resolves.toBeNull();
+    // Nothing was wanted, so nothing went unread.
+    await expect(pathwaysUnreadable).resolves.toBe(false);
     expect(requested.some((u) => u.includes('.pathways.js'))).toBe(false);
   });
 });
@@ -196,6 +255,23 @@ describe('loadTrackData — pathway sibling shapes', () => {
       }
     });
   }
+
+  // The contract stores each contrast's table separately, so one malformed
+  // block costs only its own contrast, never the default's readable table.
+  it('keeps every valid block when another is malformed', async () => {
+    (window as any).HX_MOUSE_FASTING_TC_WHOLE = pathwaylessMulticontrast();
+    serveSibling({ default: DEFAULT_PW, byContrast: { refed_vs_fed: { GO_BP: [{}] } } });
+
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(MC, 'whole', { pathways: 'include' });
+    expect(await pathwaysReady).toBe(raw);
+    await expect(pathwaysUnreadable).resolves.toBe(false);
+    expect(raw.pathways).toEqual(DEFAULT_PW);
+    expect(raw.pathwaysByContrast?.refed_vs_fed).toBeUndefined();
+    expect(popDataFor(raw, MC, getActiveContrast(MC))!.allPathways.map((p) => p.pathway)).toEqual(['GOBP_DEFAULT_BLOCK']);
+    // The malformed contrast reads as having no table, not as an empty one.
+    const refed = popDataFor(raw, MC, getActiveContrast(MC, 'refed_vs_fed'))!;
+    expect([refed.allPathways.length, refed.hasPathwayTable]).toEqual([0, false]);
+  });
 
   it('unwraps the WRAPPER sibling so each contrast reads its own enrichment', async () => {
     (window as any).HX_MOUSE_FASTING_TC_WHOLE = pathwaylessMulticontrast();

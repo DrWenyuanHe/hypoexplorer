@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "d773dfcdaa48753c97a0f7f973b1d678acf80e079494be4cc8d5070497371c76",
+  "fingerprint": "276972572a815c15f9571a54b7c869dd8afe2b3b88a5cad953fb6f5cd7e324b8",
   "outcome": "updated",
-  "explanation": "Adds resolveReportedGene beside resolveGeneCI: the column's first row whose symbol matches regardless of case, the row both cross-dataset report paths list (the index stores a track's rows in bundle order). resolveGeneCI itself is unchanged and keeps its exact-spelling lookup first for Compare columns; only the gene page's expression preview switches to the new resolver.",
+  "explanation": "Codex review of the #128 fix. The held-out note and the pathway view's root, where Try again hands focus, use the shared .focus-handoff class instead of an inline outline: none, so the keyboard sees where focus went. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. pathwayAbsence adds 'no enrichment table for this comparison' for a read column whose popData has no table for the active contrast (a legacy default-only sibling under a non-default comparison), keeping 'no enrichment results' for a table that was read and is empty or a dataset without pathways; the note and columnsNotInMatrix carry it. When Try again unmounts with the columns it retried, an effect on the matrix hands keyboard focus to the note (data-absent-note) or, if the note went too, the view's root, unless the reader has already moved focus elsewhere.",
   "references": [
-    "src/compare/resolveGene.ts",
-    "src/crossdataset/GeneEffectPreview.tsx"
+    "src/compare/ComparePathwayView.tsx",
+    "src/styles/motion.css",
+    "src/compare/comparePathways.ts"
   ]
 }

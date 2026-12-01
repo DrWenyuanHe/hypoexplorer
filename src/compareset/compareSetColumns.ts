@@ -1,6 +1,8 @@
-// Loader state → the columns the shared compare views draw, plus the two
-// facts the compare-set page states about them: which columns the pathway
-// matrix can honestly include, and which columns are populations of one study.
+// Loader state → the columns the shared compare views draw, plus the fact the
+// compare-set page states about them: which columns are populations of one
+// study. Which columns the pathway matrix can include, and which are still on
+// their way, is the matrix's own rule (src/compare/comparePathways.ts), read
+// from the same states.
 
 import { columnColorAt, type CompareColumn } from '../compare/compareColumns';
 import { contrastLabel } from '../data/contrasts';
@@ -49,38 +51,6 @@ export function columnsForStates(states: readonly CompareSetColumnState[]): Comp
         : { status: state.status, message: state.error ?? UNAVAILABLE_MESSAGE[state.status] },
     };
   });
-}
-
-/**
- * Why a column is missing from the pathway matrix, or null when it belongs.
- *
- * A column whose sibling has not landed carries an EMPTY pathway list, which
- * the matrix would print as "–" — "not detected" — for every pathway. Held
- * back, and named, until it has settled; the same for a study with no
- * enrichment at all.
- */
-export function pathwayAbsenceReason(state: CompareSetColumnState): string | null {
-  if (state.status === 'loading') return 'loading';
-  if (state.status === 'failed') return 'failed to load';
-  if (state.status === 'unknown-track') return 'track not in this dataset';
-  if (!state.dataset?.supportsPathways) return 'no enrichment results';
-  if (!state.pathwaysSettled) return 'loading pathways…';
-  if (!state.popData || state.popData.allPathways.length === 0) return 'no enrichment results';
-  return null;
-}
-
-export function pathwayEligible(state: CompareSetColumnState): boolean {
-  return pathwayAbsenceReason(state) === null;
-}
-
-/**
- * Whether a column's place in the pathway matrix is still undecided: the
- * study, or its enrichment tables, are on their way. A wait, not an absence,
- * so the view reports it as progress and never among the studies left out.
- */
-export function pathwayPending(state: CompareSetColumnState): boolean {
-  if (state.status === 'loading') return true;
-  return state.status === 'ready' && !!state.dataset?.supportsPathways && !state.pathwaysSettled;
 }
 
 /** Datasets contributing more than one column — populations of ONE study. */

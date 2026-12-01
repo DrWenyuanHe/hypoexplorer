@@ -35,13 +35,14 @@ import { withExportEvidence } from '../utils/lazyExport';
 import { columnsSubject, exportName, exportProvenance, metadataSheet } from '../utils/exportProvenance';
 import { writeWorkbook, type WorkbookRow } from '../utils/workbook';
 import { fmtBytes } from '../utils/format';
-import { COLOR_WARNING_TEXT, DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
+import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import type { PopData } from '../types';
 import { compareSetKey, hasItem, insertItem, type CompareSetItem } from './compareSetStore';
 import { COMPARE_SET_EMPTY } from './CompareSetDrawer';
 import { useUndo } from '../common/UndoNotice';
 import { useCompareSetColumns } from './useCompareSetColumns';
-import { columnLabel, columnsForStates, pathwayAbsenceReason, pathwayEligible, pathwayPending, sameStudyGroups } from './compareSetColumns';
+import { columnLabel, columnsForStates, sameStudyGroups } from './compareSetColumns';
+import { pathwayPending } from '../compare/comparePathways';
 import { CompareSetRail } from './CompareSetRail';
 import { CompareSetVolcanoPanel } from './CompareSetVolcanoPanel';
 import { useTabList } from '../common/tabList';
@@ -215,18 +216,12 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   const retriable = states.filter((s) => s.status === 'failed' && s.retry);
   const retryAll = () => { for (const s of retriable) s.retry?.(); };
 
-  // The pathway matrix takes only columns that can honestly be in it; the
-  // rest are named above it rather than shown as "–" down every row.
-  const pathwayColumns = useMemo(() => columns.filter((_, i) => pathwayEligible(states[i])), [columns, states]);
-  // Named above the matrix only once that is SETTLED: a study that failed, or
-  // has no enrichment. One still on its way is not an absence, and listing it
-  // in warning ink made every page open on a warning that then took itself
-  // back; the floating loader says what is loading.
-  const pathwayAbsent = useMemo(
-    () => states.filter((s) => !pathwayPending(s))
-      .map((s) => ({ label: columnLabel(s), reason: pathwayAbsenceReason(s) })).filter((x) => x.reason !== null),
-    [states],
-  );
+  // Every column with its load state: the pathway matrix takes only the
+  // columns that can honestly be in it and names, above it, the ones that
+  // failed or have no enrichment (comparePathways.ts). One still on its way is
+  // not an absence, and listing it in warning ink made every page open on a
+  // warning that then took itself back; the floating loader says what is loading.
+  const pathwayInputs = useMemo(() => states.map((source, i) => ({ column: columns[i], source })), [states, columns]);
   const pathwaysLoading = states.filter(pathwayPending).length;
 
   const readyColumns = useMemo(() => columns.filter((c) => !c.unavailable), [columns]);
@@ -361,21 +356,7 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
                 )}
               />
             ) : mode === 'pathways' ? (
-              <>
-                {pathwayAbsent.length > 0 && (
-                  <div role="status" style={{ ...strip, fontSize: 11, color: COLOR_WARNING_TEXT, lineHeight: 1.5 }}>
-                    Not in this matrix: {pathwayAbsent.map((x) => `${x.label} (${x.reason})`).join(' · ')}
-                  </div>
-                )}
-                {pathwayColumns.length === 0 ? (
-                  pathwaysLoading > 0
-                    // Still arriving: a wait, said as one, and only if it lasts.
-                    ? <EmptyState style={{ flex: 1 }} title={<span className="motion-delayed">Loading pathway results…</span>} />
-                    : <EmptyState style={{ flex: 1 }} title="None of the selected studies includes pathway enrichment." />
-                ) : (
-                  <ComparePathwayView columns={pathwayColumns} popDataMap={popDataMap} columnNoun={STUDY_NOUN} pathwayView={pathwayView} />
-                )}
-              </>
+              <ComparePathwayView inputs={pathwayInputs} columnNoun={STUDY_NOUN} pathwayView={pathwayView} />
             ) : (
               <>
                 {/* The selected study, drawn in full above the grid: the way to

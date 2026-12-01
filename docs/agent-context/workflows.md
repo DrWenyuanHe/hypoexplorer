@@ -195,7 +195,10 @@ much to show and what starts folded; it labels rows with
 and keeps counts on the FDR call in both modes; sample
 values and export labels use sampleValues; what a Compare column says about a
 gene (unavailable, not detected or measured, with per-arm n / mean / SEM) comes
-from `src/compare/compareCell.ts`; bundle loading uses trackData.
+from `src/compare/compareCell.ts`, and which columns a Compare pathway matrix
+holds (only those whose enrichment table was read; settled absences are named
+beside it, columns still arriving are counted as a wait) from
+`src/compare/comparePathways.ts`; bundle loading uses trackData.
 Header identity uses BrandLink and the shared brand asset constants. For logo,
 favicon or typography changes, read the [brand guide](../../brand/README.md);
 check the app headers and prerendered public pages at desktop and mobile sizes.
@@ -322,7 +325,8 @@ screen under `.stale-dim`; a sideways scroller with a hidden scrollbar is
 (`src/common/ExportFailure.tsx`), never in a browser alert. A view that scrolls
 a pane of its own marks it `data-view-scroller`, so `viewScroll` restores it on
 Back. A removed control hands keyboard focus to its neighbour, never to the
-page. A `Modal` with `height="auto"` is the size of its content and anchored
+page; a region that takes that focus from script is `.focus-handoff`, whose
+inset ring shows it to the keyboard. A `Modal` with `height="auto"` is the size of its content and anchored
 toward the top, so growing content never re-centres it; pointer presses inside
 a dialog are ignored until its entrance has played, and on a coarse pointer
 (`prefersCoarsePointer()`) a dialog or menu does not focus a text field on

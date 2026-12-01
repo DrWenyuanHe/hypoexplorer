@@ -60,7 +60,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { loadDatasetMeta } from './loadDatasetMeta';
-import { loadTrackData, popDataFor, type PathwayPolicy } from './trackData';
+import { loadTrackData, popDataFor, type PathwayPolicy, type PathwaysUnread } from './trackData';
 import { mapLimit } from '../utils/mapLimit';
 import type { Dataset, DatasetMeta, PopData, RawTrack, ResolvedContrast } from '../types';
 
@@ -111,6 +111,18 @@ export interface TrackColumn {
   popData: PopData | null;
   /** The pathway sibling has settled, either way (also true once failed). */
   pathwaysSettled: boolean;
+  /**
+   * The sibling settled without a table being read (absent or failed; see
+   * LoadedTrack.pathwaysUnreadable), so the column's enrichment is unknown,
+   * not empty. False until settled and for a column that failed outright.
+   */
+  pathwaysUnreadable: boolean;
+  /**
+   * Whether asking again could read an unread sibling (see PathwaysUnread):
+   * false for a cached miss, which `retry` cannot change. Meaningful only
+   * while pathwaysUnreadable.
+   */
+  pathwaysRetryable: boolean;
   /** Restart this column's load. Retries a failed bundle or pathway sibling. */
   retry: () => void;
 }
@@ -122,6 +134,8 @@ interface Slot {
   meta: DatasetMeta | null;
   raw: RawTrack | null;
   pathwaysSettled: boolean;
+  pathwaysUnreadable: boolean;
+  pathwaysRetryable: boolean;
 }
 
 type Action =
@@ -129,13 +143,13 @@ type Action =
   | { type: 'meta'; key: string; meta: DatasetMeta }
   | { type: 'unknown-track'; key: string; meta: DatasetMeta }
   | { type: 'ready'; key: string; raw: RawTrack }
-  | { type: 'pathways-settled'; key: string }
+  | { type: 'pathways-settled'; key: string; unreadable: PathwaysUnread }
   | { type: 'failed'; key: string; error: string }
   | { type: 'drop'; keys: string[] };
 
 type State = Record<string, Slot>;
 
-const LOADING: Slot = { status: 'loading', error: null, meta: null, raw: null, pathwaysSettled: false };
+const LOADING: Slot = { status: 'loading', error: null, meta: null, raw: null, pathwaysSettled: false, pathwaysUnreadable: false, pathwaysRetryable: false };
 
 function reducer(state: State, action: Action): State {
   if (action.type === 'start') return { ...state, [action.key]: LOADING };
@@ -157,7 +171,10 @@ function reducer(state: State, action: Action): State {
     case 'pathways-settled':
       // A new slot object even though only a flag changes: the rebuilt column
       // list is what makes popDataFor re-read a raw whose sibling just hydrated.
-      return { ...state, [action.key]: { ...current, pathwaysSettled: true } };
+      return {
+        ...state,
+        [action.key]: { ...current, pathwaysSettled: true, pathwaysUnreadable: !!action.unreadable, pathwaysRetryable: action.unreadable === 'retryable' },
+      };
     case 'failed':
       return { ...state, [action.key]: { ...current, status: 'failed', error: action.error, pathwaysSettled: true } };
   }
@@ -220,9 +237,11 @@ async function attemptColumn(
     return;
   }
   dispatch({ type: 'ready', key, raw: loaded.raw });
-  // pathwaysReady never rejects; a null (nothing to re-read) still settles.
-  void loaded.pathwaysReady.then(() => {
-    if (live()) dispatch({ type: 'pathways-settled', key });
+  // Neither promise rejects; a null (nothing to re-read) still settles. The
+  // unreadable flag settles with the same hydration, so waiting on both costs
+  // nothing and keeps "settled" and "what was read" one dispatch.
+  void Promise.all([loaded.pathwaysReady, loaded.pathwaysUnreadable]).then(([, unreadable]) => {
+    if (live()) dispatch({ type: 'pathways-settled', key, unreadable });
   });
 }
 
@@ -311,6 +330,8 @@ export function useTrackColumns(
       raw: slot.raw,
       popData: slot.status === 'ready' ? popDataFor(slot.raw, request.dataset, request.contrast) : null,
       pathwaysSettled: slot.pathwaysSettled,
+      pathwaysUnreadable: slot.pathwaysUnreadable,
+      pathwaysRetryable: slot.pathwaysRetryable,
       retry: () => retryKey(key),
     };
   }), [outputSig, byKey, retryKey]);

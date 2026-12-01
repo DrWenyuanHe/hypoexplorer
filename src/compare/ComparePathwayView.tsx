@@ -2,7 +2,6 @@ import { Fragment, memo, useState, useMemo, useEffect, useCallback, useRef } fro
 import type { CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
-import { rawValueRows } from '../utils/excelExport';
 import { writeWorkbook } from '../utils/workbook';
 import { useExportAction } from '../utils/exportAction';
 import { withExportEvidence } from '../utils/lazyExport';
@@ -16,56 +15,32 @@ import { useTabList } from '../common/tabList';
 import { EmptyState } from '../common/EmptyState';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { DEFAULT_FDR_CUTOFF, isFdrSignificant } from '../statistics/policy';
-import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { COLOR_WARNING_TEXT, UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
 import { usePathwayTable } from '../pathway-explorer/pathwayTable';
 import { PathwayToolbar } from '../pathway-explorer/PathwayToolbar';
-import type { PopData } from '../types';
 import { usePathwayView, type PathwayView } from '../explorer/explorerSession';
 import { useUndo } from '../common/UndoNotice';
 import { POPULATION_NOUN, type ColumnNoun, type CompareColumn } from './compareColumns';
 import { cellDE, compareCell } from './compareCell';
+import {
+  byMaxAbsNES, comparePathwayMatrix, leadingEdgeOverlap, leadingEdgeSheets, ownSpelling,
+  pathwayMatrixRows, reportingColumns,
+  type ComparePathwayMatrix, type LeadingEdgeGene, type PathwayColumnInput, type PathwayEntry, type UnifiedPathway,
+} from './comparePathways';
 
-interface PopPathwayEntry {
-  NES: number;
-  padj: number;
-  pval: number;
-  leadingEdge?: string[];
-}
-
-export interface UnifiedPathway {
-  pathway: string;
-  db: string;
-  size: number;
-  /** Keyed by column key. */
-  pops: Record<string, PopPathwayEntry>;
-  /**
-   * The strongest |NES| this pathway reaches in ANY selected column — the
-   * cross-column analogue of the single-track |NES| ranking.
-   *
-   * Precomputed while the row is built, not derived in the sort comparator: a
-   * comparator that re-spread `Object.values(pops)` would turn an O(n log n)
-   * sort into O(n log n × columns) on every keystroke.
-   */
-  maxAbsNES: number;
-}
-
-interface LeOverlapEntry {
-  /** The first spelling seen; columns of different species may differ by case. */
-  gene: string;
-  count: number;
-  /** Column keys whose leading edge carries the gene. */
-  pops: string[];
-}
+// Past this many held-out columns the note names the first few and counts the
+// rest: a Compare of sixty populations that failed is one line, not sixty.
+const ABSENT_NAMED = 6;
 
 interface ComparePathwayViewProps {
   /**
-   * The columns to compare. Callers pass only columns that HAVE data: a
-   * column still loading or failed would print as "not detected" here, which
-   * is the one claim this matrix must never make about data nobody read.
+   * Every column of the comparison, each with its load state. The view
+   * decides which can be in the matrix (comparePathways.ts): a column still
+   * on its way waits outside it, and one that failed or has no enrichment is
+   * named above it; either would otherwise print as "not detected" down every
+   * row, the one claim this matrix must never make about data nobody read.
    */
-  columns: readonly CompareColumn[];
-  /** Keyed by `column.key`. */
-  popDataMap: Record<string, PopData | null>;
+  inputs: readonly PathwayColumnInput[];
   /** How the columns are named in prose; populations unless told otherwise. */
   columnNoun?: ColumnNoun;
   /**
@@ -105,17 +80,40 @@ const ROW_ATTR = 'data-pathway-row';
  * is not cheap to draw again for nothing.
  */
 export const ComparePathwayView = memo(function ComparePathwayView({
-  columns, popDataMap, columnNoun, pathwayView: heldView, downloadsBlocked,
+  inputs, columnNoun, pathwayView: heldView, downloadsBlocked: hostBlocked,
 }: ComparePathwayViewProps) {
   const ownView = useComparePathwayView();
   const pathwayView = heldView ?? ownView;
   const noun = columnNoun ?? POPULATION_NOUN;
-  // A column's own spelling of a leading-edge gene (Pomc for POMC), or the
-  // gene as given when the column did not detect it.
-  const ownSpelling = (col: CompareColumn, gene: string): string => {
-    const cell = compareCell(col, popDataMap, gene);
-    return cell.kind === 'measured' ? cell.gene : gene;
-  };
+  const matrix = useMemo(() => comparePathwayMatrix(inputs), [inputs]);
+  // A column still on its way is in neither the matrix nor columnsNotInMatrix,
+  // so a workbook made now could not say it was asked for: both wait for it,
+  // in every host (the Compare tab, and the compare set during a retry).
+  const downloadsBlocked = hostBlocked
+    ?? (matrix.pending > 0 ? `Downloads are available once every selected ${noun.singular}'s pathway table has loaded.` : undefined);
+  const { columns, popDataMap } = matrix;
+
+  // Try again unmounts with the columns it retried (they turn from held out to
+  // pending), and the keyboard focus it held would fall to the page. Once it is
+  // gone, focus goes to its neighbour: the note if it is still shown, else the
+  // view itself. A reader who has moved focus elsewhere meanwhile keeps it.
+  const viewRoot = useRef<HTMLDivElement>(null);
+  const focusAfterRetry = useRef(false);
+  const onRetry = useCallback(() => { focusAfterRetry.current = true; }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: matrix is the trigger: it changes when the retried columns leave the note.
+  useEffect(() => {
+    if (!focusAfterRetry.current) return;
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active !== document.body) {
+      // Still on Try again: its columns have not gone pending yet, so wait.
+      if (active.dataset.absentRetry !== undefined) return;
+      focusAfterRetry.current = false;
+      return;
+    }
+    focusAfterRetry.current = false;
+    const root = viewRoot.current;
+    (root?.querySelector<HTMLElement>('[data-absent-note]') ?? root)?.focus();
+  }, [matrix]);
   // The Compare view's own pathway view state — the second instance of the
   // slice, over its own row type — held by the parent (see the prop).
   const {
@@ -208,35 +206,10 @@ export const ComparePathwayView = memo(function ComparePathwayView({
     return () => window.removeEventListener('keydown', onKey);
   }, [pathwayOpen, closeDetail]);
 
-  // Build unified pathway list across all selected columns.
-  // Key by (db, pathway) — not by pathway alone — so same-named pathways in
-  // different DBs (e.g. GO "Glycolysis" + Reactome "Glycolysis") stay separate.
-  const unifiedPathways = useMemo<UnifiedPathway[]>(() => {
-    const byKey: Record<string, UnifiedPathway> = {};
-    for (const col of columns) {
-      const pd = popDataMap[col.key];
-      if (!pd) continue;
-      for (const p of pd.allPathways) {
-        const key = `${p.db}:${p.pathway}`;
-        if (!byKey[key]) {
-          byKey[key] = { pathway: p.pathway, db: p.db, size: p.size, pops: {}, maxAbsNES: 0 };
-        }
-        byKey[key].pops[col.key] = { NES: p.NES, padj: p.padj, pval: p.pval, leadingEdge: p.leadingEdge };
-        const abs = Math.abs(p.NES);
-        if (abs > byKey[key].maxAbsNES) byKey[key].maxAbsNES = abs;
-      }
-    }
-    return Object.values(byKey);
-  }, [columns, popDataMap]);
-
-  // Rank by the strongest absolute NES the pathway reaches in ANY selected
-  // column — the cross-column analogue of the single-track |NES| sort.
-  // maxAbsNES is precomputed per pathway (above) so this stays O(1) per compare
-  // instead of re-spreading Object.values on every comparison.
-  const compare = useCallback(
-    (a: UnifiedPathway, b: UnifiedPathway) => b.maxAbsNES - a.maxAbsNES,
-    [],
-  );
+  // Every (db, pathway) across the matrix's columns, ranked by the strongest
+  // |NES| it reaches in any of them (precomputed per row, so the comparator
+  // stays O(1) per comparison).
+  const unifiedPathways = matrix.rows;
 
   const {
     filtered, displayed, setPage, pageSize, setPageSize, totalPages, safePage,
@@ -244,10 +217,13 @@ export const ComparePathwayView = memo(function ComparePathwayView({
     rows: unifiedPathways,
     search: pathwaySearch,
     dbFilter: pathwayDBFilter,
-    compare,
+    compare: byMaxAbsNES,
     initialPageSize: 50,
     selected: selectedPathway,
     onDeselect: deselect,
+    // A pathway missing from the rows while columns are still arriving may be
+    // in one of them: kept open while it passes the filters, until they land.
+    rowsPending: matrix.pending > 0,
   });
 
   // The held selection is only an identity (db + pathway): it outlives a
@@ -259,81 +235,46 @@ export const ComparePathwayView = memo(function ComparePathwayView({
     return unifiedPathways.find((p) => p.db === selectedPathway.db && p.pathway === selectedPathway.pathway) ?? null;
   }, [selectedPathway, unifiedPathways]);
 
-  // Leading-edge overlap for selected pathway (declared before exports that use it).
-  // Keyed case-insensitively, so a gene that one species writes Pomc and
-  // another POMC counts as the same gene across the columns' leading edges.
-  const leOverlap = useMemo<LeOverlapEntry[]>(() => {
-    if (!openPathway) return [];
-    const entries: Record<string, LeOverlapEntry> = {};
-    for (const col of columns) {
-      const d = openPathway.pops[col.key];
-      if (!d?.leadingEdge) continue;
-      for (const gene of d.leadingEdge) {
-        const key = gene.toUpperCase();
-        if (!entries[key]) entries[key] = { gene, count: 0, pops: [] };
-        entries[key].count += 1;
-        entries[key].pops.push(col.key);
-      }
-    }
-    return Object.values(entries)
-      .sort((a, b) => b.count - a.count || a.gene.localeCompare(b.gene));
-  }, [openPathway, columns]);
+  // The open pathway's leading-edge genes across the columns, most shared first.
+  const leOverlap = useMemo<LeadingEdgeGene[]>(
+    () => (openPathway ? leadingEdgeOverlap(matrix, openPathway) : []),
+    [openPathway, matrix],
+  );
 
   // Both workbooks' Metadata sheets record the QC ledger, which loads on the
   // first export (withExportEvidence). Both refuse while the host holds the
   // downloads back, however the press arrived: the buttons are disabled too,
   // but the file must not depend on that.
+  //
+  // A workbook holds only the matrix's columns. Every column asked for but
+  // held out is recorded with its reason, so a file made for e9 and i23 with
+  // i23's table unread is not mistaken for one made for e9 alone.
+  const notInMatrix = matrix.absent.length === 0 ? {} : {
+    columnsNotInMatrix: matrix.absent.map(({ column, reason }) => ({ key: column.key, label: column.label, reason })),
+  };
   const exportPathwayExcel = () => !downloadsBlocked && runExport(() => withExportEvidence(() => {
-    const rows = filtered.map((p) => {
-      const row: Record<string, string | number> = { Pathway: p.pathway, DB: p.db, Size: p.size };
-      for (const col of columns) {
-        const d = p.pops[col.key];
-        row[`${col.key}_NES`] = d ? d.NES : '';
-        row[`${col.key}_padj`] = d ? d.padj : '';
-      }
-      return row;
-    });
+    const rows = pathwayMatrixRows(matrix, filtered);
     const subject = columnsSubject(columns, popDataMap);
     return writeWorkbook(exportName(subject, ['pathway_compare'], 'xlsx'), [
       { name: 'PathwayCompare', rows },
       metadataSheet(exportProvenance('pathway_compare', subject, {
         search: pathwaySearch, dbFilter: { ...pathwayDBFilter }, rowCount: rows.length,
         rowSelection: 'Rows passing the database and search filters, ranked by the strongest |NES| in any column; paging does not limit the export.',
+        ...notInMatrix,
       })),
     ]);
   }));
 
   const exportLeadingEdgeXLSX = () => openPathway && !downloadsBlocked && runLEExport(() => withExportEvidence(() => {
-    const nPops = columns.filter((col) => openPathway.pops[col.key]).length;
-    const rows = leOverlap.map(({ gene, count, pops: inPops }) => {
-      const row: Record<string, string | number> = { Gene: gene, [noun.short]: `${count}/${nPops}` };
-      for (const col of columns) {
-        const de = cellDE(compareCell(col, popDataMap, gene));
-        row[`${col.key}_logFC`] = de?.logFC ?? '';
-        row[`${col.key}_PValue`] = de?.PValue ?? '';
-        row[`${col.key}_FDR`] = de?.FDR ?? '';
-        row[`${col.key}_InLeadingEdge`] = inPops.includes(col.key) ? 'Yes' : 'No';
-      }
-      return row;
-    });
-    const rawRows: Array<Record<string, string | number>> = [];
-    const genes = leOverlap.map(({ gene }) => gene);
-    for (const col of columns) {
-      const pd = popDataMap[col.key];
-      if (!pd) continue;
-      // Per-column tidy rows via the shared builder, in the column's own
-      // spelling of each gene; prepend the column key. Column order (Pop, Gene,
-      // Sample, Condition, <value>) is preserved by the spread.
-      const own = genes.map((g) => ownSpelling(col, g));
-      for (const r of rawValueRows(pd, own)) rawRows.push({ [noun.exportHeader]: col.key, ...r });
-    }
+    const { genes, rawValues } = leadingEdgeSheets(matrix, openPathway, leOverlap, noun);
     const subject = columnsSubject(columns, popDataMap);
     return writeWorkbook(exportName(subject, ['compare_leadingedge', openPathway.pathway], 'xlsx'), [
-      { name: 'LeadingEdgeGenes', rows },
-      { name: 'RawValues', rows: rawRows },
+      { name: 'LeadingEdgeGenes', rows: genes },
+      { name: 'RawValues', rows: rawValues },
       metadataSheet(exportProvenance('compare_leadingedge', subject, {
         selectedPathway: { database: openPathway.db, pathway: openPathway.pathway },
-        leadingEdgeGenes: genes.length,
+        leadingEdgeGenes: leOverlap.length,
+        ...notInMatrix,
       })),
     ]);
   }));
@@ -344,7 +285,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
   const shortLabel = (col: CompareColumn) => col.shortLabel ?? col.label;
 
   function renderPathwayDetail(p: UnifiedPathway) {
-    const nDetected = columns.filter((col) => p.pops[col.key]).length;
+    const nDetected = reportingColumns(matrix, p);
     return (
       <div className="motion-reveal" style={{ padding: '12px 16px', fontFamily: FONT_SANS }}>
         {/* Header */}
@@ -393,7 +334,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
             {(() => {
               const bars = columns
                 .map((col) => ({ col, data: p.pops[col.key] }))
-                .filter((b): b is { col: CompareColumn; data: PopPathwayEntry } => !!b.data);
+                .filter((b): b is { col: CompareColumn; data: PathwayEntry } => !!b.data);
               if (!bars.length) return <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>No data for selected {noun.plural}.</div>;
 
               const maxNES = Math.max(...bars.map((b) => Math.abs(b.data.NES)), 0.5);
@@ -577,7 +518,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
         {leView === 'genes' && (
               <section key="profiles" className="motion-fade" aria-label="Gene profiles" style={{ marginTop: 16 }}>
                 {(() => {
-                  const profile = ({ gene, count, pops: inPops }: LeOverlapEntry) => {
+                  const profile = ({ gene, count, pops: inPops }: LeadingEdgeGene) => {
                     const inColumns = columns.filter((col) => inPops.includes(col.key));
                     return (
                       <div key={gene} style={{ marginBottom: 16 }}>
@@ -594,7 +535,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
                           {inColumns.map((col) => {
                             const pd = popDataMap[col.key];
                             return pd ? (
-                              <BarSEMChart key={col.key} gene={ownSpelling(col, gene)}
+                              <BarSEMChart key={col.key} gene={ownSpelling(matrix, col, gene)}
                                 popData={pd}
                                 popLabel={col.chartLabel ?? col.label} />
                             ) : null;
@@ -683,8 +624,30 @@ export const ComparePathwayView = memo(function ComparePathwayView({
     );
   }
 
+  // The columns held out for good are named above the matrix, never shown as
+  // a column of dashes. One still on its way is not named: that is a wait, and
+  // the host's loading line says so.
+  const absentNote = matrix.absent.length > 0 && <AbsentNote matrix={matrix} onRetry={onRetry} />;
+
+  if (columns.length === 0) {
+    return (
+      <div ref={viewRoot} tabIndex={-1} className="focus-handoff" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+        {absentNote}
+        {matrix.pending > 0
+          // Still arriving: a wait, said as one, and only if it lasts.
+          ? <EmptyState style={{ flex: 1 }} title={<span className="motion-delayed">Loading pathway results…</span>} />
+          // "Has no enrichment results" is a claim about a table that was
+          // read; a column that failed to load says only that, in the note.
+          : matrix.absent.every((a) => a.reason === 'no enrichment results')
+            ? <EmptyState style={{ flex: 1 }} title={`None of the selected ${noun.plural} includes pathway enrichment.`} />
+            : <EmptyState style={{ flex: 1 }} title="No pathway results to compare." hint={`The note above says why each ${noun.singular} is left out.`} />}
+      </div>
+    );
+  }
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+    <div ref={viewRoot} tabIndex={-1} className="focus-handoff" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+      {absentNote}
       {/* Pathway search — own fixed row so DB filters / pagination never push it around */}
       <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 12, minHeight: 27 }}>
         {/* The single-track Pathway Explorer's field: a search input (with the
@@ -726,7 +689,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
       {/* Pathway comparison table — full-width with inline accordion row when selected */}
       <div ref={tableScroll} style={{ flex: 1, overflow: 'auto' }}>
         {unifiedPathways.length === 0 ? (
-          <EmptyState title={`These ${noun.plural} have no enrichment results.`} />
+          <EmptyState title={`None of the selected ${noun.plural} includes pathway enrichment.`} />
         ) : displayed.length === 0 ? (
           <EmptyState
             title="No pathways match these filters."
@@ -825,3 +788,45 @@ export const ComparePathwayView = memo(function ComparePathwayView({
     </div>
   );
 });
+
+/**
+ * "Not in this matrix: e9 (failed to load) · …" — every column held out for
+ * good and why, the first few by name and the rest behind "and N more", a
+ * disclosure a tap or the keyboard opens (a tooltip alone reached neither),
+ * with the shared turning chevron so its state shows. A column whose
+ * enrichment table was not read has a ready track, so no failed-load alert
+ * offers it a retry: the note does.
+ */
+function AbsentNote({ matrix, onRetry }: { matrix: ComparePathwayMatrix; onRetry: () => void }) {
+  const parts = matrix.absent.map(({ column, reason }) => `${column.label} (${reason})`);
+  const named = parts.slice(0, ABSENT_NAMED);
+  const rest = parts.slice(ABSENT_NAMED);
+  const retries = matrix.absent.flatMap((a) => (a.retry ? [a.retry] : []));
+  return (
+    // Focusable from script only: where Try again hands focus when it goes.
+    <div role="status" data-absent-note tabIndex={-1} className="focus-handoff"
+      style={{ flexShrink: 0, padding: '8px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)',
+        fontSize: 11, color: COLOR_WARNING_TEXT, lineHeight: 1.5 }}>
+      Not in this matrix: {named.join(' · ')}
+      {retries.length > 0 && (
+        <>
+          {' '}
+          <button type="button" className="inline-action" data-absent-retry
+            onClick={() => { onRetry(); for (const retry of retries) retry(); }}
+            aria-label={retries.length === 1 ? 'Try reading the enrichment table again' : `Try reading the ${retries.length} enrichment tables again`}>
+            Try again
+          </button>
+        </>
+      )}
+      {rest.length > 0 && (
+        <details style={{ marginTop: 2 }}>
+          <summary className="disclosure-summary">
+            <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>
+            and {rest.length} more
+          </summary>
+          <div>{rest.join(' · ')}</div>
+        </details>
+      )}
+    </div>
+  );
+}

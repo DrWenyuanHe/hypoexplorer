@@ -11,7 +11,7 @@
 // index, each caption line already in place), and only the gene's spots arrive
 // later, one canvas per animation frame, fading in over the frame's tint.
 
-import { type ReactNode, type RefObject, type SyntheticEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, type RefObject, type SyntheticEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LoadFailed } from '../common/LoadFailed';
 import { Modal } from '../common/Modal';
 import { SwapLabel } from '../common/SwapLabel';
@@ -240,7 +240,7 @@ export function readoutPlace(
   return { left: Math.min(high, Math.max(low, spot.x - size.width / 2)), top: spot.y - size.height - 6 };
 }
 
-function useSpotReadout(map: GeneMap | null, root: RefObject<HTMLDivElement | null>, tip: RefObject<HTMLDivElement | null>): void {
+function useSpotReadout(map: GeneMap | null, root: RefObject<HTMLElement | null>, tip: RefObject<HTMLDivElement | null>): void {
   useEffect(() => {
     const container = root.current;
     const readout = tip.current;
@@ -337,9 +337,41 @@ function useSpotReadout(map: GeneMap | null, root: RefObject<HTMLDivElement | nu
 function SectionImage({ image, frame, alt }: { image: VisiumSectionIndex['regions']['images'][number]; frame: VisiumSectionFrame; alt: string }) {
   const shown = (event: SyntheticEvent<HTMLImageElement>) => { event.currentTarget.dataset.loaded = ''; };
   return (
-    <img src={sectionImageUrl(image)} width={frame.width} height={frame.height} loading="lazy" decoding="async" alt={alt}
+    <img src={sectionImageUrl(image)} width={frame.width} height={frame.height} loading="lazy" decoding="async" draggable={false} alt={alt}
       ref={(element) => { if (element?.complete && element.naturalWidth > 0) element.dataset.loaded = ''; }}
       onLoad={shown} onError={shown} />
+  );
+}
+
+/** One section's pair: the authors' regional clusters (main nuclei labelled) beside the gene. */
+function SectionPair({ gene, index, frame, geneFigure }: {
+  gene: string;
+  index: VisiumSectionIndex;
+  frame: VisiumSectionFrame;
+  geneFigure: (frame: VisiumSectionFrame) => ReactNode;
+}) {
+  const colour = new Map(index.regions.colours.map((entry) => [entry.key, entry.colour]));
+  const regions = index.regions.images[frame.section - 1];
+  const labels = index.regions.labels.filter((label) => label.section === frame.section);
+  return (
+    <div className="visium-sections-pair">
+      <figure className="visium-sections-map">
+        <SectionImage image={regions} frame={frame}
+          alt={`Regional clusters in ${frame.label} of ${index.sections.length}${labels.length ? `, labeled ${labels.map((label) => label.region).join(', ')}` : ''}.`} />
+        {labels.map((label) => (
+          <span key={label.region} aria-hidden="true"
+            className={`visium-sections-tag visium-sections-tag--${labelInk(colour.get(label.region) ?? '#FFFFFF')}`}
+            style={{ left: `${(100 * label.x) / frame.width}%`, top: `${(100 * label.y) / frame.height}%` }}>
+            {label.region}
+          </span>
+        ))}
+        <figcaption>Regions</figcaption>
+      </figure>
+      <figure className="visium-sections-map">
+        {geneFigure(frame)}
+        <figcaption>{gene}</figcaption>
+      </figure>
+    </div>
   );
 }
 
@@ -363,8 +395,6 @@ function Sections({ gene, index, geneFigure, status, summary, notes, credit, con
   containerRef?: RefObject<HTMLDivElement | null>;
   overlay?: ReactNode;
 }) {
-  const colour = new Map(index.regions.colours.map((entry) => [entry.key, entry.colour]));
-  const count = index.sections.length;
   return (
     <div className="visium-sections" ref={containerRef}>
       <div className="visium-sections-legend">
@@ -387,35 +417,14 @@ function Sections({ gene, index, geneFigure, status, summary, notes, credit, con
       </ul>
       {status !== undefined && <div className="visium-sections-status">{status}</div>}
       <ol className="visium-sections-grid">
-        {index.sections.map((frame) => {
-          const regions = index.regions.images[frame.section - 1];
-          const labels = index.regions.labels.filter((label) => label.section === frame.section);
-          return (
-            <li key={frame.section}>
-              <span className="visium-sections-label">{frame.label}</span>
-              <div className="visium-sections-pair">
-                <figure className="visium-sections-map">
-                  <SectionImage image={regions} frame={frame}
-                    alt={`Regional clusters in ${frame.label} of ${count}${labels.length ? `, labeled ${labels.map((label) => label.region).join(', ')}` : ''}.`} />
-                  {labels.map((label) => (
-                    <span key={label.region} aria-hidden="true"
-                      className={`visium-sections-tag visium-sections-tag--${labelInk(colour.get(label.region) ?? '#FFFFFF')}`}
-                      style={{ left: `${(100 * label.x) / frame.width}%`, top: `${(100 * label.y) / frame.height}%` }}>
-                      {label.region}
-                    </span>
-                  ))}
-                  <figcaption>Regions</figcaption>
-                </figure>
-                <figure className="visium-sections-map">
-                  {geneFigure(frame)}
-                  <figcaption>{gene}</figcaption>
-                </figure>
-              </div>
-              {/* The same words as the gene map's accessible name, for a reader who sees the map. */}
-              {summary && <p className="visium-sections-summary" aria-hidden="true">{summary(frame)}</p>}
-            </li>
-          );
-        })}
+        {index.sections.map((frame) => (
+          <li key={frame.section}>
+            <span className="visium-sections-label">{frame.label}</span>
+            <SectionPair gene={gene} index={index} frame={frame} geneFigure={geneFigure} />
+            {/* The same words as the gene map's accessible name, for a reader who sees the map. */}
+            {summary && <p className="visium-sections-summary" aria-hidden="true">{summary(frame)}</p>}
+          </li>
+        ))}
       </ol>
       {notes.map((note) => <p key={note} className="portal-note">{note}</p>)}
       <p className="portal-note portal-credit">
@@ -445,9 +454,23 @@ function knownMap(gene: string): MapState {
   return known === undefined ? { state: 'loading' } : known ? { state: 'ready', map: known } : { state: 'missing' };
 }
 
-function DrawnSections({ gene, index }: { gene: string; index: VisiumSectionIndex }) {
+/**
+ * A gene's drawn map, loaded once `enabled` (the dialog: at once; the tile's
+ * carousel: once it scrolls into view), with a retry for a failed load.
+ */
+function useGeneMap(gene: string, enabled: boolean): [MapState, () => void] {
   const [map, setMap] = useState<MapState>(() => knownMap(gene));
   const [attempt, setAttempt] = useState(0);
+  // Another view of the same gene (the tile's carousel, the dialog) settling
+  // its map settles this one too: a load that failed here and succeeded there
+  // never leaves this view showing the failure.
+  useEffect(() => {
+    let listeners = settledListeners.get(gene);
+    if (!listeners) { listeners = new Set(); settledListeners.set(gene, listeners); }
+    const listener = (settled: MapState) => setMap(settled);
+    listeners.add(listener);
+    return () => { listeners.delete(listener); };
+  }, [gene]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the retry trigger, not read inside.
   useEffect(() => {
     let live = true;
@@ -457,12 +480,38 @@ function DrawnSections({ gene, index }: { gene: string; index: VisiumSectionInde
       return;
     }
     setMap(known);
+    if (!enabled) return;
     loadGeneMap(gene).then(
-      (loaded) => { if (live) setMap(loaded ? { state: 'ready', map: loaded } : { state: 'missing' }); },
+      (loaded) => { if (live) announceSettled(gene, loaded ? { state: 'ready', map: loaded } : { state: 'missing' }); },
       () => { if (live) setMap({ state: 'failed' }); },
     );
     return () => { live = false; };
-  }, [gene, attempt]);
+  }, [gene, attempt, enabled]);
+  return [map, () => setAttempt((n) => n + 1)];
+}
+
+/** The mounted views of each gene's map, told when any of them settles it. */
+const settledListeners = new Map<string, Set<(settled: MapState) => void>>();
+function announceSettled(gene: string, settled: MapState): void {
+  for (const listener of settledListeners.get(gene) ?? []) listener(settled);
+}
+
+/** The gene's drawn section: the frame and its tint stay, and the canvas fades in over them once drawn. */
+function DrawnFigure({ gene, index, frame, ready, palette, summary }: {
+  gene: string; index: VisiumSectionIndex; frame: VisiumSectionFrame; ready: GeneMap | null; palette: string[]; summary: string;
+}) {
+  return (
+    <span className="visium-sections-placeholder" style={{ aspectRatio: `${frame.width} / ${frame.height}` }}>
+      {ready && (
+        <SpotCanvas map={ready} frame={frame} palette={palette} max={index.scale.max}
+          label={`${gene} in ${frame.label} of ${index.sections.length} (${frame.spots.toLocaleString('en-US')} spots), colored by log-normalized expression. ${summary}`} />
+      )}
+    </span>
+  );
+}
+
+function DrawnSections({ gene, index }: { gene: string; index: VisiumSectionIndex }) {
+  const [map, retry] = useGeneMap(gene, true);
   const palette = useMemo(() => valuePalette(index.scale.stops), [index.scale.stops]);
   const container = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLDivElement>(null);
@@ -475,7 +524,7 @@ function DrawnSections({ gene, index }: { gene: string; index: VisiumSectionInde
     : map.state === 'missing'
       ? <p key="missing" className="portal-note motion-fade">The Visium maps hold no {gene} spots.</p>
       : map.state === 'failed'
-        ? <LoadFailed variant="block" what={`the ${gene} spot map`} onRetry={() => setAttempt((n) => n + 1)} />
+        ? <LoadFailed variant="block" what={`the ${gene} spot map`} onRetry={retry} />
         : <p key="ready" className="portal-note motion-fade">Point at a spot, or tap it, for its region and value.</p>;
   const notes = ready
     ? [
@@ -491,15 +540,7 @@ function DrawnSections({ gene, index }: { gene: string; index: VisiumSectionInde
   return (
     <Sections gene={gene} index={index} status={status} summary={summaryOf} notes={notes} credit={ready?.credit ?? indexCredit(index)} containerRef={container}
       overlay={<div ref={readout} className="visium-sections-readout" aria-hidden="true" hidden />}
-      geneFigure={(frame) => (
-        // The frame and its tint stay; the drawn canvas fades in over them, so the map never passes through blank.
-        <span className="visium-sections-placeholder" style={{ aspectRatio: `${frame.width} / ${frame.height}` }}>
-          {ready && (
-            <SpotCanvas map={ready} frame={frame} palette={palette} max={index.scale.max}
-              label={`${gene} in ${frame.label} of ${index.sections.length} (${frame.spots.toLocaleString('en-US')} spots), colored by log-normalized expression. ${summaryOf(frame)}`} />
-          )}
-        </span>
-      )} />
+      geneFigure={(frame) => <DrawnFigure gene={gene} index={index} frame={frame} ready={ready} palette={palette} summary={summaryOf(frame)} />} />
   );
 }
 
@@ -548,4 +589,217 @@ export function VisiumSectionsButton({ gene }: { gene: string }) {
       )}
     </>
   );
+}
+
+// ── The tile's carousel ────────────────────────────────────────────────────
+//
+// The gene page's Visium tile leads with the sections themselves: one section's
+// pair per slide, swiped (a native scroll-snap track, so a finger flicks it as
+// it would any phone carousel) or stepped with the buttons, the dots or the
+// arrow keys. It opens on a section that holds the gene's top regional cluster.
+// A drawn gene's spots load only once the tile comes near the viewport.
+
+/**
+ * The slide to open on: the first section, in the authors' order, whose
+ * labelled nuclei include the highest-ranked region that any section labels.
+ * `regions` are the tile's region keys, highest pooled value first.
+ */
+export function startSection(index: Pick<VisiumSectionIndex, 'sections' | 'regions'>, regions: readonly string[]): number {
+  for (const region of regions) {
+    const label = index.regions.labels.find((candidate) => candidate.region === region);
+    if (!label) continue;
+    const at = index.sections.findIndex((frame) => frame.section === label.section);
+    if (at >= 0) return at;
+  }
+  return 0;
+}
+
+/** True once the element has come within a screen of the viewport, and from then on. */
+function useSeen(ref: RefObject<HTMLElement | null>): boolean {
+  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    const element = ref.current;
+    if (seen || !element) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { setSeen(true); observer.disconnect(); }
+    }, { rootMargin: '100% 0px' });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, seen]);
+  return seen;
+}
+
+/**
+ * Height over width that a slide's pair is fitted to. Eight of the nine frames
+ * are within 0.93–1.05; Section 4 (1.31) is drawn narrower rather than making
+ * every other slide leave a gap under it.
+ */
+const SLIDE_ASPECT = 1.05;
+
+const reducedMotion = (): boolean =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function Carousel({ gene, index, entry, regions }: {
+  gene: string;
+  index: VisiumSectionIndex;
+  entry: VisiumSectionIndex['genes'][number] | undefined;
+  regions: readonly string[];
+}) {
+  const root = useRef<HTMLElement>(null);
+  const track = useRef<HTMLOListElement>(null);
+  const readout = useRef<HTMLDivElement>(null);
+  const seen = useSeen(root);
+  const [map, retry] = useGeneMap(gene, !entry && seen);
+  const ready = !entry && map.state === 'ready' ? map.map : null;
+  useSpotReadout(ready, root, readout);
+  const palette = useMemo(() => valuePalette(index.scale.stops), [index.scale.stops]);
+  const count = index.sections.length;
+  // Read on the first render only: the parent keys the carousel by gene.
+  const [start] = useState(() => startSection(index, regions));
+  const [active, setActive] = useState(start);
+
+  // Opens on the start slide, without animating there. Later moves are the reader's.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: first layout only; the parent keys the carousel by gene.
+  useLayoutEffect(() => {
+    const element = track.current;
+    if (element) element.scrollLeft = start * element.clientWidth;
+  }, []);
+
+  // A move the carousel itself started (a button, a dot, a key): the slide it is
+  // heading for. While it is set, the scroll it caused does not move `active`
+  // back through the slides it passes, and further steps count from it, so fast
+  // clicks never lose a step and the label, dots and hidden slides do not flicker.
+  const target = useRef<number | null>(null);
+  const settle = useRef(0);
+
+  // The slide in view follows the scroll, once per frame.
+  useEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    let frame = 0;
+    const clearTarget = () => { target.current = null; window.clearTimeout(settle.current); };
+    const at = () => Math.max(0, Math.min(count - 1, Math.round(element.scrollLeft / element.clientWidth)));
+    const update = () => {
+      frame = 0;
+      if (!element.clientWidth) return;
+      if (target.current !== null) {
+        // Arrived: hand the slide back to the scroll position.
+        if (Math.abs(element.scrollLeft - target.current * element.clientWidth) > 1) return;
+        clearTarget();
+      }
+      setActive(at());
+    };
+    const onScroll = () => {
+      // A spot's value belongs to the slide it was read on.
+      if (readout.current) readout.current.hidden = true;
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const onScrollEnd = () => { if (target.current !== null && element.clientWidth) { clearTarget(); setActive(at()); } };
+    // A finger or a wheel takes the track over from a move in progress.
+    const takeOver = () => { if (target.current !== null) clearTarget(); };
+    element.addEventListener('scroll', onScroll, { passive: true });
+    element.addEventListener('scrollend', onScrollEnd, { passive: true });
+    element.addEventListener('pointerdown', takeOver, { passive: true });
+    element.addEventListener('wheel', takeOver, { passive: true });
+    return () => {
+      element.removeEventListener('scroll', onScroll);
+      element.removeEventListener('scrollend', onScrollEnd);
+      element.removeEventListener('pointerdown', takeOver);
+      element.removeEventListener('wheel', takeOver);
+      if (frame) cancelAnimationFrame(frame);
+      window.clearTimeout(settle.current);
+    };
+  }, [count]);
+
+  const go = (to: number) => {
+    const next = Math.max(0, Math.min(count - 1, to));
+    const element = track.current;
+    target.current = next;
+    setActive(next);
+    if (readout.current) readout.current.hidden = true;
+    element?.scrollTo?.({ left: next * (element?.clientWidth ?? 0), behavior: reducedMotion() ? 'auto' : 'smooth' });
+    // Where scrollend is missing (Safari before 26), give the slide back after the glide.
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => { target.current = null; }, 900);
+  };
+  /** Steps count from the slide a move in progress is heading for. */
+  const from = () => target.current ?? active;
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const to = ({ ArrowRight: from() + 1, ArrowLeft: from() - 1, Home: 0, End: count - 1 } as Record<string, number>)[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    go(to);
+  };
+
+  const summaries = useMemo(
+    () => (ready ? index.sections.map((frame) => sectionSummary(ready, frame.section - 1)) : null),
+    [ready, index.sections],
+  );
+  if (!entry && map.state === 'missing') return null;
+  const geneFigure = (frame: VisiumSectionFrame) => entry
+    ? <SectionImage image={entry.images[frame.section - 1]} frame={frame}
+        alt={`${gene} in ${frame.label} of ${count} (${frame.spots.toLocaleString('en-US')} spots), colored by log-normalized expression.`} />
+    : <DrawnFigure gene={gene} index={index} frame={frame} ready={ready} palette={palette} summary={summaries?.[index.sections.indexOf(frame)] ?? ''} />;
+
+  return (
+    <section className="visium-carousel" ref={root} aria-roledescription="carousel" aria-label={`${gene} on the HYPOMAP Visium sections`}>
+      <div className="visium-carousel-head">
+        <span className="visium-sections-scale" aria-hidden="true"
+          style={{ background: `linear-gradient(to right, ${index.scale.stops.join(', ')})` }} />
+        <span className="visium-carousel-scale-note">
+          {gene}, log-normalized spot value, {index.scale.min} to {index.scale.max}+
+        </span>
+        <span className="visium-carousel-position" aria-live="polite">{index.sections[active]?.label ?? ''} of {count}</span>
+      </div>
+      {/* The track takes the keyboard focus and steps with the arrow keys, Home and End. */}
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling carousel track must be reachable by keyboard. */}
+      <ol className="visium-carousel-track" ref={track} tabIndex={0} onKeyDown={onKeyDown}
+        aria-label={`${count} sections; the arrow keys move between them`}>
+        {index.sections.map((frame, at) => (
+          // biome-ignore lint/a11y/useSemanticElements: the WAI-ARIA carousel pattern makes each slide a list item with role group.
+          <li key={frame.section} className="visium-carousel-slide" role="group" aria-roledescription="slide"
+            aria-label={`${frame.label} of ${count}`} aria-hidden={at === active ? undefined : true}>
+            {/* A section taller than the rest is drawn narrower, so every slide is about one height. */}
+            <div className="visium-carousel-fit" style={{ width: `${(100 * Math.min(1, SLIDE_ASPECT / (frame.height / frame.width))).toFixed(1)}%` }}>
+              <SectionPair gene={gene} index={index} frame={frame} geneFigure={geneFigure} />
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="visium-carousel-nav">
+        <button type="button" className="visium-carousel-step" aria-label="Previous section" disabled={active === 0} onClick={() => go(from() - 1)}>‹</button>
+        <ol className="visium-carousel-dots" aria-label="Sections">
+          {index.sections.map((frame, at) => (
+            <li key={frame.section}>
+              <button type="button" aria-label={frame.label} aria-current={at === active ? 'true' : undefined} onClick={() => go(at)} />
+            </li>
+          ))}
+        </ol>
+        <button type="button" className="visium-carousel-step" aria-label="Next section" disabled={active === count - 1} onClick={() => go(from() + 1)}>›</button>
+      </div>
+      {!entry && map.state === 'failed' && <LoadFailed variant="block" what={`the ${gene} spot map`} onRetry={retry} />}
+      {/* A drawn gene's line is there from the first frame, so the tile does not grow when its spots arrive. */}
+      {!entry && map.state !== 'failed' && <p className="visium-sections-summary visium-carousel-summary" aria-hidden="true">{summaries?.[active] ?? ''}</p>}
+      <div ref={readout} className="visium-sections-readout" aria-hidden="true" hidden />
+    </section>
+  );
+}
+
+/**
+ * The sections at the top of the gene page's Visium tile, one per slide. Shows
+ * nothing for a gene with no sections to show: outside the curated set while
+ * interactive maps are off, or a drawn gene the maps are known not to hold.
+ */
+export function VisiumCarousel({ gene, regions }: { gene: string; regions: readonly string[] }) {
+  const [index, setIndex] = useState<VisiumSectionIndex | null>(() => indexValue);
+  useEffect(() => {
+    if (index) return;
+    let live = true;
+    void sectionIndex().then((loaded) => { if (live) setIndex(loaded); });
+    return () => { live = false; };
+  }, [index]);
+  if (!index) return null;
+  const entry = index.genes.find((candidate) => candidate.symbol === gene);
+  if (!entry && (!visiumMapsEnabled() || peekGeneMap(gene) === null)) return null;
+  return <Carousel key={gene} gene={gene} index={index} entry={entry} regions={regions} />;
 }
