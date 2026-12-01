@@ -171,6 +171,13 @@ export function renamedStudies(groups: readonly DatasetGroup[]): Array<{ symbol:
     .sort((a, b) => b.studies - a.studies || a.symbol.localeCompare(b.symbol));
 }
 
+/** The row's "as Dipk2a" mark, explained on hover: the symbol the study stores and who says it is this gene. */
+function storedAsTitle(gene: string, storedAs: string, authority: string | null | undefined): string {
+  return authority
+    ? `This study stores the gene as ${storedAs}, which ${authority} records as the same gene as ${gene}.`
+    : `This study stores the gene as ${storedAs}, the same gene under another symbol.`;
+}
+
 function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   gene: string;
   groups: DatasetGroup[];
@@ -256,56 +263,59 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   return (
     <>
       {failedNote}
-      {renamed.length > 0 && (
-        <p className="portal-note report-de-renamed">
-          {renamed.map((r, i) => (
-            <span key={`${r.authority}:${r.symbol}`}>
-              {i > 0 && ' '}
-              <b>{r.studies}</b> {r.studies === 1 ? 'study stores' : 'studies store'} this gene as{' '}
-              <span className="report-de-acc">{r.symbol}</span>, which {r.authority} records as the same gene as {gene}.
-            </span>
-          ))}
-          {' '}Their results are listed here and marked with the symbol they store.
+      {/* One line: the verdict, the direction key, then "Show all" beside the
+          listing switch. The tallies the area headers repeat, how to read a row
+          and the symbols other studies store the gene under sit behind the
+          switch's (?). */}
+      <div className="report-de-head">
+        <p className="portal-verdict">
+          Significant in <b>{studiesSignificant}</b> of <b>{measured.length}</b> studies
+          <span className="portal-cutoff"> (FDR &lt; {DEFAULT_FDR_CUTOFF})</span>
         </p>
-      )}
-      <div className="report-de-mode">
-        {/* At the head of the table, so the rows it adds or removes are all below it and the control stays under the pointer. */}
-        {lead.length > 0 && tracks.measured > lead.length && (
-          <button type="button" className="search-more" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
-            <SwapLabel on={showAll} onLabel={`Show only the ${leadingTracks(mode, lead.length)}`} offLabel={`Show all ${tracks.measured} measured tracks`} />
-          </button>
-        )}
-        <ListingModeToggle kind="gene" />
+        {/* The spaces keep the words apart for a screen reader; the flex gap spaces them on screen. */}
+        <span className="report-de-key">
+          <span style={{ color: directionTextColor('down', 'fdr') }}>◀ lower</span>{' '}
+          <span aria-hidden="true" className="report-de-key-rule" />{' '}
+          <span style={{ color: directionTextColor('up', 'fdr') }}>higher ▶</span>{' '}
+          <span>in the first group</span>
+        </span>
+        <div className="report-de-mode">
+          {/* At the head of the table, so the rows it adds or removes are all below it and the control stays under the pointer. */}
+          {lead.length > 0 && tracks.measured > lead.length && (
+            <button type="button" className="search-more" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
+              <SwapLabel on={showAll} onLabel={`Show only the ${leadingTracks(mode, lead.length)}`} offLabel={`Show all ${tracks.measured} measured tracks`} />
+            </button>
+          )}
+          <ListingModeToggle kind="gene" helpLabel="About this table" help={(
+            <>
+              <p>
+                Each change is {gene} in the <b>first group</b> of the comparison (in bold), relative to the second.
+              </p>
+              <p>
+                {significantCount > 0 ? (
+                  <>
+                    {significantCount} {significantCount === 1 ? 'track passes' : 'tracks pass'} FDR &lt; {DEFAULT_FDR_CUTOFF}
+                    {' '}({up} up, {down} down), in {areasSignificant} research {areasSignificant === 1 ? 'area' : 'areas'}.
+                  </>
+                ) : <>No track passes FDR &lt; {DEFAULT_FDR_CUTOFF}.</>}
+                {nominal > 0 && <> {nominal} more {nominal === 1 ? 'track reaches' : 'tracks reach'} p &lt; {NOMINAL_P_CUTOFF} only.</>}
+              </p>
+              {renamed.map((r) => (
+                <p key={`${r.authority}:${r.symbol}`} className="report-de-renamed">
+                  {r.studies} {r.studies === 1 ? 'study stores' : 'studies store'} this gene as{' '}
+                  <span className="report-de-acc">{r.symbol}</span>, which {r.authority} records as the same gene
+                  as {gene}. Their rows are marked <i>as {r.symbol}</i>.
+                </p>
+              ))}
+            </>
+          )} />
+        </div>
       </div>
-      <p className="portal-verdict">
-        Significant in <b>{studiesSignificant}</b> of <b>{measured.length}</b> studies
-        {significantCount > 0 && (
-          <>
-            , across <b>{areasSignificant}</b> research {areasSignificant === 1 ? 'area' : 'areas'}
-            {' · '}<span style={{ color: directionTextColor('up', 'fdr') }}><b>{up}</b> {up === 1 ? 'track' : 'tracks'} up</span>
-            {' · '}<span style={{ color: directionTextColor('down', 'fdr') }}><b>{down}</b> down</span>
-          </>
-        )}
-        <span className="portal-cutoff"> (FDR &lt; {DEFAULT_FDR_CUTOFF})</span>
-        {nominal > 0 && (
-          <span className="portal-cutoff"> · {nominal} more {nominal === 1 ? 'track' : 'tracks'} at p &lt; {NOMINAL_P_CUTOFF} only</span>
-        )}
-      </p>
       {nominal === 0 && significantCount === 0 && (
         nominalMode
           ? <p className="portal-note">No track reaches p &lt; {NOMINAL_P_CUTOFF}. Every measured track is listed, lowest p first.</p>
           : <p className="portal-note">No track reaches FDR &lt; {DEFAULT_FDR_CUTOFF}. Every measured track is listed, lowest FDR first.</p>
       )}
-      <div className="report-de-legend">
-        <span>
-          Each change is {gene} in the <b>first group</b> of the comparison, relative to the second.
-        </span>
-        <span className="report-de-legend-dirs">
-          <span style={{ color: directionTextColor('down', 'fdr') }}>◀ lower in the first group</span>
-          <span aria-hidden="true" className="report-de-legend-rule" />
-          <span style={{ color: directionTextColor('up', 'fdr') }}>higher in the first group ▶</span>
-        </span>
-      </div>
 
       <div className="report-de-areas">
         {areas.map((area, areaIndex) => {
@@ -380,7 +390,7 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
                           <span className="portal-lowpower" title={LOW_POWER_EXPLANATION}>low power</span>
                         )}
                         {track.storedAs && (
-                          <span className="report-de-stored" title={`This study stores the gene as ${track.storedAs}, the same gene under another symbol.`}>
+                          <span className="report-de-stored" title={storedAsTitle(gene, track.storedAs, renameAuthorityOf(dataset))}>
                             as {track.storedAs}
                           </span>
                         )}
