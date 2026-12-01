@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "a6c5cdc519db8ea8e075b5c6ff0ca0a18804f1fe16ba1b896aa592ef00cb2f16",
+  "fingerprint": "24e3764e31c23b878dae562714f94ad5f96eb0f31aa94aa7a479f2294ea18b26",
   "outcome": "updated",
-  "explanation": "CHANGELOG.md records the Visium carousel on the gene page (2026-12-01), the tile leading the human row, its two-column layout and reserved heights, and the glide fix. No package, lockfile, CI or configuration change.",
+  "explanation": "Codex review of the #128 fix. No root documentation change in this round beyond the earlier CONTEXT.md entry, which still describes it (an uninterpretable cached value is not retryable). Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. CONTEXT.md's Compare pathway matrix entry names the new reason and PopData.hasPathwayTable, a cached value that cannot be interpreted as not retryable, and Try again's focus handoff. generated/contracts.md lists hasPathwayTable on PopData. Also, from the Visium carousel: CHANGELOG.md records the Visium carousel on the gene page (2026-12-01), the tile leading the human row, its two-column layout and reserved heights, and the glide fix. No package, lockfile, CI or configuration change.",
   "references": [
+    "CONTEXT.md",
+    "docs/agent-context/generated/contracts.md",
     "CHANGELOG.md"
   ]
 }

@@ -440,6 +440,9 @@ export function makePopData(overrides: Partial<PopData> = {}): PopData {
     qc: null,
     volcanoPts: [],
     allPathways: [],
+    // A table read for the contrast, with no rows: a pathway test that gives
+    // allPathways rows keeps a coherent flag without saying so.
+    hasPathwayTable: true,
     meta: { sampleOrder: POPDATA_SAMPLE_ORDER },
     contrast: POPDATA_CONTRAST,
     groups: [POPDATA_CONTRAST.baseline, POPDATA_CONTRAST.caseGroup],

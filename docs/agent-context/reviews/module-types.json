@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-types",
-  "fingerprint": "362e7691af8cf0a238ee1e636d78b95ea78a65e6d6af371eefa7824ec3f4f0a9",
+  "fingerprint": "fa68be8a55078e2cf4b9fdb82b6373dba868a925558f6d153509bff534734b11",
   "outcome": "updated",
-  "explanation": "ExpressionCondition drops compartment and coverage.sparse and gains poolWeights (each sample's weight, its library size, in sample order) and unassigned (the authors' Unassigned spots, never ranked as a region). ExpressionGroupResult gains an optional pooled value, present only for groups with pool weights. All optional, so other sources are unaffected.",
+  "explanation": "Fixes issue #128, the three follow-ups from the fourth Codex review of #117. PopData gains hasPathwayTable: whether an enrichment table exists for the popData's own contrast (the dataset supports pathways and the track carries the contrast's block, or the default block for the default contrast). It separates an empty allPathways for want of a table from a table with no rows.",
   "references": [
     "src/types/index.ts",
-    "src/expression-survey/externalReference.ts",
-    "scripts/build_visium_reference.mts"
+    "src/data/buildPopData.ts"
   ]
 }

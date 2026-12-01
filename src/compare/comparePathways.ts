@@ -58,6 +58,7 @@ export type PathwayAbsence =
   | 'track not in this dataset'
   | 'no enrichment results'
   | 'enrichment table not read'
+  | 'no enrichment table for this comparison'
   | 'loading pathways…';
 
 /**
@@ -74,6 +75,9 @@ export function pathwayAbsence(source: PathwaySource): PathwayAbsence | null {
   // A sibling that could not be read says nothing about the enrichment: it is
   // not "no results", which would claim a table somebody read was empty.
   if (rows === 0 && source.pathwaysUnreadable) return 'enrichment table not read';
+  // Read, but holding no block for the active contrast (a legacy default-only
+  // sibling under a non-default comparison): absent, not empty.
+  if (rows === 0 && source.popData && !source.popData.hasPathwayTable) return 'no enrichment table for this comparison';
   if (!source.popData || rows === 0) return 'no enrichment results';
   return null;
 }

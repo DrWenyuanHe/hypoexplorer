@@ -1,10 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "721606648f74f2a1ae5ce0e839b7ac0de6040980ac00f8c4dcec2f97a083ae9d",
+  "fingerprint": "0eb2db8c16010375e1068e931cf2fdbab951250d43eaeba6636c01b564d62f9a",
   "outcome": "updated",
-  "explanation": "portalCards.test.tsx covers the Visium carousel (slides, start section, buttons, Home, dots, disabled ends, no carousel without maps, drawn canvases for GLP1R, startSection), quick Next clicks while the track glides keeping every step and a pointer taking over, the Visium tile first in the human row with order -10, its survey rendered directly after its tile, and the top-3 region bars.",
+  "explanation": "Second Codex review of the #128 fix. trackData.test.ts adds a row with no name or NES and a wrapper missing byContrast to the never-attached, unread-for-good cases, and keeps the default block and its rows when only the refed_vs_fed block is malformed (that contrast then reports no table). All three fail on the previous commit. Before that: Codex review of the #128 fix. trackData.test.ts adds three cached siblings never attached and settled 'final' (a database that is not a list, a per-contrast block that is not a block, a global set to null); the focus test requires the target to carry .focus-handoff with no inline outline. All fail on the previous commit. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. comparePathways.test.ts pins an actually empty table as 'no enrichment results' and both a track with no pathway block and a legacy default-only sibling under refed_vs_fed as 'no enrichment table for this comparison' (the old wording on the blockless track was the defect). trackData.test.ts adds a sibling whose global is a string settling 'final'. compareTabPathways.test.tsx adds keyboard focus landing on the view, not the page, when Try again leaves with its column. fixtures.ts' makePopData sets hasPathwayTable. The new cases fail on the previous code. Also, from the Visium carousel: portalCards.test.tsx covers the Visium carousel (slides, start section, buttons, Home, dots, disabled ends, no carousel without maps, drawn canvases for GLP1R, startSection), quick Next clicks while the track glides keeping every step and a pointer taking over, the Visium tile first in the human row with order -10, its survey rendered directly after its tile, and the top-3 region bars.",
   "references": [
+    "src/__tests__/trackData.test.ts",
+    "src/__tests__/compareTabPathways.test.tsx",
+    "src/__tests__/comparePathways.test.ts",
+    "src/__tests__/fixtures.ts",
     "src/__tests__/portalCards.test.tsx"
   ]
 }

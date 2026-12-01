@@ -454,12 +454,13 @@ export function loadOptionalBundle<T>(url: string, globalKey: string): Promise<T
 }
 
 /**
- * Whether an optional bundle is a cached miss: its script loaded but never
- * set its global, so loadOptionalBundle answers null without asking again and
- * a retry cannot change it. A failed load is not one; it stays retryable.
+ * Whether loadOptionalBundle now answers this URL from its cache without a
+ * request: a value it read (whatever that value is, null included) or a miss
+ * (the script loaded but never set its global). A retry cannot change either.
+ * A failed load is neither; it stays retryable.
  */
-export function optionalBundleMissing(url: string): boolean {
-  return missCache.has(url);
+export function optionalBundleSettled(url: string): boolean {
+  return valueCache.has(url) || missCache.has(url);
 }
 
 /**

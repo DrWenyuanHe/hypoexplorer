@@ -5,7 +5,10 @@ import {
   type PathwayColumnInput, type PathwaySource,
 } from '../compare/comparePathways';
 import { POPULATION_NOUN, type CompareColumn } from '../compare/compareColumns';
-import { MACAQUE_CONTRAST, MACAQUE_DATASET, POP_E9_FIXTURE } from './fixtures';
+import { getActiveContrast } from '../data/contrasts';
+import {
+  MACAQUE_CONTRAST, MACAQUE_DATASET, MULTICONTRAST_DATASET_FIXTURE, MULTICONTRAST_TRACK_FIXTURE, POP_E9_FIXTURE,
+} from './fixtures';
 import type { PopData, RawTrack } from '../types';
 
 // The pathway matrix's one rule: a column whose enrichment table was not read
@@ -16,6 +19,17 @@ const withPathways = buildPopData(POP_E9_FIXTURE, MACAQUE_DATASET, MACAQUE_CONTR
 // its pathway list is empty.
 const { pathways: _dropped, ...bare } = POP_E9_FIXTURE;
 const withoutPathways = buildPopData(bare as RawTrack, MACAQUE_DATASET, MACAQUE_CONTRAST) as PopData;
+// A table that was read and has no rows: every database present, none listing a pathway.
+const emptyTable = buildPopData(
+  { ...bare, pathways: { GO_BP: [], HALLMARK: [], KEGG: [], REACTOME: [] } } as RawTrack,
+  MACAQUE_DATASET, MACAQUE_CONTRAST,
+) as PopData;
+// A legacy default-only sibling on a multi-contrast study, read under a
+// NON-default comparison: the default block is not this comparison's table.
+const { pathwaysByContrast: _perContrast, ...legacy } = MULTICONTRAST_TRACK_FIXTURE;
+const noTableForComparison = buildPopData(
+  legacy as RawTrack, MULTICONTRAST_DATASET_FIXTURE, getActiveContrast(MULTICONTRAST_DATASET_FIXTURE, 'refed_vs_fed'),
+) as PopData;
 
 const column = (key: string): CompareColumn => ({ key, label: key, color: '#000', qc: null });
 
@@ -35,7 +49,10 @@ describe('pathwayAbsence', () => {
     ['a dataset this build does not know', ready(null, { status: 'failed', dataset: null }), 'failed to load'],
     // The case the Compare tab used to miss: ready, but the sibling is in flight.
     ['ready while its pathways are in flight', ready(withoutPathways, { pathwaysSettled: false }), 'loading pathways…'],
-    ['settled with an empty enrichment table', ready(withoutPathways), 'no enrichment results'],
+    ['settled with an empty enrichment table', ready(emptyTable), 'no enrichment results'],
+    // No block at all is absent, not empty.
+    ['settled holding no enrichment table', ready(withoutPathways), 'no enrichment table for this comparison'],
+    ['a legacy default-only table under another comparison', ready(noTableForComparison), 'no enrichment table for this comparison'],
   ])('%s', (_name, source, expected) => {
     expect(pathwayAbsence(source)).toBe(expected);
   });
@@ -58,7 +75,7 @@ describe('comparePathwayMatrix', () => {
   it('lists settled columns as left out, and counts none as pending', () => {
     const matrix = comparePathwayMatrix([
       input('e9', ready(null, { status: 'failed' })),
-      input('i23', ready(withoutPathways)),
+      input('i23', ready(emptyTable)),
     ]);
     expect(matrix.columns).toEqual([]);
     expect(matrix.absent.map((a) => a.reason)).toEqual(['failed to load', 'no enrichment results']);
