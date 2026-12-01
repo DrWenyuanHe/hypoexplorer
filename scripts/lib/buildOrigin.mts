@@ -24,13 +24,16 @@ import { bundleBaseFrom } from '../../src/data/bundleBase';
  * same-origin, which no env file can change.
  */
 export function buildDataOrigin(root: string): string {
-  // `vite build` sets NODE_ENV to production before it expands the env files,
+  // `vite build` sets NODE_ENV to production before it expands the env files
+  // when it is unset OR empty (resolveConfig tests `!!process.env.NODE_ENV`),
   // so a value that references ${NODE_ENV} expands the way the build sees it.
-  const unset = process.env.NODE_ENV === undefined;
-  if (unset) process.env.NODE_ENV = 'production';
+  // The caller's value, empty or absent, is put back afterwards.
+  const original = process.env.NODE_ENV;
+  if (!original) process.env.NODE_ENV = 'production';
   try {
     return bundleBaseFrom(loadEnv('production', root, 'VITE_').VITE_BUNDLE_BASE_URL);
   } finally {
-    if (unset) delete process.env.NODE_ENV;
+    if (original === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = original;
   }
 }

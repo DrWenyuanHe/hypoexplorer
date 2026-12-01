@@ -641,6 +641,13 @@ check(
   // either spelling skip this check and fall back to the comparison that passes when
   // both sides are empty — the very hole this exists to close.
   const PRODUCTION = { origin: 'https://hypoexplorer.com', bundleBase: 'https://data.hypoexplorer.com' };
+  // What a same-origin build does on production. public/_redirects covers only
+  // the three legacy data trees; anything else read from the data origin (the
+  // interactive Visium maps' /visium/ files) has no redirect and fails.
+  const SAME_ORIGIN_EFFECT =
+    'It asks the app host for its data: /datasets/**, /query/** and /qc/** are 302-redirected to R2 by ' +
+    'public/_redirects and pay an extra round trip each, but other data paths, such as the interactive ' +
+    'Visium maps under /visium/, have no redirect and fail.';
   const canonical = (u: string) => { try { return new URL(u).origin.toLowerCase(); } catch { return u.toLowerCase(); } };
   if (canonical(ORIGIN) === canonical(PRODUCTION.origin) && STAMP.bundleBase !== null) {
     check(
@@ -653,9 +660,7 @@ check(
           (STAMP.bundleBase === ''
             ? 'The tracked .env.production sets the R2 origin, so a same-origin build reaches production only when ' +
               'VITE_BUNDLE_BASE_URL was overridden empty (the environment or .env.production.local) or the build ran ' +
-              'in another mode. Its data URLs ' +
-              'now hit public/_redirects and 302 to R2, so the site still works — it just pays an extra ' +
-              'round trip on every bundle, and dist/ carries ~900 MB nothing serves.'
+              'in another mode. ' + SAME_ORIGIN_EFFECT + ' dist/ also carries ~900 MB nothing serves.'
             : 'Check VITE_BUNDLE_BASE_URL in the environment that produced this build.'),
     );
   }
@@ -670,8 +675,7 @@ check(
         ? `both ${describe(LOCAL_BUNDLE_BASE)}`
         : `deployed ${describe(STAMP.bundleBase)} != local ${describe(LOCAL_BUNDLE_BASE)} — ` +
           (STAMP.bundleBase === ''
-            ? 'the live build compiled to same-origin, so it asks the app host for /datasets/** and /query/**, which ' +
-              'public/_redirects sends to R2 with a 302: the site works, but every bundle pays an extra round trip. The tracked ' +
+            ? 'the live build compiled to same-origin. ' + SAME_ORIGIN_EFFECT + ' The tracked ' +
               '.env.production sets the R2 origin, so look for an empty VITE_BUNDLE_BASE_URL in the environment or ' +
               '.env.production.local of the machine that built it, or a build in another mode. '
             : 'the live build points its data URLs somewhere this checkout does not. ') +

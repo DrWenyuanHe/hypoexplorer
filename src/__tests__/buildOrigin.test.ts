@@ -89,6 +89,16 @@ describe('buildDataOrigin', () => {
     expect(process.env.NODE_ENV).toBeUndefined();   // left as it was found
     expect(await viteBuildOrigin()).toBe('https://production.example');
   });
+
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: dotenv expansion syntax, not a template
+  it('expands ${NODE_ENV} as production when it is set but empty, as the build does', async () => {
+    vi.stubEnv('NODE_ENV', '');
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: dotenv expansion syntax, not a template
+    writeFileSync(path.join(root, '.env.production'), 'VITE_BUNDLE_BASE_URL=https://data-${NODE_ENV}.example/\n');
+    expect(buildDataOrigin(root)).toBe('https://data-production.example');
+    expect(process.env.NODE_ENV).toBe('');   // left as it was found
+    expect(await viteBuildOrigin()).toBe('https://data-production.example');
+  });
 });
 
 describe('bundleBaseFrom', () => {
