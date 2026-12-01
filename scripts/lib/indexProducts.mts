@@ -83,8 +83,12 @@ export async function checkIndexGeneration(generation: IndexGeneration): Promise
   for (const [file, body] of [...generation.products, ...generation.pointers]) {
     const found = await readOptional(file);
     if (found === null) { problems.push({ file, kind: 'missing' }); continue; }
+    // Compared as bytes: decoding first would let an invalid byte read as the
+    // U+FFFD an expected label happens to contain. Text is only for the report.
     const expected = textOf(body);
-    if (found !== expected) problems.push({ file, kind: 'stale', detail: firstDifference(found, expected) });
+    if (!found.equals(Buffer.from(expected, 'utf8'))) {
+      problems.push({ file, kind: 'stale', detail: firstDifference(found.toString('utf8'), expected) });
+    }
   }
   // A pointer the caller placed inside the directory (evidence written next to
   // the products) is the generation's own file too.
@@ -123,8 +127,8 @@ export function describeIndexProblem(problem: IndexProblem, root: string): strin
   }
 }
 
-async function readOptional(file: string): Promise<string | null> {
-  try { return await readFile(file, 'utf8'); }
+async function readOptional(file: string): Promise<Buffer | null> {
+  try { return await readFile(file); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
@@ -158,10 +162,11 @@ function firstDifference(found: string, expected: string): string {
 
 /** Keep identical bytes untouched and never overwrite an immutable generation. */
 export async function writeIndexProduct(file: string, content: string, options: { immutable: boolean; check?: boolean }): Promise<void> {
-  let previous: string | null = null;
-  try { previous = await readFile(file, 'utf8'); }
+  let previous: Buffer | null = null;
+  try { previous = await readFile(file); }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
-  if (previous === content) return;
+  // Bytes, not decoded text, so a damaged file is never mistaken for identical.
+  if (previous?.equals(Buffer.from(content, 'utf8'))) return;
   if (options.check) throw new Error(`Index product is missing or stale: ${file}`);
   if (options.immutable && previous !== null) throw new Error(`Refusing to alter an immutable index object: ${file}`);
   await mkdir(path.dirname(file), { recursive: true });
@@ -176,7 +181,7 @@ export async function writeIndexProduct(file: string, content: string, options: 
       try { await link(temporary, file); }
       catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-        if (await readFile(file, 'utf8') !== content) throw new Error(`Conflicting concurrent immutable index object: ${file}`);
+        if (!(await readFile(file)).equals(Buffer.from(content, 'utf8'))) throw new Error(`Conflicting concurrent immutable index object: ${file}`);
       }
     } else {
       await rename(temporary, file);

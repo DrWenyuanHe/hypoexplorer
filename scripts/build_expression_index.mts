@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isEntryPoint } from './lib/entryPoint.mjs';
 import { gzipSync } from 'node:zlib';
 import { getDataset } from '../src/data/datasets';
 import { EXISTING_EXPRESSION_SOURCES } from '../src/expression-survey/existingCatalog';
@@ -237,7 +237,7 @@ export async function buildExpressionIndex(options: { outDir?: string; evidenceD
   return manifest;
 }
 
-if (process.argv[1] && import.meta.url.startsWith('file:') && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isEntryPoint(import.meta.url)) {
   const args = process.argv.slice(2);
   const outIndex = args.indexOf('--out');
   const evidenceIndex = args.indexOf('--evidence');

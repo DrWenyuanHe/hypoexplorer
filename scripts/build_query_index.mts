@@ -117,7 +117,7 @@
 
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isEntryPoint } from './lib/entryPoint.mjs';
 // The registry is the authority on which track is a dataset's default and which
 // groups its default contrast compares. The bundles cannot say: meta.js keys its
 // replicate counts as `nNormal`/`nObese` on EVERY dataset, which on a mouse study
@@ -1155,6 +1155,6 @@ async function main(argv: string[]): Promise<number> {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url.startsWith('file:') && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isEntryPoint(import.meta.url)) {
   process.exitCode = await main(process.argv.slice(2));
 }

@@ -45,7 +45,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (287):
+Covered source files (288):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -147,6 +147,7 @@ Covered source files (287):
 - [src/__tests__/direction.test.ts](<../../../src/__tests__/direction.test.ts>)
 - [src/__tests__/edgePurge.test.ts](<../../../src/__tests__/edgePurge.test.ts>)
 - [src/__tests__/edgeRules.test.ts](<../../../src/__tests__/edgeRules.test.ts>)
+- [src/__tests__/entryPoint.test.ts](<../../../src/__tests__/entryPoint.test.ts>)
 - [src/__tests__/errorBoundary.test.tsx](<../../../src/__tests__/errorBoundary.test.tsx>)
 - [src/__tests__/excelExport.test.ts](<../../../src/__tests__/excelExport.test.ts>)
 - [src/__tests__/existingExpression.test.ts](<../../../src/__tests__/existingExpression.test.ts>)

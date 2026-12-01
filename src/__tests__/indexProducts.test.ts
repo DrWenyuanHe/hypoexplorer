@@ -89,6 +89,20 @@ describe('index generations', () => {
     expect(calls).toBe(2);
   });
 
+  // A label holding U+FFFD decodes the same as an invalid byte in its place,
+  // so only a byte comparison sees the damage.
+  it('compares bytes, so an invalid byte that decodes like the expected U+FFFD is stale', async () => {
+    const root = await directory();
+    const dir = path.join(root, 'build1');
+    const file = path.join(dir, 'label.js');
+    const gen: IndexGeneration = { dir, products: new Map([[file, 'a�b']]), pointers: [] };
+    await writeIndexGeneration(gen);
+    expect(await checkIndexGeneration(gen)).toEqual([]);
+    await writeFile(file, Buffer.from([0x61, 0xff, 0x62]));
+    expect((await checkIndexGeneration(gen)).map((problem) => problem.kind)).toEqual(['stale']);
+    await expect(writeIndexProduct(file, 'a�b', { immutable: false, check: true })).rejects.toThrow(/missing or stale/);
+  });
+
   it('names a missing product, a stale pointer and a stray file under the generation, and writes nothing', async () => {
     const gen = await generation();
     await writeIndexGeneration(gen);
