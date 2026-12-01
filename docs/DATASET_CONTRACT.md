@@ -93,6 +93,11 @@ Pathways:
   preview omits it (`src/data/trackColumns.ts`, `src/data/explorerStore.ts`). A single-contrast sibling is the plain
   `{ GO_BP, HALLMARK, KEGG, REACTOME }` block; a multi-contrast sibling is
   `{ default, byContrast }`, split the same way as `de` and `deByContrast`.
+  The app attaches a block only when every present database is a list of whole
+  `PathwayRecord` rows (`pathway`, finite `pval`, `padj`, `NES` and `size`, and a
+  `leadingEdge` list); a database may be absent but never `null`. A block that
+  fails is never shown and reads as no table for its contrast
+  (`src/data/trackData.ts`).
 - Consumers unwrap a sibling through `src/data/rawTrack.ts`, never by checking
   `'byContrast' in v` at the call site. Views use the permissive accessors. The
   cross-dataset pathway query and `scripts/build_query_index.mts` use

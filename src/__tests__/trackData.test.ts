@@ -151,6 +151,11 @@ describe('loadTrackData — pathway policy', () => {
     ['a global set to null', null],
     ['a row the views cannot draw (no name, no NES)', { GO_BP: [{}] }],
     ['a wrapper missing its byContrast, read as a block naming no database', { default: { GO_BP: [] } }],
+    // Issue #133: every PathwayRecord field is required, and a present database is a list.
+    ['a row without a leading edge', { GO_BP: [{ pathway: 'GOBP_X', pval: 0.01, padj: 0.02, NES: 1.5, size: 10 }] }],
+    ['a row with a null padj, which the FDR filter would read as 0', { GO_BP: [{ pathway: 'GOBP_X', pval: 0.01, padj: null, NES: 1.5, size: 10, leadingEdge: ['LEP'] }] }],
+    ['a row with no size', { GO_BP: [{ pathway: 'GOBP_X', pval: 0.01, padj: 0.02, NES: 1.5, leadingEdge: ['LEP'] }] }],
+    ['a database that is null, not a list', { GO_BP: null, HALLMARK: [], KEGG: [], REACTOME: [] }],
   ])("'include' never attaches %s, and reports it unread for good", async (_name, value) => {
     (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
     stubScripts((el) => {
@@ -168,6 +173,25 @@ describe('loadTrackData — pathway policy', () => {
     expect(raw.pathways).toBeUndefined();
     expect(raw.pathwaysByContrast).toBeUndefined();
     expect(popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!.allPathways).toEqual([]);
+  });
+
+  // The strict row check must not cost a legitimate table: a database may be
+  // absent, and [] is a database read with no rows.
+  it("'include' attaches a block with absent databases and empty lists, as a read table", async () => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    const block = { GO_BP: [{ pathway: 'GOBP_KEPT', pval: 0.01, padj: 0.02, NES: 1.5, size: 10, leadingEdge: ['LEP'] }], HALLMARK: [] };
+    stubScripts((el) => {
+      if (String(el.src).includes('.pathways.js')) {
+        (window as any).HX_MOUSE_BULK_HFD_WHOLE_PATH = block;
+        el.onload?.();
+      }
+    });
+
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    expect(await pathwaysReady).toBe(raw);
+    await expect(pathwaysUnreadable).resolves.toBe(false);
+    const pd = popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!;
+    expect([pd.hasPathwayTable, pd.allPathways.map((p) => p.pathway)]).toEqual([true, ['GOBP_KEPT']]);
   });
 
   it("'include' on a dataset without pathway support requests nothing", async () => {

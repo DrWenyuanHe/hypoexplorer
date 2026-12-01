@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "d54ce523edcf2e8d8fc201efb046c713199f230997e3b062a1bd4a62ebeb4019",
+  "fingerprint": "5e751d7c9ef17e175950b502c1a00e92fb9f3b9da7140510695270d92f08d487",
   "outcome": "no-impact",
-  "explanation": "Second Codex review of the #128 fix. No evidence ledger, audit or scientific check changed. Before that: Codex review of the #128 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. No evidence ledger, audit or scientific check changed; only how the app labels and retries pathway tables.",
+  "explanation": "Fixes issue #133. No evidence ledger, audit or scientific check changed; the app only refuses malformed pathway rows it would have misdrawn.",
   "references": [
-    "src/data/trackData.ts",
-    "src/compare/comparePathways.ts"
+    "src/data/trackData.ts"
   ]
 }

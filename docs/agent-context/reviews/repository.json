@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "575dd455935b5274a3733e47046c69c338edf96dfce95ea2e6d8ae731b350df5",
+  "fingerprint": "6a3e82515d9d489249d1a39ef5d6d151ea828de4c1d28c6b30c8247535fc61ba",
   "outcome": "updated",
-  "explanation": "Codex review of the #128 fix. No root documentation change in this round beyond the earlier CONTEXT.md entry, which still describes it (an uninterpretable cached value is not retryable). Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. CONTEXT.md's Compare pathway matrix entry names the new reason and PopData.hasPathwayTable, a cached value that cannot be interpreted as not retryable, and Try again's focus handoff. generated/contracts.md lists hasPathwayTable on PopData.",
+  "explanation": "Fixes issue #133. docs/DATASET_CONTRACT.md's Pathways rule states what the app attaches: every present database a list of whole PathwayRecord rows, a database absent but never null, and a failing block read as no table for its contrast.",
   "references": [
-    "CONTEXT.md",
-    "docs/agent-context/generated/contracts.md"
+    "docs/DATASET_CONTRACT.md",
+    "src/data/trackData.ts"
   ]
 }

@@ -1,13 +1,10 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "3246e3f44b8a3faca4454bf80fe787c1e307fdaa89326803d3535473f81eb89f",
+  "fingerprint": "42df020a46add7a426a95b835da1ddcf8f8e5da4278797e7f83b4c23029c11c3",
   "outcome": "updated",
-  "explanation": "Second Codex review of the #128 fix. trackData.test.ts adds a row with no name or NES and a wrapper missing byContrast to the never-attached, unread-for-good cases, and keeps the default block and its rows when only the refed_vs_fed block is malformed (that contrast then reports no table). All three fail on the previous commit. Before that: Codex review of the #128 fix. trackData.test.ts adds three cached siblings never attached and settled 'final' (a database that is not a list, a per-contrast block that is not a block, a global set to null); the focus test requires the target to carry .focus-handoff with no inline outline. All fail on the previous commit. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. comparePathways.test.ts pins an actually empty table as 'no enrichment results' and both a track with no pathway block and a legacy default-only sibling under refed_vs_fed as 'no enrichment table for this comparison' (the old wording on the blockless track was the defect). trackData.test.ts adds a sibling whose global is a string settling 'final'. compareTabPathways.test.tsx adds keyboard focus landing on the view, not the page, when Try again leaves with its column. fixtures.ts' makePopData sets hasPathwayTable. The new cases fail on the previous code.",
+  "explanation": "Fixes issue #133. trackData.test.ts adds four never-attached, unread-for-good siblings (a row without leadingEdge, one with a null padj, one with no size, a null database), which fail on the previous code, and a block with absent databases and an empty list that is still attached as a read table.",
   "references": [
-    "src/__tests__/trackData.test.ts",
-    "src/__tests__/compareTabPathways.test.tsx",
-    "src/__tests__/comparePathways.test.ts",
-    "src/__tests__/fixtures.ts"
+    "src/__tests__/trackData.test.ts"
   ]
 }

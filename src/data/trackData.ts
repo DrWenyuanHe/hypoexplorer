@@ -175,31 +175,37 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
+const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
 /**
- * Whether a value is a pathway row the views can draw: a named pathway with a
- * finite NES, and a leading edge (when given) that is a list of symbols. The
- * p-values are not required here; the builder drops rows without them.
+ * Whether a value is a whole PathwayRecord: a named pathway with finite pval,
+ * padj, NES and size, and a leading edge that is a list of symbols. Every
+ * field is required because each has a reader that fails or lies without it:
+ * the pathway export joins `leadingEdge`, and the Pathway Explorer's FDR
+ * filter reads a null `padj` as 0, a significant row. Every published sibling
+ * meets this (all 162 studies' default tracks, 855,129 rows, checked
+ * 2026-12-01): the builder keeps only rows with finite pval, padj and NES.
  */
 function isPathwayRow(v: unknown): boolean {
-  if (!isPlainObject(v)) return false;
-  if (typeof v.pathway !== 'string' || typeof v.NES !== 'number' || !Number.isFinite(v.NES)) return false;
-  return v.leadingEdge === undefined || (Array.isArray(v.leadingEdge) && v.leadingEdge.every((g) => typeof g === 'string'));
+  if (!isPlainObject(v) || typeof v.pathway !== 'string') return false;
+  if (!isFiniteNumber(v.pval) || !isFiniteNumber(v.padj) || !isFiniteNumber(v.NES) || !isFiniteNumber(v.size)) return false;
+  return Array.isArray(v.leadingEdge) && v.leadingEdge.every((g) => typeof g === 'string');
 }
 
 /**
  * Whether a value has the shape buildPopData reads from a pathway block: an
- * object whose databases, where present, are lists of pathway rows. An empty
- * object is an empty block; a nonempty one naming no database (a wrapper
- * missing its `byContrast`, say) is not a block at all.
+ * object whose databases, where present, are lists of whole pathway rows. A
+ * database may be absent, but one that is present must be a list: `[]` is a
+ * database read with no rows, while `null` was never a list, and accepting it
+ * would let the block pass as a read, empty table. An empty object is an
+ * empty block; a nonempty one naming no database (a wrapper missing its
+ * `byContrast`, say) is not a block at all.
  */
 function isPathwayBlock(v: unknown): v is PathwayDatabase {
   if (!isPlainObject(v)) return false;
   const keys = Object.keys(v);
   if (keys.length > 0 && !DB_NAMES.some((db) => db in v)) return false;
-  return DB_NAMES.every((db) => {
-    const rows = v[db];
-    return rows === undefined || rows === null || (Array.isArray(rows) && rows.every(isPathwayRow));
-  });
+  return DB_NAMES.every((db) => !(db in v) || (Array.isArray(v[db]) && (v[db] as unknown[]).every(isPathwayRow)));
 }
 
 /**
