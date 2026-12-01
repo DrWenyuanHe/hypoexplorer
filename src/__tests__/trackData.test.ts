@@ -156,6 +156,9 @@ describe('loadTrackData — pathway policy', () => {
     ['a row with a null padj, which the FDR filter would read as 0', { GO_BP: [{ pathway: 'GOBP_X', pval: 0.01, padj: null, NES: 1.5, size: 10, leadingEdge: ['LEP'] }] }],
     ['a row with no size', { GO_BP: [{ pathway: 'GOBP_X', pval: 0.01, padj: 0.02, NES: 1.5, leadingEdge: ['LEP'] }] }],
     ['a database that is null, not a list', { GO_BP: null, HALLMARK: [], KEGG: [], REACTOME: [] }],
+    // A key no database names: its rows would be walked by the query and the
+    // index builder but never checked, and never shown by the track.
+    ['a block carrying an unknown database key', { GO_BP: [], EXTRA: [{ pathway: 'X' }] }],
   ])("'include' never attaches %s, and reports it unread for good", async (_name, value) => {
     (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
     stubScripts((el) => {

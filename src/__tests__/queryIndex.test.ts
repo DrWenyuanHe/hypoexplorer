@@ -405,6 +405,9 @@ describe('cross-dataset query — fallback when the index is absent', () => {
 
     expect(report.groups[0].tracks).toEqual([]);
     expect(report.groups[0].error).toBe(true);
+    // The refused track counts once in progress, not once when its file landed
+    // and again when it failed.
+    expect(report.loaded).toBe(report.total);
   });
 
   it('refuses a shard from a different build and falls back (mixed manifest/shard = wrong tracks)', async () => {

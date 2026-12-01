@@ -202,6 +202,23 @@ describe('buildQueryIndex', () => {
     expect(warnings.some((line) => line.includes('corpus_a/b: the pathway block does not match the dataset contract'))).toBe(true);
   });
 
+  // The same rows with a different set of track-pathways files must not share
+  // an immutable prefix: an empty block emits the file, a refused one does not.
+  it('gives an empty block and a refused one different build ids, as their files differ', () => {
+    const withBlock = (block: unknown) => {
+      const root = tempRoot();
+      const registry = writeCorpus(root);
+      const sibling = datasetBundlePaths(registry[0], { publicRoot: root }).pathways('b');
+      writeFileSync(sibling.file, `var ${sibling.global} = ${JSON.stringify(block)};\n`);
+      return build(root, registry);
+    };
+    const empty = withBlock({});
+    const refused = withBlock({ GO_BP: [{ pathway: 'GOBP_FEEDING', pval: 0.001, padj: 0.01, NES: 2.1, size: 12 }] });
+    expect(manifestOf(empty).trackPathways?.tracks).toEqual([0, 1]);
+    expect(manifestOf(refused).trackPathways?.tracks).toEqual([0]);
+    expect(refused.buildId).not.toBe(empty.buildId);
+  });
+
   it('reports tracks it could not index', () => {
     const root = tempRoot();
     const registry = writeCorpus(root);

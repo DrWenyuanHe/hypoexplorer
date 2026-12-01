@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "d226429b85ec97ddd8e0fffd1bc3151e2e4e0ed1c40491fe12dda39265052fdb",
+  "fingerprint": "152f0e0ec2600f1576f3032590cd252bbf558f639dfcf12cd08e1a4a6b51adff",
   "outcome": "updated",
-  "explanation": "Second Codex review of the #133 fix. queryIndexBuild.test.ts adds a track whose sibling breaks the contract: its gene rows stay indexed, it gets no track-pathways file, and the builder warns. queryIndex.test.ts replaces the 0-track case with a full-download report that flags the study as an error (unreadable) rather than listing no tracks silently. Both fail without the fix. Before that: Codex review of the #133 fix. explorerStore.test.tsx adds an eager wrapper whose default block has a null padj: it is not seeded, while the valid refed_vs_fed block is. queryIndex.test.ts adds a plain legacy sibling whose rows lack leading edges, which the full-download pathway report now lists in no track. Both fail without the fix. Before that: Fixes issue #133. trackData.test.ts adds four never-attached, unread-for-good siblings (a row without leadingEdge, one with a null padj, one with no size, a null database), which fail on the previous code, and a block with absent databases and an empty list that is still attached as a read table.",
+  "explanation": "Third Codex review of the #133 fix. queryIndexBuild.test.ts: an empty block and a refused one give different build ids, since one emits a track-pathways file and the other does not. queryIndex.test.ts: the refused-sibling report has loaded === total. trackData.test.ts: a block with an unknown key is never attached. pathwayReportResults.test.tsx: the zero-track states for all and some unreadable studies. All fail on the previous commit. Before that: Second Codex review of the #133 fix. queryIndexBuild.test.ts adds a track whose sibling breaks the contract: its gene rows stay indexed, it gets no track-pathways file, and the builder warns. queryIndex.test.ts replaces the 0-track case with a full-download report that flags the study as an error (unreadable) rather than listing no tracks silently. Both fail without the fix. Before that: Codex review of the #133 fix. explorerStore.test.tsx adds an eager wrapper whose default block has a null padj: it is not seeded, while the valid refed_vs_fed block is. queryIndex.test.ts adds a plain legacy sibling whose rows lack leading edges, which the full-download pathway report now lists in no track. Both fail without the fix. Before that: Fixes issue #133. trackData.test.ts adds four never-attached, unread-for-good siblings (a row without leadingEdge, one with a null padj, one with no size, a null database), which fail on the previous code, and a block with absent databases and an empty list that is still attached as a read table.",
   "references": [
     "src/__tests__/queryIndexBuild.test.ts",
     "src/__tests__/queryIndex.test.ts",
-    "src/__tests__/explorerStore.test.tsx",
-    "src/__tests__/trackData.test.ts"
+    "src/__tests__/trackData.test.ts",
+    "src/__tests__/pathwayReportResults.test.tsx",
+    "src/__tests__/explorerStore.test.tsx"
   ]
 }

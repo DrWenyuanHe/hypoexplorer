@@ -118,9 +118,11 @@ function isPathwayRow(v: unknown): boolean {
  * databases, where present, are lists of whole pathway rows. A database may be
  * absent, but one that is present must be a list: `[]` is a database read with
  * no rows, while `null` was never a list, and accepting it would let the block
- * pass as a read, empty table. An empty object is an empty block; a nonempty
- * one naming no database (a wrapper missing its `byContrast`, say) is not a
- * block at all. Every app reader of a sibling block goes through this
+ * pass as a read, empty table. Every key must be one of the known databases:
+ * the readers that walk a block's entries (the cross-dataset query, the index
+ * builder) would otherwise report rows under a key this check never looked at
+ * and the track's own table never shows. So an empty object is an empty block,
+ * and a wrapper missing its `byContrast` (keys `default`, ...) is no block. Every app reader of a sibling block goes through this
  * (readSiblingBlocks, and the cross-dataset query's strict lookup).
  */
 export function isPathwayBlock(v: unknown): v is PathwayDatabase {
@@ -130,8 +132,7 @@ export function isPathwayBlock(v: unknown): v is PathwayDatabase {
   // so each is checked once per session rather than once per search.
   const known = checkedBlocks.get(v);
   if (known !== undefined) return known;
-  const keys = Object.keys(v);
-  const ok = !(keys.length > 0 && !DB_NAMES.some((db) => db in v))
+  const ok = Object.keys(v).every((key) => (DB_NAMES as readonly string[]).includes(key))
     && DB_NAMES.every((db) => !(db in v) || (Array.isArray(v[db]) && (v[db] as unknown[]).every(isPathwayRow)));
   checkedBlocks.set(v, ok);
   return ok;

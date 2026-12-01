@@ -137,12 +137,17 @@ async function runTrackQuery<Row>(
   // ONE queue across every dataset (see the FANOUT comment).
   const failed = new Set<number>();
   const rows = await mapLimit(jobs, FANOUT, async (job): Promise<{ groupIndex: number; row: Row } | null> => {
+    // One tick per job however it settles: a step may tick once its bundle
+    // lands and then throw on what it read (a refused pathway table), and the
+    // failure must not count the same track twice.
+    let ticked = false;
+    const jobTick = () => { if (!ticked) { ticked = true; tick(); } };
     try {
-      const row = await step(job, { contrast: plan[job.groupIndex].contrast, tick });
+      const row = await step(job, { contrast: plan[job.groupIndex].contrast, tick: jobTick });
       return row === null ? null : { groupIndex: job.groupIndex, row };
     } catch {
       failed.add(job.groupIndex);
-      tick();
+      jobTick();
       return null;
     }
   });

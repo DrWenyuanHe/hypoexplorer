@@ -255,6 +255,9 @@ export function PathwayReport({
   // headline that tallies datasets the scope controls just hid is a claim about
   // a survey the reader is not looking at.
   const listingMode = useListingMode();
+  // Studies whose tracks could not be read (a failed load, or a pathway table
+  // the app refuses): their silence is not an absence.
+  const unreadableStudies = useMemo(() => visibleGroups.filter((group) => group.error).length, [visibleGroups]);
   const summary = useMemo(() => {
     if (!result) return null;
     const { tracks, nominal } = listCrossStudy(visibleGroups, listingMode, PATHWAY_KEYS, 'effect');
@@ -297,7 +300,17 @@ export function PathwayReport({
         ) : error ? (
           <LoadFailed variant="block" what="pathway data" onRetry={retry} />
         ) : result && summary ? (
-            summary.nTracks === 0 ? (
+            summary.nTracks === 0 && unreadableStudies > 0 ? (
+              // Some studies could not be read: no track is not evidence that
+              // the pathway is absent from them.
+              <EmptyState
+                title={unreadableStudies === visibleGroups.length
+                  ? `Could not read the pathway data for ${unreadableStudies === 1 ? 'the selected study' : `any of the ${unreadableStudies} selected studies`}.`
+                  : `No enrichment found for “${pathway}” in the studies that could be read.`}
+                hint={`${unreadableStudies} ${unreadableStudies === 1 ? 'study' : 'studies'} could not be read, so this is not a confirmed absence.`}
+                action={<button type="button" className="btn" onClick={retry}>Try again</button>}
+              />
+            ) : summary.nTracks === 0 ? (
               <EmptyState
                 title={selectedDatasets.length === 0
                   ? 'No studies selected.'
