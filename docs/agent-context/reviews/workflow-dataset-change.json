@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "2e7b88444ecaee4baf56023498bcd93558c08a5982e36f976652abfdb7eb8f84",
-  "outcome": "no-impact",
-  "explanation": "No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it also fingerprints (on-screen wording in views and the workflows.md ui-change section); its own instructions are unchanged and still accurate.",
+  "fingerprint": "789221fe41a4ce9d9e3c802935aa741d3f089a7687be8c925cf5237490cec839",
+  "outcome": "updated",
+  "explanation": "A bundle that lists one symbol twice is now read through its first row everywhere (deByGene in buildPopData, both cross-dataset query paths and the preview), which the runbook's renamed-symbols paragraph and its resolveReportedGene note already describe; adding or changing a dataset needs no new step and no bundle changes.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/data/datasets.ts"
+    "src/data/buildPopData.ts",
+    "src/data/crossDataset.ts"
   ]
 }

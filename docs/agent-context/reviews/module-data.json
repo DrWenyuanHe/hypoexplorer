@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "f15357d6908baf1d72258f9c4a8bbd6c9634de0c419650dba7851f7e44de2aa0",
+  "fingerprint": "ff9cf738bc604f3668c14034e373dbaf6788dbad57359dd50c66b4c2ff132dac",
   "outcome": "updated",
-  "explanation": "explorerStore exposes qcStatus (idle, loading, ready, failed) so the QC tab can show a loading or failed state instead of zeros, and its failure messages read \"Could not load <label>.\". trackColumns words its unreadable-file reason for readers. No bundle format, registry entry or loader contract changed; datasets.ts, authorConcordance.ts and datasetQuality.ts are untouched.",
+  "explanation": "Second round of the Codex review of the rename lookup. buildPopData's deByGene now keeps the FIRST row for a symbol a DE table lists twice under the identical spelling (firstRowByGene, a null-prototype map), so Compare, the explorer and the gene page's expression preview read the row the cross-dataset reports list instead of the last one. The full-download gene path stops its single scan as soon as it meets the queried symbol's own row, which readStored prefers over any partner. Earlier in this branch: runIndexQuery keeps a track's first row for a key the index lists twice, and the full-download path collects every partner's first row in one pass.",
   "references": [
-    "src/data/explorerStore.ts",
-    "src/data/trackColumns.ts"
+    "src/data/buildPopData.ts",
+    "src/data/crossDataset.ts",
+    "src/compare/resolveGene.ts",
+    "CONTEXT.md"
   ]
 }

@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "300a09d354c0d07b55b9bb18695f649b4977a13fc275eb8bf3ce4fa44853c089",
+  "fingerprint": "25e2421e5ce1cd05be56c055feca36b20465fa41af7205573b08bf2da0a7fe4a",
   "outcome": "updated",
-  "explanation": "workflows.md keeps main's ui-change route (search rule, nothing-moves and kept-state rules, vocabulary) and adds that ListingModeToggle's help prop puts a view's own reading notes behind its (?) instead of a paragraph.",
+  "explanation": "The gene page's expression preview now charts the first case-insensitive row (resolveReportedGene) so its bars match the report row; the runbook's renamed-symbols paragraph says so. No navigation, export or layout change.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/statistics/ListingModeToggle.tsx",
-    "DESIGN.md"
+    "src/crossdataset/GeneEffectPreview.tsx"
   ]
 }

@@ -20,7 +20,7 @@ import { decodeGeneRow, decodePathwayRow } from './queryWire';
 import { geneRow, pathwayRow } from './crossDatasetRows';
 import { manifestFreshness, REBUILD_HINT } from './indexFreshness';
 import {
-  loadSymbolRenames, pickStoredMember, renameAuthorityOf, renameGroupOf, type RenameGroup, type SymbolRenames,
+  loadSymbolRenames, readStored, renameAuthorityOf, storedPartnerKeys,
 } from './symbolRenames';
 import { strictDeTableFor, strictSiblingPathwaysFor } from './rawTrack';
 import { isLowPower } from '../utils/qcFlags';
@@ -31,6 +31,7 @@ import type {
   Dataset,
   DatasetMeta,
   DbName,
+  GeneDERecord,
   PathwayRecord,
   PathwaySibling,
   PathwayTrackRow,
@@ -221,8 +222,10 @@ async function runIndexQuery<R extends [number, ...unknown[]], Row>(
   if (rows === null) return null;   // index absent — NOT the same as "in no track"
 
   // trackIdx -> row, so each dataset's tracks can be read off in its own order.
+  // A track that lists a key twice (two casings, or a duplicated row) answers
+  // with its first row, the one the full download and Compare read too.
   const byTrackIdx = new Map<number, R>();
-  for (const r of rows) byTrackIdx.set(r[0], r);
+  for (const r of rows) if (!byTrackIdx.has(r[0])) byTrackIdx.set(r[0], r);
 
   const byDs = tracksByDataset(manifest);
   let total = 0;
@@ -251,28 +254,9 @@ async function runIndexQuery<R extends [number, ...unknown[]], Row>(
 // under every member of the queried symbol's rename group IN THAT STUDY'S
 // AUTHORITY, and mark a row read under another member with `storedAs`.
 //
-// One row per track, decided the same way on both paths: a track that stores
-// the queried symbol itself answers with that row, and any partner row it also
-// stores is ignored; otherwise pickStoredMember decides among the partners.
-
-/** Each study's rename group for the queried symbol, keyed by dataset id. */
-function renameGroupsByDataset(
-  renames: SymbolRenames | null,
-  GENE: string,
-  datasets: readonly Dataset[],
-): Map<string, RenameGroup> {
-  const out = new Map<string, RenameGroup>();
-  for (const ds of datasets) {
-    const group = renameGroupOf(renames, GENE, renameAuthorityOf(ds));
-    if (group) out.set(ds.id, group);
-  }
-  return out;
-}
-
-/** The members of `group` other than the queried symbol. */
-function partnersOf(group: RenameGroup, GENE: string): string[] {
-  return group.members.filter((m) => m.toUpperCase() !== GENE);
-}
+// One row per track, decided by readStored on both paths (the queried symbol's
+// own row first, else pickStoredMember among the partners), so the two paths
+// cannot answer differently for the same track.
 
 /**
  * One gene across every dataset, from the index.
@@ -288,6 +272,7 @@ export async function queryGeneViaIndex(
   // Requested beside the manifest rather than before it, so the rename table
   // (one same-origin file, cached for the session) adds no round trip.
   const renamesLoad = loadSymbolRenames().catch(() => null);
+  const datasetsById = new Map(datasets.map((ds) => [ds.id, ds]));
   // trackIdx -> the member that track stores, for rows read under a partner.
   const storedAs = new Map<number, string>();
 
@@ -295,9 +280,8 @@ export async function queryGeneViaIndex(
     datasets,
     async (manifest) => {
       const [own, renames] = await Promise.all([loadGeneRows(datasets, gene, manifest.buildId), renamesLoad]);
-      const groups = renameGroupsByDataset(renames, GENE, datasets);
       // Every partner key any study could store, each shard read once.
-      const partnerKeys = [...new Set([...groups.values()].flatMap((g) => partnersOf(g, GENE).map((m) => m.toUpperCase())))];
+      const partnerKeys = storedPartnerKeys(renames, GENE, datasets);
       if (own === null || partnerKeys.length === 0) return own;
       // A partner shard that cannot be read makes the index unable to answer,
       // exactly as the queried symbol's own shard would: reading on without it
@@ -307,26 +291,29 @@ export async function queryGeneViaIndex(
       const partnerRows = await Promise.all(partnerKeys.map((key) =>
         loadGeneRows(datasets, key, manifest.buildId).catch(() => null).then((rows) => ({ key, rows }))));
       if (partnerRows.some((p) => p.rows === null)) return null;
+      // A track with its own row keeps it (readStored would answer with it);
+      // every other track's partner rows, keyed by stored symbol, go through
+      // readStored in the track's study authority.
       const ownTracks = new Set(own.map((r) => r[0]));
-      const found = new Map<number, Array<{ symbol: string; value: GeneIndexRow }>>();
+      const byTrack = new Map<number, Map<string, GeneIndexRow>>();
       for (const { key, rows } of partnerRows) {
         for (const row of rows!) {
-          if (ownTracks.has(row[0])) continue;
-          const entry = manifest.tracks[row[0]];
-          const group = entry && groups.get(entry.ds);
-          const symbol = group?.members.find((m) => m.toUpperCase() === key);
-          if (!symbol) continue;   // this study's authority does not link the two
-          const at = found.get(row[0]);
-          if (at) at.push({ symbol, value: row }); else found.set(row[0], [{ symbol, value: row }]);
+          if (ownTracks.has(row[0]) || !manifest.tracks[row[0]]) continue;
+          let stored = byTrack.get(row[0]);
+          if (!stored) {
+            stored = new Map();
+            byTrack.set(row[0], stored);
+          }
+          if (!stored.has(key)) stored.set(key, row);
         }
       }
       const merged = own.slice();
-      for (const [idx, candidates] of found) {
-        const group = groups.get(manifest.tracks[idx].ds)!;
-        const pick = pickStoredMember(candidates, group);
-        if (!pick) continue;
-        storedAs.set(idx, pick.symbol);
-        merged.push(pick.value);
+      for (const [idx, stored] of byTrack) {
+        const ds = datasetsById.get(manifest.tracks[idx].ds);
+        const hit = readStored(renames, renameAuthorityOf(ds), GENE, (KEY) => stored.get(KEY));
+        if (!hit) continue;
+        if (hit.storedAs) storedAs.set(idx, hit.storedAs);
+        merged.push(hit.value);
       }
       return merged;
     },
@@ -405,7 +392,7 @@ export async function queryGeneAcrossDatasets(
   const fromIndex = await queryGeneViaIndex(GENE, datasets).catch(() => null);
   if (fromIndex) return { ...fromIndex, gene };
 
-  const renameGroups = renameGroupsByDataset(await loadSymbolRenames().catch(() => null), GENE, datasets);
+  const renames = await loadSymbolRenames().catch(() => null);
 
   // loadTrack resolves the SLIM track bundle — FGSEA pathways live in a sibling
   // — so the gene query never downloads the pathway tax.
@@ -416,18 +403,25 @@ export async function queryGeneAcrossDatasets(
       const raw = await loadTrack(ds, trackId);
       tick();
       const de = strictDeTableFor(raw, contrast?.id, getActiveContrast(ds)?.id);
-      let d = de.find((x) => x.gene && x.gene.toUpperCase() === GENE);
-      let storedAs: string | undefined;
-      const group = renameGroups.get(ds.id);
-      if (!d && group) {
-        // The same one-row-per-track rule as the index path (Renamed symbols).
-        const partners = new Map(partnersOf(group, GENE).map((p) => [p.toUpperCase(), p]));
-        const found = de.filter((x) => x.gene && partners.has(x.gene.toUpperCase()))
-          .map((x) => ({ symbol: partners.get(x.gene.toUpperCase())!, value: x }));
-        const pick = pickStoredMember(found, group);
-        if (pick) { d = pick.value; storedAs = pick.symbol; }
+      // The same one-row-per-track rule as the index path (Renamed symbols);
+      // of two rows that differ only by case, the first answers. One pass
+      // collects the first row for the queried symbol and every partner, so
+      // a large rename group does not rescan the table once per member.
+      const authority = renameAuthorityOf(ds);
+      const wanted = new Set([GENE, ...storedPartnerKeys(renames, GENE, [ds])]);
+      const first = new Map<string, GeneDERecord>();
+      for (const x of de) {
+        if (!x.gene) continue;
+        const KEY = x.gene.toUpperCase();
+        if (wanted.has(KEY) && !first.has(KEY)) {
+          first.set(KEY, x);
+          // The queried symbol's own row answers whatever partners follow.
+          if (KEY === GENE || first.size === wanted.size) break;
+        }
       }
-      if (!d) return null;
+      const hit = readStored(renames, authority, GENE, (KEY) => first.get(KEY));
+      if (!hit) return null;
+      const { value: d, storedAs } = hit;
       return geneRow({
         trackId,
         label: m.labels?.[trackId] || trackId,
