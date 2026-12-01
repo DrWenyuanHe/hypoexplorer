@@ -7,7 +7,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { BaselineSection, ConditionPathwaysSection, FamilySection, GeneExpressionCards, ReferenceAtlasSection, speciesPhrase } from '../search/portalCards';
 import { resetSearchSummaries } from '../search/searchSummaries';
 import { resetSourceRequests } from '../expression-survey/sourceJson';
-import { resetSectionIndex, sectionSummary, spotAt, spotReadout, startSection } from '../search/VisiumSections';
+import { resetSectionIndex, scrollContainer, sectionSummary, spotAt, spotReadout, startSection } from '../search/VisiumSections';
 import { _setMapTransport } from '../search/visiumMaps';
 import {
   encodeGene, encodeGeometry, encodeShard, GEOMETRY_FILE, MANIFEST_FILE, SHARD_COUNT, SHARD_HASHES_FILE, shardFile, shardOf,
@@ -662,6 +662,45 @@ describe('ReferenceAtlasSection', () => {
     fireEvent.pointerDown(track);
     await scrollTo(300);
     expect(position.textContent).toBe('Section 4 of 9');
+  });
+
+  it('finds the scrolling container a carousel sits in', () => {
+    const outer = document.createElement('div');
+    outer.style.overflowY = 'auto';
+    const middle = document.createElement('div');
+    const inner = document.createElement('section');
+    outer.append(middle);
+    middle.append(inner);
+    document.body.append(outer);
+    try {
+      expect(scrollContainer(inner)).toBe(outer);
+      outer.style.overflowY = 'visible';
+      // A phone layout lets the window scroll: observe from the viewport.
+      expect(scrollContainer(inner)).toBeNull();
+    } finally {
+      outer.remove();
+    }
+  });
+
+  it('watches for the carousel from the page container that scrolls, a screen ahead', async () => {
+    productFetch();
+    const observed: Array<{ root: Element | Document | null | undefined; rootMargin?: string }> = [];
+    class Watcher {
+      constructor(_callback: IntersectionObserverCallback, options?: IntersectionObserverInit) { observed.push({ root: options?.root, rootMargin: options?.rootMargin }); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() { return []; }
+    }
+    vi.stubGlobal('IntersectionObserver', Watcher);
+    try {
+      render(<div data-testid="page" style={{ overflowY: 'auto' }}><ReferenceAtlasSection symbol="Pomc" /></div>);
+      await screen.findByRole('region', { name: 'POMC on the HYPOMAP Visium sections' });
+      await waitFor(() => expect(observed.length).toBeGreaterThan(0));
+      expect(observed.at(-1)).toEqual({ root: screen.getByTestId('page'), rootMargin: '100% 0px' });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('picks the carousel start from the highest-ranked region that a section labels', () => {

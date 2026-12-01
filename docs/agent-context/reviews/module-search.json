@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "78f0a120599bcc966dd212e9a5fe91f24a5126645c91a8abadfd707eca5c4722",
+  "fingerprint": "9e3710e23b8e86759ab8ab95e6bcdac2fbbff48a2e656ed5be89b40b97b44f26",
   "outcome": "updated",
-  "explanation": "The HYPOMAP Visium tile leads the human reference row (order -1, first in the DOM; HUMAN_DRILLS starts with visium at place -1 and its survey is rendered right after the tile via drillId) and leads with VisiumCarousel (VisiumSections.tsx): one section pair per slide in a native scroll-snap track, opening on the first section labelling the top region (startSection). Moves from buttons, dots and keys keep a target ref while the glide runs (scrollend or a 900 ms fallback releases it; a pointer or wheel takes over), so quick clicks keep every step; the spot readout hides on scroll; map loads are shared across views of a gene (announceSettled); summaries are memoised. A tile at least 720 px wide (container query) sets the carousel beside the bars, notes and credit (.visium-tile-aside); the reserved tile heights are the measured settled heights. Region bars show the top 3.",
+  "explanation": "The carousel's visibility gate (useSeen) now observes from the page's own scroll container (scrollContainer: the nearest overflow auto/scroll ancestor, <main> on desktop; the viewport on phones, where the window scrolls), so its one-screen margin starts a drawn gene's map load before the tile is shown, instead of being clipped by <main> until the tile was on screen.",
   "references": [
-    "src/search/VisiumSections.tsx",
-    "src/search/portalCards.tsx",
-    "src/search/search.css"
+    "src/search/VisiumSections.tsx"
   ]
 }

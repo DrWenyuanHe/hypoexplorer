@@ -614,15 +614,32 @@ export function startSection(index: Pick<VisiumSectionIndex, 'sections' | 'regio
   return 0;
 }
 
-/** True once the element has come within a screen of the viewport, and from then on. */
+/**
+ * The nearest ancestor that clips and scrolls vertically, or null for the
+ * viewport. Not whether it overflows yet: on a gene page still loading, <main>
+ * may not, but it clips at its box all the same.
+ */
+export function scrollContainer(element: Element): Element | null {
+  for (let at = element.parentElement; at; at = at.parentElement) {
+    const { overflowY } = getComputedStyle(at);
+    if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') return at;
+  }
+  return null;
+}
+
+/** True once the element has come within a screen of the visible part of its page, and from then on. */
 function useSeen(ref: RefObject<HTMLElement | null>): boolean {
   const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
   useEffect(() => {
     const element = ref.current;
     if (seen || !element) return;
+    // The app scrolls inside its own container (<main>), not the window. A
+    // margin on the viewport would be clipped by that container, so the load
+    // would wait until the tile is on screen; observed from the container, the
+    // margin reaches a screen below what is shown.
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) { setSeen(true); observer.disconnect(); }
-    }, { rootMargin: '100% 0px' });
+    }, { root: scrollContainer(element), rootMargin: '100% 0px' });
     observer.observe(element);
     return () => observer.disconnect();
   }, [ref, seen]);
