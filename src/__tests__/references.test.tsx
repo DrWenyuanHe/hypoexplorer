@@ -12,7 +12,7 @@ import { parseRoute } from '../utils/appLinks';
 describe('software references and acknowledgements', () => {
   it('lists the analysis software and gene-set databases, each with a DOI', () => {
     const names = SOFTWARE_REFERENCES.map((entry) => entry.resource);
-    for (const name of ['edgeR', 'fgsea', 'Reactome', 'KEGG', 'GTEx', 'Human Protein Atlas']) expect(names).toContain(name);
+    for (const name of ['edgeR', 'fgsea', 'Reactome', 'KEGG', 'GTEx', 'Human Protein Atlas', 'HYPOMAP human Visium', 'Mouse HypoMap']) expect(names).toContain(name);
     for (const entry of SOFTWARE_REFERENCES) expect(entry.doi).toMatch(/^10\.\d{4,9}\//);
     expect(new Set(names).size).toBe(names.length);
     expect(ACKNOWLEDGEMENTS.join(' ')).toMatch(/Lei et al\./);
