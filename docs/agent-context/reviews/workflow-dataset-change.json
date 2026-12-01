@@ -1,12 +1,17 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "789221fe41a4ce9d9e3c802935aa741d3f089a7687be8c925cf5237490cec839",
+  "fingerprint": "34a68155de22236cd75d06967896cd4d9725739232f4f9e51d522b42f0e52104",
   "outcome": "updated",
-  "explanation": "A bundle that lists one symbol twice is now read through its first row everywhere (deByGene in buildPopData, both cross-dataset query paths and the preview), which the runbook's renamed-symbols paragraph and its resolveReportedGene note already describe; adding or changing a dataset needs no new step and no bundle changes.",
+  "explanation": "Merges the rename lookup's Codex review fixes into the query index branch: A bundle listing one symbol twice is read through its first row everywhere; no dataset-change step is added. The runbook's renamed-symbols paragraph names resolveReportedGene as the preview's lookup (the first row by case); no dataset-change step is added. Before that: Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: No dataset-change impact: the query index's files, wire format, builder and freshness rules are unchanged; only how the app opens and reads the index moved behind openQueryIndex in src/data/queryIndex.ts, which still reads the files the builder writes through queryWire.ts. From the rename lookup: The runbook's rename-group paragraph now says the index and full-download query paths decide one row per track by readStored (src/data/symbolRenames.ts), the rule resolveGeneCI also uses, rather than by pickStoredMember. The rename table, its builder and the published bundles are unchanged. From main's UX pass: No dataset, registry entry, builder, bundle or evidence file changed. The route is touched only through shared sources it also fingerprints (on-screen wording in views and the workflows.md ui-change section); its own instructions are unchanged and still accurate.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/data/buildPopData.ts",
-    "src/data/crossDataset.ts"
+    "src/data/queryIndex.ts",
+    "src/data/queryWire.ts",
+    "src/data/symbolRenames.ts",
+    "src/data/datasets.ts",
+    "src/compare/resolveGene.ts",
+    "src/data/crossDataset.ts",
+    "src/data/buildPopData.ts"
   ]
 }

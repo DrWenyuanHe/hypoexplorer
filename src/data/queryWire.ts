@@ -179,7 +179,7 @@ export interface QueryManifest {
   /**
    * Present only on indexes built with the expression family. An older index
    * without it is perfectly good for the gene and pathway queries, so it must
-   * not be refused outright (see loadExprRows for the check a reader needs).
+   * not be refused outright (see QueryIndex.exprRows for the check a reader needs).
    */
   exprShards?: number;
   dbNames: string[];
@@ -198,7 +198,7 @@ export interface QueryManifest {
    * a pathway result (and therefore a file), and the padj cutoff that selected
    * the rows in those files. Optional: an index built before the family exists
    * is still good for every other lookup, so only the search portal's
-   * condition-pathways card checks it (see manifestSupportsTrackPathways).
+   * condition-pathways card checks it (QueryIndex.trackPathways is null otherwise).
    */
   trackPathways?: { fdr: number; tracks: number[] };
 }

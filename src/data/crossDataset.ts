@@ -10,15 +10,15 @@
 
 import { listDatasets } from './datasets';
 import { getActiveContrast } from './contrasts';
-import { loadDatasetMeta, peekDatasetMeta } from './loadDatasetMeta';
+import { loadDatasetMeta } from './loadDatasetMeta';
 import { loadTrack, loadPathways, loadPathwayIndexForDataset } from './loadTrack';
 import {
-  loadQueryManifest, loadGeneRows, loadPathwayRows, loadPathwayNames, loadGeneNames,
-  type GeneIndexRow, type PathwayIndexRow, type QueryManifest, type QueryTrackEntry,
+  openQueryIndex,
+  type GeneIndexRow, type PathwayIndexRow, type QueryIndex, type QueryManifest, type QueryTrackEntry,
 } from './queryIndex';
 import { decodeGeneRow, decodePathwayRow } from './queryWire';
 import { geneRow, pathwayRow } from './crossDatasetRows';
-import { manifestFreshness, REBUILD_HINT } from './indexFreshness';
+import { REBUILD_HINT } from './indexFreshness';
 import {
   loadSymbolRenames, readStored, renameAuthorityOf, storedPartnerKeys,
 } from './symbolRenames';
@@ -174,17 +174,6 @@ export interface QueryGeneOptions {
 // report renders in. Rows are therefore bucketed back to the caller's dataset
 // list by dataset id rather than by position.
 
-/** Group the manifest's track indices by dataset id, once per manifest. */
-function tracksByDataset(manifest: QueryManifest): Map<string, Array<{ idx: number; entry: QueryTrackEntry }>> {
-  const byDs = new Map<string, Array<{ idx: number; entry: QueryTrackEntry }>>();
-  manifest.tracks.forEach((entry, idx) => {
-    const arr = byDs.get(entry.ds);
-    if (arr) arr.push({ idx, entry });
-    else byDs.set(entry.ds, [{ idx, entry }]);
-  });
-  return byDs;
-}
-
 /**
  * The index-backed path, shared by both statistics — the fast-path twin of
  * `runTrackQuery`: guard the manifest, fetch the key's shard rows, index them by
@@ -202,15 +191,13 @@ function tracksByDataset(manifest: QueryManifest): Map<string, Array<{ idx: numb
  */
 async function runIndexQuery<R extends [number, ...unknown[]], Row>(
   datasets: Dataset[],
-  loadRows: (manifest: QueryManifest) => Promise<R[] | null>,
+  loadRows: (index: QueryIndex) => Promise<R[] | null>,
   toRow: (row: R, entry: QueryTrackEntry, manifest: QueryManifest) => Row | null,
 ): Promise<TrackQueryResult<Row> | null> {
-  const manifest = await loadQueryManifest(datasets);
-  if (!manifest) return null;
+  const index = await openQueryIndex();
+  if (!index) return null;
   // See indexFreshness: a stale index must degrade to slow, never to wrong.
-  const fresh = manifestFreshness(manifest, datasets, ['coverage', 'trackCounts', 'contrast'], {
-    metaFor: peekDatasetMeta,
-  });
+  const fresh = index.answers(datasets);
   if (!fresh.ok) {
     console.warn(
       `[queryIndex] the query index cannot answer for this registry — using per-track downloads of meta + bundles + pathway siblings:\n  `
@@ -218,7 +205,7 @@ async function runIndexQuery<R extends [number, ...unknown[]], Row>(
     );
     return null;
   }
-  const rows = await loadRows(manifest);
+  const rows = await loadRows(index);
   if (rows === null) return null;   // index absent — NOT the same as "in no track"
 
   // trackIdx -> row, so each dataset's tracks can be read off in its own order.
@@ -227,10 +214,10 @@ async function runIndexQuery<R extends [number, ...unknown[]], Row>(
   const byTrackIdx = new Map<number, R>();
   for (const r of rows) if (!byTrackIdx.has(r[0])) byTrackIdx.set(r[0], r);
 
-  const byDs = tracksByDataset(manifest);
+  const { manifest } = index;
   let total = 0;
   const groups = datasets.map((ds) => {
-    const entries = byDs.get(ds.id) || [];
+    const entries = index.tracksOf(ds.id);
     total += entries.length;
     const tracks: Row[] = [];
     for (const { idx, entry } of entries) {
@@ -278,8 +265,9 @@ export async function queryGeneViaIndex(
 
   const res = await runIndexQuery<GeneIndexRow, TrackRow>(
     datasets,
-    async (manifest) => {
-      const [own, renames] = await Promise.all([loadGeneRows(datasets, gene, manifest.buildId), renamesLoad]);
+    async (index) => {
+      const { manifest } = index;
+      const [own, renames] = await Promise.all([index.geneRows(gene), renamesLoad]);
       // Every partner key any study could store, each shard read once.
       const partnerKeys = storedPartnerKeys(renames, GENE, datasets);
       if (own === null || partnerKeys.length === 0) return own;
@@ -289,7 +277,7 @@ export async function queryGeneViaIndex(
       // could let pickStoredMember accept the one partner it saw where it
       // would have rejected two. A stale index degrades to slow, never wrong.
       const partnerRows = await Promise.all(partnerKeys.map((key) =>
-        loadGeneRows(datasets, key, manifest.buildId).catch(() => null).then((rows) => ({ key, rows }))));
+        index.geneRows(key).catch(() => null).then((rows) => ({ key, rows }))));
       if (partnerRows.some((p) => p.rows === null)) return null;
       // A track with its own row keeps it (readStored would answer with it);
       // every other track's partner rows, keyed by stored symbol, go through
@@ -354,7 +342,7 @@ export async function queryPathwayViaIndex(
 ): Promise<CrossDatasetPathwayReport | null> {
   const res = await runIndexQuery<PathwayIndexRow, PathwayTrackRow>(
     datasets,
-    (manifest) => loadPathwayRows(datasets, pathway, manifest.buildId),
+    (index) => index.pathwayRows(pathway),
     (row, entry, manifest) => {
       const { NES, padj, pval, size, dbIdx } = decodePathwayRow(row);
       // pval is required too: `pval ?? 0` would render a missing p-value as
@@ -532,11 +520,10 @@ function findPathway(
  * queryable but never suggested. Callers must let a typed symbol through
  * whether or not it appears here.
  */
-export async function loadGeneIndex(opts: { datasets?: Dataset[] } = {}): Promise<string[]> {
-  const datasets = opts.datasets || listDatasets();
-  const manifest = await loadQueryManifest(datasets).catch(() => null);
-  if (!manifest) return [];
-  return (await loadGeneNames(datasets, manifest.buildId).catch(() => null)) ?? [];
+export async function loadGeneIndex(): Promise<string[]> {
+  const index = await openQueryIndex().catch(() => null);
+  if (!index) return [];
+  return (await index.geneNames().catch(() => null)) ?? [];
 }
 
 // Union of pathway gs_names across pathway-capable datasets, for the pathway
@@ -551,8 +538,8 @@ export async function loadPathwayIndex(opts: { datasets?: Dataset[] } = {}): Pro
   // session, and the pathway query that follows this autocomplete needs it
   // anyway. It is required here because the names file lives under the build-id
   // prefix, which only the manifest knows.
-  const manifest = await loadQueryManifest(datasets).catch(() => null);
-  const shared = manifest ? await loadPathwayNames(datasets, manifest.buildId).catch(() => null) : null;
+  const index = await openQueryIndex().catch(() => null);
+  const shared = index ? await index.pathwayNames().catch(() => null) : null;
   if (shared) return shared;
   const set = new Set<string>();
   const lists = await Promise.all(

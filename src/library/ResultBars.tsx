@@ -637,10 +637,8 @@ function Volcano({ dataset }: { dataset: Dataset }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the trigger — Try again re-requests the plot
   useEffect(() => {
     let live = true;
-    const buildId = typeof __QUERY_CATALOG_BUILD_ID__ === 'string' ? __QUERY_CATALOG_BUILD_ID__ : '';
-    if (!buildId) { setDetail('absent'); return () => { live = false; }; }
     setDetail('pending');
-    loadCardDetail(dataset, buildId)
+    loadCardDetail(dataset)
       .then((d) => { if (live) setDetail(d ?? 'absent'); })
       .catch(() => { if (live) setDetail('failed'); });
     return () => { live = false; };

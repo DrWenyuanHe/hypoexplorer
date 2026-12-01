@@ -1,11 +1,15 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "52079b8f9da68c007a4513366fe44e31ae9cd3d56d4812f901ce6eeb819c3444",
+  "fingerprint": "e24fb109b1936b6e60355df49379a68c42830658b58d3263f35c4b9196113874",
   "outcome": "updated",
-  "explanation": "CONTEXT.md's Rename group entry now says the index path answers any key listed twice for one track with the first row, and that the expression preview looks its row up through resolveReportedGene (first row by case, the one the report listed). No commands, layout or delivery changes.",
+  "explanation": "Merges the rename lookup's Codex review fixes into the query index branch: CONTEXT.md's Rename group entry says the index path answers any key listed twice for one track with the first row and that the expression preview looks its row up through resolveReportedGene; the Query-index handle entry is unchanged. Before that: Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: CONTEXT.md gains the Query-index handle entry (openQueryIndex: the one data origin, the build id, answers(datasets), track lookups, the keyed families, name unions and the track-pathways family; loadCardDetail reading the compiled catalog build). PERF_BASELINE.md names the expression family's reader as QueryIndex.exprRows. Earlier on this stack: CONTEXT.md's Rename group entry names readStored. From the rename lookup: CONTEXT.md's Rename group entry names readStored as the one rule for which stored row answers (pickStoredMember is private to it), which callers read rows through it, how a partner stored twice answers, and storedPartnerKeys; the dataset-change runbook in workflows.md says both query paths decide by readStored, the rule resolveGeneCI also uses. From main's UX pass: DESIGN.md section 7 matches the motion tokens again and records the new rules (every × answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. No package, lockfile, CI or configuration change. Then, from main's #116 (the shorter gene-page header) via the base: CHANGELOG.md keeps main's 2026-11-30 entry above the shorter gene-page header entry (worded with \"studies\"). DESIGN.md is main's; no package, lockfile, CI or configuration change.",
   "references": [
     "CONTEXT.md",
+    "docs/runbooks/PERF_BASELINE.md",
+    "docs/agent-context/workflows.md",
+    "CHANGELOG.md",
+    "DESIGN.md",
     "src/compare/resolveGene.ts"
   ]
 }
