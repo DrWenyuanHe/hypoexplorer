@@ -186,7 +186,7 @@ search half-typed text; a table that lists tracks by
 significance reads each row's `tier` (set once by `geneRow` / `pathwayRow` from
 `src/statistics/policy.ts`), takes what leads, the order and the counts from
 `listCrossStudy` in `src/statistics/crossStudyListing.ts`, its mode words and nominal caveat from `src/statistics/listingWords.ts` and any direction-coloured text from `directionTextColor` in `src/statistics/direction.ts`, for the mode
-`listingModeStore` holds (with its `ListingModeToggle`), and decides only how
+`listingModeStore` holds (with its `ListingModeToggle`, whose `help` prop puts the view's own reading notes behind the same (?) instead of a paragraph), and decides only how
 much to show and what starts folded; it labels rows with
 `src/statistics/TierLabel.tsx`, explains q / FDR / padj columns with `QTerm`,
 and keeps counts on the FDR call in both modes; sample

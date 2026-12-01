@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "fbb597a3ba34afb13c7fe8acdfce7e4869fd3cd73f56aef4383e05260c2ccb9b",
+  "fingerprint": "ab602bb6da19653957e0639b12701eef110f976ec8a6a78d40cabc599473ff0a",
   "outcome": "updated",
-  "explanation": "Merges main (third UX and motion pass) into the build data origin branch. From main: DESIGN.md section 7 matches the motion tokens again and records the new rules (every x answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. From this branch: CONTEXT.md gains the Build data origin entry (bundleBaseFrom, buildDataOrigin through Vite's loadEnv, the tracked .env.production outranking .env.local); .env.example states Vite's precedence instead of claiming a build without .env.local compiles to same-origin; vite.config.ts's three plugins read the origin through bundleBaseFrom, and its same-origin warning names the overrides that can cause it.",
+  "explanation": "Merges main (#116, the shorter gene-page header) into the build data origin branch. From this branch: Merges main (third UX and motion pass) into the build data origin branch. From main: DESIGN.md section 7 matches the motion tokens again and records the new rules (every x answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. From this branch: CONTEXT.md gains the Build data origin entry (bundleBaseFrom, buildDataOrigin through Vite's loadEnv, the tracked .env.production outranking .env.local); .env.example states Vite's precedence instead of claiming a build without .env.local compiles to same-origin; vite.config.ts's three plugins read the origin through bundleBaseFrom, and its same-origin warning names the overrides that can cause it. From main: CHANGELOG.md keeps main's 2026-11-30 entry above the shorter gene-page header entry (worded with \"studies\"). DESIGN.md is main's; no package, lockfile, CI or configuration change.",
   "references": [
     "DESIGN.md",
     "CHANGELOG.md",

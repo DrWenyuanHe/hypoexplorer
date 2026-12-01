@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "e9378025b6fcf9a044cd6154f39779707958be7c40a289a9e13440f24ce9eaa7",
+  "fingerprint": "537e94ba2b2855b8adf06872a48ac810a0f41eff0ebf00f8a4220f09f3960721",
   "outcome": "updated",
-  "explanation": "A 2026-11-30 entry describes the pass for readers. ChangelogTab drops its inner heading (the Modal titles it) and its unreachable onClose branch, and gains a phone layout in changelog.css with the date above each title.",
+  "explanation": "Both entries are kept: main's 2026-11-30 pass, then the 2026-11-29 shorter gene-page header, reworded to \"studies\" to match the fixed on-screen vocabulary. ChangelogTab and changelog.css are main's.",
   "references": [
     "src/changelog/changelog.ts",
     "src/changelog/ChangelogTab.tsx",
