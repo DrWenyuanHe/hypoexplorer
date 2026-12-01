@@ -101,7 +101,10 @@ Pathways:
   checks through `isPathwayBlock` in `src/data/rawTrack.ts`: the lazy hydration and
   the eager seed (`readSiblingBlocks`) and the cross-dataset pathway query, which
   counts a refused block as an unreadable study rather than a pathway found nowhere;
-  `build_query_index.mts` indexes no rows from such a block and warns.
+  `build_query_index.mts` indexes no rows from such a block, warns, and lists its
+  track in the manifest's `refusedPathwayTracks`, so the indexed pathway query also
+  reads that study as unreadable. A pathway file that fails to download is
+  unreadable too, never an absence; only a failed request is offered a retry.
 - Consumers unwrap a sibling through `src/data/rawTrack.ts`, never by checking
   `'byContrast' in v` at the call site. Views use the permissive accessors. The
   cross-dataset pathway query and `scripts/build_query_index.mts` use

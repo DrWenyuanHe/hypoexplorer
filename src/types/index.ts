@@ -336,7 +336,10 @@ export interface DatasetGroup {
   dataset: Dataset;
   contrast: ResolvedContrast | null;
   tracks: TrackRow[];
+  /** No track of the study could be read. */
   error?: boolean;
+  /** With `error`: false when asking again cannot change it (a value the session has cached); absent means it may. */
+  retryable?: boolean;
 }
 
 export interface CrossDatasetGeneReport {
@@ -370,7 +373,10 @@ export interface PathwayDatasetGroup {
   dataset: Dataset;
   contrast: ResolvedContrast | null;
   tracks: PathwayTrackRow[];
+  /** No track of the study could be read: a failed load, or a pathway table the app refuses. */
   error?: boolean;
+  /** With `error`: false when asking again cannot change it (a refused or cached-unusable table); absent means it may. */
+  retryable?: boolean;
 }
 
 export interface CrossDatasetPathwayReport {

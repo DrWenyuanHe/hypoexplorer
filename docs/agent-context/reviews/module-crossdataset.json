@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "e4835e1ff2b18b910fbb0e829f67d4d8c8c99cf0a599bd6fcb89b4002c518d23",
+  "fingerprint": "c5a0252dd123f98900a913f711ec91d134698ad862970e4960937aff8953078d",
   "outcome": "updated",
-  "explanation": "Third Codex review of the #133 fix. PathwayReport's zero-track state now checks for unreadable visible studies (group.error) first: all unreadable reads 'Could not read the pathway data for ...', some reads 'No enrichment found ... in the studies that could be read', each with the count, 'not a confirmed absence' and a Try again that reruns the query. A zero-track result with every study read keeps the existing 'No enrichment found' state. Before that: GeneEffectPreview resolves its row through resolveReportedGene instead of resolveGeneCI, so when a track stores one symbol under two casings (LEP before Lep) the preview charts the row whose statistics the report listed rather than the exact authority spelling carried in storedAs. Report layout and wording are unchanged.",
+  "explanation": "Fixes issue #135. PathwayReport offers Try again in its zero-track state only when some unreadable visible study is retryable, and a study block's LoadFailed has no retry for a group with retryable false.",
   "references": [
-    "src/crossdataset/PathwayReport.tsx",
-    "src/crossdataset/GeneEffectPreview.tsx",
-    "src/compare/resolveGene.ts"
+    "src/crossdataset/PathwayReport.tsx"
   ]
 }

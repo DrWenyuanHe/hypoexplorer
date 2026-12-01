@@ -567,19 +567,28 @@ export function VisiumSectionsButton({ gene }: { gene: string }) {
   if (!entry && !drawn) return null;
   if (drawn && current.atFirst && !open) return null;
   const none = drawn && current.found && !open;
-  // Pointing at the button starts the map's download, so the dialog usually opens on drawn spots.
+  const markAbsent = () => setAbsence((now) => (now.gene === gene ? { ...now, found: true } : now));
+  // Pointing at the button starts the map's download, so the dialog usually
+  // opens on drawn spots. The map may already be settled by another reader
+  // (the tile's carousel loads it on approach): a settled null says there is
+  // nothing to open, and the button says so in place.
   const prefetch = () => {
-    if (!drawn || peekGeneMap(gene) !== undefined) return;
-    loadGeneMap(gene).then(
-      (loaded) => { if (!loaded) setAbsence((now) => (now.gene === gene ? { ...now, found: true } : now)); },
-      () => {},
-    );
+    if (!drawn) return;
+    const known = peekGeneMap(gene);
+    if (known === null) { markAbsent(); return; }
+    if (known !== undefined) return;
+    loadGeneMap(gene).then((loaded) => { if (!loaded) markAbsent(); }, () => {});
   };
   return (
     <>
       {/* aria-disabled, not disabled: a disabled button would drop the keyboard focus it holds. */}
       <button type="button" className="portal-secondary visium-sections-open" aria-haspopup="dialog" aria-disabled={none || undefined}
-        onClick={() => { if (!none) setOpen(true); }} onPointerEnter={prefetch} onFocus={prefetch}>
+        onClick={() => {
+          if (none) return;
+          // A tap may arrive with no pointer-enter or focus before it.
+          if (drawn && peekGeneMap(gene) === null) { markAbsent(); return; }
+          setOpen(true);
+        }} onPointerEnter={prefetch} onFocus={prefetch}>
         <SwapLabel on={!none} onLabel={`${gene} on all ${index.sections.length} sections`} offLabel={`No ${gene} spots in the sections`} />
       </button>
       {open && (

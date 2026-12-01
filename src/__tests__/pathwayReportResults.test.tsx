@@ -49,6 +49,17 @@ describe('pathway report with unreadable studies and no tracks', () => {
     expect(screen.queryByText(/No enrichment found/)).toBeNull();
   });
 
+  // Issue #135: a refused table reads the same on every retry.
+  it('offers no Try again when no failed study could be read on another try', async () => {
+    query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
+      { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [], error: true, retryable: false },
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], error: true, retryable: false },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText('Could not read the pathway data for any of the 2 selected studies.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
   it('limits the miss to the studies that could be read when only some failed', async () => {
     query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
       { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [] },

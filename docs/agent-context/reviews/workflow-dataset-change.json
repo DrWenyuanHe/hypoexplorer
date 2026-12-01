@@ -1,17 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "382b5479b178dad6b1dd3131a7cba204fc42f85cc0f399a78fa4eed49b7512d3",
+  "fingerprint": "687c9667dc8c3f5d4292a13cec6f3f26c2001d7ff48f5267ce6ffed6117e28c0",
   "outcome": "updated",
-  "explanation": "Merges main (#129) into the pathway-row validation branch. From main (#129, a placeholder for the HypoExplorer paper and the lab contact): siteInfo.ts, the SEO guide and page builders and their tests, and public-safety.json; none touches pathway reading, the index builder or the report. From this branch: Third Codex review of the #133 fix. build_query_index.mts puts the track-pathways file set into the build id when it is not implied by the rows, that is when a track has a file but no rows (an empty block) or a refused block, so two corpora with the same rows but different files never share an immutable prefix. A corpus with neither (the published one: all 230 tracks have rows and pass) keeps the build id it had. The contract names the four database keys as the only ones allowed. Before that: Second Codex review of the #133 fix. build_query_index.mts skips the pathway rows of a block rawTrack.isPathwayBlock refuses and warns with the study and track, so the indexed and full-download pathway reports agree about it. Every published sibling passes, so a rebuild of the current corpus indexes the same rows. Before that: Codex review of the #133 fix. The dataset contract names rawTrack.isPathwayBlock as the check every app reader applies to a pathway sibling. Published siblings already meet it; the query-index builder's strict selection is untouched. Before that: Fixes issue #133. The dataset contract now states the pathway-row shape the app enforces. Every published sibling already meets it (checked across all 162 studies' default tracks), and the FGSEA writer keeps only rows with finite pval, padj and NES, so no bundle needs rebuilding; a new builder must keep writing whole rows.",
+  "explanation": "Fixes issue #135. build_query_index.mts writes refusedPathwayTracks (manifest positions of refused pathway blocks) only when there are any, so a valid corpus's manifest and build are byte-for-byte unchanged; every published track passes. The contract states it.",
   "references": [
     "scripts/build_query_index.mts",
-    "docs/DATASET_CONTRACT.md",
-    "src/data/rawTrack.ts",
-    "scripts/lib/fgseaProvenance.mts",
-    "src/data/trackData.ts",
-    "src/data/buildPopData.ts",
-    "src/data/siteInfo.ts",
-    "public-safety.json"
+    "docs/DATASET_CONTRACT.md"
   ]
 }
