@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "7b443e2a005c007c7bc396990ff3ee97d85902439a09434076e7b5b4a80bebbe",
+  "fingerprint": "22665828bae159d8344f5c5a11b5b002f924c7963aff2d9a22e625a4e77bf73b",
   "outcome": "updated",
-  "explanation": "r2PutRetry.test.ts covers the uploader's object PUT retries (transient failure then success with 2 s and 8 s waits, exhausted tries rethrow the last error, one try when R2_PUT_ATTEMPTS is 1, strict R2_PUT_ATTEMPTS parsing) the payload breaker (stops launching PUTs after objects in a row fail every try, stays tripped when an in-flight PUT later succeeds, resets on success before tripping, passes the object to onRetry) and the failure detail (last error line without ANSI codes, length cap, known secrets, token-shaped runs, URL userinfo and whole query strings removed even with brackets or known secrets inside, Windows paths kept, while the object key stays).",
+  "explanation": "Merge of main (third UX and motion pass) into the shorter gene-page header. Main's suites (vocabulary, deferred Compare downloads, Visium dialog, changelog, export failure, Compare seeding, survey races, modal guard) are kept. geneReport.test.tsx keeps the one-line verdict, now in main's wording (\"studies\"), the compact key and the tallies, first-group sentence and stored-symbol note behind About this table; main's check that \"Show all\" sits in .report-de-mode beside the listing choice and above the rows holds, with .report-de-mode now inside the header line. Also: r2PutRetry.test.ts covers the uploader's object PUT retries (transient failure then success with 2 s and 8 s waits, exhausted tries rethrow the last error, one try when R2_PUT_ATTEMPTS is 1, strict R2_PUT_ATTEMPTS parsing) the payload breaker (stops launching PUTs after objects in a row fail every try, stays tripped when an in-flight PUT later succeeds, resets on success before tripping, passes the object to onRetry) and the failure detail (last error line without ANSI codes, length cap, known secrets, token-shaped runs, URL userinfo and whole query strings removed even with brackets or known secrets inside, Windows paths kept, while the object key stays).",
   "references": [
+    "src/__tests__/geneReport.test.tsx",
+    "src/__tests__/compareTabDeferred.test.tsx",
+    "src/__tests__/setup.ts",
     "src/__tests__/r2PutRetry.test.ts",
     "scripts/lib/r2PutRetry.mts"
   ]
