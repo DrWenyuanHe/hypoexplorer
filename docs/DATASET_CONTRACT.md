@@ -137,6 +137,7 @@ requests.
    and give each design axis a `group` label.
 5. Rebuild the corpus-wide derivations, which go stale silently when the
    registry grows: `pnpm exec tsx scripts/build_query_index.mts` (`--check`
-   verifies value-level closure) and `pnpm run build:nomenclature`. Then run
+   rebuilds the index in memory and compares every file with the emitted one
+   byte for byte) and `pnpm run build:nomenclature`. Then run
    `pnpm exec tsx scripts/check_datasets.mts` (add `--all-tracks` to parse every
    track). Neither `tsc` nor the test suite notices a missed rebuild.
