@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "d4243c9bc5d2b9bd79d37ddc781ad7d2164d7c4d38a2d6d24b73af5bc4145c43",
+  "fingerprint": "f42437960d02d88764ea3b5d520f1657c575870ed7b0e2fffa52eba413418458",
   "outcome": "updated",
-  "explanation": "CONTEXT.md gains the Query-index build (buildQueryIndex: corpus in, every product's bytes out; checkQueryIndex compares a rebuild with the disk) and Index generation (writeIndexGeneration / checkIndexGeneration, shared by the query and expression indexes) entries, and the query-wire entry names queryProductText. DATASET_CONTRACT.md and REFACTOR_CHECKLIST.md say --check compares every emitted file byte for byte. No package, lockfile, CI or configuration change.",
+  "explanation": "Merges main (#116, the shorter gene-page header) into the query-index builder branch. From this branch: CONTEXT.md gains the Query-index build (buildQueryIndex: corpus in, every product's bytes out; checkQueryIndex compares a rebuild with the disk) and Index generation (writeIndexGeneration / checkIndexGeneration, shared by the query and expression indexes) entries, and the query-wire entry names queryProductText. DATASET_CONTRACT.md and REFACTOR_CHECKLIST.md say --check compares every emitted file byte for byte. No package, lockfile, CI or configuration change. From main: CHANGELOG.md keeps main's 2026-11-30 entry above the shorter gene-page header entry (worded with \"studies\"). DESIGN.md is main's; no package, lockfile, CI or configuration change.",
   "references": [
     "CONTEXT.md",
     "docs/DATASET_CONTRACT.md",
-    "docs/runbooks/REFACTOR_CHECKLIST.md"
+    "docs/runbooks/REFACTOR_CHECKLIST.md",
+    "CHANGELOG.md",
+    "DESIGN.md"
   ]
 }

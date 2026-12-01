@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "f9c29c05977b1917110935df1d87fa9234f5721cb5dd73f3f1e31646d833ce7a",
+  "fingerprint": "dc40cca4caaceecefc64f8673e0c4dbfdc424e2ffdf28a76705f661e431d3581",
   "outcome": "updated",
-  "explanation": "No view, route or export changed. The area fingerprints the query-wire module, which gains queryProductText (the text of each query-index file) for the builder and the tests; nothing the client reads changed.",
+  "explanation": "Merges main (#116, the shorter gene-page header) into the query-index builder branch. From this branch: No view, route or export changed. The area fingerprints the query-wire module, which gains queryProductText (the text of each query-index file) for the builder and the tests; nothing the client reads changed. From main: workflows.md keeps main's ui-change route (search rule, nothing-moves and kept-state rules, vocabulary) and adds that ListingModeToggle's help prop puts a view's own reading notes behind its (?) instead of a paragraph.",
   "references": [
-    "src/data/queryWire.ts"
+    "src/data/queryWire.ts",
+    "docs/agent-context/workflows.md",
+    "src/statistics/ListingModeToggle.tsx",
+    "DESIGN.md"
   ]
 }
