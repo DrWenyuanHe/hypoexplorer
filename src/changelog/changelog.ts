@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-01',
+    title: 'The Visium sections, right on the gene page',
+    items: [
+      'The HYPOMAP Visium tile now opens with the gene on the tissue sections themselves: one section per slide, its regional clusters beside the gene, which you swipe through on a phone or step with the arrows, the dots or the arrow keys. It starts on a section holding the gene\'s top region.',
+      'The Visium tile now leads the human reference atlases. On a wide screen its sections sit beside the region bars; on a phone they stack, with the sections as wide as the screen allows.',
+      'The region bars show the top 3 regions with their donors, and every region stays under "Every region and donor". The full grid of all nine sections is still one click away.',
+    ],
+  },
+  {
     date: '2026-11-30',
     title: 'Pages that hold still, and one search everywhere',
     items: [

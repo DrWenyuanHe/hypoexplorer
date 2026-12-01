@@ -1,13 +1,16 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "99d8c5649e3b4ddb6695d49b50fa1a6d306c9f9f0cf77f3e8adec3afdf7892f4",
+  "fingerprint": "d7a819c4a1becbb4c81972af0c71f2ada218931783dd22e154ba0df4f780177a",
   "outcome": "updated",
-  "explanation": "Third Codex review of the #133 fix. The pathway report no longer says 'No enrichment found' when some or all studies could not be read; it names how many, says it is not a confirmed absence and offers Try again. Before that: Codex review of the #128 fix. The runbook's focus rule names .focus-handoff for a region that takes focus from script; Compare's note and pathway view use it. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. Compare's held-out note says 'no enrichment table for this comparison' where no table exists for the active contrast, offers no Try again for a cached value it cannot interpret, and hands keyboard focus to the note or view when Try again leaves, per the runbook's rule that a removed control hands focus to its neighbour.",
+  "explanation": "Merges main (#127, #132) into the pathway-row validation branch. From main: #132's Visium section carousel and #127's mouse HypoMap citation; this branch's pathway report zero-track state for unreadable studies is unaffected. From this branch: Third Codex review of the #133 fix. The pathway report no longer says 'No enrichment found' when some or all studies could not be read; it names how many, says it is not a confirmed absence and offers Try again. Before that: Codex review of the #128 fix. The runbook's focus rule names .focus-handoff for a region that takes focus from script; Compare's note and pathway view use it. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. Compare's held-out note says 'no enrichment table for this comparison' where no table exists for the active contrast, offers no Try again for a cached value it cannot interpret, and hands keyboard focus to the note or view when Try again leaves, per the runbook's rule that a removed control hands focus to its neighbour.",
   "references": [
     "src/crossdataset/PathwayReport.tsx",
     "docs/agent-context/workflows.md",
     "src/styles/motion.css",
-    "src/compare/ComparePathwayView.tsx"
+    "src/compare/ComparePathwayView.tsx",
+    "src/search/VisiumSections.tsx",
+    "src/search/search.css",
+    "src/search/portalCards.tsx"
   ]
 }

@@ -112,6 +112,14 @@ export const SOFTWARE_REFERENCES: readonly SoftwareReference[] = [
     ref: 'Siletti K, Hodge R, Mossi Albiach A, et al. Transcriptomic diversity of cell types across the adult human brain. Science. 2023;382(6667):eadd7046. Source of the HPA single-nucleus hypothalamus clusters.',
     doi: '10.1126/science.add7046',
   },
+  // Mouse HypoMap atlas (data/hypomap; CELLxGENE Discover collection
+  // d86517f0-fa7e-4266-b82e-a521350d6d36, CC BY 4.0), read by the HypoMap views
+  // and the co-detection service. Verified against PubMed (PMID 36266547).
+  {
+    resource: 'Mouse HypoMap',
+    ref: 'Steuernagel L, Lam BYH, Klemm P, et al. HypoMap—a unified single-cell gene expression atlas of the murine hypothalamus. Nat Metab. 2022;4(10):1402–1419. Atlas from CELLxGENE Discover, CC BY 4.0, transformed by HypoExplorer.',
+    doi: '10.1038/s42255-022-00657-y',
+  },
   // Mouse reference collections in the expression survey (data/expression/neuroseq and
   // data/expression/oxt-reference record their sources).
   {
@@ -129,5 +137,5 @@ export const SOFTWARE_REFERENCES: readonly SoftwareReference[] = [
 /** Acknowledgement paragraphs, as plain sentences. */
 export const ACKNOWLEDGEMENTS: readonly string[] = [
   'We thank Lei et al. (Cell Metab, 2024) for generating and openly publishing the macaque hypothalamus single-nucleus dataset that HypoExplorer re-analyzes, and every group whose deposited data appear in the collection.',
-  'We also thank the teams behind MSigDB (Broad Institute) and msigdbr, Reactome, KEGG, the Gene Ontology Consortium, GTEx, the Human Protein Atlas, the Allen Institute for Brain Science, the HYPOMAP authors (Tadross et al., human Visium sections), Janelia\'s NeuroSeq, and the Goff Lab (GSE147092 oxytocin-neuron reference), and the Bioconductor developers of edgeR, limma and fgsea, for the annotations, reference data and analysis software used here.',
+  'We also thank the teams behind MSigDB (Broad Institute) and msigdbr, Reactome, KEGG, the Gene Ontology Consortium, GTEx, the Human Protein Atlas, the Allen Institute for Brain Science, the HYPOMAP authors (Tadross et al., human Visium sections), the mouse HypoMap authors (Steuernagel et al.), Janelia\'s NeuroSeq, and the Goff Lab (GSE147092 oxytocin-neuron reference), and the Bioconductor developers of edgeR, limma and fgsea, for the annotations, reference data and analysis software used here.',
 ];

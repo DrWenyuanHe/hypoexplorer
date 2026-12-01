@@ -1,12 +1,15 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "fc0f200017101d804f079ef755f0e5b06761035e45e286f68c5811f8eca2465c",
+  "fingerprint": "298a1059896d5e564218e56b52579e9e8c9046907fd5c4092267705e34e9ca16",
   "outcome": "updated",
-  "explanation": "Third Codex review of the #133 fix. DATASET_CONTRACT.md adds that a pathway block holds no key other than the four databases. Before that: Second Codex review of the #133 fix. DATASET_CONTRACT.md says the cross-dataset query counts a refused block as an unreadable study, and build_query_index.mts indexes no rows from one and warns. Before that: Codex review of the #133 fix. docs/DATASET_CONTRACT.md's Pathways rule names isPathwayBlock in rawTrack.ts as the one check every app reader uses (lazy hydration, eager seed, cross-dataset pathway query). Before that: Fixes issue #133. docs/DATASET_CONTRACT.md's Pathways rule states what the app attaches: every present database a list of whole PathwayRecord rows, a database absent but never null, and a failing block read as no table for its contrast.",
+  "explanation": "Merges main (#127, #132) into the pathway-row validation branch. From main: #127 cites the mouse HypoMap atlas on How to cite and #132 leads the Visium tile with a section carousel; this branch's DATASET_CONTRACT.md pathway rule is untouched by them. From this branch: Third Codex review of the #133 fix. DATASET_CONTRACT.md adds that a pathway block holds no key other than the four databases. Before that: Second Codex review of the #133 fix. DATASET_CONTRACT.md says the cross-dataset query counts a refused block as an unreadable study, and build_query_index.mts indexes no rows from one and warns. Before that: Codex review of the #133 fix. docs/DATASET_CONTRACT.md's Pathways rule names isPathwayBlock in rawTrack.ts as the one check every app reader uses (lazy hydration, eager seed, cross-dataset pathway query). Before that: Fixes issue #133. docs/DATASET_CONTRACT.md's Pathways rule states what the app attaches: every present database a list of whole PathwayRecord rows, a database absent but never null, and a failing block read as no table for its contrast.",
   "references": [
     "docs/DATASET_CONTRACT.md",
     "src/data/rawTrack.ts",
-    "src/data/trackData.ts"
+    "src/data/trackData.ts",
+    "CONTEXT.md",
+    "docs/agent-context/generated/contracts.md",
+    "CHANGELOG.md"
   ]
 }
