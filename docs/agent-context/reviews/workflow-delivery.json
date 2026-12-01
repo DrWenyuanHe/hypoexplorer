@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "0f8596b8e341eb90c978b1d95e593ce9c758ee3dcebbd2ab34b6037b628b81a2",
+  "fingerprint": "b6c7c3ccfd91c40de3e7bc1482dadd9c3dbb804a574cc95ba4a841c4fc12a488",
   "outcome": "updated",
-  "explanation": "upload:bundles retries each object PUT up to three times (R2_PUT_ATTEMPTS, 2 s then 8 s apart) and reports failures with a redacted last line of Wrangler stderr instead of discarding it; delivery.md records this beside the incremental publisher, with the 2026-11-29 Visium upload (897 of 7,299 transient PUT failures, two reruns) as the reason. Publication barrier, pointer verification and purge are unchanged.",
+  "explanation": "upload:bundles retries each payload PUT up to three times (R2_PUT_ATTEMPTS, 2 s then 8 s apart), never retries a pointer PUT (a delayed retry would skip the concurrent-publisher check), stops launching PUTs after 8 payloads in a row fail every try, and reports failures with a redacted last line of Wrangler stderr (credentials, token-shaped runs, URL userinfo and query strings removed) instead of discarding it; delivery.md records this beside the incremental publisher, with the 2026-11-29 Visium upload (897 of 7,299 transient PUT failures, two reruns) as the reason. Publication barrier, pointer verification and purge are unchanged.",
   "references": [
     "docs/agent-context/delivery.md",
     "scripts/lib/r2PutRetry.mts",

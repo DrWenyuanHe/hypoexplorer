@@ -108,7 +108,7 @@ import { installedVisiumMaps } from '../lib/visiumMaps.mjs';
 import { diskOrigin, generationOf, readQueryGeneration } from '../lib/queryGeneration.mjs';
 import { BundleReadError, listDiskCorpus, readOptionalJsonp } from '../lib/bundleReader.mjs';
 import { MANIFEST_FILE, MANIFEST_GLOBAL } from '../../src/data/queryWire';
-import { putAttemptsFromEnv, putRetryDelayMs, withPutRetries, wranglerFailureDetail } from '../lib/r2PutRetry.mjs';
+import { PutNotAttemptedError, putAttemptsFromEnv, putRetryDelayMs, retryingPut, wranglerFailureDetail } from '../lib/r2PutRetry.mjs';
 
 const BUCKET = process.env.R2_BUCKET ?? 'hypoexplorer-datasets';
 const PUBLIC_ROOT = path.resolve('public'); // keys are computed relative to here
@@ -116,7 +116,8 @@ const CONCURRENCY = Number(process.env.R2_CONCURRENCY ?? 8);
 if (!Number.isInteger(CONCURRENCY) || CONCURRENCY < 1) {
   throw new Error('R2_CONCURRENCY must be a positive integer.');
 }
-// A failed object PUT is retried (scripts/lib/r2PutRetry.mts) before it counts as a failure.
+// A failed payload PUT is retried (scripts/lib/r2PutRetry.mts) before it counts as a
+// failure; pointer PUTs are not (see that file).
 const PUT_ATTEMPTS = putAttemptsFromEnv(process.env.R2_PUT_ATTEMPTS);
 
 // The immutable contract for the data bundles. The cache headers themselves are
@@ -308,13 +309,13 @@ function secretValues(): string[] {
 }
 let resolvedToken = '';
 
-function putWithRetries(object: R2PreparedObject): Promise<void> {
-  return withPutRetries(() => putObject(object), {
-    attempts: PUT_ATTEMPTS,
-    delayMs: putRetryDelayMs,
-    onRetry: (attempt, error) => console.warn(`  ↻ ${object.key}: try ${attempt}/${PUT_ATTEMPTS} after ${error instanceof Error ? error.message : 'a failed PUT'}`),
-  });
-}
+const payloadPuts = retryingPut(putObject, {
+  attempts: PUT_ATTEMPTS,
+  delayMs: putRetryDelayMs,
+  stopAfter: 8,
+  describe: (object) => object.key,
+  onRetry: (object, attempt, error) => console.warn(`  ↻ ${object.key}: try ${attempt}/${PUT_ATTEMPTS} after ${error instanceof Error ? error.message : 'a failed PUT'}`),
+});
 
 function putObject(object: R2PreparedObject): Promise<void> {
   // Content-Type stays the SOURCE file's type — encoding is carried separately,
@@ -601,7 +602,13 @@ try {
     result = await synchronizeR2Objects(prepared, {
       concurrency: CONCURRENCY, dryRun: remoteDryRun,
       list,
-      put: (object) => { attemptedKeys.push(object.key); return putWithRetries(object); },
+      put: (object) => {
+        // Record the key before its first try, so the purge also covers an
+        // interrupted or ambiguous write; objects the breaker skips are never written.
+        if (isPointerKey(object.key)) { attemptedKeys.push(object.key); return putObject(object); }
+        if (!payloadPuts.stopped()) attemptedKeys.push(object.key);
+        return payloadPuts.put(object);
+      },
       onSettled: () => { settled++; if (settled % 20 === 0) console.log(`  ${settled} changed objects processed`); },
     });
   } finally {
@@ -617,6 +624,11 @@ try {
   if (remoteDryRun) console.log('Remote dry run: 0 PUT requests; no objects or metadata changed.');
   else console.log(`Uploaded ${result.uploaded.length} objects / ${storedBytes.toLocaleString()} stored bytes to "${BUCKET}".`);
   if (result.skippedPointers.length) console.error(`Pointers withheld: ${result.skippedPointers.join(', ')}`);
-  for (const failure of result.failures) console.error(`  ✗ ${failure.object.key}: ${failure.error instanceof Error ? failure.error.message : 'upload failed'}`);
+  const notAttempted = result.failures.filter((failure) => failure.error instanceof PutNotAttemptedError);
+  for (const failure of result.failures) {
+    if (failure.error instanceof PutNotAttemptedError) continue;
+    console.error(`  ✗ ${failure.object.key}: ${failure.error instanceof Error ? failure.error.message : 'upload failed'}`);
+  }
+  if (notAttempted.length) console.error(`  ✗ ${notAttempted.length} more objects not attempted: 8 objects in a row failed every try, which points to a permanent fault (credentials, permissions, network) rather than a transient one.`);
   if (result.failures.length) process.exitCode = 1;
 } finally { await releaseLock(); }

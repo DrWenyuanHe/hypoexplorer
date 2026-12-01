@@ -1,7 +1,10 @@
 // Retry and error reporting for the uploader's per-object `wrangler r2 object
-// put`. A PUT writes the same verified bytes to the same key, so repeating it
-// is safe; the publication re-list in r2Incremental.mts still decides whether
-// the release is complete. Without retries, transient CLI failures (exit 1, or a
+// put`. A payload PUT writes the same verified bytes to an immutable key, so
+// repeating it is safe; the publication re-list in r2Incremental.mts still
+// decides whether the release is complete. Mutable pointers are never retried
+// here: r2Incremental checks for a concurrent publisher immediately before each
+// pointer PUT, and a delayed retry would skip that check and could overwrite a
+// newer release. A failed pointer is left for a fresh run to reconcile. Without retries, transient CLI failures (exit 1, or a
 // Windows process crash such as 0xC0000409) left hundreds of objects for a
 // second run, and with stderr discarded nobody could see why.
 
@@ -28,6 +31,45 @@ export async function withPutRetries<T>(put: () => Promise<T>, options: PutRetry
   }
 }
 
+export class PutNotAttemptedError extends Error {
+  constructor(readonly key: string, readonly afterFailures: number) {
+    super(`not attempted: ${afterFailures} objects in a row failed every try`);
+    this.name = 'PutNotAttemptedError';
+  }
+}
+
+/**
+ * Wraps a payload PUT with retries and a breaker. After `stopAfter` objects in a
+ * row have failed every try (a permanent fault such as a token without R2 write
+ * permission, which exit codes cannot tell from a transient one), later objects
+ * fail at once with PutNotAttemptedError instead of each spending its retries.
+ * Transient failures do not trip it: on 2026-11-29 12% of first tries failed,
+ * so eight objects in a row failing three tries each is not a transient pattern.
+ */
+export function retryingPut<T>(
+  put: (object: T) => Promise<void>,
+  options: Omit<PutRetryOptions, 'onRetry'> & {
+    stopAfter: number;
+    onRetry?: (object: T, attempt: number, error: unknown) => void;
+    describe?: (object: T) => string;
+  },
+): { put: (object: T) => Promise<void>; stopped: () => boolean } {
+  if (!Number.isInteger(options.stopAfter) || options.stopAfter < 1) throw new Error('stopAfter must be a positive integer.');
+  let consecutive = 0;
+  const stopped = () => consecutive >= options.stopAfter;
+  const guarded = async (object: T) => {
+    if (stopped()) throw new PutNotAttemptedError(options.describe?.(object) ?? String(object), consecutive);
+    try {
+      await withPutRetries(() => put(object), { ...options, onRetry: (attempt, error) => options.onRetry?.(object, attempt, error) });
+    } catch (error) {
+      consecutive++;
+      throw error;
+    }
+    consecutive = 0;
+  };
+  return { put: guarded, stopped };
+}
+
 /** 2 s before the second try, 8 s before the third, then 30 s. */
 export const putRetryDelayMs = (attempt: number): number => [2_000, 8_000][attempt - 2] ?? 30_000;
 
@@ -52,6 +94,11 @@ const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
 export function wranglerFailureDetail(stderr: string, secrets: readonly string[] = []): string {
   let text = stderr.replace(ANSI, '');
   for (const secret of secrets) if (secret && secret.length >= 8) text = text.split(secret).join('[redacted]');
+  // URLs: drop userinfo (user:password@) and query strings, which can carry
+  // short credentials the token pattern below would miss.
+  text = text
+    .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/?#@]*@/gi, '$1[redacted]@')
+    .replace(/\?[^\s"'<>)\]]+/g, '?[redacted]');
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const line = [...lines].reverse().find((entry) => /error|failed|denied|timed? ?out|ECONN|EAI_AGAIN|status/i.test(entry)) ?? lines.at(-1) ?? '';
   const clean = line.replace(TOKEN_LIKE, '[redacted]').replace(/^[^A-Za-z0-9[]+/, '');

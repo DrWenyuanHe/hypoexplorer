@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  putAttemptsFromEnv, putRetryDelayMs, withPutRetries, wranglerFailureDetail,
+  PutNotAttemptedError, putAttemptsFromEnv, putRetryDelayMs, retryingPut, withPutRetries, wranglerFailureDetail,
 } from '../../scripts/lib/r2PutRetry.mjs';
 
 describe('R2 object PUT retries', () => {
@@ -66,5 +66,47 @@ describe('wrangler failure detail', () => {
     expect(detail).not.toContain(known);
     expect(detail).not.toContain(token);
     expect(detail).toContain('visium/x/genes-0001.bin.gz');
+  });
+
+  it('removes URL userinfo and query strings', () => {
+    const user = ['ops', 'pw9'].join(':');
+    const ticket = ['t', 'k', '7'].join('');
+    const detail = wranglerFailureDetail(`ERROR fetch failed: https://${user}@api.example.test/client/v4/accounts?ticket=${ticket}&x=1 (status 400)`);
+    expect(detail).not.toContain('pw9');
+    expect(detail).not.toContain(ticket);
+    expect(detail).toBe('ERROR fetch failed: https://[redacted]@api.example.test/client/v4/accounts?[redacted] (status 400)');
+    expect(wranglerFailureDetail('Error: Did you mean this? Try again.')).toBe('Error: Did you mean this? Try again.');
+  });
+});
+
+describe('retrying payload PUT with a breaker', () => {
+  const fast = { attempts: 3, delayMs: () => 0, sleep: async () => {} };
+
+  it('stops launching PUTs after enough objects in a row fail every try', async () => {
+    const tried: string[] = [];
+    const { put, stopped } = retryingPut(async (key: string) => { tried.push(key); throw new Error('403'); }, { ...fast, stopAfter: 2 });
+    await expect(put('a')).rejects.toThrow('403');
+    expect(stopped()).toBe(false);
+    await expect(put('b')).rejects.toThrow('403');
+    expect(stopped()).toBe(true);
+    await expect(put('c')).rejects.toBeInstanceOf(PutNotAttemptedError);
+    expect(tried).toEqual(['a', 'a', 'a', 'b', 'b', 'b']);
+  });
+
+  it('resets the count after a success, so scattered failures never trip it', async () => {
+    const outcomes = new Map([['a', false], ['b', true], ['c', false], ['d', true]]);
+    const { put, stopped } = retryingPut(async (key: string) => { if (!outcomes.get(key)) throw new Error('exit 1'); }, { ...fast, stopAfter: 2 });
+    for (const key of outcomes.keys()) await put(key).catch(() => {});
+    expect(stopped()).toBe(false);
+  });
+
+  it('passes the object to onRetry and succeeds after a transient failure', async () => {
+    const seen: string[] = [];
+    let first = true;
+    const { put } = retryingPut(async () => { if (first) { first = false; throw new Error('exit 3221226505'); } }, {
+      ...fast, stopAfter: 8, onRetry: (key: string, attempt) => seen.push(`${key}@${attempt}`),
+    });
+    await put('genes-0001.bin.gz');
+    expect(seen).toEqual(['genes-0001.bin.gz@2']);
   });
 });

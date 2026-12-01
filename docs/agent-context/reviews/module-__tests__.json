@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "fb755fb73d833617e0083a43de4a8ab3f09c567fe26895cc2cc998ff1a34eadb",
+  "fingerprint": "45cc96eb70361ae14c6520fc868b89f3ac712d87aa973ea34b919858774a933d",
   "outcome": "updated",
-  "explanation": "r2PutRetry.test.ts covers the uploader's object PUT retries (transient failure then success with 2 s and 8 s waits, exhausted tries rethrow the last error, one try when R2_PUT_ATTEMPTS is 1, strict R2_PUT_ATTEMPTS parsing) and the failure detail (last error line without ANSI codes, length cap, known secrets and token-shaped runs removed while the object key stays).",
+  "explanation": "r2PutRetry.test.ts covers the uploader's object PUT retries (transient failure then success with 2 s and 8 s waits, exhausted tries rethrow the last error, one try when R2_PUT_ATTEMPTS is 1, strict R2_PUT_ATTEMPTS parsing) the payload breaker (stops launching PUTs after objects in a row fail every try, resets on success, passes the object to onRetry) and the failure detail (last error line without ANSI codes, length cap, known secrets, token-shaped runs, URL userinfo and query strings removed while the object key stays).",
   "references": [
     "src/__tests__/r2PutRetry.test.ts",
     "scripts/lib/r2PutRetry.mts"

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "4e5e9a6cffd7a295a75a9038d040dde772b6f3570a9639492bd3c916a375bdf4",
+  "fingerprint": "d7e6ecd7195b67b841557af1c7a89229bf11941ecc62b198b25b702887d3d7e9",
   "outcome": "updated",
-  "explanation": "scripts/lib/r2PutRetry.mts is new: the R2 uploader retries each object PUT (R2_PUT_ATTEMPTS, default 3) and reports a redacted last line of Wrangler stderr. No package, lockfile, CI or configuration change.",
+  "explanation": "scripts/lib/r2PutRetry.mts is new: the R2 uploader retries each payload PUT (R2_PUT_ATTEMPTS, default 3; pointers once; a breaker after 8 objects in a row fail) and reports a redacted last line of Wrangler stderr. No package, lockfile, CI or configuration change.",
   "references": [
     "scripts/lib/r2PutRetry.mts",
     "scripts/deploy/upload_bundles_r2.mts"

@@ -114,11 +114,15 @@ objects are skipped; verified compressed bytes are reused locally. A no-op run
 performs metadata reads and zero PUTs. Only current referenced query generations
 are candidates for upload; old remote objects are retained. Non-MD5 remote ETags
 cannot authorize a skip. The publisher verifies every required payload at R2 before
-writing either mutable pointer, then verifies the result. Each object PUT is tried
+writing either mutable pointer, then verifies the result. Each payload PUT is tried
 up to three times (`R2_PUT_ATTEMPTS`), 2 s and then 8 s apart
-([retry](../../scripts/lib/r2PutRetry.mts)). An object that still fails is reported
-with the last line of Wrangler's error output, with credentials and token-shaped
-strings removed. Failed uploads withhold pointers and a rerun skips the objects
+([retry](../../scripts/lib/r2PutRetry.mts)). Pointer PUTs are tried once: a delayed
+retry would skip the concurrent-publisher check made just before each pointer. After
+8 payloads in a row fail every try, the run stops launching PUTs and reports the
+rest as not attempted, so a permanent fault (such as a token without R2 write
+permission) fails in minutes. A failed object is reported with the last line of
+Wrangler's error output, with credentials, token-shaped strings, URL userinfo and
+query strings removed. Failed uploads withhold pointers and a rerun skips the objects
 that already succeeded. On 2026-11-29, before retries, 897 of 7,299 Visium PUTs
 failed transiently (exit 1, or the Windows crash code 0xC0000409) and needed two reruns.
 
