@@ -24,9 +24,7 @@
 
 import { queryGeneViaIndex, queryPathwayViaIndex } from '../data/crossDataset';
 import { listDatasets } from '../data/datasets';
-import { manifestFreshness } from '../data/indexFreshness';
-import { peekDatasetMeta } from '../data/loadDatasetMeta';
-import { loadQueryManifest, loadTrackPathways, manifestSupportsTrackPathways } from '../data/queryIndex';
+import { openQueryIndex } from '../data/queryIndex';
 import { effectDirection } from '../statistics/policy';
 import { GENE_KEYS, listCrossStudy } from '../statistics/crossStudyListing';
 import { mapLimit } from '../utils/mapLimit';
@@ -230,22 +228,19 @@ export function loadConditionPathways(symbol: string, studies?: readonly Dataset
       return { symbol: SYMBOL, conditionsTotal: 0, conditions: [], read: 0, corpusTracks: 0, pathways: [] };
     }
 
-    const datasets = listDatasets();
-    const manifest = await loadQueryManifest(datasets);
-    if (!manifest) throw new Error('The query index manifest could not be read');
-    if (!manifestSupportsTrackPathways(manifest)) return null;
+    const index = await openQueryIndex();
+    if (!index) throw new Error('The query index manifest could not be read');
+    const family = index.trackPathways;
+    if (!family) return null;
     const studies = [...new Set(followed.map((c) => c.dataset))];
-    if (!manifestFreshness(manifest, studies, ['coverage', 'trackCounts', 'contrast'], { metaFor: peekDatasetMeta }).ok) {
-      return null;
-    }
+    if (!index.answers(studies).ok) return null;
+    const { manifest } = index;
 
-    const position = new Map(manifest.tracks.map((t, i) => [`${t.ds}\u0000${t.trackId}`, i]));
-    const withFile = new Set(manifest.trackPathways?.tracks);
     const loaded = await mapLimit(followed, CONDITION_FANOUT, async (c) => {
-      const idx = position.get(`${c.dataset.id}\u0000${c.track.trackId}`);
+      const idx = index.trackIndex(c.dataset.id, c.track.trackId);
       if (idx === undefined) return { status: 'unreadable' as const, rows: null };
-      if (!withFile.has(idx)) return { status: 'no-analysis' as const, rows: null };
-      const rows = await loadTrackPathways(datasets, manifest, idx).catch(() => null);
+      if (!family.has(idx)) return { status: 'no-analysis' as const, rows: null };
+      const rows = await family.rows(idx).catch(() => null);
       return rows ? { status: 'read' as const, rows } : { status: 'unreadable' as const, rows: null };
     });
 
@@ -280,7 +275,7 @@ export function loadConditionPathways(symbol: string, studies?: readonly Dataset
 
     return {
       symbol: SYMBOL, conditionsTotal: inScope.length, conditions, read,
-      corpusTracks: manifest.trackPathways?.tracks.length ?? 0, pathways,
+      corpusTracks: family.size, pathways,
     };
   });
 }

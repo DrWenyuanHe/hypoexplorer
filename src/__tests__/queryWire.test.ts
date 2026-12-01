@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { _resetBundleCache, _setBundleTransport } from '../data/bundleSource';
 import { getDataset } from '../data/datasets';
-import {
-  loadCardDetail, loadExprRows, loadGeneNames, loadGeneRows, loadPathwayNames, loadPathwayRows, loadQueryManifest,
-  loadTrackPathways,
-} from '../data/queryIndex';
+import { loadCardDetail, openQueryIndex } from '../data/queryIndex';
 import {
   type CardDetail, type QueryManifest,
   GENE_NAMES_FILE, GENE_NAMES_GLOBAL, GENE_SHARDS, MANIFEST_FILE, MANIFEST_GLOBAL, PATHWAY_NAMES_FILE,
@@ -157,15 +154,21 @@ describe('the client reads where the generator writes', () => {
       [`${BUILD}/${pathwayShardFile(pathwayShard(P))}`]: {
         global: pathwayShardGlobal(pathwayShard(P)), value: shardEnvelope(BUILD, { [P]: [path] }),
       },
+      [MANIFEST_FILE]: { global: MANIFEST_GLOBAL, value: manifest },
     });
 
-    expect(await loadGeneRows([DATASET], 'pomc', BUILD)).toEqual([gene]);
-    const exprRows = await loadExprRows([DATASET], 'POMC', BUILD);
+    const index = (await openQueryIndex())!;
+    expect(await index.geneRows('pomc')).toEqual([gene]);
+    const exprRows = await index.exprRows('POMC');
     expect(exprRows?.map((row) => decodeExprRow(row, G).sym)).toEqual(['Pomc']);
-    expect(await loadPathwayRows([DATASET], 'Hallmark_Hypoxia', BUILD)).toEqual([path]);
+    expect(await index.pathwayRows('Hallmark_Hypoxia')).toEqual([path]);
   });
 
   it('finds the manifest, name unions, track pathways and card detail at their wire paths', async () => {
+    // A library card reads the catalog this app build was made against.
+    const catalog = globalThis as unknown as Record<string, unknown>;
+    const builtAgainst = catalog.__QUERY_CATALOG_BUILD_ID__;
+    catalog.__QUERY_CATALOG_BUILD_ID__ = BUILD;
     const card: CardDetail = { pts: [[1, 2]], xlim: 1, ymax: 2, ycut: 1.301, track: DATASET.defaultTrack };
     const trackPathRow = encodeTrackPathwayRow({
       pathway: 'HALLMARK_HYPOXIA', NES: 1.9, padj: 0.01, size: 40, dbIdx: 0, sigTracks: 1, testedTracks: 1,
@@ -183,12 +186,15 @@ describe('the client reads where the generator writes', () => {
       [`${BUILD}/${cardFile(DATASET.id)}`]: { global: cardGlobalName(DATASET.id), value: shardEnvelope(BUILD, card) },
     });
 
-    const loaded = await loadQueryManifest([DATASET]);
-    expect(loaded?.buildId).toBe(BUILD);
-    expect(await loadGeneNames([DATASET], BUILD)).toEqual(['POMC']);
-    expect(await loadPathwayNames([DATASET], BUILD)).toEqual(['HALLMARK_HYPOXIA']);
-    expect(await loadTrackPathways([DATASET], manifest, 0)).toEqual([trackPathRow]);
-    expect(await loadCardDetail(DATASET, BUILD)).toEqual(card);
-    expect(requested).toHaveLength(5);
+    try {
+      const index = (await openQueryIndex())!;
+      expect(index.manifest.buildId).toBe(BUILD);
+      expect(await index.geneNames()).toEqual(['POMC']);
+      expect(await index.pathwayNames()).toEqual(['HALLMARK_HYPOXIA']);
+      expect(index.trackPathways?.has(0)).toBe(true);
+      expect(await index.trackPathways?.rows(0)).toEqual([trackPathRow]);
+      expect(await loadCardDetail(DATASET)).toEqual(card);
+      expect(requested).toHaveLength(5);
+    } finally { catalog.__QUERY_CATALOG_BUILD_ID__ = builtAgainst; }
   });
 });

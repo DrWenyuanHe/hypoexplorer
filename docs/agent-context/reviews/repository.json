@@ -1,14 +1,17 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "f42437960d02d88764ea3b5d520f1657c575870ed7b0e2fffa52eba413418458",
+  "fingerprint": "1a12b58010b9bfe0d5369ab9ad58e665546ca9080d43085651f39566612c154c",
   "outcome": "updated",
-  "explanation": "Merges main (#116, the shorter gene-page header) into the query-index builder branch. From this branch: CONTEXT.md gains the Query-index build (buildQueryIndex: corpus in, every product's bytes out; checkQueryIndex compares a rebuild with the disk) and Index generation (writeIndexGeneration / checkIndexGeneration, shared by the query and expression indexes) entries, and the query-wire entry names queryProductText. DATASET_CONTRACT.md and REFACTOR_CHECKLIST.md say --check compares every emitted file byte for byte. No package, lockfile, CI or configuration change. From main: CHANGELOG.md keeps main's 2026-11-30 entry above the shorter gene-page header entry (worded with \"studies\"). DESIGN.md is main's; no package, lockfile, CI or configuration change.",
+  "explanation": "Merges main (#118, the rename lookup with its review fixes; #119, the query-index handle) into the query-index builder branch. CONTEXT.md conflicted only where both sides edited neighbouring glossary entries: main's Query-index handle entry and this branch's Query-wire entry (naming queryProductText) are both kept, with main's Rename group entry. generated/codebase.md lists both new tests (queryIndexBuild, queryIndexHandle). From this branch: Merges main (#116, the shorter gene-page header) into the query-index builder branch. From this branch: CONTEXT.md gains the Query-index build (buildQueryIndex: corpus in, every product's bytes out; checkQueryIndex compares a rebuild with the disk) and Index generation (writeIndexGeneration / checkIndexGeneration, shared by the query and expression indexes) entries, and the query-wire entry names queryProductText. DATASET_CONTRACT.md and REFACTOR_CHECKLIST.md say --check compares every emitted file byte for byte. No package, lockfile, CI or configuration change. From main: CHANGELOG.md keeps main's 2026-11-30 entry above the shorter gene-page header entry (worded with \"studies\"). DESIGN.md is main's; no package, lockfile, CI or configuration change.",
   "references": [
     "CONTEXT.md",
     "docs/DATASET_CONTRACT.md",
     "docs/runbooks/REFACTOR_CHECKLIST.md",
     "CHANGELOG.md",
-    "DESIGN.md"
+    "DESIGN.md",
+    "docs/runbooks/PERF_BASELINE.md",
+    "docs/agent-context/workflows.md",
+    "src/compare/resolveGene.ts"
   ]
 }

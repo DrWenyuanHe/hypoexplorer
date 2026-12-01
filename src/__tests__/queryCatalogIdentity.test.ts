@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { queryCatalogContent } from '../data/queryCatalogIdentity';
 import { loadDatasetCatalog } from '../data/datasetCatalog';
-import { loadQueryManifest, type QueryManifest } from '../data/queryIndex';
+import { openQueryIndex, type QueryManifest } from '../data/queryIndex';
 import { _resetBundleCache, _setBundleTransport } from '../data/bundleSource';
 import { listDatasets } from '../data/datasets';
 import { loadDatasetMeta, peekDatasetMeta } from '../data/loadDatasetMeta';
@@ -74,7 +74,7 @@ describe('complete catalog content binding', () => {
       row.sampleOrder = ['L1', 'L13']; row.groupSamples = { control: ['L1'], case: ['L13'] };
       const before = JSON.stringify(m);
       (globalThis as unknown as Record<string, unknown>).__QUERY_CATALOG_CONTENT__ = queryCatalogContent(m);
-      const loaded = await loadQueryManifest(listDatasets());
+      const loaded = (await openQueryIndex())?.manifest;
       expect(loaded!.tracks.find(t => t.ds === id)!.label).toBe(reviewed);
       const result = await loadDatasetCatalog(), card = result.cards.find(c => c.dataset.id === id)!;
       expect(result.state).toBe('complete');

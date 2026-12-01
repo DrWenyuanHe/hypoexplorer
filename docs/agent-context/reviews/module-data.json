@@ -1,10 +1,20 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "5eb238369f0d733f473d07aad14cff6ad1935a0cccfe969f5b562f2dd8756894",
+  "fingerprint": "c7298ff7eb59af9bd89c6d60b6bedaaec33a4b6f90bbdd4a29ddc45a42edbc21",
   "outcome": "updated",
-  "explanation": "queryWire.ts gains queryProductText, the text of every query-index file (the generator's banner and one classic-script assignment), so the builder and the tests that stand in for its files share one spelling. No wire name, global, row layout or client read changed.",
+  "explanation": "Merges main (#118, the rename lookup with its review fixes; #119, the query-index handle) into the query-index builder branch. From main: queryIndex.ts reads the index only through openQueryIndex (origin, build id, freshness, tracks, families), crossDataset.ts and the full-download path decide renamed rows through readStored with the first row answering duplicates, and buildPopData's deByGene keeps the first row. This branch's queryProductText in queryWire.ts is untouched by them. From this branch: queryWire.ts gains queryProductText, the text of every query-index file (the generator's banner and one classic-script assignment), so the builder and the tests that stand in for its files share one spelling. No wire name, global, row layout or client read changed.",
   "references": [
-    "src/data/queryWire.ts"
+    "src/data/queryWire.ts",
+    "src/data/queryIndex.ts",
+    "src/data/crossDataset.ts",
+    "src/data/datasetCatalog.ts",
+    "src/data/bundleBase.ts",
+    "CONTEXT.md",
+    "src/data/explorerStore.ts",
+    "src/data/trackColumns.ts",
+    "src/data/symbolRenames.ts",
+    "src/data/buildPopData.ts",
+    "src/compare/resolveGene.ts"
   ]
 }

@@ -1,13 +1,20 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "db36d65e5c5724d8f9dacb2a036ea921a93b40b3c2b7137772245da074187a66",
+  "fingerprint": "d2896bad36056ef139d7355d3fc22e7e8da7830f5052c1a6567607b0a1f257e5",
   "outcome": "updated",
-  "explanation": "scripts/build_query_index.mts is now buildQueryIndex(corpus) plus a command line: the passes are unchanged, and the write and --check paths take the same products through scripts/lib/indexProducts.mts. --check now compares every emitted file with an in-memory rebuild byte for byte, so the per-study card files it never read, and any stray file under the build prefix, now fail it, as does a changed banner. The dataset-change runbook says so. build_expression_index.mts emits through the same generation module. Checked against the previous script over the real corpus (1.1 GB of bundles): both builds wrote the same 1,675 query-index files byte for byte under the same build id, and the expression index's 514 files and its evidence file were identical too.",
+  "explanation": "Merges main (#118, the rename lookup with its review fixes; #119, the query-index handle) into the query-index builder branch. Main's rename and query-index changes move only how the app reads the index; the builder, its --check and the files it writes (this branch) are unchanged by them, so the runbook's build and --check steps stand as written. From this branch: scripts/build_query_index.mts is now buildQueryIndex(corpus) plus a command line: the passes are unchanged, and the write and --check paths take the same products through scripts/lib/indexProducts.mts. --check now compares every emitted file with an in-memory rebuild byte for byte, so the per-study card files it never read, and any stray file under the build prefix, now fail it, as does a changed banner. The dataset-change runbook says so. build_expression_index.mts emits through the same generation module. Checked against the previous script over the real corpus (1.1 GB of bundles): both builds wrote the same 1,675 query-index files byte for byte under the same build id, and the expression index's 514 files and its evidence file were identical too.",
   "references": [
     "docs/agent-context/workflows.md",
     "scripts/build_query_index.mts",
     "scripts/lib/indexProducts.mts",
-    "scripts/build_expression_index.mts"
+    "scripts/build_expression_index.mts",
+    "src/data/queryIndex.ts",
+    "src/data/queryWire.ts",
+    "src/data/symbolRenames.ts",
+    "src/data/datasets.ts",
+    "src/compare/resolveGene.ts",
+    "src/data/crossDataset.ts",
+    "src/data/buildPopData.ts"
   ]
 }

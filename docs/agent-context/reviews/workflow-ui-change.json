@@ -1,13 +1,19 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "dc40cca4caaceecefc64f8673e0c4dbfdc424e2ffdf28a76705f661e431d3581",
+  "fingerprint": "34b276ce80d6bee033c2df754ca6f9f849e3d30ee853717610e09a254ffbb4e2",
   "outcome": "updated",
-  "explanation": "Merges main (#116, the shorter gene-page header) into the query-index builder branch. From this branch: No view, route or export changed. The area fingerprints the query-wire module, which gains queryProductText (the text of each query-index file) for the builder and the tests; nothing the client reads changed. From main: workflows.md keeps main's ui-change route (search rule, nothing-moves and kept-state rules, vocabulary) and adds that ListingModeToggle's help prop puts a view's own reading notes behind its (?) instead of a paragraph.",
+  "explanation": "Merges main (#118, the rename lookup with its review fixes; #119, the query-index handle) into the query-index builder branch. Main's handle and rename-lookup changes are the app-side readers of the files this branch's builder writes; no view, route or export changed in the merge. From this branch: Merges main (#116, the shorter gene-page header) into the query-index builder branch. From this branch: No view, route or export changed. The area fingerprints the query-wire module, which gains queryProductText (the text of each query-index file) for the builder and the tests; nothing the client reads changed. From main: workflows.md keeps main's ui-change route (search rule, nothing-moves and kept-state rules, vocabulary) and adds that ListingModeToggle's help prop puts a view's own reading notes behind its (?) instead of a paragraph.",
   "references": [
     "src/data/queryWire.ts",
     "docs/agent-context/workflows.md",
     "src/statistics/ListingModeToggle.tsx",
-    "DESIGN.md"
+    "DESIGN.md",
+    "src/data/queryIndex.ts",
+    "src/data/crossDataset.ts",
+    "src/search/searchSummaries.ts",
+    "src/library/ResultBars.tsx",
+    "src/compare/resolveGene.ts",
+    "src/crossdataset/GeneEffectPreview.tsx"
   ]
 }
