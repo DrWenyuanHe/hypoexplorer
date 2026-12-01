@@ -81,7 +81,7 @@ export function SignificanceHelp({ kind }: { kind?: 'gene' | 'pathway' }) {
   );
 }
 
-export function ListingModeToggle({ style, kind, disabledReason }: {
+export function ListingModeToggle({ style, kind, disabledReason, help, helpLabel }: {
   style?: CSSProperties;
   kind?: 'gene' | 'pathway';
   /**
@@ -90,6 +90,13 @@ export function ListingModeToggle({ style, kind, disabledReason }: {
    * on hover, to a screen reader, and at the top of its (?) for touch and keys.
    */
   disabledReason?: string;
+  /**
+   * A view's own explanation (how to read its rows, symbols it stores), shown
+   * behind the same (?) before the FDR / p explanation, so the view needs no
+   * paragraph of its own; `helpLabel` then names that (?) for what it now covers.
+   */
+  help?: ReactNode;
+  helpLabel?: string;
 }) {
   const mode = useListingMode();
   const reasonId = useId();
@@ -119,8 +126,9 @@ export function ListingModeToggle({ style, kind, disabledReason }: {
         ))}
       </fieldset>
       {disabledReason && <span id={reasonId} className="visually-hidden">{disabledReason}</span>}
-      <HelpTip label={`About FDR and p < ${NOMINAL_P_CUTOFF}`}>
+      <HelpTip label={helpLabel ?? `About FDR and p < ${NOMINAL_P_CUTOFF}`} width={help ? 380 : undefined}>
         {disabledReason && <p><b>Not used on this tab.</b> {disabledReason}</p>}
+        {help}
         <SignificanceHelp kind={kind} />
       </HelpTip>
     </div>
