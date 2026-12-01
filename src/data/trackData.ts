@@ -126,9 +126,20 @@ function hydratePathways(
       // wrapper; hydrate BOTH fields buildPopData reads. The default block
       // lands on raw.pathways (the fallback for the default contrast), the
       // per-contrast blocks on raw.pathwaysByContrast.
-      const defaultBlock = siblingDefaultPathways(sibling);
-      const byContrast = siblingPathwaysByContrast(sibling);
-      // Read, and it holds no enrichment block: an empty table, not an unread one.
+      // The bundle seam has cached this value as a successful load, so one it
+      // cannot interpret (a global set to a string, say) is the same on every
+      // later read: unread for good, never worth a retry. Only a fetch that
+      // failed (the catch below) is retryable.
+      let defaultBlock: ReturnType<typeof siblingDefaultPathways>;
+      let byContrast: ReturnType<typeof siblingPathwaysByContrast>;
+      try {
+        defaultBlock = siblingDefaultPathways(sibling);
+        byContrast = siblingPathwaysByContrast(sibling);
+      } catch {
+        return { reread: null, unreadable: 'final' };
+      }
+      // Read, and it holds no enrichment block: nothing unread, but no table
+      // either (popData's hasPathwayTable says so for each contrast).
       if (!defaultBlock && !byContrast) return { reread: null, unreadable: false };
       if (defaultBlock) raw.pathways = defaultBlock;
       if (byContrast) raw.pathwaysByContrast = { ...raw.pathwaysByContrast, ...byContrast };
@@ -139,6 +150,7 @@ function hydratePathways(
       invalidatePopData(raw);
       return { reread: raw, unreadable: false };
     })
+    // The sibling's fetch itself failed: another request may succeed.
     .catch((): Hydration => ({ reread: null, unreadable: raw.pathways ? false : 'retryable' }));
 }
 

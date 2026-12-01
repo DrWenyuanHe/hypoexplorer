@@ -129,6 +129,22 @@ describe('loadTrackData — pathway policy', () => {
     await expect(pathwaysUnreadable).resolves.toBe('final');
   });
 
+  it("'include' reports a sibling it cannot interpret as unread for good, not retryable", async () => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    // Loads, and sets its global, but to something that is no pathway block:
+    // the bundle seam caches it as read, so asking again returns the same.
+    stubScripts((el) => {
+      if (String(el.src).includes('.pathways.js')) {
+        (window as any).HX_MOUSE_BULK_HFD_WHOLE_PATH = 'not a pathway block';
+        el.onload?.();
+      }
+    });
+
+    const { pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    await expect(pathwaysReady).resolves.toBeNull();
+    await expect(pathwaysUnreadable).resolves.toBe('final');
+  });
+
   it("'include' on a dataset without pathway support requests nothing", async () => {
     const noPathways: Dataset = { ...BULK_DATASET_FIXTURE, supportsPathways: false };
     (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
