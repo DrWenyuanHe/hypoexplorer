@@ -730,24 +730,27 @@ function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: 
     <section className="portal-source" data-atlas="visium" aria-labelledby="portal-visium-title">
       <SourceTitle id="portal-visium-title" name="HYPOMAP Visium" method="spatial, by region" />
       {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !shown.length ? <p className="portal-note motion-fade">No region has a value.</p> : (
-        <div className="motion-fade">
-          {/* The sections lead; the bars below give each region's value and its donors. */}
+        <div className="motion-fade visium-tile-body">
+          {/* The sections lead; the bars after them give each region's value and its donors.
+              A wide tile sets the two side by side (search.css); a narrow one stacks them. */}
           <VisiumCarousel gene={gene} regions={ranked.map((region) => region.key)} />
-          <ul className="portal-bars portal-bars--regions" aria-label={`Regional clusters with the highest pooled ${gene}, FFPE Visium probe-count CPM`}>
-            {shown.map((region) => <RegionBar key={region.key} region={region} max={max} />)}
-          </ul>
-          <p className="portal-note">
-            FFPE Visium probe-count CPM, not comparable with TPM or nCPM. A bar pools every spot of one of the authors'
-            regional clusters; a dot is one donor ({row?.donors} donors in all; the number after a region counts its donors).
-            Top {shown.length} of {ranked.length} regions; unassigned spots are not ranked. A 55 µm spot mixes several cells,
-            so values are tissue averages, not cell types.
-          </p>
-          <p className="portal-note portal-credit">
-            Tadross et al. 2025, <a className="site-reference-link" href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>.
-            Data <a className="site-reference-link" href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">doi:10.17863/CAM.111988</a>,{' '}
-            <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, summed per donor and region and converted to CPM by HypoExplorer.
-          </p>
-          <VisiumSectionsButton gene={gene} />
+          <div className="visium-tile-aside">
+            <ul className="portal-bars portal-bars--regions" aria-label={`Regional clusters with the highest pooled ${gene}, FFPE Visium probe-count CPM`}>
+              {shown.map((region) => <RegionBar key={region.key} region={region} max={max} />)}
+            </ul>
+            <p className="portal-note">
+              FFPE Visium probe-count CPM, not comparable with TPM or nCPM. A bar pools every spot of one of the authors'
+              regional clusters; a dot is one donor ({row?.donors} donors in all; the number after a region counts its donors).
+              Top {shown.length} of {ranked.length} regions; unassigned spots are not ranked. A 55 µm spot mixes several cells,
+              so values are tissue averages, not cell types.
+            </p>
+            <p className="portal-note portal-credit">
+              Tadross et al. 2025, <a className="site-reference-link" href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>.
+              Data <a className="site-reference-link" href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">doi:10.17863/CAM.111988</a>,{' '}
+              <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, summed per donor and region and converted to CPM by HypoExplorer.
+            </p>
+            <VisiumSectionsButton gene={gene} />
+          </div>
         </div>
       )}
     </section>

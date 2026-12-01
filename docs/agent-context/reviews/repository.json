@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "7191e3727da93e5a5be6e6da2724087c4be7ff10976a22d445dbd2904ca99cb2",
+  "fingerprint": "a6c5cdc519db8ea8e075b5c6ff0ca0a18804f1fe16ba1b896aa592ef00cb2f16",
   "outcome": "updated",
-  "explanation": "CHANGELOG.md records the Visium carousel on the gene page (2026-12-01). No package, lockfile, CI or configuration change.",
+  "explanation": "CHANGELOG.md records the Visium carousel on the gene page (2026-12-01), the tile leading the human row, its two-column layout and reserved heights, and the glide fix. No package, lockfile, CI or configuration change.",
   "references": [
     "CHANGELOG.md"
   ]

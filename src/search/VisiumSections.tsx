@@ -778,7 +778,8 @@ function Carousel({ gene, index, entry, regions }: {
         <button type="button" className="visium-carousel-step" aria-label="Next section" disabled={active === count - 1} onClick={() => go(from() + 1)}>›</button>
       </div>
       {!entry && map.state === 'failed' && <LoadFailed variant="block" what={`the ${gene} spot map`} onRetry={retry} />}
-      {summaries && <p className="visium-sections-summary visium-carousel-summary" aria-hidden="true">{summaries[active]}</p>}
+      {/* A drawn gene's line is there from the first frame, so the tile does not grow when its spots arrive. */}
+      {!entry && map.state !== 'failed' && <p className="visium-sections-summary visium-carousel-summary" aria-hidden="true">{summaries?.[active] ?? ''}</p>}
       <div ref={readout} className="visium-sections-readout" aria-hidden="true" hidden />
     </section>
   );

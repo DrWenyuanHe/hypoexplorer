@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "bd4f9788616862dd979fe1113afc0b5a2525147039e5445b6626f91c19fb8bb6",
+  "fingerprint": "1819676b362f119b7a9dc168887c116b3d6518a1ad84e1b00fe4f02c284c4d62",
   "outcome": "updated",
-  "explanation": "The gene page's Visium tile gains a carousel above its region bars, built from the dialog's own section pair and drawn figure; it was checked in the browser at desktop width and at 390 px (no horizontal overflow, controls inside the card, slides about one height, spot readout on hover). The route's instructions are unchanged and still accurate.",
+  "explanation": "The gene page's Visium tile leads the human row with a section carousel, laid out beside its bars on wide tiles. It was checked in Chromium at 1440, 1024, 768 and 390 px (no horizontal overflow, 44 px step buttons on touch, 0 px shift of the atlas tiles below on a cold load for POMC and GLP1R) and its slider driven with touch, wheel, buttons, dots and keys; a Codex review's findings were fixed. The route's instructions are unchanged and still accurate.",
   "references": [
     "src/search/VisiumSections.tsx",
-    "src/search/search.css"
+    "src/search/search.css",
+    "src/search/portalCards.tsx"
   ]
 }

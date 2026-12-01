@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "e288de62b64ab7b2dfff832614326f79b5280b10edb6263d0e66b50cd51939e3",
+  "fingerprint": "721606648f74f2a1ae5ce0e839b7ac0de6040980ac00f8c4dcec2f97a083ae9d",
   "outcome": "updated",
-  "explanation": "portalCards.test.tsx covers the Visium carousel: nine slides of region and gene images for POMC, the start on the first section labelling ARC, one exposed slide, the Next button, Home, the dots and the disabled ends, no carousel for a non-curated gene without interactive maps, nine drawn canvases for GLP1R with maps on, and startSection on its own; the region-ranking test now expects the top 3.",
+  "explanation": "portalCards.test.tsx covers the Visium carousel (slides, start section, buttons, Home, dots, disabled ends, no carousel without maps, drawn canvases for GLP1R, startSection), quick Next clicks while the track glides keeping every step and a pointer taking over, the Visium tile first in the human row with order -10, its survey rendered directly after its tile, and the top-3 region bars.",
   "references": [
     "src/__tests__/portalCards.test.tsx"
   ]

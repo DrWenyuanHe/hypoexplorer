@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "f159a88ac60fe9b580c3bf31ed020bdb1ab7df81eff788bc9553b385a0507f75",
+  "fingerprint": "78f0a120599bcc966dd212e9a5fe91f24a5126645c91a8abadfd707eca5c4722",
   "outcome": "updated",
-  "explanation": "The HYPOMAP Visium tile leads with VisiumCarousel (VisiumSections.tsx): one section pair per slide in a native scroll-snap track, stepped by buttons, dots, arrow keys, Home and End, opening on the first section whose labels include the highest-ranked region (startSection). Curated genes use their precomputed images; other genes draw from the interactive maps through useGeneMap, loaded once the tile nears the viewport (IntersectionObserver), with the shared point-or-tap readout. SectionPair and DrawnFigure are shared with the dialog; a section taller than SLIDE_ASPECT (Section 4) is fitted narrower. The region bars show the top 3 (VISIUM_TOP, was 5).",
+  "explanation": "The HYPOMAP Visium tile leads the human reference row (order -1, first in the DOM; HUMAN_DRILLS starts with visium at place -1 and its survey is rendered right after the tile via drillId) and leads with VisiumCarousel (VisiumSections.tsx): one section pair per slide in a native scroll-snap track, opening on the first section labelling the top region (startSection). Moves from buttons, dots and keys keep a target ref while the glide runs (scrollend or a 900 ms fallback releases it; a pointer or wheel takes over), so quick clicks keep every step; the spot readout hides on scroll; map loads are shared across views of a gene (announceSettled); summaries are memoised. A tile at least 720 px wide (container query) sets the carousel beside the bars, notes and credit (.visium-tile-aside); the reserved tile heights are the measured settled heights. Region bars show the top 3.",
   "references": [
     "src/search/VisiumSections.tsx",
     "src/search/portalCards.tsx",

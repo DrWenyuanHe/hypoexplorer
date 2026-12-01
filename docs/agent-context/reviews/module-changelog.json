@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "972dc126cc3e96ca43d7bc958e4811ec631bd6e11c18b3eca2cd7e5d6fb2fc5d",
+  "fingerprint": "31721b24a2953dbe66a51e55014a03f0317b72364fb50bd107a98a7bc0f889d5",
   "outcome": "updated",
-  "explanation": "A 2026-12-01 entry (changelog.ts and CHANGELOG.md) announces the Visium sections on the gene page: a carousel of one section per slide, swiped or stepped, starting on a section holding the gene's top region, with the top 3 region bars below and the full dialog one click away.",
+  "explanation": "The 2026-12-01 entry (changelog.ts and CHANGELOG.md) announces the Visium sections on the gene page: a carousel that leads the human reference atlases, side by side with the region bars on wide screens and stacked on phones, starting on a section holding the gene's top region, with the top 3 region bars and the full dialog one click away.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"
