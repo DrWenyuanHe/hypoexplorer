@@ -22,6 +22,7 @@
 // reader yields `{}` (it enumerates the record). Folding either default in here
 // would silently change the other surface.
 
+import { DB_NAMES } from './constants';
 import type { GeneDERecord, PathwayDatabase, PathwaySibling, RawTrack } from '../types';
 
 /**
@@ -89,6 +90,74 @@ export function groupSamplesOf(raw: RawTrack | null | undefined): Record<string,
 export function siblingDefaultPathways(v: PathwaySibling | null | undefined): PathwayDatabase | null {
   if (!v) return null;
   return 'byContrast' in v ? v.default ?? null : v;
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/**
+ * Whether a value is a whole PathwayRecord: a named pathway with finite pval,
+ * padj, NES and size, and a leading edge that is a list of symbols. Every
+ * field is required because each has a reader that fails or lies without it:
+ * the pathway export joins `leadingEdge`, and the Pathway Explorer's FDR
+ * filter reads a null `padj` as 0, a significant row. Every published sibling
+ * meets this (all 162 studies' default tracks, 855,129 rows, checked
+ * 2026-12-01): the builder keeps only rows with finite pval, padj and NES.
+ */
+function isPathwayRow(v: unknown): boolean {
+  if (!isPlainObject(v) || typeof v.pathway !== 'string') return false;
+  if (!isFiniteNumber(v.pval) || !isFiniteNumber(v.padj) || !isFiniteNumber(v.NES) || !isFiniteNumber(v.size)) return false;
+  return Array.isArray(v.leadingEdge) && v.leadingEdge.every((g) => typeof g === 'string');
+}
+
+/**
+ * Whether a value is a pathway block the app may show: an object whose
+ * databases, where present, are lists of whole pathway rows. A database may be
+ * absent, but one that is present must be a list: `[]` is a database read with
+ * no rows, while `null` was never a list, and accepting it would let the block
+ * pass as a read, empty table. An empty object is an empty block; a nonempty
+ * one naming no database (a wrapper missing its `byContrast`, say) is not a
+ * block at all. Every app reader of a sibling block goes through this
+ * (readSiblingBlocks, and the cross-dataset query's strict lookup).
+ */
+export function isPathwayBlock(v: unknown): v is PathwayDatabase {
+  if (!isPlainObject(v)) return false;
+  const keys = Object.keys(v);
+  if (keys.length > 0 && !DB_NAMES.some((db) => db in v)) return false;
+  return DB_NAMES.every((db) => !(db in v) || (Array.isArray(v[db]) && (v[db] as unknown[]).every(isPathwayRow)));
+}
+
+/**
+ * A sibling value's blocks that the app may attach to a track: the default
+ * block and the per-contrast blocks, each validated on its own (the contract
+ * stores them separately), so one malformed block costs only its contrast.
+ * `malformed` says a block was present but refused, or the value could not be
+ * read at all. Both the lazy hydration (trackData) and the eager seed
+ * (explorerStore) attach through this.
+ */
+export function readSiblingBlocks(sibling: unknown): {
+  defaultBlock: PathwayDatabase | null;
+  byContrast: Record<string, PathwayDatabase> | null;
+  malformed: boolean;
+} {
+  let rawDefault: unknown;
+  let rawByContrast: unknown;
+  try {
+    rawDefault = siblingDefaultPathways(sibling as PathwaySibling | null | undefined);
+    rawByContrast = siblingPathwaysByContrast(sibling as PathwaySibling | null | undefined);
+  } catch {
+    return { defaultBlock: null, byContrast: null, malformed: true };
+  }
+  const defaultBlock = isPathwayBlock(rawDefault) ? rawDefault : null;
+  const kept = isPlainObject(rawByContrast)
+    ? Object.entries(rawByContrast).filter((entry): entry is [string, PathwayDatabase] => isPathwayBlock(entry[1]))
+    : [];
+  const malformed = (rawDefault != null && defaultBlock === null)
+    || (rawByContrast != null && (!isPlainObject(rawByContrast) || kept.length < Object.keys(rawByContrast).length));
+  return { defaultBlock, byContrast: kept.length > 0 ? Object.fromEntries(kept) : null, malformed };
 }
 
 /** The non-default per-contrast pathway blocks of a sibling value; null on legacy shapes. */

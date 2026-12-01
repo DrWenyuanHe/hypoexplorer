@@ -352,8 +352,15 @@ describe('cross-dataset query — fallback when the index is absent', () => {
       ],
     };
 
+  // The pathway rows without their leading edges: not whole PathwayRecords.
+  const withoutLeadingEdges = Object.fromEntries(Object.entries(BULK_TRACK_FIXTURE.pathways ?? {}).map(
+    ([db, rows]) => [db, (rows ?? []).map(({ leadingEdge: _le, ...row }) => row)],
+  ));
+
   it.each([
     ['plain legacy sibling', BULK_TRACK_FIXTURE.pathways, 1],
+    // Issue #133: the report never lists a row its track's own table refuses.
+    ['plain legacy sibling whose rows lack leading edges', withoutLeadingEdges, 0],
     [
       'wrapper carrying the registered default id',
       { default: BULK_TRACK_FIXTURE.pathways, byContrast: { new_default: BULK_TRACK_FIXTURE.pathways } },

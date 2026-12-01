@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "d227ff1dbda89464e30a7b1b3b5f1f7bb634b9844ce36159f2571649a74d64e7",
+  "fingerprint": "069157c38134a5b115cc30250099d38f52de5bac76c2edd1c4093feded103573",
   "outcome": "updated",
-  "explanation": "Fixes issue #133. loadTrackData's isPathwayRow now requires a whole PathwayRecord: a string pathway, finite pval, padj, NES and size, and a leadingEdge list of strings, since the pathway export joins leadingEdge and the Pathway Explorer's FDR filter reads a null padj as 0. isPathwayBlock rejects a present database that is not a list (null included), so { GO_BP: null } is no longer a read, empty table; an absent database and [] are still accepted. Checked against every published sibling first: all 162 studies' default tracks (176 blocks, 855,129 rows) meet it.",
+  "explanation": "Codex review of the #133 fix. The row and block validators move from trackData.ts into rawTrack.ts, the sanctioned home of sibling-shape reading, as isPathwayBlock and readSiblingBlocks (each block validated on its own, malformed reported). Every app reader now goes through them: the lazy hydration in trackData.ts, explorerStore's eager seed (which attached eager globals unchecked), and crossDataset's findPathway, which checks the strictly selected block so the cross-dataset pathway report never lists a row its track's own table refuses. strictSiblingPathwaysFor itself, which the query-index builder shares, is unchanged. Before that: Fixes issue #133. loadTrackData's isPathwayRow now requires a whole PathwayRecord: a string pathway, finite pval, padj, NES and size, and a leadingEdge list of strings, since the pathway export joins leadingEdge and the Pathway Explorer's FDR filter reads a null padj as 0. isPathwayBlock rejects a present database that is not a list (null included), so { GO_BP: null } is no longer a read, empty table; an absent database and [] are still accepted. Checked against every published sibling first: all 162 studies' default tracks (176 blocks, 855,129 rows) meet it.",
   "references": [
-    "src/data/trackData.ts"
+    "src/data/rawTrack.ts",
+    "src/data/trackData.ts",
+    "src/data/explorerStore.ts",
+    "src/data/crossDataset.ts"
   ]
 }

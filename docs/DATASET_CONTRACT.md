@@ -96,8 +96,9 @@ Pathways:
   The app attaches a block only when every present database is a list of whole
   `PathwayRecord` rows (`pathway`, finite `pval`, `padj`, `NES` and `size`, and a
   `leadingEdge` list); a database may be absent but never `null`. A block that
-  fails is never shown and reads as no table for its contrast
-  (`src/data/trackData.ts`).
+  fails is never shown and reads as no table for its contrast. Every app reader
+  checks through `isPathwayBlock` in `src/data/rawTrack.ts`: the lazy hydration and
+  the eager seed (`readSiblingBlocks`) and the cross-dataset pathway query.
 - Consumers unwrap a sibling through `src/data/rawTrack.ts`, never by checking
   `'byContrast' in v` at the call site. Views use the permissive accessors. The
   cross-dataset pathway query and `scripts/build_query_index.mts` use

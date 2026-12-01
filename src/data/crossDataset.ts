@@ -22,7 +22,7 @@ import { REBUILD_HINT } from './indexFreshness';
 import {
   loadSymbolRenames, readStored, renameAuthorityOf, storedPartnerKeys,
 } from './symbolRenames';
-import { strictDeTableFor, strictSiblingPathwaysFor } from './rawTrack';
+import { isPathwayBlock, strictDeTableFor, strictSiblingPathwaysFor } from './rawTrack';
 import { isLowPower } from '../utils/qcFlags';
 import { mapLimit } from '../utils/mapLimit';
 import type {
@@ -494,7 +494,9 @@ function findPathway(
 ): (PathwayRecord & { db: DbName }) | null {
   if (!sibling || !contrastId) return null;
   const { db } = strictSiblingPathwaysFor(sibling, contrastId, getActiveContrast(dataset)?.id);
-  if (!db) return null;
+  // The same block check as a track's own pathway table (rawTrack), so the
+  // report never lists a row its track's preview refuses to show.
+  if (!db || !isPathwayBlock(db)) return null;
   for (const [dbName, recs] of Object.entries(db) as Array<[DbName, PathwayRecord[] | undefined]>) {
     if (!recs) continue;
     const rec = recs.find((p) => p.pathway.toUpperCase() === NAME);

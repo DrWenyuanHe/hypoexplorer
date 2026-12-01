@@ -26,10 +26,9 @@
 import { loadTrack, loadPathways } from './loadTrack';
 import { resolvePathwayUrl } from './bundleLocators';
 import { optionalBundleSettled } from './bundleSource';
-import { DB_NAMES } from './constants';
-import { siblingDefaultPathways, siblingPathwaysByContrast } from './rawTrack';
+import { readSiblingBlocks } from './rawTrack';
 import { getPopData, invalidatePopData } from './popCache';
-import type { Dataset, PathwayDatabase, PopData, RawTrack, ResolvedContrast } from '../types';
+import type { Dataset, PopData, RawTrack, ResolvedContrast } from '../types';
 
 /**
  * Whether the pathway sibling bundle (track_<id>.pathways.js) is wanted.
@@ -138,28 +137,14 @@ function hydratePathways(
       // the views never meet it and its contrast reads as having no table.
       // When nothing usable remains the sibling is unread for good, never
       // worth a retry. Only a fetch that failed (the catch below) is retryable.
-      let rawDefault: unknown;
-      let rawByContrast: unknown;
-      try {
-        rawDefault = siblingDefaultPathways(sibling);
-        rawByContrast = siblingPathwaysByContrast(sibling);
-      } catch {
-        return { reread: null, unreadable: 'final' };
-      }
-      const defaultBlock = isPathwayBlock(rawDefault) ? rawDefault : null;
-      const byContrast = isPlainObject(rawByContrast)
-        ? Object.fromEntries(Object.entries(rawByContrast).filter(([, block]) => isPathwayBlock(block))) as Record<string, PathwayDatabase>
-        : null;
-      const usable = defaultBlock !== null || (byContrast !== null && Object.keys(byContrast).length > 0);
-      const malformed = (rawDefault != null && defaultBlock === null)
-        || (rawByContrast != null && (byContrast === null || Object.keys(byContrast).length < Object.keys(rawByContrast as object).length));
-      if (!usable) {
+      const { defaultBlock, byContrast, malformed } = readSiblingBlocks(sibling);
+      if (!defaultBlock && !byContrast) {
         // A sibling read with no block at all holds no table; one whose blocks
         // were all malformed was not read in any useful sense.
         return { reread: null, unreadable: malformed ? 'final' : false };
       }
       if (defaultBlock) raw.pathways = defaultBlock;
-      if (byContrast && Object.keys(byContrast).length > 0) raw.pathwaysByContrast = { ...raw.pathwaysByContrast, ...byContrast };
+      if (byContrast) raw.pathwaysByContrast = { ...raw.pathwaysByContrast, ...byContrast };
       // Drops EVERY cached contrast transform for this raw, not just the one
       // that happens to be on screen — the pathway table is per-contrast, so a
       // narrower invalidation would leave the others serving pathway-less
@@ -169,43 +154,6 @@ function hydratePathways(
     })
     // The sibling's fetch itself failed: another request may succeed.
     .catch((): Hydration => ({ reread: null, unreadable: raw.pathways ? false : 'retryable' }));
-}
-
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
-
-const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-
-/**
- * Whether a value is a whole PathwayRecord: a named pathway with finite pval,
- * padj, NES and size, and a leading edge that is a list of symbols. Every
- * field is required because each has a reader that fails or lies without it:
- * the pathway export joins `leadingEdge`, and the Pathway Explorer's FDR
- * filter reads a null `padj` as 0, a significant row. Every published sibling
- * meets this (all 162 studies' default tracks, 855,129 rows, checked
- * 2026-12-01): the builder keeps only rows with finite pval, padj and NES.
- */
-function isPathwayRow(v: unknown): boolean {
-  if (!isPlainObject(v) || typeof v.pathway !== 'string') return false;
-  if (!isFiniteNumber(v.pval) || !isFiniteNumber(v.padj) || !isFiniteNumber(v.NES) || !isFiniteNumber(v.size)) return false;
-  return Array.isArray(v.leadingEdge) && v.leadingEdge.every((g) => typeof g === 'string');
-}
-
-/**
- * Whether a value has the shape buildPopData reads from a pathway block: an
- * object whose databases, where present, are lists of whole pathway rows. A
- * database may be absent, but one that is present must be a list: `[]` is a
- * database read with no rows, while `null` was never a list, and accepting it
- * would let the block pass as a read, empty table. An empty object is an
- * empty block; a nonempty one naming no database (a wrapper missing its
- * `byContrast`, say) is not a block at all.
- */
-function isPathwayBlock(v: unknown): v is PathwayDatabase {
-  if (!isPlainObject(v)) return false;
-  const keys = Object.keys(v);
-  if (keys.length > 0 && !DB_NAMES.some((db) => db in v)) return false;
-  return DB_NAMES.every((db) => !(db in v) || (Array.isArray(v[db]) && (v[db] as unknown[]).every(isPathwayRow)));
 }
 
 /**

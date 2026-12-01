@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "5e751d7c9ef17e175950b502c1a00e92fb9f3b9da7140510695270d92f08d487",
+  "fingerprint": "66dc4beeda27cf7fcbfc0469f441529a8c13bfa7f1f6d676ba8783cb37a28b3e",
   "outcome": "no-impact",
-  "explanation": "Fixes issue #133. No evidence ledger, audit or scientific check changed; the app only refuses malformed pathway rows it would have misdrawn.",
+  "explanation": "Codex review of the #133 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #133. No evidence ledger, audit or scientific check changed; the app only refuses malformed pathway rows it would have misdrawn.",
   "references": [
+    "src/data/rawTrack.ts",
     "src/data/trackData.ts"
   ]
 }

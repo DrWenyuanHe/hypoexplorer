@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "42df020a46add7a426a95b835da1ddcf8f8e5da4278797e7f83b4c23029c11c3",
+  "fingerprint": "3320da38246c88106b549139e170f405c5532c521956d8047592a1163e87c8a3",
   "outcome": "updated",
-  "explanation": "Fixes issue #133. trackData.test.ts adds four never-attached, unread-for-good siblings (a row without leadingEdge, one with a null padj, one with no size, a null database), which fail on the previous code, and a block with absent databases and an empty list that is still attached as a read table.",
+  "explanation": "Codex review of the #133 fix. explorerStore.test.tsx adds an eager wrapper whose default block has a null padj: it is not seeded, while the valid refed_vs_fed block is. queryIndex.test.ts adds a plain legacy sibling whose rows lack leading edges, which the full-download pathway report now lists in no track. Both fail without the fix. Before that: Fixes issue #133. trackData.test.ts adds four never-attached, unread-for-good siblings (a row without leadingEdge, one with a null padj, one with no size, a null database), which fail on the previous code, and a block with absent databases and an empty list that is still attached as a read table.",
   "references": [
+    "src/__tests__/explorerStore.test.tsx",
+    "src/__tests__/queryIndex.test.ts",
     "src/__tests__/trackData.test.ts"
   ]
 }

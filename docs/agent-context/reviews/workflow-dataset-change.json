@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "4720fcaa0ad00a2c181c35dfc45919fc15e4e0300db4572a258f1739ba6ef1f4",
+  "fingerprint": "66c1a02b464810d9e6169da5364e8cb73a0150424bca49057438f6b875fd2a57",
   "outcome": "updated",
-  "explanation": "Fixes issue #133. The dataset contract now states the pathway-row shape the app enforces. Every published sibling already meets it (checked across all 162 studies' default tracks), and the FGSEA writer keeps only rows with finite pval, padj and NES, so no bundle needs rebuilding; a new builder must keep writing whole rows.",
+  "explanation": "Codex review of the #133 fix. The dataset contract names rawTrack.isPathwayBlock as the check every app reader applies to a pathway sibling. Published siblings already meet it; the query-index builder's strict selection is untouched. Before that: Fixes issue #133. The dataset contract now states the pathway-row shape the app enforces. Every published sibling already meets it (checked across all 162 studies' default tracks), and the FGSEA writer keeps only rows with finite pval, padj and NES, so no bundle needs rebuilding; a new builder must keep writing whole rows.",
   "references": [
     "docs/DATASET_CONTRACT.md",
+    "src/data/rawTrack.ts",
     "scripts/lib/fgseaProvenance.mts"
   ]
 }
