@@ -224,6 +224,11 @@
       "file": "data/quality/assessments.generated.json",
       "label": "thesis",
       "reason": "published doctoral theses by the original study authors, cited as third-party evidence in author-result reviews"
+    },
+    {
+      "file": "src/data/siteInfo.ts",
+      "label": "lab or PI name",
+      "reason": "the lab contact (name, PI, address and phone) shown on About, added at the maintainer's request on 2026-12-01; the only file that spells it, and the About and How to cite pages read it from LAB_CONTACT"
     }
   ],
   "requiredNotices": [

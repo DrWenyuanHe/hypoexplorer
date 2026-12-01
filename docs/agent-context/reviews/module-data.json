@@ -1,22 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "734c30c59d977a5f5a634cbb40346900eb4cbc9cbad3511f94ae3e2baaecdf2a",
+  "fingerprint": "b894da8a13c41b03f343d4fae9d3aedc5eefe273e87c9f78ffa0b0191e8bbb1a",
   "outcome": "updated",
-  "explanation": "Third round of the Codex review of the Compare pathway matrix. loadTrackData's pathwaysUnreadable resolves false, 'retryable' (a failed or absent sibling, which another request may read) or 'final' (the script loaded without its global, a miss bundleSource caches; new optionalBundleMissing tells them apart). useTrackColumns stores it as TrackColumn.pathwaysUnreadable plus pathwaysRetryable. Before that: Merges main (#124, the query-index builder, and #120, the build data origin, each with its review fixes) into the Compare pathway matrix branch. From main: queryWire.ts's queryProductText and bundleBase.ts's bundleBaseFrom; this branch's trackData.ts (pathwaysUnreadable) and trackColumns.ts are untouched by them. From this branch: Addresses the Codex review of the Compare pathway matrix. loadTrackData returns pathwaysUnreadable beside pathwaysReady: true when a pathway sibling was wanted and none could be read (the optional bundle resolved null or threw; absent and failed look alike here), false when it hydrated, was read with no block, or was not wanted. pathwaysReady's contract is unchanged. useTrackColumns waits on both and stores the flag with pathways-settled, exposing TrackColumn.pathwaysUnreadable. Before that: Merges the rename lookup's Codex review fixes into the query index branch: buildPopData's deByGene keeps the first row for a symbol listed twice under one spelling (firstRowByGene), and the full-download gene path stops its scan at the queried symbol's own row. runIndexQuery, now reading through the handle, keeps a track's first row for a key the index lists twice, and the full-download gene path collects the first row for the queried symbol and every storedPartnerKeys partner in one pass before readStored decides. Before that: Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: queryIndex.ts replaces its loose loaders (loadQueryManifest, loadGeneRows, loadPathwayRows, loadExprRows, loadGeneNames, loadPathwayNames, loadTrackPathways, manifestSupportsTrackPathways) with openQueryIndex(), a handle over one manifest build that owns the data origin (BUNDLE_BASE, never datasets[0].bundleBaseUrl), the build id each shard request carries, the freshness rule for an answer (answers: coverage, trackCounts, contrast with peekDatasetMeta), tracksOf and trackIndex (built lazily, so a query pays only for what it reads), the keyed families, the name unions and the track-pathways family; loadCardDetail(dataset) owns the compile-time catalog build id. crossDataset.ts (runIndexQuery, both index queries, loadGeneIndex without its datasets option, loadPathwayIndex) and datasetCatalog.ts read through it. Failure semantics are unchanged: a failed manifest stays retryable. bundleBase.ts's comment names the index as a direct reader. From the rename lookup: symbolRenames.ts gains readStored, the one rule for which stored row answers for a symbol in one study (its own row by case, else the one stored partner in the study's authority, else the group's current symbol, else none), and storedPartnerKeys, the index shards a query must read; pickStoredMember becomes private to it. Both cross-dataset gene query paths in crossDataset.ts (the index path and the full download) now decide through readStored instead of their own copies (renameGroupsByDataset and partnersOf are gone). One deliberate alignment: a partner stored twice for one track (two casings in a bundle, or two index rows) answers with the first row, as the queried symbol's own duplicates and Compare already did, instead of giving no answer. No bundle, wire, registry or statistic changes. From main's UX pass: explorerStore exposes qcStatus (idle, loading, ready, failed) so the QC tab can show a loading or failed state instead of zeros, and its failure messages read \"Could not load <label>.\". trackColumns words its unreadable-file reason for readers. No bundle format, registry entry or loader contract changed; datasets.ts, authorConcordance.ts and datasetQuality.ts are untouched.",
+  "explanation": "siteInfo.ts gains PUBLICATION_CITATION (null until the HypoExplorer article is published; How to cite shows a placeholder meanwhile) and LAB_CONTACT (the lab contact shown on About: lab name, PI, University of Toronto address and phone from the lab team page, without the company email), read by the static About and How to cite builders. No registry, loader or bundle change.",
   "references": [
-    "src/data/trackData.ts",
-    "src/data/trackColumns.ts",
-    "src/data/bundleSource.ts",
-    "src/data/queryIndex.ts",
-    "src/data/crossDataset.ts",
-    "src/data/datasetCatalog.ts",
-    "src/data/bundleBase.ts",
-    "src/data/queryWire.ts",
-    "CONTEXT.md",
-    "src/data/explorerStore.ts",
-    "src/data/symbolRenames.ts",
-    "src/data/buildPopData.ts",
-    "src/compare/resolveGene.ts"
+    "src/data/siteInfo.ts",
+    "scripts/lib/seoPages.mts",
+    "scripts/lib/seoGuides.mts"
   ]
 }
