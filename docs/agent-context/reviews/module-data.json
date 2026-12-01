@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "e6cc1ebb38e9caf0dba0c8be0d028a9220c14148f1c7bc5703fd4687d4aa5d6e",
+  "fingerprint": "e6db480d75ab0fe39d15288f2443f402738720b3c275290b634c35556e1d192d",
   "outcome": "updated",
-  "explanation": "Fixes issue #128, the three follow-ups from the fourth Codex review of #117. buildPopData sets hasPathwayTable from the dataset's pathway support and the block it selected for the contrast. loadTrackData's hydration interprets the sibling inside a try: a value the bundle seam cached as read but that is no pathway block (a global set to a string) settles 'final', since every later read returns the same; only a failed fetch stays 'retryable'.",
+  "explanation": "Codex review of the #128 fix. loadTrackData no longer attaches a cached pathway sibling it has not validated: isPathwayBlock requires an object whose databases, where present, are lists of row objects (and byContrast an object of such blocks), so a value like { GO_BP: {} } settles 'final' instead of reaching buildPopData. bundleSource's optionalBundleMissing becomes optionalBundleSettled (a cached value, null included, or a cached miss), so a global set to null is 'final' too; only a failed fetch is 'retryable'. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. buildPopData sets hasPathwayTable from the dataset's pathway support and the block it selected for the contrast. loadTrackData's hydration interprets the sibling inside a try: a value the bundle seam cached as read but that is no pathway block (a global set to a string) settles 'final', since every later read returns the same; only a failed fetch stays 'retryable'.",
   "references": [
-    "src/data/buildPopData.ts",
-    "src/data/trackData.ts"
+    "src/data/trackData.ts",
+    "src/data/bundleSource.ts",
+    "src/data/buildPopData.ts"
   ]
 }

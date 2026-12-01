@@ -25,7 +25,8 @@
 
 import { loadTrack, loadPathways } from './loadTrack';
 import { resolvePathwayUrl } from './bundleLocators';
-import { optionalBundleMissing } from './bundleSource';
+import { optionalBundleSettled } from './bundleSource';
+import { DB_NAMES } from './constants';
 import { siblingDefaultPathways, siblingPathwaysByContrast } from './rawTrack';
 import { getPopData, invalidatePopData } from './popCache';
 import type { Dataset, PopData, RawTrack, ResolvedContrast } from '../types';
@@ -119,23 +120,32 @@ function hydratePathways(
       // A concurrent load may have hydrated it first. Either way the transform
       // cache has been dropped, so the caller still needs to re-read.
       if (raw.pathways) return { reread: raw, unreadable: false };
+      // Nothing usable. A value the seam has cached (a miss, or a global set to
+      // null) answers the same on every later read; only a failed fetch can
+      // change on another request.
       if (!sibling) {
-        return { reread: null, unreadable: optionalBundleMissing(resolvePathwayUrl(dataset, trackId)) ? 'final' : 'retryable' };
+        return { reread: null, unreadable: optionalBundleSettled(resolvePathwayUrl(dataset, trackId)) ? 'final' : 'retryable' };
       }
       // The sibling is either a plain block (legacy) or the multi-contrast
       // wrapper; hydrate BOTH fields buildPopData reads. The default block
       // lands on raw.pathways (the fallback for the default contrast), the
       // per-contrast blocks on raw.pathwaysByContrast.
-      // The bundle seam has cached this value as a successful load, so one it
-      // cannot interpret (a global set to a string, say) is the same on every
-      // later read: unread for good, never worth a retry. Only a fetch that
-      // failed (the catch below) is retryable.
+      // The bundle seam has cached this value as a successful load, so one
+      // that is not a pathway sibling (a global set to a string, or a block
+      // whose database is not a list) is the same on every later read: unread
+      // for good, never worth a retry, and never attached to the track, where
+      // buildPopData would fail on it. Only a fetch that failed (the catch
+      // below) is retryable.
       let defaultBlock: ReturnType<typeof siblingDefaultPathways>;
       let byContrast: ReturnType<typeof siblingPathwaysByContrast>;
       try {
         defaultBlock = siblingDefaultPathways(sibling);
         byContrast = siblingPathwaysByContrast(sibling);
       } catch {
+        return { reread: null, unreadable: 'final' };
+      }
+      if ((defaultBlock && !isPathwayBlock(defaultBlock))
+        || (byContrast && (!isPlainObject(byContrast) || !Object.values(byContrast).every(isPathwayBlock)))) {
         return { reread: null, unreadable: 'final' };
       }
       // Read, and it holds no enrichment block: nothing unread, but no table
@@ -152,6 +162,22 @@ function hydratePathways(
     })
     // The sibling's fetch itself failed: another request may succeed.
     .catch((): Hydration => ({ reread: null, unreadable: raw.pathways ? false : 'retryable' }));
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/**
+ * Whether a value has the shape buildPopData reads from a pathway block: an
+ * object whose databases, where present, are lists of row objects.
+ */
+function isPathwayBlock(v: unknown): boolean {
+  if (!isPlainObject(v)) return false;
+  return DB_NAMES.every((db) => {
+    const rows = v[db];
+    return rows === undefined || rows === null || (Array.isArray(rows) && rows.every(isPlainObject));
+  });
 }
 
 /**

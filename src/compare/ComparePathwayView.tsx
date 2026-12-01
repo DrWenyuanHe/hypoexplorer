@@ -631,7 +631,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
 
   if (columns.length === 0) {
     return (
-      <div ref={viewRoot} tabIndex={-1} style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', outline: 'none' }}>
+      <div ref={viewRoot} tabIndex={-1} className="focus-handoff" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
         {absentNote}
         {matrix.pending > 0
           // Still arriving: a wait, said as one, and only if it lasts.
@@ -646,7 +646,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
   }
 
   return (
-    <div ref={viewRoot} tabIndex={-1} style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', outline: 'none' }}>
+    <div ref={viewRoot} tabIndex={-1} className="focus-handoff" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       {absentNote}
       {/* Pathway search — own fixed row so DB filters / pagination never push it around */}
       <div style={{ flexShrink: 0, padding: '8px 12px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 12, minHeight: 27 }}>
@@ -804,9 +804,9 @@ function AbsentNote({ matrix, onRetry }: { matrix: ComparePathwayMatrix; onRetry
   const retries = matrix.absent.flatMap((a) => (a.retry ? [a.retry] : []));
   return (
     // Focusable from script only: where Try again hands focus when it goes.
-    <div role="status" data-absent-note tabIndex={-1}
+    <div role="status" data-absent-note tabIndex={-1} className="focus-handoff"
       style={{ flexShrink: 0, padding: '8px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)',
-        fontSize: 11, color: COLOR_WARNING_TEXT, lineHeight: 1.5, outline: 'none' }}>
+        fontSize: 11, color: COLOR_WARNING_TEXT, lineHeight: 1.5 }}>
       Not in this matrix: {named.join(' · ')}
       {retries.length > 0 && (
         <>

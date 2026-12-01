@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "a6afe00c34186687d99605a3a00dc87d1b5db74ddec84f70b0fa863e46582ad7",
+  "fingerprint": "cfce1f247aadb9eddefe4905e5976248f625179a18059c0dc4622c6a289aa178",
   "outcome": "updated",
-  "explanation": "Fixes issue #128, the three follow-ups from the fourth Codex review of #117. Compare's held-out note says 'no enrichment table for this comparison' where no table exists for the active contrast, offers no Try again for a cached value it cannot interpret, and hands keyboard focus to the note or view when Try again leaves, per the runbook's rule that a removed control hands focus to its neighbour.",
+  "explanation": "Codex review of the #128 fix. The runbook's focus rule names .focus-handoff for a region that takes focus from script; Compare's note and pathway view use it. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. Compare's held-out note says 'no enrichment table for this comparison' where no table exists for the active contrast, offers no Try again for a cached value it cannot interpret, and hands keyboard focus to the note or view when Try again leaves, per the runbook's rule that a removed control hands focus to its neighbour.",
   "references": [
-    "src/compare/ComparePathwayView.tsx",
-    "docs/agent-context/workflows.md"
+    "docs/agent-context/workflows.md",
+    "src/styles/motion.css",
+    "src/compare/ComparePathwayView.tsx"
   ]
 }

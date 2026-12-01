@@ -145,6 +145,29 @@ describe('loadTrackData — pathway policy', () => {
     await expect(pathwaysUnreadable).resolves.toBe('final');
   });
 
+  it.each<[string, unknown]>([
+    ['a database that is not a list', { GO_BP: {} }],
+    ['a per-contrast block that is not a block', { default: undefined, byContrast: { fast24_vs_fed: 'x' } }],
+    ['a global set to null', null],
+  ])("'include' never attaches %s, and reports it unread for good", async (_name, value) => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    stubScripts((el) => {
+      if (String(el.src).includes('.pathways.js')) {
+        (window as any).HX_MOUSE_BULK_HFD_WHOLE_PATH = value;
+        el.onload?.();
+      }
+    });
+
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    await expect(pathwaysReady).resolves.toBeNull();
+    // Cached by the bundle seam, so a retry would read the same value.
+    await expect(pathwaysUnreadable).resolves.toBe('final');
+    // Not attached, so building the popData does not fail on it.
+    expect(raw.pathways).toBeUndefined();
+    expect(raw.pathwaysByContrast).toBeUndefined();
+    expect(popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!.allPathways).toEqual([]);
+  });
+
   it("'include' on a dataset without pathway support requests nothing", async () => {
     const noPathways: Dataset = { ...BULK_DATASET_FIXTURE, supportsPathways: false };
     (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "c08ac10b6ed446e7947aaa9e851d255236270d75d81b1d4ebfffdc6011cfd9df",
+  "fingerprint": "575dd455935b5274a3733e47046c69c338edf96dfce95ea2e6d8ae731b350df5",
   "outcome": "updated",
-  "explanation": "Fixes issue #128, the three follow-ups from the fourth Codex review of #117. CONTEXT.md's Compare pathway matrix entry names the new reason and PopData.hasPathwayTable, a cached value that cannot be interpreted as not retryable, and Try again's focus handoff. generated/contracts.md lists hasPathwayTable on PopData.",
+  "explanation": "Codex review of the #128 fix. No root documentation change in this round beyond the earlier CONTEXT.md entry, which still describes it (an uninterpretable cached value is not retryable). Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. CONTEXT.md's Compare pathway matrix entry names the new reason and PopData.hasPathwayTable, a cached value that cannot be interpreted as not retryable, and Try again's focus handoff. generated/contracts.md lists hasPathwayTable on PopData.",
   "references": [
     "CONTEXT.md",
     "docs/agent-context/generated/contracts.md"

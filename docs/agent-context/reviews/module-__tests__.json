@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "74f2fa91ac51ee8dcabca1191ad3ba9fe5508a195e23af610e9a3457a5bded84",
+  "fingerprint": "e069b1883154f60744d6d43b9d9916570dcfd04fb7b2659cb13eb0fdff0ca459",
   "outcome": "updated",
-  "explanation": "Fixes issue #128, the three follow-ups from the fourth Codex review of #117. comparePathways.test.ts pins an actually empty table as 'no enrichment results' and both a track with no pathway block and a legacy default-only sibling under refed_vs_fed as 'no enrichment table for this comparison' (the old wording on the blockless track was the defect). trackData.test.ts adds a sibling whose global is a string settling 'final'. compareTabPathways.test.tsx adds keyboard focus landing on the view, not the page, when Try again leaves with its column. fixtures.ts' makePopData sets hasPathwayTable. The new cases fail on the previous code.",
+  "explanation": "Codex review of the #128 fix. trackData.test.ts adds three cached siblings never attached and settled 'final' (a database that is not a list, a per-contrast block that is not a block, a global set to null); the focus test requires the target to carry .focus-handoff with no inline outline. All fail on the previous commit. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. comparePathways.test.ts pins an actually empty table as 'no enrichment results' and both a track with no pathway block and a legacy default-only sibling under refed_vs_fed as 'no enrichment table for this comparison' (the old wording on the blockless track was the defect). trackData.test.ts adds a sibling whose global is a string settling 'final'. compareTabPathways.test.tsx adds keyboard focus landing on the view, not the page, when Try again leaves with its column. fixtures.ts' makePopData sets hasPathwayTable. The new cases fail on the previous code.",
   "references": [
-    "src/__tests__/comparePathways.test.ts",
     "src/__tests__/trackData.test.ts",
     "src/__tests__/compareTabPathways.test.tsx",
+    "src/__tests__/comparePathways.test.ts",
     "src/__tests__/fixtures.ts"
   ]
 }
