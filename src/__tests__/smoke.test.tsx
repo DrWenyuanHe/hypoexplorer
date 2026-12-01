@@ -231,7 +231,7 @@ describe('ComparePathwayView (db, pathway) key fix (PR3)', () => {
   it('14. Unified pathway list keeps same-named pathways across 4 DBs separate', async () => {
     const { buildPopData } = await import('../data/buildPopData');
     const { ComparePathwayView } = await import('../compare/ComparePathwayView');
-    const { columnsForPops } = await import('../compare/compareColumns');
+    const { readyPathwayInputs } = await import('./fixtures');
     const rawPop = {
       meta: { code: 'e9', label: 'e9', type: 'X', normalSamples: ['a', 'b', 'c'], obeseSamples: ['d', 'e', 'f'], nGenes: 1 },
       qc: { cluster: 'e9', clusterLabel: 'X', minCells: 15, nNormal: 3, nObese: 3, is3v3: true, samplesKept: [] },
@@ -249,7 +249,7 @@ describe('ComparePathwayView (db, pathway) key fix (PR3)', () => {
     const popDataMap = { e9: popData };
 
     const { container } = render(
-      <ComparePathwayView columns={columnsForPops(null, activePops, popDataMap)} popDataMap={popDataMap} />,
+      <ComparePathwayView inputs={readyPathwayInputs(activePops, popDataMap)} />,
     );
     const rows = container.querySelectorAll('tbody tr');
     expect(rows.length).toBe(4);

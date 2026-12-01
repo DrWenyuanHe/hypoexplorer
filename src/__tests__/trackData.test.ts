@@ -78,11 +78,13 @@ describe('loadTrackData — pathway policy', () => {
       }
     });
 
-    const { raw, pathwaysReady } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    const loaded = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    const { raw, pathwaysReady } = loaded;
     // Resolving before the sibling lands is the point: first paint isn't blocked.
     expect(popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!.allPathways).toEqual([]);
 
     const hydrated = await pathwaysReady;
+    await expect(loaded.pathwaysUnreadable).resolves.toBe(false);
     // Same object — popCache's WeakMap key depends on that identity holding.
     expect(hydrated).toBe(raw);
     // And the stale pathway-less transform was dropped, so the re-read is fresh.
@@ -106,11 +108,25 @@ describe('loadTrackData — pathway policy', () => {
       if (String(el.src).includes('.pathways.js')) el.onerror?.();
     });
 
-    const { raw, pathwaysReady } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
     // Graceful: resolves null rather than rejecting, so an ignored pathwaysReady
     // can never surface as an unhandled rejection.
     await expect(pathwaysReady).resolves.toBeNull();
+    // But no table was read, which a view must not report as "no results";
+    // a failed script load stays retryable.
+    await expect(pathwaysUnreadable).resolves.toBe('retryable');
     expect(popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!.allPathways).toEqual([]);
+  });
+
+  it("'include' reports a sibling that loaded without its global as unread for good", async () => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    // The script loads but never sets HX_MOUSE_BULK_HFD_WHOLE_PATH: a miss the
+    // bundle seam caches, so asking again cannot read it.
+    stubScripts((el) => { if (String(el.src).includes('.pathways.js')) el.onload?.(); });
+
+    const { pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    await expect(pathwaysReady).resolves.toBeNull();
+    await expect(pathwaysUnreadable).resolves.toBe('final');
   });
 
   it("'include' on a dataset without pathway support requests nothing", async () => {
@@ -118,8 +134,10 @@ describe('loadTrackData — pathway policy', () => {
     (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
     const { requested } = stubScripts(() => {});
 
-    const { pathwaysReady } = await loadTrackData(noPathways, 'whole', { pathways: 'include' });
+    const { pathwaysReady, pathwaysUnreadable } = await loadTrackData(noPathways, 'whole', { pathways: 'include' });
     await expect(pathwaysReady).resolves.toBeNull();
+    // Nothing was wanted, so nothing went unread.
+    await expect(pathwaysUnreadable).resolves.toBe(false);
     expect(requested.some((u) => u.includes('.pathways.js'))).toBe(false);
   });
 });

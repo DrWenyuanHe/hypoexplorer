@@ -24,6 +24,8 @@
 // hydration signal says "re-read", never "here is your popData".
 
 import { loadTrack, loadPathways } from './loadTrack';
+import { resolvePathwayUrl } from './bundleLocators';
+import { optionalBundleMissing } from './bundleSource';
 import { siblingDefaultPathways, siblingPathwaysByContrast } from './rawTrack';
 import { getPopData, invalidatePopData } from './popCache';
 import type { Dataset, PopData, RawTrack, ResolvedContrast } from '../types';
@@ -57,9 +59,23 @@ export interface LoadedTrack {
    * without producing an unhandled rejection.
    */
   pathwaysReady: Promise<RawTrack | null>;
+  /**
+   * Settles with the pathway sibling: false when it was read or not wanted;
+   * otherwise why none was read. 'retryable': the request failed or the file
+   * is absent (a script tag cannot tell the two apart), and asking again may
+   * read it. 'final': the file loaded without its global, a miss the bundle
+   * seam caches, so asking again cannot. Either way a view must not report the
+   * track as having no enrichment results: nobody read its table. Never rejects.
+   */
+  pathwaysUnreadable: Promise<PathwaysUnread>;
 }
 
-const NOTHING_TO_REREAD: Promise<RawTrack | null> = Promise.resolve(null);
+/** Why a wanted pathway sibling was not read, or false when nothing went unread. */
+export type PathwaysUnread = false | 'retryable' | 'final';
+
+interface Hydration { reread: RawTrack | null; unreadable: PathwaysUnread }
+
+const NOTHING_TO_REREAD: Promise<Hydration> = Promise.resolve({ reread: null, unreadable: false });
 
 /**
  * Load a track's bundle and, per policy, hydrate its pathway sibling.
@@ -77,7 +93,12 @@ export async function loadTrackData(
   opts: { pathways: PathwayPolicy },
 ): Promise<LoadedTrack> {
   const raw = await loadTrack(dataset, trackId);
-  return { raw, pathwaysReady: hydratePathways(dataset, trackId, raw, opts.pathways) };
+  const hydration = hydratePathways(dataset, trackId, raw, opts.pathways);
+  return {
+    raw,
+    pathwaysReady: hydration.then((h) => h.reread),
+    pathwaysUnreadable: hydration.then((h) => h.unreadable),
+  };
 }
 
 function hydratePathways(
@@ -85,7 +106,7 @@ function hydratePathways(
   trackId: string,
   raw: RawTrack,
   policy: PathwayPolicy,
-): Promise<RawTrack | null> {
+): Promise<Hydration> {
   if (policy === 'omit') return NOTHING_TO_REREAD;
   if (!dataset.supportsPathways) return NOTHING_TO_REREAD;
   // The bundle already carries pathways (eager default track; test fixtures) —
@@ -94,17 +115,21 @@ function hydratePathways(
   if (raw.pathways) return NOTHING_TO_REREAD;
 
   return loadPathways(dataset, trackId)
-    .then((sibling) => {
+    .then((sibling): Hydration => {
       // A concurrent load may have hydrated it first. Either way the transform
       // cache has been dropped, so the caller still needs to re-read.
-      if (raw.pathways) return raw;
+      if (raw.pathways) return { reread: raw, unreadable: false };
+      if (!sibling) {
+        return { reread: null, unreadable: optionalBundleMissing(resolvePathwayUrl(dataset, trackId)) ? 'final' : 'retryable' };
+      }
       // The sibling is either a plain block (legacy) or the multi-contrast
       // wrapper; hydrate BOTH fields buildPopData reads. The default block
       // lands on raw.pathways (the fallback for the default contrast), the
       // per-contrast blocks on raw.pathwaysByContrast.
       const defaultBlock = siblingDefaultPathways(sibling);
       const byContrast = siblingPathwaysByContrast(sibling);
-      if (!defaultBlock && !byContrast) return null;
+      // Read, and it holds no enrichment block: an empty table, not an unread one.
+      if (!defaultBlock && !byContrast) return { reread: null, unreadable: false };
       if (defaultBlock) raw.pathways = defaultBlock;
       if (byContrast) raw.pathwaysByContrast = { ...raw.pathwaysByContrast, ...byContrast };
       // Drops EVERY cached contrast transform for this raw, not just the one
@@ -112,9 +137,9 @@ function hydratePathways(
       // narrower invalidation would leave the others serving pathway-less
       // popData forever. Do not "optimize" this to a single contrast.
       invalidatePopData(raw);
-      return raw;
+      return { reread: raw, unreadable: false };
     })
-    .catch(() => null);
+    .catch((): Hydration => ({ reread: null, unreadable: raw.pathways ? false : 'retryable' }));
 }
 
 /**

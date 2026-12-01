@@ -3,10 +3,9 @@ import { useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { PathwayToolbar, type PathwayToolbarProps } from '../pathway-explorer/PathwayToolbar';
 import { ComparePathwayView } from '../compare/ComparePathwayView';
-import { columnsForPops } from '../compare/compareColumns';
 import { buildPopData } from '../data/buildPopData';
 import { DB_NAMES, DB_DEFAULT_FILTER } from '../data/constants';
-import { POP_E9_FIXTURE, MACAQUE_DATASET, MACAQUE_CONTRAST } from './fixtures';
+import { POP_E9_FIXTURE, MACAQUE_DATASET, MACAQUE_CONTRAST, readyPathwayInputs } from './fixtures';
 
 // The toolbar above the pathway-table seam. The single-track view's copy was
 // covered through PathwayExplorerTab (pathwayExplorer.test.tsx); the Compare
@@ -146,7 +145,7 @@ describe('ComparePathwayView — toolbar wiring', () => {
   it('filters the cross-population table by the DB toggles', () => {
     // The e9 fixture has 8 pathways, 2 per database.
     const { container } = render(
-      <ComparePathwayView columns={columnsForPops(null, ['e9'], { e9: popData })} popDataMap={{ e9: popData }} />,
+      <ComparePathwayView inputs={readyPathwayInputs(['e9'], { e9: popData })} />,
     );
     expect(screen.getByText('(8 total)')).toBeTruthy();
     fireEvent.click(dbBoxes(container)[1]); // HALLMARK
@@ -155,7 +154,7 @@ describe('ComparePathwayView — toolbar wiring', () => {
 
   it("offers the All page size it used to lack, and takes it without blanking the table", () => {
     const { container } = render(
-      <ComparePathwayView columns={columnsForPops(null, ['e9'], { e9: popData })} popDataMap={{ e9: popData }} />,
+      <ComparePathwayView inputs={readyPathwayInputs(['e9'], { e9: popData })} />,
     );
     const select = sizeSelect(container);
     expect([...select.options].map((o) => o.value)).toContain('all');

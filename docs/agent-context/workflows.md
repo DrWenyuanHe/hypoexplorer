@@ -195,7 +195,10 @@ much to show and what starts folded; it labels rows with
 and keeps counts on the FDR call in both modes; sample
 values and export labels use sampleValues; what a Compare column says about a
 gene (unavailable, not detected or measured, with per-arm n / mean / SEM) comes
-from `src/compare/compareCell.ts`; bundle loading uses trackData.
+from `src/compare/compareCell.ts`, and which columns a Compare pathway matrix
+holds (only those whose enrichment table was read; settled absences are named
+beside it, columns still arriving are counted as a wait) from
+`src/compare/comparePathways.ts`; bundle loading uses trackData.
 Header identity uses BrandLink and the shared brand asset constants. For logo,
 favicon or typography changes, read the [brand guide](../../brand/README.md);
 check the app headers and prerendered public pages at desktop and mobile sizes.

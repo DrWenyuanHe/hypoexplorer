@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { useState } from 'react';
 import { act, render, screen, fireEvent, waitFor, within, cleanup } from '@testing-library/react';
 import { ComparePathwayView, useComparePathwayView } from '../compare/ComparePathwayView';
-import { columnsForPops } from '../compare/compareColumns';
 import { chartSvgMarkup, untilChartsDrawn } from '../compare/compareFigureExport';
 import { DownloadMenu } from '../compare/DownloadMenu';
 import { ToolbarPopover } from '../common/ToolbarPopover';
@@ -13,7 +12,7 @@ import { GeneSearchBox } from '../gene-explorer/GeneSearchBox';
 import { useUndo } from '../common/UndoNotice';
 import { useViewScroll } from '../common/viewScroll';
 import { buildPopData } from '../data/buildPopData';
-import { POP_E9_FIXTURE, MACAQUE_DATASET, MACAQUE_CONTRAST } from './fixtures';
+import { POP_E9_FIXTURE, MACAQUE_DATASET, MACAQUE_CONTRAST, readyPathwayInputs } from './fixtures';
 
 // Regressions from the review of the UX + motion pass: each pins one edge the
 // pass opened and its fix closed.
@@ -34,7 +33,7 @@ function PathwayHarness() {
     <>
       <button type="button" onClick={() => setShowPathways((v) => !v)}>Toggle view</button>
       <button type="button" onClick={() => setPops(['e9', 'e9b'])}>Add column</button>
-      {showPathways && <ComparePathwayView columns={columnsForPops(null, pops, map)} popDataMap={map} pathwayView={view} />}
+      {showPathways && <ComparePathwayView inputs={readyPathwayInputs(pops, map)} pathwayView={view} />}
     </>
   );
 }

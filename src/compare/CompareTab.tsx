@@ -17,6 +17,7 @@ import { FONT_SANS } from '../styles/constants';
 import { ComparePathwayView, useComparePathwayView } from './ComparePathwayView';
 import { CompareGenesView, GENE_BLOCK_ATTR, TILE_ATTR } from './CompareGenesView';
 import { POPULATION_NOUN, columnsForPops } from './compareColumns';
+import { pathwayPending, type PathwayColumnInput } from './comparePathways';
 import { compareGenesCsv, compareGenesWorkbook, compareValuesCsv } from './compareSummary';
 import { chartTileExport, saveChartBlocksPng, saveChartTilesZip, saveElementPng, type ChartTileFile } from './compareFigureExport';
 import { compareCell } from './compareCell';
@@ -123,6 +124,19 @@ function sameEntries<T>(a: Record<string, T>, b: Record<string, T>): boolean {
   return keys.length === Object.keys(b).length && keys.every((key) => key in b && a[key] === b[key]);
 }
 
+/** The same columns in the same load states, over the same data: nothing in the matrix to redraw. */
+function samePathwayInputs(a: readonly PathwayColumnInput[], b: readonly PathwayColumnInput[]): boolean {
+  return a.length === b.length && a.every((x, i) => {
+    const y = b[i];
+    return x.column.key === y.column.key && x.column.label === y.column.label && x.column.color === y.column.color
+      && x.column.chartLabel === y.column.chartLabel && x.column.qc === y.column.qc
+      && x.source.status === y.source.status && x.source.pathwaysSettled === y.source.pathwaysSettled
+      && x.source.pathwaysUnreadable === y.source.pathwaysUnreadable
+      && x.source.pathwaysRetryable === y.source.pathwaysRetryable
+      && x.source.popData === y.source.popData && x.source.dataset === y.source.dataset;
+  });
+}
+
 export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, seed, onViewChange }: CompareTabProps) {
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   // Where to start, read once: the link's view with its left-out defaults
@@ -207,6 +221,18 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   // a press; every download, the views' own included, waits for it (`drawn`).
   const grid = useDeferredValue(useMemo(() => ({ columns, popDataMap }), [columns, popDataMap]));
   const drawn = grid.columns === columns && shownPops === selectedPops;
+  // The pathway matrix gets EVERY selected population with its load state and
+  // decides for itself which can be in it (comparePathways.ts): a population
+  // whose bundle is ready but whose pathway sibling is still in flight has an
+  // empty pathway list, which would read "not detected" down the whole matrix.
+  // One list for as long as nothing in it changed, deferred like the grid.
+  const pathwayInputs = useKept(useMemo(() => {
+    const all = columnsForPops(meta, trackColumns.map((c) => c.trackId), popDataMap);
+    return trackColumns.map((source, i) => ({ column: all[i], source }));
+  }, [meta, trackColumns, popDataMap]), samePathwayInputs);
+  const shownPathwayInputs = useDeferredValue(pathwayInputs);
+  // Populations in, enrichment tables still arriving: what only Pathways shows.
+  const pathwaysLoading = trackColumns.filter((c) => c.status === 'ready' && pathwayPending(c)).length;
 
   // The selection is bound to the UNION of the loaded populations' genes,
   // each under the dataset's authority — one species, so a gene keeps its
@@ -323,6 +349,13 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
 
   const blocked = blockedReason !== undefined;
   const loadingLabel = `Loading ${loadingPops.length} of ${selectedPops.length} ${selectedPops.length === 1 ? nouns.singular : nouns.plural}…`;
+  // The populations are in and their enrichment tables, which only Pathways
+  // shows, are still arriving: a wait the matrix does not name as an absence.
+  // Worded to fit the slot kept for the line above.
+  const pathwayLoadingLabel = `Loading ${pathwaysLoading} of ${selectedPops.length} pathway tables…`;
+  const slotLabel = loadingPops.length > 0 ? loadingLabel
+    : compareMode === 'pathways' && pathwaysLoading > 0 ? pathwayLoadingLabel : null;
+  const slotTitle = loadingPops.length > 0 ? loadingPops.map((c) => c.trackId).join(', ') : undefined;
   // One object for as long as the noun is the same: the genes view is
   // memoised, and a fresh literal on every render would redraw it.
   const emptyState = useMemo(() => ({
@@ -434,12 +467,12 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
               narrow window there is no room to keep: the ring stands alone
               there, and its words are still read out. */}
           <span style={{ display: 'inline-flex', justifyContent: 'flex-end', flexShrink: 0, minWidth: compact ? 12 : LOADING_SLOT_WIDTH }}>
-            {loadingPops.length > 0 && (
-              <span className="motion-delayed" title={loadingPops.map((c) => c.trackId).join(', ')}
+            {slotLabel && (
+              <span className="motion-delayed" title={slotTitle}
                 style={{ display: 'inline-flex', alignItems: 'center' }}>
                 {compact
-                  ? <><Spinner size={12} /><span role="status" className="visually-hidden">{loadingLabel}</span></>
-                  : <Spinner size={12} label={loadingLabel} />}
+                  ? <><Spinner size={12} /><span role="status" className="visually-hidden">{slotLabel}</span></>
+                  : <Spinner size={12} label={slotLabel} />}
               </span>
             )}
           </span>
@@ -503,8 +536,12 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
         ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
         : { flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
       {compareMode === 'pathways' ? (
-        <ComparePathwayView columns={grid.columns} popDataMap={grid.popDataMap} pathwayView={pathwayView} columnNoun={columnNoun}
-          downloadsBlocked={inlineBlockedReason} />
+        <ComparePathwayView inputs={shownPathwayInputs} pathwayView={pathwayView} columnNoun={columnNoun}
+          downloadsBlocked={inlineBlockedReason
+            // (A pathway table still on its way: the view itself holds both
+            // workbooks for it, matrix.pending.)
+            // The matrix draws from a deferred copy too: its workbooks wait for it.
+            ?? (shownPathwayInputs === pathwayInputs ? undefined : `Downloads are available once every selected ${nouns.singular} has loaded.`)} />
       ) : (
         <CompareGenesView
           columns={grid.columns}

@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-pathway-explorer",
-  "fingerprint": "050d7e0489dc155cc1c246e235133dbb884e882c0be70d0dc37dcd4295a80573",
+  "fingerprint": "bc665e9d2bcfadf13c08a1156995ddb43121a1630247300395d87c1ff9424de4",
   "outcome": "updated",
-  "explanation": "The pathway search and page size live in the explorer session and survive a track switch (pathwayTable takes pageSize and onPageSizeChange), the detail panel reads the shared chart mode, the leading-edge add offers Undo through the host, headers read p and log₂FC, and the database checkboxes are touch rows. The chart bracket label for an untested comparison stays \"n/a\" because it is drawn into downloadable images. pathwayExport.ts is unchanged.",
+  "explanation": "Third round of the Codex review of the Compare pathway matrix. usePathwayTable gains rowsPending: a selection missing from rows is kept while more rows may arrive and it still passes the database and search filters, and dropped as before when a filter excludes it. The database and search test is one passesFilters callback shared by the filtered rows and that check; the Pathway Explorer passes no rowsPending and behaves as before. Before that: The pathway search and page size live in the explorer session and survive a track switch (pathwayTable takes pageSize and onPageSizeChange), the detail panel reads the shared chart mode, the leading-edge add offers Undo through the host, headers read p and log₂FC, and the database checkboxes are touch rows. The chart bracket label for an untested comparison stays \"n/a\" because it is drawn into downloadable images. pathwayExport.ts is unchanged.",
   "references": [
-    "src/pathway-explorer/PathwayExplorerTab.tsx",
     "src/pathway-explorer/pathwayTable.ts",
+    "src/compare/ComparePathwayView.tsx",
+    "src/pathway-explorer/PathwayExplorerTab.tsx",
     "src/pathway-explorer/PathwayDetailPanel.tsx",
     "src/pathway-explorer/LeadingEdgeGenesView.tsx"
   ]
