@@ -56,13 +56,18 @@ export function retryingPut<T>(
 ): { put: (object: T) => Promise<void>; stopped: () => boolean } {
   if (!Number.isInteger(options.stopAfter) || options.stopAfter < 1) throw new Error('stopAfter must be a positive integer.');
   let consecutive = 0;
-  const stopped = () => consecutive >= options.stopAfter;
+  // Latched: once tripped it stays tripped for the run, even if a PUT that was
+  // already in flight succeeds afterwards (that would otherwise reopen it and
+  // leave holes in the batch).
+  let tripped = false;
+  const stopped = () => tripped;
   const guarded = async (object: T) => {
-    if (stopped()) throw new PutNotAttemptedError(options.describe?.(object) ?? String(object), consecutive);
+    if (tripped) throw new PutNotAttemptedError(options.describe?.(object) ?? String(object), options.stopAfter);
     try {
       await withPutRetries(() => put(object), { ...options, onRetry: (attempt, error) => options.onRetry?.(object, attempt, error) });
     } catch (error) {
       consecutive++;
+      if (consecutive >= options.stopAfter) tripped = true;
       throw error;
     }
     consecutive = 0;
@@ -92,13 +97,16 @@ const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
  * secrets and anything token-shaped removed. Never print raw child buffers.
  */
 export function wranglerFailureDetail(stderr: string, secrets: readonly string[] = []): string {
-  let text = stderr.replace(ANSI, '');
+  // URLs first, before secret substitution can insert brackets into them: drop
+  // userinfo (user:password@) and everything from '?' to the end of the URL,
+  // which can carry short credentials the token pattern below would miss. Only
+  // scheme://… text counts as a URL, so a Windows path such as \\?\C:\… keeps its path.
+  let text = stderr.replace(ANSI, '').replace(/\b([a-z][a-z0-9+.-]*:\/\/)([^\s"'<>]*)/gi, (_match, scheme: string, rest: string) => {
+    const query = rest.indexOf('?');
+    const withoutQuery = query === -1 ? rest : `${rest.slice(0, query)}?[redacted]`;
+    return scheme + withoutQuery.replace(/^[^/?#@]*@/, '[redacted]@');
+  });
   for (const secret of secrets) if (secret && secret.length >= 8) text = text.split(secret).join('[redacted]');
-  // URLs: drop userinfo (user:password@) and query strings, which can carry
-  // short credentials the token pattern below would miss.
-  text = text
-    .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/?#@]*@/gi, '$1[redacted]@')
-    .replace(/\?[^\s"'<>)\]]+/g, '?[redacted]');
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const line = [...lines].reverse().find((entry) => /error|failed|denied|timed? ?out|ECONN|EAI_AGAIN|status/i.test(entry)) ?? lines.at(-1) ?? '';
   const clean = line.replace(TOKEN_LIKE, '[redacted]').replace(/^[^A-Za-z0-9[]+/, '');

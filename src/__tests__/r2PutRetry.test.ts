@@ -77,6 +77,22 @@ describe('wrangler failure detail', () => {
     expect(detail).toBe('ERROR fetch failed: https://[redacted]@api.example.test/client/v4/accounts?[redacted] (status 400)');
     expect(wranglerFailureDetail('Error: Did you mean this? Try again.')).toBe('Error: Did you mean this? Try again.');
   });
+
+  it('redacts the whole query even with brackets or a known secret inside it', () => {
+    const ticket = ['t', 'k', '7'].join('');
+    const known = ['abcd', '1234', 'value'].join('-');
+    const withParen = wranglerFailureDetail(`ERROR GET https://api.example.test/x?filter=(map)&ticket=${ticket} failed`);
+    expect(withParen).not.toContain(ticket);
+    expect(withParen).toBe('ERROR GET https://api.example.test/x?[redacted] failed');
+    const withSecret = wranglerFailureDetail(`ERROR GET https://api.example.test/x?a=${known}&ticket=${ticket} failed`, [known]);
+    expect(withSecret).not.toContain(ticket);
+    expect(withSecret).not.toContain(known);
+  });
+
+  it('keeps Windows paths, which are not URLs', () => {
+    expect(wranglerFailureDetail('ERROR EACCES: open \\\\?\\C:\\deploy\\staging\\item.bin'))
+      .toBe('ERROR EACCES: open \\\\?\\C:\\deploy\\staging\\item.bin');
+  });
 });
 
 describe('retrying payload PUT with a breaker', () => {
@@ -91,6 +107,26 @@ describe('retrying payload PUT with a breaker', () => {
     expect(stopped()).toBe(true);
     await expect(put('c')).rejects.toBeInstanceOf(PutNotAttemptedError);
     expect(tried).toEqual(['a', 'a', 'a', 'b', 'b', 'b']);
+  });
+
+  it('stays stopped when a PUT already in flight succeeds afterwards', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((done) => { release = done; });
+    const sent: string[] = [];
+    const { put, stopped } = retryingPut(async (key: string) => {
+      sent.push(key);
+      if (key === 'slow') return held;
+      throw new Error('403');
+    }, { ...fast, stopAfter: 2 });
+    const slow = put('slow');
+    await put('a').catch(() => {});
+    await put('b').catch(() => {});
+    expect(stopped()).toBe(true);
+    release();
+    await slow;
+    expect(stopped()).toBe(true);
+    await expect(put('c')).rejects.toBeInstanceOf(PutNotAttemptedError);
+    expect(sent).not.toContain('c');
   });
 
   it('resets the count after a success, so scattered failures never trip it', async () => {

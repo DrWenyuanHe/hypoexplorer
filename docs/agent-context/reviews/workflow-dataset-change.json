@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "39d17f8a8eef45b2ab0d13cdcffa0de8ad56067e819221fa5c3c1bfa62835bd8",
+  "fingerprint": "ddd54df44ff748682d9cf20d1eec3851ad2fb2aa650f1e17624ff7c526b5ea60",
   "outcome": "updated",
   "explanation": "No dataset, registry entry, builder, bundle or evidence file changed. Publishing a dataset still uses upload:bundles; its object PUTs now retry transient Wrangler failures, and the route's instructions are unchanged and still accurate.",
   "references": [

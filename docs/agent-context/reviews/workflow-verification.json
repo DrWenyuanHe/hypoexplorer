@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "6f58c00130322292f8397a07595d9b1b1962c95978e25d5180634be422ec5252",
+  "fingerprint": "a9fb904ab97c0c3267c844737fbd518b2986869b6624e7cbdfd74e75c8ca8c37",
   "outcome": "updated",
   "explanation": "No evidence ledger, audit, quality or author-validation source changed. The area is touched only through the shared test directory (a new uploader retry test); verdicts, checks and their wording of record are unchanged.",
   "references": [
