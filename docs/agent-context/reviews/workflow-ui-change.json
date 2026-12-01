@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "20cef2ea5bd5148fc18ae71cc6b258387cd0d908ae81eb775f3db60f201a37fa",
+  "fingerprint": "d7a819c4a1becbb4c81972af0c71f2ada218931783dd22e154ba0df4f780177a",
   "outcome": "updated",
-  "explanation": "Codex review of the #128 fix. The runbook's focus rule names .focus-handoff for a region that takes focus from script; Compare's note and pathway view use it. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. Compare's held-out note says 'no enrichment table for this comparison' where no table exists for the active contrast, offers no Try again for a cached value it cannot interpret, and hands keyboard focus to the note or view when Try again leaves, per the runbook's rule that a removed control hands focus to its neighbour. Also, from the Visium carousel: The gene page's Visium tile leads the human row with a section carousel, laid out beside its bars on wide tiles. It was checked in Chromium at 1440, 1024, 768 and 390 px (no horizontal overflow, 44 px step buttons on touch, 0 px shift of the atlas tiles below on a cold load for POMC and GLP1R) and its slider driven with touch, wheel, buttons, dots and keys; a Codex review's findings were fixed. The route's instructions are unchanged and still accurate.",
+  "explanation": "Merges main (#127, #132) into the pathway-row validation branch. From main: #132's Visium section carousel and #127's mouse HypoMap citation; this branch's pathway report zero-track state for unreadable studies is unaffected. From this branch: Third Codex review of the #133 fix. The pathway report no longer says 'No enrichment found' when some or all studies could not be read; it names how many, says it is not a confirmed absence and offers Try again. Before that: Codex review of the #128 fix. The runbook's focus rule names .focus-handoff for a region that takes focus from script; Compare's note and pathway view use it. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. Compare's held-out note says 'no enrichment table for this comparison' where no table exists for the active contrast, offers no Try again for a cached value it cannot interpret, and hands keyboard focus to the note or view when Try again leaves, per the runbook's rule that a removed control hands focus to its neighbour.",
   "references": [
+    "src/crossdataset/PathwayReport.tsx",
     "docs/agent-context/workflows.md",
     "src/styles/motion.css",
     "src/compare/ComparePathwayView.tsx",

@@ -22,7 +22,7 @@ import { REBUILD_HINT } from './indexFreshness';
 import {
   loadSymbolRenames, readStored, renameAuthorityOf, storedPartnerKeys,
 } from './symbolRenames';
-import { strictDeTableFor, strictSiblingPathwaysFor } from './rawTrack';
+import { isPathwayBlock, strictDeTableFor, strictSiblingPathwaysFor } from './rawTrack';
 import { isLowPower } from '../utils/qcFlags';
 import { mapLimit } from '../utils/mapLimit';
 import type {
@@ -137,12 +137,17 @@ async function runTrackQuery<Row>(
   // ONE queue across every dataset (see the FANOUT comment).
   const failed = new Set<number>();
   const rows = await mapLimit(jobs, FANOUT, async (job): Promise<{ groupIndex: number; row: Row } | null> => {
+    // One tick per job however it settles: a step may tick once its bundle
+    // lands and then throw on what it read (a refused pathway table), and the
+    // failure must not count the same track twice.
+    let ticked = false;
+    const jobTick = () => { if (!ticked) { ticked = true; tick(); } };
     try {
-      const row = await step(job, { contrast: plan[job.groupIndex].contrast, tick });
+      const row = await step(job, { contrast: plan[job.groupIndex].contrast, tick: jobTick });
       return row === null ? null : { groupIndex: job.groupIndex, row };
     } catch {
       failed.add(job.groupIndex);
-      tick();
+      jobTick();
       return null;
     }
   });
@@ -495,6 +500,12 @@ function findPathway(
   if (!sibling || !contrastId) return null;
   const { db } = strictSiblingPathwaysFor(sibling, contrastId, getActiveContrast(dataset)?.id);
   if (!db) return null;
+  // The same block check as a track's own pathway table (rawTrack), so the
+  // report never lists a row its track's preview refuses to show. A refused
+  // block is a table that could not be read, not a search that found nothing:
+  // thrown, runTrackQuery counts the track as failed, and a study left with no
+  // rows is flagged as unreadable rather than as "not present".
+  if (!isPathwayBlock(db)) throw new Error(`${dataset.id}: the pathway table does not match the dataset contract`);
   for (const [dbName, recs] of Object.entries(db) as Array<[DbName, PathwayRecord[] | undefined]>) {
     if (!recs) continue;
     const rec = recs.find((p) => p.pathway.toUpperCase() === NAME);

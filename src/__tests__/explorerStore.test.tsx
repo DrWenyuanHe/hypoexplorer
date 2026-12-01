@@ -510,6 +510,24 @@ describe('explorerStore — eager pathway sibling seed', () => {
     await waitFor(() => expect(result.current.meta).toBeTruthy());
   });
 
+  // Issue #133: the eager seed validates blocks as the lazy hydration does,
+  // so a malformed global is never attached (a null padj would otherwise pass
+  // the Pathway Explorer's FDR filter as 0) while a valid block still is.
+  it('never seeds a malformed block, and keeps the valid ones', async () => {
+    const NULL_PADJ = { GO_BP: [{ ...DEFAULT_PW.GO_BP[0], padj: null }], HALLMARK: [], KEGG: [], REACTOME: [] };
+    seedEagerGlobals({ default: NULL_PADJ, byContrast: { refed_vs_fed: REFED_PW } });
+    const { transport } = mapTransport(EAGER_FILES);
+    _setBundleTransport(transport);
+
+    const { result } = renderHook(() =>
+      useExplorerStore({ dataset: MULTICONTRAST_DATASET_FIXTURE, activeTrackId: 'whole', wantQC: false }));
+
+    const seeded = result.current.getTrack('whole')!;
+    expect(seeded.pathways).toBeUndefined();
+    expect(seeded.pathwaysByContrast).toEqual({ refed_vs_fed: REFED_PW });
+    await waitFor(() => expect(result.current.meta).toBeTruthy());
+  });
+
   it('takes a LEGACY plain-block sibling as the default with no per-contrast blocks', async () => {
     seedEagerGlobals(DEFAULT_PW);
     const { transport } = mapTransport(EAGER_FILES);

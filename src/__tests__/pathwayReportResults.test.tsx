@@ -34,6 +34,32 @@ function mount(onCompare = vi.fn()) {
   return render(<PathwayReport pathway={pathway} selection={DEFAULT_STUDY_SELECTION} onSelectionChange={() => {}} onHome={() => {}} onSearch={() => {}} onSearchPathway={() => {}} headerRight={<CompareSetButton onCompare={onCompare} />} />);
 }
 
+// A study whose tracks could not be read (a failed load, or a pathway table
+// the app refuses) is not a confirmed miss, even when nothing else was found.
+describe('pathway report with unreadable studies and no tracks', () => {
+  it('says the data could not be read, and offers to try again, when every study failed', async () => {
+    query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
+      { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [], error: true },
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], error: true },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText('Could not read the pathway data for any of the 2 selected studies.')).toBeTruthy();
+    expect(screen.getByText('2 studies could not be read, so this is not a confirmed absence.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.queryByText(/No enrichment found/)).toBeNull();
+  });
+
+  it('limits the miss to the studies that could be read when only some failed', async () => {
+    query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
+      { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [] },
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], error: true },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText(`No enrichment found for “${pathway}” in the studies that could be read.`)).toBeTruthy();
+    expect(screen.getByText('1 study could not be read, so this is not a confirmed absence.')).toBeTruthy();
+  });
+});
+
 describe('pathway forest colours', () => {
   it('draws the NES figure in the AA text token and keeps the chart fill for the dot', async () => {
     mount();

@@ -352,6 +352,11 @@ describe('cross-dataset query — fallback when the index is absent', () => {
       ],
     };
 
+  // The pathway rows without their leading edges: not whole PathwayRecords.
+  const withoutLeadingEdges = Object.fromEntries(Object.entries(BULK_TRACK_FIXTURE.pathways ?? {}).map(
+    ([db, rows]) => [db, (rows ?? []).map(({ leadingEdge: _le, ...row }) => row)],
+  ));
+
   it.each([
     ['plain legacy sibling', BULK_TRACK_FIXTURE.pathways, 1],
     [
@@ -383,6 +388,26 @@ describe('cross-dataset query — fallback when the index is absent', () => {
     const report = await queryPathwayAcrossDatasets('GOBP_ENERGY_HOMEOSTASIS', { datasets: [replacementDataset] });
 
     expect(report.groups[0].tracks).toHaveLength(expectedTracks);
+  });
+
+  // Issue #133: the report never lists a row its track's own table refuses,
+  // and a refused table is an unreadable study, not a pathway found nowhere.
+  it('reads a sibling whose rows break the contract as an unreadable study, not a miss', async () => {
+    stubQueryFiles({
+      'meta.js': {
+        global: 'HX_MOUSE_FASTING_TC_META',
+        value: { populations: ['whole'], labels: { whole: 'Whole' }, types: {}, qcFlags: {} },
+      },
+      'track_whole.pathways.js': { global: 'HX_MOUSE_FASTING_TC_WHOLE_PATH', value: withoutLeadingEdges },
+    });
+
+    const report = await queryPathwayAcrossDatasets('GOBP_ENERGY_HOMEOSTASIS', { datasets: [replacementDataset] });
+
+    expect(report.groups[0].tracks).toEqual([]);
+    expect(report.groups[0].error).toBe(true);
+    // The refused track counts once in progress, not once when its file landed
+    // and again when it failed.
+    expect(report.loaded).toBe(report.total);
   });
 
   it('refuses a shard from a different build and falls back (mixed manifest/shard = wrong tracks)', async () => {
