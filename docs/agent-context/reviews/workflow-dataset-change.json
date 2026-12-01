@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "31048c53e8897ffd4dbe87ec646c0abe767c584a0d4d33528f2ddbc8a073626c",
+  "fingerprint": "789221fe41a4ce9d9e3c802935aa741d3f089a7687be8c925cf5237490cec839",
   "outcome": "updated",
-  "explanation": "The renamed-symbols paragraph of the dataset-change runbook names resolveReportedGene as the preview's lookup (the first row by case, the row the report listed). Adding or changing a dataset needs no new step; duplicate rows in a bundle are still answered by the first one.",
+  "explanation": "A bundle that lists one symbol twice is now read through its first row everywhere (deByGene in buildPopData, both cross-dataset query paths and the preview), which the runbook's renamed-symbols paragraph and its resolveReportedGene note already describe; adding or changing a dataset needs no new step and no bundle changes.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/compare/resolveGene.ts",
+    "src/data/buildPopData.ts",
     "src/data/crossDataset.ts"
   ]
 }

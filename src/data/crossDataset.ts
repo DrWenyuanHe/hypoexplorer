@@ -415,7 +415,8 @@ export async function queryGeneAcrossDatasets(
         const KEY = x.gene.toUpperCase();
         if (wanted.has(KEY) && !first.has(KEY)) {
           first.set(KEY, x);
-          if (first.size === wanted.size) break;
+          // The queried symbol's own row answers whatever partners follow.
+          if (KEY === GENE || first.size === wanted.size) break;
         }
       }
       const hit = readStored(renames, authority, GENE, (KEY) => first.get(KEY));

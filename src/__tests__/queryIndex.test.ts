@@ -874,6 +874,32 @@ describe('cross-dataset query — renamed symbols', () => {
     const previewed = resolveReportedGene(pd, row.storedAs!);
     expect([previewed?.gene, previewed?.logFC]).toEqual(['LEP', 7]);
   });
+
+  // The same with an exact-spelling duplicate: the report, the preview and
+  // Compare all read the first of two Lep rows.
+  it('reads the first of two identically spelled rows on the report, the preview and Compare', async () => {
+    const track = {
+      ...BULK_TRACK_FIXTURE,
+      de: [
+        { gene: 'Lep', logFC: 1.5, PValue: 0.001, FDR: 0.01 },
+        { gene: 'Lep', logFC: 7, PValue: 0.5, FDR: 0.9 },
+        ...(BULK_TRACK_FIXTURE.de ?? []).filter((r) => r.gene.toUpperCase() !== 'LEP'),
+      ],
+    };
+    const renames = { v: 1, authorities: ['MGI'], groups: [[0, 'Pomc2', 'Lep']] };
+    stubQueryFiles({
+      '/nomenclature/renames.js': { global: 'HX_SYMBOL_RENAMES', value: renames },
+      'meta.js': { global: 'HX_MOUSE_BULK_HFD_META', value: { populations: ['whole'], labels: { whole: 'Whole' }, types: {}, qcFlags: {} } },
+      'track_whole.js': { global: 'HX_MOUSE_BULK_HFD_WHOLE', value: track },
+    });
+    const report = await queryGeneAcrossDatasets('Pomc2', { datasets: [DS] });
+    expect(report.groups[0].tracks.map((t) => [t.logFC, t.storedAs])).toEqual([[1.5, 'Lep']]);
+
+    const pd = buildPopData(track, DS, getActiveContrast(DS))!;
+    expect(resolveReportedGene(pd, 'Lep')?.PValue).toBe(0.001);
+    expect(resolveGeneCI(pd, 'Lep')?.PValue).toBe(0.001);
+    expect(resolveGeneCI(pd, 'Pomc2', buildSymbolRenames(renames))?.PValue).toBe(0.001);
+  });
 });
 
 describe('pathway autocomplete index', () => {

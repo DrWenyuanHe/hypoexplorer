@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "267443b2fb327b0e858c1365bcd1d5f505f28f46ef60c4d1983e9172cc018372",
+  "fingerprint": "ff9cf738bc604f3668c14034e373dbaf6788dbad57359dd50c66b4c2ff132dac",
   "outcome": "updated",
-  "explanation": "Addresses the Codex review of the rename lookup. runIndexQuery now keeps a track's FIRST row for a key the index lists twice, so a direct query (Gm8773) and a renamed one (Fam237b) report the same statistics for that track, matching the full download and Compare. The full-download gene path collects the first row for the queried symbol and every storedPartnerKeys partner in one pass over the DE table before readStored decides, instead of rescanning the table once per group member.",
+  "explanation": "Second round of the Codex review of the rename lookup. buildPopData's deByGene now keeps the FIRST row for a symbol a DE table lists twice under the identical spelling (firstRowByGene, a null-prototype map), so Compare, the explorer and the gene page's expression preview read the row the cross-dataset reports list instead of the last one. The full-download gene path stops its single scan as soon as it meets the queried symbol's own row, which readStored prefers over any partner. Earlier in this branch: runIndexQuery keeps a track's first row for a key the index lists twice, and the full-download path collects every partner's first row in one pass.",
   "references": [
+    "src/data/buildPopData.ts",
     "src/data/crossDataset.ts",
-    "src/data/symbolRenames.ts",
+    "src/compare/resolveGene.ts",
     "CONTEXT.md"
   ]
 }

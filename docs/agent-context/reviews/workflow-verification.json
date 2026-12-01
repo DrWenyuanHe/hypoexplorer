@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "7acda0acd505657c3b332a02f3e92fb4e8c0ab76b2ae8a9451f85b65e0f59e15",
+  "fingerprint": "0eef4ea30f2b45fb2628ccf6e9db92375655a9f451f218dce727a802cff05850",
   "outcome": "no-impact",
-  "explanation": "The duplicate-row and preview fixes change how the app picks among rows a bundle already holds; no QC table, evidence ledger, verification status or author-concordance input is read or written differently.",
+  "explanation": "Keeping the first of two duplicated DE rows changes which bundle row the app displays for that symbol; no QC table, evidence ledger, verification status or author-concordance input is computed or read differently.",
   "references": [
-    "src/data/crossDataset.ts",
+    "src/data/buildPopData.ts",
     "docs/agent-context/workflows.md"
   ]
 }

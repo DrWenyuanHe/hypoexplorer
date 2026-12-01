@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "94162c3603e536a29f12bc614bdc2829b9fa7e34c0a26d255bb5f79593e64f34",
+  "fingerprint": "6fe4115e7c06cc493a4fc32ce2dd591d7612596f207ca2d2d2974b7bfcde19cb",
   "outcome": "updated",
-  "explanation": "queryIndex.test.ts gains two regressions that fail on the previous code: a key the index lists twice for one track answers with the first row under either member of its rename group (direct Gm8773 and renamed Fam237b agree), and a report read through a partner stored as LEP before Lep previews the LEP row whose statistics it listed.",
+  "explanation": "queryIndex.test.ts adds a regression for two identically spelled Lep rows: the report, resolveReportedGene (the preview's lookup) and resolveGeneCI (Compare, directly and through the rename group) all read the first row; it fails on the previous last-row deByGene. Earlier in this branch: a key listed twice for one track answers with the first row under either member of its rename group, and a partner stored as LEP before Lep previews the LEP row the report listed.",
   "references": [
     "src/__tests__/queryIndex.test.ts",
-    "src/data/crossDataset.ts",
+    "src/data/buildPopData.ts",
     "src/compare/resolveGene.ts"
   ]
 }
