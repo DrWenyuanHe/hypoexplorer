@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "89edb6e1f7356849c37be3127ec5d0794ec42f9102eb6dde80362489f792e63d",
+  "fingerprint": "11712aef2b3e22f90ca974ce62065ee8f8ebda279935b9023bed37f50f3f794d",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. VisiumSectionsButton reads a map another reader settled: its prefetch treats a cached null (the tile's carousel found no map) as absent and switches the button in place to 'No <gene> spots in the sections', and a click checks the same before opening, so a tap with no pointer-enter never opens a dialog known to hold no spots.",
+  "explanation": "Merges main (#136) into the unreadable-pathway branch. From main (#136): VisiumCarousel starts its gene map load a screen before the tile scrolls into view, so the map is more often settled before the reader reaches the sections button; this branch's opener reads that settled result (a cached null) in place, which the earlier load makes the common case. From this branch: Fixes issue #135. VisiumSectionsButton reads a map another reader settled: its prefetch treats a cached null (the tile's carousel found no map) as absent and switches the button in place to 'No <gene> spots in the sections', and a click checks the same before opening, so a tap with no pointer-enter never opens a dialog known to hold no spots.",
   "references": [
     "src/search/VisiumSections.tsx"
   ]
