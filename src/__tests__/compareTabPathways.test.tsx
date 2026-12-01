@@ -195,6 +195,49 @@ describe('ComparePathwayView — nothing to compare', () => {
     expect(screen.queryByRole('button', { name: 'Close pathway detail' })).toBeNull();
   });
 
+  it('offers Try again only where another read could succeed', () => {
+    const retry = vi.fn();
+    render(<ComparePathwayView inputs={[
+      input('e10', { pathwaysUnreadable: true, pathwaysRetryable: false, retry }),
+      input('e11', { pathwaysUnreadable: true, pathwaysRetryable: true, retry }),
+    ]} />);
+    // One retryable column: the singular label, and it retries only that one.
+    fireEvent.click(screen.getByRole('button', { name: 'Try reading the enrichment table again' }));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no Try again when every unread table is a cached miss', () => {
+    render(<ComparePathwayView inputs={[input('e10', { pathwaysUnreadable: true, pathwaysRetryable: false, retry: vi.fn() })]} />);
+    expect(screen.getByText(/Not in this matrix/).textContent).toContain('e10 (enrichment table not read)');
+    expect(screen.queryByRole('button', { name: /Try reading/ })).toBeNull();
+  });
+
+  // In every host, not only the Compare tab: the compare set retrying a study
+  // moves it to pending, and a workbook made then could not name it.
+  it('holds both workbooks while any column is still arriving', () => {
+    const pd = buildPopData(POP_E9_FIXTURE, DS, MACAQUE_CONTRAST) as PopData;
+    const { rerender } = render(<ComparePathwayView inputs={[input('e9', { popData: pd }), input('i23', { pathwaysSettled: false })]} />);
+    fireEvent.click(screen.getByText('GOBP_NEURON_DIFFERENTIATION'));
+    const downloads = () => screen.getAllByRole('button', { name: 'Download Excel' }) as HTMLButtonElement[];
+    expect(downloads().length).toBe(2);
+    expect(downloads().every((b) => b.disabled)).toBe(true);
+    rerender(<ComparePathwayView inputs={[input('e9', { popData: pd }), input('i23', { popData: pd })]} />);
+    expect(downloads().every((b) => !b.disabled)).toBe(true);
+  });
+
+  // A pending column can supply a missing row, but not make it pass a filter.
+  it('closes an open pathway the reader filters out, even while a column is arriving', () => {
+    const pd = buildPopData(POP_E9_FIXTURE, DS, MACAQUE_CONTRAST) as PopData;
+    const inputs = [input('e9', { popData: pd }), input('i23', { pathwaysSettled: false })];
+    render(<ComparePathwayView inputs={inputs} />);
+    fireEvent.click(screen.getByText('GOBP_NEURON_DIFFERENTIATION'));
+    expect(screen.getByRole('button', { name: 'Close pathway detail' })).toBeTruthy();
+    const search = screen.getByRole('searchbox', { name: 'Search pathways' }) as HTMLInputElement;
+    fireEvent.change(search, { target: { value: 'no pathway is called this' } });
+    fireEvent.change(search, { target: { value: '' } });
+    expect(screen.queryByRole('button', { name: 'Close pathway detail' })).toBeNull();
+  });
+
   it('says the results are still loading while one may arrive, and names only the column that failed', () => {
     render(<ComparePathwayView inputs={[input('e10', { status: 'failed' }), input('e11', { status: 'loading', pathwaysSettled: false })]} />);
     expect(screen.getByText('Loading pathway results…')).toBeTruthy();

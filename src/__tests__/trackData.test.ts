@@ -112,9 +112,21 @@ describe('loadTrackData — pathway policy', () => {
     // Graceful: resolves null rather than rejecting, so an ignored pathwaysReady
     // can never surface as an unhandled rejection.
     await expect(pathwaysReady).resolves.toBeNull();
-    // But no table was read, which a view must not report as "no results".
-    await expect(pathwaysUnreadable).resolves.toBe(true);
+    // But no table was read, which a view must not report as "no results";
+    // a failed script load stays retryable.
+    await expect(pathwaysUnreadable).resolves.toBe('retryable');
     expect(popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!.allPathways).toEqual([]);
+  });
+
+  it("'include' reports a sibling that loaded without its global as unread for good", async () => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    // The script loads but never sets HX_MOUSE_BULK_HFD_WHOLE_PATH: a miss the
+    // bundle seam caches, so asking again cannot read it.
+    stubScripts((el) => { if (String(el.src).includes('.pathways.js')) el.onload?.(); });
+
+    const { pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    await expect(pathwaysReady).resolves.toBeNull();
+    await expect(pathwaysUnreadable).resolves.toBe('final');
   });
 
   it("'include' on a dataset without pathway support requests nothing", async () => {

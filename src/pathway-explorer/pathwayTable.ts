@@ -117,6 +117,13 @@ export interface PathwayTableInput<T extends PathwayKeyed> {
   selected?: PathwayKeyed | null;
   /** Called when the selection is no longer among the filtered rows. */
   onDeselect?: () => void;
+  /**
+   * More rows may still arrive (a Compare column whose pathway table is on its
+   * way). A selection missing from `rows` that still passes the database and
+   * search filters is then kept, since an arriving row may hold it; one the
+   * filters exclude is dropped as usual, as no arriving row could pass them.
+   */
+  rowsPending?: boolean;
 }
 
 export interface PathwayTable<T extends PathwayKeyed> {
@@ -141,27 +148,27 @@ export interface PathwayTable<T extends PathwayKeyed> {
 
 export function usePathwayTable<T extends PathwayKeyed>({
   rows, search, dbFilter, include, compare, initialPageSize = 100, pageSize: hostPageSize, onPageSizeChange,
-  selected, onDeselect,
+  selected, onDeselect, rowsPending = false,
 }: PathwayTableInput<T>): PathwayTable<T> {
   const [page, setPage] = useState(1);
   const [ownPageSize, setOwnPageSize] = useState<PathwayPageSize>(initialPageSize);
   const pageSize = hostPageSize ?? ownPageSize;
   const setPageSize = onPageSizeChange ?? setOwnPageSize;
 
-  const filtered = useMemo(() => {
+  // The database and search filters, which a selection's identity alone can be held to.
+  const passesFilters = useCallback((row: PathwayKeyed) => {
     const q = search.trim().toLowerCase();
-    const out = rows.filter((row) => {
-      if (!dbFilter[row.db]) return false;
-      if (q && !row.pathway.toLowerCase().includes(q)) return false;
-      if (include && !include(row)) return false;
-      return true;
-    });
+    return !!dbFilter[row.db] && (!q || row.pathway.toLowerCase().includes(q));
+  }, [search, dbFilter]);
+
+  const filtered = useMemo(() => {
+    const out = rows.filter((row) => passesFilters(row) && (!include || include(row)));
     // Sort the filtered COPY: `rows` belongs to the caller (it is derived from
     // popData, which is memoized and shared), so sorting in place would reorder
     // another view's data as a side effect.
     if (compare) out.sort(compare);
     return out;
-  }, [rows, search, dbFilter, include, compare]);
+  }, [rows, passesFilters, include, compare]);
 
   // Narrowing the filters must return the user to page 1 — otherwise a search
   // typed while deep in the list lands them on a clamped last page with no
@@ -180,8 +187,11 @@ export function usePathwayTable<T extends PathwayKeyed>({
   // goes on describing a pathway no longer in the table behind it.
   useEffect(() => {
     if (!selected || !onDeselect) return;
-    if (!filtered.some((row) => samePathway(row, selected))) onDeselect();
-  }, [filtered, selected, onDeselect]);
+    if (filtered.some((row) => samePathway(row, selected))) return;
+    // Not here yet, may still arrive, and nothing the reader set excludes it.
+    if (rowsPending && passesFilters(selected) && !rows.some((row) => samePathway(row, selected))) return;
+    onDeselect();
+  }, [filtered, rows, selected, onDeselect, rowsPending, passesFilters]);
 
   const setPageSizeAndReset = useCallback((next: PathwayPageSize) => {
     setPageSize(next);

@@ -38,6 +38,8 @@ export interface PathwaySource {
    * column's enrichment is unknown rather than empty.
    */
   pathwaysUnreadable?: boolean;
+  /** Whether asking again could read an unread table (false for a cached miss). */
+  pathwaysRetryable?: boolean;
   /** Load the column again; for an unread pathway table this re-asks for the sibling. */
   retry?: (() => void) | null;
   /** Null when the dataset is not in this build's registry. */
@@ -156,7 +158,9 @@ export function comparePathwayMatrix(inputs: readonly PathwayColumnInput[]): Com
       continue;
     }
     if (reason !== null || !pd) {
-      const retry = reason === 'enrichment table not read' ? source.retry ?? undefined : undefined;
+      // Only where another read is possible: a cached miss would answer the
+      // same way without a request, and a button that changes nothing misleads.
+      const retry = reason === 'enrichment table not read' && source.pathwaysRetryable !== false ? source.retry ?? undefined : undefined;
       absent.push({ column, reason: reason ?? 'no enrichment results', ...(retry ? { retry } : {}) });
       continue;
     }

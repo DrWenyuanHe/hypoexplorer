@@ -80,12 +80,17 @@ const ROW_ATTR = 'data-pathway-row';
  * is not cheap to draw again for nothing.
  */
 export const ComparePathwayView = memo(function ComparePathwayView({
-  inputs, columnNoun, pathwayView: heldView, downloadsBlocked,
+  inputs, columnNoun, pathwayView: heldView, downloadsBlocked: hostBlocked,
 }: ComparePathwayViewProps) {
   const ownView = useComparePathwayView();
   const pathwayView = heldView ?? ownView;
   const noun = columnNoun ?? POPULATION_NOUN;
   const matrix = useMemo(() => comparePathwayMatrix(inputs), [inputs]);
+  // A column still on its way is in neither the matrix nor columnsNotInMatrix,
+  // so a workbook made now could not say it was asked for: both wait for it,
+  // in every host (the Compare tab, and the compare set during a retry).
+  const downloadsBlocked = hostBlocked
+    ?? (matrix.pending > 0 ? `Downloads are available once every selected ${noun.singular}'s pathway table has loaded.` : undefined);
   const { columns, popDataMap } = matrix;
   // The Compare view's own pathway view state — the second instance of the
   // slice, over its own row type — held by the parent (see the prop).
@@ -193,9 +198,10 @@ export const ComparePathwayView = memo(function ComparePathwayView({
     compare: byMaxAbsNES,
     initialPageSize: 50,
     selected: selectedPathway,
+    onDeselect: deselect,
     // A pathway missing from the rows while columns are still arriving may be
-    // in one of them: keep it open until nothing is pending, then decide.
-    onDeselect: matrix.pending > 0 ? undefined : deselect,
+    // in one of them: kept open while it passes the filters, until they land.
+    rowsPending: matrix.pending > 0,
   });
 
   // The held selection is only an identity (db + pathway): it outlives a

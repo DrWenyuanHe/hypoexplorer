@@ -454,6 +454,15 @@ export function loadOptionalBundle<T>(url: string, globalKey: string): Promise<T
 }
 
 /**
+ * Whether an optional bundle is a cached miss: its script loaded but never
+ * set its global, so loadOptionalBundle answers null without asking again and
+ * a retry cannot change it. A failed load is not one; it stays retryable.
+ */
+export function optionalBundleMissing(url: string): boolean {
+  return missCache.has(url);
+}
+
+/**
  * Read an already-resolved bundle without requesting it. `undefined` means
  * "never loaded this session", which callers must treat as unknown, not absent.
  * Exists for opportunistic checks (manifestCovers's track-count comparison)

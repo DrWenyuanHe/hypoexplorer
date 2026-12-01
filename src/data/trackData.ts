@@ -24,6 +24,8 @@
 // hydration signal says "re-read", never "here is your popData".
 
 import { loadTrack, loadPathways } from './loadTrack';
+import { resolvePathwayUrl } from './bundleLocators';
+import { optionalBundleMissing } from './bundleSource';
 import { siblingDefaultPathways, siblingPathwaysByContrast } from './rawTrack';
 import { getPopData, invalidatePopData } from './popCache';
 import type { Dataset, PopData, RawTrack, ResolvedContrast } from '../types';
@@ -58,16 +60,20 @@ export interface LoadedTrack {
    */
   pathwaysReady: Promise<RawTrack | null>;
   /**
-   * Settles with the pathway sibling: true when a sibling was wanted and none
-   * could be read (the optional bundle is absent or its request failed, which
-   * this layer cannot tell apart), false otherwise. A view must not report
-   * such a track as having no enrichment results: nobody read its table.
-   * Never rejects.
+   * Settles with the pathway sibling: false when it was read or not wanted;
+   * otherwise why none was read. 'retryable': the request failed or the file
+   * is absent (a script tag cannot tell the two apart), and asking again may
+   * read it. 'final': the file loaded without its global, a miss the bundle
+   * seam caches, so asking again cannot. Either way a view must not report the
+   * track as having no enrichment results: nobody read its table. Never rejects.
    */
-  pathwaysUnreadable: Promise<boolean>;
+  pathwaysUnreadable: Promise<PathwaysUnread>;
 }
 
-interface Hydration { reread: RawTrack | null; unreadable: boolean }
+/** Why a wanted pathway sibling was not read, or false when nothing went unread. */
+export type PathwaysUnread = false | 'retryable' | 'final';
+
+interface Hydration { reread: RawTrack | null; unreadable: PathwaysUnread }
 
 const NOTHING_TO_REREAD: Promise<Hydration> = Promise.resolve({ reread: null, unreadable: false });
 
@@ -113,7 +119,9 @@ function hydratePathways(
       // A concurrent load may have hydrated it first. Either way the transform
       // cache has been dropped, so the caller still needs to re-read.
       if (raw.pathways) return { reread: raw, unreadable: false };
-      if (!sibling) return { reread: null, unreadable: true };
+      if (!sibling) {
+        return { reread: null, unreadable: optionalBundleMissing(resolvePathwayUrl(dataset, trackId)) ? 'final' : 'retryable' };
+      }
       // The sibling is either a plain block (legacy) or the multi-contrast
       // wrapper; hydrate BOTH fields buildPopData reads. The default block
       // lands on raw.pathways (the fallback for the default contrast), the
@@ -131,7 +139,7 @@ function hydratePathways(
       invalidatePopData(raw);
       return { reread: raw, unreadable: false };
     })
-    .catch((): Hydration => ({ reread: null, unreadable: !raw.pathways }));
+    .catch((): Hydration => ({ reread: null, unreadable: raw.pathways ? false : 'retryable' }));
 }
 
 /**
