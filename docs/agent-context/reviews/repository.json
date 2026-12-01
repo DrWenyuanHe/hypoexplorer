@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "cf08c2bb2aa5d0553f1e956ff593fd9f27cf7894b46df374575636756c68aa0a",
+  "fingerprint": "39322b44c962a5aec76de7f608db1bb83f4559d1ba5cc41388c4f15d237099b1",
   "outcome": "updated",
-  "explanation": "Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: CONTEXT.md gains the Compare pathway matrix entry (src/compare/comparePathways.ts: which columns a Compare pathway matrix may hold, settled absences named beside it and pending columns counted, (db, pathway) rows, leading-edge overlap and download rows), and the ui-change runbook in workflows.md points to it. From main: DESIGN.md section 7 matches the motion tokens again and records the new rules (every x answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. No package, lockfile, CI or configuration change.",
+  "explanation": "Merges main (#116, the shorter gene-page header) into the Compare pathway matrix branch. From this branch: Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: CONTEXT.md gains the Compare pathway matrix entry (src/compare/comparePathways.ts: which columns a Compare pathway matrix may hold, settled absences named beside it and pending columns counted, (db, pathway) rows, leading-edge overlap and download rows), and the ui-change runbook in workflows.md points to it. From main: DESIGN.md section 7 matches the motion tokens again and records the new rules (every x answers, labels and counts keep their place, touch is a pointer, the control answers first); CHANGELOG.md gains the 2026-11-30 entry. No package, lockfile, CI or configuration change. From main: CHANGELOG.md keeps main's 2026-11-30 entry above the shorter gene-page header entry (worded with \"studies\"). DESIGN.md is main's; no package, lockfile, CI or configuration change.",
   "references": [
     "CONTEXT.md",
     "docs/agent-context/workflows.md",

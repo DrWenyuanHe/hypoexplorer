@@ -1,15 +1,16 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "f111b1a1d34c22e1400763ded4a767a2db1193101deed7586ecbfb3c34c740aa",
+  "fingerprint": "31a8d32e3273387a35c202786f95e79944f14d758dd0f6edaae141fbeea61c40",
   "outcome": "updated",
-  "explanation": "Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: the ui-change runbook names src/compare/comparePathways.ts beside compareCell: a Compare pathway matrix holds only the columns whose enrichment table was read, names settled absences beside it and counts the ones still arriving as a wait, so the Compare tab no longer prints a population whose pathway sibling is loading as not detected. From main: the route states the search rule, the gene page upper-casing its term, the nothing-moves-under-the-pointer and kept-state rules with their primitives (SwapLabel, .icon-x, SortableTh, .text-action, .stale-dim, .scroll-fade, scrollToSection, CONFIRM_DWELL_MS, data-view-scroller, ExportFailure), Modal sizing and its entrance guard, touch sizing by pointer, Compare seeding, the explorer keeping its tabs while a track loads, the survey keeping settled panels, and the fixed on-screen vocabulary.",
+  "explanation": "Merges main (#116, the shorter gene-page header) into the Compare pathway matrix branch. From this branch: Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: the ui-change runbook names src/compare/comparePathways.ts beside compareCell: a Compare pathway matrix holds only the columns whose enrichment table was read, names settled absences beside it and counts the ones still arriving as a wait, so the Compare tab no longer prints a population whose pathway sibling is loading as not detected. From main: the route states the search rule, the gene page upper-casing its term, the nothing-moves-under-the-pointer and kept-state rules with their primitives (SwapLabel, .icon-x, SortableTh, .text-action, .stale-dim, .scroll-fade, scrollToSection, CONFIRM_DWELL_MS, data-view-scroller, ExportFailure), Modal sizing and its entrance guard, touch sizing by pointer, Compare seeding, the explorer keeping its tabs while a track loads, the survey keeping settled panels, and the fixed on-screen vocabulary. From main: workflows.md keeps main's ui-change route (search rule, nothing-moves and kept-state rules, vocabulary) and adds that ListingModeToggle's help prop puts a view's own reading notes behind its (?) instead of a paragraph.",
   "references": [
     "docs/agent-context/workflows.md",
     "DESIGN.md",
     "src/compare/comparePathways.ts",
     "src/compare/ComparePathwayView.tsx",
     "src/compare/CompareTab.tsx",
-    "src/compareset/CompareSetView.tsx"
+    "src/compareset/CompareSetView.tsx",
+    "src/statistics/ListingModeToggle.tsx"
   ]
 }

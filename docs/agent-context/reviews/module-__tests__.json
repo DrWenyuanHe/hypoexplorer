@@ -1,16 +1,15 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "47fa457c523e8a49040a78b4824207303c301724ef9cdb86ee5f2771b365598e",
+  "fingerprint": "b5af6248d8f7bf30830688334bb1ffbcc11592a07eb942a0252d776624ad89ef",
   "outcome": "updated",
-  "explanation": "Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: comparePathways.test.ts tables pathwayAbsence and pins the matrix (a column with pathways in flight held out and counted as pending, not absent; (db, pathway) rows; blanks only for read columns; case-folded leading-edge overlap and its sheet rows). compareTabPathways.test.tsx is the Compare tab regression (a population whose pathway sibling is held stays out of the matrix, is counted by the loading line rather than named, and joins once it lands) and pins ComparePathwayView's three empty states. fixtures.ts gains readyPathwayInputs, which the existing ComparePathwayView tests render through. From main: tests follow the on-screen vocabulary (study, comparison, p / p-value, FDR, log2FC, Quality control), with new suites for deferred Compare downloads (compareTabDeferred), the Visium dialog, the changelog, export failure ownership (exportAction), the library export, Compare seeding and clearing, the survey load races, the modal entrance guard and the cell navigator; setup.ts clears the new storage keys.",
+  "explanation": "Merges main (#116, the shorter gene-page header) into the Compare pathway matrix branch. From this branch: Merges main's third UX and motion pass into the Compare pathway matrix branch. From this branch: comparePathways.test.ts tables pathwayAbsence and pins the matrix (a column with pathways in flight held out and counted as pending, not absent; (db, pathway) rows; blanks only for read columns; case-folded leading-edge overlap and its sheet rows). compareTabPathways.test.tsx is the Compare tab regression (a population whose pathway sibling is held stays out of the matrix, is counted by the loading line rather than named, and joins once it lands) and pins ComparePathwayView's three empty states. fixtures.ts gains readyPathwayInputs, which the existing ComparePathwayView tests render through. From main: tests follow the on-screen vocabulary (study, comparison, p / p-value, FDR, log2FC, Quality control), with new suites for deferred Compare downloads (compareTabDeferred), the Visium dialog, the changelog, export failure ownership (exportAction), the library export, Compare seeding and clearing, the survey load races, the modal entrance guard and the cell navigator; setup.ts clears the new storage keys. From main: Merge of main (third UX and motion pass) into the shorter gene-page header. Main's suites (vocabulary, deferred Compare downloads, Visium dialog, changelog, export failure, Compare seeding, survey races, modal guard) are kept. geneReport.test.tsx keeps the one-line verdict, now in main's wording (\"studies\"), the compact key and the tallies, first-group sentence and stored-symbol note behind About this table; main's check that \"Show all\" sits in .report-de-mode beside the listing choice and above the rows holds, with .report-de-mode now inside the header line.",
   "references": [
     "src/__tests__/comparePathways.test.ts",
     "src/__tests__/compareTabPathways.test.tsx",
     "src/__tests__/fixtures.ts",
     "src/__tests__/compareTabDeferred.test.tsx",
-    "src/__tests__/exportAction.test.tsx",
-    "src/__tests__/cellNavigator.test.ts",
-    "src/__tests__/setup.ts"
+    "src/__tests__/setup.ts",
+    "src/__tests__/geneReport.test.tsx"
   ]
 }
