@@ -106,6 +106,14 @@ interface TrackQueryResult<Row> {
   total: number;
   loaded: number;
   groups: Array<{ dataset: Dataset; contrast: ResolvedContrast | null; error?: boolean; retryable?: boolean; tracks: Row[] }>;
+  /**
+   * Per group, the tracks whose step settled without failing, matched or not:
+   * a study with one read and one failed is partial even when the read one
+   * holds no match. `error` keeps its older sense (no rows, and a failure),
+   * which the gene report reads; the pathway query refines it with this.
+   * Set by the full-download runner; the index path decides from its manifest.
+   */
+  readTracks?: number[];
 }
 
 /** What a step needs beyond its job: the dataset's active contrast, and the
@@ -151,6 +159,7 @@ async function runTrackQuery<Row>(
   // ONE queue across every dataset (see the FANOUT comment). Per study with a
   // failed track: how many failed, and whether any could change on another try.
   const failed = new Map<number, { count: number; retryable: boolean }>();
+  const readTracks = plan.map(() => 0);
   const rows = await mapLimit(jobs, FANOUT, async (job): Promise<{ groupIndex: number; row: Row } | null> => {
     // One tick per job however it settles: a step may tick once its bundle
     // lands and then throw on what it read (a refused pathway table), and the
@@ -159,6 +168,7 @@ async function runTrackQuery<Row>(
     const jobTick = () => { if (!ticked) { ticked = true; tick(); } };
     try {
       const row = await step(job, { contrast: plan[job.groupIndex].contrast, tick: jobTick });
+      readTracks[job.groupIndex]++;
       return row === null ? null : { groupIndex: job.groupIndex, row };
     } catch (err) {
       const retryable = !(err instanceof TrackUnreadable) || err.retryable;
@@ -182,7 +192,7 @@ async function runTrackQuery<Row>(
     if (groups[index].tracks.length === 0) groups[index].error = true;
   }
 
-  return { total, loaded, groups };
+  return { total, loaded, groups, readTracks };
 }
 
 export interface QueryGeneOptions {
@@ -401,9 +411,11 @@ export async function queryPathwayViaIndex(
       const count = index.tracksOf(group.dataset.id).filter(({ idx }) => refused.has(idx)).length;
       if (count === 0) continue;
       // As on the full-download path: a refused track is counted whether or
-      // not the study has rows, and the study is unreadable when it has none.
+      // not the study has rows.
       Object.assign(group, { failedTracks: count, retryable: false });
-      if (group.tracks.length === 0) group.error = true;
+      // Unreadable only when every track was refused; otherwise partial, as on
+      // the full-download path, whether or not the read tracks hold the pathway.
+      if (count === index.tracksOf(group.dataset.id).length) group.error = true;
     }
   }
   return { pathway, ...res };
@@ -502,7 +514,7 @@ export async function queryPathwayAcrossDatasets(
 
   // Loads ONLY the pathway sibling (track_<id>.pathways.js) — not the full
   // track — so the pathway query never pays the per-gene CPM/DE tax.
-  const { total, loaded, groups } = await runTrackQuery<PathwayTrackRow>(
+  const { total, loaded, groups, readTracks } = await runTrackQuery<PathwayTrackRow>(
     datasets,
     opts.onProgress,
     async ({ ds, meta: m, trackId }, { contrast, tick }) => {
@@ -530,6 +542,10 @@ export async function queryPathwayAcrossDatasets(
     },
   );
 
+  // Unreadable means no track was read. A study with a track read (even one
+  // without the pathway) and a track that failed is partial: absent from what
+  // was read, unknown in the rest, which failedTracks says.
+  groups.forEach((group, i) => { if (group.error && (readTracks?.[i] ?? 0) > 0) delete group.error; });
   return { pathway, total, loaded, groups };
 }
 
@@ -544,7 +560,9 @@ function findPathway(
   contrastId: string | undefined,
   NAME: string,
 ): (PathwayRecord & { db: DbName }) | null {
-  if (!sibling || !contrastId) return null;
+  // Nullish, not falsy: a file holding false, 0 or "" is a malformed sibling
+  // (strictSiblingBlockFor), not an absent one, as the index builder reads it.
+  if (sibling == null || !contrastId) return null;
   // A cached value that is no sibling at all reads the same on every retry.
   const selected = strictSiblingBlockFor(sibling, contrastId, getActiveContrast(dataset)?.id);
   if (selected === 'malformed') throw new TrackUnreadable(`${dataset.id}: the pathway file is not a pathway sibling`, false);

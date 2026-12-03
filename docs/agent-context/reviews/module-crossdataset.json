@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "59e7de9fa60b59a734af907ea7abd01d346309e07ec29fbec2e91724bb0360d5",
+  "fingerprint": "9035fc1e67b89dbc2b7feaf019b7408f07af464cdd822d0dff7f12af35dcfb4b",
   "outcome": "updated",
-  "explanation": "Fixes issue #138, after reproducing all three findings against main. PathwayReport's study block says '· N not read' in its header and, above the forest, 'Could not load N tracks of this study. The tracks below are the ones that could be read.' with a Try again when a failed track is retryable. GeneReport is unchanged: it does not yet show failedTracks.",
+  "explanation": "Codex review of the #138 fix. PathwayReport counts partial studies (failedTracks, not error) among those not read in full: its zero-track state reads 'No enrichment found for ... in the tracks that could be read' with 'N studies could not be read in full', and offers Try again when a partial study is retryable; a partial study block with no match says 'Pathway not present in the tracks that could be read.' Before that: Fixes issue #138, after reproducing all three findings against main. PathwayReport's study block says '· N not read' in its header and, above the forest, 'Could not load N tracks of this study. The tracks below are the ones that could be read.' with a Try again when a failed track is retryable. GeneReport is unchanged: it does not yet show failedTracks.",
   "references": [
     "src/crossdataset/PathwayReport.tsx"
   ]

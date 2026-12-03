@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "e7aed77f7f3ccfbef580419d1ff254d25079f7b6bcad947b6a2389e59d4bbb80",
+  "fingerprint": "6303ed57712fc69dcacd32e3e749518f330fe591c35cab2f8ae73b690b4dc1bf",
   "outcome": "updated",
-  "explanation": "Fixes issue #138, after reproducing all three findings against main. DATASET_CONTRACT.md: a present pathway file that holds no sibling is refused on both query paths, and a study with some tracks unread keeps its rows and counts the rest (failedTracks). generated/contracts.md shows failedTracks on the report groups.",
+  "explanation": "Codex review of the #138 fix. DATASET_CONTRACT.md names false among the payloads refused on both paths, and says a study with some tracks read is partial, not unreadable, even when the tracks read hold no match. Before that: Fixes issue #138, after reproducing all three findings against main. DATASET_CONTRACT.md: a present pathway file that holds no sibling is refused on both query paths, and a study with some tracks unread keeps its rows and counts the rest (failedTracks). generated/contracts.md shows failedTracks on the report groups.",
   "references": [
     "docs/DATASET_CONTRACT.md",
     "docs/agent-context/generated/contracts.md"

@@ -209,6 +209,8 @@ describe('buildQueryIndex', () => {
   it.each<[string, string]>([
     ['a global set to null', 'null'],
     ['a string', '"not a sibling"'],
+    ['an empty string', '""'],
+    ['false', 'false'],
     ['a wrapper whose byContrast is null', '{"byContrast":null}'],
   ])('lists a present pathway file holding %s as refused', (_name, payload) => {
     const root = tempRoot();
