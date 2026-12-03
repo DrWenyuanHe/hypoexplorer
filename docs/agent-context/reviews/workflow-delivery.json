@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "a6e8939d0472e56024b720be6d7f739676005677dbbfda5af269c1ea26401115",
+  "fingerprint": "6c8131a37d6067e52e9c0a6696a5bc12d0fc5d4f990acb1196dcd4d6b2465ff4",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. The query manifest may carry refusedPathwayTracks, written only for a corpus with a refused pathway block; the published corpus has none, so the deployed manifest and its build id are unchanged.",
+  "explanation": "Fixes issue #138, after reproducing all three findings against main. The query-index build no longer crashes on a pathway file holding a non-object; it refuses it with a warning. The published corpus has none, so its manifest and build id are unchanged.",
   "references": [
-    "scripts/build_query_index.mts",
-    "src/data/queryWire.ts"
+    "scripts/build_query_index.mts"
   ]
 }

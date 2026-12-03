@@ -134,6 +134,8 @@ function DatasetBlock({ group, bound, pathway, onRetry }: { group: PathwayDatase
           <span className="report-dataset-summary">
             {measured} track{measured === 1 ? '' : 's'} · {significant} significant
             {nominal > 0 && <> · {nominal} at p &lt; {NOMINAL_P_CUTOFF} only</>}
+            {/* A partial study: its other tracks were not read, so its counts are not the study's. */}
+            {!group.error && group.failedTracks ? <> · {group.failedTracks} not read</> : null}
             {!open && strongest && <span style={{ color: directionTextColor(strongest.direction, strongest.tier) }}> · strongest {fmtNes(strongest.NES)}</span>}
           </span>
         </span>
@@ -146,11 +148,18 @@ function DatasetBlock({ group, bound, pathway, onRetry }: { group: PathwayDatase
     </div>
     {open && <div className="report-dataset-results motion-reveal">
       <div className="report-forest-table">
+        {!group.error && group.failedTracks ? (
+          <div style={{ padding: '4px 8px', fontSize: 12 }}>
+            <LoadFailed what={`${group.failedTracks} ${group.failedTracks === 1 ? 'track' : 'tracks'} of this study`}
+              detail="The tracks below are the ones that could be read."
+              onRetry={group.retryable === false ? undefined : onRetry} />
+          </div>
+        ) : null}
         <AxisHeader bound={bound} />
         {shown.map((track) => <ForestRow key={track.trackId} track={track} bound={bound} group={group} pathway={pathway} />)}
         {shown.length === 0 && !showAll && <div style={{ padding: '6px 8px', fontSize: 12, color: 'var(--text-muted)' }}>
           {group.error ? <LoadFailed what="this study" onRetry={group.retryable === false ? undefined : onRetry} />
-            : measured === 0 ? 'Pathway not present in any track.'
+            : measured === 0 ? (group.failedTracks ? 'Pathway not present in the tracks that could be read.' : 'Pathway not present in any track.')
               : `${noneLeads(mode)}. Show the full list below.`}
         </div>}
         {/* Between the tracks that lead and the rest: the rows it adds or
@@ -257,10 +266,13 @@ export function PathwayReport({
   const listingMode = useListingMode();
   // Studies whose tracks could not be read (a failed load, or a pathway table
   // the app refuses): their silence is not an absence.
-  const unreadableStudies = useMemo(() => visibleGroups.filter((group) => group.error).length, [visibleGroups]);
+  // Studies not read in full: unreadable ones, and partial ones (some tracks
+  // read, some not). Either way their silence is not an absence.
+  const unreadableStudies = useMemo(() => visibleGroups.filter((group) => group.error || group.failedTracks).length, [visibleGroups]);
+  const partialStudies = useMemo(() => visibleGroups.some((group) => !group.error && group.failedTracks), [visibleGroups]);
   // Try again only where asking again could change something: a refused or
   // cached-unusable table reads the same on every retry.
-  const retryableStudies = useMemo(() => visibleGroups.some((group) => group.error && group.retryable !== false), [visibleGroups]);
+  const retryableStudies = useMemo(() => visibleGroups.some((group) => (group.error || group.failedTracks) && group.retryable !== false), [visibleGroups]);
   const summary = useMemo(() => {
     if (!result) return null;
     const { tracks, nominal } = listCrossStudy(visibleGroups, listingMode, PATHWAY_KEYS, 'effect');
@@ -307,10 +319,11 @@ export function PathwayReport({
               // Some studies could not be read: no track is not evidence that
               // the pathway is absent from them.
               <EmptyState
-                title={unreadableStudies === visibleGroups.length
+                title={unreadableStudies === visibleGroups.length && !partialStudies
                   ? `Could not read the pathway data for ${unreadableStudies === 1 ? 'the selected study' : `any of the ${unreadableStudies} selected studies`}.`
+                  : partialStudies ? `No enrichment found for “${pathway}” in the tracks that could be read.`
                   : `No enrichment found for “${pathway}” in the studies that could be read.`}
-                hint={`${unreadableStudies} ${unreadableStudies === 1 ? 'study' : 'studies'} could not be read, so this is not a confirmed absence.`}
+                hint={`${unreadableStudies} ${unreadableStudies === 1 ? 'study' : 'studies'} could not be read${partialStudies ? ' in full' : ''}, so this is not a confirmed absence.`}
                 action={retryableStudies ? <button type="button" className="btn" onClick={retry}>Try again</button> : undefined}
               />
             ) : summary.nTracks === 0 ? (

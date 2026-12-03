@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "687c9667dc8c3f5d4292a13cec6f3f26c2001d7ff48f5267ce6ffed6117e28c0",
+  "fingerprint": "3401a589b28ecb757cbe688d12513606a826e0ccd68f169884b91097c38b6690",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. build_query_index.mts writes refusedPathwayTracks (manifest positions of refused pathway blocks) only when there are any, so a valid corpus's manifest and build are byte-for-byte unchanged; every published track passes. The contract states it.",
+  "explanation": "Codex review of the #138 fix. The dataset contract's pathway rule now covers falsy payloads and partial studies with no match; no builder output changes. Before that: Fixes issue #138, after reproducing all three findings against main. build_query_index.mts selects each sibling through rawTrack.strictSiblingBlockFor and refuses a present file that holds no sibling (null, a non-object, a wrapper whose byContrast is not an object) into refusedPathwayTracks, where before null read as no pathway analysis and a non-object crashed the build. A track with no pathway file is still no analysis. Every published track has a valid file, so the published index is unchanged.",
   "references": [
+    "docs/DATASET_CONTRACT.md",
     "scripts/build_query_index.mts",
-    "docs/DATASET_CONTRACT.md"
+    "scripts/lib/queryIndexCorpus.mts"
   ]
 }

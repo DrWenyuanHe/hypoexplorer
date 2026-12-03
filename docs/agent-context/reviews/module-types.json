@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-types",
-  "fingerprint": "e2bd07363896f5231d9a4ddf9e47dd0ae7eef2fff5e46a2d979ad2f1fd3f1c13",
+  "fingerprint": "665497321c8a2b3b14a222a02d50f967782ca40fdd4a07f46e790ce74987a1ea",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. DatasetGroup and PathwayDatasetGroup gain retryable beside error: false when asking again cannot change the failure (a refused or cached-unusable table); absent means it may.",
+  "explanation": "Fixes issue #138, after reproducing all three findings against main. DatasetGroup and PathwayDatasetGroup gain failedTracks: the tracks of the study that could not be read, whether or not others were, so a partial answer is distinguishable from a whole one.",
   "references": [
     "src/types/index.ts"
   ]

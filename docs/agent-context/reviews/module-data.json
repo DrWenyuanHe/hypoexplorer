@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "5cbcdc4c29549b2893c4f5ed834bf96a4fa0a02c41fcea48b27e3bab84b5bd28",
+  "fingerprint": "e87e7b9d2486a2fc6a30294974a70deee25ff5ca9801f60eaf3cab32576530a5",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. crossDataset: a track step can throw TrackUnreadable(message, retryable); runTrackQuery records per study whether any failure could change on another try and sets group.retryable with error (a plain thrown error, and a failed meta, stay retryable). findPathway's refused block is not retryable. The full-download pathway step reads a null sibling for a pathway-capable study as unreadable, retryable unless bundleSource.optionalBundleSettled says the value is cached, instead of a miss. queryPathwayViaIndex flags a study with no rows and a track in the manifest's refusedPathwayTracks as unreadable, not retryable. queryWire's QueryManifest gains the optional refusedPathwayTracks.",
+  "explanation": "Codex review of the #138 fix. runTrackQuery returns readTracks, per study the tracks whose step settled without failing (matched or not), and keeps error in its older sense (no rows and a failure) for the gene report. queryPathwayAcrossDatasets clears error for a study with any track read, so one read track without the pathway and one failed track make a partial study (failedTracks), not an unreadable one; queryPathwayViaIndex sets error only when every track was refused. findPathway checks for a nullish sibling instead of a falsy one, so a file holding false, 0 or an empty string is malformed and unreadable for good, as the index builder reads it. Before that: Fixes issue #138, after reproducing all three findings against main. rawTrack adds strictSiblingBlockFor, which returns 'malformed' for a sibling value that is not an object or is a wrapper whose byContrast is not an object (instead of strictSiblingPathwaysFor throwing a TypeError), and otherwise the strict selection. crossDataset's findPathway selects through it and throws TrackUnreadable(..., false) for 'malformed', so a cached { byContrast: null } is unreadable for good, not retryable. runTrackQuery now records failedTracks (and retryable) for every study with a failed track, keeping its rows, and sets error only when it has none; queryPathwayViaIndex counts a study's refused tracks the same way. queryIndexCorpus yields pathwaysPresent, whether the track has a pathway file at all.",
   "references": [
     "src/data/crossDataset.ts",
-    "src/data/queryWire.ts"
+    "src/data/rawTrack.ts",
+    "scripts/lib/queryIndexCorpus.mts"
   ]
 }

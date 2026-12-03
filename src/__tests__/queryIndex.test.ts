@@ -275,7 +275,75 @@ describe('cross-dataset query — index fast path', () => {
     });
     const report = await queryPathwayAcrossDatasets('HALLMARK_INFLAMMATORY_RESPONSE', { datasets: [DS] });
     expect(report.groups[0].tracks).toEqual([]);
-    expect([report.groups[0].error, report.groups[0].retryable]).toEqual([true, false]);
+    expect([report.groups[0].error, report.groups[0].retryable, report.groups[0].failedTracks]).toEqual([true, false, 1]);
+  });
+
+  // Issue #138: a refused track beside a track with rows is counted, so the
+  // study reads as partial rather than complete.
+  it('counts a refused track of a study whose other track has rows, without calling the study unreadable', async () => {
+    const twoTracks = {
+      ...MANIFEST,
+      tracks: [
+        { ds: DS.id, trackId: 'a', label: 'A', type: 'Tissue', lowPower: false },
+        { ds: DS.id, trackId: 'b', label: 'B', type: 'Tissue', lowPower: false },
+      ],
+      datasets: [{ ...MANIFEST.datasets[0], trackCount: 2 }],
+      refusedPathwayTracks: [1],
+    };
+    const orig = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation((tag: any) => {
+      const el = orig(tag);
+      if (tag === 'script') {
+        setTimeout(() => {
+          const src: string = el.src || '';
+          if (src.includes('/query/tracks.js')) {
+            (window as any).HX_QUERY_TRACKS = twoTracks;
+            el.onload?.(new Event('load'));
+          } else if (src.includes('/pathways/')) {
+            const m = src.match(/\/pathways\/p(\d{3})\.js/);
+            (window as any)[`HX_QUERY_PATHWAYS_${m![1]}`] = shard({ HALLMARK_INFLAMMATORY_RESPONSE: [[0, 1.9, 0.01, 0.002, 200, 1]] });
+            el.onload?.(new Event('load'));
+          } else el.onerror?.(new Event('error'));
+        }, 0);
+      }
+      return el;
+    });
+    const report = await queryPathwayAcrossDatasets('HALLMARK_INFLAMMATORY_RESPONSE', { datasets: [DS] });
+    const group = report.groups[0];
+    expect(group.tracks.map((t) => t.trackId)).toEqual(['a']);
+    expect([group.error, group.failedTracks, group.retryable]).toEqual([undefined, 1, false]);
+  });
+
+  it('reads a study as partial on the index when its unrefused track lacks the pathway', async () => {
+    const twoTracks = {
+      ...MANIFEST,
+      tracks: [
+        { ds: DS.id, trackId: 'a', label: 'A', type: 'Tissue', lowPower: false },
+        { ds: DS.id, trackId: 'b', label: 'B', type: 'Tissue', lowPower: false },
+      ],
+      datasets: [{ ...MANIFEST.datasets[0], trackCount: 2 }],
+      refusedPathwayTracks: [1],
+    };
+    const orig = document.createElement.bind(document);
+    vi.spyOn(document, 'createElement').mockImplementation((tag: any) => {
+      const el = orig(tag);
+      if (tag === 'script') {
+        setTimeout(() => {
+          const src: string = el.src || '';
+          if (src.includes('/query/tracks.js')) {
+            (window as any).HX_QUERY_TRACKS = twoTracks;
+            el.onload?.(new Event('load'));
+          } else if (src.includes('/pathways/')) {
+            const m = src.match(/\/pathways\/p(\d{3})\.js/);
+            (window as any)[`HX_QUERY_PATHWAYS_${m![1]}`] = shard({});
+            el.onload?.(new Event('load'));
+          } else el.onerror?.(new Event('error'));
+        }, 0);
+      }
+      return el;
+    });
+    const report = await queryPathwayAcrossDatasets('HALLMARK_INFLAMMATORY_RESPONSE', { datasets: [DS] });
+    expect([report.groups[0].tracks.length, report.groups[0].error, report.groups[0].failedTracks]).toEqual([0, undefined, 1]);
   });
 
   it('answers a pathway query from the index, mapping dbIdx back to the db name', async () => {
@@ -455,6 +523,77 @@ describe('cross-dataset query — fallback when the index is absent', () => {
     expect(report.groups[0].tracks).toEqual([]);
     expect([report.groups[0].error, report.groups[0].retryable]).toEqual([true, true]);
     expect(report.loaded).toBe(report.total);
+  });
+
+  // Issue #138: a study with one readable and one failed track keeps its
+  // rows and says it is partial, with a retry, instead of reading as whole.
+  it('keeps the rows of a study one of whose pathway files failed, and counts the failed track', async () => {
+    stubQueryFiles({
+      'meta.js': {
+        global: 'HX_MOUSE_FASTING_TC_META',
+        value: { populations: ['whole', 'other'], labels: { whole: 'Whole', other: 'Other' }, types: {}, qcFlags: {} },
+      },
+      'track_whole.pathways.js': { global: 'HX_MOUSE_FASTING_TC_WHOLE_PATH', value: BULK_TRACK_FIXTURE.pathways },
+      // track_other.pathways.js: its request fails.
+    });
+
+    const report = await queryPathwayAcrossDatasets('GOBP_ENERGY_HOMEOSTASIS', { datasets: [replacementDataset] });
+    const group = report.groups[0];
+
+    expect(group.tracks.map((t) => t.trackId)).toEqual(['whole']);
+    expect([group.error, group.failedTracks, group.retryable]).toEqual([undefined, 1, true]);
+  });
+
+  // Codex review of #140: a track that was read but lacks the pathway still
+  // counts as read, so with another track failed the study is partial, not
+  // unreadable: absent from what was read, unknown in the rest.
+  it('reads a study as partial, not unreadable, when its readable track lacks the pathway', async () => {
+    stubQueryFiles({
+      'meta.js': {
+        global: 'HX_MOUSE_FASTING_TC_META',
+        value: { populations: ['whole', 'other'], labels: { whole: 'Whole', other: 'Other' }, types: {}, qcFlags: {} },
+      },
+      'track_whole.pathways.js': { global: 'HX_MOUSE_FASTING_TC_WHOLE_PATH', value: BULK_TRACK_FIXTURE.pathways },
+    });
+
+    const report = await queryPathwayAcrossDatasets('GOBP_NOT_IN_ANY_TRACK', { datasets: [replacementDataset] });
+    const group = report.groups[0];
+
+    expect(group.tracks).toEqual([]);
+    expect([group.error, group.failedTracks, group.retryable]).toEqual([undefined, 1, true]);
+  });
+
+  // Codex review of #140: a falsy payload is malformed, not absent, as the
+  // index builder reads the same bytes.
+  it.each<[string, unknown]>([['an empty string', ''], ['false', false], ['zero', 0]])(
+    'reads a pathway file holding %s as unreadable for good, not as a miss', async (_name, value) => {
+      stubQueryFiles({
+        'meta.js': {
+          global: 'HX_MOUSE_FASTING_TC_META',
+          value: { populations: ['whole'], labels: { whole: 'Whole' }, types: {}, qcFlags: {} },
+        },
+        'track_whole.pathways.js': { global: 'HX_MOUSE_FASTING_TC_WHOLE_PATH', value },
+      });
+
+      const report = await queryPathwayAcrossDatasets('GOBP_ENERGY_HOMEOSTASIS', { datasets: [replacementDataset] });
+
+      expect([report.groups[0].error, report.groups[0].retryable]).toEqual([true, false]);
+    });
+
+  // Issue #138: a cached wrapper whose byContrast is null used to throw a
+  // TypeError, which read as a retryable failure; it is cached, so it is not.
+  it('reads a cached wrapper whose byContrast is not an object as unreadable for good', async () => {
+    stubQueryFiles({
+      'meta.js': {
+        global: 'HX_MOUSE_FASTING_TC_META',
+        value: { populations: ['whole'], labels: { whole: 'Whole' }, types: {}, qcFlags: {} },
+      },
+      'track_whole.pathways.js': { global: 'HX_MOUSE_FASTING_TC_WHOLE_PATH', value: { byContrast: null } },
+    });
+
+    const report = await queryPathwayAcrossDatasets('GOBP_ENERGY_HOMEOSTASIS', { datasets: [replacementDataset] });
+
+    expect([report.groups[0].error, report.groups[0].retryable]).toEqual([true, false]);
   });
 
   it('reads a pathway file cached as null as unreadable for good', async () => {
