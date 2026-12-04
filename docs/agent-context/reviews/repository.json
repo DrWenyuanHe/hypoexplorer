@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "cb558f9ba88910c5aeadb67c80a5a75f60272a0c591cffaca5356cca835f9a7c",
+  "fingerprint": "8e46f02dcc847ee45792c0bad8c9e78ac254a904538b6ae4afab0a2905c45c33",
   "outcome": "updated",
-  "explanation": "Merges main (#145, the HypoMap By cell type tab) into the browser smoke coverage branch, on top of the earlier merge of #141 to #143. From this branch: five specs join scripts/smoke (pathways, compare, library, expression, recovery) and exports.smoke.spec.ts reads back the pathway and Compare workbooks; support.ts gains the pathway table, total count and refused-request helpers and viewLinks.ts names the studies and populations they open. expression.smoke.spec.ts walks the gene page's expression panel and the population catalog on Methods, and the UI-change workflow in workflows.md lists what each spec walks. No workflow file, script entry or command changed. From main: the pinned HypoMap release, the edge payloads that name it and the By cell type note in workflows.md, which merged beside this branch's paragraph without overlap. Before that: Merges main (#142, #143) into the HypoMap cell type branch. From this branch: hypomap-release.json pins hypomap-atlas-2026-12-04, the edge payloads name that tag, and workflows.md notes the By cell type tab. From main: CONTEXT.md and workflows.md describe StudyAreaTable for both report pages and its wording for partly read studies.",
+  "explanation": "Step 1 of the three-repository split: scripts/split/manifest.txt gives every file one owner (explorer, analysis, data or contract), and check:split fails on an unowned file, a conflict or an unused entry. DEVELOPMENT.md lists the command and the CI check; no file moves yet.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "scripts/smoke/viewLinks.ts",
-    "scripts/smoke/support.ts",
-    "hypomap-release.json"
+    "scripts/split/manifest.txt",
+    "scripts/split/check_manifest.mts",
+    "docs/DEVELOPMENT.md"
   ]
 }
