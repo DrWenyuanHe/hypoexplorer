@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useSurveyHandoff } from './expression-survey/useSurveyHandoff';
 import { useAppRouter } from './appRouter';
 import { landHash } from './routeLanding';
 import { useViewScroll } from './common/viewScroll';
@@ -14,11 +13,10 @@ import { preloadBarSEMChart } from './gene-explorer/BarSEMChart';
 import { ShareAnalysisButton } from './common/ShareAnalysisButton';
 import { CompareSetButton } from './compareset/CompareSetButton';
 import { compareSetKey, removeItem, type CompareSetItem } from './compareset/compareSetStore';
-import type { SurveyScope } from './expression-survey/expressionSurvey';
 import { Modal } from './common/Modal';
 import {
   ChangelogTab, CompareSetView, CompareTab, DatasetInfoPanel, DatasetLibrary, DatasetTrackerView, DatasetVerificationContext,
-  ExpressionSurveyView, GeneExplorerTab, GeneReport, MethodologyView, NomenclatureView, PathwayExplorerTab, PathwayReport,
+  GeneExplorerTab, GeneReport, MethodologyView, NomenclatureView, PathwayExplorerTab, PathwayReport,
   QCTab, SearchPage, VerificationView,
 } from './appViews';
 import { preloadWhenIdle } from './common/lazyView';
@@ -46,7 +44,6 @@ function bootDataset() {
 /** Which chunks a hub control leads to, by the words on it (see the effect in AppViews). */
 const HUB_INTENT: ReadonlyArray<readonly [RegExp, ReadonlyArray<{ preload(): Promise<unknown> }>]> = [
   [/library/i, [DatasetLibrary]],
-  [/expression/i, [ExpressionSurveyView]],
   [/tracker/i, [DatasetTrackerView]],
   [/methods & statistics/i, [MethodologyView]],
   [/data verification/i, [VerificationView]],
@@ -104,7 +101,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
     goHome, enterTool,
     searchGene: searchGeneFromHub,
     searchPathway: searchPathwayFromHub,
-    openTracker, openInExplorer, openMethodology, openVerification, openNomenclature, openExpression,
+    openTracker, openInExplorer, openMethodology, openVerification, openNomenclature,
     openLibrary, setLibraryDataset, setLibraryCategories, setTrackerSelected, libraryDatasetId, libraryCategories,
     compareSetItems, openCompareSet, setCompareSetItems,
     geneStudySelection, pathwayStudySelection, setGeneStudySelection, setPathwayStudySelection,
@@ -148,14 +145,6 @@ function AppViews({ initialView = 'hub' }: AppProps) {
     setCompareSetItems(next);
   }, [compareSetItems, setCompareSetItems]);
   const openLibraryPlain = useCallback(() => openLibrary(), [openLibrary]);
-  // A single gene surveyed on the expression survey page opens its gene page,
-  // whose expression card surveys every source in the scope the page had; the
-  // handover lasts only for that visit (useSurveyHandoff).
-  const { handOff: handOffSurvey, scopeFor: handedSurveyScope } = useSurveyHandoff(view, reportGene);
-  const openGeneSurvey = useCallback((gene: string, scope: SurveyScope) => {
-    handOffSurvey(gene, scope);
-    searchGeneFromHub(gene);
-  }, [handOffSurvey, searchGeneFromHub]);
 
   // The hub's search box submits to the unified results page.
   const searchFromHub = useCallback((query: string) => search(query), [search]);
@@ -259,10 +248,6 @@ function AppViews({ initialView = 'hub' }: AppProps) {
     </main>
   );
 
-  if (view === 'expression') {
-    return <ErrorBoundary scope="page" onHome={goHome}><ExpressionSurveyView onHome={goHome} onOpenGene={openGeneSurvey} /></ErrorBoundary>;
-  }
-
   // Cross-dataset gene report (#/gene/<symbol>), opened from search results.
   const geneReport = (gene: string) => (
     // Keyed on the term alone, as the pathway report is: a study-selection
@@ -280,8 +265,6 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         onOpenDataset={openInExplorer}
         onShowPathway={(pathwayId) => search(pathwayId, 'all')}
         onOpenPathway={(pathwayId) => searchPathwayFromHub(pathwayId)}
-        onOpenExpression={openExpression}
-        expressionScope={handedSurveyScope(gene)}
         headerRight={<><ShareAnalysisButton /><CompareSetButton onCompare={openCompareSet} onOpenLibrary={openLibraryPlain} /></>}
       />
     </ErrorBoundary>
@@ -428,7 +411,6 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         onOpenMethodology={openMethodology}
         onOpenVerification={openVerification}
         onOpenNomenclature={openNomenclature}
-        onOpenExpression={openExpression}
         // Release notes open over the hub, where the link was pressed: no
         // detour into the explorer (and its default study's download), and
         // closing them leaves the reader where they were.

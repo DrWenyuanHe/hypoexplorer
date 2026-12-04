@@ -1,25 +1,24 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
-import { parseRoute, routeHref } from '../utils/appLinks';
+import { renderHook } from '@testing-library/react';
+import { parseRoute } from '../utils/appLinks';
 import { useAppRouter } from '../appRouter';
 
 afterEach(() => { window.history.replaceState(null, '', '/'); });
 
-describe('expression survey navigation', () => {
-  it('round trips the public module route', () => {
-    expect(routeHref({ view: 'expression' })).toBe('#/expression');
-    expect(parseRoute('#/expression/')).toEqual({ view: 'expression' });
+// The expression survey page was retired when the survey moved onto the gene
+// page; its population catalog and sources are sections of Methods & statistics.
+describe('the retired expression survey route', () => {
+  it('parses #/expression as Methods & statistics', () => {
+    expect(parseRoute('#/expression')).toEqual({ view: 'methodology' });
+    expect(parseRoute('#/expression/')).toEqual({ view: 'methodology' });
   });
 
-  it('opens directly and returns through browser history without selecting a DE track', () => {
+  it('lands an old link on Methods & statistics and rewrites the address', () => {
     window.history.replaceState(null, '', '#/expression');
     const explorer = { navigate: vi.fn() };
     const { result } = renderHook(() => useAppRouter('hub', explorer));
-    expect(result.current.view).toBe('expression');
-    act(() => { result.current.goHome(); });
-    expect(result.current.view).toBe('hub');
-    act(() => { result.current.openExpression(); });
-    expect(window.location.hash).toBe('#/expression');
+    expect(result.current.view).toBe('methodology');
+    expect(window.location.hash).toBe('#/methodology');
     expect(explorer.navigate).not.toHaveBeenCalled();
   });
 });

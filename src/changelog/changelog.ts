@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    title: 'One place for a gene\'s expression',
+    items: [
+      'The separate Expression survey page is retired. A gene\'s expression across every source and sample is on its gene page, under "Where <gene> is expressed", so the home page, the header and the gene page no longer link to a second survey.',
+      'The population catalog and the sources with their validation checks are now sections of Methods & statistics. The catalog keeps its search, its filters and its JSON download, and each record still opens its definition and sample metadata.',
+      'Comparing several genes side by side on the survey page is no longer offered. Old links to #/expression open Methods & statistics.',
+    ],
+  },
+  {
+    date: '2026-12-01',
     title: 'The Visium sections, right on the gene page',
     items: [
       'The HYPOMAP Visium tile now opens with the gene on the tissue sections themselves: one section per slide, its regional clusters beside the gene, which you swipe through on a phone or step with the arrows, the dots or the arrow keys. It starts on a section holding the gene\'s top region.',

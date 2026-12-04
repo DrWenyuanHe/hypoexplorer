@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "3401a589b28ecb757cbe688d12513606a826e0ccd68f169884b91097c38b6690",
+  "fingerprint": "9834d4fbf609cf738239acc87fd361145b813248d9c69e9d0cec9cba23a02901",
   "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. The dataset contract's pathway rule now covers falsy payloads and partial studies with no match; no builder output changes. Before that: Fixes issue #138, after reproducing all three findings against main. build_query_index.mts selects each sibling through rawTrack.strictSiblingBlockFor and refuses a present file that holds no sibling (null, a non-object, a wrapper whose byContrast is not an object) into refusedPathwayTracks, where before null read as no pathway analysis and a non-object crashed the build. A track with no pathway file is still no analysis. Every published track has a valid file, so the published index is unchanged.",
+  "explanation": "Merges main (#140): build_query_index.mts selects siblings through rawTrack.strictSiblingBlockFor and lists a present file with no sibling in refusedPathwayTracks; the published index is unchanged. This branch leaves dataset intake alone: expression sources, loaders and checks are unchanged, and only where the catalog and validation are shown moved, to Methods & statistics.",
   "references": [
     "docs/DATASET_CONTRACT.md",
     "scripts/build_query_index.mts",
-    "scripts/lib/queryIndexCorpus.mts"
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

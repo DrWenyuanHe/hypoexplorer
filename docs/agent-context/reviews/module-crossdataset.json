@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "9035fc1e67b89dbc2b7feaf019b7408f07af464cdd822d0dff7f12af35dcfb4b",
+  "fingerprint": "7ab6b5a36cd061e8b782aba4a6d6af95ae26d2a620b01371bc02ea8ce755ba72",
   "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. PathwayReport counts partial studies (failedTracks, not error) among those not read in full: its zero-track state reads 'No enrichment found for ... in the tracks that could be read' with 'N studies could not be read in full', and offers Try again when a partial study is retryable; a partial study block with no match says 'Pathway not present in the tracks that could be read.' Before that: Fixes issue #138, after reproducing all three findings against main. PathwayReport's study block says '· N not read' in its header and, above the forest, 'Could not load N tracks of this study. The tracks below are the ones that could be read.' with a Try again when a failed track is retryable. GeneReport is unchanged: it does not yet show failedTracks.",
+  "explanation": "Merges main (#140): PathwayReport counts partly read studies (failedTracks) among those not read in full, words zero-match states as absent from the tracks that could be read, and offers Try again when a failed track is retryable. From this branch: GeneReport drops onOpenExpression and expressionScope, so the expression card has no survey-page link or handed-over scope.",
   "references": [
-    "src/crossdataset/PathwayReport.tsx"
+    "src/crossdataset/PathwayReport.tsx",
+    "src/crossdataset/GeneReport.tsx"
   ]
 }

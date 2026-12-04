@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "8b2945678cb4fc8c1167f46fd22da98e850a8b8c8449adf10d5e912413377424",
+  "fingerprint": "2a5c9b436bf6d99475845990344c67b984fd54992aea79b833c381ec38650b11",
   "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. queryIndex.test.ts adds a study whose readable track lacks the pathway beside a failed one (partial, not unreadable) on both query paths, and pathway files holding an empty string, false or 0 read as unreadable for good. queryIndexBuild.test.ts adds an empty string and false to the refused payloads. pathwayReportResults.test.tsx adds the zero-match partial study's wording and retry. The query and report cases fail on the previous commit. Before that: Fixes issue #138, after reproducing all three findings against main. queryIndex.test.ts adds: a study with one readable and one failed pathway file keeps its row and counts the failed track as retryable; a cached { byContrast: null } is unreadable for good; the indexed query counts a refused track beside one with rows without calling the study unreadable, and the existing refused case now pins failedTracks. queryIndexBuild.test.ts: a present pathway file holding null, a string or a wrapper whose byContrast is null is listed in refusedPathwayTracks (the string crashed the build before). pathwayReportResults.test.tsx: a partial study names its unread tracks with a retry. All fail on main.",
+  "explanation": "Merges main (#140, the #138 fix) into the survey retirement. From main: queryIndex, queryIndexBuild and pathwayReportResults tests pin partial studies, falsy pathway payloads and refused tracks. From this branch: the survey page tests become geneSurveyFlows.test.tsx (GenePageSurvey flows kept, page-only flows removed, PopulationCatalog and SurveySourcesValidation tested), expressionRoute.test.tsx pins #/expression landing on Methods, and App-level tests use Methods as their plain page.",
   "references": [
+    "src/__tests__/geneSurveyFlows.test.tsx",
+    "src/__tests__/expressionRoute.test.tsx",
     "src/__tests__/queryIndex.test.ts",
-    "src/__tests__/queryIndexBuild.test.ts",
     "src/__tests__/pathwayReportResults.test.tsx"
   ]
 }

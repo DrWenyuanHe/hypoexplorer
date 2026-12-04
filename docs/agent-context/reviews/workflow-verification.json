@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "35cd8d7914f53fff7c398eef58112231ccdb32c62bc6edc3d7c41e86c75c83b2",
+  "fingerprint": "a6203463dfb0ca76eb0158c897507242af6ee563a02fd8aad198fd6ea66a7da8",
   "outcome": "no-impact",
-  "explanation": "Codex review of the #138 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #138, after reproducing all three findings against main. No evidence ledger, audit or scientific check changed.",
+  "explanation": "Neither side of this merge changes an evidence ledger, audit or scientific check. Main (#140) changes how unread pathway tracks are counted and worded; this branch renders the same NeuroSeq and atlas agreement reports from the same loaders under Methods & statistics.",
   "references": [
-    "src/data/crossDataset.ts"
+    "src/data/crossDataset.ts",
+    "src/expression-survey/SurveyReference.tsx"
   ]
 }

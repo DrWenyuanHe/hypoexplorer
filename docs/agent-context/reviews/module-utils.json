@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "0b7a853cbb72cb09125afdb604c129f69a841b5b7f80677595a139ab063e7b5f",
+  "fingerprint": "5936dcf5169e672cbf46c84f100211b741b063065a56aaad2398f7a612d20bfd",
   "outcome": "updated",
-  "explanation": "exportFailures ties a failure to the export run that raised it (offerExportRun, withinExportRun, claimStartedExportRuns) with a page fallback; exportAction offers a run per press, defaults its dwell to CONFIRM_DWELL_MS and exports exportsBusy; lazyExport reports through that path instead of window.alert. qcFlags exports LOW_POWER_EXPLANATION. csv.ts, zip.ts, format.ts and exportProvenance.ts are unchanged, so no export content changed.",
+  "explanation": "AppRoute loses the expression view and routeHref no longer writes #/expression; parseRoute maps the retired #/expression address to Methods & statistics, as it already does for #/statistics, so shared links still open.",
   "references": [
-    "src/utils/exportFailures.ts",
-    "src/utils/exportAction.ts",
-    "src/utils/lazyExport.ts",
-    "src/utils/qcFlags.ts"
+    "src/utils/appLinks.ts",
+    "src/routeLanding.ts"
   ]
 }

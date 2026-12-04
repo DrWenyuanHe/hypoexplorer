@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "4359334ebc7af30c80e24f4bb5a0834895c20267842b523ab338645bad97da77",
+  "fingerprint": "4094361c3f8a26090d4ea740c81776a52bc2a3d83ca701070662b80897d7eccb",
   "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. The pathway report treats a partly read study as partial even when its read tracks lack the pathway, and words the zero-match states as absent from the tracks that could be read, not a confirmed absence. Before that: Fixes issue #138, after reproducing all three findings against main. The pathway report marks a study whose tracks were only partly read (\"N not read\" and a note above its rows, with a retry when it can help) instead of showing it as complete.",
+  "explanation": "Merges main (#140): the pathway report marks partly read studies and words zero-match states as absent from the tracks that could be read. From this branch: expression leaves AppView, the router and the smoke links, the workflow note no longer cites surveySession, and the Methods smoke waits for the lazily loaded catalog.",
   "references": [
-    "src/crossdataset/PathwayReport.tsx"
+    "src/crossdataset/PathwayReport.tsx",
+    "docs/agent-context/workflows.md",
+    "scripts/smoke/viewLinks.ts",
+    "scripts/smoke/views.smoke.spec.ts"
   ]
 }

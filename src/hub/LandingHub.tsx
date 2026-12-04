@@ -13,8 +13,8 @@ import type { DatasetCategory } from '../data/datasets';
 import type { Dataset } from '../types';
 
 // The landing hub is search-first: the logo, one search box for genes and
-// pathways, and three quiet entry rows: the library, the expression survey and the
-// macaque single-nucleus atlas. Every other tool keeps a route in the top nav
+// pathways, and two quiet entry rows: the library and the macaque single-nucleus
+// atlas. A gene's expression survey is on its gene page, reached by search. Every other tool keeps a route in the top nav
 // or the footer. The hub owns navigation only; App wires the destinations.
 
 /**
@@ -50,7 +50,6 @@ interface HubSection {
 }
 
 interface HubHandlers {
-  onOpenExpression?: () => void;
   onOpenTracker: () => void;
   onOpenLibrary: (categories?: readonly DatasetCategory[]) => void;
 }
@@ -60,14 +59,13 @@ interface HubHandlers {
  * Gene and pathway search is not listed: it is the hub's own search box.
  */
 export function hubSections(
-  { onOpenTracker, onOpenLibrary, onOpenExpression }: HubHandlers,
+  { onOpenTracker, onOpenLibrary }: HubHandlers,
   { nDatasets }: { nDatasets: number },
 ): HubSection[] {
   return [
     {
       id: 'start', title: 'Start here',
       items: [
-        { name: 'Expression survey', desc: 'Compare genes across defined hypothalamic populations, isolated neurons and bulk tissue, and browse the population catalog.', icon: 'expression', status: 'live', go: () => { if (onOpenExpression) onOpenExpression(); else window.location.hash = '#/expression'; } },
         { name: 'Dataset library', desc: `Browse ${nDatasets} studies by brain region, experimental condition or assay. Each record includes the study design and replicate counts.`, icon: 'library', status: 'live', go: () => onOpenLibrary() },
       ],
     },
@@ -83,7 +81,6 @@ export function hubSections(
 
 interface LandingHubProps {
   onHome?: () => void;
-  onOpenExpression?: () => void;
   datasets?: Dataset[];
   onEnterTool: (tool: string) => void;
   /**
@@ -115,16 +112,15 @@ export function LandingHub({
   onOpenMethodology,
   onOpenVerification,
   onOpenNomenclature,
-  onOpenExpression,
   onChangelog,
   onCompareSet,
 }: LandingHubProps) {
   const [primary, secondary] = useMemo(
     () => hubSections(
-      { onOpenTracker, onOpenLibrary, onOpenExpression },
+      { onOpenTracker, onOpenLibrary },
       { nDatasets: datasets.length },
     ),
-    [onOpenTracker, onOpenLibrary, onOpenExpression, datasets.length],
+    [onOpenTracker, onOpenLibrary, datasets.length],
   );
   const tool = (name: string) => [...primary.items, ...secondary.items].find((item) => item.name === name);
 
@@ -139,7 +135,6 @@ export function LandingHub({
   // a figure. `figures` sets a detail that is a count in the mono face.
   const ENTRIES = [
     { item: tool('Dataset library'), title: 'Browse the dataset library', detail: corpus, figures: true },
-    { item: tool('Expression survey'), title: 'Survey baseline expression', detail: 'By population, study condition and tissue', figures: false },
   ];
 
   // The atlas row: the whole row opens the study, and a second control at its
@@ -159,7 +154,6 @@ export function LandingHub({
       <header className="hub-bar">
         <nav className="hub-nav" aria-label="Sections">
           <button type="button" onClick={() => onOpenLibrary()}>Library</button>
-          <button type="button" onClick={tool('Expression survey')?.go}>Expression survey</button>
           <button type="button" onClick={onOpenMethodology}>Methods &amp; statistics</button>
         </nav>
         <div className="hub-bar-end">

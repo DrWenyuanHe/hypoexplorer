@@ -266,7 +266,6 @@ export type AppRoute =
   | { view: 'methodology' }
   | { view: 'verification' }
   | { view: 'nomenclature' }
-  | { view: 'expression' }
   // The unified gene + pathway results page. '' is its empty state, not null:
   // unlike the report landings, an empty query has exactly one address
   // (`#/search`), which `searchHref` always emits for it, so there is no
@@ -406,8 +405,6 @@ export function routeHref(route: AppRoute): string {
       return '#/verification';
     case 'nomenclature':
       return '#/nomenclature';
-    case 'expression':
-      return '#/expression';
     case 'search':
       return searchHref(route.query, route.filter);
   }
@@ -513,7 +510,9 @@ export function parseRoute(hash: string | undefined | null): AppRoute | null {
   if (/^#?\/verification\/?$/.test(h)) return { view: 'verification' };
 
   if (/^#?\/nomenclature\/?$/.test(h)) return { view: 'nomenclature' };
-  if (/^#?\/expression\/?$/.test(h)) return { view: 'expression' };
+  // The expression survey page was retired when the survey moved onto the
+  // gene page; its catalog and sources are sections of Methods & statistics.
+  if (/^#?\/expression\/?$/.test(h)) return { view: 'methodology' };
 
   const search = parseSearchHash(h);
   if (search) return { view: 'search', ...search };
