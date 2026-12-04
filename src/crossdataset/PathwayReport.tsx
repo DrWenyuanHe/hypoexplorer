@@ -56,7 +56,6 @@ function PathwayStudyTable({ pathway, title, groups, onRetry }: {
 }) {
   return (
     <StudyAreaTable<PathwayTrackRow, PathwayDatasetGroup>
-      term={title}
       groups={groups}
       keys={PATHWAY_KEYS}
       kind="pathway"
@@ -102,6 +101,7 @@ function PathwayStudyTable({ pathway, title, groups, onRetry }: {
         </>
       )}
       failedDetail={<>The pathway may be enriched there.</>}
+      missingIn={(where) => <>No enrichment found for “{title}” in {where}.</>}
       axisNote={(bound) => (
         <>
           Bars share one ±{bound} NES axis. Select a score to preview its running enrichment. Each score

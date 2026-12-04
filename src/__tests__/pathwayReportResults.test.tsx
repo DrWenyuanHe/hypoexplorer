@@ -179,7 +179,6 @@ describe('the pathway table with studies that could not be read', () => {
     mount();
     expect(await screen.findByText(`Could not load 2 selected studies (${macaque.name}, ${mouse.name}). The pathway may be enriched there.`)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
-    expect(screen.queryByText(/not found in the/)).toBeNull();
     expect(screen.queryByText(/No enrichment found/)).toBeNull();
   });
 
@@ -198,7 +197,7 @@ describe('the pathway table with studies that could not be read', () => {
       { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [track(mouse.defaultTrack, true)], failedTracks: 2, retryable: true },
     ] } satisfies CrossDatasetPathwayReport);
     mount();
-    expect(await screen.findByText(`Could not load 2 tracks of ${mouse.name}. Its rows come from the tracks that could be read.`)).toBeTruthy();
+    expect(await screen.findByText(`Could not load 2 tracks of a selected study (${mouse.name}). The pathway may be enriched there. The rows below are from the tracks that loaded.`)).toBeTruthy();
     expect(screen.getByText(`${mouse.defaultTrack} population`)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
@@ -208,8 +207,9 @@ describe('the pathway table with studies that could not be read', () => {
       { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], failedTracks: 1, retryable: true },
     ] } satisfies CrossDatasetPathwayReport);
     mount();
-    expect(await screen.findByText(/is not found in the tracks that could be read, so this is not a confirmed absence\.$/)).toBeTruthy();
-    expect(screen.getByText(`Could not load 1 track of ${mouse.name}. Its rows come from the tracks that could be read.`)).toBeTruthy();
+    expect(await screen.findByText(/^No enrichment found for “.+” in the tracks that loaded\.$/)).toBeTruthy();
+    // No table, so no "rows below" to point at.
+    expect(screen.getByText(`Could not load 1 track of a selected study (${mouse.name}). The pathway may be enriched there.`)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
@@ -219,7 +219,7 @@ describe('the pathway table with studies that could not be read', () => {
       { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], error: true },
     ] } satisfies CrossDatasetPathwayReport);
     mount();
-    expect(await screen.findByText(/is not found in the studies that could be read, so this is not a confirmed absence\.$/)).toBeTruthy();
+    expect(await screen.findByText(/^No enrichment found for “.+” in any selected study that loaded\.$/)).toBeTruthy();
     expect(screen.getByText(`Could not load 1 selected study (${mouse.name}). The pathway may be enriched there.`)).toBeTruthy();
   });
 });

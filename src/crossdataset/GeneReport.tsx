@@ -127,7 +127,6 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   const renamed = useMemo(() => renamedStudies(groups), [groups]);
   return (
     <StudyAreaTable<TrackRow, DatasetGroup>
-      term={gene}
       groups={groups}
       keys={GENE_KEYS}
       kind="gene"
@@ -184,6 +183,7 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
         </>
       )}
       failedDetail={<>{gene} may be measured there.</>}
+      missingIn={(where) => <>{gene} is not measured in {where}.</>}
       axisNote={(bound) => (
         <>
           Bars share one ±{bound} log₂FC axis. Fold change = 2<sup>|log₂FC|</sup>. Select a change

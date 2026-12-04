@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "2be8361350306091b8e00b1113e064796685b8eca01779d0f22363a7d7e713d5",
+  "fingerprint": "277b4e1b5a90263c0b31267b8965960ac93b3fc12a8358d04057e6a1b4d88782",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: a direct gene or pathway match leads the results page and every row opens its page; the pathway page shares StudyAreaTable with the gene page. From main: the expression view leaves the router and smoke links. Main's partly read pathway studies are now named by StudyAreaTable on both report pages, which workflows.md records.",
+  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Main's gene-report partial-study note and empty wording now come from StudyAreaTable for both pages, which workflows.md records (\"The rows below\" only with rows, missingIn for the empty case). From this branch: a direct gene or pathway match leads the results page and every row opens its page; the pathway page shares StudyAreaTable with the gene page.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/crossdataset/StudyAreaTable.tsx",

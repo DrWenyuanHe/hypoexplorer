@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "b87f7f011f01417c43c7f2e6598f488b2ded3fb1c893cb40f9f929c15f828aee",
+  "fingerprint": "9d10743d50ecabe8cdc894e804bb28092b326e2546fb74b52392efcf2631eec7",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: pathwayReportResults checks the shared StudyAreaTable on the pathway page, searchPage covers featured and per-row pathway summaries, and the gene and pathway untiered rows show raw p beside \"n.s.\". From main: the query-index tests pin partial studies, falsy pathway payloads and refused tracks, and the survey tests become geneSurveyFlows and expressionRoute. Main's unreadable- and partial-study pathway tests are rewritten for the shared table, and geneReport adds a partly read study with no retry that could help.",
+  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. From main: geneReport.test.tsx checks a partly read study beside its rows, one with no rows (\"not measured in the tracks that loaded\", no \"rows below\"), and no Try again where a retry cannot help; queryIndex.test.ts adds a gene study with one track read. From this branch: the duplicate gene partial-study case is dropped for main's, and the pathway partial-study tests use the shared wording. pathwayReportResults and searchPage cover the shared table and pathway rows as before.",
   "references": [
-    "src/__tests__/pathwayReportResults.test.tsx",
     "src/__tests__/geneReport.test.tsx",
-    "src/__tests__/searchPage.test.tsx",
+    "src/__tests__/pathwayReportResults.test.tsx",
     "src/__tests__/queryIndex.test.ts",
-    "src/__tests__/geneSurveyFlows.test.tsx"
+    "src/__tests__/searchPage.test.tsx"
   ]
 }

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "30be7b3cb553bf7158957234979864fd026f09fbf07731ea9752dbc6b934537d",
+  "fingerprint": "4f1fe799215f1699d659b005e934d88a3cf65a680bfa2f61a8dfe6d594c0e999",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From main: build_query_index.mts selects siblings through rawTrack.strictSiblingBlockFor and lists a present file with no sibling in refusedPathwayTracks; the published index is unchanged. From this branch only the pathway-report smoke ready check changed; dataset intake is untouched.",
+  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Neither side changes a dataset, builder or bundle: main's gene report only reads failedTracks, which the query already reported, and crossDataset.ts counts it for gene studies; this branch changes only the pathway-report smoke ready check. Earlier main changes to build_query_index.mts stand.",
   "references": [
-    "docs/DATASET_CONTRACT.md",
+    "src/data/crossDataset.ts",
     "scripts/build_query_index.mts",
     "scripts/smoke/views.smoke.spec.ts"
   ]

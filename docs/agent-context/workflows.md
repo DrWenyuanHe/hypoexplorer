@@ -607,8 +607,9 @@ set. Pathway Open links select the dataset's Pathway tab.
 Both pages share StudyAreaTable, forestReport.css and the EffectPreview interaction shell.
 StudyAreaTable names what the query could not read above the table: failed
 studies (`error`) and partial ones (`failedTracks`, rows kept), with Try again
-only where `retryable` is not false; with no rows, it says the miss is limited
-to what could be read and is not a confirmed absence.
+only where `retryable` is not false. "The rows below" is said only when there
+are rows; with none, each page's `missingIn` limits the miss to "the tracks
+that loaded" or "any selected study that loaded".
 For gene results, hover, keyboard focus or tap on a row's change opens the
 existing expression bar chart for that exact
 population and contrast; for pathway results it opens the running enrichment

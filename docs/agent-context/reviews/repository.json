@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "78e916f9b0c6e14230bdad67384df0da781c814bb67845ad85cf01eb9651e9e1",
+  "fingerprint": "30e71a63cb2e580f5f7ec1da1bacc38b9c577850934440901030b858f684d1d7",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: CONTEXT.md names StudyAreaTable as the table both report pages draw, workflows.md describes gene and pathway parity, and the pathway-report smoke check waits for the first \"Open →\" link in \"Enrichment across studies\". From main: DATASET_CONTRACT.md calls a partly read study partial, project guidance describes one survey home, and the catalog drops the expression view. workflows.md now says StudyAreaTable names failed and partial studies with a retry only where it can help.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: CONTEXT.md names StudyAreaTable as the table both report pages draw, workflows.md describes gene and pathway parity, and the pathway-report smoke check waits for the first \"Open →\" link in \"Enrichment across studies\". From main: DATASET_CONTRACT.md calls a partly read study partial, project guidance describes one survey home, and the catalog drops the expression view. workflows.md now says StudyAreaTable names failed and partial studies with a retry only where it can help. After merging #142: workflows.md says StudyAreaTable says \"the rows below\" only when there are rows, and each page passes missingIn for the empty case, as main's gene report worded it.",
   "references": [
     "CONTEXT.md",
     "docs/agent-context/workflows.md",

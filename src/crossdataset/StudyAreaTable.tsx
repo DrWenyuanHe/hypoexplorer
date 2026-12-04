@@ -73,8 +73,6 @@ export interface AreaTableCounts {
 }
 
 export interface StudyAreaTableProps<R extends AreaTableTrack, G extends AreaTableGroup<R>> {
-  /** The gene symbol or pathway id, for the notes. */
-  term: string;
   groups: G[];
   keys: ListingKeys<R>;
   /** What a nominal result is not corrected for. */
@@ -97,6 +95,8 @@ export interface StudyAreaTableProps<R extends AreaTableTrack, G extends AreaTab
   notMeasured: ReactNode;
   /** Said under the failed studies' names: the term may be there. */
   failedDetail: ReactNode;
+  /** Said when nothing could be found where the studies loaded: "the tracks that loaded" or "any selected study that loaded". */
+  missingIn: (where: string) => ReactNode;
   /** The note under the table, given the shared axis bound. */
   axisNote: (bound: number) => ReactNode;
   /** Runs the report's query again, for the studies whose data did not load. */
@@ -147,8 +147,8 @@ function Comparison({ contrast }: { contrast: ResolvedContrast | null }) {
 }
 
 export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGroup<R>>({
-  term, groups, keys, kind, verdictWord, directionWords, phrase, effectCell, populationMarks, openLink,
-  help, notMeasured, failedDetail, axisNote, onRetry,
+  groups, keys, kind, verdictWord, directionWords, phrase, effectCell, populationMarks, openLink,
+  help, notMeasured, failedDetail, missingIn, axisNote, onRetry,
 }: StudyAreaTableProps<R, G>) {
   const mode = useListingMode();
   const nominalMode = mode === 'nominal';
@@ -177,13 +177,15 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
         onRetry={retryFor(failed)} />
     </p>
   );
+  const unreadTracks = partial.reduce((n, g) => n + (g.failedTracks ?? 0), 0);
   const partialNote = partial.length > 0 && (
     <p className="portal-note">
       <LoadFailed
-        what={partial.map((g) => `${g.failedTracks} ${g.failedTracks === 1 ? 'track' : 'tracks'} of ${g.dataset.name}`).join('; ')}
-        detail={<>{partial.length === 1 ? 'Its rows come' : 'Their rows come'} from the tracks that could be read.</>}
+        what={<>{unreadTracks} {unreadTracks === 1 ? 'track' : 'tracks'} of {partial.length === 1 ? 'a selected study' : `${partial.length} selected studies`} ({partial.map((g) => g.dataset.name).join(', ')})</>}
+        // "The rows below" only when there are rows: with none, the empty state stands alone.
+        detail={<>{failedDetail}{measured.length > 0 ? ' The rows below are from the tracks that loaded.' : ''}</>}
         onRetry={retryFor(partial)}
-        retryLabel={failed.length > 0 ? 'Try reading the missing tracks again' : undefined} />
+        retryLabel={failed.length > 0 ? 'Try loading the missing tracks again' : undefined} />
     </p>
   );
   const significantCount = tracks.fdr;
@@ -228,9 +230,7 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
     return (
       <>
         {failed.length < groups.length && (
-          <p className="portal-note">
-            {term} is not found in the {partial.length > 0 ? 'tracks' : 'studies'} that could be read, so this is not a confirmed absence.
-          </p>
+          <p className="portal-note">{missingIn(partial.length > 0 ? 'the tracks that loaded' : 'any selected study that loaded')}</p>
         )}
         {failedNote}
         {partialNote}

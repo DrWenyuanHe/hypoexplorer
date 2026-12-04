@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "afd8f372e6fddbcea0c3fdefdf1b6689ca9dcf2e62719f55a0fab24c6bd533eb",
+  "fingerprint": "98448974d1c7c11abc9d519e5c29d3b8c63c857655fa65757a7f9f63963ddbfd",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: the gene page's area-grouped table is the shared StudyAreaTable, which PathwayReport now renders inside the gene page's card with NES, \"Up/Down in <case>\" phrases, the running-score preview and Pathway-tab Open links; the forest blocks and forestReport.tsx's axisPct, directionFill, FOREST_GRID and groupForestCategories are gone with their CSS; StudyAreaTable imports search.css, and untiered rows show their raw p beside \"n.s.\". From main: groups carry failedTracks and retryable, and GeneReport drops onOpenExpression and expressionScope. Main's partial-study handling, written for the removed forest blocks, now lives in StudyAreaTable for both pages: failed and partial studies are named above the table, Try again shows only where a failure is retryable, and with no rows the note limits the miss to the tracks or studies that could be read.",
+  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. From main: GeneReport names a partly read study's unread tracks (\"N tracks of a selected study (name)\"), says \"The rows below are from the tracks that loaded\" only when there are rows, words an empty table as not measured in the tracks that loaded, and offers Try again only where retryable. From this branch: GeneReport and PathwayReport draw the shared StudyAreaTable, so that wording now lives there for both pages; each page passes its failedDetail (\"POMC may be measured there.\", \"The pathway may be enriched there.\") and a new missingIn for the empty case, and the unused term prop is removed. The pathway page, StudyAreaTable, forest removal and raw-p changes are as before.",
   "references": [
     "src/crossdataset/StudyAreaTable.tsx",
-    "src/crossdataset/PathwayReport.tsx",
     "src/crossdataset/GeneReport.tsx",
+    "src/crossdataset/PathwayReport.tsx",
     "src/crossdataset/forestReport.tsx"
   ]
 }

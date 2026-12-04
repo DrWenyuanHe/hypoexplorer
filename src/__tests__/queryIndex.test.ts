@@ -423,6 +423,29 @@ describe('cross-dataset query — fallback when the index is absent', () => {
     expect(requested.some((r) => r.includes('track_whole.js'))).toBe(true);
   });
 
+  // A study read only in part keeps its rows and counts the track it could
+  // not read; with the read track lacking the gene, it is partial, not
+  // unreadable. The gene report names such studies.
+  it.each<[string, string, string[]]>([
+    ['the read track measures the gene', 'IGFBP2', ['whole']],
+    ['the read track lacks the gene', 'NOTAGENE', []],
+  ])('keeps a gene study partial, not unreadable, when one track failed and %s', async (_case, gene, tracks) => {
+    stubQueryFiles({
+      'meta.js': {
+        global: 'HX_MOUSE_FASTING_TC_META',
+        value: { populations: ['whole', 'other'], labels: { whole: 'Whole', other: 'Other' }, types: {}, qcFlags: {} },
+      },
+      'track_whole.js': { global: 'HX_MOUSE_FASTING_TC_WHOLE', value: MULTICONTRAST_TRACK_FIXTURE },
+      // track_other.js: its request fails.
+    });
+
+    const report = await queryGeneAcrossDatasets(gene, { datasets: [MULTICONTRAST_DATASET_FIXTURE] });
+    const group = report.groups[0];
+
+    expect(group.tracks.map((t) => t.trackId)).toEqual(tracks);
+    expect([group.error, group.failedTracks, group.retryable]).toEqual([undefined, 1, true]);
+  });
+
   it('serves the registered default from legacy de when deByContrast contains only non-defaults', async () => {
     stubQueryFiles({
       'meta.js': {
