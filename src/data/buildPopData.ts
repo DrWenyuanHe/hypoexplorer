@@ -148,6 +148,7 @@ export function buildPopData(
       yFdr: d.FDR == null ? 0 : -Math.log10(d.FDR + 1e-300),
     })),
     allPathways,
+    hasPathwayTable: Boolean(dataset.supportsPathways && pathwaysBlock),
     meta: rawTrack.meta && reviewedTrackMeta(dataset.id, rawTrack.meta),
     contrast,
     groups,

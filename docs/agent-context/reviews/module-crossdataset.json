@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "c46b7a41ed09113bb3855a05711bfae0a8bfd512bea3aa7a31fb175525a437f6",
+  "fingerprint": "afd8f372e6fddbcea0c3fdefdf1b6689ca9dcf2e62719f55a0fab24c6bd533eb",
   "outcome": "updated",
-  "explanation": "The gene page's area-grouped differential-expression table moves into StudyAreaTable.tsx, a generic cross-study table (research-area folds, one row per track, comparison with its first group in bold, population and source, a bar on one shared axis, the change in words inside the page's preview, FDR and call, Info / Open / Compare per track). GeneReport passes log2FC, the fold phrase, the expression preview, renamed-symbol marks and its help; its output and tests are unchanged. PathwayReport now renders through the same table inside the gene page's card (study filters inside it), with NES, 'Up/Down in <case>' phrases, the running-score preview and Open links to the Pathway tab; Compare toggles the row's own track. The forest plot, its category and dataset blocks, and forestReport.tsx's axisPct, directionFill, FOREST_GRID and groupForestCategories are removed with their CSS. After review: StudyAreaTable imports search.css itself, so a pathway page opened directly by its link gets the card, note and screen-reader-only header styles; untiered rows on both pages show their raw p beside 'n.s.', since the table orders them by p in the p < 0.05 listing.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: the gene page's area-grouped table is the shared StudyAreaTable, which PathwayReport now renders inside the gene page's card with NES, \"Up/Down in <case>\" phrases, the running-score preview and Pathway-tab Open links; the forest blocks and forestReport.tsx's axisPct, directionFill, FOREST_GRID and groupForestCategories are gone with their CSS; StudyAreaTable imports search.css, and untiered rows show their raw p beside \"n.s.\". From main: groups carry failedTracks and retryable, and GeneReport drops onOpenExpression and expressionScope. Main's partial-study handling, written for the removed forest blocks, now lives in StudyAreaTable for both pages: failed and partial studies are named above the table, Try again shows only where a failure is retryable, and with no rows the note limits the miss to the tracks or studies that could be read.",
   "references": [
     "src/crossdataset/StudyAreaTable.tsx",
-    "src/crossdataset/GeneReport.tsx",
     "src/crossdataset/PathwayReport.tsx",
-    "src/crossdataset/forestReport.tsx",
-    "src/crossdataset/forestReport.css"
+    "src/crossdataset/GeneReport.tsx",
+    "src/crossdataset/forestReport.tsx"
   ]
 }

@@ -2,7 +2,7 @@
 // Avoid importing the HTML renderer here: it consumes these document bodies.
 import { listDatasets } from '../../src/data/datasets';
 import { QUALITY_STATUS } from '../../src/data/datasetQualityR460';
-import { AUTHOR_BIO, AUTHOR_EMAIL, AUTHOR_NAME, CONTRIBUTOR_NAMES, DATA_EXPORT_DOI, SITE_NAME, SITE_URL, SOURCE_REPO_URL, studyPageHref } from '../../src/data/siteInfo';
+import { AUTHOR_BIO, AUTHOR_EMAIL, AUTHOR_NAME, CONTRIBUTOR_NAMES, DATA_EXPORT_DOI, LAB_CONTACT, PUBLICATION_CITATION, SITE_NAME, SITE_URL, SOURCE_REPO_URL, studyPageHref } from '../../src/data/siteInfo';
 import sourceMetadata from '../../data/seo/studySources.json';
 import { ACKNOWLEDGEMENTS, SOFTWARE_REFERENCES } from '../../src/acknowledgements/references';
 import { escapeHtml } from './html.mjs';
@@ -137,7 +137,10 @@ ${dataExportParagraph()}
 <li><strong>Original publication.</strong> Cite the source article using its authors, title and DOI or PMID. The <a href="/studies/">study overview pages</a> link to verified publication records where available. Retrieve the final journal formatting from the publisher or PubMed.</li>
 <li><strong>Deposited dataset.</strong> Include the repository name and accession, such as a GEO series number, plus its source-record link. If a deposit has no linked paper, cite the deposit without inventing a publication.</li>
 <li><strong>Interface and selected analysis.</strong> Credit ${escapeHtml([AUTHOR_NAME, ...CONTRIBUTOR_NAMES].join(' and '))} as the authors of ${escapeHtml(SITE_NAME)}. Include the study overview URL and your access date. State the comparison, track or population, relevant settings and any exported data or figure you used.</li></ol>
-<p>The <a href="/about/">About page</a> has the app author's biography and contact details.</p></section>
+<p>The <a href="/about/">About page</a> has the app author's biography and contact details, and the ${escapeHtml(LAB_CONTACT.name)}'s.</p></section>
+<section class="panel" id="publication"><h2>${escapeHtml(SITE_NAME)} publication</h2>${PUBLICATION_CITATION
+    ? `<p>Cite the article describing ${escapeHtml(SITE_NAME)} when you use the interface or its analyses:</p><p class="note">${escapeHtml(PUBLICATION_CITATION)}</p>`
+    : `<p>A peer-reviewed article describing ${escapeHtml(SITE_NAME)} is in preparation. Its citation will appear here when it is published:</p><p class="note">[Publication citation to be added: authors, title, journal, year, DOI.]</p><p>Until then, cite the web application with the interface reference below.</p>`}</section>
 <section class="panel"><h2>Suggested interface reference</h2><p class="note">He, Wenyuan${CONTRIBUTOR_NAMES.map((name) => `, and ${escapeHtml(name)}`).join('')}. <em>${escapeHtml(SITE_NAME)}</em> [web application]. <a href="${escapeHtml(SITE_URL)}">${escapeHtml(SITE_URL)}</a>. Accessed [your actual access date].</p>
 <p>Replace the access-date placeholder with the date you used the app. Download the <a href="/CITATION.cff">software citation file</a> and save the <a href="/release.json">release metadata</a> with your results. Record the app version, full release identifier, source fingerprint and data build identifiers supplied in your export. The source fingerprint identifies working-tree builds too. This reference cites the website, not a peer-reviewed software paper. Do not assign an original study's DOI to ${escapeHtml(SITE_NAME)}.</p>
 <p>The <a href="${escapeHtml(SOURCE_REPO_URL)}">source repository</a> contains the release packaging command, which writes a <code>SHA256SUMS</code> file into each publication package. If a software release is archived with a DOI, the software citation file records it; until then, retain the exported result files and release metadata.</p></section>

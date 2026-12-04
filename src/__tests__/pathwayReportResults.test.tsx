@@ -166,3 +166,60 @@ describe('the pathway page\'s cross-study table', () => {
     expect(getSnapshot()).toHaveLength(1);
   });
 });
+
+// A study whose tracks could not be read (a failed load, or a pathway table the
+// app refuses) is not a confirmed miss, and a partial one says which tracks it
+// lacks (issues #135 and #138, carried into the shared table).
+describe('the pathway table with studies that could not be read', () => {
+  it('names every failed study and offers to try again when none could be read', async () => {
+    query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
+      { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [], error: true },
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], error: true },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText(`Could not load 2 selected studies (${macaque.name}, ${mouse.name}). The pathway may be enriched there.`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.queryByText(/not found in the/)).toBeNull();
+    expect(screen.queryByText(/No enrichment found/)).toBeNull();
+  });
+
+  it('offers no Try again when no failed study could be read on another try', async () => {
+    query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
+      { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [], error: true, retryable: false },
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], error: true, retryable: false },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText(/^Could not load 2 selected studies/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
+  it('names the tracks a study could not read above the rows it could, with a retry', async () => {
+    query.mockResolvedValue({ pathway, total: 3, loaded: 3, groups: [
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [track(mouse.defaultTrack, true)], failedTracks: 2, retryable: true },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText(`Could not load 2 tracks of ${mouse.name}. Its rows come from the tracks that could be read.`)).toBeTruthy();
+    expect(screen.getByText(`${mouse.defaultTrack} population`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('limits the miss to the tracks that could be read in a partial study with no match', async () => {
+    query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], failedTracks: 1, retryable: true },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText(/is not found in the tracks that could be read, so this is not a confirmed absence\.$/)).toBeTruthy();
+    expect(screen.getByText(`Could not load 1 track of ${mouse.name}. Its rows come from the tracks that could be read.`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('limits the miss to the studies that could be read when only some failed', async () => {
+    query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
+      { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [] },
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], error: true },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText(/is not found in the studies that could be read, so this is not a confirmed absence\.$/)).toBeTruthy();
+    expect(screen.getByText(`Could not load 1 selected study (${mouse.name}). The pathway may be enriched there.`)).toBeTruthy();
+  });
+});

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dataExportParagraph, getGuideDocuments } from '../../scripts/lib/seoGuides.mjs';
 import * as registry from '../data/datasets';
 import { QUALITY_STATUS } from '../data/datasetQualityR460';
-import { AUTHOR_EMAIL, AUTHOR_NAME, SITE_URL } from '../data/siteInfo';
+import { AUTHOR_EMAIL, AUTHOR_NAME, PUBLICATION_CITATION, SITE_URL } from '../data/siteInfo';
 
 const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html');
 afterEach(() => { vi.restoreAllMocks(); });
@@ -28,6 +28,15 @@ describe('public research guides', () => {
     }
     expect(guides[0].schema[0]).toMatchObject({ '@type': 'TechArticle' });
     expect(guides[1].schema[0]).toMatchObject({ '@type': 'WebPage' });
+  });
+
+  it('holds a visible place for the HypoExplorer publication until it is published', () => {
+    const cite = parse(getGuideDocuments()[1].body);
+    const section = cite.getElementById('publication')!;
+    expect(section.querySelector('h2')?.textContent).toBe('HypoExplorer publication');
+    expect(PUBLICATION_CITATION).toBeNull();
+    expect(section.textContent).toContain('[Publication citation to be added: authors, title, journal, year, DOI.]');
+    expect(section.textContent).toContain('cite the web application');
   });
 
   it('distinguishes source data, replication units, models and pathway interpretation', () => {
@@ -77,8 +86,9 @@ describe('public research guides', () => {
     expect(document.querySelector('a[href="/REUSE.md"]')).not.toBeNull();
     expect(document.querySelector('a[href="/release.json"]')).not.toBeNull();
     expect(document.querySelector('a[href="/CITATION.cff"]')).not.toBeNull();
-    expect(document.querySelector('.note')?.textContent).toContain('your actual access date');
-    expect(document.querySelector('.note')?.textContent).not.toContain('doi.org');
+    const appReference = [...document.querySelectorAll('.note')].find((note) => note.textContent?.includes('[web application]'));
+    expect(appReference?.textContent).toContain('your actual access date');
+    expect(appReference?.textContent).not.toContain('doi.org');
   });
 
   it('links the full-dataset archive only once a DOI is recorded', () => {

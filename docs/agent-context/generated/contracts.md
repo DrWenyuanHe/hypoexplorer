@@ -300,6 +300,7 @@ export interface PopData {
     qc: TrackQC | null;
     volcanoPts: VolcanoPoint[];
     allPathways: PathwayRecordWithDb[];
+    hasPathwayTable: boolean;
     meta?: TrackMeta;
     contrast: ResolvedContrast | null;
     groups: Group[];
@@ -348,6 +349,8 @@ export interface DatasetGroup {
     contrast: ResolvedContrast | null;
     tracks: TrackRow[];
     error?: boolean;
+    retryable?: boolean;
+    failedTracks?: number;
 }
 ```
 
@@ -394,6 +397,8 @@ export interface PathwayDatasetGroup {
     contrast: ResolvedContrast | null;
     tracks: PathwayTrackRow[];
     error?: boolean;
+    retryable?: boolean;
+    failedTracks?: number;
 }
 ```
 

@@ -28,7 +28,7 @@
 // corrections itself (src/data/queryIndex.ts), so the index bytes stay a
 // function of the published bundles.
 
-import { statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import type { Dataset, DatasetMeta, GeneDERecord, PathwaySibling, RawTrack } from '../../src/types';
 import {
   BundleReadError,
@@ -53,8 +53,14 @@ export interface QueryCorpusTrack {
   raw: RawTrack;
   /** The track bundle's size on disk (reported, never indexed). */
   bytes: number;
-  /** The pathway sibling as published; null when the track has none. */
+  /** The pathway sibling as published; null when the track has none, or its file holds null. */
   pathways: PathwaySibling | null;
+  /**
+   * Whether the track has a pathway sibling file at all. A file holding null
+   * (or anything that is no sibling) is present but unreadable, which is not
+   * the same as a track without a pathway analysis.
+   */
+  pathwaysPresent: boolean;
 }
 
 /** One dataset whose meta.js the index can read. */
@@ -191,7 +197,7 @@ export function openQueryCorpus(opts: DiskCorpusOptions = {}): QueryCorpus {
         onSkip({ entry: `${ds}/${trackId} (${reason})`, warning: `${ds}/${trackId}: ${reason}` });
         continue;
       }
-      yield { trackId, raw: read.raw, bytes: read.bytes, pathways };
+      yield { trackId, raw: read.raw, bytes: read.bytes, pathways, pathwaysPresent: existsSync(sibling.file) };
     }
   }
 

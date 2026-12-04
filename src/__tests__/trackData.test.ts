@@ -129,6 +129,74 @@ describe('loadTrackData — pathway policy', () => {
     await expect(pathwaysUnreadable).resolves.toBe('final');
   });
 
+  it("'include' reports a sibling it cannot interpret as unread for good, not retryable", async () => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    // Loads, and sets its global, but to something that is no pathway block:
+    // the bundle seam caches it as read, so asking again returns the same.
+    stubScripts((el) => {
+      if (String(el.src).includes('.pathways.js')) {
+        (window as any).HX_MOUSE_BULK_HFD_WHOLE_PATH = 'not a pathway block';
+        el.onload?.();
+      }
+    });
+
+    const { pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    await expect(pathwaysReady).resolves.toBeNull();
+    await expect(pathwaysUnreadable).resolves.toBe('final');
+  });
+
+  it.each<[string, unknown]>([
+    ['a database that is not a list', { GO_BP: {} }],
+    ['a per-contrast block that is not a block', { default: undefined, byContrast: { fast24_vs_fed: 'x' } }],
+    ['a global set to null', null],
+    ['a row the views cannot draw (no name, no NES)', { GO_BP: [{}] }],
+    ['a wrapper missing its byContrast, read as a block naming no database', { default: { GO_BP: [] } }],
+    // Issue #133: every PathwayRecord field is required, and a present database is a list.
+    ['a row without a leading edge', { GO_BP: [{ pathway: 'GOBP_X', pval: 0.01, padj: 0.02, NES: 1.5, size: 10 }] }],
+    ['a row with a null padj, which the FDR filter would read as 0', { GO_BP: [{ pathway: 'GOBP_X', pval: 0.01, padj: null, NES: 1.5, size: 10, leadingEdge: ['LEP'] }] }],
+    ['a row with no size', { GO_BP: [{ pathway: 'GOBP_X', pval: 0.01, padj: 0.02, NES: 1.5, leadingEdge: ['LEP'] }] }],
+    ['a database that is null, not a list', { GO_BP: null, HALLMARK: [], KEGG: [], REACTOME: [] }],
+    // A key no database names: its rows would be walked by the query and the
+    // index builder but never checked, and never shown by the track.
+    ['a block carrying an unknown database key', { GO_BP: [], EXTRA: [{ pathway: 'X' }] }],
+  ])("'include' never attaches %s, and reports it unread for good", async (_name, value) => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    stubScripts((el) => {
+      if (String(el.src).includes('.pathways.js')) {
+        (window as any).HX_MOUSE_BULK_HFD_WHOLE_PATH = value;
+        el.onload?.();
+      }
+    });
+
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    await expect(pathwaysReady).resolves.toBeNull();
+    // Cached by the bundle seam, so a retry would read the same value.
+    await expect(pathwaysUnreadable).resolves.toBe('final');
+    // Not attached, so building the popData does not fail on it.
+    expect(raw.pathways).toBeUndefined();
+    expect(raw.pathwaysByContrast).toBeUndefined();
+    expect(popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!.allPathways).toEqual([]);
+  });
+
+  // The strict row check must not cost a legitimate table: a database may be
+  // absent, and [] is a database read with no rows.
+  it("'include' attaches a block with absent databases and empty lists, as a read table", async () => {
+    (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
+    const block = { GO_BP: [{ pathway: 'GOBP_KEPT', pval: 0.01, padj: 0.02, NES: 1.5, size: 10, leadingEdge: ['LEP'] }], HALLMARK: [] };
+    stubScripts((el) => {
+      if (String(el.src).includes('.pathways.js')) {
+        (window as any).HX_MOUSE_BULK_HFD_WHOLE_PATH = block;
+        el.onload?.();
+      }
+    });
+
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(BULK_DATASET_FIXTURE, 'whole', { pathways: 'include' });
+    expect(await pathwaysReady).toBe(raw);
+    await expect(pathwaysUnreadable).resolves.toBe(false);
+    const pd = popDataFor(raw, BULK_DATASET_FIXTURE, BULK_CONTRAST)!;
+    expect([pd.hasPathwayTable, pd.allPathways.map((p) => p.pathway)]).toEqual([true, ['GOBP_KEPT']]);
+  });
+
   it("'include' on a dataset without pathway support requests nothing", async () => {
     const noPathways: Dataset = { ...BULK_DATASET_FIXTURE, supportsPathways: false };
     (window as any).HX_MOUSE_BULK_HFD_WHOLE = pathwaylessTrack();
@@ -214,6 +282,23 @@ describe('loadTrackData — pathway sibling shapes', () => {
       }
     });
   }
+
+  // The contract stores each contrast's table separately, so one malformed
+  // block costs only its own contrast, never the default's readable table.
+  it('keeps every valid block when another is malformed', async () => {
+    (window as any).HX_MOUSE_FASTING_TC_WHOLE = pathwaylessMulticontrast();
+    serveSibling({ default: DEFAULT_PW, byContrast: { refed_vs_fed: { GO_BP: [{}] } } });
+
+    const { raw, pathwaysReady, pathwaysUnreadable } = await loadTrackData(MC, 'whole', { pathways: 'include' });
+    expect(await pathwaysReady).toBe(raw);
+    await expect(pathwaysUnreadable).resolves.toBe(false);
+    expect(raw.pathways).toEqual(DEFAULT_PW);
+    expect(raw.pathwaysByContrast?.refed_vs_fed).toBeUndefined();
+    expect(popDataFor(raw, MC, getActiveContrast(MC))!.allPathways.map((p) => p.pathway)).toEqual(['GOBP_DEFAULT_BLOCK']);
+    // The malformed contrast reads as having no table, not as an empty one.
+    const refed = popDataFor(raw, MC, getActiveContrast(MC, 'refed_vs_fed'))!;
+    expect([refed.allPathways.length, refed.hasPathwayTable]).toEqual([0, false]);
+  });
 
   it('unwraps the WRAPPER sibling so each contrast reads its own enrichment', async () => {
     (window as any).HX_MOUSE_FASTING_TC_WHOLE = pathwaylessMulticontrast();

@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "f0a6e9bbb767a28d115a7ef5cd16d247cf7056fadf15ff836b3e80c2061584e9",
+  "fingerprint": "2be8361350306091b8e00b1113e064796685b8eca01779d0f22363a7d7e713d5",
   "outcome": "updated",
-  "explanation": "The UI workflow describes the new parity: a direct gene or pathway match leads the results page as a featured row and every row reads an index-only summary and opens its page; the pathway page shares StudyAreaTable with the gene page (Info, Open at the row's population and Pathway tab, per-track Compare, running-score preview), and the phone restack applies to that one shared table.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: a direct gene or pathway match leads the results page and every row opens its page; the pathway page shares StudyAreaTable with the gene page. From main: the expression view leaves the router and smoke links. Main's partly read pathway studies are now named by StudyAreaTable on both report pages, which workflows.md records.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/crossdataset/StudyAreaTable.tsx",
     "src/search/SearchPage.tsx",
-    "CONTEXT.md"
+    "scripts/smoke/views.smoke.spec.ts"
   ]
 }

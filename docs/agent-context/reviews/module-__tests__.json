@@ -1,14 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "c23b905154fc33fb3e1980217c90740c5f5ca056b4a12f49f563f9d58d1322ee",
+  "fingerprint": "b87f7f011f01417c43c7f2e6598f488b2ded3fb1c893cb40f9f929c15f828aee",
   "outcome": "updated",
-  "explanation": "Tests follow the pathway search and page redesign: pathwayReportResults now checks the shared StudyAreaTable on the pathway page (card, verdict and key, phrases and AA colour, Info and pathway-tab Open links, Show all, area folds, nominal tiers, FDR mode, per-track compare set); searchPage replaces the portal cases with featured-row and per-row summary cases for pathways (index-only, nominal and closest wording, failed load); the app scope test finds studies by their Info link; the chrome test reads 'Pathway page'; forestReport drops the removed axis, dot-fill and category helpers. After review: the gene and pathway untiered-row expectations include the raw p beside 'n.s.'.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: pathwayReportResults checks the shared StudyAreaTable on the pathway page, searchPage covers featured and per-row pathway summaries, and the gene and pathway untiered rows show raw p beside \"n.s.\". From main: the query-index tests pin partial studies, falsy pathway payloads and refused tracks, and the survey tests become geneSurveyFlows and expressionRoute. Main's unreadable- and partial-study pathway tests are rewritten for the shared table, and geneReport adds a partly read study with no retry that could help.",
   "references": [
     "src/__tests__/pathwayReportResults.test.tsx",
+    "src/__tests__/geneReport.test.tsx",
     "src/__tests__/searchPage.test.tsx",
-    "src/__tests__/app.pathwayScope.test.tsx",
-    "src/__tests__/pathwayReport.test.tsx",
-    "src/__tests__/forestReport.test.tsx"
+    "src/__tests__/queryIndex.test.ts",
+    "src/__tests__/geneSurveyFlows.test.tsx"
   ]
 }

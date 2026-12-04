@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "5094f309c3aafc4d88319bec27cf48ebf0c02ad6b1c1aeeff3ef0fb48ee7a6f4",
+  "fingerprint": "78e916f9b0c6e14230bdad67384df0da781c814bb67845ad85cf01eb9651e9e1",
   "outcome": "updated",
-  "explanation": "CONTEXT.md's report-primitives entry now names StudyAreaTable as the cross-study table both pages draw and drops the forest helpers forestReport.tsx no longer holds; workflows.md's UI workflow says genes and pathways read the same way on the results page and that the gene and pathway pages share StudyAreaTable. No repository layout, tooling or delivery change. The built-site smoke waits for the pathway page's first \"Open →\" link in its \"Enrichment across studies\" region, as the gene page's check does, since the old \"in N of M tracks\" verdict is gone.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: CONTEXT.md names StudyAreaTable as the table both report pages draw, workflows.md describes gene and pathway parity, and the pathway-report smoke check waits for the first \"Open →\" link in \"Enrichment across studies\". From main: DATASET_CONTRACT.md calls a partly read study partial, project guidance describes one survey home, and the catalog drops the expression view. workflows.md now says StudyAreaTable names failed and partial studies with a retry only where it can help.",
   "references": [
     "CONTEXT.md",
     "docs/agent-context/workflows.md",
+    "docs/DATASET_CONTRACT.md",
     "scripts/smoke/views.smoke.spec.ts"
   ]
 }

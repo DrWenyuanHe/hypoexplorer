@@ -53,7 +53,12 @@ export interface AreaTableGroup<R extends AreaTableTrack> {
   dataset: Dataset;
   contrast: ResolvedContrast | null;
   tracks: R[];
+  /** No track of the study could be read. */
   error?: boolean;
+  /** With `error` or `failedTracks`: false when asking again cannot change any failure. */
+  retryable?: boolean;
+  /** Tracks of the study that could not be read: a study with rows and failed tracks is partial. */
+  failedTracks?: number;
 }
 
 /** The tallies the help text reads. */
@@ -158,12 +163,27 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
   // A study whose data did not load says nothing about the term, so it is
   // named rather than counted as not measuring it.
   const failed = groups.filter((g) => g.error);
+  // A partial study (some tracks read, some not) keeps its rows and names the
+  // rest, so a partial answer never reads as the whole study's.
+  const partial = groups.filter((g) => !g.error && g.failedTracks);
+  // Try again only where asking again could change something: a refused or
+  // cached-unusable table reads the same on every retry.
+  const retryFor = (list: G[]) => (list.some((g) => g.retryable !== false) ? onRetry : undefined);
   const failedNote = failed.length > 0 && (
     <p className="portal-note">
       <LoadFailed
         what={<>{failed.length} selected {failed.length === 1 ? 'study' : 'studies'} ({failed.map((g) => g.dataset.name).join(', ')})</>}
         detail={failedDetail}
-        onRetry={onRetry} />
+        onRetry={retryFor(failed)} />
+    </p>
+  );
+  const partialNote = partial.length > 0 && (
+    <p className="portal-note">
+      <LoadFailed
+        what={partial.map((g) => `${g.failedTracks} ${g.failedTracks === 1 ? 'track' : 'tracks'} of ${g.dataset.name}`).join('; ')}
+        detail={<>{partial.length === 1 ? 'Its rows come' : 'Their rows come'} from the tracks that could be read.</>}
+        onRetry={retryFor(partial)}
+        retryLabel={failed.length > 0 ? 'Try reading the missing tracks again' : undefined} />
     </p>
   );
   const significantCount = tracks.fdr;
@@ -203,11 +223,17 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
   const areasId = useId();
 
   if (measured.length === 0) {
-    if (failed.length === 0) return <p className="portal-note">{notMeasured}</p>;
+    if (failed.length === 0 && partial.length === 0) return <p className="portal-note">{notMeasured}</p>;
+    // Something could not be read: no track is not evidence that the term is absent there.
     return (
       <>
-        {failed.length < groups.length && <p className="portal-note">{term} is not measured in any selected study that loaded.</p>}
+        {failed.length < groups.length && (
+          <p className="portal-note">
+            {term} is not found in the {partial.length > 0 ? 'tracks' : 'studies'} that could be read, so this is not a confirmed absence.
+          </p>
+        )}
         {failedNote}
+        {partialNote}
       </>
     );
   }
@@ -215,6 +241,7 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
   return (
     <>
       {failedNote}
+      {partialNote}
       {/* One line: the verdict, the direction key, then "Show all" beside the
           listing switch. The tallies the area headers repeat and how to read a
           row sit behind the switch's (?). */}

@@ -32,7 +32,7 @@ import { COMPARE_TRACK } from '../explorer/explorerPosition';
 import { loadDatasetMeta, loadDatasetQC } from './loadDatasetMeta';
 import { reviewedMetadata } from './reviewedTrackLabels';
 import { loadTrackData, type PathwayPolicy } from './trackData';
-import { siblingDefaultPathways, siblingPathwaysByContrast } from './rawTrack';
+import { readSiblingBlocks } from './rawTrack';
 import { useBundleProgress, type LoadProgress } from './useBundleProgress';
 import type { Dataset, DatasetMeta, PathwaySibling, QcGlobal, RawTrack } from '../types';
 
@@ -71,10 +71,10 @@ function seedTrackCache(dataset: Dataset): Record<string, RawTrack> {
   if (!eager.pathways) {
     // Unwrap through the sibling-shape helpers: only the macaque default is
     // eager today (plain block), but a multi-contrast wrapper seeded here must
-    // not land verbatim on raw.pathways.
+    // not land verbatim on raw.pathways. The blocks are validated as the lazy
+    // hydration validates them, so a malformed eager global is never shown.
     const pw = peekGlobalBundle<PathwaySibling>(resolvePathwayGlobalKey(dataset, trackId));
-    const defaultBlock = siblingDefaultPathways(pw);
-    const byContrast = siblingPathwaysByContrast(pw);
+    const { defaultBlock, byContrast } = readSiblingBlocks(pw);
     if (defaultBlock) eager.pathways = defaultBlock;
     if (byContrast) eager.pathwaysByContrast = { ...eager.pathwaysByContrast, ...byContrast };
   }

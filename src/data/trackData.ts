@@ -25,8 +25,8 @@
 
 import { loadTrack, loadPathways } from './loadTrack';
 import { resolvePathwayUrl } from './bundleLocators';
-import { optionalBundleMissing } from './bundleSource';
-import { siblingDefaultPathways, siblingPathwaysByContrast } from './rawTrack';
+import { optionalBundleSettled } from './bundleSource';
+import { readSiblingBlocks } from './rawTrack';
 import { getPopData, invalidatePopData } from './popCache';
 import type { Dataset, PopData, RawTrack, ResolvedContrast } from '../types';
 
@@ -119,17 +119,30 @@ function hydratePathways(
       // A concurrent load may have hydrated it first. Either way the transform
       // cache has been dropped, so the caller still needs to re-read.
       if (raw.pathways) return { reread: raw, unreadable: false };
+      // Nothing usable. A value the seam has cached (a miss, or a global set to
+      // null) answers the same on every later read; only a failed fetch can
+      // change on another request.
       if (!sibling) {
-        return { reread: null, unreadable: optionalBundleMissing(resolvePathwayUrl(dataset, trackId)) ? 'final' : 'retryable' };
+        return { reread: null, unreadable: optionalBundleSettled(resolvePathwayUrl(dataset, trackId)) ? 'final' : 'retryable' };
       }
       // The sibling is either a plain block (legacy) or the multi-contrast
       // wrapper; hydrate BOTH fields buildPopData reads. The default block
       // lands on raw.pathways (the fallback for the default contrast), the
       // per-contrast blocks on raw.pathwaysByContrast.
-      const defaultBlock = siblingDefaultPathways(sibling);
-      const byContrast = siblingPathwaysByContrast(sibling);
-      // Read, and it holds no enrichment block: an empty table, not an unread one.
-      if (!defaultBlock && !byContrast) return { reread: null, unreadable: false };
+      //
+      // The bundle seam has cached this value as a successful load, so a part
+      // that is not a pathway block is the same on every later read. Each
+      // block is checked on its own (the contract stores them separately): a
+      // valid one is attached, a malformed one never is, so buildPopData and
+      // the views never meet it and its contrast reads as having no table.
+      // When nothing usable remains the sibling is unread for good, never
+      // worth a retry. Only a fetch that failed (the catch below) is retryable.
+      const { defaultBlock, byContrast, malformed } = readSiblingBlocks(sibling);
+      if (!defaultBlock && !byContrast) {
+        // A sibling read with no block at all holds no table; one whose blocks
+        // were all malformed was not read in any useful sense.
+        return { reread: null, unreadable: malformed ? 'final' : false };
+      }
       if (defaultBlock) raw.pathways = defaultBlock;
       if (byContrast) raw.pathwaysByContrast = { ...raw.pathwaysByContrast, ...byContrast };
       // Drops EVERY cached contrast transform for this raw, not just the one
@@ -139,6 +152,7 @@ function hydratePathways(
       invalidatePopData(raw);
       return { reread: raw, unreadable: false };
     })
+    // The sibling's fetch itself failed: another request may succeed.
     .catch((): Hydration => ({ reread: null, unreadable: raw.pathways ? false : 'retryable' }));
 }
 

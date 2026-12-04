@@ -21,10 +21,6 @@ import { DB_NAMES } from '../data/constants';
 // its own canonical form behind itself (B4). A fragment the router does not
 // recognize is left in the address bar (B8).
 
-vi.mock('../expression-survey/ExpressionSurveyView', () => ({
-  ExpressionSurveyView: () => <h1>Expression survey</h1>,
-}));
-
 // A dataset whose metadata the test resolves or rejects by hand: the window
 // in which a followed link is still landing.
 const held = vi.hoisted(() => ({

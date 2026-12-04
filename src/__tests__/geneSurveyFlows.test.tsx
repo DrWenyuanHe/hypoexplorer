@@ -1,13 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ExpressionSurveyView } from '../expression-survey/ExpressionSurveyView';
 import { GenePageSurvey } from '../expression-survey/GeneSurvey';
+import { PopulationCatalog, SurveySourcesValidation } from '../expression-survey/SurveyReference';
 import { EXISTING_EXPRESSION_SOURCES } from '../expression-survey/existingCatalog';
 import {
-  loadExpressionGenes, loadExpressionSources, loadExternalSourceErrors, loadExternalValidation,
+  loadExpressionGenes, loadExpressionSources, loadExpressionValidation, loadExternalSourceErrors, loadExternalValidation,
 } from '../expression-survey/expressionData';
-import { clearSurveyGene, offerSurveyGene } from '../expression-survey/surveySession';
 import type { ExpressionGeneResult, ExpressionSource } from '../types';
 import { downloadFile } from '../utils/exportAction';
 
@@ -38,27 +36,13 @@ beforeEach(() => {
   vi.mocked(loadExpressionSources).mockResolvedValue([source, existing]);
   vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => result(gene, selected.id)));
 });
-// The page remembers its genes and scope for the tab (surveySession.ts); each test starts a new tab.
-afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); window.sessionStorage.clear(); clearSurveyGene(); });
+afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
 
 /** A promise the test settles by hand. */
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((res) => { resolve = res; });
   return { promise, resolve };
-}
-
-/** The survey page; a single symbol surveyed there opens its gene page through `onOpenGene`. */
-function surveyPage(onOpenGene = vi.fn()): ReactElement {
-  return <ExpressionSurveyView onHome={() => {}} onOpenGene={onOpenGene} />;
-}
-
-function submit(gene?: string) {
-  const input = screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' });
-  if (gene !== undefined || !(input as HTMLInputElement).value) {
-    fireEvent.change(input, { target: { value: gene ?? 'Lepr' } });
-  }
-  fireEvent.click(screen.getByRole('button', { name: 'Survey →' }));
 }
 
 describe('expression survey user flows', () => {
@@ -135,40 +119,6 @@ describe('expression survey user flows', () => {
     expect(await screen.findByText('9.5 · 4.25')).toBeInTheDocument();
   });
 
-  it('keeps the landing bounded and hands a single gene to its gene page with the chosen scope', async () => {
-    const onOpenGene = vi.fn();
-    render(surveyPage(onOpenGene));
-    await screen.findByText('1 source records selected');
-    expect(screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).toHaveValue('');
-    expect(screen.getByText('Populations', { selector: 'summary' }).closest('details')).not.toHaveAttribute('open');
-    expect(screen.queryByRole('button', { name: 'Agrp' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Result display' })).not.toBeInTheDocument();
-    expect(screen.getByText(/Choose your sources, then enter one gene/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Download CSV' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('tab', { name: 'Tissue & bulk' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Gene survey' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Tissue & bulk' }));
-    fireEvent.click(screen.getByRole('button', { name: /Arcuate nucleus/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Populations' }));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Source collection' }), { target: { value: 'existing' } });
-    submit('Agrp');
-    expect(onOpenGene).toHaveBeenCalledWith('Agrp', expect.objectContaining({
-      mode: 'populations', collection: 'existing', tissueKind: 'arc', referenceOnly: false,
-    }));
-    expect(loadExpressionGenes).not.toHaveBeenCalled();
-  });
-
-  it('surveys an Ensembl gene ID in place, since the gene page is keyed on symbols', async () => {
-    const onOpenGene = vi.fn();
-    render(surveyPage(onOpenGene));
-    await screen.findByText('1 source records selected');
-    submit('ENSMUSG00000057722');
-    await screen.findByRole('columnheader', { name: 'ENSMUSG00000057722 · mean' });
-    expect(onOpenGene).not.toHaveBeenCalled();
-    expect(loadExpressionGenes).toHaveBeenCalledWith(source, ['ENSMUSG00000057722']);
-  });
-
   it('opens a handed-over scope on the gene page', async () => {
     render(<GenePageSurvey symbol="Agrp" initialScope={{
       mode: 'populations', collection: 'existing', region: 'all', includeSfo: false, selectedIds: null, tissueKind: 'whole', referenceOnly: true,
@@ -178,23 +128,6 @@ describe('expression survey user flows', () => {
     expect(screen.getByRole('combobox', { name: 'Source collection' })).toHaveValue('existing');
     expect(screen.getByRole('checkbox', { name: 'Fed / reference cohorts only' })).toBeChecked();
     expect(screen.queryByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).not.toBeInTheDocument();
-  });
-
-  it('requires input and retains population selection when opening a multi-gene survey', async () => {
-    render(surveyPage());
-    await screen.findByText('1 source records selected');
-    fireEvent.click(screen.getByRole('button', { name: 'Survey →' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter at least one gene');
-    expect(loadExpressionGenes).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Populations', { selector: 'summary' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
-    submit('Lepr, Agrp');
-    expect(await screen.findByText('Select a population or another source collection to begin.')).toBeInTheDocument();
-    expect(loadExpressionGenes).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
-    await waitFor(() => expect(loadExpressionGenes).toHaveBeenCalledWith(source, ['Lepr', 'Agrp']));
-    expect(screen.getByRole('button', { name: 'Gene matrix' })).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled());
   });
 
   it('keeps unknown genes distinct from measured zero and removes old bars', async () => {
@@ -251,18 +184,6 @@ describe('expression survey user flows', () => {
     expect(text).not.toContain('fasted-library');
   });
 
-  it("shows the values a survey already loaded in a catalog source's details", async () => {
-    render(surveyPage());
-    await screen.findByText('1 source records selected');
-    submit('Lepr, Agrp');
-    await waitFor(() => expect(loadExpressionGenes).toHaveBeenCalledWith(source, ['Lepr', 'Agrp']));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled());
-    fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
-    fireEvent.click(screen.getAllByRole('button', { name: source.populationLabel })[0]);
-    expect((await screen.findAllByText('fed-library')).length).toBeGreaterThan(0);
-    expect(screen.queryByText('Survey this source to load expression values.')).not.toBeInTheDocument();
-  });
-
   it("hands the dataset library to the tile's host, which releases the tile's source filter", async () => {
     vi.mocked(loadExpressionSources).mockRejectedValue(new Error('NeuroSeq unavailable'));
     const onUseLibrary = vi.fn();
@@ -280,20 +201,6 @@ describe('expression survey user flows', () => {
     expect(loadExpressionGenes).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Use dataset library' }));
     await waitFor(() => expect(loadExpressionGenes).toHaveBeenCalledWith(expect.objectContaining({ collection: 'existing' }), ['Lepr']));
-  });
-
-  it('retries the catalog on its own and can recover to existing studies when NeuroSeq metadata is unavailable', async () => {
-    vi.mocked(loadExpressionSources).mockRejectedValue(new Error('NeuroSeq unavailable'));
-    render(surveyPage());
-    await screen.findByText(/Could not load the NeuroSeq catalog/);
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(loadExpressionSources).toHaveBeenCalledTimes(2));
-    expect(loadExternalSourceErrors).toHaveBeenCalledTimes(2);
-    await screen.findByText(/Could not load the NeuroSeq catalog/);
-    fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Use dataset library' }));
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'Gene survey' })).toHaveAttribute('aria-selected', 'true'));
-    expect(screen.getByRole('combobox', { name: 'Source collection' })).toHaveValue('existing');
   });
 
   it('keeps the loaded panels on screen while a wider selection loads, and loads nothing when one is removed', async () => {
@@ -376,61 +283,48 @@ describe('expression survey user flows', () => {
     expect(message.closest('.ex-result-panel')).not.toBeNull();
   });
 
-  it('remembers the genes, scope and section for the tab', async () => {
-    const first = render(surveyPage());
-    await screen.findByText('1 source records selected');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Fed / reference cohorts only' }));
-    submit('Lepr, Agrp');
-    await screen.findByRole('columnheader', { name: 'Agrp' });
-    fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
-    first.unmount();
+});
 
-    render(surveyPage());
-    expect(screen.getByRole('tab', { name: 'Population catalog' })).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(screen.getByRole('tab', { name: 'Gene survey' }));
-    expect(screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).toHaveValue('Lepr, Agrp');
-    expect(screen.getByRole('checkbox', { name: 'Fed / reference cohorts only' })).toBeChecked();
-    expect(await screen.findByRole('columnheader', { name: 'Agrp' })).toBeInTheDocument();
-  });
-
-  it('drops a malformed saved survey instead of trusting it', async () => {
-    window.sessionStorage.setItem('hx-expression-survey', JSON.stringify({
-      section: 'elsewhere', scope: { mode: 'populations', collection: 'made-up' }, input: 7, genes: ['Lepr'],
-    }));
-    render(surveyPage());
-    await screen.findByText('1 source records selected');
-    expect(screen.getByRole('tab', { name: 'Gene survey' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('combobox', { name: 'Source collection' })).toHaveValue('neuroseq');
-    expect(screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).toHaveValue('');
-    // One plain symbol is never a saved survey: it would have opened its gene page.
+// The population catalog and the sources with their validation, as sections of
+// Methods & statistics (they were tabs of the retired #/expression page).
+describe('expression survey reference on Methods & statistics', () => {
+  it('lists, filters and downloads the catalog, and opens a record without loading values', async () => {
+    render(<PopulationCatalog />);
+    const table = await screen.findByRole('table');
+    expect(within(table).getByRole('button', { name: source.populationLabel })).toBeInTheDocument();
+    // No row offers a survey: a gene's values are on its gene page.
+    expect(screen.queryByRole('button', { name: 'Survey →' })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search catalog' }), { target: { value: 'no such population' } });
+    expect(await screen.findByText(/No matching population records/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download JSON' })).toBeDisabled();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search catalog' }), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Download JSON' }));
+    await waitFor(() => expect(downloadFile).toHaveBeenCalled());
+    fireEvent.click(within(screen.getByRole('table')).getByRole('button', { name: source.populationLabel }));
+    expect(await screen.findByText('Search a gene to see its values for this source on the gene page.')).toBeInTheDocument();
     expect(loadExpressionGenes).not.toHaveBeenCalled();
   });
 
-  it("opens with a gene page's gene typed and the field focused, without surveying it", async () => {
-    const onOpenGene = vi.fn();
-    offerSurveyGene('Lepr');
-    render(surveyPage(onOpenGene));
-    const field = screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' }) as HTMLInputElement;
-    expect(field).toHaveValue('Lepr, ');
-    expect(field).toHaveFocus();
-    expect(field.selectionStart).toBe('Lepr, '.length);
-    expect(loadExpressionGenes).not.toHaveBeenCalled();
-    expect(onOpenGene).not.toHaveBeenCalled();
-    // The offer is for that one visit, and one gene alone still opens its gene page.
-    fireEvent.click(screen.getByRole('button', { name: 'Survey →' }));
-    expect(onOpenGene).toHaveBeenCalledWith('Lepr', expect.anything());
-    cleanup();
-    window.sessionStorage.clear();
-    render(surveyPage());
-    expect(screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).toHaveValue('');
+  it('reports a catalog failure with a retry and no survey-only action', async () => {
+    vi.mocked(loadExpressionSources).mockRejectedValue(new Error('NeuroSeq unavailable'));
+    render(<PopulationCatalog />);
+    await screen.findByText(/Could not load the NeuroSeq catalog/);
+    expect(screen.queryByText(/NeuroSeq unavailable/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Use dataset library' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(loadExpressionSources).toHaveBeenCalledTimes(2));
   });
 
-  it('lands on the gene field when a catalog source is surveyed', async () => {
-    render(surveyPage());
-    await screen.findByText('1 source records selected');
-    fireEvent.click(screen.getByRole('tab', { name: 'Population catalog' }));
-    fireEvent.click((await screen.findAllByRole('button', { name: 'Survey →' }))[0]);
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Gene symbol or Ensembl ID' })).toHaveFocus());
-    expect(screen.getByRole('tab', { name: 'Gene survey' })).toHaveAttribute('aria-selected', 'true');
+  it('shows the NeuroSeq agreement report and lists the existing study sources', async () => {
+    vi.mocked(loadExpressionValidation).mockResolvedValue({
+      status: 'verified', geneCount: 2, sampleCount: 3, populationCount: 1, sourceGroupCount: 1, comparedValues: 6,
+      exactMatches: 6, maxAbsoluteDifference: 0, precision: 'Two decimals', sourceUrl: 'https://example.org',
+      checkpoints: [{ gene: 'Agrp', sampleId: 'lib-1', expected: 5, actual: 5, passed: true }], notes: ['Checked.'],
+    });
+    render(<SurveySourcesValidation />);
+    expect(await screen.findByText('Report available')).toBeInTheDocument();
+    expect(screen.getByText('Matches display')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: existing.populationLabel })).toBeInTheDocument();
+    expect(loadExpressionGenes).not.toHaveBeenCalled();
   });
 });

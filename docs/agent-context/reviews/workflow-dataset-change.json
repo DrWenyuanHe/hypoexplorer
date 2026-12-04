@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "39f0275806122d60d049152fb4b25f2cea41f64791e9966b4b12292109cd98b6",
-  "outcome": "no-impact",
-  "explanation": "Only scripts/smoke/views.smoke.spec.ts changed in this area: the pathway page's ready check now waits for the first \"Open →\" link in its \"Enrichment across studies\" region instead of the retired \"in N of M tracks\" verdict. Dataset intake and scientific verification are unaffected.",
+  "fingerprint": "30be7b3cb553bf7158957234979864fd026f09fbf07731ea9752dbc6b934537d",
+  "outcome": "updated",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From main: build_query_index.mts selects siblings through rawTrack.strictSiblingBlockFor and lists a present file with no sibling in refusedPathwayTracks; the published index is unchanged. From this branch only the pathway-report smoke ready check changed; dataset intake is untouched.",
   "references": [
+    "docs/DATASET_CONTRACT.md",
+    "scripts/build_query_index.mts",
     "scripts/smoke/views.smoke.spec.ts"
   ]
 }

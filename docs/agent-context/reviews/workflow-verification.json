@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "b15fb961908fa0f6d5797055b5d2864aca5989dfaeedbcefa638f00fdb534482",
+  "fingerprint": "2fc049ef7fd6e00f457ce06af22fecc0ca03a80d6de2d1b9be9acd48f8e0d2b1",
   "outcome": "no-impact",
-  "explanation": "Only scripts/smoke/views.smoke.spec.ts changed in this area: the pathway page's ready check now waits for the first \"Open →\" link in its \"Enrichment across studies\" region instead of the retired \"in N of M tracks\" verdict. Dataset intake and scientific verification are unaffected.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. Neither side changes an evidence ledger, audit or scientific check: this branch changes only how the report pages draw results and the pathway smoke ready check; main changes how unread pathway tracks are counted and worded and moves the survey references to Methods.",
   "references": [
-    "scripts/smoke/views.smoke.spec.ts"
+    "scripts/smoke/views.smoke.spec.ts",
+    "src/data/crossDataset.ts"
   ]
 }

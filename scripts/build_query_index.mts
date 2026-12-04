@@ -125,7 +125,7 @@ import { isEntryPoint } from './lib/entryPoint.mjs';
 // emitted summary speak in each dataset's own arm names instead of macaque's.
 // The corpus carries each dataset's registry entry (src/data/datasets.ts by
 // default), so a test corpus brings its own.
-import { deTableFor, groupSamplesOf, strictSiblingPathwaysFor } from '../src/data/rawTrack';
+import { deTableFor, groupSamplesOf, isPathwayBlock, strictSiblingBlockFor } from '../src/data/rawTrack';
 import { defaultArmCounts, getActiveContrast } from '../src/data/contrasts';
 import type { DatasetMeta } from '../src/types';
 import {
@@ -404,6 +404,8 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
   const legacyPathwayDefaults = new Set<string>();
   const legacyPlainPathways = new Set<string>();
   const refusedPathwayDefaults = new Set<string>();
+  const malformedPathwayBlocks: string[] = [];
+  const refusedPathwayPositions: number[] = [];
 
   // The corpus is the registry's datasets that have a bundle directory, in
   // directory-name order (scripts/lib/queryIndexCorpus.mts). A directory the
@@ -426,7 +428,7 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
     const ds = registered0.id;
     metas.set(ds, meta);
 
-    for (const { trackId, raw, bytes, pathways: pathSibling } of datasetTracks()) {
+    for (const { trackId, raw, bytes, pathways: pathSibling, pathwaysPresent } of datasetTracks()) {
       srcBytes += bytes;
 
       const ti = tracks.length;
@@ -512,7 +514,19 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       // activeContrast0 keeps the provenance honest — if the index ever indexes
       // a non-default contrast, the two arguments diverge and the strict rule
       // refuses the wrapper's default block instead of misattributing it.
-      const resolvedSibling = strictSiblingPathwaysFor(pathSibling, activeContrast0?.id, contrastId);
+      //
+      // A pathway file that is present but holds no sibling (a global set to
+      // null, a string, a wrapper whose byContrast is not an object) is refused
+      // like a malformed block, so the indexed query reads the study as
+      // unreadable, as the full-download path does with the same bytes. A track
+      // with no pathway file at all has no pathway analysis.
+      const selected = strictSiblingBlockFor(pathSibling, activeContrast0?.id, contrastId);
+      if (selected === 'malformed' || (pathwaysPresent && pathSibling === null)) {
+        malformedPathwayBlocks.push(`${ds}/${trackId}`);
+        refusedPathwayPositions.push(ti);
+        continue;
+      }
+      const resolvedSibling = selected;
       if (pathSibling && resolvedSibling.source === 'legacy-default') legacyPathwayDefaults.add(ds);
       if (pathSibling && resolvedSibling.source === 'refused') refusedPathwayDefaults.add(ds);
       // A plain (pre-wrapper) sibling names no contrast at all, so on a
@@ -525,6 +539,14 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       }
       const pathDb = resolvedSibling.db as Record<string, PathRec[]> | null;
       if (!pathDb) continue;
+      // The app's own check (rawTrack.isPathwayBlock): a block the app would
+      // refuse to show is not indexed either, so the indexed and full-download
+      // pathway reports agree about it. Published siblings all pass.
+      if (!isPathwayBlock(pathDb)) {
+        malformedPathwayBlocks.push(`${ds}/${trackId}`);
+        refusedPathwayPositions.push(ti);
+        continue;
+      }
       pathwayTracks.add(ti);
       for (const [dbName, recs] of Object.entries(pathDb)) {
         if (!Array.isArray(recs)) continue;
@@ -584,6 +606,12 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       `  !!! ${ds}: pathway rows for the registered default contrast come from a PLAIN pre-wrapper `
       + 'sibling on a multi-contrast dataset; CONTRAST ATTRIBUTION IS UNVERIFIABLE-BY-CONTENT because '
       + 'that sibling names no contrast at all. Dataset remains indexed.',
+    );
+  }
+  for (const track of malformedPathwayBlocks) {
+    out.warn(
+      `  ! ${track}: the pathway block does not match the dataset contract (whole PathwayRecord rows, `
+      + 'every present database a list); no pathway rows were indexed for it.',
     );
   }
   for (const ds of refusedPathwayDefaults) {
@@ -883,6 +911,20 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
 
   // Derive the build id from the exact corpus this run indexed — structure AND
   // values (see buildIdFrom).
+  // Which tracks get a track-pathways file is part of the product set, so it
+  // must be part of the build id, or two corpora with the same rows but a
+  // different file set share one immutable prefix (the second build would
+  // leave a stray file under the first). A track that contributed pathway
+  // rows is already in the row digest (rows carry their track position); only
+  // a file-bearing track with no rows (an empty block) and a refused block are
+  // not. They are named only when there are any, so a corpus without them
+  // keeps the build id it always had.
+  const tracksWithRows = new Set<number>();
+  for (const rows of pathIndex.values()) for (const row of rows) tracksWithRows.add(decodePathwayRow(row).trackIdx);
+  const emptyPathwayTracks = [...pathwayTracks].filter((ti) => !tracksWithRows.has(ti)).sort((a, b) => a - b);
+  const pathwayFileSet = emptyPathwayTracks.length > 0 || malformedPathwayBlocks.length > 0
+    ? [`pathway-files:empty=${emptyPathwayTracks.join(',')};refused=${[...malformedPathwayBlocks].sort().join(',')}`]
+    : [];
   const buildId = buildIdFrom([
     String(tracks.length), String(geneIndex.size), String(pathIndex.size), String(exprIndex.size),
     ...tracks.map((t) => `${t.ds}/${t.trackId}`),
@@ -892,6 +934,7 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
     // this covers the gene and pathway rows as well as the expression rows and
     // the sample scaffolding.
     `sha:${contentSha.digest('hex').slice(0, 16)}`,
+    ...pathwayFileSet,
   ]);
 
   // Every file under the build prefix, in write order. Each carries the build
@@ -997,6 +1040,9 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       // the cutoff that selected their rows. The search portal reads the family
       // only when both are present and the cutoff is its own.
       trackPathways: { fdr: SIG_FDR, tracks: [...trackPathRows.keys()] },
+      // Additive and conditional: only an index with a refused pathway block
+      // names it, so a valid corpus's manifest bytes do not change.
+      ...(refusedPathwayPositions.length > 0 ? { refusedPathwayTracks: [...refusedPathwayPositions].sort((a, b) => a - b) } : {}),
     };
 
   return {

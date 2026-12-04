@@ -25,6 +25,32 @@ export const DATA_REPO_URL = 'https://github.com/DrWenyuanHe/hypoexplorer-data';
  */
 export const DATA_EXPORT_DOI: string | null = null;
 
+/**
+ * The peer-reviewed article describing HypoExplorer, as a full citation string
+ * with its DOI, e.g. 'He W, Li H, et al. Title. Journal. 2027;1:1–10.
+ * doi:10.xxxx/xxxx'. Null until it is published; How to cite then shows a
+ * placeholder and asks readers to cite the web application.
+ *
+ * @public Used by scripts/lib/seoGuides.mts.
+ */
+export const PUBLICATION_CITATION: string | null = null;
+
+/**
+ * The Belsham Lab, University of Toronto, shown on the About page. Address and
+ * phone from the lab's team page (zapetite.com/team, checked 2026-12-01); the
+ * company email listed there is deliberately not used.
+ *
+ * @public Used by scripts/lib/seoPages.mts.
+ */
+export const LAB_CONTACT = {
+  name: 'Belsham Lab',
+  lead: 'Denise Belsham, PhD, Professor of Physiology and Medicine',
+  institution: 'University of Toronto',
+  address: '1 King’s College Circle, Toronto, ON M5S 1A8, Canada',
+  phone: '(416) 946-7646',
+  phoneHref: 'tel:+14169467646',
+} as const;
+
 export function studyPageHref(datasetId: string): string {
   return `/studies/${encodeURIComponent(datasetId)}/`;
 }

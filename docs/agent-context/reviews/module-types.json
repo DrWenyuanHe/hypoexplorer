@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-types",
-  "fingerprint": "362e7691af8cf0a238ee1e636d78b95ea78a65e6d6af371eefa7824ec3f4f0a9",
+  "fingerprint": "665497321c8a2b3b14a222a02d50f967782ca40fdd4a07f46e790ce74987a1ea",
   "outcome": "updated",
-  "explanation": "ExpressionCondition drops compartment and coverage.sparse and gains poolWeights (each sample's weight, its library size, in sample order) and unassigned (the authors' Unassigned spots, never ranked as a region). ExpressionGroupResult gains an optional pooled value, present only for groups with pool weights. All optional, so other sources are unaffected.",
+  "explanation": "Fixes issue #138, after reproducing all three findings against main. DatasetGroup and PathwayDatasetGroup gain failedTracks: the tracks of the study that could not be read, whether or not others were, so a partial answer is distinguishable from a whole one.",
   "references": [
-    "src/types/index.ts",
-    "src/expression-survey/externalReference.ts",
-    "scripts/build_visium_reference.mts"
+    "src/types/index.ts"
   ]
 }

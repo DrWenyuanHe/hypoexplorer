@@ -288,6 +288,14 @@ export interface PopData {
   volcanoPts: VolcanoPoint[];
   /** Flattened pathways tagged with their DB; [] when !supportsPathways. */
   allPathways: PathwayRecordWithDb[];
+  /**
+   * Whether an enrichment table exists for THIS contrast: the dataset supports
+   * pathways and the track carries a block for the contrast (its own
+   * per-contrast block, or the default block when this is the default). False
+   * leaves `allPathways` empty for want of a table, not because a table had no
+   * rows: a legacy default-only sibling has none for a non-default contrast.
+   */
+  hasPathwayTable: boolean;
   meta?: TrackMeta;
   contrast: ResolvedContrast | null;
   /** [] or [baseline, caseGroup]. */
@@ -328,7 +336,12 @@ export interface DatasetGroup {
   dataset: Dataset;
   contrast: ResolvedContrast | null;
   tracks: TrackRow[];
+  /** No track of the study could be read. */
   error?: boolean;
+  /** With `error`: false when asking again cannot change it (a value the session has cached); absent means it may. */
+  retryable?: boolean;
+  /** Tracks of the study that could not be read, whether or not others were: absent when none failed. */
+  failedTracks?: number;
 }
 
 export interface CrossDatasetGeneReport {
@@ -362,7 +375,19 @@ export interface PathwayDatasetGroup {
   dataset: Dataset;
   contrast: ResolvedContrast | null;
   tracks: PathwayTrackRow[];
+  /** No track of the study could be read: a failed load, or a pathway table the app refuses. */
   error?: boolean;
+  /**
+   * With `error` or `failedTracks`: false when asking again cannot change any
+   * failure (a refused or cached-unusable table); absent means it may.
+   */
+  retryable?: boolean;
+  /**
+   * Tracks of the study that could not be read, whether or not others were:
+   * absent when none failed. A study with rows and failed tracks is partial,
+   * not complete, and says so.
+   */
+  failedTracks?: number;
 }
 
 export interface CrossDatasetPathwayReport {

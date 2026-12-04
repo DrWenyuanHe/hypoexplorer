@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-styles",
-  "fingerprint": "c8c487926dedf2bbb1a18d3653d2a16de0e474a4688ee7e0f52a52808c15035c",
+  "fingerprint": "e5814f5aa029e4b87ca127e1a068f1725c9b62400ead90924b919396aa0a6aaa",
   "outcome": "updated",
-  "explanation": "Removes selectors for retired elements only: .portal-primary from the press-feedback and touch-action lists in motion.css, and the .report-dataset-* touch and phone rules in responsive.css that served the pathway report's removed dataset blocks. No surviving control changes its styling. DIRECTION_DOWN_COLOR is removed from constants.ts: its only reader was the retired forest dot; DIRECTION_UP_COLOR stays for the Methods callout.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: .portal-primary leaves the motion.css press and touch lists, the .report-dataset-* rules leave responsive.css, and DIRECTION_DOWN_COLOR leaves constants.ts (its only reader was the retired forest dot). From main: motion.css and responsive.css keep their focus-handoff, touch-target and layout rules unchanged by this merge.",
   "references": [
     "src/styles/motion.css",
     "src/styles/responsive.css",

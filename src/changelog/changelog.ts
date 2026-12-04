@@ -11,7 +11,26 @@ export const CHANGELOG: ChangelogEntry[] = [
     items: [
       'A pathway page now looks and works like a gene page: its enrichment in every study sits in the same table, grouped by research area, one row per population with the comparison, a bar on one shared scale, the change in words ("Up in Stat3 KO") over its NES, the FDR and the call. Each row has Info, Open and Compare, and the score still opens its enrichment preview.',
       'In search results, every pathway is summarized like a gene: how many studies it is enriched in, tracks up and down, and the strongest result. A pathway named exactly leads the results as one row, and choosing a pathway opens its page.',
+      'On a gene page as on a pathway page, a study whose tracks could only partly be read names the tracks it could not read above the table, and offers Try again only where another read could change the answer.',
       'No data, statistic or exported value changed.',
+    ],
+  },
+  {
+    date: '2026-12-01',
+    title: 'One place for a gene\'s expression',
+    items: [
+      'The separate Expression survey page is retired. A gene\'s expression across every source and sample is on its gene page, under "Where <gene> is expressed", so the home page, the header and the gene page no longer link to a second survey.',
+      'The population catalog and the sources with their validation checks are now sections of Methods & statistics. The catalog keeps its search, its filters and its JSON download, and each record still opens its definition and sample metadata.',
+      'Comparing several genes side by side on the survey page is no longer offered. Old links to #/expression open Methods & statistics.',
+    ],
+  },
+  {
+    date: '2026-12-01',
+    title: 'The Visium sections, right on the gene page',
+    items: [
+      'The HYPOMAP Visium tile now opens with the gene on the tissue sections themselves: one section per slide, its regional clusters beside the gene, which you swipe through on a phone or step with the arrows, the dots or the arrow keys. It starts on a section holding the gene\'s top region.',
+      'The Visium tile now leads the human reference atlases. On a wide screen its sections sit beside the region bars; on a phone they stack, with the sections as wide as the screen allows.',
+      'The region bars show the top 3 regions with their donors, and every region stays under "Every region and donor". The full grid of all nine sections is still one click away.',
     ],
   },
   {

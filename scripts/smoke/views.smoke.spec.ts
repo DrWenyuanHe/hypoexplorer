@@ -28,13 +28,13 @@ const READY: Record<keyof typeof VIEW_LINKS, Ready> = {
       .first(),
   'compare-set': volcanoPlot,
   tracker: (page) => page.getByText(/[1-9]\d* of [1-9]\d* shown/),
-  methodology: (page) => page.getByRole('heading', { level: 1, name: 'Methods & statistics' }),
+  // The expression survey's population catalog, a lazily loaded section with its own data.
+  methodology: (page) => page.getByText(/[1-9]\d* visible records/),
   verification: (page) =>
     page
       .getByRole('table', { name: 'Current quality-control coverage' })
       .getByRole('row', { name: /^Passed [1-9]/ }),
   nomenclature: (page) => page.getByText(/of [1-9][\d,]* symbols/),
-  expression: (page) => page.getByText(/[1-9]\d* source records selected/),
   search: (page) => page.getByRole('button', { name: /^POMC .*in [1-9]\d* of [1-9]\d* studies/ }),
 };
 
