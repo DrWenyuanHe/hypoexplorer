@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "37ffb519b209eccb74cb449d9ed403ce8de8a99433f8aa241fde33ff1debda72",
+  "fingerprint": "db2ab93081ca0e6035cb634822f74f40629cfde464fd2982f1ce869cd2207f51",
   "outcome": "no-impact",
-  "explanation": "The ledger-consistency checks stay in qualityConsistency.test.ts and authorValidation.test.ts under their original names, so the commands in the evidence READMEs still run them. The retained-cache gate behaves the same from retainedCacheSetup.ts. No producer, ledger or QC policy changed.",
+  "explanation": "The ledger-consistency checks stay in qualityConsistency.test.ts and authorValidation.test.ts under their original names, so the commands in the evidence READMEs still run them. The retained-cache gate behaves the same from retainedCacheSetup.ts. No producer, ledger or QC policy changed. Rebased onto main through #146; the smoke specs and HypoMap release pin from main fall under the explorer and contract entries unchanged.",
   "references": [
     "src/__tests__/qualityConsistency.test.ts",
     "src/__tests__/retainedCacheSetup.ts",
