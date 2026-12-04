@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "ba8f860ab9a53bfbc68b00e90b2ff787ed77feacb55d6e018c729b5ab7d5b9ee",
+  "fingerprint": "37ffb519b209eccb74cb449d9ed403ce8de8a99433f8aa241fde33ff1debda72",
   "outcome": "no-impact",
-  "explanation": "package.json gained check:split and a test:scripts entry for the split manifest. No evidence producer, ledger, retained-cache rule or QC policy changed; the manifest only records which repository will own each evidence file.",
+  "explanation": "The ledger-consistency checks stay in qualityConsistency.test.ts and authorValidation.test.ts under their original names, so the commands in the evidence READMEs still run them. The retained-cache gate behaves the same from retainedCacheSetup.ts. No producer, ledger or QC policy changed.",
   "references": [
-    "scripts/split/manifest.txt",
-    "package.json"
+    "src/__tests__/qualityConsistency.test.ts",
+    "src/__tests__/retainedCacheSetup.ts",
+    "src/__tests__/retainedAuditCache.ts"
   ]
 }
