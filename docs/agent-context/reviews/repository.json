@@ -3,7 +3,7 @@
   "area": "repository",
   "fingerprint": "2ddd37182b782a04d88f015efa38438792f2933c964cadd3e16145663c4f4546",
   "outcome": "updated",
-  "explanation": "The internal QC builder gains two successor readers: sourceComparisonScope.mts (GSE185074 source integrity scoped to its registered comparison) and reviewedDecisions20261204.mts (reviewed source replays for GSE205313 and GSE87544; replication decisions for GSE212491, GSE294478 and GSE224780). Each re-verifies its pins and replaces only a not_assessed check. The successor inventory declares the new inputs and its new SHA-256 is pinned in historicalEvidence.mts and historical_evidence.py. workflows.md drops the stale it.fails note and points to the pass. public-safety.json allows GSE201408 records to cite the authors published doctoral thesis, as for the 2026-11-21 pass.",
+  "explanation": "The internal QC builder gains two successor readers: sourceComparisonScope.mts (GSE185074 source integrity scoped to its registered comparison) and reviewedDecisions20261204.mts (reviewed source replays for GSE205313 and GSE87544; replication decisions for GSE212491, GSE294478 and GSE224780). Each re-verifies its pins and replaces only a not_assessed check. The successor inventory declares the new inputs and its new SHA-256 is pinned in historicalEvidence.mts and historical_evidence.py. workflows.md drops the stale it.fails note and points to the pass. public-safety.json allows GSE201408 records to cite a doctoral dissertation by the study authors, under the existing reviewed allowance used for the 2026-11-21 pass.",
   "references": [
     "scripts/build_internal_qc_r460.mts",
     "scripts/lib/sourceComparisonScope.mts",
