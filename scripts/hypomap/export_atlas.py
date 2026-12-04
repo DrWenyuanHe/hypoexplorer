@@ -209,7 +209,9 @@ def build(atlas, out, pair_out, shard_size, cards_path, mgi_source, generated_at
         search, features, names = gene_index(f['raw/var'], mgi_source)
         cols_by_id = {feature: i for i, feature in enumerate(features)}
         columns = np.array([cols_by_id[g[0]] for g in search['genes']])
-        inverse = np.argsort(columns).astype(np.int32)
+        # Positions are stored in the smallest unsigned type that holds them (two bytes for
+        # the 51,216-gene atlas), halving the largest part of the comparison index.
+        inverse = np.argsort(columns).astype(np.min_scalar_type(len(columns) - 1))
         mappings = [[str(features[i]), str(names[i]), 'atlas_feature_id'] for i in columns]
         matrix = f['raw/X']
         ptr = matrix['indptr'][:]

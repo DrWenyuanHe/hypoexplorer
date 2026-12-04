@@ -263,6 +263,18 @@ class ExportAtlasTest(unittest.TestCase):
         record = index.recommendations(pomc)
         self.assertEqual(record[2], int(a.sum()))
 
+    def test_cell_gene_lists_hold_search_positions_in_the_smallest_type(self):
+        info = json.loads((self.pairs / 'manifest.json').read_text())
+        for ds in info['datasets']:
+            rows = np.load(self.pairs / f"{ds['file_key']}.rows.npy")
+            columns = np.load(self.pairs / f"{ds['file_key']}.columns.npy")
+            self.assertEqual(columns.dtype, np.min_scalar_type(len(FEATURES) - 1))
+            bits = np.load(self.pairs / f"{ds['file_key']}.npy")
+            for cell in range(ds['n_cells']):
+                listed = set(columns[rows[cell]:rows[cell + 1]].tolist())
+                flagged = {g for g in range(len(FEATURES)) if bits[g, cell // 8] >> (cell % 8) & 1}
+                self.assertEqual(listed, flagged)
+
     def test_package_holds_exactly_the_manifest_and_its_files(self):
         archive = Path(self.temp.name) / 'hypomap-atlas.tar.gz'
         package(self.out, archive)
