@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "db71e03d91523f83913d4ba136f39cbd98011a93d138cb69dcce5a28818a4701",
+  "fingerprint": "f0daa20485f496fa448828d67d5d86db8081352481946134f72fd87dd45c7f90",
   "outcome": "no-impact",
-  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. Neither side changes an evidence ledger, audit or scientific check: the cell-type metrics are checked by the exporter reconciliation and dense-recomputation tests, and main changes report wording only.",
+  "explanation": "Merges main (#145, the HypoMap By cell type tab) into the browser smoke coverage branch, on top of the earlier merge of #141 to #143. Neither side changes an evidence ledger, audit or scientific check. The export smoke only confirms that each workbook's provenance sheets name the study and the filters in force; the library smoke opens a study record's Verification section without asserting any evidence state. Main's cell-type metrics are checked by its exporter tests. Before that: Merges main (#142, #143) into the HypoMap cell type branch. Neither side changes an evidence ledger, audit or scientific check: the cell-type metrics are checked by the exporter reconciliation and dense-recomputation tests, and main changes report wording only.",
   "references": [
-    "scripts/hypomap/test_export_atlas.py",
-    "src/crossdataset/StudyAreaTable.tsx"
+    "scripts/smoke/exports.smoke.spec.ts",
+    "scripts/smoke/library.smoke.spec.ts",
+    "scripts/hypomap/test_export_atlas.py"
   ]
 }

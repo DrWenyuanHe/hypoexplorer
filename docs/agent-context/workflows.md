@@ -232,7 +232,16 @@ smoke (`scripts/smoke/`, `pnpm run test:smoke`) opens every view and explorer ta
 a desktop and a phone and fails on page errors, failed requests or sideways
 overflow. A new view or tab needs an entry in `scripts/smoke/viewLinks.ts` and a
 ready check in `views.smoke.spec.ts`; `smokeViewLinks.test.ts` fails without the
-link. A renamed label or heading those specs query is changed there too.
+link. Feature specs beside it walk one journey each: the pathway table, its
+filters and a pathway's detail (`pathways`), Compare's pathway matrix and the
+compare set built from the library (`compare`), the library's filters and study
+record (`library`), a gene page's expression panel and the population catalog on
+Methods (`expression`) and the message and retry after a refused data file
+(`recovery`); `exports.smoke.spec.ts` reads back
+the gene, pathway and Compare files on the desktop only. The studies and
+populations they open are named in `viewLinks.ts`, which `smokeViewLinks.test.ts`
+checks against the registry. A renamed label or heading those specs query is
+changed there too.
 
 Circadian changes also follow [the numerical validation runbook](../runbooks/CIRCADIAN_VALIDATION.md).
 Keep effective JTK period families, unsupported-design reasons, missing-value
