@@ -198,12 +198,26 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   // A study whose data did not load says nothing about the gene, so it is
   // named rather than counted as not measuring it.
   const failed = groups.filter((g) => g.error);
+  // A study read only in part (some tracks loaded, others not) keeps the rows
+  // it has, and names the tracks it could not read: the gene may be there.
+  const partial = groups.filter((g) => !g.error && g.failedTracks);
+  const unreadTracks = partial.reduce((n, g) => n + (g.failedTracks ?? 0), 0);
+  // Try again only where asking again could change something.
+  const retryable = (list: DatasetGroup[]) => list.some((g) => g.retryable !== false);
   const failedNote = failed.length > 0 && (
     <p className="portal-note">
       <LoadFailed
         what={<>{failed.length} selected {failed.length === 1 ? 'study' : 'studies'} ({failed.map((g) => g.dataset.name).join(', ')})</>}
         detail={<>{gene} may be measured there.</>}
-        onRetry={onRetry} />
+        onRetry={retryable(failed) ? onRetry : undefined} />
+    </p>
+  );
+  const partialNote = partial.length > 0 && (
+    <p className="portal-note">
+      <LoadFailed
+        what={<>{unreadTracks} {unreadTracks === 1 ? 'track' : 'tracks'} of {partial.length === 1 ? 'a selected study' : `${partial.length} selected studies`} ({partial.map((g) => g.dataset.name).join(', ')})</>}
+        detail={<>{gene} may be measured there. The rows below are from the tracks that loaded.</>}
+        onRetry={retryable(partial) ? onRetry : undefined} />
     </p>
   );
   const significantCount = tracks.fdr;
@@ -244,7 +258,7 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   const renamed = useMemo(() => renamedStudies(groups), [groups]);
 
   if (measured.length === 0) {
-    if (failed.length === 0) {
+    if (failed.length === 0 && partial.length === 0) {
       return (
         <p className="portal-note">
           {gene} is not measured in the selected studies. Widen the study filters above, or check the symbol in{' '}
@@ -254,8 +268,13 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
     }
     return (
       <>
-        {failed.length < groups.length && <p className="portal-note">{gene} is not measured in any selected study that loaded.</p>}
+        {failed.length < groups.length && (
+          <p className="portal-note">
+            {gene} is not measured in {partial.length > 0 ? 'the tracks that loaded' : 'any selected study that loaded'}.
+          </p>
+        )}
         {failedNote}
+        {partialNote}
       </>
     );
   }
@@ -263,6 +282,7 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   return (
     <>
       {failedNote}
+      {partialNote}
       {/* One line: the verdict, the direction key, then "Show all" beside the
           listing switch. The tallies the area headers repeat, how to read a row
           and the symbols other studies store the gene under sit behind the

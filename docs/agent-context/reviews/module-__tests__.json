@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "8b2945678cb4fc8c1167f46fd22da98e850a8b8c8449adf10d5e912413377424",
+  "fingerprint": "44776c0ca0e06e3d4a4c183ec1154afb44685d314805b2dfeafded1196ea21a8",
   "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. queryIndex.test.ts adds a study whose readable track lacks the pathway beside a failed one (partial, not unreadable) on both query paths, and pathway files holding an empty string, false or 0 read as unreadable for good. queryIndexBuild.test.ts adds an empty string and false to the refused payloads. pathwayReportResults.test.tsx adds the zero-match partial study's wording and retry. The query and report cases fail on the previous commit. Before that: Fixes issue #138, after reproducing all three findings against main. queryIndex.test.ts adds: a study with one readable and one failed pathway file keeps its row and counts the failed track as retryable; a cached { byContrast: null } is unreadable for good; the indexed query counts a refused track beside one with rows without calling the study unreadable, and the existing refused case now pins failedTracks. queryIndexBuild.test.ts: a present pathway file holding null, a string or a wrapper whose byContrast is null is listed in refusedPathwayTracks (the string crashed the build before). pathwayReportResults.test.tsx: a partial study names its unread tracks with a retry. All fail on main.",
+  "explanation": "Follow-up to #140: the gene report shows partly read studies. queryIndex.test.ts adds a gene study with one track read and one failed, with and without the gene in the read track: partial, retryable, never unreadable. geneReport.test.tsx adds the partial-study note with its retry beside the table, the zero-row partial wording, and no Try again for a non-retryable study. Four of the five fail on main; the case with rows already passed because #140 made runTrackQuery count failed tracks.",
   "references": [
     "src/__tests__/queryIndex.test.ts",
-    "src/__tests__/queryIndexBuild.test.ts",
-    "src/__tests__/pathwayReportResults.test.tsx"
+    "src/__tests__/geneReport.test.tsx"
   ]
 }

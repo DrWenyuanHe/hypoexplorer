@@ -1,10 +1,10 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "35cd8d7914f53fff7c398eef58112231ccdb32c62bc6edc3d7c41e86c75c83b2",
+  "fingerprint": "47a22007a8a7fd8456f7ae19fcc5dc9210fc5084c5d26de5f8dab8e838b64cbe",
   "outcome": "no-impact",
-  "explanation": "Codex review of the #138 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #138, after reproducing all three findings against main. No evidence ledger, audit or scientific check changed.",
+  "explanation": "Follow-up to #140: the gene report shows partly read studies. No evidence ledger, audit or scientific check changed.",
   "references": [
-    "src/data/crossDataset.ts"
+    "src/crossdataset/GeneReport.tsx"
   ]
 }

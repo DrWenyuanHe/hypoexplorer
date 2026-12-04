@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "3401a589b28ecb757cbe688d12513606a826e0ccd68f169884b91097c38b6690",
-  "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. The dataset contract's pathway rule now covers falsy payloads and partial studies with no match; no builder output changes. Before that: Fixes issue #138, after reproducing all three findings against main. build_query_index.mts selects each sibling through rawTrack.strictSiblingBlockFor and refuses a present file that holds no sibling (null, a non-object, a wrapper whose byContrast is not an object) into refusedPathwayTracks, where before null read as no pathway analysis and a non-object crashed the build. A track with no pathway file is still no analysis. Every published track has a valid file, so the published index is unchanged.",
+  "fingerprint": "3e532f327ff4b9ae9a887de4be68163bb57e5efa372c784d8708a7e8eb58f4e8",
+  "outcome": "no-impact",
+  "explanation": "Follow-up to #140: the gene report shows partly read studies. No dataset, builder or bundle change; the gene report only reads failedTracks, which the query already reported.",
   "references": [
-    "docs/DATASET_CONTRACT.md",
-    "scripts/build_query_index.mts",
-    "scripts/lib/queryIndexCorpus.mts"
+    "src/data/crossDataset.ts"
   ]
 }
