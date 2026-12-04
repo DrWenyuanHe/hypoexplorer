@@ -27,17 +27,7 @@
 
 .search-panel { padding-top: 20px; }
 
-/* ── Portal ─────────────────────────────────────────────────────────────── */
-.portal { margin-bottom: 32px; }
-/* The portal's name on the left, the way to its full report on the right. The
-   head never changes height, so that button does not move when the summary lands. */
-.portal-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 16px; }
-.portal-head-text { display: grid; gap: 4px; flex: 1 1 320px; min-width: 0; }
-.portal-kind { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-10); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
-.portal-kind .db-badge { letter-spacing: normal; text-transform: none; font-weight: 500; }
-.portal-title { margin: 0; font-family: var(--font-heading); font-size: var(--fs-24); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--text-primary); overflow-wrap: anywhere; }
-.portal-id { margin: 0; font-family: var(--font-mono); font-size: var(--fs-12); color: var(--text-muted); overflow-wrap: anywhere; }
-
+/* ── Portal cards ───────────────────────────────────────────────────────── */
 .portal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .portal-card { min-width: 0; padding: 16px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .portal-card--wide { grid-column: 1 / -1; }
@@ -52,29 +42,12 @@
    stay within this scroller; otherwise they stretch the page past a phone's
    width and the browser zooms the whole page out to fit them. */
 .portal-table-wrap { position: relative; overflow-x: auto; margin: 0 -4px; }
-.portal-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: var(--fs-13); }
-.portal-table th { padding: 6px 8px; text-align: left; font-size: var(--fs-11); font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border-dark); white-space: nowrap; }
-.portal-table td { padding: 7px 8px; vertical-align: top; color: var(--text-mono); border-bottom: 1px solid var(--border); }
-.portal-table tr:last-child td { border-bottom: 0; }
-.portal-table .num { text-align: right; white-space: nowrap; }
-.portal-table .mono, .search-effect { font-family: var(--font-mono); }
-.portal-study { display: block; color: var(--text-primary); }
-.portal-acc { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: var(--fs-11); color: var(--text-muted); }
-.portal-contrast { color: var(--text-muted); }
-/* The Call column's TierLabel is styled with it, in statistics/listingMode.css. */
-.portal-table tr[data-tier="nominal"] td, .portal-table tr[data-tier="none"] td { color: var(--text-muted); }
 .search-row-nominal { color: var(--text-muted); }
 .portal-lowpower { margin-left: 6px; padding: 1px 6px; font-size: var(--fs-10); font-weight: 600; color: #B45309; background: #FEF3C7; border-radius: 999px; white-space: nowrap; }
 /* The mark again, at the start of the one line under a table that says what it means. */
 .portal-lowpower--key { margin-left: 0; margin-right: 4px; }
 
-.portal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.portal-head .portal-actions { margin-top: 0; }
-.portal-primary, .portal-secondary { padding: 7px 12px; font-family: inherit; font-size: var(--fs-13); font-weight: 600; border-radius: var(--r-lg); cursor: pointer; }
-/* Brand dark blue, as on the hub's go button: navigation, not selection. */
-.portal-primary { color: #ffffff; background: #2F5D8A; border: 1px solid #2F5D8A; }
-.portal-primary:hover { background: #264d73; }
-.portal-secondary { color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-dark); }
+.portal-secondary { padding: 7px 12px; font-family: inherit; font-size: var(--fs-13); font-weight: 600; border-radius: var(--r-lg); cursor: pointer; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-dark); }
 .portal-secondary:hover { background: var(--row-hover); }
 
 /* Population bars: one neutral ink, since the bars encode amount, not direction. */
@@ -210,6 +183,7 @@
    than inside it, because the row is itself a button. */
 .search-row-retry { display: block; margin: -4px 0 8px 8px; }
 .search-row--pathway { grid-template-columns: minmax(0, 1fr) auto; }
+.search-row--pathway .search-row-main .db-badge { align-self: center; }
 .search-row:hover { background: var(--row-hover); }
 .search-row[aria-current="true"] { background: var(--row-selected); }
 .search-row-sym { font-family: var(--font-mono); font-size: var(--fs-14); font-weight: 600; overflow-wrap: anywhere; }
@@ -224,6 +198,8 @@
 .search-row:not(.search-row--pathway):not(.search-row--featured) .search-row-meta { min-width: 12ch; text-align: right; }
 /* A gene row's cross-study summary: verdict, then the strongest change. Under the name column. */
 .search-row-summary { grid-column: 2 / -1; display: grid; align-content: start; gap: 3px; min-width: 0; font-size: var(--fs-13); line-height: 1.5; color: var(--text-mono); }
+/* A pathway row has no symbol column: its summary spans the row. */
+.search-row--pathway .search-row-summary { grid-column: 1 / -1; }
 /* A measured gene's summary keeps the height it settles at (the verdict, then
    the strongest change) from the first frame, so no row below it moves when
    the summary lands. The direct match's larger verdict may take a second line. */
@@ -240,6 +216,7 @@
 .search-row--featured { padding: 14px 8px; }
 .search-row--featured .search-row-sym { font-size: var(--fs-22); font-weight: 700; letter-spacing: -0.01em; }
 .search-row--featured .search-row-name { font-size: var(--fs-16); }
+.search-row--featured .search-row-title { font-family: var(--font-heading); font-size: var(--fs-22); font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
 .search-row--featured .search-row-summary { font-size: var(--fs-14); }
 .search-row-open { font-family: var(--font-sans); font-size: var(--fs-13); font-weight: 600; color: var(--accent); }
 .search-more { margin-top: 8px; padding: 6px 2px; font-family: inherit; font-size: var(--fs-13); font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; }
@@ -280,7 +257,7 @@
 .cp-how > summary:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 
 .search-chip:focus-visible, .search-tabs [role="tab"]:focus-visible, .search-row:focus-visible,
-.search-more:focus-visible, .portal-primary:focus-visible, .portal-secondary:focus-visible {
+.search-more:focus-visible, .portal-secondary:focus-visible {
   outline: 2px solid var(--color-selected); outline-offset: 2px;
 }
 .search-tabs [role="tab"]:focus-visible { outline-offset: -2px; }
@@ -295,41 +272,17 @@
 
 @media (max-width: 600px) {
   .search-tabs { gap: 16px; }
-  .portal-title { font-size: var(--fs-18); }
   .portal-card { padding: 12px; }
   .search-row { grid-template-columns: minmax(0, 1fr) auto; }
   .search-row-sym { grid-column: 1; }
   .search-row-main { grid-column: 1 / -1; grid-row: 2; }
   .search-row-summary { grid-column: 1 / -1; }
   .search-row--pathway .search-row-main { grid-row: auto; grid-column: 1; }
+  .search-row--featured .search-row-title { font-size: var(--fs-18); }
   .portal-bars li, .portal-source .portal-bars li, .portal-source .portal-bars--regions li { grid-template-columns: minmax(0, 1fr) 4.5em; }
   .portal-bar-track { grid-column: 1 / -1; grid-row: 2; }
   /* A phone wraps the verdict: three lines are kept for it and the strongest change. */
   .search-row-summary:not([data-summary="none"]) { min-height: calc(3em + 3px + 1.5 * var(--fs-12)); }
-  .portal-head .portal-actions { flex-basis: 100%; }
-  /* The summary table stacks: each track is one block (study, population and
-     call, comparison, then the three figures, each named in its cell) instead
-     of a 620px table scrolled sideways. The header row is not drawn; the
-     figures carry their own labels (SearchPage.tsx data-label). */
-  .portal-table { display: block; min-width: 0; }
-  .portal-table thead { display: none; }
-  .portal-table tbody { display: block; }
-  .portal-table tbody tr {
-    display: grid; grid-template-columns: auto auto auto minmax(0, 1fr);
-    grid-template-areas: "study study study study" "track track track call" "contrast contrast contrast contrast" "effect p q q";
-    align-items: baseline; gap: 2px 16px; padding: 10px 4px; border-bottom: 1px solid var(--border);
-  }
-  .portal-table tbody tr:last-child { border-bottom: 0; }
-  .portal-table td { display: block; min-width: 0; padding: 0; border-bottom: 0; }
-  .portal-table td:nth-child(1) { grid-area: study; }
-  .portal-table td:nth-child(2) { grid-area: track; }
-  .portal-table td:nth-child(3) { grid-area: contrast; }
-  .portal-table td:nth-child(4) { grid-area: effect; }
-  .portal-table td:nth-child(5) { grid-area: p; }
-  .portal-table td:nth-child(6) { grid-area: q; }
-  .portal-table td:nth-child(7) { grid-area: call; justify-self: end; }
-  .portal-table .num { text-align: left; }
-  .portal-table td[data-label]::before { content: attr(data-label) " "; font-family: var(--font-sans); font-size: var(--fs-11); color: var(--text-muted); }
   /* The matrix still scrolls sideways; its sticky name column takes less of a narrow screen. */
   .cp-pathway-head { min-width: 148px; }
   .cp-pathway { max-width: 168px; }

@@ -1,16 +1,13 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "efd00ea05889a7f61f5c33802931dd6cf3c04eedc0348b5c7bbfcfaabf255350",
+  "fingerprint": "a98cd1856af41f98c09b76d4ce849ccd4dae89416700c4640c26a30e69d3e800",
   "outcome": "updated",
-  "explanation": "Merges improve-arch-rename-lookup, which now carries main's third UX and motion pass, into the query index branch. From this branch: loadConditionPathways opens the query index through openQueryIndex instead of loading the manifest, spelling the freshness needs and building a position map itself: it reads index.trackPathways (null unless built at this cutoff), index.answers(studies) and index.trackIndex, and counts the corpus from the family's size. Its contract is unchanged: an unreadable manifest rejects (Try again), a missing family or a stale index for the followed studies resolves null. 300 genes' cards matched the previous code over the live data origin. From main's UX pass, via the base: UnifiedSearchBox gains onPickGene, onPickPathway and the report variant; the results page keeps its shell and box mounted across queries, reserves each row summary's settled height, expands \"Show all\" in place and offers nearest symbols, a matching study or the dataset library when nothing matches. Gene-page tiles hold their frames before data arrives and offer a drill only when the source has the gene, and the survey a tile opens (and the \"Compare with other genes\" handoff) keeps the address's spelling through surveySymbol so its downloads are named as before; the drill opens under its tile on phones. VisiumSections keeps a constant status row, clamps and positions the readout with one translate, shows it on a tap only and never unmounts its opener under the pointer. HypoMap views are worded as co-detection and render lookup failures through LoadFailed.",
+  "explanation": "The results page treats pathways as it treats genes: a direct pathway match leads as one featured row ('Open pathway page →') instead of a portal with its own summary table, the other matching pathways follow as 'Also matching', and every pathway row reads an index-only loadPathwaySummary like the gene rows (enriched studies, tracks up and down, strongest or closest track with NES and FDR) and opens the pathway page instead of re-searching. Rows share one SummaryRow / RowSummary over GENE_KEYS or PATHWAY_KEYS and one ResultList. The listing switch is no longer disabled on the Pathways tab. The portal's table, Effect (portalCards) and SUMMARY_TOP (searchSummaries) are removed, with the portal head and summary-table CSS. The pathway row's full-width summary rule now follows the base .search-row-summary rule, so the stylesheet keeps ascending specificity.",
   "references": [
-    "src/search/searchSummaries.ts",
-    "src/data/queryIndex.ts",
-    "src/search/UnifiedSearchBox.tsx",
     "src/search/SearchPage.tsx",
+    "src/search/searchSummaries.ts",
     "src/search/portalCards.tsx",
-    "src/search/VisiumSections.tsx",
     "src/search/search.css"
   ]
 }

@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "537e94ba2b2855b8adf06872a48ac810a0f41eff0ebf00f8a4220f09f3960721",
+  "fingerprint": "b5f73f0a12bc8de96a2c9d583cd5b37fbf77d324164c51e7a9ec91f75b69b849",
   "outcome": "updated",
-  "explanation": "Both entries are kept: main's 2026-11-30 pass, then the 2026-11-29 shorter gene-page header, reworded to \"studies\" to match the fixed on-screen vocabulary. ChangelogTab and changelog.css are main's.",
+  "explanation": "Adds the 2026-12-01 entry 'Pathways read like genes': the pathway page uses the gene page's cross-study table with Info, Open and Compare per row, search results summarize every pathway like a gene and an exact pathway leads as one row, and no data, statistic or exported value changed.",
   "references": [
-    "src/changelog/changelog.ts",
-    "src/changelog/ChangelogTab.tsx",
-    "src/changelog/changelog.css"
+    "src/changelog/changelog.ts"
   ]
 }

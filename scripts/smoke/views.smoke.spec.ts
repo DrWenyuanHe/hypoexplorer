@@ -21,7 +21,11 @@ const READY: Record<keyof typeof VIEW_LINKS, Ready> = {
       .getByRole('region', { name: 'Differential expression across studies' })
       .getByRole('link', { name: 'Open →' })
       .first(),
-  'pathway-report': (page) => page.getByText(/in \d+ of [1-9]\d* tracks/),
+  'pathway-report': (page) =>
+    page
+      .getByRole('region', { name: 'Enrichment across studies' })
+      .getByRole('link', { name: 'Open →' })
+      .first(),
   'compare-set': volcanoPlot,
   tracker: (page) => page.getByText(/[1-9]\d* of [1-9]\d* shown/),
   methodology: (page) => page.getByRole('heading', { level: 1, name: 'Methods & statistics' }),

@@ -406,9 +406,8 @@ PNG, or a ZIP of per-chart PNG or SVG drawn from each chart's own SVG through
 `src/compare/compareFigureExport.ts`) from one Download menu. The selected population, comparison
 and Plot/Table switch remain visible. Mobile pages use document scrolling and a
 minimum chart height; wide result tables scroll within their own containers,
-except the gene page's differential-expression table and the pathway page's
-forest rows, which restack each track under 640px so the change, q/FDR and
-actions stay on screen. On phones the hub nav stays one line that scrolls
+except the cross-study table the gene and pathway pages share, which restacks
+each track under 640px so the change, q/FDR and actions stay on screen. On phones the hub nav stays one line that scrolls
 sideways beside the compare pill, and the explorer's header controls form an
 even 3 × 2 grid. The explorer header has no breadcrumb: the logo and the
 header utilities (`src/common/headerControl.css`, 28px on desktop) share one
@@ -482,17 +481,22 @@ mark such rows `storedAs`, and the gene page names those studies above the
 table and tags each row; the expression preview looks the row up under its
 stored symbol (`resolveReportedGene`: the first row by case, the one the
 report listed). Compare and the compare set pass the table to `compareCell`.
-A direct gene match leads the page as one featured
-row, followed by "Also matching": the other genes the query matched (POMCA and
-POMCB for POMC), eight under All and every one on the Genes breakdown. Every
-gene row reads an index-only summary (significant datasets, tracks up and down,
-the strongest change; never the per-track bundle fallback) and opens the gene
-page; rows do not explain why a gene matched. The first eight rows load at once;
-later rows of a long Genes list load when scrolled near. A direct pathway match
-opens a portal with its enrichment summary.
+Genes and pathways read the same way. A direct gene or pathway match leads the
+page as one featured row, followed by "Also matching": the others of its kind
+the query matched (POMCA and POMCB for POMC), eight under All and every one on
+its breakdown; the other kind's list follows. Every gene and pathway row reads
+an index-only summary (`loadGeneSummary` / `loadPathwaySummary`: significant or
+enriched studies, tracks up and down, the strongest change; never the per-track
+bundle fallback) and opens the gene or pathway page; rows do not explain why
+they matched. The first eight rows load at once; later rows of a long list load
+when scrolled near.
 
 The gene page (`GeneReport`) holds the gene's detail; it no longer draws a
-forest plot. First, where the gene is expressed (`src/search/portalCards.tsx`): the
+forest plot. Its cross-study table is `src/crossdataset/StudyAreaTable.tsx`,
+which the pathway page (`PathwayReport`) shares: the same card, header line,
+research-area folds, row cells and actions, with the effect (log2FC or NES), its
+words ("4.1× lower in Stat3 KO", "Up in Stat3 KO"), the preview and the Open
+tab passed in. First, where the gene is expressed (`src/search/portalCards.tsx`): the
 NeuroSeq baseline-expression card, a reserved slot for mouse single-cell atlases,
 the HPA human snRNA clusters, and a wide "Human hypothalamus" card with GTEx, HPA
 subregion, per-probe Allen and HYPOMAP Visium region values. Those last two read the reference-atlas
@@ -593,17 +597,17 @@ concordance are independent optional filters. Each selected filter requires an
 explicit pass in that domain; an unselected domain does not restrict the search.
 A missing, not-assessed or not-applicable status does not qualify as a pass.
 
-Gene and pathway search results keep the shared header and compare-set cart above an independently
+Gene and pathway pages keep the shared header and compare-set cart above an independently
 scrolling results pane. Study filters collapse after search. Result rows show the
-study, comparison and statistics; More information opens the existing library
-record for sources and verification, Open enters the dataset explorer, and Compare
-toggles the study's default population in the shared set (on the gene page, the
-row's own population). Pathway Open links select
-the dataset's Pathway tab; population links retain the row's population.
-Both reports share forestReport.css and the EffectPreview interaction shell.
-For gene results, hover, keyboard focus or tap on a row's log2FC opens the
+comparison, population and statistics; Info opens the existing library
+record for sources and verification, Open enters the dataset explorer at the
+row's population, and Compare toggles the row's own population in the shared
+set. Pathway Open links select the dataset's Pathway tab.
+Both pages share StudyAreaTable, forestReport.css and the EffectPreview interaction shell.
+For gene results, hover, keyboard focus or tap on a row's change opens the
 existing expression bar chart for that exact
-population and contrast. Previews load on demand through the track-column module
+population and contrast; for pathway results it opens the running enrichment
+score. Previews load on demand through the track-column module
 (`useTrackColumn` in `src/data/trackColumns.ts`) with pathways omitted and the
 report's own track id trusted, so neither meta.js nor QC is requested; unavailable
 sample values are reported without drawing zero bars.

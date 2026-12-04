@@ -16,11 +16,10 @@ export const FONT_MONO = 'Geist Mono, IBM Plex Mono, ui-monospace, monospace';
 export const FONT_SANS = 'var(--font-sans)';
 export const FONT_HEADING = 'var(--font-heading)';
 
-// DE-direction chart fills in CSS-variable form, for MARKS (the pathway forest
-// dot, the Methods callout border). Never for text: direction text goes through
+// The up-direction chart fill in CSS-variable form, for MARKS (the Methods
+// callout border). Never for text: direction text goes through
 // statistics/direction.ts and the *_TEXT_COLOR tokens below.
 export const DIRECTION_UP_COLOR = 'var(--color-obese)';
-export const DIRECTION_DOWN_COLOR = 'var(--color-normal)';
 
 // The 4px page-accent strip every full-page view renders under its header.
 export const PAGE_ACCENT_GRADIENT =

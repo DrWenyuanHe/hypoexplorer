@@ -242,20 +242,20 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
    The transition itself is declared here only for the controls that have no
    other home for it; .btn (index.html), .header-control (headerControl.css)
    and .gx-btn / .gx-seg (volcanoToolbar.css) declare their own, once. */
-.hub-search-go, .portal-primary, .portal-secondary, .search-chip, .modal-close {
+.hub-search-go, .portal-secondary, .search-chip, .modal-close {
   transition-property: background-color, border-color, color, box-shadow, opacity, scale;
   transition-duration: var(--dur-fast);
   transition-timing-function: var(--ease-standard);
 }
 .btn:active:not(:disabled), .header-control:active:not(:disabled), .gx-btn:active:not(:disabled),
-.gx-seg > button:active:not(:disabled), .hub-search-go:active, .portal-primary:active:not(:disabled),
+.gx-seg > button:active:not(:disabled), .hub-search-go:active,
 .portal-secondary:active:not(:disabled), .search-chip:active, .modal-close:active {
   scale: var(--press-scale);
   transition-duration: var(--dur-press);
 }
 
 /* No double-tap zoom delay on the controls people press most. */
-.btn, .header-control, .gx-btn, .gx-seg > button, .hub-search-go, .portal-primary,
+.btn, .header-control, .gx-btn, .gx-seg > button, .hub-search-go,
 .portal-secondary, .search-chip, .modal-close, .undo-notice-action,
 .tab-btn, .hub-entry-sub, .study-volcano-show, .study-volcano-more, .explorer-study-dataset,
 .library-chips button, .cell-nav-action { touch-action: manipulation; }

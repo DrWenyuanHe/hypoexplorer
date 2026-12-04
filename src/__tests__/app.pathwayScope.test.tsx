@@ -94,8 +94,8 @@ describe('App pathway report study selection', () => {
     await search();
     await waitFor(() => expect(queryPathway).toHaveBeenLastCalledWith(PATHWAY, expect.any(Object)));
     expect(requestedIds()).toEqual([MOUSE.id]);
-    expect(await screen.findByText(MOUSE.name)).toBeInTheDocument();
-    expect(screen.queryByText(MACAQUE.name)).toBeNull();
+    expect(await screen.findByRole('link', { name: `More information about ${MOUSE.name}` })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: `More information about ${MACAQUE.name}` })).toBeNull();
     const copied = window.location.hash;
     expect(copied).toMatch(/^#\/pathway\/HALLMARK_ADIPOGENESIS\?analysis=/);
     first.unmount();
