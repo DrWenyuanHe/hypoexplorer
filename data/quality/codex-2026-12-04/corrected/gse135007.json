@@ -1,0 +1,379 @@
+{
+  "datasetId": "gse135007",
+  "accession": "GSE135007",
+  "category": "blocking_sensitivity",
+  "closure": "needs_author_contact",
+  "summary": "GEO and the run archives link 20 four-week hypothalamus specimens to 47 runs. Joining those records to the sampling methods identifies five Gough males from one natal litter. The reviewed sources leave the other 15 litter memberships unresolved, so the planned litter sensitivity stopped before fitting and the pipeline check remains at review.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE135007",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "reviewed_source_model_limitations",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "GSM3983570 through GSM3983574 are the five four-week Gough males. The authors report that one natal litter supplied these males and four litters supplied the five Gough females. The records reviewed leave the female littermate pair, possible litter sharing across sexes and individual WSB litter memberships unresolved. Weanlings lived with two or three others of the same sex. Individual cage assignments are unavailable. The registered strain model adjusts for sex and omits litter. The planned blocked fit requires a litter assignment for each specimen.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE135007/sample_crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE135007/design_facts.json",
+        "data/internal-qc/codex-2026-12-04/GSE135007/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE135007/PLAN.md",
+        "data/internal-qc/codex-2026-12-04/GSE135007/downloads/paper.xml",
+        "data/internal-qc/codex-2026-12-04/GSE135007/downloads/GSE135007_family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE135007/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_packages.xml",
+        "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE135007/downloads/ena_runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE135007/supplement_inventory.json",
+        "data/internal-qc/codex-2026-12-04/GSE135007/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE135007/LOCAL_FILES.tsv",
+        "data/quality/gse135007-serialization-2026-10-23/verification.json",
+        "data/quality/gse135007-serialization-2026-10-23/replay/GSE135007.json",
+        "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R",
+        "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.log",
+        "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.R",
+        "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.log",
+        "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.R",
+        "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.log"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "gse135007",
+        "trackId": null,
+        "contrastId": null,
+        "scope": "Mouse hypothalamus Gough Island divergence; all 1 registered tracks and 1 comparisons",
+        "sourceChecks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "review",
+            "note": "0/1 assessments pass this check. Primary-source replication review remains unresolved. All 20 current GSMs and whole source titles identify 28-day hypothalamus specimens, balanced five animals per sex/strain. Other tissues from these same animals and other ages are excluded. The primary paper states that all four-week island males came from one litter, island females from four litters, and mainland conditions from two to four litters; weanlings were group-housed. Source metadata does not map each selected animal to its litter/cage. The group-plus-sex model cannot separate those dependencies. A source claim treating mice as independent does not resolve the documented sibling structure.",
+            "evidence": [
+              "data/internal-qc/intake-replication-2026-09-11/specifications.json",
+              "data/internal-qc/intake-replication-2026-09-11/mappings/GSE135007.json",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/GSE135007_family.soft.gz",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/PMC7487164.xml",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/publication-search.json"
+            ],
+            "required": true
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 17 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE135007_discovery_20260905/metadata/GSE135007_samples.tsv",
+              "geo_replication/datasets/GSE135007_discovery_20260905/processed/GSE135007_DE.tsv"
+            ]
+          }
+        ],
+        "check": {
+          "id": "reviewed_source_model_limitations",
+          "label": "Reviewed source and model limitations",
+          "status": "review",
+          "required": true,
+          "note": "GSM3983570 through GSM3983574 are the five four-week Gough males. The authors report that one natal litter supplied these males and four litters supplied the five Gough females. The records reviewed leave the female littermate pair, possible litter sharing across sexes and individual WSB litter memberships unresolved. Weanlings lived with two or three others of the same sex. Individual cage assignments are unavailable. The registered strain model adjusts for sex and omits litter. The planned blocked fit requires a litter assignment for each specimen.",
+          "evidence": [
+            "data/internal-qc/assessments.generated.json",
+            "data/internal-qc/intake-replication-2026-09-11/specifications.json",
+            "data/internal-qc/intake-replication-2026-09-11/mappings/GSE135007.json",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/GSE135007_family.soft.gz",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/PMC7487164.xml",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/publication-search.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/sample_crosswalk.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/design_facts.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/SEARCH_LOG.md",
+            "data/internal-qc/codex-2026-12-04/GSE135007/PLAN.md",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/paper.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/GSE135007_family.soft.gz",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/biosamples.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_packages.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_runinfo.csv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/ena_runs.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/supplement_inventory.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/SOURCES.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/LOCAL_FILES.tsv",
+            "data/quality/gse135007-serialization-2026-10-23/verification.json",
+            "data/quality/gse135007-serialization-2026-10-23/replay/GSE135007.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.log",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.log",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.log"
+          ]
+        }
+      },
+      "why": "Record the GSMs that belong to the previously documented sibling group and identify the memberships still needed for the planned fit. The October verification receipt establishes that the serialization discrepancy was resolved for the current matrix."
+    },
+    {
+      "ledger": "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "gse135007",
+        "trackId": null,
+        "contrastId": "gough_vs_wsb",
+        "scope": "Mouse hypothalamus Gough Island divergence; Gough Island vs WSB, adjusted for sex; all 1 registered tracks",
+        "sourceChecks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "review",
+            "note": "0/1 assessments pass this check. Primary-source replication review remains unresolved. All 20 current GSMs and whole source titles identify 28-day hypothalamus specimens, balanced five animals per sex/strain. Other tissues from these same animals and other ages are excluded. The primary paper states that all four-week island males came from one litter, island females from four litters, and mainland conditions from two to four litters; weanlings were group-housed. Source metadata does not map each selected animal to its litter/cage. The group-plus-sex model cannot separate those dependencies. A source claim treating mice as independent does not resolve the documented sibling structure.",
+            "evidence": [
+              "data/internal-qc/intake-replication-2026-09-11/specifications.json",
+              "data/internal-qc/intake-replication-2026-09-11/mappings/GSE135007.json",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/GSE135007_family.soft.gz",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/PMC7487164.xml",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/publication-search.json"
+            ],
+            "required": true
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 17 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE135007_discovery_20260905/metadata/GSE135007_samples.tsv",
+              "geo_replication/datasets/GSE135007_discovery_20260905/processed/GSE135007_DE.tsv"
+            ]
+          }
+        ],
+        "check": {
+          "id": "reviewed_source_model_limitations",
+          "label": "Reviewed source and model limitations",
+          "status": "review",
+          "required": true,
+          "note": "GSM3983570 through GSM3983574 are the five four-week Gough males. The authors report that one natal litter supplied these males and four litters supplied the five Gough females. The records reviewed leave the female littermate pair, possible litter sharing across sexes and individual WSB litter memberships unresolved. Weanlings lived with two or three others of the same sex. Individual cage assignments are unavailable. The registered strain model adjusts for sex and omits litter. The planned blocked fit requires a litter assignment for each specimen.",
+          "evidence": [
+            "data/internal-qc/assessments.generated.json",
+            "data/internal-qc/intake-replication-2026-09-11/specifications.json",
+            "data/internal-qc/intake-replication-2026-09-11/mappings/GSE135007.json",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/GSE135007_family.soft.gz",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/PMC7487164.xml",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/publication-search.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/sample_crosswalk.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/design_facts.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/SEARCH_LOG.md",
+            "data/internal-qc/codex-2026-12-04/GSE135007/PLAN.md",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/paper.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/GSE135007_family.soft.gz",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/biosamples.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_packages.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_runinfo.csv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/ena_runs.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/supplement_inventory.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/SOURCES.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/LOCAL_FILES.tsv",
+            "data/quality/gse135007-serialization-2026-10-23/verification.json",
+            "data/quality/gse135007-serialization-2026-10-23/replay/GSE135007.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.log",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.log",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.log"
+          ]
+        }
+      },
+      "why": "Record the GSMs that belong to the previously documented sibling group and identify the memberships still needed for the planned fit. The October verification receipt establishes that the serialization discrepancy was resolved for the current matrix."
+    },
+    {
+      "ledger": "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "gse135007",
+        "trackId": "hypothalamus",
+        "contrastId": null,
+        "scope": "Mouse hypothalamus Gough Island divergence; all 1 registered contrasts on default track hypothalamus",
+        "sourceChecks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "review",
+            "note": "Primary-source replication review remains unresolved. All 20 current GSMs and whole source titles identify 28-day hypothalamus specimens, balanced five animals per sex/strain. Other tissues from these same animals and other ages are excluded. The primary paper states that all four-week island males came from one litter, island females from four litters, and mainland conditions from two to four litters; weanlings were group-housed. Source metadata does not map each selected animal to its litter/cage. The group-plus-sex model cannot separate those dependencies. A source claim treating mice as independent does not resolve the documented sibling structure.",
+            "evidence": [
+              "data/internal-qc/intake-replication-2026-09-11/specifications.json",
+              "data/internal-qc/intake-replication-2026-09-11/mappings/GSE135007.json",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/GSE135007_family.soft.gz",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/PMC7487164.xml",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/publication-search.json"
+            ],
+            "required": true
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 17 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE135007_discovery_20260905/metadata/GSE135007_samples.tsv",
+              "geo_replication/datasets/GSE135007_discovery_20260905/processed/GSE135007_DE.tsv"
+            ]
+          }
+        ],
+        "check": {
+          "id": "reviewed_source_model_limitations",
+          "label": "Reviewed source and model limitations",
+          "status": "review",
+          "required": true,
+          "note": "GSM3983570 through GSM3983574 are the five four-week Gough males. The authors report that one natal litter supplied these males and four litters supplied the five Gough females. The records reviewed leave the female littermate pair, possible litter sharing across sexes and individual WSB litter memberships unresolved. Weanlings lived with two or three others of the same sex. Individual cage assignments are unavailable. The registered strain model adjusts for sex and omits litter. The planned blocked fit requires a litter assignment for each specimen.",
+          "evidence": [
+            "data/internal-qc/assessments.generated.json",
+            "data/internal-qc/intake-replication-2026-09-11/specifications.json",
+            "data/internal-qc/intake-replication-2026-09-11/mappings/GSE135007.json",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/GSE135007_family.soft.gz",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/PMC7487164.xml",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/publication-search.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/sample_crosswalk.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/design_facts.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/SEARCH_LOG.md",
+            "data/internal-qc/codex-2026-12-04/GSE135007/PLAN.md",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/paper.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/GSE135007_family.soft.gz",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/biosamples.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_packages.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_runinfo.csv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/ena_runs.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/supplement_inventory.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/SOURCES.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/LOCAL_FILES.tsv",
+            "data/quality/gse135007-serialization-2026-10-23/verification.json",
+            "data/quality/gse135007-serialization-2026-10-23/replay/GSE135007.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.log",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.log",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.log"
+          ]
+        }
+      },
+      "why": "Record the GSMs that belong to the previously documented sibling group and identify the memberships still needed for the planned fit. The October verification receipt establishes that the serialization discrepancy was resolved for the current matrix."
+    },
+    {
+      "ledger": "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "gse135007",
+        "trackId": "hypothalamus",
+        "contrastId": "gough_vs_wsb",
+        "scope": "Mouse hypothalamus Gough Island divergence; Gough Island vs WSB, adjusted for sex; default track hypothalamus",
+        "sourceChecks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "review",
+            "note": "Primary-source replication review remains unresolved. All 20 current GSMs and whole source titles identify 28-day hypothalamus specimens, balanced five animals per sex/strain. Other tissues from these same animals and other ages are excluded. The primary paper states that all four-week island males came from one litter, island females from four litters, and mainland conditions from two to four litters; weanlings were group-housed. Source metadata does not map each selected animal to its litter/cage. The group-plus-sex model cannot separate those dependencies. A source claim treating mice as independent does not resolve the documented sibling structure.",
+            "evidence": [
+              "data/internal-qc/intake-replication-2026-09-11/specifications.json",
+              "data/internal-qc/intake-replication-2026-09-11/mappings/GSE135007.json",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/GSE135007_family.soft.gz",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/PMC7487164.xml",
+              "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/publication-search.json"
+            ],
+            "required": true
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 17 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE135007_discovery_20260905/metadata/GSE135007_samples.tsv",
+              "geo_replication/datasets/GSE135007_discovery_20260905/processed/GSE135007_DE.tsv"
+            ]
+          }
+        ],
+        "check": {
+          "id": "reviewed_source_model_limitations",
+          "label": "Reviewed source and model limitations",
+          "status": "review",
+          "required": true,
+          "note": "GSM3983570 through GSM3983574 are the five four-week Gough males. The authors report that one natal litter supplied these males and four litters supplied the five Gough females. The records reviewed leave the female littermate pair, possible litter sharing across sexes and individual WSB litter memberships unresolved. Weanlings lived with two or three others of the same sex. Individual cage assignments are unavailable. The registered strain model adjusts for sex and omits litter. The planned blocked fit requires a litter assignment for each specimen.",
+          "evidence": [
+            "data/internal-qc/assessments.generated.json",
+            "data/internal-qc/intake-replication-2026-09-11/specifications.json",
+            "data/internal-qc/intake-replication-2026-09-11/mappings/GSE135007.json",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/GSE135007_family.soft.gz",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/PMC7487164.xml",
+            "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/publication-search.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/sample_crosswalk.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/design_facts.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/SEARCH_LOG.md",
+            "data/internal-qc/codex-2026-12-04/GSE135007/PLAN.md",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/paper.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/GSE135007_family.soft.gz",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/biosamples.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_packages.xml",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/sra_runinfo.csv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/downloads/ena_runs.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/supplement_inventory.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/SOURCES.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE135007/LOCAL_FILES.tsv",
+            "data/quality/gse135007-serialization-2026-10-23/verification.json",
+            "data/quality/gse135007-serialization-2026-10-23/replay/GSE135007.json",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.log",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.log",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.R",
+            "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.log"
+          ]
+        }
+      },
+      "why": "Record the GSMs that belong to the previously documented sibling group and identify the memberships still needed for the planned fit. The October verification receipt establishes that the serialization discrepancy was resolved for the current matrix."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered hypothalamus GSMs linked to distinct specimens in GEO, BioSample, SRA and ENA",
+      "value": "20",
+      "script": "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R"
+    },
+    {
+      "claim": "Distinct sequencing runs linked to the registered libraries",
+      "value": "47",
+      "script": "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R"
+    },
+    {
+      "claim": "GSMs identified by joining the four-week male Gough cohort in GEO to the paper's single-litter statement",
+      "value": "GSM3983570, GSM3983571, GSM3983572, GSM3983573, GSM3983574",
+      "script": "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R"
+    },
+    {
+      "claim": "Selected mice whose natal-litter membership remains unassigned in the sources reviewed",
+      "value": "15",
+      "script": "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R"
+    },
+    {
+      "claim": "Selected mice with a documented postweaning cage assignment",
+      "value": "0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R"
+    },
+    {
+      "claim": "Possible female littermate pairs given five Gough females from four litters",
+      "value": "10",
+      "script": "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R"
+    },
+    {
+      "claim": "Distinct natal litters consistent with the Gough cohort, allowing for cross-sex sharing",
+      "value": "4 or 5",
+      "script": "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R"
+    }
+  ],
+  "openIssues": [
+    "For each four-week hypothalamus specimen from GSM3983560 through GSM3983579, what were its natal-litter ID and postweaning cage ID? Please key each answer to the GSM or GEO tissue label and use shared IDs for littermates, including across sexes, and for cage mates.",
+    "The sample-to-litter key is needed to estimate the effect of blocking on logFC and FDR under the prespecified full-cohort model. The registered baseline has been checked separately."
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "datasetId": "mouse_arc_hfd_gse284408",
+  "accession": "GSE284408",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "All six registered ARC libraries can be traced to their sequencing runs. The paper, supplements and archive records do not identify the contributing mice or pools or establish the unit of diet assignment. Keep independent biological replication at not_assessed pending the authors’ library-to-animal and cage crosswalk.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE284408",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "Each of the three NCD and three HFD ARC count columns joins to one GEO sample, BioSample, SRA experiment and run. All six SRA Subject_ID fields are empty. Table S1 and Figure 3C identify libraries by diet and ordinal. The laser-capture methods describe tissue collection, and the Animals section says “no more than five mice were kept per cage”. The public records do not link libraries to individual mice or disjoint pools, or identify cages and the unit of diet assignment. The number of independent units per arm is unknown.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE284408/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE284408/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE284408/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE284408/library_crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE284408/audit_results.json",
+        "data/internal-qc/codex-2026-12-04/GSE284408/reviewed_mapping.json",
+        "data/internal-qc/codex-2026-12-04/GSE284408/publication_inspection.json",
+        "data/internal-qc/codex-2026-12-04/GSE284408/figure3_top.png"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_arc_hfd_gse284408",
+        "accession": "GSE284408",
+        "configId": "GSE284408",
+        "config": {
+          "id": "GSE284408",
+          "dir": "datasets/GSE284408_mmus_arc_hfd",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "id",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE284408_mmus_arc_hfd/raw/GSE284408_counts.txt.gz",
+          "samplesheet": "datasets/GSE284408_mmus_arc_hfd/metadata/GSE284408_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE284408_mmus_arc_hfd/metadata/GSE284408_samplesheet.tsv",
+          "sha256": "52f605070eaadd0df2f4896cb4e012d42a0832ad872acf5d9d4e7b6a7e80aa6c",
+          "bytes": 137
+        },
+        "contrasts": [
+          "hfd_vs_ncd"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "animal",
+        "mappingMethod": "reviewed_mapping",
+        "mappingFile": {
+          "path": "data/internal-qc/codex-2026-12-04/GSE284408/reviewed_mapping.json",
+          "sha256": "1ab8fc5cfa0fd40a365e70816b4e01550763b075d943a3f8f7ed47d64dc142b7",
+          "bytes": 9800
+        },
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/GSE284408_family.soft.gz",
+            "sha256": "6b2816ad9e9c30fecbebb63b9a7c40519a63ad471105d9581fed5156dc439f71",
+            "bytes": 2803,
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE284nnn/GSE284408/soft/GSE284408_family.soft.gz",
+            "kind": "geo_soft",
+            "quote": "The harvest tissues were collected into a RNase-free tube"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/PMC11951025.xml",
+            "sha256": "0dd1b800b9830ab3b08440f3912ad70b9b3291d5f4b6d35b779525dc2425611a",
+            "bytes": 196339,
+            "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11951025/fullTextXML",
+            "kind": "article",
+            "quote": "no more than five mice were kept per cage"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/biosamples.xml",
+            "sha256": "46d0f398ea64649d4fcc2e56d89132294d19a680d48090e806371c037bc9b43e",
+            "bytes": 10504,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=45859023%2C45859024%2C45859025%2C45859026%2C45859027%2C45859028&retmode=xml",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/sra_packages.xml",
+            "sha256": "3615784595cf3d2d9944d5b2937430bede7583e4a84c888ce6288a76595bbe90",
+            "bytes": 60206,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=36575352%2C36575351%2C36575350%2C36575349%2C36575348%2C36575347&retmode=xml",
+            "kind": "sra_xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/sra_runinfo.csv",
+            "sha256": "221ed17af5659c6ca7d8851410dd1f6a4e6538bd08bf2d5f96059d4011fcd428",
+            "bytes": 3592,
+            "sourceUrl": "https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJNA1198956",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/ena_runs.tsv",
+            "sha256": "1a63474f28fcfaa12424df4cbc3f1053b5a58b08c4f599beacd9f70ad0973a03",
+            "bytes": 1545,
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1198956&result=read_run&fields=study_accession%2Csample_accession%2Csecondary_sample_accession%2Csample_alias%2Csample_title%2Cexperiment_accession%2Cexperiment_alias%2Cexperiment_title%2Clibrary_name%2Crun_accession%2Crun_alias%2Clibrary_layout%2Cscientific_name%2Csex%2Ctissue_type&format=tsv",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/PMC11951025.1_mmc1.pdf",
+            "sha256": "484b9e17620068b8d1000b7086a553c1967566c8efc9ac30401389b9116c6cb4",
+            "bytes": 1604221,
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11951025.1/mmc1.pdf",
+            "kind": "supplement"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/PMC11951025.1_mmc2.xlsx",
+            "sha256": "92c1fc3ad57a68421d77cb5a75c9da11f2af1d4bfa3580fc38e85c8cbbc7ab11",
+            "bytes": 346831,
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11951025.1/mmc2.xlsx",
+            "kind": "supplement"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/PMC11951025.1_mmc3.xlsx",
+            "sha256": "827f162a2bf2c447a757fe975da892261984bda17ead831b6b0ad1a92283dd01",
+            "bytes": 346328,
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11951025.1/mmc3.xlsx",
+            "kind": "supplement"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/downloads/PMC11951025.1_mmc4.xlsx",
+            "sha256": "d053ce9936c9f721cfa9ca05e21abc48a1cd93acb6e3da7541c8ac1c54a99e7d",
+            "bytes": 27713,
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11951025.1/mmc4.xlsx",
+            "kind": "supplement"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/SOURCES.tsv",
+            "sha256": "4468ebb22a6c1648f57604be52ea3abb170e08ef43a755186158dd6da7f7916e",
+            "bytes": 7079,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE284408",
+            "kind": "source_acquisition_manifest",
+            "note": "Local audit output. The GEO series is the originating study. SOURCES.tsv gives the individual source URLs."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/library_crosswalk.tsv",
+            "sha256": "4bf5f64828153cb49c3471bee0d1afb83bd27394f30e43df52b13a0cba04e2dd",
+            "bytes": 2047,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE284408",
+            "kind": "reviewed_inventory",
+            "note": "Local audit output. The GEO series is the originating study. SOURCES.tsv gives the individual source URLs."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE284408/reviewed_mapping.json",
+            "sha256": "1ab8fc5cfa0fd40a365e70816b4e01550763b075d943a3f8f7ed47d64dc142b7",
+            "bytes": 9800,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE284408",
+            "kind": "reviewed_mapping"
+          }
+        ],
+        "note": "Each of the three NCD and three HFD ARC count columns joins to one GEO sample, BioSample, SRA experiment and run. All six SRA Subject_ID fields are empty. Table S1 and Figure 3C identify libraries by diet and ordinal. The laser-capture methods describe tissue collection, and the Animals section says “no more than five mice were kept per cage”. The public records do not link libraries to individual mice or disjoint pools, or identify cages and the unit of diet assignment. The number of independent units per arm is unknown.",
+        "mappingSha256": "d383892c031b7c1240d86d2e5df4561af8622b181ad177a323ba940f0c5807fc"
+      },
+      "why": "The existing record covers the GEO title and tissue collection. Add the verified library-to-run joins, the SRA subject-field check and the supplement review while retaining unresolved biological-unit keys."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered libraries matched by exact title and archive accession in each diet arm",
+      "value": "3 NCD and 3 HFD",
+      "script": "data/internal-qc/codex-2026-12-04/GSE284408/audit_crosswalk.py"
+    },
+    {
+      "claim": "Distinct public identifiers across the full registered contrast",
+      "value": "6 gsm, 6 biosample, 6 experiment, 6 run",
+      "script": "data/internal-qc/codex-2026-12-04/GSE284408/audit_crosswalk.py"
+    },
+    {
+      "claim": "SRA RunInfo records with a nonempty Subject_ID",
+      "value": "0 of 6",
+      "script": "data/internal-qc/codex-2026-12-04/GSE284408/audit_crosswalk.py"
+    }
+  ],
+  "openIssues": [
+    "For each of C1-Arc, C2-Arc, C3-Arc, H1-Arc, H2-Arc and H3-Arc, which mouse ID or set of mouse IDs supplied the laser-captured tissue, did any mouse or RNA preparation contribute to more than one library, and what was each mouse’s cage ID? Was diet assigned independently to mice or to whole cages, and which of those units did each library represent?"
+  ]
+}

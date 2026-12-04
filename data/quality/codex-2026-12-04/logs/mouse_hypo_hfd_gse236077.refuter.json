@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_hypo_hfd_gse236077",
+  "outcome": "upheld_with_corrections",
+  "summary": "Keep the pipeline check under review. R 4.6.0 reproduced all 65,718 gene-level sensitivity comparisons. Cage aggregation preserved 96.93% of effect signs. After excluding the flagged HFD library, cage-level agreement fell to 73.50%. All four fits had zero published genes at BH FDR < 0.05. The corrected proposal documents an omitted GEO supplement and distinguishes replay errors measured before and after serialization. Both numerical comparisons passed the existing tolerance despite different file hashes.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_hfd_gse236077.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_hfd_gse236077.json",
+    "data/internal-qc/codex-2026-12-04/GSE236077/refute/check_sources.R",
+    "data/internal-qc/codex-2026-12-04/GSE236077/refute/check_models.R"
+  ],
+  "openIssues": [
+    "The registered model treats cage mates as separate observations and retains the PCA-flagged library GSM7517859. Several gene effects depend strongly on its inclusion.",
+    "Only three cages were randomized per diet. Excluding the flagged library leaves one mouse in HFD cage 40."
+  ]
+}

@@ -1,0 +1,717 @@
+[
+ {
+  "datasetId": "mouse_tanycyte_insulin_gse185074",
+  "accession": "GSE185074",
+  "category": "source_integrity",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "source_integrity",
+    "status": "not_assessed",
+    "note": "The complete official originals are authenticated, but 2 cells differ in the full registered input (maximum numeric difference 1.0913936421275139e-11). No tolerance or undocumented conversion is applied; source-to-input reconstruction remains unresolved.",
+    "evidence": [
+     "data/internal-qc/source-authenticity-2026-09-05/round4/evidence.json",
+     "data/internal-qc/source-authenticity-2026-09-05/round4/reconstruct_inputs.py",
+     "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+     "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json",
+     "data/internal-qc/source-authenticity-2026-09-05/round4/relationship-plan.json",
+     "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+     "geo_replication/config/datasets.tsv",
+     "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv",
+     "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz",
+     "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.xlsx",
+     "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx",
+     "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx.download.json",
+     "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+     "data/internal-qc/source-authenticity-2026-09-05/round4/replays/GSE185074/complete-reconstructed-input.tsv.gz"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_astro_hfhs_gse205313",
+  "accession": "GSE205313",
+  "category": "source_integrity",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "source_integrity",
+    "status": "not_assessed",
+    "note": "Round-two reconstruction requires review: Changed or missing evidence: geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+    "evidence": [
+     "data/internal-qc/source-authenticity-2026-09-05/round2/reconstruction-evidence.json",
+     "data/internal-qc/source-authenticity-2026-09-05/round2/replay_sources.py",
+     "data/internal-qc/source-authenticity-2026-09-05/round2/recover_sources.py",
+     "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+     "data/internal-qc/source-authenticity-2026-09-05/round2/restoration-plan.json",
+     "geo_replication/config/datasets.tsv",
+     "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_fasting_gse87544",
+  "accession": "GSE87544",
+  "category": "source_integrity",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "source_integrity",
+    "status": "not_assessed",
+    "note": "2 local source files match their pinned SHA-256 checksums; 2 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. 1 retained official upstream source files are authenticated. This does not authenticate the derived registered input; a separate source-to-input reconstruction is required.",
+    "evidence": [
+     "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_source_files.tsv",
+     "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+     "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+     "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json",
+     "geo_replication/config/datasets.tsv",
+     "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv",
+     "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
+     "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+     "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+     "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz.download.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_hfd_gse236077",
+  "accession": "GSE236077",
+  "category": "blocking_sensitivity",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "reviewed_source_model_limitations",
+    "status": "review",
+    "note": "default track/hfd_vs_chow: The exact recovered source crosswalk places the 12 selected animals in six named cages, two animals per cage; three cages were randomized to each diet. The current group-only model lacks cage structure. In addition, actual HY GSM7517859, retained under local alias GSM7517883, has the deposited qc: fail PCA flag. Both source-model handling and retention of the flagged input require review; source aliases and counts stay unchanged.",
+    "evidence": [
+     "data/internal-qc/assessments.generated.json",
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/GSE236077_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/PMC10771486.xml",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/region_mapping.py",
+     "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_counts.csv.gz",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_code.py",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_metadata.py",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.json",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.download.json",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip.download.json",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz.download.json",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml",
+     "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml.download.json",
+     "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE236077.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_arc_mettl14_gse289461",
+  "accession": "GSE289461",
+  "category": "blocking_sensitivity",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE289461_mmus_arcuate_scrna_mettl14_ko"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "reviewed_source_model_limitations",
+    "status": "review",
+    "note": "default track/mettl14ko_vs_control: The primary source explicitly defines four control/knockout litter pairs and the current eight-animal group-only model has no paired/litter term. This is a recorded paired design with an unmodeled block. Actual pair membership is absent and must not be inferred from replicate suffixes.",
+    "evidence": [
+     "data/internal-qc/assessments.generated.json",
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE289461_mmus_arcuate_scrna_mettl14_ko/metadata/GSE289461_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE289461_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE289461_article.pdf",
+     "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE289461.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "pig_hypo_genotype_gse201408",
+  "accession": "GSE201408",
+  "category": "blocking_sensitivity",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE201408_sscr_hypothalamus_weaning"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "reviewed_source_model_limitations",
+    "status": "review",
+    "note": "default track/iberian_vs_crossbred_sex_adjusted: The primary source explicitly states that each of 10 litters supplied one purebred and one crossbred pig. The current 20-profile sex-plus-group model omits these shared litter blocks. Pair membership must be recovered before compatible paired inference; ordinal pairing is prohibited.",
+    "evidence": [
+     "data/internal-qc/assessments.generated.json",
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE201408_sscr_hypothalamus_weaning/metadata/GSE201408_samplesheet.tsv",
+     "geo_replication/datasets/GSE201408_sscr_hypothalamus_weaning/metadata/GSE201408_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/sources/PMC9380940.xml"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "gse135007",
+  "accession": "GSE135007",
+  "category": "blocking_sensitivity",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE135007_discovery_20260905"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "reviewed_source_model_limitations",
+    "status": "review",
+    "note": "hypothalamus/gough_vs_wsb: The current four-week cohort includes five island males that the primary source states came from one litter. The sex-plus-group model does not represent that known shared litter. Unknown identities of the remaining litters do not erase the documented sibling cluster. This additional model review is independent of the existing serialized-input normalization discrepancy.",
+    "evidence": [
+     "data/internal-qc/assessments.generated.json",
+     "data/internal-qc/intake-replication-2026-09-11/specifications.json",
+     "data/internal-qc/intake-replication-2026-09-11/mappings/GSE135007.json",
+     "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/GSE135007_family.soft.gz",
+     "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/PMC7487164.xml",
+     "data/internal-qc/intake-replication-2026-09-11/sources/GSE135007/publication-search.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_overfeed_gse247825",
+  "accession": "GSE247825",
+  "category": "blocking_sensitivity",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE247825_mmus_hypothalamus_overfeed"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "reviewed_source_model_limitations",
+    "status": "review",
+    "note": "default track/overfeed_vs_control: The current 24 profiles retain the day-14 control removed by the authors for poor RNA quality. Biological replication can pass while the decision to retain a specifically reported poor-quality input still needs pipeline review. This does not require reproducing every author exclusion or authorize removing this sample.",
+    "evidence": [
+     "data/internal-qc/assessments.generated.json",
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE247825_mmus_hypothalamus_overfeed/metadata/GSE247825_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round3-a/sources/GSE247825/GSE247825_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round3-a/sources/GSE247825/PMC10853283.xml",
+     "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE247825.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "rat_rph_noise_stress_gse229159",
+  "accession": "GSE229159",
+  "category": "blocking_sensitivity",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE229159_rnor_rph_noise_stress"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "reviewed_source_model_limitations",
+    "status": "review",
+    "note": "default track/noise_stress_7d_vs_control: All six original profiles per selected arm are retained although the primary sequencing methods exclude one library in each experimental condition for low reads or adapter/GC quality. The current 12-profile fit includes those two selected-condition exclusions. Pipeline review of their retention remains necessary even though the individual animal replication check passes. No exclusion identity is guessed.",
+    "evidence": [
+     "data/internal-qc/assessments.generated.json",
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_samplesheet.tsv",
+     "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_family.soft.gz",
+     "data/author-validation/continued-sources/advancement-sources-b-2026-09-05/GSE229159/PMC10288150.xml",
+     "data/internal-qc/replication-2026-09-05/remaining-a/prepare_specifications.py",
+     "data/internal-qc/replication-2026-09-05/remaining-a/observations.json",
+     "data/internal-qc/replication-2026-09-05/remaining-a/sourceMapping.mts",
+     "data/internal-qc/replication-2026-09-05/remaining-a/acquisitions.json",
+     "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE229159.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "gse314184",
+  "accession": "GSE314184",
+  "category": "species_mapping",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE314184_discovery_20260905"
+  ],
+  "checks": [
+   {
+    "dimension": "pipelineQc",
+    "id": "source_species_feature_mapping",
+    "status": "review",
+    "note": "0/4 assessments pass this check. All 17 original GEO samples are Rhabdomys pumilio, assembly PU_Rpum_1.0. The current analysis configuration uses Mus musculus and source symbols are reused as mouse-symbol keys without an accepted complete cross-species feature mapping. Arithmetic conservation does not validate biological species or orthology. Current outputs require review; display metadata correction alone cannot clear this check.",
+    "evidence": [
+     "data/internal-qc/intake-replication-2026-09-11/sources/GSE314184/GSE314184_family.soft.gz",
+     "data/internal-qc/intake-replication-2026-09-11/sources/GSE314184/PMC13019464.xml",
+     "scripts/prep_GSE314184_intake.R",
+     "geo_replication/config/datasets.tsv"
+    ]
+   },
+   {
+    "dimension": "pipelineQc",
+    "id": "source_pairing_model",
+    "status": "review",
+    "note": "0/4 assessments pass this check. The primary methods describe four dams and their four male mates. No sample-to-mating-pair crosswalk is retained, and the current comparison has a group-only unpaired model. Pair IDs must not be inferred from matching library suffixes. Sex and parental role also differ between arms.",
+    "evidence": [
+     "data/internal-qc/intake-replication-2026-09-11/sources/GSE314184/PMC13019464.xml",
+     "data/internal-qc/intake-replication-2026-09-11/mappings/GSE314184_dam_vs_sire.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_arc_hfd_gse284408",
+  "accession": "GSE284408",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE284408_mmus_arc_hfd"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. Six ARC libraries join after the documented _count column suffix is removed. The paper describes tissue collection by laser capture and housing up to five mice per cage, but the inspected RNA-seq methods do not explicitly map each of the six libraries to an independent animal or treatment unit. Three library labels per arm alone do not justify a pass.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE284408_mmus_arc_hfd/metadata/GSE284408_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round3-a/sources/GSE284408/GSE284408_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round3-a/sources/GSE284408/PMC11951025.xml",
+     "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE284408.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_hfhs_gse235479",
+  "accession": "GSE235479",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE235479_mmus_hypothalamus_nzo_hfhs"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. Every selected ORSAM column joins an exact GEO description, with matching NZO strain, sex and diet (3 males and 3 females per arm). GEO and the GSE235498 superseries describe the feeding experiment but do not declare whether each library comes from one animal or a disjoint pool, or identify cage allocation. No linked primary manuscript establishes the selected experimental units. Unique library aliases and the count of 12 profiles do not prove biological independence.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE235479_mmus_hypothalamus_nzo_hfhs/metadata/GSE235479_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE235479_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE235498_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE235479.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_fasting_gse294478",
+  "accession": "GSE294478",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE294478_mmus_hypothalamus_fasting"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. The registered columns and source library names use different aliases. A reviewed condition/ordinal crosswalk links the three deposited CTRL_CV columns to the three RNAseq_Ctrl libraries, and the three 3CR_CV columns to the three RNAseq_3CR libraries; both source groups explicitly name the same deposited count file. This is an alias interpretation, not a published animal-ID table. The retrieved GEO methods do not establish independent animal/exposure units. Individual housing in a separate physiological recording cohort is not transferred to this RNA-seq contrast.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE294478_mmus_hypothalamus_fasting/metadata/GSE294478_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round3-a/sources/GSE294478/GSE294478_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE294478.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_scn_hfd_gse157077",
+  "accession": "GSE157077",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE157077_mmus_scn_hfd"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. All36 current SCN columns join exact GEO TP/timepoint/replicate/diet titles, and the dedicated limma design contains categorical time of day plus diet. Primary methods describe terminal SCN dissections every 4 hours after 10 weeks of diet exposure. However, the accessible methods do not explicitly identify the three RNA-seq libraries per time/diet as individual animals or disjoint tissue pools. Metabolomics replicate numbers and outlier rules cannot be transferred to RNA-seq. The linked supplementary methods could not be retained as a valid PDF; source aliases alone therefore remain insufficient.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE157077_mmus_scn_hfd/metadata/GSE157077_samplesheet.tsv",
+     "scripts/audit_internal_dedicated.R",
+     "scripts/de_gse157077.R",
+     "geo_replication/datasets/GSE157077_mmus_scn_hfd/raw/GSE157077_mouse_scn_control.tsv.gz",
+     "geo_replication/datasets/GSE157077_mmus_scn_hfd/raw/GSE157077_mouse_scn_high_fat.tsv.gz",
+     "geo_replication/datasets/GSE157077_mmus_scn_hfd/processed/GSE157077_DE.tsv",
+     "data/internal-qc/advancement-2026-09-05/GSE157077-dedicated-replay.json",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE157077_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE157077_PMC7703625.html",
+     "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE157077.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_diabetes_gse329555",
+  "accession": "GSE329555",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE329555_mmus_hypo_diabetes"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. All seven registered C1–C3 and DM1–DM4 libraries now join exact official GEO Library name descriptions. The submission describes neonatal STZ followed by HFD, but only reports hypothalamic sample counts. It does not establish each library's animal/pool identity, neonatal litter allocation or diet/cage independence, and no linked primary publication resolves those joins. Unique library labels alone do not pass.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE329555_mmus_hypo_diabetes/metadata/GSE329555_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE329555_family_full.soft",
+     "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE329555.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_cox10_gse224780",
+  "accession": "GSE224780",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. The eight current200-day male hypothalamus columns join exact GEO genotype/replicate titles. Primary methods describe collecting muscle, liver and hypothalamus from animals, but do not bind these eight RNA libraries to individual mice or explicitly disjoint pools. Generic statements about independent measurements and the six-sample liver/muscle cohorts do not establish hypothalamic biological n. Other tissues are excluded; the missing library-to-animal/pool declaration remains the blocker.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/metadata/GSE224780_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_PMC10331581.xml",
+     "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE224780.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_pel_gse229838",
+  "accession": "GSE229838",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE229838_mmus_hypothalamus_pel"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. All six selected hypothalamus titles join exactly (3 SHAM and 3 PEL10-day); hippocampus,3-day and GH arms are excluded. The primary RNA-preparation method describes tissue collected to obtain adequate RNA but does not establish individual-mouse versus pooled-library origins. The cited earlier collection paper concerns rat tissue dissection and does not supply the current mouse RNA-seq unit crosswalk. General surgery/allocation descriptions cannot replace the missing biological-unit declaration.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE229838_mmus_hypothalamus_pel/metadata/GSE229838_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE229838_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE229838_PMC11127955.xml",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE229838_previous_method_PMC6488892.xml",
+     "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE229838.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_glylow_gse234483",
+  "accession": "GSE234483",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE234483_mmus_hypo_glylow"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. All nine selected columns join exact GEO descriptions for the4-month acute1-week cohort (5 control,4 Gly-Low). The primary RNA-seq methods describe terminal hypothalamus extraction and distinguish later sequencing-library pooling, but do not explicitly bind each selected library to a distinct mouse or disjoint tissue pool. Animals were communally housed and diet was provided per cage; the acute RNA-seq cage allocation is not deposited. Replication or cage n from other age/phenotyping cohorts is not inherited.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE234483_mmus_hypo_glylow/metadata/GSE234483_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE234483_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE234483_PMC12626231.xml",
+     "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE234483.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_celastrol_gse252779",
+  "accession": "GSE252779",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE252779_mmus_hypo_celastrol"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. The eight exact vehicle/celastrol GEO titles are mapped, and GEO describes random allocation of DIO mice to four arms. However, it does not bind each ordinal RNA library to an individual animal or disjoint tissue pool. The cited paper's full methods could not be retained through available public access; general animal randomization does not by itself prove the biological origin of each sequenced library. Pair-fed arms are excluded from the current contrast.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/metadata/GSE252779_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE252779_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE252779.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_fedfast_gse254155",
+  "accession": "GSE254155",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE254155_mmus_hypothalamus_fedfast"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. Twenty exact original Ctrl.AL/Ctrl.Fast title joins cover the current wild-type hypothalamic input. The primary paper and GEO establish tissue, sixteen-hour fasting and collection at ZT16, but the inspected RNA-specific methods do not identify the animal membership or explicitly establish ten separate biological preparations per arm. Single housing described for wheel-running and video behavior assays is not transferred to the RNA cohort. Ordinal sample labels alone do not establish independence, so the current twenty-profile unit structure remains unassessed.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE254155_mmus_hypothalamus_fedfast/metadata/GSE254155_samplesheet.tsv",
+     "data/internal-qc/source-authenticity-2026-09-05/round2/downloads/GSE254155/GSE254155_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE254155/PMC13035106_efetch.xml",
+     "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE254155.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_akkermansia_gse212491",
+  "accession": "GSE212491",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. Each of six selected fructose-condition library filenames joins its exact scRNA GEO title. The source gives strain, age and dissociation protocol but no library→animal/pool or cage allocation. Microbiome colonization and drinking/diet exposure may share cages; no primary publication or deposited experimental-unit table was found to resolve that structure. Three library labels per arm are insufficient to establish independent animals.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/metadata/GSE212491_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE212491_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE212491.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_mhypoa_palmitate_gse280030",
+  "accession": "GSE280030",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE280030_mmus_mhypoa_palmitate"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. The seven current GSMs identify three vehicle and four palmitate mHypoA-2/12 cell cultures and match the retained full GEO records. The paper describes 24-well seeding and 15 sequenced cultures across four treatments, but does not identify independently initiated culture preparations, experiments or passage/batch assignments for the selected profiles. Three biological replicates in the separate qPCR assay do not establish the four palmitate RNA-seq units. Numbered wells or culture labels alone are insufficient.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE280030_mmus_mhypoa_palmitate/metadata/GSE280030_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE280030/GSE280030_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE280030/GSE280030_family.soft.gz.download.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE280030/PMC11800294.xml",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE280030/PMC11800294.xml.download.json",
+     "geo_replication/datasets/GSE280030_mmus_mhypoa_palmitate/raw/GSE280030_PA_vs_CTR_counts.tsv.gz",
+     "data/internal-qc/replication-2026-09-05/round5-f/inventory.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/build_fragment.py",
+     "data/internal-qc/replication-2026-09-05/round5-f/acquisitions.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/acquire_sources.py",
+     "data/internal-qc/replication-2026-09-05/round5-f/mappings/GSE280030.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_gt17_mkrn3_gse160467",
+  "accession": "GSE160467",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE160467_mmus_gt17_mkrn3"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. Six exact GEO sample/title joins identify three vector-control and three MKRN3-transfected GT1-7 RNA samples. The RNA-specific figure says three samples per group, but the retrieved methods do not establish independently initiated culture/transfection preparations. The explicit independent biological replicates elsewhere in the paper concern RNA-decay/qPCR or reporter experiments, not this RNA-seq cohort. Three culture labels are insufficient to infer biological replication.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE160467_mmus_gt17_mkrn3/metadata/GSE160467_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round4-c/sources/GSE160467/GSE160467_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round4-c/sources/GSE160467/PMC8053111.xml",
+     "data/internal-qc/replication-2026-09-05/round4-c/mappings/GSE160467.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_mhypoa_cbd_gse270378",
+  "accession": "GSE270378",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE270378_mmus_mhypoa_cbd"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. Exact GEO joins select three vehicle and three 3-micromolar CBD samples after 24 hours. Primary methods describe a single mHypoA-2/12 cell line grown in six-well plates and n=3 per dose/time, but do not specify independent culture preparations or separate repeated RNA-seq experiments. RT-qPCR triplicates are technical assay repetitions. The three source replicate labels alone cannot establish independent biological culture units.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE270378_mmus_mhypoa_cbd/metadata/GSE270378_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round4-c/sources/GSE270378/GSE270378_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round4-c/sources/GSE270378/PMC12605594.xml",
+     "data/internal-qc/replication-2026-09-05/round4-c/mappings/GSE270378.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypothalamic_cells_mogroside_gse275887",
+  "accession": "GSE275887",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE275887_mmus_hypothalamic_cells_mogroside"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. The original MDPI paper and Table 1 identify the three NGC and three NG3 RNA profiles at normal glucose and 160-micromolar mogroside V. Methods describe cells plated in 24-well plates, n=3 per dose, and no explicit independent culture preparations or repeated RNA-seq experiment batches. Six replicates in the cellular viability figure are a separate assay. RNA sample titles and wells alone do not establish independent biological units.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE275887_mmus_hypothalamic_cells_mogroside/metadata/GSE275887_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round4-c/sources/GSE275887/GSE275887_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round4-c/sources/GSE275887/applsci-15-12391.pdf",
+     "data/internal-qc/replication-2026-09-05/round4-c/sources/GSE275887/applsci-15-12391.extracted.txt",
+     "data/internal-qc/replication-2026-09-05/round4-c/mappings/GSE275887.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_gt17_alisolb_gse253875",
+  "accession": "GSE253875",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE253875_mmus_gt17_alisolb"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. All six current GT1-7 GSMs join the exact three control and three Alisol B treatment titles. GEO describes treatment of cells and three replicates per arm, but does not state whether these are independently initiated culture experiments or technical splits/wells, and no linked primary publication was identified. The A/C replicate labels and distinct BioSamples cannot establish culture independence or experimental batch structure.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE253875_mmus_gt17_alisolb/metadata/GSE253875_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE253875/GSE253875_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE253875/GSE253875_family.soft.gz.download.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE253875/publication-search.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE253875/publication-search.json.download.json",
+     "geo_replication/datasets/GSE253875_mmus_gt17_alisolb/raw/GSE253875_AlisolB_vs_control_counts.tsv.gz",
+     "data/internal-qc/replication-2026-09-05/round5-f/inventory.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/build_fragment.py",
+     "data/internal-qc/replication-2026-09-05/round5-f/acquisitions.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/acquire_sources.py",
+     "data/internal-qc/replication-2026-09-05/round5-f/mappings/GSE253875.json"
+    ]
+   }
+  ]
+ },
+ {
+  "datasetId": "mouse_hypo_cp_ins2_gse218188",
+  "accession": "GSE218188",
+  "category": "replication_crosswalk",
+  "datasetDirs": [
+   "geo_replication/datasets/GSE218188_mmus_hypothalamus_cp_ins2"
+  ],
+  "checks": [
+   {
+    "dimension": "experimentalDesign",
+    "id": "independent_replication",
+    "status": "not_assessed",
+    "note": "Primary-source replication review remains unresolved. All ten current hypothalamus columns join the exact GEO treatment/replicate titles using the retained sheet GSM assignments; choroid plexus profiles are excluded. Primary methods describe individually injected mice and terminal hypothalamus collection, but do not explicitly crosswalk these ten numbered RNA libraries to distinct individual mice or disjoint tissue pools. The independent cell-culture n in a separate Gq experiment does not apply to hypothalamic bulk RNA-seq. Arm-local replicate numbers are not treated as paired animals or proof of independence.",
+    "evidence": [
+     "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+     "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+     "geo_replication/datasets/GSE218188_mmus_hypothalamus_cp_ins2/metadata/GSE218188_samplesheet.tsv",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE218188/GSE218188_family.soft.gz",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE218188/GSE218188_family.soft.gz.download.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE218188/PMC10529429.html",
+     "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE218188/PMC10529429.html.download.json",
+     "geo_replication/datasets/GSE218188_mmus_hypothalamus_cp_ins2/raw/GSE218188_HT_Ins2OE_vs_control_log2norm.tsv.gz",
+     "data/internal-qc/replication-2026-09-05/round5-f/inventory.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/build_fragment.py",
+     "data/internal-qc/replication-2026-09-05/round5-f/acquisitions.json",
+     "data/internal-qc/replication-2026-09-05/round5-f/acquire_sources.py",
+     "data/internal-qc/replication-2026-09-05/round5-f/mappings/GSE218188.json"
+    ]
+   }
+  ]
+ }
+]

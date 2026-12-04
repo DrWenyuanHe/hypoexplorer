@@ -1,0 +1,16 @@
+{
+  "datasetId": "mouse_gt17_alisolb_gse253875",
+  "outcome": "upheld",
+  "summary": "R 4.6.0 reproduced all three reported values. Three control and three Alisol B libraries matched across archives, all six had matching original FASTQ filename pairs, and all six BioSamples listed collection dates as missing. All 40 source hashes and sizes verified. The records do not identify the parent cultures, so independent replication remains not_assessed and needs_author_contact is justified.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_gt17_alisolb_gse253875.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_gt17_alisolb_gse253875.json",
+    "data/internal-qc/codex-2026-12-04/GSE253875/refute/verify.R",
+    "data/internal-qc/codex-2026-12-04/GSE253875/refute/verify.txt",
+    "data/internal-qc/codex-2026-12-04/GSE253875/refute/reopen.R",
+    "data/internal-qc/codex-2026-12-04/GSE253875/refute/reopen.txt"
+  ],
+  "openIssues": [
+    "Which culture preparations supplied C1–C3 and A1–A3, and did any libraries share a preparation, pooled wells, or an RNA aliquot within or across treatment arms?"
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "datasetId": "mouse_hypo_celastrol_gse252779",
+  "accession": "GSE252779",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "The registered contrast traces to 4 vehicle and 4 celastrol libraries in Figure S1J, GEO, BioSample, SRA and ENA. The paper describes terminal hypothalamus collection and RNA extraction, but neither the paper nor its source data identify the animals contributing to each library. Keep independent replication at not_assessed until the authors identify the donors or pool members.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE252779",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "Figure S1J and the archive records identify 4 vehicle and 4 celastrol hypothalamic RNA libraries. STAR Methods says “TRIzol was added to each sample.” Figure S1F source data contain 9 vehicle and 8 celastrol glucose measurements without RNA library identifiers. The sources do not say whether a distinct mouse or a disjoint tissue pool supplied each library. Independent biological units per arm cannot be counted.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE252779/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE252779/libraries.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE252779/quotations.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE252779/downloads/article-and-supplement.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE252779/downloads/supp-figures.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE252779/downloads/source-data.zip",
+        "data/internal-qc/codex-2026-12-04/GSE252779/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE252779/downloads/sra.xml",
+        "data/internal-qc/codex-2026-12-04/GSE252779/downloads/runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE252779/downloads/ena-runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE252779/reviewed-mapping.json",
+        "data/internal-qc/codex-2026-12-04/GSE252779/audit-output.json",
+        "data/internal-qc/codex-2026-12-04/GSE252779/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE252779/SOURCES.tsv"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_celastrol_gse252779",
+        "accession": "GSE252779",
+        "configId": "GSE252779",
+        "config": {
+          "id": "GSE252779",
+          "dir": "datasets/GSE252779_mmus_hypo_celastrol",
+          "organism": "Mus musculus",
+          "id_type": "SYMBOL",
+          "id_col": "Gene_ID",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE252779_mmus_hypo_celastrol/raw/GSE252779_hypo_CS_vs_Veh_counts.tsv.gz",
+          "samplesheet": "datasets/GSE252779_mmus_hypo_celastrol/metadata/GSE252779_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/metadata/GSE252779_samplesheet.tsv",
+          "sha256": "273e692f52909c3a3d8701a179315142619af7ad7beb5a5bd86642c9b08bc00a",
+          "bytes": 298
+        },
+        "contrasts": [
+          "celastrol_vs_vehicle"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "unresolved",
+        "mappingMethod": "reviewed_mapping",
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE252779/downloads/family.soft.gz",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE252nnn/GSE252779/soft/GSE252779_family.soft.gz",
+            "kind": "geo_soft",
+            "sha256": "6a3ae53327dfe22e3dfcbf4a89eaffb1dbb03bb04668c98944b487a184c34fee",
+            "bytes": 3670
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE252779/downloads/article-and-supplement.pdf",
+            "sourceUrl": "https://ars.els-cdn.com/content/image/1-s2.0-S1550413124000536-mmc3.pdf",
+            "kind": "article_pdf",
+            "sha256": "015120763fd616c29b98fe9f0b2287c7405c416b08e3a42615fed6466705e592",
+            "bytes": 7892276
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE252779/downloads/supp-figures.pdf",
+            "sourceUrl": "https://ars.els-cdn.com/content/image/1-s2.0-S1550413124000536-mmc1.pdf",
+            "kind": "supplement",
+            "sha256": "2c14a9d22ad00861a551412747838b5f2ac12959bba5b1ac19501cdb5da58f40",
+            "bytes": 2321074
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE252779/downloads/source-data.zip",
+            "sourceUrl": "https://ars.els-cdn.com/content/image/1-s2.0-S1550413124000536-mmc2.zip",
+            "kind": "supplement",
+            "sha256": "aa63b90a6ef22e9adba89b95f62a0a0b985727ab1e55bc44e2311284d5c809f2",
+            "bytes": 9132772
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE252779/downloads/sra.xml",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX23135260%2CSRX23135261%2CSRX23135262%2CSRX23135263%2CSRX23135268%2CSRX23135269%2CSRX23135270%2CSRX23135271&retmode=xml",
+            "kind": "sra_xml",
+            "sha256": "e56187c0786ad196d55e2c9c54ca00983c525cbb2d5d0f5688be6aa0a8124dc6",
+            "bytes": 83349
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE252779/quotations.tsv",
+            "sourceUrl": "https://ars.els-cdn.com/content/image/1-s2.0-S1550413124000536-mmc3.pdf",
+            "kind": "article_text",
+            "sha256": "b8e915beb233af73f237740bcd8c7a13eaa5657c63d62388a868235585d863d5",
+            "bytes": 317,
+            "selector": "STAR Methods, Total RNA extraction for RNA sequencing analysis",
+            "quote": "TRIzol was added to each sample"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE252779/SOURCES.tsv",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE252nnn/GSE252779/soft/GSE252779_family.soft.gz",
+            "kind": "source_acquisition_manifest",
+            "sha256": "50047e724602341ed7275b715826d4414ccaa9e6d772752c5fcafc868115e199",
+            "bytes": 5200
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE252779/libraries.tsv",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX23135260%2CSRX23135261%2CSRX23135262%2CSRX23135263%2CSRX23135268%2CSRX23135269%2CSRX23135270%2CSRX23135271&retmode=xml",
+            "kind": "reviewed_inventory",
+            "sha256": "123fc14fc8437b70bb378898645b04ab2110bc46afac637a7ab67524d4e33a85",
+            "bytes": 3544
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE252779/reviewed-mapping.json",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE252nnn/GSE252779/soft/GSE252779_family.soft.gz",
+            "kind": "reviewed_mapping",
+            "sha256": "84c2aea4a9f61b1083598b7c3f95ee8838a2721a12174be03e966e61e19f7e0f",
+            "bytes": 10066
+          }
+        ],
+        "note": "Figure S1J and the archive records identify 4 vehicle and 4 celastrol hypothalamic RNA libraries. STAR Methods says “TRIzol was added to each sample.” Figure S1F source data contain 9 vehicle and 8 celastrol glucose measurements without RNA library identifiers. The sources do not say whether a distinct mouse or a disjoint tissue pool supplied each library. Independent biological units per arm cannot be counted.",
+        "mappingSha256": "971234fdb9b9ebcaca20ee2bade3cf479a092fbb0681cf94bfd22658e06c899c"
+      },
+      "why": "The current note describes the full methods as unavailable. The recovered paper, supplement, source workbook and accession joins support a revised explanation with the same unresolved unit type and status."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered libraries joined to a unique GSM, BioSample, SRX, SRR and Figure S1J label",
+      "value": "4 vehicle, 4 celastrol",
+      "script": "data/internal-qc/codex-2026-12-04/GSE252779/audit.py"
+    },
+    {
+      "claim": "Selected SRA RunInfo rows with a nonempty Subject_ID",
+      "value": "0 of 8",
+      "script": "data/internal-qc/codex-2026-12-04/GSE252779/audit.py"
+    },
+    {
+      "claim": "Numeric measurements in Figure S1F glucose source columns, Data S2.xlsx, Figure S1, A29:A37 and C29:C37",
+      "value": "9 vehicle, 8 celastrol",
+      "script": "data/internal-qc/codex-2026-12-04/GSE252779/audit.py"
+    }
+  ],
+  "openIssues": [
+    "For each of Hypo-Veh-1 through Hypo-Veh-4 (GSM8007235–GSM8007238) and Hypo-CS-1 through Hypo-CS-4 (GSM8007243–GSM8007246), which mouse or mice supplied the hypothalamic tissue? Please give an anonymized mouse ID per library, list the constituent IDs for each pool, and identify any libraries that shared a mouse, tissue homogenate or RNA extraction."
+  ]
+}

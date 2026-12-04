@@ -1,0 +1,165 @@
+{
+  "datasetId": "mouse_gt17_alisolb_gse253875",
+  "accession": "GSE253875",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "The six registered libraries each match a GEO sample, BioSample, SRA experiment, sequencing run and original read-file pair. The public records do not identify which cultures supplied those libraries, so independent replication remains not_assessed.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE253875",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "GEO describes “three replicates each.” The original paired FASTQ filenames in SRA link C1–C3 and A1–A3 to the three control and three Alisol B libraries. The collection_date value is “missing” for each BioSample. The public records specify treatment and RNA extraction but leave each library’s parent culture, seeding event, passage and experiment day unidentified. Independent culture counts and cross-arm pairing remain unknown.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE253875/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE253875/library-crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE253875/downloads/GSE253875_family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE253875/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE253875/downloads/sra-packages.xml",
+        "data/internal-qc/codex-2026-12-04/GSE253875/downloads/ena-runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE253875/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE253875/local-files.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE253875/audit.json",
+        "data/internal-qc/codex-2026-12-04/GSE253875/reviewed-mapping.json"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_gt17_alisolb_gse253875",
+        "accession": "GSE253875",
+        "configId": "GSE253875",
+        "config": {
+          "id": "GSE253875",
+          "dir": "datasets/GSE253875_mmus_gt17_alisolb",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "gene_id",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE253875_mmus_gt17_alisolb/raw/GSE253875_AlisolB_vs_control_counts.tsv.gz",
+          "samplesheet": "datasets/GSE253875_mmus_gt17_alisolb/metadata/GSE253875_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE253875_mmus_gt17_alisolb/metadata/GSE253875_samplesheet.tsv",
+          "bytes": 530,
+          "sha256": "286d49855b8cf1ec2918dbb5bf13738cbc6ff99e3752df624c23069b3eaed1fc"
+        },
+        "contrasts": [
+          "alisol_b_vs_control"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "culture",
+        "mappingMethod": "reviewed_mapping",
+        "mappingFile": {
+          "path": "data/internal-qc/codex-2026-12-04/GSE253875/reviewed-mapping.json",
+          "bytes": 8495,
+          "sha256": "800a9516a5e69df4d2b3399686b39f8e81550e8a91bf588bd9dfbe4333d9d848"
+        },
+        "mappingSha256": "c9fecc287c220737b7b05fb834eb08c621cfbfb4f0499dabc72a825420e2d488",
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE253875/downloads/GSE253875_family.soft.gz",
+            "bytes": 2525,
+            "sha256": "6780440bfe24b50a49428ed5c0e265970c6cb6409352c1377c28e9a948acaf2c",
+            "kind": "geo_soft",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE253nnn/GSE253875/soft/GSE253875_family.soft.gz",
+            "quote": "group cells with three replicates each"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE253875/downloads/biosamples.xml",
+            "bytes": 11836,
+            "sha256": "f93c034bafb35e649191e4f536f712913b047050650ec809498a26a24e07f42d",
+            "kind": "technical_replicate_context",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=39538618%2C39538619%2C39538620%2C39538621%2C39538622%2C39538623&retmode=xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE253875/downloads/sra-packages.xml",
+            "bytes": 53295,
+            "sha256": "410772304f09582b4f2ee7a9279fb5dfbb982f6aac738d70e9c36361d360cdfe",
+            "kind": "sra_xml",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=31563565%2C31563564%2C31563563%2C31563562%2C31563561%2C31563560&retmode=xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE253875/downloads/sra-runinfo.csv",
+            "bytes": 3664,
+            "sha256": "0144e9b80e2e356ba419ba148906ebc1d38b3fc02f8b02a4d5ef66dfdd73e51c",
+            "kind": "technical_replicate_context",
+            "sourceUrl": "https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJNA1067600"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE253875/downloads/ena-runs.tsv",
+            "bytes": 1919,
+            "sha256": "3128ec76a32adb968776f40b875dcb3653be890b12c88c18dc221e4606d9db83",
+            "kind": "technical_replicate_context",
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1067600&result=read_run&fields=study_accession%2Csecondary_study_accession%2Csample_accession%2Csecondary_sample_accession%2Cexperiment_accession%2Crun_accession%2Csample_alias%2Csample_title%2Cexperiment_alias%2Cexperiment_title%2Clibrary_name%2Clibrary_strategy%2Crun_alias&format=tsv"
+          },
+          {
+            "path": "geo_replication/datasets/GSE253875_mmus_gt17_alisolb/raw/GSE253875_AlisolB_vs_control_counts.tsv.gz",
+            "bytes": 370799,
+            "sha256": "360d19471761b4aa59cf60ba4a1261b722fd8558d22b5d6dd2d26905124f927d",
+            "kind": "registered_input",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE253875"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE253875/SOURCES.tsv",
+            "bytes": 13832,
+            "sha256": "3ecc5ad6fc858e68b35f04657ed39dade88893871c0aa24b778b8a6dcaca35c9",
+            "kind": "source_acquisition_manifest",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE253875"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE253875/library-crosswalk.tsv",
+            "bytes": 1134,
+            "sha256": "87cedf1eb7e0e0da0a706876b9039e07242e346bb0d8d9d572ee47cd13ba58bf",
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE253875"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE253875/audit.py",
+            "bytes": 18108,
+            "sha256": "ddd4b64e92bd81d70150ed602ef56da42f495ae2b25b2f7cf71d9f15cc0e486e",
+            "kind": "review_script",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE253875"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE253875/reviewed-mapping.json",
+            "bytes": 8495,
+            "sha256": "800a9516a5e69df4d2b3399686b39f8e81550e8a91bf588bd9dfbe4333d9d848",
+            "kind": "reviewed_mapping",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE253875"
+          }
+        ],
+        "note": "GEO describes “three replicates each.” The original paired FASTQ filenames in SRA link C1–C3 and A1–A3 to the three control and three Alisol B libraries. The collection_date value is “missing” for each BioSample. The public records specify treatment and RNA extraction but leave each library’s parent culture, seeding event, passage and experiment day unidentified. Independent culture counts and cross-arm pairing remain unknown."
+      },
+      "why": "Add direct evidence linking source-column labels to the submitted paired-read filenames and the corresponding sample attributes. Preserve the unresolved culture identities."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Libraries cross-checked across registered counts, sample sheet, GEO, BioSample, SRA and ENA",
+      "value": "control=3, case=3",
+      "script": "data/internal-qc/codex-2026-12-04/GSE253875/audit.py"
+    },
+    {
+      "claim": "Libraries with both original SRA mate filenames matching the registered source-column label",
+      "value": "6",
+      "script": "data/internal-qc/codex-2026-12-04/GSE253875/audit.py"
+    },
+    {
+      "claim": "BioSamples whose submitted collection_date value is missing",
+      "value": "6",
+      "script": "data/internal-qc/codex-2026-12-04/GSE253875/audit.py"
+    }
+  ],
+  "openIssues": [
+    "For each GSE253875 library (C1–C3 and A1–A3), which independently initiated GT1-7 culture preparation supplied the RNA? Please map each label to its parent culture, passage or seeding event, treatment day and well, identifying any shared preparations across arms, pooled wells, RNA aliquots, or library splits."
+  ]
+}

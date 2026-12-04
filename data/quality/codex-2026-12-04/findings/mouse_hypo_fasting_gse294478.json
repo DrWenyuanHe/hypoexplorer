@@ -1,0 +1,173 @@
+{
+  "datasetId": "mouse_hypo_fasting_gse294478",
+  "accession": "GSE294478",
+  "category": "replication_crosswalk",
+  "closure": "bounded",
+  "summary": "Each registered arm maps to three distinct BioSample isolates. The bulk fasting protocol involved food removal from a cage, and the available records do not identify which cages supplied the sequenced samples. Change independent replication from not_assessed to review pending the exposure-cage crosswalk.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE294478",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "review",
+      "proposedNote": "The three fed and three 72-hour-fasted bulk libraries join by condition and ordinal to distinct BioSample isolate codes. Those codes also prefix the original FASTQ filenames. The published husbandry methods say “mice were never singly housed”, and the bulk RNA-seq protocol says “mice were moved into a clean cage and food was removed”. The reviewed sources give no cage assignments for these libraries. Three independent exposure units per arm remain unverified.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE294478/crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE294478/downloads/published-methods.docx",
+        "data/internal-qc/codex-2026-12-04/GSE294478/methods-excerpts.txt",
+        "data/internal-qc/codex-2026-12-04/GSE294478/publication-inspection.json",
+        "data/internal-qc/codex-2026-12-04/GSE294478/audit-output.json",
+        "data/internal-qc/codex-2026-12-04/GSE294478/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE294478/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE294478/LOCAL_FILES.tsv"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_fasting_gse294478",
+        "accession": "GSE294478",
+        "configId": "GSE294478",
+        "config": {
+          "id": "GSE294478",
+          "dir": "datasets/GSE294478_mmus_hypothalamus_fasting",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "ensembl_gene_id",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE294478_mmus_hypothalamus_fasting/raw/GSE294478_core_Feb2023.txt.gz",
+          "samplesheet": "datasets/GSE294478_mmus_hypothalamus_fasting/metadata/GSE294478_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE294478_mmus_hypothalamus_fasting/metadata/GSE294478_samplesheet.tsv",
+          "sha256": "5188db38a5cdeb5c0bef855286c740e89fc4c2696e34f469de2887417011954f",
+          "bytes": 172
+        },
+        "contrasts": [
+          "fasted72h_vs_fed"
+        ],
+        "proposedStatus": "review",
+        "unitType": "animal",
+        "mappingMethod": "reviewed_mapping",
+        "mappingFile": {
+          "path": "data/internal-qc/codex-2026-12-04/GSE294478/reviewed-mapping.json",
+          "sha256": "8037da0c0af276d49cad7e54ac15f1cc6a44a45beb73116c504ee452717230f5",
+          "bytes": 9040
+        },
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/downloads/GSE294478_family.soft.gz",
+            "sha256": "7f6901b77b1d287a1d6aad17ad539c82af4e8e399c82924ecace298498037e57",
+            "bytes": 4080,
+            "kind": "geo_soft",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE294nnn/GSE294478/soft/GSE294478_family.soft.gz"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosamples.xml",
+            "sha256": "0fa31389ae53634235e4d1fb7ad431c79c382ec09fe303bce557056a59f3db76",
+            "bytes": 12620,
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=47474461,47474468,47474472,47474466,47474470,47474463&retmode=xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosample-attributes.html",
+            "sha256": "5017c99467ae41e4e5016830447be9c3600246be677034be6604aac23f1b0192",
+            "bytes": 335180,
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/biosample/docs/attributes/",
+            "quote": "identification or description of the specific individual from which this sample was obtained"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra.xml",
+            "sha256": "60c4992515e16948ac3b899e7c896dcea5fd8101bded2c0bbb2e65d38190b2b7",
+            "bytes": 54936,
+            "kind": "sra_xml",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX28067939,SRX28067947,SRX28067951,SRX28067945,SRX28067949,SRX28067941&retmode=xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/downloads/ena-runs.tsv",
+            "sha256": "c31f619598ee62bd585b1502c756ebec2bb1ec5bbbb0a6f5822c928d0970c235",
+            "bytes": 52408,
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1238491&result=read_run&fields=study_accession,sample_accession,secondary_sample_accession,experiment_accession,run_accession,sample_alias,sample_title,library_name,experiment_title,fastq_ftp&format=tsv"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra-runinfo.csv",
+            "sha256": "7e096b28a11b5544b514debd1b5903aba0c0afaae699be1d4afe141f3f9f242d",
+            "bytes": 3670,
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX28067939,SRX28067947,SRX28067951,SRX28067945,SRX28067949,SRX28067941&rettype=runinfo&retmode=text"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/downloads/published-methods.docx",
+            "sha256": "526de8cd649ede48ae37bd8d09acdf8a29694c1efffaa5380f0e9cb4e163c290",
+            "bytes": 7833890,
+            "kind": "supplement",
+            "sourceUrl": "https://ftp.ebi.ac.uk/pub/databases/biostudies/S-EPMC/793/S-EPMC12434793/Files/NIHMS2105650-supplement-Supplementary_material.docx"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/methods-excerpts.txt",
+            "sha256": "d9e8e85b60ed6eec70f9f709d4f4abc9e0ded3df72e1a5e4203ec44c2b84556a",
+            "bytes": 139,
+            "kind": "article_text",
+            "sourceUrl": "https://ftp.ebi.ac.uk/pub/databases/biostudies/S-EPMC/793/S-EPMC12434793/Files/NIHMS2105650-supplement-Supplementary_material.docx",
+            "selector": "Bulk Tissue Genomics / RNA-seq",
+            "quote": "mice were moved into a clean cage and food was removed"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/downloads/journal.xml",
+            "sha256": "d21717fafb60dd6949c33a1646175350bfd266021eb2b833220eacd5f4c250d9",
+            "bytes": 141390,
+            "kind": "article",
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12434793.1/PMC12434793.1.xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/crosswalk.tsv",
+            "sha256": "a68dad9a3c92e38a906af0e2ab8165f8a1ee83afc98f7f8a55444262afb5986c",
+            "bytes": 1951,
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE294nnn/GSE294478/soft/GSE294478_family.soft.gz"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE294478/reviewed-mapping.json",
+            "sha256": "8037da0c0af276d49cad7e54ac15f1cc6a44a45beb73116c504ee452717230f5",
+            "bytes": 9040,
+            "kind": "reviewed_mapping",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE294nnn/GSE294478/soft/GSE294478_family.soft.gz"
+          }
+        ],
+        "note": "The three fed and three 72-hour-fasted bulk libraries join by condition and ordinal to distinct BioSample isolate codes. Those codes also prefix the original FASTQ filenames. The published husbandry methods say “mice were never singly housed”, and the bulk RNA-seq protocol says “mice were moved into a clean cage and food was removed”. The reviewed sources give no cage assignments for these libraries. Three independent exposure units per arm remain unverified.",
+        "mappingSha256": "ca30656489ee7be6089d84a3a47154988386c285d25e81c412f3076ea8383ccf"
+      },
+      "why": "The earlier review relied on GEO aliases. BioSample and SRA recover isolate identifiers, and the bulk methods document a cage-level exposure whose independent assignments cannot be counted."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Selected libraries joined uniquely across the registered sheet, GEO, BioSample, SRA and ENA",
+      "value": "6",
+      "script": "data/internal-qc/codex-2026-12-04/GSE294478/audit_crosswalk.py"
+    },
+    {
+      "claim": "Distinct submitted isolate codes in the fed and 72-hour-fasted arms, respectively",
+      "value": "3 and 3",
+      "script": "data/internal-qc/codex-2026-12-04/GSE294478/audit_crosswalk.py"
+    },
+    {
+      "claim": "Blank Subject_ID fields among the selected SRA RunInfo rows",
+      "value": "6",
+      "script": "data/internal-qc/codex-2026-12-04/GSE294478/audit_crosswalk.py"
+    }
+  ],
+  "openIssues": [
+    "For CTRL_CV_01, CTRL_CV_2, CTRL_CV_3, 3CR_CV_1, 3CR_CV_2 and 3CR_CV_3, which mouse or pool members supplied each library, which cage held them during the fed or 72-hour fasted exposure, and which cages or animals were independently assigned to each arm?"
+  ]
+}

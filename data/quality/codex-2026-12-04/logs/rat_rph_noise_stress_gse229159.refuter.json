@@ -1,0 +1,15 @@
+{
+  "datasetId": "rat_rph_noise_stress_gse229159",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 15 source files matched their recorded sizes and SHA-256 hashes. Only one of 1,296 candidate cohorts reproduced all 405 published means at their printed precision. It identifies control PH20 and seven-day PH01 as the omitted libraries. The R 4.6.0 replay matched all 12,993 published symbols in order and met the historical numerical tolerance. It missed the plan’s exact-table requirement, so Pipeline QC remains at review.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/rat_rph_noise_stress_gse229159.json",
+    "data/quality/codex-2026-12-04/corrected/rat_rph_noise_stress_gse229159.json",
+    "data/internal-qc/codex-2026-12-04/GSE229159/refute/recheck.R",
+    "data/internal-qc/codex-2026-12-04/GSE229159/refute/recheck.log"
+  ],
+  "openIssues": [
+    "The specified R library lacks the annotation packages needed for the direct replay. The cause of the small numerical differences in the saved-feature-map replay remains unresolved.",
+    "The sensitivity runner accepts only the direct replay, although the amended plan also allows an exact replay using the saved feature map. The five-versus-five fit remains pending, so the effects on fold changes and FDR calls are unknown."
+  ]
+}

@@ -43,6 +43,8 @@ import { createReplicationReviewSupplementReader } from '../data/internal-qc/rep
 import { createGlucoseReplicationReader } from '../data/internal-qc/replication-round2-2026-09-11/glucoseReplication.mjs';
 import { createHfdIntakeReader } from './lib/hfdIntakeEvidence.mjs';
 import { createSourceRelationshipR460Reader } from './lib/sourceRelationshipR460.mjs';
+import { createSourceComparisonScopeReader } from './lib/sourceComparisonScope.mjs';
+import { createReviewedReplicationReader, createReviewedSourceReplayReader } from './lib/reviewedDecisions20261204.mjs';
 import { createOxtAvpIntakeReader } from './lib/oxtAvpIntakeEvidence.mjs';
 import {QC_ACCEPT_DOWNGRADE, QC_INPUT_AVAILABILITY, QC_INPUT_BASELINE, qcInputAvailabilityDocument, qcLedgerDowngrades, readQcInputBaseline, retainQcInputIdentities} from './lib/qcInputAvailability.mjs';
 
@@ -117,6 +119,11 @@ const r460Conservation = createR460ConservationReader(ROOT, { readBytes: read, f
 // Successor path for source integrity: datasets whose sealed source-relationship reader pins
 // a file the R 4.6.0 regeneration replaced (scripts/audit_source_relationship_r460.mts).
 const r460Sources = createSourceRelationshipR460Reader(ROOT, { readBytes: read, fingerprint });
+// Reviewed comparison-scoped source integrity (data/quality/codex-2026-12-04/source-scope-decisions.json).
+const sourceScope = createSourceComparisonScopeReader(ROOT, { readBytes: read, fingerprint });
+// Reviewed source replays and replication decisions of the same pass (data/quality/codex-2026-12-04/).
+const reviewedSourceReplay = createReviewedSourceReplayReader(ROOT, { readBytes: read, fingerprint });
+const reviewedReplication = createReviewedReplicationReader(ROOT, { readBytes: read, fingerprint });
 fingerprint(resolve(ROOT, 'data/internal-qc/replication-round2-2026-09-11/replicationReviews.mts'));
 fingerprint(resolve(ROOT, 'data/internal-qc/replication-round2-2026-09-11/glucoseReplication.mts'));
 const recoveredConservationScope = new Set(['mouse_hypo_hfd_gse236077', 'mouse_hypo_treg_gse282067']);
@@ -595,8 +602,13 @@ function auditTrack(dataset: Dataset): DatasetAudit {
       contrastId: contrast.id, config: contrastConfig ?? {}, baseline, cases, previous: baseReplication }) ?? baseReplication;
     const completeReplication = replicationSupplements.evaluate({ datasetId: dataset.id, trackId: dataset.defaultTrack,
       contrastId: contrast.id, config: config ?? {}, baseline, cases, previous: sourceReviewedReplication }) ?? sourceReviewedReplication;
-    const checks = [common[0], sampleAssignment(raw, assignmentSheet, dataset, contrast, matrix, [...sheetEvidence, posix(bundlePath), ...inputEvidence]),
-      completeReplication, common[1], common[2], conservation, normalization, model, ...intakeChecks,
+    const sourceCheck = reviewedSourceReplay.evaluate({ datasetId: dataset.id, previous: common[0] })
+      ?? sourceScope.evaluate({ datasetId: dataset.id, contrastId: contrast.id, samples: modelSamples.map((row) => row.sample), previous: common[0] })
+      ?? common[0];
+    const replicationDecision = reviewedReplication.evaluate({ datasetId: dataset.id, contrastId: contrast.id,
+      config: contrastConfig, baseline, cases, previous: completeReplication }) ?? completeReplication;
+    const checks = [sourceCheck, sampleAssignment(raw, assignmentSheet, dataset, contrast, matrix, [...sheetEvidence, posix(bundlePath), ...inputEvidence]),
+      replicationDecision, common[1], common[2], conservation, normalization, model, ...intakeChecks,
       outputCheck(bundleRows, table, [posix(bundlePath), ...(tablePath ? [tablePath] : [])])];
     contrasts[contrast.id] = assessment(checks, `${dataset.name}; ${contrast.label ?? contrast.id}; default track ${dataset.defaultTrack}`);
   }

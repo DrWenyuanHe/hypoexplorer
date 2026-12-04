@@ -1,0 +1,21 @@
+{
+  "datasetId": "gse314184",
+  "outcome": "bounded",
+  "summary": "Both pipeline checks should remain at review. Using the assembly authors’ predicted mouse orthologs and NCBI Gene, 12,745 of 16,810 distinct registered DE genes would keep their names, 182 would be renamed, and 3,883 would be withheld from the mouse projection. The public records identify all eight dam and sire libraries but do not identify their mates, so a paired sensitivity analysis could not be fitted.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/gse314184.json",
+    "data/internal-qc/codex-2026-12-04/GSE314184/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE314184/MAPPING_METHOD.md",
+    "data/internal-qc/codex-2026-12-04/GSE314184/coverage.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE314184/feature_projection.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE314184/sample_trace.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE314184/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE314184/LOCAL_INPUTS.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE314184/replay.py",
+    "data/internal-qc/codex-2026-12-04/GSE314184/replay.log"
+  ],
+  "openIssues": [
+    "Which Cell Ranger GTF and original feature ID/name table link the deposited RNA labels to striped-mouse loci? The projection counts remain conditional on that link.",
+    "For each dam GSM9383568–GSM9383571, which sire among GSM9383564–GSM9383567 was her actual mate?"
+  ]
+}

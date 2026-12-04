@@ -1,0 +1,156 @@
+{
+  "datasetId": "mouse_hypothalamic_cells_mogroside_gse275887",
+  "accession": "GSE275887",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "Each arm has three identifiable RNA libraries. Their GEO normal-glucose labels conflict with the paper’s high-glucose read totals and supplement profiles. Only a plate-to-library key can establish which wells contributed RNA and how many independent cultures they represent.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE275887",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "The RNA-seq figure reports three profiles per arm. GEO, BioSample, SRA and ENA identify all six libraries. The paper describes plating in 24-well plates, and S3 repeats the labels b, c and d across conditions. No source examined defines those letters as separate culture preparations or links a library to a passage, seeding or treatment day. The GEO normal-glucose titles also conflict with the high-glucose rows matching their assigned-read totals in Table 1 and their detected-gene sets in S1. Independent culture counts and the glucose condition of the sequenced wells remain unknown.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE275887/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE275887/library-crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE275887/attributes.json",
+        "data/internal-qc/codex-2026-12-04/GSE275887/supplement-inventory.json",
+        "data/internal-qc/codex-2026-12-04/GSE275887/results.json",
+        "data/internal-qc/codex-2026-12-04/GSE275887/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE275887/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE275887/reviewed-mapping.json"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypothalamic_cells_mogroside_gse275887",
+        "accession": "GSE275887",
+        "configId": "GSE275887",
+        "config": {
+          "id": "GSE275887",
+          "dir": "datasets/GSE275887_mmus_hypothalamic_cells_mogroside",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "gene_id",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE275887_mmus_hypothalamic_cells_mogroside/raw/GSE275887_NG3_vs_NGC_counts.tsv.gz",
+          "samplesheet": "datasets/GSE275887_mmus_hypothalamic_cells_mogroside/metadata/GSE275887_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE275887_mmus_hypothalamic_cells_mogroside/metadata/GSE275887_samplesheet.tsv",
+          "sha256": "13926b0a2160d7da32632e8731aa58f1554489e0121edff73ee1b40ed5674811",
+          "bytes": 315
+        },
+        "contrasts": [
+          "mogroside_v_160um_vs_vehicle"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "culture",
+        "mappingMethod": "reviewed_mapping",
+        "mappingFile": {
+          "path": "data/internal-qc/codex-2026-12-04/GSE275887/reviewed-mapping.json",
+          "sha256": "8572390ebddb178c29e4d16cebd95b8461206da3c056fea92810e43ee24d0276",
+          "bytes": 8040
+        },
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/GSE275887_family.soft.gz",
+            "sha256": "cdc133d0093521257ceba086c21cf92d8f69c5161bcd4cab40e8c32659bbb46e",
+            "bytes": 3441,
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE275nnn/GSE275887/soft/GSE275887_family.soft.gz",
+            "kind": "geo_soft"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/article.xml",
+            "sha256": "6180418e29bfa3b262ddd46e304e308043086039e9ec35aafa04ea46e1098fb0",
+            "bytes": 125810,
+            "sourceUrl": "https://mdpi-res.com/d_attachment/applsci/applsci-15-12391/article_deploy/applsci-15-12391.xml",
+            "kind": "article",
+            "quote": "The number of replicates within each group is set to three."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/applsci-15-12391-s001.zip",
+            "sha256": "ecd19f9581fb9e12f83de8adecee2b9d87313640f7e1c434f851dbb17522a2d4",
+            "bytes": 30547124,
+            "sourceUrl": "https://mdpi-res.com/d_attachment/applsci/applsci-15-12391/article_deploy/applsci-15-12391-s001.zip",
+            "kind": "supplement"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/biosample-project.xml",
+            "sha256": "ca37db52a9435113d355de81111dd08df7b660f2e7e00cb1fa9f31b7536a380c",
+            "bytes": 40996,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=43395656%2C43395655%2C43395654%2C43395653%2C43395652%2C43395651%2C43395650%2C43395649%2C43395648%2C43395647%2C43395646%2C43395645%2C43395644%2C43395643%2C43395642%2C43395641%2C43395640%2C43395639%2C43395638%2C43395637%2C43395636%2C43395635%2C43395634%2C43395633&retmode=xml",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/sra-project.xml",
+            "sha256": "aef160b6307f41eaac9ababc4930e7444b5143bb428273fc5ec1a0cc0bf71f6e",
+            "bytes": 213303,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=34951169%2C34951168%2C34951167%2C34951166%2C34951165%2C34951164%2C34951163%2C34951162%2C34951161%2C34951160%2C34951159%2C34951158%2C34951157%2C34951156%2C34951155%2C34951154%2C34951153%2C34951152%2C34951151%2C34951150%2C34951149%2C34951148%2C34951147%2C34951146&retmode=xml",
+            "kind": "sra_xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/sra-runs.csv",
+            "sha256": "832b7c72c3b62c4d4119e023d3f6972ec6b1ceb8a3ac32142a0c5ee21d85616a",
+            "bytes": 13046,
+            "sourceUrl": "https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJNA1153497",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/ena-runs.tsv",
+            "sha256": "b42f9dd37daa10da6fd0fa25fd29aea9ec29aaf87ef2ad4e8b3df81e94d03a4a",
+            "bytes": 4934,
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1153497&result=read_run&fields=run_accession%2Cstudy_accession%2Csecondary_study_accession%2Csample_accession%2Csecondary_sample_accession%2Cexperiment_accession%2Cexperiment_alias%2Clibrary_name%2Csample_title%2Cexperiment_title%2Crun_alias%2Clibrary_layout&format=tsv",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "geo_replication/datasets/GSE275887_mmus_hypothalamic_cells_mogroside/raw/GSE275887_NG3_vs_NGC_counts.tsv.gz",
+            "sha256": "65ec2d0f241d29bdf52a25f5493b7294ec3b834ecaa24ffa1d01d2f01e184f25",
+            "bytes": 334914,
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE275nnn/GSE275887/suppl/GSE275887_RAW.tar",
+            "kind": "registered_input"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/reviewed-mapping.json",
+            "sha256": "8572390ebddb178c29e4d16cebd95b8461206da3c056fea92810e43ee24d0276",
+            "bytes": 8040,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE275887",
+            "kind": "reviewed_mapping"
+          }
+        ],
+        "note": "The RNA-seq figure reports three profiles per arm. GEO, BioSample, SRA and ENA identify all six libraries. The paper describes plating in 24-well plates, and S3 repeats the labels b, c and d across conditions. No source examined defines those letters as separate culture preparations or links a library to a passage, seeding or treatment day. The GEO normal-glucose titles also conflict with the high-glucose rows matching their assigned-read totals in Table 1 and their detected-gene sets in S1. Independent culture counts and the glucose condition of the sequenced wells remain unknown.",
+        "mappingSha256": "fba09f3e189c044b4c6108b54b491937b2931a2e1fb20889f71b679c2055f488"
+      },
+      "why": "The existing note attributes the registered normal-glucose identity to Table 1. Exact read totals and the publisher’s supplement show conflicting labels. The updated mapping retains unknown culture IDs and pins the expanded primary-source evidence."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered libraries joined by accession across the sample sheet, GEO, BioSample, SRA and ENA",
+      "value": "3 vehicle and 3 mogroside libraries. Each has a distinct GSM, BioSample, experiment and run.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE275887/review.py"
+    },
+    {
+      "claim": "Registered library totals against all Table 1 assigned-read totals",
+      "value": "0 of 6 match the row bearing the GEO title. All 6 uniquely match a high-glucose row.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE275887/review.py"
+    },
+    {
+      "claim": "Exact set of detected genes compared with every sample column of S1 N3 and H3",
+      "value": "Across all 56,941 common Ensembl IDs, each of the 6 registered libraries matches exactly one H3 column. None matches an N3 column.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE275887/review.py"
+    }
+  ],
+  "openIssues": [
+    "For GSM8487265–GSM8487267 and GSM8487274–GSM8487276, can you provide the plate-to-library key with the glucose concentration, S3 sample label, well and parent culture preparation for each GSM? Which wells shared a seeding, passage or treatment day within or across arms, and how many independently initiated and treated cultures contributed RNA to each arm?"
+  ]
+}

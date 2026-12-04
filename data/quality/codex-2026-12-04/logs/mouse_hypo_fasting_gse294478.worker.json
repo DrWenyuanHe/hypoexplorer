@@ -1,0 +1,18 @@
+{
+  "datasetId": "mouse_hypo_fasting_gse294478",
+  "outcome": "bounded",
+  "summary": "Propose changing independent_replication from not_assessed to review. The three fed and three fasted libraries map to six distinct BioSample isolates. The [published bulk RNA-seq methods](https://www.ebi.ac.uk/biostudies/studies/S-EPMC12434793) describe removing food from cages, but the available records do not identify which cages supplied the samples, so three independent exposures per arm remain unverified.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse294478.json",
+    "data/internal-qc/codex-2026-12-04/GSE294478/crosswalk.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE294478/reviewed-mapping.json",
+    "data/internal-qc/codex-2026-12-04/GSE294478/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE294478/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE294478/LOCAL_FILES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE294478/verification.log"
+  ],
+  "openIssues": [
+    "For each of the six libraries in crosswalk.tsv, which mouse or pool members supplied the tissue, which cage held them during the exposure, and which cages or animals were independently assigned to each arm?",
+    "The cited Dryad record and the publisher’s separate reproducibility checklist were unavailable for inspection. The final supplementary methods and bulk RNA-seq source tables were recovered from BioStudies."
+  ]
+}

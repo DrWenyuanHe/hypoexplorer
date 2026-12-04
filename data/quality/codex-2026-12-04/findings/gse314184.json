@@ -1,0 +1,114 @@
+{
+  "datasetId": "gse314184",
+  "accession": "GSE314184",
+  "category": "species_mapping",
+  "closure": "bounded",
+  "summary": "An assembly-based mouse projection would retain 12,745 registered gene names, rename 182, and withhold 3,883 of 16,810 distinct DE genes. Both queued checks remain at review because the exact sequencing feature reference and the four dam-to-sire assignments are missing.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE314184",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "source_species_feature_mapping",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "The 17 Rhabdomys pumilio RNA objects store feature names without locus IDs. Using the PU_Rpum_1.0 genome authors' native and mouse-named annotations and NCBI Gene, 12,927 of 16,810 distinct registered DE genes (76.90%) have a unique candidate projection. 12,745 would keep their spelling, 182 would be renamed and 3,883 would be withheld from the mouse view. The study's exact Cell Ranger annotation and source-row binding remain unknown. Preserve native DE labels. Use a versioned, reviewed locus-to-GeneID mapping and eligible background before interpreting mouse pathways.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE314184/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE314184/MAPPING_METHOD.md",
+        "data/internal-qc/codex-2026-12-04/GSE314184/coverage.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/feature_projection.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/object_inventory.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/LOCAL_INPUTS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/assemblies.json",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/annotation-deposit.json"
+      ]
+    },
+    {
+      "dimension": "pipelineQc",
+      "id": "source_pairing_model",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "The methods identify the four dams and four sires as mates. GEO, BioSample, SRA/ENA, the paper and supplements, the author's code and the behavioral table identify individuals but provide no library-to-mate assignment. The registered dam-versus-sire design is (Intercept) + groupcase. The paired sensitivity requires a documented pair key. This comparison also combines sex and parental role. The pairing check applies only to dam versus sire.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE314184/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE314184/sample_trace.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/design_source_index.json",
+        "data/internal-qc/codex-2026-12-04/GSE314184/local_review.json",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/study.xml",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/pmc-supplement1.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/sra-experiments.xml",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/behaviour/ASIP_Behavior_Connection.csv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/LOCAL_INPUTS.tsv"
+      ]
+    }
+  ],
+  "proposedRecords": [],
+  "computed": [
+    {
+      "claim": "RDS objects inspected and their union of deposited feature names",
+      "value": "17 objects, 18355 labels",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/inspect_objects.R"
+    },
+    {
+      "claim": "Source matrix labels eligible for candidate one-to-one mouse projection",
+      "value": "13742 / 18355 (74.87%)",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "Eligible projection across the distinct registered DE union",
+      "value": "12927 / 16810 (76.90%)",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "Registered DE union projection outcomes",
+      "value": "12745 unchanged, 182 renamed, 3883 withheld",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "Union labels with multiple possible native loci or multiple possible mouse GeneIDs",
+      "value": "129 labels with multiple native loci, 3 with multiple mouse GeneIDs",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "Mouse targets reachable from the DE union with multiple native loci",
+      "value": "131 with definite many-to-one assignments under this annotation and target authority, 133 including ambiguous candidates",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "Mouse targets shared by distinct observed DE labels",
+      "value": "1 candidate target among 2 labels, 0 shared between individually single-target labels",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "dam_vs_sire full registered DE table",
+      "value": "12024 unchanged, 167 renamed, 3287 withheld / 15478 rows",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "alloparental_vs_control full registered DE table",
+      "value": "12529 unchanged, 178 renamed, 3734 withheld / 16441 rows",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "infanticidal_vs_control full registered DE table",
+      "value": "12476 unchanged, 179 renamed, 3681 withheld / 16336 rows",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "sire_vs_control full registered DE table",
+      "value": "12588 unchanged, 178 renamed, 3757 withheld / 16523 rows",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/map_features.py"
+    },
+    {
+      "claim": "Parent libraries traced from their registered arms to GEO, BioSample, SRA/ENA, RDS and behavioral IDs",
+      "value": "8 / 8 libraries traced, 0 documented mate assignments recovered",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/inspect_design.py"
+    }
+  ],
+  "openIssues": [
+    "Which Cell Ranger reference GTF and version did the study use? Please provide its checksum and the original feature ID/name table or features.tsv.gz, including the handling of duplicate names.",
+    "For each of GSM9383568, GSM9383569, GSM9383570 and GSM9383571, which of GSM9383564, GSM9383565, GSM9383566 and GSM9383567 was her male mate?"
+  ]
+}

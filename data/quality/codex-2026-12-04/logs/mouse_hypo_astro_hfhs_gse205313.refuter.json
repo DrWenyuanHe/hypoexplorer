@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_hypo_astro_hfhs_gse205313",
+  "outcome": "upheld_with_corrections",
+  "summary": "The source-integrity pass is justified. All 18 saved sources matched their recorded hashes and sizes. R 4.6.0 reproduced all 597,135 counts and the registered gzip byte for byte. The former rounding step explained all 119,537 changed values. The corrected proposal clarifies that 102 gene symbols combine multiple Ensembl gene IDs and 58 rows retain transcript IDs. It also corrects the citation for per-library totals.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_astro_hfhs_gse205313.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_astro_hfhs_gse205313.json",
+    "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R",
+    "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R",
+    "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R"
+  ],
+  "openIssues": [
+    "Independent diet assignment remains under review because the 11 tissue pools lack documented cage assignments."
+  ]
+}

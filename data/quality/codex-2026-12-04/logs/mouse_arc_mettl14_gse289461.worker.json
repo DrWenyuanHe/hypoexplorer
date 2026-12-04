@@ -1,0 +1,18 @@
+{
+  "datasetId": "mouse_arc_mettl14_gse289461",
+  "outcome": "needs_author_contact",
+  "summary": "Keep the pipeline check `reviewed_source_model_limitations` at `review`. The paper documents four littermate pairs, and all eight libraries matched across GEO, BioSample, SRA and ENA. None of the verified records identifies which control shared a litter with which knockout, so the analysis stopped before either model was fitted. [Shen et al.](https://www.med.upenn.edu/songlab/assets/user-content/documents/shen-et-al-cell-stem-cell-2025.pdf)",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/mouse_arc_mettl14_gse289461.json",
+    "data/internal-qc/codex-2026-12-04/GSE289461/PLAN.md",
+    "data/internal-qc/codex-2026-12-04/GSE289461/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE289461/sample_identifiers.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE289461/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE289461/LOCAL_INPUTS.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE289461/verification.txt"
+  ],
+  "openIssues": [
+    "For each P0 ARC–ME control library (GSM8791791 through GSM8791794), which knockout library (GSM8791795 through GSM8791798) came from its littermate? Please give one row per pair with both GSMs and the shared litter identifier from the dissection record.",
+    "The supplementary figure PDF and workbooks could not be independently reopened in this pass. The effect of litter blocking on the registered results remains unknown."
+  ]
+}

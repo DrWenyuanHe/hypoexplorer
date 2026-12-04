@@ -1,0 +1,16 @@
+{
+  "datasetId": "mouse_hypo_glylow_gse234483",
+  "outcome": "upheld_with_corrections",
+  "summary": "Independent replication remains not_assessed. All 31 source files matched their recorded sizes and SHA-256 hashes, and R 4.6.0 reproduced all five computations. The correction concerns GL1–GL4. Those labels belong to Figure 3, while Figure S4E reports four mice per group and leaves its four data rows unlabeled. Matching those rows to treated libraries by order is an assumption.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_glylow_gse234483.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_glylow_gse234483.json",
+    "data/internal-qc/codex-2026-12-04/GSE234483/refute/recheck.R",
+    "data/internal-qc/codex-2026-12-04/GSE234483/refute/recheck.txt"
+  ],
+  "openIssues": [
+    "Which of the five registered control libraries contributed to Figure S4E’s control reference?",
+    "Which mice or tissue pools supplied each of the nine libraries, and how were those mice assigned to cages and diets?",
+    "The bioRxiv v3 and SSRN full texts remain unverified."
+  ]
+}

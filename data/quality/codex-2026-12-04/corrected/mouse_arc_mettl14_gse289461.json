@@ -1,0 +1,55 @@
+{
+  "datasetId": "mouse_arc_mettl14_gse289461",
+  "accession": "GSE289461",
+  "category": "blocking_sensitivity",
+  "closure": "needs_author_contact",
+  "summary": "Shen et al. describe four P0 control/knockout littermate pairs. All eight registered libraries match their public accessions, but the archive records, Figure S2 and Tables S1–S2 do not identify the two GSMs from each pair. The genotype-only model stays in review, and the missing litter key triggered the predeclared stop before either fit.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE289461",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "reviewed_source_model_limitations",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "The registered edgeR knockout-minus-control comparison uses genotype alone. The paper documents four P0 littermate pairs, and Figure S2A shows four animals per genotype. The sample records and supplements supply no sample-to-litter assignment. For GSM8791797 and GSM8791798, even the within-genotype ordinals differ between GEO titles and DGE filenames. The effect of including litter in this contrast remains unknown.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE289461/PLAN.md",
+        "data/internal-qc/codex-2026-12-04/GSE289461/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE289461/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE289461/LOCAL_INPUTS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE289461/sample_identifiers.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/article-pmc.xml",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/article.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/biosample-records.xml",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/sra-records.xml",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/sra-runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/ena-runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE289461/refute/check_records.R",
+        "data/internal-qc/codex-2026-12-04/GSE289461/refute/check_supplements.R",
+        "geo_replication/datasets/GSE289461_mmus_arcuate_scrna_mettl14_ko/processed/GSE289461_provenance.tsv"
+      ]
+    }
+  ],
+  "proposedRecords": [],
+  "computed": [
+    {
+      "claim": "Registered GSMs joined by explicit identifiers to BioSample, SRA and ENA",
+      "value": "8 of 8, comprising four control and four knockout mouse pseudobulks. Each GSM identifies one distinct BioSample, SRA sample, experiment accession and sequencing run accession.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE289461/refute/check_records.R"
+    },
+    {
+      "claim": "Within-genotype GEO title ordinals that disagree with the terminal number of the deposited DGE label",
+      "value": "2 of 8. GSM8791797 is replicate3 in the title and 723NM14KO4 in the filename. GSM8791798 is replicate4 in the title and 729NM14KO3 in the filename.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE289461/refute/check_records.R"
+    },
+    {
+      "claim": "Coverage of the publisher supplements inspected for a litter key",
+      "value": "Three files. Figure S2A shows four CTRL and four M14NKO mice with genotype labels alone. Table S1 has four worksheets for differential expression and GO terms by cluster. Table S2 has one worksheet for primers and shRNAs. None identifies which deposited libraries belong to a littermate pair.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE289461/refute/check_supplements.R"
+    }
+  ],
+  "openIssues": [
+    "For each P0 ARC–ME control library (GSM8791791 through GSM8791794), which knockout library (GSM8791795 through GSM8791798) was its littermate? Please provide the control GSM, knockout GSM and original litter identifier for each pair, using the same identifier wherever a litter contributed more than one pair. This key is needed to estimate how litter blocking affects the registered contrast."
+  ]
+}

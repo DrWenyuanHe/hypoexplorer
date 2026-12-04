@@ -1,0 +1,74 @@
+{
+  "datasetId": "mouse_scn_hfd_gse157077",
+  "accession": "GSE157077",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "For hfd_vs_chow, all 36 registered SCN library labels match the diet-specific columns in Datasets S5 and S6 and the GEO sample records. The paper and deposits leave the number of independent mice or disjoint tissue pools per arm unknown. Retain the December evidence with this proposal and preserve the sealed September replication ledger.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE157077",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "Figure 5E reports \"n = 3 per time point per group\" for the SCN transcriptome. The 18 chow and 18 HFD library labels match the author tables at all six collection times. GEO, BioSample, SRA and ENA identify each library and its deposited run accessions. The 79 distinct SRRs count archive records. The SI Appendix describes SCN RNA preparation on pp. 3-4 and reports two HiSeq 2500 instrument runs on p. 4. GEO and SRA list HiSeq 4000. The public records leave the tissue contributors and any reuse across libraries unspecified. Figure S7 counts animals for mPFC qPCR, and the metabolomics replicate and outlier rules apply to that assay. Independent biological replication remains not_assessed.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE157077/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE157077/library-crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/metrics.json",
+        "data/internal-qc/codex-2026-12-04/GSE157077/publication-review.json",
+        "data/internal-qc/codex-2026-12-04/GSE157077/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/geo.soft.gz",
+        "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE157077_PMC7703625.html",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/pnas.2016589117.sapp.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/pnas.2016589117.sd05.xlsx",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/pnas.2016589117.sd06.xlsx",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/sra-packages.xml",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/sra_runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/ena_runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/reviewed-mapping.json",
+        "geo_replication/datasets/GSE157077_mmus_scn_hfd/metadata/GSE157077_samplesheet.tsv",
+        "data/internal-qc/replication-2026-09-05/README.md",
+        "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+        "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+        "data/quality/regeneration-r460-2026-09-25/supersession.json",
+        "data/quality/regeneration-r460-2026-09-25/README.md",
+        "data/internal-qc/codex-2026-12-04/GSE157077/refute/check.R",
+        "data/internal-qc/codex-2026-12-04/GSE157077/refute/check.txt"
+      ]
+    }
+  ],
+  "proposedRecords": [],
+  "computed": [
+    {
+      "claim": "Registered libraries joined to distinct GSM, BioSample and SRX records",
+      "value": "36",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/refute/check.R"
+    },
+    {
+      "claim": "Registered libraries by diet",
+      "value": "18 chow and 18 HFD",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/refute/check.R"
+    },
+    {
+      "claim": "Distinct SRR accessions matched by library across RunInfo, SRA experiment XML and ENA",
+      "value": "79",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/refute/check.R"
+    },
+    {
+      "claim": "Libraries with one, two and three SRR accessions, respectively",
+      "value": "14, 1, 21",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/refute/check.R"
+    },
+    {
+      "claim": "RunInfo rows with a populated Subject_ID",
+      "value": "0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/refute/check.R"
+    }
+  ],
+  "openIssues": [
+    "For GSE157077 SCN libraries GSM4752118-GSM4752153, did each diet/time/REP label represent a different mouse or a separate tissue pool with no mouse contributing to another library? If tissue or RNA was shared, which GSMs share each mouse, pool member or extract, and how many independent biological units contributed per diet?"
+  ]
+}

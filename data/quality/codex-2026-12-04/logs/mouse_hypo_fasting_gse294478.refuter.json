@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_hypo_fasting_gse294478",
+  "outcome": "upheld_with_corrections",
+  "summary": "The proposed change from not_assessed to review is justified. R 4.6.0 verified all 33 source hashes and sizes and reproduced six library matches by condition and ordinal, three distinct isolate codes per arm, and six blank SRA Subject_ID fields. The bulk fasting protocol documents food removal at the cage. The corrected proposal qualifies the husbandry quotation and removes reliance on a cage count calculated from fields the original audit set to blank.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse294478.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse294478.json",
+    "data/internal-qc/codex-2026-12-04/GSE294478/refute/verify.R",
+    "data/internal-qc/codex-2026-12-04/GSE294478/refute/verify_tables.R",
+    "data/internal-qc/codex-2026-12-04/GSE294478/refute/verification.log"
+  ],
+  "openIssues": [
+    "The reviewed sources do not identify which mouse or pool supplied each library, which cage held it during exposure, or how many cages were independently assigned in each arm."
+  ]
+}
