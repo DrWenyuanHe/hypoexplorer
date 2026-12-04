@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "eb19991b7d4f52e8d5065d33f7d69c22058796b2aa523e8a7799cb1eb53092e9",
+  "fingerprint": "053933ef8f8f47b17ee912e54e57533d50b8007ed6deed60edd046e2cdf151d2",
   "outcome": "updated",
-  "explanation": "Adds the 2026-12-04 Codex pass over open Pipeline QC and Experimental design checks (data/quality/codex-2026-12-04): queue, worker and refuter prompts, runner scripts, findings, verdicts, corrected proposals, author questions and three maintainer-approved decision files written by scripts/build_decisions.mts. The README records each outcome, the decisions integrated and how the ledgers were rebuilt from the retained cache. The internal QC and quality ledgers were regenerated; no sealed ledger, producer or registered output changed.",
+  "explanation": "Adds the 2026-12-04 Codex pass over open Pipeline QC and Experimental design checks (data/quality/codex-2026-12-04): queue, worker and refuter prompts, runner scripts, findings, verdicts, corrected proposals, author questions and three maintainer-approved decision files written by scripts/build_decisions.mts. The README records each outcome, the decisions integrated and how the ledgers were rebuilt from the retained cache. The internal QC and quality ledgers were regenerated; no sealed ledger, producer or registered output changed. The worker prompt names the R 4.6.0 install by description instead of its absolute paths on the machine.",
   "references": [
     "data/quality/codex-2026-12-04/README.md",
     "data/quality/codex-2026-12-04/AUTHOR_QUESTIONS.md",
