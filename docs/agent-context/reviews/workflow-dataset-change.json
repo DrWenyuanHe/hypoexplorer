@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "3e532f327ff4b9ae9a887de4be68163bb57e5efa372c784d8708a7e8eb58f4e8",
-  "outcome": "no-impact",
-  "explanation": "Follow-up to #140: the gene report shows partly read studies. No dataset, builder or bundle change; the gene report only reads failedTracks, which the query already reported.",
+  "fingerprint": "3d14348c19749b537d7b22781032e46ab0e6ad2eb3bfe4ba4fb51e4c13843532",
+  "outcome": "updated",
+  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. From this branch: Follow-up to #140: the gene report shows partly read studies. No dataset, builder or bundle change; the gene report only reads failedTracks, which the query already reported.",
   "references": [
-    "src/data/crossDataset.ts"
+    "src/data/crossDataset.ts",
+    "docs/DATASET_CONTRACT.md",
+    "scripts/build_query_index.mts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

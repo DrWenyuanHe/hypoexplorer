@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "0249e55081af3c2987efaf31748616b6f756236dc14adf38aba531b0e6cedc17",
-  "outcome": "no-impact",
-  "explanation": "Chrome only: the glossary line on 95% CI now says an interval appears only where one is plotted or exported, one quoted on-screen sentence says studies, and the contents rail comes from the shared prose component. No method statement, formula or threshold in the page changed.",
+  "fingerprint": "1e67e4521fa8f5933d335ae6250bad691e5809f58740238bc0c9bce8882524de",
+  "outcome": "updated",
+  "explanation": "Methods & statistics gains two sections after verification, the expression survey population catalog and its sources and validation, each a lazyView of SurveyReference so the prose paints before the catalog loads.",
   "references": [
     "src/methodology/MethodologyView.tsx",
-    "src/common/prose.tsx"
+    "src/expression-survey/SurveyReference.tsx"
   ]
 }

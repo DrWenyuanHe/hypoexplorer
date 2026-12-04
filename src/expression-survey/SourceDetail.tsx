@@ -1,6 +1,7 @@
 // A survey source's record: its definition, cohorts, original sample metadata
 // and, once a survey has loaded them, its stored values. Opened from a result
-// panel on the gene page or the survey page, and from the population catalog.
+// panel on the gene page, and from the population catalog and source tables on
+// Methods & statistics (SurveyReference.tsx), where no values are loaded.
 import { LoadFailed } from '../common/LoadFailed';
 import { Modal, useModalClose } from '../common/Modal';
 import { downloadFile } from '../utils/exportAction';
@@ -301,7 +302,7 @@ export function SourceDetail({
           <p className="ex-empty">
             {onSurvey
               ? <SurveySourceButton onSurvey={onSurvey} onClose={onClose} />
-              : 'Survey this source to load expression values.'}
+              : 'Search a gene to see its values for this source on the gene page.'}
           </p>
         ) : (
           sourceResults.map((result) => (

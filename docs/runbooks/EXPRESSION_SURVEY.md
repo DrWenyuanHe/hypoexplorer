@@ -4,13 +4,17 @@ The survey reads per-sample expression in hypothalamic populations, broader
 neuronal preparations and tissue, alongside GTEx, Human Protein Atlas, Allen
 Human Brain Atlas and HYPOMAP Visium reference atlases. A gene has one home for it: its gene page.
 "Where <gene> is expressed" shows one tile per source, and each tile opens that
-source's full survey of the gene in place. The `#/expression` page,
-reachable from **Expression survey** on the home page, compares several genes and
-holds the population catalog and the sources with their validation. Its three
-sections are Gene survey, Population catalog, and Sources & validation.
+source's full survey of the gene in place. The population catalog and the
+sources with their validation are sections of Methods & statistics
+(`PopulationCatalog` and `SurveySourcesValidation` in
+`src/expression-survey/SurveyReference.tsx`, each in its own chunk). They load the
+catalog and the validation reports, never expression values; a source record
+opened there shows its definition and sample metadata only. The `#/expression`
+page that compared several genes was retired on 2026-12-01; its address opens
+Methods & statistics (`parseRoute` in `src/utils/appLinks.ts`).
 
-`GeneSurvey` in `src/expression-survey/GeneSurvey.tsx` is the one survey
-workspace both places render. Its scope (`SurveyScope` in `expressionSurvey.ts`)
+`GeneSurvey` in `src/expression-survey/GeneSurvey.tsx` is the survey
+workspace. Its scope (`SurveyScope` in `expressionSurvey.ts`)
 chooses Populations or Tissue & bulk, then the collection, region, populations or
 tissue preparation, and the fed / reference filter. The gene page renders it
 through `GenePageSurvey` in its own chunk, loaded when the reader opens a tile. A
@@ -19,22 +23,14 @@ fixed and an `include` test narrows the sources, while region, populations and t
 fed / reference filter still apply. **All sources and filters** releases it, and so
 does **Use study library** after a NeuroSeq catalog failure: the library has none
 of a tile's own sources, so the panel reopens on the library with every source and
-filter. On the `#/expression` page, one gene symbol opens that gene's page with the
-page's scope (`useSurveyHandoff`: App hands it to the gene page in memory, not in
-the URL), and the gene page's survey opens in that scope. The handover lasts for
-that visit only: once the gene page has shown and the reader leaves it, the same
-gene reached by ordinary search opens plainly. The population catalog's source
-details show the values the last survey loaded for that source. Several genes, or one Ensembl gene ID, are surveyed on
-the page itself, because the gene page is keyed on symbols.
+filter.
 
 The workspace keeps search and source filters in one panel. The population picker
 starts collapsed; export and result-display controls appear once there is a gene.
-Interpretation notes remain available in a disclosure below the results. The survey
-page's gene input starts empty, with no preset-gene buttons.
+Interpretation notes remain available in a disclosure below the results.
 
-Opening the survey page loads the source catalog only. The Survey button or Enter in
-the gene input starts expression-value requests; on the gene page, opening every
-source starts them. Up to four sources load concurrently; changing
+Opening a tile's survey loads the source catalog and starts that source's
+expression-value requests. Up to four sources load concurrently; changing
 the query or leaving a survey cancels its queued work. Shared requests already in
 flight finish normally so later queries can reuse their cached values. A failed source
 offers its own retry, which re-requests that source alone; the catalog and the validation
@@ -190,8 +186,7 @@ The gene page's "Where <gene> is expressed" section (`GeneExpressionCards` in
 `src/search/portalCards.tsx`) reads the same products through
 `src/search/searchSummaries.ts`. It is one card with an animal row and a human row of
 source tiles. Each tile's **Every …** button opens that source's survey in a panel
-under its row, held to the source; one panel is open at a time. A link in the
-card's header opens the survey page to compare genes.
+under its row, held to the source; one panel is open at a time.
 
 The animal row, "Animal hypothalamus", holds four tiles:
 

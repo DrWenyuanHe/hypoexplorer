@@ -30,7 +30,6 @@ import { GeneContextCards, GeneExpressionCards } from '../search/portalCards';
 import { UnifiedSearchBox } from '../search/UnifiedSearchBox';
 import { SwapLabel } from '../common/SwapLabel';
 import { scrollToSection } from '../common/scrollToSection';
-import type { SurveyScope } from '../expression-survey/expressionSurvey';
 import './forestReport.css';
 import type {
   DatasetGroup,
@@ -216,7 +215,8 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
     <p className="portal-note">
       <LoadFailed
         what={<>{unreadTracks} {unreadTracks === 1 ? 'track' : 'tracks'} of {partial.length === 1 ? 'a selected study' : `${partial.length} selected studies`} ({partial.map((g) => g.dataset.name).join(', ')})</>}
-        detail={<>{gene} may be measured there. The rows below are from the tracks that loaded.</>}
+        // "The rows below" only when there are rows: with none, the empty state stands alone.
+        detail={<>{gene} may be measured there.{measured.length > 0 ? ' The rows below are from the tracks that loaded.' : ''}</>}
         onRetry={retryable(partial) ? onRetry : undefined} />
     </p>
   );
@@ -505,10 +505,6 @@ interface GeneReportProps {
   onShowPathway?: (pathwayId: string) => void;
   /** Open a pathway's full report. */
   onOpenPathway?: (pathwayId: string) => void;
-  /** Open the expression survey page (multi-gene comparison, catalog) from the expression card. */
-  onOpenExpression?: () => void;
-  /** The survey page's scope when it handed this gene over: the card opens every source in it. */
-  expressionScope?: SurveyScope;
   headerRight?: ReactNode;
 }
 
@@ -520,7 +516,7 @@ async function queryGene({ term, datasets }: StudyQuery, options: { onProgress: 
 
 export function GeneReport({
   gene: named, selection: value, onSelectionChange,
-  onHome, onSearch, onSearchGene, onOpenDataset, onShowPathway, onOpenPathway, onOpenExpression, expressionScope, headerRight,
+  onHome, onSearch, onSearchGene, onOpenDataset, onShowPathway, onOpenPathway, headerRight,
 }: GeneReportProps) {
   // The page is about the stored symbol, which is upper case, however the
   // address spelled it: #/gene/pomc titles itself POMC and queries POMC (the
@@ -587,7 +583,7 @@ export function GeneReport({
 
         {/* Where the gene is expressed, before how it changes. */}
         <div className="report-gene-cards">
-          <GeneExpressionCards symbol={gene} surveySymbol={named.trim()} surveyScope={expressionScope} onOpenExpression={onOpenExpression} />
+          <GeneExpressionCards symbol={gene} surveySymbol={named.trim()} />
         </div>
 
         {/* How it changes. The study filters sit with the table they narrow; the

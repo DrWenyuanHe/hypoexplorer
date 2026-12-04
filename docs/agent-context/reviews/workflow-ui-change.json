@@ -1,10 +1,14 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "36a1997124c16611aafe9a93656917ac24103688959f3270d2bee531e287d272",
+  "fingerprint": "f28463fe4d355232d97c983ebd31d5cb0a3de50d256d5eee9ed9a2cb528b1a75",
   "outcome": "updated",
-  "explanation": "Follow-up to #140: the gene report shows partly read studies. The gene report says when a study was read only in part and offers a retry when it can help, instead of listing the loaded tracks as the whole study or calling the gene unmeasured there.",
+  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. From this branch: Follow-up to #140: the gene report shows partly read studies. The gene report says when a study was read only in part and offers a retry when it can help, instead of listing the loaded tracks as the whole study or calling the gene unmeasured there.",
   "references": [
-    "src/crossdataset/GeneReport.tsx"
+    "src/crossdataset/GeneReport.tsx",
+    "src/crossdataset/PathwayReport.tsx",
+    "docs/agent-context/workflows.md",
+    "scripts/smoke/viewLinks.ts",
+    "scripts/smoke/views.smoke.spec.ts"
   ]
 }

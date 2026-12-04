@@ -21,7 +21,6 @@ export const VIEW_LINKS = {
   methodology: '#/methodology',
   verification: '#/verification',
   nomenclature: '#/nomenclature',
-  expression: '#/expression',
   search: '#/search/POMC',
 };
 

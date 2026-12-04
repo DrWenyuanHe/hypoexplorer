@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "44776c0ca0e06e3d4a4c183ec1154afb44685d314805b2dfeafded1196ea21a8",
+  "fingerprint": "df62b0970833c7ba74ee0711e9c9d0cb7cd2b5d89d1465b2c90644ecf7b50bb1",
   "outcome": "updated",
-  "explanation": "Follow-up to #140: the gene report shows partly read studies. queryIndex.test.ts adds a gene study with one track read and one failed, with and without the gene in the read track: partial, retryable, never unreadable. geneReport.test.tsx adds the partial-study note with its retry beside the table, the zero-row partial wording, and no Try again for a non-retryable study. Four of the five fail on main; the case with rows already passed because #140 made runTrackQuery count failed tracks.",
+  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. This branch also has geneReport.test.tsx check that a partly read study with no rows says nothing about rows below. From this branch: Follow-up to #140: the gene report shows partly read studies. queryIndex.test.ts adds a gene study with one track read and one failed, with and without the gene in the read track: partial, retryable, never unreadable. geneReport.test.tsx adds the partial-study note with its retry beside the table, the zero-row partial wording, and no Try again for a non-retryable study. Four of the five fail on main; the case with rows already passed because #140 made runTrackQuery count failed tracks.",
   "references": [
     "src/__tests__/queryIndex.test.ts",
-    "src/__tests__/geneReport.test.tsx"
+    "src/__tests__/geneReport.test.tsx",
+    "src/__tests__/geneSurveyFlows.test.tsx",
+    "src/__tests__/expressionRoute.test.tsx",
+    "src/__tests__/pathwayReportResults.test.tsx"
   ]
 }

@@ -628,6 +628,8 @@ describe('GeneReport — differential expression table', () => {
     expect(within(card).queryByText(/not measured in the selected studies/)).toBeNull();
     expect(within(card).getByText('POMC is not measured in the tracks that loaded.')).toBeTruthy();
     expect(within(card).getByText(/^Could not load 1 track of a selected study/)).toBeTruthy();
+    // No table, so no "rows below" to point at.
+    expect(within(card).queryByText(/rows below/)).toBeNull();
   });
 
   it('offers no Try again for a study that cannot change on another try', async () => {
@@ -901,8 +903,7 @@ describe('GeneReport — table row actions', () => {
 
 describe('GeneReport — expression and context cards', () => {
   it('shows baseline expression before the table and opens a source in place', async () => {
-    const onOpenExpression = vi.fn();
-    const { container } = renderReport(undefined, vi.fn(), { onOpenExpression });
+    const { container } = renderReport();
     const table = await findDeCard();
     const cards = container.querySelector('.report-gene-cards:not(.report-gene-cards--after)') as HTMLElement;
     const baseline = await waitFor(() => {
@@ -926,11 +927,9 @@ describe('GeneReport — expression and context cards', () => {
     expect(precedes(baseline, table)).toBe(true);
     expect(precedes(filters, deTables(table)[0])).toBe(true);
 
-    // A source tile opens that source's survey inside the card; the survey page is one link away.
+    // A source tile opens that source's survey inside the card.
     fireEvent.click(within(cards).getByRole('button', { name: 'Every source group' }));
     expect(cards.querySelector('[data-drill="neuroseq"]')).toBeTruthy();
-    fireEvent.click(within(cards).getByRole('button', { name: 'Compare with other genes →' }));
-    expect(onOpenExpression).toHaveBeenCalledTimes(1);
   });
 
   it('offers the way straight to the cross-study table from under the gene\'s name', async () => {
