@@ -72,9 +72,9 @@ test('the Methods page holds the population catalog, and its controls narrow and
   await page.goto('/#/methodology', { waitUntil: 'domcontentloaded' });
   const catalog = page.getByRole('region', { name: 'Expression survey: population catalog' });
   const visible = catalog.getByText(/visible records?/);
-  await expect(visible).toBeVisible({ timeout: DATA_TIMEOUT });
+  // The line reads "0 visible records" until the catalog arrives.
+  await expect(visible).toHaveText(/^[1-9]\d+ visible records$/, { timeout: DATA_TIMEOUT });
   const listed = await leadingCount(visible);
-  expect(listed).toBeGreaterThan(1);
 
   const search = catalog.getByRole('searchbox', { name: 'Search catalog' });
   await search.fill('POMC');

@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "277b4e1b5a90263c0b31267b8965960ac93b3fc12a8358d04057e6a1b4d88782",
+  "fingerprint": "e8037e6744f14c2a3f72c78652b13f7f15a9734ecf08c5ce82610cc09e16a593",
   "outcome": "updated",
-  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Main's gene-report partial-study note and empty wording now come from StudyAreaTable for both pages, which workflows.md records (\"The rows below\" only with rows, missingIn for the empty case). From this branch: a direct gene or pathway match leads the results page and every row opens its page; the pathway page shares StudyAreaTable with the gene page.",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: workflows.md names the three HypoMap preview tabs and that By cell type reads manifest schema 2; its download uses downloadAtlasTable. From main: both report pages share StudyAreaTable and its partial-study wording.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/crossdataset/StudyAreaTable.tsx",
-    "src/search/SearchPage.tsx",
-    "scripts/smoke/views.smoke.spec.ts"
+    "src/search/hypomap/CellTypes.tsx",
+    "src/crossdataset/StudyAreaTable.tsx"
   ]
 }

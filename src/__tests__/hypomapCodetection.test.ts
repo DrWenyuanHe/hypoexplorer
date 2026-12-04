@@ -18,7 +18,7 @@ function atlas(overrides: Partial<ReadyAtlas['metadata']> = {}): ReadyAtlas {
   return {
     state: 'ready',
     gene: agrp,
-    record: [0, [], []],
+    record: [0, [], [], []],
     geneAt: (position: number) => genes[position],
     metadata: {
       cohort: wire.index.cohort,

@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "2dd9db88242c9a3d7eb1a1bc4375c631714df6420fdf07e20caffa631bec30d6",
+  "fingerprint": "f6738703b1d9e47910c3c5f6095c27a38217daeefb3dbf428d6fa4660176ea79",
   "outcome": "no-impact",
-  "explanation": "Merges main (#141 to #143) into the browser smoke coverage branch. Neither side changes a dataset, builder or bundle. The new smoke specs read published studies by id (two mouse arcuate bulk studies and the macaque snRNA study); smokeViewLinks.test.ts fails if one of them leaves the registry or loses its pathway results, so the dataset-change steps are as they were. Before that: Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Neither side changes a dataset, builder or bundle: main's gene report only reads failedTracks, which the query already reported, and crossDataset.ts counts it for gene studies; this branch changes only the pathway-report smoke ready check. Earlier main changes to build_query_index.mts stand.",
+  "explanation": "Merges main (#145, the HypoMap By cell type tab) into the browser smoke coverage branch, on top of the earlier merge of #141 to #143. Neither side changes a registered dataset, builder or bundle. The new smoke specs read published studies by id (two mouse arcuate bulk studies and the macaque snRNA study); smokeViewLinks.test.ts fails if one of them leaves the registry or loses its pathway results, so the dataset-change steps are as they were. Main rebuilds the external HypoMap atlas release, which no smoke spec reads. Before that: Merges main (#142, #143) into the HypoMap cell type branch. Neither side changes a registered dataset, builder or bundle: this branch rebuilds the external HypoMap atlas release with cell-type metrics, and main counts failed tracks the query already reported.",
   "references": [
     "scripts/smoke/viewLinks.ts",
     "src/__tests__/smokeViewLinks.test.ts",
-    "scripts/smoke/views.smoke.spec.ts"
+    "data/hypomap/README.md"
   ]
 }

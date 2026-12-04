@@ -9,8 +9,8 @@ import type { Csv } from './atlasCsv';
  *
  * The single place the export becomes values: transport, SHA-256 verification against the
  * pinned manifest, gzip, the cohort check, symbol resolution, named gene records, the
- * contributing studies' card fields, the region vocabulary and expression unit, per-scope metrics, the dataset mean and SEM, and
- * the CSV tables the cards preview and download. Views never read the wire.
+ * contributing studies' card fields, the region vocabulary and expression unit, per-scope metrics, the C25 cell types,
+ * the dataset mean and SEM, and the CSV tables the cards preview and download. Views never read the wire.
  *
  * `loadAtlasGene` keeps one load per symbol, so the gene report's two HypoMap cards resolve
  * a gene once; a failed load is forgotten so Retry fetches again. The transport is
@@ -27,6 +27,8 @@ export const EXPRESSION_UNIT = 'ln(1 + counts per 10k)';
 export const COHORT = { cells: 384_925, datasets: 18 } as const;
 
 const MANIFEST = 'manifest.json';
+/** Schema 2 adds detected cells and log sums per C25 cell type to every gene record. */
+const SCHEMA_VERSION = 2;
 
 type Manifest = {
   schema_version: number;
@@ -34,8 +36,11 @@ type Manifest = {
   files: { path: string; sha256: string }[];
 };
 type MetricPair = [positive: number[], logSum: number[]];
-/** [position, per-dataset annotations, per-dataset [positive cells, log sum] by context, null when the dataset lacks the feature]. */
-type GeneRecord = [number, (unknown[] | null)[], (MetricPair | null)[]];
+/**
+ * [position, per-dataset annotations, per-dataset [positive cells, log sum] by context, the same by C25 cell type];
+ * a dataset entry is null when the dataset lacks the feature.
+ */
+type GeneRecord = [number, (unknown[] | null)[], (MetricPair | null)[], (MetricPair | null)[]];
 type WireGene = [id: string, symbol: string, name: string];
 /** The study-card columns the client reads; the exporter writes every column of the curated CSV as text, blank as ''. */
 type CardColumn = 'Publication' | 'Publication_link' | 'Technology' | 'Cells_or_nuclei' | 'Region' | 'Sex' | 'Age_stage'
@@ -46,6 +51,12 @@ type Metadata = {
   contexts: string[];
   datasets: string[];
   eligible_cells: Record<string, number[]>;
+  /** HypoMap's C25 cell types in cluster order, the last one the unannotated bucket. */
+  c25_labels: string[];
+  /** Each C25 type's C7 class (null for the unannotated bucket). */
+  c25_parents: (string | null)[];
+  /** Cells per C25 type, per dataset. */
+  c25_eligible_cells: Record<string, number[]>;
   study_cards: StudyCard[];
 };
 type SearchIndex<G> = {
@@ -132,7 +143,7 @@ async function atlasExport() {
     read<Metadata>('metadata.json.gz'),
     read('search-index.json.gz', (wire: SearchIndex<WireGene>): SearchIndex<Gene> => ({ ...wire, genes: wire.genes.map(named) })),
   ]);
-  if (manifest.schema_version !== 1 || metadata.datasets.length !== COHORT.datasets) {
+  if (manifest.schema_version !== SCHEMA_VERSION || metadata.datasets.length !== COHORT.datasets) {
     throw new Error(`Expected the published ${COHORT.datasets}-dataset HypoMap export`);
   }
   return { manifest, metadata, index };
@@ -251,6 +262,28 @@ export function datasetSummary(rows: readonly DatasetMetrics[], field: MetricFie
   return { values, mean, sem };
 }
 
+/**
+ * One of HypoMap's 25 integrated cell types (the C25 level of its cluster hierarchy).
+ * HypoMap names it "C25-10: GABA-2"; `cluster` is the code before the colon and `name`
+ * the rest. `cellClass` is the C7 class it sits in, named the same way ("GABA").
+ */
+export type CellType = {
+  label: string;
+  cluster: string;
+  name: string;
+  cellClass: string | null;
+  /** Cells pooled over the datasets that measured the gene, as for a region. */
+  pooled: Metrics;
+  /** Each dataset's cells of this type, in export order; a dataset with none has 0 eligible cells. */
+  byDataset: DatasetMetrics[];
+};
+
+/** "C25-10: GABA-2" → ["C25-10", "GABA-2"]; a label without a code is all name. */
+function splitCluster(label: string): [cluster: string, name: string] {
+  const match = /^(C\d+-\d+):\s*(.+)$/.exec(label);
+  return match ? [match[1], match[2]] : ['', label];
+}
+
 // ── The loaded gene ────────────────────────────────────────────────────────
 
 export interface ReadyAtlas {
@@ -266,6 +299,8 @@ export interface ReadyAtlas {
   pooled: Readonly<Record<string, Metrics>>;
   /** Each dataset's metrics in one scope, in export order. */
   byDataset(region: string): DatasetMetrics[];
+  /** The C25 cell types in cluster order across the whole hypothalamus; a type no dataset holds is left out. */
+  cellTypes: readonly CellType[];
   /** The wire the co-detection client checks the service against; views do not read these. */
   metadata: Metadata;
   record: GeneRecord;
@@ -284,6 +319,16 @@ function readyAtlas(metadata: Metadata, index: SearchIndex<Gene>, record: GeneRe
       ...metrics(metadata.eligible_cells[id][context], record[2][i]?.[0][context] ?? null, record[2][i]?.[1][context] ?? null),
     }));
   };
+  const cellTypes = metadata.c25_labels.flatMap((label, t): CellType[] => {
+    const rows = datasets.map(({ id, label: study }, i) => ({
+      id, label: study,
+      ...metrics(metadata.c25_eligible_cells[id][t], record[3][i]?.[0][t] ?? null, record[3][i]?.[1][t] ?? null),
+    }));
+    if (!rows.some(row => row.eligible > 0)) return [];
+    const [cluster, name] = splitCluster(label);
+    const parent = metadata.c25_parents[t];
+    return [{ label, cluster, name, cellClass: parent === null ? null : splitCluster(parent)[1], pooled: pool(rows), byDataset: rows }];
+  });
   return {
     state: 'ready',
     gene: index.genes[record[0]],
@@ -292,6 +337,7 @@ function readyAtlas(metadata: Metadata, index: SearchIndex<Gene>, record: GeneRe
     namedRegions: metadata.contexts.filter(context => context !== WHOLE && context !== NO_REGION),
     pooled: Object.fromEntries(metadata.contexts.map(context => [context, pool(byDataset(context))])),
     byDataset,
+    cellTypes,
     metadata,
     record,
     geneAt: position => index.genes[position],
@@ -319,6 +365,9 @@ export function loadAtlasGene(symbol: string): Promise<AtlasResult> {
 
 /** A table a card previews and downloads, with what the export-provenance seam records for it. */
 export type AtlasTable = { kind: AtlasExportKind; csv: Csv; subject: AtlasSubject; settings: ExportSettings };
+
+/** The Dataset column of a pooled row. */
+export const POOLED = 'All contributing datasets (pooled)';
 
 const metricHeader = (field: MetricField) => field === 'detection' ? '% detected' : EXPRESSION_UNIT;
 
@@ -361,6 +410,21 @@ export function spatialTable(atlas: ReadyAtlas): AtlasTable {
       return [name, row.eligible, row.positive, row.detection, row.mean];
     }),
   }, EXPRESSION_UNIT);
+}
+
+/**
+ * Every cell type, pooled and per dataset: one row for the pooled cells, then one per
+ * contributing dataset, so the file holds both the ranked list and the dot matrix.
+ */
+export function cellTypeTable(atlas: ReadyAtlas): AtlasTable {
+  return table(atlas, 'hypomap_cell_types', {
+    title: `${atlas.gene.symbol} · Expression by cell type`,
+    headers: ['Cell type', 'Cluster', 'Class', 'Dataset', 'Accession', 'Eligible cells', 'Detected cells', '% detected', EXPRESSION_UNIT],
+    rows: atlas.cellTypes.flatMap(type => [
+      [type.name, type.cluster, type.cellClass, POOLED, null, type.pooled.eligible, type.pooled.positive, type.pooled.detection, type.pooled.mean],
+      ...type.byDataset.map(row => [type.name, type.cluster, type.cellClass, row.label, row.id, row.eligible, row.positive, row.detection, row.mean]),
+    ]),
+  }, EXPRESSION_UNIT, { region: WHOLE });
 }
 
 /** One metric for the chosen datasets (`ids`, kept in export order) in one scope. */

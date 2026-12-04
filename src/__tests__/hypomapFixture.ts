@@ -11,13 +11,20 @@ export interface AtlasFixture {
   cohort?: string;
   contexts: string[];
   /** Contributing datasets in export order, with eligible cells per context and their study-card fields (blank unless given). */
-  datasets: { id: string; label: string; eligible: number[]; card?: StudyCard }[];
+  datasets: { id: string; label: string; eligible: number[]; card?: StudyCard; typeEligible?: number[] }[];
+  /**
+   * C25 cell types in export order, each with its C7 class; the exporter's unannotated
+   * bucket is appended. A dataset's `typeEligible` gives its cells per type (bucket included), zero unless given.
+   */
+  cellTypes?: { label: string; parent: string }[];
   genes: [id: string, symbol: string, name: string][];
   aliases?: Record<string, number[]>;
   /** Lower-case symbol → canonical symbols of features outside the export. */
   outside?: Record<string, string[]>;
   /** Per gene position, per dataset: [positive cells, log sums] by context, or null when the dataset lacks the feature (the default). */
   records?: Record<number, Pair[]>;
+  /** Per gene position, per dataset: [positive cells, log sums] by cell type, or null (the default). */
+  typeRecords?: Record<number, Pair[]>;
   shardSize?: number;
   /** 'identity' serves decoded JSON, as a host that applied Content-Encoding would. */
   encoding?: 'gzip' | 'identity';
@@ -26,6 +33,10 @@ export interface AtlasFixture {
 }
 
 export type AtlasFiles = Record<string, Uint8Array<ArrayBuffer>>;
+
+/** The manifest schema the client reads (schema 2 adds the cell-type metrics). */
+export const SCHEMA_VERSION = 2;
+export const NO_C25 = 'Unannotated C25';
 
 /** The study-card columns of data/hypomap/HypoMap_study_display_card.csv, which the exporter writes as text, blank as ''. */
 const CARD_COLUMNS = ['HypoMap_label', 'GEO_Acc', 'SRA_Acc', 'Publication', 'Publication_link', 'Year', 'Species', 'Technology',
@@ -56,6 +67,7 @@ export function fixtureDatasets(count: number, eligible: (i: number) => number[]
 /** The release's files and the manifest SHA-256 to pin. */
 export function atlasFiles(spec: AtlasFixture): { files: AtlasFiles; manifestSha256: string } {
   const shardSize = spec.shardSize ?? 2;
+  const types = [...(spec.cellTypes ?? []), { label: NO_C25, parent: null }];
   const current: Record<string, number[]> = {};
   spec.genes.forEach(([, symbol], i) => { current[symbol.toLowerCase()] = [i]; });
   const wire: Record<string, unknown> = {
@@ -64,6 +76,9 @@ export function atlasFiles(spec: AtlasFixture): { files: AtlasFiles; manifestSha
       contexts: spec.contexts,
       datasets: spec.datasets.map(ds => ds.id),
       eligible_cells: Object.fromEntries(spec.datasets.map(ds => [ds.id, ds.eligible])),
+      c25_labels: types.map(type => type.label),
+      c25_parents: types.map(type => type.parent),
+      c25_eligible_cells: Object.fromEntries(spec.datasets.map(ds => [ds.id, ds.typeEligible ?? types.map(() => 0)])),
       study_cards: spec.datasets.map(ds => ({ ...Object.fromEntries(CARD_COLUMNS.map(column => [column, ''])), ...ds.card, HypoMap_label: ds.label })),
     },
     'search-index.json.gz': {
@@ -78,7 +93,8 @@ export function atlasFiles(spec: AtlasFixture): { files: AtlasFiles; manifestSha
     const shard = String(start / shardSize).padStart(4, '0');
     wire[`genes-${shard}.json.gz`] = spec.genes.slice(start, start + shardSize).map((_, offset) => {
       const position = start + offset;
-      return [position, spec.datasets.map(() => null), spec.records?.[position] ?? spec.datasets.map(() => null)];
+      return [position, spec.datasets.map(() => null), spec.records?.[position] ?? spec.datasets.map(() => null),
+        spec.typeRecords?.[position] ?? spec.datasets.map(() => null)];
     });
   }
   const files: AtlasFiles = {};
@@ -89,8 +105,8 @@ export function atlasFiles(spec: AtlasFixture): { files: AtlasFiles; manifestSha
     entries.push({ path, bytes: stored.length, sha256: sha256(stored) });
     files[path] = spec.encoding === 'identity' ? utf8(json) : stored;
   }
-  const manifest = utf8(spec.edit?.['manifest.json']?.({ schema_version: 1, shard_size: shardSize, files: entries })
-    ?? { schema_version: 1, shard_size: shardSize, files: entries });
+  const manifest = utf8(spec.edit?.['manifest.json']?.({ schema_version: SCHEMA_VERSION, shard_size: shardSize, files: entries })
+    ?? { schema_version: SCHEMA_VERSION, shard_size: shardSize, files: entries });
   files['manifest.json'] = manifest;
   return { files, manifestSha256: sha256(manifest) };
 }

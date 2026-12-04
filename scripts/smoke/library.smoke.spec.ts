@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 import {
   DATA_TIMEOUT,
   expectHealthy,
@@ -7,6 +7,18 @@ import {
   watchForProblems,
 } from './support';
 import { BULK_STUDY } from './viewLinks';
+
+/** Wait for a menu's entrance to end. Playwright scrolls a control that is still
+ *  moving into view before it clicks, and the library closes a menu when the page scrolls. */
+const settled = (menu: Locator) =>
+  menu.evaluate((box) =>
+    Promise.all(
+      box
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );
 
 test('library filters narrow the studies, and Clear filters brings them back', async ({ page }) => {
   test.slow();
@@ -25,7 +37,9 @@ test('library filters narrow the studies, and Clear filters brings them back', a
 
   // A facet value says how many studies it holds, and leaves that many.
   await bar.getByRole('button', { name: /^(Filter|Add filter)$/ }).click();
-  await bar.getByRole('dialog', { name: 'Add filter' }).getByRole('button', { name: 'Region', exact: true }).click();
+  const facets = bar.getByRole('dialog', { name: 'Add filter' });
+  await settled(facets);
+  await facets.getByRole('button', { name: 'Region', exact: true }).click();
   const values = bar.getByRole('dialog', { name: 'Filter by Region' });
   const value = values.getByRole('button', { name: / [1-9]\d*$/ }).first();
   const held = /(\d+)$/.exec((await value.textContent()) ?? '')?.[1];
