@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "97537d09696b2db392ebd481b59f9ee58faccecf4bf077f47825d3258db56fed",
+  "fingerprint": "a669de54b57289b7c0e8eb80cc26a0685ec342a2126deb40ab52ee2e9cb26568",
   "outcome": "updated",
-  "explanation": "Project guidance and the root changelog now describe one survey home (the gene page) with its catalog and validation on Methods & statistics; the catalog drops the expression view and lists SurveyReference.tsx for the expression-survey area.",
+  "explanation": "Merges main (#140): DATASET_CONTRACT.md refuses falsy pathway payloads on both query paths and calls a partly read study partial, and contracts.md shows failedTracks. From this branch: project guidance and the root changelog describe one survey home (the gene page) with the catalog and validation on Methods & statistics; the context catalog drops the expression view.",
   "references": [
+    "docs/DATASET_CONTRACT.md",
     "docs/PROJECT_GUIDANCE.md",
     "CHANGELOG.md",
     "docs/agent-context/catalog.json"

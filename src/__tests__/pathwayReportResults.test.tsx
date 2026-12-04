@@ -60,6 +60,29 @@ describe('pathway report with unreadable studies and no tracks', () => {
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
+  // Issue #138: a study with rows and failed tracks says it is partial.
+  it('names the tracks a study could not read beside the ones it could, with a retry', async () => {
+    query.mockResolvedValue({ pathway, total: 3, loaded: 3, groups: [
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [track(mouse.defaultTrack, true)], failedTracks: 2, retryable: true },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText(/· 2 not read/)).toBeTruthy();
+    expect(screen.getByText(/Could not load 2 tracks of this study\./)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  // Codex review of #140: a partial study with no match is not a confirmed
+  // absence, and its block says where the pathway was not found.
+  it('limits the miss to the tracks that could be read in a partial study with no match', async () => {
+    query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [], failedTracks: 1, retryable: true },
+    ] } satisfies CrossDatasetPathwayReport);
+    mount();
+    expect(await screen.findByText(`No enrichment found for “${pathway}” in the tracks that could be read.`)).toBeTruthy();
+    expect(screen.getByText('1 study could not be read in full, so this is not a confirmed absence.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
   it('limits the miss to the studies that could be read when only some failed', async () => {
     query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
       { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [] },

@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "3ed2ba3c626f4684eaca3704d55ee1cab89f5f6687380847bedfa350dbb6b5db",
+  "fingerprint": "4094361c3f8a26090d4ea740c81776a52bc2a3d83ca701070662b80897d7eccb",
   "outcome": "updated",
-  "explanation": "One application view fewer: expression leaves AppView, the router and the smoke links, and the workflow note no longer cites surveySession for persisted input. The Methods smoke now waits for the lazily loaded catalog.",
+  "explanation": "Merges main (#140): the pathway report marks partly read studies and words zero-match states as absent from the tracks that could be read. From this branch: expression leaves AppView, the router and the smoke links, the workflow note no longer cites surveySession, and the Methods smoke waits for the lazily loaded catalog.",
   "references": [
+    "src/crossdataset/PathwayReport.tsx",
     "docs/agent-context/workflows.md",
     "scripts/smoke/viewLinks.ts",
     "scripts/smoke/views.smoke.spec.ts"

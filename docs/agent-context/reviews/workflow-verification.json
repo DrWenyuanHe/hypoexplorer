@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "da5c295f53cfd36931f9b1e286dacccda82c4ada58a54454de1e444fc4b6d2a4",
+  "fingerprint": "a6203463dfb0ca76eb0158c897507242af6ee563a02fd8aad198fd6ea66a7da8",
   "outcome": "no-impact",
-  "explanation": "Evidence and QC checks are unchanged. The NeuroSeq and reference-atlas agreement reports render the same checks from the same loaders, now under Methods & statistics instead of the survey page.",
+  "explanation": "Neither side of this merge changes an evidence ledger, audit or scientific check. Main (#140) changes how unread pathway tracks are counted and worded; this branch renders the same NeuroSeq and atlas agreement reports from the same loaders under Methods & statistics.",
   "references": [
-    "src/expression-survey/SurveyReference.tsx",
-    "src/expression-survey/expressionData.ts"
+    "src/data/crossDataset.ts",
+    "src/expression-survey/SurveyReference.tsx"
   ]
 }

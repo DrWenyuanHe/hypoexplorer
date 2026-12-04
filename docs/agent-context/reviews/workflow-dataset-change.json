@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "b033f053b545c4b801ff882fcc1067ae16286eacaf04df0e1a91475caac106c7",
-  "outcome": "no-impact",
-  "explanation": "Adding or changing a dataset is unaffected: expression sources, loaders and their checks are unchanged. Only where the catalog and validation are shown moved, from the retired survey page to Methods & statistics.",
+  "fingerprint": "9834d4fbf609cf738239acc87fd361145b813248d9c69e9d0cec9cba23a02901",
+  "outcome": "updated",
+  "explanation": "Merges main (#140): build_query_index.mts selects siblings through rawTrack.strictSiblingBlockFor and lists a present file with no sibling in refusedPathwayTracks; the published index is unchanged. This branch leaves dataset intake alone: expression sources, loaders and checks are unchanged, and only where the catalog and validation are shown moved, to Methods & statistics.",
   "references": [
-    "docs/runbooks/EXPRESSION_SURVEY.md",
-    "src/expression-survey/expressionData.ts"
+    "docs/DATASET_CONTRACT.md",
+    "scripts/build_query_index.mts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

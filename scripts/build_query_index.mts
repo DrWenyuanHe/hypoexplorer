@@ -125,7 +125,7 @@ import { isEntryPoint } from './lib/entryPoint.mjs';
 // emitted summary speak in each dataset's own arm names instead of macaque's.
 // The corpus carries each dataset's registry entry (src/data/datasets.ts by
 // default), so a test corpus brings its own.
-import { deTableFor, groupSamplesOf, isPathwayBlock, strictSiblingPathwaysFor } from '../src/data/rawTrack';
+import { deTableFor, groupSamplesOf, isPathwayBlock, strictSiblingBlockFor } from '../src/data/rawTrack';
 import { defaultArmCounts, getActiveContrast } from '../src/data/contrasts';
 import type { DatasetMeta } from '../src/types';
 import {
@@ -428,7 +428,7 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
     const ds = registered0.id;
     metas.set(ds, meta);
 
-    for (const { trackId, raw, bytes, pathways: pathSibling } of datasetTracks()) {
+    for (const { trackId, raw, bytes, pathways: pathSibling, pathwaysPresent } of datasetTracks()) {
       srcBytes += bytes;
 
       const ti = tracks.length;
@@ -514,7 +514,19 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       // activeContrast0 keeps the provenance honest — if the index ever indexes
       // a non-default contrast, the two arguments diverge and the strict rule
       // refuses the wrapper's default block instead of misattributing it.
-      const resolvedSibling = strictSiblingPathwaysFor(pathSibling, activeContrast0?.id, contrastId);
+      //
+      // A pathway file that is present but holds no sibling (a global set to
+      // null, a string, a wrapper whose byContrast is not an object) is refused
+      // like a malformed block, so the indexed query reads the study as
+      // unreadable, as the full-download path does with the same bytes. A track
+      // with no pathway file at all has no pathway analysis.
+      const selected = strictSiblingBlockFor(pathSibling, activeContrast0?.id, contrastId);
+      if (selected === 'malformed' || (pathwaysPresent && pathSibling === null)) {
+        malformedPathwayBlocks.push(`${ds}/${trackId}`);
+        refusedPathwayPositions.push(ti);
+        continue;
+      }
+      const resolvedSibling = selected;
       if (pathSibling && resolvedSibling.source === 'legacy-default') legacyPathwayDefaults.add(ds);
       if (pathSibling && resolvedSibling.source === 'refused') refusedPathwayDefaults.add(ds);
       // A plain (pre-wrapper) sibling names no contrast at all, so on a

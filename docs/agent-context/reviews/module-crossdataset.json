@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "1fef3f2ecf0a6c592a937301f37ac28c0b2949b4acf134252e3645289cedbc57",
+  "fingerprint": "7ab6b5a36cd061e8b782aba4a6d6af95ae26d2a620b01371bc02ea8ce755ba72",
   "outcome": "updated",
-  "explanation": "GeneReport drops onOpenExpression and expressionScope: the expression card no longer links to a survey page or receives a handed-over scope, so the report renders GeneExpressionCards with the symbol and its address spelling only.",
+  "explanation": "Merges main (#140): PathwayReport counts partly read studies (failedTracks) among those not read in full, words zero-match states as absent from the tracks that could be read, and offers Try again when a failed track is retryable. From this branch: GeneReport drops onOpenExpression and expressionScope, so the expression card has no survey-page link or handed-over scope.",
   "references": [
-    "src/crossdataset/GeneReport.tsx",
-    "src/search/portalCards.tsx"
+    "src/crossdataset/PathwayReport.tsx",
+    "src/crossdataset/GeneReport.tsx"
   ]
 }
