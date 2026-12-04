@@ -23,7 +23,9 @@ Evidence for each accession is in `data/internal-qc/codex-2026-12-04/<ACCESSION>
 downloads, `SOURCES.tsv`, `SEARCH_LOG.md`, scripts with their outputs, and the refuter's `refute/`.
 Like other evidence under `data/internal-qc/`, it is not in this repository.
 
-Workers could not edit ledgers, the registry, DE tables, sample sheets or producers. R work used
+The run's worker prompt named the R 4.6.0 executable and library by their absolute paths on the
+machine. Before commit those two paths were replaced with a description; nothing else in the prompts
+changed. Workers could not edit ledgers, the registry, DE tables, sample sheets or producers. R work used
 R 4.6.0 with edgeR 4.10.7 and limma 3.68.5. These are later Bioconductor 3.23 patch releases
 than the pinned 4.10.1 and 3.68.4, and each output records its `sessionInfo()`. The fits were
 sensitivity analyses and replays and replace no registered output.

@@ -1,14 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "85ab15c5cb0962905eced4bb92c0ddac94e52e437ffd3014dad6fa7f5485ef9c",
+  "fingerprint": "b566ab5ae0597d30267cd0bc28ac21860aea6849a8300d1bf3cfed8ac55c687c",
   "outcome": "updated",
-  "explanation": "check:split now also scans imports: explorer and analysis files may import their own side and the contract, and contract files only the contract. The manifest reassigns the deploy-time index libraries and the agent export to the explorer and the shared reference-format helper, release pins and verification ledger to the contract. The project guidance names retainedCacheSetup.ts as the file that runs the cache gate. Rebased onto main through #147, then merged main through #149: the smoke specs and HypoMap release pin fall under the explorer and contract entries, #147's HypoMap exporter, its test and the README under the analysis entries, and #149's dataset-contract bullet on unscannable DE tables changes no structure or command.",
+  "explanation": "The internal QC builder gains two successor readers: sourceComparisonScope.mts (GSE185074 source integrity scoped to its registered comparison) and reviewedDecisions20261204.mts (reviewed source replays for GSE205313 and GSE87544; replication decisions for GSE212491, GSE294478 and GSE224780). Each re-verifies its pins and replaces only a not_assessed check. The successor inventory declares the new inputs and its new SHA-256 is pinned in historicalEvidence.mts and historical_evidence.py. workflows.md drops the stale it.fails note and points to the pass.",
   "references": [
-    "scripts/split/imports.mts",
-    "scripts/split/manifest.txt",
-    "docs/PROJECT_GUIDANCE.md",
-    "docs/DEVELOPMENT.md",
-    "docs/DATASET_CONTRACT.md"
+    "scripts/build_internal_qc_r460.mts",
+    "scripts/lib/sourceComparisonScope.mts",
+    "scripts/lib/reviewedDecisions20261204.mts",
+    "scripts/lib/historicalEvidence.mts",
+    "docs/agent-context/workflows.md"
   ]
 }

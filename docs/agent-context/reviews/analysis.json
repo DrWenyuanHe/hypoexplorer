@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "24da7fd61b9b470b5cdf2f2b251ba9e57cc88251224e71276bf54f0a75704975",
+  "fingerprint": "eb19991b7d4f52e8d5065d33f7d69c22058796b2aa523e8a7799cb1eb53092e9",
   "outcome": "updated",
-  "explanation": "The HypoMap exporter stores the comparison index's cell-to-gene lists in the smallest unsigned type that holds a gene position (uint16 for 51,216 genes), halving those lists; the service reads either type and its schema is unchanged.",
+  "explanation": "Adds the 2026-12-04 Codex pass over open Pipeline QC and Experimental design checks (data/quality/codex-2026-12-04): queue, worker and refuter prompts, runner scripts, findings, verdicts, corrected proposals, author questions and three maintainer-approved decision files written by scripts/build_decisions.mts. The README records each outcome, the decisions integrated and how the ledgers were rebuilt from the retained cache. The internal QC and quality ledgers were regenerated; no sealed ledger, producer or registered output changed.",
   "references": [
-    "scripts/hypomap/export_atlas.py",
-    "scripts/hypomap/test_export_atlas.py",
-    "data/hypomap/README.md"
+    "data/quality/codex-2026-12-04/README.md",
+    "data/quality/codex-2026-12-04/AUTHOR_QUESTIONS.md",
+    "data/quality/codex-2026-12-04/scripts/build_decisions.mts",
+    "data/quality/QUALITY_REPORT.generated.md"
   ]
 }

@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "066b16c7003a95606ed7b9c5d7ef9a75674fdb9ec2fdaf28432d2966d4e7981d",
+  "fingerprint": "a68b14b59c9f97a340f32bacfa2e543194c384dcbf88fb7ec27d0d0a64284a72",
   "outcome": "no-impact",
-  "explanation": "The registry unit check moved, unchanged, from datasets.test.ts to registryUnits.test.ts, and the manifest gained owners for moved tests and helpers. Intake, bundle building and registration procedures are unchanged. Rebased onto main through #147 (the HypoMap README restates the index size, 3.8 GB) and merged main through #149, whose dataset-contract bullet says the gene query reads an unscannable DE table as unreadable without a retry; bundle shapes are unchanged.",
+  "explanation": "No dataset is added, removed or relabelled and no registry, bundle, sample sheet or DE table changes. The dataset-change workflow already routes ledger rebuilds through build_internal_qc_r460.mts on the original computer; the new successor readers extend that builder without changing its inputs for any other dataset. The verification section of workflows.md, edited here, belongs to the verification workflow.",
   "references": [
-    "src/__tests__/registryUnits.test.ts",
-    "scripts/split/manifest.txt",
-    "data/hypomap/README.md",
-    "docs/DATASET_CONTRACT.md"
+    "scripts/build_internal_qc_r460.mts",
+    "docs/agent-context/workflows.md"
   ]
 }

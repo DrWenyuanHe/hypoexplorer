@@ -85,8 +85,8 @@ the same shape as that file's `records`, with `proposedStatus` justified by quot
   (`path, url, sha256, bytes, retrieved_at, note`), a `SEARCH_LOG.md` listing every source checked and
   what it held, and every script you ran with its output. Compute SHA-256 from the saved bytes. Cite
   registered or restored files by path and SHA-256; do not copy them into the evidence folder.
-- R: use only R 4.6.0 at `C:/Users/Kevin/AppData/Local/Programs/R/R-4.6.0/bin/Rscript.exe` with
-  `.libPaths("C:/Users/Kevin/AppData/Local/R/win-library/4.6")`, and record `sessionInfo()` beside each
+- R: use only the local R 4.6.0 `Rscript` with `.libPaths()` set to its 4.6 user library (the run gave
+  both as absolute paths on the machine), and record `sessionInfo()` beside each
   output. Never use R 4.4.1 or install packages. Python is `python`; Node scripts run with `pnpm exec tsx`.
 - Never bypass a paywall, login, CAPTCHA or bot challenge. An HTML challenge page is not data.
 - Never pick a threshold, subset, orientation or model to obtain a pass. Unavailable data is not a
