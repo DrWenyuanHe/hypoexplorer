@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "8068e2a947c68ffdd0425c1d7e932632c24fe085435dcbe5a9f3d5c04fc8ca18",
+  "fingerprint": "8ad0e07d74f0572d2acd9d613b5f6c17a8ea7f4d8b2bac52ae8371d2e0edf90d",
   "outcome": "updated",
-  "explanation": "A 2026-12-01 entry records retiring the Expression survey page: the gene page is the one home for a gene's expression, the catalog and Sources & validation move to Methods & statistics, and #/expression links open Methods.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. Three 2026-12-01 entries now stand side by side: this branch's \"Pathways read like genes\" (the shared table on the pathway page, pathway rows summarized like genes, and partly read studies named on both pages), then main's Expression survey retirement and its Visium sections entry.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

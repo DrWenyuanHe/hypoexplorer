@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "dd06a1c227015617efd69a6b59488036786c6ceb96bb4b25e470b2b49ae3a3a4",
+  "fingerprint": "e947a0486c6886b3f564bc01d307070e59ac0ed1a227b058094ae489217f0af0",
   "outcome": "updated",
-  "explanation": "The HypoMap fixture serves manifest schema 2 with optional C25 cell types; client and preview tests cover pooling, the cell-type CSV, ranking, the dot matrix and three-tab keyboard order.",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: the HypoMap fixture serves manifest schema 2 with C25 cell types, and client and preview tests cover cell-type pooling, the CSV, ranking and the dot matrix. From main: gene and pathway report tests cover partly read studies and the shared StudyAreaTable.",
   "references": [
     "src/__tests__/hypomapFixture.ts",
-    "src/__tests__/hypomapAtlasClient.test.ts",
-    "src/__tests__/hypomapPreview.test.tsx"
+    "src/__tests__/hypomapPreview.test.tsx",
+    "src/__tests__/geneReport.test.tsx",
+    "src/__tests__/pathwayReportResults.test.tsx"
   ]
 }

@@ -20,8 +20,8 @@ import { scrollToSection } from '../common/scrollToSection';
 import { SwapLabel } from '../common/SwapLabel';
 import { useLoad } from '../common/useLoad';
 import { barGeometry, type SurveyScope } from '../expression-survey/expressionSurvey';
-import { dirGlyph, directionTextColor } from '../statistics/direction';
-import { DEFAULT_FDR_CUTOFF, type SignificanceTier } from '../statistics/policy';
+import { directionTextColor } from '../statistics/direction';
+import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
 import { DbBadge } from './DbBadge';
@@ -33,20 +33,12 @@ import {
   type ReferenceLevel, type SourceFamily,
 } from './searchSummaries';
 import type { SurveyFocus } from '../expression-survey/GeneSurvey';
-import type { Dataset, Direction, ExpressionSource } from '../types';
+import type { Dataset, ExpressionSource } from '../types';
 import './search.css';
 import { Coexpression } from './hypomap/Coexpression';
 import { HypoMapPreview } from './hypomap/HypoMapPreview';
 
 // ── Formatting ─────────────────────────────────────────────────────────────
-
-export function Effect({ value, direction, tier }: { value: number; direction: Direction; tier: SignificanceTier }) {
-  return (
-    <span className="search-effect" style={{ color: directionTextColor(direction, tier) }}>
-      <span aria-hidden="true">{dirGlyph(direction)} </span>{fmtSigned(value, 2)}
-    </span>
-  );
-}
 
 /** A summary loader's null (a read that failed, which its cache forgets) as a failure, so the card offers Try again. */
 function orFail<T>(value: T | null): T {

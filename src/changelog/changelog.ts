@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-01',
+    title: 'Pathways read like genes',
+    items: [
+      'A pathway page now looks and works like a gene page: its enrichment in every study sits in the same table, grouped by research area, one row per population with the comparison, a bar on one shared scale, the change in words ("Up in Stat3 KO") over its NES, the FDR and the call. Each row has Info, Open and Compare, and the score still opens its enrichment preview.',
+      'In search results, every pathway is summarized like a gene: how many studies it is enriched in, tracks up and down, and the strongest result. A pathway named exactly leads the results as one row, and choosing a pathway opens its page.',
+      'On a gene page as on a pathway page, a study whose tracks could only partly be read names the tracks it could not read above the table, and offers Try again only where another read could change the answer.',
+      'No data, statistic or exported value changed.',
+    ],
+  },
+  {
+    date: '2026-12-01',
     title: 'One place for a gene\'s expression',
     items: [
       'The separate Expression survey page is retired. A gene\'s expression across every source and sample is on its gene page, under "Where <gene> is expressed", so the home page, the header and the gene page no longer link to a second survey.',

@@ -78,7 +78,7 @@ vi.mock('../search/searchVocabulary', () => ({
   loadSearchVocabulary: () => Promise.resolve(VOCAB),
 }));
 // The summaries are the real module over a mocked index: these tests prove
-// what the rows and the pathway portal render from index rows, and that the
+// what the gene and pathway rows render from index rows, and that the
 // page never takes the per-track download path.
 vi.mock('../data/crossDataset', async (original) => ({
   ...await original<typeof import('../data/crossDataset')>(),
@@ -107,9 +107,10 @@ function renderPage(query: string, filter: SearchFilter = 'all') {
   return { ...props, view };
 }
 
-const pathwayPortal = () => document.querySelector('[data-portal="pathway"]') as HTMLElement | null;
 /** The section holding the direct gene match; its heading is exactly "Gene". */
 const matchList = () => screen.queryByRole('region', { name: 'Gene' });
+/** The section holding the direct pathway match; its heading is exactly "Pathway". */
+const pathwayMatch = () => screen.queryByRole('region', { name: 'Pathway' });
 const rowsOf = (region: HTMLElement) => within(region).getAllByRole('listitem').map((li) => li.querySelector('button') as HTMLButtonElement);
 const summaryOf = (row: HTMLElement) => row.querySelector('.search-row-summary') as HTMLElement;
 
@@ -337,13 +338,17 @@ describe('SearchPage', () => {
     expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Strongest.*PVN neurons log₂FC \+1\.80 FDR 2\.0e-4$/);
   });
 
-  it('runs a search for a pathway row', () => {
-    const { onSearch, onOpenGene } = renderPage('oxytocin');
+  it('opens the pathway page from a pathway row, summarized like a gene row', async () => {
+    const { onSearch, onOpenGene, onOpenPathway } = renderPage('oxytocin');
     const pathways = screen.getByRole('region', { name: 'Pathways 2' });
     const rows = rowsOf(pathways);
     expect(rows.map((r) => r.querySelector('.search-row-id')?.textContent)).toEqual(['GOBP_OXYTOCIN_SECRETION', 'KEGG_OXYTOCIN_SIGNALING_PATHWAY']);
+    for (const row of rows) expect(row).not.toHaveClass('search-row--featured');
+    await waitFor(() => expect(summaryOf(rows[0])).toHaveAttribute('data-summary', 'done'));
+    expect(rows[0].querySelector('.search-row-verdict')?.textContent).toMatch(/^Enriched in 1 of 1 studies · 1 track up · 1 down/);
     fireEvent.click(rows[1]);
-    expect(onSearch).toHaveBeenLastCalledWith('KEGG_OXYTOCIN_SIGNALING_PATHWAY', 'all');
+    expect(onOpenPathway).toHaveBeenLastCalledWith('KEGG_OXYTOCIN_SIGNALING_PATHWAY');
+    expect(onSearch).not.toHaveBeenCalled();
     expect(onOpenGene).not.toHaveBeenCalled();
   });
 
@@ -354,63 +359,79 @@ describe('SearchPage', () => {
     expect(screen.getByRole('region', { name: 'Pathways 2' })).toBeTruthy();
   });
 
-  it('opens a pathway portal from the index', async () => {
-    const { onOpenPathway } = renderPage('GOBP_OXYTOCIN_SECRETION');
-    const card = pathwayPortal() as HTMLElement;
-    expect(within(card).getByRole('heading', { level: 2, name: 'Oxytocin secretion' })).toBeTruthy();
-    expect(card.textContent).toContain('GO BP');
-    expect(card.querySelector('.portal-id')?.textContent).toBe('GOBP_OXYTOCIN_SECRETION');
-    const section = card.querySelector('[data-section="enrichment"]') as HTMLElement;
-    expect(await within(section).findByText(/Enriched/)).toBeTruthy();
-    expect(section.querySelector('.portal-verdict')?.textContent)
-      .toMatch(/Enriched \(FDR < 0\.05\) in 2 of 3 tracks across 1 study · 1 up · 1 down/);
-    const bodyRows = within(section).getAllByRole('row').slice(1) as HTMLTableRowElement[];
-    expect(bodyRows.map((r) => r.cells[1].textContent)).toEqual(['PVN', 'SON']);
-    expect(bodyRows.map((r) => r.cells[6].textContent)).toEqual(['FDR < 0.05', 'FDR < 0.05']);
-    expect(section.textContent).not.toMatch(/p < 0\.05 only|reach p < 0\.05/);
+  it('leads with a direct pathway match as one featured row that opens its pathway page', async () => {
+    const { onOpenPathway, onSearch } = renderPage('GOBP_OXYTOCIN_SECRETION');
+    expect(document.querySelector('[data-portal], [data-section]')).toBeNull();
+    const [row] = rowsOf(pathwayMatch() as HTMLElement);
+    expect(row).toHaveClass('search-row--featured', 'search-row--pathway');
+    expect(row.querySelector('.search-row-title')?.textContent).toBe('Oxytocin secretion');
+    expect(row.querySelector('.search-row-id')?.textContent).toBe('GOBP_OXYTOCIN_SECRETION');
+    expect(row.textContent).toContain('GO BP');
+    expect(row.textContent).toContain('Open pathway page →');
+    await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
+    expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Enriched in 1 of 1 studies · 1 track up · 1 down');
+    // The strongest track is the lowest q: PVN, down.
+    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Strongest.*PVN NES -2\.10 FDR 0\.010$/);
     expect(mocks.queryPathwayViaIndex).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION', expect.any(Array));
     expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
-    // The way to the full report is in the portal's head, which the summary landing never moves.
-    expect(within(section).queryByRole('button', { name: 'Open full pathway report →' })).toBeNull();
-    fireEvent.click(within(card.querySelector('.portal-head') as HTMLElement).getByRole('button', { name: 'Open full pathway report →' }));
+    fireEvent.click(row);
     expect(onOpenPathway).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION');
-    // No "coming soon" card for the member genes: the portal shows only what it has.
-    expect(card.querySelector('[data-slot]')).toBeNull();
-
-    // The portal's pathway is marked in the list below it.
-    const [current] = rowsOf(screen.getByRole('region', { name: 'Pathways 1' }));
-    expect(current).toHaveAttribute('aria-current', 'true');
-    expect(current.textContent).toContain('Shown above');
+    expect(onSearch).not.toHaveBeenCalled();
+    // Its only match leads; no "Also matching" list repeats it.
+    expect(screen.queryByRole('region', { name: /^(Also matching|Pathways)/ })).toBeNull();
   });
 
-  it('explains the low-power mark once under the summary table, not only in a row\'s title', async () => {
-    const report = pathwayReport();
-    report.groups[0].tracks = report.groups[0].tracks.map((t) => (t.trackId === 'PVN' ? { ...t, lowPower: true } : t));
-    mocks.queryPathwayViaIndex.mockResolvedValue(report);
-    renderPage('GOBP_OXYTOCIN_SECRETION');
-    const section = (pathwayPortal() as HTMLElement).querySelector('[data-section="enrichment"]') as HTMLElement;
-    expect(await within(section).findByText(/Low power: fewer than 3 replicates in an arm/)).toBeTruthy();
-    expect(section.querySelector('td .portal-lowpower')?.getAttribute('title')).toMatch(/^Low power: fewer than 3 replicates/);
-  });
-
-  it('lists nominal pathway tracks after the FDR ones and labels only the FDR survivors', async () => {
+  it('counts the nominal pathway tracks beside the FDR result without adding them to it', async () => {
     const report = pathwayReport();
     const nominal = (trackId: string, NES: number, pval: number) =>
       pathwayRow({ trackId, label: trackId, type: '', NES, padj: 0.2, pval, size: 40, db: 'GO_BP' });
     report.groups[0].tracks.push(nominal('DMH', 1.4, 0.03), nominal('VMH', -1.5, 0.004));
     mocks.queryPathwayViaIndex.mockResolvedValue(report);
     renderPage('GOBP_OXYTOCIN_SECRETION');
-    const section = (pathwayPortal() as HTMLElement).querySelector('[data-section="enrichment"]') as HTMLElement;
-    await within(section).findByText(/Enriched/);
-    // The headline count is still the FDR call.
-    expect(section.querySelector('.portal-verdict')?.textContent)
-      .toMatch(/Enriched \(FDR < 0\.05\) in 2 of 5 tracks across 1 study · 1 up · 1 down/);
-    expect(section.textContent).toMatch(/A further 2 tracks reach p < 0\.05 without passing FDR \(1 up · 1 down\)/);
-    const bodyRows = within(section).getAllByRole('row').slice(1) as HTMLTableRowElement[];
-    // FDR survivors by q, then the nominal tracks by p; ARC (p 0.07) is in neither tier.
-    expect(bodyRows.map((r) => r.cells[1].textContent)).toEqual(['PVN', 'SON', 'VMH', 'DMH']);
-    expect(bodyRows.map((r) => r.cells[6].textContent)).toEqual(['FDR < 0.05', 'FDR < 0.05', 'p < 0.05 only', 'p < 0.05 only']);
-    expect(bodyRows.map((r) => r.dataset.tier)).toEqual(['fdr', 'fdr', 'nominal', 'nominal']);
+    const [row] = rowsOf(pathwayMatch() as HTMLElement);
+    await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
+    expect(row.querySelector('.search-row-verdict')?.textContent)
+      .toBe('Enriched in 1 of 1 studies · 1 track up · 1 down · 2 more tracks at p < 0.05 only');
+    // One toggle, on the results heading row: the FDR listing drops the nominal count.
+    fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
+    expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Enriched in 1 of 1 studies · 1 track up · 1 down');
+  });
+
+  it('shows a pathway that reaches p < 0.05 but not FDR as nominal, never as enriched', async () => {
+    const report = pathwayReport();
+    report.groups[0].tracks = report.groups[0].tracks.map((t) =>
+      pathwayRow({ ...t, padj: 0.3, pval: t.trackId === 'SON' ? 0.004 : 0.4 }));
+    mocks.queryPathwayViaIndex.mockResolvedValue(report);
+    renderPage('GOBP_OXYTOCIN_SECRETION');
+    const [row] = rowsOf(pathwayMatch() as HTMLElement);
+    await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
+    expect(summaryOf(row).textContent).toMatch(
+      /Not enriched after FDR in its 1 study · p < 0\.05 in 1 track of 1 study \(1 up · 0 down, uncorrected\)/,
+    );
+    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Closest.*SON NES \+1\.90 p 0\.004 FDR 0\.300$/);
+  });
+
+  it('says where a pathway came closest when no track reaches even p < 0.05', async () => {
+    const report = pathwayReport();
+    report.groups[0].tracks = report.groups[0].tracks.map((t) =>
+      pathwayRow({ ...t, padj: 0.8, pval: t.trackId === 'SON' ? 0.06 : 0.5 }));
+    mocks.queryPathwayViaIndex.mockResolvedValue(report);
+    renderPage('GOBP_OXYTOCIN_SECRETION');
+    const [row] = rowsOf(pathwayMatch() as HTMLElement);
+    await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
+    expect(summaryOf(row).textContent).toBe('Not enriched in its 1 study (lowest p 0.060, FDR 0.800)');
+  });
+
+  it('degrades a pathway row to a sentence when the index is unavailable, never to the full download', async () => {
+    mocks.queryPathwayViaIndex.mockResolvedValue(null);
+    const { onOpenPathway } = renderPage('GOBP_OXYTOCIN_SECRETION');
+    const [row] = rowsOf(pathwayMatch() as HTMLElement);
+    expect(await within(row).findByText('Could not load the cross-study summary.')).toBeTruthy();
+    // The retry sits beside the row, not inside it: the row is itself a button.
+    expect(screen.getByRole('button', { name: 'Try again to load the GOBP_OXYTOCIN_SECRETION summary' })).toBeTruthy();
+    expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
+    fireEvent.click(row);
+    expect(onOpenPathway).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION');
   });
 
   it('lists only the FDR survivors when the listing is set to FDR, everywhere on the page', async () => {
@@ -431,47 +452,6 @@ describe('SearchPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
     expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Significant in 1 of 2 studies · 1 track up · 0 down');
     expect(summaryOf(row).textContent).not.toMatch(/p < 0\.05/);
-  });
-
-  it('lists only FDR pathway tracks in FDR mode, and the lowest q when none passes', async () => {
-    const report = pathwayReport();
-    report.groups[0].tracks.push(pathwayRow({ trackId: 'VMH', label: 'VMH', type: '', NES: -1.5, padj: 0.2, pval: 0.004, size: 40, db: 'GO_BP' }));
-    mocks.queryPathwayViaIndex.mockResolvedValue(report);
-    renderPage('GOBP_OXYTOCIN_SECRETION');
-    const section = (pathwayPortal() as HTMLElement).querySelector('[data-section="enrichment"]') as HTMLElement;
-    await within(section).findByText(/Enriched/);
-    const labels = () => (within(section).getAllByRole('row').slice(1) as HTMLTableRowElement[]).map((r) => r.cells[1].textContent);
-    expect(labels()).toEqual(['PVN', 'SON', 'VMH']);
-    fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
-    expect(labels()).toEqual(['PVN', 'SON']);
-    expect(section.textContent).not.toMatch(/reach p < 0\.05/);
-    // The q column explains itself.
-    const qHeader = within(section).getAllByRole('columnheader')[5];
-    expect(qHeader.querySelector('abbr')?.title).toMatch(/FDR-adjusted p-value/);
-  });
-
-  it('says so when no pathway track reaches even p < 0.05, listing the lowest p-values', async () => {
-    const report = pathwayReport();
-    report.groups[0].tracks = report.groups[0].tracks.map((t) =>
-      pathwayRow({ ...t, padj: 0.8, pval: t.trackId === 'SON' ? 0.06 : 0.5 }));
-    mocks.queryPathwayViaIndex.mockResolvedValue(report);
-    renderPage('GOBP_OXYTOCIN_SECRETION');
-    const section = (pathwayPortal() as HTMLElement).querySelector('[data-section="enrichment"]') as HTMLElement;
-    expect(await within(section).findByText(/No track reaches p < 0\.05\. The lowest p-values are listed\./)).toBeTruthy();
-    const bodyRows = within(section).getAllByRole('row').slice(1) as HTMLTableRowElement[];
-    expect(bodyRows[0].cells[1].textContent).toBe('SON');
-    expect(bodyRows.every((r) => r.cells[6].textContent === 'n.s.')).toBe(true);
-  });
-
-  it('degrades the pathway portal to a sentence when the index is unavailable, never to the full download', async () => {
-    mocks.queryPathwayViaIndex.mockResolvedValue(null);
-    const { onOpenPathway } = renderPage('GOBP_OXYTOCIN_SECRETION');
-    const section = (pathwayPortal() as HTMLElement).querySelector('[data-section="enrichment"]') as HTMLElement;
-    expect(await within(section).findByText(/Could not load the cross-study enrichment summary/)).toBeTruthy();
-    expect(within(section).getByRole('button', { name: 'Try again' })).toBeTruthy();
-    expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
-    fireEvent.click(within(pathwayPortal() as HTMLElement).getByRole('button', { name: 'Open full pathway report →' }));
-    expect(onOpenPathway).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION');
   });
 
   it('says so when nothing matches, and offers examples and the way to the dataset library', () => {
@@ -533,19 +513,12 @@ describe('SearchPage', () => {
     expect(onSearch).not.toHaveBeenCalled();
   });
 
-  it('disables the listing choice, with its reason, where it would change nothing', () => {
-    // The Pathways tab of a gene query: pathway names only, no summary to relist.
+  it('keeps the listing choice live on the Pathways tab of a gene query, whose pathway rows it relists', () => {
     renderPage('oxytocin', 'pathway');
-    const fdr = screen.getByRole('button', { name: 'FDR < 0.05' });
-    expect(fdr).toHaveAttribute('aria-disabled', 'true');
-    expect(fdr.title).toMatch(/This tab lists pathway names only/);
-    const pressed = screen.getByRole('button', { name: 'p < 0.05' });
-    expect(pressed).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(fdr);
-    expect(screen.getByRole('button', { name: 'p < 0.05' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'FDR < 0.05' })).not.toHaveAttribute('aria-disabled');
   });
 
-  it('keeps the listing choice live on the Pathways tab of a pathway query, whose portal it relists', () => {
+  it('keeps the listing choice live on the Pathways tab of a pathway query, whose featured row it relists', () => {
     renderPage('GOBP_OXYTOCIN_SECRETION', 'pathway');
     expect(screen.getByRole('button', { name: 'FDR < 0.05' })).not.toHaveAttribute('aria-disabled');
   });

@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "e93e683b821cf035bc73cfd2df580f4dbd4be1753dead55f5f277e51dbc0526d",
+  "fingerprint": "85fd2e1bd35b7e093721854cf44aaae6d1a63a31fe08ba9db533f463686cead7",
   "outcome": "updated",
-  "explanation": "The HypoMap preview gains a By cell type tab (CellTypes.tsx): C25 types ranked by pooled % detected with class, counts and mean, a cell type by dataset dot matrix and a pooled plus per-dataset CSV.",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: the HypoMap preview gains a By cell type tab (CellTypes.tsx) read from the schema 2 atlas in atlas.ts. From main: a direct pathway match leads the results page and every pathway row opens the pathway page; the HypoMap files are untouched by main.",
   "references": [
     "src/search/hypomap/CellTypes.tsx",
     "src/search/hypomap/atlas.ts",
-    "src/search/hypomap/HypoMapPreview.tsx"
+    "src/search/SearchPage.tsx",
+    "src/search/portalCards.tsx"
   ]
 }

@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "a73bfe02d27c20334cc03c54d248f372bd009eb0268d2a36af598a8bb5efc0c3",
+  "fingerprint": "0ee652dc73557c58c8b7bb0bc8c14299d013215c32ca9ac98a1b5c106c77e3aa",
   "outcome": "no-impact",
-  "explanation": "The HypoMap atlas is an external reference built by build:hypomap, not a registered dataset; adding cell-type metrics to its release changes no dataset registration or intake step.",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. Neither side changes a registered dataset, builder or bundle: this branch rebuilds the external HypoMap atlas release with cell-type metrics, and main counts failed tracks the query already reported.",
   "references": [
-    "data/hypomap/README.md"
+    "data/hypomap/README.md",
+    "src/data/crossDataset.ts"
   ]
 }

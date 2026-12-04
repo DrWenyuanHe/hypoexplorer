@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "22dda1af13143441b214b48ee2fbcdcec058f8053c5654167268002150754bb5",
+  "fingerprint": "e8037e6744f14c2a3f72c78652b13f7f15a9734ecf08c5ce82610cc09e16a593",
   "outcome": "updated",
-  "explanation": "The ui-change HypoMap paragraph now names the three preview tabs and that By cell type reads the C25 metrics of manifest schema 2; downloads still go through downloadAtlasTable and export provenance.",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: workflows.md names the three HypoMap preview tabs and that By cell type reads manifest schema 2; its download uses downloadAtlasTable. From main: both report pages share StudyAreaTable and its partial-study wording.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/search/hypomap/CellTypes.tsx"
+    "src/search/hypomap/CellTypes.tsx",
+    "src/crossdataset/StudyAreaTable.tsx"
   ]
 }

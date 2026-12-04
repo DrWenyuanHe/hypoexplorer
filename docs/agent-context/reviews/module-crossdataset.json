@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "d5f735a55fb9e25d64f454a7f4bc59a6cc29c2fba424cf8b11335016c20bb3df",
+  "fingerprint": "98448974d1c7c11abc9d519e5c29d3b8c63c857655fa65757a7f9f63963ddbfd",
   "outcome": "updated",
-  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. This branch also has the partial-study note say 'The rows below are from the tracks that loaded' only when the table has rows (Codex review). From this branch: Follow-up to #140: the gene report shows partly read studies. GeneReport names partly read studies in a note beside the unreadable ones ('Could not load N tracks of ... (study). GENE may be measured there. The rows below are from the tracks that loaded.'), offers Try again for either note only when a study in it is retryable, and with no rows says 'GENE is not measured in the tracks that loaded' instead of claiming the selected studies do not measure it when some were only partly read. The other session's uncommitted StudyAreaTable rework in the main checkout is untouched and will need this carried into its shared table.",
+  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. From main: GeneReport names a partly read study's unread tracks (\"N tracks of a selected study (name)\"), says \"The rows below are from the tracks that loaded\" only when there are rows, words an empty table as not measured in the tracks that loaded, and offers Try again only where retryable. From this branch: GeneReport and PathwayReport draw the shared StudyAreaTable, so that wording now lives there for both pages; each page passes its failedDetail (\"POMC may be measured there.\", \"The pathway may be enriched there.\") and a new missingIn for the empty case, and the unused term prop is removed. The pathway page, StudyAreaTable, forest removal and raw-p changes are as before.",
   "references": [
+    "src/crossdataset/StudyAreaTable.tsx",
     "src/crossdataset/GeneReport.tsx",
-    "src/crossdataset/PathwayReport.tsx"
+    "src/crossdataset/PathwayReport.tsx",
+    "src/crossdataset/forestReport.tsx"
   ]
 }

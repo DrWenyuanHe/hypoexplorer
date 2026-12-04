@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "7378f60fd61951a0d36e73317dc0c23f820a3622236f223eda2e40f9b58d2af6",
+  "fingerprint": "db71e03d91523f83913d4ba136f39cbd98011a93d138cb69dcce5a28818a4701",
   "outcome": "no-impact",
-  "explanation": "No QC ledger, author-validation record or evidence status changes; the HypoMap cell-type metrics are verified by the exporter reconciliation checks and dense-recomputation tests instead.",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. Neither side changes an evidence ledger, audit or scientific check: the cell-type metrics are checked by the exporter reconciliation and dense-recomputation tests, and main changes report wording only.",
   "references": [
-    "scripts/hypomap/test_export_atlas.py"
+    "scripts/hypomap/test_export_atlas.py",
+    "src/crossdataset/StudyAreaTable.tsx"
   ]
 }
