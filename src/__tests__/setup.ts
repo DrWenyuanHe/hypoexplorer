@@ -2,7 +2,6 @@ import { afterEach } from 'vitest';
 import {
   POP_META_FIXTURE, QC_GLOBAL_FIXTURE, HX_MACAQUE_SNRNA_E9_FIXTURE,
 } from './fixtures';
-import { installRetainedCacheGate } from './retainedAuditCache';
 import { _resetListingModeStore } from '../statistics/listingModeStore';
 import { _resetQcViewStore } from '../qc/qcViewStore';
 import { _resetCircadianSettings } from '../circadian/circadianSettings';
@@ -76,10 +75,6 @@ afterEach(() => {
   _resetQcViewStore();
   _resetCircadianSettings();
 });
-
-// CI declares the gitignored retained audit cache absent; this skips, by name, only
-// the tests that read it and only when their inputs are missing (retainedAuditCache.ts).
-installRetainedCacheGate();
 
 // Stub the globals that index.html <script> tags normally set in the real app.
 // Must run BEFORE any test imports a component that reads these at module scope.

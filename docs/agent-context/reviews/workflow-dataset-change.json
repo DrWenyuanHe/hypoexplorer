@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "f6738703b1d9e47910c3c5f6095c27a38217daeefb3dbf428d6fa4660176ea79",
+  "fingerprint": "a16559874cc949617546df21b4a8d4f7f5f504057003ffa59ed81493033846b2",
   "outcome": "no-impact",
-  "explanation": "Merges main (#145, the HypoMap By cell type tab) into the browser smoke coverage branch, on top of the earlier merge of #141 to #143. Neither side changes a registered dataset, builder or bundle. The new smoke specs read published studies by id (two mouse arcuate bulk studies and the macaque snRNA study); smokeViewLinks.test.ts fails if one of them leaves the registry or loses its pathway results, so the dataset-change steps are as they were. Main rebuilds the external HypoMap atlas release, which no smoke spec reads. Before that: Merges main (#142, #143) into the HypoMap cell type branch. Neither side changes a registered dataset, builder or bundle: this branch rebuilds the external HypoMap atlas release with cell-type metrics, and main counts failed tracks the query already reported.",
+  "explanation": "The registry unit check moved, unchanged, from datasets.test.ts to registryUnits.test.ts, and the manifest gained owners for moved tests and helpers. Intake, bundle building and registration procedures are unchanged. Rebased onto main through #146; the smoke specs and HypoMap release pin from main fall under the explorer and contract entries unchanged.",
   "references": [
-    "scripts/smoke/viewLinks.ts",
-    "src/__tests__/smokeViewLinks.test.ts",
-    "data/hypomap/README.md"
+    "src/__tests__/registryUnits.test.ts",
+    "scripts/split/manifest.txt"
   ]
 }

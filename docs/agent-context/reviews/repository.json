@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "cb558f9ba88910c5aeadb67c80a5a75f60272a0c591cffaca5356cca835f9a7c",
+  "fingerprint": "25618eac82e9e19fb9e8f2f55726412353a2562df9bc10185a91fb475420bf01",
   "outcome": "updated",
-  "explanation": "Merges main (#145, the HypoMap By cell type tab) into the browser smoke coverage branch, on top of the earlier merge of #141 to #143. From this branch: five specs join scripts/smoke (pathways, compare, library, expression, recovery) and exports.smoke.spec.ts reads back the pathway and Compare workbooks; support.ts gains the pathway table, total count and refused-request helpers and viewLinks.ts names the studies and populations they open. expression.smoke.spec.ts walks the gene page's expression panel and the population catalog on Methods, and the UI-change workflow in workflows.md lists what each spec walks. No workflow file, script entry or command changed. From main: the pinned HypoMap release, the edge payloads that name it and the By cell type note in workflows.md, which merged beside this branch's paragraph without overlap. Before that: Merges main (#142, #143) into the HypoMap cell type branch. From this branch: hypomap-release.json pins hypomap-atlas-2026-12-04, the edge payloads name that tag, and workflows.md notes the By cell type tab. From main: CONTEXT.md and workflows.md describe StudyAreaTable for both report pages and its wording for partly read studies.",
+  "explanation": "check:split now also scans imports: explorer and analysis files may import their own side and the contract, and contract files only the contract. The manifest reassigns the deploy-time index libraries and the agent export to the explorer and the shared reference-format helper, release pins and verification ledger to the contract. The project guidance names retainedCacheSetup.ts as the file that runs the cache gate. Rebased onto main through #146; the smoke specs and HypoMap release pin from main fall under the explorer and contract entries unchanged.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "scripts/smoke/viewLinks.ts",
-    "scripts/smoke/support.ts",
-    "hypomap-release.json"
+    "scripts/split/imports.mts",
+    "scripts/split/manifest.txt",
+    "docs/PROJECT_GUIDANCE.md",
+    "docs/DEVELOPMENT.md"
   ]
 }

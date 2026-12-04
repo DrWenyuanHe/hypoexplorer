@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "f0daa20485f496fa448828d67d5d86db8081352481946134f72fd87dd45c7f90",
+  "fingerprint": "db2ab93081ca0e6035cb634822f74f40629cfde464fd2982f1ce869cd2207f51",
   "outcome": "no-impact",
-  "explanation": "Merges main (#145, the HypoMap By cell type tab) into the browser smoke coverage branch, on top of the earlier merge of #141 to #143. Neither side changes an evidence ledger, audit or scientific check. The export smoke only confirms that each workbook's provenance sheets name the study and the filters in force; the library smoke opens a study record's Verification section without asserting any evidence state. Main's cell-type metrics are checked by its exporter tests. Before that: Merges main (#142, #143) into the HypoMap cell type branch. Neither side changes an evidence ledger, audit or scientific check: the cell-type metrics are checked by the exporter reconciliation and dense-recomputation tests, and main changes report wording only.",
+  "explanation": "The ledger-consistency checks stay in qualityConsistency.test.ts and authorValidation.test.ts under their original names, so the commands in the evidence READMEs still run them. The retained-cache gate behaves the same from retainedCacheSetup.ts. No producer, ledger or QC policy changed. Rebased onto main through #146; the smoke specs and HypoMap release pin from main fall under the explorer and contract entries unchanged.",
   "references": [
-    "scripts/smoke/exports.smoke.spec.ts",
-    "scripts/smoke/library.smoke.spec.ts",
-    "scripts/hypomap/test_export_atlas.py"
+    "src/__tests__/qualityConsistency.test.ts",
+    "src/__tests__/retainedCacheSetup.ts",
+    "src/__tests__/retainedAuditCache.ts"
   ]
 }
