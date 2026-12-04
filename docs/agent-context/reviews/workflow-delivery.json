@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "6c8131a37d6067e52e9c0a6696a5bc12d0fc5d4f990acb1196dcd4d6b2465ff4",
+  "fingerprint": "3252b986750835a6872baeeea809676bf480c405739d58016d737206724aa7ff",
   "outcome": "updated",
-  "explanation": "Fixes issue #138, after reproducing all three findings against main. The query-index build no longer crashes on a pathway file holding a non-object; it refuses it with a warning. The published corpus has none, so its manifest and build id are unchanged.",
+  "explanation": "The static CI job now runs check:split after context:check, and test:scripts includes the manifest parser tests. delivery.md names the new check. Build, deploy and upload commands are unchanged.",
   "references": [
-    "scripts/build_query_index.mts"
+    "docs/agent-context/delivery.md",
+    ".github/workflows/application.yml",
+    "scripts/split/manifest.test.mts"
   ]
 }

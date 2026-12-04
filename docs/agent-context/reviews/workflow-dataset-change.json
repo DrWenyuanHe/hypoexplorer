@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "86b8a6ff7490eb1671522a5953b4cdd2742fceab85d0dde30857cd7207c88877",
+  "fingerprint": "d6ef8054f303a674cc0f2c39a0a77c728da50cbac9da5d93102436b90796001f",
   "outcome": "no-impact",
-  "explanation": "The README now gives the comparison index as 3.8 GB after its gene lists moved to uint16; the dataset-change procedure and its commands are unchanged.",
+  "explanation": "package.json gained check:split and a test:scripts entry for the split manifest. Dataset intake, bundle building and registration are unchanged, though a new intake file now needs an owner in scripts/split/manifest.txt for CI to pass.",
   "references": [
-    "data/hypomap/README.md"
+    "scripts/split/manifest.txt",
+    "package.json"
   ]
 }
