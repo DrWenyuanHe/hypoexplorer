@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "09eaf3ca76c23982055f019b910353431caa8081cffc2fc3f1e90055ce803a00",
+  "fingerprint": "97537d09696b2db392ebd481b59f9ee58faccecf4bf077f47825d3258db56fed",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. DATASET_CONTRACT.md says the builder lists a refused block's track in the manifest's refusedPathwayTracks so the indexed query reads that study as unreadable, that a pathway file that fails to download is unreadable too, and that only a failed request is offered a retry. generated/contracts.md shows retryable on the report groups.",
+  "explanation": "Project guidance and the root changelog now describe one survey home (the gene page) with its catalog and validation on Methods & statistics; the catalog drops the expression view and lists SurveyReference.tsx for the expression-survey area.",
   "references": [
-    "docs/DATASET_CONTRACT.md",
-    "docs/agent-context/generated/contracts.md"
+    "docs/PROJECT_GUIDANCE.md",
+    "CHANGELOG.md",
+    "docs/agent-context/catalog.json"
   ]
 }

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-hub",
-  "fingerprint": "bba9de12e090cd597ebd8199135f479438a9f4056f4123b0cb1ba9e551d099a8",
+  "fingerprint": "77a574fa41092058bf2ee7c97bccb86b4433a91636f71ac5fa62bdae12929a77",
   "outcome": "updated",
-  "explanation": "HubSearch passes pick handlers, so a picked gene or pathway opens its page while typed text opens the results page; the placeholder names examples. The hub still imports no view: App preloads a likely next chunk when the pointer or focus reaches a hub control (HUB_INTENT).",
+  "explanation": "The hub loses its Expression survey tool card, entry row and nav button: Start here holds the dataset library alone and the entry rows are the library and the macaque atlas. A gene's survey is reached by searching the gene.",
   "references": [
     "src/hub/LandingHub.tsx",
     "src/App.tsx"

@@ -13,7 +13,7 @@ follow [the maintenance procedure](docs/agent-context/README.md).
 <!-- agent-context:start -->
 ## Startup context map
 
-HypoExplorer: 162 registered datasets in 11 categories; 26 source areas, 12 application views and 4 explorer tabs. Counts describe checked-in declarations.
+HypoExplorer: 162 registered datasets in 11 categories; 26 source areas, 11 application views and 4 explorer tabs. Counts describe checked-in declarations.
 
 Directories:
 - `brand/`: Approved logo masters, reusable exports and licensed companion typography.
@@ -39,7 +39,7 @@ Source areas:
 - `data`: Registry, bundle loading, query indexes and evidence state.
 - `dataset-tracker`: Integrated dataset intake and evidence board.
 - `explorer`: Explorer position, session state, the explorer screen, track navigation and tab declarations.
-- `expression-survey`: Gene survey workspace shown on gene pages, multi-gene survey, population catalog and source validation.
+- `expression-survey`: Gene survey workspace shown on gene pages, and the population catalog and source validation shown on Methods & statistics.
 - `gene-explorer`: Gene search, volcano plots and expression displays.
 - `hub`: Search-first landing page and study entry points.
 - `library`: Dataset discovery, filtering, study records and result summaries.

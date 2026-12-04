@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "687c9667dc8c3f5d4292a13cec6f3f26c2001d7ff48f5267ce6ffed6117e28c0",
-  "outcome": "updated",
-  "explanation": "Fixes issue #135. build_query_index.mts writes refusedPathwayTracks (manifest positions of refused pathway blocks) only when there are any, so a valid corpus's manifest and build are byte-for-byte unchanged; every published track passes. The contract states it.",
+  "fingerprint": "b033f053b545c4b801ff882fcc1067ae16286eacaf04df0e1a91475caac106c7",
+  "outcome": "no-impact",
+  "explanation": "Adding or changing a dataset is unaffected: expression sources, loaders and their checks are unchanged. Only where the catalog and validation are shown moved, from the retired survey page to Methods & statistics.",
   "references": [
-    "scripts/build_query_index.mts",
-    "docs/DATASET_CONTRACT.md"
+    "docs/runbooks/EXPRESSION_SURVEY.md",
+    "src/expression-survey/expressionData.ts"
   ]
 }

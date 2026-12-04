@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "platform",
-  "fingerprint": "f3ebd53c7f42d7199463aeadd429983a706f4f987a23445bb22288fc3f5532fa",
+  "fingerprint": "6eed9fd241feb677f2ceb2007e4ace28d63fc828dfa017c2d2bd7d56171c65e0",
   "outcome": "updated",
-  "explanation": "App starts the explorer on the study a link names (bootDataset reads the landing once at boot, so the default atlas is never painted under another study's link), keys the results page without the query, mounts the export failure fallback, preloads the explorer's follow-up chunks on idle and a hub control's chunk on intent, and reports the tracker selection; appViews gives full-page views a PageShell fallback; appRouter gains setTrackerSelected; ErrorBoundary always offers a way home and a reload for a stale chunk. index.html drops the legacy motion aliases and unused keyframes and sizes the report search for touch. Build, routing contract for existing links and deployment configuration are unchanged.",
+  "explanation": "App, appViews, appRouter and routeLanding drop the expression view: no ExpressionSurveyView chunk, openExpression verb, hub preload intent or survey handover. Methods & statistics is the landing for #/expression.",
   "references": [
     "src/App.tsx",
     "src/appViews.tsx",
     "src/appRouter.ts",
-    "src/ErrorBoundary.tsx",
-    "index.html"
+    "src/routeLanding.ts"
   ]
 }

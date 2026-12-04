@@ -868,8 +868,7 @@ describe('GeneReport — table row actions', () => {
 
 describe('GeneReport — expression and context cards', () => {
   it('shows baseline expression before the table and opens a source in place', async () => {
-    const onOpenExpression = vi.fn();
-    const { container } = renderReport(undefined, vi.fn(), { onOpenExpression });
+    const { container } = renderReport();
     const table = await findDeCard();
     const cards = container.querySelector('.report-gene-cards:not(.report-gene-cards--after)') as HTMLElement;
     const baseline = await waitFor(() => {
@@ -893,11 +892,9 @@ describe('GeneReport — expression and context cards', () => {
     expect(precedes(baseline, table)).toBe(true);
     expect(precedes(filters, deTables(table)[0])).toBe(true);
 
-    // A source tile opens that source's survey inside the card; the survey page is one link away.
+    // A source tile opens that source's survey inside the card.
     fireEvent.click(within(cards).getByRole('button', { name: 'Every source group' }));
     expect(cards.querySelector('[data-drill="neuroseq"]')).toBeTruthy();
-    fireEvent.click(within(cards).getByRole('button', { name: 'Compare with other genes →' }));
-    expect(onOpenExpression).toHaveBeenCalledTimes(1);
   });
 
   it('offers the way straight to the cross-study table from under the gene\'s name', async () => {

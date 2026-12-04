@@ -1,10 +1,10 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "11712aef2b3e22f90ca974ce62065ee8f8ebda279935b9023bed37f50f3f794d",
+  "fingerprint": "842df46c5fd53f1266149712f45cceca7f23f6ef66d2bd930720f5e18780ac6f",
   "outcome": "updated",
-  "explanation": "Merges main (#136) into the unreadable-pathway branch. From main (#136): VisiumCarousel starts its gene map load a screen before the tile scrolls into view, so the map is more often settled before the reader reaches the sections button; this branch's opener reads that settled result (a cached null) in place, which the earlier load makes the common case. From this branch: Fixes issue #135. VisiumSectionsButton reads a map another reader settled: its prefetch treats a cached null (the tile's carousel found no map) as absent and switches the button in place to 'No <gene> spots in the sections', and a click checks the same before opening, so a tap with no pointer-enter never opens a dialog known to hold no spots.",
+  "explanation": "GeneExpressionCards drops the \"Compare with other genes\" link, the surveyScope prop and the handoff panel; a panel opens only from a tile, held to its source, and scrolls to the nearest edge.",
   "references": [
-    "src/search/VisiumSections.tsx"
+    "src/search/portalCards.tsx"
   ]
 }

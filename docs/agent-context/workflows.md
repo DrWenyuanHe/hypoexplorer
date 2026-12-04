@@ -346,8 +346,8 @@ track's body under the delayed veil while a track loads; the pathway search,
 page size, each statistic's cutoff and the chart mode
 (`src/common/chartModeStore.ts`) survive a track switch. The expression survey
 keeps settled panels mounted while new sources load and gathers sources that
-hold nothing for the gene into one list (`surveyCoverage`); its input and the
-nomenclature filters persist for the tab (`src/expression-survey/surveySession.ts`).
+hold nothing for the gene into one list (`surveyCoverage`); the
+nomenclature filters persist for the tab.
 A full-page view's `lazyView` fallback is a `PageShell` with its breadcrumb, so
 the chrome stays while a chunk loads, and likely next chunks are preloaded on
 idle (`preloadWhenIdle`) or when the pointer or focus reaches a hub control

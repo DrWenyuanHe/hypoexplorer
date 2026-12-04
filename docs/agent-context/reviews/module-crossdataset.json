@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "c5a0252dd123f98900a913f711ec91d134698ad862970e4960937aff8953078d",
+  "fingerprint": "1fef3f2ecf0a6c592a937301f37ac28c0b2949b4acf134252e3645289cedbc57",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. PathwayReport offers Try again in its zero-track state only when some unreadable visible study is retryable, and a study block's LoadFailed has no retry for a group with retryable false.",
+  "explanation": "GeneReport drops onOpenExpression and expressionScope: the expression card no longer links to a survey page or receives a handed-over scope, so the report renders GeneExpressionCards with the symbol and its address spelling only.",
   "references": [
-    "src/crossdataset/PathwayReport.tsx"
+    "src/crossdataset/GeneReport.tsx",
+    "src/search/portalCards.tsx"
   ]
 }

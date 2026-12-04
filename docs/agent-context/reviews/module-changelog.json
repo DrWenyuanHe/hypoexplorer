@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "31721b24a2953dbe66a51e55014a03f0317b72364fb50bd107a98a7bc0f889d5",
+  "fingerprint": "8068e2a947c68ffdd0425c1d7e932632c24fe085435dcbe5a9f3d5c04fc8ca18",
   "outcome": "updated",
-  "explanation": "The 2026-12-01 entry (changelog.ts and CHANGELOG.md) announces the Visium sections on the gene page: a carousel that leads the human reference atlases, side by side with the region bars on wide screens and stacked on phones, starting on a section holding the gene's top region, with the top 3 region bars and the full dialog one click away.",
+  "explanation": "A 2026-12-01 entry records retiring the Expression survey page: the gene page is the one home for a gene's expression, the catalog and Sources & validation move to Methods & statistics, and #/expression links open Methods.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"
