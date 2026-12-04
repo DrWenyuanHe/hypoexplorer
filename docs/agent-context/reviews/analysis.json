@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "6bcd5659e02683c977b0d82d64636fa509d85996caadeff298a9987dbe644d3f",
+  "fingerprint": "f7b140f6569b6e13cd525efa58a9ca10816c9f45b27b18f71e8af7caeac60b37",
   "outcome": "updated",
-  "explanation": "The Codex author-validation passes of 2026-11-21 and 2026-11-24 no longer carry a local checkout or home-folder path. run_one.sh resolves the repository root from its own location (HYPOEXPLORER_CHECKOUT overrides it), launch.sh puts NODE_DIR first on PATH only when it is set, and GSE242187's worker log links its SEARCH_LOG.md by a repository-relative path. Each pass README records the 2026-12-01 change. No finding, verdict, ledger, comparison spec or pinned file changed, and nothing hashes these scripts or logs.",
+  "explanation": "The HypoMap exporter (schema 2) adds detected cells and log sums per C25 cell type to each gene record, with each type's C7 class; the pinned release becomes hypomap-atlas-2026-12-04 with 128-gene shards and unchanged region values.",
   "references": [
-    "data/author-validation/codex-2026-11-21/README.md",
-    "data/author-validation/codex-2026-11-24/README.md",
-    "data/author-validation/codex-2026-11-21/scripts/run_one.sh",
-    "data/author-validation/codex-2026-11-24/scripts/run_one.sh",
-    "data/author-validation/codex-2026-11-21/build_release_bundle.mts"
+    "scripts/hypomap/export_atlas.py",
+    "scripts/hypomap/test_export_atlas.py",
+    "data/hypomap/README.md",
+    "data/hypomap/provenance.json"
   ]
 }

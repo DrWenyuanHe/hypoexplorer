@@ -1,4 +1,5 @@
-.hm-preview { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+/* min-width 0: the preview is a grid item, and its wide tables and charts scroll inside it instead of widening the page. */
+.hm-preview { min-width: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .hm-preview > h3 { margin: 0; font-size: 15px; font-weight: 650; }
 .hm-preview > .portal-note { margin-block: 10px; }
 .hm-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px; }
@@ -89,3 +90,28 @@
 .hm-summary-header h5 { margin: 0; flex: 1 1 180px; }
 .hm-scope-reset { padding: 8px 10px; }
 @media (max-width: 480px) { .hm-tabs { width: 100%; } .hm-tabs [role="tab"] { flex: 1; min-width: 0; } }
+
+/* By cell type: the ranked table and the cell type × dataset dot matrix. */
+.hm-card + .hm-card { margin-top: 12px; }
+.hm-mono { font-family: var(--font-mono); }
+.hm-types-scroll, .hm-matrix-scroll { overflow-x: auto; }
+.hm-types { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.hm-types th, .hm-types td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.hm-types thead th { font-weight: 600; color: var(--text-muted); border-bottom-color: var(--border-dark); vertical-align: bottom; }
+.hm-unit { display: block; font-weight: 400; font-size: 11px; }
+.hm-types tbody th { font-weight: 600; white-space: nowrap; }
+.hm-cluster { margin-left: 6px; font-weight: 400; font-size: 11px; color: var(--text-muted); }
+.hm-types tbody tr:hover { background: var(--row-hover); }
+.hm-types .hm-num { text-align: right; white-space: nowrap; }
+.hm-of { margin-left: 4px; font-size: 11px; color: var(--text-muted); }
+.hm-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.hm-bar { flex: 1 1 80px; height: 8px; border-radius: 2px; background: #e1e8ed; overflow: hidden; }
+.hm-bar > i { display: block; height: 100%; background: #266997; }
+.hm-matrix { display: block; width: 100%; min-width: 540px; max-width: 700px; margin: 8px 0; }
+.hm-matrix text { font-size: 10px; fill: var(--text-muted); }
+.hm-matrix .hm-matrix-row { fill: var(--text-primary); }
+.hm-matrix-rule { stroke: var(--border); }
+.hm-matrix-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--text-muted); }
+.hm-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+/* On a phone the bar and the class (the type's name carries it) give way, so % detected is in view. */
+@media (max-width: 480px) { .hm-bar, .hm-class { display: none; } .hm-bar-cell { min-width: 0; } }

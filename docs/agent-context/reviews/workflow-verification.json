@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "609322cfb67a055e54e96f9f60946e4b65f7d61affdbb66b28b51156f0f6654e",
+  "fingerprint": "db71e03d91523f83913d4ba136f39cbd98011a93d138cb69dcce5a28818a4701",
   "outcome": "no-impact",
-  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Neither side changes an evidence ledger, audit or scientific check: main changes how the gene report words partly read studies, and this branch changes how both report pages draw results and the pathway smoke ready check.",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. Neither side changes an evidence ledger, audit or scientific check: the cell-type metrics are checked by the exporter reconciliation and dense-recomputation tests, and main changes report wording only.",
   "references": [
-    "src/crossdataset/StudyAreaTable.tsx",
-    "scripts/smoke/views.smoke.spec.ts"
+    "scripts/hypomap/test_export_atlas.py",
+    "src/crossdataset/StudyAreaTable.tsx"
   ]
 }

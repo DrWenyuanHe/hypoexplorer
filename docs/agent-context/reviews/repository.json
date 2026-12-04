@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "30e71a63cb2e580f5f7ec1da1bacc38b9c577850934440901030b858f684d1d7",
+  "fingerprint": "3502145fba279179306e40aed27c76ea1b9f27f674b60f7027e27088a265500a",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: CONTEXT.md names StudyAreaTable as the table both report pages draw, workflows.md describes gene and pathway parity, and the pathway-report smoke check waits for the first \"Open →\" link in \"Enrichment across studies\". From main: DATASET_CONTRACT.md calls a partly read study partial, project guidance describes one survey home, and the catalog drops the expression view. workflows.md now says StudyAreaTable names failed and partial studies with a retry only where it can help. After merging #142: workflows.md says StudyAreaTable says \"the rows below\" only when there are rows, and each page passes missingIn for the empty case, as main's gene report worded it.",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: hypomap-release.json pins hypomap-atlas-2026-12-04, the edge payloads name that tag, and workflows.md notes the By cell type tab. From main: CONTEXT.md and workflows.md describe StudyAreaTable for both report pages and its wording for partly read studies.",
   "references": [
-    "CONTEXT.md",
+    "hypomap-release.json",
     "docs/agent-context/workflows.md",
-    "docs/DATASET_CONTRACT.md",
-    "scripts/smoke/views.smoke.spec.ts"
+    "CONTEXT.md",
+    "cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json"
   ]
 }

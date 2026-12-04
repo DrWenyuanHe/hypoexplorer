@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { AtlasMap, regions } from './AtlasMap';
 import {
-  type AtlasDataset, COHORT, type DatasetMetrics, datasetSummary, datasetTable, EXPRESSION_UNIT, loadAtlasGene, type MetricField, type Metrics,
-  missMessage, type ReadyAtlas, spatialTable, WHOLE,
+  type AtlasDataset, type AtlasTable, COHORT, cellTypeTable, type DatasetMetrics, datasetSummary, datasetTable, EXPRESSION_UNIT, loadAtlasGene,
+  type MetricField, type Metrics, missMessage, type ReadyAtlas, spatialTable, WHOLE,
 } from './atlas';
+import { CellTypes } from './CellTypes';
 import { downloadAtlasTable } from './atlasCsv';
 import { useLoad } from '../../common/useLoad';
 import { LoadFailed } from '../../common/LoadFailed';
@@ -19,7 +20,14 @@ const count = new Intl.NumberFormat('en-US');
 const views = [
   { id: 'spatial', label: 'Spatial', hint: 'Explore regions' },
   { id: 'datasets', label: 'By dataset', hint: 'Compare studies' },
+  { id: 'cellTypes', label: 'By cell type', hint: 'Rank populations' },
 ] as const;
+
+/** The whole-view download each tab offers beside the tabs; By dataset downloads per chart instead. */
+const viewExports: Partial<Record<(typeof views)[number]['id'], { title: string; table: (data: ReadyAtlas) => AtlasTable }>> = {
+  spatial: { title: 'Spatial expression: cells, detection and mean expression for every region', table: spatialTable },
+  cellTypes: { title: 'Expression by cell type: pooled and per-dataset cells, detection and mean expression', table: cellTypeTable },
+};
 
 function value(n: number | null, suffix = '') {
   return n === null ? '—' : n.toFixed(2) + suffix;
@@ -145,7 +153,8 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
   const summaries = data.pooled;
   const offPlane = data.namedRegions.filter(context => !Object.values<string>(regions).includes(context));
   const exportChart = (field: MetricField, ids: string[]) => downloadAtlasTable(datasetTable(data, region, field, ids));
-  const spatialExport = useExportAction();
+  const viewExport = useExportAction();
+  const download = viewExports[view];
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   // Clear throws away the reader's ticks (and their detail cards), so it offers them back.
   const undo = useUndo();
@@ -179,17 +188,16 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
             </button>
           ))}
         </div>
-        {view === 'spatial' && (
-          <ExportButton className="hm-view-export" busy={spatialExport.busy} done={spatialExport.done} busyLabel="Preparing…"
-            title="Spatial expression: cells, detection and mean expression for every region"
-            onClick={() => spatialExport.run(() => downloadAtlasTable(spatialTable(data)))}>
+        {download && (
+          <ExportButton className="hm-view-export" busy={viewExport.busy} done={viewExport.done} busyLabel="Preparing…"
+            title={download.title} onClick={() => viewExport.run(() => downloadAtlasTable(download.table(data)))}>
             Download CSV
           </ExportButton>
         )}
       </div>
       {/* Keyed by view, so switching tabs fades the new view in. */}
       <div key={view} id="hm-view-panel" role="tabpanel" aria-labelledby={`hm-tab-${view}`} className="motion-fade">
-      {view === 'spatial' ? (
+      {view === 'cellTypes' ? <CellTypes data={data} colors={colors} /> : view === 'spatial' ? (
         <div className="hm-grid">
           <section className="hm-card">
             <h5>Coronal hypothalamus schematic</h5>

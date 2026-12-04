@@ -105,7 +105,7 @@ export interface ColumnsSubject {
 export type ExportSubject = TrackSubject | ColumnsSubject;
 
 /** Every kind of file the HypoMap atlas cards write, recorded as `exportKind`. */
-export type AtlasExportKind = 'hypomap_spatial' | 'hypomap_datasets' | 'hypomap_comparison';
+export type AtlasExportKind = 'hypomap_spatial' | 'hypomap_datasets' | 'hypomap_cell_types' | 'hypomap_comparison';
 
 /**
  * One gene read from a pinned release of the HypoMap atlas export

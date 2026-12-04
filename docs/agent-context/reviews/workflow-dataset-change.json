@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "4f1fe799215f1699d659b005e934d88a3cf65a680bfa2f61a8dfe6d594c0e999",
-  "outcome": "updated",
-  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Neither side changes a dataset, builder or bundle: main's gene report only reads failedTracks, which the query already reported, and crossDataset.ts counts it for gene studies; this branch changes only the pathway-report smoke ready check. Earlier main changes to build_query_index.mts stand.",
+  "fingerprint": "0ee652dc73557c58c8b7bb0bc8c14299d013215c32ca9ac98a1b5c106c77e3aa",
+  "outcome": "no-impact",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. Neither side changes a registered dataset, builder or bundle: this branch rebuilds the external HypoMap atlas release with cell-type metrics, and main counts failed tracks the query already reported.",
   "references": [
-    "src/data/crossDataset.ts",
-    "scripts/build_query_index.mts",
-    "scripts/smoke/views.smoke.spec.ts"
+    "data/hypomap/README.md",
+    "src/data/crossDataset.ts"
   ]
 }

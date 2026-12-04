@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "9d10743d50ecabe8cdc894e804bb28092b326e2546fb74b52392efcf2631eec7",
+  "fingerprint": "e947a0486c6886b3f564bc01d307070e59ac0ed1a227b058094ae489217f0af0",
   "outcome": "updated",
-  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. From main: geneReport.test.tsx checks a partly read study beside its rows, one with no rows (\"not measured in the tracks that loaded\", no \"rows below\"), and no Try again where a retry cannot help; queryIndex.test.ts adds a gene study with one track read. From this branch: the duplicate gene partial-study case is dropped for main's, and the pathway partial-study tests use the shared wording. pathwayReportResults and searchPage cover the shared table and pathway rows as before.",
+  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: the HypoMap fixture serves manifest schema 2 with C25 cell types, and client and preview tests cover cell-type pooling, the CSV, ranking and the dot matrix. From main: gene and pathway report tests cover partly read studies and the shared StudyAreaTable.",
   "references": [
+    "src/__tests__/hypomapFixture.ts",
+    "src/__tests__/hypomapPreview.test.tsx",
     "src/__tests__/geneReport.test.tsx",
-    "src/__tests__/pathwayReportResults.test.tsx",
-    "src/__tests__/queryIndex.test.ts",
-    "src/__tests__/searchPage.test.tsx"
+    "src/__tests__/pathwayReportResults.test.tsx"
   ]
 }
