@@ -7,6 +7,8 @@ serves. Inputs and their pins: data/hypomap/provenance.json; runbook: data/hypom
 Written by Helene Li (DrWenyuanHe/hypoexplorer-data#1, 51755a3). Changed since for
 hypomap-atlas-2026-11-26: an official MGI symbol never resolves to another gene through
 an alias, and output bytes no longer depend on the build platform (gzip header, LF).
+For hypomap-atlas-2026-12-04 (schema 2): each gene record adds detected cells and log
+sums per C25 cell type, and the metadata names each type's C7 class.
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 
 import h5py
 import numpy as np
@@ -79,6 +82,28 @@ def write_json(root, name, value, compresslevel=9):
 WHOLE = 'Whole hypothalamus'
 NO_REGION = 'No HypoMap region'
 NO_C7 = 'Unannotated C7'
+NO_C25 = 'Unannotated C25'
+SCHEMA_VERSION = 2
+
+
+def cluster_order(label):
+    """HypoMap cluster labels ("C25-10: GABA-2") in their numeric order, not text order."""
+    match = re.match(r'C\d+-(\d+)(?!\d)', label)
+    return (0, int(match.group(1)), label) if match else (1, 0, label)
+
+
+def cell_type_parents(c25, c7, labels):
+    """The C7 class each C25 type sits in; HypoMap's hierarchy nests every type in one class."""
+    parents = []
+    for label in labels:
+        if label == NO_C25:
+            parents.append(None)
+            continue
+        classes = set(c7[c25 == label])
+        if len(classes) != 1:
+            raise ValueError(f'{label}: expected one C7 class, found {sorted(classes)}')
+        parents.append(classes.pop())
+    return parents
 
 
 def gene_index(var, mgi_source):
@@ -132,9 +157,12 @@ def masks(values):
             for label in np.unique(values)}
 
 
-def summarize(raw, library, columns, region_codes, region_count, bits):
+def summarize(raw, library, columns, region_codes, region_count, type_codes, type_count, bits):
+    """Detected cells and log sums per gene: whole and by region, and by cell type."""
     counts = np.zeros((len(columns), region_count + 1), dtype=np.uint32)
     sums = np.zeros(counts.shape)
+    type_counts = np.zeros((len(columns), type_count), dtype=np.uint32)
+    type_sums = np.zeros(type_counts.shape)
     flags = np.zeros(raw.shape[0], dtype=np.uint8)
     for i, col in enumerate(columns):
         start, stop = raw.indptr[col:col + 2]
@@ -143,11 +171,13 @@ def summarize(raw, library, columns, region_codes, region_count, bits):
         counts[i, 0] = len(rows)
         counts[i, 1:] = np.bincount(region_codes[rows], minlength=region_count)
         sums[i, 1:] = np.bincount(region_codes[rows], weights=values, minlength=region_count)
+        type_counts[i] = np.bincount(type_codes[rows], minlength=type_count)
+        type_sums[i] = np.bincount(type_codes[rows], weights=values, minlength=type_count)
         flags.fill(0)
         flags[rows] = 1
         bits[i] = np.packbits(flags, bitorder='little')
     sums[:, 0] = sums[:, 1:].sum(axis=1)
-    return counts, sums
+    return counts, sums, type_counts, type_sums
 
 
 def build(atlas, out, pair_out, shard_size, cards_path, mgi_source, generated_at):
@@ -164,13 +194,18 @@ def build(atlas, out, pair_out, shard_size, cards_path, mgi_source, generated_at
         labels = _obs_column(obs, 'Dataset')
         regions = _obs_column(obs, 'Region_summarized')
         c7 = _obs_column(obs, 'C7_named')
+        c25 = _obs_column(obs, 'C25_named')
         samples = _obs_column(obs, 'Sample_ID')
         regions[np.isin(regions, ['', 'NA'])] = NO_REGION
         c7[np.isin(c7, ['', 'NA'])] = NO_C7
+        c25[np.isin(c25, ['', 'NA'])] = NO_C25
         if set(labels) != set(cards.index):
             raise ValueError('Atlas and study card datasets differ')
         contexts = [WHOLE, *sorted(set(regions) - {NO_REGION}), NO_REGION]
         c7_labels = [*sorted(set(c7) - {NO_C7}), NO_C7]
+        c25_labels = [*sorted(set(c25) - {NO_C25}, key=cluster_order), NO_C25]
+        c25_parents = cell_type_parents(c25, c7, c25_labels)
+        type_map = {v: i for i, v in enumerate(c25_labels)}
         search, features, names = gene_index(f['raw/var'], mgi_source)
         cols_by_id = {feature: i for i, feature in enumerate(features)}
         columns = np.array([cols_by_id[g[0]] for g in search['genes']])
@@ -181,8 +216,8 @@ def build(atlas, out, pair_out, shard_size, cards_path, mgi_source, generated_at
         shape = tuple(matrix.attrs['shape'])
         if shape != (len(labels), len(features)):
             raise ValueError('Atlas expression and metadata dimensions differ')
-        eligible, c7_eligible, coverage = {}, {}, {}
-        all_counts, all_sums, pair_datasets = [], [], []
+        eligible, c7_eligible, c25_eligible, coverage = {}, {}, {}, {}
+        all_counts, all_sums, all_type_counts, all_type_sums, pair_datasets = [], [], [], [], []
         for label, ds in zip(cards.index, datasets):
             file_key = ds.replace('/', '_')
             rows = np.flatnonzero(labels == label)
@@ -208,8 +243,10 @@ def build(atlas, out, pair_out, shard_size, cards_path, mgi_source, generated_at
             region_codes = np.array([region_map[v] for v in local_regions])
             eligible[ds] = [n, *np.bincount(region_codes, minlength=len(contexts)-1).tolist()]
             c7_eligible[ds] = [int(np.count_nonzero(local_c7 == v)) for v in c7_labels]
+            type_codes = np.array([type_map[v] for v in c25[rows]])
+            c25_eligible[ds] = np.bincount(type_codes, minlength=len(c25_labels)).tolist()
             coverage[ds] = {'total_cells': n, 'blank_hypomap_region': eligible[ds][-1],
-                            'blank_hypomap_C7': c7_eligible[ds][-1],
+                            'blank_hypomap_C7': c7_eligible[ds][-1], 'blank_hypomap_C25': c25_eligible[ds][-1],
                             'blank_sample_id': int(np.isin(samples[rows], ['', 'NA']).sum())}
             np.save(pair_out / f'{file_key}.rows.npy', raw.indptr)
             np.save(pair_out / f'{file_key}.columns.npy', inverse[raw.indices])
@@ -217,13 +254,18 @@ def build(atlas, out, pair_out, shard_size, cards_path, mgi_source, generated_at
             bits_path = pair_out / f'{file_key}.npy'
             bits = np.lib.format.open_memmap(bits_path, mode='w+', dtype=np.uint8,
                                               shape=(len(features), (n+7)//8))
-            counts, sums = summarize(raw, library, columns, region_codes, len(contexts)-1, bits)
+            counts, sums, type_counts, type_sums = summarize(
+                raw, library, columns, region_codes, len(contexts)-1, type_codes, len(c25_labels), bits)
             bits.flush()
             del bits, raw, data
             if (counts > eligible[ds]).any() or not np.array_equal(counts[:, 0], counts[:, 1:].sum(1)):
                 raise ValueError(f'{label}: expression totals do not reconcile')
+            if (type_counts > c25_eligible[ds]).any() or not np.array_equal(counts[:, 0], type_counts.sum(1)):
+                raise ValueError(f'{label}: cell-type totals do not reconcile')
             all_counts.append(counts)
             all_sums.append(sums)
+            all_type_counts.append(type_counts)
+            all_type_sums.append(type_sums)
             meta_path = pair_out / f'{file_key}.json'
             write_text(meta_path, json.dumps({'states': None,
                                              'regions': masks(local_regions), 'c7': masks(local_c7)}))
@@ -235,6 +277,7 @@ def build(atlas, out, pair_out, shard_size, cards_path, mgi_source, generated_at
     source_hash = digest(atlas)
     metadata = {'datasets': datasets, 'study_cards': cards.to_dict('records'), 'contexts': contexts,
                 'eligible_cells': eligible, 'c7_labels': c7_labels, 'c7_eligible_cells': c7_eligible,
+                'c25_labels': c25_labels, 'c25_parents': c25_parents, 'c25_eligible_cells': c25_eligible,
                 'annotation_coverage': coverage, 'cohort': 'Published HypoMap atlas',
                 'count_source': 'HypoMap raw/X', 'atlas_cells': len(labels)}
     files = [write_json(out, 'metadata.json.gz', metadata), write_json(out, 'search-index.json.gz', search)]
@@ -242,9 +285,10 @@ def build(atlas, out, pair_out, shard_size, cards_path, mgi_source, generated_at
         records = []
         for i in range(start, min(start + shard_size, len(features))):
             records.append([i, [mappings[i]] * len(datasets),
-                            [[c[i].tolist(), s[i].tolist()] for c, s in zip(all_counts, all_sums)]])
+                            [[c[i].tolist(), s[i].tolist()] for c, s in zip(all_counts, all_sums)],
+                            [[c[i].tolist(), s[i].tolist()] for c, s in zip(all_type_counts, all_type_sums)]])
         files.append(write_json(out, f'genes-{start//shard_size:04d}.json.gz', records, compresslevel=4))
-    manifest = {'schema_version': 1, 'generated_at': generated_at or datetime.now(timezone.utc).isoformat(),
+    manifest = {'schema_version': SCHEMA_VERSION, 'generated_at': generated_at or datetime.now(timezone.utc).isoformat(),
                 'gene_count': len(features), 'shard_size': shard_size, 'files': files,
                 'compressed_payload_bytes': sum(item['bytes'] for item in files),
                 'recommendations': {'state': 'on_demand'},

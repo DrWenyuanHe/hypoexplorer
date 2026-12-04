@@ -1,6 +1,6 @@
 {
-  "tag": "hypomap-atlas-2026-11-26",
+  "tag": "hypomap-atlas-2026-12-04",
   "archive": "hypomap-atlas.tar.gz",
-  "archiveSha256": "e2e6aa477f04cec2d06341bf53456f9895ffe78f5b2d80c8277cea65228ca3d2",
-  "manifestSha256": "b8bc4809453448086d2beb9f20a07854930bd8bcacab8874eee86b8dc22c8cb3"
+  "archiveSha256": "7d507255664e071a820eb6b1c7b079a95f0ff5dd97ed5b3dc3fe96116d66c1a5",
+  "manifestSha256": "b2bfe34a6d949e4c1387b2fadadec21c6a6edaa74ff2a2780984c01e320538f9"
 }

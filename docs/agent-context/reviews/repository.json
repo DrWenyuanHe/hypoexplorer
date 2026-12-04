@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "a669de54b57289b7c0e8eb80cc26a0685ec342a2126deb40ab52ee2e9cb26568",
+  "fingerprint": "60745a1f89b2b405399f25e7a650e67bea083e13064e1798137d603f742777a2",
   "outcome": "updated",
-  "explanation": "Merges main (#140): DATASET_CONTRACT.md refuses falsy pathway payloads on both query paths and calls a partly read study partial, and contracts.md shows failedTracks. From this branch: project guidance and the root changelog describe one survey home (the gene page) with the catalog and validation on Methods & statistics; the context catalog drops the expression view.",
+  "explanation": "The pinned HypoMap release moves to hypomap-atlas-2026-12-04 (schema 2 with cell types), the data-host edge payloads name the new tag, and the UI runbook notes the By cell type tab.",
   "references": [
-    "docs/DATASET_CONTRACT.md",
-    "docs/PROJECT_GUIDANCE.md",
-    "CHANGELOG.md",
-    "docs/agent-context/catalog.json"
+    "hypomap-release.json",
+    "docs/agent-context/workflows.md",
+    "cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json"
   ]
 }

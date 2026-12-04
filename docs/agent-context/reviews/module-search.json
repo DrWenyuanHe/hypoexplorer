@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "842df46c5fd53f1266149712f45cceca7f23f6ef66d2bd930720f5e18780ac6f",
+  "fingerprint": "e93e683b821cf035bc73cfd2df580f4dbd4be1753dead55f5f277e51dbc0526d",
   "outcome": "updated",
-  "explanation": "GeneExpressionCards drops the \"Compare with other genes\" link, the surveyScope prop and the handoff panel; a panel opens only from a tile, held to its source, and scrolls to the nearest edge.",
+  "explanation": "The HypoMap preview gains a By cell type tab (CellTypes.tsx): C25 types ranked by pooled % detected with class, counts and mean, a cell type by dataset dot matrix and a pooled plus per-dataset CSV.",
   "references": [
-    "src/search/portalCards.tsx"
+    "src/search/hypomap/CellTypes.tsx",
+    "src/search/hypomap/atlas.ts",
+    "src/search/hypomap/HypoMapPreview.tsx"
   ]
 }

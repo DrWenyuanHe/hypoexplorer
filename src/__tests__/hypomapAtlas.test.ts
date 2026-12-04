@@ -22,7 +22,7 @@ async function install(files: Record<string, string>) {
   await mkdir(directory, { recursive: true });
   for (const [name, content] of Object.entries(files)) await writeFile(path.join(directory, name), content);
   const manifest = JSON.stringify({
-    schema_version: 1, shard_size: 2,
+    schema_version: 2, shard_size: 2,
     files: Object.entries(files).map(([name, content]) => ({ path: name, bytes: Buffer.byteLength(content), sha256: sha(content) })),
   });
   await writeFile(path.join(directory, 'manifest.json'), manifest);

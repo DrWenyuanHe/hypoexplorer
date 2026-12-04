@@ -1,13 +1,10 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "3d14348c19749b537d7b22781032e46ab0e6ad2eb3bfe4ba4fb51e4c13843532",
-  "outcome": "updated",
-  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. From this branch: Follow-up to #140: the gene report shows partly read studies. No dataset, builder or bundle change; the gene report only reads failedTracks, which the query already reported.",
+  "fingerprint": "a73bfe02d27c20334cc03c54d248f372bd009eb0268d2a36af598a8bb5efc0c3",
+  "outcome": "no-impact",
+  "explanation": "The HypoMap atlas is an external reference built by build:hypomap, not a registered dataset; adding cell-type metrics to its release changes no dataset registration or intake step.",
   "references": [
-    "src/data/crossDataset.ts",
-    "docs/DATASET_CONTRACT.md",
-    "scripts/build_query_index.mts",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "data/hypomap/README.md"
   ]
 }

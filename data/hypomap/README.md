@@ -36,8 +36,9 @@ dataset at a time from `raw/X` (about 2.5 minutes on a desktop with 30 GB of
 memory) and writes `build/<tag>/` (gitignored):
 
 - `export/`: the browser files (`manifest.json`, `metadata.json.gz`,
-  `search-index.json.gz` and 201 `genes-NNNN.json.gz` shards, 63 MB).
-- `hypomap-atlas.tar.gz`: those files packaged for the release (65 MB).
+  `search-index.json.gz` and 401 `genes-NNNN.json.gz` shards of 128 genes, 141 MB;
+  one gene's shard averages 348 KB).
+- `hypomap-atlas.tar.gz`: those files packaged for the release (141 MB).
 - `comparison-index/`: per-dataset detection bitsets and cell-to-gene lists for
   `services/hypomap/comparison_service.py` (5.4 GB; kept on the service host,
   never published).
@@ -66,6 +67,13 @@ Then start the app with `VITE_HYPOMAP_EXPRESSION=1`. For co-expression, also set
   counts), summed over detected cells. The app divides by detected cells.
 - **Regions:** `Region_summarized`. Blank and `NA` become *No HypoMap region*.
 - **Populations:** `C7_named`. Blank and `NA` become *Unannotated C7*.
+- **Cell types:** `C25_named`, in cluster order (C25-1 to C25-25), each with the one
+  C7 class it nests in (`metadata.c25_parents`; the build refuses a type that spans
+  two classes). Blank and `NA` become *Unannotated C25*; the pinned atlas has none.
+  Each gene record's fourth field holds detected cells and log sums per type for every
+  dataset (manifest schema 2). Cell types cover the whole hypothalamus, not each region,
+  and per type they add up to the whole. The HypoMap By cell type view ranks them by
+  pooled % detected and draws each study's share as a dot.
 - **Pooled metrics** add cells across the datasets that measured the gene. Every
   dataset shares the atlas's single feature list, so the feature list says nothing
   about per-study assay coverage.
@@ -81,10 +89,12 @@ no cell is counted twice in the pooled metrics. The release keeps HypoMap's full
 
 `hypomap-release.json` points `fetch:hypomap` at a release asset on
 DrWenyuanHe/hypoexplorer-data that has not been published yet. The pinned
-`hypomap-atlas-2026-11-26` replaces `hypomap-atlas-2026-11-05`, which was never
-published either and was built from an H5AD that is not the pinned CELLxGENE file
-(`provenance.json`, `release.supersedes`). The archive holds
-only aggregated counts and sums per gene, dataset and region, plus the symbol
+`hypomap-atlas-2026-12-04` replaces `hypomap-atlas-2026-11-26`, which was never
+published either; it adds the cell-type metrics and halves the shard size to 128 genes, so
+one gene still loads about as many bytes. Its region and whole-hypothalamus values match
+2026-11-26 for every gene (`provenance.json`, `release.supersedes`). 2026-11-26 replaced
+`hypomap-atlas-2026-11-05`, built from an H5AD that is not the pinned CELLxGENE file.
+The archive holds only aggregated counts and sums per gene, dataset, region and cell type, plus the symbol
 index; it contains no per-cell data. Before attaching it, confirm the
 redistribution terms and attribution for the CELLxGENE atlas, the MGI reports
 and the study card. Also note that hypoexplorer-data is a private repository,

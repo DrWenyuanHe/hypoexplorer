@@ -259,7 +259,8 @@ browser smoke checks that a hosted build leaves it out.
 
 HypoMap views in `src/search/hypomap/` sit behind two build flags that stay off in
 hosted builds: `VITE_HYPOMAP_EXPRESSION` adds the atlas preview under the gene
-report's expression lanes, and `VITE_HYPOMAP_COEXPRESSION` replaces the
+report's expression lanes (Spatial, By dataset, and By cell type in `CellTypes.tsx`,
+which reads the C25 metrics of manifest schema 2 that `atlas.ts` requires), and `VITE_HYPOMAP_COEXPRESSION` replaces the
 co-expression placeholder. The preview reads the export pinned in
 `hypomap-release.json` (installed by `pnpm run fetch:hypomap`). `pnpm run build:hypomap`
 rebuilds that release and the service's comparison index from the CELLxGENE atlas

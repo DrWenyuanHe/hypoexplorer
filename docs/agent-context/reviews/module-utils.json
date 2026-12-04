@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "5936dcf5169e672cbf46c84f100211b741b063065a56aaad2398f7a612d20bfd",
+  "fingerprint": "e7637cbfe5283738c3af903bff0072642265171efa466097a39f976521979f91",
   "outcome": "updated",
-  "explanation": "AppRoute loses the expression view and routeHref no longer writes #/expression; parseRoute maps the retired #/expression address to Methods & statistics, as it already does for #/statistics, so shared links still open.",
+  "explanation": "Export provenance adds the 'hypomap_cell_types' atlas export kind for the By cell type CSV; the atlas snapshot fields are otherwise unchanged.",
   "references": [
-    "src/utils/appLinks.ts",
-    "src/routeLanding.ts"
+    "src/utils/exportProvenance.ts"
   ]
 }
