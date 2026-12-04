@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "f7b140f6569b6e13cd525efa58a9ca10816c9f45b27b18f71e8af7caeac60b37",
+  "fingerprint": "24da7fd61b9b470b5cdf2f2b251ba9e57cc88251224e71276bf54f0a75704975",
   "outcome": "updated",
-  "explanation": "The HypoMap exporter (schema 2) adds detected cells and log sums per C25 cell type to each gene record, with each type's C7 class; the pinned release becomes hypomap-atlas-2026-12-04 with 128-gene shards and unchanged region values.",
+  "explanation": "The HypoMap exporter stores the comparison index's cell-to-gene lists in the smallest unsigned type that holds a gene position (uint16 for 51,216 genes), halving those lists; the service reads either type and its schema is unchanged.",
   "references": [
     "scripts/hypomap/export_atlas.py",
     "scripts/hypomap/test_export_atlas.py",
-    "data/hypomap/README.md",
-    "data/hypomap/provenance.json"
+    "data/hypomap/README.md"
   ]
 }

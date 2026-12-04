@@ -40,7 +40,7 @@ memory) and writes `build/<tag>/` (gitignored):
   one gene's shard averages 348 KB).
 - `hypomap-atlas.tar.gz`: those files packaged for the release (141 MB).
 - `comparison-index/`: per-dataset detection bitsets and cell-to-gene lists for
-  `services/hypomap/comparison_service.py` (5.4 GB; kept on the service host,
+  `services/hypomap/comparison_service.py` (3.8 GB; kept on the service host,
   never published).
 
 The release's pinned timestamp and shard size are passed through, so a matching
