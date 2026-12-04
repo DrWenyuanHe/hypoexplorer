@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "8b6836b319744926abb4256013f20ef3debfd98abef1b7bf7e0471b515fc72ad",
+  "fingerprint": "a16559874cc949617546df21b4a8d4f7f5f504057003ffa59ed81493033846b2",
   "outcome": "no-impact",
-  "explanation": "The registry unit check moved, unchanged, from datasets.test.ts to registryUnits.test.ts, and the manifest gained owners for moved tests and helpers. Intake, bundle building and registration procedures are unchanged.",
+  "explanation": "The registry unit check moved, unchanged, from datasets.test.ts to registryUnits.test.ts, and the manifest gained owners for moved tests and helpers. Intake, bundle building and registration procedures are unchanged. Rebased onto main through #146; the smoke specs and HypoMap release pin from main fall under the explorer and contract entries unchanged.",
   "references": [
     "src/__tests__/registryUnits.test.ts",
     "scripts/split/manifest.txt"
