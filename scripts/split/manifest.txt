@@ -17,8 +17,9 @@
 # `pnpm run check:split` fails when a tracked or new unignored file has no owner, when a file has
 # conflicting owners, or when an entry owns no file. Keep it passing: give every new file an owner.
 #
-# Ownership only. Whether imports respect these owners is step 2 of the split plan. Known crossings
-# it must resolve are noted beside the entries below.
+# check:split also fails on an import that crosses a boundary the split would break: explorer and
+# analysis may import their own files and the contract; the contract imports only itself. Files
+# read through fs are not checked.
 
 # ---- Root files and repository tooling: hypoexplorer keeps them; the other repos get their own.
 explorer *
@@ -69,6 +70,14 @@ explorer scripts/build_query_index.mts
 explorer scripts/build_expression_index.mts
 explorer scripts/build_visium_reference.mts
 explorer scripts/build_visium_maps.mts
+explorer scripts/lib/entryPoint.mts
+explorer scripts/lib/indexProducts.mts
+explorer scripts/lib/queryIndexCorpus.mts
+
+# The agent export packages published bundles for a Zenodo deposit, like the publication archive.
+explorer scripts/build_agent_export.mts
+explorer scripts/lib/agentExport.mts
+explorer scripts/lib/zipWriter.mts
 
 # scripts/lib files that vite.config.ts or delivery scripts import, and analysis does not.
 explorer scripts/lib/buildOrigin.mts
@@ -94,15 +103,15 @@ explorer scripts/lib/seoStudyContent.mts
 explorer scripts/lib/uploadPublication.mts
 
 # Docs that describe analysis work move with it; the dataset contract docs move with the contract.
-analysis docs/runbooks/AGENT_EXPORT.md
 analysis docs/runbooks/HISTORICAL_NATIVE_RUNTIME.md
 analysis docs/runbooks/PUBLICATION_RELEASE.md
 contract docs/DATASET_CONTRACT.md
 contract docs/REAL_DATA_SHAPES.md
 
 # ---- Contract: app files that analysis imports, with everything they import in turn.
-# Step 2: dataOriginLayout.ts and visiumMaps.mts import hypomap-release.json and
-# visium-maps-release.json, explorer-owned pins; the contract must stop reading them.
+# The HypoMap and Visium map release pins name data-origin layout that the contract encodes.
+contract hypomap-release.json
+contract visium-maps-release.json
 contract src/acknowledgements/references.ts
 contract src/common/brand.ts
 contract src/data/authorComparability.ts
@@ -157,18 +166,20 @@ contract src/utils/qcFlags.ts
 contract src/utils/sampleIds.ts
 contract src/utils/sampleValues.ts
 contract src/utils/seRecovery.ts
-# Bundle, tarball and tracker helpers that both sides import.
+# Bundle, tarball, tracker and reference-format helpers that both sides import.
 contract scripts/lib/bundleEol.mts
 contract scripts/lib/bundleEol.test.mts
 contract scripts/lib/bundleReader.mts
 contract scripts/lib/bundleSlim.mts
 contract scripts/lib/bundleWriter.mts
+contract scripts/lib/externalReference.mts
 contract scripts/lib/studyRecord.mts
 contract scripts/lib/tarball.mts
 contract scripts/lib/trackerIntegration.mts
 contract scripts/lib/visiumMaps.mts
-# Evidence ledgers the app imports at build time.
+# Evidence ledgers the app or its tests import.
 contract data/author-validation/concordance-reviews.json
+contract data/author-validation/verification-review.json
 contract data/author-validation/regeneration-r460-2026-09-25/concordance-reviews-r460.json
 contract data/author-validation/validation-records.generated.json
 contract data/intake/september5-2026/studies.json
@@ -176,10 +187,11 @@ contract data/internal-qc/assessments.generated.json
 contract data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json
 
 # ---- Tests that read evidence, import analysis-only scripts or need the retained cache.
-# Step 2: setup.ts (explorer) imports retainedAuditCache.ts; each repo needs its own setup.
+# The retained-cache gate is a separate Vitest setup file, so the explorer's setup.ts need not load it.
 analysis src/__tests__/retainedAuditCache.ts
+analysis src/__tests__/retainedCacheSetup.ts
+analysis src/__tests__/registryUnits.test.ts
 analysis src/__tests__/supersededProjection.ts
-analysis src/__tests__/agentExport.test.ts
 analysis src/__tests__/analysisCorpusIntegrity.test.ts
 analysis src/__tests__/authorConcordance.test.ts
 analysis src/__tests__/authorPathwayValidation.test.ts
@@ -194,19 +206,13 @@ analysis src/__tests__/concordanceReviewEvidence.test.ts
 analysis src/__tests__/countConservationEvidence.test.ts
 analysis src/__tests__/currentIntakePathwayEvidence.test.ts
 analysis src/__tests__/datasetQualityR460.test.ts
-analysis src/__tests__/datasets.test.ts
 analysis src/__tests__/datasetsRegistry.test.ts
 analysis src/__tests__/deTable.test.ts
 analysis src/__tests__/dedicatedReplicationEvidence.test.ts
-analysis src/__tests__/entryPoint.test.ts
-analysis src/__tests__/existingExpression.test.ts
-analysis src/__tests__/expressionIndexBuild.test.ts
-analysis src/__tests__/expressionSurvey.test.ts
 analysis src/__tests__/fgseaGitBytes.test.ts
 analysis src/__tests__/fgseaMigration.test.ts
 analysis src/__tests__/fgseaProvenance.test.ts
 analysis src/__tests__/geneSymbol.test.ts
-analysis src/__tests__/indexProducts.test.ts
 analysis src/__tests__/intakeStudies.test.ts
 analysis src/__tests__/internalQc.test.ts
 analysis src/__tests__/internalQcTracks.test.ts
@@ -216,16 +222,12 @@ analysis src/__tests__/matrixShape.test.ts
 analysis src/__tests__/pathwayBundleRefresh.test.ts
 analysis src/__tests__/pipelineQc.test.ts
 analysis src/__tests__/qualityConsistency.test.ts
-analysis src/__tests__/queryIndexBuild.test.ts
-analysis src/__tests__/queryIndexCorpus.test.ts
-analysis src/__tests__/releaseIdentity.test.ts
 analysis src/__tests__/replicationEvidence.test.ts
 analysis src/__tests__/retainedAuditCache.test.ts
 analysis src/__tests__/reviewedFgseaSpecies.test.ts
 analysis src/__tests__/reviewedPipelineLimitations.test.ts
 analysis src/__tests__/reviewedReplicationMapping.test.ts
 analysis src/__tests__/reviewedTextEvidence.test.ts
-analysis src/__tests__/sampleValues.test.ts
 analysis src/__tests__/sealedEvidenceProjection.test.ts
 analysis src/__tests__/september5Intake.test.ts
 analysis src/__tests__/upstreamProcessing.test.ts

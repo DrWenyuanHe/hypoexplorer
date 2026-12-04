@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "cd3db1ba4d357fc58bd7c3c29d4f6d3c44a206f2086cf86590ea65f34b226e03",
+  "fingerprint": "d4754fb729743820d6fd9a2cf7423cfec7b2d7b6e80b2f5545c624172cfb4138",
   "outcome": "updated",
-  "explanation": "Merges main (#145, the HypoMap By cell type tab) into the browser smoke coverage branch, on top of the earlier merge of #141 to #143. From this branch: smokeViewLinks.test.ts checks the links the new smoke specs open against the app's own declarations: the bulk study's Pathway Explorer link parses to its default track and an available tab, the Compare study and the second bulk study have pathway results, and the two Compare populations are among the study's default compare tracks. From main: the HypoMap fixture, client and preview tests for cell types described below. Before that: Merges main (#142, #143) into the HypoMap cell type branch. From this branch: the HypoMap fixture serves manifest schema 2 with C25 cell types, and client and preview tests cover cell-type pooling, the CSV, ranking and the dot matrix. From main: gene and pathway report tests cover partly read studies and the shared StudyAreaTable.",
+  "explanation": "Step 2 of the repository split. Tests that mixed app surfaces with evidence are split along the boundary: the registry-card, tracker and library checks move to authorValidationSurfaces.test.ts and qualitySurfaces.test.ts, and the TMM CPM unit check against intake records moves from datasets.test.ts to registryUnits.test.ts. The retained-cache gate now loads from its own setup file, retainedCacheSetup.ts, so setup.ts imports no evidence tooling. Test names and assertions are unchanged.",
   "references": [
-    "src/__tests__/smokeViewLinks.test.ts",
-    "scripts/smoke/viewLinks.ts",
-    "src/__tests__/hypomapFixture.ts",
-    "src/__tests__/hypomapPreview.test.tsx"
+    "src/__tests__/qualitySurfaces.test.ts",
+    "src/__tests__/authorValidationSurfaces.test.ts",
+    "src/__tests__/registryUnits.test.ts",
+    "src/__tests__/retainedCacheSetup.ts"
   ]
 }

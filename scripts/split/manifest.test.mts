@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkFiles, globToRegExp, parseManifest, resolveOwner } from './manifest.mjs';
+import { crossings, importsOf } from './imports.mjs';
+import { checkFiles, globToRegExp, type Owner, parseManifest, resolveOwner } from './manifest.mjs';
 
 test('globs match within or across path segments', () => {
   assert.ok(globToRegExp('*').test('package.json'));
@@ -35,4 +36,30 @@ test('equal-rank entries with different owners conflict; unused entries are repo
 test('malformed lines are errors', () => {
   const { errors } = parseManifest('owner\nnobody src/**\nexplorer ../x\nexplorer a\nexplorer a # dup\n');
   assert.deepEqual(errors.map((e) => e.line), [1, 2, 3, 5]);
+});
+
+test('imports resolve to repository files, including .mjs specifiers of .mts sources', () => {
+  const files = new Set(['src/a.ts', 'src/b.tsx', 'scripts/lib/c.mts', 'data/d.json', 'src/e/index.ts']);
+  const text = [
+    "import { x } from './b';",
+    "import {\n  y,\n} from '../scripts/lib/c.mjs';",
+    "export * from './e';",
+    "const d = await import('../data/d.json');",
+    "import 'react';",
+    "// import nothing from './missing';",
+  ].join('\n');
+  assert.deepEqual(importsOf('src/a.ts', text, files).sort(), ['data/d.json', 'scripts/lib/c.mts', 'src/b.tsx', 'src/e/index.ts']);
+});
+
+test('each side may import itself and the contract; the contract imports only itself', () => {
+  const owner: Record<string, Owner> = { 'a.ts': 'explorer', 'b.ts': 'analysis', 'c.ts': 'contract' };
+  const found = crossings(
+    [
+      ['a.ts', ['c.ts', 'b.ts']],
+      ['b.ts', ['c.ts', 'a.ts']],
+      ['c.ts', ['a.ts']],
+    ],
+    (f) => owner[f] ?? null,
+  );
+  assert.deepEqual(found.map((c) => `${c.from}>${c.to}`), ['a.ts>b.ts', 'b.ts>a.ts', 'c.ts>a.ts']);
 });

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "d6ef8054f303a674cc0f2c39a0a77c728da50cbac9da5d93102436b90796001f",
+  "fingerprint": "8b6836b319744926abb4256013f20ef3debfd98abef1b7bf7e0471b515fc72ad",
   "outcome": "no-impact",
-  "explanation": "package.json gained check:split and a test:scripts entry for the split manifest. Dataset intake, bundle building and registration are unchanged, though a new intake file now needs an owner in scripts/split/manifest.txt for CI to pass.",
+  "explanation": "The registry unit check moved, unchanged, from datasets.test.ts to registryUnits.test.ts, and the manifest gained owners for moved tests and helpers. Intake, bundle building and registration procedures are unchanged.",
   "references": [
-    "scripts/split/manifest.txt",
-    "package.json"
+    "src/__tests__/registryUnits.test.ts",
+    "scripts/split/manifest.txt"
   ]
 }

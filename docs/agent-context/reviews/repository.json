@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "8e46f02dcc847ee45792c0bad8c9e78ac254a904538b6ae4afab0a2905c45c33",
+  "fingerprint": "3a0ebf6937dc81cc174aa9160895084c8e6dbcb258822412fa84de294baa6e21",
   "outcome": "updated",
-  "explanation": "Step 1 of the three-repository split: scripts/split/manifest.txt gives every file one owner (explorer, analysis, data or contract), and check:split fails on an unowned file, a conflict or an unused entry. DEVELOPMENT.md lists the command and the CI check; no file moves yet.",
+  "explanation": "check:split now also scans imports: explorer and analysis files may import their own side and the contract, and contract files only the contract. The manifest reassigns the deploy-time index libraries and the agent export to the explorer and the shared reference-format helper, release pins and verification ledger to the contract. The project guidance names retainedCacheSetup.ts as the file that runs the cache gate.",
   "references": [
+    "scripts/split/imports.mts",
     "scripts/split/manifest.txt",
-    "scripts/split/check_manifest.mts",
+    "docs/PROJECT_GUIDANCE.md",
     "docs/DEVELOPMENT.md"
   ]
 }
