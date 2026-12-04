@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "842df46c5fd53f1266149712f45cceca7f23f6ef66d2bd930720f5e18780ac6f",
+  "fingerprint": "c2863d679bf8bf43118f17c9c53aa993f6d9e675e44ddf930c906df13b82245e",
   "outcome": "updated",
-  "explanation": "GeneExpressionCards drops the \"Compare with other genes\" link, the surveyScope prop and the handoff panel; a panel opens only from a tile, held to its source, and scrolls to the nearest edge.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: a direct pathway match leads the results page as a featured row, every pathway row reads an index-only loadPathwaySummary and opens the pathway page, rows share SummaryRow / RowSummary, and the portal table, Effect and SUMMARY_TOP are removed. From main: GeneExpressionCards drops the survey link and handoff panel, and the Visium tile leads the human atlases with its carousel. portalCards keeps main's imports without offerSurveyGene and this branch's without Direction.",
   "references": [
-    "src/search/portalCards.tsx"
+    "src/search/SearchPage.tsx",
+    "src/search/portalCards.tsx",
+    "src/search/searchSummaries.ts",
+    "src/search/search.css"
   ]
 }

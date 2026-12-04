@@ -664,7 +664,7 @@
   input:not([type="checkbox"]):not([type="radio"]), select { min-height: 44px; }
   input[type="number"] { min-width: 64px; }
   input[type="range"] { min-height: 32px; }
-  button, summary, .report-dataset-actions > a { min-height: 44px; }
+  button, summary { min-height: 44px; }
   /* A text-like button inside a sentence (a quiet link, Try again, Undo)
      keeps its line: an invisible ::before reaches the 44px touch height
      instead, so the paragraph around it does not open up. */
@@ -710,9 +710,7 @@
   /* Suggestions show the symbol and title; the match label would crowd them. */
   .hub-search-option .why { display: none; }
   .tab-btn { padding-inline: 12px; }
-  .report-dataset-actions { gap: 8px; padding-left: 0; }
-  .report-dataset-actions > a { display: inline-flex; align-items: center; }
-  .report-dataset-name, .report-preview-heading strong { overflow-wrap: anywhere; }
+  .report-preview-heading strong { overflow-wrap: anywhere; }
   /* The navigator sheet (.motion-sheet) sits on the bottom edge it rises
      from: full width, square where it meets the edge. */
   .modal-panel.motion-sheet {

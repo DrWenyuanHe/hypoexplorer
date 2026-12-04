@@ -384,7 +384,7 @@ describe('GeneReport — differential expression table', () => {
     const e1 = rowFor(card, 'e1 population');
     expect(e1).not.toHaveAttribute('data-significant');
     expect(e1).toHaveAttribute('data-tier', 'none');
-    expect(e1.querySelector('.report-de-fc')?.textContent).toBe('log₂FC +0.30 · n.s.');
+    expect(e1.querySelector('.report-de-fc')?.textContent).toMatch(/^log₂FC \+0\.30 · p \S+ · n\.s\.$/);
     expect(e1.querySelector('.report-de-tier')).toBeNull();
     expect(rowFor(card, 'e2 population').querySelector('.report-de-phrase'))
       .toHaveTextContent(expectedPhrase(-0.9, MACAQUE_CONTRAST.caseGroup.label));

@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "f28463fe4d355232d97c983ebd31d5cb0a3de50d256d5eee9ed9a2cb528b1a75",
+  "fingerprint": "277b4e1b5a90263c0b31267b8965960ac93b3fc12a8358d04057e6a1b4d88782",
   "outcome": "updated",
-  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. From this branch: Follow-up to #140: the gene report shows partly read studies. The gene report says when a study was read only in part and offers a retry when it can help, instead of listing the loaded tracks as the whole study or calling the gene unmeasured there.",
+  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Main's gene-report partial-study note and empty wording now come from StudyAreaTable for both pages, which workflows.md records (\"The rows below\" only with rows, missingIn for the empty case). From this branch: a direct gene or pathway match leads the results page and every row opens its page; the pathway page shares StudyAreaTable with the gene page.",
   "references": [
-    "src/crossdataset/GeneReport.tsx",
-    "src/crossdataset/PathwayReport.tsx",
     "docs/agent-context/workflows.md",
-    "scripts/smoke/viewLinks.ts",
+    "src/crossdataset/StudyAreaTable.tsx",
+    "src/search/SearchPage.tsx",
     "scripts/smoke/views.smoke.spec.ts"
   ]
 }

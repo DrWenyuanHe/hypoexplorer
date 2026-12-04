@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "a669de54b57289b7c0e8eb80cc26a0685ec342a2126deb40ab52ee2e9cb26568",
+  "fingerprint": "30e71a63cb2e580f5f7ec1da1bacc38b9c577850934440901030b858f684d1d7",
   "outcome": "updated",
-  "explanation": "Merges main (#140): DATASET_CONTRACT.md refuses falsy pathway payloads on both query paths and calls a partly read study partial, and contracts.md shows failedTracks. From this branch: project guidance and the root changelog describe one survey home (the gene page) with the catalog and validation on Methods & statistics; the context catalog drops the expression view.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: CONTEXT.md names StudyAreaTable as the table both report pages draw, workflows.md describes gene and pathway parity, and the pathway-report smoke check waits for the first \"Open →\" link in \"Enrichment across studies\". From main: DATASET_CONTRACT.md calls a partly read study partial, project guidance describes one survey home, and the catalog drops the expression view. workflows.md now says StudyAreaTable names failed and partial studies with a retry only where it can help. After merging #142: workflows.md says StudyAreaTable says \"the rows below\" only when there are rows, and each page passes missingIn for the empty case, as main's gene report worded it.",
   "references": [
+    "CONTEXT.md",
+    "docs/agent-context/workflows.md",
     "docs/DATASET_CONTRACT.md",
-    "docs/PROJECT_GUIDANCE.md",
-    "CHANGELOG.md",
-    "docs/agent-context/catalog.json"
+    "scripts/smoke/views.smoke.spec.ts"
   ]
 }

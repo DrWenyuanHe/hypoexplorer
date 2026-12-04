@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "d4090d03c40ca2744647b77187bdece26155b36272ac2ec2cfef6d4985c86fb0",
+  "fingerprint": "609322cfb67a055e54e96f9f60946e4b65f7d61affdbb66b28b51156f0f6654e",
   "outcome": "no-impact",
-  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. From this branch: Follow-up to #140: the gene report shows partly read studies. No evidence ledger, audit or scientific check changed.",
+  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Neither side changes an evidence ledger, audit or scientific check: main changes how the gene report words partly read studies, and this branch changes how both report pages draw results and the pathway smoke ready check.",
   "references": [
-    "src/crossdataset/GeneReport.tsx",
-    "src/data/crossDataset.ts",
-    "src/expression-survey/SurveyReference.tsx"
+    "src/crossdataset/StudyAreaTable.tsx",
+    "scripts/smoke/views.smoke.spec.ts"
   ]
 }

@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "3d14348c19749b537d7b22781032e46ab0e6ad2eb3bfe4ba4fb51e4c13843532",
+  "fingerprint": "4f1fe799215f1699d659b005e934d88a3cf65a680bfa2f61a8dfe6d594c0e999",
   "outcome": "updated",
-  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. From this branch: Follow-up to #140: the gene report shows partly read studies. No dataset, builder or bundle change; the gene report only reads failedTracks, which the query already reported.",
+  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Neither side changes a dataset, builder or bundle: main's gene report only reads failedTracks, which the query already reported, and crossDataset.ts counts it for gene studies; this branch changes only the pathway-report smoke ready check. Earlier main changes to build_query_index.mts stand.",
   "references": [
     "src/data/crossDataset.ts",
-    "docs/DATASET_CONTRACT.md",
     "scripts/build_query_index.mts",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "scripts/smoke/views.smoke.spec.ts"
   ]
 }

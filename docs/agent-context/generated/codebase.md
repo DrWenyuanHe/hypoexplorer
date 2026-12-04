@@ -514,12 +514,13 @@ Start here:
 - [src/crossdataset/studySelection.ts](<../../../src/crossdataset/studySelection.ts>)
 - [src/crossdataset/studySelectionLink.ts](<../../../src/crossdataset/studySelectionLink.ts>)
 
-Covered source files (11):
+Covered source files (12):
 - [src/crossdataset/EffectPreview.tsx](<../../../src/crossdataset/EffectPreview.tsx>)
 - [src/crossdataset/GeneEffectPreview.tsx](<../../../src/crossdataset/GeneEffectPreview.tsx>)
 - [src/crossdataset/GeneReport.tsx](<../../../src/crossdataset/GeneReport.tsx>)
 - [src/crossdataset/PathwayEffectPreview.tsx](<../../../src/crossdataset/PathwayEffectPreview.tsx>)
 - [src/crossdataset/PathwayReport.tsx](<../../../src/crossdataset/PathwayReport.tsx>)
+- [src/crossdataset/StudyAreaTable.tsx](<../../../src/crossdataset/StudyAreaTable.tsx>)
 - [src/crossdataset/StudySelectionPanel.tsx](<../../../src/crossdataset/StudySelectionPanel.tsx>)
 - [src/crossdataset/forestReport.css](<../../../src/crossdataset/forestReport.css>)
 - [src/crossdataset/forestReport.tsx](<../../../src/crossdataset/forestReport.tsx>)
