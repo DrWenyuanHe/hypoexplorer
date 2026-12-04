@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "4359334ebc7af30c80e24f4bb5a0834895c20267842b523ab338645bad97da77",
+  "fingerprint": "277b4e1b5a90263c0b31267b8965960ac93b3fc12a8358d04057e6a1b4d88782",
   "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. The pathway report treats a partly read study as partial even when its read tracks lack the pathway, and words the zero-match states as absent from the tracks that could be read, not a confirmed absence. Before that: Fixes issue #138, after reproducing all three findings against main. The pathway report marks a study whose tracks were only partly read (\"N not read\" and a note above its rows, with a retry when it can help) instead of showing it as complete.",
+  "explanation": "Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Main's gene-report partial-study note and empty wording now come from StudyAreaTable for both pages, which workflows.md records (\"The rows below\" only with rows, missingIn for the empty case). From this branch: a direct gene or pathway match leads the results page and every row opens its page; the pathway page shares StudyAreaTable with the gene page.",
   "references": [
-    "src/crossdataset/PathwayReport.tsx"
+    "docs/agent-context/workflows.md",
+    "src/crossdataset/StudyAreaTable.tsx",
+    "src/search/SearchPage.tsx",
+    "scripts/smoke/views.smoke.spec.ts"
   ]
 }

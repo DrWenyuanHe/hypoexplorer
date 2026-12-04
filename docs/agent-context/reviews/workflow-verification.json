@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "301dfcef9a1fe66c42d4736be33c1bc96eedad9ec150d7bc44b5cc6d29d50ad2",
+  "fingerprint": "acbcd83f2e41328953ca8d6fa493e9ec722143f762ddda8cbe92af6bd4b3e3ea",
   "outcome": "no-impact",
-  "explanation": "Browser smoke coverage for the features that were only opened, not used. No evidence ledger, audit or scientific check changed. The export specs only confirm that each downloaded workbook carries a provenance sheet naming its study; they assert nothing about what the evidence says. Before that: Codex review of the #138 fix. No evidence ledger, audit or scientific check changed.",
+  "explanation": "Merges main (#141 to #143) into the browser smoke coverage branch. Neither side changes an evidence ledger, audit or scientific check. The export smoke only confirms that each workbook's provenance sheets name the study and the filters in force; the library smoke opens a study record's Verification section without asserting any evidence state. Before that: Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Neither side changes an evidence ledger, audit or scientific check: main changes how the gene report words partly read studies, and this branch changes how both report pages draw results and the pathway smoke ready check.",
   "references": [
-    "scripts/smoke/exports.smoke.spec.ts"
+    "scripts/smoke/exports.smoke.spec.ts",
+    "scripts/smoke/library.smoke.spec.ts"
   ]
 }

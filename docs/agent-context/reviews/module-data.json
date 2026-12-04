@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "e87e7b9d2486a2fc6a30294974a70deee25ff5ca9801f60eaf3cab32576530a5",
+  "fingerprint": "0550387cc7e31794949a81cd43cee5ccd29f72eaaba0772209e638fe43e20061",
   "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. runTrackQuery returns readTracks, per study the tracks whose step settled without failing (matched or not), and keeps error in its older sense (no rows and a failure) for the gene report. queryPathwayAcrossDatasets clears error for a study with any track read, so one read track without the pathway and one failed track make a partial study (failedTracks), not an unreadable one; queryPathwayViaIndex sets error only when every track was refused. findPathway checks for a nullish sibling instead of a falsy one, so a file holding false, 0 or an empty string is malformed and unreadable for good, as the index builder reads it. Before that: Fixes issue #138, after reproducing all three findings against main. rawTrack adds strictSiblingBlockFor, which returns 'malformed' for a sibling value that is not an object or is a wrapper whose byContrast is not an object (instead of strictSiblingPathwaysFor throwing a TypeError), and otherwise the strict selection. crossDataset's findPathway selects through it and throws TrackUnreadable(..., false) for 'malformed', so a cached { byContrast: null } is unreadable for good, not retryable. runTrackQuery now records failedTracks (and retryable) for every study with a failed track, keeping its rows, and sets error only when it has none; queryPathwayViaIndex counts a study's refused tracks the same way. queryIndexCorpus yields pathwaysPresent, whether the track has a pathway file at all.",
+  "explanation": "Follow-up to #140: the gene report shows partly read studies. queryGeneAcrossDatasets applies the pathway query's refinement: a study with any track read (with or without the gene) and a track that failed is partial (failedTracks, retryable), not unreadable, so error now means no track of the study was read in both queries. runTrackQuery's readTracks comment says both queries use it.",
   "references": [
-    "src/data/crossDataset.ts",
-    "src/data/rawTrack.ts",
-    "scripts/lib/queryIndexCorpus.mts"
+    "src/data/crossDataset.ts"
   ]
 }

@@ -56,8 +56,9 @@ test('a Compare population that does not arrive is named, and loads on Try again
   // The population that failed is named; the one that loaded keeps its chart.
   const failed = page.getByRole('alert').filter({ hasText: `Could not load ${lost}` });
   await expect(failed).toBeVisible({ timeout: DATA_TIMEOUT });
-  await expect(failed).toContainText('The other populations are shown.');
   await expect(chart(kept)).toBeVisible({ timeout: DATA_TIMEOUT });
+  // The refusal is immediate; the alert says the others are shown once one is.
+  await expect(failed).toContainText('The other populations are shown.');
   await expect(chart(lost)).toHaveCount(0);
   await expectNoCrash();
 

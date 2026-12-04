@@ -1,50 +1,41 @@
 // The unified search results page (#/search/<query>[/genes|/pathways]).
 //
 // One query, looked up as a gene and as a pathway at once. The breakdown tabs
-// (All / Genes / Pathways) narrow the lists; 'All' is the default. When the
-// query decisively names one gene (searchAll's `best`), that gene leads the
-// page, then the other genes the query matched. Every gene row summarizes how
-// the gene changes across the studies and opens its gene page, which holds
-// the full results. When the query names one pathway, the page opens on a
-// portal for it: its enrichment across the studies, with the full report one
-// click away.
+// (All / Genes / Pathways) narrow the lists; 'All' is the default. Genes and
+// pathways read the same way: when the query decisively names one gene or one
+// pathway (searchAll's `best`), it leads the page as a featured row, then the
+// others the query matched. Every row summarizes how its gene changes, or its
+// pathway is enriched, across the studies, and opens its gene or pathway page,
+// which holds the full results.
 //
 // The search box stays mounted from one query to the next (only the results
 // are keyed by the query), so a reader who searches again keeps the field and
 // its focus. A term that matches nothing is not a dead end: the page offers
 // the nearest gene symbols and, when the text names a study, that study's record.
 //
-// Everything this page reads is cheap: the query index, one small shard per
-// gene row and two small requests per pathway. The gene and pathway pages
-// hold everything else. See ./searchSummaries.
+// Everything this page reads is cheap: the query index and one small shard per
+// row. The gene and pathway pages hold everything else. See ./searchSummaries.
 
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { PageShell } from '../common/PageShell';
 import { listDatasets } from '../data/datasets';
-import { contrastLabel } from '../data/contrasts';
-import { DEFAULT_FDR_CUTOFF, NOMINAL_P_CUTOFF, type SignificanceTier } from '../statistics/policy';
-import { GENE_KEYS, PATHWAY_KEYS, listCrossStudy, type Listed } from '../statistics/crossStudyListing';
+import { NOMINAL_P_CUTOFF, type SignificanceTier } from '../statistics/policy';
+import { GENE_KEYS, PATHWAY_KEYS, listCrossStudy, type ListingKeys } from '../statistics/crossStudyListing';
 import { useListingMode } from '../statistics/listingModeStore';
 import { ListingModeToggle, QTerm } from '../statistics/ListingModeToggle';
 import { directionTextColor } from '../statistics/direction';
-import { leadingTracks } from '../statistics/listingWords';
-import type { ListingMode } from '../statistics/listingModeStore';
 import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
 import { tabKeyTarget } from '../utils/tabKeys';
 import { libraryHref } from '../utils/appLinks';
-import { LOW_POWER_EXPLANATION } from '../utils/qcFlags';
 import { DbBadge } from './DbBadge';
-import { searchAll, describePathway } from './searchVocabulary';
+import { searchAll } from './searchVocabulary';
 import { useSearchVocabulary } from './useSearchVocabulary';
 import { UnifiedSearchBox } from './UnifiedSearchBox';
 import { useLoad } from '../common/useLoad';
-import { LoadFailed } from '../common/LoadFailed';
-import { Effect } from './portalCards';
-import { TierLabel } from '../statistics/TierLabel';
-import { SUMMARY_TOP, loadGeneSummary, loadPathwaySummary, type GeneSummary } from './searchSummaries';
+import { loadGeneSummary, loadPathwaySummary, type GeneSummary, type PathwaySummary } from './searchSummaries';
 import type { GeneEntry, GeneHit, PathwayHit, SearchFilter, SearchResults } from './searchTypes';
-import type { Dataset, PathwayTrackRow, ResolvedContrast } from '../types';
+import type { Dataset, Direction, PathwayTrackRow, TrackRow } from '../types';
 import './search.css';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 
@@ -288,25 +279,43 @@ function Results({ results, genes: vocabularyGenes, query, filter, onSearch, onF
     tabRefs.current[next]?.focus();
   };
 
-  // A direct gene match leads; the genes the query also matched (POMCA and
-  // POMCB for POMC) follow it.
-  const match = best?.kind === 'gene' && filter !== 'pathway' ? best.hit : null;
-  const others = match ? genes.filter((g) => g.entry.symbol !== match.entry.symbol) : genes;
-  const showPathwayPortal = best?.kind === 'pathway' && filter !== 'gene';
-  const currentPathway = best?.kind === 'pathway' ? best.hit.id : null;
+  // A direct match leads, gene or pathway alike; the others the query also
+  // matched follow it (POMCA and POMCB for POMC, the regulation of insulin
+  // secretion for insulin secretion).
+  const geneMatch = best?.kind === 'gene' && filter !== 'pathway' ? best.hit : null;
+  const pathwayMatch = best?.kind === 'pathway' && filter !== 'gene' ? best.hit : null;
+  const otherGenes = geneMatch ? genes.filter((g) => g.entry.symbol !== geneMatch.entry.symbol) : genes;
+  const otherPathways = pathwayMatch ? pathways.filter((p) => p.id !== pathwayMatch.id) : pathways;
   const activeTab = `${tabsId}-${filter}`;
-  // The listing choice changes the gene rows' summaries and the pathway
-  // portal. The Pathways tab without a portal shows neither, so the control
-  // says so instead of answering with nothing.
-  const listingUnused = filter === 'pathway' && !showPathwayPortal
-    ? 'The listing applies to the gene summaries and to a pathway\'s own summary. This tab lists pathway names only.'
-    : undefined;
+
+  const geneList = filter !== 'pathway' && (!geneMatch || otherGenes.length > 0) && (
+    <GeneList
+      title={geneMatch ? 'Also matching' : 'Genes'}
+      genes={otherGenes}
+      preview={filter === 'all' ? ALL_PREVIEW : undefined}
+      // A capped result list leaves more genes beyond these, so the count
+      // must read "100+" here as on the Genes tab, not the visible remainder.
+      total={genes.length >= RESULT_LIMIT ? RESULT_LIMIT : otherGenes.length}
+      onOpenGene={onOpenGene}
+      showAllCount={genes.length}
+    />
+  );
+  const pathwayList = filter !== 'gene' && (!pathwayMatch || otherPathways.length > 0) && (
+    <PathwayList
+      title={pathwayMatch ? 'Also matching' : 'Pathways'}
+      pathways={otherPathways}
+      preview={filter === 'all' ? ALL_PREVIEW : undefined}
+      total={pathways.length >= RESULT_LIMIT ? RESULT_LIMIT : otherPathways.length}
+      onOpenPathway={onOpenPathway}
+      showAllCount={pathways.length}
+    />
+  );
 
   return (
     <>
       <div className="search-results-head">
         <h1 className="search-title search-title--results">Results for “{query}”</h1>
-        <ListingModeToggle disabledReason={listingUnused} />
+        <ListingModeToggle />
       </div>
       <div role="tablist" aria-label="Result types" className="search-tabs motion-indicator" ref={tabIndicator} onKeyDown={onTabKey}>
         {TABS.map((tab, i) => (
@@ -329,37 +338,18 @@ function Results({ results, genes: vocabularyGenes, query, filter, onSearch, onF
 
       {/* Keyed by tab, so a swap fades the new lists in. A group's "Show all" opens in place. */}
       <div key={filter} id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={activeTab} className="search-panel motion-fade">
-        {match && (
-          <GeneList title="Gene" className="search-list--match" featured genes={[match]} total={1} onOpenGene={onOpenGene} />
+        {geneMatch && (
+          <GeneList title="Gene" className="search-list--match" featured genes={[geneMatch]} total={1} onOpenGene={onOpenGene} />
         )}
-        {showPathwayPortal && best?.kind === 'pathway' && (
-          <PathwayPortal hit={best.hit} onOpenPathway={onOpenPathway} />
+        {pathwayMatch && (
+          <PathwayList title="Pathway" className="search-list--match" featured pathways={[pathwayMatch]} total={1} onOpenPathway={onOpenPathway} />
         )}
         {!best && (
           <p className="search-hint">Pick a gene or pathway below for its result in each study.</p>
         )}
 
-        {filter !== 'pathway' && (!match || others.length > 0) && (
-          <GeneList
-            title={match ? 'Also matching' : 'Genes'}
-            genes={others}
-            preview={filter === 'all' ? ALL_PREVIEW : undefined}
-            // A capped result list leaves more genes beyond these, so the count
-            // must read "100+" here as on the Genes tab, not the visible remainder.
-            total={genes.length >= RESULT_LIMIT ? RESULT_LIMIT : others.length}
-            onOpenGene={onOpenGene}
-            showAllCount={genes.length}
-          />
-        )}
-        {filter !== 'gene' && (
-          <PathwayList
-            pathways={pathways}
-            preview={filter === 'all' ? ALL_PREVIEW : undefined}
-            total={pathways.length}
-            current={currentPathway}
-            onPick={onSearch}
-          />
-        )}
+        {/* The matched kind's other matches follow its lead row. */}
+        {pathwayMatch ? <>{pathwayList}{geneList}</> : <>{geneList}{pathwayList}</>}
       </div>
     </>
   );
@@ -384,21 +374,28 @@ function useShowAll(count: number, preview?: number) {
   return { limit, opened, more, canShowAll: preview !== undefined && !all && count > preview, showAll: () => setAll(true) };
 }
 
-function GeneList({ title, className, featured = false, genes, preview, total, onOpenGene, showAllCount = total }: {
+/**
+ * One group of result rows: its heading and count, the first rows, and the
+ * rest behind "Show all". The gene and pathway lists differ only in their rows.
+ */
+function ResultList<T>({ title, className, featured, items, preview, total, noun, showAllCount = total, empty, row }: {
   title: string;
   className?: string;
   /** The direct match: one larger row, no count. */
-  featured?: boolean;
-  genes: GeneHit[];
+  featured: boolean;
+  items: T[];
   /** Rows shown before "Show all"; omitted, every row. */
   preview?: number;
   total: number;
-  onOpenGene: (symbol: string) => void;
-  /** The Genes breakdown's count, when this list shows only part of it. */
+  /** Plural noun for "Show all": "genes", "pathways". */
+  noun: string;
+  /** The breakdown's count, when this list shows only part of it. */
   showAllCount?: number;
+  empty: string;
+  row: (item: T, eager: boolean) => ReactNode;
 }) {
   const titleId = useId();
-  const { limit, opened, more, canShowAll, showAll } = useShowAll(genes.length, preview);
+  const { limit, opened, more, canShowAll, showAll } = useShowAll(items.length, preview);
   const head = opened && preview !== undefined ? preview : limit;
   return (
     <section className={className ? `search-list ${className}` : 'search-list'} aria-labelledby={titleId}>
@@ -406,28 +403,54 @@ function GeneList({ title, className, featured = false, genes, preview, total, o
         {title}{!featured && <> <span className="search-list-count">{fmtCount(total)}</span></>}
       </h2>
       {total === 0 ? (
-        <p className="search-list-empty">No gene matches this search.</p>
+        <p className="search-list-empty">{empty}</p>
       ) : (
-        <ul>
-          {genes.slice(0, head).map((hit, i) => (
-            <GeneRow key={hit.entry.symbol} hit={hit} featured={featured} eager={i < ALL_PREVIEW} onOpenGene={onOpenGene} />
-          ))}
-        </ul>
+        <ul>{items.slice(0, head).map((item, i) => row(item, i < ALL_PREVIEW))}</ul>
       )}
       {/* The rows "Show all" adds, as one group that fades in under the first ones. */}
       {opened && (
         <div ref={more} className="search-list-more motion-fade">
-          <ul>
-            {genes.slice(head).map((hit) => (
-              <GeneRow key={hit.entry.symbol} hit={hit} featured={featured} eager={false} onOpenGene={onOpenGene} />
-            ))}
-          </ul>
+          <ul>{items.slice(head).map((item) => row(item, false))}</ul>
         </div>
       )}
       {canShowAll && (
-        <button type="button" className="search-more" onClick={showAll}>Show all {fmtCount(showAllCount)} genes</button>
+        <button type="button" className="search-more" onClick={showAll}>Show all {fmtCount(showAllCount)} {noun}</button>
       )}
     </section>
+  );
+}
+
+function GeneList({ title, className, featured = false, genes, preview, total, onOpenGene, showAllCount }: {
+  title: string;
+  className?: string;
+  featured?: boolean;
+  genes: GeneHit[];
+  preview?: number;
+  total: number;
+  onOpenGene: (symbol: string) => void;
+  showAllCount?: number;
+}) {
+  return (
+    <ResultList title={title} className={className} featured={featured} items={genes} preview={preview} total={total}
+      noun="genes" showAllCount={showAllCount} empty="No gene matches this search."
+      row={(hit, eager) => <GeneRow key={hit.entry.symbol} hit={hit} featured={featured} eager={eager} onOpenGene={onOpenGene} />} />
+  );
+}
+
+function PathwayList({ title, className, featured = false, pathways, preview, total, onOpenPathway, showAllCount }: {
+  title: string;
+  className?: string;
+  featured?: boolean;
+  pathways: PathwayHit[];
+  preview?: number;
+  total: number;
+  onOpenPathway: (pathwayId: string) => void;
+  showAllCount?: number;
+}) {
+  return (
+    <ResultList title={title} className={className} featured={featured} items={pathways} preview={preview} total={total}
+      noun="pathways" showAllCount={showAllCount} empty="No pathway matches this search."
+      row={(hit, eager) => <PathwayRow key={hit.id} hit={hit} featured={featured} eager={eager} onOpenPathway={onOpenPathway} />} />
   );
 }
 
@@ -451,55 +474,62 @@ function useSeen<T extends Element>(eager: boolean) {
 }
 
 /**
- * One matching gene and, once the row is near the viewport, how it changes
- * across the studies: one index shard per gene, the same rows the gene page
- * reads. The first rows load at once; the rest of a long Genes breakdown waits
- * until scrolled to. The row opens the gene page.
+ * One matching gene or pathway and, once the row is near the viewport, how it
+ * changes across the studies: one index shard per row, the same rows its page
+ * reads. The first rows load at once; the rest of a long breakdown waits until
+ * scrolled to. The row opens the gene or pathway page.
  */
-function GeneRow({ hit, featured, eager, onOpenGene }: {
-  hit: GeneHit;
-  featured: boolean;
+function SummaryRow<S>({ name, wanted, eager, featured, rowClass, load, onOpen, label, meta, openLabel, summary: render }: {
+  /** The gene symbol or pathway id: the load's key and the retry's name. */
+  name: string;
+  /** False when no study measures it: nothing to load. */
+  wanted: boolean;
   eager: boolean;
-  onOpenGene: (symbol: string) => void;
+  featured: boolean;
+  rowClass?: string;
+  load: () => Promise<S | null>;
+  onOpen: () => void;
+  /** The row's identity cells: the symbol and name, or the title and id. */
+  label: ReactNode;
+  /** The meta cell; `settled` once the summary is shown (a study count, a collection badge). */
+  meta: (settled: boolean) => ReactNode;
+  openLabel: string;
+  summary: (value: S) => ReactNode;
 }) {
-  const { symbol, name, datasets } = hit.entry;
   const [ref, seen] = useSeen<HTMLLIElement>(eager);
-  const wanted = datasets > 0;
-  const load = useLoad(wanted && seen ? symbol : null, () => requireSummary(loadGeneSummary(symbol)));
+  const loaded = useLoad(wanted && seen ? name : null, () => requireSummary(load()));
   // Off screen the load is idle; the row is still waiting, not unavailable.
-  const pending = wanted && (!seen || load.state === 'loading');
-  const summary = load.state === 'loaded' ? load.value : null;
-  const phase = !wanted ? 'none' : pending ? 'loading' : summary ? 'done' : 'failed';
+  const pending = wanted && (!seen || loaded.state === 'loading');
+  const value = loaded.state === 'loaded' ? loaded.value : null;
+  const phase = !wanted ? 'none' : pending ? 'loading' : value ? 'done' : 'failed';
+  const classes = ['search-row', rowClass, featured && 'search-row--featured'].filter(Boolean).join(' ');
   return (
-    <li ref={ref} className={load.state === 'failed' ? 'search-row-wrap search-row-wrap--failed' : undefined}>
-      <button type="button" className={featured ? 'search-row search-row--featured' : 'search-row'} onClick={() => onOpenGene(symbol)}>
-        <span className="search-row-sym">{symbol}</span>
-        <span className="search-row-main">
-          {name && <span className="search-row-name">{name}</span>}
-        </span>
+    <li ref={ref} className={loaded.state === 'failed' ? 'search-row-wrap search-row-wrap--failed' : undefined}>
+      <button type="button" className={classes} onClick={onOpen}>
+        {label}
         <span className="search-row-meta">
-          {featured ? <span className="search-row-open">Open gene page →</span> : !summary && datasets > 0 ? plural(datasets, 'study', 'studies') : ''}
+          {featured ? <span className="search-row-open">{openLabel}</span> : meta(value !== null)}
         </span>
         {/* The summary's box is there from the first frame at its settled
             height (search.css), so the rows below do not move when the verdict
             lands; the verdict fades in where the waiting line was (the line
             itself waits a beat, so a cached shard never flashes it). */}
-        <span className="search-row-summary" data-phase={phase} data-summary={summary ? 'done' : pending ? 'loading' : 'none'}>
+        <span className="search-row-summary" data-phase={phase} data-summary={value ? 'done' : pending ? 'loading' : 'none'}>
           {!wanted ? (
             <span className="search-row-note">Not measured in any study.</span>
           ) : pending ? (
             <span className="search-row-note motion-delayed">Loading results across studies…</span>
-          ) : !summary ? (
+          ) : !value ? (
             <span className="search-row-note motion-fade">Could not load the cross-study summary.</span>
           ) : (
-            <span className="search-row-settled motion-fade"><GeneRowSummary summary={summary} /></span>
+            <span className="search-row-settled motion-fade">{render(value)}</span>
           )}
         </span>
       </button>
       {/* A sibling, not inside the row: the row is itself a button. */}
-      {load.state === 'failed' && (
-        <button type="button" className="inline-action search-row-retry" onClick={load.retry}
-          aria-label={`Try again to load the ${symbol} summary`}>
+      {loaded.state === 'failed' && (
+        <button type="button" className="inline-action search-row-retry" onClick={loaded.retry}
+          aria-label={`Try again to load the ${name} summary`}>
           Try again
         </button>
       )}
@@ -507,17 +537,109 @@ function GeneRow({ hit, featured, eager, onOpenGene }: {
   );
 }
 
-function GeneRowSummary({ summary }: { summary: GeneSummary }) {
+function GeneRow({ hit, featured, eager, onOpenGene }: {
+  hit: GeneHit;
+  featured: boolean;
+  eager: boolean;
+  onOpenGene: (symbol: string) => void;
+}) {
+  const { symbol, name, datasets } = hit.entry;
+  return (
+    <SummaryRow<GeneSummary>
+      name={symbol}
+      wanted={datasets > 0}
+      eager={eager}
+      featured={featured}
+      load={() => loadGeneSummary(symbol)}
+      onOpen={() => onOpenGene(symbol)}
+      label={(
+        <>
+          <span className="search-row-sym">{symbol}</span>
+          <span className="search-row-main">
+            {name && <span className="search-row-name">{name}</span>}
+          </span>
+        </>
+      )}
+      // Once the summary lands it names the studies itself.
+      meta={(settled) => (!settled && datasets > 0 ? plural(datasets, 'study', 'studies') : '')}
+      openLabel="Open gene page →"
+      summary={(summary) => <RowSummary groups={summary.groups} spec={GENE_SUMMARY} />}
+    />
+  );
+}
+
+function PathwayRow({ hit, featured, eager, onOpenPathway }: {
+  hit: PathwayHit;
+  featured: boolean;
+  eager: boolean;
+  onOpenPathway: (pathwayId: string) => void;
+}) {
+  return (
+    <SummaryRow<PathwaySummary>
+      name={hit.id}
+      wanted
+      eager={eager}
+      featured={featured}
+      rowClass="search-row--pathway"
+      load={() => loadPathwaySummary(hit.id)}
+      onOpen={() => onOpenPathway(hit.id)}
+      label={(
+        <span className="search-row-main">
+          <span className="search-row-title">{hit.title}</span>
+          {featured && <DbBadge db={hit.db} label={hit.dbLabel} />}
+          <span className="search-row-id">{hit.id}</span>
+        </span>
+      )}
+      meta={() => <DbBadge db={hit.db} label={hit.dbLabel} />}
+      openLabel="Open pathway page →"
+      summary={(summary) => <RowSummary groups={summary.groups} spec={PATHWAY_SUMMARY} />}
+    />
+  );
+}
+
+// ── Row summaries ──────────────────────────────────────────────────────────
+
+/** What a row's summary says of a gene or a pathway: its listing keys and words. */
+interface SummarySpec<R> {
+  keys: ListingKeys<R>;
+  /** The verdict's verb: "Significant", "Enriched". */
+  verdictWord: string;
+  /** The effect's name in the strongest track: "log₂FC", "NES". */
+  effectLabel: string;
+}
+
+const GENE_SUMMARY: SummarySpec<TrackRow> = { keys: GENE_KEYS, verdictWord: 'Significant', effectLabel: 'log₂FC' };
+const PATHWAY_SUMMARY: SummarySpec<PathwayTrackRow> = { keys: PATHWAY_KEYS, verdictWord: 'Enriched', effectLabel: 'NES' };
+
+interface SummaryTrack {
+  trackId: string;
+  label: string;
+  pval: number;
+  direction: Direction;
+  tier: SignificanceTier;
+}
+
+interface SummaryGroup<R> {
+  dataset: Dataset;
+  tracks: R[];
+}
+
+function RowSummary<R extends SummaryTrack>({ groups, spec }: {
+  groups: ReadonlyArray<SummaryGroup<R>>;
+  spec: SummarySpec<R>;
+}) {
   const mode = useListingMode();
   const nominalMode = mode === 'nominal';
+  const { keys, verdictWord, effectLabel } = spec;
   const { lead, rest, tracks, datasets, nominal } = useMemo(
-    () => listCrossStudy(summary.groups, mode, GENE_KEYS, 'significance'),
-    [summary.groups, mode],
+    () => listCrossStudy<SummaryGroup<R>, R>(groups, mode, keys, 'significance'),
+    [groups, mode, keys],
   );
   const { measured: studiesMeasured, fdr: studiesSignificant } = datasets;
   const { fdr: tracksSignificant, up, down } = tracks;
   // FDR-only mode lists no nominal tier, so it counts none either.
   const tracksNominal = nominal?.tracks ?? 0;
+  const negative = `Not ${verdictWord.toLowerCase()}`;
   if (studiesMeasured === 0) return <span className="search-row-note">Not measured in any study.</span>;
   const inAll = studiesMeasured === 1 ? 'its 1 study' : `any of ${studiesMeasured} studies`;
   if (lead.length === 0) {
@@ -525,13 +647,14 @@ function GeneRowSummary({ summary }: { summary: GeneSummary }) {
     // p < 0.05 listing, lowest FDR first in the FDR listing. A missing key sorts
     // last, so when the first row lacks it every row does: there is no lowest.
     const lowest = rest[0]?.track;
-    const key = lowest && (nominalMode ? lowest.pval : lowest.fdr);
+    const q = lowest ? keys.q(lowest) : null;
+    const key = lowest && (nominalMode ? lowest.pval : q);
     return (
       <span className="search-row-verdict">
-        Not significant in {inAll}
+        {negative} in {inAll}
         {lowest && key != null && Number.isFinite(key) && (
           <span className="portal-cutoff">
-            {' '}(lowest {nominalMode && <>p {fmtP(lowest.pval)}, </>}<QTerm focusable={false}>FDR</QTerm> {fmtFDR(lowest.fdr)})
+            {' '}(lowest {nominalMode && <>p {fmtP(lowest.pval)}, </>}<QTerm focusable={false}>FDR</QTerm> {fmtFDR(q)})
           </span>
         )}
       </span>
@@ -547,7 +670,7 @@ function GeneRowSummary({ summary }: { summary: GeneSummary }) {
     <>
       {tracksSignificant > 0 ? (
         <span className="search-row-verdict">
-          Significant in <b>{studiesSignificant}</b> of <b>{studiesMeasured}</b> studies
+          {verdictWord} in <b>{studiesSignificant}</b> of <b>{studiesMeasured}</b> studies
           {' · '}<span style={{ color: directionTextColor('up', 'fdr') }}><b>{up}</b> {up === 1 ? 'track' : 'tracks'} up</span>
           {' · '}<span style={{ color: directionTextColor('down', 'fdr') }}><b>{down}</b> down</span>
           {tracksNominal > 0 && (
@@ -556,7 +679,7 @@ function GeneRowSummary({ summary }: { summary: GeneSummary }) {
         </span>
       ) : (
         <span className="search-row-verdict">
-          Not significant after FDR in {inAll}
+          {negative} after FDR in {inAll}
           {' · '}<span className="search-row-nominal">
             p &lt; {NOMINAL_P_CUTOFF} in <b>{tracksNominal}</b> {tracksNominal === 1 ? 'track' : 'tracks'}
             {' '}of <b>{studiesNominal}</b> {studiesNominal === 1 ? 'study' : 'studies'} ({nominalUp} up · {nominalDown} down, uncorrected)
@@ -567,138 +690,11 @@ function GeneRowSummary({ summary }: { summary: GeneSummary }) {
         <span className="search-row-strongest-label">{passes ? 'Strongest' : 'Closest'}</span>
         {strongest.group.dataset.name} · {strongest.track.label || strongest.track.trackId}
         {/* The sign carries the direction, so the colour is not its only cue. */}
-        {' '}<span className="mono" style={{ color: directionTextColor(strongest.track.direction, strongest.track.tier) }}>log₂FC {fmtSigned(strongest.track.logFC, 2)}</span>
+        {' '}<span className="mono" style={{ color: directionTextColor(strongest.track.direction, strongest.track.tier) }}>{effectLabel} {fmtSigned(keys.effect(strongest.track), 2)}</span>
         {!passes && <>{' '}<span className="mono">p {fmtP(strongest.track.pval)}</span></>}
-        {' '}<span className="mono"><QTerm focusable={false}>FDR</QTerm> {fmtFDR(strongest.track.fdr)}</span>
+        {' '}<span className="mono"><QTerm focusable={false}>FDR</QTerm> {fmtFDR(keys.q(strongest.track))}</span>
       </span>
     </>
-  );
-}
-
-function PathwayList({ pathways, preview, total, current, onPick }: {
-  pathways: PathwayHit[];
-  /** Rows shown before "Show all"; omitted, every row. */
-  preview?: number;
-  total: number;
-  current: string | null;
-  onPick: (id: string) => void;
-}) {
-  const { limit, opened, more, canShowAll, showAll } = useShowAll(pathways.length, preview);
-  const head = opened && preview !== undefined ? preview : limit;
-  const row = (hit: PathwayHit) => {
-    const isCurrent = hit.id === current;
-    return (
-      <li key={hit.id}>
-        <button type="button" className="search-row search-row--pathway" aria-current={isCurrent || undefined} onClick={() => onPick(hit.id)}>
-          <span className="search-row-main">
-            <span className="search-row-title">{hit.title}</span>
-            <span className="search-row-id">{hit.id}</span>
-          </span>
-          <span className="search-row-meta">
-            {isCurrent ? 'Shown above' : <DbBadge db={hit.db} label={hit.dbLabel} />}
-          </span>
-        </button>
-      </li>
-    );
-  };
-  return (
-    <section className="search-list" aria-labelledby="search-pathways-title">
-      <h2 id="search-pathways-title" className="search-list-title">Pathways <span className="search-list-count">{fmtCount(total)}</span></h2>
-      {total === 0 ? (
-        <p className="search-list-empty">No pathway matches this search.</p>
-      ) : (
-        <ul>{pathways.slice(0, head).map(row)}</ul>
-      )}
-      {opened && (
-        <div ref={more} className="search-list-more motion-fade">
-          <ul>{pathways.slice(head).map(row)}</ul>
-        </div>
-      )}
-      {canShowAll && (
-        <button type="button" className="search-more" onClick={showAll}>Show all {fmtCount(total)} pathways</button>
-      )}
-    </section>
-  );
-}
-
-// ── Portals ────────────────────────────────────────────────────────────────
-
-function PathwayPortal({ hit, onOpenPathway }: { hit: PathwayHit; onOpenPathway: (id: string) => void }) {
-  const described = describePathway(hit.id);
-  const title = hit.title || described.title;
-  return (
-    <article className="portal portal--pathway" data-portal="pathway" aria-labelledby="portal-pathway-title">
-      {/* The way to the full report sits in the head, which never changes
-          height: under the summary it moved by the summary's height when that landed. */}
-      <header className="portal-head">
-        <div className="portal-head-text">
-          <span className="portal-kind">Pathway <DbBadge db={hit.db} label={hit.dbLabel || described.dbLabel} /></span>
-          <h2 id="portal-pathway-title" className="portal-title">{title}</h2>
-          <p className="portal-id">{hit.id}</p>
-        </div>
-        <div className="portal-actions">
-          <button type="button" className="portal-primary" onClick={() => onOpenPathway(hit.id)}>Open full pathway report →</button>
-        </div>
-      </header>
-      <div className="portal-grid">
-        <PathwaySection pathwayId={hit.id} />
-      </div>
-    </article>
-  );
-}
-
-// ── Cross-study sections ───────────────────────────────────────────────────
-
-function SummaryTable<Row extends { trackId: string; label: string; lowPower?: boolean; tier: SignificanceTier }>({ rows, effectHeader, effect, p, q, qHeader }: {
-  rows: Listed<{ dataset: Dataset; contrast: ResolvedContrast | null }, Row>[];
-  effectHeader: string;
-  effect: (row: Row) => ReactNode;
-  p: (row: Row) => number | null;
-  q: (row: Row) => number | null;
-  qHeader: string;
-}) {
-  return (
-    <div className="portal-table-wrap">
-      <table className="portal-table">
-        <thead>
-          <tr>
-            <th scope="col">Study</th>
-            <th scope="col">Population / track</th>
-            <th scope="col">Comparison</th>
-            <th scope="col" className="num">{effectHeader}</th>
-            <th scope="col" className="num">p</th>
-            <th scope="col" className="num"><QTerm>{qHeader}</QTerm></th>
-            <th scope="col">Call</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ group: { dataset, contrast }, track }) => (
-            <tr key={`${dataset.id}:${track.trackId}`} data-tier={track.tier}>
-              <td>
-                <span className="portal-study">{dataset.name}</span>
-                {dataset.geo && <span className="portal-acc">{dataset.geo}</span>}
-              </td>
-              <td>
-                {track.label || track.trackId}
-                {track.lowPower && (
-                  <span className="portal-lowpower" title={LOW_POWER_EXPLANATION}>low power</span>
-                )}
-              </td>
-              <td className="portal-contrast">{contrastLabel(contrast) || '–'}</td>
-              {/* Each figure names itself when the row stacks on a phone, where the header row is hidden (search.css). */}
-              <td className="num" data-label={effectHeader}>{effect(track)}</td>
-              <td className="num mono" data-label="p">{fmtP(p(track))}</td>
-              <td className="num mono" data-label={qHeader}>{fmtFDR(q(track))}</td>
-              <td><TierLabel tier={track.tier} /></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {/* Said once in the open, for a reader who cannot hover the mark on a row. */}
-      {rows.some(({ track }) => track.lowPower) && (
-        <p className="portal-note"><span className="portal-lowpower portal-lowpower--key">low power</span> {LOW_POWER_EXPLANATION}</p>
-      )}
-    </div>
   );
 }
 
@@ -711,78 +707,4 @@ async function requireSummary<T>(load: Promise<T | null>): Promise<T> {
   const value = await load;
   if (value === null) throw new Error('The cross-study index is unavailable');
   return value;
-}
-
-function IndexUnavailable({ what, onRetry }: { what: string; onRetry: () => void }) {
-  return (
-    <p className="portal-note">
-      <LoadFailed what={`the cross-study ${what} summary`} detail="The full report can still read every study." onRetry={onRetry} />
-    </p>
-  );
-}
-
-/** How many leading rows the table leaves to the full report, in the mode's words. */
-function moreNote(hidden: number, mode: ListingMode): string | null {
-  if (hidden <= 0) return null;
-  return `${leadingTracks(mode, hidden, { more: true })} in the full report.`;
-}
-
-function PathwaySection({ pathwayId }: { pathwayId: string }) {
-  const load = useLoad(pathwayId, () => requireSummary(loadPathwaySummary(pathwayId)));
-  const mode = useListingMode();
-  const summary = load.state === 'loaded' ? load.value : null;
-  const listing = useMemo(
-    () => (summary ? listCrossStudy(summary.groups, mode, PATHWAY_KEYS, 'significance') : null),
-    [summary, mode],
-  );
-  // What leads, or, when nothing does, where the pathway came closest.
-  const rows = listing ? (listing.lead.length > 0 ? listing.lead : listing.rest).slice(0, SUMMARY_TOP) : [];
-  const more = listing && listing.lead.length > 0 ? moreNote(listing.lead.length - rows.length, mode) : null;
-  return (
-    <section className="portal-card portal-card--wide" data-section="enrichment" aria-labelledby="portal-enrichment-title">
-      <h3 id="portal-enrichment-title" className="portal-card-title">Enrichment across studies</h3>
-      {load.state === 'loading' ? (
-        <p className="portal-note motion-delayed" role="status">Loading results across studies…</p>
-      ) : load.state === 'failed' ? (
-        <IndexUnavailable what="enrichment" onRetry={load.retry} />
-      ) : !listing ? null : listing.tracks.measured === 0 ? (
-        <p className="portal-note motion-fade">This pathway has no enrichment result in any study.</p>
-      ) : (
-        <div className="motion-fade">
-          <p className="portal-verdict">
-            Enriched (FDR &lt; {DEFAULT_FDR_CUTOFF}) in <b>{listing.tracks.fdr}</b> of <b>{listing.tracks.measured}</b> tracks
-            across <b>{listing.datasets.fdr}</b> {listing.datasets.fdr === 1 ? 'study' : 'studies'}
-            {listing.tracks.fdr > 0 && (
-              <>
-                {' · '}<span style={{ color: directionTextColor('up', 'fdr') }}><b>{listing.tracks.up}</b> up</span>
-                {' · '}<span style={{ color: directionTextColor('down', 'fdr') }}><b>{listing.tracks.down}</b> down</span>
-              </>
-            )}
-          </p>
-          {!listing.nominal ? (
-            listing.tracks.fdr === 0 && (
-              <p className="portal-note">No track reaches FDR &lt; {DEFAULT_FDR_CUTOFF}. The lowest FDR values are listed.</p>
-            )
-          ) : listing.nominal.tracks > 0 ? (
-            <p className="portal-note">
-              {listing.tracks.fdr > 0 ? 'A further ' : 'No track passes FDR; '}<b>{listing.nominal.tracks}</b>
-              {' '}{listing.nominal.tracks === 1 ? 'track reaches' : 'tracks reach'} p &lt; {NOMINAL_P_CUTOFF}
-              {listing.tracks.fdr > 0 ? ' without passing FDR' : ''} ({listing.nominal.up} up · {listing.nominal.down} down).
-            </p>
-          ) : listing.tracks.fdr === 0 && (
-            <p className="portal-note">No track reaches p &lt; {NOMINAL_P_CUTOFF}. The lowest p-values are listed.</p>
-          )}
-          <SummaryTable<PathwayTrackRow>
-            rows={rows}
-            effectHeader="NES"
-            effect={(t) => <Effect value={t.NES} direction={t.direction} tier={t.tier} />}
-            p={(t) => t.pval}
-            q={(t) => t.padj}
-            qHeader="FDR"
-          />
-          {more && <p className="portal-note">{more}</p>}
-        </div>
-      )}
-    </section>
-  );
 }

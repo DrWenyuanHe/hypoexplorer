@@ -4,9 +4,9 @@ import App from '../App';
 import { _resetUpdateStore, markUpdateAvailable } from '../pwa/updateStore';
 import { DEFAULT_STUDY_ANALYSIS } from '../utils/analysisState';
 
-// The survey's own data loading is not under test here, only the page it sits on.
-vi.mock('../expression-survey/ExpressionSurveyView', () => ({
-  ExpressionSurveyView: () => <h1>Expression survey</h1>,
+// The page's own content (and the survey reference it loads) is not under test here, only the page.
+vi.mock('../methodology/MethodologyView', () => ({
+  MethodologyView: () => <h1>Methods &amp; statistics</h1>,
 }));
 
 afterEach(() => {
@@ -20,10 +20,10 @@ const prompts = () => screen.queryAllByRole('alertdialog', { name: 'Updating to 
 // App mounts the new-version prompt once, above its view switch. These pin the
 // two pages that used to render without it, and that it is never doubled.
 describe('App new-version prompt', () => {
-  it('appears once on the expression survey', async () => {
-    window.history.replaceState(null, '', '/#/expression');
+  it('appears once on Methods & statistics', async () => {
+    window.history.replaceState(null, '', '/#/methodology');
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Expression survey' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Methods & statistics' })).toBeInTheDocument();
     expect(prompts()).toHaveLength(0);
     signalUpdate();
     expect(prompts()).toHaveLength(1);

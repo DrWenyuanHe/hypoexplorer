@@ -1,7 +1,8 @@
-// A gene survey: one or more genes across the survey's sources, each source in
-// its own unit and cohorts. The gene page shows it for its gene ("Where <gene>
-// is expressed" → every source and sample); the expression survey page shows it
-// for several genes at once. Both read the same catalog, scope and loaders.
+// A gene survey: a gene across the survey's sources, each source in its own
+// unit and cohorts. The gene page shows it for its gene ("Where <gene> is
+// expressed" → every source and sample). The workspace still takes a list of
+// genes and draws a gene matrix for several; the page that compared several
+// genes (#/expression) was retired, so today the list holds one gene.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ExportButton } from '../common/ExportButton';
@@ -360,7 +361,7 @@ export function useSurveyCatalog(): SurveyCatalog {
 }
 
 /** Catalog and atlas failures, each with a retry; the dataset library stays usable without the catalog. */
-export function CatalogNotices({ catalog, onUseLibrary }: { catalog: SurveyCatalog; onUseLibrary: () => void }) {
+export function CatalogNotices({ catalog, onUseLibrary }: { catalog: SurveyCatalog; onUseLibrary?: () => void }) {
   const atlasFailures = Object.entries(catalog.externalErrors);
   // One sentence per kind of failure; the loaders' own text stays out of the page.
   const atlasReasons = [...new Set(atlasFailures.map(([, error]) => failureReason(failureKind(error), 'these atlases')))];
@@ -374,9 +375,11 @@ export function CatalogNotices({ catalog, onUseLibrary }: { catalog: SurveyCatal
             <button type="button" className="inline-action" onClick={catalog.retry}>
               Try again
             </button>
-            <button type="button" className="inline-action" onClick={onUseLibrary}>
-              Use dataset library
-            </button>
+            {onUseLibrary && (
+              <button type="button" className="inline-action" onClick={onUseLibrary}>
+                Use dataset library
+              </button>
+            )}
           </span>
         </div>
       )}
@@ -843,8 +846,7 @@ export function GeneSurvey({
 
 /**
  * One gene's survey on its gene page: every cohort and sample of the source a
- * tile opened (`focus`), or of `initialScope` (the survey page's scope when it
- * handed the gene over).
+ * tile opened (`focus`), in that tile's `initialScope`.
  */
 export function GenePageSurvey({ symbol, initialScope, focus, onUseLibrary }: {
   symbol: string;

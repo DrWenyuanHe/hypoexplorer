@@ -110,7 +110,8 @@ interface TrackQueryResult<Row> {
    * Per group, the tracks whose step settled without failing, matched or not:
    * a study with one read and one failed is partial even when the read one
    * holds no match. `error` keeps its older sense (no rows, and a failure),
-   * which the gene report reads; the pathway query refines it with this.
+   * which both queries refine with this (a study with any track read is
+   * partial, not unreadable).
    * Set by the full-download runner; the index path decides from its manifest.
    */
   readTracks?: number[];
@@ -441,7 +442,7 @@ export async function queryGeneAcrossDatasets(
 
   // loadTrack resolves the SLIM track bundle — FGSEA pathways live in a sibling
   // — so the gene query never downloads the pathway tax.
-  const { total, loaded, groups } = await runTrackQuery<TrackRow>(
+  const { total, loaded, groups, readTracks } = await runTrackQuery<TrackRow>(
     datasets,
     opts.onProgress,
     async ({ ds, meta: m, trackId }, { contrast, tick }) => {
@@ -483,6 +484,10 @@ export async function queryGeneAcrossDatasets(
     },
   );
 
+  // As in the pathway query: a study with a track read (even one without the
+  // gene) and a track that failed is partial, not unreadable. failedTracks says
+  // how many were not read, and the report names them.
+  groups.forEach((group, i) => { if (group.error && (readTracks?.[i] ?? 0) > 0) delete group.error; });
   return { gene, total, loaded, groups };
 }
 

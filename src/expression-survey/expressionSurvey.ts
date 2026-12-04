@@ -15,8 +15,6 @@ import type { NeuroseqManifest } from './neuroseqExpression';
 import type { ReferenceManifest } from './referenceExpression';
 import type { ExpressionGeneResult, ExpressionSource } from './expressionTypes';
 
-/** The expression survey page's sections; a gene's values live on its gene page and in the page's multi-gene survey. */
-export type SurveySection = 'survey' | 'catalog' | 'sources';
 /** Which sources a gene survey reads: defined populations, or tissue and broadly isolated neurons. */
 export type SurveyMode = 'populations' | 'tissue';
 export type Collection = 'neuroseq' | 'existing' | 'reference' | 'external' | 'all' | 'agrp';
@@ -115,8 +113,7 @@ export interface SourceFilters {
 
 /**
  * Everything that decides which sources a gene survey reads and which cohorts
- * it shows. The gene page and the survey page each hold one; the survey page
- * hands its scope to the gene page when a single gene is surveyed.
+ * it shows. Each survey panel a gene-page tile opens holds one.
  */
 export interface SurveyScope extends SourceFilters {
   /** Show only cohorts explicitly eligible as fed / reference cohorts. */

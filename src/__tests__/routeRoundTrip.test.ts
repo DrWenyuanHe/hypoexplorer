@@ -89,7 +89,7 @@ describe('routeOf → landHash: full pages', () => {
   });
 
   it('the fixed pages', () => {
-    for (const view of ['methodology', 'verification', 'nomenclature', 'expression'] as const) {
+    for (const view of ['methodology', 'verification', 'nomenclature'] as const) {
       expectPageRoundTrip({ ...HOME, view });
     }
   });

@@ -1,41 +1,15 @@
-// Shared primitives for the cross-dataset report pages (GeneReport's log2FC
-// forest and PathwayReport's NES forest): the
-// direction encoding, the contrast label, the category
-// grouping, the filter chip, the report-query lifecycle, and the shared
-// six-column grid. Which studies a report covers is study selection's
-// (studySelection.ts), not this file's.
-//
-// Deliberately NOT one all-owning <ForestReport>: GeneReport carries policy
-// (95% CI whiskers, collapsible dataset disclosures, provenance links) that
-// PathwayReport doesn't have, and a schema wide enough to express all of it
-// would expose GeneReport's implementation as an interface. Each report keeps its own ForestRow; what lives here is what
-// they genuinely share.
+// Shared primitives for the cross-dataset report pages (the gene page and the
+// pathway page): the filter chip and the report-query lifecycle. Their shared
+// cross-study table is ./StudyAreaTable. Which studies a report covers is
+// study selection's (studySelection.ts), not this file's.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { restartAnimation } from '../common/motion';
 import { ProgressBar } from '../common/ProgressBar';
 import { Spinner } from '../common/Spinner';
 import { useBundleBytes } from '../data/useBundleProgress';
-import { DIRECTION_UP_COLOR, DIRECTION_DOWN_COLOR, FONT_MONO } from '../styles/constants';
+import { FONT_MONO } from '../styles/constants';
 import { fmtBytes } from '../utils/format';
-import type { Direction } from '../types';
-
-// One grid template for every row of a forest (axis header, track rows) so the
-// dots, the axis ticks and the numeric columns stay registered.
-export const FOREST_GRID = '200px 1fr 60px 72px 60px 92px';
-
-/** Position (0–100%) of an effect on the shared, zero-centered axis, clamped. */
-export function axisPct(value: number, bound: number): number {
-  return Math.max(0, Math.min(100, 50 + (value / bound) * 50));
-}
-
-// The forest dot's fill and border: a plot MARK, so it keeps the chart palette.
-// Direction TEXT goes through statistics/direction.ts, whose tokens are held
-// to 4.5:1; these fills are not.
-export function directionFill(dir: Direction, significant: boolean): string {
-  if (!significant) return 'var(--text-muted)';
-  return dir === 'up' ? DIRECTION_UP_COLOR : dir === 'down' ? DIRECTION_DOWN_COLOR : 'var(--text-muted)';
-}
 
 // A pill that toggles whether one category is shown in a cross-dataset view.
 // `count` is optional because the Gene Explorer's physiological-signal presets
@@ -54,23 +28,6 @@ export function FilterChip({ label, count, active, onClick, title }: { label: st
       {count != null && <span style={{ fontFamily: FONT_MONO, fontSize: 10, opacity: 0.8 }}>{count}</span>}
     </button>
   );
-}
-
-// Group report rows into categories, in the canonical category order regardless
-// of input order; categories with no groups are dropped.
-export function groupForestCategories<TGroup, TCategory extends string>(
-  groups: readonly TGroup[],
-  spec: { order: readonly TCategory[]; categoryOf: (group: TGroup) => TCategory },
-): Array<{ category: TCategory; groups: TGroup[] }> {
-  const byCat = new Map<TCategory, TGroup[]>();
-  for (const g of groups) {
-    const c = spec.categoryOf(g);
-    const arr = byCat.get(c);
-    if (arr) arr.push(g); else byCat.set(c, [g]);
-  }
-  return spec.order
-    .filter((c) => byCat.has(c))
-    .map((c) => ({ category: c, groups: byCat.get(c) as TGroup[] }));
 }
 
 export interface ReportQueryState<TResult> {

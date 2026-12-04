@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "81721b2db0683f14336c9340cfbd964a178674cebf7939325687fc18131a893c",
+  "fingerprint": "2dd9db88242c9a3d7eb1a1bc4375c631714df6420fdf07e20caffa631bec30d6",
   "outcome": "no-impact",
-  "explanation": "Browser smoke coverage for the features that were only opened, not used. No builder, registration, bundle or contract changed. The new specs read published studies by id (the bulk arcuate study and its arcuate track, GSE284408, and macaque populations e9 and i23); smokeViewLinks.test.ts checks those ids against the registry, so a dataset change that renames one fails in the unit tests. Before that: Codex review of the #138 fix. The dataset contract's pathway rule now covers falsy payloads and partial studies with no match; no builder output changes.",
+  "explanation": "Merges main (#141 to #143) into the browser smoke coverage branch. Neither side changes a dataset, builder or bundle. The new smoke specs read published studies by id (two mouse arcuate bulk studies and the macaque snRNA study); smokeViewLinks.test.ts fails if one of them leaves the registry or loses its pathway results, so the dataset-change steps are as they were. Before that: Merges main (#142, the gene report's partly read studies) into the pathway parity branch, on top of the earlier merge of #134 to #141. Neither side changes a dataset, builder or bundle: main's gene report only reads failedTracks, which the query already reported, and crossDataset.ts counts it for gene studies; this branch changes only the pathway-report smoke ready check. Earlier main changes to build_query_index.mts stand.",
   "references": [
     "scripts/smoke/viewLinks.ts",
-    "src/__tests__/smokeViewLinks.test.ts"
+    "src/__tests__/smokeViewLinks.test.ts",
+    "scripts/smoke/views.smoke.spec.ts"
   ]
 }

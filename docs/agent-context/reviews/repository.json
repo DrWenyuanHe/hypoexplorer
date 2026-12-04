@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "ad85dcb8d49ae03b0db7095fa4fc116e1a561484543fe5aedf8428b08d1580dd",
+  "fingerprint": "b3120c6c23120df0826dcf875522a460feb12d165969662ac749dc40dcc1c12c",
   "outcome": "updated",
-  "explanation": "Browser smoke coverage for the features that were only opened, not used. Five specs join scripts/smoke (pathways, compare, library, expression, recovery) and exports.smoke.spec.ts reads back the pathway and Compare workbooks; support.ts gains the pathway table, total count and refused-request helpers and viewLinks.ts names the studies and populations they open. The UI-change workflow in workflows.md lists what each spec walks. No workflow file, script entry or command changed: pnpm run test:smoke and the Build and browser smoke job run them as before. Before that: Codex review of the #138 fix. DATASET_CONTRACT.md names false among the payloads refused on both paths, and says a study with some tracks read is partial, not unreadable, even when the tracks read hold no match.",
+  "explanation": "Merges main (#141 to #143) into the browser smoke coverage branch. From this branch: five specs join scripts/smoke (pathways, compare, library, expression, recovery) and exports.smoke.spec.ts reads back the pathway and Compare workbooks; support.ts gains the pathway table, total count and refused-request helpers and viewLinks.ts names the studies and populations they open. Main retired the Expression survey page, so expression.smoke.spec.ts walks the gene page's expression panel and the population catalog on Methods, and the UI-change workflow in workflows.md says so. No workflow file, script entry or command changed: pnpm run test:smoke and the Build and browser smoke job run them as before. Before that: Merges main (#134 to #141) into the pathway parity branch. From this branch: CONTEXT.md names StudyAreaTable as the table both report pages draw, workflows.md describes gene and pathway parity, and the pathway-report smoke check waits for the first \"Open →\" link in \"Enrichment across studies\". From main: DATASET_CONTRACT.md calls a partly read study partial, project guidance describes one survey home, and the catalog drops the expression view. workflows.md now says StudyAreaTable names failed and partial studies with a retry only where it can help. After merging #142: workflows.md says StudyAreaTable says \"the rows below\" only when there are rows, and each page passes missingIn for the empty case, as main's gene report worded it.",
   "references": [
     "docs/agent-context/workflows.md",
     "scripts/smoke/viewLinks.ts",
     "scripts/smoke/support.ts",
-    "scripts/smoke/recovery.smoke.spec.ts"
+    "scripts/smoke/expression.smoke.spec.ts"
   ]
 }

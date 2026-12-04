@@ -1,35 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { afterEach } from 'vitest';
-import {
-  axisPct, directionFill, groupForestCategories, FilterChip,
-} from '../crossdataset/forestReport';
+import { FilterChip } from '../crossdataset/forestReport';
 import { listDatasets } from '../data/datasets';
 import { contrastLabel, listContrasts } from '../data/contrasts';
 import { PageShell } from '../common/PageShell';
 import type { ResolvedContrast } from '../types';
 
 afterEach(cleanup);
-
-describe('axisPct (shared zero-centered axis)', () => {
-  it('maps -bound, 0, +bound to 0%, 50%, 100%', () => {
-    expect(axisPct(-2, 2)).toBe(0);
-    expect(axisPct(0, 2)).toBe(50);
-    expect(axisPct(2, 2)).toBe(100);
-  });
-  it('clamps effects beyond the bound', () => {
-    expect(axisPct(-5, 2)).toBe(0);
-    expect(axisPct(5, 2)).toBe(100);
-  });
-});
-
-describe('the forest dot fill (a mark, so the chart palette)', () => {
-  it('fills only a significant dot, by direction', () => {
-    expect(directionFill('up', false)).toBe('var(--text-muted)');
-    expect(directionFill('up', true)).toBe('var(--color-obese)');
-    expect(directionFill('down', true)).toBe('var(--color-normal)');
-  });
-});
 
 describe('contrastLabel', () => {
   it('reads the resolved label and tolerates null', () => {
@@ -93,21 +71,6 @@ describe('FilterChip', () => {
     expect(screen.getByRole('button', { name: 'B' })).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(screen.getByRole('button', { name: 'A 3' }));
     expect(onClick).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('groupForestCategories', () => {
-  const order = ['A', 'B', 'C'] as const;
-  it('orders categories canonically regardless of input order, dropping empty ones', () => {
-    const groups = [
-      { id: 1, cat: 'C' }, { id: 2, cat: 'A' }, { id: 3, cat: 'C' },
-    ];
-    const out = groupForestCategories(groups, { order, categoryOf: (g) => g.cat as 'A' | 'B' | 'C' });
-    expect(out.map((c) => c.category)).toEqual(['A', 'C']);
-    expect(out[1].groups.map((g) => g.id)).toEqual([1, 3]);
-  });
-  it('returns an empty list for no groups', () => {
-    expect(groupForestCategories([], { order, categoryOf: () => 'A' as const })).toEqual([]);
   });
 });
 

@@ -7,7 +7,10 @@
 //
 // Order: collection-wide rules first (source data, DE, enrichment, units), then
 // how to read the statistics within one study and across studies, verification,
-// the macaque snRNA-seq pipeline and its size-cap example, and a glossary.
+// the expression survey's population catalog and its sources with their
+// validation (formerly tabs of the #/expression page, which was retired when
+// the survey moved onto the gene page), the macaque snRNA-seq pipeline and its
+// size-cap example, and a glossary.
 // Studies differ, so per-study facts stay in the study record, not here. The
 // public Methods guide (/methods/) is the indexed overview; this page keeps the
 // parameter detail it leaves out.
@@ -20,6 +23,7 @@
 
 import type { ReactNode } from 'react';
 
+import { lazyView, ViewLoading } from '../common/lazyView';
 import { FONT_HEADING, FONT_MONO, FONT_SANS, DIRECTION_UP_COLOR as UP } from '../styles/constants';
 import { directionTextColor } from '../statistics/direction';
 import { PageShell } from '../common/PageShell';
@@ -61,6 +65,18 @@ const EXAMPLE_ROWS = [
   { cluster: 'e9', universe: '12,627', size: '> 500', child: '50', outcome: 'dropped', dropped: true },
 ];
 
+// The survey's catalog and source tables load the survey catalog and its
+// validation reports, so they come in their own chunk: the rest of the page
+// paints at once.
+const PopulationCatalog = lazyView(
+  () => import('../expression-survey/SurveyReference').then((module) => module.PopulationCatalog),
+  <ViewLoading label="Loading the population catalog…" />,
+);
+const SurveySourcesValidation = lazyView(
+  () => import('../expression-survey/SurveyReference').then((module) => module.SurveySourcesValidation),
+  <ViewLoading label="Loading the survey sources…" />,
+);
+
 const SECTIONS = [
   { id: 'methods-source', title: 'Source data and analysis environment' },
   { id: 'methods-de', title: 'Differential expression' },
@@ -69,6 +85,8 @@ const SECTIONS = [
   { id: 'methods-within', title: 'Reading the statistics within one study' },
   { id: 'methods-across', title: 'Reading results across studies' },
   { id: 'methods-verification', title: 'Data verification and evidence' },
+  { id: 'methods-survey-catalog', title: 'Expression survey: population catalog' },
+  { id: 'methods-survey-sources', title: 'Expression survey: sources and validation' },
   { id: 'methods-macaque', title: 'Macaque single-nucleus pipeline' },
   { id: 'methods-missing', title: 'Why some macaque pathways are missing' },
   { id: 'methods-glossary', title: 'Glossary' },
@@ -421,6 +439,28 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
               Read the verification process and badge criteria →
             </a>
           </P>
+        </Section>
+
+        {/* 8. Expression survey catalog (formerly a tab of #/expression) */}
+        <Section id="methods-survey-catalog">
+          <P>
+            The expression panel on each gene page (&ldquo;Where &lt;gene&gt; is expressed&rdquo;) shows
+            baseline expression from NeuroSeq sorted populations, the dataset library, tissue and bulk
+            studies, and public reference atlases. Each source keeps its own unit, RNA fraction and
+            conditions; the survey does not average across studies or report differential expression.
+            This catalog lists every population record it draws on. Open a record for its definition,
+            cohorts and sample metadata.
+          </P>
+          <PopulationCatalog />
+        </Section>
+
+        {/* 9. Expression survey sources (formerly a tab of #/expression) */}
+        <Section id="methods-survey-sources">
+          <P>
+            Where the survey&apos;s values come from, and the checks that compare each imported value with
+            its retained source.
+          </P>
+          <SurveySourcesValidation />
         </Section>
 
         {/* 6. Macaque pipeline */}

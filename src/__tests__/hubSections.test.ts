@@ -8,7 +8,6 @@ describe('hubSections', () => {
     const tools: string[] = [];
     const sections = hubSections(
       {
-        onOpenExpression: () => tools.push('expression-survey'),
         onOpenTracker: () => tools.push('tracker'),
         onOpenLibrary: () => tools.push('library'),
       },
@@ -21,22 +20,13 @@ describe('hubSections', () => {
   it('keeps the two sections and their row counts', () => {
     const { sections } = build();
     expect(sections.map((s) => s.id)).toEqual(['start', 'more']);
-    expect(sections[0].items).toHaveLength(2);
+    expect(sections[0].items).toHaveLength(1);
     expect(sections[1].items).toHaveLength(1);
   });
 
-  it('opens the independent expression survey from the tool index', () => {
-    const { sections, tools } = build();
-    sections[0].items.find((item) => item.name === 'Expression survey')?.go();
-    expect(tools).toEqual(['expression-survey']);
-  });
-
-  it('leads with exactly the two primary tools, in order', () => {
+  it('leads with the dataset library alone; a gene expression survey is on its gene page', () => {
     const { sections } = build();
-    expect(sections[0].items.map((i) => i.name)).toEqual([
-      'Expression survey',
-      'Dataset library',
-    ]);
+    expect(sections[0].items.map((i) => i.name)).toEqual(['Dataset library']);
   });
 
   it('counts the corpus on the dataset library card', () => {
@@ -48,7 +38,7 @@ describe('hubSections', () => {
   it('routes each primary tool to its own destination', () => {
     const { sections, tools } = build();
     for (const item of sections[0].items) item.go();
-    expect(tools).toEqual(['expression-survey', 'library']);
+    expect(tools).toEqual(['library']);
   });
 
   it('keeps only dataset tracking in More tools', () => {
