@@ -606,6 +606,41 @@ describe('GeneReport — differential expression table', () => {
     expect(card.querySelector('table')).not.toBeNull();
   });
 
+  // A study read in part keeps its rows, and the tracks it could not read
+  // are named: the gene may be there, so the rows are not the whole study.
+  it('names the tracks a partly read study could not read, beside its rows', async () => {
+    const [loaded, partial] = report().groups;
+    REPORT_REF.current = { ...report(), groups: [loaded, { ...partial, failedTracks: 2, retryable: true }] };
+    renderReport();
+    const card = await findDeCard();
+    expect(within(card).getByText(
+      `Could not load 2 tracks of a selected study (${partial.dataset.name}). POMC may be measured there. The rows below are from the tracks that loaded.`,
+    )).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(card.querySelector('table')).not.toBeNull();
+  });
+
+  it('does not call the gene unmeasured in a study it read only in part', async () => {
+    const partial = report().groups[1];
+    REPORT_REF.current = { ...report(), groups: [{ ...partial, tracks: [], failedTracks: 1, retryable: true }] };
+    renderReport();
+    const card = await findDeCard();
+    expect(within(card).queryByText(/not measured in the selected studies/)).toBeNull();
+    expect(within(card).getByText('POMC is not measured in the tracks that loaded.')).toBeTruthy();
+    expect(within(card).getByText(/^Could not load 1 track of a selected study/)).toBeTruthy();
+    // No table, so no "rows below" to point at.
+    expect(within(card).queryByText(/rows below/)).toBeNull();
+  });
+
+  it('offers no Try again for a study that cannot change on another try', async () => {
+    const [loaded, broken] = report().groups;
+    REPORT_REF.current = { ...report(), groups: [loaded, { ...broken, tracks: [], error: true, retryable: false }] };
+    renderReport();
+    const card = await findDeCard();
+    expect(within(card).getByText(/^Could not load 1 selected study/)).toBeTruthy();
+    expect(within(card).queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
   it('does not call the gene unmeasured when no selected study loaded', async () => {
     const broken = report().groups[1];
     REPORT_REF.current = { ...report(), groups: [{ ...broken, tracks: [], error: true }] };

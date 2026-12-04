@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "9834d4fbf609cf738239acc87fd361145b813248d9c69e9d0cec9cba23a02901",
+  "fingerprint": "3d14348c19749b537d7b22781032e46ab0e6ad2eb3bfe4ba4fb51e4c13843532",
   "outcome": "updated",
-  "explanation": "Merges main (#140): build_query_index.mts selects siblings through rawTrack.strictSiblingBlockFor and lists a present file with no sibling in refusedPathwayTracks; the published index is unchanged. This branch leaves dataset intake alone: expression sources, loaders and checks are unchanged, and only where the catalog and validation are shown moved, to Methods & statistics.",
+  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. From this branch: Follow-up to #140: the gene report shows partly read studies. No dataset, builder or bundle change; the gene report only reads failedTracks, which the query already reported.",
   "references": [
+    "src/data/crossDataset.ts",
     "docs/DATASET_CONTRACT.md",
     "scripts/build_query_index.mts",
     "docs/runbooks/EXPRESSION_SURVEY.md"

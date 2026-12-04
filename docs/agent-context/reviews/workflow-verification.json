@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "a6203463dfb0ca76eb0158c897507242af6ee563a02fd8aad198fd6ea66a7da8",
+  "fingerprint": "d4090d03c40ca2744647b77187bdece26155b36272ac2ec2cfef6d4985c86fb0",
   "outcome": "no-impact",
-  "explanation": "Neither side of this merge changes an evidence ledger, audit or scientific check. Main (#140) changes how unread pathway tracks are counted and worded; this branch renders the same NeuroSeq and atlas agreement reports from the same loaders under Methods & statistics.",
+  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. From this branch: Follow-up to #140: the gene report shows partly read studies. No evidence ledger, audit or scientific check changed.",
   "references": [
+    "src/crossdataset/GeneReport.tsx",
     "src/data/crossDataset.ts",
     "src/expression-survey/SurveyReference.tsx"
   ]

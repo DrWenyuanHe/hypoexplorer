@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "7ab6b5a36cd061e8b782aba4a6d6af95ae26d2a620b01371bc02ea8ce755ba72",
+  "fingerprint": "d5f735a55fb9e25d64f454a7f4bc59a6cc29c2fba424cf8b11335016c20bb3df",
   "outcome": "updated",
-  "explanation": "Merges main (#140): PathwayReport counts partly read studies (failedTracks) among those not read in full, words zero-match states as absent from the tracks that could be read, and offers Try again when a failed track is retryable. From this branch: GeneReport drops onOpenExpression and expressionScope, so the expression card has no survey-page link or handed-over scope.",
+  "explanation": "Merges main (#141) into the gene-report partial-studies branch. From main (#141, retiring the Expression survey page and moving its catalog and sources to Methods): its views, routes and tests; none touches the cross-dataset gene or pathway report. This branch also has the partial-study note say 'The rows below are from the tracks that loaded' only when the table has rows (Codex review). From this branch: Follow-up to #140: the gene report shows partly read studies. GeneReport names partly read studies in a note beside the unreadable ones ('Could not load N tracks of ... (study). GENE may be measured there. The rows below are from the tracks that loaded.'), offers Try again for either note only when a study in it is retryable, and with no rows says 'GENE is not measured in the tracks that loaded' instead of claiming the selected studies do not measure it when some were only partly read. The other session's uncommitted StudyAreaTable rework in the main checkout is untouched and will need this carried into its shared table.",
   "references": [
-    "src/crossdataset/PathwayReport.tsx",
-    "src/crossdataset/GeneReport.tsx"
+    "src/crossdataset/GeneReport.tsx",
+    "src/crossdataset/PathwayReport.tsx"
   ]
 }
