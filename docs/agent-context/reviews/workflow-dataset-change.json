@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "3401a589b28ecb757cbe688d12513606a826e0ccd68f169884b91097c38b6690",
-  "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. The dataset contract's pathway rule now covers falsy payloads and partial studies with no match; no builder output changes. Before that: Fixes issue #138, after reproducing all three findings against main. build_query_index.mts selects each sibling through rawTrack.strictSiblingBlockFor and refuses a present file that holds no sibling (null, a non-object, a wrapper whose byContrast is not an object) into refusedPathwayTracks, where before null read as no pathway analysis and a non-object crashed the build. A track with no pathway file is still no analysis. Every published track has a valid file, so the published index is unchanged.",
+  "fingerprint": "81721b2db0683f14336c9340cfbd964a178674cebf7939325687fc18131a893c",
+  "outcome": "no-impact",
+  "explanation": "Browser smoke coverage for the features that were only opened, not used. No builder, registration, bundle or contract changed. The new specs read published studies by id (the bulk arcuate study and its arcuate track, GSE284408, and macaque populations e9 and i23); smokeViewLinks.test.ts checks those ids against the registry, so a dataset change that renames one fails in the unit tests. Before that: Codex review of the #138 fix. The dataset contract's pathway rule now covers falsy payloads and partial studies with no match; no builder output changes.",
   "references": [
-    "docs/DATASET_CONTRACT.md",
-    "scripts/build_query_index.mts",
-    "scripts/lib/queryIndexCorpus.mts"
+    "scripts/smoke/viewLinks.ts",
+    "src/__tests__/smokeViewLinks.test.ts"
   ]
 }

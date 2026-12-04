@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "8b2945678cb4fc8c1167f46fd22da98e850a8b8c8449adf10d5e912413377424",
+  "fingerprint": "e85c4ec35496dd10d73a21409b3c4dca678f1bdeaabdc22c5b97e75e42ec894e",
   "outcome": "updated",
-  "explanation": "Codex review of the #138 fix. queryIndex.test.ts adds a study whose readable track lacks the pathway beside a failed one (partial, not unreadable) on both query paths, and pathway files holding an empty string, false or 0 read as unreadable for good. queryIndexBuild.test.ts adds an empty string and false to the refused payloads. pathwayReportResults.test.tsx adds the zero-match partial study's wording and retry. The query and report cases fail on the previous commit. Before that: Fixes issue #138, after reproducing all three findings against main. queryIndex.test.ts adds: a study with one readable and one failed pathway file keeps its row and counts the failed track as retryable; a cached { byContrast: null } is unreadable for good; the indexed query counts a refused track beside one with rows without calling the study unreadable, and the existing refused case now pins failedTracks. queryIndexBuild.test.ts: a present pathway file holding null, a string or a wrapper whose byContrast is null is listed in refusedPathwayTracks (the string crashed the build before). pathwayReportResults.test.tsx: a partial study names its unread tracks with a retry. All fail on main.",
+  "explanation": "Browser smoke coverage for the features that were only opened, not used. smokeViewLinks.test.ts now also checks the links the feature specs open: BULK_PATHWAYS parses to the bulk study's default track on its pathway tab and that tab is available there, the Compare study and the second bulk study have pathway results, and the two Compare populations are among the study's declared default pair. A renamed track, population or study fails here before the browser run. Before that: Codex review of the #138 fix. queryIndex.test.ts adds a study whose readable track lacks the pathway beside a failed one (partial, not unreadable) on both query paths, and pathway files holding an empty string, false or 0 read as unreadable for good. queryIndexBuild.test.ts adds an empty string and false to the refused payloads. pathwayReportResults.test.tsx adds the zero-match partial study's wording and retry. The query and report cases fail on the previous commit.",
   "references": [
-    "src/__tests__/queryIndex.test.ts",
-    "src/__tests__/queryIndexBuild.test.ts",
-    "src/__tests__/pathwayReportResults.test.tsx"
+    "src/__tests__/smokeViewLinks.test.ts",
+    "scripts/smoke/viewLinks.ts"
   ]
 }

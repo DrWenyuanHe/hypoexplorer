@@ -1,10 +1,10 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "35cd8d7914f53fff7c398eef58112231ccdb32c62bc6edc3d7c41e86c75c83b2",
+  "fingerprint": "301dfcef9a1fe66c42d4736be33c1bc96eedad9ec150d7bc44b5cc6d29d50ad2",
   "outcome": "no-impact",
-  "explanation": "Codex review of the #138 fix. No evidence ledger, audit or scientific check changed. Before that: Fixes issue #138, after reproducing all three findings against main. No evidence ledger, audit or scientific check changed.",
+  "explanation": "Browser smoke coverage for the features that were only opened, not used. No evidence ledger, audit or scientific check changed. The export specs only confirm that each downloaded workbook carries a provenance sheet naming its study; they assert nothing about what the evidence says. Before that: Codex review of the #138 fix. No evidence ledger, audit or scientific check changed.",
   "references": [
-    "src/data/crossDataset.ts"
+    "scripts/smoke/exports.smoke.spec.ts"
   ]
 }
