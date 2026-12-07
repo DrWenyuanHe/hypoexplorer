@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "25618eac82e9e19fb9e8f2f55726412353a2562df9bc10185a91fb475420bf01",
+  "fingerprint": "9d35738872df76d812da2c3c2eed827d5754d87f6bc2f852fa400506d7a65cf6",
   "outcome": "updated",
-  "explanation": "check:split now also scans imports: explorer and analysis files may import their own side and the contract, and contract files only the contract. The manifest reassigns the deploy-time index libraries and the agent export to the explorer and the shared reference-format helper, release pins and verification ledger to the contract. The project guidance names retainedCacheSetup.ts as the file that runs the cache gate. Rebased onto main through #146; the smoke specs and HypoMap release pin from main fall under the explorer and contract entries unchanged.",
+  "explanation": "check:split now also scans imports: explorer and analysis files may import their own side and the contract, and contract files only the contract. The manifest reassigns the deploy-time index libraries and the agent export to the explorer and the shared reference-format helper, release pins and verification ledger to the contract. The project guidance names retainedCacheSetup.ts as the file that runs the cache gate. Rebased onto main through #147; the smoke specs and HypoMap release pin from main fall under the explorer and contract entries unchanged, and #147's HypoMap exporter, its test and the README fall under the analysis entries.",
   "references": [
     "scripts/split/imports.mts",
     "scripts/split/manifest.txt",
