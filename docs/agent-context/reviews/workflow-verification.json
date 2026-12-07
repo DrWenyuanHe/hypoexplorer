@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "2ac10e0baeb5aaaebb3577044d1c509576dbd023abd48afadfdb8eef39177da9",
+  "fingerprint": "448fbfedd52b97e503e45f84fe784676718582d14873e75d7ed9de2612f5db8a",
   "outcome": "no-impact",
-  "explanation": "Only the gene query's retry classification for a malformed cached DE table and its tests change; QC review, evidence authoring and the verification commands are unchanged.",
+  "explanation": "The ledger-consistency checks stay in qualityConsistency.test.ts and authorValidation.test.ts under their original names, so the commands in the evidence READMEs still run them. The retained-cache gate behaves the same from retainedCacheSetup.ts. No producer, ledger or QC policy changed. Rebased onto main through #147 (a new HypoMap exporter test) and merged main through #149 (the gene query's retry classification and its tests); neither changes a verification command or evidence rule.",
   "references": [
-    "src/data/crossDataset.ts",
-    "src/__tests__/queryIndex.test.ts"
+    "src/__tests__/qualityConsistency.test.ts",
+    "src/__tests__/retainedCacheSetup.ts",
+    "src/__tests__/retainedAuditCache.ts",
+    "scripts/hypomap/test_export_atlas.py",
+    "src/data/crossDataset.ts"
   ]
 }

@@ -1,10 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "13f1dbf4d3eb1f742fa776e3cc5657dd2cba7702a48f1c5d2223269fa698ad08",
-  "outcome": "no-impact",
-  "explanation": "The dataset contract gains one bullet on how the gene query treats a DE table it cannot scan; repository structure, commands and pinned releases are unchanged.",
+  "fingerprint": "85ab15c5cb0962905eced4bb92c0ddac94e52e437ffd3014dad6fa7f5485ef9c",
+  "outcome": "updated",
+  "explanation": "check:split now also scans imports: explorer and analysis files may import their own side and the contract, and contract files only the contract. The manifest reassigns the deploy-time index libraries and the agent export to the explorer and the shared reference-format helper, release pins and verification ledger to the contract. The project guidance names retainedCacheSetup.ts as the file that runs the cache gate. Rebased onto main through #147, then merged main through #149: the smoke specs and HypoMap release pin fall under the explorer and contract entries, #147's HypoMap exporter, its test and the README under the analysis entries, and #149's dataset-contract bullet on unscannable DE tables changes no structure or command.",
   "references": [
+    "scripts/split/imports.mts",
+    "scripts/split/manifest.txt",
+    "docs/PROJECT_GUIDANCE.md",
+    "docs/DEVELOPMENT.md",
     "docs/DATASET_CONTRACT.md"
   ]
 }

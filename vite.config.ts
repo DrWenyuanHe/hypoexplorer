@@ -822,7 +822,7 @@ export default defineConfig(async ({ mode }): Promise<ViteUserConfig> => {
     ],
     sequence: mode === 'test' ? { sequencer: await nodeFirstSequencer() } : undefined,
     globals: true,
-    setupFiles: ['./src/__tests__/setup.ts'],
+    setupFiles: ['./src/__tests__/setup.ts', './src/__tests__/retainedCacheSetup.ts'],
     // The two SHA-256-pinned evidence tests read bytes the R 4.6.0 regeneration
     // replaced; src/__tests__/sealedEvidenceProjection.test.ts runs them under the
     // supersession projection instead (data/quality/regeneration-r460-2026-09-25/README.md).
