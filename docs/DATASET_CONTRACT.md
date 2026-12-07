@@ -84,6 +84,11 @@ Contrasts:
   default's numbers, because that would show one contrast's results under
   another contrast's labels. A validator must not require an entry for the
   default contrast (the shipped GSE135639 bundle has none, by design).
+- The cross-dataset gene query reads a track's table through `strictDeTableFor`
+  on its full-download path. A table it cannot scan (not a list, or a row that is
+  not a record) makes the track unreadable, never an absence, and is not offered a
+  retry: a loaded bundle stays cached, so another try reads the same value. Only a
+  track bundle that fails to download is offered a retry, as on the pathway side.
 
 Pathways:
 

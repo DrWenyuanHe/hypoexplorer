@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "0550387cc7e31794949a81cd43cee5ccd29f72eaaba0772209e638fe43e20061",
+  "fingerprint": "7ac0801c2cb7cec4ec85f43da288dbe49440b36f33741c214101316d1d6c9f5c",
   "outcome": "updated",
-  "explanation": "Follow-up to #140: the gene report shows partly read studies. queryGeneAcrossDatasets applies the pathway query's refinement: a study with any track read (with or without the gene) and a track that failed is partial (failedTracks, retryable), not unreadable, so error now means no track of the study was read in both queries. runTrackQuery's readTracks comment says both queries use it.",
+  "explanation": "Issue #144: on the full-download path, queryGeneAcrossDatasets scans each track's DE table inside a try and throws TrackUnreadable(..., false) when the scan throws (a table that is not a list, a null row, a gene that is not text). The track bundle is cached once its global is set and the scan makes no request, so a retry reads the same value; such a track now counts as failed without a Try again, while a failed track download stays retryable. Which tracks fail is unchanged; only their retryable flag changes.",
   "references": [
-    "src/data/crossDataset.ts"
+    "src/data/crossDataset.ts",
+    "docs/DATASET_CONTRACT.md"
   ]
 }

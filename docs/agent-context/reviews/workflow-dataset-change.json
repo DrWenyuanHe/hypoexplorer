@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "86b8a6ff7490eb1671522a5953b4cdd2742fceab85d0dde30857cd7207c88877",
+  "fingerprint": "c606777c65ed821caa51ed6237c9d3cf4c0789a2b80a1558d23367b48c1cf1f3",
   "outcome": "no-impact",
-  "explanation": "The README now gives the comparison index as 3.8 GB after its gene lists moved to uint16; the dataset-change procedure and its commands are unchanged.",
+  "explanation": "The dataset contract adds how the cross-dataset gene query reads a DE table it cannot scan (unreadable, no retry), matching the pathway side. Bundle shapes, the default-witness rule and the dataset-change procedure are unchanged.",
   "references": [
-    "data/hypomap/README.md"
+    "docs/DATASET_CONTRACT.md",
+    "src/data/crossDataset.ts"
   ]
 }
