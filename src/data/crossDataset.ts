@@ -448,7 +448,6 @@ export async function queryGeneAcrossDatasets(
     async ({ ds, meta: m, trackId }, { contrast, tick }) => {
       const raw = await loadTrack(ds, trackId);
       tick();
-      const de = strictDeTableFor(raw, contrast?.id, getActiveContrast(ds)?.id);
       // The same one-row-per-track rule as the index path (Renamed symbols);
       // of two rows that differ only by case, the first answers. One pass
       // collects the first row for the queried symbol and every partner, so
@@ -456,14 +455,23 @@ export async function queryGeneAcrossDatasets(
       const authority = renameAuthorityOf(ds);
       const wanted = new Set([GENE, ...storedPartnerKeys(renames, GENE, [ds])]);
       const first = new Map<string, GeneDERecord>();
-      for (const x of de) {
-        if (!x.gene) continue;
-        const KEY = x.gene.toUpperCase();
-        if (wanted.has(KEY) && !first.has(KEY)) {
-          first.set(KEY, x);
-          // The queried symbol's own row answers whatever partners follow.
-          if (KEY === GENE || first.size === wanted.size) break;
+      // The track is in hand and the session keeps it: the bundle is cached
+      // once its global is set, before anything checks its shape, and never
+      // replaced. The scan makes no request, so one that throws on the table
+      // (not a list, a row that is not a record) throws the same on every
+      // retry. Only a failed load above is worth another try.
+      try {
+        for (const x of strictDeTableFor(raw, contrast?.id, getActiveContrast(ds)?.id)) {
+          if (!x.gene) continue;
+          const KEY = x.gene.toUpperCase();
+          if (wanted.has(KEY) && !first.has(KEY)) {
+            first.set(KEY, x);
+            // The queried symbol's own row answers whatever partners follow.
+            if (KEY === GENE || first.size === wanted.size) break;
+          }
         }
+      } catch {
+        throw new TrackUnreadable(`${ds.id}/${trackId}: the DE table could not be read`, false);
       }
       const hit = readStored(renames, authority, GENE, (KEY) => first.get(KEY));
       if (!hit) return null;

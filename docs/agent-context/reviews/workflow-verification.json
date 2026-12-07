@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "0701452dd0aa3077ee15f0668af2b9e997538fe570ca364c28d91140f1059f57",
+  "fingerprint": "448fbfedd52b97e503e45f84fe784676718582d14873e75d7ed9de2612f5db8a",
   "outcome": "no-impact",
-  "explanation": "The ledger-consistency checks stay in qualityConsistency.test.ts and authorValidation.test.ts under their original names, so the commands in the evidence READMEs still run them. The retained-cache gate behaves the same from retainedCacheSetup.ts. No producer, ledger or QC policy changed. Rebased onto main through #147; the smoke specs and HypoMap release pin from main fall under the explorer and contract entries unchanged, and #147's new exporter test (gene lists against the detection bitsets) changes no verification command or evidence rule.",
+  "explanation": "The ledger-consistency checks stay in qualityConsistency.test.ts and authorValidation.test.ts under their original names, so the commands in the evidence READMEs still run them. The retained-cache gate behaves the same from retainedCacheSetup.ts. No producer, ledger or QC policy changed. Rebased onto main through #147 (a new HypoMap exporter test) and merged main through #149 (the gene query's retry classification and its tests); neither changes a verification command or evidence rule.",
   "references": [
     "src/__tests__/qualityConsistency.test.ts",
     "src/__tests__/retainedCacheSetup.ts",
     "src/__tests__/retainedAuditCache.ts",
-    "scripts/hypomap/test_export_atlas.py"
+    "scripts/hypomap/test_export_atlas.py",
+    "src/data/crossDataset.ts"
   ]
 }

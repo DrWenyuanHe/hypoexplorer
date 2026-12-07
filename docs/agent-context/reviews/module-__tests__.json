@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "4f46f67f6407ea6d61d4129d810a2f5bebccd7daa0dc4be65e2932fca4ac0e7d",
+  "fingerprint": "f7341bc14504ce3d06f3ecc4f2854be95da62b7020cd9e1977768760685c282b",
   "outcome": "updated",
-  "explanation": "Step 2 of the repository split. Tests that mixed app surfaces with evidence are split along the boundary: the registry-card, tracker and library checks move to authorValidationSurfaces.test.ts and qualitySurfaces.test.ts, and the TMM CPM unit check against intake records moves from datasets.test.ts to registryUnits.test.ts. The retained-cache gate now loads from its own setup file, retainedCacheSetup.ts, so setup.ts imports no evidence tooling. Test names and assertions are unchanged. Rebased onto main through #146; the smoke specs and HypoMap release pin from main fall under the explorer and contract entries unchanged.",
+  "explanation": "Step 2 of the repository split. Tests that mixed app surfaces with evidence are split along the boundary: the registry-card, tracker and library checks move to authorValidationSurfaces.test.ts and qualitySurfaces.test.ts, and the TMM CPM unit check against intake records moves from datasets.test.ts to registryUnits.test.ts. The retained-cache gate now loads from its own setup file, retainedCacheSetup.ts, so setup.ts imports no evidence tooling. Test names and assertions are unchanged. Merges main through #149: queryIndex.test.ts gains the cases for a cached track whose DE table cannot be scanned (partial or unreadable, not retryable, no second request); it stays under the explorer's src/** entry.",
   "references": [
     "src/__tests__/qualitySurfaces.test.ts",
     "src/__tests__/authorValidationSurfaces.test.ts",
     "src/__tests__/registryUnits.test.ts",
-    "src/__tests__/retainedCacheSetup.ts"
+    "src/__tests__/retainedCacheSetup.ts",
+    "src/__tests__/queryIndex.test.ts"
   ]
 }
