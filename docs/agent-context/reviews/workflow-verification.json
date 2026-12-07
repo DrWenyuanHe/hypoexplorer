@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "7271e4d2d0a38c4d725800432a7cefe2d432a8770072c620ec43ca0035d0ca55",
+  "fingerprint": "2ac10e0baeb5aaaebb3577044d1c509576dbd023abd48afadfdb8eef39177da9",
   "outcome": "no-impact",
-  "explanation": "A new exporter test checks that each cell's gene list matches the detection bitsets in the smallest integer type; verification commands and evidence rules are unchanged.",
+  "explanation": "Only the gene query's retry classification for a malformed cached DE table and its tests change; QC review, evidence authoring and the verification commands are unchanged.",
   "references": [
-    "scripts/hypomap/test_export_atlas.py"
+    "src/data/crossDataset.ts",
+    "src/__tests__/queryIndex.test.ts"
   ]
 }
