@@ -666,7 +666,7 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
             One row per probe for {atlas.status === 'available' ? atlas.gene : symbol}, in log2 signal: the median and range of
             each donor's mean over their hypothalamic samples ({first.samples} across {first.donors} donors). Not comparable with TPM.
           </p>
-          {/* Prototype, development builds only (VITE_ALLEN_SAMPLE_MAP). */}
+          {/* Parked prototype, off in every build (VITE_ALLEN_SAMPLE_MAP). */}
           {allenSampleMapEnabled() && atlas.status === 'available' && <AllenSampleMapButton source={atlas.source} gene={atlas.gene} />}
         </div>
       )}

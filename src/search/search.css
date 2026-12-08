@@ -426,7 +426,7 @@
   .visium-sections-legend .portal-note { grid-column: 1; grid-row: auto; }
 }
 
-/* PROTOTYPE: the Allen samples in brain space (AllenSampleMap.tsx, VITE_ALLEN_SAMPLE_MAP, development only). */
+/* PROTOTYPE: the Allen samples in brain space (AllenSampleMap.tsx, VITE_ALLEN_SAMPLE_MAP, parked: off in every build). */
 .allen-map-open { margin-top: 8px; }
 .allen-map { display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 14px; }
 .allen-map-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: var(--fs-12); color: var(--text-muted); }

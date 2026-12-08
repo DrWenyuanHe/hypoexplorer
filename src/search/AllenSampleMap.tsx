@@ -1,11 +1,15 @@
-// PROTOTYPE, behind VITE_ALLEN_SAMPLE_MAP (on in .env.development only).
+// PROTOTYPE, parked behind VITE_ALLEN_SAMPLE_MAP: off in every build until after
+// the paper and the initial release. The sample coordinates sit about 5 mm dorsal
+// of their atlas nuclei, and the alleninf corrected coordinates do not close the
+// gap (data/expression/allen-human/mni-hypothalamus-atlas/README.md).
 //
 // The Allen Human Brain Atlas hypothalamus samples in brain space: each of the
 // 102 dissected tissue samples (six donors) as a dot at its MNI coordinates,
 // coloured by the gene's log2 microarray signal for one probe, in two views of
 // the same space: coronal (left-right against ventral-dorsal) and sagittal
 // (posterior-anterior against ventral-dorsal). Each structure's acronym sits at
-// the centre of its samples, for orientation; there is no anatomical outline.
+// the centre of its samples, for orientation, over MNI atlas outlines of the
+// hypothalamic nuclei.
 // The coordinates are already in the Allen reference manifest
 // (public/expression/allen-human/manifest.json), so nothing new is fetched
 // beyond the gene's value shard the Allen tile already reads.

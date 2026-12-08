@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "773ebcf76c30c64f7f175ef042ef45600cbb80b4b7be59ace3c733c1bfd14885",
+  "fingerprint": "8e6cc56f44d278f63042e6bc1f562dc5891f45dbf4bcf3de764a5ffbd8c53d48",
   "outcome": "updated",
-  "explanation": "No dataset, registry entry, builder of published bundles or evidence file changed. A development-only prototype adds a pinned, CC BY 4.0 atlas input under data/expression/allen-human/mni-hypothalamus-atlas (source gitignored, provenance README tracked) and a script that derives outlines from it; the route's instructions are unchanged and still accurate. Main is merged in through #149 (PRs #134 and #140 to #149); this branch adds nothing to them, and the prototype stays behind VITE_ALLEN_SAMPLE_MAP, which only .env.development sets.",
+  "explanation": "No dataset, registry entry, builder of published bundles or evidence file changed. A parked prototype keeps a pinned, CC BY 4.0 atlas input under data/expression/allen-human/mni-hypothalamus-atlas (source gitignored, provenance README tracked; the README now records the corrected-coordinate measurement) and a script that derives outlines from it; the route's instructions are unchanged and still accurate. Parked 2026-12-07: VITE_ALLEN_SAMPLE_MAP is now off in every build, development included (.env.development no longer sets it), until after the paper and the initial release; set it in .env.development.local to look at the prototype.",
   "references": [
     "data/expression/allen-human/mni-hypothalamus-atlas/README.md",
     "scripts/build_allen_mni_outlines.mts"

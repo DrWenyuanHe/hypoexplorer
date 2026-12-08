@@ -3,7 +3,7 @@
   "area": "repository",
   "fingerprint": "52879f25728dee3a88852ba7a34ba6a97f81cd7ce878c41b4b6a0542f19ff8df",
   "outcome": "updated",
-  "explanation": ".gitignore keeps the downloaded MNI hypothalamus atlas (data/expression/allen-human/mni-hypothalamus-atlas/source/) out of git; only its derived outlines (src/search/allenMniOutlines.json), the build script and a provenance README are tracked. No package, lockfile, CI or configuration change. Main is merged in through #149 (PRs #134 and #140 to #149); this branch adds nothing to them, and the prototype stays behind VITE_ALLEN_SAMPLE_MAP, which only .env.development sets.",
+  "explanation": ".gitignore keeps the downloaded MNI hypothalamus atlas (data/expression/allen-human/mni-hypothalamus-atlas/source/) out of git; only its derived outlines (src/search/allenMniOutlines.json), the build script and a provenance README are tracked. No package, lockfile, CI or configuration change. Main is merged in through #149 (PRs #134 and #140 to #149); this branch adds nothing to them, and the prototype stays behind VITE_ALLEN_SAMPLE_MAP, now off in every build (parked until after the paper and the initial release).",
   "references": [
     ".gitignore",
     "scripts/build_allen_mni_outlines.mts",

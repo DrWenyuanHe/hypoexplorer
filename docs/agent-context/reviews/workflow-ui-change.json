@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "0e93963ac7be7b8667e69541effb5a24a51a2b59e1b899ededafc1ea9fea50da",
+  "fingerprint": "315aa6a376cc56be3651ba86f77248cf8d6423da1e8f09a6db3d5c0a0c57ba6c",
   "outcome": "updated",
-  "explanation": "The development-only Allen prototype draws MNI atlas outlines of the hypothalamus under its sample dots. Checked in the browser on POMC: eleven outlines per view, smoothed, with the samples visibly about 5 mm dorsal of the shaded hypothalamus, as the note states. Hosted builds are unchanged. The route's instructions are unchanged and still accurate. Main is merged in through #149 (PRs #134 and #140 to #149); this branch adds nothing to them, and the prototype stays behind VITE_ALLEN_SAMPLE_MAP, which only .env.development sets.",
+  "explanation": "The Allen prototype is parked: with VITE_ALLEN_SAMPLE_MAP unset, the gene page shows the Allen tile without the samples-in-brain-space button in every build, the hosted ones as before. Only comments changed in the UI sources. The route's instructions are unchanged and still accurate. Parked 2026-12-07: VITE_ALLEN_SAMPLE_MAP is now off in every build, development included (.env.development no longer sets it), until after the paper and the initial release; set it in .env.development.local to look at the prototype.",
   "references": [
     "src/search/AllenSampleMap.tsx",
-    "src/search/search.css"
+    "src/search/portalCards.tsx",
+    ".env.development"
   ]
 }

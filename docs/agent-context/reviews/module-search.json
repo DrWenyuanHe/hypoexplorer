@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "d709b6f5e737906a39a4e426ad767125505d90e05ba966d99f0c21384e36feab",
+  "fingerprint": "84fe230da9bcd3b89f87129174f91984f21c0907d2c1de153abafad21808a41f",
   "outcome": "updated",
-  "explanation": "The development-only Allen samples-in-brain-space prototype (VITE_ALLEN_SAMPLE_MAP) gains outlines of the human hypothalamus from the Neudorfer et al. 2020 MNI152 2009b atlas (Zenodo 3942115, CC BY 4.0), traced by scripts/build_allen_mni_outlines.mts from a pinned label file kept out of git into src/search/allenMniOutlines.json (whole hypothalamus shaded, eight nuclei, two dashed landmarks), loaded lazily and drawn under the sample dots. The frame widens for the atlas (withOutlines); the note states the Allen coordinates sit about 5 mm dorsal of the matching nuclei, so the outlines are context. Main is merged in through #149 (PRs #134 and #140 to #149); this branch adds nothing to them, and the prototype stays behind VITE_ALLEN_SAMPLE_MAP, which only .env.development sets.",
+  "explanation": "The Allen samples-in-brain-space prototype (AllenSampleMap.tsx) draws the Allen hypothalamus samples at their MNI coordinates over atlas outlines of the hypothalamic nuclei, loaded lazily. Its comments in AllenSampleMap.tsx, portalCards.tsx and search.css now say it is parked, and the header no longer claims there is no anatomical outline. Behaviour with the flag set is unchanged. Parked 2026-12-07: VITE_ALLEN_SAMPLE_MAP is now off in every build, development included (.env.development no longer sets it), until after the paper and the initial release; set it in .env.development.local to look at the prototype.",
   "references": [
     "src/search/AllenSampleMap.tsx",
-    "src/search/allenMniOutlines.json",
+    "src/search/portalCards.tsx",
     "src/search/search.css"
   ]
 }
