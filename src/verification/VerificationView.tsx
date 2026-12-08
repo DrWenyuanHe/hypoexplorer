@@ -27,7 +27,10 @@ const COUNT_HEAD_NUMBER = { ...COUNT_HEAD, textAlign: 'right' as const };
 const TH_NUMBER = { ...thStyle, textAlign: 'right' as const };
 const SUMMARY = { cursor: 'pointer', fontSize: 13, color: 'var(--text-primary)', margin: '4px 0 8px' };
 const LIST = { paddingLeft: 20, fontSize: 13, lineHeight: 1.6, overflowWrap: 'anywhere' as const, maxWidth: PROSE_MEASURE };
-const ACCESSION = { fontFamily: FONT_MONO, fontSize: 12 };
+// Above its badges: on a touch screen a badge's tap target reaches 11px past
+// its edge (responsive.css), and on a phone the badges wrap under the link,
+// so without this a tap on the accession opens the badge instead.
+const ACCESSION = { fontFamily: FONT_MONO, fontSize: 12, position: 'relative', zIndex: 1 } as const;
 
 const SECTIONS = [
   { id: 'verification-coverage', title: 'Pipeline QC, experimental design and author concordance' },

@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-verification",
-  "fingerprint": "eff162d24d1eb4476de4fe7b9f929c7ea809de5fb96d114dca12395ef05f0759",
+  "fingerprint": "891918e23e3942f25460ab9056b6608bf2152c6a0f3fd6da19bb1333b28f55f4",
   "outcome": "updated",
-  "explanation": "Verification disclosures use the shared disclosure summary with a turning motion-chevron instead of swapped marker glyphs.",
+  "explanation": "The accession links in the unresolved-findings list sit above their badges: on a touch screen a badge's tap target reaches 11px past its edge, and on a phone the badges wrap under the link, so a tap on the accession opened the badge instead of the study. The reference smoke spec taps that link on the phone. Before that: Verification disclosures use the shared disclosure summary with a turning motion-chevron instead of swapped marker glyphs.",
   "references": [
-    "src/verification/VerificationView.tsx"
+    "src/verification/VerificationView.tsx",
+    "src/styles/responsive.css",
+    "scripts/smoke/reference.smoke.spec.ts"
   ]
 }
