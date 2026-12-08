@@ -1,14 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "85ab15c5cb0962905eced4bb92c0ddac94e52e437ffd3014dad6fa7f5485ef9c",
+  "fingerprint": "6153d9f5c2232d3f533c157b16cab7c9b8118b6ae5b9ba3b436d064e33a8a28d",
   "outcome": "updated",
-  "explanation": "check:split now also scans imports: explorer and analysis files may import their own side and the contract, and contract files only the contract. The manifest reassigns the deploy-time index libraries and the agent export to the explorer and the shared reference-format helper, release pins and verification ledger to the contract. The project guidance names retainedCacheSetup.ts as the file that runs the cache gate. Rebased onto main through #147, then merged main through #149: the smoke specs and HypoMap release pin fall under the explorer and contract entries, #147's HypoMap exporter, its test and the README under the analysis entries, and #149's dataset-contract bullet on unscannable DE tables changes no structure or command.",
+  "explanation": "Only workflows.md changes among the repository sources: its HypoMap paragraph describes region-scoped co-detection in the card and client. No command, build flag, split ownership, release pin or delivery step changes; the service already accepted region, so services/hypomap is unchanged apart from its wire golden gaining a region request.",
   "references": [
-    "scripts/split/imports.mts",
-    "scripts/split/manifest.txt",
-    "docs/PROJECT_GUIDANCE.md",
-    "docs/DEVELOPMENT.md",
-    "docs/DATASET_CONTRACT.md"
+    "docs/agent-context/workflows.md",
+    "services/hypomap/codetection_wire.json"
   ]
 }

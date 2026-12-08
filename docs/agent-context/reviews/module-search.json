@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "85fd2e1bd35b7e093721854cf44aaae6d1a63a31fe08ba9db533f463686cead7",
+  "fingerprint": "82a5187aa7ceb9d532963ab752ecd8eaf954442f8f31b3a119e3a879ef4da85a",
   "outcome": "updated",
-  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: the HypoMap preview gains a By cell type tab (CellTypes.tsx) read from the schema 2 atlas in atlas.ts. From main: a direct pathway match leads the results page and every pathway row opens the pathway page; the HypoMap files are untouched by main.",
+  "explanation": "The HypoMap co-detection card gains a Region picker over the export named regions. codetection.ts sends region to the service compare endpoint (left out for the whole hypothalamus), requires the response to echo it, records it on the measured comparison, adds an empty state when no measured dataset has cells in the region, and scopes the CSV title and per-dataset status to it. The top 5 ranking is unchanged and stays whole-hypothalamus.",
   "references": [
-    "src/search/hypomap/CellTypes.tsx",
-    "src/search/hypomap/atlas.ts",
-    "src/search/SearchPage.tsx",
-    "src/search/portalCards.tsx"
+    "src/search/hypomap/codetection.ts",
+    "src/search/hypomap/Coexpression.tsx",
+    "services/hypomap/comparison_service.py"
   ]
 }

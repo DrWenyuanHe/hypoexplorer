@@ -278,7 +278,11 @@ pinned in `data/hypomap/provenance.json` (`scripts/hypomap/`, runbook
 the loopback service in `services/hypomap/`, reached only through the offline dev
 server's proxy and only via the client `src/search/hypomap/codetection.ts`, which
 fails closed when the service's export hash disagrees with the pin and keeps
-unsupported datasets visible; `services/hypomap/codetection_wire.json` pins the
+unsupported datasets visible. The card's Region picker offers the export's named
+regions and sends `region` only when it is not the whole hypothalamus; the client
+requires the response to echo it, names measured datasets with no cells there and
+reports `empty` when none has any. The top 5 ranking stays whole-hypothalamus.
+`services/hypomap/codetection_wire.json` pins the
 wire for both the Python and vitest tests. Hosted builds read the atlas from R2 under `/hypomap/<tag>/`.
 `src/data/dataOriginLayout.ts` defines the atlas file shape for the data host's
 path rule and the uploader; `scripts/lib/hypomapAtlas.mts` verifies an installed

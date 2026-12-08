@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "e8037e6744f14c2a3f72c78652b13f7f15a9734ecf08c5ce82610cc09e16a593",
+  "fingerprint": "ad536bfe7aa64e50e9655505cb0de8b8798993d10fe9279bcfa43f797908963e",
   "outcome": "updated",
-  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: workflows.md names the three HypoMap preview tabs and that By cell type reads manifest schema 2; its download uses downloadAtlasTable. From main: both report pages share StudyAreaTable and its partial-study wording.",
+  "explanation": "The HypoMap paragraph of the ui-change runbook now says the co-detection card Region picker sends region to the service only when it is not the whole hypothalamus, that the client requires the echo, names measured datasets with no cells in the region and reports empty when none has any, and that the top 5 ranking stays whole-hypothalamus.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/search/hypomap/CellTypes.tsx",
-    "src/crossdataset/StudyAreaTable.tsx"
+    "src/search/hypomap/codetection.ts",
+    "src/search/hypomap/Coexpression.tsx"
   ]
 }
