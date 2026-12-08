@@ -1,14 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "448fbfedd52b97e503e45f84fe784676718582d14873e75d7ed9de2612f5db8a",
+  "fingerprint": "8cee27edacf2763734f8916ed1a7bbbf90143ae8991f6c4df93b9a0ca7a30eb5",
   "outcome": "no-impact",
-  "explanation": "The ledger-consistency checks stay in qualityConsistency.test.ts and authorValidation.test.ts under their original names, so the commands in the evidence READMEs still run them. The retained-cache gate behaves the same from retainedCacheSetup.ts. No producer, ledger or QC policy changed. Rebased onto main through #147 (a new HypoMap exporter test) and merged main through #149 (the gene query's retry classification and its tests); neither changes a verification command or evidence rule.",
+  "explanation": "No QC table, evidence record or verification status changes: the labels are display placement derived from the already pinned spot geometry, and the builder still verifies every pinned section file and each region's spots against sections.tsv.",
   "references": [
-    "src/__tests__/qualityConsistency.test.ts",
-    "src/__tests__/retainedCacheSetup.ts",
-    "src/__tests__/retainedAuditCache.ts",
-    "scripts/hypomap/test_export_atlas.py",
-    "src/data/crossDataset.ts"
+    "scripts/build_visium_reference.mts",
+    "data/expression/visium/README.md"
   ]
 }

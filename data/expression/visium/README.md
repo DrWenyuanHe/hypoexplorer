@@ -129,11 +129,14 @@ every section). They are tracked in `sections/`:
 
 - `<GENE>/section-<n>.webp` and `regions/section-<n>.webp`: the images.
 - `frames.tsv`: each section's image size and spots.
-- `region-labels.tsv`: where the main nuclei are labelled.
+- `region-labels.tsv`: the renderer's positions for the main nuclei. Still
+  pinned as renderer output, but the page no longer reads it.
+- `region-anchors.tsv`: where every region can be labelled (see below).
 - `legend.tsv`: the value colour stops and each cluster's colour.
 
-The manifest's `sectionImages` pins every file by bytes and SHA-256, with the
-renderer's hash and runtime.
+The manifest's `sectionImages` pins every rendered file by bytes and SHA-256, with
+the renderer's hash and runtime. `sectionLabels` pins `region-anchors.tsv`, with
+the placer's hash and the map geometry it was placed from.
 
 - `scripts/render_visium_sections.R` draws them from the RDS with array
   operations, not a graphics device, so the pixels depend only on the data and
@@ -144,10 +147,27 @@ renderer's hash and runtime.
   teal to dark green, the colours of HypoMap's earlier analysis figures, on
   white.
 - **Regions map:** each spot is coloured by its grouped regional cluster.
-  MPOA, SCN, SON, PVN, ARC, ME, VMH, DMH, TMN and MAM are labelled where a
-  section holds at least 150 of their spots. A label is placed on the spot
-  nearest the region's median position, larger regions first, and a label
-  within 120 px of one already placed is dropped.
+  Every cluster except Unassigned can be labelled on a section that holds at
+  least 20 of its spots. `scripts/place_visium_region_labels.mts` reads the
+  interactive maps' spot geometry (below), which uses the same frames, and
+  writes up to six candidate points per section and region to
+  `region-anchors.tsv`. Candidates are the region's own spots at least 24 px
+  from any other cluster, nearest its median position first, or the deepest
+  spots of a thin region, each at least 48 px from earlier ones. Rows run the
+  main nuclei first (MPOA, SCN, SON, PVN, ARC, ME, VMH, DMH, TMN, MAM), then the
+  other clusters, largest first. The page places labels in that order, each at
+  its first candidate that clears the labels already placed at the size the map
+  is drawn. A region with no room is left unlabelled, and the colour key under
+  the tile's carousel and in the dialog still names it. At the tile's width of
+  about 190 px every region fits on most sections; in the dialog's 145 px
+  columns, the diffuse clusters (Vascular, Periventricular, Fx/OT/ac) are the
+  ones most often left out.
+  `pnpm exec tsx scripts/place_visium_region_labels.mts` re-derives the table
+  from the published geometry and refuses any change; `--record` records a new
+  one (needed after a new maps release changes the geometry); `--from <file>`
+  reads a local `geometry.bin.gz`. The renderer's own `region-labels.tsv` labels
+  only the main nuclei that hold at least 150 spots, so 14 of 22 clusters are
+  never labelled there.
 - **Spots:** each spot is a disc 1.25 × the 100 µm spacing across, so
   neighbours touch. The authors' dot plots leave gaps, which tripled the file
   size.
@@ -159,7 +179,8 @@ renderer's hash and runtime.
   - every pinned file's bytes and SHA-256;
   - each image's size, read from its WebP header, against `frames.tsv`;
   - each frame's spots against `sections.tsv`;
-  - that labels sit inside their frame;
+  - that label anchors sit inside their frame, and that each region's spots on
+    a section match `sections.tsv`;
   - that the cluster colours cover the 23 regional clusters.
 
   It then ships the files with `sections/index.json` under

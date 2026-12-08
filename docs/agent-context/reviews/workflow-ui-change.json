@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "e8037e6744f14c2a3f72c78652b13f7f15a9734ecf08c5ce82610cc09e16a593",
+  "fingerprint": "fe49fa5fe0c24841569868d01f8337c821bed7671f319e0de82b48d36e8379c5",
   "outcome": "updated",
-  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: workflows.md names the three HypoMap preview tabs and that By cell type reads manifest schema 2; its download uses downloadAtlasTable. From main: both report pages share StudyAreaTable and its partial-study wording.",
+  "explanation": "The gene page's Visium tile shows a compact region colour key under the carousel and labels every region that fits at the drawn width; the dialog reuses the same key component with full names. Navigation, views and exports are otherwise unchanged.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "src/search/hypomap/CellTypes.tsx",
-    "src/crossdataset/StudyAreaTable.tsx"
+    "src/search/VisiumSections.tsx",
+    "src/search/search.css"
   ]
 }

@@ -1,14 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "f7341bc14504ce3d06f3ecc4f2854be95da62b7020cd9e1977768760685c282b",
+  "fingerprint": "9135ee7e06c93291ad319a6b2a861998eeb37c7a6315db88ef117973fcc50e79",
   "outcome": "updated",
-  "explanation": "Step 2 of the repository split. Tests that mixed app surfaces with evidence are split along the boundary: the registry-card, tracker and library checks move to authorValidationSurfaces.test.ts and qualitySurfaces.test.ts, and the TMM CPM unit check against intake records moves from datasets.test.ts to registryUnits.test.ts. The retained-cache gate now loads from its own setup file, retainedCacheSetup.ts, so setup.ts imports no evidence tooling. Test names and assertions are unchanged. Merges main through #149: queryIndex.test.ts gains the cases for a cached track whose DE table cannot be scanned (partial or unreadable, not retryable, no second request); it stays under the explorer's src/** entry.",
+  "explanation": "Tests follow the schema 3 section index. They check ARC's anchors and spots per section, Unassigned and sub-20-spot fragments are never anchored, the dialog's alt text and the labels placed at a stubbed width, the carousel start where the top region is largest, and placeLabels' order, fallback candidates, edges and scale.",
   "references": [
-    "src/__tests__/qualitySurfaces.test.ts",
-    "src/__tests__/authorValidationSurfaces.test.ts",
-    "src/__tests__/registryUnits.test.ts",
-    "src/__tests__/retainedCacheSetup.ts",
-    "src/__tests__/queryIndex.test.ts"
+    "src/__tests__/visiumSections.test.tsx",
+    "src/__tests__/portalCards.test.tsx",
+    "src/__tests__/externalReference.test.ts"
   ]
 }

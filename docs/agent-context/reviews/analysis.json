@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "24da7fd61b9b470b5cdf2f2b251ba9e57cc88251224e71276bf54f0a75704975",
+  "fingerprint": "1cf615962d43a3489fcb7bbd43bfa0499ab212c26d4034d9cf0669580046051b",
   "outcome": "updated",
-  "explanation": "The HypoMap exporter stores the comparison index's cell-to-gene lists in the smallest unsigned type that holds a gene position (uint16 for 51,216 genes), halving those lists; the service reads either type and its schema is unchanged.",
+  "explanation": "The Visium data README documents region-anchors.tsv: candidate label points for every cluster except Unassigned with at least 20 spots on a section, placed from the published map geometry by place_visium_region_labels.mts and pinned under sectionLabels in source-manifest.json. The renderer's region-labels.tsv stays pinned but is no longer read.",
   "references": [
-    "scripts/hypomap/export_atlas.py",
-    "scripts/hypomap/test_export_atlas.py",
-    "data/hypomap/README.md"
+    "data/expression/visium/README.md",
+    "data/expression/visium/source-manifest.json"
   ]
 }
