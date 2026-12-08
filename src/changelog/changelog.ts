@@ -6,6 +6,13 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-08',
+    title: 'Pathway names open pathway pages',
+    items: [
+      'On a gene page, a pathway\'s name in "Pathways changing in these conditions" now opens that pathway\'s page, as "Open report" beside it does. Before, it opened a search for the pathway, which since 2026-12-01 shows only that one pathway.',
+    ],
+  },
+  {
     date: '2026-12-01',
     title: 'Pathways read like genes',
     items: [

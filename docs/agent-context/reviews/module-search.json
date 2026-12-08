@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "85fd2e1bd35b7e093721854cf44aaae6d1a63a31fe08ba9db533f463686cead7",
+  "fingerprint": "59b1fdd2ddaf9c3fc2df4deaa35d47e523d0cd492113d1a7de21b7afeccc69fa",
   "outcome": "updated",
-  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: the HypoMap preview gains a By cell type tab (CellTypes.tsx) read from the schema 2 atlas in atlas.ts. From main: a direct pathway match leads the results page and every pathway row opens the pathway page; the HypoMap files are untouched by main.",
+  "explanation": "ConditionPathwaysSection and GeneContextCards drop onShowPathway: a pathway's name in the condition-pathways matrix calls onOpenPathway, so it opens the pathway page like the row's Open report link instead of a search for that one pathway.",
   "references": [
-    "src/search/hypomap/CellTypes.tsx",
-    "src/search/hypomap/atlas.ts",
-    "src/search/SearchPage.tsx",
-    "src/search/portalCards.tsx"
+    "src/search/portalCards.tsx",
+    "src/crossdataset/GeneReport.tsx"
   ]
 }

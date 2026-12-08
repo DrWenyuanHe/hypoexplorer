@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "80420b93288096ac23b0ece1d1e2cfd5c16545b28ef33661d6a72b7490054e7b",
-  "outcome": "no-impact",
-  "explanation": "Only the comparison index's on-disk integer width and the README's stated index size change; repository structure, commands and the pinned release are unchanged.",
+  "fingerprint": "1fcdcbeec4228a5d6e2c57c805825c06200b399afb273dd69f024fe32dcb7cb9",
+  "outcome": "updated",
+  "explanation": "The root CHANGELOG.md Unreleased list gains the 2026-12-08 entry for pathway names opening pathway pages from the gene page's condition-pathways card, naming the removed onShowPathway prop.",
   "references": [
-    "scripts/hypomap/export_atlas.py",
-    "data/hypomap/README.md"
+    "CHANGELOG.md",
+    "src/changelog/changelog.ts"
   ]
 }

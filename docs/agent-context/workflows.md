@@ -549,7 +549,8 @@ the table. This tail is a display ranking aid, not a calibrated biological
 significance test across independent samples. The base rate is on the rows,
 not in `tracks.js`, to keep the
 manifest small; `--check` compares the rows, counts included, exactly. Full
-reports stay one click away. The hub's search box is its only gene and pathway
+reports stay one click away: a pathway's name and its Open report link both
+open the pathway page (`onOpenPathway`), the card's only pathway handler. The hub's search box is its only gene and pathway
 search; the hub nav has no separate Genes or Pathways entrance, and a report's
 header carries the same box rather than a search of its own. A report always
 names its term (`#/gene/<symbol>`, `#/pathway/<id>`) and carries its study

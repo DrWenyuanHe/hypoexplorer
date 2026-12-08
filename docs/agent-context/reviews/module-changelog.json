@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "8ad0e07d74f0572d2acd9d613b5f6c17a8ea7f4d8b2bac52ae8371d2e0edf90d",
+  "fingerprint": "d0c471e503b932997858d2519eedfca2229232ed1b0bd676cd9019ba9ab96242",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. Three 2026-12-01 entries now stand side by side: this branch's \"Pathways read like genes\" (the shared table on the pathway page, pathway rows summarized like genes, and partly read studies named on both pages), then main's Expression survey retirement and its Visium sections entry.",
+  "explanation": "Adds a 2026-12-08 entry, \"Pathway names open pathway pages\": in the gene page's Pathways changing in these conditions card, a pathway's name now opens its pathway page rather than a search that shows only that pathway.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"
