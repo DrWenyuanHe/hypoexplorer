@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "a68b14b59c9f97a340f32bacfa2e543194c384dcbf88fb7ec27d0d0a64284a72",
+  "fingerprint": "5aa5d59505476b2a213608833ee0b4f3d26cb443400b0fa30f8c414f8df44b10",
   "outcome": "no-impact",
-  "explanation": "No dataset is added, removed or relabelled and no registry, bundle, sample sheet or DE table changes. The dataset-change workflow already routes ledger rebuilds through build_internal_qc_r460.mts on the original computer; the new successor readers extend that builder without changing its inputs for any other dataset. The verification section of workflows.md, edited here, belongs to the verification workflow.",
+  "explanation": "No dataset is added, removed or relabelled and no registry, bundle, sample sheet or DE table changes. The dataset-change workflow already routes ledger rebuilds through build_internal_qc_r460.mts on the original computer; the new successor readers extend that builder without changing its inputs for any other dataset. The verification section of workflows.md, edited here, belongs to the verification workflow. Rebased onto main through #149, whose HypoMap README and dataset-contract changes were reviewed there and leave bundle shapes unchanged.",
   "references": [
     "scripts/build_internal_qc_r460.mts",
     "docs/agent-context/workflows.md"

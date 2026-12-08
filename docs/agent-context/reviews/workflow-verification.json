@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "e31d40fcf0d171fa549420a1fd94d81f4670435749f30943ec527563d46358dc",
+  "fingerprint": "ec92f0bd24cef90b4bb7ee6fbb7b768d131645b07bdd80156df4deb55d906feb",
   "outcome": "updated",
-  "explanation": "The verification workflow now says sealed design and source ledgers stay byte-identical and that later approved pipeline or design decisions are applied by successor readers in build_internal_qc_r460.mts, pointing to the 2026-12-04 pass and build_successor_inventory.mts --finalize for new inputs. The stale note that authorValidationFreshness.test.ts is marked it.fails is removed; that test now passes normally.",
+  "explanation": "The verification workflow now says sealed design and source ledgers stay byte-identical and that later approved pipeline or design decisions are applied by successor readers in build_internal_qc_r460.mts, pointing to the 2026-12-04 pass and build_successor_inventory.mts --finalize for new inputs. The stale note that authorValidationFreshness.test.ts is marked it.fails is removed; that test now passes normally. Rebased onto main through #149; its retry classification and HypoMap exporter test change no verification command or evidence rule.",
   "references": [
     "docs/agent-context/workflows.md",
     "data/quality/codex-2026-12-04/README.md",

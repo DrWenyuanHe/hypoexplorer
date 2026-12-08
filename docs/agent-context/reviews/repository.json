@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "2ddd37182b782a04d88f015efa38438792f2933c964cadd3e16145663c4f4546",
+  "fingerprint": "80b2426519f10957e568a083225bb89e89a804b5338dd5064f90ad1956a85f69",
   "outcome": "updated",
-  "explanation": "The internal QC builder gains two successor readers: sourceComparisonScope.mts (GSE185074 source integrity scoped to its registered comparison) and reviewedDecisions20261204.mts (reviewed source replays for GSE205313 and GSE87544; replication decisions for GSE212491, GSE294478 and GSE224780). Each re-verifies its pins and replaces only a not_assessed check. The successor inventory declares the new inputs and its new SHA-256 is pinned in historicalEvidence.mts and historical_evidence.py. workflows.md drops the stale it.fails note and points to the pass. public-safety.json adds reviewed allowances for five GSE201408 pass files, matching the entries already made for the 2026-11-21 pass.",
+  "explanation": "The internal QC builder gains two successor readers: sourceComparisonScope.mts (GSE185074 source integrity scoped to its registered comparison) and reviewedDecisions20261204.mts (reviewed source replays for GSE205313 and GSE87544; replication decisions for GSE212491, GSE294478 and GSE224780). Each re-verifies its pins and replaces only a not_assessed check. The successor inventory declares the new inputs and its new SHA-256 is pinned in historicalEvidence.mts and historical_evidence.py. workflows.md drops the stale it.fails note and points to the pass. public-safety.json adds reviewed allowances for five GSE201408 pass files, matching the entries already made for the 2026-11-21 pass. Rebased onto main through #149: check:split assigns the new readers and the pass folder without crossing imports, and #147-#149 were reviewed there.",
   "references": [
     "scripts/build_internal_qc_r460.mts",
     "scripts/lib/sourceComparisonScope.mts",
