@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "a489c6e240d1e98e17beea4280a0ce3cf52ddb185e2b4870e2f8ecfb7bc77ac9",
+  "fingerprint": "513ac5730106f0b47c73587761c585dce76e0bc075be242ca9aa113bfd41d016",
   "outcome": "updated",
-  "explanation": "portalCards.test.tsx covers the Allen prototype dialog: 102 samples per view, the strongest-probe default, the eleven atlas outlines (region, eight nuclei, two landmarks) with a named title, the CC BY atlas credit and the alignment note; and the shared scale widened for the atlas nuclei but not its landmarks (withOutlines).",
+  "explanation": "portalCards.test.tsx covers the Allen prototype dialog: 102 samples per view, the strongest-probe default, the eleven atlas outlines (region, eight nuclei, two landmarks) with a named title, the CC BY atlas credit and the alignment note; and the shared scale widened for the atlas nuclei but not its landmarks (withOutlines). Main is merged in through #149 (PRs #134 and #140 to #149); this branch adds nothing to them, and the prototype stays behind VITE_ALLEN_SAMPLE_MAP, which only .env.development sets.",
   "references": [
     "src/__tests__/portalCards.test.tsx"
   ]

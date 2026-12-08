@@ -34,7 +34,6 @@ beforeEach(() => {
 const handlers = () => ({
   onEnterTool: vi.fn(),
   onSearch: vi.fn(),
-  onOpenExpression: vi.fn(),
   onOpenTracker: vi.fn(),
   onOpenLibrary: vi.fn(),
   onOpenMethodology: vi.fn(),
@@ -94,15 +93,15 @@ describe('hub search box', () => {
 
 // ─── Cards, nav and footer ───────────────────────────────────────────────────
 describe('hub routes', () => {
-  it('opens the whole library and the expression survey from the two cards', () => {
+  it('opens the whole library from its card', () => {
     const { h } = renderHub();
     fireEvent.click(screen.getByRole('button', { name: /^Browse the dataset library/ }));
     expect(h.onOpenLibrary).toHaveBeenCalledTimes(1);
     // No argument: the card browses the whole corpus. A category array here
     // would silently open a filtered library.
     expect(h.onOpenLibrary.mock.calls[0][0]).toBeUndefined();
-    fireEvent.click(screen.getByRole('button', { name: /^Survey baseline expression/ }));
-    expect(h.onOpenExpression).toHaveBeenCalledTimes(1);
+    // A gene's expression survey is on its gene page; the hub has no separate entry for it.
+    expect(screen.queryByRole('button', { name: /^Survey baseline expression/ })).toBeNull();
   });
 
   it('opens the macaque atlas and its population Compare view from the atlas card', () => {
@@ -136,7 +135,7 @@ describe('hub routes', () => {
   it('keeps the section nav to library, survey and methods; search is the hub box', () => {
     const { h } = renderHub();
     const nav = screen.getByRole('navigation', { name: 'Sections' });
-    expect(within(nav).getAllByRole('button').map((b) => b.textContent)).toEqual(['Library', 'Expression survey', 'Methods & statistics']);
+    expect(within(nav).getAllByRole('button').map((b) => b.textContent)).toEqual(['Library', 'Methods & statistics']);
     fireEvent.click(within(nav).getByRole('button', { name: 'Methods & statistics' }));
     expect(h.onOpenMethodology).toHaveBeenCalledTimes(1);
     expect(h.onEnterTool).not.toHaveBeenCalled();

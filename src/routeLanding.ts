@@ -81,7 +81,7 @@ export interface PageState {
 
 /** A full-page destination, already checked against the registry. */
 export type PageLanding =
-  | { view: 'hub' | 'methodology' | 'verification' | 'nomenclature' | 'expression' }
+  | { view: 'hub' | 'methodology' | 'verification' | 'nomenclature' }
   | { view: 'tracker'; acc: string | null }
   | { view: 'search'; query: string; filter: SearchFilter }
   | { view: 'library'; datasetId: string | null; categories: DatasetCategory[] | null }
@@ -134,7 +134,6 @@ export function applyPage(state: PageState, page: PageLanding): PageState {
     case 'methodology':
     case 'verification':
     case 'nomenclature':
-    case 'expression':
       return { ...state, view: page.view };
     case 'tracker':
       return { ...state, view: 'tracker', trackerSelectedAcc: page.acc };
@@ -170,8 +169,6 @@ export function routeOf(page: PageState, chartScale: ChartScale, explorerAt?: Ex
       return routeHref({ view: 'verification' });
     case 'nomenclature':
       return routeHref({ view: 'nomenclature' });
-    case 'expression':
-      return routeHref({ view: 'expression' });
     case 'tracker':
       return routeHref({ view: 'tracker', acc: page.trackerSelectedAcc });
     case 'search':
@@ -284,7 +281,6 @@ export function landRoute(route: AppRoute): Landing {
     case 'methodology':
     case 'verification':
     case 'nomenclature':
-    case 'expression':
       return { kind: 'page', page: { view: route.view } };
     case 'tracker':
       return { kind: 'page', page: { view: 'tracker', acc: route.acc } };

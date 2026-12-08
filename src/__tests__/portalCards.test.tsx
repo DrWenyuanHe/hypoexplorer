@@ -20,7 +20,6 @@ import { geneRow } from '../data/crossDatasetRows';
 import type { QueryManifest, TrackPathwayRow } from '../data/queryIndex';
 import { MANIFEST_FILE as QUERY_MANIFEST_FILE, shardEnvelope } from '../data/queryWire';
 import { _resetBundleCache, _setBundleTransport } from '../data/bundleSource';
-import { clearSurveyGene, offeredSurveyGene } from '../expression-survey/surveySession';
 import type { CrossDatasetGeneReport, Dataset } from '../types';
 
 // ── Fixtures ────────────────────────────────────────────────────────────────
@@ -905,8 +904,7 @@ describe('GeneExpressionCards', () => {
 
   it('sets an animal row and a human row of source tiles, each opening its own source under its row', async () => {
     productFetch();
-    const onOpenExpression = vi.fn();
-    render(<GeneExpressionCards symbol="OXT" onOpenExpression={onOpenExpression} />);
+    render(<GeneExpressionCards symbol="OXT" />);
     const section = screen.getByRole('region', { name: 'Where OXT is expressed' });
     const mouse = within(section).getByRole('region', { name: 'Animal hypothalamus' });
     expect(await within(mouse).findByText('PVH oxytocin')).toBeTruthy();
@@ -961,30 +959,13 @@ describe('GeneExpressionCards', () => {
     expect(visiumTile.nextElementSibling?.getAttribute('data-drill')).toBe('visium');
     expect(human.querySelector('[data-tile="clusters"]')?.nextElementSibling).toBeNull();
     fireEvent.click(within(human).getByRole('button', { name: 'Every region and donor' }));
-
-    fireEvent.click(within(section).getByRole('button', { name: 'Compare with other genes →' }));
-    expect(onOpenExpression).toHaveBeenCalledTimes(1);
-    // The survey opens with this gene typed, ready for the genes to compare it with.
-    expect(offeredSurveyGene()).toBe('OXT');
-    clearSurveyGene();
-  });
-
-  it('opens every source at once in the scope the survey page handed over', async () => {
-    productFetch();
-    render(<GeneExpressionCards symbol="OXT" surveyScope={{
-      mode: 'tissue', collection: 'neuroseq', region: 'all', includeSfo: false, selectedIds: null, tissueKind: 'external', referenceOnly: false,
-    }} />);
-    const survey = await screen.findByRole('region', { name: /Every source and sample/ });
-    expect(survey.getAttribute('data-drill')).toBe('handoff');
-    expect(await within(survey).findByRole('button', { name: /Reference atlases/, pressed: true }, { timeout: 5000 })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Compare with other genes →' })).toBeNull();
   });
 
   it('puts the HypoMap preview behind the single-cell tile, keeping every other source', async () => {
     vi.stubEnv('VITE_HYPOMAP_EXPRESSION', '1');
     try {
       productFetch();
-      render(<GeneExpressionCards symbol="OXT" onOpenExpression={vi.fn()} />);
+      render(<GeneExpressionCards symbol="OXT" />);
       const section = screen.getByRole('region', { name: 'Where OXT is expressed' });
       const mouse = within(section).getByRole('region', { name: 'Animal hypothalamus' });
       expect(await within(mouse).findByText('PVH oxytocin')).toBeTruthy();

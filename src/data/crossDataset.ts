@@ -22,7 +22,7 @@ import { REBUILD_HINT } from './indexFreshness';
 import {
   loadSymbolRenames, readStored, renameAuthorityOf, storedPartnerKeys,
 } from './symbolRenames';
-import { isPathwayBlock, strictDeTableFor, strictSiblingPathwaysFor } from './rawTrack';
+import { isPathwayBlock, strictDeTableFor, strictSiblingBlockFor } from './rawTrack';
 import { resolvePathwayUrl } from './bundleLocators';
 import { optionalBundleSettled } from './bundleSource';
 import { isLowPower } from '../utils/qcFlags';
@@ -106,6 +106,15 @@ interface TrackQueryResult<Row> {
   total: number;
   loaded: number;
   groups: Array<{ dataset: Dataset; contrast: ResolvedContrast | null; error?: boolean; retryable?: boolean; tracks: Row[] }>;
+  /**
+   * Per group, the tracks whose step settled without failing, matched or not:
+   * a study with one read and one failed is partial even when the read one
+   * holds no match. `error` keeps its older sense (no rows, and a failure),
+   * which both queries refine with this (a study with any track read is
+   * partial, not unreadable).
+   * Set by the full-download runner; the index path decides from its manifest.
+   */
+  readTracks?: number[];
 }
 
 /** What a step needs beyond its job: the dataset's active contrast, and the
@@ -149,8 +158,9 @@ async function runTrackQuery<Row>(
   const tick = () => { loaded++; onProgress?.(loaded, total); };
 
   // ONE queue across every dataset (see the FANOUT comment). Per study with a
-  // failed track: whether any of its failures could change on another try.
-  const failed = new Map<number, boolean>();
+  // failed track: how many failed, and whether any could change on another try.
+  const failed = new Map<number, { count: number; retryable: boolean }>();
+  const readTracks = plan.map(() => 0);
   const rows = await mapLimit(jobs, FANOUT, async (job): Promise<{ groupIndex: number; row: Row } | null> => {
     // One tick per job however it settles: a step may tick once its bundle
     // lands and then throw on what it read (a refused pathway table), and the
@@ -159,10 +169,12 @@ async function runTrackQuery<Row>(
     const jobTick = () => { if (!ticked) { ticked = true; tick(); } };
     try {
       const row = await step(job, { contrast: plan[job.groupIndex].contrast, tick: jobTick });
+      readTracks[job.groupIndex]++;
       return row === null ? null : { groupIndex: job.groupIndex, row };
     } catch (err) {
       const retryable = !(err instanceof TrackUnreadable) || err.retryable;
-      failed.set(job.groupIndex, (failed.get(job.groupIndex) ?? false) || retryable);
+      const seen = failed.get(job.groupIndex);
+      failed.set(job.groupIndex, { count: (seen?.count ?? 0) + 1, retryable: (seen?.retryable ?? false) || retryable });
       jobTick();
       return null;
     }
@@ -174,11 +186,14 @@ async function runTrackQuery<Row>(
   for (const r of rows) if (r) groups[r.groupIndex].tracks.push(r.row);
   // A dataset left with no rows because its track loads failed is flagged like
   // one whose meta failed, so it never reads as "not measured".
-  for (const [index, retryable] of failed) {
-    if (groups[index].tracks.length === 0) Object.assign(groups[index], { error: true, retryable });
+  // A study with some rows and some failed tracks keeps its rows and says how
+  // many tracks it could not read, so a partial answer never reads as whole.
+  for (const [index, { count, retryable }] of failed) {
+    Object.assign(groups[index], { failedTracks: count, retryable });
+    if (groups[index].tracks.length === 0) groups[index].error = true;
   }
 
-  return { total, loaded, groups };
+  return { total, loaded, groups, readTracks };
 }
 
 export interface QueryGeneOptions {
@@ -394,9 +409,14 @@ export async function queryPathwayViaIndex(
   if (refused.size > 0 && opened) {
     const index: QueryIndex = opened;
     for (const group of res.groups) {
-      if (group.tracks.length === 0 && index.tracksOf(group.dataset.id).some(({ idx }) => refused.has(idx))) {
-        Object.assign(group, { error: true, retryable: false });
-      }
+      const count = index.tracksOf(group.dataset.id).filter(({ idx }) => refused.has(idx)).length;
+      if (count === 0) continue;
+      // As on the full-download path: a refused track is counted whether or
+      // not the study has rows.
+      Object.assign(group, { failedTracks: count, retryable: false });
+      // Unreadable only when every track was refused; otherwise partial, as on
+      // the full-download path, whether or not the read tracks hold the pathway.
+      if (count === index.tracksOf(group.dataset.id).length) group.error = true;
     }
   }
   return { pathway, ...res };
@@ -422,13 +442,12 @@ export async function queryGeneAcrossDatasets(
 
   // loadTrack resolves the SLIM track bundle — FGSEA pathways live in a sibling
   // — so the gene query never downloads the pathway tax.
-  const { total, loaded, groups } = await runTrackQuery<TrackRow>(
+  const { total, loaded, groups, readTracks } = await runTrackQuery<TrackRow>(
     datasets,
     opts.onProgress,
     async ({ ds, meta: m, trackId }, { contrast, tick }) => {
       const raw = await loadTrack(ds, trackId);
       tick();
-      const de = strictDeTableFor(raw, contrast?.id, getActiveContrast(ds)?.id);
       // The same one-row-per-track rule as the index path (Renamed symbols);
       // of two rows that differ only by case, the first answers. One pass
       // collects the first row for the queried symbol and every partner, so
@@ -436,14 +455,23 @@ export async function queryGeneAcrossDatasets(
       const authority = renameAuthorityOf(ds);
       const wanted = new Set([GENE, ...storedPartnerKeys(renames, GENE, [ds])]);
       const first = new Map<string, GeneDERecord>();
-      for (const x of de) {
-        if (!x.gene) continue;
-        const KEY = x.gene.toUpperCase();
-        if (wanted.has(KEY) && !first.has(KEY)) {
-          first.set(KEY, x);
-          // The queried symbol's own row answers whatever partners follow.
-          if (KEY === GENE || first.size === wanted.size) break;
+      // The track is in hand and the session keeps it: the bundle is cached
+      // once its global is set, before anything checks its shape, and never
+      // replaced. The scan makes no request, so one that throws on the table
+      // (not a list, a row that is not a record) throws the same on every
+      // retry. Only a failed load above is worth another try.
+      try {
+        for (const x of strictDeTableFor(raw, contrast?.id, getActiveContrast(ds)?.id)) {
+          if (!x.gene) continue;
+          const KEY = x.gene.toUpperCase();
+          if (wanted.has(KEY) && !first.has(KEY)) {
+            first.set(KEY, x);
+            // The queried symbol's own row answers whatever partners follow.
+            if (KEY === GENE || first.size === wanted.size) break;
+          }
         }
+      } catch {
+        throw new TrackUnreadable(`${ds.id}/${trackId}: the DE table could not be read`, false);
       }
       const hit = readStored(renames, authority, GENE, (KEY) => first.get(KEY));
       if (!hit) return null;
@@ -464,6 +492,10 @@ export async function queryGeneAcrossDatasets(
     },
   );
 
+  // As in the pathway query: a study with a track read (even one without the
+  // gene) and a track that failed is partial, not unreadable. failedTracks says
+  // how many were not read, and the report names them.
+  groups.forEach((group, i) => { if (group.error && (readTracks?.[i] ?? 0) > 0) delete group.error; });
   return { gene, total, loaded, groups };
 }
 
@@ -495,7 +527,7 @@ export async function queryPathwayAcrossDatasets(
 
   // Loads ONLY the pathway sibling (track_<id>.pathways.js) — not the full
   // track — so the pathway query never pays the per-gene CPM/DE tax.
-  const { total, loaded, groups } = await runTrackQuery<PathwayTrackRow>(
+  const { total, loaded, groups, readTracks } = await runTrackQuery<PathwayTrackRow>(
     datasets,
     opts.onProgress,
     async ({ ds, meta: m, trackId }, { contrast, tick }) => {
@@ -523,6 +555,10 @@ export async function queryPathwayAcrossDatasets(
     },
   );
 
+  // Unreadable means no track was read. A study with a track read (even one
+  // without the pathway) and a track that failed is partial: absent from what
+  // was read, unknown in the rest, which failedTracks says.
+  groups.forEach((group, i) => { if (group.error && (readTracks?.[i] ?? 0) > 0) delete group.error; });
   return { pathway, total, loaded, groups };
 }
 
@@ -537,8 +573,13 @@ function findPathway(
   contrastId: string | undefined,
   NAME: string,
 ): (PathwayRecord & { db: DbName }) | null {
-  if (!sibling || !contrastId) return null;
-  const { db } = strictSiblingPathwaysFor(sibling, contrastId, getActiveContrast(dataset)?.id);
+  // Nullish, not falsy: a file holding false, 0 or "" is a malformed sibling
+  // (strictSiblingBlockFor), not an absent one, as the index builder reads it.
+  if (sibling == null || !contrastId) return null;
+  // A cached value that is no sibling at all reads the same on every retry.
+  const selected = strictSiblingBlockFor(sibling, contrastId, getActiveContrast(dataset)?.id);
+  if (selected === 'malformed') throw new TrackUnreadable(`${dataset.id}: the pathway file is not a pathway sibling`, false);
+  const { db } = selected;
   if (!db) return null;
   // The same block check as a track's own pathway table (rawTrack), so the
   // report never lists a row its track's preview refuses to show. A refused

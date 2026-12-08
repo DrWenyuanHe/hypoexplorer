@@ -20,8 +20,8 @@ import { scrollToSection } from '../common/scrollToSection';
 import { SwapLabel } from '../common/SwapLabel';
 import { useLoad } from '../common/useLoad';
 import { barGeometry, type SurveyScope } from '../expression-survey/expressionSurvey';
-import { dirGlyph, directionTextColor } from '../statistics/direction';
-import { DEFAULT_FDR_CUTOFF, type SignificanceTier } from '../statistics/policy';
+import { directionTextColor } from '../statistics/direction';
+import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
 import { AllenSampleMapButton, allenSampleMapEnabled } from './AllenSampleMap';
@@ -34,21 +34,12 @@ import {
   type ReferenceLevel, type SourceFamily,
 } from './searchSummaries';
 import type { SurveyFocus } from '../expression-survey/GeneSurvey';
-import { offerSurveyGene } from '../expression-survey/surveySession';
-import type { Dataset, Direction, ExpressionSource } from '../types';
+import type { Dataset, ExpressionSource } from '../types';
 import './search.css';
 import { Coexpression } from './hypomap/Coexpression';
 import { HypoMapPreview } from './hypomap/HypoMapPreview';
 
 // ── Formatting ─────────────────────────────────────────────────────────────
-
-export function Effect({ value, direction, tier }: { value: number; direction: Direction; tier: SignificanceTier }) {
-  return (
-    <span className="search-effect" style={{ color: directionTextColor(direction, tier) }}>
-      <span aria-hidden="true">{dirGlyph(direction)} </span>{fmtSigned(value, 2)}
-    </span>
-  );
-}
 
 /** A summary loader's null (a read that failed, which its cache forgets) as a failure, so the card offers Try again. */
 function orFail<T>(value: T | null): T {
@@ -779,7 +770,7 @@ export function ReferenceAtlasSection({ symbol, nav, drill, drillId }: {
   /** The open human source's survey, set in the tile grid directly after its row. */
   drill?: ReactNode;
   /** Which tile's survey `drill` is (kept while it closes), so the Visium survey follows its tile in the DOM too. */
-  drillId?: SourceDrillId | 'handoff';
+  drillId?: SourceDrillId;
 }) {
   // Visium's row is first on screen, so its survey sits right after it in the
   // DOM as well: the next Tab from its opener lands in the survey, not in GTEx.
@@ -862,11 +853,11 @@ const DRILLS: Record<Exclude<SourceDrillId, 'single-cell'>, { title: string; sco
 };
 
 /**
- * The survey a tile (or the survey page's handover) opened, under its row. A
- * tile's survey is held to its source; "All sources and filters" releases it.
+ * The survey a tile opened, under its row. A tile's survey is held to its
+ * source; "All sources and filters" releases it.
  */
 function SourceDrill({ id, drill, symbol, surveySymbol, panelId, after, closing, onClose }: {
-  id: SourceDrillId | 'handoff';
+  id: SourceDrillId;
   drill: { title: string; scope?: SurveyScope; focus?: SurveyFocus };
   symbol: string;
   /** The term the survey queries and names its downloads by: the address's own spelling. */
@@ -882,11 +873,11 @@ function SourceDrill({ id, drill, symbol, surveySymbol, panelId, after, closing,
   // The scope "Use study library" reopened the survey on, with the tile released.
   const [libraryScope, setLibraryScope] = useState<SurveyScope | null>(null);
   const ref = useRef<HTMLElement>(null);
-  // The panel opens below the tiles: bring it into view, and to the top when the survey page handed the gene over.
+  // The panel opens below the tiles: bring it into view.
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls once, when the panel opens.
   useEffect(() => {
     // A glide shows where the panel opened; under reduced motion it jumps.
-    scrollToSection(ref.current, { block: id === 'handoff' ? 'start' : 'nearest' });
+    scrollToSection(ref.current, { block: 'nearest' });
   }, []);
   const focused = Boolean(drill.focus) && !wide;
   // The row ends at a different tile in each layout: one, two or four tiles across.
@@ -926,10 +917,9 @@ function SourceDrill({ id, drill, symbol, surveySymbol, panelId, after, closing,
 /**
  * Where the gene is expressed, as one section: an animal row and a human row of
  * sources, each tile in its own unit. A tile opens that source's full survey
- * (every cohort, sample and export) under its row. `surveyScope` (set when the
- * survey page hands a gene over) opens the survey at once, in that scope.
+ * (every cohort, sample and export) under its row.
  */
-export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope, onOpenExpression }: {
+export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
   symbol: string;
   /**
    * The gene as the address spelled it, for the survey a tile opens. The
@@ -937,11 +927,9 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope
    * keeps the reader's spelling while the page titles itself by `symbol`.
    */
   surveySymbol?: string;
-  surveyScope?: SurveyScope;
-  onOpenExpression?: () => void;
 }) {
   const showHypoMap = import.meta.env.VITE_HYPOMAP_EXPRESSION === '1';
-  const [open, setOpen] = useState<SourceDrillId | 'handoff' | null>(surveyScope ? 'handoff' : null);
+  const [open, setOpen] = useState<SourceDrillId | null>(null);
   // The panel last opened stays on screen while it plays its exit.
   const [last, setLast] = useState(open);
   if (open && open !== last) setLast(open);
@@ -977,29 +965,24 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope
     openedAt.current = null;
     setOpen(null);
     const section = sectionRef.current;
-    const tile = from && from !== 'handoff' ? section?.querySelector<HTMLElement>(`[data-tile="${from}"] .gene-tile-open`) : null;
+    const tile = from ? section?.querySelector<HTMLElement>(`[data-tile="${from}"] .gene-tile-open`) : null;
     (tile ?? section?.querySelector<HTMLElement>('#gene-expr-title'))?.focus({ preventScroll: Boolean(tile && back) });
     if (tile && back) back.scroller.scrollTop = back.top;
   };
-  const nav: TileOpen = { open: open === 'handoff' ? null : open, onOpen: toggle, panelId };
-  const drill = (id: SourceDrillId | 'handoff') => (id === 'handoff'
-    ? { title: 'Every source and sample', scope: surveyScope }
-    : id === 'single-cell' ? { title: 'HypoMap mouse single-cell atlas' } : DRILLS[id]);
-  const panel = (where: 'mouse' | 'human' | 'handoff') => {
+  const nav: TileOpen = { open, onOpen: toggle, panelId };
+  const drill = (id: SourceDrillId) => (id === 'single-cell' ? { title: 'HypoMap mouse single-cell atlas' } : DRILLS[id]);
+  const panel = (where: 'mouse' | 'human') => {
     if (!current) return null;
-    const here = current === 'handoff' ? 'handoff' : MOUSE_DRILLS.includes(current) ? 'mouse' : 'human';
+    const here = MOUSE_DRILLS.includes(current) ? 'mouse' : 'human';
     if (here !== where) return null;
     // A tile's place in its grid; the human grid starts with the wide Visium row at -1.
-    const after = current === 'handoff' ? undefined : here === 'mouse' ? MOUSE_DRILLS.indexOf(current) : HUMAN_DRILLS.indexOf(current) - 1;
+    const after = here === 'mouse' ? MOUSE_DRILLS.indexOf(current) : HUMAN_DRILLS.indexOf(current) - 1;
     return <SourceDrill key={current} id={current} drill={drill(current)} symbol={symbol} surveySymbol={surveySymbol} panelId={panelId} after={after} closing={presence.closing} onClose={close} />;
   };
   return (
     <section ref={sectionRef} className="portal-card gene-expr" data-cards="expression" aria-labelledby="gene-expr-title">
       <div className="gene-expr-head">
         <h2 id="gene-expr-title" className="portal-card-title" tabIndex={-1}>Where {symbol} is expressed</h2>
-        {onOpenExpression && (
-          <button type="button" className="portal-link portal-link--quiet" onClick={() => { offerSurveyGene(surveySymbol); onOpenExpression(); }}>Compare with other genes →</button>
-        )}
       </div>
       <section className="gene-expr-row" data-species="mouse" aria-labelledby="gene-expr-mouse-title">
         <h3 id="gene-expr-mouse-title" className="gene-expr-lane-title">Animal hypothalamus</h3>
@@ -1023,7 +1006,6 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol, surveyScope
         </div>
       </section>
       <ReferenceAtlasSection symbol={symbol} nav={nav} drill={panel('human')} drillId={current ?? undefined} />
-      {panel('handoff')}
       <p className="portal-note gene-expr-foot-note">
         Each source keeps its own published unit, and its bars are scaled to its own highest value. Choose a source for
         every cohort, sample and export.

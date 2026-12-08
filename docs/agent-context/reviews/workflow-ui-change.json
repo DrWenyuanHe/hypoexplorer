@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "c788c64720aa7c2c57f7a7edf0162eb4b3b41b6ad8c4a58ea602eea3463014bb",
+  "fingerprint": "0e93963ac7be7b8667e69541effb5a24a51a2b59e1b899ededafc1ea9fea50da",
   "outcome": "updated",
-  "explanation": "The development-only Allen prototype draws MNI atlas outlines of the hypothalamus under its sample dots. Checked in the browser on POMC: eleven outlines per view, smoothed, with the samples visibly about 5 mm dorsal of the shaded hypothalamus, as the note states. Hosted builds are unchanged. The route's instructions are unchanged and still accurate.",
+  "explanation": "The development-only Allen prototype draws MNI atlas outlines of the hypothalamus under its sample dots. Checked in the browser on POMC: eleven outlines per view, smoothed, with the samples visibly about 5 mm dorsal of the shaded hypothalamus, as the note states. Hosted builds are unchanged. The route's instructions are unchanged and still accurate. Main is merged in through #149 (PRs #134 and #140 to #149); this branch adds nothing to them, and the prototype stays behind VITE_ALLEN_SAMPLE_MAP, which only .env.development sets.",
   "references": [
     "src/search/AllenSampleMap.tsx",
     "src/search/search.css"

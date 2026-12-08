@@ -25,7 +25,6 @@ Source directories are ownership/navigation areas, not separately installed plug
 | methodology | methodology |
 | verification | verification |
 | nomenclature | nomenclature |
-| expression | expression-survey |
 | search | search |
 
 ## Explorer tabs
@@ -45,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (292):
+Covered source files (295):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -79,6 +78,7 @@ Covered source files (292):
 - [src/__tests__/authorValidationFreshness.test.ts](<../../../src/__tests__/authorValidationFreshness.test.ts>)
 - [src/__tests__/authorValidationPanel.test.tsx](<../../../src/__tests__/authorValidationPanel.test.tsx>)
 - [src/__tests__/authorValidationSummary.test.tsx](<../../../src/__tests__/authorValidationSummary.test.tsx>)
+- [src/__tests__/authorValidationSurfaces.test.ts](<../../../src/__tests__/authorValidationSurfaces.test.ts>)
 - [src/__tests__/authorVerification.test.tsx](<../../../src/__tests__/authorVerification.test.tsx>)
 - [src/__tests__/axes.test.ts](<../../../src/__tests__/axes.test.ts>)
 - [src/__tests__/barSEMChart.test.tsx](<../../../src/__tests__/barSEMChart.test.tsx>)
@@ -166,7 +166,6 @@ Covered source files (292):
 - [src/__tests__/expressionRoute.test.tsx](<../../../src/__tests__/expressionRoute.test.tsx>)
 - [src/__tests__/expressionSurvey.test.ts](<../../../src/__tests__/expressionSurvey.test.ts>)
 - [src/__tests__/expressionSurveyLoad.test.tsx](<../../../src/__tests__/expressionSurveyLoad.test.tsx>)
-- [src/__tests__/expressionSurveyView.test.tsx](<../../../src/__tests__/expressionSurveyView.test.tsx>)
 - [src/__tests__/externalReference.test.ts](<../../../src/__tests__/externalReference.test.ts>)
 - [src/__tests__/familyTeaser.test.ts](<../../../src/__tests__/familyTeaser.test.ts>)
 - [src/__tests__/fdr.test.ts](<../../../src/__tests__/fdr.test.ts>)
@@ -189,6 +188,7 @@ Covered source files (292):
 - [src/__tests__/genePageSurveySymbol.test.tsx](<../../../src/__tests__/genePageSurveySymbol.test.tsx>)
 - [src/__tests__/genePicker.test.tsx](<../../../src/__tests__/genePicker.test.tsx>)
 - [src/__tests__/geneReport.test.tsx](<../../../src/__tests__/geneReport.test.tsx>)
+- [src/__tests__/geneSurveyFlows.test.tsx](<../../../src/__tests__/geneSurveyFlows.test.tsx>)
 - [src/__tests__/geneSymbol.test.ts](<../../../src/__tests__/geneSymbol.test.ts>)
 - [src/__tests__/geneVocabulary.test.tsx](<../../../src/__tests__/geneVocabulary.test.tsx>)
 - [src/__tests__/hubSections.test.ts](<../../../src/__tests__/hubSections.test.ts>)
@@ -251,6 +251,7 @@ Covered source files (292):
 - [src/__tests__/qcTables.test.ts](<../../../src/__tests__/qcTables.test.ts>)
 - [src/__tests__/qualityBadges.test.tsx](<../../../src/__tests__/qualityBadges.test.tsx>)
 - [src/__tests__/qualityConsistency.test.ts](<../../../src/__tests__/qualityConsistency.test.ts>)
+- [src/__tests__/qualitySurfaces.test.ts](<../../../src/__tests__/qualitySurfaces.test.ts>)
 - [src/__tests__/queryCatalogBuild.test.ts](<../../../src/__tests__/queryCatalogBuild.test.ts>)
 - [src/__tests__/queryCatalogIdentity.test.ts](<../../../src/__tests__/queryCatalogIdentity.test.ts>)
 - [src/__tests__/queryGeneration.test.ts](<../../../src/__tests__/queryGeneration.test.ts>)
@@ -265,6 +266,7 @@ Covered source files (292):
 - [src/__tests__/referenceExpression.test.ts](<../../../src/__tests__/referenceExpression.test.ts>)
 - [src/__tests__/references.test.tsx](<../../../src/__tests__/references.test.tsx>)
 - [src/__tests__/regionalSummary.test.ts](<../../../src/__tests__/regionalSummary.test.ts>)
+- [src/__tests__/registryUnits.test.ts](<../../../src/__tests__/registryUnits.test.ts>)
 - [src/__tests__/releaseIdentity.test.ts](<../../../src/__tests__/releaseIdentity.test.ts>)
 - [src/__tests__/replicationEvidence.test.ts](<../../../src/__tests__/replicationEvidence.test.ts>)
 - [src/__tests__/responsiveSidebar.test.tsx](<../../../src/__tests__/responsiveSidebar.test.tsx>)
@@ -272,6 +274,7 @@ Covered source files (292):
 - [src/__tests__/resultTextContrast.test.tsx](<../../../src/__tests__/resultTextContrast.test.tsx>)
 - [src/__tests__/retainedAuditCache.test.ts](<../../../src/__tests__/retainedAuditCache.test.ts>)
 - [src/__tests__/retainedAuditCache.ts](<../../../src/__tests__/retainedAuditCache.ts>)
+- [src/__tests__/retainedCacheSetup.ts](<../../../src/__tests__/retainedCacheSetup.ts>)
 - [src/__tests__/reviewedFgseaSpecies.test.ts](<../../../src/__tests__/reviewedFgseaSpecies.test.ts>)
 - [src/__tests__/reviewedPipelineLimitations.test.ts](<../../../src/__tests__/reviewedPipelineLimitations.test.ts>)
 - [src/__tests__/reviewedReplicationMapping.test.ts](<../../../src/__tests__/reviewedReplicationMapping.test.ts>)
@@ -312,7 +315,6 @@ Covered source files (292):
 - [src/__tests__/studyTopGenes.test.tsx](<../../../src/__tests__/studyTopGenes.test.tsx>)
 - [src/__tests__/summaryTableFormat.test.tsx](<../../../src/__tests__/summaryTableFormat.test.tsx>)
 - [src/__tests__/supersededProjection.ts](<../../../src/__tests__/supersededProjection.ts>)
-- [src/__tests__/surveyHandoff.test.ts](<../../../src/__tests__/surveyHandoff.test.ts>)
 - [src/__tests__/swHandover.test.ts](<../../../src/__tests__/swHandover.test.ts>)
 - [src/__tests__/symbolRenames.test.ts](<../../../src/__tests__/symbolRenames.test.ts>)
 - [src/__tests__/testIsolation.test.tsx](<../../../src/__tests__/testIsolation.test.tsx>)
@@ -516,12 +518,13 @@ Start here:
 - [src/crossdataset/studySelection.ts](<../../../src/crossdataset/studySelection.ts>)
 - [src/crossdataset/studySelectionLink.ts](<../../../src/crossdataset/studySelectionLink.ts>)
 
-Covered source files (11):
+Covered source files (12):
 - [src/crossdataset/EffectPreview.tsx](<../../../src/crossdataset/EffectPreview.tsx>)
 - [src/crossdataset/GeneEffectPreview.tsx](<../../../src/crossdataset/GeneEffectPreview.tsx>)
 - [src/crossdataset/GeneReport.tsx](<../../../src/crossdataset/GeneReport.tsx>)
 - [src/crossdataset/PathwayEffectPreview.tsx](<../../../src/crossdataset/PathwayEffectPreview.tsx>)
 - [src/crossdataset/PathwayReport.tsx](<../../../src/crossdataset/PathwayReport.tsx>)
+- [src/crossdataset/StudyAreaTable.tsx](<../../../src/crossdataset/StudyAreaTable.tsx>)
 - [src/crossdataset/StudySelectionPanel.tsx](<../../../src/crossdataset/StudySelectionPanel.tsx>)
 - [src/crossdataset/forestReport.css](<../../../src/crossdataset/forestReport.css>)
 - [src/crossdataset/forestReport.tsx](<../../../src/crossdataset/forestReport.tsx>)
@@ -647,11 +650,11 @@ Covered source files (7):
 
 ## expression-survey
 
-Gene survey workspace shown on gene pages, multi-gene survey, population catalog and source validation.
+Gene survey workspace shown on gene pages, and the population catalog and source validation shown on Methods & statistics.
 
 Start here:
 - [src/expression-survey/GeneSurvey.tsx](<../../../src/expression-survey/GeneSurvey.tsx>)
-- [src/expression-survey/ExpressionSurveyView.tsx](<../../../src/expression-survey/ExpressionSurveyView.tsx>)
+- [src/expression-survey/SurveyReference.tsx](<../../../src/expression-survey/SurveyReference.tsx>)
 - [src/expression-survey/expressionData.ts](<../../../src/expression-survey/expressionData.ts>)
 - [src/expression-survey/sourceJson.ts](<../../../src/expression-survey/sourceJson.ts>)
 - [docs/runbooks/EXPRESSION_SURVEY.md](<../../runbooks/EXPRESSION_SURVEY.md>)
@@ -660,10 +663,10 @@ Start here:
 - [src/expression-survey/referenceExpression.ts](<../../../src/expression-survey/referenceExpression.ts>)
 - [data/expression/oxt-reference/README.md](<../../../data/expression/oxt-reference/README.md>)
 
-Covered source files (20):
-- [src/expression-survey/ExpressionSurveyView.tsx](<../../../src/expression-survey/ExpressionSurveyView.tsx>)
+Covered source files (18):
 - [src/expression-survey/GeneSurvey.tsx](<../../../src/expression-survey/GeneSurvey.tsx>)
 - [src/expression-survey/SourceDetail.tsx](<../../../src/expression-survey/SourceDetail.tsx>)
+- [src/expression-survey/SurveyReference.tsx](<../../../src/expression-survey/SurveyReference.tsx>)
 - [src/expression-survey/existingCatalog.ts](<../../../src/expression-survey/existingCatalog.ts>)
 - [src/expression-survey/existingExpression.ts](<../../../src/expression-survey/existingExpression.ts>)
 - [src/expression-survey/existingExpressionValues.ts](<../../../src/expression-survey/existingExpressionValues.ts>)
@@ -678,8 +681,6 @@ Covered source files (20):
 - [src/expression-survey/neuroseqExpression.ts](<../../../src/expression-survey/neuroseqExpression.ts>)
 - [src/expression-survey/referenceExpression.ts](<../../../src/expression-survey/referenceExpression.ts>)
 - [src/expression-survey/sourceJson.ts](<../../../src/expression-survey/sourceJson.ts>)
-- [src/expression-survey/surveySession.ts](<../../../src/expression-survey/surveySession.ts>)
-- [src/expression-survey/useSurveyHandoff.ts](<../../../src/expression-survey/useSurveyHandoff.ts>)
 - [src/expression-survey/useSurveyLoad.ts](<../../../src/expression-survey/useSurveyLoad.ts>)
 
 ## gene-explorer
@@ -820,7 +821,7 @@ Start here:
 - [src/search/SearchPage.tsx](<../../../src/search/SearchPage.tsx>)
 - [src/search/hypomap/atlas.ts](<../../../src/search/hypomap/atlas.ts>)
 
-Covered source files (25):
+Covered source files (26):
 - [src/search/AllenSampleMap.tsx](<../../../src/search/AllenSampleMap.tsx>)
 - [src/search/DbBadge.tsx](<../../../src/search/DbBadge.tsx>)
 - [src/search/SearchPage.tsx](<../../../src/search/SearchPage.tsx>)
@@ -828,6 +829,7 @@ Covered source files (25):
 - [src/search/VisiumSections.tsx](<../../../src/search/VisiumSections.tsx>)
 - [src/search/allenMniOutlines.json](<../../../src/search/allenMniOutlines.json>)
 - [src/search/hypomap/AtlasMap.tsx](<../../../src/search/hypomap/AtlasMap.tsx>)
+- [src/search/hypomap/CellTypes.tsx](<../../../src/search/hypomap/CellTypes.tsx>)
 - [src/search/hypomap/Coexpression.tsx](<../../../src/search/hypomap/Coexpression.tsx>)
 - [src/search/hypomap/HypoMapPreview.tsx](<../../../src/search/hypomap/HypoMapPreview.tsx>)
 - [src/search/hypomap/atlas.ts](<../../../src/search/hypomap/atlas.ts>)

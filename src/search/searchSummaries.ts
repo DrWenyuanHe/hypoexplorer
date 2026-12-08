@@ -54,9 +54,6 @@ export interface SummaryRow<Row> {
 export interface GeneSummary { symbol: string; groups: DatasetGroup[] }
 export interface PathwaySummary { pathwayId: string; groups: PathwayDatasetGroup[] }
 
-/** Rows the portal's table shows at most. */
-export const SUMMARY_TOP = 8;
-
 const geneCache = new Map<string, Promise<GeneSummary | null>>();
 const pathwayCache = new Map<string, Promise<PathwaySummary | null>>();
 

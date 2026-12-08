@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "267cb683f61a2b4044dd32270369a690d71811cbc65e3d235d6b58c14b07733b",
+  "fingerprint": "c2dcdc3f408d4a7f49ee31096acc5713fbe2f5ec9c2a62a391640b6aaf328b77",
   "outcome": "updated",
-  "explanation": "No evidence ledger, audit, quality or author-validation source changed. The area is touched only through shared sources (the data folder, the build script and tests) by a development-only prototype; verdicts, checks and their wording of record are unchanged.",
+  "explanation": "No evidence ledger, audit, quality or author-validation source changed. The area is touched only through shared sources (the data folder, the build script and tests) by a development-only prototype; verdicts, checks and their wording of record are unchanged. Main is merged in through #149 (PRs #134 and #140 to #149); this branch adds nothing to them, and the prototype stays behind VITE_ALLEN_SAMPLE_MAP, which only .env.development sets.",
   "references": [
     "data/expression/allen-human/mni-hypothalamus-atlas/README.md"
   ]

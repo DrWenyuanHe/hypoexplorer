@@ -14,7 +14,7 @@
  * When any declared input is present, the test runs and must pass, so a partial or altered cache still
  * fails. Without the variable nothing changes. Each skip is named in the job output.
  *
- * The pinned evidence tests are not edited: the gate runs from setup.ts, keyed by test file and full
+ * The pinned evidence tests are not edited: the gate runs from retainedCacheSetup.ts, keyed by test file and full
  * test name. The declared inputs are the gitignored files each test reaches first on a clean checkout;
  * retainedAuditCache.test.ts checks that git ignores every one of them and tracks none.
  */

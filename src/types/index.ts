@@ -340,6 +340,8 @@ export interface DatasetGroup {
   error?: boolean;
   /** With `error`: false when asking again cannot change it (a value the session has cached); absent means it may. */
   retryable?: boolean;
+  /** Tracks of the study that could not be read, whether or not others were: absent when none failed. */
+  failedTracks?: number;
 }
 
 export interface CrossDatasetGeneReport {
@@ -375,8 +377,17 @@ export interface PathwayDatasetGroup {
   tracks: PathwayTrackRow[];
   /** No track of the study could be read: a failed load, or a pathway table the app refuses. */
   error?: boolean;
-  /** With `error`: false when asking again cannot change it (a refused or cached-unusable table); absent means it may. */
+  /**
+   * With `error` or `failedTracks`: false when asking again cannot change any
+   * failure (a refused or cached-unusable table); absent means it may.
+   */
   retryable?: boolean;
+  /**
+   * Tracks of the study that could not be read, whether or not others were:
+   * absent when none failed. A study with rows and failed tracks is partial,
+   * not complete, and says so.
+   */
+  failedTracks?: number;
 }
 
 export interface CrossDatasetPathwayReport {

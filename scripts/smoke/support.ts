@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Remote bundles come from the data origin; a cold fetch outlasts the 5 s default. */
 export const DATA_TIMEOUT = 30_000;
@@ -77,4 +77,32 @@ export async function addGene(page: Page, gene: string) {
   await search.fill(gene);
   await search.press('Enter');
   await expect(selectedGene(page, gene)).toBeVisible();
+}
+
+/** Open a Pathway Explorer link and wait for its table's first pathway. */
+export async function openPathwayTable(page: Page, link: string) {
+  await page.goto(`/${link}`, { waitUntil: 'domcontentloaded' });
+  const table = page.getByRole('region', { name: 'Pathway table' });
+  const rows = table.getByRole('row');
+  await expect(rows.nth(1)).toBeVisible({ timeout: DATA_TIMEOUT });
+  return { table, rows, search: page.getByRole('searchbox', { name: 'Search pathways' }) };
+}
+
+/** The "(N total)" a pathway table shows beside its paging: every row the filters pass. */
+export async function pathwayTotal(scope: Page | Locator): Promise<number> {
+  const text = await scope.getByText(/\(\d[\d,]* total\)/).textContent();
+  return Number(/\(([\d,]+) total\)/.exec(text ?? '')?.[1].replace(/,/g, ''));
+}
+
+/**
+ * Refuse every request for a data file until the returned function is called,
+ * as a dropped connection to the data origin would. A test that uses it expects
+ * failed requests, so it watches for page errors rather than watchForProblems.
+ */
+export async function refuseUntilReleased(page: Page, url: RegExp): Promise<() => void> {
+  let refused = true;
+  await page.route(url, (route) => (refused ? route.abort('failed') : route.continue()));
+  return () => {
+    refused = false;
+  };
 }

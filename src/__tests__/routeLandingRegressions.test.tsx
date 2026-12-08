@@ -18,8 +18,8 @@ import { parseRoute } from '../utils/appLinks';
 // router as it was when boot (`bootState`) and Back/Forward (`applyRoute`)
 // read a route separately and disagreed.
 
-vi.mock('../expression-survey/ExpressionSurveyView', () => ({
-  ExpressionSurveyView: () => <h1>Expression survey</h1>,
+vi.mock('../methodology/MethodologyView', () => ({
+  MethodologyView: () => <h1>Methods &amp; statistics</h1>,
 }));
 
 const MACAQUE = getDefaultDataset();
@@ -145,13 +145,13 @@ describe('a bad analysis refuses a Compare link in any query position (B6)', () 
 });
 
 describe('the error page renders ahead of every view (B7)', () => {
-  it('shows a refused link followed from the expression survey', async () => {
-    window.history.replaceState(null, '', '/#/expression');
+  it('shows a refused link followed from Methods & statistics', async () => {
+    window.history.replaceState(null, '', '/#/methodology');
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Expression survey' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Methods & statistics' })).toBeInTheDocument();
 
     await follow(`/#/dataset/no_such_dataset?${analysisQuery(ANALYSIS)}`);
     expect(await screen.findByRole('heading', { name: 'Analysis link unavailable' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Expression survey' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Methods & statistics' })).not.toBeInTheDocument();
   });
 });

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "5cbcdc4c29549b2893c4f5ed834bf96a4fa0a02c41fcea48b27e3bab84b5bd28",
+  "fingerprint": "7ac0801c2cb7cec4ec85f43da288dbe49440b36f33741c214101316d1d6c9f5c",
   "outcome": "updated",
-  "explanation": "Fixes issue #135. crossDataset: a track step can throw TrackUnreadable(message, retryable); runTrackQuery records per study whether any failure could change on another try and sets group.retryable with error (a plain thrown error, and a failed meta, stay retryable). findPathway's refused block is not retryable. The full-download pathway step reads a null sibling for a pathway-capable study as unreadable, retryable unless bundleSource.optionalBundleSettled says the value is cached, instead of a miss. queryPathwayViaIndex flags a study with no rows and a track in the manifest's refusedPathwayTracks as unreadable, not retryable. queryWire's QueryManifest gains the optional refusedPathwayTracks.",
+  "explanation": "Issue #144: on the full-download path, queryGeneAcrossDatasets scans each track's DE table inside a try and throws TrackUnreadable(..., false) when the scan throws (a table that is not a list, a null row, a gene that is not text). The track bundle is cached once its global is set and the scan makes no request, so a retry reads the same value; such a track now counts as failed without a Try again, while a failed track download stays retryable. Which tracks fail is unchanged; only their retryable flag changes.",
   "references": [
     "src/data/crossDataset.ts",
-    "src/data/queryWire.ts"
+    "docs/DATASET_CONTRACT.md"
   ]
 }

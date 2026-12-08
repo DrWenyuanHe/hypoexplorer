@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-styles",
-  "fingerprint": "8b9773ed460e7e5e268d20b343dff08adab031c1dd381fe0b87d1d4e44e15935",
+  "fingerprint": "e5814f5aa029e4b87ca127e1a068f1725c9b62400ead90924b919396aa0a6aaa",
   "outcome": "updated",
-  "explanation": "Codex review of the #128 fix. motion.css adds .focus-handoff: no outline for pointer focus, and an inset 2px --color-selected ring under :focus-visible, for a region that receives focus from script when the control holding it is removed. Before that: motion.css adds .icon-x, .sort-th, .text-action, .stale-dim, .scroll-fade, sortable-row hover and the chevron-in-swap rule, and drops the unused .motion-pop-in and .motion-pop--up and the fill-mode on from-only keyframes. responsive.css applies touch-target sizes under (max-width: 600px), (pointer: coarse), anchors sheets to the bottom edge on phones and carries the library, record and compare-set layout fixes.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: .portal-primary leaves the motion.css press and touch lists, the .report-dataset-* rules leave responsive.css, and DIRECTION_DOWN_COLOR leaves constants.ts (its only reader was the retired forest dot). From main: motion.css and responsive.css keep their focus-handoff, touch-target and layout rules unchanged by this merge.",
   "references": [
     "src/styles/motion.css",
-    "src/styles/responsive.css"
+    "src/styles/responsive.css",
+    "src/styles/constants.ts"
   ]
 }

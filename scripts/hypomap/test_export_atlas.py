@@ -19,7 +19,7 @@ import unittest
 import h5py
 import numpy as np
 
-from export_atlas import NO_C7, NO_REGION, WHOLE, build, gzip_bytes
+from export_atlas import NO_C25, NO_C7, NO_REGION, WHOLE, build, gzip_bytes
 from package_release import package
 
 DATA = Path(__file__).resolve().parents[2] / 'data' / 'hypomap'
@@ -33,6 +33,9 @@ LABELS = ['StudyA'] * 4 + ['StudyB'] * 3
 REGIONS = ['Arcuate hypothalamic nucleus', 'NA', 'Ventromedial hypothalamic nucleus',
            'Arcuate hypothalamic nucleus', 'Ventromedial hypothalamic nucleus', 'NA', 'Arcuate hypothalamic nucleus']
 C7 = ['GABA', 'GLU', 'NA', 'GABA', 'GLU', 'GLU', 'GABA']
+# Each C25 type sits in one C7 class; text order (10 before 2) is not the cluster order.
+C25 = ['C25-10: GABA-2', 'C25-2: GLU-2', 'NA', 'C25-9: GABA-1', 'C25-2: GLU-2', 'C25-2: GLU-2', 'C25-10: GABA-2']
+C25_ORDER = ['C25-2: GLU-2', 'C25-9: GABA-1', 'C25-10: GABA-2', NO_C25]
 SAMPLES = ['a1', 'a1', 'a2', 'NA', 'b1', 'b1', 'b2']
 FEATURES = [('ENSMUSG00000020660', 'Pomc'), ('ENSMUSG00000005705', 'Agrp'), ('ENSMUSG00000086503', 'Xist')]
 COUNTS = np.array([
@@ -80,11 +83,11 @@ def write_categorical(group, name, values):
     column.create_dataset('codes', data=np.array([categories.index(v) for v in values], dtype=np.int8))
 
 
-def write_inputs(root):
+def write_inputs(root, c25=C25):
     atlas = root / 'atlas.h5ad'
     with h5py.File(atlas, 'w') as f:
         obs = f.create_group('obs')
-        for name, values in [('Dataset', LABELS), ('Region_summarized', REGIONS), ('C7_named', C7)]:
+        for name, values in [('Dataset', LABELS), ('Region_summarized', REGIONS), ('C7_named', C7), ('C25_named', c25)]:
             write_categorical(obs, name, values)
         write_strings(obs, 'Sample_ID', SAMPLES)
         var = f.create_group('raw/var')
@@ -131,6 +134,7 @@ class ExportAtlasTest(unittest.TestCase):
         cls.search = read_gz(cls.out / 'search-index.json.gz')
         cls.records = [record for start in range(0, len(FEATURES), 2)
                        for record in read_gz(cls.out / f'genes-{start // 2:04d}.json.gz')]
+        cls.root = root
 
     @classmethod
     def tearDownClass(cls):
@@ -148,6 +152,36 @@ class ExportAtlasTest(unittest.TestCase):
         self.assertEqual(self.metadata['eligible_cells'], {'GSE100001': [4, 2, 1, 1], 'GSE100002': [3, 1, 1, 1]})
         self.assertEqual(self.metadata['c7_eligible_cells'], {'GSE100001': [2, 1, 1], 'GSE100002': [1, 2, 0]})
         self.assertEqual(self.metadata['annotation_coverage']['GSE100001']['blank_sample_id'], 1)
+
+    def test_cell_types_in_cluster_order_with_their_class(self):
+        self.assertEqual(self.metadata['c25_labels'], C25_ORDER)
+        self.assertEqual(self.metadata['c25_parents'], ['GLU', 'GABA', 'GABA', None])
+        self.assertEqual(self.metadata['c25_eligible_cells'], {'GSE100001': [1, 1, 1, 1], 'GSE100002': [2, 0, 1, 0]})
+        self.assertEqual(self.metadata['annotation_coverage']['GSE100001']['blank_hypomap_C25'], 1)
+        self.assertEqual(self.manifest['schema_version'], 2)
+
+    def test_every_cell_type_count_and_log_sum_matches_a_dense_recomputation(self):
+        library = COUNTS.astype(np.float64).sum(axis=1)
+        types = [value if value != 'NA' else NO_C25 for value in C25]
+        for record in self.records:
+            column = [f for f, _ in FEATURES].index(self.search['genes'][record[0]][0])
+            for d, (label, _) in enumerate(STUDIES):
+                positive, log_sum = record[3][d]
+                self.assertEqual(sum(positive), record[2][d][0][0], 'cell types partition the whole')
+                for t, name in enumerate(C25_ORDER):
+                    detected = [i for i, value in enumerate(LABELS)
+                                if value == label and types[i] == name and COUNTS[i, column] >= 1]
+                    self.assertEqual(positive[t], len(detected), f'{label} {name}')
+                    expected = sum(np.log1p(10000 * COUNTS[i, column] / library[i]) for i in detected)
+                    self.assertAlmostEqual(log_sum[t], expected, places=9)
+
+    def test_a_cell_type_spanning_two_classes_is_refused(self):
+        root = self.root / 'split'
+        root.mkdir()
+        split = ['C25-2: GLU-2' if value == 'C25-10: GABA-2' else value for value in C25]
+        atlas, card, mgi = write_inputs(root, split)
+        with self.assertRaisesRegex(ValueError, 'expected one C7 class'):
+            build(atlas, root / 'export', root / 'pairs', 2, card, mgi, '2026-01-01T00:00:00+00:00')
 
     def test_every_count_and_log_sum_matches_a_dense_recomputation(self):
         contexts = self.metadata['contexts']
@@ -228,6 +262,18 @@ class ExportAtlasTest(unittest.TestCase):
         self.assertEqual(arc['whole']['eligible'], 2)
         record = index.recommendations(pomc)
         self.assertEqual(record[2], int(a.sum()))
+
+    def test_cell_gene_lists_hold_search_positions_in_the_smallest_type(self):
+        info = json.loads((self.pairs / 'manifest.json').read_text())
+        for ds in info['datasets']:
+            rows = np.load(self.pairs / f"{ds['file_key']}.rows.npy")
+            columns = np.load(self.pairs / f"{ds['file_key']}.columns.npy")
+            self.assertEqual(columns.dtype, np.min_scalar_type(len(FEATURES) - 1))
+            bits = np.load(self.pairs / f"{ds['file_key']}.npy")
+            for cell in range(ds['n_cells']):
+                listed = set(columns[rows[cell]:rows[cell + 1]].tolist())
+                flagged = {g for g in range(len(FEATURES)) if bits[g, cell // 8] >> (cell % 8) & 1}
+                self.assertEqual(listed, flagged)
 
     def test_package_holds_exactly_the_manifest_and_its_files(self):
         archive = Path(self.temp.name) / 'hypomap-atlas.tar.gz'

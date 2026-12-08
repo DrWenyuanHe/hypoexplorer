@@ -384,7 +384,7 @@ describe('GeneReport — differential expression table', () => {
     const e1 = rowFor(card, 'e1 population');
     expect(e1).not.toHaveAttribute('data-significant');
     expect(e1).toHaveAttribute('data-tier', 'none');
-    expect(e1.querySelector('.report-de-fc')?.textContent).toBe('log₂FC +0.30 · n.s.');
+    expect(e1.querySelector('.report-de-fc')?.textContent).toMatch(/^log₂FC \+0\.30 · p \S+ · n\.s\.$/);
     expect(e1.querySelector('.report-de-tier')).toBeNull();
     expect(rowFor(card, 'e2 population').querySelector('.report-de-phrase'))
       .toHaveTextContent(expectedPhrase(-0.9, MACAQUE_CONTRAST.caseGroup.label));
@@ -604,6 +604,41 @@ describe('GeneReport — differential expression table', () => {
     // Trying again re-runs the report's query.
     expect(within(card).getByRole('button', { name: 'Try again' })).toBeTruthy();
     expect(card.querySelector('table')).not.toBeNull();
+  });
+
+  // A study read in part keeps its rows, and the tracks it could not read
+  // are named: the gene may be there, so the rows are not the whole study.
+  it('names the tracks a partly read study could not read, beside its rows', async () => {
+    const [loaded, partial] = report().groups;
+    REPORT_REF.current = { ...report(), groups: [loaded, { ...partial, failedTracks: 2, retryable: true }] };
+    renderReport();
+    const card = await findDeCard();
+    expect(within(card).getByText(
+      `Could not load 2 tracks of a selected study (${partial.dataset.name}). POMC may be measured there. The rows below are from the tracks that loaded.`,
+    )).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(card.querySelector('table')).not.toBeNull();
+  });
+
+  it('does not call the gene unmeasured in a study it read only in part', async () => {
+    const partial = report().groups[1];
+    REPORT_REF.current = { ...report(), groups: [{ ...partial, tracks: [], failedTracks: 1, retryable: true }] };
+    renderReport();
+    const card = await findDeCard();
+    expect(within(card).queryByText(/not measured in the selected studies/)).toBeNull();
+    expect(within(card).getByText('POMC is not measured in the tracks that loaded.')).toBeTruthy();
+    expect(within(card).getByText(/^Could not load 1 track of a selected study/)).toBeTruthy();
+    // No table, so no "rows below" to point at.
+    expect(within(card).queryByText(/rows below/)).toBeNull();
+  });
+
+  it('offers no Try again for a study that cannot change on another try', async () => {
+    const [loaded, broken] = report().groups;
+    REPORT_REF.current = { ...report(), groups: [loaded, { ...broken, tracks: [], error: true, retryable: false }] };
+    renderReport();
+    const card = await findDeCard();
+    expect(within(card).getByText(/^Could not load 1 selected study/)).toBeTruthy();
+    expect(within(card).queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
   it('does not call the gene unmeasured when no selected study loaded', async () => {
@@ -868,8 +903,7 @@ describe('GeneReport — table row actions', () => {
 
 describe('GeneReport — expression and context cards', () => {
   it('shows baseline expression before the table and opens a source in place', async () => {
-    const onOpenExpression = vi.fn();
-    const { container } = renderReport(undefined, vi.fn(), { onOpenExpression });
+    const { container } = renderReport();
     const table = await findDeCard();
     const cards = container.querySelector('.report-gene-cards:not(.report-gene-cards--after)') as HTMLElement;
     const baseline = await waitFor(() => {
@@ -893,11 +927,9 @@ describe('GeneReport — expression and context cards', () => {
     expect(precedes(baseline, table)).toBe(true);
     expect(precedes(filters, deTables(table)[0])).toBe(true);
 
-    // A source tile opens that source's survey inside the card; the survey page is one link away.
+    // A source tile opens that source's survey inside the card.
     fireEvent.click(within(cards).getByRole('button', { name: 'Every source group' }));
     expect(cards.querySelector('[data-drill="neuroseq"]')).toBeTruthy();
-    fireEvent.click(within(cards).getByRole('button', { name: 'Compare with other genes →' }));
-    expect(onOpenExpression).toHaveBeenCalledTimes(1);
   });
 
   it('offers the way straight to the cross-study table from under the gene\'s name', async () => {

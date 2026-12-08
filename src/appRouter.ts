@@ -95,7 +95,6 @@ export type AppView =
   | 'methodology'
   | 'verification'
   | 'nomenclature'
-  | 'expression'
   | 'search';
 
 export interface AppRouter {
@@ -178,7 +177,6 @@ export interface AppRouter {
   openVerification: () => void;
   /** Open the gene nomenclature reference (dataset-agnostic reference page). */
   openNomenclature: () => void;
-  openExpression: () => void;
   /**
    * Open the dataset library, optionally with one study's record showing.
    *
@@ -490,7 +488,6 @@ export function useAppRouter(
   const openMethodology = useCallback(() => go({ view: 'methodology' }), [go]);
   const openVerification = useCallback(() => go({ view: 'verification' }), [go]);
   const openNomenclature = useCallback(() => go({ view: 'nomenclature' }), [go]);
-  const openExpression = useCallback(() => go({ view: 'expression' }), [go]);
 
   const openLibrary = useCallback(({ datasetId = null, categories = null }: LibraryEntry = {}) => {
     go({ view: 'library', datasetId, categories: categories?.length ? [...categories] : null });
@@ -603,7 +600,7 @@ export function useAppRouter(
     compareSetItems, searchQuery, searchFilter,
     geneStudySelection, pathwayStudySelection, setGeneStudySelection, setPathwayStudySelection,
     goHome, enterTool, enterExplorer, searchGene, searchPathway, search, setSearchFilter,
-    openTracker, openInExplorer, openMethodology, openVerification, openNomenclature, openExpression, openLibrary,
+    openTracker, openInExplorer, openMethodology, openVerification, openNomenclature, openLibrary,
     setLibraryDataset, setLibraryCategories, setTrackerSelected,
     openCompareSet, setCompareSetItems, supersede, routePending,
   };

@@ -1,8 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import * as XLSX from 'xlsx';
-import { addGene, DATA_TIMEOUT, expectHealthy, watchForProblems } from './support';
-import { BULK_STUDY } from './viewLinks';
+import {
+  addGene,
+  DATA_TIMEOUT,
+  expectHealthy,
+  openPathwayTable,
+  pathwayTotal,
+  watchForProblems,
+} from './support';
+import { BULK_PATHWAYS, BULK_STUDY, COMPARE_POPULATIONS, COMPARE_STUDY } from './viewLinks';
 
 type Row = Record<string, string | number>;
 
@@ -24,6 +31,13 @@ async function download(page: Page, button: Locator, problems: string[]) {
     // The app says why in an alert; without it this reads as a bare timeout.
     throw new Error(['No file was saved.', ...problems].join('\n'), { cause: error });
   }
+}
+
+/** Every sheet but the named data sheets: the provenance record, as one string. */
+function provenance(workbook: XLSX.WorkBook, dataSheets: string[]): string {
+  const sheets = workbook.SheetNames.filter((sheet) => !dataSheets.includes(sheet));
+  expect(sheets.length, 'a provenance sheet').toBeGreaterThan(0);
+  return JSON.stringify(sheets.map((sheet) => rows(workbook, sheet)));
 }
 
 /** Open Pomc's summary table and read the figures it shows. */
@@ -86,5 +100,144 @@ test('the Excel export opens with its data and metadata sheets', async ({ page }
   expect(rows(book, 'RawValues')).toHaveLength(7);
   const metadataSheet = book.SheetNames.find((sheet) => !['Summary', 'RawValues'].includes(sheet));
   expect(JSON.stringify(rows(book, metadataSheet ?? 'Metadata'))).toContain(BULK_STUDY);
+  await expectHealthy(page, problems);
+});
+
+test('the pathway table workbook holds every row the filters pass, in table order', async ({ page }) => {
+  test.slow();
+  const problems = watchForProblems(page);
+  const { rows: tableRows, search } = await openPathwayTable(page, BULK_PATHWAYS);
+  const all = await pathwayTotal(page);
+  await search.fill('ribosom');
+  await expect.poll(() => pathwayTotal(page)).toBeLessThan(all);
+  const passing = await pathwayTotal(page);
+  const first = await tableRows.nth(1).getByRole('cell').nth(1).textContent();
+
+  const { name, bytes } = await download(
+    page,
+    page.getByRole('button', { name: 'Download Excel', exact: true }),
+    problems,
+  );
+  expect(name).toMatch(/pathways_export.*\.xlsx$/);
+  const book = XLSX.read(bytes, { type: 'buffer' });
+  const pathways = rows(book, 'Pathways');
+  expect(pathways).toHaveLength(passing);
+  expect(pathways[0].Pathway).toBe(first);
+  for (const row of pathways) expect(String(row.Pathway)).toMatch(/ribosom/i);
+  // The record names the study and the search that chose the rows.
+  const record = provenance(book, ['Pathways']);
+  expect(record).toContain(BULK_STUDY);
+  expect(record).toContain('ribosom');
+  await expectHealthy(page, problems);
+});
+
+test('the pathway detail workbook holds the open pathway and its leading edge', async ({ page }) => {
+  test.slow();
+  const problems = watchForProblems(page);
+  const { rows: tableRows } = await openPathwayTable(page, BULK_PATHWAYS);
+  const pathway = (await tableRows.nth(1).getByRole('cell').nth(1).textContent()) ?? '';
+  await tableRows.nth(1).click();
+  const detail = page.getByRole('dialog', { name: `Pathway detail: ${pathway}` });
+  const add = detail.getByRole('button', { name: /^\+ Add [1-9]\d* → Gene Explorer$/ });
+  const leadingEdge = Number(/\d+/.exec((await add.textContent()) ?? '')?.[0]);
+
+  const { name, bytes } = await download(
+    page,
+    detail.getByRole('button', { name: 'Download Excel', exact: true }),
+    problems,
+  );
+  expect(name).toMatch(/pathway_detail.*\.xlsx$/);
+  const book = XLSX.read(bytes, { type: 'buffer' });
+  const info = rows(book, 'PathwayInfo');
+  expect(info).toHaveLength(1);
+  expect(info[0].Pathway).toBe(pathway);
+  expect(info[0].LeadingEdgeCount).toBe(leadingEdge);
+  expect(rows(book, 'LeadingEdge')).toHaveLength(leadingEdge);
+  expect(rows(book, 'RawCPM').length).toBeGreaterThan(0);
+  expect(provenance(book, ['PathwayInfo', 'LeadingEdge', 'RawCPM'])).toContain(BULK_STUDY);
+  await expectHealthy(page, problems);
+});
+
+test("Compare's data workbook holds each population's result and every sample", async ({ page }) => {
+  test.slow();
+  const problems = watchForProblems(page);
+  await page.goto(
+    `/#/dataset/${COMPARE_STUDY}/compare?pops=${COMPARE_POPULATIONS.join(',')}&genes=POMC`,
+    { waitUntil: 'domcontentloaded' },
+  );
+  for (const population of COMPARE_POPULATIONS)
+    await expect(
+      page.getByRole('button', { name: new RegExp(`^Download POMC chart for ${population} `) }),
+    ).toBeVisible({ timeout: DATA_TIMEOUT });
+
+  // The summary table, folded until asked for, shows one row per population.
+  const genes = page.getByRole('tabpanel', { name: 'Genes' });
+  await genes.getByRole('button', { name: /^Compare summary / }).click();
+  const shown: Record<string, number> = {};
+  for (const population of COMPARE_POPULATIONS) {
+    const cells = genes
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell', { name: new RegExp(`^${population} `) }) })
+      .getByRole('cell');
+    // Columns: gene, population, log2FC, p, FDR, stars.
+    shown[population] = Number(await cells.nth(2).textContent());
+  }
+
+  await page.getByRole('button', { name: /^Download\b/ }).first().click();
+  const { name, bytes } = await download(
+    page,
+    page
+      .getByRole('menu', { name: 'Download comparison' })
+      .getByRole('menuitem', { name: /^Data workbook \(Excel\)/ }),
+    problems,
+  );
+  expect(name).toMatch(/\.xlsx$/);
+  const book = XLSX.read(bytes, { type: 'buffer' });
+  const summary = rows(book, 'Compare');
+  expect(summary.map((row) => row.Population)).toEqual([...COMPARE_POPULATIONS]);
+  for (const row of summary) {
+    expect(row.Gene).toBe('POMC');
+    expect(Number(row.logFC).toFixed(3)).toBe(shown[String(row.Population)].toFixed(3));
+  }
+  // Three Normal and three Obese libraries back each population.
+  const values = rows(book, 'Values');
+  for (const population of COMPARE_POPULATIONS)
+    expect(values.filter((row) => row.Population === population)).toHaveLength(6);
+  expect(provenance(book, ['Compare', 'Values'])).toContain(COMPARE_STUDY);
+  await expectHealthy(page, problems);
+});
+
+test("Compare's pathway workbook holds the matrix on screen", async ({ page }) => {
+  test.slow();
+  const problems = watchForProblems(page);
+  await page.goto(
+    `/#/dataset/${COMPARE_STUDY}/compare/pathways?pops=${COMPARE_POPULATIONS.join(',')}`,
+    { waitUntil: 'domcontentloaded' },
+  );
+  const matrix = page.getByRole('tabpanel', { name: 'Pathways' });
+  for (const population of COMPARE_POPULATIONS)
+    await expect(
+      matrix.getByRole('columnheader', { name: `${population} NES`, exact: true }),
+    ).toBeVisible({ timeout: DATA_TIMEOUT });
+  const all = await pathwayTotal(matrix);
+  await matrix.getByRole('searchbox', { name: 'Search pathways' }).fill('ribosom');
+  await expect.poll(() => pathwayTotal(matrix)).toBeLessThan(all);
+  const passing = await pathwayTotal(matrix);
+
+  const { name, bytes } = await download(
+    page,
+    matrix.getByRole('button', { name: 'Download Excel', exact: true }),
+    problems,
+  );
+  expect(name).toMatch(/pathway_compare.*\.xlsx$/);
+  const book = XLSX.read(bytes, { type: 'buffer' });
+  const compared = rows(book, 'PathwayCompare');
+  expect(compared).toHaveLength(passing);
+  // Every column asked for is in the file: none was held out unread.
+  const record = provenance(book, ['PathwayCompare']);
+  expect(record).toContain(COMPARE_STUDY);
+  expect(record).not.toContain('columnsNotInMatrix');
+  for (const population of COMPARE_POPULATIONS)
+    expect(compared[0]).toHaveProperty(`${population}_NES`);
   await expectHealthy(page, problems);
 });

@@ -7,8 +7,8 @@ const pin = vi.hoisted(() => ({ tag: 'hypomap-atlas-test', archive: '', archiveS
 vi.mock('../../hypomap-release.json', () => ({ default: pin }));
 
 const {
-  _resetAtlasCache, _setAtlasTransport, atlasTable, datasetSummary, datasetTable, EXPRESSION_UNIT, findAtlasGene, loadAtlasGene, missMessage,
-  NO_REGION, spatialTable, WHOLE,
+  _resetAtlasCache, _setAtlasTransport, atlasTable, cellTypeTable, datasetSummary, datasetTable, EXPRESSION_UNIT, findAtlasGene, loadAtlasGene,
+  missMessage, NO_REGION, POOLED, spatialTable, WHOLE,
 } = await import('../search/hypomap/atlas');
 
 const ARC = 'Arcuate hypothalamic nucleus';
@@ -223,5 +223,59 @@ describe('dataset summary and tables', () => {
     const comparison = atlasTable(atlas, csv, { population: null });
     expect(comparison).toMatchObject({ kind: 'hypomap_comparison', csv, settings: { population: null } });
     expect(comparison.subject.expressionUnit).toBe('Not applicable: cell counts and percentages of eligible cells.');
+  });
+});
+
+// Three C25 types plus the exporter's unannotated bucket. D01 holds GLU-2 and GABA-1, D02 only
+// GABA-1 (none detected), D03 lacks the feature; no dataset holds GABA-3, so the client leaves it out.
+const GLU2 = 'C25-2: GLU-2';
+const GABA1 = 'C25-9: GABA-1';
+const typed: AtlasFixture = {
+  ...fixture,
+  cellTypes: [{ label: GLU2, parent: 'C7-1: GLU' }, { label: GABA1, parent: 'C7-2: GABA' }, { label: 'C25-12: GABA-3', parent: 'C7-2: GABA' }],
+  datasets: fixture.datasets.map((ds, i) => ({ ...ds, typeEligible: [[60, 40, 0, 0], [0, 50, 0, 0], [24, 16, 0, 0]][i] ?? [6, 4, 0, 0] })),
+  typeRecords: { 0: [[[12, 8, 0, 0], [24, 16, 0, 0]], [[0, 0, 0, 0], [0, 0, 0, 0]], ...Array(16).fill(null)] },
+};
+
+describe('cell types', () => {
+  it('reads each C25 type with its cluster, name and C7 class, leaving out a type no dataset holds', async () => {
+    serve(typed);
+    const types = (await ready()).cellTypes;
+    expect(types.map(type => [type.label, type.cluster, type.name, type.cellClass])).toEqual([
+      [GLU2, 'C25-2', 'GLU-2', 'GLU'],
+      [GABA1, 'C25-9', 'GABA-1', 'GABA'],
+    ]);
+  });
+
+  it('pools a type over the datasets that hold it and measured the gene', async () => {
+    serve(typed);
+    const [glu, gaba] = (await ready()).cellTypes;
+    expect(glu.pooled).toEqual({ eligible: 60, positive: 12, logSum: 24, detection: 20, mean: 2 });
+    // D02 holds GABA-1 and detects none of it: it counts as zero, not as missing.
+    expect(gaba.pooled).toEqual({ eligible: 90, positive: 8, logSum: 16, detection: 100 * 8 / 90, mean: 2 });
+    expect(glu.byDataset.slice(0, 3).map(row => [row.id, row.eligible, row.positive, row.detection])).toEqual([
+      ['D01', 60, 12, 20], ['D02', 0, 0, null], ['D03', 24, null, null],
+    ]);
+  });
+
+  it('builds the cell-type table with a pooled row, then one row per dataset', async () => {
+    serve(typed);
+    const table = cellTypeTable(await ready());
+    expect(table.kind).toBe('hypomap_cell_types');
+    expect(table.settings).toEqual({ region: WHOLE });
+    expect(table.subject.expressionUnit).toBe(EXPRESSION_UNIT);
+    expect(table.csv.headers).toEqual(['Cell type', 'Cluster', 'Class', 'Dataset', 'Accession', 'Eligible cells', 'Detected cells', '% detected', EXPRESSION_UNIT]);
+    expect(table.csv.rows).toHaveLength(2 * 19);
+    expect(table.csv.rows.slice(0, 4)).toEqual([
+      ['GLU-2', 'C25-2', 'GLU', POOLED, null, 60, 12, 20, 2],
+      ['GLU-2', 'C25-2', 'GLU', 'Study 1', 'D01', 60, 12, 20, 2],
+      ['GLU-2', 'C25-2', 'GLU', 'Study 2', 'D02', 0, 0, null, null],
+      ['GLU-2', 'C25-2', 'GLU', 'Study 3', 'D03', 24, null, null, null],
+    ]);
+  });
+
+  it('refuses an export without cell types (schema 1)', async () => {
+    serve({ ...fixture, edit: { 'manifest.json': manifest => ({ ...manifest, schema_version: 1 }) } });
+    await expect(loadAtlasGene('Pomc')).rejects.toThrow('Expected the published 18-dataset HypoMap export');
   });
 });

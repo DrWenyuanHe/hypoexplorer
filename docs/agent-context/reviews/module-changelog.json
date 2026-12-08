@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "31721b24a2953dbe66a51e55014a03f0317b72364fb50bd107a98a7bc0f889d5",
+  "fingerprint": "8ad0e07d74f0572d2acd9d613b5f6c17a8ea7f4d8b2bac52ae8371d2e0edf90d",
   "outcome": "updated",
-  "explanation": "The 2026-12-01 entry (changelog.ts and CHANGELOG.md) announces the Visium sections on the gene page: a carousel that leads the human reference atlases, side by side with the region bars on wide screens and stacked on phones, starting on a section holding the gene's top region, with the top 3 region bars and the full dialog one click away.",
+  "explanation": "Merges main (#134 to #141) into the pathway parity branch. Three 2026-12-01 entries now stand side by side: this branch's \"Pathways read like genes\" (the shared table on the pathway page, pathway rows summarized like genes, and partly read studies named on both pages), then main's Expression survey retirement and its Visium sections entry.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

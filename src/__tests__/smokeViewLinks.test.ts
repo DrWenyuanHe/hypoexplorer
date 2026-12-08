@@ -2,7 +2,16 @@
 // explorer tab. These checks keep its list complete: a new view or tab fails
 // here until the smoke opens it.
 import { describe, expect, it } from 'vitest';
-import { FOUR_TAB_STUDY, TAB_ORDER, VIEW_LINKS } from '../../scripts/smoke/viewLinks';
+import {
+  BULK_PATHWAYS,
+  BULK_STUDY,
+  COMPARE_POPULATIONS,
+  COMPARE_STUDY,
+  FOUR_TAB_STUDY,
+  SECOND_BULK_STUDY,
+  TAB_ORDER,
+  VIEW_LINKS,
+} from '../../scripts/smoke/viewLinks';
 import { getDataset } from '../data/datasets';
 import { EXPLORER_TABS, circadianTabEnabled, explorerTabAvailable } from '../explorer/explorerTabs';
 import { type AppRoute, parseDatasetHash, parseRoute } from '../utils/appLinks';
@@ -36,5 +45,24 @@ describe('browser smoke links', () => {
     if (!dataset || !position?.trackId) throw new Error('The four-tab study is not registered');
     for (const tab of TAB_ORDER)
       expect(explorerTabAvailable(dataset, position.trackId, tab), tab).toBe(true);
+  });
+
+  // The feature specs (pathways, compare, exports, recovery) open these.
+  it('opens the bulk study on its Pathway Explorer', () => {
+    const dataset = getDataset(BULK_STUDY);
+    if (!dataset) throw new Error('The bulk study is not registered');
+    expect(parseDatasetHash(BULK_PATHWAYS)).toEqual({
+      datasetId: BULK_STUDY,
+      trackId: dataset.defaultTrack,
+      tab: 'pathway',
+    });
+    expect(explorerTabAvailable(dataset, dataset.defaultTrack, 'pathway')).toBe(true);
+  });
+
+  it('compares populations and studies that have pathway results', () => {
+    const compared = getDataset(COMPARE_STUDY);
+    expect(compared?.supportsPathways).toBe(true);
+    expect(compared?.defaultCompareTracks).toEqual(expect.arrayContaining([...COMPARE_POPULATIONS]));
+    expect(getDataset(SECOND_BULK_STUDY)?.supportsPathways).toBe(true);
   });
 });

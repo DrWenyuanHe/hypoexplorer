@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "c7110f2fd414bd9f1e7579424c15e2cad8d270a576090e150754c3a7bd9d1158",
+  "fingerprint": "b2e0bc6fe2429750de0d262b0c132a9a3ba887b3e1b71a09aec09acca39c4689",
   "outcome": "updated",
-  "explanation": "The development-only Allen samples-in-brain-space prototype (VITE_ALLEN_SAMPLE_MAP) gains outlines of the human hypothalamus from the Neudorfer et al. 2020 MNI152 2009b atlas (Zenodo 3942115, CC BY 4.0), traced by scripts/build_allen_mni_outlines.mts from a pinned label file kept out of git into src/search/allenMniOutlines.json (whole hypothalamus shaded, eight nuclei, two dashed landmarks), loaded lazily and drawn under the sample dots. No analysis, value or reference data changed; data/expression/allen-human/mni-hypothalamus-atlas/README.md records the source, hashes and the measured offset of the Allen sample coordinates (about 5 mm dorsal of the atlas nuclei).",
+  "explanation": "The development-only Allen samples-in-brain-space prototype (VITE_ALLEN_SAMPLE_MAP) gains outlines of the human hypothalamus from the Neudorfer et al. 2020 MNI152 2009b atlas (Zenodo 3942115, CC BY 4.0), traced by scripts/build_allen_mni_outlines.mts from a pinned label file kept out of git into src/search/allenMniOutlines.json (whole hypothalamus shaded, eight nuclei, two dashed landmarks), loaded lazily and drawn under the sample dots. No analysis, value or reference data changed; data/expression/allen-human/mni-hypothalamus-atlas/README.md records the source, hashes and the measured offset of the Allen sample coordinates (about 5 mm dorsal of the atlas nuclei). Main is merged in through #149 (PRs #134 and #140 to #149); this branch adds nothing to them, and the prototype stays behind VITE_ALLEN_SAMPLE_MAP, which only .env.development sets.",
   "references": [
     "data/expression/allen-human/mni-hypothalamus-atlas/README.md",
     "scripts/build_allen_mni_outlines.mts"

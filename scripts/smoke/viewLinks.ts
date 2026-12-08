@@ -5,6 +5,16 @@
 /** The bulk study the result-table smoke also reads. */
 export const BULK_STUDY = 'mouse_arc_hfd_gse225038';
 
+/** The bulk study's Pathway Explorer, on its one track. */
+export const BULK_PATHWAYS = `#/dataset/${BULK_STUDY}/arcuate/pathway`;
+
+/** A second bulk study, set beside BULK_STUDY in the compare set. */
+export const SECOND_BULK_STUDY = 'mouse_arc_hfd_gse284408';
+
+/** The many-population study Compare is smoked on, and two of its populations. */
+export const COMPARE_STUDY = 'macaque_snrna';
+export const COMPARE_POPULATIONS = ['e9', 'i23'] as const;
+
 /** A bulk study with every tab: it has enrichment results and a time course.
  *  Its Circadian tab is under development and left out of hosted builds. */
 export const FOUR_TAB_STUDY = '#/dataset/mouse_scn_hfd_gse157077/scn';
@@ -16,12 +26,11 @@ export const VIEW_LINKS = {
   explorer: `#/dataset/${BULK_STUDY}`,
   report: '#/gene/POMC',
   'pathway-report': '#/pathway/HALLMARK_ADIPOGENESIS',
-  'compare-set': `#/compare-set/${BULK_STUDY},mouse_arc_hfd_gse284408`,
+  'compare-set': `#/compare-set/${BULK_STUDY},${SECOND_BULK_STUDY}`,
   tracker: '#/tracker',
   methodology: '#/methodology',
   verification: '#/verification',
   nomenclature: '#/nomenclature',
-  expression: '#/expression',
   search: '#/search/POMC',
 };
 

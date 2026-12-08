@@ -1,0 +1,234 @@
+# Repository split manifest: the repo that owns each file after the three-way split.
+#
+# Owners:
+#   explorer   stays in hypoexplorer (the React app, its build, site delivery, edge)
+#   analysis   moves to hypoexplorer-analysis at the same path (producers, pipelines, evidence)
+#   data       ships in hypoexplorer-data releases (builder outputs and small reference tables)
+#   contract   imported by both sides: authored in analysis at the same path, shipped to the
+#              explorer as contract.tgz in each data release
+#
+# One entry per line: <owner> <pattern>. A pattern is a path relative to the repository root;
+# `*` matches within one path segment, `**` across segments and `?` one character.
+#
+# The most specific entry owns a file: an exact path beats any pattern, and otherwise the pattern
+# with the longer fixed prefix (the text before its first wildcard) wins. Two patterns of equal
+# prefix that name different owners for one file are a conflict.
+#
+# `pnpm run check:split` fails when a tracked or new unignored file has no owner, when a file has
+# conflicting owners, or when an entry owns no file. Keep it passing: give every new file an owner.
+#
+# check:split also fails on an import that crosses a boundary the split would break: explorer and
+# analysis may import their own files and the contract; the contract imports only itself. Files
+# read through fs are not checked.
+
+# ---- Root files and repository tooling: hypoexplorer keeps them; the other repos get their own.
+explorer *
+explorer .claude/**
+explorer .github/**
+explorer .impeccable/**
+explorer .vscode/**
+explorer patches/**
+
+# ---- The explorer app, its assets and site delivery.
+explorer src/**
+explorer public/**
+explorer brand/**
+explorer workers/**
+explorer cloudflare/**
+explorer services/**
+explorer docs/**
+
+# ---- Builder outputs the explorer will fetch from a data release instead of tracking.
+data public/datasets/**
+data public/expression/**
+data public/nomenclature/**
+data public/pop_meta.js
+data data/expression/**
+
+# ---- Analysis: producers, pipelines and the evidence that pins their paths.
+analysis scripts/**
+analysis geo_replication/**
+analysis data/**
+
+# Delivery tooling stays with the explorer.
+explorer scripts/deploy/**
+explorer scripts/fetch/**
+explorer scripts/smoke/**
+explorer scripts/dev/**
+explorer scripts/agent-context/**
+explorer scripts/split/**
+explorer data/seo/**
+explorer data/performance/**
+
+# Public-safety check: every public repo runs one; hypoexplorer keeps the originals.
+explorer scripts/check_public_safety.mts
+explorer scripts/install_safety_hook.mjs
+explorer scripts/lib/publicSafety.mts
+
+# Deploy-time index builders: prepare:deploy, upload:bundles and CI run these over fetched bundles.
+explorer scripts/build_query_index.mts
+explorer scripts/build_expression_index.mts
+explorer scripts/build_visium_reference.mts
+explorer scripts/build_visium_maps.mts
+explorer scripts/lib/entryPoint.mts
+explorer scripts/lib/indexProducts.mts
+explorer scripts/lib/queryIndexCorpus.mts
+
+# The agent export packages published bundles for a Zenodo deposit, like the publication archive.
+explorer scripts/build_agent_export.mts
+explorer scripts/lib/agentExport.mts
+explorer scripts/lib/zipWriter.mts
+
+# scripts/lib files that vite.config.ts or delivery scripts import, and analysis does not.
+explorer scripts/lib/buildOrigin.mts
+explorer scripts/lib/cloudflareApi.mts
+explorer scripts/lib/deployInputs.mts
+explorer scripts/lib/deployedDataVerification.mts
+explorer scripts/lib/edgePurge.mts
+explorer scripts/lib/edgeRules.mts
+explorer scripts/lib/expressionIndexBuildIdentity.mts
+explorer scripts/lib/html.mts
+explorer scripts/lib/hypomapAtlas.mts
+explorer scripts/lib/publicDataRelease.mts
+explorer scripts/lib/publicationArchive.mts
+explorer scripts/lib/queryCatalogBuild.mts
+explorer scripts/lib/queryGeneration.mts
+explorer scripts/lib/r2Incremental.mts
+explorer scripts/lib/r2PutRetry.mts
+explorer scripts/lib/r2RemoteInventory.mts
+explorer scripts/lib/releaseBuild.mts
+explorer scripts/lib/seoGuides.mts
+explorer scripts/lib/seoPages.mts
+explorer scripts/lib/seoStudyContent.mts
+explorer scripts/lib/uploadPublication.mts
+
+# Docs that describe analysis work move with it; the dataset contract docs move with the contract.
+analysis docs/runbooks/HISTORICAL_NATIVE_RUNTIME.md
+analysis docs/runbooks/PUBLICATION_RELEASE.md
+contract docs/DATASET_CONTRACT.md
+contract docs/REAL_DATA_SHAPES.md
+
+# ---- Contract: app files that analysis imports, with everything they import in turn.
+# The HypoMap and Visium map release pins name data-origin layout that the contract encodes.
+contract hypomap-release.json
+contract visium-maps-release.json
+contract src/acknowledgements/references.ts
+contract src/common/brand.ts
+contract src/data/authorComparability.ts
+contract src/data/authorConcordance.ts
+contract src/data/authorConcordanceR460.ts
+contract src/data/authorValidation.ts
+contract src/data/authorVerification.ts
+contract src/data/buildPopData.ts
+contract src/data/bundleBase.ts
+contract src/data/bundleLocators.ts
+contract src/data/concordanceReviews.ts
+contract src/data/constants.ts
+contract src/data/contrasts.ts
+contract src/data/dataOriginLayout.ts
+contract src/data/datasetCategories.ts
+contract src/data/datasetFacets.ts
+contract src/data/datasetMeta.ts
+contract src/data/datasetQuality.ts
+contract src/data/datasetQualityR460.ts
+contract src/data/datasets.ts
+contract src/data/expressionUnits.ts
+contract src/data/hfdStudies.generated.json
+contract src/data/indexFreshness.ts
+contract src/data/internalQc.ts
+contract src/data/nomenclatureWire.ts
+contract src/data/oxtAvpStudies.generated.json
+contract src/data/pipelineQc.ts
+contract src/data/popCache.ts
+contract src/data/qualityChecks.ts
+contract src/data/queryCatalogIdentity.ts
+contract src/data/queryWire.ts
+contract src/data/rawTrack.ts
+contract src/data/releaseIdentity.ts
+contract src/data/reviewedPipelineLimitations.ts
+contract src/data/reviewedStudyMetadata.ts
+contract src/data/reviewedTrackLabels.ts
+contract src/data/september5Studies.generated.json
+contract src/data/siteInfo.ts
+contract src/data/tracker/reverseIndex.generated.js
+contract src/data/upstreamProcessing.generated.json
+contract src/data/upstreamProcessing.ts
+contract src/expression-survey/existingCatalog.ts
+contract src/expression-survey/existingExpressionValues.ts
+contract src/expression-survey/expressionIndexFormat.ts
+contract src/expression-survey/expressionTypes.ts
+contract src/expression-survey/externalReferenceFormat.ts
+contract src/search/visiumMapFormat.ts
+contract src/statistics/policy.ts
+contract src/types/index.ts
+contract src/utils/datasetLinks.ts
+contract src/utils/qcFlags.ts
+contract src/utils/sampleIds.ts
+contract src/utils/sampleValues.ts
+contract src/utils/seRecovery.ts
+# Bundle, tarball, tracker and reference-format helpers that both sides import.
+contract scripts/lib/bundleEol.mts
+contract scripts/lib/bundleEol.test.mts
+contract scripts/lib/bundleReader.mts
+contract scripts/lib/bundleSlim.mts
+contract scripts/lib/bundleWriter.mts
+contract scripts/lib/externalReference.mts
+contract scripts/lib/studyRecord.mts
+contract scripts/lib/tarball.mts
+contract scripts/lib/trackerIntegration.mts
+contract scripts/lib/visiumMaps.mts
+# Evidence ledgers the app or its tests import.
+contract data/author-validation/concordance-reviews.json
+contract data/author-validation/verification-review.json
+contract data/author-validation/regeneration-r460-2026-09-25/concordance-reviews-r460.json
+contract data/author-validation/validation-records.generated.json
+contract data/intake/september5-2026/studies.json
+contract data/internal-qc/assessments.generated.json
+contract data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json
+
+# ---- Tests that read evidence, import analysis-only scripts or need the retained cache.
+# The retained-cache gate is a separate Vitest setup file, so the explorer's setup.ts need not load it.
+analysis src/__tests__/retainedAuditCache.ts
+analysis src/__tests__/retainedCacheSetup.ts
+analysis src/__tests__/registryUnits.test.ts
+analysis src/__tests__/supersededProjection.ts
+analysis src/__tests__/analysisCorpusIntegrity.test.ts
+analysis src/__tests__/authorConcordance.test.ts
+analysis src/__tests__/authorPathwayValidation.test.ts
+analysis src/__tests__/authorRound2.test.ts
+analysis src/__tests__/authorSourceRecovery.test.ts
+analysis src/__tests__/authorValidation.test.ts
+analysis src/__tests__/authorValidationAudit.test.ts
+analysis src/__tests__/authorValidationFollowups.test.ts
+analysis src/__tests__/authorValidationFreshness.test.ts
+analysis src/__tests__/bundleWriter.test.ts
+analysis src/__tests__/concordanceReviewEvidence.test.ts
+analysis src/__tests__/countConservationEvidence.test.ts
+analysis src/__tests__/currentIntakePathwayEvidence.test.ts
+analysis src/__tests__/datasetQualityR460.test.ts
+analysis src/__tests__/datasetsRegistry.test.ts
+analysis src/__tests__/deTable.test.ts
+analysis src/__tests__/dedicatedReplicationEvidence.test.ts
+analysis src/__tests__/fgseaGitBytes.test.ts
+analysis src/__tests__/fgseaMigration.test.ts
+analysis src/__tests__/fgseaProvenance.test.ts
+analysis src/__tests__/geneSymbol.test.ts
+analysis src/__tests__/intakeStudies.test.ts
+analysis src/__tests__/internalQc.test.ts
+analysis src/__tests__/internalQcTracks.test.ts
+analysis src/__tests__/keyedSourceRelationship.test.ts
+analysis src/__tests__/macaqueQc.test.ts
+analysis src/__tests__/matrixShape.test.ts
+analysis src/__tests__/pathwayBundleRefresh.test.ts
+analysis src/__tests__/pipelineQc.test.ts
+analysis src/__tests__/qualityConsistency.test.ts
+analysis src/__tests__/replicationEvidence.test.ts
+analysis src/__tests__/retainedAuditCache.test.ts
+analysis src/__tests__/reviewedFgseaSpecies.test.ts
+analysis src/__tests__/reviewedPipelineLimitations.test.ts
+analysis src/__tests__/reviewedReplicationMapping.test.ts
+analysis src/__tests__/reviewedTextEvidence.test.ts
+analysis src/__tests__/sealedEvidenceProjection.test.ts
+analysis src/__tests__/september5Intake.test.ts
+analysis src/__tests__/upstreamProcessing.test.ts
+analysis src/__tests__/verificationAdvancement.test.ts

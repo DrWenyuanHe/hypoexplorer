@@ -34,7 +34,7 @@ describe('PathwayReport — study filters', () => {
 describe('PathwayReport', () => {
   it('renders the view chrome for the requested pathway', () => {
     render(<Report onHome={() => {}} onSearchPathway={() => {}} />);
-    expect(screen.getByText('Pathway report')).toBeTruthy();
+    expect(screen.getByText('Pathway page')).toBeTruthy();
     expect(screen.getAllByText('HALLMARK_ADIPOGENESIS').length).toBeGreaterThan(0);
   });
 
