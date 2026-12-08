@@ -1,14 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "85ab15c5cb0962905eced4bb92c0ddac94e52e437ffd3014dad6fa7f5485ef9c",
-  "outcome": "updated",
-  "explanation": "check:split now also scans imports: explorer and analysis files may import their own side and the contract, and contract files only the contract. The manifest reassigns the deploy-time index libraries and the agent export to the explorer and the shared reference-format helper, release pins and verification ledger to the contract. The project guidance names retainedCacheSetup.ts as the file that runs the cache gate. Rebased onto main through #147, then merged main through #149: the smoke specs and HypoMap release pin fall under the explorer and contract entries, #147's HypoMap exporter, its test and the README under the analysis entries, and #149's dataset-contract bullet on unscannable DE tables changes no structure or command.",
+  "fingerprint": "e3b6c986846d9f29c3912a3bd788f6fb2b74742453ce1e14a93e1ea221663ebe",
+  "outcome": "no-impact",
+  "explanation": "The gene-page smoke spec stops clicking the survey's Gene matrix switch, which no longer exists, and still checks the page for sideways overflow. No script, command, manifest entry or project-guidance statement changes; the guidance's description of GeneSurvey on the gene page still holds.",
   "references": [
-    "scripts/split/imports.mts",
-    "scripts/split/manifest.txt",
-    "docs/PROJECT_GUIDANCE.md",
-    "docs/DEVELOPMENT.md",
-    "docs/DATASET_CONTRACT.md"
+    "scripts/smoke/expression.smoke.spec.ts",
+    "docs/PROJECT_GUIDANCE.md"
   ]
 }
