@@ -6,7 +6,7 @@ import { groupLabels } from '../utils/sampleValues';
 import { niceTicks } from '../utils/axes';
 import { EmptyState } from '../common/EmptyState';
 import { MenuGroup, MenuItem, ToolbarPopover } from '../common/ToolbarPopover';
-import { useExportAction } from '../utils/exportAction';
+import { downloadFile, useExportAction, type RunExport } from '../utils/exportAction';
 import { GENE_LIST_SAVE_FORMATS, saveGeneList } from '../utils/geneListFile';
 import { UP_COLOR, DOWN_COLOR, UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
 import type { PopData, VolcanoPoint } from '../types';
@@ -18,6 +18,11 @@ import { VolcanoTable, type VolcanoTableQuery } from './VolcanoTable';
 import { VOLCANO_SELECTED_BACKGROUND, VOLCANO_SELECTED_COLOR } from './volcanoColors';
 import './volcanoToolbar.css';
 import { useSelectionIndicator } from '../common/selectionIndicator';
+import { exportName, trackSubject } from '../utils/exportProvenance';
+import type { ExportSettings } from '../utils/exportProvenance';
+import { withExportEvidence } from '../utils/lazyExport';
+import { exportResultsTableCSV, exportResultsTableExcel } from './geneExport';
+import { svgToPng, volcanoFigureSvg } from './volcanoFigure';
 
 function readDpr(): number {
   return typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
@@ -122,11 +127,42 @@ interface VolcanoPlotProps {
   toolbarBelow?: ReactNode;
   /** The table's search, filter and sort, held by a host that outlives this panel. */
   tableMemory?: RefObject<VolcanoTableQuery | null>;
+  /** The toolbar's Export menu (the Gene Explorer's). Omitted, the toolbar has none. */
+  exportMenu?: VolcanoExportMenu;
+}
+
+/**
+ * What a host adds to the volcano's Export menu. The menu itself offers what
+ * the panel holds: the comparison's whole results table, the figure and the
+ * threshold-passing genes.
+ */
+export interface VolcanoExportMenu {
+  /** The figure's title line: study, population and comparison. */
+  figureTitle: string;
+  /** The line under it: the source, so a pasted figure still says where it is from. */
+  figureSubtitle?: string;
+  /** View settings the results table records beside the cutoffs. */
+  settings?: ExportSettings;
+  /**
+   * The host's own items (the selected genes' downloads), after the panel's.
+   * `run` is the menu's export action, so the trigger shows their progress too.
+   */
+  selectedItems?: (close: () => void, run: RunExport) => ReactNode;
+}
+
+/** The figure's size in CSS pixels; the PNG is drawn at twice this. */
+const FIGURE_SIZE = { width: 760, height: 560 };
+
+/** A text file handed to the browser through a Blob URL, which has no data: URL length limit. */
+function downloadText(filename: string, text: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  downloadFile(filename, url);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export function VolcanoPlot({
   selectedGenes, volcano,
-  onAddGene, onRemoveGene, onAddGenes, popData, display: hostDisplay, toolbarLead, toolbarBelow, tableMemory,
+  onAddGene, onRemoveGene, onAddGenes, popData, display: hostDisplay, toolbarLead, toolbarBelow, tableMemory, exportMenu,
 }: VolcanoPlotProps) {
   const viewSeg = useSelectionIndicator<HTMLFieldSetElement>();
   const metricSeg = useSelectionIndicator<HTMLFieldSetElement>();
@@ -158,6 +194,7 @@ export function VolcanoPlot({
   const lastMove = useRef(0);
   const uid = useId();
   const { busy: savingPass, done: savedPass, run: runSavePass } = useExportAction();
+  const { busy: exporting, done: exported, run: runExport } = useExportAction();
   const sigName = volcanoMetric === 'pval' ? 'p' : 'FDR';
   // The same figures as the dashed lines' own labels.
   const thresholdSummary = `${sigName} < ${fmtCutoff(10 ** -volcanoSigThresh)} · |log₂FC| > ${+volcanoLogFCThresh.toFixed(2)}`;
@@ -314,6 +351,57 @@ export function VolcanoPlot({
     };
     return [...upGenes.map((g) => row(g, 'up')), ...downGenes.map((g) => row(g, 'down'))];
   }, [upGenes, downGenes, popData.deByGene]);
+
+  // The Export menu's figure: the plot redrawn at a fixed size (volcanoFigure).
+  const figureSvg = useCallback(() => volcanoFigureSvg({
+    points: popData.volcanoPts, metric: volcanoMetric, logFCThresh: volcanoLogFCThresh, sigThresh: volcanoSigThresh,
+    selectedGenes, caseLabel, baselineLabel: baseLabel,
+    title: exportMenu?.figureTitle ?? popData.meta?.code ?? 'Volcano plot',
+    subtitle: exportMenu?.figureSubtitle,
+    ...FIGURE_SIZE,
+  }), [popData.volcanoPts, popData.meta?.code, volcanoMetric, volcanoLogFCThresh, volcanoSigThresh, selectedGenes, caseLabel, baseLabel, exportMenu?.figureTitle, exportMenu?.figureSubtitle]);
+  const cutoffs = { metric: volcanoMetric, logFCThresh: volcanoLogFCThresh, sigThresh: volcanoSigThresh };
+  const exportItems = (close: () => void) => (
+    <>
+      <MenuGroup heading={`Results table · all ${totalCount.toLocaleString()} genes`}>
+        <MenuItem hint="statistics, arm means, cutoff marks"
+          title="Every gene in this comparison, whatever the cutoffs; the cutoffs mark rows and drop none"
+          onSelect={() => { close(); runExport(() => withExportEvidence(() => exportResultsTableCSV(popData, cutoffs, exportMenu?.settings))); }}>
+          CSV (.csv)
+        </MenuItem>
+        <MenuItem hint="the same table as a workbook"
+          onSelect={() => { close(); runExport(() => withExportEvidence(() => exportResultsTableExcel(popData, cutoffs, exportMenu?.settings))); }}>
+          Excel (.xlsx)
+        </MenuItem>
+      </MenuGroup>
+      <MenuGroup heading="Figure">
+        <MenuItem hint="vector, for editing"
+          onSelect={() => { close(); runExport(() => downloadText(exportName(trackSubject(popData), ['volcano'], 'svg'), figureSvg(), 'image/svg+xml')); }}>
+          SVG (.svg)
+        </MenuItem>
+        <MenuItem hint="2× resolution"
+          onSelect={() => {
+            close();
+            runExport(async () => {
+              const png = await svgToPng(figureSvg(), FIGURE_SIZE.width, FIGURE_SIZE.height, 2);
+              downloadFile(exportName(trackSubject(popData), ['volcano'], 'png'), png);
+            });
+          }}>
+          PNG (.png)
+        </MenuItem>
+      </MenuGroup>
+      <MenuGroup heading={`Threshold-passing genes · ${passCount.toLocaleString()}`}>
+        {GENE_LIST_SAVE_FORMATS.map((f) => (
+          <MenuItem key={f.format} hint={f.hint} disabled={passCount === 0}
+            title={passCount === 0 ? 'No genes pass the current cutoffs' : undefined}
+            onSelect={() => { close(); runExport(() => saveGeneList([popData.meta?.code, 'threshold_genes'], passRows, f.format)); }}>
+            {f.label}
+          </MenuItem>
+        ))}
+      </MenuGroup>
+      {exportMenu?.selectedItems?.(close, runExport)}
+    </>
+  );
 
   // Canvas paint: redraws on threshold / metric / size changes.
   useEffect(() => {
@@ -539,6 +627,21 @@ export function VolcanoPlot({
             </>
           )}
         </ToolbarPopover>
+        {/* Every download this view offers, in one place the eye finds first. */}
+        {exportMenu && (
+          <ToolbarPopover kind="menu" align="right" variant="primary" popupLabel="Export"
+            label={<>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" />
+              </svg>
+              Export
+            </>}
+            disabled={totalCount === 0}
+            busy={exporting} done={exported} busyLabel="Preparing…"
+            title={totalCount === 0 ? 'Nothing to export: this track has no results table' : 'Download the results table, the figure or gene lists'}>
+            {exportItems}
+          </ToolbarPopover>
+        )}
         </div>
       </div>
       {toolbarBelow}

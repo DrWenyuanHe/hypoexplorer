@@ -9,7 +9,7 @@ import { useExportAction, downloadFile } from '../utils/exportAction';
 import { LP_TH, LP_TD, btnStyle, UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
 import { exportName, metadataSheet, trackSubject } from '../utils/exportProvenance';
 import type { ExportKind } from '../utils/exportProvenance';
-import { VolcanoPlot } from './VolcanoPlot';
+import { VolcanoPlot, type VolcanoExportMenu } from './VolcanoPlot';
 import './volcanoToolbar.css';
 import { BarSEMChart, type ChartComparison } from './BarSEMChart';
 import { SummaryTable } from './SummaryTable';
@@ -18,6 +18,7 @@ import { exportGenesCSV, exportGenesExcel, geneExportProvenance } from './geneEx
 import { snapshotOptions, untilChartsDrawn } from '../compare/compareFigureExport';
 import { Modal } from '../common/Modal';
 import { ExportButton } from '../common/ExportButton';
+import { MenuGroup, MenuItem } from '../common/ToolbarPopover';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { useChartScale } from '../common/chartScaleStore';
 import { useChartMode } from '../common/chartModeStore';
@@ -140,6 +141,16 @@ export function GeneExplorerTab({
   );
   const selection = useBoundGeneSelection(geneSelection, vocabulary);
   const { genes: selectedGenes, add: addGene, addMany: addGenes, remove: removeGene } = selection;
+
+  // A gene that arrived from outside the vocabulary (a link, a gene page's
+  // "Open →") is kept as written: PER1 from a human gene page, where this mouse
+  // track stores Per1. Once the track's symbols are here, the selection takes
+  // the spelling the track stores, so the gene is drawn, charted and exported
+  // rather than listed as not detected.
+  const { replace: replaceSelection } = selection;
+  useEffect(() => {
+    if (selectedGenes.some((gene) => vocabulary.keyOf(gene) !== gene)) replaceSelection(selectedGenes);
+  }, [selectedGenes, vocabulary, replaceSelection]);
 
   // "Add all N to selection" can merge thousands of genes in one press, and the
   // Load dialog's "Replace the selection" throws the current one away, so both
@@ -381,6 +392,35 @@ export function GeneExplorerTab({
     }
   }, [modalGene, modalPathway, modalPathways, popData, contrastSlices, runModalExport, exportSettings]);
 
+  // The volcano's Export menu: the panel offers the whole results table, the
+  // figure and the threshold-passing genes; the selected genes' statistics and
+  // per-sample values (the same files as the Bar charts pop-up's, for the
+  // comparison on screen) are this tab's to add.
+  const volcanoExport = useMemo<VolcanoExportMenu>(() => {
+    const dataset = popData.dataset;
+    const population = popData.meta?.label || popData.meta?.code;
+    const contrastLabel = popData.contrast?.label;
+    return {
+      figureTitle: [dataset?.name, population, contrastLabel].filter(Boolean).join(' · '),
+      figureSubtitle: [dataset?.organism, dataset?.preparation, dataset?.geo, 'HypoExplorer'].filter(Boolean).join(' · '),
+      settings: exportSettings,
+      selectedItems: (close, run) => (
+        <MenuGroup heading={hasGenes ? `Selected genes · ${selectedGenes.length.toLocaleString()}` : 'Selected genes · none yet'}>
+          <MenuItem hint="statistics and per-sample values" disabled={!hasGenes}
+            title={hasGenes ? undefined : 'Select genes on the plot or in the search box first'}
+            onSelect={() => { close(); run(() => withExportEvidence(() => exportGenesCSV(selectedGenes, popData, { settings: exportSettings }))); }}>
+            CSV (.csv)
+          </MenuItem>
+          <MenuItem hint="with a raw-values sheet" disabled={!hasGenes}
+            title={hasGenes ? undefined : 'Select genes on the plot or in the search box first'}
+            onSelect={() => { close(); run(() => withExportEvidence(() => exportGenesExcel(selectedGenes, popData, { settings: exportSettings }))); }}>
+            Excel (.xlsx)
+          </MenuItem>
+        </MenuGroup>
+      ),
+    };
+  }, [popData, selectedGenes, hasGenes, exportSettings]);
+
   return (
     <div className="explorer-tab" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       {/* Main content — the volcano fills the view. Its toolbar row starts
@@ -399,6 +439,7 @@ export function GeneExplorerTab({
           display={volcanoDisplay}
           toolbarLead={<GenePickerSearch selection={selection} filenameParts={[popData.meta?.code]} onReplace={selectionUndo.replace} onAdd={addAllPassing} />}
           tableMemory={volcanoTableMemory}
+          exportMenu={volcanoExport}
           toolbarBelow={
             <GeneSelectionBar selection={selection} reserve notice={selectionUndo.notice}>
               <button type="button" onClick={() => setViewModal('charts')}

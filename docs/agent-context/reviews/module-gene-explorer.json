@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "module-gene-explorer",
-  "fingerprint": "63ede3e22a82184a5fd7b4a5c793ea112c4e304aeaa6a1366ffb5d0203404c31",
+  "fingerprint": "f7e2bd1b75a9cea61f92415d83da634db8c4937d1eb75aeedb4caff95cc7bb1b",
   "outcome": "updated",
-  "explanation": "GeneSearchBox starts the arrow-key highlight over in the same update that sets a new suggestion list (showSuggestions), instead of in an effect keyed on the list. The late effect could undo an arrow key pressed just after the list appeared, which made the combobox regression test fail on a slow CI runner. Suggestions, debounce and Enter behaviour are unchanged.",
+  "explanation": "The volcano toolbar gains a visible Export menu: the full results table (CSV or Excel, every gene with PassesCutoffs and Direction marks), the figure (SVG, or PNG at 2x, drawn by volcanoFigure.ts on a white page with the plot's cutoffs and selection), the threshold-passing genes and the selected genes. GeneExplorerTab supplies the figure title and selected-gene items, and re-keys genes restored from a link to the spelling the track stores (PER1 to Per1).",
   "references": [
-    "src/gene-explorer/GeneSearchBox.tsx",
-    "src/__tests__/uxMotionRegressions.test.tsx"
+    "src/gene-explorer/VolcanoPlot.tsx",
+    "src/gene-explorer/volcanoFigure.ts",
+    "src/gene-explorer/geneExport.ts",
+    "src/gene-explorer/GeneExplorerTab.tsx",
+    "src/gene-explorer/volcanoToolbar.css"
   ]
 }

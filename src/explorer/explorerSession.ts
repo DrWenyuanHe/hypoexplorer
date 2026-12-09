@@ -291,6 +291,28 @@ export const PATHWAY_FDR_DEFAULT = 1.0;
 export const PATHWAY_SORT_DEFAULT = 'nes';
 /** The default pathway search: none. */
 const PATHWAY_SEARCH_DEFAULT = '';
+/** Where a link from outside the explorer points inside a study: a comparison, and genes to select there. */
+export interface ExplorerFocus {
+  contrastId: string | null;
+  genes: readonly string[];
+}
+
+/**
+ * The analysis a link opens when it names only a comparison and genes (a gene
+ * page's "Open →"): those two, and every other setting at its default, the way
+ * a fresh visit to the study would show it. The chart scale is left out, so the
+ * reader's own choice stands.
+ */
+export function openingAnalysis({ contrastId, genes }: ExplorerFocus): ExplorerAnalysisState {
+  return {
+    version: 1,
+    contrastId,
+    genes: [...new Set(genes)],
+    volcano: { ...VOLCANO_DEFAULT },
+    pathway: { search: PATHWAY_SEARCH_DEFAULT, dbFilter: { ...DB_DEFAULT_FILTER }, fdrThresh: PATHWAY_FDR_DEFAULT, sortKey: PATHWAY_SORT_DEFAULT },
+  };
+}
+
 /** The pathway table's rows per page before the reader changes it. */
 export const PATHWAY_PAGE_SIZE_DEFAULT: PathwayPageSize = 100;
 

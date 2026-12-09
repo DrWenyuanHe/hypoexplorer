@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "e7637cbfe5283738c3af903bff0072642265171efa466097a39f976521979f91",
+  "fingerprint": "74e63042fde8455dfb9235c34620c0258d23a825f8b515be7c3b90e2c8d865e8",
   "outcome": "updated",
-  "explanation": "Export provenance adds the 'hypomap_cell_types' atlas export kind for the By cell type CSV; the atlas snapshot fields are otherwise unchanged.",
+  "explanation": "exportProvenance adds the de_table and volcano_figure export kinds, both linking back to the gene tab. exportAction exports RunExport, the run type of useExportAction, so a caller can render menu items into another component's export control.",
   "references": [
-    "src/utils/exportProvenance.ts"
+    "src/utils/exportProvenance.ts",
+    "src/utils/exportAction.ts"
   ]
 }

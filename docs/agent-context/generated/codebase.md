@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (296):
+Covered source files (298):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -178,6 +178,7 @@ Covered source files (296):
 - [src/__tests__/forceRefresh.test.ts](<../../../src/__tests__/forceRefresh.test.ts>)
 - [src/__tests__/forestReport.test.tsx](<../../../src/__tests__/forestReport.test.tsx>)
 - [src/__tests__/format.test.ts](<../../../src/__tests__/format.test.ts>)
+- [src/__tests__/geneContrasts.test.tsx](<../../../src/__tests__/geneContrasts.test.tsx>)
 - [src/__tests__/geneEffectPreview.test.tsx](<../../../src/__tests__/geneEffectPreview.test.tsx>)
 - [src/__tests__/geneExplorerChartCap.test.tsx](<../../../src/__tests__/geneExplorerChartCap.test.tsx>)
 - [src/__tests__/geneExport.test.ts](<../../../src/__tests__/geneExport.test.ts>)
@@ -338,6 +339,7 @@ Covered source files (296):
 - [src/__tests__/versionWatch.test.ts](<../../../src/__tests__/versionWatch.test.ts>)
 - [src/__tests__/visiumMaps.test.ts](<../../../src/__tests__/visiumMaps.test.ts>)
 - [src/__tests__/visiumSections.test.tsx](<../../../src/__tests__/visiumSections.test.tsx>)
+- [src/__tests__/volcanoExport.test.ts](<../../../src/__tests__/volcanoExport.test.ts>)
 - [src/__tests__/volcanoPlot.test.tsx](<../../../src/__tests__/volcanoPlot.test.tsx>)
 - [src/__tests__/workbook.test.ts](<../../../src/__tests__/workbook.test.ts>)
 - [src/__tests__/zip.test.ts](<../../../src/__tests__/zip.test.ts>)
@@ -519,10 +521,11 @@ Start here:
 - [src/crossdataset/studySelection.ts](<../../../src/crossdataset/studySelection.ts>)
 - [src/crossdataset/studySelectionLink.ts](<../../../src/crossdataset/studySelectionLink.ts>)
 
-Covered source files (12):
+Covered source files (13):
 - [src/crossdataset/EffectPreview.tsx](<../../../src/crossdataset/EffectPreview.tsx>)
 - [src/crossdataset/GeneEffectPreview.tsx](<../../../src/crossdataset/GeneEffectPreview.tsx>)
 - [src/crossdataset/GeneReport.tsx](<../../../src/crossdataset/GeneReport.tsx>)
+- [src/crossdataset/OtherComparisons.tsx](<../../../src/crossdataset/OtherComparisons.tsx>)
 - [src/crossdataset/PathwayEffectPreview.tsx](<../../../src/crossdataset/PathwayEffectPreview.tsx>)
 - [src/crossdataset/PathwayReport.tsx](<../../../src/crossdataset/PathwayReport.tsx>)
 - [src/crossdataset/StudyAreaTable.tsx](<../../../src/crossdataset/StudyAreaTable.tsx>)
@@ -547,7 +550,7 @@ Start here:
 - [src/data/queryIndex.ts](<../../../src/data/queryIndex.ts>)
 - [data/intake/oxt-avp-2026-10-19/README.md](<../../../data/intake/oxt-avp-2026-10-19/README.md>)
 
-Covered source files (60):
+Covered source files (61):
 - [src/data/authorComparability.ts](<../../../src/data/authorComparability.ts>)
 - [src/data/authorConcordance.ts](<../../../src/data/authorConcordance.ts>)
 - [src/data/authorConcordanceR460.ts](<../../../src/data/authorConcordanceR460.ts>)
@@ -573,6 +576,7 @@ Covered source files (60):
 - [src/data/datasets.ts](<../../../src/data/datasets.ts>)
 - [src/data/explorerStore.ts](<../../../src/data/explorerStore.ts>)
 - [src/data/expressionUnits.ts](<../../../src/data/expressionUnits.ts>)
+- [src/data/geneContrasts.ts](<../../../src/data/geneContrasts.ts>)
 - [src/data/hfdStudies.generated.json](<../../../src/data/hfdStudies.generated.json>)
 - [src/data/indexFreshness.ts](<../../../src/data/indexFreshness.ts>)
 - [src/data/internalQc.ts](<../../../src/data/internalQc.ts>)
@@ -694,7 +698,7 @@ Start here:
 - [src/gene-explorer/BarSEMChart.tsx](<../../../src/gene-explorer/BarSEMChart.tsx>)
 - [src/gene-explorer/BarSEMChartImpl.tsx](<../../../src/gene-explorer/BarSEMChartImpl.tsx>)
 
-Covered source files (11):
+Covered source files (12):
 - [src/gene-explorer/BarSEMChart.tsx](<../../../src/gene-explorer/BarSEMChart.tsx>)
 - [src/gene-explorer/BarSEMChartImpl.tsx](<../../../src/gene-explorer/BarSEMChartImpl.tsx>)
 - [src/gene-explorer/ContrastMatrix.tsx](<../../../src/gene-explorer/ContrastMatrix.tsx>)
@@ -705,6 +709,7 @@ Covered source files (11):
 - [src/gene-explorer/VolcanoTable.tsx](<../../../src/gene-explorer/VolcanoTable.tsx>)
 - [src/gene-explorer/geneExport.ts](<../../../src/gene-explorer/geneExport.ts>)
 - [src/gene-explorer/volcanoColors.ts](<../../../src/gene-explorer/volcanoColors.ts>)
+- [src/gene-explorer/volcanoFigure.ts](<../../../src/gene-explorer/volcanoFigure.ts>)
 - [src/gene-explorer/volcanoToolbar.css](<../../../src/gene-explorer/volcanoToolbar.css>)
 
 ## hub

@@ -14,8 +14,9 @@ import { writeIndexGeneration } from '../../scripts/lib/indexProducts.mjs';
 import { openQueryCorpus } from '../../scripts/lib/queryIndexCorpus.mjs';
 import { defineDataset } from '../data/datasets';
 import {
-  type BuiltQueryManifest, type ShardEnvelope, MANIFEST_FILE, MANIFEST_GLOBAL, cardFile, decodeGeneRow,
-  geneShard, geneShardFile, geneShardGlobal, indexKey, trackPathwaysFile,
+  type BuiltQueryManifest, type ContrastGeneIndexRow, type ShardEnvelope, CONTRAST_GENE_SHARDS, MANIFEST_FILE,
+  MANIFEST_GLOBAL, cardFile, contrastGeneShard, contrastGeneShardFile, contrastGeneShardGlobal, decodeContrastGeneRow,
+  decodeGeneRow, geneShard, geneShardFile, geneShardGlobal, indexKey, trackPathwaysFile,
 } from '../data/queryWire';
 import type { Dataset } from '../types';
 
@@ -168,6 +169,47 @@ describe('buildQueryIndex', () => {
     // corpus_b has no pathway analysis: no file, so its absence reads as "none run".
     expect(files.filter((file) => file.startsWith('trackpaths/'))).toEqual([trackPathwaysFile(0), trackPathwaysFile(1)]);
     expect(manifestOf(built).trackPathways).toEqual({ fdr: 0.05, tracks: [0, 1] });
+  });
+
+  it("indexes each study's other contrasts beside its default, and writes no family without one", () => {
+    const plain = tempRoot();
+    const plainBuilt = build(plain, writeCorpus(plain));
+    expect(manifestOf(plainBuilt).contrastGenes).toBeUndefined();
+    expect([...plainBuilt.products.keys()].some((file) => file.includes('contrast-genes/'))).toBe(false);
+
+    const root = tempRoot();
+    const study = defineDataset({
+      ...dataset('corpus_multi'),
+      groups: [
+        { key: 'control', label: 'Control', color: '#3775BA' },
+        { key: 'case', label: 'Case', color: '#B64342' },
+        { key: 'fast', label: 'Fasted', color: '#2E7D32' },
+      ],
+      contrasts: [
+        { id: 'main', baseline: 'control', case: 'case', isDefault: true },
+        { id: 'fasting', baseline: 'control', case: 'fast' },
+      ],
+    });
+    const base = track('a', [{ gene: 'A', logFC: 1, PValue: 0.001, FDR: 0.01, se: 0.2 }]);
+    writeDatasetBundles(study, [{
+      ...base,
+      meta: { ...base.meta, sampleOrder: ['C1', 'K1', 'F1'], groupSamples: { control: ['C1'], case: ['K1'], fast: ['F1'] } },
+      extraContrastBindings: [{ id: 'fasting', baseline: 'control', case: 'fast' }],
+      deByContrast: { fasting: [{ gene: 'A', logFC: -0.75, PValue: 0.02, FDR: 0.04, se: 0.3, logCPM: 2, rank_score: 1, rankPos: 1 }] },
+    }], { outRoot: root });
+    const built = build(root, [study]);
+    expect(manifestOf(built).contrastGenes).toEqual({ shards: CONTRAST_GENE_SHARDS, contrasts: [{ ds: 'corpus_multi', id: 'fasting' }] });
+
+    const key = indexKey('A');
+    const n = contrastGeneShard(key);
+    const env = shard<Record<string, ContrastGeneIndexRow[]>>(built, contrastGeneShardFile(n), contrastGeneShardGlobal(n));
+    expect(env.b).toBe(built.buildId);
+    expect(env.d[key].map(decodeContrastGeneRow)).toEqual([
+      { trackIdx: 0, contrastIdx: 0, logFC: -0.75, pval: 0.02, fdr: 0.04, se: 0.3 },
+    ]);
+    // The default contrast's row stays in the gene family, once.
+    const g = geneShard(key);
+    expect(shard<Record<string, number[][]>>(built, geneShardFile(g), geneShardGlobal(g)).d[key]).toHaveLength(1);
   });
 
   it('rebuilds an unchanged corpus to the same bytes, and a changed value to a new build id', () => {

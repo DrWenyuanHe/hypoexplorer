@@ -41,11 +41,11 @@ import { assertPlainCatalogValue } from './queryCatalogIdentity';
 import type { Dataset } from '../types';
 import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import {
-  type CardDetail, type ExprIndexRow, type GeneIndexRow, type PathwayIndexRow, type QueryManifest,
+  type CardDetail, type ContrastGeneIndexRow, type ContrastGenesFamily, type ExprIndexRow, type GeneIndexRow, type PathwayIndexRow, type QueryManifest,
   type QueryTrackEntry, type ShardEnvelope, type TrackPathwayRow, type TrackPathwaysPayload,
   GENE_NAMES_FILE, GENE_NAMES_GLOBAL, GENE_SHARDS, MANIFEST_FILE, MANIFEST_GLOBAL,
   PATHWAY_NAMES_FILE, PATHWAY_NAMES_GLOBAL, PATHWAY_SHARDS,
-  cardFile, cardGlobalName, exprShard, exprShardFile, exprShardGlobal, geneShard, geneShardFile, geneShardGlobal,
+  CONTRAST_GENE_SHARDS, cardFile, cardGlobalName, contrastGeneShard, contrastGeneShardFile, contrastGeneShardGlobal, exprShard, exprShardFile, exprShardGlobal, geneShard, geneShardFile, geneShardGlobal,
   indexKey, pathwayShard, pathwayShardFile, pathwayShardGlobal, trackPathwaysFile, trackPathwaysGlobal,
 } from './queryWire';
 
@@ -56,7 +56,7 @@ import {
 // neither side carries a copy that could drift. The wire types are re-exported
 // here because callers reach the index through this client.
 export type {
-  CardDetail, DatasetSummary, DiscoverySummary, ExprIndexRow, GeneIndexRow, PathwayIndexRow, QueryManifest,
+  CardDetail, ContrastGeneIndexRow, ContrastGenesFamily, DatasetSummary, DiscoverySummary, ExprIndexRow, GeneIndexRow, PathwayIndexRow, QueryManifest,
   QueryTrackEntry, TrackPathwayRow,
 } from './queryWire';
 
@@ -182,6 +182,16 @@ export interface QueryIndex {
   pathwayNames(): Promise<string[] | null>;
   /** The track-pathways family, or null when this index has none at this client's cutoff. */
   readonly trackPathways: TrackPathwaysFamily | null;
+  /**
+   * The contrast-genes family (each study's other contrasts), or null when this
+   * index has none or was built with another shard count.
+   */
+  readonly contrastGenes: ContrastGenesFamily | null;
+  /**
+   * One gene's rows under the studies' other contrasts. Same null/empty
+   * distinction as geneRows; null too when the index has no such family.
+   */
+  contrastGeneRows(symbol: string): Promise<ContrastGeneIndexRow[] | null>;
 }
 
 // The freshness every index answer needs: the index covers the studies, with
@@ -224,6 +234,11 @@ function openManifest(manifest: QueryManifest): QueryIndex {
   let byDataset: Map<string, IndexTrack[]> | undefined;
   let position: Map<string, number> | undefined;
   let family: TrackPathwaysFamily | null | undefined;
+  // A family built with another shard count would send every lookup to the
+  // wrong file, and a missing row reads as "not measured": refuse it whole.
+  const declared = manifest.contrastGenes;
+  const contrastGenes = declared && declared.shards === CONTRAST_GENE_SHARDS && Array.isArray(declared.contrasts)
+    ? declared : null;
   const datasetTracks = (): Map<string, IndexTrack[]> => {
     if (!byDataset) {
       byDataset = new Map();
@@ -252,6 +267,10 @@ function openManifest(manifest: QueryManifest): QueryIndex {
       if (family === undefined) family = trackPathwaysFamily(manifest);
       return family;
     },
+    contrastGenes,
+    contrastGeneRows: (symbol) => contrastGenes
+      ? loadKeyedRows(symbol, buildId, { shardOf: contrastGeneShard, file: contrastGeneShardFile, global: contrastGeneShardGlobal })
+      : Promise.resolve(null),
   };
 }
 

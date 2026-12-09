@@ -54,6 +54,7 @@ import type { ChartScale } from './chartScale';
 export type ExportKind =
   // Gene Explorer
   | 'genes_summary' | 'genes_export' | 'contrast_matrix' | 'gene_pathway_detail' | 'gene_leading_pathways'
+  | 'de_table' | 'volcano_figure'
   // Pathway Explorer
   | 'pathways_export' | 'pathway_detail' | 'leadingedge'
   // Compare tab and compare set
@@ -244,6 +245,7 @@ type LinkTab = 'gene' | 'pathway' | 'circadian';
 // Which explorer tab a kind's source link opens.
 const LINK_TAB: Record<ExportKind, LinkTab> = {
   genes_summary: 'gene', genes_export: 'gene', contrast_matrix: 'gene', gene_pathway_detail: 'gene', gene_leading_pathways: 'gene',
+  de_table: 'gene', volcano_figure: 'gene',
   compare: 'gene', compare_set: 'gene',
   pathways_export: 'pathway', pathway_detail: 'pathway', leadingedge: 'pathway', pathway_compare: 'pathway', compare_leadingedge: 'pathway',
   rhythmicity: 'circadian', timecourse_values: 'circadian', circadian: 'circadian',

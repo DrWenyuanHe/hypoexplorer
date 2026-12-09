@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "platform",
-  "fingerprint": "a858c5247151078ab78909648b956d88b7132baaaef8390fcb419dbd4d6102d6",
+  "fingerprint": "5bd75adb62eb432d88dd37f8276a54ba85dd4d264707107694eeeb363851cbce",
   "outcome": "updated",
-  "explanation": "App no longer passes onShowPathway to GeneReport (it ran search(pathwayId, 'all')); the gene page's pathway card opens pathway pages through searchPathwayFromHub alone. Routing and views are unchanged.",
+  "explanation": "appRouter's openInExplorer takes an optional ExplorerFocus (comparison and genes) and lands on the explorer route with openingAnalysis, so a gene page row opens its own comparison with the gene selected. Calls without it behave as before.",
   "references": [
-    "src/App.tsx",
-    "src/crossdataset/GeneReport.tsx"
+    "src/appRouter.ts",
+    "src/explorer/explorerSession.ts"
   ]
 }

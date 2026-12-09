@@ -4,6 +4,8 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { getDataset } from '../data/datasets';
 import { Q_EXPLANATION } from '../statistics/ListingModeToggle';
 import { getActiveContrast } from '../data/contrasts';
+import { routeHref } from '../utils/appLinks';
+import { openingAnalysis } from '../explorer/explorerSession';
 import { geneRow, type GeneRowInput } from '../data/crossDatasetRows';
 import { _resetCompareSetStore, getSnapshot } from '../compareset/compareSetStore';
 import { CompareSetButton } from '../compareset/CompareSetButton';
@@ -842,31 +844,38 @@ describe('GeneReport — table row actions', () => {
     const onOpenDataset = vi.fn();
     renderReport(onOpenDataset);
     const card = await findDeCard();
-    const mouse = within(rowFor(card, 'hypothalamus population')).getByTitle(`Open ${MOUSE.name}, hypothalamus population, in the explorer`);
+    const mouse = within(rowFor(card, 'hypothalamus population')).getByTitle(`Open ${MOUSE.name}, hypothalamus population, in the explorer with POMC selected`);
     expect(mouse).toHaveTextContent('Open →');
-    expect(mouse).toHaveAttribute('href', '#/dataset/mouse_hypo_hfd_gse220533/hypothalamus');
+    // The row's own comparison, with the gene selected: the href says what the click does.
+    const mouseFocus = { contrastId: getActiveContrast(MOUSE)?.id ?? null, genes: ['POMC'] };
+    expect(mouse).toHaveAttribute('href', routeHref({
+      view: 'explorer', datasetId: 'mouse_hypo_hfd_gse220533', trackId: 'hypothalamus', analysis: openingAnalysis(mouseFocus),
+    }));
     fireEvent.click(mouse);
-    expect(onOpenDataset).toHaveBeenLastCalledWith('mouse_hypo_hfd_gse220533', 'hypothalamus');
+    expect(onOpenDataset).toHaveBeenLastCalledWith('mouse_hypo_hfd_gse220533', 'hypothalamus', mouseFocus);
 
     fireEvent.click(moreButton(card) as HTMLButtonElement);
-    const i23 = within(rowFor(card, 'i23 population')).getByTitle(`Open ${MACAQUE.name}, i23 population, in the explorer`);
-    expect(i23).toHaveAttribute('href', '#/dataset/macaque_snrna/i23');
+    const i23 = within(rowFor(card, 'i23 population')).getByTitle(`Open ${MACAQUE.name}, i23 population, in the explorer with POMC selected`);
+    const i23Focus = { contrastId: getActiveContrast(MACAQUE)?.id ?? null, genes: ['POMC'] };
+    expect(i23).toHaveAttribute('href', routeHref({
+      view: 'explorer', datasetId: 'macaque_snrna', trackId: 'i23', analysis: openingAnalysis(i23Focus),
+    }));
     fireEvent.click(i23);
-    expect(onOpenDataset).toHaveBeenLastCalledWith('macaque_snrna', 'i23');
+    expect(onOpenDataset).toHaveBeenLastCalledWith('macaque_snrna', 'i23', i23Focus);
   });
 
   it('leaves a modified click to the browser', async () => {
     const onOpenDataset = vi.fn();
     renderReport(onOpenDataset);
     const card = await findDeCard();
-    fireEvent.click(within(rowFor(card, 'e9 population')).getByTitle(/^Open .* in the explorer$/), { ctrlKey: true });
+    fireEvent.click(within(rowFor(card, 'e9 population')).getByTitle(/^Open .* in the explorer with POMC selected$/), { ctrlKey: true });
     expect(onOpenDataset).not.toHaveBeenCalled();
   });
 
   it('omits Open when no navigation handler is wired, keeping Info', async () => {
     renderReport(undefined);
     const card = await findDeCard();
-    expect(within(card).queryByTitle(/^Open .* in the explorer$/)).toBeNull();
+    expect(within(card).queryByTitle(/^Open .* in the explorer/)).toBeNull();
     expect(within(card).queryByText('Open →')).toBeNull();
     expect(card.querySelectorAll('.report-de-actions a')).toHaveLength(2);
   });

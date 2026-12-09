@@ -167,3 +167,20 @@
   .report-de-actions > * + * { margin-left: 0; }
   .report-de-actions a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+
+/* The gene page's other comparisons (OtherComparisons.tsx): one fold per study
+   that declares more than its default comparison, under the main table. */
+.report-contrasts { margin-top: 20px; }
+.report-contrasts-title { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.report-contrasts-study { margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; }
+.report-contrasts-study > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 44px; padding: 10px 14px; font-size: 13px; background: var(--bg-app); border-radius: 8px; cursor: pointer; }
+.report-contrasts-study > summary:hover { background: var(--row-hover); }
+.report-contrasts-study > summary:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
+.report-contrasts-study[open] > summary { border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; }
+.report-contrasts-study > summary .report-de-source { flex-basis: 100%; margin: 0; }
+.report-contrasts-name { font-weight: 600; color: var(--text-primary); }
+.report-contrasts-count { color: var(--text-muted); }
+.report-contrasts-study > .portal-note, .report-contrasts-study .portal-table-wrap > .portal-note { margin: 10px 14px; }
+.report-contrasts-table { min-width: 720px; }
+.report-contrasts-table .report-de-fc { display: block; }
+.report-contrasts-col-open { width: 72px; }

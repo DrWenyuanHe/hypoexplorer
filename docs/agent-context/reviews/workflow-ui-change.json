@@ -1,18 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "192945804fbc8d4fcd372569d62eff97842b2c1cf09ee347ef36a182b19b852a",
+  "fingerprint": "680e9fcb0d9253bd7b59b6518ed7ba7e071c57becd1864fc6dec1c7515e251f4",
   "outcome": "updated",
-  "explanation": "Merges main through #152 into the Visium labels branch. From this branch: The gene page's Visium tile shows a compact region colour key under the carousel and labels every region that fits at the drawn width; the dialog reuses the same key component with full names. Navigation, views and exports are otherwise unchanged. From main (#152): The gene-page survey loses its Ranked bars / Gene matrix switch and keeps ranked bars; routing, lazy views, exports, the gene picker and the listing rules this workflow names are unchanged, and the gene-page smoke spec still covers the opened source. Merged with the pathway-name change: the runbook's condition-pathways paragraph says a pathway's name and its Open report link both open the pathway page through onOpenPathway, and GeneSearchBox resets its arrow-key highlight together with each new suggestion list. Merged with the region co-detection branch: the runbook HypoMap paragraph says the co-detection card Region picker sends region only when it is not the whole hypothalamus, the client requires the echo, names measured datasets with no cells there and reports empty when none has any, and the top 5 ranking stays whole-hypothalamus.",
+  "explanation": "Gene page: an Other comparisons block under the cross-study table and Open links that carry the comparison and gene. Explorer: a primary Export menu in the volcano toolbar with results table, figure, threshold-passing and selected-gene downloads. Both carry tests and were checked in the dev app.",
   "references": [
-    "src/search/VisiumSections.tsx",
-    "src/search/search.css",
-    "src/expression-survey/GeneSurvey.tsx",
-    "scripts/smoke/expression.smoke.spec.ts",
-    "docs/agent-context/workflows.md",
-    "src/search/portalCards.tsx",
-    "src/gene-explorer/GeneSearchBox.tsx",
-    "src/search/hypomap/codetection.ts",
-    "src/search/hypomap/Coexpression.tsx"
+    "src/crossdataset/OtherComparisons.tsx",
+    "src/gene-explorer/VolcanoPlot.tsx",
+    "src/crossdataset/GeneReport.tsx"
   ]
 }
