@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "665b8f4e0ced0321153f45f3ea78a849dbcf5d5e53c7d205f1982f44dc4a46d9",
+  "fingerprint": "43a147ba72227733cbdc04eb2fd1d6eaf1b444047f951fe13095abb48a1d296b",
   "outcome": "updated",
-  "explanation": "delivery.md now says check:split also accepts imports of files the manifest seeds into the analysis repository, and DEVELOPMENT.md describes seed lines and --list cut. The CI step and its command are unchanged; the deploy-time Visium builders keep their tracked sources, which the manifest now gives the explorer.",
+  "explanation": "The static CI job now runs test:analysis with HYPOEXPLORER_RETAINED_CACHE=absent, so the analysis tests' own configuration keeps working until the split; delivery.md and DEVELOPMENT.md list the command. The SEO runbook documents refresh_seo_sources.mts --inputs for reading GEO SOFT files from another checkout.",
   "references": [
     "docs/agent-context/delivery.md",
+    ".github/workflows/application.yml",
     "docs/DEVELOPMENT.md",
-    "scripts/split/check_manifest.mts"
+    "docs/runbooks/SEO.md"
   ]
 }

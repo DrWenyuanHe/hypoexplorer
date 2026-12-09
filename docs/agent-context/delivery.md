@@ -10,7 +10,8 @@ upload; the Cloudflare deploy does not use it (see below).
 The app CI workflow runs type checks, lint, `deadcode` (knip), `context:check`, tests and the
 built-site Chromium smoke (views, tabs, links, exports and the volcano canvas, with
 one retry). Beside the Vitest suite it runs `test:scripts`
-(the `scripts/lib` tests that need no retained evidence) and `test:service` (the
+(the `scripts/lib` tests that need no retained evidence), `test:analysis` (the analysis-owned tests
+under their own `vitest.analysis.config.ts`, retained-evidence tests left out) and `test:service` (the
 HypoMap co-detection service against its golden wire contract). It also runs `check:split`, which fails unless every file has exactly one owner in the
 [repository split manifest](../../scripts/split/manifest.txt) and no import crosses from one
 side of the planned split to the other except through the shared contract or a file the manifest

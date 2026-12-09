@@ -49,6 +49,9 @@ seed patches/**
 seed tsconfig.json
 seed tsconfig.node.json
 
+# The analysis tests' own Vitest configuration: vite.config.ts stays with the explorer.
+analysis vitest.analysis.config.ts
+
 # ---- The explorer app, its assets and site delivery.
 explorer src/**
 explorer public/**
@@ -220,6 +223,8 @@ contract data/author-validation/validation-records.generated.json
 contract data/intake/september5-2026/studies.json
 contract data/internal-qc/assessments.generated.json
 contract data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json
+# The committed gene nomenclature table: build_nomenclature.mts writes it, and the agent export ships it.
+contract data/nomenclature/nomenclature.tsv
 
 # ---- Tests that read evidence, import analysis-only scripts or need the retained cache.
 # The retained-cache gate is a separate Vitest setup file, so the explorer's setup.ts need not load it.
