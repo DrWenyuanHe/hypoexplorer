@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_hypo_diabetes_gse329555",
+  "outcome": "upheld",
+  "summary": "R 4.6.0 reproduced all four reported counts. All 46 source files matched their recorded sizes and SHA-256 hashes. Both FASTQ mates matched across submissions for each of the three controls that the companion study described as biological replicates. The four diabetic libraries trace to distinct runs, but their source mice or pools remain unidentified. The bounded closure and `not_assessed` status are justified. [Companion study](https://www.mdpi.com/2073-4425/17/3/297)",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_diabetes_gse329555.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_diabetes_gse329555.json",
+    "data/internal-qc/codex-2026-12-04/GSE329555/refute/recheck.R"
+  ],
+  "openIssues": [
+    "DM1–DM4 still need a library-to-mouse or pool mapping that identifies any tissue or RNA reuse. Litter, cage and treatment assignments also remain unresolved.",
+    "The related curcumin paper’s supplement was unavailable for verification."
+  ]
+}

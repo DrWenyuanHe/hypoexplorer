@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_gt17_mkrn3_gse160467",
+  "outcome": "upheld",
+  "summary": "R 4.6.0 reproduced all three calculations. All 29 source files matched their recorded hashes and sizes. The six libraries resolve to three empty-vector controls and three MKRN3-overexpression profiles, each with a distinct BioSample, experiment and run. The paper assigns its explicit statement about independent replicates to RNA-decay qPCR. Independent replication for RNA-seq remains `not_assessed`. [Figure 5 and methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC8053111/#F5)",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_gt17_mkrn3_gse160467.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_gt17_mkrn3_gse160467.json",
+    "data/internal-qc/codex-2026-12-04/GSE160467/refute/audit.R",
+    "data/internal-qc/codex-2026-12-04/GSE160467/refute/audit.txt"
+  ],
+  "openIssues": [
+    "For GSM4873737–GSM4873742, the authors need to identify the seeding and transfection that supplied each library, including any shared cultures, pooled material or split RNA preparations."
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "datasetId": "mouse_hypo_akkermansia_gse212491",
+  "accession": "GSE212491",
+  "category": "replication_crosswalk",
+  "closure": "resolved",
+  "summary": "The archived GSE212491 preprint and the six registered libraries support an animal-level replication pass for Akkermansia gavage versus PBS gavage under fructose. The authors report three mice per arm. Figure S7 supplies the matching library aliases.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE212491",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "pass",
+      "proposedNote": "Ha et al. report \"n=3 mice/group for a total of 12 independent scRNA-seq samples\" in the hypothalamic sequencing cohort (bioRxiv v1, p. 6). The key resources table on p. 34 names GSE212491. Pages 37-38 describe gavage with PBS or Akkermansia, fructose water in both selected arms and terminal hypothalamus collection. The three PBS-fructose and three Akkermansia-fructose sample aliases in Figure S7 (p. 52) match the GEO archives, registered sample sheet and count columns. Together, the cohort declaration and the library crosswalk support three animal replicates per arm. Cage assignments and husbandry identifiers for the sequenced mice remain undocumented.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE212491/downloads/archived-paper-v1.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE212491/paper-evidence.txt",
+        "data/internal-qc/codex-2026-12-04/GSE212491/reviewed-mapping.json",
+        "data/internal-qc/codex-2026-12-04/GSE212491/crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE212491/downloads/GSE212491_family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra.xml",
+        "data/internal-qc/codex-2026-12-04/GSE212491/LOCAL_INPUTS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE212491/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE212491/downloads/biosample.xml",
+        "data/internal-qc/codex-2026-12-04/GSE212491/downloads/ena-runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra-runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.log"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_akkermansia_gse212491",
+        "accession": "GSE212491",
+        "configId": "GSE212491",
+        "config": {
+          "id": "GSE212491",
+          "dir": "datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia",
+          "organism": "Mus musculus",
+          "id_type": "SYMBOL",
+          "id_col": "GeneName",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/raw/GSE212491_fructose_pseudobulk_counts.tsv.gz",
+          "samplesheet": "datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/metadata/GSE212491_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready_pseudobulk"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/metadata/GSE212491_samplesheet.tsv",
+          "sha256": "1ee70a2cc3eb77039f9c0fd8bba8767932cefaf769dfaddd36d3a2f3ba0f42b7",
+          "bytes": 394
+        },
+        "contrasts": [
+          "akkermansia_vs_control"
+        ],
+        "proposedStatus": "pass",
+        "unitType": "animal",
+        "mappingMethod": "reviewed_mapping",
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/downloads/GSE212491_family.soft.gz",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE212nnn/GSE212491/soft/GSE212491_family.soft.gz",
+            "sha256": "933dc79b2680fab0c6470b00493dde477b113b52f4eb7dcf036dcb15bf75cae3",
+            "bytes": 3245,
+            "kind": "geo_soft"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/downloads/archived-paper-v1.pdf",
+            "sourceUrl": "https://web.archive.org/web/20220917034135id_/https://www.biorxiv.org/content/biorxiv/early/2022/09/08/2022.09.06.506855.full.pdf",
+            "sha256": "87de260e88a78dbfb544411c84c11233edce0afb6f716e40f699d7009deaf153",
+            "bytes": 3693812,
+            "kind": "article_pdf"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/paper-evidence.txt",
+            "sourceUrl": "https://web.archive.org/web/20220917034135id_/https://www.biorxiv.org/content/biorxiv/early/2022/09/08/2022.09.06.506855.full.pdf",
+            "sha256": "64d5b3e6ff34f72716fcb1bdead624f23c85f4e9e194c3c8080251796320dd14",
+            "bytes": 737,
+            "kind": "article_text",
+            "quote": "n=3 mice/group for a total of 12 independent scRNA-seq samples"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra.xml",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=24214123%2C24214122%2C24214121%2C24214120%2C24214119%2C24214118%2C24214117%2C24214116%2C24214115%2C24214114%2C24214113%2C24214112&retmode=xml",
+            "sha256": "722b4fe544263e6421b89738ddb755ce6151458f5e7f01ed6e3f10370119fc1a",
+            "bytes": 120672,
+            "kind": "sra_xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/reviewed-mapping.json",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE212nnn/GSE212491/soft/GSE212491_family.soft.gz",
+            "sha256": "7a7bc25b2ab9839911d3a7bd68b211806ce71b38d9a07fe4c6c6b00e1c11d849",
+            "bytes": 6033,
+            "kind": "reviewed_mapping"
+          }
+        ],
+        "note": "Ha et al. report \"n=3 mice/group for a total of 12 independent scRNA-seq samples\" in the hypothalamic sequencing cohort (bioRxiv v1, p. 6). The key resources table on p. 34 names GSE212491. Pages 37-38 describe gavage with PBS or Akkermansia, fructose water in both selected arms and terminal hypothalamus collection. The three PBS-fructose and three Akkermansia-fructose sample aliases in Figure S7 (p. 52) match the GEO archives, registered sample sheet and count columns. Together, the cohort declaration and the library crosswalk support three animal replicates per arm. Cage assignments and husbandry identifiers for the sequenced mice remain undocumented.",
+        "mappingSha256": "7538009a41a7d74520f3a491511cf123df290806d68c427507ae86e6223f480d"
+      },
+      "why": "The paper's RNA-specific declaration establishes the number of mice and independent samples. The exact Figure S7, GEO and registered library matches identify the six profiles to which that declaration applies. Their published sample aliases satisfy the ledger rule for three supported animal units in each selected arm."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Distinct Figure S7 aliases joined to GEO archives, BioSample, SRA and ENA",
+      "value": "12",
+      "script": "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.R"
+    },
+    {
+      "claim": "Registered mouse replicates supported by the RNA-specific declaration and matched library aliases, in PBS-fructose and Akkermansia-fructose order",
+      "value": "3, 3",
+      "script": "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.R"
+    },
+    {
+      "claim": "Water-arm libraries excluded from the registered contrast",
+      "value": "6",
+      "script": "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.R"
+    }
+  ],
+  "openIssues": [
+    "Cage membership and husbandry IDs for the sequenced mice remain undocumented in the reviewed sources. Cage-level independence and clustering cannot be assessed.",
+    "The replication declaration and Figure S7 were verified in v1. The v2 full text and standalone preprint workbooks were unavailable for comparison.",
+    "The lookup for the Mendeley identifier printed in v1 returned a JSON 404. The separately located deposit 10.17632/f55rsncm9y.1 contains plasma and fecal metabolomics workbooks. Its files provide no exact RNA sample aliases."
+  ]
+}

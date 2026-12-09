@@ -102,8 +102,12 @@ in part. The maintainer's checkout also runs `check:quality`, which is not here;
 report's freshness, given the same restored inputs.
 Commit regenerated author-validation records with any ledger edit:
 `src/__tests__/authorValidationFreshness.test.ts` fails in CI when
-`validation-records.generated.json` disagrees with its ledgers or their recorded hashes
-(marked `it.fails` until the 2026-10-25 records are regenerated).
+`validation-records.generated.json` disagrees with its ledgers or their recorded hashes.
+Sealed design and source ledgers stay byte-identical. A later approved pipeline or
+design decision is applied by a successor reader in `scripts/build_internal_qc_r460.mts`
+that re-verifies its pins at each rebuild. See the
+[2026-12-04 pass](../../data/quality/codex-2026-12-04/README.md) and its decision files;
+declare new ledger inputs with `scripts/regen-r460/build_successor_inventory.mts --finalize`.
 Run `pnpm run check:bundle-eol` before an audit records any SHA-256 pin: pin
 writers hash the working file, and a stale copy whose line endings differ from
 the committed blob yields a pin that no clean checkout reproduces.
@@ -283,7 +287,11 @@ pinned in `data/hypomap/provenance.json` (`scripts/hypomap/`, runbook
 the loopback service in `services/hypomap/`, reached only through the offline dev
 server's proxy and only via the client `src/search/hypomap/codetection.ts`, which
 fails closed when the service's export hash disagrees with the pin and keeps
-unsupported datasets visible; `services/hypomap/codetection_wire.json` pins the
+unsupported datasets visible. The card's Region picker offers the export's named
+regions and sends `region` only when it is not the whole hypothalamus; the client
+requires the response to echo it, names measured datasets with no cells there and
+reports `empty` when none has any. The top 5 ranking stays whole-hypothalamus.
+`services/hypomap/codetection_wire.json` pins the
 wire for both the Python and vitest tests. Hosted builds read the atlas from R2 under `/hypomap/<tag>/`.
 `src/data/dataOriginLayout.ts` defines the atlas file shape for the data host's
 path rule and the uploader; `scripts/lib/hypomapAtlas.mts` verifies an installed

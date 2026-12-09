@@ -1,0 +1,17 @@
+{
+  "datasetId": "mouse_hypothalamic_cells_mogroside_gse275887",
+  "outcome": "upheld_with_corrections",
+  "summary": "R 4.6.0 reproduced all three calculations and verified the SHA-256 and size of all 23 saved sources. All six libraries labelled normal glucose in GEO uniquely matched high-glucose rows in Table 1 and high-glucose columns in S1 across 56,941 genes. Independent replication remains `not_assessed`. The corrected proposal clarifies the count matrix provenance and accepts equivalent author documentation of culture origins.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypothalamic_cells_mogroside_gse275887.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypothalamic_cells_mogroside_gse275887.json",
+    "data/internal-qc/codex-2026-12-04/GSE275887/refute/replay.R",
+    "data/internal-qc/codex-2026-12-04/GSE275887/refute/replay.txt",
+    "data/internal-qc/codex-2026-12-04/GSE275887/refute/live.R",
+    "data/internal-qc/codex-2026-12-04/GSE275887/refute/live.txt"
+  ],
+  "openIssues": [
+    "Which glucose concentration did the cells contributing to each of the six libraries receive?",
+    "Which libraries shared a culture preparation, and how many independently treated cultures contributed RNA to each arm?"
+  ]
+}

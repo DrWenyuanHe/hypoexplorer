@@ -1,0 +1,19 @@
+{
+  "datasetId": "mouse_hypo_akkermansia_gse212491",
+  "outcome": "resolved",
+  "summary": "Proposed changing independent biological replication from not_assessed to pass. The authors report three independent mice per group, and Figure S7 identifies all six registered fructose libraries. The repository’s replication validator confirmed three mice in each arm. [Archived preprint, p. 6 and Figure S7](https://web.archive.org/web/20220917034135id_/https://www.biorxiv.org/content/biorxiv/early/2022/09/08/2022.09.06.506855.full.pdf#page=6)",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/mouse_hypo_akkermansia_gse212491.json",
+    "data/internal-qc/codex-2026-12-04/GSE212491/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE212491/crosswalk.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE212491/reviewed-mapping.json",
+    "data/internal-qc/codex-2026-12-04/GSE212491/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE212491/LOCAL_INPUTS.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE212491/run_checks.py",
+    "data/internal-qc/codex-2026-12-04/GSE212491/policy-check.log"
+  ],
+  "openIssues": [
+    "Cage assignments remain undocumented, so cage-level effects cannot be quantified.",
+    "The revised preprint and standalone supplemental workbooks were unavailable for comparison. The replication statement and Figure S7 were verified in the archived original."
+  ]
+}

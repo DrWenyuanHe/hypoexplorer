@@ -1,0 +1,155 @@
+{
+  "datasetId": "mouse_mhypoa_cbd_gse270378",
+  "accession": "GSE270378",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "The six registered libraries match the GEO, BioSample, SRA and ENA records and the authors’ sample labels. The public sources give three RNA profiles per arm and identify a separate qPCR repeat, but leave the independent culture count unknown in both arms.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE270378",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "Six libraries join by exact identifiers across GEO, BioSample, SRA and ENA. BioSample gives collection date as “missing” for each. The paper reports “n = 3 for each concentration” and says the cells were “cultured in 6 well plates”. Its explicit repeat concerns qPCR validation. The count producer assigns the within-arm ordinals. The public labels identify the sequenced samples but leave their parent cultures, seedings and experimental days unknown.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE270378/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE270378/crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE270378/audit-output.json",
+        "data/internal-qc/codex-2026-12-04/GSE270378/LOCAL_INPUTS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE270378/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE270378/reviewed-mapping.json"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_mhypoa_cbd_gse270378",
+        "accession": "GSE270378",
+        "configId": "GSE270378",
+        "config": {
+          "id": "GSE270378",
+          "dir": "datasets/GSE270378_mmus_mhypoa_cbd",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "gene_id",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE270378_mmus_mhypoa_cbd/raw/GSE270378_CBD3_24h_vs_CTR_24h_counts.tsv.gz",
+          "samplesheet": "datasets/GSE270378_mmus_mhypoa_cbd/metadata/GSE270378_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE270378_mmus_mhypoa_cbd/metadata/GSE270378_samplesheet.tsv",
+          "sha256": "77161c14ad136e36f374df477637dcd2ead8c4b6ef974e0401b97d0d074e45ca",
+          "bytes": 222
+        },
+        "contrasts": [
+          "cbd_3um_24h_vs_vehicle_24h"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "culture",
+        "mappingMethod": "reviewed_mapping",
+        "mappingFile": {
+          "path": "data/internal-qc/codex-2026-12-04/GSE270378/reviewed-mapping.json",
+          "sha256": "fa42c6a6203a260e1191e8aeb4804d0afbf2d2b7932a6db1098e719d1522b3f5",
+          "bytes": 8416
+        },
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/downloads/GSE270378_family.soft.gz",
+            "sha256": "5d66ebc1e25a67dd3b508f80684eb902bf170140cf4f237585681fbe214efa3a",
+            "bytes": 3878,
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE270nnn/GSE270378/soft/GSE270378_family.soft.gz",
+            "kind": "geo_soft"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/downloads/PMC12605594.xml",
+            "sha256": "2574925370e58976d88ff93b5d9a0fbcfbd4c8576255490b2923f1f8fd1a467a",
+            "bytes": 220217,
+            "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12605594/fullTextXML",
+            "kind": "article"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/downloads/biosamples.xml",
+            "sha256": "dcf0d2d4f31059e8e972a97e6243cce015382d312cb2abb93dff4d5078f9e4b2",
+            "bytes": 12052,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=41941274%2C41941273%2C41941272%2C41941286%2C41941285%2C41941284&retmode=xml",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/downloads/sra.xml",
+            "sha256": "fb4e8200d3793e6496ae0b0d9329756bbb17124a7c1cc372ca8cc2e43bf7386c",
+            "bytes": 45054,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX24993304%2CSRX24993305%2CSRX24993306%2CSRX24993292%2CSRX24993293%2CSRX24993294&retmode=xml",
+            "kind": "sra_xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/downloads/SRX24993304.xml",
+            "sha256": "3d81eb1870bcc3b9047af7c0ddf40224eacafbc4a6ca1fe097374d30b5004cf8",
+            "bytes": 9082,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX24993304&retmode=xml",
+            "kind": "sra_xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/downloads/SraRunInfo.csv",
+            "sha256": "ca253e736d179779e61bb6b57eb2150a9259dcb0355376474c1b077fd5dc9176",
+            "bytes": 17440,
+            "sourceUrl": "https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJNA1126277",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/downloads/ena-runs.tsv",
+            "sha256": "7566199b8ca749927949a16c4ed98f1683829a37ae0435fa29295c80685abdaf",
+            "bytes": 9916,
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1126277&result=read_run&fields=study_accession%2Csecondary_study_accession%2Csample_accession%2Csecondary_sample_accession%2Cexperiment_accession%2Crun_accession%2Csample_alias%2Cexperiment_alias%2Clibrary_name%2Clibrary_layout%2Clibrary_strategy%2Cexperiment_title%2Csample_title%2Cstudy_title&format=tsv",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/downloads/13353_2025_970_MOESM2_ESM.xlsx",
+            "sha256": "d7c1cbcb14ce316fe01bff29cd4128e5f1ed20bf4799332ff8691cadd0f919e3",
+            "bytes": 15304,
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12605594.1/13353_2025_970_MOESM2_ESM.xlsx",
+            "kind": "supplement"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/downloads/13353_2025_970_MOESM3_ESM.xlsx",
+            "sha256": "f01d1121a188b28ab2047f3a98fc52a2ed766a727241f48c9034e24b4eece4e6",
+            "bytes": 17908494,
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12605594.1/13353_2025_970_MOESM3_ESM.xlsx",
+            "kind": "supplement"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE270378/reviewed-mapping.json",
+            "sha256": "fa42c6a6203a260e1191e8aeb4804d0afbf2d2b7932a6db1098e719d1522b3f5",
+            "bytes": 8416,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE270378",
+            "kind": "reviewed_mapping"
+          }
+        ],
+        "note": "Six libraries join by exact identifiers across GEO, BioSample, SRA and ENA. BioSample gives collection date as “missing” for each. The paper reports “n = 3 for each concentration” and says the cells were “cultured in 6 well plates”. Its explicit repeat concerns qPCR validation. The count producer assigns the within-arm ordinals. The public labels identify the sequenced samples but leave their parent cultures, seedings and experimental days unknown.",
+        "mappingSha256": "bb75854d117a4b52b83195bf8e472322db1a48288354f457a62ad77a2a6ed892"
+      },
+      "why": "The new archive and workbook joins document each library’s identity and the fields actually available to identify its culture. They support retaining unresolved culture keys and refining the evidence note."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered libraries joined across GEO, BioSample, SRA, ENA and supplementary files 2 and 3",
+      "value": "3 control, 3 case",
+      "script": "data/internal-qc/codex-2026-12-04/GSE270378/audit.py"
+    },
+    {
+      "claim": "Distinct registered runs with BioSample collection_date equal to missing",
+      "value": "6",
+      "script": "data/internal-qc/codex-2026-12-04/GSE270378/audit.py"
+    }
+  ],
+  "openIssues": [
+    "For the original 24-hour RNA-seq libraries A16–A18 (3 µM CBD) and A28–A30 (vehicle), which parent culture, passage, seeding or experimental day, plate and well supplied each library? Please identify any shared preparations, pools or RNA aliquots within or across arms, and which cultures received treatment independently."
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "datasetId": "mouse_mhypoa_palmitate_gse280030",
+  "accession": "GSE280030",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "All seven registered count profiles match their GEO count files. No public source examined assigns them to independently initiated cultures. The SRA original filename and read total for GSM8585946 also disagree with the GEO and Supplementary Table S1 label for palmitate D40.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE280030",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "The authors report “15 cell cultures classified into four treatment groups” for RNA-seq (§3.4) and “three biological replicates for each experimental condition” for qPCR (§2.8). The three vehicle and four palmitate count profiles match the author tables. Their D labels identify libraries, and the public records leave the parent culture, seeding and experiment day unknown. GSM8585946 also links the palmitate D40 count file to a run submitted as D22.fastq.gz, the leptin label in Table S1. Independent culture counts in both arms require the authors’ preparation records.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE280030/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE280030/LIBRARY_CROSSWALK.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE280030/PROJECT_ALIAS_CHECK.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE280030/review-output.json",
+        "data/internal-qc/codex-2026-12-04/GSE280030/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE280030/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE280030/downloads/PMC11800294.1.xml",
+        "data/internal-qc/codex-2026-12-04/GSE280030/downloads/geo_family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE280030/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE280030/downloads/sra_project.xml",
+        "data/internal-qc/codex-2026-12-04/GSE280030/downloads/ena_runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE280030/downloads/Data_Sheet_1.xlsx",
+        "data/internal-qc/codex-2026-12-04/GSE280030/downloads/Data_Sheet_13.xlsx",
+        "data/author-validation/continued-sources/GSE280030/Data_Sheet_2.xlsx"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_mhypoa_palmitate_gse280030",
+        "accession": "GSE280030",
+        "configId": "GSE280030",
+        "config": {
+          "id": "GSE280030",
+          "dir": "datasets/GSE280030_mmus_mhypoa_palmitate",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "gene_id",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE280030_mmus_mhypoa_palmitate/raw/GSE280030_PA_vs_CTR_counts.tsv.gz",
+          "samplesheet": "datasets/GSE280030_mmus_mhypoa_palmitate/metadata/GSE280030_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE280030_mmus_mhypoa_palmitate/metadata/GSE280030_samplesheet.tsv",
+          "bytes": 281,
+          "sha256": "2fc0d5eb610546167208bf89a2385674032b37ffad30bfff141a738ffc1d0f6f"
+        },
+        "contrasts": [
+          "palmitate_vs_vehicle"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "culture",
+        "mappingMethod": "reviewed_mapping",
+        "mappingFile": {
+          "path": "data/internal-qc/codex-2026-12-04/GSE280030/mapping.json",
+          "sha256": "ec420b62f5696d0326d1f55d88f1cd65c3145f1ce17dcef73f06a5f80d839b98",
+          "bytes": 15930
+        },
+        "mappingSha256": "675bdec091ab43cdc841744987e82e5c4467cd59c36198aec3d274663f0d4451",
+        "sources": [
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE280030/GSE280030_family.soft.gz",
+            "sha256": "5ed41fea3583af5d1a2124d757e3b7c361e5bd494697ba0a80ede487d9a8a0b0",
+            "bytes": 3828,
+            "kind": "geo_soft",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE280nnn/GSE280030/soft/GSE280030_family.soft.gz"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE280030/GSE280030_family.soft.gz.download.json",
+            "sha256": "039fced3210a6407994fd5089997e2e372efb010b09b34295a4b2d7edf00f6b8",
+            "bytes": 570,
+            "kind": "download_log",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE280nnn/GSE280030/soft/GSE280030_family.soft.gz"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE280030/PMC11800294.xml",
+            "sha256": "6db5f1b968ff05e547d38f006511510e659fc7399c60051b91915db3d5d37230",
+            "bytes": 123549,
+            "kind": "article",
+            "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11800294/fullTextXML",
+            "selector": "Cell culture, 3-prime sequencing and separate qPCR cohorts"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round5-f/sources/GSE280030/PMC11800294.xml.download.json",
+            "sha256": "b1cf06c4e8eb46fd9d5d6dbc4eab5cf43276d92f11dc7570fc8e22dae2d9fa10",
+            "bytes": 529,
+            "kind": "download_log",
+            "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11800294/fullTextXML"
+          },
+          {
+            "path": "geo_replication/datasets/GSE280030_mmus_mhypoa_palmitate/raw/GSE280030_PA_vs_CTR_counts.tsv.gz",
+            "sha256": "597825d9bdb93f57f4075785a05e19194edab78075787dd095cc401cfe8608e7",
+            "bytes": 362925,
+            "kind": "registered_input",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round5-f/inventory.json",
+            "sha256": "65f8fdb751573db5722470538d682f5129a2692c0e8feb2e796919a32a9d9c00",
+            "bytes": 361304,
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round5-f/build_fragment.py",
+            "sha256": "89a3fc5a8b18d1f8aff33d3cf6c0e0cd9ef7cc8aa4097273ce57b42f746a5619",
+            "bytes": 25763,
+            "kind": "review_script",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round5-f/acquisitions.json",
+            "sha256": "256ef92a1f99ea5a060496696f52d6fcb2fbf8a62d0d7953c64e8031b9264868",
+            "bytes": 47460,
+            "kind": "acquisition_audit",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round5-f/acquire_sources.py",
+            "sha256": "68a65e8c400e6d76dcebf1087c255e885130da74d36c98d6720bd38d8e5eef9b",
+            "bytes": 6705,
+            "kind": "acquisition_script",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/downloads/PMC11800294.1.xml",
+            "sha256": "7a5f46c3da0651d29c6f27128dec5e0c0216df0cd2f0486c18b88ab973e05940",
+            "bytes": 112462,
+            "kind": "article",
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11800294.1/PMC11800294.1.xml",
+            "selector": "RNA-seq in §3.4 and qPCR in §2.8",
+            "quote": "15 cell cultures classified into four treatment groups"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/downloads/biosamples.xml",
+            "sha256": "75795f7dd2a2e1b8c8fed8cf83b20c95e0f5f3836eacf5e2ccad644f4463a199",
+            "bytes": 14337,
+            "kind": "technical_replicate_context",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=44376417%2C44376416%2C44376415%2C44376414%2C44376413%2C44376412%2C44376411&retmode=xml",
+            "selector": "BioSample/Attributes and IDs for the registered libraries"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/downloads/sra_project.xml",
+            "sha256": "b168c260333ecb8cb070d808baa838c2914358df96923d70ea905935d26d1917",
+            "bytes": 154657,
+            "kind": "sra_xml",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX26454689%2CSRX26454688%2CSRX26454687%2CSRX26454686%2CSRX26454685%2CSRX26454684%2CSRX26454683%2CSRX26454682%2CSRX26454693%2CSRX26454692%2CSRX26454691%2CSRX26454690%2CSRX26454694%2CSRX26454695%2CSRX26454696&retmode=xml",
+            "selector": "EXPERIMENT, RUN/@total_spots and original SRAFile/@filename through all project GSMs"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/downloads/ena_runs.tsv",
+            "sha256": "931b7345d09011af2b35c939598c65a8fc96fb71c17bb6f7c86d263ce54d66e1",
+            "bytes": 3788,
+            "kind": "technical_replicate_context",
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1175987&result=read_run&fields=study_accession%2Csecondary_study_accession%2Csample_accession%2Csecondary_sample_accession%2Cexperiment_accession%2Crun_accession%2Clibrary_name%2Csample_title%2Cexperiment_title%2Clibrary_layout%2Cfirst_public%2Clast_updated&format=tsv",
+            "selector": "Project accession, submitter library name and run title"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/downloads/Data_Sheet_1.xlsx",
+            "sha256": "3520f50ceb9e3ed3d8afb865e935b782a6c182cd214baebb71aff301bd4acf1c",
+            "bytes": 15758,
+            "kind": "supplement",
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11800294.1/Data_Sheet_1.xlsx",
+            "selector": "star_alignment_plot, columns A, B and D"
+          },
+          {
+            "path": "data/author-validation/continued-sources/GSE280030/Data_Sheet_2.xlsx",
+            "sha256": "1c08cd635c6bd027bd4058a10f7536da49dd842dd18b31d7daef323dc966a3d2",
+            "bytes": 8868634,
+            "kind": "supplement",
+            "sourceUrl": "https://public-pages-files-2025.frontiersin.org/articles/1518737/file/Data_Sheet_2.xlsx/1518737_data-sheet_2/3",
+            "selector": "Diff_expression_all_comparisons!P1:V1"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/downloads/Data_Sheet_13.xlsx",
+            "sha256": "688cd6602c7cbb5b5f61e855470eda1a4633287d3ac5cf9a731365727e3788a9",
+            "bytes": 11656,
+            "kind": "supplement",
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11800294.1/Data_Sheet_13.xlsx",
+            "selector": "Arkusz1, qPCR group summaries"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/LIBRARY_CROSSWALK.tsv",
+            "sha256": "60eb1802df1134d7d212bd0a5f06a894ae6f858c347b16547737a905b7701473",
+            "bytes": 1480,
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE280030"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/PROJECT_ALIAS_CHECK.tsv",
+            "sha256": "d9666baa5cc1cdbbb764ddf7a0f915875b3c4c2f2929d90045de4333ace4fc42",
+            "bytes": 2769,
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE280030"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/review.py",
+            "sha256": "aa24053d76dd5e8bad0b5c88f0d63e7cf70ee13dd845b1b8b6c5eb3191d5825d",
+            "bytes": 16689,
+            "kind": "review_script",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE280030"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE280030/mapping.json",
+            "sha256": "ec420b62f5696d0326d1f55d88f1cd65c3145f1ce17dcef73f06a5f80d839b98",
+            "bytes": 15930,
+            "kind": "reviewed_mapping",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE280030"
+          }
+        ],
+        "note": "The authors report “15 cell cultures classified into four treatment groups” for RNA-seq (§3.4) and “three biological replicates for each experimental condition” for qPCR (§2.8). The three vehicle and four palmitate count profiles match the author tables. Their D labels identify libraries, and the public records leave the parent culture, seeding and experiment day unknown. GSM8585946 also links the palmitate D40 count file to a run submitted as D22.fastq.gz, the leptin label in Table S1. Independent culture counts in both arms require the authors’ preparation records."
+      },
+      "why": "Add the author-workbook, BioSample and original sequencing-file evidence to the existing review. The preparation behind each library is still unresolved."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered count profiles by arm, with exact gene-ID and count agreement against the corresponding GEO HTSeq files",
+      "value": "3 vehicle, 4 palmitate",
+      "script": "data/internal-qc/codex-2026-12-04/GSE280030/review.py"
+    },
+    {
+      "claim": "Registered BioSample records with a missing collection date and SRA experiments with an empty design description",
+      "value": "7 of 7 for collection date, 7 of 7 for design description",
+      "script": "data/internal-qc/codex-2026-12-04/GSE280030/review.py"
+    },
+    {
+      "claim": "GSMs whose GEO count-file D label differs from the original FASTQ D label in SRA",
+      "value": "8 of 15 study-wide, 1 of 7 registered",
+      "script": "data/internal-qc/codex-2026-12-04/GSE280030/review.py"
+    },
+    {
+      "claim": "GSM8585946 total HTSeq reads including summary rows, versus the linked SRA run's spots",
+      "value": "D40 count file 6318098, D22.fastq.gz 7251661",
+      "script": "data/internal-qc/codex-2026-12-04/GSE280030/review.py"
+    }
+  ],
+  "openIssues": [
+    "For CTR D3, D16 and D17 and PA D19, D20, D21 and D40, which independently initiated mHypoA-2/12 culture preparation supplied each RNA-seq library? Please give the parent culture, passage, seeding or experiment day, plate and well for each, identifying shared preparations within or across arms and any pooled wells or split RNA extracts.",
+    "Which original FASTQ and run produced the palmitate D40 count file for GSM8585946? Its linked SRR31071079 contains D22.fastq.gz. D40.fastq.gz is listed under SRR31071068, linked to GSM8585952. Please reconcile these assignments against the sequencing sample sheet."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_hypo_fedfast_gse254155",
+  "outcome": "upheld_with_corrections",
+  "summary": "Independent replication remains not_assessed. R 4.6.0 verified all 29 source fingerprints and all 991,360 registered counts. The 10 fed and 10 fasted libraries each trace to a distinct run, but the number of independent mice or disjoint pools remains unknown. The corrected proposal attributes BAM names to the GEO count headers and FASTQ names to SRA. It also records the previously missed [full preprint](https://curis.ku.dk/ws/portalfiles/portal/411366083/Nutrient_Abundance_Signals_the_Changing.pdf).",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fedfast_gse254155.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_fedfast_gse254155.json",
+    "data/internal-qc/codex-2026-12-04/GSE254155/refute/audit.R",
+    "data/internal-qc/codex-2026-12-04/GSE254155/refute/preprint.R"
+  ],
+  "openIssues": [
+    "Which mouse or tissue pool supplied each library, and did any libraries share animals, pools or RNA extractions?",
+    "The separate bioRxiv supplements and Science supplemental files, including the tables and MDAR checklist, returned HTTP 403 and remain unverified in this review."
+  ]
+}

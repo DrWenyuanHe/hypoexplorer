@@ -1,0 +1,205 @@
+{
+  "datasetId": "mouse_hypo_cp_ins2_gse218188",
+  "accession": "GSE218188",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "All ten registered hypothalamic libraries match the labels in Figure 4C and the original FASTQ filenames listed by SRA. The archive records and the paper leave the number of independent mice or disjoint tissue pools in each arm unresolved.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE218188",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "Figure 4C identifies five GFP-vector control libraries and five Ins2 libraries. GEO records the controls as “no treatment control”. Each registered column matches a GEO title, BioSample, SRA experiment and run. SRA lists both original FASTQ filenames for each run. BioSample records tissue, genotype, strain background and treatment. All ten RunInfo Subject_ID fields are blank. The methods say “Quantified libraries were pooled and sequenced”. This step follows library construction. The reviewed sources leave tissue or RNA sharing before that step unresolved. The required three independent mice or disjoint biological pools per arm cannot be established.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE218188/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE218188/crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE218188/audit-results.json",
+        "data/internal-qc/codex-2026-12-04/GSE218188/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE218188/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE218188/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE218188/downloads/sra-packages.xml",
+        "data/internal-qc/codex-2026-12-04/GSE218188/downloads/sra-runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE218188/downloads/ena-runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE218188/downloads/publisher-article-supplement.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE218188/downloads/publisher-supplement.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE218188/reviewed-mapping.json",
+        "data/internal-qc/codex-2026-12-04/GSE218188/downloads/article-bioc.xml",
+        "data/internal-qc/codex-2026-12-04/GSE218188/refute/refute.R",
+        "data/internal-qc/codex-2026-12-04/GSE218188/refute/recomputed.txt"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_cp_ins2_gse218188",
+        "accession": "GSE218188",
+        "configId": "GSE218188",
+        "config": {
+          "id": "GSE218188",
+          "dir": "datasets/GSE218188_mmus_hypothalamus_cp_ins2",
+          "organism": "Mus musculus",
+          "id_type": "SYMBOL",
+          "id_col": "GeneID",
+          "id_map": "NA",
+          "input_kind": "matrix",
+          "input_path": "datasets/GSE218188_mmus_hypothalamus_cp_ins2/raw/GSE218188_HT_Ins2OE_vs_control_log2norm.tsv.gz",
+          "samplesheet": "datasets/GSE218188_mmus_hypothalamus_cp_ins2/metadata/GSE218188_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE218188_mmus_hypothalamus_cp_ins2/metadata/GSE218188_samplesheet.tsv",
+          "bytes": 1281,
+          "sha256": "5f9e224a3745ffcd7e64906d9c3600f7b168cf42d19689a20fb74315c32598c3"
+        },
+        "contrasts": [
+          "ins2_overexpression_vs_control"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "unresolved",
+        "mappingMethod": "reviewed_mapping",
+        "note": "Figure 4C identifies five GFP-vector control libraries and five Ins2 libraries. GEO records the controls as “no treatment control”. Each registered column matches a GEO title, BioSample, SRA experiment and run. SRA lists both original FASTQ filenames for each run. BioSample records tissue, genotype, strain background and treatment. All ten RunInfo Subject_ID fields are blank. The methods say “Quantified libraries were pooled and sequenced”. This step follows library construction. The reviewed sources leave tissue or RNA sharing before that step unresolved. The required three independent mice or disjoint biological pools per arm cannot be established.",
+        "sources": [
+          {
+            "path": "geo_replication/datasets/GSE218188_mmus_hypothalamus_cp_ins2/metadata/GSE218188_family.soft.gz",
+            "sha256": "9b1dde02a12abf7c788aae28c5f3dfafe0cbde7a16ed998d238661f16293405c",
+            "bytes": 4335,
+            "kind": "geo_soft",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE218nnn/GSE218188/soft/GSE218188_family.soft.gz"
+          },
+          {
+            "path": "geo_replication/datasets/GSE218188_mmus_hypothalamus_cp_ins2/raw/GSE218188_HT_Normalized_counts_file_DESeq2.tabular.txt.gz",
+            "sha256": "c4f55b15846cc52d7e3e028267f49e67c3f38d1a04227e849938394ef0a4f14a",
+            "bytes": 1121150,
+            "kind": "source_counts",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE218nnn/GSE218188/suppl/GSE218188_HT_Normalized_counts_file_DESeq2.tabular.txt.gz"
+          },
+          {
+            "path": "geo_replication/datasets/GSE218188_mmus_hypothalamus_cp_ins2/raw/GSE218188_HT_Ins2OE_vs_control_log2norm.tsv.gz",
+            "sha256": "a47521a104ef109775b5f4c1d473c464c54b7b82d735256106dadeba88b77ec8",
+            "bytes": 1465528,
+            "kind": "registered_input",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE218188"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/downloads/biosamples.xml",
+            "sha256": "f38eaadd9154b5f4d2ee33f474c6a5c27112638e48c8b4dfe618e0d81eae5444",
+            "bytes": 18372,
+            "kind": "technical_replicate_context",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=SAMN31769880%2CSAMN31769879%2CSAMN31769878%2CSAMN31769877%2CSAMN31769876%2CSAMN31769885%2CSAMN31769884%2CSAMN31769883%2CSAMN31769882%2CSAMN31769881&retmode=xml",
+            "selector": "BioSample/Attributes and Ids for each registered GSM"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/downloads/sra-packages.xml",
+            "sha256": "1270ba048301cd282d49e019fba6dd0550a06b98b09d6f32d3df53fe285e357b",
+            "bytes": 101942,
+            "kind": "sra_xml",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX18293018%2CSRX18293019%2CSRX18293020%2CSRX18293021%2CSRX18293022%2CSRX18293013%2CSRX18293014%2CSRX18293015%2CSRX18293016%2CSRX18293017&retmode=xml",
+            "selector": "EXPERIMENT/DESIGN, SAMPLE, Pool/Member and original SRAFiles"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/downloads/sra-runinfo.csv",
+            "sha256": "79b85ce7f9ffa776c17d1a7ded2e1c30afbcabcc0dd0626b7eb2a5e70ed319e6",
+            "bytes": 6310,
+            "kind": "technical_replicate_context",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX18293018%2CSRX18293019%2CSRX18293020%2CSRX18293021%2CSRX18293022%2CSRX18293013%2CSRX18293014%2CSRX18293015%2CSRX18293016%2CSRX18293017&rettype=runinfo&retmode=text",
+            "selector": "Subject_ID, Run, LibraryName, BioSample"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/downloads/ena-runs.tsv",
+            "sha256": "cea23bc0fb537b3d449953a7e6c234a7d5fc59fd9ac53168ac68ee009be59f46",
+            "bytes": 51593,
+            "kind": "technical_replicate_context",
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA902709&result=read_run&fields=all&format=tsv",
+            "selector": "project runs joined on sample_alias and run_accession"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/downloads/article-bioc.xml",
+            "sha256": "70bcbd86e6910cfa422e533145ad79889d5d0ef1b5dda57adf03a7268730456a",
+            "bytes": 160000,
+            "kind": "article_text",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC10529429/unicode",
+            "selector": "Bulk RNA-sequencing",
+            "quote": "Quantified libraries were pooled and sequenced"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/downloads/publisher-article-supplement.pdf",
+            "sha256": "4d33a6d44f33b415ee0c0ab0310170a529f69e4542f91ab7703d7a30828a7041",
+            "bytes": 8441732,
+            "kind": "article_pdf",
+            "sourceUrl": "https://ars.els-cdn.com/content/image/1-s2.0-S2211124723009142-mmc2.pdf",
+            "selector": "Figure 4C and legend on PDF page 9, methods on pages 17–19"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/downloads/publisher-supplement.pdf",
+            "sha256": "9e7514c88f065f811d23c83a48bbfec221d92f8d017f4f28c0585ffc46c8e319",
+            "bytes": 1685227,
+            "kind": "supplement",
+            "sourceUrl": "https://ars.els-cdn.com/content/image/1-s2.0-S2211124723009142-mmc1.pdf",
+            "selector": "Figures S1–S5"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/SOURCES.tsv",
+            "sha256": "f79d8ade9b73702f69bc59ce65cc80e34cb08f95a44cce4b90d8cc6a3b0cd3fc",
+            "bytes": 7895,
+            "kind": "source_acquisition_manifest",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE218188"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/crosswalk.tsv",
+            "sha256": "4d0624f067b7676c8dca4acf45f64bed8aaa46c22e404da317c5d28004e0dd9c",
+            "bytes": 4014,
+            "kind": "reviewed_inventory",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE218188"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/audit.py",
+            "sha256": "cb9f30463376ea64cbc8f6e5cd51874b92d9994ea95209ffff04399fc6ee36fa",
+            "bytes": 17274,
+            "kind": "review_script",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE218188"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE218188/reviewed-mapping.json",
+            "sha256": "ec4d319e22aebc5443b7e1e75f9165cfcd4784b2d56b8d18be09457f6ed6e1ec",
+            "bytes": 18697,
+            "kind": "reviewed_mapping",
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE218188"
+          }
+        ],
+        "mappingFile": {
+          "path": "data/internal-qc/codex-2026-12-04/GSE218188/reviewed-mapping.json",
+          "sha256": "ec4d319e22aebc5443b7e1e75f9165cfcd4784b2d56b8d18be09457f6ed6e1ec",
+          "bytes": 18697
+        },
+        "mappingSha256": "e21dc69e80effd6d99dfd3d1a982e775d660e0de3a143e1aa52905a1df68a877"
+      },
+      "why": "Update the evidence for the ten registered libraries with BioSample attributes, SRA file metadata and Figure 4C labels. Each biological unit key remains unresolved."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered hypothalamus library identities linked across sources",
+      "value": "10 libraries (5 GFP control, 5 Ins2 case), 10 distinct BioSamples and 10 distinct runs. SRA lists 20 original FASTQ filenames, one pair of mate files per run.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE218188/refute/refute.R"
+    },
+    {
+      "claim": "Filename aliases whose numeric suffix differs from the GEO title's replicate number",
+      "value": "G5 = GEO rep6 (GSM6736296), F5 = GEO rep4 (GSM6736290), F6 = GEO rep5 (GSM6736291).",
+      "script": "data/internal-qc/codex-2026-12-04/GSE218188/refute/refute.R"
+    },
+    {
+      "claim": "Registered RunInfo rows with a populated Subject_ID",
+      "value": "0 of 10",
+      "script": "data/internal-qc/codex-2026-12-04/GSE218188/refute/refute.R"
+    }
+  ],
+  "openIssues": [
+    "For each registered hypothalamic library (G1, G2, G3, G4, G5 and F1, F2, F3, F5, F6), which individual mouse contributed tissue, or which mice contributed to any tissue or RNA pool used to make that library? Please identify any mouse, tissue preparation or RNA extract shared by multiple libraries, using anonymous IDs."
+  ]
+}

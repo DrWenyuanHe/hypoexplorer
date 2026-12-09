@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "1cf615962d43a3489fcb7bbd43bfa0499ab212c26d4034d9cf0669580046051b",
+  "fingerprint": "30da7ee00bca4ab19d916b58945cbee919daeabb8249d45d818bd3480e535280",
   "outcome": "updated",
-  "explanation": "The Visium data README documents region-anchors.tsv: candidate label points for every cluster except Unassigned with at least 20 spots on a section, placed from the published map geometry by place_visium_region_labels.mts and pinned under sectionLabels in source-manifest.json. The renderer's region-labels.tsv stays pinned but is no longer read.",
+  "explanation": "Adds the 2026-12-04 Codex pass over open Pipeline QC and Experimental design checks (data/quality/codex-2026-12-04): queue, worker and refuter prompts, runner scripts, findings, verdicts, corrected proposals, author questions and three maintainer-approved decision files written by scripts/build_decisions.mts. The README records each outcome, the decisions integrated and how the ledgers were rebuilt from the retained cache. The internal QC and quality ledgers were regenerated; no sealed ledger, producer or registered output changed. The worker prompt names the R 4.6.0 install by description instead of its absolute paths on the machine. Rebased onto main through #149; #147's HypoMap exporter change was reviewed there and does not touch the quality ledgers or the pass. Merges main through #155, whose Visium region-anchor change was reviewed there and does not touch the quality ledgers or the pass.",
   "references": [
-    "data/expression/visium/README.md",
-    "data/expression/visium/source-manifest.json"
+    "data/quality/codex-2026-12-04/README.md",
+    "data/quality/codex-2026-12-04/AUTHOR_QUESTIONS.md",
+    "data/quality/codex-2026-12-04/scripts/build_decisions.mts",
+    "data/quality/QUALITY_REPORT.generated.md"
   ]
 }

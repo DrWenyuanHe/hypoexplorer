@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "version": "reviewed-source-replay-v1",
+  "reviewedAt": "2026-12-04",
+  "policy": "Source integrity passes when the registered preparation, run on freshly downloaded official files, reproduces the registered input byte for byte. Each decision was proposed by one reviewer, upheld by an independent refuter and approved by the maintainer.",
+  "records": [
+    {
+      "datasetId": "mouse_hypo_astro_hfhs_gse205313",
+      "accession": "GSE205313",
+      "note": "GEO records “Assembly: GRCm38”. The project uses the Ensembl release 102 GTF to map versionless transcript IDs and sums unrounded Salmon NumReads under rule B1. Across six chow and five HFHS libraries, all 597,135 values match exactly. The matrix contains 54,227 gene-symbol rows, including 102 symbols shared by multiple Ensembl gene IDs, and 58 unmapped transcript-ID rows. The R 4.6.0 replay reproduces the registered gzip byte for byte. The former rounding step on the same sums reproduces the historical gzip and explains all 119,537 changed values.",
+      "registeredInput": {
+        "path": "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+        "sha256": "473423f48a6fcbc22f4776d7ac89abcaa297d55d0503c2b4414954136e2d80b4",
+        "bytes": 892481,
+        "scheme": "exact"
+      },
+      "replayedInput": {
+        "path": "data/internal-qc/codex-2026-12-04/GSE205313/replay/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+        "sha256": "473423f48a6fcbc22f4776d7ac89abcaa297d55d0503c2b4414954136e2d80b4",
+        "bytes": 892481,
+        "scheme": "exact"
+      },
+      "producer": {
+        "path": "scripts/regen-r460/prep_GSE205313_r460.R",
+        "sha256": "050e95b3628eb28a172d90fb5bd2e9ea84b6c0b8a7aaec2fc0a75186af3d1ff8",
+        "bytes": 6993,
+        "scheme": "crlf-to-lf"
+      },
+      "pins": [
+        {
+          "path": "data/quality/codex-2026-12-04/findings/mouse_hypo_astro_hfhs_gse205313.json",
+          "sha256": "aa7ce34e9d6d8a64ad58f12912af7002321e888b98ed937182d28289bc0032e8",
+          "bytes": 24534,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/quality/codex-2026-12-04/verdicts/mouse_hypo_astro_hfhs_gse205313.json",
+          "sha256": "205b49dd4e29b7ebc0ff3d196460adf6218fd2e18e0c77329d29546a989ee924",
+          "bytes": 2093,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/quality/codex-2026-12-04/corrected/mouse_hypo_astro_hfhs_gse205313.json",
+          "sha256": "b430dde9a329ed215aeee9331f80f57c7289bcee73f9b62ff1098bf30bf84f08",
+          "bytes": 28394,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/verification.json",
+          "sha256": "d1b1a901e65ed8ef90050998dff5229b1b77aa8d33d099dd5a4286678c0115a7",
+          "bytes": 5483,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/SOURCES.tsv",
+          "sha256": "fca0bffa62458085b29cef6605ac95ebf1d64a8746c944f6b482ad49a82622b6",
+          "bytes": 5675,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/LOCAL_FILES.tsv",
+          "sha256": "d382dc724ad511bc50a1969d0a558ab189c506471c01550506c91dec49105ac6",
+          "bytes": 12462,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/sample-source-joins.tsv",
+          "sha256": "29eeaa1c659abf268cb8bd1de9e21d6e493f4f910593c48a3a4104289029f889",
+          "bytes": 2057,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/replay-summary.json",
+          "sha256": "0eca3972a3a2bd656f8425b514466a98e1fa9e1ada4b90f5cb14737f4164aba7",
+          "bytes": 1332,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/rounding-differences.tsv.gz",
+          "sha256": "b3126d69697d2ac493af85cd4820bc70fb0c41376fd8e163641e737d4c2ffb59",
+          "bytes": 1171466,
+          "scheme": "exact"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/SEARCH_LOG.md",
+          "sha256": "c817d0d26b489cbdb932cca1f535b88531d09839271cffd3c7af7636b17fb637",
+          "bytes": 11158,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/verify_sources.py",
+          "sha256": "7cdb85fed11865c619435a4ae492a07e547efe84935ca4fffd0431598438397b",
+          "bytes": 13732,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/run_replay.py",
+          "sha256": "f1ace8603fc45749a11fd865de695f8ba1fcd49df178f34b9e75ed310857fe20",
+          "bytes": 842,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/replay.R",
+          "sha256": "322068f16ea32fcc11650e5b23ffa43c1fbe61adf1cb68182d124b4477d67d76",
+          "bytes": 4888,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/sessionInfo.txt",
+          "sha256": "d2a1a36dd614c146c6c16d718dacae10da85bab5a79b26e7ac81d6c7d7316220",
+          "bytes": 782,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/downloads/GSE205313_family.soft.gz",
+          "sha256": "adc78cbf51451ca9d8316e0e5713cde8b0fb09347b2a5010b65f2824452e7eaa",
+          "bytes": 5743,
+          "scheme": "exact"
+        },
+        {
+          "path": "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+          "sha256": "106a56d9ca6d9b74c402c4e8bccd2af19d93b36a45e1b508b24a4d9a0c422f34",
+          "bytes": 1205,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/quality/regeneration-r460-2026-09-25/supersession.json",
+          "sha256": "48b10701d44588a28c16a70645f727fb554e379f6583b4df74bfd1274a4ff93d",
+          "bytes": 2859742,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R",
+          "sha256": "0bb3bf030e6df8598aadcbdc2b6992ce63975ed6a36365f9a2e29cf8160550a0",
+          "bytes": 14578,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R",
+          "sha256": "3fb7d3251baa6b6fc40940cf3e2b483bd895ce7f84c6896297bec7b32d713e2e",
+          "bytes": 4688,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R",
+          "sha256": "550cab2b1521b9a2706aa8a3d88d1a39f6f8cfaf916bd3633ab55df334729fba",
+          "bytes": 4860,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_cpm_normalization.tsv",
+          "sha256": "895cb6c5322b635fea4b0610756fafbfada6b19136f11b9b8ce85e41bf771ca4",
+          "bytes": 1218,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+          "sha256": "f7a9dc1e76e5e1bbc835564c00ef913bd61e9dddbb3bda4ebe07f2c84ac133ec",
+          "bytes": 412,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_provenance.tsv",
+          "sha256": "cabecfac3826237b3dc715e4140857f3ac50b4dd0d7f8268aa2295c69240740a",
+          "bytes": 4842,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/source-authenticity-2026-09-05/round2/reconstruction-evidence.json",
+          "sha256": "15050c682e90a8064e692e1a467d37df99c6c4768efa21823e1690a9df9831f9",
+          "bytes": 117325,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "geo_replication/scripts/prep_GSE205313.R",
+          "sha256": "97cd9206d0cda769e6031932fd889669d48006f9c5e4ad5cd27ea5c9317af21d",
+          "bytes": 6022,
+          "scheme": "crlf-to-lf"
+        }
+      ]
+    },
+    {
+      "datasetId": "mouse_hypo_fasting_gse87544",
+      "accession": "GSE87544",
+      "note": "The GEO description “Drop-seq count for 14437 cells from 17 samples” identifies the merged matrix. Fresh downloads of the merged count matrix and SVM cell identities match their source-manifest SHA-256 pins. The registered preparation script reproduces the complete compressed pseudobulk matrix byte for byte. Independent integer sums agree for all 162,988 gene-by-unit counts. The registered sample sheet matches after converting the 8 replayed CRLF endings to LF.",
+      "registeredInput": {
+        "path": "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
+        "sha256": "0537dd33584f36a1d691578da12cfef00be5e372f365ef4a914aaa6ad5126b30",
+        "bytes": 262683,
+        "scheme": "exact"
+      },
+      "replayedInput": {
+        "path": "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_pseudobulk-counts.tsv.gz",
+        "sha256": "0537dd33584f36a1d691578da12cfef00be5e372f365ef4a914aaa6ad5126b30",
+        "bytes": 262683,
+        "scheme": "exact"
+      },
+      "producer": {
+        "path": "scripts/prep_GSE87544.R",
+        "sha256": "99ca5d5283da4e0378b52ec47c65d9bb1f0c2608691bf9517a9c200d965ca37b",
+        "bytes": 9869,
+        "scheme": "crlf-to-lf"
+      },
+      "pins": [
+        {
+          "path": "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse87544.json",
+          "sha256": "33a8fd501a56e24f3119bc6b1dc48b1253d87c15c4ef1d62e4894ccd47ac5317",
+          "bytes": 24927,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse87544.json",
+          "sha256": "1deb5addfcbc43caf6f05181614e0fb4b41f17c0dbd0644e934707fd246a988a",
+          "bytes": 1838,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse87544.json",
+          "sha256": "33a8fd501a56e24f3119bc6b1dc48b1253d87c15c4ef1d62e4894ccd47ac5317",
+          "bytes": 24927,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/SEARCH_LOG.md",
+          "sha256": "9f3163b7289779b1e0e6ca995d023e44eb451b758f1dbb99e43c33d5e87776a6",
+          "bytes": 8882,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_family.soft.gz",
+          "sha256": "518d0dae0b302cfa63c51b86f59e19f2be7fb96853403984a5d011421e83a6ba",
+          "bytes": 3037,
+          "scheme": "exact"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/SOURCES.tsv",
+          "sha256": "d73f6e82adbd41e50a024e4f1c52d07fa847b756f37ef65b5b9f115acd9632e9",
+          "bytes": 8630,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/acquisition.json",
+          "sha256": "bde285c1636c086f13ad1ff5545fd1a61750dd56d1181ee7b6edec12e5441aa5",
+          "bytes": 21073,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/source_audit.json",
+          "sha256": "60de51056a24753fbf71c0be17a1c7b0aa72c26056422305806b9fd00d83f0bd",
+          "bytes": 1778,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/LOCAL_FILES.tsv",
+          "sha256": "18ad267449389a1c5ec63a0f92dc8b9fd076db8a364d4c08a106147b1935aeb6",
+          "bytes": 9252,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+          "sha256": "d93d2c6183c4774ff42601f8592677e6f459a3275e4dac318cef39ac16ac3058",
+          "bytes": 24918021,
+          "scheme": "exact"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_1443737Cells.SVM.cluster.identity.renamed.csv.gz",
+          "sha256": "6d216d0b79e5d6af9400550768f96a0659fa7976f9665e8785106674b398ebb0",
+          "bytes": 133300,
+          "scheme": "exact"
+        },
+        {
+          "path": "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_source_files.tsv",
+          "sha256": "faeff06eef33fd214188ac74ddc20553d85252461837a21f0fe9161b5e92fa95",
+          "bytes": 920,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+          "sha256": "4ff4c184ec82758ff1167389b2b80db3c8299a05bc0ccb202084f2b72601d9a5",
+          "bytes": 442,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/replay.py",
+          "sha256": "194545dd21b8ba581bac2e63925d6671d5d5dacfdd928b50da25474dd5481c20",
+          "bytes": 2566,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/replay-profile.R",
+          "sha256": "968dcee2b4cf68a056dd9e3e7716082f67ca345fb4ce73f1d681773770e51a2a",
+          "bytes": 224,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/replay/command.json",
+          "sha256": "34a78151567915876994e898cb77fc831d7cee8362768608be170ebd0d7d916b",
+          "bytes": 1332,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/replay/replay.log",
+          "sha256": "e52cf7fe5812edb6ccfc0b2122f212fcd9f3c9dbbbe74cfe6b64b8aa4dffaad4",
+          "bytes": 463,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/replay/sessionInfo.txt",
+          "sha256": "10e24cd6f7839d1feb6df1b87d87b1bf3298c1c81f900cf243ea749f6e7d23d9",
+          "bytes": 464,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_samplesheet.tsv",
+          "sha256": "4ff4c184ec82758ff1167389b2b80db3c8299a05bc0ccb202084f2b72601d9a5",
+          "bytes": 442,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/compare.py",
+          "sha256": "59f14629b2fc2027ae2fee8a0661c4a771c4ec9b3f67eaea075f3d982c0b2d65",
+          "bytes": 8035,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/comparison.json",
+          "sha256": "ebe73b7d7157887cb39c02c212d36d08bc879a3835d94624d12a8d6ededec4f4",
+          "bytes": 8234,
+          "scheme": "crlf-to-lf"
+        },
+        {
+          "path": "data/internal-qc/codex-2026-12-04/GSE87544/count_differences.tsv",
+          "sha256": "e4db0f94374d74c8d1b4426f3ddf0b19d9bc22871a6636e6b6c57334dddfbb5d",
+          "bytes": 38,
+          "scheme": "crlf-to-lf"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "datasetId": "mouse_tanycyte_insulin_gse185074",
+  "outcome": "refuted",
+  "summary": "Keep source_integrity at not_assessed. All six source files matched their recorded hashes and sizes. Two distinct numeric formatters reproduced the entire registered TSV byte for byte, so the match cannot identify the historical conversion. Two of 893,480 stored counts changed. All 312,718 counts in the selected IP libraries matched exactly.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_tanycyte_insulin_gse185074.json",
+    "data/internal-qc/codex-2026-12-04/GSE185074/refute/audit.R"
+  ],
+  "openIssues": [
+    "The preparation command or log documenting the workbook-to-TSV conversion remains missing.",
+    "R 4.6.0 independently verified the registered gzip hash and complete decompressed payload. Exact Node gzip recompression is supported by the submitted replay."
+  ]
+}

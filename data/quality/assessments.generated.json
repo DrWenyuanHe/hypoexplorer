@@ -4491,7 +4491,7 @@
       "datasetId": "mouse_hypo_fasting_gse294478",
       "accession": "GSE294478",
       "internalQc": {
-        "status": "not_assessed",
+        "status": "review",
         "checks": [
           {
             "id": "source_integrity",
@@ -4529,14 +4529,36 @@
           {
             "id": "independent_replication",
             "label": "Independent biological replication",
-            "status": "not_assessed",
-            "note": "Primary-source replication review remains unresolved. The registered columns and source library names use different aliases. A reviewed condition/ordinal crosswalk links the three deposited CTRL_CV columns to the three RNAseq_Ctrl libraries, and the three 3CR_CV columns to the three RNAseq_3CR libraries; both source groups explicitly name the same deposited count file. This is an alias interpretation, not a published animal-ID table. The retrieved GEO methods do not establish independent animal/exposure units. Individual housing in a separate physiological recording cohort is not transferred to this RNA-seq contrast.",
+            "status": "review",
+            "note": "The first link from each count column to a GEO library uses condition and ordinal. The linked BioSample records carry three distinct isolate codes in each arm, and each code prefixes both original FASTQ filenames for its library. The bulk RNA-seq protocol says “mice were moved into a clean cage and food was removed”. The general husbandry statement about single housing follows a description of breeders and weaned pups. The authors separately identify a commercial source for the C57BL/6J genomics mice. The reviewed records give no exposure-cage assignments for these six libraries. Three independently assigned units per arm remain unverified. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
               "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
               "geo_replication/datasets/GSE294478_mmus_hypothalamus_fasting/metadata/GSE294478_samplesheet.tsv",
               "data/internal-qc/replication-2026-09-05/round3-a/sources/GSE294478/GSE294478_family.soft.gz",
-              "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE294478.json"
+              "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE294478.json",
+              "data/quality/codex-2026-12-04/replication-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/internal-qc/codex-2026-12-04/GSE294478/reviewed-mapping.json",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse294478.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse294478.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse294478.json",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/GSE294478_family.soft.gz",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosamples.xml",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra.xml",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra-runinfo.csv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/ena-runs.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosample-attributes.html",
+              "data/internal-qc/codex-2026-12-04/GSE294478/crosswalk.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/published-methods.docx",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/journal.xml",
+              "data/internal-qc/codex-2026-12-04/GSE294478/publication-inspection.json",
+              "data/internal-qc/codex-2026-12-04/GSE294478/SEARCH_LOG.md",
+              "data/internal-qc/codex-2026-12-04/GSE294478/SOURCES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/LOCAL_FILES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/refute/verify.R",
+              "data/internal-qc/codex-2026-12-04/GSE294478/refute/verification.log",
+              "data/internal-qc/codex-2026-12-04/GSE294478/methods-excerpts.txt"
             ]
           },
           {
@@ -4718,19 +4740,41 @@
         "policyVersion": "qc-separation-v1/internal-qc-v1"
       },
       "experimentalDesign": {
-        "status": "not_assessed",
+        "status": "review",
         "checks": [
           {
             "id": "independent_replication",
             "label": "Independent biological replication",
-            "status": "not_assessed",
-            "note": "Primary-source replication review remains unresolved. The registered columns and source library names use different aliases. A reviewed condition/ordinal crosswalk links the three deposited CTRL_CV columns to the three RNAseq_Ctrl libraries, and the three 3CR_CV columns to the three RNAseq_3CR libraries; both source groups explicitly name the same deposited count file. This is an alias interpretation, not a published animal-ID table. The retrieved GEO methods do not establish independent animal/exposure units. Individual housing in a separate physiological recording cohort is not transferred to this RNA-seq contrast.",
+            "status": "review",
+            "note": "The first link from each count column to a GEO library uses condition and ordinal. The linked BioSample records carry three distinct isolate codes in each arm, and each code prefixes both original FASTQ filenames for its library. The bulk RNA-seq protocol says “mice were moved into a clean cage and food was removed”. The general husbandry statement about single housing follows a description of breeders and weaned pups. The authors separately identify a commercial source for the C57BL/6J genomics mice. The reviewed records give no exposure-cage assignments for these six libraries. Three independently assigned units per arm remain unverified. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
               "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
               "geo_replication/datasets/GSE294478_mmus_hypothalamus_fasting/metadata/GSE294478_samplesheet.tsv",
               "data/internal-qc/replication-2026-09-05/round3-a/sources/GSE294478/GSE294478_family.soft.gz",
-              "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE294478.json"
+              "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE294478.json",
+              "data/quality/codex-2026-12-04/replication-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/internal-qc/codex-2026-12-04/GSE294478/reviewed-mapping.json",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse294478.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse294478.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse294478.json",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/GSE294478_family.soft.gz",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosamples.xml",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra.xml",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra-runinfo.csv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/ena-runs.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosample-attributes.html",
+              "data/internal-qc/codex-2026-12-04/GSE294478/crosswalk.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/published-methods.docx",
+              "data/internal-qc/codex-2026-12-04/GSE294478/downloads/journal.xml",
+              "data/internal-qc/codex-2026-12-04/GSE294478/publication-inspection.json",
+              "data/internal-qc/codex-2026-12-04/GSE294478/SEARCH_LOG.md",
+              "data/internal-qc/codex-2026-12-04/GSE294478/SOURCES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/LOCAL_FILES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE294478/refute/verify.R",
+              "data/internal-qc/codex-2026-12-04/GSE294478/refute/verification.log",
+              "data/internal-qc/codex-2026-12-04/GSE294478/methods-excerpts.txt"
             ]
           }
         ],
@@ -4753,7 +4797,7 @@
       "contrasts": {
         "fasted72h_vs_fed": {
           "internalQc": {
-            "status": "not_assessed",
+            "status": "review",
             "checks": [
               {
                 "id": "source_integrity",
@@ -4791,14 +4835,36 @@
               {
                 "id": "independent_replication",
                 "label": "Independent biological replication",
-                "status": "not_assessed",
-                "note": "Primary-source replication review remains unresolved. The registered columns and source library names use different aliases. A reviewed condition/ordinal crosswalk links the three deposited CTRL_CV columns to the three RNAseq_Ctrl libraries, and the three 3CR_CV columns to the three RNAseq_3CR libraries; both source groups explicitly name the same deposited count file. This is an alias interpretation, not a published animal-ID table. The retrieved GEO methods do not establish independent animal/exposure units. Individual housing in a separate physiological recording cohort is not transferred to this RNA-seq contrast.",
+                "status": "review",
+                "note": "The first link from each count column to a GEO library uses condition and ordinal. The linked BioSample records carry three distinct isolate codes in each arm, and each code prefixes both original FASTQ filenames for its library. The bulk RNA-seq protocol says “mice were moved into a clean cage and food was removed”. The general husbandry statement about single housing follows a description of breeders and weaned pups. The authors separately identify a commercial source for the C57BL/6J genomics mice. The reviewed records give no exposure-cage assignments for these six libraries. Three independently assigned units per arm remain unverified. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
                 "evidence": [
                   "data/internal-qc/replication-2026-09-05/replication-evidence.json",
                   "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
                   "geo_replication/datasets/GSE294478_mmus_hypothalamus_fasting/metadata/GSE294478_samplesheet.tsv",
                   "data/internal-qc/replication-2026-09-05/round3-a/sources/GSE294478/GSE294478_family.soft.gz",
-                  "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE294478.json"
+                  "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE294478.json",
+                  "data/quality/codex-2026-12-04/replication-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/reviewed-mapping.json",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse294478.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse294478.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse294478.json",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/GSE294478_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosamples.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra-runinfo.csv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/ena-runs.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosample-attributes.html",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/crosswalk.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/published-methods.docx",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/journal.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/publication-inspection.json",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/refute/verify.R",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/refute/verification.log",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/methods-excerpts.txt"
                 ]
               },
               {
@@ -4980,19 +5046,41 @@
             "policyVersion": "qc-separation-v1/internal-qc-v1"
           },
           "experimentalDesign": {
-            "status": "not_assessed",
+            "status": "review",
             "checks": [
               {
                 "id": "independent_replication",
                 "label": "Independent biological replication",
-                "status": "not_assessed",
-                "note": "Primary-source replication review remains unresolved. The registered columns and source library names use different aliases. A reviewed condition/ordinal crosswalk links the three deposited CTRL_CV columns to the three RNAseq_Ctrl libraries, and the three 3CR_CV columns to the three RNAseq_3CR libraries; both source groups explicitly name the same deposited count file. This is an alias interpretation, not a published animal-ID table. The retrieved GEO methods do not establish independent animal/exposure units. Individual housing in a separate physiological recording cohort is not transferred to this RNA-seq contrast.",
+                "status": "review",
+                "note": "The first link from each count column to a GEO library uses condition and ordinal. The linked BioSample records carry three distinct isolate codes in each arm, and each code prefixes both original FASTQ filenames for its library. The bulk RNA-seq protocol says “mice were moved into a clean cage and food was removed”. The general husbandry statement about single housing follows a description of breeders and weaned pups. The authors separately identify a commercial source for the C57BL/6J genomics mice. The reviewed records give no exposure-cage assignments for these six libraries. Three independently assigned units per arm remain unverified. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
                 "evidence": [
                   "data/internal-qc/replication-2026-09-05/replication-evidence.json",
                   "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
                   "geo_replication/datasets/GSE294478_mmus_hypothalamus_fasting/metadata/GSE294478_samplesheet.tsv",
                   "data/internal-qc/replication-2026-09-05/round3-a/sources/GSE294478/GSE294478_family.soft.gz",
-                  "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE294478.json"
+                  "data/internal-qc/replication-2026-09-05/round3-a/mappings/GSE294478.json",
+                  "data/quality/codex-2026-12-04/replication-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/reviewed-mapping.json",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse294478.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse294478.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse294478.json",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/GSE294478_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosamples.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/sra-runinfo.csv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/ena-runs.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/biosample-attributes.html",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/crosswalk.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/published-methods.docx",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/downloads/journal.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/publication-inspection.json",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/refute/verify.R",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/refute/verification.log",
+                  "data/internal-qc/codex-2026-12-04/GSE294478/methods-excerpts.txt"
                 ]
               }
             ],
@@ -18575,13 +18663,13 @@
       "datasetId": "mouse_tanycyte_insulin_gse185074",
       "accession": "GSE185074",
       "internalQc": {
-        "status": "not_assessed",
+        "status": "pass",
         "checks": [
           {
             "id": "source_integrity",
             "label": "Source file integrity",
-            "status": "not_assessed",
-            "note": "The complete official originals are authenticated, but 2 cells differ in the full registered input (maximum numeric difference 1.0913936421275139e-11). No tolerance or undocumented conversion is applied; source-to-input reconstruction remains unresolved.",
+            "status": "pass",
+            "note": "Comparison scope: all 312,718 values in the 7 selected libraries equal the complete reconstruction from the authenticated official source exactly (binary64, no tolerance). The full registered input still differs from that reconstruction in 2 cell(s) of libraries no registered comparison reads (ENSMUSG00000032366 in ko_ncd_in_3; ENSMUSG00000041720 in wt_hfd_in_1; largest difference 1.0913936421275139e-11), and no record documents how the workbook was converted. Reviewed decision 2026-12-04 (source-comparison-scope-v1).",
             "evidence": [
               "data/internal-qc/source-authenticity-2026-09-05/round4/evidence.json",
               "data/internal-qc/source-authenticity-2026-09-05/round4/reconstruct_inputs.py",
@@ -18596,7 +18684,13 @@
               "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx",
               "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx.download.json",
               "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
-              "data/internal-qc/source-authenticity-2026-09-05/round4/replays/GSE185074/complete-reconstructed-input.tsv.gz"
+              "data/internal-qc/source-authenticity-2026-09-05/round4/replays/GSE185074/complete-reconstructed-input.tsv.gz",
+              "data/quality/codex-2026-12-04/source-scope-decisions.json",
+              "scripts/lib/sourceComparisonScope.mts",
+              "data/quality/codex-2026-12-04/findings/mouse_tanycyte_insulin_gse185074.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_tanycyte_insulin_gse185074.json",
+              "data/internal-qc/codex-2026-12-04/GSE185074/worksheet-audit.json",
+              "data/internal-qc/codex-2026-12-04/GSE185074/refute/audit.R"
             ]
           },
           {
@@ -18696,13 +18790,13 @@
         "policyVersion": "internal-qc-v1"
       },
       "pipelineQc": {
-        "status": "not_assessed",
+        "status": "pass",
         "checks": [
           {
             "id": "source_integrity",
             "label": "Source file integrity",
-            "status": "not_assessed",
-            "note": "The complete official originals are authenticated, but 2 cells differ in the full registered input (maximum numeric difference 1.0913936421275139e-11). No tolerance or undocumented conversion is applied; source-to-input reconstruction remains unresolved.",
+            "status": "pass",
+            "note": "Comparison scope: all 312,718 values in the 7 selected libraries equal the complete reconstruction from the authenticated official source exactly (binary64, no tolerance). The full registered input still differs from that reconstruction in 2 cell(s) of libraries no registered comparison reads (ENSMUSG00000032366 in ko_ncd_in_3; ENSMUSG00000041720 in wt_hfd_in_1; largest difference 1.0913936421275139e-11), and no record documents how the workbook was converted. Reviewed decision 2026-12-04 (source-comparison-scope-v1).",
             "evidence": [
               "data/internal-qc/source-authenticity-2026-09-05/round4/evidence.json",
               "data/internal-qc/source-authenticity-2026-09-05/round4/reconstruct_inputs.py",
@@ -18717,7 +18811,13 @@
               "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx",
               "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx.download.json",
               "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
-              "data/internal-qc/source-authenticity-2026-09-05/round4/replays/GSE185074/complete-reconstructed-input.tsv.gz"
+              "data/internal-qc/source-authenticity-2026-09-05/round4/replays/GSE185074/complete-reconstructed-input.tsv.gz",
+              "data/quality/codex-2026-12-04/source-scope-decisions.json",
+              "scripts/lib/sourceComparisonScope.mts",
+              "data/quality/codex-2026-12-04/findings/mouse_tanycyte_insulin_gse185074.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_tanycyte_insulin_gse185074.json",
+              "data/internal-qc/codex-2026-12-04/GSE185074/worksheet-audit.json",
+              "data/internal-qc/codex-2026-12-04/GSE185074/refute/audit.R"
             ]
           },
           {
@@ -18915,13 +19015,13 @@
       "contrasts": {
         "hfd_vs_ncd": {
           "internalQc": {
-            "status": "not_assessed",
+            "status": "pass",
             "checks": [
               {
                 "id": "source_integrity",
                 "label": "Source file integrity",
-                "status": "not_assessed",
-                "note": "The complete official originals are authenticated, but 2 cells differ in the full registered input (maximum numeric difference 1.0913936421275139e-11). No tolerance or undocumented conversion is applied; source-to-input reconstruction remains unresolved.",
+                "status": "pass",
+                "note": "Comparison scope: all 312,718 values in the 7 selected libraries equal the complete reconstruction from the authenticated official source exactly (binary64, no tolerance). The full registered input still differs from that reconstruction in 2 cell(s) of libraries no registered comparison reads (ENSMUSG00000032366 in ko_ncd_in_3; ENSMUSG00000041720 in wt_hfd_in_1; largest difference 1.0913936421275139e-11), and no record documents how the workbook was converted. Reviewed decision 2026-12-04 (source-comparison-scope-v1).",
                 "evidence": [
                   "data/internal-qc/source-authenticity-2026-09-05/round4/evidence.json",
                   "data/internal-qc/source-authenticity-2026-09-05/round4/reconstruct_inputs.py",
@@ -18936,7 +19036,13 @@
                   "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx",
                   "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx.download.json",
                   "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
-                  "data/internal-qc/source-authenticity-2026-09-05/round4/replays/GSE185074/complete-reconstructed-input.tsv.gz"
+                  "data/internal-qc/source-authenticity-2026-09-05/round4/replays/GSE185074/complete-reconstructed-input.tsv.gz",
+                  "data/quality/codex-2026-12-04/source-scope-decisions.json",
+                  "scripts/lib/sourceComparisonScope.mts",
+                  "data/quality/codex-2026-12-04/findings/mouse_tanycyte_insulin_gse185074.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_tanycyte_insulin_gse185074.json",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/worksheet-audit.json",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/refute/audit.R"
                 ]
               },
               {
@@ -19036,13 +19142,13 @@
             "policyVersion": "internal-qc-v1"
           },
           "pipelineQc": {
-            "status": "not_assessed",
+            "status": "pass",
             "checks": [
               {
                 "id": "source_integrity",
                 "label": "Source file integrity",
-                "status": "not_assessed",
-                "note": "The complete official originals are authenticated, but 2 cells differ in the full registered input (maximum numeric difference 1.0913936421275139e-11). No tolerance or undocumented conversion is applied; source-to-input reconstruction remains unresolved.",
+                "status": "pass",
+                "note": "Comparison scope: all 312,718 values in the 7 selected libraries equal the complete reconstruction from the authenticated official source exactly (binary64, no tolerance). The full registered input still differs from that reconstruction in 2 cell(s) of libraries no registered comparison reads (ENSMUSG00000032366 in ko_ncd_in_3; ENSMUSG00000041720 in wt_hfd_in_1; largest difference 1.0913936421275139e-11), and no record documents how the workbook was converted. Reviewed decision 2026-12-04 (source-comparison-scope-v1).",
                 "evidence": [
                   "data/internal-qc/source-authenticity-2026-09-05/round4/evidence.json",
                   "data/internal-qc/source-authenticity-2026-09-05/round4/reconstruct_inputs.py",
@@ -19057,7 +19163,13 @@
                   "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx",
                   "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE185074/GSE185074_counts.xlsx.download.json",
                   "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
-                  "data/internal-qc/source-authenticity-2026-09-05/round4/replays/GSE185074/complete-reconstructed-input.tsv.gz"
+                  "data/internal-qc/source-authenticity-2026-09-05/round4/replays/GSE185074/complete-reconstructed-input.tsv.gz",
+                  "data/quality/codex-2026-12-04/source-scope-decisions.json",
+                  "scripts/lib/sourceComparisonScope.mts",
+                  "data/quality/codex-2026-12-04/findings/mouse_tanycyte_insulin_gse185074.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_tanycyte_insulin_gse185074.json",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/worksheet-audit.json",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/refute/audit.R"
                 ]
               },
               {
@@ -27664,8 +27776,8 @@
           {
             "id": "source_integrity",
             "label": "Source file integrity",
-            "status": "not_assessed",
-            "note": "Round-two reconstruction requires review: Changed or missing evidence: geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+            "status": "pass",
+            "note": "GEO records “Assembly: GRCm38”. The project uses the Ensembl release 102 GTF to map versionless transcript IDs and sums unrounded Salmon NumReads under rule B1. Across six chow and five HFHS libraries, all 597,135 values match exactly. The matrix contains 54,227 gene-symbol rows, including 102 symbols shared by multiple Ensembl gene IDs, and 58 unmapped transcript-ID rows. The R 4.6.0 replay reproduces the registered gzip byte for byte. The former rounding step on the same sums reproduces the historical gzip and explains all 119,537 changed values. Reviewed decision 2026-12-04 (reviewed-source-replay-v1).",
             "evidence": [
               "data/internal-qc/source-authenticity-2026-09-05/round2/reconstruction-evidence.json",
               "data/internal-qc/source-authenticity-2026-09-05/round2/replay_sources.py",
@@ -27673,7 +27785,36 @@
               "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
               "data/internal-qc/source-authenticity-2026-09-05/round2/restoration-plan.json",
               "geo_replication/config/datasets.tsv",
-              "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv"
+              "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv",
+              "data/quality/codex-2026-12-04/source-replay-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+              "data/internal-qc/codex-2026-12-04/GSE205313/replay/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+              "scripts/regen-r460/prep_GSE205313_r460.R",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_astro_hfhs_gse205313.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_astro_hfhs_gse205313.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_astro_hfhs_gse205313.json",
+              "data/internal-qc/codex-2026-12-04/GSE205313/verification.json",
+              "data/internal-qc/codex-2026-12-04/GSE205313/SOURCES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE205313/LOCAL_FILES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE205313/sample-source-joins.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE205313/replay-summary.json",
+              "data/internal-qc/codex-2026-12-04/GSE205313/rounding-differences.tsv.gz",
+              "data/internal-qc/codex-2026-12-04/GSE205313/SEARCH_LOG.md",
+              "data/internal-qc/codex-2026-12-04/GSE205313/verify_sources.py",
+              "data/internal-qc/codex-2026-12-04/GSE205313/run_replay.py",
+              "data/internal-qc/codex-2026-12-04/GSE205313/replay.R",
+              "data/internal-qc/codex-2026-12-04/GSE205313/sessionInfo.txt",
+              "data/internal-qc/codex-2026-12-04/GSE205313/downloads/GSE205313_family.soft.gz",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+              "data/quality/regeneration-r460-2026-09-25/supersession.json",
+              "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R",
+              "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R",
+              "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_cpm_normalization.tsv",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_provenance.tsv",
+              "geo_replication/scripts/prep_GSE205313.R"
             ]
           },
           {
@@ -27773,13 +27914,13 @@
         "policyVersion": "internal-qc-v1"
       },
       "pipelineQc": {
-        "status": "not_assessed",
+        "status": "pass",
         "checks": [
           {
             "id": "source_integrity",
             "label": "Source file integrity",
-            "status": "not_assessed",
-            "note": "Round-two reconstruction requires review: Changed or missing evidence: geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+            "status": "pass",
+            "note": "GEO records “Assembly: GRCm38”. The project uses the Ensembl release 102 GTF to map versionless transcript IDs and sums unrounded Salmon NumReads under rule B1. Across six chow and five HFHS libraries, all 597,135 values match exactly. The matrix contains 54,227 gene-symbol rows, including 102 symbols shared by multiple Ensembl gene IDs, and 58 unmapped transcript-ID rows. The R 4.6.0 replay reproduces the registered gzip byte for byte. The former rounding step on the same sums reproduces the historical gzip and explains all 119,537 changed values. Reviewed decision 2026-12-04 (reviewed-source-replay-v1).",
             "evidence": [
               "data/internal-qc/source-authenticity-2026-09-05/round2/reconstruction-evidence.json",
               "data/internal-qc/source-authenticity-2026-09-05/round2/replay_sources.py",
@@ -27787,7 +27928,36 @@
               "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
               "data/internal-qc/source-authenticity-2026-09-05/round2/restoration-plan.json",
               "geo_replication/config/datasets.tsv",
-              "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv"
+              "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv",
+              "data/quality/codex-2026-12-04/source-replay-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+              "data/internal-qc/codex-2026-12-04/GSE205313/replay/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+              "scripts/regen-r460/prep_GSE205313_r460.R",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_astro_hfhs_gse205313.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_astro_hfhs_gse205313.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_astro_hfhs_gse205313.json",
+              "data/internal-qc/codex-2026-12-04/GSE205313/verification.json",
+              "data/internal-qc/codex-2026-12-04/GSE205313/SOURCES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE205313/LOCAL_FILES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE205313/sample-source-joins.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE205313/replay-summary.json",
+              "data/internal-qc/codex-2026-12-04/GSE205313/rounding-differences.tsv.gz",
+              "data/internal-qc/codex-2026-12-04/GSE205313/SEARCH_LOG.md",
+              "data/internal-qc/codex-2026-12-04/GSE205313/verify_sources.py",
+              "data/internal-qc/codex-2026-12-04/GSE205313/run_replay.py",
+              "data/internal-qc/codex-2026-12-04/GSE205313/replay.R",
+              "data/internal-qc/codex-2026-12-04/GSE205313/sessionInfo.txt",
+              "data/internal-qc/codex-2026-12-04/GSE205313/downloads/GSE205313_family.soft.gz",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+              "data/quality/regeneration-r460-2026-09-25/supersession.json",
+              "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R",
+              "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R",
+              "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_cpm_normalization.tsv",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+              "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_provenance.tsv",
+              "geo_replication/scripts/prep_GSE205313.R"
             ]
           },
           {
@@ -27914,8 +28084,8 @@
               {
                 "id": "source_integrity",
                 "label": "Source file integrity",
-                "status": "not_assessed",
-                "note": "Round-two reconstruction requires review: Changed or missing evidence: geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                "status": "pass",
+                "note": "GEO records “Assembly: GRCm38”. The project uses the Ensembl release 102 GTF to map versionless transcript IDs and sums unrounded Salmon NumReads under rule B1. Across six chow and five HFHS libraries, all 597,135 values match exactly. The matrix contains 54,227 gene-symbol rows, including 102 symbols shared by multiple Ensembl gene IDs, and 58 unmapped transcript-ID rows. The R 4.6.0 replay reproduces the registered gzip byte for byte. The former rounding step on the same sums reproduces the historical gzip and explains all 119,537 changed values. Reviewed decision 2026-12-04 (reviewed-source-replay-v1).",
                 "evidence": [
                   "data/internal-qc/source-authenticity-2026-09-05/round2/reconstruction-evidence.json",
                   "data/internal-qc/source-authenticity-2026-09-05/round2/replay_sources.py",
@@ -27923,7 +28093,36 @@
                   "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
                   "data/internal-qc/source-authenticity-2026-09-05/round2/restoration-plan.json",
                   "geo_replication/config/datasets.tsv",
-                  "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv"
+                  "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv",
+                  "data/quality/codex-2026-12-04/source-replay-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/replay/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                  "scripts/regen-r460/prep_GSE205313_r460.R",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_astro_hfhs_gse205313.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_astro_hfhs_gse205313.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_astro_hfhs_gse205313.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/verification.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/sample-source-joins.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/replay-summary.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/rounding-differences.tsv.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/verify_sources.py",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/run_replay.py",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/replay.R",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/sessionInfo.txt",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/downloads/GSE205313_family.soft.gz",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+                  "data/quality/regeneration-r460-2026-09-25/supersession.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_cpm_normalization.tsv",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_provenance.tsv",
+                  "geo_replication/scripts/prep_GSE205313.R"
                 ]
               },
               {
@@ -28023,13 +28222,13 @@
             "policyVersion": "internal-qc-v1"
           },
           "pipelineQc": {
-            "status": "not_assessed",
+            "status": "pass",
             "checks": [
               {
                 "id": "source_integrity",
                 "label": "Source file integrity",
-                "status": "not_assessed",
-                "note": "Round-two reconstruction requires review: Changed or missing evidence: geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                "status": "pass",
+                "note": "GEO records “Assembly: GRCm38”. The project uses the Ensembl release 102 GTF to map versionless transcript IDs and sums unrounded Salmon NumReads under rule B1. Across six chow and five HFHS libraries, all 597,135 values match exactly. The matrix contains 54,227 gene-symbol rows, including 102 symbols shared by multiple Ensembl gene IDs, and 58 unmapped transcript-ID rows. The R 4.6.0 replay reproduces the registered gzip byte for byte. The former rounding step on the same sums reproduces the historical gzip and explains all 119,537 changed values. Reviewed decision 2026-12-04 (reviewed-source-replay-v1).",
                 "evidence": [
                   "data/internal-qc/source-authenticity-2026-09-05/round2/reconstruction-evidence.json",
                   "data/internal-qc/source-authenticity-2026-09-05/round2/replay_sources.py",
@@ -28037,7 +28236,36 @@
                   "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
                   "data/internal-qc/source-authenticity-2026-09-05/round2/restoration-plan.json",
                   "geo_replication/config/datasets.tsv",
-                  "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv"
+                  "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv",
+                  "data/quality/codex-2026-12-04/source-replay-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/replay/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                  "scripts/regen-r460/prep_GSE205313_r460.R",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_astro_hfhs_gse205313.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_astro_hfhs_gse205313.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_astro_hfhs_gse205313.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/verification.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/sample-source-joins.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/replay-summary.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/rounding-differences.tsv.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/verify_sources.py",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/run_replay.py",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/replay.R",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/sessionInfo.txt",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/downloads/GSE205313_family.soft.gz",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+                  "data/quality/regeneration-r460-2026-09-25/supersession.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_cpm_normalization.tsv",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_provenance.tsv",
+                  "geo_replication/scripts/prep_GSE205313.R"
                 ]
               },
               {
@@ -29291,7 +29519,7 @@
       "datasetId": "mouse_hypo_cox10_gse224780",
       "accession": "GSE224780",
       "internalQc": {
-        "status": "not_assessed",
+        "status": "review",
         "checks": [
           {
             "id": "source_integrity",
@@ -29336,15 +29564,38 @@
           {
             "id": "independent_replication",
             "label": "Independent biological replication",
-            "status": "not_assessed",
-            "note": "Primary-source replication review remains unresolved. The eight current200-day male hypothalamus columns join exact GEO genotype/replicate titles. Primary methods describe collecting muscle, liver and hypothalamus from animals, but do not bind these eight RNA libraries to individual mice or explicitly disjoint pools. Generic statements about independent measurements and the six-sample liver/muscle cohorts do not establish hypothalamic biological n. Other tissues are excluded; the missing library-to-animal/pool declaration remains the blocker.",
+            "status": "review",
+            "note": "The Results link hypothalamic transcriptomics to Appendix Fig. S7D. Its legend (p. 17) reports 200-day hypothalamic Agrp and Npy in \"COX10 KO (n=6) expressed as log2 fold change relative to CTL (n=6).\" GEO and the registered count matrix contain four male hypothalamic libraries per genotype. Each maps to a distinct BioSample, experiment and run. The legend leaves the unit of n unspecified, and the reviewed records do not say which mice contributed to each library or to S7D. Independent biological replication requires clarification from the authors. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
               "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
               "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/metadata/GSE224780_samplesheet.tsv",
               "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_family.soft.gz",
               "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_PMC10331581.xml",
-              "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE224780.json"
+              "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE224780.json",
+              "data/quality/codex-2026-12-04/replication-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/internal-qc/codex-2026-12-04/GSE224780/reviewed-mapping.json",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_cox10_gse224780.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_cox10_gse224780.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_cox10_gse224780.json",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/GSE224780_family.soft.gz",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/article.xml",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s003.pdf",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s005.zip",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-records.xml",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/hypothalamus-biosamples.xml",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/ena-runs.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-runinfo.csv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/publication-review.json",
+              "data/internal-qc/codex-2026-12-04/GSE224780/LOCAL_FILES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/SOURCES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/SEARCH_LOG.md",
+              "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_hypothalamus_counts.tsv.gz",
+              "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_RAW.tar",
+              "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.R",
+              "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.txt"
             ]
           },
           {
@@ -29535,20 +29786,43 @@
         "policyVersion": "qc-separation-v1/internal-qc-v1"
       },
       "experimentalDesign": {
-        "status": "not_assessed",
+        "status": "review",
         "checks": [
           {
             "id": "independent_replication",
             "label": "Independent biological replication",
-            "status": "not_assessed",
-            "note": "Primary-source replication review remains unresolved. The eight current200-day male hypothalamus columns join exact GEO genotype/replicate titles. Primary methods describe collecting muscle, liver and hypothalamus from animals, but do not bind these eight RNA libraries to individual mice or explicitly disjoint pools. Generic statements about independent measurements and the six-sample liver/muscle cohorts do not establish hypothalamic biological n. Other tissues are excluded; the missing library-to-animal/pool declaration remains the blocker.",
+            "status": "review",
+            "note": "The Results link hypothalamic transcriptomics to Appendix Fig. S7D. Its legend (p. 17) reports 200-day hypothalamic Agrp and Npy in \"COX10 KO (n=6) expressed as log2 fold change relative to CTL (n=6).\" GEO and the registered count matrix contain four male hypothalamic libraries per genotype. Each maps to a distinct BioSample, experiment and run. The legend leaves the unit of n unspecified, and the reviewed records do not say which mice contributed to each library or to S7D. Independent biological replication requires clarification from the authors. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
               "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
               "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/metadata/GSE224780_samplesheet.tsv",
               "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_family.soft.gz",
               "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_PMC10331581.xml",
-              "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE224780.json"
+              "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE224780.json",
+              "data/quality/codex-2026-12-04/replication-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/internal-qc/codex-2026-12-04/GSE224780/reviewed-mapping.json",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_cox10_gse224780.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_cox10_gse224780.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_cox10_gse224780.json",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/GSE224780_family.soft.gz",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/article.xml",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s003.pdf",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s005.zip",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-records.xml",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/hypothalamus-biosamples.xml",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/ena-runs.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-runinfo.csv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/publication-review.json",
+              "data/internal-qc/codex-2026-12-04/GSE224780/LOCAL_FILES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/SOURCES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE224780/SEARCH_LOG.md",
+              "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_hypothalamus_counts.tsv.gz",
+              "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_RAW.tar",
+              "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.R",
+              "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.txt"
             ]
           }
         ],
@@ -29571,7 +29845,7 @@
       "contrasts": {
         "cox10ko_vs_control": {
           "internalQc": {
-            "status": "not_assessed",
+            "status": "review",
             "checks": [
               {
                 "id": "source_integrity",
@@ -29616,15 +29890,38 @@
               {
                 "id": "independent_replication",
                 "label": "Independent biological replication",
-                "status": "not_assessed",
-                "note": "Primary-source replication review remains unresolved. The eight current200-day male hypothalamus columns join exact GEO genotype/replicate titles. Primary methods describe collecting muscle, liver and hypothalamus from animals, but do not bind these eight RNA libraries to individual mice or explicitly disjoint pools. Generic statements about independent measurements and the six-sample liver/muscle cohorts do not establish hypothalamic biological n. Other tissues are excluded; the missing library-to-animal/pool declaration remains the blocker.",
+                "status": "review",
+                "note": "The Results link hypothalamic transcriptomics to Appendix Fig. S7D. Its legend (p. 17) reports 200-day hypothalamic Agrp and Npy in \"COX10 KO (n=6) expressed as log2 fold change relative to CTL (n=6).\" GEO and the registered count matrix contain four male hypothalamic libraries per genotype. Each maps to a distinct BioSample, experiment and run. The legend leaves the unit of n unspecified, and the reviewed records do not say which mice contributed to each library or to S7D. Independent biological replication requires clarification from the authors. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
                 "evidence": [
                   "data/internal-qc/replication-2026-09-05/replication-evidence.json",
                   "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
                   "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/metadata/GSE224780_samplesheet.tsv",
                   "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_family.soft.gz",
                   "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_PMC10331581.xml",
-                  "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE224780.json"
+                  "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE224780.json",
+                  "data/quality/codex-2026-12-04/replication-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/reviewed-mapping.json",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_cox10_gse224780.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_cox10_gse224780.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_cox10_gse224780.json",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/GSE224780_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/article.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s003.pdf",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s005.zip",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-records.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/hypothalamus-biosamples.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/ena-runs.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-runinfo.csv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/publication-review.json",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/SEARCH_LOG.md",
+                  "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_hypothalamus_counts.tsv.gz",
+                  "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_RAW.tar",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.R",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.txt"
                 ]
               },
               {
@@ -29815,20 +30112,43 @@
             "policyVersion": "qc-separation-v1/internal-qc-v1"
           },
           "experimentalDesign": {
-            "status": "not_assessed",
+            "status": "review",
             "checks": [
               {
                 "id": "independent_replication",
                 "label": "Independent biological replication",
-                "status": "not_assessed",
-                "note": "Primary-source replication review remains unresolved. The eight current200-day male hypothalamus columns join exact GEO genotype/replicate titles. Primary methods describe collecting muscle, liver and hypothalamus from animals, but do not bind these eight RNA libraries to individual mice or explicitly disjoint pools. Generic statements about independent measurements and the six-sample liver/muscle cohorts do not establish hypothalamic biological n. Other tissues are excluded; the missing library-to-animal/pool declaration remains the blocker.",
+                "status": "review",
+                "note": "The Results link hypothalamic transcriptomics to Appendix Fig. S7D. Its legend (p. 17) reports 200-day hypothalamic Agrp and Npy in \"COX10 KO (n=6) expressed as log2 fold change relative to CTL (n=6).\" GEO and the registered count matrix contain four male hypothalamic libraries per genotype. Each maps to a distinct BioSample, experiment and run. The legend leaves the unit of n unspecified, and the reviewed records do not say which mice contributed to each library or to S7D. Independent biological replication requires clarification from the authors. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
                 "evidence": [
                   "data/internal-qc/replication-2026-09-05/replication-evidence.json",
                   "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
                   "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/metadata/GSE224780_samplesheet.tsv",
                   "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_family.soft.gz",
                   "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE224780_PMC10331581.xml",
-                  "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE224780.json"
+                  "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE224780.json",
+                  "data/quality/codex-2026-12-04/replication-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/reviewed-mapping.json",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_cox10_gse224780.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_cox10_gse224780.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_cox10_gse224780.json",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/GSE224780_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/article.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s003.pdf",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s005.zip",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-records.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/hypothalamus-biosamples.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/ena-runs.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-runinfo.csv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/publication-review.json",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/SEARCH_LOG.md",
+                  "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_hypothalamus_counts.tsv.gz",
+                  "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_RAW.tar",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.R",
+                  "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.txt"
                 ]
               }
             ],
@@ -41167,7 +41487,7 @@
       "datasetId": "mouse_hypo_akkermansia_gse212491",
       "accession": "GSE212491",
       "internalQc": {
-        "status": "not_assessed",
+        "status": "pass",
         "checks": [
           {
             "id": "source_integrity",
@@ -41258,14 +41578,31 @@
           {
             "id": "independent_replication",
             "label": "Independent biological replication",
-            "status": "not_assessed",
-            "note": "Primary-source replication review remains unresolved. Each of six selected fructose-condition library filenames joins its exact scRNA GEO title. The source gives strain, age and dissociation protocol but no library→animal/pool or cage allocation. Microbiome colonization and drinking/diet exposure may share cages; no primary publication or deposited experimental-unit table was found to resolve that structure. Three library labels per arm are insufficient to establish independent animals.",
+            "status": "pass",
+            "note": "Ha et al. report \"n=3 mice/group for a total of 12 independent scRNA-seq samples\" in the hypothalamic sequencing cohort (bioRxiv v1, p. 6). The key resources table on p. 34 names GSE212491. Pages 37-38 describe gavage with PBS or Akkermansia, fructose water in both selected arms and terminal hypothalamus collection. The three PBS-fructose and three Akkermansia-fructose sample aliases in Figure S7 (p. 52) match the GEO archives, registered sample sheet and count columns. Together, the cohort declaration and the library crosswalk support three animal replicates per arm. Cage assignments and husbandry identifiers for the sequenced mice remain undocumented. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
               "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
               "geo_replication/datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/metadata/GSE212491_samplesheet.tsv",
               "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE212491_family.soft.gz",
-              "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE212491.json"
+              "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE212491.json",
+              "data/quality/codex-2026-12-04/replication-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/internal-qc/codex-2026-12-04/GSE212491/reviewed-mapping.json",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_akkermansia_gse212491.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_akkermansia_gse212491.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_akkermansia_gse212491.json",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/archived-paper-v1.pdf",
+              "data/internal-qc/codex-2026-12-04/GSE212491/paper-evidence.txt",
+              "data/internal-qc/codex-2026-12-04/GSE212491/crosswalk.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/GSE212491_family.soft.gz",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra.xml",
+              "data/internal-qc/codex-2026-12-04/GSE212491/LOCAL_INPUTS.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE212491/SEARCH_LOG.md",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/biosample.xml",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/ena-runs.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra-runinfo.csv",
+              "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.log"
             ]
           },
           {
@@ -41492,19 +41829,36 @@
         "policyVersion": "qc-separation-v1/internal-qc-v1"
       },
       "experimentalDesign": {
-        "status": "not_assessed",
+        "status": "pass",
         "checks": [
           {
             "id": "independent_replication",
             "label": "Independent biological replication",
-            "status": "not_assessed",
-            "note": "Primary-source replication review remains unresolved. Each of six selected fructose-condition library filenames joins its exact scRNA GEO title. The source gives strain, age and dissociation protocol but no library→animal/pool or cage allocation. Microbiome colonization and drinking/diet exposure may share cages; no primary publication or deposited experimental-unit table was found to resolve that structure. Three library labels per arm are insufficient to establish independent animals.",
+            "status": "pass",
+            "note": "Ha et al. report \"n=3 mice/group for a total of 12 independent scRNA-seq samples\" in the hypothalamic sequencing cohort (bioRxiv v1, p. 6). The key resources table on p. 34 names GSE212491. Pages 37-38 describe gavage with PBS or Akkermansia, fructose water in both selected arms and terminal hypothalamus collection. The three PBS-fructose and three Akkermansia-fructose sample aliases in Figure S7 (p. 52) match the GEO archives, registered sample sheet and count columns. Together, the cohort declaration and the library crosswalk support three animal replicates per arm. Cage assignments and husbandry identifiers for the sequenced mice remain undocumented. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
               "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
               "geo_replication/datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/metadata/GSE212491_samplesheet.tsv",
               "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE212491_family.soft.gz",
-              "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE212491.json"
+              "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE212491.json",
+              "data/quality/codex-2026-12-04/replication-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/internal-qc/codex-2026-12-04/GSE212491/reviewed-mapping.json",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_akkermansia_gse212491.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_akkermansia_gse212491.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_akkermansia_gse212491.json",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/archived-paper-v1.pdf",
+              "data/internal-qc/codex-2026-12-04/GSE212491/paper-evidence.txt",
+              "data/internal-qc/codex-2026-12-04/GSE212491/crosswalk.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/GSE212491_family.soft.gz",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra.xml",
+              "data/internal-qc/codex-2026-12-04/GSE212491/LOCAL_INPUTS.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE212491/SEARCH_LOG.md",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/biosample.xml",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/ena-runs.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra-runinfo.csv",
+              "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.log"
             ]
           }
         ],
@@ -41527,7 +41881,7 @@
       "contrasts": {
         "akkermansia_vs_control": {
           "internalQc": {
-            "status": "not_assessed",
+            "status": "pass",
             "checks": [
               {
                 "id": "source_integrity",
@@ -41618,14 +41972,31 @@
               {
                 "id": "independent_replication",
                 "label": "Independent biological replication",
-                "status": "not_assessed",
-                "note": "Primary-source replication review remains unresolved. Each of six selected fructose-condition library filenames joins its exact scRNA GEO title. The source gives strain, age and dissociation protocol but no library→animal/pool or cage allocation. Microbiome colonization and drinking/diet exposure may share cages; no primary publication or deposited experimental-unit table was found to resolve that structure. Three library labels per arm are insufficient to establish independent animals.",
+                "status": "pass",
+                "note": "Ha et al. report \"n=3 mice/group for a total of 12 independent scRNA-seq samples\" in the hypothalamic sequencing cohort (bioRxiv v1, p. 6). The key resources table on p. 34 names GSE212491. Pages 37-38 describe gavage with PBS or Akkermansia, fructose water in both selected arms and terminal hypothalamus collection. The three PBS-fructose and three Akkermansia-fructose sample aliases in Figure S7 (p. 52) match the GEO archives, registered sample sheet and count columns. Together, the cohort declaration and the library crosswalk support three animal replicates per arm. Cage assignments and husbandry identifiers for the sequenced mice remain undocumented. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
                 "evidence": [
                   "data/internal-qc/replication-2026-09-05/replication-evidence.json",
                   "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
                   "geo_replication/datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/metadata/GSE212491_samplesheet.tsv",
                   "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE212491_family.soft.gz",
-                  "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE212491.json"
+                  "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE212491.json",
+                  "data/quality/codex-2026-12-04/replication-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/reviewed-mapping.json",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_akkermansia_gse212491.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_akkermansia_gse212491.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_akkermansia_gse212491.json",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/archived-paper-v1.pdf",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/paper-evidence.txt",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/crosswalk.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/GSE212491_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/LOCAL_INPUTS.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/biosample.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/ena-runs.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra-runinfo.csv",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.log"
                 ]
               },
               {
@@ -41852,19 +42223,36 @@
             "policyVersion": "qc-separation-v1/internal-qc-v1"
           },
           "experimentalDesign": {
-            "status": "not_assessed",
+            "status": "pass",
             "checks": [
               {
                 "id": "independent_replication",
                 "label": "Independent biological replication",
-                "status": "not_assessed",
-                "note": "Primary-source replication review remains unresolved. Each of six selected fructose-condition library filenames joins its exact scRNA GEO title. The source gives strain, age and dissociation protocol but no library→animal/pool or cage allocation. Microbiome colonization and drinking/diet exposure may share cages; no primary publication or deposited experimental-unit table was found to resolve that structure. Three library labels per arm are insufficient to establish independent animals.",
+                "status": "pass",
+                "note": "Ha et al. report \"n=3 mice/group for a total of 12 independent scRNA-seq samples\" in the hypothalamic sequencing cohort (bioRxiv v1, p. 6). The key resources table on p. 34 names GSE212491. Pages 37-38 describe gavage with PBS or Akkermansia, fructose water in both selected arms and terminal hypothalamus collection. The three PBS-fructose and three Akkermansia-fructose sample aliases in Figure S7 (p. 52) match the GEO archives, registered sample sheet and count columns. Together, the cohort declaration and the library crosswalk support three animal replicates per arm. Cage assignments and husbandry identifiers for the sequenced mice remain undocumented. Reviewed decision 2026-12-04 (reviewed-replication-v1).",
                 "evidence": [
                   "data/internal-qc/replication-2026-09-05/replication-evidence.json",
                   "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
                   "geo_replication/datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/metadata/GSE212491_samplesheet.tsv",
                   "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE212491_family.soft.gz",
-                  "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE212491.json"
+                  "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE212491.json",
+                  "data/quality/codex-2026-12-04/replication-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/reviewed-mapping.json",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_akkermansia_gse212491.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_akkermansia_gse212491.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_akkermansia_gse212491.json",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/archived-paper-v1.pdf",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/paper-evidence.txt",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/crosswalk.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/GSE212491_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/LOCAL_INPUTS.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/biosample.xml",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/ena-runs.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra-runinfo.csv",
+                  "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.log"
                 ]
               }
             ],
@@ -44304,8 +44692,8 @@
           {
             "id": "source_integrity",
             "label": "Source file integrity",
-            "status": "not_assessed",
-            "note": "2 local source files match their pinned SHA-256 checksums; 2 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. 1 retained official upstream source files are authenticated. This does not authenticate the derived registered input; a separate source-to-input reconstruction is required.",
+            "status": "pass",
+            "note": "The GEO description “Drop-seq count for 14437 cells from 17 samples” identifies the merged matrix. Fresh downloads of the merged count matrix and SVM cell identities match their source-manifest SHA-256 pins. The registered preparation script reproduces the complete compressed pseudobulk matrix byte for byte. Independent integer sums agree for all 162,988 gene-by-unit counts. The registered sample sheet matches after converting the 8 replayed CRLF endings to LF. Reviewed decision 2026-12-04 (reviewed-source-replay-v1).",
             "evidence": [
               "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_source_files.tsv",
               "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
@@ -44316,7 +44704,32 @@
               "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
               "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_Merged_17samples_14437cells_count.txt.gz",
               "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz",
-              "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz.download.json"
+              "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz.download.json",
+              "data/quality/codex-2026-12-04/source-replay-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_pseudobulk-counts.tsv.gz",
+              "scripts/prep_GSE87544.R",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse87544.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse87544.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse87544.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/SEARCH_LOG.md",
+              "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_family.soft.gz",
+              "data/internal-qc/codex-2026-12-04/GSE87544/SOURCES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE87544/acquisition.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/source_audit.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/LOCAL_FILES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+              "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_1443737Cells.SVM.cluster.identity.renamed.csv.gz",
+              "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay.py",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay-profile.R",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/command.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/replay.log",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/sessionInfo.txt",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_samplesheet.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE87544/compare.py",
+              "data/internal-qc/codex-2026-12-04/GSE87544/comparison.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/count_differences.tsv"
             ]
           },
           {
@@ -44417,8 +44830,8 @@
           {
             "id": "source_integrity",
             "label": "Source file integrity",
-            "status": "not_assessed",
-            "note": "2 local source files match their pinned SHA-256 checksums; 2 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. 1 retained official upstream source files are authenticated. This does not authenticate the derived registered input; a separate source-to-input reconstruction is required.",
+            "status": "pass",
+            "note": "The GEO description “Drop-seq count for 14437 cells from 17 samples” identifies the merged matrix. Fresh downloads of the merged count matrix and SVM cell identities match their source-manifest SHA-256 pins. The registered preparation script reproduces the complete compressed pseudobulk matrix byte for byte. Independent integer sums agree for all 162,988 gene-by-unit counts. The registered sample sheet matches after converting the 8 replayed CRLF endings to LF. Reviewed decision 2026-12-04 (reviewed-source-replay-v1).",
             "evidence": [
               "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_source_files.tsv",
               "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
@@ -44429,7 +44842,32 @@
               "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
               "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_Merged_17samples_14437cells_count.txt.gz",
               "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz",
-              "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz.download.json"
+              "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz.download.json",
+              "data/quality/codex-2026-12-04/source-replay-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_pseudobulk-counts.tsv.gz",
+              "scripts/prep_GSE87544.R",
+              "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse87544.json",
+              "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse87544.json",
+              "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse87544.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/SEARCH_LOG.md",
+              "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_family.soft.gz",
+              "data/internal-qc/codex-2026-12-04/GSE87544/SOURCES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE87544/acquisition.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/source_audit.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/LOCAL_FILES.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+              "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_1443737Cells.SVM.cluster.identity.renamed.csv.gz",
+              "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay.py",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay-profile.R",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/command.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/replay.log",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/sessionInfo.txt",
+              "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_samplesheet.tsv",
+              "data/internal-qc/codex-2026-12-04/GSE87544/compare.py",
+              "data/internal-qc/codex-2026-12-04/GSE87544/comparison.json",
+              "data/internal-qc/codex-2026-12-04/GSE87544/count_differences.tsv"
             ]
           },
           {
@@ -44568,8 +45006,8 @@
               {
                 "id": "source_integrity",
                 "label": "Source file integrity",
-                "status": "not_assessed",
-                "note": "2 local source files match their pinned SHA-256 checksums; 2 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. 1 retained official upstream source files are authenticated. This does not authenticate the derived registered input; a separate source-to-input reconstruction is required.",
+                "status": "pass",
+                "note": "The GEO description “Drop-seq count for 14437 cells from 17 samples” identifies the merged matrix. Fresh downloads of the merged count matrix and SVM cell identities match their source-manifest SHA-256 pins. The registered preparation script reproduces the complete compressed pseudobulk matrix byte for byte. Independent integer sums agree for all 162,988 gene-by-unit counts. The registered sample sheet matches after converting the 8 replayed CRLF endings to LF. Reviewed decision 2026-12-04 (reviewed-source-replay-v1).",
                 "evidence": [
                   "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_source_files.tsv",
                   "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
@@ -44580,7 +45018,32 @@
                   "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
                   "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_Merged_17samples_14437cells_count.txt.gz",
                   "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz",
-                  "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz.download.json"
+                  "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz.download.json",
+                  "data/quality/codex-2026-12-04/source-replay-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_pseudobulk-counts.tsv.gz",
+                  "scripts/prep_GSE87544.R",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse87544.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse87544.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse87544.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/acquisition.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/source_audit.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_1443737Cells.SVM.cluster.identity.renamed.csv.gz",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay.py",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay-profile.R",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/command.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/replay.log",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/sessionInfo.txt",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_samplesheet.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/compare.py",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/comparison.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/count_differences.tsv"
                 ]
               },
               {
@@ -44681,8 +45144,8 @@
               {
                 "id": "source_integrity",
                 "label": "Source file integrity",
-                "status": "not_assessed",
-                "note": "2 local source files match their pinned SHA-256 checksums; 2 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. 1 retained official upstream source files are authenticated. This does not authenticate the derived registered input; a separate source-to-input reconstruction is required.",
+                "status": "pass",
+                "note": "The GEO description “Drop-seq count for 14437 cells from 17 samples” identifies the merged matrix. Fresh downloads of the merged count matrix and SVM cell identities match their source-manifest SHA-256 pins. The registered preparation script reproduces the complete compressed pseudobulk matrix byte for byte. Independent integer sums agree for all 162,988 gene-by-unit counts. The registered sample sheet matches after converting the 8 replayed CRLF endings to LF. Reviewed decision 2026-12-04 (reviewed-source-replay-v1).",
                 "evidence": [
                   "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_source_files.tsv",
                   "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
@@ -44693,7 +45156,32 @@
                   "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
                   "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_Merged_17samples_14437cells_count.txt.gz",
                   "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz",
-                  "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz.download.json"
+                  "data/internal-qc/source-authenticity-2026-09-05/downloads/GSE87544/GSE87544_Merged_17samples_14437cells_count.txt.gz.download.json",
+                  "data/quality/codex-2026-12-04/source-replay-decisions.json",
+                  "scripts/lib/reviewedDecisions20261204.mts",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_pseudobulk-counts.tsv.gz",
+                  "scripts/prep_GSE87544.R",
+                  "data/quality/codex-2026-12-04/findings/mouse_hypo_fasting_gse87544.json",
+                  "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse87544.json",
+                  "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse87544.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/acquisition.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/source_audit.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_1443737Cells.SVM.cluster.identity.renamed.csv.gz",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay.py",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay-profile.R",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/command.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/replay.log",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/sessionInfo.txt",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_samplesheet.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/compare.py",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/comparison.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/count_differences.tsv"
                 ]
               },
               {

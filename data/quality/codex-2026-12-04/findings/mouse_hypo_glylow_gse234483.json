@@ -1,0 +1,188 @@
+{
+  "datasetId": "mouse_hypo_glylow_gse234483",
+  "accession": "GSE234483",
+  "category": "replication_crosswalk",
+  "closure": "bounded",
+  "summary": "The acute Figure S4E transcript panel reports four mice per arm. Five control and four treated libraries join the sequencing archives, but the figure data do not identify the contributing controls or link the libraries to source animals and diet cages. Retain not_assessed for independent replication.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE234483",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "Figure S4E reports “n=4 mice per group” for acute hypothalamic transcripts. Table S2 labels the four FCF1/NIP7 rows “per hypothalamus” and gives no mouse or control-library IDs. The registered contrast contains five control and four Gly-Low libraries with exact GEO, BioSample, experiment and run joins. The sources do not say which controls contributed to S4E, whether any libraries share an animal or tissue pool, or which cages housed the sequenced mice during diet exposure. The registered contrast therefore lacks the required evidence for at least three independent biological units per arm.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE234483/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE234483/library-crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE234483/downloads/mmc1.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE234483/downloads/mmc4.xlsx",
+        "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE234483_PMC12626231.xml",
+        "data/internal-qc/codex-2026-12-04/GSE234483/review-results.json",
+        "data/internal-qc/codex-2026-12-04/GSE234483/workbook-inspection.json",
+        "data/internal-qc/codex-2026-12-04/GSE234483/local-files.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE234483/SOURCES.tsv"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_glylow_gse234483",
+        "accession": "GSE234483",
+        "configId": "GSE234483",
+        "sheet": {
+          "path": "geo_replication/datasets/GSE234483_mmus_hypo_glylow/metadata/GSE234483_samplesheet.tsv",
+          "sha256": "fa2041c922d64d083f85314299b32b069e1c2b1d1618091fd5e5c3bef8ca2c8d",
+          "bytes": 181
+        },
+        "contrasts": [
+          "glylow_vs_control"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "unresolved",
+        "mappingMethod": "reviewed_mapping",
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/downloads/geo-current.soft",
+            "sha256": "7a556ed14157d402741cd481353413ef9287d4dfd6be2f922790f7b4d4112c36",
+            "bytes": 32259134,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234483&targ=all&view=full&form=text",
+            "kind": "geo_soft",
+            "selector": "GSE234483 sample descriptions, characteristics and relations"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/downloads/acute-biosamples.xml",
+            "sha256": "6d070744921eab69c5c505654c7efd0c55e330329714ef3b984ebb472a36d48c",
+            "bytes": 18700,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=35677348%2C35677347%2C35677346%2C35677345%2C35677344%2C35677343%2C35677342%2C35677341%2C35677340&retmode=xml",
+            "kind": "reviewed_inventory",
+            "selector": "BioSample IDs, titles and all submitted attributes"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/downloads/acute-sra.xml",
+            "sha256": "eaf345e4720040964dee7e04e84896fe291edef9298aa83210d24bd91590d87c",
+            "bytes": 92284,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX20641058%2CSRX20641059%2CSRX20641060%2CSRX20641061%2CSRX20641062%2CSRX20641063%2CSRX20641064%2CSRX20641065%2CSRX20641066&rettype=xml&retmode=xml",
+            "kind": "sra_xml",
+            "selector": "Sample descriptors, library names, Pool/Member and original FASTQ filenames"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/downloads/acute-runinfo.csv",
+            "sha256": "3815bbae7b7b17bb101472a040235f1f47275fbcb27b9ed78fd0dea7ecc9c409",
+            "bytes": 5002,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX20641058%2CSRX20641059%2CSRX20641060%2CSRX20641061%2CSRX20641062%2CSRX20641063%2CSRX20641064%2CSRX20641065%2CSRX20641066&rettype=runinfo&retmode=text",
+            "kind": "technical_replicate_context",
+            "selector": "BioSample, SampleName, LibraryName, Subject_ID"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/downloads/ena-project-runs.tsv",
+            "sha256": "49588e3dd9806e382602d1bbfa0fdc8802dd65ef7f9d458738d991d937c0b7c7",
+            "bytes": 4909,
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA981518&result=read_run&fields=study_accession%2Csecondary_study_accession%2Csample_accession%2Csecondary_sample_accession%2Csample_alias%2Csample_title%2Cexperiment_accession%2Cexperiment_alias%2Cexperiment_title%2Clibrary_name%2Clibrary_layout%2Crun_accession%2Crun_alias%2Csubmitted_ftp&format=tsv",
+            "kind": "reviewed_inventory",
+            "selector": "Sample, experiment and run accessions and aliases"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/downloads/mmc1.pdf",
+            "sha256": "721edd41e6d37ba476e43421caf40c2dfef9f1b4a2e4357785fbdf834a0955ea",
+            "bytes": 639765,
+            "sourceUrl": "https://ars.els-cdn.com/content/image/1-s2.0-S2211124725011933-mmc1.pdf",
+            "kind": "supplement",
+            "selector": "Figure S4E legend on PDF page 5, compared with adjacent panels D and F"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/downloads/mmc4.xlsx",
+            "sha256": "c9d848d592bbd70596dab830962be64737cc845161e36fce427588dae48667bd",
+            "bytes": 91299,
+            "sourceUrl": "https://ars.els-cdn.com/content/image/1-s2.0-S2211124725011933-mmc4.xlsx",
+            "kind": "supplement",
+            "selector": "Figure S4!I1:J6. Heading, gene labels and per-hypothalamus values"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/downloads/mmc3.xlsx",
+            "sha256": "bdaa33d6c0130c850070f27c79b5c62db9134859126040a12528654ec3f36474",
+            "bytes": 68764,
+            "sourceUrl": "https://ars.els-cdn.com/content/image/1-s2.0-S2211124725011933-mmc3.xlsx",
+            "kind": "supplement",
+            "selector": "Figure 3!A1:K2. Treated sample labels in panels A and B"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/downloads/preprint-v1.pdf",
+            "sha256": "7f094c2e8a153573d62aaebc0bbc43f993a7685345c3f71a852e2717b2da4240",
+            "bytes": 320305,
+            "sourceUrl": "https://www.rapamycin.news/uploads/short-url/nodtzKHv1nEisjTwglul2l2MVRa.pdf",
+            "kind": "article_pdf",
+            "selector": "Figure 3D legend across PDF pages 9 and 10"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE234483_PMC12626231.xml",
+            "sha256": "84d71fb4730e8c77f309db64f4e6bcfb282bad820f767f480322d77ebebb2981",
+            "bytes": 204235,
+            "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12626231/",
+            "kind": "article",
+            "selector": "Hypothalamic RNA sequencing; Mice; cohort-specific figure captions",
+            "quote": "All mice were communally housed"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE234483/reviewed-mapping.json",
+            "sha256": "b7f29efbd0bfdb584f0201f75d4f977f7726ac656326a8ef24aebe50b8a713b4",
+            "bytes": 13097,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234483&targ=all&view=full&form=text",
+            "kind": "reviewed_mapping"
+          }
+        ],
+        "note": "Figure S4E reports “n=4 mice per group” for acute hypothalamic transcripts. Table S2 labels the four FCF1/NIP7 rows “per hypothalamus” and gives no mouse or control-library IDs. The registered contrast contains five control and four Gly-Low libraries with exact GEO, BioSample, experiment and run joins. The sources do not say which controls contributed to S4E, whether any libraries share an animal or tissue pool, or which cages housed the sequenced mice during diet exposure. The registered contrast therefore lacks the required evidence for at least three independent biological units per arm.",
+        "mappingSha256": "3fd0306733879ce9c4bb828a02461fe3724b10c832b84bf71e278af15c53a1ef",
+        "config": {
+          "id": "GSE234483",
+          "dir": "datasets/GSE234483_mmus_hypo_glylow",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "gene_id",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE234483_mmus_hypo_glylow/raw/GSE234483_counts_clean.tsv.gz",
+          "samplesheet": "datasets/GSE234483_mmus_hypo_glylow/metadata/GSE234483_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        }
+      },
+      "why": "Add the panel-specific mouse count, the previously uninspected Table S2 and the library-to-run crosswalk to the existing review. Keep each animal, tissue-pool and diet-cage assignment unresolved."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered acute libraries per arm",
+      "value": "5 control and 4 Gly-Low",
+      "script": "data/internal-qc/codex-2026-12-04/GSE234483/review.py"
+    },
+    {
+      "claim": "Registered libraries joined to unique GEO/BioSample/SRA experiment/run chains and verified in ENA",
+      "value": "9",
+      "script": "data/internal-qc/codex-2026-12-04/GSE234483/review.py"
+    },
+    {
+      "claim": "Populated Subject_ID fields in NCBI RunInfo for the registered libraries",
+      "value": "0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE234483/review.py"
+    },
+    {
+      "claim": "Paired FCF1/NIP7 rows in Table S2, Figure S4!I3:J6",
+      "value": "4",
+      "script": "data/internal-qc/codex-2026-12-04/GSE234483/review.py"
+    },
+    {
+      "claim": "Maximum absolute log2 residual across all S4E sample-pair differences under the prespecified row order. Descriptive only",
+      "value": "0.019046213150365143",
+      "script": "data/internal-qc/codex-2026-12-04/GSE234483/review.py"
+    }
+  ],
+  "openIssues": [
+    "For each of ContHyp_1 through ContHyp_5 and GlyLowHyp_1 through GlyLowHyp_4, what mouse or constituent mice supplied the RNA, did any libraries share tissue or an extraction, and which cage was each mouse in during the one-week diet exposure? Was diet assigned by cage or by mouse?",
+    "Which deposited libraries contributed to Figure S4E and its control reference, and how does the stated four mice per group relate to the five deposited acute control libraries?",
+    "The bioRxiv v3 and SSRN full texts were unavailable through the checked public sources. The final manuscript, its four publisher supplements and bioRxiv v1 and v2 were inspected."
+  ]
+}

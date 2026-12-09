@@ -1,0 +1,20 @@
+{
+  "datasetId": "mouse_mhypoa_palmitate_gse280030",
+  "outcome": "needs_author_contact",
+  "summary": "Keep experimentalDesign.independent_replication at not_assessed. All three vehicle and four palmitate count profiles match their GEO files exactly, but the public records do not identify which cultures were independently initiated. One registered library also has a raw-file conflict: GEO labels GSM8585946 as palmitate D40, while its linked SRA run contains D22.fastq.gz, identified as leptin in the author supplement. The repository validator accepted the proposal. No ledger was edited.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/mouse_mhypoa_palmitate_gse280030.json",
+    "data/internal-qc/codex-2026-12-04/GSE280030/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE280030/LIBRARY_CROSSWALK.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE280030/PROJECT_ALIAS_CHECK.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE280030/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE280030/LOCAL_FILES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE280030/mapping.json",
+    "data/internal-qc/codex-2026-12-04/GSE280030/review-output.json",
+    "data/internal-qc/codex-2026-12-04/GSE280030/verification.txt"
+  ],
+  "openIssues": [
+    "Which parent culture, passage, seeding day, plate and well supplied each of CTR D3/D16/D17 and PA D19/D20/D21/D40? Which libraries shared a preparation, pooled wells or a split RNA extract?",
+    "Which original FASTQ produced the palmitate D40 counts for GSM8585946? Its linked run SRR31071079 contains D22.fastq.gz, while SRR31071068, linked to GSM8585952, contains D40.fastq.gz."
+  ]
+}

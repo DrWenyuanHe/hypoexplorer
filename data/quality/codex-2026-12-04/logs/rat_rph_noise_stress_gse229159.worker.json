@@ -1,0 +1,20 @@
+{
+  "datasetId": "rat_rph_noise_stress_gse229159",
+  "outcome": "not_closed",
+  "summary": "The authors excluded control PH20 (GSM7156123) and seven-day PH01 (GSM7156104). The recovered cohort reproduced all 405 published normalized count means at their printed precision. The proposal keeps the pipeline check at review because the registered replay missed the predeclared exact-table criterion, leaving the effect of those exclusions unmeasured.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/rat_rph_noise_stress_gse229159.json",
+    "data/internal-qc/codex-2026-12-04/GSE229159/PLAN.md",
+    "data/internal-qc/codex-2026-12-04/GSE229159/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE229159/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE229159/LOCAL_FILES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE229159/crosswalk.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE229159/baseMean_check.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE229159/cached_replay_check.json",
+    "data/internal-qc/codex-2026-12-04/GSE229159/proposal_check.json"
+  ],
+  "openIssues": [
+    "The prescribed R library lacks AnnotationDbi and org.Rn.eg.db. A replay using the registered feature map recovered all 12,993 symbols in order, with a maximum absolute logFC difference of 1.64 × 10⁻¹⁰. The exact-table criterion was stricter than the project’s historical replay check.",
+    "The five-versus-five sensitivity model was not fitted. LogFC correlations, sign agreement, FDR calls gained or lost, and the largest gene-level changes remain unknown."
+  ]
+}

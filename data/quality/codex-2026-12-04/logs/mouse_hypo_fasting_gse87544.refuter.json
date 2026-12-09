@@ -1,0 +1,16 @@
+{
+  "datasetId": "mouse_hypo_fasting_gse87544",
+  "outcome": "upheld",
+  "summary": "The source-integrity pass is justified. All 23 saved files matched their recorded SHA-256 hashes and sizes. R 4.6.0 reproduced the registered compressed matrix byte for byte, and independent sums matched all 162,988 counts. The sample sheet matched after the permitted conversion of eight line endings. ENA returned the same 26 run records in a different order.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse87544.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_fasting_gse87544.json",
+    "data/internal-qc/codex-2026-12-04/GSE87544/refute/counts.R",
+    "data/internal-qc/codex-2026-12-04/GSE87544/refute/metadata.R",
+    "data/internal-qc/codex-2026-12-04/GSE87544/refute/replay.R",
+    "data/internal-qc/codex-2026-12-04/GSE87544/refute/sources.R"
+  ],
+  "openIssues": [
+    "B0_Normal combines two fed mice, while each other profile represents one mouse. Biological replication and the model’s handling of that difference remain under review."
+  ]
+}

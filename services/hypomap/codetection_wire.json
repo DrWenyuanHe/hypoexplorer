@@ -366,6 +366,186 @@
       }
     },
     {
+      "name": "region: only the region's cells count; a dataset without any has none",
+      "endpoint": "compare",
+      "params": {
+        "a": "G0",
+        "b": "G1",
+        "datasets": "D1,D2",
+        "region": "ARC"
+      },
+      "response": {
+        "query": "G0",
+        "partner": "G1",
+        "region": "ARC",
+        "state": "ready",
+        "datasets": [
+          {
+            "dataset": "D1",
+            "eligible": 3,
+            "counts": {
+              "both": 2,
+              "queryOnly": 1,
+              "partnerOnly": 0,
+              "neither": 0
+            },
+            "percentages": {
+              "both": 66.66666666666667,
+              "queryOnly": 33.333333333333336,
+              "partnerOnly": 0.0,
+              "neither": 0.0
+            },
+            "conditionalPercent": 66.66666666666667,
+            "c7": [
+              {
+                "label": "GABA",
+                "eligible": 3,
+                "counts": {
+                  "both": 2,
+                  "queryOnly": 1,
+                  "partnerOnly": 0,
+                  "neither": 0
+                },
+                "percentages": {
+                  "both": 66.66666666666667,
+                  "queryOnly": 33.333333333333336,
+                  "partnerOnly": 0.0,
+                  "neither": 0.0
+                },
+                "conditionalPercent": 66.66666666666667
+              },
+              {
+                "label": "GLU",
+                "eligible": 0,
+                "counts": {
+                  "both": 0,
+                  "queryOnly": 0,
+                  "partnerOnly": 0,
+                  "neither": 0
+                },
+                "percentages": {
+                  "both": null,
+                  "queryOnly": null,
+                  "partnerOnly": null,
+                  "neither": null
+                },
+                "conditionalPercent": null
+              }
+            ]
+          },
+          {
+            "dataset": "D2",
+            "eligible": 0,
+            "counts": {
+              "both": 0,
+              "queryOnly": 0,
+              "partnerOnly": 0,
+              "neither": 0
+            },
+            "percentages": {
+              "both": null,
+              "queryOnly": null,
+              "partnerOnly": null,
+              "neither": null
+            },
+            "conditionalPercent": null,
+            "c7": [
+              {
+                "label": "GABA",
+                "eligible": 0,
+                "counts": {
+                  "both": 0,
+                  "queryOnly": 0,
+                  "partnerOnly": 0,
+                  "neither": 0
+                },
+                "percentages": {
+                  "both": null,
+                  "queryOnly": null,
+                  "partnerOnly": null,
+                  "neither": null
+                },
+                "conditionalPercent": null
+              },
+              {
+                "label": "GLU",
+                "eligible": 0,
+                "counts": {
+                  "both": 0,
+                  "queryOnly": 0,
+                  "partnerOnly": 0,
+                  "neither": 0
+                },
+                "percentages": {
+                  "both": null,
+                  "queryOnly": null,
+                  "partnerOnly": null,
+                  "neither": null
+                },
+                "conditionalPercent": null
+              }
+            ]
+          }
+        ],
+        "unsupported": [],
+        "whole": {
+          "eligible": 3,
+          "counts": {
+            "both": 2,
+            "queryOnly": 1,
+            "partnerOnly": 0,
+            "neither": 0
+          },
+          "percentages": {
+            "both": 66.66666666666667,
+            "queryOnly": 33.333333333333336,
+            "partnerOnly": 0.0,
+            "neither": 0.0
+          },
+          "conditionalPercent": 66.66666666666667
+        },
+        "c7": [
+          {
+            "label": "GABA",
+            "eligible": 3,
+            "counts": {
+              "both": 2,
+              "queryOnly": 1,
+              "partnerOnly": 0,
+              "neither": 0
+            },
+            "percentages": {
+              "both": 66.66666666666667,
+              "queryOnly": 33.333333333333336,
+              "partnerOnly": 0.0,
+              "neither": 0.0
+            },
+            "conditionalPercent": 66.66666666666667
+          },
+          {
+            "label": "GLU",
+            "eligible": 0,
+            "counts": {
+              "both": 0,
+              "queryOnly": 0,
+              "partnerOnly": 0,
+              "neither": 0
+            },
+            "percentages": {
+              "both": null,
+              "queryOnly": null,
+              "partnerOnly": null,
+              "neither": null
+            },
+            "conditionalPercent": null
+          }
+        ],
+        "method": "raw_count >= 1; cell-pooled; fixture cohort",
+        "cohort": "fixture cohort",
+        "source_export_manifest_sha256": "6f1c0e3fa4b14f0b8f9c5a7d2e6b3c1a0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a"
+      }
+    },
+    {
       "name": "partial: one selected dataset lacks the partner",
       "endpoint": "compare",
       "params": {

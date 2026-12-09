@@ -1,0 +1,148 @@
+{
+  "datasetId": "mouse_hypo_fedfast_gse254155",
+  "accession": "GSE254155",
+  "category": "replication_crosswalk",
+  "closure": "bounded",
+  "summary": "All 20 registered wild-type libraries trace to individual sequencing runs and count-file BAM names. The public records inspected stop at the library, so the number of independent mice or disjoint pools in either arm remains unknown.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE254155",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "The 10 fed and 10 fasted wild-type ZT16 libraries each join to a distinct GEO sample, BioSample, SRA experiment, run and featureCounts BAM. GEO describes “Reads per gene per library”. The RNA methods state “RNA meeting standard quality was prepared into libraries”. The SRA Pool member for each run names its deposited sample. Subject_ID is blank throughout. The available records identify neither the contributing mice nor disjoint tissue pools, so independent biological units per arm remain unknown.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE254155/crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE254155/audit.json",
+        "data/internal-qc/codex-2026-12-04/GSE254155/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE254155/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE254155/local-files.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE254155/downloads/article.xml",
+        "data/internal-qc/codex-2026-12-04/GSE254155/downloads/GSE254155_family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE254155/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE254155/downloads/sra.xml",
+        "data/internal-qc/codex-2026-12-04/GSE254155/downloads/sra-runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE254155/downloads/ena-runs.tsv"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_fedfast_gse254155",
+        "accession": "GSE254155",
+        "configId": "GSE254155",
+        "config": {
+          "id": "GSE254155",
+          "dir": "datasets/GSE254155_mmus_hypothalamus_fedfast",
+          "organism": "Mus musculus",
+          "id_type": "SYMBOL",
+          "id_col": "symbol",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE254155_mmus_hypothalamus_fedfast/raw/GSE254155_hypo_ctrl_fedfast_counts.tsv.gz",
+          "samplesheet": "datasets/GSE254155_mmus_hypothalamus_fedfast/metadata/GSE254155_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE254155_mmus_hypothalamus_fedfast/metadata/GSE254155_samplesheet.tsv",
+          "sha256": "cc46d8461e17ef66645e99373553797e897f8272e546c964bd7c1e97c8d431dd",
+          "bytes": 606
+        },
+        "contrasts": [
+          "fast16h_vs_fed"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "animal",
+        "mappingMethod": "reviewed_mapping",
+        "mappingFile": {
+          "path": "data/internal-qc/codex-2026-12-04/GSE254155/reviewed-mapping.json",
+          "sha256": "e7a8f56347e820d6cfbb91cea148b737cf4a51a5a51202c67e246a00dad5c9a5",
+          "bytes": 23240
+        },
+        "mappingSha256": "cbb36d981dca90f4e44c41f7956b2820a96d4b4f881d6dea668fce2f370aed09",
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE254155/downloads/GSE254155_family.soft.gz",
+            "sha256": "d2647c09d9855a1ebbf4b1fd064c2a498dcb2888bb5fc99aa3a5019a1eeae3c9",
+            "bytes": 4026,
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE254nnn/GSE254155/soft/GSE254155_family.soft.gz",
+            "kind": "geo_soft"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE254155/downloads/article.xml",
+            "sha256": "9965fa193a3da940aa092410c5d78a200059f5f0d51307dc139800c6af2c29a7",
+            "bytes": 98196,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13035106&rettype=full&retmode=xml",
+            "kind": "pmc_efetch",
+            "quote": "RNA meeting standard quality was prepared into libraries"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE254155/downloads/sra.xml",
+            "sha256": "86c4917b8a590c5b8fa050c23a4d5a554d2d30285fcba3e901f6ff85a651dfa2",
+            "bytes": 187088,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX23385302%2CSRX23385303%2CSRX23385304%2CSRX23385305%2CSRX23385306%2CSRX23385307%2CSRX23385308%2CSRX23385309%2CSRX23385310%2CSRX23385311%2CSRX23385312%2CSRX23385313%2CSRX23385314%2CSRX23385315%2CSRX23385316%2CSRX23385317%2CSRX23385318%2CSRX23385319%2CSRX23385320%2CSRX23385321&retmode=xml",
+            "kind": "sra_xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE254155/downloads/biosamples.xml",
+            "sha256": "8262288fef7cc50b9d15aa6d7feef008867fa69be883f64f86ba091734a997b4",
+            "bytes": 44554,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=39601020%2C39601019%2C39601018%2C39601017%2C39601016%2C39601015%2C39601014%2C39601013%2C39601012%2C39601011%2C39601010%2C39601009%2C39601008%2C39601007%2C39601006%2C39601005%2C39601004%2C39601003%2C39601002%2C39601001&retmode=xml",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE254155/downloads/sra-runinfo.csv",
+            "sha256": "18c6e2567e608147945cf3684c1a0ed1d1a63cb4b6c4fbf28c6ccfbdb0101b12",
+            "bytes": 11020,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX23385302%2CSRX23385303%2CSRX23385304%2CSRX23385305%2CSRX23385306%2CSRX23385307%2CSRX23385308%2CSRX23385309%2CSRX23385310%2CSRX23385311%2CSRX23385312%2CSRX23385313%2CSRX23385314%2CSRX23385315%2CSRX23385316%2CSRX23385317%2CSRX23385318%2CSRX23385319%2CSRX23385320%2CSRX23385321&rettype=runinfo&retmode=text",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE254155/downloads/ena-runs.tsv",
+            "sha256": "7add2935f51d98e26eb7ee10c8e49cc4a7b18e3dad9b47df21b761f9668edd2e",
+            "bytes": 8209,
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1068644&result=read_run&fields=study_accession%2Csecondary_study_accession%2Csample_accession%2Csecondary_sample_accession%2Cexperiment_accession%2Crun_accession%2Csample_alias%2Csample_title%2Cexperiment_alias%2Cexperiment_title%2Crun_alias%2Clibrary_name%2Clibrary_strategy%2Clibrary_layout%2Csubmitted_ftp&format=tsv",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE254155/crosswalk.tsv",
+            "sha256": "648a85f69b967cf1cd2025ddb896d7b4a5130f3c6e0f6e77456e87c4c1c669e7",
+            "bytes": 5367,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=SRX23385302%2CSRX23385303%2CSRX23385304%2CSRX23385305%2CSRX23385306%2CSRX23385307%2CSRX23385308%2CSRX23385309%2CSRX23385310%2CSRX23385311%2CSRX23385312%2CSRX23385313%2CSRX23385314%2CSRX23385315%2CSRX23385316%2CSRX23385317%2CSRX23385318%2CSRX23385319%2CSRX23385320%2CSRX23385321&retmode=xml",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE254155/reviewed-mapping.json",
+            "sha256": "e7a8f56347e820d6cfbb91cea148b737cf4a51a5a51202c67e246a00dad5c9a5",
+            "bytes": 23240,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE254155",
+            "kind": "reviewed_mapping"
+          }
+        ],
+        "note": "The 10 fed and 10 fasted wild-type ZT16 libraries each join to a distinct GEO sample, BioSample, SRA experiment, run and featureCounts BAM. GEO describes “Reads per gene per library”. The RNA methods state “RNA meeting standard quality was prepared into libraries”. The SRA Pool member for each run names its deposited sample. Subject_ID is blank throughout. The available records identify neither the contributing mice nor disjoint tissue pools, so independent biological units per arm remain unknown."
+      },
+      "why": "Retain the unresolved biological mappings and add the read-archive and count-file evidence that establishes where the sample trace ends."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered libraries with a unique GSM, BioSample, SRX, SRR and count-file alignment basename",
+      "value": "10 fed and 10 fasted",
+      "script": "data/internal-qc/codex-2026-12-04/GSE254155/audit.py"
+    },
+    {
+      "claim": "Selected SRA runs with a single archive sample member, followed by runs with a populated RunInfo Subject_ID",
+      "value": "20 and 0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE254155/audit.py"
+    }
+  ],
+  "openIssues": [
+    "For each GSE254155 library Ctrl.AL.1–10 and Ctrl.Fast.1–10, which mouse ID or tissue-pool ID supplied the RNA? For pools, please list the contributing mice. Which libraries, if any, used tissue or RNA from the same mouse, pool or extraction?",
+    "The publisher's table archive and MDAR checklist, and the full preprint and its supplementary files, could not be independently inspected as downloaded files in this checkout."
+  ]
+}

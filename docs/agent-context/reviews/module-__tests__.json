@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "913fdfbd83f03adc08771888bf323e112a0f0a71c7669f8bc176c1f9c16a8f41",
+  "fingerprint": "a135ffc643b71cfbbea8103447c04ceb91608032c2859b5d08d8b0fd77bb5405",
   "outcome": "updated",
-  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: Tests follow the schema 3 section index. They check ARC's anchors and spots per section, Unassigned and sub-20-spot fragments are never anchored, the dialog's alt text and the labels placed at a stubbed width, the carousel start where the top region is largest, and placeLabels' order, fallback candidates, edges and scale. From main: smokeViewLinks.test.ts's comment names the qc and reference smoke specs among those that open its checked studies; its assertions are unchanged. Merges main through #152, whose survey tests change; no smoke link changes. Before that: expressionSurvey.test.ts calls surveyPanel and surveyCoverage with one gene; the matrix-cell cases become a ranked-row check per probe and a published-summary order check, and a case lists a source without the gene under unavailable. geneSurveyFlows.test.tsx drops the Gene matrix click from the microarray probe test. No other test changes. Merged with the gene page's pathway-name change: geneReport and portalCards tests expect the context cards only when onOpenPathway is wired, and both a pathway's name and its Open report link to call onOpenPathway.",
+  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: Tests follow the schema 3 section index. They check ARC's anchors and spots per section, Unassigned and sub-20-spot fragments are never anchored, the dialog's alt text and the labels placed at a stubbed width, the carousel start where the top region is largest, and placeLabels' order, fallback candidates, edges and scale. From main: smokeViewLinks.test.ts's comment names the qc and reference smoke specs among those that open its checked studies; its assertions are unchanged. Merges main through #152, whose survey tests change; no smoke link changes. Before that: expressionSurvey.test.ts calls surveyPanel and surveyCoverage with one gene; the matrix-cell cases become a ranked-row check per probe and a published-summary order check, and a case lists a source without the gene under unavailable. geneSurveyFlows.test.tsx drops the Gene matrix click from the microarray probe test. No other test changes. Merged with the gene page's pathway-name change: geneReport and portalCards tests expect the context cards only when onOpenPathway is wired, and both a pathway's name and its Open report link to call onOpenPathway. Merged with the region co-detection branch: hypomapCodetection.test.ts checks that the client sends region only when it is not the whole hypothalamus, refuses a response for another region, keeps a dataset with no cells there as measured, resolves a region no measured dataset has to empty and names the region in the CSV; hypomapCoexpression.test.tsx checks the card Region picker, the no-cells note and that empty C7 populations are not offered.",
   "references": [
     "src/__tests__/visiumSections.test.tsx",
     "src/__tests__/portalCards.test.tsx",
@@ -11,6 +11,8 @@
     "src/__tests__/smokeViewLinks.test.ts",
     "src/__tests__/expressionSurvey.test.ts",
     "src/__tests__/geneSurveyFlows.test.tsx",
-    "src/__tests__/geneReport.test.tsx"
+    "src/__tests__/geneReport.test.tsx",
+    "src/__tests__/hypomapCodetection.test.ts",
+    "src/__tests__/hypomapCoexpression.test.tsx"
   ]
 }
