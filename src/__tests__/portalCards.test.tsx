@@ -181,7 +181,7 @@ beforeEach(() => {
 
 describe('ConditionPathwaysSection', () => {
   function renderSection(studies?: readonly Dataset[] | null) {
-    const props = { onShowPathway: vi.fn(), onOpenPathway: vi.fn() };
+    const props = { onOpenPathway: vi.fn() };
     const view = render(<ConditionPathwaysSection symbol="OXT" studies={studies} {...props} />);
     return { ...props, view };
   }
@@ -213,7 +213,7 @@ describe('ConditionPathwaysSection', () => {
 
   it('follows the gene to its conditions and ranks pathways by specificity to them', async () => {
     mocks.queryGeneViaIndex.mockResolvedValue(fourConditions());
-    const { onShowPathway, onOpenPathway } = renderSection();
+    const { onOpenPathway } = renderSection();
     const { cp, rows, heads } = await matrix();
     expect(verdict(cp)).toBe(
       'In the 3 conditions where OXT changes with a pathway analysis, 4 pathways are enriched; 3 in two or more (FDR < 0.05)',
@@ -243,13 +243,12 @@ describe('ConditionPathwaysSection', () => {
     expect(mocks.queryGeneAcrossDatasets).not.toHaveBeenCalled();
     expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
 
-    // The title shows the pathway; the quiet link opens its full report.
+    // The title and the quiet link both open the pathway page.
     fireEvent.click(within(rows[1]).getByRole('button', { name: 'HALLMARK_HYPOXIA' }));
-    expect(onShowPathway).toHaveBeenCalledWith('HALLMARK_HYPOXIA');
-    expect(onOpenPathway).not.toHaveBeenCalled();
+    expect(onOpenPathway).toHaveBeenLastCalledWith('HALLMARK_HYPOXIA');
     fireEvent.click(within(rows[3]).getByRole('button', { name: 'Open full pathway report for GOBP_RESPONSE_TO_INSULIN' }));
-    expect(onOpenPathway).toHaveBeenCalledWith('GOBP_RESPONSE_TO_INSULIN');
-    expect(onShowPathway).toHaveBeenCalledTimes(1);
+    expect(onOpenPathway).toHaveBeenLastCalledWith('GOBP_RESPONSE_TO_INSULIN');
+    expect(onOpenPathway).toHaveBeenCalledTimes(2);
     expect(heads).toHaveLength(4);
   });
 

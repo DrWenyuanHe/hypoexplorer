@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "2fdf06316eafdbaa32a2c4a485e82e63a47f329b30a3b17c25c99d92ef6e97c1",
+  "fingerprint": "d6a7a6b6d439fe86f449739bc04c5ff09a0623d8d2be97f2ae88ce82285ff7fc",
   "outcome": "updated",
-  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: The split manifest gives scripts/place_visium_region_labels.mts the explorer owner, like the other Visium builders; its anchors table falls under the existing data/expression entry. It imports only the contract (visium-maps-release.json, visiumMapFormat.ts), so check:split reports no crossing import. From main: Two smoke specs join scripts/smoke (reference: tracker, verification and nomenclature; qc: the Quality control tab), exports.smoke.spec.ts reads back the Compare leading-edge workbook, chart image and chart ZIPs, the survey CSVs and the nomenclature workbook, and the Playwright config adds desktop firefox and webkit projects for the view and volcano specs. All fall under the existing explorer scripts/smoke/** entry. Merges main through #152 (the one-gene survey and the dependency bumps of #150 and #151); expression.smoke.spec.ts stops testing the dropped Gene matrix display and the new specs still fall under scripts/smoke/**. Before that: The gene-page smoke spec stops clicking the survey's Gene matrix switch, which no longer exists, and still checks the page for sideways overflow. No script, command, manifest entry or project-guidance statement changes; the guidance's description of GeneSurvey on the gene page still holds.",
+  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: The split manifest gives scripts/place_visium_region_labels.mts the explorer owner, like the other Visium builders; its anchors table falls under the existing data/expression entry. It imports only the contract (visium-maps-release.json, visiumMapFormat.ts), so check:split reports no crossing import. From main: Two smoke specs join scripts/smoke (reference: tracker, verification and nomenclature; qc: the Quality control tab), exports.smoke.spec.ts reads back the Compare leading-edge workbook, chart image and chart ZIPs, the survey CSVs and the nomenclature workbook, and the Playwright config adds desktop firefox and webkit projects for the view and volcano specs. All fall under the existing explorer scripts/smoke/** entry. Merges main through #152 (the one-gene survey and the dependency bumps of #150 and #151); expression.smoke.spec.ts stops testing the dropped Gene matrix display and the new specs still fall under scripts/smoke/**. Before that: The gene-page smoke spec stops clicking the survey's Gene matrix switch, which no longer exists, and still checks the page for sideways overflow. No script, command, manifest entry or project-guidance statement changes; the guidance's description of GeneSurvey on the gene page still holds. Merged with the gene page's pathway-name change: the root CHANGELOG.md Unreleased list also gains its 2026-12-08 entry, naming the removed onShowPathway prop.",
   "references": [
     "scripts/split/manifest.txt",
     "scripts/place_visium_region_labels.mts",
@@ -12,6 +12,7 @@
     "scripts/smoke/exports.smoke.spec.ts",
     "scripts/smoke/playwright.config.ts",
     "scripts/smoke/expression.smoke.spec.ts",
-    "docs/PROJECT_GUIDANCE.md"
+    "docs/PROJECT_GUIDANCE.md",
+    "CHANGELOG.md"
   ]
 }

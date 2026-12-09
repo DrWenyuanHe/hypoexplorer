@@ -215,9 +215,7 @@ interface GeneReportProps {
   onSearchGene: (gene: string, scope?: DatasetCategory[] | null) => void;
   /** Open a dataset (optionally at one track) in the explorer — the report's in-app links. */
   onOpenDataset?: OpenDataset;
-  /** Show a pathway's search summary; with onOpenPathway, enables the pathways-in-these-conditions card. */
-  onShowPathway?: (pathwayId: string) => void;
-  /** Open a pathway's full report. */
+  /** Open a pathway's page; enables the pathways-in-these-conditions card. */
   onOpenPathway?: (pathwayId: string) => void;
   headerRight?: ReactNode;
 }
@@ -230,7 +228,7 @@ async function queryGene({ term, datasets }: StudyQuery, options: { onProgress: 
 
 export function GeneReport({
   gene: named, selection: value, onSelectionChange,
-  onHome, onSearch, onSearchGene, onOpenDataset, onShowPathway, onOpenPathway, headerRight,
+  onHome, onSearch, onSearchGene, onOpenDataset, onOpenPathway, headerRight,
 }: GeneReportProps) {
   // The page is about the stored symbol, which is upper case, however the
   // address spelled it: #/gene/pomc titles itself POMC and queries POMC (the
@@ -338,9 +336,9 @@ export function GeneReport({
         </section>
 
         {/* What changes with it, in the conditions where it changes. */}
-        {onShowPathway && onOpenPathway && (
+        {onOpenPathway && (
           <div className="report-gene-cards report-gene-cards--after">
-            <GeneContextCards symbol={gene} studies={contextStudies} onShowPathway={onShowPathway} onOpenPathway={onOpenPathway} />
+            <GeneContextCards symbol={gene} studies={contextStudies} onOpenPathway={onOpenPathway} />
           </div>
         )}
       </div>

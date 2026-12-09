@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "module-gene-explorer",
-  "fingerprint": "6e9eab7ff31067add12322135a8f9b9c9abee3c34462761c8159620d5091bdd7",
+  "fingerprint": "63ede3e22a82184a5fd7b4a5c793ea112c4e304aeaa6a1366ffb5d0203404c31",
   "outcome": "updated",
-  "explanation": "VolcanoPlot and BarSEMChartImpl measure their container before first paint, so neither is drawn at a fallback width and then moved. Bulk adds and the table's Clear filters offer Undo, \"Add\" and \"Selected\" share one cell, the p-value segment reserves its bold width, × buttons are .icon-x, and headers read p, FDR and log₂FC. Text drawn into a chart that can be downloaded keeps its wording; exports are unchanged.",
+  "explanation": "GeneSearchBox starts the arrow-key highlight over in the same update that sets a new suggestion list (showSuggestions), instead of in an effect keyed on the list. The late effect could undo an arrow key pressed just after the list appeared, which made the combobox regression test fail on a slow CI runner. Suggestions, debounce and Enter behaviour are unchanged.",
   "references": [
-    "src/gene-explorer/VolcanoPlot.tsx",
-    "src/gene-explorer/BarSEMChartImpl.tsx",
-    "src/gene-explorer/GeneExplorerTab.tsx",
-    "src/gene-explorer/VolcanoTable.tsx"
+    "src/gene-explorer/GeneSearchBox.tsx",
+    "src/__tests__/uxMotionRegressions.test.tsx"
   ]
 }
