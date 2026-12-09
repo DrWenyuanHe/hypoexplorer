@@ -33,6 +33,10 @@
 //                                             the build id. Also replaces 41
 //                                             separate meta.js fetches.
 //   public/query/<buildId>/genes/g<NNN>.js    gene    -> [[trackIdx, logFC, pval, fdr, se], …]
+//   public/query/<buildId>/contrast-genes/c<NNN>.js
+//                                             gene    -> [[trackIdx, contrastIdx, logFC, pval, fdr, se], …]
+//                                             under each study's OTHER contrasts;
+//                                             only when some study declares one
 //   public/query/<buildId>/pathways/p<NNN>.js pathway -> [[trackIdx, NES, padj, pval, size, dbIdx], …]
 //   public/query/<buildId>/pathway_names.js   autocomplete union
 //   public/query/<buildId>/expr/e<NNN>.js     gene    -> [[trackIdx, [perSample], sym?], ...]
@@ -129,12 +133,12 @@ import { deTableFor, groupSamplesOf, isPathwayBlock, strictSiblingBlockFor } fro
 import { defaultArmCounts, getActiveContrast } from '../src/data/contrasts';
 import type { DatasetMeta } from '../src/types';
 import {
-  type BuiltDatasetSummary, type BuiltQueryManifest, type CardDetail, type DiscoverySummary, type ExprIndexRow,
-  type GeneIndexRow, type PathwayDbCount, type PathwayIndexRow, type QueryTrackEntry,
+  type BuiltDatasetSummary, type BuiltQueryManifest, type CardDetail, type ContrastGeneIndexRow, type DiscoverySummary,
+  type ExprIndexRow, type GeneIndexRow, type PathwayDbCount, type PathwayIndexRow, type QueryTrackEntry,
   type TrackPathwayRow, type TrackPathwaysPayload,
-  EXPR_SHARDS, GENE_NAMES_FILE, GENE_NAMES_GLOBAL, GENE_SHARDS, MANIFEST_FILE, MANIFEST_GLOBAL,
+  CONTRAST_GENE_SHARDS, EXPR_SHARDS, GENE_NAMES_FILE, GENE_NAMES_GLOBAL, GENE_SHARDS, MANIFEST_FILE, MANIFEST_GLOBAL,
   PATHWAY_NAMES_FILE, PATHWAY_NAMES_GLOBAL, PATHWAY_SHARDS,
-  cardFile, cardGlobalName, decodePathwayRow, decodeTrackPathwayRow, encodeExprRow, encodeGeneRow,
+  cardFile, cardGlobalName, contrastGeneShard, contrastGeneShardFile, contrastGeneShardGlobal, decodePathwayRow, decodeTrackPathwayRow, encodeContrastGeneRow, encodeExprRow, encodeGeneRow,
   encodePathwayRow, encodeTrackPathwayRow, exprShard, exprShardFile, exprShardGlobal, geneShard, geneShardFile,
   geneShardGlobal, indexKey, pathwayShard, pathwayShardFile, pathwayShardGlobal, queryProductText, shardEnvelope,
   trackEntry, trackPathwaysFile, trackPathwaysGlobal,
@@ -323,6 +327,12 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
   const tracks: QueryTrackEntry[] = [];
   // gene -> rows, pathway -> rows. Row 0 is the track index into `tracks`.
   const geneIndex = new Map<string, GeneIndexRow[]>();
+  // The contrast-genes family: GENE -> rows under each study's OTHER contrasts,
+  // and the (dataset, contrast) pairs a row's contrastIdx points into, in the
+  // order they were first met (corpus order, then the registry's contrast order).
+  const contrastGeneIndex = new Map<string, ContrastGeneIndexRow[]>();
+  const extraContrasts: Array<{ ds: string; id: string }> = [];
+  const extraContrastIdx = new Map<string, number>();
   const pathIndex = new Map<string, PathwayIndexRow[]>();
   // Pathway DB names are interned: 'GO_BP' etc. repeat on every one of ~500k rows,
   // so storing an index into this array instead of the string is most of the
@@ -483,6 +493,34 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
         });
         arr.push(row);
         digestRow(key, row);
+      }
+
+      // The study's other contrasts, each from its own explicit table. A table
+      // the bundle lacks is not indexed and not guessed: the gene page then
+      // reads that study's comparisons from its bundles, which say the same.
+      for (const contrast of registered0.contrasts) {
+        if (contrast.id === contrastId) continue;
+        const table = raw.deByContrast?.[contrast.id];
+        if (!Array.isArray(table) || table.length === 0) continue;
+        const pairKey = `${ds}/${contrast.id}`;
+        let ci = extraContrastIdx.get(pairKey);
+        if (ci === undefined) {
+          ci = extraContrasts.length;
+          extraContrasts.push({ ds, id: contrast.id });
+          extraContrastIdx.set(pairKey, ci);
+        }
+        for (const r of table) {
+          if (!r.gene) continue;
+          const key = indexKey(r.gene);
+          let arr = contrastGeneIndex.get(key);
+          if (!arr) { arr = []; contrastGeneIndex.set(key, arr); }
+          const row = encodeContrastGeneRow({
+            trackIdx: ti, contrastIdx: ci, logFC: sig(r.logFC, SIG_EFFECT), pval: prob(r.PValue, rounding),
+            fdr: prob(r.FDR, rounding), se: sig(r.se, SIG_EFFECT),
+          });
+          arr.push(row);
+          digestRow(`c:${key}`, row);
+        }
       }
 
       if (isDefaultTrack && cloud.length) {
@@ -935,6 +973,9 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
     // the sample scaffolding.
     `sha:${contentSha.digest('hex').slice(0, 16)}`,
     ...pathwayFileSet,
+    // Named only when the family exists, so a corpus without other contrasts
+    // keeps the build id it always had.
+    ...(extraContrasts.length > 0 ? [`contrast-genes:${extraContrasts.map((c) => `${c.ds}/${c.id}`).join(',')}`] : []),
   ]);
 
   // Every file under the build prefix, in write order. Each carries the build
@@ -993,6 +1034,19 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
     );
   }
 
+  // Written only when some study has another contrast, like the manifest field.
+  if (extraContrasts.length > 0) {
+    const contrastShardsData = bucketize(contrastGeneIndex, contrastGeneShard, CONTRAST_GENE_SHARDS);
+    for (let i = 0; i < CONTRAST_GENE_SHARDS; i++) {
+      product(
+        contrastGeneShardFile(i),
+        contrastGeneShardGlobal(i),
+        `contrast-gene index shard ${i}/${CONTRAST_GENE_SHARDS} — GENE -> [[trackIdx, contrastIdx, logFC, pval, fdr, se], …]`,
+        contrastShardsData[i],
+      );
+    }
+  }
+
   const pathShardsData = bucketize(pathIndex, pathwayShard, PATHWAY_SHARDS);
   for (let i = 0; i < PATHWAY_SHARDS; i++) {
     product(
@@ -1043,6 +1097,8 @@ export function buildQueryIndex(corpus: QueryCorpus, out: QueryIndexLog = consol
       // Additive and conditional: only an index with a refused pathway block
       // names it, so a valid corpus's manifest bytes do not change.
       ...(refusedPathwayPositions.length > 0 ? { refusedPathwayTracks: [...refusedPathwayPositions].sort((a, b) => a - b) } : {}),
+      // Additive and conditional, as above: the studies' other contrasts.
+      ...(extraContrasts.length > 0 ? { contrastGenes: { shards: CONTRAST_GENE_SHARDS, contrasts: extraContrasts } } : {}),
     };
 
   return {

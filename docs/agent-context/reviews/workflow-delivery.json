@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "665b8f4e0ced0321153f45f3ea78a849dbcf5d5e53c7d205f1982f44dc4a46d9",
+  "fingerprint": "ff9b44942a38a94e041383e3c1bede457a5cdbe86b8a96a0a20744ade33a1bdf",
   "outcome": "updated",
-  "explanation": "delivery.md now says check:split also accepts imports of files the manifest seeds into the analysis repository, and DEVELOPMENT.md describes seed lines and --list cut. The CI step and its command are unchanged; the deploy-time Visium builders keep their tracked sources, which the manifest now gives the explorer.",
+  "explanation": "build_query_index.mts writes a new contrast-genes family under each generation when any study declares a non-default contrast (measured on the full local corpus: 14 contrasts, 32 tables, 16.8 MB in 256 shards) and names it in the manifest, which changes the build id. Shipping it is the usual query-index publish; until then the app falls back to per-study bundle loads on request.",
   "references": [
-    "docs/agent-context/delivery.md",
-    "docs/DEVELOPMENT.md",
-    "scripts/split/check_manifest.mts"
+    "scripts/build_query_index.mts",
+    "src/data/queryWire.ts",
+    "docs/agent-context/delivery.md"
   ]
 }

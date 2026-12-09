@@ -2,7 +2,8 @@ import { useMemo, useCallback, useRef } from 'react';
 import type { Dispatch, MouseEvent, ReactNode, SetStateAction } from 'react';
 import { queryGeneAcrossDatasets } from '../data/crossDataset';
 import type { DatasetCategory } from '../data/datasets';
-import { datasetHref, isPlainLeftClick } from '../utils/appLinks';
+import { datasetHref, isPlainLeftClick, routeHref } from '../utils/appLinks';
+import { openingAnalysis, type ExplorerFocus } from '../explorer/explorerSession';
 import { fmtP, fmtSigned } from '../utils/format';
 import { FONT_MONO } from '../styles/constants';
 import { useReportQuery, ReportLoading, ReportResults } from './forestReport';
@@ -10,6 +11,7 @@ import { useStudySelection, type StudyQuery } from './studySelection';
 import type { StudySelection } from './studySelectionLink';
 import { StudySelectionPanel, useStudyReset } from './StudySelectionPanel';
 import { StudyAreaTable } from './StudyAreaTable';
+import { OtherComparisons } from './OtherComparisons';
 import { LoadFailed } from '../common/LoadFailed';
 import { PageShell } from '../common/PageShell';
 import { EmptyState } from '../common/EmptyState';
@@ -42,17 +44,19 @@ import type {
 // draws one study's volcano. This one spans the corpus; that one goes deep on a
 // single dataset, and the dataset library is the way in to it.
 
-/** Callback used by every in-app dataset/track link in the report. */
-type OpenDataset = (datasetId: string, trackId?: string) => void;
+/** Callback used by every in-app dataset/track link in the report; `focus` opens a comparison with genes selected. */
+type OpenDataset = (datasetId: string, trackId?: string, focus?: ExplorerFocus) => void;
 
 // An in-app hyperlink to a dataset (optionally at one track). A real href, so
 // copy-link / middle-click / ⌘-click behave like any other link; a plain click is
 // handled in place by the app.
 function AppLink({
-  datasetId, trackId, onOpen, title, style, children,
+  datasetId, trackId, focus, onOpen, title, style, children,
 }: {
   datasetId: string;
   trackId?: string;
+  /** The comparison to open and the genes to select there. */
+  focus?: ExplorerFocus;
   onOpen: OpenDataset;
   title?: string;
   style?: React.CSSProperties;
@@ -61,10 +65,15 @@ function AppLink({
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (!isPlainLeftClick(e)) return;
     e.preventDefault();
-    onOpen(datasetId, trackId);
+    onOpen(datasetId, trackId, focus);
   };
+  // The href says the same as the click, so a link opened in a new tab or
+  // copied lands on the same comparison with the same genes selected.
+  const href = trackId && focus
+    ? routeHref({ view: 'explorer', datasetId, trackId, analysis: openingAnalysis(focus) })
+    : datasetHref(datasetId, trackId);
   return (
-    <a href={datasetHref(datasetId, trackId)} onClick={onClick} title={title}
+    <a href={href} onClick={onClick} title={title}
       style={{ color: 'var(--accent)', textDecoration: 'none', cursor: 'pointer', ...style }}>
       {children}
     </a>
@@ -147,9 +156,12 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
           as {track.storedAs}
         </span>
       )}
-      openLink={({ group: { dataset }, track }) => onOpenDataset && (
+      openLink={({ group: { dataset, contrast }, track }) => onOpenDataset && (
+        // Opens the row's own comparison with the gene selected, under the
+        // symbol the study stores it as.
         <AppLink datasetId={dataset.id} trackId={track.trackId} onOpen={onOpenDataset}
-          title={`Open ${dataset.name}, ${track.label || track.trackId}, in the explorer`}>
+          focus={{ contrastId: contrast?.id ?? null, genes: [track.storedAs ?? gene] }}
+          title={`Open ${dataset.name}, ${track.label || track.trackId}, in the explorer with ${track.storedAs ?? gene} selected`}>
           Open →
         </AppLink>
       )}
@@ -193,6 +205,28 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
       )}
       onRetry={onRetry}
     />
+  );
+}
+
+/** The table, then each multi-comparison study's other comparisons. */
+function GeneStudyResults({ gene, groups, onOpenDataset, onRetry }: {
+  gene: string;
+  groups: DatasetGroup[];
+  onOpenDataset?: OpenDataset;
+  onRetry?: () => void;
+}) {
+  return (
+    <>
+      <GeneStudyTable gene={gene} groups={groups} onOpenDataset={onOpenDataset} onRetry={onRetry} />
+      <OtherComparisons gene={gene} groups={groups} phrase={foldPhrase}
+        openLink={onOpenDataset && ((dataset, contrast, track) => (
+          <AppLink datasetId={dataset.id} trackId={track.trackId} onOpen={onOpenDataset}
+            focus={{ contrastId: contrast.id, genes: [track.storedAs ?? gene] }}
+            title={`Open ${dataset.name}, ${track.label || track.trackId}, ${contrast.label}, in the explorer with ${track.storedAs ?? gene} selected`}>
+            Open →
+          </AppLink>
+        ))} />
+    </>
   );
 }
 
@@ -308,7 +342,7 @@ export function GeneReport({
               rather than wiping the table to a spinner on every filter tick. */}
           {stale && result && !awaitingCounts && visibleGroups.length > 0 ? (
             <ReportResults stale result={result}>
-              <GeneStudyTable gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} onRetry={retry} />
+              <GeneStudyResults gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} onRetry={retry} />
             </ReportResults>
           ) : loading || awaitingCounts ? (
             <ReportLoading
@@ -329,7 +363,7 @@ export function GeneReport({
               />
             ) : (
               <ReportResults stale={false} result={result}>
-                <GeneStudyTable gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} onRetry={retry} />
+                <GeneStudyResults gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} onRetry={retry} />
               </ReportResults>
             )
           ) : null}

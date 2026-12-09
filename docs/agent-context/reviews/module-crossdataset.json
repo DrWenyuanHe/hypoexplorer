@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "427eed6cb14ff0aef940ba6c76502fbc3b277b10bd842bfb5127bccc25f0168f",
+  "fingerprint": "6e458f9c3d868d01fc6a29a65c184a4a75f8e4b40431bd7c3e48394d363a5148",
   "outcome": "updated",
-  "explanation": "GeneReport drops the onShowPathway prop. The context cards (condition pathways, co-expression) now need only onOpenPathway, which opens a pathway's page from both its name and its Open report link.",
+  "explanation": "The gene page lists each selected multi-comparison study's other comparisons under the main table (OtherComparisons.tsx), one fold per study, from the query index's contrast-genes family or, without it, from the study's bundles when the fold opens. They are listed, never counted in the verdict. Every Open link (main table and these rows) now opens the row's own comparison with the gene selected, in its href and its click.",
   "references": [
+    "src/crossdataset/OtherComparisons.tsx",
     "src/crossdataset/GeneReport.tsx",
-    "src/search/portalCards.tsx"
+    "src/data/geneContrasts.ts",
+    "src/crossdataset/forestReport.css"
   ]
 }

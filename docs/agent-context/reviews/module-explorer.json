@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "module-explorer",
-  "fingerprint": "718c1a5c2c894f867c0b7c754fa638aa63b1cc5b33afc1ff4cd87460b3b1bb00",
+  "fingerprint": "01daedf1b6ac2c2caa651518917b5caa2f0e872d056c9a6c2df80edfdfb1fcc1",
   "outcome": "updated",
-  "explanation": "The explorer keeps its tab bar and the previous track body (inert, under the delayed veil) while a track loads. explorerSession keeps each statistic's cutoff, the pathway search and the page size across track and comparison changes (RESET_MATRIX updated). CellNavigator predicts one track or several from the registry until metadata loads (expectsSeveralTracks), marks the populations Compare is showing, opens its phone sheet at the active row and labels the entry \"Compare populations\". useExplorer passes Compare its seed. The selector precedes the arm pills, and wording follows the fixed vocabulary.",
+  "explanation": "explorerSession exports ExplorerFocus and openingAnalysis: the analysis a link opens when it names only a comparison and genes, every other setting at its default and the chart scale left to the reader. Used by the gene page's Open links and the router.",
   "references": [
-    "src/explorer/ExplorerShell.tsx",
     "src/explorer/explorerSession.ts",
-    "src/explorer/CellNavigator.tsx",
-    "src/explorer/useExplorer.ts"
+    "src/appRouter.ts",
+    "src/crossdataset/GeneReport.tsx"
   ]
 }

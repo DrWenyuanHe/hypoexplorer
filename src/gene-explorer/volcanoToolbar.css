@@ -33,6 +33,16 @@
 /* A menu or popover trigger while its popup is open. */
 .gx-btn[data-active="true"] { background: var(--row-selected); color: var(--text-primary); }
 .gx-btn svg { flex-shrink: 0; color: var(--text-muted); }
+/* The toolbar's one emphasised trigger: the volcano's Export menu. Outlined in
+   the accent and set in it, so it is found at a glance without reading as a
+   data colour or competing with the plot. */
+.gx-btn--primary {
+  font-weight: 600; color: var(--accent); border-color: var(--accent);
+  background: var(--bg-panel);
+}
+.gx-btn--primary svg { color: currentColor; }
+.gx-btn--primary:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.gx-btn--primary[data-active="true"] { background: var(--accent); color: #fff; }
 
 .gx-seg {
   display: inline-flex; flex-shrink: 0; margin: 0; padding: 0; min-inline-size: auto;

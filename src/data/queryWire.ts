@@ -44,6 +44,16 @@ export const PATHWAY_SHARDS = 256;
 export const EXPR_SHARDS = 512;
 
 /**
+ * Shards in the CONTRAST-GENES family: each gene's DE statistics under every
+ * contrast a study declares beyond its default (the default's rows are the
+ * gene family's). Six studies carried 14 extra contrasts when it was added,
+ * 32 (track, contrast) tables: 16.8 MB of shards against the gene family's
+ * 129 MB. At 256 shards a gene page's lookup is about 65 KB, a quarter of a
+ * gene shard, for a family read on every gene page.
+ */
+export const CONTRAST_GENE_SHARDS = 256;
+
+/**
  * FNV-1a (32-bit).
  *
  * Chosen for being a handful of lines with no dependencies and identical
@@ -70,6 +80,7 @@ export const indexKey = (name: string): string => name.toUpperCase();
 export const geneShard = (gene: string): number => fnv1a(gene) % GENE_SHARDS;
 export const pathwayShard = (pathway: string): number => fnv1a(pathway) % PATHWAY_SHARDS;
 export const exprShard = (gene: string): number => fnv1a(gene) % EXPR_SHARDS;
+export const contrastGeneShard = (gene: string): number => fnv1a(gene) % CONTRAST_GENE_SHARDS;
 
 /** Shard numbers are zero-padded to three digits in every shard filename. */
 export const padShard = (n: number): string => String(n).padStart(3, '0');
@@ -91,6 +102,9 @@ export const pathwayShardGlobal = (shard: number): string => `HX_QUERY_PATHWAYS_
 
 export const exprShardFile = (shard: number): string => `expr/e${padShard(shard)}.js`;
 export const exprShardGlobal = (shard: number): string => `HX_QUERY_EXPR_${padShard(shard)}`;
+
+export const contrastGeneShardFile = (shard: number): string => `contrast-genes/c${padShard(shard)}.js`;
+export const contrastGeneShardGlobal = (shard: number): string => `HX_QUERY_CONTRAST_GENES_${padShard(shard)}`;
 
 /** The uppercased gene-name union (the Compare view's picker). */
 export const GENE_NAMES_FILE = 'gene_names.js';
@@ -220,6 +234,21 @@ export interface QueryManifest {
    * a valid corpus is byte-for-byte what it was.
    */
   refusedPathwayTracks?: number[];
+  /**
+   * The CONTRAST-GENES family: its shard count, and the contrasts it holds, as
+   * (dataset, contrast id) pairs a row's `contrastIdx` points into. Every
+   * contrast a study declares beyond its default, for every track whose bundle
+   * carries that contrast's table. Optional and additive: an index without it
+   * still answers every default-contrast query, and the gene page then loads a
+   * study's other comparisons from its own bundles on request.
+   */
+  contrastGenes?: ContrastGenesFamily;
+}
+
+/** The manifest's description of the contrast-genes family. */
+export interface ContrastGenesFamily {
+  shards: number;
+  contrasts: Array<{ ds: string; id: string }>;
 }
 
 /** The manifest the CURRENT generator writes: every additive field present. */
@@ -373,6 +402,28 @@ export function encodeGeneRow(f: GeneRowFields): GeneIndexRow {
 export function decodeGeneRow(row: GeneIndexRow): GeneRowFields {
   const [trackIdx, logFC, pval, fdr, se] = row;
   return { trackIdx, logFC, pval, fdr, se };
+}
+
+/**
+ * [trackIdx, contrastIdx, logFC, pval, fdr, se]: a gene row under one of the
+ * study's other contrasts. `contrastIdx` indexes the manifest's
+ * `contrastGenes.contrasts`.
+ */
+export type ContrastGeneIndexRow = [number, number, number | null, number | null, number | null, number | null];
+
+/** One gene's DE statistics in one track under one non-default contrast. */
+export interface ContrastGeneRowFields extends GeneRowFields {
+  contrastIdx: number;
+}
+
+/** @public — written by scripts/build_query_index.mts. */
+export function encodeContrastGeneRow(f: ContrastGeneRowFields): ContrastGeneIndexRow {
+  return [f.trackIdx, f.contrastIdx, f.logFC, f.pval, f.fdr, f.se];
+}
+
+export function decodeContrastGeneRow(row: ContrastGeneIndexRow): ContrastGeneRowFields {
+  const [trackIdx, contrastIdx, logFC, pval, fdr, se] = row;
+  return { trackIdx, contrastIdx, logFC, pval, fdr, se };
 }
 
 /** [trackIdx, NES, padj, pval, size, dbIdx] — dbIdx indexes the manifest's `dbNames`. */

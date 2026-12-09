@@ -46,6 +46,8 @@ interface ToolbarPopoverProps {
   busyLabel?: string;
   /** Which edge of the trigger the popup lines up with before edge correction. */
   align?: 'left' | 'right';
+  /** 'primary': the toolbar's one emphasised trigger (the volcano's Export). */
+  variant?: 'primary';
   /** The popup body. Receives `close`, which also returns focus to the trigger. */
   children: (close: () => void) => ReactNode;
 }
@@ -55,7 +57,7 @@ const FOCUSABLE_DIALOG = 'input:not(:disabled), button:not(:disabled), select:no
 
 export function ToolbarPopover({
   kind, label, ariaLabel, title, popupLabel, disabled = false, busy = false, done = false, busyLabel,
-  align = 'left', children,
+  align = 'left', variant, children,
 }: ToolbarPopoverProps) {
   const [open, setOpen] = useState(false);
   const [shift, setShift] = useState(0);
@@ -149,7 +151,7 @@ export function ToolbarPopover({
           trigger keeps its width while an export runs. A trigger with an
           `ariaLabel` keeps that name throughout; otherwise the name is the
           label being shown, as on ExportButton. */}
-      <button ref={triggerRef} type="button" className="gx-btn"
+      <button ref={triggerRef} type="button" className={variant === 'primary' ? 'gx-btn gx-btn--primary' : 'gx-btn'}
         onPointerDown={onTriggerPointerDown} onClick={onTriggerClick} disabled={disabled || busy} title={title}
         aria-label={ariaLabel} aria-busy={phase === 'busy' || undefined}
         aria-haspopup={kind} aria-expanded={open} data-active={open}>

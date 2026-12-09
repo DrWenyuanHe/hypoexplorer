@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "7ac0801c2cb7cec4ec85f43da288dbe49440b36f33741c214101316d1d6c9f5c",
+  "fingerprint": "8478b380bbfbea82d8cbe9e49a13f9701d61aa793a27d40e358970610e3f22ac",
   "outcome": "updated",
-  "explanation": "Issue #144: on the full-download path, queryGeneAcrossDatasets scans each track's DE table inside a try and throws TrackUnreadable(..., false) when the scan throws (a table that is not a list, a null row, a gene that is not text). The track bundle is cached once its global is set and the scan makes no request, so a retry reads the same value; such a track now counts as failed without a Try again, while a failed track download stays retryable. Which tracks fail is unchanged; only their retryable flag changes.",
+  "explanation": "queryWire adds the contrast-genes family (contrast-genes/c<NNN>.js, 256 shards, rows [trackIdx, contrastIdx, logFC, pval, fdr, se], manifest.contrastGenes naming the (dataset, contrast) pairs). The handle exposes it as contrastGenes and contrastGeneRows, null on an index without it. geneContrasts.ts reads a gene under each study's non-default contrasts from that family, or from the study's track bundles through strictDeTableFor.",
   "references": [
-    "src/data/crossDataset.ts",
-    "docs/DATASET_CONTRACT.md"
+    "src/data/queryWire.ts",
+    "src/data/queryIndex.ts",
+    "src/data/geneContrasts.ts",
+    "scripts/build_query_index.mts"
   ]
 }

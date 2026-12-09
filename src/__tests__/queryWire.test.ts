@@ -4,9 +4,10 @@ import { getDataset } from '../data/datasets';
 import { loadCardDetail, openQueryIndex } from '../data/queryIndex';
 import {
   type CardDetail, type QueryManifest,
-  GENE_NAMES_FILE, GENE_NAMES_GLOBAL, GENE_SHARDS, MANIFEST_FILE, MANIFEST_GLOBAL, PATHWAY_NAMES_FILE,
+  CONTRAST_GENE_SHARDS, GENE_NAMES_FILE, GENE_NAMES_GLOBAL, GENE_SHARDS, MANIFEST_FILE, MANIFEST_GLOBAL, PATHWAY_NAMES_FILE,
   PATHWAY_NAMES_GLOBAL, PATHWAY_SHARDS,
-  cardFile, cardGlobalName, decodeExprRow, decodeGeneRow, decodePathwayRow, decodeTrackPathwayRow, encodeExprRow,
+  cardFile, cardGlobalName, contrastGeneShardFile, contrastGeneShardGlobal, decodeContrastGeneRow, encodeContrastGeneRow,
+  decodeExprRow, decodeGeneRow, decodePathwayRow, decodeTrackPathwayRow, encodeExprRow,
   encodeGeneRow, encodePathwayRow, encodeTrackPathwayRow, exprShard, exprShardFile, exprShardGlobal, geneShard,
   geneShardFile, geneShardGlobal, indexKey, pathwayShard, pathwayShardFile, pathwayShardGlobal, queryProductText,
   shardEnvelope, trackEntry, trackPathwaysFile, trackPathwaysGlobal,
@@ -30,6 +31,13 @@ describe('row codecs', () => {
     const row = encodeGeneRow(fields);
     expect(row).toEqual([3, 1.25, 0.0012, 0.0499876945504852, null]);
     expect(decodeGeneRow(row)).toEqual(fields);
+  });
+
+  it('lays a contrast-gene row out as [trackIdx, contrastIdx, logFC, pval, fdr, se] and reads it back', () => {
+    const fields = { trackIdx: 4, contrastIdx: 1, logFC: -0.5, pval: 0.02, fdr: 0.3, se: 0.1 };
+    const row = encodeContrastGeneRow(fields);
+    expect(row).toEqual([4, 1, -0.5, 0.02, 0.3, 0.1]);
+    expect(decodeContrastGeneRow(row)).toEqual(fields);
   });
 
   it('lays a pathway row out as [trackIdx, NES, padj, pval, size, dbIdx] and reads it back', () => {
@@ -85,6 +93,8 @@ describe('published file and global names', () => {
     expect([PATHWAY_NAMES_FILE, PATHWAY_NAMES_GLOBAL]).toEqual(['pathway_names.js', 'HX_QUERY_PATHWAY_NAMES']);
     expect([trackPathwaysFile(7), trackPathwaysGlobal(7)]).toEqual(['trackpaths/t007.js', 'HX_QUERY_TRACKPATHS_007']);
     expect(cardFile('mouse_arc_hfd_gse225038')).toBe('cards/mouse_arc_hfd_gse225038.js');
+    expect([contrastGeneShardFile(9), contrastGeneShardGlobal(9)]).toEqual(['contrast-genes/c009.js', 'HX_QUERY_CONTRAST_GENES_009']);
+    expect(CONTRAST_GENE_SHARDS).toBe(256);
   });
 
   it('derives a card global that is a valid identifier for any dataset id', () => {

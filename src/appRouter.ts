@@ -68,6 +68,7 @@ import type { DatasetCategory } from './data/datasets';
 import type { ExplorerAt, ExplorerNavigation } from './explorer/useExplorer';
 import { loadDatasetMeta } from './data/loadDatasetMeta';
 import type { CompareSetRouteItem } from './utils/appLinks';
+import { openingAnalysis, type ExplorerFocus } from './explorer/explorerSession';
 import type { CompareSetItem } from './compareset/compareSetStore';
 import type { StudySelection } from './crossdataset/studySelectionLink';
 import { setChartScale, useChartScale } from './common/chartScaleStore';
@@ -170,7 +171,11 @@ export interface AppRouter {
    * against the dataset's metadata exactly as a followed `#/dataset/<id>/<track>`
    * link is, so a track the dataset lacks lands on its default.
    */
-  openInExplorer: (datasetId: string, trackId?: string) => void;
+  /**
+   * Open a study in the explorer, at a track. `focus` (a gene page's row) also
+   * opens a comparison and selects genes there.
+   */
+  openInExplorer: (datasetId: string, trackId?: string, focus?: ExplorerFocus) => void;
   /** Open the Methods & statistics reference page (dataset-agnostic). */
   openMethodology: () => void;
   /** Open the evidence levels and data-verification workflow. */
@@ -475,14 +480,14 @@ export function useAppRouter(
   // followed link's is (through the dataset's metadata, usually cached by the
   // page offering the link), so the caller need not vouch for it, and a later
   // click can supersede the check while it is in flight.
-  const openInExplorer = useCallback((datasetId: string, trackId?: string) => {
+  const openInExplorer = useCallback((datasetId: string, trackId?: string, focus?: ExplorerFocus) => {
     const id = begin('push');
     if (trackId === undefined) {
       explorerRef.current.navigate({ type: 'open', datasetId });
       setPage((state) => ({ ...state, view: 'explorer' }));
       return;
     }
-    land(landRoute({ view: 'explorer', datasetId, trackId }), id);
+    land(landRoute({ view: 'explorer', datasetId, trackId, ...(focus ? { analysis: openingAnalysis(focus) } : {}) }), id);
   }, [begin, land, setPage]);
 
   const openMethodology = useCallback(() => go({ view: 'methodology' }), [go]);

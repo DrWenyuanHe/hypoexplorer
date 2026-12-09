@@ -1,18 +1,11 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "e490d4a8713e8241bc4b9faf3a2e37658ab3881a6ec9542532bf633721c3ce8c",
+  "fingerprint": "72e45b90df9aac3faafedd0961ec2eacdc436d7b1b52d53c60542bb920dcb7bf",
   "outcome": "updated",
-  "explanation": "New shared pieces: SwapLabel, scrollToSection, chartModeStore, ExportFailure (inline export failures and the page fallback) and prefersCoarsePointer. Modal sizes height=\"auto\" to its content, anchors it toward the top, ignores pointer presses until its entrance has played and does not focus a text field on a coarse pointer. selectionIndicator also marks aria-current=\"location\" and brings the selection into view sideways. viewScroll restores a pane marked data-view-scroller, and restores to the page when the layout has since handed scrolling to it (under 900px). SortableTh reserves its arrow slot; SortableTable takes an empty prop and hover only when rows are clickable. ExportButton announces \"File downloaded.\" and shows icon-sized busy and done states; ToolbarPopover swaps idle, busy and done labels in one cell. lazyView accepts a fallback that is a function of props, used for PageShell-shaped page fallbacks. CONFIRM_DWELL_MS is the one confirmation dwell.",
+  "explanation": "ToolbarPopover takes variant=\"primary\", which renders its trigger as gx-btn--primary: the accent-outlined button the volcano toolbar uses for its Export menu. No other popover changes.",
   "references": [
-    "src/common/SwapLabel.tsx",
-    "src/common/scrollToSection.ts",
-    "src/common/chartModeStore.ts",
-    "src/common/ExportFailure.tsx",
-    "src/common/Modal.tsx",
-    "src/common/selectionIndicator.ts",
-    "src/common/viewScroll.ts",
-    "src/common/lazyView.tsx",
-    "src/common/motion.ts"
+    "src/common/ToolbarPopover.tsx",
+    "src/gene-explorer/volcanoToolbar.css"
   ]
 }

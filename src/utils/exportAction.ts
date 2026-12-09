@@ -31,6 +31,9 @@ export function exportsBusy(): number {
 /** What an export body may return: true or false when it knows whether a file was written. */
 type ExportOutcome = void | boolean;
 
+/** The `run` of useExportAction, for a caller that renders menu items into another component's export control. */
+export type RunExport = ExportAction['run'];
+
 interface ExportAction {
   /** True while an export is in flight, and for `settleMs` after it lands. */
   busy: boolean;

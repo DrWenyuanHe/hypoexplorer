@@ -18,7 +18,7 @@ import { writeWorkbook } from '../utils/workbook';
 import { writeCsv } from '../utils/csv';
 import { exportName, exportProvenance, metadataSheet, trackSubject } from '../utils/exportProvenance';
 import type { ExportKind, ExportSettings } from '../utils/exportProvenance';
-import type { GeneDERecord, Group, PopData, ResolvedContrast } from '../types';
+import type { GeneDERecord, Group, PopData, ResolvedContrast, VolcanoPoint } from '../types';
 
 export interface GeneExportScope {
   /** Display choices recorded with the exported native-scale values. */
@@ -190,6 +190,111 @@ export function exportGenesExcel(genes: string[], popData: PopData, scope?: Gene
   return writeWorkbook(exportName(trackSubject(popData, { contrasts }), ['genes_export'], 'xlsx'), [
     { name: 'Summary', rows: summaryRows },
     { name: 'RawValues', rows: rawValueRows(popData, genes, scope?.groups) },
+    metadataSheet(metadata),
+  ]);
+}
+
+// ── The whole comparison's results table ────────────────────────────────────
+//
+// The volcano's Export menu offers the table the plot is drawn from: every gene
+// in the active contrast's DE table, in that table's order, with full-precision
+// statistics, each arm's mean and whether the gene passes the cutoffs on screen.
+// The cutoffs mark rows; they never drop one, so the file is the whole table
+// whatever the plot was set to. Per-sample values are left to the selected-genes
+// export: a column per sample for every gene would make a workbook of millions
+// of cells for a question nobody asked of the whole table.
+
+/** The volcano settings a results table records and marks rows by. */
+export interface ResultsTableCutoffs {
+  metric: 'pval' | 'fdr';
+  logFCThresh: number;
+  /** The significance cutoff on the plot's −log10 scale. */
+  sigThresh: number;
+}
+
+/**
+ * Whether a volcano point passes the cutoffs, by the plot's own rule
+ * (VolcanoPlot): |log2FC| above its cutoff and the point above the
+ * significance line, on the −log10 values the plot draws.
+ */
+export function passesCutoffs(
+  point: Pick<VolcanoPoint, 'logfc' | 'yPval' | 'yFdr'>,
+  { metric, logFCThresh, sigThresh }: ResultsTableCutoffs,
+): boolean {
+  const y = metric === 'pval' ? point.yPval : point.yFdr;
+  return Math.abs(point.logfc) > logFCThresh && y > sigThresh;
+}
+
+interface ResultsTable {
+  headers: string[];
+  rows: Array<Array<string | number | null>>;
+}
+
+/** The results table's columns and rows, shared by both formats. Exported for tests. */
+export function resultsTable(popData: PopData, cutoffs: ResultsTableCutoffs): ResultsTable {
+  const groups = exportGroups(popData);
+  const columns = columnsForGroups(popData, groups);
+  const hasSe = popData.de.some((d) => typeof d.se === 'number');
+  const hasLogCpm = popData.de.some((d) => typeof d.logCPM === 'number');
+  const headers = [
+    'Gene', 'logFC',
+    ...(hasSe ? ['SE'] : []),
+    ...(hasLogCpm ? ['logCPM'] : []),
+    'PValue', 'FDR', 'Stars',
+    ...groups.map((g) => meanColumnLabel(popData, g.label)),
+    'PassesCutoffs', 'Direction',
+  ];
+  // The plot's points, so a row is marked exactly as its point is drawn.
+  const points = new Map(popData.volcanoPts.map((pt) => [pt.gene, pt]));
+  const rows = popData.de.filter((d) => d.gene).map((d) => {
+    const means = columns.map((col) => {
+      const vals: number[] = [];
+      for (const s of col.samples) {
+        const v = valueAt(popData, d.gene, s.index);
+        if (v != null) vals.push(v);
+      }
+      return vals.length ? mean(vals) : null;
+    });
+    const point = points.get(d.gene);
+    const passes = point ? passesCutoffs(point, cutoffs) : false;
+    return [
+      d.gene, d.logFC,
+      ...(hasSe ? [typeof d.se === 'number' ? d.se : null] : []),
+      ...(hasLogCpm ? [typeof d.logCPM === 'number' ? d.logCPM : null] : []),
+      d.PValue, d.FDR ?? null, d.PValue == null ? '' : pToStar(d.PValue),
+      ...means,
+      passes ? 'yes' : 'no',
+      passes ? (d.logFC > 0 ? 'up' : 'down') : '',
+    ];
+  });
+  return { headers, rows };
+}
+
+function resultsTableProvenance(popData: PopData, geneCount: number, settings: ExportSettings) {
+  const contrasts = popData.contrast ? [popData.contrast] : [];
+  return exportProvenance('de_table', trackSubject(popData, { contrasts, groups: exportGroups(popData) }), {
+    ...settings,
+    geneCount,
+    geneSelection: 'Every gene in the active comparison\'s differential-expression table, in the table\'s order. The volcano cutoffs in settings mark rows (PassesCutoffs, Direction) and filter none.',
+    significanceStars: 'Unadjusted PValue: **** <0.0001; *** <0.001; ** <0.01; * <0.05; ns otherwise; blank when unavailable.',
+  });
+}
+
+/** The active comparison's whole results table as CSV. */
+export function exportResultsTableCSV(popData: PopData, cutoffs: ResultsTableCutoffs, settings: ExportSettings = {}): void {
+  const { headers, rows } = resultsTable(popData, cutoffs);
+  const contrasts = popData.contrast ? [popData.contrast] : [];
+  writeCsv(exportName(trackSubject(popData, { contrasts }), ['de_table'], 'csv'), headers, rows,
+    { provenance: resultsTableProvenance(popData, rows.length, { ...settings, volcano: cutoffs }) });
+}
+
+/** The same table as a workbook: a Results sheet and the Metadata sheet. Never rejects (writeWorkbook). */
+export function exportResultsTableExcel(popData: PopData, cutoffs: ResultsTableCutoffs, settings: ExportSettings = {}): Promise<boolean> {
+  const { headers, rows } = resultsTable(popData, cutoffs);
+  const contrasts = popData.contrast ? [popData.contrast] : [];
+  const metadata = resultsTableProvenance(popData, rows.length, { ...settings, volcano: cutoffs });
+  return writeWorkbook(exportName(trackSubject(popData, { contrasts }), ['de_table'], 'xlsx'), [
+    { name: 'Results', rows: rows.map((row) => Object.fromEntries(headers.map((h, i) => [h, row[i]]))) },
     metadataSheet(metadata),
   ]);
 }
