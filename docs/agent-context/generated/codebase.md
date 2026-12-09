@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (297):
+Covered source files (298):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -278,6 +278,7 @@ Covered source files (297):
 - [src/__tests__/retainedCacheSetup.ts](<../../../src/__tests__/retainedCacheSetup.ts>)
 - [src/__tests__/reviewedFgseaSpecies.test.ts](<../../../src/__tests__/reviewedFgseaSpecies.test.ts>)
 - [src/__tests__/reviewedPipelineLimitations.test.ts](<../../../src/__tests__/reviewedPipelineLimitations.test.ts>)
+- [src/__tests__/reviewedPipelineMeasurements.test.ts](<../../../src/__tests__/reviewedPipelineMeasurements.test.ts>)
 - [src/__tests__/reviewedReplicationMapping.test.ts](<../../../src/__tests__/reviewedReplicationMapping.test.ts>)
 - [src/__tests__/reviewedStudyMetadata.test.ts](<../../../src/__tests__/reviewedStudyMetadata.test.ts>)
 - [src/__tests__/reviewedTextEvidence.test.ts](<../../../src/__tests__/reviewedTextEvidence.test.ts>)
@@ -549,7 +550,7 @@ Start here:
 - [src/data/queryIndex.ts](<../../../src/data/queryIndex.ts>)
 - [data/intake/oxt-avp-2026-10-19/README.md](<../../../data/intake/oxt-avp-2026-10-19/README.md>)
 
-Covered source files (60):
+Covered source files (61):
 - [src/data/authorComparability.ts](<../../../src/data/authorComparability.ts>)
 - [src/data/authorConcordance.ts](<../../../src/data/authorConcordance.ts>)
 - [src/data/authorConcordanceR460.ts](<../../../src/data/authorConcordanceR460.ts>)
@@ -594,6 +595,7 @@ Covered source files (60):
 - [src/data/rawTrack.ts](<../../../src/data/rawTrack.ts>)
 - [src/data/releaseIdentity.ts](<../../../src/data/releaseIdentity.ts>)
 - [src/data/reviewedPipelineLimitations.ts](<../../../src/data/reviewedPipelineLimitations.ts>)
+- [src/data/reviewedPipelineMeasurements.ts](<../../../src/data/reviewedPipelineMeasurements.ts>)
 - [src/data/reviewedStudyMetadata.ts](<../../../src/data/reviewedStudyMetadata.ts>)
 - [src/data/reviewedTrackLabels.ts](<../../../src/data/reviewedTrackLabels.ts>)
 - [src/data/september5Studies.generated.json](<../../../src/data/september5Studies.generated.json>)

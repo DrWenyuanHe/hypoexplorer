@@ -66480,16 +66480,92 @@
         "policyVersion": "qc-separation-v1/internal-qc-v1"
       },
       "authorConcordance": {
-        "status": "not_assessed",
+        "status": "pass",
         "checks": [
           {
             "id": "author_reference",
-            "label": "Comparable author effects",
-            "status": "not_assessed",
-            "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+            "label": "Registered output compared with author results",
+            "status": "pass",
+            "note": "Registered edgeR-QL ZT6 sleep-deprivation output against the author per-timepoint ZT6 SD-vs-SS effect for every author-tested gene; author inference is not ZT6-specific and is not compared."
+          },
+          {
+            "id": "author_contrast_scope",
+            "label": "Evidence covers this comparison",
+            "status": "pass",
+            "note": "Paired-gene metrics are scoped to sleep_deprivation_vs_spontaneous_sleep_zt6."
+          },
+          {
+            "id": "author_cohort",
+            "label": "Samples and replication are compatible",
+            "status": "pass",
+            "note": "GEO lists 52 samples, matching the paper's 52 mice; ZT6 has exactly 6 SS6hr and 6 SD6hr libraries, the 12 registered libraries. The author effect is estimated in a fit over all 52 samples (shared normalization and variance), so the estimator differs although the ZT6 animals are the same."
+          },
+          {
+            "id": "author_contrast",
+            "label": "Biological comparison and direction are compatible",
+            "status": "pass",
+            "note": "Sleep deprivation minus spontaneous sleep at 6 h after lights-on in both; orientation agrees (Hspa8 +0.444 author, +0.455 registered)."
+          },
+          {
+            "id": "author_features",
+            "label": "Gene identifiers are compatible",
+            "status": "pass",
+            "note": "Exact author Ensembl IDs joined through the registered feature map; 374 IDs without a current symbol and 15 IDs in symbols summed over several features are excluded unresolved. 283 author genes lie outside the registered expression filter."
+          },
+          {
+            "id": "author_effects",
+            "label": "Effect definitions are compatible",
+            "status": "pass",
+            "note": "13,184 pairs: Pearson 0.944669, Spearman 0.958157, direction agreement 95.00%, median absolute log2FC difference 0.014146, RMS ratio 0.901098. The author column is labelled FC and read as a limma log2 coefficient."
+          },
+          {
+            "id": "author_paired_genes",
+            "label": "Enough matched genes",
+            "status": "pass",
+            "note": "13184 paired genes; at least 30 are required."
+          },
+          {
+            "id": "author_coverage",
+            "label": "Registered gene effects are covered",
+            "status": "pass",
+            "note": "99.3% of registered local genes have paired effects; at least 90.0% is required. 13184 shared of 13281 local and 13856 author genes; 95.2% of the author reference is covered. The author table is the full 13,856-gene tested universe; 13,184 pairs cover 95.15% of author rows and 99.27% of registered rows (the author-concordance-v2 coverage gate uses registered coverage)."
+          },
+          {
+            "id": "author_effect_correlation",
+            "label": "Effect sizes and ranks agree",
+            "required": false,
+            "status": "pass",
+            "note": "Pearson r 0.945; Spearman rho 0.958 across the same paired genes. Both must be at least 0.9."
+          },
+          {
+            "id": "author_gene_direction",
+            "label": "The same genes change in the same direction",
+            "required": false,
+            "status": "pass",
+            "note": "95.0% among 13184 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+          },
+          {
+            "id": "author_effect_magnitude",
+            "label": "Effect magnitudes are plausible",
+            "required": false,
+            "status": "pass",
+            "note": "Median absolute log2FC difference 0.014 is compared with 0.25; paired RMS effect ratio 0.901 is compared with two-thirds to 1.5. The ratio must cover all paired genes. Magnitude differences are reported for context and do not prevent acceptance by correlation or matched-gene direction."
+          },
+          {
+            "id": "author_concordance_route",
+            "label": "Strong correlation or matched-gene direction",
+            "status": "pass",
+            "note": "Acceptance criterion met by strong correlation and matched-gene direction. Cohort, contrast, effect definitions, identifiers and coverage must also pass. Other metric results remain visible; acceptance does not claim identical magnitudes or statistical reproduction."
+          },
+          {
+            "id": "author_inference",
+            "label": "P values and FDR are contextual",
+            "status": "not_applicable",
+            "required": false,
+            "note": "Authors report only a 4-timepoint moderated-F FDR; no ZT6 P/FDR exists. Missing author ZT6 inference is unassessed, not a mismatch. These statistics are reported for context and do not gate biological-effect concordance."
           }
         ],
-        "scope": "Author effect concordance has not been assessed",
+        "scope": "Matched gene effects; sleep_deprivation_vs_spontaneous_sleep_zt6. P values and FDR are contextual. Numerical acceptance: strong correlation and matched-gene direction.",
         "policyVersion": "author-concordance-v2"
       },
       "contrasts": {
@@ -66812,16 +66888,92 @@
             "policyVersion": "qc-separation-v1/internal-qc-v1"
           },
           "authorConcordance": {
-            "status": "not_assessed",
+            "status": "pass",
             "checks": [
               {
                 "id": "author_reference",
-                "label": "Comparable author effects",
-                "status": "not_assessed",
-                "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+                "label": "Registered output compared with author results",
+                "status": "pass",
+                "note": "Registered edgeR-QL ZT6 sleep-deprivation output against the author per-timepoint ZT6 SD-vs-SS effect for every author-tested gene; author inference is not ZT6-specific and is not compared."
+              },
+              {
+                "id": "author_contrast_scope",
+                "label": "Evidence covers this comparison",
+                "status": "pass",
+                "note": "Paired-gene metrics are scoped to sleep_deprivation_vs_spontaneous_sleep_zt6."
+              },
+              {
+                "id": "author_cohort",
+                "label": "Samples and replication are compatible",
+                "status": "pass",
+                "note": "GEO lists 52 samples, matching the paper's 52 mice; ZT6 has exactly 6 SS6hr and 6 SD6hr libraries, the 12 registered libraries. The author effect is estimated in a fit over all 52 samples (shared normalization and variance), so the estimator differs although the ZT6 animals are the same."
+              },
+              {
+                "id": "author_contrast",
+                "label": "Biological comparison and direction are compatible",
+                "status": "pass",
+                "note": "Sleep deprivation minus spontaneous sleep at 6 h after lights-on in both; orientation agrees (Hspa8 +0.444 author, +0.455 registered)."
+              },
+              {
+                "id": "author_features",
+                "label": "Gene identifiers are compatible",
+                "status": "pass",
+                "note": "Exact author Ensembl IDs joined through the registered feature map; 374 IDs without a current symbol and 15 IDs in symbols summed over several features are excluded unresolved. 283 author genes lie outside the registered expression filter."
+              },
+              {
+                "id": "author_effects",
+                "label": "Effect definitions are compatible",
+                "status": "pass",
+                "note": "13,184 pairs: Pearson 0.944669, Spearman 0.958157, direction agreement 95.00%, median absolute log2FC difference 0.014146, RMS ratio 0.901098. The author column is labelled FC and read as a limma log2 coefficient."
+              },
+              {
+                "id": "author_paired_genes",
+                "label": "Enough matched genes",
+                "status": "pass",
+                "note": "13184 paired genes; at least 30 are required."
+              },
+              {
+                "id": "author_coverage",
+                "label": "Registered gene effects are covered",
+                "status": "pass",
+                "note": "99.3% of registered local genes have paired effects; at least 90.0% is required. 13184 shared of 13281 local and 13856 author genes; 95.2% of the author reference is covered. The author table is the full 13,856-gene tested universe; 13,184 pairs cover 95.15% of author rows and 99.27% of registered rows (the author-concordance-v2 coverage gate uses registered coverage)."
+              },
+              {
+                "id": "author_effect_correlation",
+                "label": "Effect sizes and ranks agree",
+                "required": false,
+                "status": "pass",
+                "note": "Pearson r 0.945; Spearman rho 0.958 across the same paired genes. Both must be at least 0.9."
+              },
+              {
+                "id": "author_gene_direction",
+                "label": "The same genes change in the same direction",
+                "required": false,
+                "status": "pass",
+                "note": "95.0% among 13184 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+              },
+              {
+                "id": "author_effect_magnitude",
+                "label": "Effect magnitudes are plausible",
+                "required": false,
+                "status": "pass",
+                "note": "Median absolute log2FC difference 0.014 is compared with 0.25; paired RMS effect ratio 0.901 is compared with two-thirds to 1.5. The ratio must cover all paired genes. Magnitude differences are reported for context and do not prevent acceptance by correlation or matched-gene direction."
+              },
+              {
+                "id": "author_concordance_route",
+                "label": "Strong correlation or matched-gene direction",
+                "status": "pass",
+                "note": "Acceptance criterion met by strong correlation and matched-gene direction. Cohort, contrast, effect definitions, identifiers and coverage must also pass. Other metric results remain visible; acceptance does not claim identical magnitudes or statistical reproduction."
+              },
+              {
+                "id": "author_inference",
+                "label": "P values and FDR are contextual",
+                "status": "not_applicable",
+                "required": false,
+                "note": "Authors report only a 4-timepoint moderated-F FDR; no ZT6 P/FDR exists. Missing author ZT6 inference is unassessed, not a mismatch. These statistics are reported for context and do not gate biological-effect concordance."
               }
             ],
-            "scope": "Author effect concordance has not been assessed",
+            "scope": "Matched gene effects; sleep_deprivation_vs_spontaneous_sleep_zt6. P values and FDR are contextual. Numerical acceptance: strong correlation and matched-gene direction.",
             "policyVersion": "author-concordance-v2"
           }
         }
@@ -67579,7 +67731,7 @@
             "label": "Reviewed source and model limitations",
             "status": "review",
             "required": true,
-            "note": "default track/noise_stress_7d_vs_control: All six original profiles per selected arm are retained although the primary sequencing methods exclude one library in each experimental condition for low reads or adapter/GC quality. The current 12-profile fit includes those two selected-condition exclusions. Pipeline review of their retention remains necessary even though the individual animal replication check passes. No exclusion identity is guessed.",
+            "note": "default track/noise_stress_7d_vs_control: All six original profiles per selected arm are retained although the primary sequencing methods exclude one library in each experimental condition for low reads or adapter/GC quality. The current 12-profile fit includes those two selected-condition exclusions. Pipeline review of their retention remains necessary even though the individual animal replication check passes. No exclusion identity is guessed. Sensitivity measured on 2026-12-08: refitting without the two libraries the authors excluded (PH20, control; PH01, seven-day; recovered from the deposited counts and all 405 Table S1 baseMeans) on the registered filtered features gives logFC Pearson 0.957 and Spearman 0.932 against the registered fit, the same sign for 11,565 of 12,993 genes (89.0%), and 14 FDR < 0.05 calls instead of 55 (44 lost, 3 gained) with 8 rather than 10 residual degrees of freedom. The registered output is unchanged. On this computer the registered producer reproduced the registered table within the historical replay tolerance (largest logFC difference 1.6e-10), not byte for byte; the maintainer accepted that gate.",
             "evidence": [
               "data/internal-qc/assessments.generated.json",
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
@@ -67591,7 +67743,11 @@
               "data/internal-qc/replication-2026-09-05/remaining-a/observations.json",
               "data/internal-qc/replication-2026-09-05/remaining-a/sourceMapping.mts",
               "data/internal-qc/replication-2026-09-05/remaining-a/acquisitions.json",
-              "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE229159.json"
+              "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE229159.json",
+              "data/internal-qc/closable-2026-12-08/GSE229159/PLAN.md",
+              "data/internal-qc/closable-2026-12-08/GSE229159/gate.json",
+              "data/internal-qc/closable-2026-12-08/GSE229159/fit/sensitivity/metrics.json",
+              "data/quality/closable-2026-12-08/pipeline-measurements.json"
             ]
           }
         ],
@@ -67933,7 +68089,7 @@
                 "label": "Reviewed source and model limitations",
                 "status": "review",
                 "required": true,
-                "note": "default track/noise_stress_7d_vs_control: All six original profiles per selected arm are retained although the primary sequencing methods exclude one library in each experimental condition for low reads or adapter/GC quality. The current 12-profile fit includes those two selected-condition exclusions. Pipeline review of their retention remains necessary even though the individual animal replication check passes. No exclusion identity is guessed.",
+                "note": "default track/noise_stress_7d_vs_control: All six original profiles per selected arm are retained although the primary sequencing methods exclude one library in each experimental condition for low reads or adapter/GC quality. The current 12-profile fit includes those two selected-condition exclusions. Pipeline review of their retention remains necessary even though the individual animal replication check passes. No exclusion identity is guessed. Sensitivity measured on 2026-12-08: refitting without the two libraries the authors excluded (PH20, control; PH01, seven-day; recovered from the deposited counts and all 405 Table S1 baseMeans) on the registered filtered features gives logFC Pearson 0.957 and Spearman 0.932 against the registered fit, the same sign for 11,565 of 12,993 genes (89.0%), and 14 FDR < 0.05 calls instead of 55 (44 lost, 3 gained) with 8 rather than 10 residual degrees of freedom. The registered output is unchanged. On this computer the registered producer reproduced the registered table within the historical replay tolerance (largest logFC difference 1.6e-10), not byte for byte; the maintainer accepted that gate.",
                 "evidence": [
                   "data/internal-qc/assessments.generated.json",
                   "data/internal-qc/replication-2026-09-05/replication-evidence.json",
@@ -67945,7 +68101,11 @@
                   "data/internal-qc/replication-2026-09-05/remaining-a/observations.json",
                   "data/internal-qc/replication-2026-09-05/remaining-a/sourceMapping.mts",
                   "data/internal-qc/replication-2026-09-05/remaining-a/acquisitions.json",
-                  "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE229159.json"
+                  "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE229159.json",
+                  "data/internal-qc/closable-2026-12-08/GSE229159/PLAN.md",
+                  "data/internal-qc/closable-2026-12-08/GSE229159/gate.json",
+                  "data/internal-qc/closable-2026-12-08/GSE229159/fit/sensitivity/metrics.json",
+                  "data/quality/closable-2026-12-08/pipeline-measurements.json"
                 ]
               }
             ],

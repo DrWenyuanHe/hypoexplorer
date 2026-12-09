@@ -1,0 +1,12 @@
+{
+  "filtered_features": 15754,
+  "published_symbols": 12993,
+  "pearson": 0.956926251239057,
+  "spearman": 0.931761307429302,
+  "signs_agree": 11565,
+  "sign_agreement_fraction": 0.890094666358809,
+  "registered_calls": 55,
+  "sensitivity_calls": 14,
+  "gained": 3,
+  "lost": 44
+}

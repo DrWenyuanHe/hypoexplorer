@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "3e09caa4eeaf02ee80989dfd3ea2249ae69f2aa502952c3968eb77c22cde74ba",
-  "outcome": "no-impact",
-  "explanation": "No QC table, evidence record, ledger, author validation or verification rule changes. The new index family copies the per-contrast DE statistics the bundles already hold, rounded by the same policy as the gene family, and the exports reuse the existing provenance metadata.",
+  "fingerprint": "c9c15e01d7dab757d05d5cb467e6fca0047b2a204e847d00705588d9e819f983",
+  "outcome": "updated",
+  "explanation": "Merges main through #159. From main: Verification evidence advances: GSE132308 author concordance not assessed -> pass (effects only, 13,184 pairs, Pearson 0.945); GSE309435 flag records the BH adjustment; GSE314029 flag records the tissue-split label check; GSE229159 pipeline check gains the measured exclusion sensitivity while staying Review. scripts/build_quality_report_r460.mts now also runs assertPipelineMeasurementEvidence. data/author-validation/README.md documents the successor. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158. From this branch: No QC table, evidence record, ledger, author validation or verification rule changes. The new index family copies the per-contrast DE statistics the bundles already hold, rounded by the same policy as the gene family, and the exports reuse the existing provenance metadata.",
   "references": [
     "scripts/build_query_index.mts",
-    "src/utils/exportProvenance.ts"
+    "src/utils/exportProvenance.ts",
+    "data/author-validation/README.md",
+    "data/internal-qc/closable-2026-12-08/README.md",
+    "scripts/lib/pipelineMeasurements.mts"
   ]
 }

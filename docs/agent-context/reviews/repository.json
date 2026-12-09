@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "630da27768f3d92acf0f93e4cc030c4d160d8ec1e9ab4a8956477cc546714029",
+  "fingerprint": "c1c3301cf488bd3c78cecd6f87fc14f640fe5d8b325718ba1cd28ecd4d4ca02a",
   "outcome": "updated",
-  "explanation": "CONTEXT.md's query-index handle entry names the contrast-genes family and geneContrasts.ts, which reads it for the gene page's other comparisons and falls back to a study's bundles. No command, split entry, release pin or ignore rule changes; check:split passes.",
+  "explanation": "Merges main through #159. From main: 2026-12-08 closable-items pass: new data/quality/closable-2026-12-08 decision file and builder, data/internal-qc/closable-2026-12-08 records (plans, scripts, summaries; large replay outputs stay in the retained cache), an eol=lf .gitattributes rule so the pinned evidence keeps its checksums on Windows checkouts, and regenerated ledgers. Repository structure and entry points are unchanged. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158. From this branch: CONTEXT.md's query-index handle entry names the contrast-genes family and geneContrasts.ts, which reads it for the gene page's other comparisons and falls back to a study's bundles. No command, split entry, release pin or ignore rule changes; check:split passes.",
   "references": [
     "CONTEXT.md",
     "src/data/queryIndex.ts",
-    "src/data/geneContrasts.ts"
+    "src/data/geneContrasts.ts",
+    ".gitattributes",
+    "data/internal-qc/closable-2026-12-08/README.md"
   ]
 }
