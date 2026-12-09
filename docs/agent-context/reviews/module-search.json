@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "59b1fdd2ddaf9c3fc2df4deaa35d47e523d0cd492113d1a7de21b7afeccc69fa",
+  "fingerprint": "ffa210896e3d72d30cabfd2da2016e36ba6b2ed8d4bfe8580241d6f714781453",
   "outcome": "updated",
-  "explanation": "ConditionPathwaysSection and GeneContextCards drop onShowPathway: a pathway's name in the condition-pathways matrix calls onOpenPathway, so it opens the pathway page like the row's Open report link instead of a search for that one pathway.",
+  "explanation": "Every HYPOMAP Visium regional cluster can now be labelled on the section maps. The section index (schema 3) carries candidate anchors per section and region instead of the main-nuclei label list. SectionPair places labels at the drawn width with placeLabels, positioned in px from the image top so the caption no longer shifts them. The tile's carousel gains a compact colour key and opens where the top region has the most spots. Merged with the pathway-name change: ConditionPathwaysSection and GeneContextCards drop onShowPathway, so a pathway's name in the condition-pathways matrix opens the pathway page through onOpenPathway, like the row's Open report link.",
   "references": [
+    "src/search/VisiumSections.tsx",
+    "src/search/visiumSectionIndex.ts",
+    "src/search/search.css",
     "src/search/portalCards.tsx",
     "src/crossdataset/GeneReport.tsx"
   ]
