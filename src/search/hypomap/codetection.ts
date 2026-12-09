@@ -46,12 +46,19 @@ export type Ranking = { state: 'ready'; datasetCount: number; queryPositive: num
 export type MeasuredComparison = {
   /** `partial` when at least one selected dataset could not be measured and is left out of the pooled counts. */
   state: 'ready' | 'partial';
+  /** WHOLE, or the HypoMap region every count is restricted to. */
+  region: string;
   whole: Counts;
   c7: Population[];
   /** Every selected dataset, in atlas order. */
   datasets: DatasetOutcome[];
 };
-export type Comparison = MeasuredComparison | { state: 'unsupported'; datasets: DatasetOutcome[] } | Rejected;
+/**
+ * `empty`: datasets measured both genes, but none of them has a cell in the region, so
+ * there is nothing to pool (not a 0% result).
+ */
+export type Comparison = MeasuredComparison | { state: 'unsupported'; datasets: DatasetOutcome[] }
+  | { state: 'empty'; region: string; datasets: DatasetOutcome[] } | Rejected;
 
 const EXPORT_MISMATCH = 'The co-detection service was built from a different HypoMap export than this page reads, so its results are not shown.';
 
@@ -167,11 +174,11 @@ function parseRanking(wire: unknown, atlas: ReadyAtlas): Ranking {
   return { state: 'ready', datasetCount: positions.length, queryPositive, partners: resolved };
 }
 
-function parseComparison(wire: unknown, atlas: ReadyAtlas, partner: Gene, selected: readonly string[]): Comparison {
+function parseComparison(wire: unknown, atlas: ReadyAtlas, partner: Gene, selected: readonly string[], region: string): Comparison {
   if (!isRecord(wire)) fail('the comparison is not an object');
   checkExport(wire, atlas);
-  if (wire.query !== atlas.gene[0] || wire.partner !== partner[0] || wire.region !== WHOLE) {
-    fail(`the comparison is not ${atlas.gene[1]} × ${partner[1]} across the whole hypothalamus`);
+  if (wire.query !== atlas.gene[0] || wire.partner !== partner[0] || wire.region !== region) {
+    fail(`the comparison is not ${atlas.gene[1]} × ${partner[1]} in ${region === WHOLE ? 'the whole hypothalamus' : region}`);
   }
   if (wire.state !== 'ready' && wire.state !== 'unsupported') fail(`unknown comparison state ${String(wire.state)}`);
   const { metadata } = atlas;
@@ -210,7 +217,8 @@ function parseComparison(wire: unknown, atlas: ReadyAtlas, partner: Gene, select
     fail('pooled C7 populations are not the sum of the measured datasets');
   }
   if (!measured.length) return { state: 'unsupported', datasets };
-  return { state: unsupported.length ? 'partial' : 'ready', whole, c7, datasets };
+  if (!whole.eligible) return { state: 'empty', region, datasets };
+  return { state: unsupported.length ? 'partial' : 'ready', region, whole, c7, datasets };
 }
 
 async function request<T>(endpoint: string, params: Record<string, string>, parse: (wire: unknown) => T, signal?: AbortSignal): Promise<T | Rejected> {
@@ -236,11 +244,21 @@ export function loadRanking(atlas: ReadyAtlas, signal?: AbortSignal): Promise<Ra
   return request('recommendations', { gene: atlas.gene[0] }, wire => parseRanking(wire, atlas), signal);
 }
 
-/** Measured co-detection of the atlas gene and `partner`, pooled over the selected datasets. */
-export function loadComparison(atlas: ReadyAtlas, partner: Gene, datasets: readonly string[], signal?: AbortSignal): Promise<Comparison> {
-  return request('compare', { a: atlas.gene[0], b: partner[0], datasets: datasets.join(',') },
-    wire => parseComparison(wire, atlas, partner, datasets), signal);
+/**
+ * Measured co-detection of the atlas gene and `partner`, pooled over the selected datasets
+ * and restricted to the cells HypoMap places in `region` (WHOLE keeps every cell).
+ */
+export function loadComparison(atlas: ReadyAtlas, partner: Gene, datasets: readonly string[], region: string = WHOLE,
+  signal?: AbortSignal): Promise<Comparison> {
+  if (region !== WHOLE && !atlas.namedRegions.includes(region)) return Promise.reject(new Error(`${region} is not a HypoMap region`));
+  const params: Record<string, string> = { a: atlas.gene[0], b: partner[0], datasets: datasets.join(',') };
+  if (region !== WHOLE) params.region = region;
+  return request('compare', params, wire => parseComparison(wire, atlas, partner, datasets, region), signal);
 }
+
+/** A measured dataset with no cell in the comparison's region. */
+export const noCellsInRegion = (comparison: MeasuredComparison, row: DatasetOutcome) =>
+  comparison.region !== WHOLE && row.state === 'measured' && row.eligible === 0;
 
 const FEATURE_STATES = new Map([
   ['supported', 'measured'],
@@ -263,14 +281,20 @@ export function categoryLabels(query: Gene, partner: Gene): Record<Category, str
 
 const EMPTY = summarize({ both: 0, queryOnly: 0, partnerOnly: 0, neither: 0 });
 
+/** What a scope covers, as the card and CSV name it: the region, narrowed to a C7 population when one is chosen. */
+export function scopeLabel(region: string, population: string | null) {
+  if (region === WHOLE) return population ?? 'All hypothalamic cells';
+  return population ? `${region} · ${population}` : `All cells in ${region}`;
+}
+
 /**
- * The comparison as CSV rows for one scope (`population` null = all hypothalamic cells):
+ * The comparison as CSV rows for one scope (`population` null = every cell of the region):
  * the pooled aggregate, then every selected dataset in atlas order. Unsupported datasets
  * stay in the table with a status and empty values, so a reader sees what the pool left out.
  */
 export function comparisonCsv(comparison: MeasuredComparison, query: Gene, partner: Gene, population: string | null): Csv {
   const labels = categoryLabels(query, partner);
-  const scope = population ?? 'All hypothalamic cells';
+  const scope = scopeLabel(comparison.region, population);
   const aggregate = population === null ? comparison.whole : comparison.c7.find(row => row.label === population) ?? EMPTY;
   const measured = comparison.datasets.filter(row => row.state === 'measured').length;
   const values = (row: Counts | null) => row === null
@@ -284,7 +308,8 @@ export function comparisonCsv(comparison: MeasuredComparison, query: Gene, partn
     rows: [
       ['Aggregate', null, `Pooled over ${measured} of ${comparison.datasets.length} selected datasets`, ...values(aggregate)],
       ...comparison.datasets.map(row => row.state === 'measured'
-        ? [row.label, row.dataset, 'Measured', ...values(population === null ? row : row.c7.find(entry => entry.label === population) ?? EMPTY)]
+        ? [row.label, row.dataset, noCellsInRegion(comparison, row) ? `Measured (no cells in ${comparison.region})` : 'Measured',
+          ...values(population === null ? row : row.c7.find(entry => entry.label === population) ?? EMPTY)]
         : [row.label, row.dataset, `Not measured (${unsupportedReason(row, query, partner)})`, ...values(null)]),
     ],
   };

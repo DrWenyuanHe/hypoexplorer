@@ -13,10 +13,11 @@ const { _resetAtlasCache, _setAtlasTransport } = await import('../search/hypomap
 const { Coexpression } = await import('../search/hypomap/Coexpression');
 const { HypoMapPreview } = await import('../search/hypomap/HypoMapPreview');
 
-const datasets = [...wire.index.datasets.map(ds => ({ ...ds, eligible: [10] })), ...fixtureDatasets(18, () => [10]).slice(wire.index.datasets.length)];
+const datasets = [...wire.index.datasets.map(ds => ({ ...ds, eligible: [10, 5, 5] })),
+  ...fixtureDatasets(18, () => [10, 5, 5]).slice(wire.index.datasets.length)];
 const { files, manifestSha256 } = atlasFiles({
   cohort: wire.index.cohort,
-  contexts: ['Whole hypothalamus'],
+  contexts: ['Whole hypothalamus', 'ARC', 'No HypoMap region'],
   datasets,
   genes: wire.index.genes as [string, string, string][],
 });
@@ -73,7 +74,7 @@ describe('Coexpression', () => {
     const pair = await compare(['D1', 'D3']);
     const note = await within(pair).findByText(/1 of 2 selected datasets do not measure both genes/);
     expect(note.closest('[role="status"]')?.textContent).toContain('Fixture study three · Npy: not in this dataset');
-    expect(within(pair).getByText(/6 eligible cells in all hypothalamic cells/)).toBeTruthy();
+    expect(within(pair).getByText('6 eligible cells · All hypothalamic cells')).toBeTruthy();
   });
 
   it('says no dataset measures both genes instead of showing zero eligible cells', async () => {
@@ -145,6 +146,23 @@ describe('Coexpression', () => {
     fireEvent.change(field, { target: { value: 'Nop' } });
     expect(screen.queryByRole('alert')).toBeNull();
     expect(document.querySelector('.hm-lookup-note')).toBe(line);
+  });
+
+  it('narrows the comparison to one region and names the datasets with no cells there', async () => {
+    const fetch = serve();
+    const pair = await compare(['D1', 'D2']);
+    await within(pair).findByText('10 eligible cells · All hypothalamic cells');
+    const region = within(pair).getByRole('combobox', { name: 'Region' });
+    expect([...(region as HTMLSelectElement).options].map(option => option.value)).toEqual(['Whole hypothalamus', 'ARC']);
+    fireEvent.change(region, { target: { value: 'ARC' } });
+    expect(await within(pair).findByText('3 eligible cells · All cells in ARC')).toBeTruthy();
+    expect(within(pair).getByText(/1 of 2 selected datasets have no cells in ARC: Fixture study two\./)).toBeTruthy();
+    expect(fetch.mock.calls.at(-1)?.[0]).toContain('region=ARC');
+    // GLU has no ARC cells in either dataset, so it is not offered as a population.
+    const population = within(pair).getByRole('combobox', { name: 'Population' }) as HTMLSelectElement;
+    expect([...population.options].map(option => option.value)).toEqual(['', 'GABA']);
+    expect(population.options[0].textContent).toBe('All cells in ARC');
+    expect(screen.getByText(/the top 5 list always ranks over the whole hypothalamus/)).toBeTruthy();
   });
 
   it('clears the comparison datasets in one press and offers them back', async () => {

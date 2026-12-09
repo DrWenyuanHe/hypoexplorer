@@ -1,15 +1,16 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "c2735eef407f46a7e6239e02bb1509a0c90beef6a762fe47e6b5c2867b82528c",
+  "fingerprint": "2a32a481b9c8032c1647de775d77b34fef52dc75c28cf3661b858787ac0935aa",
   "outcome": "updated",
-  "explanation": "The internal QC builder gains two successor readers: sourceComparisonScope.mts (GSE185074 source integrity scoped to its registered comparison) and reviewedDecisions20261204.mts (reviewed source replays for GSE205313 and GSE87544; replication decisions for GSE212491, GSE294478 and GSE224780). Each re-verifies its pins and replaces only a not_assessed check. The successor inventory declares the new inputs and its new SHA-256 is pinned in historicalEvidence.mts and historical_evidence.py. workflows.md drops the stale it.fails note and points to the pass. public-safety.json adds reviewed allowances for five GSE201408 pass files, matching the entries already made for the 2026-11-21 pass. Rebased onto main through #149: check:split assigns the new readers and the pass folder without crossing imports, and #147-#149 were reviewed there. Merges main through #155: its Visium label builder, smoke specs, survey and pathway-name changes were reviewed there, and check:split still reports no crossing import.",
+  "explanation": "The internal QC builder gains two successor readers: sourceComparisonScope.mts (GSE185074 source integrity scoped to its registered comparison) and reviewedDecisions20261204.mts (reviewed source replays for GSE205313 and GSE87544; replication decisions for GSE212491, GSE294478 and GSE224780). Each re-verifies its pins and replaces only a not_assessed check. The successor inventory declares the new inputs and its new SHA-256 is pinned in historicalEvidence.mts and historical_evidence.py. workflows.md drops the stale it.fails note and points to the pass. public-safety.json adds reviewed allowances for five GSE201408 pass files, matching the entries already made for the 2026-11-21 pass. Rebased onto main through #149: check:split assigns the new readers and the pass folder without crossing imports, and #147-#149 were reviewed there. Merges main through #155: its Visium label builder, smoke specs, survey and pathway-name changes were reviewed there, and check:split still reports no crossing import. Merged with the region co-detection branch: among repository sources only workflows.md changes, its HypoMap paragraph describing region-scoped co-detection; services/hypomap gains a region request in its wire golden and no command, flag, split entry or release pin changes.",
   "references": [
     "scripts/build_internal_qc_r460.mts",
     "scripts/lib/sourceComparisonScope.mts",
     "scripts/lib/reviewedDecisions20261204.mts",
     "scripts/lib/historicalEvidence.mts",
     "docs/agent-context/workflows.md",
-    "public-safety.json"
+    "public-safety.json",
+    "services/hypomap/codetection_wire.json"
   ]
 }
