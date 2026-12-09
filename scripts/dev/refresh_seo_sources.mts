@@ -3,7 +3,9 @@
  * Normal builds read data/seo/studySources.json and never need these local inputs
  * or a network connection. Missing local inputs preserve existing snapshot rows.
  *
- * npx tsx scripts/dev/refresh_seo_sources.mts [--fetch-series] [--fetch-papers] [--check]
+ * npx tsx scripts/dev/refresh_seo_sources.mts [--inputs <checkout>] [--fetch-series] [--fetch-papers] [--check]
+ * --inputs reads the GEO family SOFT files from another checkout's geo_replication/datasets
+ *   (the analysis repository, restored with fetch:data); the default is this checkout.
  * --fetch-series fills missing titles and publication links from official GEO records.
  * --fetch-papers requests PMIDs registered locally or linked by the source series.
  * No tracker survey prose, abstracts, author affiliation guesses, or credentials.
@@ -70,7 +72,10 @@ function plain(value: string): string {
 }
 
 let localTitles = 0;
-const localRoot = resolve(root, 'geo_replication/datasets');
+const inputsAt = process.argv.indexOf('--inputs');
+if (inputsAt >= 0 && !process.argv[inputsAt + 1]) throw new Error('--inputs needs a checkout directory');
+const inputRoot = inputsAt >= 0 ? resolve(process.argv[inputsAt + 1]) : root;
+const localRoot = resolve(inputRoot, 'geo_replication/datasets');
 if (existsSync(localRoot)) {
   for (const entry of readdirSync(localRoot, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!entry.isDirectory()) continue;
@@ -92,7 +97,7 @@ if (existsSync(localRoot)) {
         ...existing,
         sourceTitle: title,
         sourceUrl: `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=${accession}`,
-        sourceMetadataPath: relative(root, path).replaceAll('\\', '/'),
+        sourceMetadataPath: relative(inputRoot, path).replaceAll('\\', '/'),
         sourceSha256: createHash('sha256').update(bytes).digest('hex'),
       };
       localTitles++;
