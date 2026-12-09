@@ -1,0 +1,26 @@
+{
+  "datasetId": "mouse_gt17_alisolb_gse253875",
+  "outcome": "needs_author_contact",
+  "summary": "The original SRA filenames verify all six libraries: three control and three Alisol B. Public records do not identify the parent cultures or seeding events, so the proposed status for independent replication remains `not_assessed`. The repository validator confirmed all six mappings, and no ledger was edited.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/mouse_gt17_alisolb_gse253875.json",
+    "data/internal-qc/codex-2026-12-04/GSE253875/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE253875/library-crosswalk.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE253875/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE253875/downloads/",
+    "data/internal-qc/codex-2026-12-04/GSE253875/local-files.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE253875/reviewed-mapping.json",
+    "data/internal-qc/codex-2026-12-04/GSE253875/acquire.py",
+    "data/internal-qc/codex-2026-12-04/GSE253875/acquisition.jsonl",
+    "data/internal-qc/codex-2026-12-04/GSE253875/audit.py",
+    "data/internal-qc/codex-2026-12-04/GSE253875/audit.json",
+    "data/internal-qc/codex-2026-12-04/GSE253875/validate.mts",
+    "data/internal-qc/codex-2026-12-04/GSE253875/run_validator.py",
+    "data/internal-qc/codex-2026-12-04/GSE253875/windows-userinfo.cjs",
+    "data/internal-qc/codex-2026-12-04/GSE253875/validation.json",
+    "data/internal-qc/codex-2026-12-04/GSE253875/validator-output.txt"
+  ],
+  "openIssues": [
+    "For each GSE253875 library (C1–C3 and A1–A3), which independently initiated GT1-7 culture preparation supplied the RNA? Please map each label to its parent culture, passage or seeding event, treatment day and well, identifying any shared preparations across arms, pooled wells, RNA aliquots, or library splits."
+  ]
+}

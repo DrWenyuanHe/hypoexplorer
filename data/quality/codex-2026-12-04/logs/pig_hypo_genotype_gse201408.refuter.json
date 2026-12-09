@@ -1,0 +1,17 @@
+{
+  "datasetId": "pig_hypo_genotype_gse201408",
+  "outcome": "upheld_with_corrections",
+  "summary": "Keep Pipeline QC at review. Each litter contributed one pig of each genotype, and genotype was balanced within sex. Under the planned fixed-effect model, every valid pairing therefore gives the same genotype logFC. The correction narrows the unresolved question to uncertainty and FDR calls. All 33 source files matched their hashes and sizes, and all 14,306 registered DE rows replayed byte-for-byte in R 4.6.0 using limma 3.68.5. The registered version was 3.68.4. [Published sampling design](https://doi.org/10.1371/journal.pone.0272775)",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/pig_hypo_genotype_gse201408.json",
+    "data/quality/codex-2026-12-04/corrected/pig_hypo_genotype_gse201408.json",
+    "data/internal-qc/codex-2026-12-04/GSE201408/refute/sources.R",
+    "data/internal-qc/codex-2026-12-04/GSE201408/refute/sources.log",
+    "data/internal-qc/codex-2026-12-04/GSE201408/refute/replay.R",
+    "data/internal-qc/codex-2026-12-04/GSE201408/refute/replay.log"
+  ],
+  "openIssues": [
+    "All 20 libraries were identified, but the inspected sources assigned none to a specific litter. The authors’ pairing table is needed to calculate litter-adjusted standard errors, P values and FDR calls.",
+    "The first author’s thesis abstract was accessible. Its full text remains unverified."
+  ]
+}

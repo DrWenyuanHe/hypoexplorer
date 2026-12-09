@@ -1,0 +1,339 @@
+{
+  "datasetId": "mouse_tanycyte_insulin_gse185074",
+  "accession": "GSE185074",
+  "category": "source_integrity",
+  "closure": "resolved",
+  "summary": "The GEO deposit describes “raw salmon counts per sample”. The project-pinned SheetJS formatter reproduces the entire registered count file byte for byte from the freshly downloaded workbook and accounts for both stored-value differences without a numerical tolerance.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE185074",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "source_integrity",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "pass",
+      "proposedNote": "The fresh GEO counts workbook reproduces the complete registered TSV and gzip byte for byte via SheetJS 0.20.3's default General-formatted text export. All 44,674 feature IDs and 20 libraries agree in order. The only stored-number differences are D8925 (8694.00000000001 to 8694) and H12349 (8910.47100000001 to 8910.471), both outside the selected IP libraries. The pass covers the derived input. The historical export command is unknown.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE185074/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE185074/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE185074/acquisition.json",
+        "data/internal-qc/codex-2026-12-04/GSE185074/LOCAL_PINS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE185074/fetch_sources.py",
+        "data/internal-qc/codex-2026-12-04/GSE185074/downloads/GSE185074_family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE185074/downloads/GSE185074_counts.xlsx",
+        "data/internal-qc/codex-2026-12-04/GSE185074/replay_sheetjs.mts",
+        "data/internal-qc/codex-2026-12-04/GSE185074/sheetjs-replay.json",
+        "data/internal-qc/codex-2026-12-04/GSE185074/audit_worksheet.py",
+        "data/internal-qc/codex-2026-12-04/GSE185074/worksheet-audit.json",
+        "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz",
+        "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+        "geo_replication/config/datasets.tsv",
+        "pnpm-lock.yaml",
+        "data/internal-qc/source-authenticity-2026-09-05/round2/README.md",
+        "data/quality/round4-2026-09-05/SOURCE_AUTHENTICITY.md"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/assessments.generated.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_tanycyte_insulin_gse185074",
+        "assessment": {
+          "status": "pass",
+          "checks": [
+            {
+              "id": "source_integrity",
+              "label": "Source file integrity",
+              "status": "pass",
+              "note": "The fresh GEO counts workbook reproduces the complete registered TSV and gzip byte for byte via SheetJS 0.20.3's default General-formatted text export. All 44,674 feature IDs and 20 libraries agree in order. The only stored-number differences are D8925 (8694.00000000001 to 8694) and H12349 (8910.47100000001 to 8910.471), both outside the selected IP libraries. The pass covers the derived input. The historical export command is unknown.",
+              "evidence": [
+                "data/internal-qc/codex-2026-12-04/GSE185074/SEARCH_LOG.md",
+                "data/internal-qc/codex-2026-12-04/GSE185074/SOURCES.tsv",
+                "data/internal-qc/codex-2026-12-04/GSE185074/acquisition.json",
+                "data/internal-qc/codex-2026-12-04/GSE185074/LOCAL_PINS.tsv",
+                "data/internal-qc/codex-2026-12-04/GSE185074/fetch_sources.py",
+                "data/internal-qc/codex-2026-12-04/GSE185074/downloads/GSE185074_family.soft.gz",
+                "data/internal-qc/codex-2026-12-04/GSE185074/downloads/GSE185074_counts.xlsx",
+                "data/internal-qc/codex-2026-12-04/GSE185074/replay_sheetjs.mts",
+                "data/internal-qc/codex-2026-12-04/GSE185074/sheetjs-replay.json",
+                "data/internal-qc/codex-2026-12-04/GSE185074/audit_worksheet.py",
+                "data/internal-qc/codex-2026-12-04/GSE185074/worksheet-audit.json",
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz",
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+                "geo_replication/config/datasets.tsv",
+                "pnpm-lock.yaml",
+                "data/internal-qc/source-authenticity-2026-09-05/round2/README.md",
+                "data/quality/round4-2026-09-05/SOURCE_AUTHENTICITY.md"
+              ]
+            },
+            {
+              "id": "sample_assignment",
+              "label": "Sample and group assignments",
+              "status": "pass",
+              "note": "3 baseline and 4 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+              "evidence": [
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+                "public/datasets/mouse_tanycyte_insulin_gse185074/track_tanycyte.js",
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "independent_replication",
+              "label": "Independent biological replication",
+              "status": "pass",
+              "note": "3 baseline and 4 case pool units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. The paper explicitly defines RNA-seq n as biological replicates and describes 4–7 hypothalami pooled per BacTRAP replicate after terminal harvest. Exact selected IP titles cover3 NCD and 4 HFD WT pools; matched Input fractions and insulin-receptor-deleted pools are excluded. The pools, not their constituent mice or pooled sequencing libraries, are the seven units. Group housing is disclosed; unpublished pool constituents and cage identifiers are not invented.",
+              "evidence": [
+                "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+                "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+                "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE185074_family.soft.gz",
+                "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE185074_PMC8688146.xml",
+                "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE185074.json"
+              ]
+            },
+            {
+              "id": "matrix_values",
+              "label": "Input matrix values",
+              "status": "pass",
+              "note": "44,674 rows across 7 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+              "evidence": [
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "library_detection",
+              "label": "Library size and detected features",
+              "status": "pass",
+              "note": "All selected libraries are checked for positive total counts and at least one detected feature. This is an integrity gate, not a universal sequencing-depth threshold.",
+              "evidence": [
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "count_conservation",
+              "label": "Count conservation",
+              "status": "pass",
+              "note": "312,718 retained count values across all 7 selected libraries were independently compared with the original source. All retained values and source library totals reconcile, with any excluded technical summary rows accounted separately. Complete deposited source rows compared after explicit sample-column selection/renaming; no unaccounted gene filtering is permitted.",
+              "evidence": [
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz",
+                "data/internal-qc/conservation-2026-09-05/conservation-evidence.json",
+                "scripts/audit_count_conservation.py",
+                "data/internal-qc/conservation-2026-09-05/baseline.json",
+                "data/internal-qc/conservation-2026-09-05/specifications.json",
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.xlsx",
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv"
+              ]
+            },
+            {
+              "id": "normalization",
+              "label": "Normalization and transformation",
+              "status": "pass",
+              "note": "All 7 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 17,497 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+              "evidence": [
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz",
+                "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
+                "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE185074-46e5aa67c86ba04a931949725e677943dcdb0d6e0fd61d145e41d030340b49f5.json",
+                "scripts/audit_internal_normalization_r460.R",
+                "scripts/lib/de_common.R"
+              ]
+            },
+            {
+              "id": "model_validity",
+              "label": "Model design and input scale",
+              "status": "pass",
+              "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 5 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+              "evidence": [
+                "geo_replication/config/datasets.tsv",
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/processed/GSE185074_DE.tsv"
+              ]
+            },
+            {
+              "id": "output_integrity",
+              "label": "Result integrity and statistical values",
+              "status": "pass",
+              "note": "All 17,497 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+              "evidence": [
+                "public/datasets/mouse_tanycyte_insulin_gse185074/track_tanycyte.js",
+                "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/processed/GSE185074_DE.tsv"
+              ]
+            }
+          ],
+          "scope": "Mouse mediobasal tanycytes — chow vs HFD (BAC-TRAP); all 1 registered contrasts on default track tanycyte",
+          "policyVersion": "internal-qc-v1"
+        },
+        "contrasts": {
+          "hfd_vs_ncd": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "The fresh GEO counts workbook reproduces the complete registered TSV and gzip byte for byte via SheetJS 0.20.3's default General-formatted text export. All 44,674 feature IDs and 20 libraries agree in order. The only stored-number differences are D8925 (8694.00000000001 to 8694) and H12349 (8910.47100000001 to 8910.471), both outside the selected IP libraries. The pass covers the derived input. The historical export command is unknown.",
+                "evidence": [
+                  "data/internal-qc/codex-2026-12-04/GSE185074/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/acquisition.json",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/LOCAL_PINS.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/fetch_sources.py",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/downloads/GSE185074_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/downloads/GSE185074_counts.xlsx",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/replay_sheetjs.mts",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/sheetjs-replay.json",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/audit_worksheet.py",
+                  "data/internal-qc/codex-2026-12-04/GSE185074/worksheet-audit.json",
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz",
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+                  "geo_replication/config/datasets.tsv",
+                  "pnpm-lock.yaml",
+                  "data/internal-qc/source-authenticity-2026-09-05/round2/README.md",
+                  "data/quality/round4-2026-09-05/SOURCE_AUTHENTICITY.md"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "3 baseline and 4 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+                  "public/datasets/mouse_tanycyte_insulin_gse185074/track_tanycyte.js",
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "pass",
+                "note": "3 baseline and 4 case pool units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. The paper explicitly defines RNA-seq n as biological replicates and describes 4–7 hypothalami pooled per BacTRAP replicate after terminal harvest. Exact selected IP titles cover3 NCD and 4 HFD WT pools; matched Input fractions and insulin-receptor-deleted pools are excluded. The pools, not their constituent mice or pooled sequencing libraries, are the seven units. Group housing is disclosed; unpublished pool constituents and cage identifiers are not invented.",
+                "evidence": [
+                  "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+                  "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+                  "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE185074_family.soft.gz",
+                  "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE185074_PMC8688146.xml",
+                  "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE185074.json"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "44,674 rows across 7 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+                "evidence": [
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "pass",
+                "note": "All selected libraries are checked for positive total counts and at least one detected feature. This is an integrity gate, not a universal sequencing-depth threshold.",
+                "evidence": [
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation",
+                "status": "pass",
+                "note": "312,718 retained count values across all 7 selected libraries were independently compared with the original source. All retained values and source library totals reconcile, with any excluded technical summary rows accounted separately. Complete deposited source rows compared after explicit sample-column selection/renaming; no unaccounted gene filtering is permitted.",
+                "evidence": [
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz",
+                  "data/internal-qc/conservation-2026-09-05/conservation-evidence.json",
+                  "scripts/audit_count_conservation.py",
+                  "data/internal-qc/conservation-2026-09-05/baseline.json",
+                  "data/internal-qc/conservation-2026-09-05/specifications.json",
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.xlsx",
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "pass",
+                "note": "All 7 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 17,497 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+                "evidence": [
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/raw/GSE185074_counts.tsv.gz",
+                  "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
+                  "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE185074-46e5aa67c86ba04a931949725e677943dcdb0d6e0fd61d145e41d030340b49f5.json",
+                  "scripts/audit_internal_normalization_r460.R",
+                  "scripts/lib/de_common.R"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 5 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/metadata/GSE185074_samplesheet.tsv",
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/processed/GSE185074_DE.tsv"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "All 17,497 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_tanycyte_insulin_gse185074/track_tanycyte.js",
+                  "geo_replication/datasets/GSE185074_mmus_tanycyte_insulin/processed/GSE185074_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse mediobasal tanycytes — chow vs HFD (BAC-TRAP); hfd_vs_ncd; default track tanycyte",
+            "policyVersion": "internal-qc-v1"
+          }
+        }
+      },
+      "why": "Expected regenerated dataset and contrast record after the builder consumes the new complete-source replay. The existing round-four stored-number comparison remains valid as historical evidence. Only source_integrity and its resulting aggregate status change. The separated quality report can then be regenerated."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Fresh counts workbook SHA-256, also matching the restored input workbook",
+      "value": "5ed89e2f4e466d95401ff7d03405e0e49ee193f31e0aed4148aa70ca79df3aa0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE185074/audit_worksheet.py"
+    },
+    {
+      "claim": "Complete formatted TSV payload SHA-256, byte-identical to decompressed registered input",
+      "value": "6c9c0fc4cfb384b140a24d85eaef987db13aff373afaaed7efa828e5ce7d74e8",
+      "script": "data/internal-qc/codex-2026-12-04/GSE185074/replay_sheetjs.mts"
+    },
+    {
+      "claim": "Complete default gzip SHA-256, byte-identical to registered gzip",
+      "value": "8c37cb6385acffe8932e6d421f9b3904880aa92f356da4c0a6d0db843f92c91e",
+      "script": "data/internal-qc/codex-2026-12-04/GSE185074/replay_sheetjs.mts"
+    },
+    {
+      "claim": "Formatted count tokens differing from registered TSV",
+      "value": "0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE185074/replay_sheetjs.mts"
+    },
+    {
+      "claim": "Ordered features compared",
+      "value": "44674",
+      "script": "data/internal-qc/codex-2026-12-04/GSE185074/audit_worksheet.py"
+    },
+    {
+      "claim": "Count cells compared across the complete registered input",
+      "value": "893480",
+      "script": "data/internal-qc/codex-2026-12-04/GSE185074/audit_worksheet.py"
+    },
+    {
+      "claim": "Stored workbook counts differing by exact decimal and binary64 comparison",
+      "value": "2",
+      "script": "data/internal-qc/codex-2026-12-04/GSE185074/audit_worksheet.py"
+    },
+    {
+      "claim": "Selected IP counts differing / examined",
+      "value": "0 / 312718",
+      "script": "data/internal-qc/codex-2026-12-04/GSE185074/audit_worksheet.py"
+    }
+  ],
+  "openIssues": []
+}

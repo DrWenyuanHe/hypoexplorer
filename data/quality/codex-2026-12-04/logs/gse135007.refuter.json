@@ -1,0 +1,18 @@
+{
+  "datasetId": "gse135007",
+  "outcome": "upheld_with_corrections",
+  "summary": "The pipeline check remains at review. All 19 source files matched their recorded hashes and sizes, and all seven reported values reproduced. GEO identifies the five male GSMs, while the paper establishes that they shared one litter. The corrected proposal limits the missing-key claim to the prespecified litter-blocked analysis. A fresh R 4.6.0 baseline calculation reproduced all 15,568 published rows within tolerance using edgeR 4.10.7 and limma 3.68.5. I also verified the archived replay with the registered package versions.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/gse135007.json",
+    "data/quality/codex-2026-12-04/corrected/gse135007.json",
+    "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.R",
+    "data/internal-qc/codex-2026-12-04/GSE135007/refute/audit.log",
+    "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.R",
+    "data/internal-qc/codex-2026-12-04/GSE135007/refute/supplements.log",
+    "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.R",
+    "data/internal-qc/codex-2026-12-04/GSE135007/refute/replay.log"
+  ],
+  "openIssues": [
+    "The reviewed sources leave 15 of 20 natal-litter memberships and all 20 postweaning cage assignments unresolved. The planned sensitivity fit stopped before estimation. The outstanding author question requests litter and cage IDs keyed to each specimen."
+  ]
+}

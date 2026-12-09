@@ -1,0 +1,184 @@
+{
+  "datasetId": "mouse_hypo_hfhs_gse235479",
+  "accession": "GSE235479",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "All 12 registered NZO hypothalamus libraries match their public sample and run records. The authors report group housing, and their public barcode-to-mouse tables cover other tissues. Independent replication remains not_assessed until contributors and diet-exposure units can be identified.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE235479",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "All 12 NZO hypothalamus ORSAMs (6 control, 6 HFHS) match GEO, BioSample and sequencing runs. Baker et al. report “NZO and B6J animals were group housed” (eLife reviewed preprint, p. 18). Their independent-mouse counts in Figure 1a apply to metabolic phenotyping. The public mouse-ID tables omit hypothalamus. The contributing mice or disjoint pools and the diet-exposure cages remain unidentified, so the number of independent units per arm cannot be verified.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE235479/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE235479/crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE235479/review-output.json",
+        "data/internal-qc/codex-2026-12-04/GSE235479/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE235479/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE235479/downloads/elife-paper.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE235479/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE235479/downloads/sra-packages.xml",
+        "data/internal-qc/codex-2026-12-04/GSE235479/downloads/ena-runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE235479/downloads/runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE235479/downloads/threebears.tar.gz"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_hfhs_gse235479",
+        "accession": "GSE235479",
+        "configId": "GSE235479",
+        "sheet": {
+          "path": "geo_replication/datasets/GSE235479_mmus_hypothalamus_nzo_hfhs/metadata/GSE235479_samplesheet.tsv",
+          "sha256": "8a6faa225064912b0751d76203af7e9e5713f53581c540919ef0ef0abf445892",
+          "bytes": 252
+        },
+        "contrasts": [
+          "hfhs_vs_control"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "unresolved",
+        "mappingMethod": "reviewed_mapping",
+        "sources": [
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE235479_family.soft.gz",
+            "sha256": "270b664586de78cd9ac6c4e1af7cb173b1cae311b04f9a84ba49363694c43a20",
+            "bytes": 5751,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235479",
+            "kind": "geo_soft"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE235498_family.soft.gz",
+            "sha256": "f31f4532cd1d4ded49adf9558b6ecdd2a7eeb840f50f05614a7f68c01f3698c3",
+            "bytes": 30478,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235498",
+            "kind": "superseries_context"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round4-d/mappings/GSE235479.json",
+            "sha256": "c7b56996f8f7803d15b802a8900b6519dea58a8fde63f0ae97a97ab2d2316c47",
+            "bytes": 10268,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235479",
+            "kind": "reviewed_mapping"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE235479/downloads/elife-paper.pdf",
+            "sha256": "bdef4812857d505b3730d9c92aa888b318967e3b0f6540440fbe042221649413",
+            "bytes": 3213205,
+            "sourceUrl": "https://cdn.elifesciences.org/preprints/108435/elife-preprint-108435-v1.pdf",
+            "kind": "article_pdf"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE235479/downloads/researchsquare.pdf",
+            "sha256": "e4962cc86b1bace1db685c74a6eadf9221a803fafefb19e2c9199d7daf7b6ccb",
+            "bytes": 6764666,
+            "sourceUrl": "https://assets-eu.researchsquare.com/files/rs-6149178/v1_covered.pdf",
+            "kind": "article_pdf"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE235479/downloads/sra-packages.xml",
+            "sha256": "e27e0057e6eb60ed708314482baf4c4b2ad3da77e2576be101b68861e0308ea3",
+            "bytes": 424844,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&retmode=xml&id=28172391,28172390,28172389,28172388,28172387,28172386,28172385,28172384,28172383,28172382,28172381,28172380,28172379,28172378,28172377,28172376,28172375,28172374,28172373,28172372,28172371,28172370,28172369,28172368,28172367,28172366,28172365,28172364,28172363,28172362,28172361,28172360,28172359,28172358,28172357,28172356",
+            "kind": "sra_xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE235479/downloads/threebears.tar.gz",
+            "sha256": "10c052c9952d1c876308006ae1fd279ad06137b900ef103593b321eec643f885",
+            "bytes": 151063751,
+            "sourceUrl": "https://churchilllab.jax.org/threebears/download",
+            "kind": "supplement"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE235479/crosswalk.tsv",
+            "sha256": "66ffbdf1a40933fe50dfd5a2916acf2ba3ea8d6a40421a914e5614f34a385d05",
+            "bytes": 3282,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235479",
+            "kind": "reviewed_inventory",
+            "note": "Local review artifact. The URL identifies the study. SOURCES.tsv pins the public inputs."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE235479/SEARCH_LOG.md",
+            "sha256": "dd5ed634f8b3c86df6dddd2532478953cce6192ed073199665258932e6a563a4",
+            "bytes": 10884,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235479",
+            "kind": "scientific_review",
+            "note": "Local review artifact. The URL identifies the study. SOURCES.tsv pins the public inputs."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE235479/SOURCES.tsv",
+            "sha256": "818baee58eb6df4b1e3444f03dcb8a16066c323737f711b58ba2cbd8c81cab93",
+            "bytes": 13625,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235479",
+            "kind": "source_acquisition_manifest",
+            "note": "Local review artifact. The URL identifies the study. SOURCES.tsv pins the public inputs."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE235479/review.py",
+            "sha256": "5c5779062e5c073f7e3faf055cdc8422cd124e35c23cc21f9bfc6a44db2c7466",
+            "bytes": 14103,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235479",
+            "kind": "review_script",
+            "note": "Local review artifact. The URL identifies the study. SOURCES.tsv pins the public inputs."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE235479/review-output.json",
+            "sha256": "6d88e17c49b8c3be50322dcdbcb919439f483b7092aae109aa99417dfc459edc",
+            "bytes": 11912,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE235479",
+            "kind": "reviewed_inventory",
+            "note": "Local review artifact. The URL identifies the study. SOURCES.tsv pins the public inputs."
+          }
+        ],
+        "note": "All 12 NZO hypothalamus ORSAMs (6 control, 6 HFHS) match GEO, BioSample and sequencing runs. Baker et al. report “NZO and B6J animals were group housed” (eLife reviewed preprint, p. 18). Their independent-mouse counts in Figure 1a apply to metabolic phenotyping. The public mouse-ID tables omit hypothalamus. The contributing mice or disjoint pools and the diet-exposure cages remain unidentified, so the number of independent units per arm cannot be verified.",
+        "mappingSha256": "7c8a92e98ab6b340338ca9c54c01427344f0cf229a68633b80c689718274bc01",
+        "config": {
+          "id": "GSE235479",
+          "dir": "datasets/GSE235479_mmus_hypothalamus_nzo_hfhs",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "Gene_ID",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE235479_mmus_hypothalamus_nzo_hfhs/raw/GSE235479_counts_clean.tsv.gz",
+          "samplesheet": "datasets/GSE235479_mmus_hypothalamus_nzo_hfhs/metadata/GSE235479_samplesheet.tsv",
+          "batch_var": "sex",
+          "status": "ready"
+        }
+      },
+      "why": "Update the prior note with the primary manuscript, cross-archive library joins and the scope of the available mouse-ID manifests. The unresolved biological-unit mapping and status still apply."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered libraries joined exactly by ORSAM, GSM, BioSample, SRS, SRX and SRR",
+      "value": "12 of 12. Control and HFHS each contain 3 female and 3 male libraries.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE235479/review.py"
+    },
+    {
+      "claim": "Selected runs with a populated NCBI Subject_ID",
+      "value": "0 of 12",
+      "script": "data/internal-qc/codex-2026-12-04/GSE235479/review.py"
+    },
+    {
+      "claim": "Matches for selected sample, archive-accession or FASTQ GT identifiers in the Three Bears release",
+      "value": "0 in 25 data files, including 6 barcode-to-mouse tables with 257 rows.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE235479/review.py"
+    },
+    {
+      "claim": "Matches for the same target identifiers in the related Cube/CC-RIX release",
+      "value": "0 in 5 source tables, including its original sample manifest and cage-level food-intake table.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE235479/review.py"
+    }
+  ],
+  "openIssues": [
+    "For each ORSAM in crosswalk.tsv, which mouse ID or IDs contributed hypothalamus tissue, did any mouse contribute to more than one library, which cage housed each contributor during diet exposure, and at what unit was diet assigned?"
+  ]
+}

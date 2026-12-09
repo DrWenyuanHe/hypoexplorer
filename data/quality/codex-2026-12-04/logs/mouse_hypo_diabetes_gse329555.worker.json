@@ -1,0 +1,29 @@
+{
+  "datasetId": "mouse_hypo_diabetes_gse329555",
+  "outcome": "bounded",
+  "summary": "C1–C3 match the three controls reported as biological replicates in the authors’ companion study. Both original FASTQ mates matched by archive-reported checksum and byte size for every control, and all three raw-read totals matched Supplementary Table S1. DM1–DM4 trace to distinct sequencing runs, but their contributing mice or pools remain unknown, so the proposal retains `independent_replication: not_assessed`. No ledger was edited. [Companion paper and Table S1](https://pmc.ncbi.nlm.nih.gov/articles/PMC13025380/)",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/mouse_hypo_diabetes_gse329555.json",
+    "data/internal-qc/codex-2026-12-04/GSE329555/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE329555/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE329555/LOCAL_FILES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE329555/crosswalk.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE329555/control-file-matches.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE329555/mapping.json",
+    "data/internal-qc/codex-2026-12-04/GSE329555/results.json",
+    "data/internal-qc/codex-2026-12-04/GSE329555/verification.json",
+    "data/internal-qc/codex-2026-12-04/GSE329555/audit.py",
+    "data/internal-qc/codex-2026-12-04/GSE329555/verify.mts",
+    "data/internal-qc/codex-2026-12-04/GSE329555/tsx-temp-user.cjs",
+    "data/internal-qc/codex-2026-12-04/GSE329555/retrieve.py",
+    "data/internal-qc/codex-2026-12-04/GSE329555/follow_leads.py",
+    "data/internal-qc/codex-2026-12-04/GSE329555/repository_leads.py",
+    "data/internal-qc/codex-2026-12-04/GSE329555/open_supplement.py",
+    "data/internal-qc/codex-2026-12-04/GSE329555/control_lead.py",
+    "data/internal-qc/codex-2026-12-04/GSE329555/retrieval.tsv"
+  ],
+  "openIssues": [
+    "Which mouse or pool supplied each of DM1–DM4? Did any mouse, tissue or RNA extract contribute to multiple libraries? Which litters and postweaning cages supplied the diabetic and control mice, and at what level were neonatal treatment and diet assigned?",
+    "A related curcumin paper used a similar diabetes protocol. Its public abstract provided no library assignments. The full methods were unavailable, and the publisher returned HTTP 403 for the supplement. [Publisher’s abstract and supplement listing](https://onlinelibrary.wiley.com/doi/abs/10.1002/mnfr.70499)"
+  ]
+}

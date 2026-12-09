@@ -1,0 +1,361 @@
+{
+  "datasetId": "mouse_hypo_astro_hfhs_gse205313",
+  "accession": "GSE205313",
+  "category": "source_integrity",
+  "closure": "resolved",
+  "summary": "All 597,135 stored values match the sums of deposited Salmon NumReads for the 11 registered hypothalamic libraries. The R 4.6.0 preparation reproduced the complete registered gzip, and the former rounding step reproduced the September fingerprint.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE205313",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "source_integrity",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "pass",
+      "proposedNote": "GEO records “Assembly: GRCm38”. The project uses the Ensembl release 102 GTF to map versionless transcript IDs and sums unrounded Salmon NumReads under rule B1. Across six chow and five HFHS libraries, all 597,135 values match exactly. The matrix contains 54,227 gene-symbol rows, including 102 symbols shared by multiple Ensembl gene IDs, and 58 unmapped transcript-ID rows. The R 4.6.0 replay reproduces the registered gzip byte for byte. The former rounding step on the same sums reproduces the historical gzip and explains all 119,537 changed values.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE205313/verification.json",
+        "data/internal-qc/codex-2026-12-04/GSE205313/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE205313/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE205313/sample-source-joins.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE205313/replay-summary.json",
+        "data/internal-qc/codex-2026-12-04/GSE205313/rounding-differences.tsv.gz",
+        "data/internal-qc/codex-2026-12-04/GSE205313/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE205313/verify_sources.py",
+        "data/internal-qc/codex-2026-12-04/GSE205313/run_replay.py",
+        "data/internal-qc/codex-2026-12-04/GSE205313/replay.R",
+        "data/internal-qc/codex-2026-12-04/GSE205313/sessionInfo.txt",
+        "data/internal-qc/codex-2026-12-04/GSE205313/downloads/GSE205313_family.soft.gz",
+        "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+        "scripts/regen-r460/prep_GSE205313_r460.R",
+        "data/quality/regeneration-r460-2026-09-25/supersession.json",
+        "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+        "data/internal-qc/codex-2026-12-04/GSE205313/replay/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+        "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R",
+        "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R",
+        "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R",
+        "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_cpm_normalization.tsv",
+        "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+        "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_provenance.tsv",
+        "data/internal-qc/source-authenticity-2026-09-05/round2/reconstruction-evidence.json",
+        "geo_replication/scripts/prep_GSE205313.R",
+        "geo_replication/config/datasets.tsv"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/assessments.generated.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_astro_hfhs_gse205313",
+        "assessment": {
+          "status": "review",
+          "checks": [
+            {
+              "id": "source_integrity",
+              "label": "Source file integrity",
+              "status": "pass",
+              "note": "GEO records “Assembly: GRCm38”. The project uses the Ensembl release 102 GTF to map versionless transcript IDs and sums unrounded Salmon NumReads under rule B1. Across six chow and five HFHS libraries, all 597,135 values match exactly. The matrix contains 54,227 gene-symbol rows, including 102 symbols shared by multiple Ensembl gene IDs, and 58 unmapped transcript-ID rows. The R 4.6.0 replay reproduces the registered gzip byte for byte. The former rounding step on the same sums reproduces the historical gzip and explains all 119,537 changed values.",
+              "evidence": [
+                "data/internal-qc/codex-2026-12-04/GSE205313/verification.json",
+                "data/internal-qc/codex-2026-12-04/GSE205313/SOURCES.tsv",
+                "data/internal-qc/codex-2026-12-04/GSE205313/LOCAL_FILES.tsv",
+                "data/internal-qc/codex-2026-12-04/GSE205313/sample-source-joins.tsv",
+                "data/internal-qc/codex-2026-12-04/GSE205313/replay-summary.json",
+                "data/internal-qc/codex-2026-12-04/GSE205313/rounding-differences.tsv.gz",
+                "data/internal-qc/codex-2026-12-04/GSE205313/SEARCH_LOG.md",
+                "data/internal-qc/codex-2026-12-04/GSE205313/verify_sources.py",
+                "data/internal-qc/codex-2026-12-04/GSE205313/run_replay.py",
+                "data/internal-qc/codex-2026-12-04/GSE205313/replay.R",
+                "data/internal-qc/codex-2026-12-04/GSE205313/sessionInfo.txt",
+                "data/internal-qc/codex-2026-12-04/GSE205313/downloads/GSE205313_family.soft.gz",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+                "scripts/regen-r460/prep_GSE205313_r460.R",
+                "data/quality/regeneration-r460-2026-09-25/supersession.json",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                "data/internal-qc/codex-2026-12-04/GSE205313/replay/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R",
+                "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R",
+                "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_cpm_normalization.tsv",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_provenance.tsv",
+                "data/internal-qc/source-authenticity-2026-09-05/round2/reconstruction-evidence.json",
+                "geo_replication/scripts/prep_GSE205313.R",
+                "geo_replication/config/datasets.tsv"
+              ]
+            },
+            {
+              "id": "sample_assignment",
+              "label": "Sample and group assignments",
+              "status": "pass",
+              "note": "6 baseline and 5 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+              "evidence": [
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                "public/datasets/mouse_hypo_astro_hfhs_gse205313/track_astrocytes.js",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "independent_replication",
+              "label": "Independent biological replication",
+              "status": "review",
+              "note": "Primary-source replication review remains unresolved. Original GEO establishes distinct terminal two-animal tissue pools and exact GSM joins for six SC and five HFHS hypothalamic ACSA2-positive preparations. However, the same cohort protocol explicitly group-houses mice with free food access during the four-month diet exposure. No selected pool-to-cage or constituent-animal-to-cage allocation is supplied. Distinct tissue pools therefore establish biological preparations but do not establish independent diet assignments. All eleven pool profiles and their source joins are preserved with unresolved unit independence. Other brain regions, ACSA2-negative fractions, animals within pools and technical libraries do not increase n; no new IDs, pooling, filtering or model change is introduced.",
+              "evidence": [
+                "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+                "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                "data/internal-qc/source-authenticity-2026-09-05/round2/downloads/GSE205313/GSE205313_family.soft.gz",
+                "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE205313.json"
+              ]
+            },
+            {
+              "id": "matrix_values",
+              "label": "Input matrix values",
+              "status": "pass",
+              "note": "54,285 rows across 11 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+              "evidence": [
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "library_detection",
+              "label": "Library size and detected features",
+              "status": "pass",
+              "note": "All selected libraries are checked for positive total counts and at least one detected feature. This is an integrity gate, not a universal sequencing-depth threshold.",
+              "evidence": [
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "count_conservation",
+              "label": "Count conservation",
+              "required": true,
+              "status": "pass",
+              "note": "597,135 registered count values across all 11 selected libraries were compared with the deposited source after the R 4.6.0 re-preparation, which keeps count estimates unrounded. 140,890 of 140,948 transcripts take the gene name of their Ensembl GRCm38 release 102 GTF record (gene ID where no name is given); the rest keep their transcript ID. Every selected Salmon quantification in the GEO archive is summed, unrounded, per declared gene key and compared with every registered count; the complete per-library NumReads totals are recorded next to the aggregated totals. Upstream quantification is outside this check.",
+              "evidence": [
+                "data/internal-qc/conservation-r460-2026-09-25/conservation-evidence.json",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_RAW.tar",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                "scripts/regen-r460/prep_GSE205313_r460.R",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/Mus_musculus.GRCm38.102.gtf.gz"
+              ]
+            },
+            {
+              "id": "normalization",
+              "label": "Normalization and transformation",
+              "status": "pass",
+              "note": "All 11 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 19,307 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+              "evidence": [
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
+                "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE205313-8ef007540b86134f00240ba4863ff21ccb030250edbbd9402b40590ef247e588.json",
+                "scripts/audit_internal_normalization_r460.R",
+                "scripts/lib/de_common.R"
+              ]
+            },
+            {
+              "id": "model_validity",
+              "label": "Model design and input scale",
+              "status": "pass",
+              "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+              "evidence": [
+                "geo_replication/config/datasets.tsv",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_DE.tsv"
+              ]
+            },
+            {
+              "id": "output_integrity",
+              "label": "Result integrity and statistical values",
+              "status": "pass",
+              "note": "All 19,307 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+              "evidence": [
+                "public/datasets/mouse_hypo_astro_hfhs_gse205313/track_astrocytes.js",
+                "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_DE.tsv"
+              ]
+            }
+          ],
+          "scope": "Mouse hypothalamic astrocytes — chow vs HFHS (bulk RNA-seq); all 1 registered contrasts on default track astrocytes",
+          "policyVersion": "internal-qc-v1"
+        },
+        "contrasts": {
+          "hfhs_vs_chow": {
+            "status": "review",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "GEO records “Assembly: GRCm38”. The project uses the Ensembl release 102 GTF to map versionless transcript IDs and sums unrounded Salmon NumReads under rule B1. Across six chow and five HFHS libraries, all 597,135 values match exactly. The matrix contains 54,227 gene-symbol rows, including 102 symbols shared by multiple Ensembl gene IDs, and 58 unmapped transcript-ID rows. The R 4.6.0 replay reproduces the registered gzip byte for byte. The former rounding step on the same sums reproduces the historical gzip and explains all 119,537 changed values.",
+                "evidence": [
+                  "data/internal-qc/codex-2026-12-04/GSE205313/verification.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/sample-source-joins.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/replay-summary.json",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/rounding-differences.tsv.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/verify_sources.py",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/run_replay.py",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/replay.R",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/sessionInfo.txt",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/downloads/GSE205313_family.soft.gz",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+                  "scripts/regen-r460/prep_GSE205313_r460.R",
+                  "data/quality/regeneration-r460-2026-09-25/supersession.json",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/replay/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R",
+                  "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_cpm_normalization.tsv",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_provenance.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/round2/reconstruction-evidence.json",
+                  "geo_replication/scripts/prep_GSE205313.R",
+                  "geo_replication/config/datasets.tsv"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "6 baseline and 5 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                  "public/datasets/mouse_hypo_astro_hfhs_gse205313/track_astrocytes.js",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "review",
+                "note": "Primary-source replication review remains unresolved. Original GEO establishes distinct terminal two-animal tissue pools and exact GSM joins for six SC and five HFHS hypothalamic ACSA2-positive preparations. However, the same cohort protocol explicitly group-houses mice with free food access during the four-month diet exposure. No selected pool-to-cage or constituent-animal-to-cage allocation is supplied. Distinct tissue pools therefore establish biological preparations but do not establish independent diet assignments. All eleven pool profiles and their source joins are preserved with unresolved unit independence. Other brain regions, ACSA2-negative fractions, animals within pools and technical libraries do not increase n; no new IDs, pooling, filtering or model change is introduced.",
+                "evidence": [
+                  "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+                  "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/round2/downloads/GSE205313/GSE205313_family.soft.gz",
+                  "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE205313.json"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "54,285 rows across 11 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+                "evidence": [
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "pass",
+                "note": "All selected libraries are checked for positive total counts and at least one detected feature. This is an integrity gate, not a universal sequencing-depth threshold.",
+                "evidence": [
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation",
+                "required": true,
+                "status": "pass",
+                "note": "597,135 registered count values across all 11 selected libraries were compared with the deposited source after the R 4.6.0 re-preparation, which keeps count estimates unrounded. 140,890 of 140,948 transcripts take the gene name of their Ensembl GRCm38 release 102 GTF record (gene ID where no name is given); the rest keep their transcript ID. Every selected Salmon quantification in the GEO archive is summed, unrounded, per declared gene key and compared with every registered count; the complete per-library NumReads totals are recorded next to the aggregated totals. Upstream quantification is outside this check.",
+                "evidence": [
+                  "data/internal-qc/conservation-r460-2026-09-25/conservation-evidence.json",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_RAW.tar",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                  "scripts/regen-r460/prep_GSE205313_r460.R",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/r460_sources.json",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/Mus_musculus.GRCm38.102.gtf.gz"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "pass",
+                "note": "All 11 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 19,307 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+                "evidence": [
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_hypo_astrocyte_counts.tsv.gz",
+                  "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
+                  "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE205313-8ef007540b86134f00240ba4863ff21ccb030250edbbd9402b40590ef247e588.json",
+                  "scripts/audit_internal_normalization_r460.R",
+                  "scripts/lib/de_common.R"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/metadata/GSE205313_samplesheet.tsv",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_DE.tsv"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "All 19,307 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_hypo_astro_hfhs_gse205313/track_astrocytes.js",
+                  "geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/processed/GSE205313_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse hypothalamic astrocytes — chow vs HFHS (bulk RNA-seq); hfhs_vs_chow; default track astrocytes",
+            "policyVersion": "internal-qc-v1"
+          }
+        }
+      },
+      "why": "This is the expected assessment record after integrating the new accession-specific replay into the current QC builder and regenerating its ledgers. The September round-two audit describes the earlier rounded matrix. Its sealed evidence stays historical. The independent replication review continues to determine the combined assessment."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered matrix dimensions and exact replay equality in stored order",
+      "value": "54,285 × 11 = 597,135 equal count fields, 0 unequal. Replayed and registered gzip SHA-256 473423f48a6fcbc22f4776d7ac89abcaa297d55d0503c2b4414954136e2d80b4",
+      "script": "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R"
+    },
+    {
+      "claim": "Unequal values in an independent exact-decimal sum of NumReads from direct GSM downloads versus registered text",
+      "value": "0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R"
+    },
+    {
+      "claim": "Submitted transcript identifiers and the project's release 102 aggregation keys",
+      "value": "Each library has 140,948 versioned ENSMUST IDs. Of these, 140,762 match the GTF including version, 128 more match after removing the version, and 58 keep their transcript IDs. The 140,890 mapped transcripts produce 54,227 distinct gene-symbol rows. Among them, 102 symbols collect transcripts from multiple Ensembl gene IDs.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R"
+    },
+    {
+      "claim": "Former rounding of the in-memory sums reproduces the historical gzip and every listed changed cell",
+      "value": "119,537 changed cells, historical SHA-256 449eef405c389e2e16d2cec23933913d4f6df8f644313fb4e84700b9ea462d3c",
+      "script": "data/internal-qc/codex-2026-12-04/GSE205313/refute/replay.R"
+    },
+    {
+      "claim": "GEO GSM supplements identical to selected archive members and joined to SRA and ENA metadata",
+      "value": "11 hypothalamic samples among 35 archive members",
+      "script": "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R"
+    },
+    {
+      "claim": "Independent retrieval from all 18 public source URLs",
+      "value": "All 16 GEO and Ensembl files matched byte for byte. The SRA and ENA reports each returned the same 35 records. All fields agreed after alignment by run accession.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE205313/refute/reopen.R"
+    },
+    {
+      "claim": "Complete deposited NumReads totals compared with raw_library_size in GSE205313_cpm_normalization.tsv",
+      "value": "All 11 totals agree exactly. In registered sample order the six chow totals are 53272186.948, 49702900.007, 53406935.912, 57815412.943, 50184342.918 and 51849677.927. The five HFHS totals are 55530566.920, 48465533.970, 52355496.998, 56012690.938 and 47908298.969.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE205313/refute/check_sources.R"
+    }
+  ],
+  "openIssues": []
+}

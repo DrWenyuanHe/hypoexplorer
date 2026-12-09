@@ -102,8 +102,12 @@ in part. The maintainer's checkout also runs `check:quality`, which is not here;
 report's freshness, given the same restored inputs.
 Commit regenerated author-validation records with any ledger edit:
 `src/__tests__/authorValidationFreshness.test.ts` fails in CI when
-`validation-records.generated.json` disagrees with its ledgers or their recorded hashes
-(marked `it.fails` until the 2026-10-25 records are regenerated).
+`validation-records.generated.json` disagrees with its ledgers or their recorded hashes.
+Sealed design and source ledgers stay byte-identical. A later approved pipeline or
+design decision is applied by a successor reader in `scripts/build_internal_qc_r460.mts`
+that re-verifies its pins at each rebuild. See the
+[2026-12-04 pass](../../data/quality/codex-2026-12-04/README.md) and its decision files;
+declare new ledger inputs with `scripts/regen-r460/build_successor_inventory.mts --finalize`.
 Run `pnpm run check:bundle-eol` before an audit records any SHA-256 pin: pin
 writers hash the working file, and a stale copy whose line endings differ from
 the committed blob yields a pin that no clean checkout reproduces.

@@ -1,0 +1,63 @@
+{
+  "datasetId": "pig_hypo_genotype_gse201408",
+  "accession": "GSE201408",
+  "category": "blocking_sensitivity",
+  "closure": "needs_author_contact",
+  "summary": "The paper documents ten litters, each contributing one pure Iberian and one crossbred pig, and the reviewed sources identify all 20 libraries without assigning individual pigs to litters. The planned fixed litter effects preserve genotype logFC for this balanced cohort. Their effect on uncertainty and FDR calls remains open.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE201408",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "reviewed_source_model_limitations",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "Keep the sex-adjusted genotype comparison at review. The registered limma table replays exactly. With one pig of each genotype per litter and balanced sexes in each genotype, the planned additive fixed litter effects preserve the pure-Iberian-minus-crossbred mean difference. Estimating paired standard errors, moderated P values and BH calls requires the dam or litter for each registered animal. GEO replicate numbers repeat within genotype and cannot establish the pairs.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE201408/PLAN.md",
+        "data/internal-qc/codex-2026-12-04/GSE201408/downloads/s3-PMC9380940.1.xml",
+        "data/internal-qc/codex-2026-12-04/GSE201408/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE201408/sample_identities.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE201408/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE201408/LOCAL_INPUTS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE201408/audit.json",
+        "data/internal-qc/codex-2026-12-04/GSE201408/refute/sources.R",
+        "data/internal-qc/codex-2026-12-04/GSE201408/refute/sources.log",
+        "data/internal-qc/codex-2026-12-04/GSE201408/refute/replay.R",
+        "data/internal-qc/codex-2026-12-04/GSE201408/refute/replay.log"
+      ]
+    }
+  ],
+  "proposedRecords": [],
+  "computed": [
+    {
+      "claim": "Registered samples joined individually to GEO, BioSample, SRA experiment and run, SRA RunInfo, and ENA",
+      "value": "20 of 20 registered HT samples, with 20 distinct runs and five animals in each genotype-by-sex group.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE201408/refute/sources.R"
+    },
+    {
+      "claim": "Multiplicity of GEO title replicate numbers",
+      "value": "Within each genotype, every number from 1 through 5 occurs twice, once per sex.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE201408/refute/sources.R"
+    },
+    {
+      "claim": "Individual litter memberships documented for the registered samples in the inspected sources",
+      "value": "0 of 20. The article gives the ten-pair design. The sample records identify pigs individually, the RNA-seq supplements give figures or summary tables, and the parent-cohort workbook contains group summaries and an empty external-link cache. The empty litter column records this source review.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE201408/refute/sources.R"
+    },
+    {
+      "claim": "Published DE rows and independent replay of the registered sex-adjusted limma comparison",
+      "value": "19,471 features tested, including 5,165 hidden features. All 14,306 published rows reproduced byte-for-byte (SHA-256 f6bae711a317d1433ed05cb5f005292d3fd8abdeae5250f3ad2009134126e7fa). HROB and MIR150-1 have BH < 0.05. The audit used R 4.6.0 and the registered DE functions with installed limma 3.68.5. The original provenance records limma 3.68.4.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE201408/refute/replay.R"
+    },
+    {
+      "claim": "Genotype logFC under the fixed-effect models in PLAN.md for all 20 registered animals",
+      "value": "Centered genotype is +0.5 for pure Iberian and −0.5 for crossbred. Its sum is zero in every litter and in each sex, so adjusting for either leaves the genotype coefficient equal to the difference in arm means. Across all 14,306 published genes, the largest absolute discrepancy between that mean difference and the registered logFC is 5.10703e-15. For any documented pairing consistent with the design, exact-arithmetic logFC changes are zero, Pearson and Spearman correlations are one, and all 14,070 nonzero effects retain their signs. There are 236 exact zeros on the input matrix. The registered table prints 29 as zero, illustrating why software ranks and exact-zero counts at ties need the actual fit.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE201408/refute/replay.R"
+    }
+  ],
+  "openIssues": [
+    "For each of the 20 HT/GSM rows in sample_identities.tsv, which dam or litter did the animal come from? A shared anonymous label for each pair is sufficient. Please include the pure-Iberian male whose library was deposited and omitted from the paper’s 19-animal DESeq2 analysis.",
+    "The effect of litter adjustment on standard errors, moderated P values, BH values and FDR < 0.05 calls gained or lost awaits documented pair assignments. No litter-adjusted fit was run.",
+    "The UCM thesis record and abstract were available. The full-text download and repository content endpoint remained inaccessible during review, so the thesis interior is outside the source search conclusion."
+  ]
+}

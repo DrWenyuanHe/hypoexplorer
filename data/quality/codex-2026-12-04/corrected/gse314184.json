@@ -1,0 +1,132 @@
+{
+  "datasetId": "gse314184",
+  "accession": "GSE314184",
+  "category": "species_mapping",
+  "closure": "bounded",
+  "summary": "Under a rule that gives current mouse symbols priority over synonyms, the assembly annotation would keep the spelling of 12,745 registered DE labels, rename 182 and withhold 3,883. Counting both kinds of name match gives 12,386 eligible labels out of 16,810. Both checks remain at review because the study’s feature-to-locus table and its library-to-mate assignments are unresolved.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE314184",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "source_species_feature_mapping",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "GEO identifies Rhabdomys pumilio and assembly PU_Rpum_1.0 for all 17 libraries. All four registered analyses use Mus musculus SYMBOL. The Seurat RNA counts carry deposited names without a separate locus identifier. Joining the genome authors’ two GFFs by scaffold, start, end and strand, checking scaffold bounds, then giving preferred NCBI mouse symbols priority over synonyms yields 12,927 candidate matches among 16,810 distinct DE labels (76.90%). Of these, 12,745 keep their spelling and 182 change. The rule withholds 3,883 labels from mouse projection. Across the same inputs, 329 DE labels matching a predicted GFF name have multiple GeneIDs when preferred and synonym matches both count. Sequence-level coordinate equivalence and the study’s original feature-to-locus assignments remain unverified. Preserve all deposited DE labels. Mouse pathway interpretation requires a reviewed locus-to-GeneID mapping and a background drawn from the eligible tested features of each contrast.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE314184/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE314184/MAPPING_METHOD.md",
+        "data/internal-qc/codex-2026-12-04/GSE314184/coverage.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/feature_projection.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/object_inventory.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/LOCAL_INPUTS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/assemblies.json",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/annotation-deposit.json",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/annotation/Rhabdomys_pumilio_final.gff.gz",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/annotation/Rhabdomys_pumilio.mouse_gene_name_final.gff.gz",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/mouse-gene-info.gz",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/assembly-report.txt",
+        "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R",
+        "data/internal-qc/codex-2026-12-04/GSE314184/refute/sources_design.R"
+      ]
+    },
+    {
+      "dimension": "pipelineQc",
+      "id": "source_pairing_model",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "The sequencing methods describe four dams and “their male mates.” The registered contrast uses four female dam libraries as cases and four male sire libraries as controls, with design (Intercept) + groupcase. The GEO, BioSample, SRA/ENA, RDS and behavioral identifiers agree for all eight libraries. The sources examined establish the cohort relationship but give no assignment of an individual dam library to a sire library. Matching replicate suffixes cannot establish a pair. A paired fit requires the sample-to-mate key, and sex and parental role still vary together. This check applies only to dam versus sire.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE314184/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE314184/sample_trace.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/design_source_index.json",
+        "data/internal-qc/codex-2026-12-04/GSE314184/local_review.json",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/study.xml",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/pmc-supplement1.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/sra-experiments.xml",
+        "data/internal-qc/codex-2026-12-04/GSE314184/downloads/behaviour/ASIP_Behavior_Connection.csv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/LOCAL_INPUTS.tsv",
+        "geo_replication/datasets/GSE314184_discovery_20260905/processed/GSE314184_dam_vs_sire_provenance.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE314184/refute/sources_design.R"
+      ]
+    }
+  ],
+  "proposedRecords": [],
+  "computed": [
+    {
+      "claim": "RDS objects inspected and their union of deposited feature names",
+      "value": "17 objects, 18355 labels",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/sources_design.R"
+    },
+    {
+      "claim": "Source matrix labels eligible under the preferred-symbol-first mouse projection",
+      "value": "13742 / 18355 (74.87%)",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "Distinct registered DE labels eligible under the preferred-symbol-first mouse projection",
+      "value": "12927 / 16810 (76.90%)",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "Registered DE union outcomes under the preferred-symbol-first rule",
+      "value": "12745 unchanged, 182 renamed, 3883 withheld",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "Registered DE labels with multiple native candidates in the GFF join or multiple mouse GeneIDs after preferred-symbol precedence",
+      "value": "129 labels with multiple native loci, 3 with multiple mouse GeneIDs",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "Reachable mouse GeneIDs assigned multiple native models across the assembly annotation under preferred-symbol precedence",
+      "value": "131 via determinate coordinate and name joins, 133 including ambiguous joins. These counts describe the annotation and lookup rule.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "Preferred-symbol-first mouse target collisions between distinct observed DE labels",
+      "value": "1 candidate target among 2 labels, 0 shared between individually single-target labels",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "dam_vs_sire full registered DE table under the preferred-symbol-first rule",
+      "value": "12024 unchanged, 167 renamed, 3287 withheld / 15478 rows",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "alloparental_vs_control full registered DE table under the preferred-symbol-first rule",
+      "value": "12529 unchanged, 178 renamed, 3734 withheld / 16441 rows",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "infanticidal_vs_control full registered DE table under the preferred-symbol-first rule",
+      "value": "12476 unchanged, 179 renamed, 3681 withheld / 16336 rows",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "sire_vs_control full registered DE table under the preferred-symbol-first rule",
+      "value": "12588 unchanged, 178 renamed, 3757 withheld / 16523 rows",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "Parent libraries traced from their registered arms to GEO, BioSample, SRA/ENA, RDS and behavioral IDs",
+      "value": "8 / 8 libraries traced, 0 documented mate assignments recovered",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/sources_design.R"
+    },
+    {
+      "claim": "DE labels matching a predicted GFF name with multiple GeneIDs when both preferred and synonym matches count",
+      "value": "329, including 324 labels originally counted as unchanged, 2 already withheld for multiple native loci and 3 already ambiguous after preferred-symbol precedence",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    },
+    {
+      "claim": "DE union projection with both preferred and synonym candidates included in forward and reverse uniqueness checks",
+      "value": "12,386 / 16,810 (73.68%) eligible, with 12,208 unchanged, 178 renamed and 4,424 withheld",
+      "script": "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R"
+    }
+  ],
+  "openIssues": [
+    "Which Cell Ranger reference GTF and version did the study use? Please provide its checksum and the original feature ID/name table or features.tsv.gz, including the handling of duplicate names.",
+    "For each of GSM9383568, GSM9383569, GSM9383570 and GSM9383571, which of GSM9383564, GSM9383565, GSM9383566 and GSM9383567 was her male mate?"
+  ]
+}

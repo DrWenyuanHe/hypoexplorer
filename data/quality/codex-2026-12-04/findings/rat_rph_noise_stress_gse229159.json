@@ -1,0 +1,222 @@
+{
+  "datasetId": "rat_rph_noise_stress_gse229159",
+  "accession": "GSE229159",
+  "category": "blocking_sensitivity",
+  "closure": "not_closed",
+  "summary": "The registered contrast retains control PH20 and seven-day PH01, both omitted from the authors’ analysis. All 405 published normalized count means confirm the recovered cohort at their printed precision. The registered replay missed the predeclared exact-table criterion, so the exclusion fit remains pending and the pipeline check stays review.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE229159",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "reviewed_source_model_limitations",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "The registered seven-day noise versus control fit includes two libraries omitted by the authors: control_rat20 (PH20, GSM7156123) and stress7d_rat01 (PH01, GSM7156104). All 405 published normalized count means reproduce at their printed precision from the recovered cohort. The effect of dropping these two libraries remains unmeasured. The registered driver could not load AnnotationDbi in the prescribed R library, and a replay using its saved feature map differed numerically from the registered DE table.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE229159/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE229159/crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE229159/membership_bounds.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE229159/baseMean_check.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE229159/PLAN.md",
+        "data/internal-qc/codex-2026-12-04/GSE229159/recover_membership.py",
+        "data/internal-qc/codex-2026-12-04/GSE229159/audit_sources.py",
+        "data/internal-qc/codex-2026-12-04/GSE229159/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE229159/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE229159/replay.log",
+        "data/internal-qc/codex-2026-12-04/GSE229159/runtime.log",
+        "data/internal-qc/codex-2026-12-04/GSE229159/cached_replay_check.json"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "rat_rph_noise_stress_gse229159",
+        "trackId": null,
+        "contrastId": null,
+        "scope": "Rat rostral posterior hypothalamus — repeated noise stress; all 1 registered contrasts on default track rph",
+        "sourceChecks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "6 baseline and 6 case animal units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. The RNA experiment randomly assigns twenty-four rats to four groups and collects a terminal brain specimen from each rat. Whole PH01-PH06 and PH19-PH24 GEO descriptions identify the current six repeated-noise and six control rat profiles. No chamber or cage identities are invented; the primary design explicitly assigns rats, rather than cages, to treatment. Importantly, the primary analysis subsequently excluded one low-quality library per arm and retained five rats per group, whereas this registered contrast retains all six deposited profiles per arm. Biological replication is supported, but this does not certify the retained libraries against the authors' sequencing-quality exclusions or imply exact author-cohort reproduction.",
+            "evidence": [
+              "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+              "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+              "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_samplesheet.tsv",
+              "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_family.soft.gz",
+              "data/author-validation/continued-sources/advancement-sources-b-2026-09-05/GSE229159/PMC10288150.xml",
+              "data/internal-qc/replication-2026-09-05/remaining-a/prepare_specifications.py",
+              "data/internal-qc/replication-2026-09-05/remaining-a/observations.json",
+              "data/internal-qc/replication-2026-09-05/remaining-a/sourceMapping.mts",
+              "data/internal-qc/replication-2026-09-05/remaining-a/acquisitions.json",
+              "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE229159.json"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_samplesheet.tsv",
+              "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/processed/GSE229159_DE.tsv"
+            ]
+          }
+        ],
+        "check": {
+          "id": "reviewed_source_model_limitations",
+          "label": "Reviewed source and model limitations",
+          "status": "review",
+          "required": true,
+          "note": "default track/noise_stress_7d_vs_control: The registered seven-day noise versus control fit includes two libraries omitted by the authors: control_rat20 (PH20, GSM7156123) and stress7d_rat01 (PH01, GSM7156104). All 405 published normalized count means reproduce at their printed precision from the recovered cohort. The effect of dropping these two libraries remains unmeasured. The registered driver could not load AnnotationDbi in the prescribed R library, and a replay using its saved feature map differed numerically from the registered DE table.",
+          "evidence": [
+            "data/internal-qc/assessments.generated.json",
+            "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+            "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+            "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_samplesheet.tsv",
+            "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_family.soft.gz",
+            "data/author-validation/continued-sources/advancement-sources-b-2026-09-05/GSE229159/PMC10288150.xml",
+            "data/internal-qc/replication-2026-09-05/remaining-a/prepare_specifications.py",
+            "data/internal-qc/replication-2026-09-05/remaining-a/observations.json",
+            "data/internal-qc/replication-2026-09-05/remaining-a/sourceMapping.mts",
+            "data/internal-qc/replication-2026-09-05/remaining-a/acquisitions.json",
+            "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE229159.json",
+            "data/internal-qc/codex-2026-12-04/GSE229159/SEARCH_LOG.md",
+            "data/internal-qc/codex-2026-12-04/GSE229159/crosswalk.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/membership_bounds.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/baseMean_check.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/PLAN.md",
+            "data/internal-qc/codex-2026-12-04/GSE229159/recover_membership.py",
+            "data/internal-qc/codex-2026-12-04/GSE229159/audit_sources.py",
+            "data/internal-qc/codex-2026-12-04/GSE229159/SOURCES.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/LOCAL_FILES.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/replay.log",
+            "data/internal-qc/codex-2026-12-04/GSE229159/runtime.log",
+            "data/internal-qc/codex-2026-12-04/GSE229159/cached_replay_check.json"
+          ]
+        }
+      },
+      "why": "Name the two source-supported exclusions in the existing dataset limitation and record the outstanding exclusion fit. The pipeline status stays review."
+    },
+    {
+      "ledger": "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "rat_rph_noise_stress_gse229159",
+        "trackId": null,
+        "contrastId": "noise_stress_7d_vs_control",
+        "scope": "Rat rostral posterior hypothalamus — repeated noise stress; noise_stress_7d_vs_control; default track rph",
+        "sourceChecks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "6 baseline and 6 case animal units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. The RNA experiment randomly assigns twenty-four rats to four groups and collects a terminal brain specimen from each rat. Whole PH01-PH06 and PH19-PH24 GEO descriptions identify the current six repeated-noise and six control rat profiles. No chamber or cage identities are invented; the primary design explicitly assigns rats, rather than cages, to treatment. Importantly, the primary analysis subsequently excluded one low-quality library per arm and retained five rats per group, whereas this registered contrast retains all six deposited profiles per arm. Biological replication is supported, but this does not certify the retained libraries against the authors' sequencing-quality exclusions or imply exact author-cohort reproduction.",
+            "evidence": [
+              "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+              "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+              "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_samplesheet.tsv",
+              "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_family.soft.gz",
+              "data/author-validation/continued-sources/advancement-sources-b-2026-09-05/GSE229159/PMC10288150.xml",
+              "data/internal-qc/replication-2026-09-05/remaining-a/prepare_specifications.py",
+              "data/internal-qc/replication-2026-09-05/remaining-a/observations.json",
+              "data/internal-qc/replication-2026-09-05/remaining-a/sourceMapping.mts",
+              "data/internal-qc/replication-2026-09-05/remaining-a/acquisitions.json",
+              "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE229159.json"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_samplesheet.tsv",
+              "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/processed/GSE229159_DE.tsv"
+            ]
+          }
+        ],
+        "check": {
+          "id": "reviewed_source_model_limitations",
+          "label": "Reviewed source and model limitations",
+          "status": "review",
+          "required": true,
+          "note": "default track/noise_stress_7d_vs_control: The registered seven-day noise versus control fit includes two libraries omitted by the authors: control_rat20 (PH20, GSM7156123) and stress7d_rat01 (PH01, GSM7156104). All 405 published normalized count means reproduce at their printed precision from the recovered cohort. The effect of dropping these two libraries remains unmeasured. The registered driver could not load AnnotationDbi in the prescribed R library, and a replay using its saved feature map differed numerically from the registered DE table.",
+          "evidence": [
+            "data/internal-qc/assessments.generated.json",
+            "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+            "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+            "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_samplesheet.tsv",
+            "geo_replication/datasets/GSE229159_rnor_rph_noise_stress/metadata/GSE229159_family.soft.gz",
+            "data/author-validation/continued-sources/advancement-sources-b-2026-09-05/GSE229159/PMC10288150.xml",
+            "data/internal-qc/replication-2026-09-05/remaining-a/prepare_specifications.py",
+            "data/internal-qc/replication-2026-09-05/remaining-a/observations.json",
+            "data/internal-qc/replication-2026-09-05/remaining-a/sourceMapping.mts",
+            "data/internal-qc/replication-2026-09-05/remaining-a/acquisitions.json",
+            "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE229159.json",
+            "data/internal-qc/codex-2026-12-04/GSE229159/SEARCH_LOG.md",
+            "data/internal-qc/codex-2026-12-04/GSE229159/crosswalk.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/membership_bounds.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/baseMean_check.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/PLAN.md",
+            "data/internal-qc/codex-2026-12-04/GSE229159/recover_membership.py",
+            "data/internal-qc/codex-2026-12-04/GSE229159/audit_sources.py",
+            "data/internal-qc/codex-2026-12-04/GSE229159/SOURCES.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/LOCAL_FILES.tsv",
+            "data/internal-qc/codex-2026-12-04/GSE229159/replay.log",
+            "data/internal-qc/codex-2026-12-04/GSE229159/runtime.log",
+            "data/internal-qc/codex-2026-12-04/GSE229159/cached_replay_check.json"
+          ]
+        }
+      },
+      "why": "Name the two source-supported exclusions in the existing contrast limitation and record the outstanding exclusion fit. The pipeline status stays review."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered integer count cells equal their labeled source cells",
+      "value": "394596 of 394596",
+      "script": "data/internal-qc/codex-2026-12-04/GSE229159/audit_sources.py"
+    },
+    {
+      "claim": "Printed depth summary from one omission per arm",
+      "value": "1296 combinations; 2 match low count, retained extrema and mean; 0 also match sample or population SD",
+      "script": "data/internal-qc/codex-2026-12-04/GSE229159/check_depths.py"
+    },
+    {
+      "claim": "Positive contributing-column bounds across the study",
+      "value": "20 of 24; PH01, PH08, PH18 and PH20 are the four other columns",
+      "script": "data/internal-qc/codex-2026-12-04/GSE229159/recover_membership.py"
+    },
+    {
+      "claim": "Forward-recomputed C vs RS7 baseMeans inside the published rounding intervals",
+      "value": "405 of 405",
+      "script": "data/internal-qc/codex-2026-12-04/GSE229159/recover_membership.py"
+    },
+    {
+      "claim": "Author-excluded samples in the registered contrast",
+      "value": "control_rat20 (GSM7156123, SRR24100198); stress7d_rat01 (GSM7156104, SRR24100217)",
+      "script": "data/internal-qc/codex-2026-12-04/GSE229159/audit_sources.py"
+    },
+    {
+      "claim": "Ordered published symbols reproduced in the retained-map replay",
+      "value": "12993",
+      "script": "data/internal-qc/codex-2026-12-04/GSE229159/run_models.py"
+    },
+    {
+      "claim": "Largest absolute same-cohort replay differences",
+      "value": "logFC 1.64353086696e-10; stat 5.27469978806e-09; pvalue 5.12449405132e-09; padj 5.12514497508e-09",
+      "script": "data/internal-qc/codex-2026-12-04/GSE229159/run_models.py"
+    }
+  ],
+  "openIssues": [
+    "The registered producer cannot load AnnotationDbi or the rat annotation database in the specified R 4.6.0 library. Its installed edgeR and limma versions also differ from the registered versions; the retained-map replay does not reproduce the exact published numerical table.",
+    "The effect of excluding PH20 and PH01 on logFC correlations, sign agreement, FDR calls and individual genes remains unmeasured."
+  ]
+}

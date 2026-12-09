@@ -1,0 +1,155 @@
+{
+  "datasetId": "mouse_hypo_cox10_gse224780",
+  "accession": "GSE224780",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "Appendix Figure S7D reports n=6 per genotype for hypothalamic Agrp and Npy, and GEO contains four hypothalamic RNA libraries per genotype. The legend does not define what its n counts. The reviewed records trace every registered library to a sequencing run and leave the contributing mice and their overlap with the figure unresolved.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE224780",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "review",
+      "proposedNote": "The Results link hypothalamic transcriptomics to Appendix Fig. S7D. Its legend (p. 17) reports 200-day hypothalamic Agrp and Npy in \"COX10 KO (n=6) expressed as log2 fold change relative to CTL (n=6).\" GEO and the registered count matrix contain four male hypothalamic libraries per genotype. Each maps to a distinct BioSample, experiment and run. The legend leaves the unit of n unspecified, and the reviewed records do not say which mice contributed to each library or to S7D. Independent biological replication requires clarification from the authors.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE224780/downloads/GSE224780_family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE224780/downloads/article.xml",
+        "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s003.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s005.zip",
+        "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-records.xml",
+        "data/internal-qc/codex-2026-12-04/GSE224780/reviewed-mapping.json",
+        "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/metadata/GSE224780_samplesheet.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE224780/downloads/hypothalamus-biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE224780/downloads/ena-runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE224780/publication-review.json",
+        "data/internal-qc/codex-2026-12-04/GSE224780/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE224780/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE224780/SEARCH_LOG.md",
+        "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_hypothalamus_counts.tsv.gz",
+        "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_RAW.tar",
+        "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.R",
+        "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.txt"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_cox10_gse224780",
+        "accession": "GSE224780",
+        "configId": "GSE224780",
+        "sheet": {
+          "path": "geo_replication/datasets/GSE224780_mmus_hypothalamus_cox10ko/metadata/GSE224780_samplesheet.tsv",
+          "sha256": "a4ffb4e8df69a925b2638e60904c6ddab4cc4d59cfe91234a359e13d88b2be7e",
+          "bytes": 162
+        },
+        "contrasts": [
+          "cox10ko_vs_control"
+        ],
+        "proposedStatus": "review",
+        "unitType": "unresolved",
+        "mappingMethod": "reviewed_mapping",
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE224780/downloads/GSE224780_family.soft.gz",
+            "sha256": "adc8ea0636cb33bccd63f3a07705a206a3ef7fc7eb520a1b882f9b86ea657e34",
+            "bytes": 4063,
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE224nnn/GSE224780/soft/GSE224780_family.soft.gz",
+            "kind": "geo_soft",
+            "selector": "All hypothalamic GSM titles, characteristics, relations and count-file names"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE224780/downloads/article.xml",
+            "sha256": "a73053edb09093454c49835a9d2af69810a8fbe9d54723cbbf8eef3fb87619fc",
+            "bytes": 278174,
+            "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10331581/fullTextXML",
+            "kind": "article",
+            "selector": "Results citing Appendix Fig S7D, Mouse model, Gene expression analysis and Data availability"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s003.pdf",
+            "sha256": "8ea5c0a433044091aef1cad4f9b48e2031505b08810d40c57c58d39b36985731",
+            "bytes": 8065931,
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10331581.1/EMMM-15-e16951-s003.pdf",
+            "kind": "supplement",
+            "selector": "Appendix Figure S7D, figure p. 16 and legend p. 17"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE224780/downloads/EMMM-15-e16951-s005.zip",
+            "sha256": "91b9c696826d9bf5367b8857c411b51e4e0bede19d5d271d9a8c5dfa71c44457",
+            "bytes": 2613485,
+            "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10331581.1/EMMM-15-e16951-s005.zip",
+            "kind": "supplement",
+            "selector": "Source Data for Appendix, nested archives for S2, S3, S4 and S6"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE224780/downloads/sra-records.xml",
+            "sha256": "76b39f5fb728b9aeec1149316a48809b7c73fc2e56b8d67456790ce61f47d331",
+            "bytes": 293018,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=26549126%2C26549125%2C26549124%2C26549123%2C26549122%2C26549121%2C26549120%2C26549119%2C26549118%2C26549117%2C26549116%2C26549115%2C26549114%2C26549113%2C26549112%2C26549111%2C26549110%2C26549109%2C26549108%2C26549107%2C26549106%2C26549105%2C26549104%2C26549103%2C26549102%2C26549101%2C26549100%2C26549099%2C26549098%2C26549097%2C26549096%2C26549095&retmode=xml",
+            "kind": "sra_xml",
+            "selector": "PRJNA932452 hypothalamic experiment packages, sample identifiers, library construction and run aliases"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE224780/reviewed-mapping.json",
+            "sha256": "3ad0da7b1165a611ffc975bcc6c8d8cb0e3ab220b07f38a94944aa02af58b999",
+            "bytes": 8594,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE224780",
+            "kind": "reviewed_mapping"
+          }
+        ],
+        "note": "The Results link hypothalamic transcriptomics to Appendix Fig. S7D. Its legend (p. 17) reports 200-day hypothalamic Agrp and Npy in \"COX10 KO (n=6) expressed as log2 fold change relative to CTL (n=6).\" GEO and the registered count matrix contain four male hypothalamic libraries per genotype. Each maps to a distinct BioSample, experiment and run. The legend leaves the unit of n unspecified, and the reviewed records do not say which mice contributed to each library or to S7D. Independent biological replication requires clarification from the authors.",
+        "mappingSha256": "3ae2924a4c55b35db00d4c3a392558f7fbf3c0ee99c4a3cf7ccf4046cd0494bd",
+        "config": {
+          "id": "GSE224780",
+          "dir": "datasets/GSE224780_mmus_hypothalamus_cox10ko",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "gene_id",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE224780_mmus_hypothalamus_cox10ko/raw/GSE224780_hypothalamus_counts.tsv.gz",
+          "samplesheet": "datasets/GSE224780_mmus_hypothalamus_cox10ko/metadata/GSE224780_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        }
+      },
+      "why": "The paper links S7D to the hypothalamic transcriptomics result. Its n=6 per genotype needs reconciliation with four deposited libraries per genotype. The relationship between the figure observations and the deposited libraries is unresolved, so the number of independent mice or disjoint pools per arm remains unknown."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered libraries by genotype, all matched to the GEO hypothalamus cohort",
+      "value": "4 control and 4 COX10 KO",
+      "script": "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.py"
+    },
+    {
+      "claim": "Complete and unique registered library to GSM, BioSample, SRS, SRX and SRR chains",
+      "value": "8",
+      "script": "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.py"
+    },
+    {
+      "claim": "Populated Subject_ID fields among the eight selected NCBI SRA RunInfo rows",
+      "value": "0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.py"
+    },
+    {
+      "claim": "Reported n extracted from the hypothalamus legend in EMMM-15-e16951-s003.pdf, p. 17, S7D",
+      "value": "6 COX10 KO and 6 CTL",
+      "script": "data/internal-qc/codex-2026-12-04/GSE224780/read_publication.py"
+    },
+    {
+      "claim": "Figures with source files in the published Source Data for Appendix ZIP, identical to PMC",
+      "value": "S2, S3, S4 and S6",
+      "script": "data/internal-qc/codex-2026-12-04/GSE224780/read_publication.py"
+    }
+  ],
+  "openIssues": [
+    "For GSM7032015 through GSM7032022, did each library come from a separate mouse or a disjoint pool? If animals contributed to multiple libraries, which libraries share them? What does n=6 per genotype in S7D count, and which of the deposited libraries or source mice contributed to that panel?"
+  ]
+}

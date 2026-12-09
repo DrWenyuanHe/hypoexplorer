@@ -1,0 +1,16 @@
+{
+  "datasetId": "mouse_scn_hfd_gse157077",
+  "outcome": "upheld_with_corrections",
+  "summary": "Independent biological replication remains not_assessed. R 4.6.0 reproduced all five counts, and all 31 downloads matched their recorded hashes and sizes. The 36 libraries, 18 per diet, map to 79 SRA run accessions. The sources do not establish which mice or tissue pools supplied each library. The corrected proposal withdraws the replacement of the hash-pinned September ledger and asks the authors to clarify tissue sharing.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_scn_hfd_gse157077.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_scn_hfd_gse157077.json",
+    "data/internal-qc/codex-2026-12-04/GSE157077/refute/check.R",
+    "data/internal-qc/codex-2026-12-04/GSE157077/refute/check.txt"
+  ],
+  "openIssues": [
+    "Did each registered library come from a distinct mouse or disjoint pool? If tissue or RNA was shared, which libraries shared it?",
+    "The supplement reports two HiSeq 2500 instrument runs. GEO and SRA list HiSeq 4000.",
+    "The supersession manifest confirms the historical DE table’s recorded hash. Its Git blob was unavailable for direct verification."
+  ]
+}

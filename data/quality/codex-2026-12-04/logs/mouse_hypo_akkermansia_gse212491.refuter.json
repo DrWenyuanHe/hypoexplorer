@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_hypo_akkermansia_gse212491",
+  "outcome": "upheld_with_corrections",
+  "summary": "The animal-level replication pass is justified for Akkermansia versus PBS under fructose. The preprint reports three mice per arm. An independent R 4.6.0 audit matched all 12 Figure S7 library aliases, confirmed the six registered libraries and verified that the six excluded libraries belonged to the water arms. All 53 source files matched their recorded sizes and SHA-256 hashes. The corrected proposal distinguishes library aliases from husbandry IDs and identifies one purported Mendeley file list as a 404 response.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_akkermansia_gse212491.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_akkermansia_gse212491.json",
+    "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.R",
+    "data/internal-qc/codex-2026-12-04/GSE212491/refute/check.log"
+  ],
+  "openIssues": [
+    "Cage assignments and husbandry IDs remain undocumented for the sequenced mice, so cage-level independence cannot be assessed.",
+    "The replication statement and Figure S7 were verified in preprint v1. The v2 full text and standalone preprint workbooks remained unavailable for comparison."
+  ]
+}

@@ -1,14 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "d1988925e04598b7e5ffb2e660ec9fae2aaad459cbe3f4b2b9c75d85bcf3f0a4",
+  "fingerprint": "a37b1a5276c7714fd62da54ad642c9cc8400cb6fea9aeb6a22f7ad2a37896d52",
   "outcome": "no-impact",
-  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: The change touches only the HYPOMAP Visium reference's section labels and its builder; no registered dataset, bundle, registry entry or dataset intake step changes, so the dataset-change workflow is unaffected. From main: The new smoke specs open published studies by the ids in viewLinks.ts, which smokeViewLinks.test.ts checks against the registry; intake, bundle building and registration are unchanged. Merges main through #152; neither side changes intake or bundles. Before that: The survey runbook's probe-level note now says panels and exports name the probe, since the gene matrix is removed. Expression source intake, the query index, release-local JSON and the survey export formats are unchanged.",
+  "explanation": "No dataset is added, removed or relabelled and no registry, bundle, sample sheet or DE table changes. The dataset-change workflow already routes ledger rebuilds through build_internal_qc_r460.mts on the original computer; the new successor readers extend that builder without changing its inputs for any other dataset. The verification section of workflows.md, edited here, belongs to the verification workflow. Rebased onto main through #149, whose HypoMap README and dataset-contract changes were reviewed there and leave bundle shapes unchanged. Merges main through #155; neither side changes intake, bundles or the registry.",
   "references": [
-    "scripts/build_visium_reference.mts",
-    "docs/agent-context/workflows.md",
-    "scripts/smoke/viewLinks.ts",
-    "src/__tests__/smokeViewLinks.test.ts",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "scripts/build_internal_qc_r460.mts",
+    "docs/agent-context/workflows.md"
   ]
 }
