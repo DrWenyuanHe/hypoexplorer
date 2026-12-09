@@ -1,6 +1,7 @@
 // Find the repository files each source file imports, and the imports that cross a split boundary.
 //
-// After the split each side can import only what it will still have: its own files and the contract.
+// After the split each side can import only what it will still have: its own files and the contract,
+// and on the analysis side also the explorer files the manifest seeds into it.
 // The scan is textual: static and side-effect imports, re-exports, dynamic import() and require()
 // with a relative specifier. It does not see files read through fs, which the split moves by owner.
 
@@ -55,19 +56,34 @@ export function importsOf(file: string, text: string, files: ReadonlySet<string>
 
 export interface Crossing {
   from: string;
-  fromOwner: Owner;
+  /** `seed` is the analysis repository's copy of a seeded explorer file. */
+  fromOwner: Owner | 'seed';
   to: string;
   toOwner: Owner;
 }
 
-export function crossings(edges: Iterable<[string, string[]]>, ownerOf: (file: string) => Owner | null): Crossing[] {
+/**
+ * Imports whose target the importing side will not have. A seeded file (manifest `seed` lines) is an
+ * explorer file the analysis repository also gets a copy of, so analysis may import it, and its own
+ * imports must resolve on the analysis side too: to analysis, contract or other seeded files.
+ */
+export function crossings(
+  edges: Iterable<[string, string[]]>,
+  ownerOf: (file: string) => Owner | null,
+  seeded: ReadonlySet<string> = new Set(),
+): Crossing[] {
   const found: Crossing[] = [];
   for (const [from, targets] of edges) {
     const fromOwner = ownerOf(from);
     if (!fromOwner) continue;
     for (const to of targets) {
       const toOwner = ownerOf(to);
-      if (toOwner && !MAY_IMPORT[fromOwner].includes(toOwner)) found.push({ from, fromOwner, to, toOwner });
+      if (!toOwner) continue;
+      const analysisHasIt = seeded.has(to) || MAY_IMPORT.analysis.includes(toOwner);
+      if (!MAY_IMPORT[fromOwner].includes(toOwner) && !(fromOwner === 'analysis' && analysisHasIt)) {
+        found.push({ from, fromOwner, to, toOwner });
+      }
+      if (seeded.has(from) && !analysisHasIt) found.push({ from, fromOwner: 'seed', to, toOwner });
     }
   }
   return found;

@@ -17,9 +17,17 @@
 # `pnpm run check:split` fails when a tracked or new unignored file has no owner, when a file has
 # conflicting owners, or when an entry owns no file. Keep it passing: give every new file an owner.
 #
+# A `seed <pattern>` line names explorer files that the analysis repository also needs its own copy
+# of: the cut keeps them at the same path with their history, and from then on each repository edits
+# its copy. Seeds do not change ownership; a seed line must match files the explorer owns.
+#
 # check:split also fails on an import that crosses a boundary the split would break: explorer and
-# analysis may import their own files and the contract; the contract imports only itself. Files
+# analysis may import their own files and the contract; the contract imports only itself. Analysis
+# may also import seeded files, and a seeded file's imports must resolve on the analysis side. Files
 # read through fs are not checked.
+#
+# `pnpm run check:split --list cut` prints every path the analysis cut keeps (analysis, contract and
+# seeded files), ready for `git filter-repo --paths-from-file`.
 
 # ---- Root files and repository tooling: hypoexplorer keeps them; the other repos get their own.
 explorer *
@@ -28,6 +36,18 @@ explorer .github/**
 explorer .impeccable/**
 explorer .vscode/**
 explorer patches/**
+
+# The analysis repository starts from copies of the root configuration it needs to install, type-check
+# and run its producers. Without its own .gitignore, `git ls-files --exclude-standard` in
+# build_upstream_processing.mts sees ignored downloads and writes different evidence.
+seed .gitignore
+seed .gitattributes
+seed package.json
+seed pnpm-lock.yaml
+seed pnpm-workspace.yaml
+seed patches/**
+seed tsconfig.json
+seed tsconfig.node.json
 
 # ---- The explorer app, its assets and site delivery.
 explorer src/**
@@ -43,7 +63,6 @@ data public/datasets/**
 data public/expression/**
 data public/nomenclature/**
 data public/pop_meta.js
-data data/expression/**
 
 # ---- Analysis: producers, pipelines and the evidence that pins their paths.
 analysis scripts/**
@@ -59,6 +78,21 @@ explorer scripts/agent-context/**
 explorer scripts/split/**
 explorer data/seo/**
 explorer data/performance/**
+
+# Both repositories restore a pinned hypoexplorer-data release: the explorer for offline builds and
+# the upload guard, analysis for the inputs its producers and --check gates read. Each keeps its own pin.
+seed data-release.json
+seed scripts/fetch/fetch_data.mts
+seed scripts/lib/publicDataRelease.mts
+
+# The HYPOMAP Visium atlas is built at deploy time from its tracked, pinned sources, and the
+# expression index writes its validation beside its own evidence. The other data/expression
+# subtrees record the sources of the analysis reference builders and move with them.
+explorer data/expression/visium/**
+explorer data/expression/existing/**
+explorer scripts/export_visium_spots.R
+explorer scripts/extract_visium_reference.R
+explorer scripts/render_visium_sections.R
 
 # Public-safety check: every public repo runs one; hypoexplorer keeps the originals.
 explorer scripts/check_public_safety.mts
