@@ -3201,6 +3201,53 @@
         "sha256": "4bb915b2235f0132f21b69b8139f78cc7edc7cf9517b8fbcf6e8c4f257128da9",
         "bytes": 1527957
       }
+    },
+    {
+      "datasetId": "mouse_vlpo_galanin_sleep_gse132308",
+      "accession": "GSE132308",
+      "contrast": "sleep_deprivation_vs_spontaneous_sleep_zt6",
+      "localPath": "geo_replication/datasets/GSE132308_mmus_vlpo_galanin_sleep/processed/GSE132308_DE.tsv",
+      "localKey": "id",
+      "authorPath": "data/author-validation/continued-sources/GSE132308/turbo-2026-11-16-wave2/downloads/12864_2020_7050_MOESM2_ESM.xlsx",
+      "sourceUrl": "https://static-content.springer.com/esm/art%3A10.1186%2Fs12864-020-07050-7/MediaObjects/12864_2020_7050_MOESM2_ESM.xlsx",
+      "sha256": "2600a3b72b937bdc581a88c1b715931d247703dbd2083cd5e48866f342c1c5eb",
+      "format": "xlsx",
+      "sheetName": "DEG",
+      "authorKey": "id",
+      "authorEffect": "SDvsSS_6hr.FC",
+      "orientationSign": 1,
+      "localMethod": "edgeR 4.10.1 quasi-likelihood; TMM; the 12 ZT6 libraries only (6 sleep-deprived, 6 spontaneous sleep)",
+      "authorMethod": "limma over all 52 libraries with shared TMM normalization and variance moderation; per-timepoint SD-vs-SS coefficient at 6 h (SDvsSS_6hr.FC)",
+      "orientation": "Sleep deprivation minus spontaneous sleep at ZT6 in both; the author column is labelled FC and read as a limma log2 coefficient (Hspa8 +0.444 author, +0.455 registered).",
+      "note": "Full author table: Additional file 2, sheet DEG, lists all 13,856 author-tested genes with a separate SD-vs-SS effect per timepoint. The ZT6 column is the registered contrast in the same orientation, and the 12 registered libraries are the authors' ZT6 groups. Author Ensembl IDs are read from the original workbook and joined through the registered feature map, so every author row counts toward coverage; 374 IDs without a current symbol and the IDs in symbols summed over several features stay unpaired. The authors' only adjusted P is a moderated F test across four timepoints, which is not a ZT6 test, so author inference is not compared. The author effect comes from a 52-library fit; the registered fit uses the 12 ZT6 libraries.",
+      "interpretation": "effects_compared",
+      "originalReferences": [
+        {
+          "path": "data/author-validation/continued-sources/GSE132308/turbo-2026-11-16-wave2/compare_zt6.cjs",
+          "sourceUrl": "Reproducible extraction and scoped comparison script (2026-11-16 review)",
+          "sha256": "22ac79c16a6d4b57a59ac6812eed853114ac8b86a269dc1cbdff43785bf917e2",
+          "bytes": 7628
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE132308/turbo-2026-11-16-wave2/author-effects.tsv",
+          "sourceUrl": "Derived 2026-11-16 author ZT6 effects for paired genes, rewritten byte for byte by compare_zt6.cjs",
+          "sha256": "11b45195e717ec034baf8ead3936e5a101680ee5f52bd848cc776b0c9e069474",
+          "bytes": 1394298
+        },
+        {
+          "path": "geo_replication/datasets/GSE132308_mmus_vlpo_galanin_sleep/processed/GSE132308_feature_map.tsv.gz",
+          "sourceUrl": "Registered feature map pinned in GSE132308_provenance.tsv",
+          "sha256": "afa3efb845e0fd7385f8d79dcd987f6c5d82af1146f9242424759f29a2de85d1",
+          "bytes": 243805
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/GSE132308/turbo-2026-11-16-wave2/compare_zt6.cjs",
+      "resultScope": "Full author table for the registered ZT6 contrast (effects only).",
+      "localSnapshot": {
+        "path": "geo_replication/datasets/GSE132308_mmus_vlpo_galanin_sleep/processed/GSE132308_DE.tsv",
+        "sha256": "5fb5171c032d03a0fab173f9c0a19bec2169167220ec391074f172a716406350",
+        "bytes": 1316207
+      }
     }
   ]
 }

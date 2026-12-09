@@ -15,15 +15,17 @@ const RESTORED = ['chicken_hypo_development_gse104255', 'mouse_arc_corticosteron
 // The 2026-11-21 Codex closure pass added comparison specs and direct reviews that pass
 // author-concordance-v2 on their own numbers, without either concordance-review ledger.
 const DIRECT_PASSES = ['mouse_gnrh_androgen_gse162563', 'mouse_hypo_fedfast_gse254155',
-  'mouse_hypo_insulin_gse132352', 'rat_hypo_ozone_gse133293', 'rat_mbh_perinatal_des_gse225359'];
+  'mouse_hypo_insulin_gse132352', 'rat_hypo_ozone_gse133293', 'rat_mbh_perinatal_des_gse225359',
+  // 2026-12-08: the GSE132308 full-table ZT6 spec (data/internal-qc/closable-2026-12-08/README.md).
+  'mouse_vlpo_galanin_sleep_gse132308'];
 const count = (quality: typeof datasetQuality, key: 'pipelineQc' | 'experimentalDesign' | 'authorConcordance', status: string) =>
   AUTHOR_VALIDATION_REPORT.records.filter((record) => quality(record)[key].status === status).length;
 
 describe('current quality decisions after the R 4.6.0 regeneration', () => {
-  it('restores the 32 author-concordance passes through the successor re-reviews', () => {
-    expect(count(datasetQuality, 'authorConcordance', 'pass')).toBe(32);
+  it('restores the 33 author-concordance passes through the successor re-reviews', () => {
+    expect(count(datasetQuality, 'authorConcordance', 'pass')).toBe(33);
     // Without the successor ledger, the four re-reviewed comparisons would drop to review.
-    expect(count(sealedDatasetQuality, 'authorConcordance', 'pass')).toBe(28);
+    expect(count(sealedDatasetQuality, 'authorConcordance', 'pass')).toBe(29);
     for (const id of DIRECT_PASSES) {
       const record = requireAuthorValidation(id);
       expect(datasetQuality(record).authorConcordance.status, id).toBe('pass');
@@ -63,7 +65,7 @@ describe('current quality decisions after the R 4.6.0 regeneration', () => {
   it('matches the combined quality ledger built by scripts/build_quality_report_r460.mts', () => {
     const report = JSON.parse(readFileSync('data/quality/assessments.generated.json', 'utf8'));
     const passes = report.records.filter((row: { authorConcordance: { status: string } }) => row.authorConcordance.status === 'pass');
-    expect(passes).toHaveLength(32);
+    expect(passes).toHaveLength(33);
     for (const id of [...RESTORED, ...DIRECT_PASSES]) {
       expect(report.records.find((row: { datasetId: string }) => row.datasetId === id).authorConcordance)
         .toEqual(datasetQuality(requireAuthorValidation(id)).authorConcordance);

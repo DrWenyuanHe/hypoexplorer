@@ -1,5 +1,6 @@
 import { aggregateQualityChecks, type QualityAssessment, type QualityCheck } from './qualityChecks';
 import { reviewedPipelineLimitations, type PipelineReviewScope } from './reviewedPipelineLimitations';
+import { withReviewedMeasurements } from './reviewedPipelineMeasurements';
 
 /** Separates processing evidence from the source experiment's replication limits. */
 export const QC_SEPARATION_POLICY = {
@@ -28,7 +29,7 @@ export function separateInternalQc(source: QualityAssessment, scope?: PipelineRe
   return {
     pipelineQc: assessment([
       ...source.checks.filter(check => !designIds.has(check.id)),
-      ...(scope ? reviewedPipelineLimitations(source, scope) : []),
+      ...(scope ? reviewedPipelineLimitations(source, scope).map(check => withReviewedMeasurements(check, scope)) : []),
     ], 'pipeline'),
     experimentalDesign: assessment(source.checks.filter(check => designIds.has(check.id)), 'design'),
   };

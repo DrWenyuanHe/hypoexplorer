@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "54ed77d2c91a79061727798cffbfe5c79381593ea20720c449dbec02d8c32611",
+  "fingerprint": "47ca7b03115b8f3bbe0060f47e161833f4e607761b9326345eab399d77438e95",
   "outcome": "no-impact",
-  "explanation": "Merges main through #157 into the split-gaps branch. From main: No dataset is added, removed or relabelled and no registry, bundle, sample sheet or DE table changes. The dataset-change workflow already routes ledger rebuilds through build_internal_qc_r460.mts on the original computer; the new successor readers extend that builder without changing its inputs for any other dataset. The verification section of workflows.md, edited here, belongs to the verification workflow. Rebased onto main through #149, whose HypoMap README and dataset-contract changes were reviewed there and leave bundle shapes unchanged. Merges main through #155; neither side changes intake, bundles or the registry. From this branch: Only the split manifest and its checker change: owners and seed lines for the planned repository split. No registry entry, bundle, builder, intake record or dataset-change step changes, so adding or changing a dataset works as before.",
+  "explanation": "No dataset registration or bundle changes. The GSE132308 additional comparison spec follows the existing spec contract (xlsx author table, feature-map re-keying, pinned originals and local snapshot); regenerated direct-comparison, validation-record and quality ledgers change only GSE132308, GSE309435 and GSE314029 records. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158.",
   "references": [
-    "scripts/split/manifest.txt",
-    "docs/agent-context/workflows.md",
-    "scripts/build_internal_qc_r460.mts"
+    "data/author-validation/additional-comparison-specs.json",
+    "docs/agent-context/workflows.md"
   ]
 }

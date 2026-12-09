@@ -1,0 +1,26 @@
+Warning messages:
+1: package 'generics' was built under R version 4.6.1 
+2: package 'S4Vectors' was built under R version 4.6.1 
+Warning message:
+package 'data.table' was built under R version 4.6.1 
+[GSE229159] Rattus norvegicus | id_type=ENSEMBL | input_kind=counts
+'select()' returned 1:many mapping between keys and columns
+  groups: control=6  case=6
+  features: 32883 raw -> 19305 symbols (13570 unmapped, kept in the fit, 8 collapsed into shared symbols)
+  design: (Intercept) + groupcase
+calcNormFactors has been renamed to normLibSizes
+  DE: 12993 genes -> data/internal-qc/closable-2026-12-08/GSE229159/replay/GSE229159_rnor_rph_noise_stress/processed/GSE229159_DE.tsv
+  panel readout:
+ symbol         logFC          stat     pvalue      padj direction
+ Igfbp6 -0.7462733600 -4.527260e+00 0.05028859 0.3671207      down
+ Igfbp4 -0.2670873980 -1.306901e+00 0.27076612 0.6912412      down
+  Pappa -0.1761359458 -1.207686e+00 0.28901618 0.7043794      down
+   Insr -0.0918733940 -2.043428e+00 0.17323261 0.5889311      down
+ Igfbp5 -0.0025016906 -1.221543e-03 0.97257711 0.9939266      down
+ Igfbp2 -0.0001094319 -3.050461e-07 0.99956655 0.9997652      down
+   Irs2  0.0238061126  1.587746e-01 0.69586616 0.9188112        up
+ Igfbp7  0.0294563183  1.488478e-02 0.90450576 0.9794875        up
+  Igf1r  0.1507138615  3.574546e+00 0.07802386 0.4383695        up
+ Igfbp3  0.1798722881  1.330565e+00 0.26664318 0.6878710        up
+   Igf1  0.3638584612  7.088527e+00 0.01767240 0.2450545        up
+[GSE229159] done (focal fgsea skipped: HYPO_SKIP_FGSEA).

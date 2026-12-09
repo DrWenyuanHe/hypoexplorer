@@ -1,21 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "c1f5c4a850ede1422c3b77a7c6eebf7ab35479a630c80f6b3e52b14837612d13",
-  "outcome": "updated",
-  "explanation": "Merges main through #157 into the split-gaps branch. From main: The internal QC builder gains two successor readers: sourceComparisonScope.mts (GSE185074 source integrity scoped to its registered comparison) and reviewedDecisions20261204.mts (reviewed source replays for GSE205313 and GSE87544; replication decisions for GSE212491, GSE294478 and GSE224780). Each re-verifies its pins and replaces only a not_assessed check. The successor inventory declares the new inputs and its new SHA-256 is pinned in historicalEvidence.mts and historical_evidence.py. workflows.md drops the stale it.fails note and points to the pass. public-safety.json adds reviewed allowances for five GSE201408 pass files, matching the entries already made for the 2026-11-21 pass. Rebased onto main through #149: check:split assigns the new readers and the pass folder without crossing imports, and #147-#149 were reviewed there. Merges main through #155: its Visium label builder, smoke specs, survey and pathway-name changes were reviewed there, and check:split still reports no crossing import. Merged with the region co-detection branch: among repository sources only workflows.md changes, its HypoMap paragraph describing region-scoped co-detection; services/hypomap gains a region request in its wire golden and no command, flag, split entry or release pin changes. From this branch: The split manifest gains seed lines: explorer-owned files the analysis cut also keeps with their history (root .gitignore, .gitattributes, package.json, pnpm lockfile and workspace, patches, both tsconfigs, data-release.json and the fetch:data script with publicDataRelease.mts). check:split fails on a seed that matches no file or a non-explorer file, lets analysis import seeded files and requires a seeded file's imports to resolve on the analysis side; --list cut prints the filter-repo path list. data/expression/visium and existing plus the three Visium R producers move to the explorer; the other data/expression subtrees move to analysis, since their builders read them in --check.",
+  "fingerprint": "046454e5cedf422d7058422b631bd75c67f77d5e0b7ff4ca034daf97ef43dd32",
+  "outcome": "no-impact",
+  "explanation": "2026-12-08 closable-items pass: new data/quality/closable-2026-12-08 decision file and builder, data/internal-qc/closable-2026-12-08 records (plans, scripts, summaries; large replay outputs stay in the retained cache), an eol=lf .gitattributes rule so the pinned evidence keeps its checksums on Windows checkouts, and regenerated ledgers. Repository structure and entry points are unchanged. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158.",
   "references": [
-    "scripts/split/manifest.txt",
-    "scripts/split/manifest.mts",
-    "scripts/split/imports.mts",
-    "scripts/split/check_manifest.mts",
-    "scripts/split/manifest.test.mts",
-    "scripts/build_internal_qc_r460.mts",
-    "scripts/lib/sourceComparisonScope.mts",
-    "scripts/lib/reviewedDecisions20261204.mts",
-    "scripts/lib/historicalEvidence.mts",
-    "docs/agent-context/workflows.md",
-    "public-safety.json",
-    "services/hypomap/codetection_wire.json"
+    ".gitattributes",
+    "data/internal-qc/closable-2026-12-08/README.md"
   ]
 }

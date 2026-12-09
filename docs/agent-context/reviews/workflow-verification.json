@@ -1,15 +1,12 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "08cb8d0a955f6777765bfe7dad6eba57baab38d8474be3806f6f9efd18135ae3",
+  "fingerprint": "0965950a40dcf5874ef52962a47d6c1845e8ce5fd1073ab97bd27269ea9dfa00",
   "outcome": "updated",
-  "explanation": "Merges main through #157 into the split-gaps branch. From main: The verification workflow now says sealed design and source ledgers stay byte-identical and that later approved pipeline or design decisions are applied by successor readers in build_internal_qc_r460.mts, pointing to the 2026-12-04 pass and build_successor_inventory.mts --finalize for new inputs. The stale note that authorValidationFreshness.test.ts is marked it.fails is removed; that test now passes normally. Rebased onto main through #149; its retry classification and HypoMap exporter test change no verification command or evidence rule. Merges main through #155, whose Visium labels and export smoke tests change no producer, ledger, QC policy or verification command. From this branch: No QC table, evidence record, ledger or verification status changes. The manifest only reassigns which planned repository owns the data/expression provenance (analysis for the reference builders' sources, explorer for the Visium atlas and expression-index evidence); every file keeps its path and bytes.",
+  "explanation": "Verification evidence advances: GSE132308 author concordance not assessed -> pass (effects only, 13,184 pairs, Pearson 0.945); GSE309435 flag records the BH adjustment; GSE314029 flag records the tissue-split label check; GSE229159 pipeline check gains the measured exclusion sensitivity while staying Review. scripts/build_quality_report_r460.mts now also runs assertPipelineMeasurementEvidence. data/author-validation/README.md documents the successor. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158.",
   "references": [
-    "scripts/split/manifest.txt",
-    "data/expression/visium/README.md",
-    "docs/agent-context/workflows.md",
-    "data/quality/codex-2026-12-04/README.md",
-    "src/__tests__/authorValidationFreshness.test.ts",
-    "scripts/regen-r460/build_successor_inventory.mts"
+    "data/author-validation/README.md",
+    "data/internal-qc/closable-2026-12-08/README.md",
+    "scripts/lib/pipelineMeasurements.mts"
   ]
 }

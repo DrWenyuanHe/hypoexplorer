@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-27T21:18:00.264Z",
+  "generatedAt": "2026-12-09T04:30:14.290Z",
   "scope": {
     "registryDatasets": 162,
     "inScopeDatasets": 161,
@@ -8,11 +8,11 @@
     "unit": "dataset x registered contrast"
   },
   "inputSha256": {
-    "data/author-validation/verification-review.json": "4b6baf8e5355213a3aa43dc6863b338c3c3f5a2c1c5c39a31d778de824e8953a",
-    "data/author-validation/manual-review.json": "7a1c5fa9d9f614d45dea4c5a3fe70d49010b895d6f5f9fed09558c0f79024fa5",
+    "data/author-validation/verification-review.json": "e567b82990ccd7306ac08c6cde24cef664d64075fe0509eb59bcace48c1a7dbe",
+    "data/author-validation/manual-review.json": "2cc1a8d494b451f902d1fe3a98135e31f88bfe372331c3f927b6ff8d39154f04",
     "data/author-validation/comparability-review.json": "224f7ac02cf7556a5e2a2e4ae747dbcd9f5630205bd61f52d0350ca2ad69c48a",
-    "data/author-validation/additional-comparison-specs.json": "c6f8e991a24ce75810f24659ab24f2e64d48e4c4b36e35bca0d80ae097e5e8f9",
-    "data/author-validation/direct-comparisons.generated.json": "30aa63254bb114906660bf4e4703059b0dd911328679164f66f4c56974a72239"
+    "data/author-validation/additional-comparison-specs.json": "224824a2b0dad194291df400f1c8f4da04b6b6e1f78304320d5b859155ea174f",
+    "data/author-validation/direct-comparisons.generated.json": "1eee76e5c2f780b3d24d37bc3d8927853b53e0d3dbe03b86b51964cf1c3709d5"
   },
   "counts": {
     "not_applicable": 1,
@@ -984,7 +984,7 @@
       "note": "The sample sheet and edgeR provenance select one library per retained within-arm animal label and exclude Gr3_rep_31_Hy and Gr3_rep_30_Hy. The six Gr3 BioSamples (SAMN53543080–SAMN53543085) record GLP1:GIP, and the eight controls (SAMN53543064–SAMN53543071) record Vhcl. All 14 record adult male C57BL/6J mice and hypothalamus. The group-only model estimates gene-wise RNA log2 fold change for Gr3 relative to vehicle. The peripheral heatmap headings corroborate these two arms. Figure 5k–m reports hypothalamic proteomics seven hours after a single dose.",
       "reviewFlags": [
         "GEO describes seven daily treatments and collection 24 hours after the last injection. Supplementary Methods point to Fig. 2a–f for the bulk RNA experiment, and Extended Data Fig. 4 describes 12 daily treatments in the peripheral tissues. The individual BioSamples give a collection date but omit dosing duration and dose.",
-        "The peripheral workbook and BioSample disagree for 48 displayed libraries from arms outside the registered contrast. The workbook labels 24 Gr2 libraries GLP-1/GIP/Lani and 24 Gr4 libraries Lani. Their linked BioSamples label Gr2 Lani and Gr4 GLP1:GIP:Lani. Both sources agree on the 24 displayed Gr3 and 23 vehicle libraries.",
+        "The peripheral workbook and BioSample disagree for 48 displayed libraries from arms outside the registered contrast. The workbook labels 24 Gr2 libraries GLP-1/GIP/Lani and 24 Gr4 libraries Lani. Their linked BioSamples label Gr2 Lani and Gr4 GLP1:GIP:Lani. Both sources agree on the 24 displayed Gr3 and 23 vehicle libraries. An expression check of the deposited counts (data/internal-qc/closable-2026-12-08/GSE314029/labels.json, 2026-12-08) splits by tissue: in liver, white fat and muscle the Gr2-minus-Gr4 difference follows the Gr3 (GLP1:GIP) effect, as the workbook labels imply (Spearman 0.34 to 0.53), and in hypothalamus and brainstem it runs opposite, as the BioSample labels imply (−0.32 and −0.22). Either the Gr2/Gr4 codes differ between brain and peripheral libraries or the treatments interact by tissue; only the authors can settle it. The registered Gr3-versus-vehicle contrast does not use these arms.",
         "The review supports the sample selection and treatment identity for Gr3 versus vehicle. Hypothalamic author RNA effects, P values, FDR and concordance remain unassessed.",
         "The legacy preparation lacks a committed source-file checksum manifest. SOURCES.tsv fingerprints the public files retrieved for this review."
       ],
@@ -15780,7 +15780,7 @@
         "resultAvailability": "available",
         "comparisonOutcome": "method_differences",
         "reason": "2026-11-16 full-table comparison against Additional file 2 sheet DEG column SDvsSS_6hr.FC (all 13,856 author-tested genes; same ZT6 SD-minus-SS contrast) and the current R 4.6.0 registered DE table (SHA-256 5fb5171c...). 13,184 finite matched effects (95.15% of author rows, 99.27% of registered rows); Pearson 0.944669, Spearman 0.958157, nonzero direction agreement 95.000% (12,525/13,184), median absolute log2FC difference 0.014146, paired RMS effect ratio 0.901098. The 12 registered ZT6 libraries are the author's ZT6 groups (GEO 52 samples = paper 52 mice). Exact Ensembl joins via the registered feature map. Author effects come from a 52-sample limma fit; the only author FDR is a 4-timepoint moderated-F test, so ZT6 inference is not assessed. Evidence and reproducible extraction are in continued-sources/GSE132308/turbo-2026-11-16-wave2/.",
-        "nextStep": "Keep inference unassessed unless ZT6-specific author P/FDR becomes available. The 283 author genes outside the registered filter remain coverage gaps, not mismatches. A whole-cohort limma reconstruction could be added as a separate sensitivity analysis. Before an additional comparison spec is added, regenerate the derived author-effects.tsv to keep all 13,856 author rows (unpaired rows keyed by Ensembl ID) without the registered columns, and retain a checksummed copy of the feature map with the evidence.",
+        "nextStep": "Keep inference unassessed unless ZT6-specific author P/FDR becomes available. The 283 author genes outside the registered filter remain coverage gaps, not mismatches. A whole-cohort limma reconstruction could be added as a separate sensitivity analysis. Added 2026-12-08: the additional comparison spec reads all 13,856 rows of the original workbook and joins them through the registered feature map, so author-side coverage counts every author row.",
         "fullyVerifiedContrasts": [],
         "evidenceLevel": "author_results",
         "comparability": {
@@ -15874,7 +15874,39 @@
       "preprocessingEvidence": [
         "GSE132308_preprocessing_qc.tsv"
       ],
-      "directComparison": null,
+      "directComparison": {
+        "evidenceFingerprint": "317039bf66a1f4619c64c127834c9f2b7ec3d7ee5fd68ccd3e4e57ee1e1d9cb6",
+        "contrast": "sleep_deprivation_vs_spontaneous_sleep_zt6",
+        "type": "direct_author_result",
+        "interpretation": "effects_compared",
+        "localMethod": "edgeR 4.10.1 quasi-likelihood; TMM; the 12 ZT6 libraries only (6 sleep-deprived, 6 spontaneous sleep)",
+        "authorMethod": "limma over all 52 libraries with shared TMM normalization and variance moderation; per-timepoint SD-vs-SS coefficient at 6 h (SDvsSS_6hr.FC)",
+        "orientation": "Sleep deprivation minus spontaneous sleep at ZT6 in both; the author column is labelled FC and read as a limma log2 coefficient (Hspa8 +0.444 author, +0.455 registered).",
+        "note": "Full author table: Additional file 2, sheet DEG, lists all 13,856 author-tested genes with a separate SD-vs-SS effect per timepoint. The ZT6 column is the registered contrast in the same orientation, and the 12 registered libraries are the authors' ZT6 groups. Author Ensembl IDs are read from the original workbook and joined through the registered feature map, so every author row counts toward coverage; 374 IDs without a current symbol and the IDs in symbols summed over several features stay unpaired. The authors' only adjusted P is a moderated F test across four timepoints, which is not a ZT6 test, so author inference is not compared. The author effect comes from a 52-library fit; the registered fit uses the 12 ZT6 libraries. The R 4.6.0 output is keyed by symbol; its rows are re-keyed to the reviewed per-feature IDs through its feature map, and 9 symbols summed over several features stay unpaired. Exact unique identifiers; 0 author rows and 0 local rows lack finite effects and are excluded. 0 shared genes expose finite adjusted P in both results; author FDR comparison is not assessed. No missing adjusted P is counted as a negative author call.",
+        "metrics": {
+          "localGenes": 13281,
+          "authorGenes": 13856,
+          "sharedGenes": 13184,
+          "authorCoverage": 0.95150115,
+          "localCoverage": 0.99269633,
+          "pearsonLogFC": 0.94466852,
+          "spearmanLogFC": 0.95815722,
+          "medianAbsLogFCDelta": 0.01414594,
+          "rootMeanSquareLogFCDelta": 0.11792158,
+          "effectScaleRatio": 0.9010977,
+          "effectScaleGenes": 13184,
+          "signComparableGenes": 13184,
+          "signConcordance": 0.95001517,
+          "strongEffectGenes": 1396,
+          "strongEffectSignConcordance": 0.99068768,
+          "authorSignificantGenes": null,
+          "localSignificantGenes": 42,
+          "significantInBoth": null,
+          "significantSetJaccard": null,
+          "authorSignificantSignConcordance": null,
+          "oppositeDirectionAuthorSignificant": null
+        }
+      },
       "evidenceLinks": [
         {
           "label": "GEO record",
@@ -15892,7 +15924,7 @@
           "kind": "paper"
         },
         {
-          "label": "Author Additional file 2 (all tested genes, per-timepoint effects)",
+          "label": "Author result file",
           "url": "https://static-content.springer.com/esm/art%3A10.1186%2Fs12864-020-07050-7/MediaObjects/12864_2020_7050_MOESM2_ESM.xlsx",
           "kind": "author_result"
         }
@@ -22445,7 +22477,7 @@
       "reviewFlags": [
         "The sex-specific tables and the mean shown in Figure 5F cannot establish concordance for the registered pooled strain coefficient.",
         "Author P values, multiple-testing results and effect agreement for shr_vs_wistar remain unassessed.",
-        "The methods describe Bonferroni adjustment. Within each of Tables 8 and 10, the ratio of adjusted to raw P varies among rows with positive P and adjusted P below 1. The adjustment used for these subgroup values remains unverified."
+        "The methods describe Bonferroni adjustment, but every adjusted P in Tables 8 and 10 equals the Benjamini–Hochberg adjustment of its raw P (DESeq2's default) over 17,294 tested genes in males and 17,025 in females, to within 1e-15; Bonferroni and Holm fit at most three rows (data/internal-qc/closable-2026-12-08/GSE309435/adjustment.json, 2026-12-08). This identifies the subgroup adjustment; it does not supply the pooled strain coefficient."
       ],
       "database": "GEO",
       "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE309435",
