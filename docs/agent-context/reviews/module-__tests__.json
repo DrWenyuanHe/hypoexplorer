@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "e668397072d47ee68600f649fb5a56c96cb81a581937733b3ebb60a8292a683a",
+  "fingerprint": "163d4caf0c90c3fb5e6ffbfbd5c666cecd46555ff0f4819b18a8805afd6b1d1c",
   "outcome": "updated",
-  "explanation": "expressionSurvey.test.ts calls surveyPanel and surveyCoverage with one gene; the matrix-cell cases become a ranked-row check per probe and a published-summary order check, and a case lists a source without the gene under unavailable. geneSurveyFlows.test.tsx drops the Gene matrix click from the microarray probe test. No other test changes. Merged with the gene page's pathway-name change: geneReport and portalCards tests expect the context cards only when onOpenPathway is wired, and both a pathway's name and its Open report link to call onOpenPathway.",
+  "explanation": "smokeViewLinks.test.ts's comment names the qc and reference smoke specs among those that open its checked studies; its assertions are unchanged. Merges main through #152, whose survey tests change; no smoke link changes. Before that: expressionSurvey.test.ts calls surveyPanel and surveyCoverage with one gene; the matrix-cell cases become a ranked-row check per probe and a published-summary order check, and a case lists a source without the gene under unavailable. geneSurveyFlows.test.tsx drops the Gene matrix click from the microarray probe test. No other test changes. Merged with the gene page's pathway-name change: geneReport and portalCards tests expect the context cards only when onOpenPathway is wired, and both a pathway's name and its Open report link to call onOpenPathway.",
   "references": [
+    "src/__tests__/smokeViewLinks.test.ts",
     "src/__tests__/expressionSurvey.test.ts",
     "src/__tests__/geneSurveyFlows.test.tsx",
     "src/__tests__/geneReport.test.tsx",

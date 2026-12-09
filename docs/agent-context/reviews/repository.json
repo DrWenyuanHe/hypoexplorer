@@ -1,10 +1,15 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "f8465bb980e99341baf4fc02f73bf1d3debd1ca81f8625a89e0c6804330f6a14",
-  "outcome": "no-impact",
-  "explanation": "The gene-page smoke spec stops clicking the survey's Gene matrix switch, which no longer exists, and still checks the page for sideways overflow. No script, command, manifest entry or project-guidance statement changes; the guidance's description of GeneSurvey on the gene page still holds. Merged with the gene page's pathway-name change: the root CHANGELOG.md Unreleased list also gains its 2026-12-08 entry, naming the removed onShowPathway prop.",
+  "fingerprint": "56cf11bf00e13a4e1cd4a571f1897d1419fa72d633a9dfc41710cfc2f54120b6",
+  "outcome": "updated",
+  "explanation": "Two smoke specs join scripts/smoke (reference: tracker, verification and nomenclature; qc: the Quality control tab), exports.smoke.spec.ts reads back the Compare leading-edge workbook, chart image and chart ZIPs, the survey CSVs and the nomenclature workbook, and the Playwright config adds desktop firefox and webkit projects for the view and volcano specs. All fall under the existing explorer scripts/smoke/** entry. Merges main through #152 (the one-gene survey and the dependency bumps of #150 and #151); expression.smoke.spec.ts stops testing the dropped Gene matrix display and the new specs still fall under scripts/smoke/**. Before that: The gene-page smoke spec stops clicking the survey's Gene matrix switch, which no longer exists, and still checks the page for sideways overflow. No script, command, manifest entry or project-guidance statement changes; the guidance's description of GeneSurvey on the gene page still holds. Merged with the gene page's pathway-name change: the root CHANGELOG.md Unreleased list also gains its 2026-12-08 entry, naming the removed onShowPathway prop.",
   "references": [
+    "scripts/smoke/reference.smoke.spec.ts",
+    "scripts/smoke/qc.smoke.spec.ts",
+    "scripts/smoke/exports.smoke.spec.ts",
+    "scripts/smoke/playwright.config.ts",
+    "scripts/split/manifest.txt",
     "scripts/smoke/expression.smoke.spec.ts",
     "docs/PROJECT_GUIDANCE.md",
     "CHANGELOG.md"

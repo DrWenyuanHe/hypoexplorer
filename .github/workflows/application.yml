@@ -153,8 +153,10 @@ jobs:
       # citation version and the shipped atlases and tracker catalog must agree
       # with the committed source.
       - run: pnpm run verify:release
-      - name: Install Chromium for built-site smoke checks
-        run: pnpm exec playwright install --with-deps chromium --only-shell
+      # Chromium runs every spec; Firefox and WebKit open every view and drive
+      # the volcano (the firefox and webkit projects in playwright.config.ts).
+      - name: Install browsers for built-site smoke checks
+        run: pnpm exec playwright install --with-deps chromium --only-shell firefox webkit
       # The built site, served locally, loads its catalog and a study bundle from R2.
       - run: pnpm run test:smoke
       - uses: actions/upload-artifact@v7
