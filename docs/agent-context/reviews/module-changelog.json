@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "d0c471e503b932997858d2519eedfca2229232ed1b0bd676cd9019ba9ab96242",
+  "fingerprint": "df9cfd925c67861a509c05dd5caaa37e35865ea4bbf6ebf57bcc62888c2ca97c",
   "outcome": "updated",
-  "explanation": "Adds a 2026-12-08 entry, \"Pathway names open pathway pages\": in the gene page's Pathways changing in these conditions card, a pathway's name now opens its pathway page rather than a search that shows only that pathway.",
+  "explanation": "Adds a 2026-12-08 entry, 'One display for a source's survey': a source opened in full on a gene page shows ranked bars only, the Gene matrix switch is removed, probe-level sources keep one bar per probe and downloads are unchanged. CHANGELOG.md names the code that went with it. The entry's title escapes its apostrophe so the file parses. Merged beside a second 2026-12-08 entry, 'Pathway names open pathway pages': on a gene page, a pathway's name in the condition-pathways card opens its pathway page; both entries stand, each in CHANGELOG.md too.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

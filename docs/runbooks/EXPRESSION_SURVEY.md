@@ -97,7 +97,7 @@ along with the Phase 0 measurements and the decisions behind this design.
 
 The Allen source is probe-level (`featureLevel: 'probe'`). A gene query returns one
 result per probe, each carrying `probe`, and several probes of one gene are not an
-ambiguity. Panels, the matrix and exports name the probe. Its groups are donors,
+ambiguity. Panels and exports name the probe. Its groups are donors,
 so n counts tissue samples within one donor. Its log2 values may be negative, which
 the reader accepts only for a source whose unit is on a log scale.
 

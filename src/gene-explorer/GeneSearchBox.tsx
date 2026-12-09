@@ -131,9 +131,14 @@ export function GeneSearchBox({
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   // The suggestion the arrow keys have reached; -1 is none (Enter takes the top match).
+  // Every new suggestion list starts it over in the same update that sets the
+  // list. An effect keyed on the list would run after the list is shown, so an
+  // arrow key pressed in between would be undone by the late reset.
   const [active, setActive] = useState(-1);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new suggestion list is the trigger — the highlight starts over
-  useEffect(() => { setActive(-1); }, [suggestions]);
+  const showSuggestions = useCallback((list: Suggestion[]) => {
+    setSuggestions(list);
+    setActive(-1);
+  }, []);
   const listId = useId();
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // The blur close is deferred so a click on a suggestion lands before the
@@ -175,12 +180,12 @@ export function GeneSearchBox({
   const suggestionsForRef = useRef('');
   const runSearch = useCallback((q: string) => {
     suggestionsForRef.current = q;
-    if (!q.trim()) { setSuggestions([]); setOpen(false); return; }
-    setSuggestions(search(
+    if (!q.trim()) { showSuggestions([]); setOpen(false); return; }
+    showSuggestions(search(
       q, geneNamesRef.current, aliasIndexRef.current, knownUpperRef.current, authorityRef.current,
     ));
     setOpen(true);
-  }, []);
+  }, [showSuggestions]);
 
   // The index can land AFTER the user has typed. Re-running the open search when
   // it does is what turns "no results" into a redirect without a second
@@ -215,7 +220,7 @@ export function GeneSearchBox({
     if (gene && !selectedSet.has(gene)) onAdd(gene);
     else if (gene) onReselect?.(gene);
     setQuery('');
-    setSuggestions([]);
+    showSuggestions([]);
     setOpen(false);
     inputRef.current?.focus();
   };
@@ -237,7 +242,7 @@ export function GeneSearchBox({
       if (highlighted) handleSelect(highlighted.gene);
       else if (ranked.length) handleSelect(ranked[0].gene);
       // Nothing matched: show the list's "no match" line rather than nothing.
-      else if (query.trim()) { setSuggestions([]); setOpen(true); }
+      else if (query.trim()) { showSuggestions([]); setOpen(true); }
       return;
     }
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open && suggestions.length > 0) {

@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "53674e513038469f5354b4c60e8f2f4533c3cc365e9cff951f45d4412c64163f",
-  "outcome": "updated",
-  "explanation": "The ui-change runbook's condition-pathways paragraph now says a pathway's name and its Open report link both open the pathway page through onOpenPathway, the card's only pathway handler.",
+  "fingerprint": "73675e41b6bee15d0c64224f8157d74f5d60cd1b1f0bd381a3f6263b43787e43",
+  "outcome": "no-impact",
+  "explanation": "The gene-page survey loses its Ranked bars / Gene matrix switch and keeps ranked bars; routing, lazy views, exports, the gene picker and the listing rules this workflow names are unchanged, and the gene-page smoke spec still covers the opened source. Merged with the pathway-name change: the runbook's condition-pathways paragraph says a pathway's name and its Open report link both open the pathway page through onOpenPathway. GeneSearchBox now resets its arrow-key highlight together with each new suggestion list rather than in a later effect; the gene picker rules this workflow names are unchanged.",
   "references": [
+    "src/expression-survey/GeneSurvey.tsx",
+    "scripts/smoke/expression.smoke.spec.ts",
     "docs/agent-context/workflows.md",
-    "src/search/portalCards.tsx"
+    "src/search/portalCards.tsx",
+    "src/gene-explorer/GeneSearchBox.tsx"
   ]
 }

@@ -41,12 +41,6 @@ test('a gene page shows where the gene is expressed, and opens a source in full'
   await expect.poll(() => leadingCount(selected)).toBeLessThan(all);
   expect(await leadingCount(selected)).toBeGreaterThan(0);
 
-  const display = full.getByRole('group', { name: 'Result display' });
-  await display.getByRole('button', { name: 'Gene matrix', exact: true }).click();
-  await expect(display.getByRole('button', { name: 'Gene matrix', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
   await expectNoSidewaysOverflow(page);
   await full.getByRole('button', { name: 'Close NeuroSeq sorted populations', exact: true }).click();
   await expect(full).toBeHidden();
