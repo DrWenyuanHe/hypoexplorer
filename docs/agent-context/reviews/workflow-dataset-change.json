@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "e4e70c9a3b0c7dc3d27d81fd9b97b447019937c31c2a53b3e8e6ed56bca24925",
+  "fingerprint": "47ca7b03115b8f3bbe0060f47e161833f4e607761b9326345eab399d77438e95",
   "outcome": "no-impact",
-  "explanation": "No dataset registration or bundle changes. The GSE132308 additional comparison spec follows the existing spec contract (xlsx author table, feature-map re-keying, pinned originals and local snapshot); regenerated direct-comparison, validation-record and quality ledgers change only GSE132308, GSE309435 and GSE314029 records.",
+  "explanation": "No dataset registration or bundle changes. The GSE132308 additional comparison spec follows the existing spec contract (xlsx author table, feature-map re-keying, pinned originals and local snapshot); regenerated direct-comparison, validation-record and quality ledgers change only GSE132308, GSE309435 and GSE314029 records. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158.",
   "references": [
     "data/author-validation/additional-comparison-specs.json",
     "docs/agent-context/workflows.md"

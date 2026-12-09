@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { atlasTable, findAtlasGene, type Gene, loadAtlasGene, missMessage, type ReadyAtlas, WHOLE } from './atlas';
 import {
-  CATEGORIES, type Category, categoryLabels, comparisonCsv, type DatasetOutcome, loadComparison, loadRanking, unsupportedReason,
+  CATEGORIES, type Category, categoryLabels, comparisonCsv, type DatasetOutcome, loadComparison, loadRanking, noCellsInRegion, scopeLabel,
+  unsupportedReason,
 } from './codetection';
 import { downloadAtlasTable } from './atlasCsv';
 import { useLoad } from '../../common/useLoad';
@@ -35,6 +36,7 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
   const [lookingUp, setLookingUp] = useState(false);
   const [partner, setPartner] = useState<Gene | null>(null);
   const [datasets, setDatasets] = useState(ids);
+  const [region, setRegion] = useState(WHOLE);
   const [population, setPopulation] = useState('');
   const [expanded, setExpanded] = useState<Category | null>(null);
   const comparisonExport = useExportAction();
@@ -50,8 +52,8 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
   };
 
   const ranking = useLoad(gene.id, signal => loadRanking(atlas, signal));
-  const comparison = useLoad(partner && datasets.length ? `${partner.id}|${datasets.join(',')}` : null,
-    signal => loadComparison(atlas, partner as Gene, datasets, signal));
+  const comparison = useLoad(partner && datasets.length ? `${partner.id}|${region}|${datasets.join(',')}` : null,
+    signal => loadComparison(atlas, partner as Gene, datasets, region, signal));
 
   function selectPartner(next: Gene) {
     setQuery(next.symbol);
@@ -90,7 +92,8 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
   const data = result && (result.state === 'ready' || result.state === 'partial') ? result : null;
   const group = data?.c7.find(row => row.label === population);
   const row = group ?? data?.whole;
-  const scope = group?.label ?? 'All hypothalamic cells';
+  const scope = scopeLabel(region, group?.label ?? null);
+  const emptyRegion = data ? data.datasets.filter(entry => noCellsInRegion(data, entry)) : [];
   let end = 0;
   const stops = CATEGORIES.map((key, i) => {
     const start = end;
@@ -150,6 +153,15 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
           <button type="button" className="modal-close icon-x" aria-label="Close comparison" title="Close comparison" onClick={clearPartner}
             style={{ border: 'none', cursor: 'pointer', fontSize: 18, lineHeight: 1, color: 'var(--text-muted)', padding: '0 4px' }}>×</button>
         </div>
+        {/* Above every outcome, so a region with nothing to show can be left the way it was entered. */}
+        <label className="hm-region">Region <select value={region} onChange={event => {
+          setRegion(event.target.value);
+          setPopulation('');
+          setExpanded(null);
+        }}>
+          <option>{WHOLE}</option>
+          {atlas.namedRegions.map(name => <option key={name}>{name}</option>)}
+        </select></label>
         {comparison.state === 'idle' ? (
           // The way out is one press, not a hunt through the list below.
           <p className="hm-empty-datasets">No dataset is selected.{' '}
@@ -163,6 +175,8 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
               <p role="status">No selected dataset measures both {gene.symbol} and {partner.symbol}, so there is no co-detection to show.</p>
               <UnsupportedList rows={result.datasets} query={gene} partner={partner} />
             </>
+          ) : result.state === 'empty' ? (
+            <p role="status">No selected dataset has cells in {result.region}, so there is no co-detection to show there.</p>
           ) : data && row && (
           <>
             {data.state === 'partial' && <div role="status" className="hm-partial">
@@ -170,15 +184,18 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
                 datasets do not measure both genes and are left out of the pooled counts:</p>
               <UnsupportedList rows={data.datasets} query={gene} partner={partner} />
             </div>}
+            {emptyRegion.length > 0 && <p role="status" className="portal-note">
+              {format.format(emptyRegion.length)} of {format.format(data.datasets.length)} selected datasets have no cells in {region}:{' '}
+              {emptyRegion.map(entry => entry.label).join(', ')}.</p>}
             <label className="hm-region">Population <select value={group?.label ?? ''} onChange={event => {
               setPopulation(event.target.value);
               setExpanded(null);
             }}>
-              <option value="">All hypothalamic cells</option>
-              {data.c7.map(entry => <option key={entry.label}>{entry.label}</option>)}
+              <option value="">{scopeLabel(region, null)}</option>
+              {data.c7.filter(entry => entry.eligible > 0).map(entry => <option key={entry.label}>{entry.label}</option>)}
             </select></label>
             <p><strong>{percent(row.conditionalPercent)}</strong> of {gene.symbol}-positive cells also detect {partner.symbol} · {format.format(row.counts.both)} of {format.format(row.counts.both + row.counts.queryOnly)} cells</p>
-            <p className="portal-note">{WHOLE} · {format.format(row.eligible)} eligible cells in {scope.toLowerCase()}</p>
+            <p className="portal-note">{format.format(row.eligible)} eligible cells · {scope}</p>
             <div className="hm-pair-chart">
               <div className="hm-donut" aria-hidden="true" style={{ background: row.eligible ? `conic-gradient(${stops.join(',')})` : '#e1e8ef' }}>
                 <div><strong>{format.format(row.eligible)}</strong><small>eligible cells</small></div>
@@ -199,9 +216,9 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
               ))}</ul>
             </section>}
             <ExportButton className="portal-secondary" busy={comparisonExport.busy} done={comparisonExport.done} busyLabel="Preparing…"
-              title={`The measured ${gene.symbol} × ${partner.symbol} comparison for ${(group?.label ?? 'all hypothalamic cells').toLowerCase()}`}
+              title={`The measured ${gene.symbol} × ${partner.symbol} comparison for ${scope}`}
               onClick={() => comparisonExport.run(() => downloadAtlasTable(atlasTable(atlas, comparisonCsv(data, gene, partner, group?.label ?? null),
-                { partner: { id: partner.id, symbol: partner.symbol }, population: group?.label ?? null, datasets })))}>
+                { partner: { id: partner.id, symbol: partner.symbol }, region: data.region, population: group?.label ?? null, datasets })))}>
               Download CSV
             </ExportButton>
           </>
@@ -230,7 +247,7 @@ function PairExplorer({ atlas }: { atlas: ReadyAtlas }) {
           <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>
           How co-detection is calculated
         </summary>
-        <p>A gene is detected when a cell has at least one stored raw count. The conditional score divides cells detecting both genes by cells detecting {gene.symbol}. Reverse rank is the position of {gene.symbol} among all genes co-detected with the partner. Ties use higher total detection, then atlas index order. Category percentages divide by all eligible cells. Counts are pooled across the selected datasets before percentages are calculated; a selected dataset that does not measure both genes is listed and left out of the pool.</p>
+        <p>A gene is detected when a cell has at least one stored raw count. The conditional score divides cells detecting both genes by cells detecting {gene.symbol}. Reverse rank is the position of {gene.symbol} among all genes co-detected with the partner. Ties use higher total detection, then atlas index order. Category percentages divide by all eligible cells. Counts are pooled across the selected datasets before percentages are calculated; a selected dataset that does not measure both genes is listed and left out of the pool. A region keeps only the cells HypoMap places in it (its summarized region annotation); the top 5 list always ranks over the whole hypothalamus.</p>
       </details>
     </>
   );

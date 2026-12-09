@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "ab627ecc705cd41409349b2e824d12bb4832b75bd7f17babf487f6e8470ce67d",
+  "fingerprint": "0efc4bc435029c8ed5da56f04a31be20f5343a4b6ea9bdd79b61f887ab40f0cb",
   "outcome": "no-impact",
-  "explanation": "Adds reviewedPipelineMeasurements.test.ts: the GSE229159 measurement appears on both reviewed scopes without a status change, applies only to checks under review in matching scopes, and every cited evidence path is pinned. No context impact beyond the test list the map generates. datasetQualityR460.test.ts now expects 33 current and 29 sealed author-concordance passes, with GSE132308 among the direct passes.",
+  "explanation": "Adds reviewedPipelineMeasurements.test.ts: the GSE229159 measurement appears on both reviewed scopes without a status change, applies only to checks under review in matching scopes, and every cited evidence path is pinned. No context impact beyond the test list the map generates. datasetQualityR460.test.ts now expects 33 current and 29 sealed author-concordance passes, with GSE132308 among the direct passes. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158.",
   "references": [
     "src/__tests__/datasetQualityR460.test.ts",
     "src/__tests__/reviewedPipelineLimitations.test.ts",

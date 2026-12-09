@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "5b5fbba77c8afa9bb4e3be9b2897254f419a6954794d43bd405005337e9302b7",
+  "fingerprint": "0965950a40dcf5874ef52962a47d6c1845e8ce5fd1073ab97bd27269ea9dfa00",
   "outcome": "updated",
-  "explanation": "Verification evidence advances: GSE132308 author concordance not assessed -> pass (effects only, 13,184 pairs, Pearson 0.945); GSE309435 flag records the BH adjustment; GSE314029 flag records the tissue-split label check; GSE229159 pipeline check gains the measured exclusion sensitivity while staying Review. scripts/build_quality_report_r460.mts now also runs assertPipelineMeasurementEvidence. data/author-validation/README.md documents the successor.",
+  "explanation": "Verification evidence advances: GSE132308 author concordance not assessed -> pass (effects only, 13,184 pairs, Pearson 0.945); GSE309435 flag records the BH adjustment; GSE314029 flag records the tissue-split label check; GSE229159 pipeline check gains the measured exclusion sensitivity while staying Review. scripts/build_quality_report_r460.mts now also runs assertPipelineMeasurementEvidence. data/author-validation/README.md documents the successor. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158.",
   "references": [
     "data/author-validation/README.md",
     "data/internal-qc/closable-2026-12-08/README.md",

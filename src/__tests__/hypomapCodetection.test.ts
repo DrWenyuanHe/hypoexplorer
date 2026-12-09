@@ -7,7 +7,7 @@ const pin = vi.hoisted(() => ({ tag: 'hypomap-atlas-test', archive: '', archiveS
 vi.mock('../../hypomap-release.json', () => ({ default: pin }));
 pin.manifestSha256 = wire.index.source_export_manifest_sha256;
 
-const { comparisonCsv, loadComparison, loadRanking } = await import('../search/hypomap/codetection');
+const { comparisonCsv, loadComparison, loadRanking, scopeLabel } = await import('../search/hypomap/codetection');
 
 const genes = wire.index.genes as Gene[];
 const [agrp, npy, pomc, cartpt] = genes;
@@ -20,6 +20,7 @@ function atlas(overrides: Partial<ReadyAtlas['metadata']> = {}): ReadyAtlas {
     gene: agrp,
     record: [0, [], [], []],
     geneAt: (position: number) => genes[position],
+    namedRegions: ['ARC'],
     metadata: {
       cohort: wire.index.cohort,
       contexts: ['Whole hypothalamus'],
@@ -157,7 +158,7 @@ describe('loadComparison', () => {
       [body => { body.unsupported.push({ dataset: 'D3', query: 'supported', partner: 'gene_not_found' }); }, /D3 was not selected/],
       [body => { body.unsupported.push({ dataset: 'D2', query: 'supported', partner: 'supported' }); }, /both genes are measured/],
       [body => { body.partner = 'G2'; }, /not Agrp × Npy/],
-      [body => { body.region = 'ARC'; }, /not Agrp × Npy across the whole hypothalamus/],
+      [body => { body.region = 'ARC'; }, /not Agrp × Npy in the whole hypothalamus/],
       [body => { body.state = 'unsupported'; }, /state unsupported disagrees with 2 measured/],
       [body => { body.state = 'partial'; }, /unknown comparison state partial/],
     ];
@@ -170,7 +171,62 @@ describe('loadComparison', () => {
   });
 });
 
+describe('loadComparison in a region', () => {
+  it('asks for the region and keeps a dataset with no cells there as measured, out of the counts', async () => {
+    const fetch = serve('region');
+    const result = await loadComparison(atlas(), npy, ['D1', 'D2'], 'ARC');
+    expect(fetch.mock.calls[0][0]).toContain('region=ARC');
+    expect(result.state).toBe('ready');
+    if (result.state !== 'ready') return;
+    expect(result.region).toBe('ARC');
+    expect(result.whole).toMatchObject({ eligible: 3, counts: { both: 2, queryOnly: 1, partnerOnly: 0, neither: 0 } });
+    expect(result.datasets.map(row => [row.dataset, row.state === 'measured' && row.eligible])).toEqual([['D1', 3], ['D2', 0]]);
+  });
+
+  it('leaves the region out of a whole-hypothalamus request', async () => {
+    const fetch = serve('ready');
+    await loadComparison(atlas(), npy, ['D1', 'D2']);
+    expect(fetch.mock.calls[0][0]).not.toContain('region');
+  });
+
+  it('refuses a response for another region', async () => {
+    serve('region', body => ({ ...body, region: 'Whole hypothalamus' }));
+    const result = await loadComparison(atlas(), npy, ['D1', 'D2'], 'ARC');
+    expect(result.state === 'rejected' && result.message).toMatch(/not Agrp × Npy in ARC/);
+  });
+
+  it('reports empty, not 0%, when no measured dataset has a cell in the region', async () => {
+    const response = structuredClone(golden('region').response) as any;
+    const [, d2] = response.datasets;
+    const body = { ...response, datasets: [d2], whole: { ...d2, dataset: undefined, c7: undefined }, c7: d2.c7 };
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body))));
+    expect(await loadComparison(atlas(), npy, ['D2'], 'ARC')).toMatchObject({ state: 'empty', region: 'ARC', datasets: [{ dataset: 'D2' }] });
+  });
+
+  it('never asks the service for a region the export does not name', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    await expect(loadComparison(atlas(), npy, ['D1'], 'Nowhere')).rejects.toThrow(/not a HypoMap region/);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe('comparisonCsv', () => {
+  it('names the region in the title and marks a dataset with no cells there', async () => {
+    serve('region');
+    const result = await loadComparison(atlas(), npy, ['D1', 'D2'], 'ARC');
+    if (result.state !== 'ready') throw new Error(result.state);
+    const csv = comparisonCsv(result, agrp, npy, null);
+    expect(csv.title).toBe('Agrp × Npy · All cells in ARC');
+    expect(csv.rows.map(row => row.slice(0, 4))).toEqual([
+      ['Aggregate', null, 'Pooled over 2 of 2 selected datasets', 3],
+      ['Fixture study one', 'D1', 'Measured', 3],
+      ['Fixture study two', 'D2', 'Measured (no cells in ARC)', 0],
+    ]);
+    expect(comparisonCsv(result, agrp, npy, 'GABA').title).toBe('Agrp × Npy · ARC · GABA');
+    expect(scopeLabel('Whole hypothalamus', 'GABA')).toBe('GABA');
+  });
+
   it('lists unsupported datasets with a status and empty values instead of zeros', async () => {
     serve('partial');
     const result = await loadComparison(atlas(), npy, ['D1', 'D3']);

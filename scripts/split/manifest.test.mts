@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { crossings, importsOf } from './imports.mjs';
-import { checkFiles, globToRegExp, type Owner, parseManifest, resolveOwner } from './manifest.mjs';
+import { checkFiles, checkSeeds, globToRegExp, type Owner, parseManifest, resolveOwner } from './manifest.mjs';
 
 test('globs match within or across path segments', () => {
   assert.ok(globToRegExp('*').test('package.json'));
@@ -62,4 +62,35 @@ test('each side may import itself and the contract; the contract imports only it
     (f) => owner[f] ?? null,
   );
   assert.deepEqual(found.map((c) => `${c.from}>${c.to}`), ['a.ts>b.ts', 'b.ts>a.ts', 'c.ts>a.ts']);
+});
+
+test('seed lines copy explorer files into analysis without changing their owner', () => {
+  const { entries, seeds, errors } = parseManifest(
+    ['explorer *', 'analysis scripts/**', 'seed package.json', 'seed scripts/a.mts', 'seed gone.json', 'seed package.json'].join('\n'),
+  );
+  assert.deepEqual(errors.map((e) => e.line), [6]);
+  assert.equal(entries.length, 2);
+  const files = ['package.json', 'README.md', 'scripts/a.mts'];
+  assert.equal((resolveOwner('package.json', entries) as { owner: Owner }).owner, 'explorer');
+  const report = checkSeeds(files, entries, seeds);
+  assert.deepEqual(report.seeded, ['package.json']);
+  assert.deepEqual(report.misowned.map((m) => `${m.file}:${m.owner}`), ['scripts/a.mts:analysis']);
+  assert.deepEqual(report.unused.map((s) => s.pattern), ['gone.json']);
+});
+
+test('analysis may import seeded files, and seeded files may import only what analysis has', () => {
+  const owner: Record<string, Owner> = { 'e.ts': 'explorer', 's.ts': 'explorer', 'a.ts': 'analysis', 'c.ts': 'contract' };
+  const found = crossings(
+    [
+      ['a.ts', ['s.ts', 'e.ts']],
+      ['s.ts', ['c.ts', 'a.ts', 'e.ts']],
+    ],
+    (f) => owner[f] ?? null,
+    new Set(['s.ts']),
+  );
+  assert.deepEqual(found.map((c) => `${c.fromOwner}:${c.from}>${c.to}`), [
+    'analysis:a.ts>e.ts',
+    'explorer:s.ts>a.ts',
+    'seed:s.ts>e.ts',
+  ]);
 });
