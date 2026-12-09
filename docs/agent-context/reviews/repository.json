@@ -1,15 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "c2735eef407f46a7e6239e02bb1509a0c90beef6a762fe47e6b5c2867b82528c",
-  "outcome": "updated",
-  "explanation": "The internal QC builder gains two successor readers: sourceComparisonScope.mts (GSE185074 source integrity scoped to its registered comparison) and reviewedDecisions20261204.mts (reviewed source replays for GSE205313 and GSE87544; replication decisions for GSE212491, GSE294478 and GSE224780). Each re-verifies its pins and replaces only a not_assessed check. The successor inventory declares the new inputs and its new SHA-256 is pinned in historicalEvidence.mts and historical_evidence.py. workflows.md drops the stale it.fails note and points to the pass. public-safety.json adds reviewed allowances for five GSE201408 pass files, matching the entries already made for the 2026-11-21 pass. Rebased onto main through #149: check:split assigns the new readers and the pass folder without crossing imports, and #147-#149 were reviewed there. Merges main through #155: its Visium label builder, smoke specs, survey and pathway-name changes were reviewed there, and check:split still reports no crossing import.",
+  "fingerprint": "80e88f4a77994347d9457ea16cd88ed3a196232463515d694e448941bc521e41",
+  "outcome": "no-impact",
+  "explanation": "2026-12-08 closable-items pass: new data/quality/closable-2026-12-08 decision file and builder, data/internal-qc/closable-2026-12-08 records (plans, scripts, summaries; large replay outputs stay in the retained cache), an eol=lf .gitattributes rule so the pinned evidence keeps its checksums on Windows checkouts, and regenerated ledgers. Repository structure and entry points are unchanged.",
   "references": [
-    "scripts/build_internal_qc_r460.mts",
-    "scripts/lib/sourceComparisonScope.mts",
-    "scripts/lib/reviewedDecisions20261204.mts",
-    "scripts/lib/historicalEvidence.mts",
-    "docs/agent-context/workflows.md",
-    "public-safety.json"
+    ".gitattributes",
+    "data/internal-qc/closable-2026-12-08/README.md"
   ]
 }

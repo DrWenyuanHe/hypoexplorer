@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "30da7ee00bca4ab19d916b58945cbee919daeabb8249d45d818bd3480e535280",
-  "outcome": "updated",
-  "explanation": "Adds the 2026-12-04 Codex pass over open Pipeline QC and Experimental design checks (data/quality/codex-2026-12-04): queue, worker and refuter prompts, runner scripts, findings, verdicts, corrected proposals, author questions and three maintainer-approved decision files written by scripts/build_decisions.mts. The README records each outcome, the decisions integrated and how the ledgers were rebuilt from the retained cache. The internal QC and quality ledgers were regenerated; no sealed ledger, producer or registered output changed. The worker prompt names the R 4.6.0 install by description instead of its absolute paths on the machine. Rebased onto main through #149; #147's HypoMap exporter change was reviewed there and does not touch the quality ledgers or the pass. Merges main through #155, whose Visium region-anchor change was reviewed there and does not touch the quality ledgers or the pass.",
+  "fingerprint": "016d90588b8f60a9e90506c9e30d8220f44a488f50c2c96b2efb0865805a0a75",
+  "outcome": "no-impact",
+  "explanation": "2026-12-08 closable-items pass: adds the GSE132308 full-table comparison spec, the GSE229159 pipeline-measurement successor (data, reader, build-time pin check) and review-flag updates for GSE309435 and GSE314029; regenerated author-validation and quality ledgers. Context: one sentence in data/author-validation/README.md names the successor; no other map change.",
   "references": [
-    "data/quality/codex-2026-12-04/README.md",
-    "data/quality/codex-2026-12-04/AUTHOR_QUESTIONS.md",
-    "data/quality/codex-2026-12-04/scripts/build_decisions.mts",
+    "data/internal-qc/closable-2026-12-08/README.md",
+    "data/quality/closable-2026-12-08/pipeline-measurements.json",
     "data/quality/QUALITY_REPORT.generated.md"
   ]
 }

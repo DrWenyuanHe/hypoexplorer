@@ -1,0 +1,19 @@
+{
+  "registered_sha256": "fa5f0b472752c04c088f87b784778e106a8ea38d96248ef621b7d3c3bb81f204",
+  "replay_sha256": "d53f97e4adfe3c6de2236ee79565bbb3bf5439136fef7470efd3f776dfc43c85",
+  "identical_bytes": false,
+  "registered_rows": 12993,
+  "replay_rows": 12993,
+  "tolerance": "absolute 1e-6 + relative 1e-6 per numeric field",
+  "identical_rows_symbols_order_and_labels": true,
+  "max_abs_difference": {
+    "logFC": 1.6435308669571214e-10,
+    "stat": 5.2746997880603885e-09,
+    "pvalue": 5.12449405132287e-09,
+    "padj": 5.1251449750822076e-09
+  },
+  "fields_beyond_tolerance": 0,
+  "registered_fdr05_calls": 55,
+  "identical_fdr05_calls": true,
+  "passed": true
+}

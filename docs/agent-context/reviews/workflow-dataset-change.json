@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "a37b1a5276c7714fd62da54ad642c9cc8400cb6fea9aeb6a22f7ad2a37896d52",
+  "fingerprint": "e4e70c9a3b0c7dc3d27d81fd9b97b447019937c31c2a53b3e8e6ed56bca24925",
   "outcome": "no-impact",
-  "explanation": "No dataset is added, removed or relabelled and no registry, bundle, sample sheet or DE table changes. The dataset-change workflow already routes ledger rebuilds through build_internal_qc_r460.mts on the original computer; the new successor readers extend that builder without changing its inputs for any other dataset. The verification section of workflows.md, edited here, belongs to the verification workflow. Rebased onto main through #149, whose HypoMap README and dataset-contract changes were reviewed there and leave bundle shapes unchanged. Merges main through #155; neither side changes intake, bundles or the registry.",
+  "explanation": "No dataset registration or bundle changes. The GSE132308 additional comparison spec follows the existing spec contract (xlsx author table, feature-map re-keying, pinned originals and local snapshot); regenerated direct-comparison, validation-record and quality ledgers change only GSE132308, GSE309435 and GSE314029 records.",
   "references": [
-    "scripts/build_internal_qc_r460.mts",
+    "data/author-validation/additional-comparison-specs.json",
     "docs/agent-context/workflows.md"
   ]
 }

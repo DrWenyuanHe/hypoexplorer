@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "7ac0801c2cb7cec4ec85f43da288dbe49440b36f33741c214101316d1d6c9f5c",
+  "fingerprint": "acb5376ca67b2bc933ac47d6a61328e5b3960eebddc9fdb925eeea8681e9bb09",
   "outcome": "updated",
-  "explanation": "Issue #144: on the full-download path, queryGeneAcrossDatasets scans each track's DE table inside a try and throws TrackUnreadable(..., false) when the scan throws (a table that is not a list, a null row, a gene that is not text). The track bundle is cached once its global is set and the scan makes no request, so a retry reads the same value; such a track now counts as failed without a Try again, while a failed track download stays retryable. Which tracks fail is unchanged; only their retryable flag changes.",
+  "explanation": "Adds src/data/reviewedPipelineMeasurements.ts, a successor to the sealed reviewed pipeline limitations: separateInternalQc (pipelineQc.ts) maps each sealed check through withReviewedMeasurements, which appends a maintainer-approved note and evidence to a check under review in a matching scope and never changes status. Its source is data/quality/closable-2026-12-08/pipeline-measurements.json; data/author-validation/README.md now names it.",
   "references": [
-    "src/data/crossDataset.ts",
-    "docs/DATASET_CONTRACT.md"
+    "data/author-validation/README.md",
+    "src/data/reviewedPipelineMeasurements.ts",
+    "src/data/pipelineQc.ts"
   ]
 }

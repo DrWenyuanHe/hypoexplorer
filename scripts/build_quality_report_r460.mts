@@ -11,9 +11,11 @@ import { datasetQuality, QUALITY_BADGES, QUALITY_STATUS } from '../src/data/data
 import { AUTHOR_CONCORDANCE_POLICY } from '../src/data/authorConcordance';
 import { QC_SEPARATION_POLICY } from '../src/data/pipelineQc';
 import { assertPipelineReviewEvidence } from './lib/pipelineQcEvidence.mjs';
+import { assertPipelineMeasurementEvidence } from './lib/pipelineMeasurements.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 assertPipelineReviewEvidence(root);
+assertPipelineMeasurementEvidence(root);
 const out = resolve(root, 'data/quality');
 const records = AUTHOR_VALIDATION_REPORT.records.map((record) => ({
   datasetId: record.datasetId, accession: record.accession, ...datasetQuality(record),

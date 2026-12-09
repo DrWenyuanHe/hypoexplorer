@@ -1,16 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "913fdfbd83f03adc08771888bf323e112a0f0a71c7669f8bc176c1f9c16a8f41",
-  "outcome": "updated",
-  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: Tests follow the schema 3 section index. They check ARC's anchors and spots per section, Unassigned and sub-20-spot fragments are never anchored, the dialog's alt text and the labels placed at a stubbed width, the carousel start where the top region is largest, and placeLabels' order, fallback candidates, edges and scale. From main: smokeViewLinks.test.ts's comment names the qc and reference smoke specs among those that open its checked studies; its assertions are unchanged. Merges main through #152, whose survey tests change; no smoke link changes. Before that: expressionSurvey.test.ts calls surveyPanel and surveyCoverage with one gene; the matrix-cell cases become a ranked-row check per probe and a published-summary order check, and a case lists a source without the gene under unavailable. geneSurveyFlows.test.tsx drops the Gene matrix click from the microarray probe test. No other test changes. Merged with the gene page's pathway-name change: geneReport and portalCards tests expect the context cards only when onOpenPathway is wired, and both a pathway's name and its Open report link to call onOpenPathway.",
+  "fingerprint": "ab627ecc705cd41409349b2e824d12bb4832b75bd7f17babf487f6e8470ce67d",
+  "outcome": "no-impact",
+  "explanation": "Adds reviewedPipelineMeasurements.test.ts: the GSE229159 measurement appears on both reviewed scopes without a status change, applies only to checks under review in matching scopes, and every cited evidence path is pinned. No context impact beyond the test list the map generates. datasetQualityR460.test.ts now expects 33 current and 29 sealed author-concordance passes, with GSE132308 among the direct passes.",
   "references": [
-    "src/__tests__/visiumSections.test.tsx",
-    "src/__tests__/portalCards.test.tsx",
-    "src/__tests__/externalReference.test.ts",
-    "src/__tests__/smokeViewLinks.test.ts",
-    "src/__tests__/expressionSurvey.test.ts",
-    "src/__tests__/geneSurveyFlows.test.tsx",
-    "src/__tests__/geneReport.test.tsx"
+    "src/__tests__/datasetQualityR460.test.ts",
+    "src/__tests__/reviewedPipelineLimitations.test.ts",
+    "src/__tests__/reviewedPipelineMeasurements.test.ts"
   ]
 }

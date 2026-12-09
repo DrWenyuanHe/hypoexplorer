@@ -1,0 +1,147 @@
+{
+  "inputs": {
+    "counts": {
+      "path": "geo_replication/datasets/GSE314029_mmus_hypothalamus_glp1agonist/raw/GSE314029_lani_bulk_counts.tsv.gz",
+      "sha256": "9b4cd2ab29a0213728a83083a9cf66956850c73ecd197231104b38422423784a"
+    },
+    "soft": {
+      "path": "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE314029_family.soft.gz",
+      "sha256": "569224fc023b0f36898b5a5ec1f5e82d06f38e3f791ab3a2ff091c750afce6d0"
+    }
+  },
+  "libraries": 159,
+  "libraries_without_title": [],
+  "tissues": {
+    "Hy": {
+      "libraries": 32,
+      "animals_per_arm": {
+        "Gr2": 8,
+        "Gr3": 8,
+        "Gr4": 8,
+        "Vhcl": 8
+      },
+      "genes_kept": 16179,
+      "gr2_minus_gr4_vs_gr3_minus_vhcl": {
+        "pearson": -0.46190789078961164,
+        "spearman": -0.32114739873373616
+      },
+      "gr2_minus_gr4_vs_gr3_minus_vhcl_top500": {
+        "pearson": -0.5725917284918716,
+        "spearman": -0.6370904203616814
+      },
+      "gr2_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.39300202038888743,
+        "spearman": 0.35844233159428424
+      },
+      "gr4_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.7487166346968728,
+        "spearman": 0.6374728106923313
+      }
+    },
+    "Liv": {
+      "libraries": 32,
+      "animals_per_arm": {
+        "Gr2": 8,
+        "Gr3": 8,
+        "Gr4": 8,
+        "Vhcl": 8
+      },
+      "genes_kept": 13351,
+      "gr2_minus_gr4_vs_gr3_minus_vhcl": {
+        "pearson": 0.4377354514758578,
+        "spearman": 0.34126681033964407
+      },
+      "gr2_minus_gr4_vs_gr3_minus_vhcl_top500": {
+        "pearson": 0.6912035740077627,
+        "spearman": 0.700812691250765
+      },
+      "gr2_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.5905437585221056,
+        "spearman": 0.5290225805911145
+      },
+      "gr4_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.38070934535193335,
+        "spearman": 0.35090906911662606
+      }
+    },
+    "WAT": {
+      "libraries": 32,
+      "animals_per_arm": {
+        "Gr2": 8,
+        "Gr3": 8,
+        "Gr4": 8,
+        "Vhcl": 8
+      },
+      "genes_kept": 15050,
+      "gr2_minus_gr4_vs_gr3_minus_vhcl": {
+        "pearson": 0.5471056750766432,
+        "spearman": 0.393653887941727
+      },
+      "gr2_minus_gr4_vs_gr3_minus_vhcl_top500": {
+        "pearson": 0.5697754663688198,
+        "spearman": 0.519318973275893
+      },
+      "gr2_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.5470393877747771,
+        "spearman": 0.38755313221889515
+      },
+      "gr4_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.1029636847753449,
+        "spearman": -0.052577350252502236
+      }
+    },
+    "Quad": {
+      "libraries": 31,
+      "animals_per_arm": {
+        "Gr2": 8,
+        "Gr3": 8,
+        "Gr4": 8,
+        "Vhcl": 7
+      },
+      "genes_kept": 12940,
+      "gr2_minus_gr4_vs_gr3_minus_vhcl": {
+        "pearson": 0.37281898253578927,
+        "spearman": 0.5260321831491539
+      },
+      "gr2_minus_gr4_vs_gr3_minus_vhcl_top500": {
+        "pearson": 0.2561552431447446,
+        "spearman": 0.5395260941043764
+      },
+      "gr2_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.7803309714850011,
+        "spearman": 0.7611936402092637
+      },
+      "gr4_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.7077054574127145,
+        "spearman": 0.5665589390712357
+      }
+    },
+    "BS": {
+      "libraries": 32,
+      "animals_per_arm": {
+        "Gr2": 8,
+        "Gr3": 8,
+        "Gr4": 8,
+        "Vhcl": 8
+      },
+      "genes_kept": 16082,
+      "gr2_minus_gr4_vs_gr3_minus_vhcl": {
+        "pearson": -0.28104501522379266,
+        "spearman": -0.21508456727521033
+      },
+      "gr2_minus_gr4_vs_gr3_minus_vhcl_top500": {
+        "pearson": -0.5575423692097781,
+        "spearman": -0.5359643838575354
+      },
+      "gr2_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.41668842227968217,
+        "spearman": 0.44162215064368754
+      },
+      "gr4_minus_vhcl_vs_gr3_minus_vhcl": {
+        "pearson": 0.4740758994605645,
+        "spearman": 0.4397334189017777
+      }
+    }
+  },
+  "outcome": "inconclusive"
+}

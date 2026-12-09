@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "decidedAt": "2026-12-08",
+  "basis": "Maintainer decision of 2026-12-08 to accept the historical replay tolerance for the GSE229159 exclusion sensitivity (PLAN.md, amendment 2).",
+  "records": [
+    {
+      "datasetId": "rat_rph_noise_stress_gse229159",
+      "checkId": "reviewed_source_model_limitations",
+      "scopes": [
+        {
+          "trackId": null,
+          "contrastId": null
+        },
+        {
+          "trackId": null,
+          "contrastId": "noise_stress_7d_vs_control"
+        }
+      ],
+      "note": "Sensitivity measured on 2026-12-08: refitting without the two libraries the authors excluded (PH20, control; PH01, seven-day; recovered from the deposited counts and all 405 Table S1 baseMeans) on the registered filtered features gives logFC Pearson 0.957 and Spearman 0.932 against the registered fit, the same sign for 11,565 of 12,993 genes (89.0%), and 14 FDR < 0.05 calls instead of 55 (44 lost, 3 gained) with 8 rather than 10 residual degrees of freedom. The registered output is unchanged. On this computer the registered producer reproduced the registered table within the historical replay tolerance (largest logFC difference 1.6e-10), not byte for byte; the maintainer accepted that gate.",
+      "evidence": [
+        "data/internal-qc/closable-2026-12-08/GSE229159/PLAN.md",
+        "data/internal-qc/closable-2026-12-08/GSE229159/gate.json",
+        "data/internal-qc/closable-2026-12-08/GSE229159/fit/sensitivity/metrics.json"
+      ],
+      "pins": {
+        "data/internal-qc/closable-2026-12-08/GSE229159/PLAN.md": "1bf85f31a4aaf01a8edba1a2a7300020078c4732c0688b47a518976db58d9195",
+        "data/internal-qc/closable-2026-12-08/GSE229159/run.py": "8a28d80047f36f51d2502386d94005fe18ef8cbaccdced67ed636912d3971c14",
+        "data/internal-qc/closable-2026-12-08/GSE229159/sensitivity.R": "b7dae53eecbc08b8500b10a22bcacfc8b31bc9dd3f78c36452e0c09b2fc79ca8",
+        "data/internal-qc/closable-2026-12-08/GSE229159/crosswalk.tsv": "6779dc93c5a73cd43389dacb3c2fc4bf78adb51d76b29a2e6121987eaac83325",
+        "data/internal-qc/closable-2026-12-08/GSE229159/baseMean_check.tsv": "10e1a020d349f26b5dc9bac4389be13d88749af43fa7971e03abd9def46a3d20",
+        "data/internal-qc/closable-2026-12-08/GSE229159/gate.json": "057cff7f53cb51e4b4d8414d6eb757e405ac21cdb7df98e82c2687ed1ce58c49",
+        "data/internal-qc/closable-2026-12-08/GSE229159/fit/sensitivity/metrics.json": "32d3ed2292ffb408174cdd88a350081350a0fc9eb6ba2cf23f6d49d7d57e99f8",
+        "data/internal-qc/closable-2026-12-08/GSE229159/fit/sensitivity/by_symbol.tsv": "498c9ffa59337b405d2d5adfdcfd572ad6bd94b6ce81a0660283a0e9128fe9b0",
+        "data/internal-qc/closable-2026-12-08/GSE229159/fit/sensitivity/largest_changes.tsv": "63cca2201b3bccd6e4af72895e5c990fc32a82143b8f9e66995f3ae1307c34d1",
+        "data/internal-qc/closable-2026-12-08/GSE229159/fit/sensitivity/sessionInfo.txt": "5a159bd057e7e7a98eb6b6616ddbe1d9542d423548fd37f443113eec33cfcd17"
+      }
+    }
+  ]
+}
