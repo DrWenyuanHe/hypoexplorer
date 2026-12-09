@@ -40,6 +40,13 @@ export default defineConfig({
       testIgnore: 'exports.smoke.spec.ts',
       use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
     },
+    // The other two engines open every view and drive the volcano canvas on a
+    // desktop; the feature journeys run on Chromium alone.
+    ...(['firefox', 'webkit'] as const).map((browserName) => ({
+      name: browserName,
+      testMatch: ['views.smoke.spec.ts', 'volcano.smoke.spec.ts'],
+      use: { browserName, viewport: { width: 1280, height: 900 } },
+    })),
   ],
   webServer: {
     command: 'node --import tsx scripts/smoke/preview.mts',
