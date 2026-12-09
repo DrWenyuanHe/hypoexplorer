@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_mhypoa_palmitate_gse280030",
+  "outcome": "upheld_with_corrections",
+  "summary": "Independent replication remains not_assessed. R 4.6.0 verified all 41 source files and reproduced all 399,070 registered GEO counts. The corrected proposal distinguishes raw counts from normalized workbook values, leaves qPCR cohort overlap unknown, and attributes the original FASTQ filenames to NCBI SRA. Eight of 15 filename pairs disagree, including one of the seven registered libraries.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_mhypoa_palmitate_gse280030.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_mhypoa_palmitate_gse280030.json",
+    "data/internal-qc/codex-2026-12-04/GSE280030/refute/refute.R",
+    "data/internal-qc/codex-2026-12-04/GSE280030/refute/replay.txt"
+  ],
+  "openIssues": [
+    "Which independently initiated culture preparation supplied each of the three vehicle and four palmitate libraries?",
+    "Which run produced the palmitate D40 count file for GSM8585946? Its linked run lists D22.fastq.gz with 7,251,661 spots. Another run lists D40.fastq.gz with 6,318,098 spots, exactly matching the D40 HTSeq total."
+  ]
+}

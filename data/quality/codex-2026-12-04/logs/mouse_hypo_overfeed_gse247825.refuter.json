@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_hypo_overfeed_gse247825",
+  "outcome": "upheld_with_corrections",
+  "summary": "Keep Pipeline QC at review. All 23 source files matched their recorded hashes and sizes. Independent R 4.6.0 replay confirmed that omitting GSM7901313 retained all 3 registered discoveries and added 237 among published genes. The full fitted family had 241 discoveries, including one unpublished feature. The corrected proposal also records 12 extra genes for omission of control replicate 3, correcting the search log’s count of 14.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_overfeed_gse247825.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_overfeed_gse247825.json",
+    "data/internal-qc/codex-2026-12-04/GSE247825/refute/audit.R"
+  ],
+  "openIssues": [
+    "The authors identify the excluded group and the RNA-quality reason. The GSM assignment is inferred from the deposited counts and corroborated by the author tables. [Study methods](https://www.nature.com/articles/s41467-024-45223-0)",
+    "Replay met the repository’s numerical criteria using the pinned feature map and newer edgeR and limma patch versions. The serialized DE bytes differ from the registered file."
+  ]
+}

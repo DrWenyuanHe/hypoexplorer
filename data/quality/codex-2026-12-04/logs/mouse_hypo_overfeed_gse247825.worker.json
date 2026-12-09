@@ -1,0 +1,20 @@
+{
+  "datasetId": "mouse_hypo_overfeed_gse247825",
+  "outcome": "bounded",
+  "summary": "Day-14 control replicate 4 (GSM7901313) was the only omission that reproduced the authors’ published gene set. Excluding it retained all 3 registered FDR < 0.05 calls and added 237, bringing the total to 240. Across 18,263 genes, logFC Pearson correlation was 0.95495, Spearman correlation was 0.96915, and 93.18% of signs agreed. The proposal keeps Pipeline QC at review.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/mouse_hypo_overfeed_gse247825.json",
+    "data/internal-qc/codex-2026-12-04/GSE247825/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE247825/EVIDENCE.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE247825/PLAN.md",
+    "data/internal-qc/codex-2026-12-04/GSE247825/AMENDMENT-2026-12-04.md",
+    "data/internal-qc/codex-2026-12-04/GSE247825/replay.json",
+    "data/internal-qc/codex-2026-12-04/GSE247825/sensitivity.json",
+    "data/internal-qc/codex-2026-12-04/GSE247825/largest_changes.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE247825/verification.json"
+  ],
+  "openIssues": [
+    "The registered analysis retains the library the authors excluded for poor RNA quality. Its inclusion materially affects the number of discoveries in the pooled contrast.",
+    "The R 4.6.0 replay used the registered feature map and newer edgeR and limma patch versions. Every published row met the repository’s numerical replay criteria, although the serialized table hash differed."
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "datasetId": "mouse_hypo_akkermansia_gse212491",
+  "accession": "GSE212491",
+  "category": "replication_crosswalk",
+  "closure": "resolved",
+  "summary": "Propose passing independent biological replication for Akkermansia versus PBS in fructose-fed mice. The authors explicitly report three mice per arm, and Figure S7 identifies each of the six registered libraries.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE212491",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "pass",
+      "proposedNote": "Ha et al., bioRxiv v1, p. 6: “n=3 mice/group for a total of 12 independent scRNA-seq samples”. The authors name GSE212491 on p. 34. Each of the three PBS-fructose and three Akkermansia-fructose libraries matches a distinct Figure S7 sample label and GEO archive. Each represents one mouse. The authors describe gavage in both fructose arms. Cage assignments and animal husbandry IDs are unavailable for the selected mice.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE212491/downloads/archived-paper-v1.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE212491/paper-evidence.txt",
+        "data/internal-qc/codex-2026-12-04/GSE212491/reviewed-mapping.json",
+        "data/internal-qc/codex-2026-12-04/GSE212491/crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE212491/downloads/GSE212491_family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra.xml",
+        "data/internal-qc/codex-2026-12-04/GSE212491/LOCAL_INPUTS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE212491/SEARCH_LOG.md"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_akkermansia_gse212491",
+        "accession": "GSE212491",
+        "configId": "GSE212491",
+        "config": {
+          "id": "GSE212491",
+          "dir": "datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia",
+          "organism": "Mus musculus",
+          "id_type": "SYMBOL",
+          "id_col": "GeneName",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/raw/GSE212491_fructose_pseudobulk_counts.tsv.gz",
+          "samplesheet": "datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/metadata/GSE212491_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready_pseudobulk"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE212491_mmus_hypothalamus_scrna_akkermansia/metadata/GSE212491_samplesheet.tsv",
+          "sha256": "1ee70a2cc3eb77039f9c0fd8bba8767932cefaf769dfaddd36d3a2f3ba0f42b7",
+          "bytes": 394
+        },
+        "contrasts": [
+          "akkermansia_vs_control"
+        ],
+        "proposedStatus": "pass",
+        "unitType": "animal",
+        "mappingMethod": "reviewed_mapping",
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/downloads/GSE212491_family.soft.gz",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE212nnn/GSE212491/soft/GSE212491_family.soft.gz",
+            "sha256": "933dc79b2680fab0c6470b00493dde477b113b52f4eb7dcf036dcb15bf75cae3",
+            "bytes": 3245,
+            "kind": "geo_soft"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/downloads/archived-paper-v1.pdf",
+            "sourceUrl": "https://web.archive.org/web/20220917034135id_/https://www.biorxiv.org/content/biorxiv/early/2022/09/08/2022.09.06.506855.full.pdf",
+            "sha256": "87de260e88a78dbfb544411c84c11233edce0afb6f716e40f699d7009deaf153",
+            "bytes": 3693812,
+            "kind": "article_pdf"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/paper-evidence.txt",
+            "sourceUrl": "https://web.archive.org/web/20220917034135id_/https://www.biorxiv.org/content/biorxiv/early/2022/09/08/2022.09.06.506855.full.pdf",
+            "sha256": "64d5b3e6ff34f72716fcb1bdead624f23c85f4e9e194c3c8080251796320dd14",
+            "bytes": 737,
+            "kind": "article_text",
+            "quote": "n=3 mice/group for a total of 12 independent scRNA-seq samples"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/downloads/sra.xml",
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=24214123%2C24214122%2C24214121%2C24214120%2C24214119%2C24214118%2C24214117%2C24214116%2C24214115%2C24214114%2C24214113%2C24214112&retmode=xml",
+            "sha256": "722b4fe544263e6421b89738ddb755ce6151458f5e7f01ed6e3f10370119fc1a",
+            "bytes": 120672,
+            "kind": "sra_xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE212491/reviewed-mapping.json",
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE212nnn/GSE212491/soft/GSE212491_family.soft.gz",
+            "sha256": "7a7bc25b2ab9839911d3a7bd68b211806ce71b38d9a07fe4c6c6b00e1c11d849",
+            "bytes": 6033,
+            "kind": "reviewed_mapping"
+          }
+        ],
+        "note": "Ha et al., bioRxiv v1, p. 6: “n=3 mice/group for a total of 12 independent scRNA-seq samples”. The authors name GSE212491 on p. 34. Each of the three PBS-fructose and three Akkermansia-fructose libraries matches a distinct Figure S7 sample label and GEO archive. Each represents one mouse. The authors describe gavage in both fructose arms. Cage assignments and animal husbandry IDs are unavailable for the selected mice.",
+        "mappingSha256": "7538009a41a7d74520f3a491511cf123df290806d68c427507ae86e6223f480d"
+      },
+      "why": "The authors explicitly identify the independent mice in the GSE212491 scRNA-seq cohort. Figure S7 supplies the sample aliases required by the existing replication policy."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Distinct Figure S7 aliases joined to GEO archives, BioSample, SRA and ENA",
+      "value": "12",
+      "script": "data/internal-qc/codex-2026-12-04/GSE212491/audit.py"
+    },
+    {
+      "claim": "Distinct source-declared mouse replicates in registered arm order (PBS, Akkermansia)",
+      "value": "3, 3",
+      "script": "data/internal-qc/codex-2026-12-04/GSE212491/audit.py"
+    },
+    {
+      "claim": "Water-arm libraries excluded from the registered contrast",
+      "value": "6",
+      "script": "data/internal-qc/codex-2026-12-04/GSE212491/audit.py"
+    }
+  ],
+  "openIssues": [
+    "Cage membership and husbandry IDs for the sequenced mice remain undocumented. Cage-level effects cannot be quantified from these records.",
+    "The revised preprint full text and standalone supplemental workbooks were unavailable for comparison. The archived original contains the replication statement, accession and Figure S7."
+  ]
+}

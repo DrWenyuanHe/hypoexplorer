@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_mhypoa_cbd_gse270378",
+  "outcome": "upheld",
+  "summary": "R 4.6.0 reproduced both reported values. Three vehicle and three CBD libraries matched across the archives and supplements, and all six BioSamples recorded collection date as “missing.” All 29 source files matched their recorded sizes and SHA-256 hashes. The paper’s repeated treatment was for qPCR validation. The independent culture count remains unknown in both RNA-seq arms, which supports retaining `not_assessed`.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_mhypoa_cbd_gse270378.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_mhypoa_cbd_gse270378.json",
+    "data/internal-qc/codex-2026-12-04/GSE270378/refute/check.R",
+    "data/internal-qc/codex-2026-12-04/GSE270378/refute/check.log"
+  ],
+  "openIssues": [
+    "The authors need to identify which independently treated cultures supplied A16–A18 and A28–A30, including any shared preparations, pools or RNA aliquots."
+  ]
+}

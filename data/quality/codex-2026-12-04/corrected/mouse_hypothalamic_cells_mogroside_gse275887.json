@@ -1,0 +1,164 @@
+{
+  "datasetId": "mouse_hypothalamic_cells_mogroside_gse275887",
+  "accession": "GSE275887",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "GEO identifies three vehicle and three 160-micromolar mogroside V libraries as normal glucose. Their assigned-read totals and detected-gene sets match the paper's high-glucose labels. The authors need to clarify which medium the sequenced cells received and how many independently treated cultures contributed to each arm.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE275887",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "Figures 2 and 3 report three RNA-seq replicates per group. The six registered GSMs each map to a distinct BioSample, experiment and run. The paper describes plating mHypoA-2/12 cells in 24-well plates. Its qPCR supplement S3 repeats b, c and d across conditions without defining them as independent preparations or linking them to the RNA libraries. The registered GEO titles say normal glucose. Each library's assigned-read total uniquely matches a high-glucose Table 1 row, and its detected-gene set exactly matches one H3 column and no N3 column in S1. The medium used for the six libraries and the number of independent cultures per arm remain unresolved.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE275887/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE275887/library-crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE275887/attributes.json",
+        "data/internal-qc/codex-2026-12-04/GSE275887/supplement-inventory.json",
+        "data/internal-qc/codex-2026-12-04/GSE275887/results.json",
+        "data/internal-qc/codex-2026-12-04/GSE275887/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE275887/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE275887/reviewed-mapping.json",
+        "geo_replication/datasets/GSE275887_mmus_hypothalamic_cells_mogroside/metadata/GSE275887_source_files.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE275887/refute/replay.R",
+        "data/internal-qc/codex-2026-12-04/GSE275887/refute/replay.txt",
+        "data/internal-qc/codex-2026-12-04/GSE275887/refute/live.R",
+        "data/internal-qc/codex-2026-12-04/GSE275887/refute/live.txt"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypothalamic_cells_mogroside_gse275887",
+        "accession": "GSE275887",
+        "configId": "GSE275887",
+        "config": {
+          "id": "GSE275887",
+          "dir": "datasets/GSE275887_mmus_hypothalamic_cells_mogroside",
+          "organism": "Mus musculus",
+          "id_type": "ENSEMBL",
+          "id_col": "gene_id",
+          "id_map": "NA",
+          "input_kind": "counts",
+          "input_path": "datasets/GSE275887_mmus_hypothalamic_cells_mogroside/raw/GSE275887_NG3_vs_NGC_counts.tsv.gz",
+          "samplesheet": "datasets/GSE275887_mmus_hypothalamic_cells_mogroside/metadata/GSE275887_samplesheet.tsv",
+          "batch_var": "NA",
+          "status": "ready"
+        },
+        "sheet": {
+          "path": "geo_replication/datasets/GSE275887_mmus_hypothalamic_cells_mogroside/metadata/GSE275887_samplesheet.tsv",
+          "sha256": "13926b0a2160d7da32632e8731aa58f1554489e0121edff73ee1b40ed5674811",
+          "bytes": 315
+        },
+        "contrasts": [
+          "mogroside_v_160um_vs_vehicle"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "culture",
+        "mappingMethod": "reviewed_mapping",
+        "mappingFile": {
+          "path": "data/internal-qc/codex-2026-12-04/GSE275887/reviewed-mapping.json",
+          "sha256": "8572390ebddb178c29e4d16cebd95b8461206da3c056fea92810e43ee24d0276",
+          "bytes": 8040
+        },
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/GSE275887_family.soft.gz",
+            "sha256": "cdc133d0093521257ceba086c21cf92d8f69c5161bcd4cab40e8c32659bbb46e",
+            "bytes": 3441,
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE275nnn/GSE275887/soft/GSE275887_family.soft.gz",
+            "kind": "geo_soft"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/article.xml",
+            "sha256": "6180418e29bfa3b262ddd46e304e308043086039e9ec35aafa04ea46e1098fb0",
+            "bytes": 125810,
+            "sourceUrl": "https://mdpi-res.com/d_attachment/applsci/applsci-15-12391/article_deploy/applsci-15-12391.xml",
+            "kind": "article",
+            "quote": "The number of replicates within each group is set to three."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/applsci-15-12391-s001.zip",
+            "sha256": "ecd19f9581fb9e12f83de8adecee2b9d87313640f7e1c434f851dbb17522a2d4",
+            "bytes": 30547124,
+            "sourceUrl": "https://mdpi-res.com/d_attachment/applsci/applsci-15-12391/article_deploy/applsci-15-12391-s001.zip",
+            "kind": "supplement",
+            "selector": "Supplementary File S1.xlsx, sheets N3 and H3, column B (gene) and I:N (sample counts), rows 2-56942. Supplementary File S3.xlsx, Arkusz1 A2:C26, gives the qPCR sample IDs and labels."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/biosample-project.xml",
+            "sha256": "ca37db52a9435113d355de81111dd08df7b660f2e7e00cb1fa9f31b7536a380c",
+            "bytes": 40996,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=43395656%2C43395655%2C43395654%2C43395653%2C43395652%2C43395651%2C43395650%2C43395649%2C43395648%2C43395647%2C43395646%2C43395645%2C43395644%2C43395643%2C43395642%2C43395641%2C43395640%2C43395639%2C43395638%2C43395637%2C43395636%2C43395635%2C43395634%2C43395633&retmode=xml",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/sra-project.xml",
+            "sha256": "aef160b6307f41eaac9ababc4930e7444b5143bb428273fc5ec1a0cc0bf71f6e",
+            "bytes": 213303,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&id=34951169%2C34951168%2C34951167%2C34951166%2C34951165%2C34951164%2C34951163%2C34951162%2C34951161%2C34951160%2C34951159%2C34951158%2C34951157%2C34951156%2C34951155%2C34951154%2C34951153%2C34951152%2C34951151%2C34951150%2C34951149%2C34951148%2C34951147%2C34951146&retmode=xml",
+            "kind": "sra_xml"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/sra-runs.csv",
+            "sha256": "832b7c72c3b62c4d4119e023d3f6972ec6b1ceb8a3ac32142a0c5ee21d85616a",
+            "bytes": 13046,
+            "sourceUrl": "https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJNA1153497",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/downloads/ena-runs.tsv",
+            "sha256": "b42f9dd37daa10da6fd0fa25fd29aea9ec29aaf87ef2ad4e8b3df81e94d03a4a",
+            "bytes": 4934,
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1153497&result=read_run&fields=run_accession%2Cstudy_accession%2Csecondary_study_accession%2Csample_accession%2Csecondary_sample_accession%2Cexperiment_accession%2Cexperiment_alias%2Clibrary_name%2Csample_title%2Cexperiment_title%2Crun_alias%2Clibrary_layout&format=tsv",
+            "kind": "reviewed_inventory"
+          },
+          {
+            "path": "geo_replication/datasets/GSE275887_mmus_hypothalamic_cells_mogroside/raw/GSE275887_NG3_vs_NGC_counts.tsv.gz",
+            "sha256": "65ec2d0f241d29bdf52a25f5493b7294ec3b834ecaa24ffa1d01d2f01e184f25",
+            "bytes": 334914,
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE275nnn/GSE275887/suppl/GSE275887_RAW.tar",
+            "kind": "registered_input",
+            "selector": "The URL serves the 24-member GEO TAR (4,597,760 bytes, SHA-256 2affee11cd150a8749cdbf9ac32f9e8bf749842239c9d9be80cd29f0014a1557). This record pins the locally assembled six-column count matrix. Its columns equal the Ensembl gene counts in MO1, MO2, MO3, MO10, MO11 and MO12, in sample-sheet order, after excluding the HTSeq summary rows."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE275887/reviewed-mapping.json",
+            "sha256": "8572390ebddb178c29e4d16cebd95b8461206da3c056fea92810e43ee24d0276",
+            "bytes": 8040,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE275887",
+            "kind": "reviewed_mapping",
+            "selector": "Local review artifact. The GEO URL supplies the deposited GSM titles used in its six joins. Culture keys are null."
+          }
+        ],
+        "note": "Figures 2 and 3 report three RNA-seq replicates per group. The six registered GSMs each map to a distinct BioSample, experiment and run. The paper describes plating mHypoA-2/12 cells in 24-well plates. Its qPCR supplement S3 repeats b, c and d across conditions without defining them as independent preparations or linking them to the RNA libraries. The registered GEO titles say normal glucose. Each library's assigned-read total uniquely matches a high-glucose Table 1 row, and its detected-gene set exactly matches one H3 column and no N3 column in S1. The medium used for the six libraries and the number of independent cultures per arm remain unresolved.",
+        "mappingSha256": "fba09f3e189c044b4c6108b54b491937b2931a2e1fb20889f71b679c2055f488"
+      },
+      "why": "The existing replication note treats Table 1 as confirmation of the registered glucose condition. In all six libraries the assigned-read totals match the opposite glucose label. The replacement records that conflict and preserves the six unresolved culture mappings."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered libraries joined by accession across the sample sheet, GEO, BioSample, SRA and ENA",
+      "value": "Three vehicle and three 160-micromolar mogroside V libraries. Each has its own GSM, BioSample, SRS, SRX and SRR.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE275887/refute/replay.R"
+    },
+    {
+      "claim": "Registered library totals against all Table 1 assigned-read totals",
+      "value": "In sample-sheet order the sums are 5,210,198, 4,206,607, 4,221,399, 3,945,481, 4,310,446 and 3,792,926. Among all 24 Table 1 rows, each sum matches exactly one row (HGC_1 to HGC_3, then HG3_1 to HG3_3). The six rows bearing the GEO titles give different sums.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE275887/refute/replay.R"
+    },
+    {
+      "claim": "Exact set of detected genes compared with every sample column of S1 N3 and H3",
+      "value": "Across 56,941 unique mouse Ensembl gene IDs and all 12 sample columns on H3 and N3, all six registered libraries have exactly one H3 match and zero N3 matches under the count > 0 rule. The H3 columns are HC_1, HC_2, HC_3, H3_1, H3_2 and H3_3 in sample-sheet order.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE275887/refute/replay.R"
+    }
+  ],
+  "openIssues": [
+    "For GSM8487265-GSM8487267 and GSM8487274-GSM8487276, which glucose concentration did each sequenced culture receive, and which preparation or preparations supplied its RNA? Please identify any shared seeding, treatment, split or pool within or across arms and the number of independently initiated and treated cultures per arm. If available, please relate the well and S3 labels to the GSMs."
+  ]
+}

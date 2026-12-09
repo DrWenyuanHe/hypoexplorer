@@ -1,0 +1,46 @@
+{
+  "datasetId": "mouse_arc_mettl14_gse289461",
+  "accession": "GSE289461",
+  "category": "blocking_sensitivity",
+  "closure": "needs_author_contact",
+  "summary": "Shen et al. describe four P0 littermate pairs. All eight registered libraries match their public accession records, but none of the sources verified here identifies which control and knockout shared a litter. The pipeline check stays in review and the predeclared analysis stopped before fitting.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE289461",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "reviewed_source_model_limitations",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "The registered knockout-minus-control edgeR model uses genotype alone. The paper documents four littermate pairs. GEO, BioSample, SRA and ENA identify all eight libraries, but provide no litter assignment. For GSM8791797 and GSM8791798 the within-genotype GEO title numbers also disagree with the deposited filename suffixes. A paired sensitivity estimate requires the sample-to-litter key.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE289461/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE289461/sample_identifiers.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE289461/record_inspection.txt",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/article-pmc.xml",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/biosample-records.xml",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/sra-records.xml",
+        "data/internal-qc/codex-2026-12-04/GSE289461/downloads/ena-runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE289461/LOCAL_INPUTS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE289461/PLAN.md"
+      ]
+    }
+  ],
+  "proposedRecords": [],
+  "computed": [
+    {
+      "claim": "Registered GSMs joined by explicit identifiers to BioSample, SRA experiment and run, and the ENA run table",
+      "value": "8 of 8, comprising 4 control and 4 knockout pseudobulks. Each maps to one BioSample, one experiment and one run.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE289461/inspect_records.py"
+    },
+    {
+      "claim": "Within-genotype GEO title ordinals that disagree with the terminal number in the deposited DGE label",
+      "value": "2 of 8. GSM8791797 has title replicate3 and filename label 723NM14KO4. GSM8791798 has title replicate4 and filename label 729NM14KO3.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE289461/inspect_records.py"
+    }
+  ],
+  "openIssues": [
+    "For each P0 ARC–ME control library (GSM8791791 through GSM8791794), which knockout library (GSM8791795 through GSM8791798) came from its littermate? Please give one row per pair with the control GSM, knockout GSM and a shared litter identifier from the dissection record.",
+    "The supplementary figure PDF and workbooks could not be freshly opened in this review. The manuscript identifies their scope, and the earlier retained review describes their contents. The effect of litter blocking on the registered differential-expression results remains unknown."
+  ]
+}

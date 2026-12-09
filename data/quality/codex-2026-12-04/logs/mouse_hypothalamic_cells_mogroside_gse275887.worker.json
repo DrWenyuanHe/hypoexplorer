@@ -1,0 +1,20 @@
+{
+  "datasetId": "mouse_hypothalamic_cells_mogroside_gse275887",
+  "outcome": "needs_author_contact",
+  "summary": "Keep `independent_replication` at `not_assessed`. Three RNA libraries per arm are identifiable, but the public records do not link them to independently initiated cultures. All six carry normal-glucose GEO labels, yet their assigned-read totals match high-glucose rows in Table 1 and their detected-gene sets match high-glucose columns in Supplementary File S1. [GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE275887) · [Paper](https://www.mdpi.com/2076-3417/15/23/12391) · [Supplement](https://mdpi-res.com/d_attachment/applsci/applsci-15-12391/article_deploy/applsci-15-12391-s001.zip)",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/mouse_hypothalamic_cells_mogroside_gse275887.json",
+    "data/internal-qc/codex-2026-12-04/GSE275887/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE275887/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE275887/LOCAL_FILES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE275887/library-crosswalk.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE275887/reviewed-mapping.json",
+    "data/internal-qc/codex-2026-12-04/GSE275887/results.json",
+    "data/internal-qc/codex-2026-12-04/GSE275887/verification.json"
+  ],
+  "openIssues": [
+    "For GSM8487265–GSM8487267 and GSM8487274–GSM8487276, can the authors identify each library’s glucose concentration, S3 label, well and parent culture preparation? Which wells shared a seeding, passage or treatment day, and how many independently initiated and treated cultures contributed RNA to each arm?",
+    "The 2025 conference abstract was located only as a citation. The publisher’s review-report URL returned HTTP 403.",
+    "Python verified all six library joins, the proposed record and the source hashes. The additional TypeScript verifier stopped at Windows account lookup before it could run."
+  ]
+}

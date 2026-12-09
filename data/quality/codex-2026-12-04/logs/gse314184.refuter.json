@@ -1,0 +1,15 @@
+{
+  "datasetId": "gse314184",
+  "outcome": "upheld_with_corrections",
+  "summary": "Both checks remain at review. All 51 source files matched their recorded hashes and sizes. R 4.6.0 reproduced 12,927 candidate mouse matches among 16,810 registered DE labels. Counting preferred symbols and synonyms together reduced that number to 12,386 and exposed 329 labels with multiple mouse GeneIDs. All eight parental libraries were traced, but the sources examined did not identify individual mating partners.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/gse314184.json",
+    "data/quality/codex-2026-12-04/corrected/gse314184.json",
+    "data/internal-qc/codex-2026-12-04/GSE314184/refute/mapping.R",
+    "data/internal-qc/codex-2026-12-04/GSE314184/refute/sources_design.R"
+  ],
+  "openIssues": [
+    "The exact Cell Ranger reference and the table linking deposited feature labels to striped-mouse loci remain unresolved.",
+    "A paired dam-versus-sire analysis requires the four library-to-mate assignments."
+  ]
+}

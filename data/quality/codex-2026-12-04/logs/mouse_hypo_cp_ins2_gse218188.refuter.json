@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_hypo_cp_ins2_gse218188",
+  "outcome": "upheld_with_corrections",
+  "summary": "R 4.6.0 verified all 28 source files and reproduced all ten hypothalamic library mappings. The corrected proposal identifies the 20 original FASTQ filenames listed by SRA and gives the three GEO replicate-number discrepancies explicitly. Independent biological replication remains `not_assessed`.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_cp_ins2_gse218188.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_cp_ins2_gse218188.json",
+    "data/internal-qc/codex-2026-12-04/GSE218188/refute/refute.R",
+    "data/internal-qc/codex-2026-12-04/GSE218188/refute/recomputed.txt"
+  ],
+  "openIssues": [
+    "The authors need to identify which mice contributed to each library and whether any libraries shared tissue or RNA. The reviewed sources establish five libraries per arm but leave the number of independent biological units unknown."
+  ]
+}

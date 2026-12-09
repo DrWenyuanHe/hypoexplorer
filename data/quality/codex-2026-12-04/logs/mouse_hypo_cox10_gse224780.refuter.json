@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_hypo_cox10_gse224780",
+  "outcome": "upheld_with_corrections",
+  "summary": "The proposed `review` status is justified. R 4.6.0 reproduced all five computations and verified all 48 downloads. Appendix Figure S7D reports n=6 per genotype, while GEO contains four hypothalamic libraries per genotype. The corrected rationale leaves the biological cohort sizes unresolved because the legend does not define what its n counts.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_cox10_gse224780.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_cox10_gse224780.json",
+    "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.R",
+    "data/internal-qc/codex-2026-12-04/GSE224780/refute/audit.txt"
+  ],
+  "openIssues": [
+    "Which mice or disjoint pools contributed to each of the eight libraries? What does S7D’s n=6 count, and which deposited libraries or source mice contributed to that panel?"
+  ]
+}

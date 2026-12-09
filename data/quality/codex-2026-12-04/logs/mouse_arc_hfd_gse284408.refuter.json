@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_arc_hfd_gse284408",
+  "outcome": "upheld",
+  "summary": "R 4.6.0 reproduced all three reported results. All 24 source files matched their recorded hashes and sizes. The three NCD and three HFD libraries each map to a distinct sequencing run, and all six SRA subject fields are empty. The paper and supplements do not establish which mice supplied each library or how diet was assigned. The proposed `not_assessed` status and `needs_author_contact` closure are justified.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_arc_hfd_gse284408.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_arc_hfd_gse284408.json",
+    "data/internal-qc/codex-2026-12-04/GSE284408/refute/check.R",
+    "data/internal-qc/codex-2026-12-04/GSE284408/refute/check.log"
+  ],
+  "openIssues": [
+    "The authors need to identify the mice or pools contributing to each library, any reuse of mice or RNA preparations, cage membership, and whether diet was assigned by mouse or by cage."
+  ]
+}

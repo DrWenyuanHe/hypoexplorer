@@ -1,0 +1,27 @@
+{
+  "datasetId": "mouse_hypo_cox10_gse224780",
+  "outcome": "needs_author_contact",
+  "summary": "Proposed changing independent_replication from not_assessed to review. Appendix Figure S7D reports six per genotype for hypothalamic Agrp and Npy expression, while GEO and the registered matrix contain four libraries per genotype. All eight libraries trace to sequencing runs, but their source mice or pools and their relationship to the figure remain unresolved.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/findings/mouse_hypo_cox10_gse224780.json",
+    "data/internal-qc/codex-2026-12-04/GSE224780/SEARCH_LOG.md",
+    "data/internal-qc/codex-2026-12-04/GSE224780/SOURCES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE224780/LOCAL_FILES.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk-summary.json",
+    "data/internal-qc/codex-2026-12-04/GSE224780/reviewed-mapping.json",
+    "data/internal-qc/codex-2026-12-04/GSE224780/publication-review.json",
+    "data/internal-qc/codex-2026-12-04/GSE224780/appendix-legend.png",
+    "data/internal-qc/codex-2026-12-04/GSE224780/figure-files.tsv",
+    "data/internal-qc/codex-2026-12-04/GSE224780/retrieve.py",
+    "data/internal-qc/codex-2026-12-04/GSE224780/crosswalk.py",
+    "data/internal-qc/codex-2026-12-04/GSE224780/read_publication.py",
+    "data/internal-qc/codex-2026-12-04/GSE224780/propose.py",
+    "data/internal-qc/codex-2026-12-04/GSE224780/retrieval.log",
+    "data/internal-qc/codex-2026-12-04/GSE224780/verification.txt"
+  ],
+  "openIssues": [
+    "For each of GSM7032015–GSM7032022, which mouse or pool members supplied the hypothalamic RNA, and did any mouse contribute to more than one library?",
+    "Which libraries or animals contributed to Appendix Figure S7D, and what does its n=6 per genotype count given the four deposited libraries per genotype?"
+  ]
+}

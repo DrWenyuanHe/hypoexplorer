@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_arc_mettl14_gse289461",
+  "outcome": "upheld_with_corrections",
+  "summary": "Keep the pipeline check at review. All 29 source files matched their recorded hashes and sizes. R 4.6.0 reproduced all eight library joins and both knockout numbering discrepancies. I opened Figure S2 and both supplementary tables. None identifies which control and knockout shared a litter, so the predeclared analysis correctly stopped before fitting.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_arc_mettl14_gse289461.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_arc_mettl14_gse289461.json",
+    "data/internal-qc/codex-2026-12-04/GSE289461/refute/check_records.R",
+    "data/internal-qc/codex-2026-12-04/GSE289461/refute/check_supplements.R"
+  ],
+  "openIssues": [
+    "The authors’ dissection record is needed to link each control GSM to its knockout littermate and original litter identifier. The effect of litter blocking on the registered contrast remains unknown."
+  ]
+}

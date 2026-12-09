@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_hypo_pel_gse229838",
+  "outcome": "upheld_with_corrections",
+  "summary": "Independent replication remains not_assessed. R 4.6.0 reproduced all four reported calculations and verified all 37 downloads. The six registered libraries map to three sham and three PEL profiles, but the sources do not identify their contributing mice or pools. One correction narrows the likely published exclusion to SHAM-1 (GSM7178967). Of all three possible sham pairs, only SHAM-2 and SHAM-3 reproduce both plotted means and error bars in [Figure 2B](https://www.nature.com/articles/s41398-024-02930-y/figures/2).",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_pel_gse229838.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_pel_gse229838.json",
+    "data/internal-qc/codex-2026-12-04/GSE229838/refute/verify.R",
+    "data/internal-qc/codex-2026-12-04/GSE229838/refute/verification.log"
+  ],
+  "openIssues": [
+    "Which mice contributed to each library, and did any libraries share tissue, RNA or pool members?",
+    "Can the authors confirm GSM7178967 as the excluded sham and identify the GSM corresponding to each Figure 2A column?"
+  ]
+}

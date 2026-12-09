@@ -1,0 +1,13 @@
+{
+  "datasetId": "mouse_hypo_celastrol_gse252779",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 18 source files matched their recorded SHA-256 and size. R 4.6.0 reproduced all three results: four RNA libraries per arm, zero populated Subject_ID fields across eight runs, and nine vehicle versus eight celastrol glucose measurements. Independent replication remains not_assessed. The corrected proposal allows an explicit author statement linking each library to a distinct mouse or disjoint pool without requiring a mouse-ID roster.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_celastrol_gse252779.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_celastrol_gse252779.json",
+    "data/internal-qc/codex-2026-12-04/GSE252779/refute/replay.R"
+  ],
+  "openIssues": [
+    "The reviewed sources do not establish whether any libraries shared a mouse, tissue pool, homogenate, or RNA extraction. The independent unit count in each arm still needs author clarification."
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "datasetId": "pig_hypo_genotype_gse201408",
+  "accession": "GSE201408",
+  "category": "blocking_sensitivity",
+  "closure": "needs_author_contact",
+  "summary": "The paper documents one pure Iberian and one crossbred pig from each of ten litters. All 20 registered libraries link to GEO, BioSample and sequencing runs, but the inspected records and supplements identify no sample’s litter. Keep the pipeline check at review pending the authors’ pairing table.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE201408",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "reviewed_source_model_limitations",
+      "currentStatus": "review",
+      "proposedStatus": "review",
+      "proposedNote": "The registered limma contrast adjusts for sex and omits shared litter. GEO, BioSample, SRA and ENA identify all 20 libraries, and the RNA-seq and parent-cohort supplements provide no animal-to-litter assignments. GEO replicate numbers recur within each genotype. A dam/litter crosswalk covering the registered pigs is needed to estimate the effect of blocking.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE201408/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE201408/sample_identities.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE201408/audit.json",
+        "data/internal-qc/codex-2026-12-04/GSE201408/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE201408/LOCAL_INPUTS.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE201408/downloads/s3-PMC9380940.1.xml",
+        "data/internal-qc/codex-2026-12-04/GSE201408/PLAN.md"
+      ]
+    }
+  ],
+  "proposedRecords": [],
+  "computed": [
+    {
+      "claim": "Registered samples joined individually to GEO, BioSample, SRA experiment, SRA RunInfo and ENA records",
+      "value": "20 of 20 samples, with 20 distinct run accessions",
+      "script": "data/internal-qc/codex-2026-12-04/GSE201408/audit.py"
+    },
+    {
+      "claim": "Multiplicity of each GEO title replicate number within each genotype",
+      "value": "Each number from 1 to 5 occurs twice per genotype, once per sex.",
+      "script": "data/internal-qc/codex-2026-12-04/GSE201408/audit.py"
+    },
+    {
+      "claim": "Sample-level litter identifiers recoverable in the reviewed materials, as documented in SEARCH_LOG.md and tallied in sample_identities.tsv",
+      "value": "0 of 20",
+      "script": "data/internal-qc/codex-2026-12-04/GSE201408/audit.py"
+    },
+    {
+      "claim": "Published DE rows in the registered file identified by the output SHA-256 in its provenance",
+      "value": "14,306",
+      "script": "data/internal-qc/codex-2026-12-04/GSE201408/audit.py"
+    }
+  ],
+  "openIssues": [
+    "For each HT sample and GSM accession in sample_identities.tsv, which dam or litter did that piglet come from? An anonymous label shared by the pure Iberian and crossbred littermates is sufficient. Please include the deposited male omitted from the published RNA-seq analysis.",
+    "Litter-adjusted logFC, correlations, sign agreement and FDR call changes cannot be estimated until the pair memberships are documented. The analysis stopped before the registered-model replay.",
+    "The first author’s thesis catalogue and abstract were accessible. The repository timed out on the full-text PDF, so any additional thesis material remains unverified."
+  ]
+}

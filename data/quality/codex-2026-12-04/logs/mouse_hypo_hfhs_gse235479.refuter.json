@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_hypo_hfhs_gse235479",
+  "outcome": "upheld_with_corrections",
+  "summary": "R 4.6.0 reproduced all four computations and verified the SHA-256 and size of all 50 source files. All 12 registered libraries matched their archive records. The proposed ledger change added nine source paths, causing all 12 retained mapping rows to fail the ledger’s exact path check. The corrected proposal updates only the ledger note and cites the additional evidence on the check. All 12 rows satisfy the corrected specification.",
+  "filesWritten": [
+    "data/quality/codex-2026-12-04/verdicts/mouse_hypo_hfhs_gse235479.json",
+    "data/quality/codex-2026-12-04/corrected/mouse_hypo_hfhs_gse235479.json",
+    "data/internal-qc/codex-2026-12-04/GSE235479/refute/recheck.R",
+    "data/internal-qc/codex-2026-12-04/GSE235479/refute/replay.txt"
+  ],
+  "openIssues": [
+    "Independent replication remains not_assessed. An author crosswalk identifying each library’s contributing mice, any reuse or pooling, and the unit of diet assignment is needed to count independent units per arm.",
+    "The standalone eLife supplemental PDF could not be verified. The conclusion is limited to the sources inspected."
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "datasetId": "mouse_hypo_fasting_gse87544",
+  "accession": "GSE87544",
+  "category": "source_integrity",
+  "closure": "resolved",
+  "summary": "The registered preparation script reproduced the compressed pseudobulk matrix byte for byte from freshly downloaded GEO files, and independent integer sums matched all 162,988 registered counts. The sample sheet differs only in its 8 line endings, which the source-integrity policy permits. Propose passing the source-integrity check.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE87544",
+  "checks": [
+    {
+      "dimension": "pipelineQc",
+      "id": "source_integrity",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "pass",
+      "proposedNote": "The GEO description “Drop-seq count for 14437 cells from 17 samples” identifies the merged matrix. Fresh downloads of the merged count matrix and SVM cell identities match their source-manifest SHA-256 pins. The registered preparation script reproduces the complete compressed pseudobulk matrix byte for byte. Independent integer sums agree for all 162,988 gene-by-unit counts. The registered sample sheet matches after converting the 8 replayed CRLF endings to LF.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE87544/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_family.soft.gz",
+        "data/internal-qc/codex-2026-12-04/GSE87544/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE87544/acquisition.json",
+        "data/internal-qc/codex-2026-12-04/GSE87544/source_audit.json",
+        "data/internal-qc/codex-2026-12-04/GSE87544/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+        "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_1443737Cells.SVM.cluster.identity.renamed.csv.gz",
+        "scripts/prep_GSE87544.R",
+        "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_source_files.tsv",
+        "geo_replication/config/datasets.tsv",
+        "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
+        "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE87544/replay.py",
+        "data/internal-qc/codex-2026-12-04/GSE87544/replay-profile.R",
+        "data/internal-qc/codex-2026-12-04/GSE87544/replay/command.json",
+        "data/internal-qc/codex-2026-12-04/GSE87544/replay/replay.log",
+        "data/internal-qc/codex-2026-12-04/GSE87544/replay/sessionInfo.txt",
+        "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_pseudobulk-counts.tsv.gz",
+        "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_samplesheet.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE87544/compare.py",
+        "data/internal-qc/codex-2026-12-04/GSE87544/comparison.json",
+        "data/internal-qc/codex-2026-12-04/GSE87544/count_differences.tsv"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/assessments.generated.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_hypo_fasting_gse87544",
+        "assessment": {
+          "status": "review",
+          "checks": [
+            {
+              "id": "source_integrity",
+              "label": "Source file integrity",
+              "status": "pass",
+              "note": "The GEO description “Drop-seq count for 14437 cells from 17 samples” identifies the merged matrix. Fresh downloads of the merged count matrix and SVM cell identities match their source-manifest SHA-256 pins. The registered preparation script reproduces the complete compressed pseudobulk matrix byte for byte. Independent integer sums agree for all 162,988 gene-by-unit counts. The registered sample sheet matches after converting the 8 replayed CRLF endings to LF.",
+              "evidence": [
+                "data/internal-qc/codex-2026-12-04/GSE87544/SEARCH_LOG.md",
+                "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_family.soft.gz",
+                "data/internal-qc/codex-2026-12-04/GSE87544/SOURCES.tsv",
+                "data/internal-qc/codex-2026-12-04/GSE87544/acquisition.json",
+                "data/internal-qc/codex-2026-12-04/GSE87544/source_audit.json",
+                "data/internal-qc/codex-2026-12-04/GSE87544/LOCAL_FILES.tsv",
+                "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+                "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_1443737Cells.SVM.cluster.identity.renamed.csv.gz",
+                "scripts/prep_GSE87544.R",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_source_files.tsv",
+                "geo_replication/config/datasets.tsv",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                "data/internal-qc/codex-2026-12-04/GSE87544/replay.py",
+                "data/internal-qc/codex-2026-12-04/GSE87544/replay-profile.R",
+                "data/internal-qc/codex-2026-12-04/GSE87544/replay/command.json",
+                "data/internal-qc/codex-2026-12-04/GSE87544/replay/replay.log",
+                "data/internal-qc/codex-2026-12-04/GSE87544/replay/sessionInfo.txt",
+                "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_pseudobulk-counts.tsv.gz",
+                "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_samplesheet.tsv",
+                "data/internal-qc/codex-2026-12-04/GSE87544/compare.py",
+                "data/internal-qc/codex-2026-12-04/GSE87544/comparison.json",
+                "data/internal-qc/codex-2026-12-04/GSE87544/count_differences.tsv"
+              ]
+            },
+            {
+              "id": "sample_assignment",
+              "label": "Sample and group assignments",
+              "status": "pass",
+              "note": "4 baseline and 3 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+              "evidence": [
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                "public/datasets/mouse_hypo_fasting_gse87544/track_hypothalamus.js",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "independent_replication",
+              "label": "Independent biological replication",
+              "status": "review",
+              "note": "Primary-source replication review remains unresolved. Complete GEO distinguishes seventeen Drop-seq libraries from eight source mice. The seven current processed groups merge both B0 normal mice into B0_Normal, while later batch/condition groups collapse multiple libraries from one mouse. Original animal methods explicitly separate each mouse into an individual cage before fasting. However, the current input mixes a computational two-mouse aggregate with single-animal aggregates; labels such as Hungry2 do not consistently denote mouse 2. All seventeen whole source descriptions are preserved in the reviewed crosswalk, but no uniform seven-animal identity is asserted. Replication/model review of this mixed aggregation remains required; original data and current count aggregation are unchanged.",
+              "evidence": [
+                "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+                "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE87544/GSE87544_family.soft.gz",
+                "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE87544/PMC5782816_efetch.xml",
+                "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE87544.json"
+              ]
+            },
+            {
+              "id": "matrix_values",
+              "label": "Input matrix values",
+              "status": "pass",
+              "note": "23,284 rows across 7 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+              "evidence": [
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "library_detection",
+              "label": "Library size and detected features",
+              "status": "pass",
+              "note": "All selected libraries are checked for positive total counts and at least one detected feature. This is an integrity gate, not a universal sequencing-depth threshold.",
+              "evidence": [
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "count_conservation",
+              "label": "Count conservation",
+              "status": "pass",
+              "note": "Source-to-output conservation deltas are within tolerance and all 7 recorded output totals match the current count matrix.",
+              "evidence": [
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/processed/GSE87544_preprocessing_qc.tsv",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz"
+              ]
+            },
+            {
+              "id": "normalization",
+              "label": "Normalization and transformation",
+              "status": "pass",
+              "note": "All 7 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 14,881 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+              "evidence": [
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/processed/GSE87544_preprocessing_qc.tsv",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
+                "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
+                "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE87544-0a4ea44ea7f7b444b4b928d4087a1a11c52f548605f398240f9edf99fe2ab4f3.json",
+                "scripts/audit_internal_normalization_r460.R",
+                "scripts/lib/de_common.R"
+              ]
+            },
+            {
+              "id": "model_validity",
+              "label": "Model design and input scale",
+              "status": "pass",
+              "note": "edgeR-QL matches the configured counts input. Recomputed batch + group design rank is 6/6, with 1 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+              "evidence": [
+                "geo_replication/config/datasets.tsv",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/processed/GSE87544_DE.tsv"
+              ]
+            },
+            {
+              "id": "output_integrity",
+              "label": "Result integrity and statistical values",
+              "status": "pass",
+              "note": "All 14,881 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+              "evidence": [
+                "public/datasets/mouse_hypo_fasting_gse87544/track_hypothalamus.js",
+                "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/processed/GSE87544_DE.tsv"
+              ]
+            }
+          ],
+          "scope": "Mouse whole hypothalamus — 24-hour food deprivation (scRNA-seq); all 1 registered contrasts on default track hypothalamus",
+          "policyVersion": "internal-qc-v1"
+        },
+        "contrasts": {
+          "deprived_vs_fed": {
+            "status": "review",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "The GEO description “Drop-seq count for 14437 cells from 17 samples” identifies the merged matrix. Fresh downloads of the merged count matrix and SVM cell identities match their source-manifest SHA-256 pins. The registered preparation script reproduces the complete compressed pseudobulk matrix byte for byte. Independent integer sums agree for all 162,988 gene-by-unit counts. The registered sample sheet matches after converting the 8 replayed CRLF endings to LF.",
+                "evidence": [
+                  "data/internal-qc/codex-2026-12-04/GSE87544/SEARCH_LOG.md",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_family.soft.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/SOURCES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/acquisition.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/source_audit.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/LOCAL_FILES.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_Merged_17samples_14437cells_count.txt.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/downloads/GSE87544_1443737Cells.SVM.cluster.identity.renamed.csv.gz",
+                  "scripts/prep_GSE87544.R",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_source_files.tsv",
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay.py",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay-profile.R",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/command.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/replay.log",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/sessionInfo.txt",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_pseudobulk-counts.tsv.gz",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/replay/GSE87544_samplesheet.tsv",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/compare.py",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/comparison.json",
+                  "data/internal-qc/codex-2026-12-04/GSE87544/count_differences.tsv"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "4 baseline and 3 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                  "public/datasets/mouse_hypo_fasting_gse87544/track_hypothalamus.js",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "review",
+                "note": "Primary-source replication review remains unresolved. Complete GEO distinguishes seventeen Drop-seq libraries from eight source mice. The seven current processed groups merge both B0 normal mice into B0_Normal, while later batch/condition groups collapse multiple libraries from one mouse. Original animal methods explicitly separate each mouse into an individual cage before fasting. However, the current input mixes a computational two-mouse aggregate with single-animal aggregates; labels such as Hungry2 do not consistently denote mouse 2. All seventeen whole source descriptions are preserved in the reviewed crosswalk, but no uniform seven-animal identity is asserted. Replication/model review of this mixed aggregation remains required; original data and current count aggregation are unchanged.",
+                "evidence": [
+                  "data/internal-qc/replication-2026-09-05/replication-evidence.json",
+                  "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                  "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE87544/GSE87544_family.soft.gz",
+                  "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE87544/PMC5782816_efetch.xml",
+                  "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE87544.json"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "23,284 rows across 7 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+                "evidence": [
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "pass",
+                "note": "All selected libraries are checked for positive total counts and at least one detected feature. This is an integrity gate, not a universal sequencing-depth threshold.",
+                "evidence": [
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation",
+                "status": "pass",
+                "note": "Source-to-output conservation deltas are within tolerance and all 7 recorded output totals match the current count matrix.",
+                "evidence": [
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/processed/GSE87544_preprocessing_qc.tsv",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "pass",
+                "note": "All 7 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 14,881 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+                "evidence": [
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/processed/GSE87544_preprocessing_qc.tsv",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/raw/GSE87544_mouse_pseudobulk_counts.tsv.gz",
+                  "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
+                  "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE87544-0a4ea44ea7f7b444b4b928d4087a1a11c52f548605f398240f9edf99fe2ab4f3.json",
+                  "scripts/audit_internal_normalization_r460.R",
+                  "scripts/lib/de_common.R"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "edgeR-QL matches the configured counts input. Recomputed batch + group design rank is 6/6, with 1 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/metadata/GSE87544_samplesheet.tsv",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/processed/GSE87544_DE.tsv"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "All 14,881 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_hypo_fasting_gse87544/track_hypothalamus.js",
+                  "geo_replication/datasets/GSE87544_mmus_hypothalamus_scrna_fasting/processed/GSE87544_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse whole hypothalamus — 24-hour food deprivation (scRNA-seq); deprived_vs_fed; default track hypothalamus",
+            "policyVersion": "internal-qc-v1"
+          }
+        }
+      },
+      "why": "Expected generated dataset and contrast record after the QC producer incorporates the new reconstruction evidence. The downstream quality report projects the same source-integrity check. The separate review of the animal aggregation still determines the overall review status."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Fresh source files rehashed and verified",
+      "value": "23",
+      "script": "data/internal-qc/codex-2026-12-04/GSE87544/audit_sources.py"
+    },
+    {
+      "claim": "Direct GSM downloads equal to their entire corresponding RAW.tar members",
+      "value": "17",
+      "script": "data/internal-qc/codex-2026-12-04/GSE87544/audit_sources.py"
+    },
+    {
+      "claim": "GEO samples / matching ENA experiments / ENA runs",
+      "value": "17 / 17 / 26",
+      "script": "data/internal-qc/codex-2026-12-04/GSE87544/audit_sources.py"
+    },
+    {
+      "claim": "Genes / deposited cells / pseudobulk units",
+      "value": "23284 / 14437 / 7",
+      "script": "data/internal-qc/codex-2026-12-04/GSE87544/compare.py"
+    },
+    {
+      "claim": "Source integer counts read / registered pseudobulk counts compared / differing counts",
+      "value": "336151108 / 162988 / 0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE87544/compare.py"
+    },
+    {
+      "claim": "Total source counts conserved in registered matrix",
+      "value": "47340924",
+      "script": "data/internal-qc/codex-2026-12-04/GSE87544/compare.py"
+    },
+    {
+      "claim": "Identical registered and fresh-replay gzip SHA-256",
+      "value": "0537dd33584f36a1d691578da12cfef00be5e372f365ef4a914aaa6ad5126b30",
+      "script": "data/internal-qc/codex-2026-12-04/GSE87544/compare.py"
+    },
+    {
+      "claim": "Carriage returns removed for exact sample-sheet equality",
+      "value": "8",
+      "script": "data/internal-qc/codex-2026-12-04/GSE87544/compare.py"
+    }
+  ],
+  "openIssues": []
+}

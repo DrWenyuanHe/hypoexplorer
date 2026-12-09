@@ -1,0 +1,216 @@
+{
+  "datasetId": "mouse_scn_hfd_gse157077",
+  "accession": "GSE157077",
+  "category": "replication_crosswalk",
+  "closure": "needs_author_contact",
+  "summary": "All 36 registered SCN libraries match the authors’ transcriptome tables and public sequencing records. The recovered supplementary methods describe tissue processing, but identifying the mouse or disjoint pool behind each library requires the authors’ sample key.",
+  "evidenceFolder": "data/internal-qc/codex-2026-12-04/GSE157077",
+  "checks": [
+    {
+      "dimension": "experimentalDesign",
+      "id": "independent_replication",
+      "currentStatus": "not_assessed",
+      "proposedStatus": "not_assessed",
+      "proposedNote": "Figure 5E reports “n = 3 per time point per group” for the SCN transcriptome. Datasets S5 and S6 and GEO identify all 36 registered libraries by diet, time and REP. BioSample and SRA/ENA link them to 79 sequencing runs. SI Appendix pp. 3–4 describe SCN RNA extraction and library preparation without specifying which mice or tissue pools contributed to each library. Animal counts for mPFC qPCR and metabolomics cannot establish independent SCN RNA-seq units.",
+      "evidence": [
+        "data/internal-qc/codex-2026-12-04/GSE157077/SEARCH_LOG.md",
+        "data/internal-qc/codex-2026-12-04/GSE157077/library-crosswalk.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/metrics.json",
+        "data/internal-qc/codex-2026-12-04/GSE157077/publication-review.json",
+        "data/internal-qc/codex-2026-12-04/GSE157077/SOURCES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/LOCAL_FILES.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/geo.soft.gz",
+        "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE157077_PMC7703625.html",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/pnas.2016589117.sapp.pdf",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/pnas.2016589117.sd05.xlsx",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/pnas.2016589117.sd06.xlsx",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/biosamples.xml",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/sra-packages.xml",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/sra_runinfo.csv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/downloads/ena_runs.tsv",
+        "data/internal-qc/codex-2026-12-04/GSE157077/reviewed-mapping.json"
+      ]
+    }
+  ],
+  "proposedRecords": [
+    {
+      "ledger": "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+      "action": "replace",
+      "record": {
+        "datasetId": "mouse_scn_hfd_gse157077",
+        "accession": "GSE157077",
+        "configId": "GSE157077",
+        "sheet": {
+          "path": "geo_replication/datasets/GSE157077_mmus_scn_hfd/metadata/GSE157077_samplesheet.tsv",
+          "sha256": "77c2d39dc95d46e00890d83c0535e1b0a96474a128a23fb6587e7a4b596d3233",
+          "bytes": 881
+        },
+        "contrasts": [
+          "hfd_vs_chow"
+        ],
+        "proposedStatus": "not_assessed",
+        "unitType": "unresolved",
+        "mappingMethod": "reviewed_mapping",
+        "sources": [
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE157077/downloads/geo.soft.gz",
+            "sha256": "28cb115fe0cbf773f8881013350acd444612a9f2296438766c08557b7f0043f5",
+            "bytes": 3213,
+            "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE157nnn/GSE157077/soft/GSE157077_family.soft.gz",
+            "kind": "geo_soft"
+          },
+          {
+            "path": "data/internal-qc/replication-2026-09-05/round4-d/sources/GSE157077_PMC7703625.html",
+            "sha256": "c84f58576ca838250cfb81c497ac7e85d03f08c078f08c91f061ca1d323e6b27",
+            "bytes": 230747,
+            "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7703625/",
+            "kind": "article",
+            "selector": "Materials and Methods, Animals and Feeding and Fig. 5E",
+            "quote": "Animals were sacrificed every 4 h throughout the circadian cycle."
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE157077/downloads/pnas.2016589117.sapp.pdf",
+            "sha256": "5fee02f23d8c38917b06c9f01e8e094b2b0836a4d1cdd3a0fbe73be870e2c227",
+            "bytes": 3964919,
+            "sourceUrl": "https://www.ebi.ac.uk/biostudies/files/S-EPMC7703625/pnas.2016589117.sapp.pdf",
+            "kind": "supplement",
+            "selector": "pp. 3–4 RNA extraction and library preparation, Fig. S7, dataset legends"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE157077/downloads/pnas.2016589117.sd05.xlsx",
+            "sha256": "1790aec3d683966d2e932ca9b741b35c72edbfae35421f64d4a3592407985c8d",
+            "bytes": 4938206,
+            "sourceUrl": "https://www.ebi.ac.uk/biostudies/files/S-EPMC7703625/pnas.2016589117.sd05.xlsx",
+            "kind": "supplement",
+            "selector": "BOTH and NC!G1:X1"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE157077/downloads/pnas.2016589117.sd06.xlsx",
+            "sha256": "6f5b878875f324c12161d8a6764d0f729b613349e6a3e9170dffd7276f882883",
+            "bytes": 4950558,
+            "sourceUrl": "https://www.ebi.ac.uk/biostudies/files/S-EPMC7703625/pnas.2016589117.sd06.xlsx",
+            "kind": "supplement",
+            "selector": "HFD and Both genes!G1:X1"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE157077/downloads/biosamples.xml",
+            "sha256": "588545a791bd20e4c376bcba0ae3ade218934e7643b4c68750d882c8c3c627eb",
+            "bytes": 67210,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&retmode=xml&id=15932821,15932822,15932823,15932824,15932825,15932826,15932827,15932828,15932829,15932830,15932831,15932832,15932833,15932834,15932835,15932836,15932837,15932838,15932839,15932840,15932841,15932842,15932843,15932844,15932845,15932846,15932847,15932848,15932849,15932850,15932851,15932852,15932853,15932854,15932855,15932856",
+            "kind": "reviewed_inventory",
+            "selector": "BioSample/Ids, Description and Attributes"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE157077/downloads/sra-packages.xml",
+            "sha256": "e7049bbe3a7debb290a1abc7d631fd5acb17c7dc526943acd88c6f0da97e4e65",
+            "bytes": 418069,
+            "sourceUrl": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=sra&retmode=xml&id=SRX9030750,SRX9030751,SRX9030752,SRX9030753,SRX9030754,SRX9030755,SRX9030756,SRX9030757,SRX9030758,SRX9030759,SRX9030760,SRX9030761,SRX9030762,SRX9030763,SRX9030764,SRX9030765,SRX9030766,SRX9030767,SRX9030768,SRX9030769,SRX9030770,SRX9030771,SRX9030772,SRX9030773,SRX9030774,SRX9030775,SRX9030776,SRX9030777,SRX9030778,SRX9030779,SRX9030780,SRX9030781,SRX9030782,SRX9030783,SRX9030784,SRX9030785",
+            "kind": "sra_xml",
+            "selector": "EXPERIMENT/DESIGN, SAMPLE and RUN_SET"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE157077/downloads/sra_runinfo.csv",
+            "sha256": "d4721128c8c40b86a06ce0c5444ab00d374be46e71361885289693797afd72d9",
+            "bytes": 37270,
+            "sourceUrl": "https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=SRP279228",
+            "kind": "technical_replicate_context"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE157077/downloads/ena_runs.tsv",
+            "sha256": "1fba6fa7c1e0ba0289768f53ac2cb543c77e29ec409521965fd6913235a540c4",
+            "bytes": 16059,
+            "sourceUrl": "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA660021&result=read_run&fields=study_accession,sample_accession,secondary_sample_accession,experiment_accession,run_accession,sample_title,sample_alias,experiment_title,library_name,library_strategy,library_source,library_selection,library_layout&format=tsv",
+            "kind": "technical_replicate_context"
+          },
+          {
+            "path": "data/internal-qc/codex-2026-12-04/GSE157077/reviewed-mapping.json",
+            "sha256": "20c77661def5fe49f40f6ab7ca407489b9e63f7774bc401b005620a9b43d6808",
+            "bytes": 50192,
+            "sourceUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE157077",
+            "kind": "reviewed_mapping"
+          }
+        ],
+        "note": "Figure 5E reports “n = 3 per time point per group” for the SCN transcriptome. Datasets S5 and S6 and GEO identify all 36 registered libraries by diet, time and REP. BioSample and SRA/ENA link them to 79 sequencing runs. SI Appendix pp. 3–4 describe SCN RNA extraction and library preparation without specifying which mice or tissue pools contributed to each library. Animal counts for mPFC qPCR and metabolomics cannot establish independent SCN RNA-seq units.",
+        "mappingSha256": "b459737ed9871b81d7a07a861b289cb9205db24774ab23c49ad2c63f86f90cef",
+        "dedicatedBinding": {
+          "evidencePath": "data/internal-qc/advancement-2026-09-05/dedicated-evidence.json",
+          "recordSha256": "989b98a8101e9f0932e53427ad8cba4920d186b0b788e658ba122ca521ccd7c7",
+          "replay": {
+            "path": "data/internal-qc/advancement-2026-09-05/GSE157077-dedicated-replay.json",
+            "sha256": "18eba022e4776022fda1f87a8c02f02fbb0bca39a2296dec81be15d44ac73d07",
+            "bytes": 5824
+          },
+          "pins": [
+            {
+              "path": "scripts/audit_internal_dedicated.R",
+              "sha256": "f05872c13c1bb7f643364f5cf9533322addf0ae71113d0430b19dd6f09edd1e4",
+              "bytes": 4735
+            },
+            {
+              "path": "scripts/de_gse157077.R",
+              "sha256": "cd6f91b577cdcb7e2d98cd1375a81ade332884edbf968c0ec35c8e31885a6e4b",
+              "bytes": 5270
+            },
+            {
+              "path": "geo_replication/datasets/GSE157077_mmus_scn_hfd/metadata/GSE157077_samplesheet.tsv",
+              "sha256": "77c2d39dc95d46e00890d83c0535e1b0a96474a128a23fb6587e7a4b596d3233",
+              "bytes": 881
+            },
+            {
+              "path": "geo_replication/datasets/GSE157077_mmus_scn_hfd/raw/GSE157077_mouse_scn_control.tsv.gz",
+              "sha256": "b688c8634a64d94dbcd0183c5f63a9e9e853fefaf891206cbb2be1c566293d73",
+              "bytes": 1397872
+            },
+            {
+              "path": "geo_replication/datasets/GSE157077_mmus_scn_hfd/raw/GSE157077_mouse_scn_high_fat.tsv.gz",
+              "sha256": "92438ff3ba6feb1d60d00efb598c0344f1177416e364ed68eb7ad09ae1e8beca",
+              "bytes": 1394500
+            },
+            {
+              "path": "geo_replication/datasets/GSE157077_mmus_scn_hfd/processed/GSE157077_DE.tsv",
+              "sha256": "4b7f2365d174d6fad1ae3bbd980173e42dcebb963c3557b15e89f813fb590196",
+              "bytes": 1530395
+            }
+          ]
+        },
+        "contrastDecisions": {
+          "hfd_vs_chow": {
+            "status": "not_assessed",
+            "note": "Figure 5E reports “n = 3 per time point per group” for the SCN transcriptome. Datasets S5 and S6 and GEO identify all 36 registered libraries by diet, time and REP. BioSample and SRA/ENA link them to 79 sequencing runs. SI Appendix pp. 3–4 describe SCN RNA extraction and library preparation without specifying which mice or tissue pools contributed to each library. Animal counts for mPFC qPCR and metabolomics cannot establish independent SCN RNA-seq units."
+          }
+        }
+      },
+      "why": "Replace the earlier inaccessible-supplement note with the reviewed SI, author tables and accession crosswalk. The biological unit remains unresolved."
+    }
+  ],
+  "computed": [
+    {
+      "claim": "Registered libraries joined to distinct GSM, BioSample and SRX records",
+      "value": "36",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/review.py"
+    },
+    {
+      "claim": "Registered libraries by diet",
+      "value": "18 chow and 18 HFD",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/review.py"
+    },
+    {
+      "claim": "SRA run accessions also verified in ENA and SRA experiment XML",
+      "value": "79",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/review.py"
+    },
+    {
+      "claim": "Libraries with one, two and three deposited runs, respectively",
+      "value": "14, 1, 21",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/review.py"
+    },
+    {
+      "claim": "RunInfo rows with a populated Subject_ID",
+      "value": "0",
+      "script": "data/internal-qc/codex-2026-12-04/GSE157077/review.py"
+    }
+  ],
+  "openIssues": [
+    "For each GSE157077 SCN library (GSM4752118–GSM4752153), which mouse or mice contributed tissue? Please give a coded mouse ID or pool member IDs for each GSM and identify any libraries prepared from the same animal, pooled tissue, or RNA extract."
+  ]
+}
