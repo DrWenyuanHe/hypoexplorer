@@ -7,7 +7,7 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-08',
-    title: 'One display for a source's survey',
+    title: 'One display for a source\'s survey',
     items: [
       'A source opened in full on a gene page shows its cohorts as ranked bars only. The "Gene matrix" switch, which repeated the same values as a table now that the survey holds one gene, is removed. Probe-level sources still list each probe as its own bar, and the downloads are unchanged.',
     ],
