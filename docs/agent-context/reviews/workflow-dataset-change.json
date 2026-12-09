@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "86b8a6ff7490eb1671522a5953b4cdd2742fceab85d0dde30857cd7207c88877",
+  "fingerprint": "066b16c7003a95606ed7b9c5d7ef9a75674fdb9ec2fdaf28432d2966d4e7981d",
   "outcome": "no-impact",
-  "explanation": "The README now gives the comparison index as 3.8 GB after its gene lists moved to uint16; the dataset-change procedure and its commands are unchanged.",
+  "explanation": "The registry unit check moved, unchanged, from datasets.test.ts to registryUnits.test.ts, and the manifest gained owners for moved tests and helpers. Intake, bundle building and registration procedures are unchanged. Rebased onto main through #147 (the HypoMap README restates the index size, 3.8 GB) and merged main through #149, whose dataset-contract bullet says the gene query reads an unscannable DE table as unreadable without a retry; bundle shapes are unchanged.",
   "references": [
-    "data/hypomap/README.md"
+    "src/__tests__/registryUnits.test.ts",
+    "scripts/split/manifest.txt",
+    "data/hypomap/README.md",
+    "docs/DATASET_CONTRACT.md"
   ]
 }

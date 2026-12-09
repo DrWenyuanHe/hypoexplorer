@@ -68,6 +68,10 @@ jobs:
       # sources (docs/agent-context/README.md). Reads files only; writes nothing.
       - name: Check the agent context
         run: pnpm run context:check
+      # Every file has one owner for the planned three-repository split
+      # (scripts/split/manifest.txt). A new file needs an entry there.
+      - name: Check the repository split manifest
+        run: pnpm run check:split
 
   test:
     name: Unit tests

@@ -14,6 +14,7 @@ import {
   MULTICONTRAST_DATASET_FIXTURE,
   MULTICONTRAST_TRACK_FIXTURE,
 } from './fixtures';
+import type { GeneDERecord, RawTrack } from '../types';
 
 // The cross-dataset queries have two paths: the precomputed inverted index
 // (public/query/**, 2 small requests) and the legacy fallback that downloads
@@ -102,6 +103,7 @@ afterEach(() => {
   delete (window as any).HX_MOUSE_BULK_HFD_ARCUATE;
   delete (window as any).HX_MOUSE_BULK_HFD_META;
   delete (window as any).HX_MOUSE_FASTING_TC_WHOLE;
+  delete (window as any).HX_MOUSE_FASTING_TC_OTHER;
   delete (window as any).HX_MOUSE_FASTING_TC_WHOLE_PATH;
   delete (window as any).HX_MOUSE_FASTING_TC_META;
 });
@@ -444,6 +446,56 @@ describe('cross-dataset query — fallback when the index is absent', () => {
 
     expect(group.tracks.map((t) => t.trackId)).toEqual(tracks);
     expect([group.error, group.failedTracks, group.retryable]).toEqual([undefined, 1, true]);
+  });
+
+  // Issue #144: a track bundle is cached once its global is set, before its
+  // shape is checked, so a DE table the gene scan cannot read fails the same
+  // on every retry. The study must not offer a Try again that cannot help.
+  const malformedDeTracks: Array<[string, RawTrack]> = [
+    ['an object for de', { ...MULTICONTRAST_TRACK_FIXTURE, de: { IGFBP2: { logFC: 1 } } as unknown as GeneDERecord[] }],
+    ['an object for the default contrast in deByContrast', {
+      ...MULTICONTRAST_TRACK_FIXTURE,
+      deByContrast: { ...MULTICONTRAST_TRACK_FIXTURE.deByContrast, fast24_vs_fed: {} as unknown as GeneDERecord[] },
+    }],
+    ['a null row', { ...MULTICONTRAST_TRACK_FIXTURE, de: [null] as unknown as GeneDERecord[] }],
+    ['a row whose gene is not text', { ...MULTICONTRAST_TRACK_FIXTURE, de: [{ gene: 7 }] as unknown as GeneDERecord[] }],
+  ];
+
+  it.each(malformedDeTracks)('keeps a gene study partial and not retryable when a cached track has %s', async (_case, malformed) => {
+    stubQueryFiles({
+      'meta.js': {
+        global: 'HX_MOUSE_FASTING_TC_META',
+        value: { populations: ['whole', 'other'], labels: { whole: 'Whole', other: 'Other' }, types: {}, qcFlags: {} },
+      },
+      'track_whole.js': { global: 'HX_MOUSE_FASTING_TC_WHOLE', value: MULTICONTRAST_TRACK_FIXTURE },
+      'track_other.js': { global: 'HX_MOUSE_FASTING_TC_OTHER', value: malformed },
+    });
+
+    const report = await queryGeneAcrossDatasets('IGFBP2', { datasets: [MULTICONTRAST_DATASET_FIXTURE] });
+    const group = report.groups[0];
+
+    expect(group.tracks.map((t) => t.trackId)).toEqual(['whole']);
+    expect([group.error, group.failedTracks, group.retryable]).toEqual([undefined, 1, false]);
+    expect(report.loaded).toBe(report.total);
+  });
+
+  it.each(malformedDeTracks)('reads a gene study whose only track has %s as unreadable for good', async (_case, malformed) => {
+    const { requested } = stubQueryFiles({
+      'meta.js': {
+        global: 'HX_MOUSE_FASTING_TC_META',
+        value: { populations: ['whole'], labels: { whole: 'Whole' }, types: {}, qcFlags: {} },
+      },
+      'track_whole.js': { global: 'HX_MOUSE_FASTING_TC_WHOLE', value: malformed },
+    });
+    const query = () => queryGeneAcrossDatasets('IGFBP2', { datasets: [MULTICONTRAST_DATASET_FIXTURE] });
+
+    const first = await query();
+    expect(first.groups[0]).toMatchObject({ tracks: [], error: true, failedTracks: 1, retryable: false });
+
+    // What Try again would do: the same answer, without asking for the track again.
+    const again = await query();
+    expect(again.groups[0]).toMatchObject({ tracks: [], error: true, failedTracks: 1, retryable: false });
+    expect(requested.filter((src) => src.includes('track_whole.js'))).toHaveLength(1);
   });
 
   it('serves the registered default from legacy de when deByContrast contains only non-defaults', async () => {

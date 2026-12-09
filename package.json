@@ -48,7 +48,7 @@
     "verify:edge": "tsx scripts/deploy/verify_edge.mts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:scripts": "tsx --test scripts/lib/bundleEol.test.mts scripts/lib/nomenclatureRetained.test.mts scripts/lib/oxtAvpIntakeEvidence.test.mts scripts/lib/rgdRecords.test.mts scripts/lib/searchNames.test.mts scripts/lib/tmm.test.mts",
+    "test:scripts": "tsx --test scripts/lib/bundleEol.test.mts scripts/lib/nomenclatureRetained.test.mts scripts/lib/oxtAvpIntakeEvidence.test.mts scripts/lib/rgdRecords.test.mts scripts/lib/searchNames.test.mts scripts/lib/tmm.test.mts scripts/split/manifest.test.mts",
     "test:service": "python -m unittest discover -s services/hypomap -p test_comparison_service.py",
     "test:hypomap-build": "python -m unittest discover -s scripts/hypomap -p test_export_atlas.py",
     "test:smoke": "playwright test --config scripts/smoke/playwright.config.ts",
@@ -76,6 +76,7 @@
     "data:offline": "pnpm run fetch:data --no-matrices && pnpm run build:query-index && pnpm run build:expression-index",
     "dev:offline": "node scripts/dev/dev_offline.mjs",
     "check:public-safety": "tsx scripts/check_public_safety.mts",
+    "check:split": "tsx scripts/split/check_manifest.mts",
     "hooks:install": "node scripts/install_safety_hook.mjs"
   },
   "dependencies": {
@@ -83,12 +84,12 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",
-    "recharts": "^3.11.2",
+    "recharts": "^3.11.3",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@playwright/test": "^1.65.1",
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -96,18 +97,18 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript/typescript6": "^6.0.2",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "esbuild": "0.28.2",
     "jsdom": "^26.1.0",
-    "knip": "^6.49.0",
+    "knip": "^6.52.0",
     "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "7.1.0-beta",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "workbox-window": "^7.4.1",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.171.0"
   },
   "engines": {
     "node": ">=22"

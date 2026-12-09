@@ -1,10 +1,15 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "88147849afcf4cc7261e4a57ae7ed0d5720b0a5f4a88c237e08f432671a27b14",
+  "fingerprint": "f8266e72ddb10bee1d8fba05347cef792978d7dba294baa277726549e03832d8",
   "outcome": "updated",
-  "explanation": "geneReport and portalCards tests follow the single pathway handler: the context cards appear only when onOpenPathway is wired, and in the condition-pathways card both the pathway's name and its Open report link call onOpenPathway.",
+  "explanation": "Step 2 of the repository split. Tests that mixed app surfaces with evidence are split along the boundary: the registry-card, tracker and library checks move to authorValidationSurfaces.test.ts and qualitySurfaces.test.ts, and the TMM CPM unit check against intake records moves from datasets.test.ts to registryUnits.test.ts. The retained-cache gate now loads from its own setup file, retainedCacheSetup.ts, so setup.ts imports no evidence tooling. Test names and assertions are unchanged. Merges main through #149: queryIndex.test.ts gains the cases for a cached track whose DE table cannot be scanned (partial or unreadable, not retryable, no second request); it stays under the explorer's src/** entry. Merged with the gene page's pathway-name change: geneReport and portalCards tests expect the context cards only when onOpenPathway is wired, and both a pathway's name and its Open report link to call onOpenPathway.",
   "references": [
+    "src/__tests__/qualitySurfaces.test.ts",
+    "src/__tests__/authorValidationSurfaces.test.ts",
+    "src/__tests__/registryUnits.test.ts",
+    "src/__tests__/retainedCacheSetup.ts",
+    "src/__tests__/queryIndex.test.ts",
     "src/__tests__/geneReport.test.tsx",
     "src/__tests__/portalCards.test.tsx"
   ]

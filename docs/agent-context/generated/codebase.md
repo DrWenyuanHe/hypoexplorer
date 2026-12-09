@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (291):
+Covered source files (295):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -78,6 +78,7 @@ Covered source files (291):
 - [src/__tests__/authorValidationFreshness.test.ts](<../../../src/__tests__/authorValidationFreshness.test.ts>)
 - [src/__tests__/authorValidationPanel.test.tsx](<../../../src/__tests__/authorValidationPanel.test.tsx>)
 - [src/__tests__/authorValidationSummary.test.tsx](<../../../src/__tests__/authorValidationSummary.test.tsx>)
+- [src/__tests__/authorValidationSurfaces.test.ts](<../../../src/__tests__/authorValidationSurfaces.test.ts>)
 - [src/__tests__/authorVerification.test.tsx](<../../../src/__tests__/authorVerification.test.tsx>)
 - [src/__tests__/axes.test.ts](<../../../src/__tests__/axes.test.ts>)
 - [src/__tests__/barSEMChart.test.tsx](<../../../src/__tests__/barSEMChart.test.tsx>)
@@ -250,6 +251,7 @@ Covered source files (291):
 - [src/__tests__/qcTables.test.ts](<../../../src/__tests__/qcTables.test.ts>)
 - [src/__tests__/qualityBadges.test.tsx](<../../../src/__tests__/qualityBadges.test.tsx>)
 - [src/__tests__/qualityConsistency.test.ts](<../../../src/__tests__/qualityConsistency.test.ts>)
+- [src/__tests__/qualitySurfaces.test.ts](<../../../src/__tests__/qualitySurfaces.test.ts>)
 - [src/__tests__/queryCatalogBuild.test.ts](<../../../src/__tests__/queryCatalogBuild.test.ts>)
 - [src/__tests__/queryCatalogIdentity.test.ts](<../../../src/__tests__/queryCatalogIdentity.test.ts>)
 - [src/__tests__/queryGeneration.test.ts](<../../../src/__tests__/queryGeneration.test.ts>)
@@ -264,6 +266,7 @@ Covered source files (291):
 - [src/__tests__/referenceExpression.test.ts](<../../../src/__tests__/referenceExpression.test.ts>)
 - [src/__tests__/references.test.tsx](<../../../src/__tests__/references.test.tsx>)
 - [src/__tests__/regionalSummary.test.ts](<../../../src/__tests__/regionalSummary.test.ts>)
+- [src/__tests__/registryUnits.test.ts](<../../../src/__tests__/registryUnits.test.ts>)
 - [src/__tests__/releaseIdentity.test.ts](<../../../src/__tests__/releaseIdentity.test.ts>)
 - [src/__tests__/replicationEvidence.test.ts](<../../../src/__tests__/replicationEvidence.test.ts>)
 - [src/__tests__/responsiveSidebar.test.tsx](<../../../src/__tests__/responsiveSidebar.test.tsx>)
@@ -271,6 +274,7 @@ Covered source files (291):
 - [src/__tests__/resultTextContrast.test.tsx](<../../../src/__tests__/resultTextContrast.test.tsx>)
 - [src/__tests__/retainedAuditCache.test.ts](<../../../src/__tests__/retainedAuditCache.test.ts>)
 - [src/__tests__/retainedAuditCache.ts](<../../../src/__tests__/retainedAuditCache.ts>)
+- [src/__tests__/retainedCacheSetup.ts](<../../../src/__tests__/retainedCacheSetup.ts>)
 - [src/__tests__/reviewedFgseaSpecies.test.ts](<../../../src/__tests__/reviewedFgseaSpecies.test.ts>)
 - [src/__tests__/reviewedPipelineLimitations.test.ts](<../../../src/__tests__/reviewedPipelineLimitations.test.ts>)
 - [src/__tests__/reviewedReplicationMapping.test.ts](<../../../src/__tests__/reviewedReplicationMapping.test.ts>)

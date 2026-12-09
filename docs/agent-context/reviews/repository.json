@@ -1,11 +1,15 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "1fcdcbeec4228a5d6e2c57c805825c06200b399afb273dd69f024fe32dcb7cb9",
+  "fingerprint": "376ce5126ce8dc0ed46c06382865d99004ee226bc0d0e85ec0963935a42fb660",
   "outcome": "updated",
-  "explanation": "The root CHANGELOG.md Unreleased list gains the 2026-12-08 entry for pathway names opening pathway pages from the gene page's condition-pathways card, naming the removed onShowPathway prop.",
+  "explanation": "check:split now also scans imports: explorer and analysis files may import their own side and the contract, and contract files only the contract. The manifest reassigns the deploy-time index libraries and the agent export to the explorer and the shared reference-format helper, release pins and verification ledger to the contract. The project guidance names retainedCacheSetup.ts as the file that runs the cache gate. Rebased onto main through #147, then merged main through #149: the smoke specs and HypoMap release pin fall under the explorer and contract entries, #147's HypoMap exporter, its test and the README under the analysis entries, and #149's dataset-contract bullet on unscannable DE tables changes no structure or command. Merged with the gene page's pathway-name change: the root CHANGELOG.md Unreleased list gains the 2026-12-08 entry for pathway names opening pathway pages, naming the removed onShowPathway prop.",
   "references": [
-    "CHANGELOG.md",
-    "src/changelog/changelog.ts"
+    "scripts/split/imports.mts",
+    "scripts/split/manifest.txt",
+    "docs/PROJECT_GUIDANCE.md",
+    "docs/DEVELOPMENT.md",
+    "docs/DATASET_CONTRACT.md",
+    "CHANGELOG.md"
   ]
 }

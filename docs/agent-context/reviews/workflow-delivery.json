@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "6c8131a37d6067e52e9c0a6696a5bc12d0fc5d4f990acb1196dcd4d6b2465ff4",
+  "fingerprint": "fca51b1a0b3c6723dea8054dfb790d6bc8aa5f7e1747f4bb7092ec06f104f2bd",
   "outcome": "updated",
-  "explanation": "Fixes issue #138, after reproducing all three findings against main. The query-index build no longer crashes on a pathway file holding a non-object; it refuses it with a warning. The published corpus has none, so its manifest and build id are unchanged.",
+  "explanation": "delivery.md says check:split also rejects imports across the planned split. vite.config.ts adds retainedCacheSetup.ts as a second Vitest setup file; build, deploy and upload behaviour is unchanged.",
   "references": [
-    "scripts/build_query_index.mts"
+    "docs/agent-context/delivery.md",
+    "vite.config.ts"
   ]
 }
