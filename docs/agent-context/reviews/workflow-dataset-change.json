@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "3f03b4374ae9bbba218a67b09d83987a3342e9bec7d96b57b831ea81ee17b90c",
+  "fingerprint": "750f310226256e6869675203a8690b6df2a2c067ceb7e3c21f4b1136b2a30e09",
   "outcome": "no-impact",
-  "explanation": "The change touches only the HYPOMAP Visium reference's section labels and its builder; no registered dataset, bundle, registry entry or dataset intake step changes, so the dataset-change workflow is unaffected.",
+  "explanation": "Merges main through #152 into the Visium labels branch. From this branch: The change touches only the HYPOMAP Visium reference's section labels and its builder; no registered dataset, bundle, registry entry or dataset intake step changes, so the dataset-change workflow is unaffected. From main (#152): The survey runbook's probe-level note now says panels and exports name the probe, since the gene matrix is removed. Expression source intake, the query index, release-local JSON and the survey export formats are unchanged.",
   "references": [
     "scripts/build_visium_reference.mts",
-    "docs/agent-context/workflows.md"
+    "docs/agent-context/workflows.md",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

@@ -1,10 +1,8 @@
 // A gene survey: a gene across the survey's sources, each source in its own
 // unit and cohorts. The gene page shows it for its gene ("Where <gene> is
-// expressed" → every source and sample). The workspace still takes a list of
-// genes and draws a gene matrix for several; the page that compared several
-// genes (#/expression) was retired, so today the list holds one gene.
+// expressed" → every source and sample).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { ExportButton } from '../common/ExportButton';
 import { LoadFailed } from '../common/LoadFailed';
 import { useSelectionIndicator } from '../common/selectionIndicator';
@@ -127,24 +125,21 @@ function ExportControls({
 function ResultPanel({
   sources,
   results,
-  genes,
+  gene,
   referenceOnly,
-  matrix,
   onDetail,
 }: {
   sources: ExpressionSource[];
   results: ExpressionGeneResult[];
-  genes: string[];
+  gene: string;
   referenceOnly: boolean;
-  matrix: boolean;
   onDetail: (source: ExpressionSource) => void;
 }) {
   const [first] = sources;
-  const primary = genes[0];
   const summary = isSummary(first);
   // A regional source (HYPOMAP Visium) ranks each region's pooled value, not a mean of its donors.
   const pooled = first?.conditions.some((condition) => condition.poolWeights) ?? false;
-  const panel = surveyPanel(sources, results, genes, { referenceOnly, matrix });
+  const panel = surveyPanel(sources, results, gene, { referenceOnly });
   const { rows, axis } = panel;
   const populationLabel = (id: string) => sources.find((source) => source.id === id)?.populationLabel;
   return (
@@ -176,29 +171,27 @@ function ResultPanel({
         <span>
           {summary ? 'Published value' : pooled ? 'Pooled value' : 'Mean stored value'} · <strong>{first.unit}</strong>
         </span>
-        <span>
-          {matrix
-            ? 'Values retain source units'
-            // No bar, no axis to state.
-            : rows.length > 0 && `Axis ${formatValue(axis.minimum)}–${formatValue(axis.maximum)}`}
-        </span>
+        {/* No bar, no axis to state. */}
+        <span>{rows.length > 0 && `Axis ${formatValue(axis.minimum)}–${formatValue(axis.maximum)}`}</span>
       </div>
-      {matrix ? (
+      {rows.length > 0 && (
         <div className="ex-table-scroll">
-          <table className="ex-matrix">
+          <table className="ex-rank-table">
             <thead>
               <tr>
                 <th>Population / cohort</th>
-                {genes.map((gene) => (
-                  <th className="ex-number" key={gene}>
-                    {gene}
-                  </th>
-                ))}
+                <th className="ex-number">n</th>
+                <th>
+                  {gene} · {summary ? 'published value' : pooled ? 'pooled value' : 'mean'}
+                </th>
+                <th className="ex-number">{first.unit}</th>
               </tr>
             </thead>
             <tbody>
-              {panel.matrix.map(({ source, group, cells }) => (
-                <tr key={`${source.id}:${group.key}`}>
+              {rows.map(({ source, group, result }) => {
+                const bar = barGeometry(groupValue(group), axis);
+                return (
+                <tr key={`${source.id}:${result.probe ?? ''}:${group.key}`}>
                   <td>
                     <button
                       type="button"
@@ -207,81 +200,41 @@ function ResultPanel({
                     >
                       {source.populationLabel}
                     </button>
-                    <span className="ex-subline">{group.label}</span>
+                    <span className="ex-subline">
+                      {group.label}
+                      {result.probe ? ` · probe ${result.probe}` : ''}
+                    </span>
                   </td>
-                  {cells.map((cell) => (
-                    <td className="ex-number" key={cell.gene} title={cell.title}>
-                      {cell.text}
+                  {group.summary !== undefined ? (
+                    <td className="ex-number" title="Published summary; no sample values">
+                      —
                     </td>
-                  ))}
+                  ) : (
+                    <td
+                      className="ex-number"
+                      title={`${group.n} measured / ${group.totalSamples} selected samples`}
+                    >
+                      {group.n}
+                      {group.n !== group.totalSamples ? `/${group.totalSamples}` : ''}
+                    </td>
+                  )}
+                  <td>
+                    <div
+                      className="ex-bar-track"
+                      aria-label={`${formatValue(groupValue(group))} ${first.unit}`}
+                      role="img"
+                    >
+                      <span className="ex-zero" style={{ left: `${bar.zero}%` }} />
+                      <span className="ex-bar" style={{ left: `${bar.left}%`, width: `${bar.width}%` }} />
+                    </div>
+                  </td>
+                  <td className="ex-number">{formatValue(groupValue(group))}</td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
-      ) : (
-        rows.length > 0 && (
-          <div className="ex-table-scroll">
-            <table className="ex-rank-table">
-              <thead>
-                <tr>
-                  <th>Population / cohort</th>
-                  <th className="ex-number">n</th>
-                  <th>
-                    {primary} · {summary ? 'published value' : pooled ? 'pooled value' : 'mean'}
-                  </th>
-                  <th className="ex-number">{first.unit}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ source, group, result }) => {
-                  const bar = barGeometry(groupValue(group), axis);
-                  return (
-                  <tr key={`${source.id}:${result.probe ?? ''}:${group.key}`}>
-                    <td>
-                      <button
-                        type="button"
-                        className="ex-text-button"
-                        onClick={() => onDetail(source)}
-                      >
-                        {source.populationLabel}
-                      </button>
-                      <span className="ex-subline">
-                        {group.label}
-                        {result.probe ? ` · probe ${result.probe}` : ''}
-                      </span>
-                    </td>
-                    {group.summary !== undefined ? (
-                      <td className="ex-number" title="Published summary; no sample values">
-                        —
-                      </td>
-                    ) : (
-                      <td
-                        className="ex-number"
-                        title={`${group.n} measured / ${group.totalSamples} selected samples`}
-                      >
-                        {group.n}
-                        {group.n !== group.totalSamples ? `/${group.totalSamples}` : ''}
-                      </td>
-                    )}
-                    <td>
-                      <div
-                        className="ex-bar-track"
-                        aria-label={`${formatValue(groupValue(group))} ${first.unit}`}
-                        role="img"
-                      >
-                        <span className="ex-zero" style={{ left: `${bar.zero}%` }} />
-                        <span className="ex-bar" style={{ left: `${bar.left}%`, width: `${bar.width}%` }} />
-                      </div>
-                    </td>
-                    <td className="ex-number">{formatValue(groupValue(group))}</td>
-                  </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )
       )}
       {panel.empty && <p className="ex-empty">{panel.empty}</p>}
       {panel.unavailable.length > 0 && (
@@ -444,40 +397,25 @@ export function withCollection(scope: SurveyScope, collection: Collection): Surv
 /**
  * A gene survey: its source scope (populations or tissue, collection, region,
  * populations, fed / reference cohorts), then every selected source's values
- * for `genes`, ranked or as a gene matrix, with exports and source records.
- * The host owns the genes and the scope; `form` is the host's gene input, shown
- * above the scope. Values load as soon as there is a gene and a source.
+ * for `gene` as ranked bars, with exports and source records. The host owns
+ * the gene, names it, and owns the scope. Values load as soon as there is a source.
  */
-export function GeneSurvey({
-  genes,
+function GeneSurvey({
+  gene,
   catalog,
   scope,
   onScopeChange,
-  form,
-  empty,
-  showGenes = true,
   focus,
-  onResults,
 }: {
-  genes: string[];
+  gene: string;
   catalog: SurveyCatalog;
   scope: SurveyScope;
   onScopeChange: (next: SurveyScope) => void;
-  form?: ReactNode;
-  /** What the results say before any gene is given. */
-  empty?: string;
-  /** Name the genes above the results; a host that already names them turns this off. */
-  showGenes?: boolean;
   /** Hold the survey to one source or family; omitted, every scope control shows. */
   focus?: SurveyFocus;
-  /** Told the loaded results whenever a load settles, so a host can show them elsewhere (the catalog's source details). */
-  onResults?: (results: ExpressionGeneResult[]) => void;
 }) {
-  const genesKey = genes.join('\u0000');
-  // Several genes open as a matrix, one as ranked bars; the reader's pick holds until the genes change.
-  const [display, setDisplay] = useState({ key: genesKey, matrix: genes.length > 1 });
-  const matrix = display.key === genesKey ? display.matrix : genes.length > 1;
-  const setMatrix = (next: boolean) => setDisplay({ key: genesKey, matrix: next });
+  // The loaders and the export take a gene list; the survey's holds one gene.
+  const genes = useMemo(() => [gene], [gene]);
   const [detail, setDetail] = useState<ExpressionSource | null>(null);
   const { mode, collection, region, includeSfo, selectedIds, tissueKind, referenceOnly } = scope;
   const update = (patch: Partial<SurveyScope>) => onScopeChange({ ...scope, ...patch });
@@ -491,24 +429,19 @@ export function GeneSurvey({
   }, [catalog.sources, mode, collection, region, includeSfo, selectedIds, tissueKind, include]);
   const focused = Boolean(focus);
   const modeIndicator = useSelectionIndicator<HTMLFieldSetElement>();
-  const displayIndicator = useSelectionIndicator<HTMLFieldSetElement>();
   const currentLoad = useSurveyLoad({ enabled: true, sources: selectedSources, genes });
-  useEffect(() => {
-    if (!currentLoad.loading) onResults?.(currentLoad.results);
-  }, [currentLoad.loading, currentLoad.results, onResults]);
   // The sources whose values are in: each holds the gene (a panel) or does not
   // (one line in the closing list). A failed source is neither; it has a notice.
   const coverage = useMemo(
     () => surveyCoverage(
       selectedSources.filter((source) => currentLoad.settled.has(source.id) && !(source.id in currentLoad.errors)),
       currentLoad.results,
-      genes,
+      gene,
     ),
-    [selectedSources, currentLoad.settled, currentLoad.errors, currentLoad.results, genes],
+    [selectedSources, currentLoad.settled, currentLoad.errors, currentLoad.results, gene],
   );
   // Waiting on values, or on the catalog that names the NeuroSeq populations.
-  const waiting = genes.length > 0
-    && (currentLoad.loading || (catalog.loading && collection === 'neuroseq' && mode === 'populations'));
+  const waiting = (currentLoad.loading || (catalog.loading && collection === 'neuroseq' && mode === 'populations'));
   const noneMeasured = !waiting && coverage.measured.length === 0
     && coverage.unmeasuredCount > 0 && coverage.unmeasuredCount === selectedSources.length;
 
@@ -544,7 +477,6 @@ export function GeneSurvey({
   return (
     <div className="ex-survey-layout">
       <div className={`ex-query-panel${focused && mode === 'tissue' ? ' ex-query-panel--slim' : ''}`}>
-        {form}
         {!focused && (
         <fieldset className="ex-segment ex-mode motion-indicator motion-indicator--fill" ref={modeIndicator} aria-label="Sources to survey">
           {MODES.map((item) => (
@@ -679,52 +611,32 @@ export function GeneSurvey({
         </div>
       </div>
       <div className="ex-results">
-        {genes.length > 0 && (
-          <>
-            <div className="ex-results-heading">
-              <div>
-                <div className="ex-eyebrow">
-                  {mode === 'tissue' ? 'Tissue & broadly isolated neurons' : 'Population expression'}
-                </div>
-                {showGenes && <h2 className="ex-mono">{genes.join(' · ')}</h2>}
-                <p className="ex-note">
-                  {selectedSources.length} selected source records ·{' '}
-                  {referenceOnly ? 'Explicitly eligible reference cohorts' : 'All reported states'}
-                </p>
-              </div>
-              <ExportControls
-                sources={selectedSources}
-                results={currentLoad.results}
-                genes={genes}
-                referenceOnly={referenceOnly}
-                disabled={currentLoad.loading || Object.keys(currentLoad.errors).length > 0}
-                disabledReason={
-                  Object.keys(currentLoad.errors).length > 0
-                    ? (mode === 'tissue'
-                      // Tissue mode has no per-source selection to remove them from.
-                      ? 'Download is available once the failed sources load. Use Try again on each.'
-                      : 'Download is available once the failed sources load or are removed from the selection.')
-                    : undefined
-                }
-              />
+        <div className="ex-results-heading">
+          <div>
+            <div className="ex-eyebrow">
+              {mode === 'tissue' ? 'Tissue & broadly isolated neurons' : 'Population expression'}
             </div>
-            <div className="ex-controls">
-              <fieldset className="ex-segment motion-indicator motion-indicator--fill" ref={displayIndicator} aria-label="Result display">
-                <button type="button" aria-pressed={!matrix} onClick={() => setMatrix(false)}>
-                  <span className="bold-stable" data-text="Ranked bars">Ranked bars</span>
-                </button>
-                <button type="button" aria-pressed={matrix} onClick={() => setMatrix(true)}>
-                  <span className="bold-stable" data-text="Gene matrix">Gene matrix</span>
-                </button>
-              </fieldset>
-            </div>
-          </>
-        )}
-        {!matrix && genes.length > 1 && (
-          <p className="ex-note">
-            Bars display {genes[0]}. Open the gene matrix to view all {genes.length} genes.
-          </p>
-        )}
+            <p className="ex-note">
+              {selectedSources.length} selected source records ·{' '}
+              {referenceOnly ? 'Explicitly eligible reference cohorts' : 'All reported states'}
+            </p>
+          </div>
+          <ExportControls
+            sources={selectedSources}
+            results={currentLoad.results}
+            genes={genes}
+            referenceOnly={referenceOnly}
+            disabled={currentLoad.loading || Object.keys(currentLoad.errors).length > 0}
+            disabledReason={
+              Object.keys(currentLoad.errors).length > 0
+                ? (mode === 'tissue'
+                  // Tissue mode has no per-source selection to remove them from.
+                  ? 'Download is available once the failed sources load. Use Try again on each.'
+                  : 'Download is available once the failed sources load or are removed from the selection.')
+                : undefined
+            }
+          />
+        </div>
         {Object.keys(currentLoad.errors).map((id) => {
           const label = selectedSources.find((source) => source.id === id)?.label;
           return (
@@ -740,57 +652,51 @@ export function GeneSurvey({
             />
           );
         })}
-        {genes.length > 0 && (
-          // What has loaded stays while a wider selection loads beneath it. Keyed
-          // by the display, so Ranked bars and Gene matrix cross-fade instead of cutting.
-          <div key={matrix ? 'matrix' : 'bars'} className="motion-fade" aria-busy={waiting || undefined}>
-            {coverage.measured.map(([id, panelSources]) => (
-              <ResultPanel
-                key={id}
-                sources={panelSources}
-                results={currentLoad.results}
-                genes={genes}
-                referenceOnly={referenceOnly}
-                matrix={matrix}
-                onDetail={setDetail}
-              />
-            ))}
-            {noneMeasured && (
-              <p className="ex-empty">
-                {selectedSources.length === 1
-                  ? `The selected source holds no value for ${genes.join(', ')}.`
-                  : `None of the ${selectedSources.length} selected sources holds a value for ${genes.join(', ')}.`}
-              </p>
-            )}
-            {coverage.unmeasured.length > 0 && (
-              <section className="ex-unmeasured" aria-label="Sources without a value">
-                {!noneMeasured && (
-                  <h3>
-                    Not measured in {coverage.unmeasuredCount} of {selectedSources.length} selected sources
-                  </h3>
-                )}
-                <ul>
-                  {coverage.unmeasured.map((item) => (
-                    <li key={item.key}>
-                      {item.source ? (
-                        <button type="button" className="ex-text-button" onClick={() => setDetail(item.source)}>
-                          {item.label}
-                        </button>
-                      ) : (
-                        <span>{item.label}</span>
-                      )}
-                      <span className="ex-unmeasured-reason">{item.reason}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-        )}
+        {/* What has loaded stays while a wider selection loads beneath it. */}
+        <div className="motion-fade" aria-busy={waiting || undefined}>
+          {coverage.measured.map(([id, panelSources]) => (
+            <ResultPanel
+              key={id}
+              sources={panelSources}
+              results={currentLoad.results}
+              gene={gene}
+              referenceOnly={referenceOnly}
+              onDetail={setDetail}
+            />
+          ))}
+          {noneMeasured && (
+            <p className="ex-empty">
+              {selectedSources.length === 1
+                ? `The selected source holds no value for ${gene}.`
+                : `None of the ${selectedSources.length} selected sources holds a value for ${gene}.`}
+            </p>
+          )}
+          {coverage.unmeasured.length > 0 && (
+            <section className="ex-unmeasured" aria-label="Sources without a value">
+              {!noneMeasured && (
+                <h3>
+                  Not measured in {coverage.unmeasuredCount} of {selectedSources.length} selected sources
+                </h3>
+              )}
+              <ul>
+                {coverage.unmeasured.map((item) => (
+                  <li key={item.key}>
+                    {item.source ? (
+                      <button type="button" className="ex-text-button" onClick={() => setDetail(item.source)}>
+                        {item.label}
+                      </button>
+                    ) : (
+                      <span>{item.label}</span>
+                    )}
+                    <span className="ex-unmeasured-reason">{item.reason}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
         <div aria-live="polite" aria-atomic="true">
-          {genes.length === 0 ? (
-            <p className="ex-empty">{empty ?? 'Enter a gene to load expression values.'}</p>
-          ) : waiting ? (
+          {waiting ? (
             <div className="ex-loading motion-delayed">
               <Spinner size={18} /> Loading source expression…
             </div>
@@ -805,7 +711,7 @@ export function GeneSurvey({
               )}
             </p>
           ) : (
-            <span className="ex-sr-only">Expression survey loaded for {genes.join(', ')}.</span>
+            <span className="ex-sr-only">Expression survey loaded for {gene}.</span>
           )}
         </div>
         <details className="ex-interpretation">
@@ -865,7 +771,6 @@ export function GenePageSurvey({ symbol, initialScope, focus, onUseLibrary }: {
   // Released here when no host takes the fallback, so the library is never
   // filtered through another source's predicate.
   const [released, setReleased] = useState(false);
-  const genes = useMemo(() => [symbol], [symbol]);
   const chooseLibrary = () => {
     const library = withCollection({ ...scope, mode: 'populations' }, 'existing');
     if (focus && !released && onUseLibrary) return onUseLibrary(library);
@@ -875,7 +780,7 @@ export function GenePageSurvey({ symbol, initialScope, focus, onUseLibrary }: {
   return (
     <div className="expression-survey expression-survey--embedded" style={SURVEY_STYLE}>
       <CatalogNotices catalog={catalog} onUseLibrary={chooseLibrary} />
-      <GeneSurvey genes={genes} catalog={catalog} scope={scope} onScopeChange={setScope} showGenes={false} focus={released ? undefined : focus} />
+      <GeneSurvey gene={symbol} catalog={catalog} scope={scope} onScopeChange={setScope} focus={released ? undefined : focus} />
     </div>
   );
 }

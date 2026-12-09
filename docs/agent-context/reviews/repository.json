@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "6bb89ee875495484f3088d6fa1fde45aa33cff07ee87b40eb1b6043d49100f6d",
+  "fingerprint": "c2dfd2bf5406605cc6fdd385152e4266a75665cf97b6a38d1e1b8b84336b57fd",
   "outcome": "updated",
-  "explanation": "The split manifest gives scripts/place_visium_region_labels.mts the explorer owner, like the other Visium builders; its anchors table falls under the existing data/expression entry. It imports only the contract (visium-maps-release.json, visiumMapFormat.ts), so check:split reports no crossing import.",
+  "explanation": "Merges main through #152 into the Visium labels branch. From this branch: The split manifest gives scripts/place_visium_region_labels.mts the explorer owner, like the other Visium builders; its anchors table falls under the existing data/expression entry. It imports only the contract (visium-maps-release.json, visiumMapFormat.ts), so check:split reports no crossing import. From main (#152): The gene-page smoke spec stops clicking the survey's Gene matrix switch, which no longer exists, and still checks the page for sideways overflow. No script, command, manifest entry or project-guidance statement changes; the guidance's description of GeneSurvey on the gene page still holds.",
   "references": [
     "scripts/split/manifest.txt",
-    "scripts/place_visium_region_labels.mts"
+    "scripts/place_visium_region_labels.mts",
+    "scripts/smoke/expression.smoke.spec.ts",
+    "docs/PROJECT_GUIDANCE.md"
   ]
 }

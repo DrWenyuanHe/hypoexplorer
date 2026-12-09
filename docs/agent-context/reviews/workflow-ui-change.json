@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "fe49fa5fe0c24841569868d01f8337c821bed7671f319e0de82b48d36e8379c5",
+  "fingerprint": "8b0f18cdc03d5ea9769b161518da75b3c42ea51fe445eb8c5111f9363cb61cdc",
   "outcome": "updated",
-  "explanation": "The gene page's Visium tile shows a compact region colour key under the carousel and labels every region that fits at the drawn width; the dialog reuses the same key component with full names. Navigation, views and exports are otherwise unchanged.",
+  "explanation": "Merges main through #152 into the Visium labels branch. From this branch: The gene page's Visium tile shows a compact region colour key under the carousel and labels every region that fits at the drawn width; the dialog reuses the same key component with full names. Navigation, views and exports are otherwise unchanged. From main (#152): The gene-page survey loses its Ranked bars / Gene matrix switch and keeps ranked bars; routing, lazy views, exports, the gene picker and the listing rules this workflow names are unchanged, and the gene-page smoke spec still covers the opened source.",
   "references": [
     "src/search/VisiumSections.tsx",
-    "src/search/search.css"
+    "src/search/search.css",
+    "src/expression-survey/GeneSurvey.tsx",
+    "scripts/smoke/expression.smoke.spec.ts",
+    "docs/agent-context/workflows.md"
   ]
 }
