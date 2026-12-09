@@ -544,5 +544,17 @@
         "sha256": "9e5907a511ab880cefb4bb734a931ccbf4d8afb09cd2c452aa050ba54625ebbd"
       }
     }
+  },
+  "sectionLabels": {
+    "placer": {
+      "script": "scripts/place_visium_region_labels.mts",
+      "sha256": "986e046c2c8c5d1e4362f685070ee4282855e6d8983ac10b356a7bf801ac9e64"
+    },
+    "geometry": {
+      "tag": "visium-maps-2026-11-29",
+      "rawSha256": "830e7c8212ea418a727c3ad27281aa7a6bcb059068b0472390c611cba1bf3c48"
+    },
+    "bytes": 16362,
+    "sha256": "f7b60b83dbcf76e52753ad87e9c83acf118ccf73246704f7003e02105ac744fe"
   }
 }

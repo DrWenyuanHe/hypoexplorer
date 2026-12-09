@@ -1,12 +1,16 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "e8037e6744f14c2a3f72c78652b13f7f15a9734ecf08c5ce82610cc09e16a593",
+  "fingerprint": "62ba207c37a00fa750a680f59ce06705b71f8aaf02ecd8dbc32bae73db504f1a",
   "outcome": "updated",
-  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: workflows.md names the three HypoMap preview tabs and that By cell type reads manifest schema 2; its download uses downloadAtlasTable. From main: both report pages share StudyAreaTable and its partial-study wording.",
+  "explanation": "Merges main through #152 into the Visium labels branch. From this branch: The gene page's Visium tile shows a compact region colour key under the carousel and labels every region that fits at the drawn width; the dialog reuses the same key component with full names. Navigation, views and exports are otherwise unchanged. From main (#152): The gene-page survey loses its Ranked bars / Gene matrix switch and keeps ranked bars; routing, lazy views, exports, the gene picker and the listing rules this workflow names are unchanged, and the gene-page smoke spec still covers the opened source. Merged with the pathway-name change: the runbook's condition-pathways paragraph says a pathway's name and its Open report link both open the pathway page through onOpenPathway, and GeneSearchBox resets its arrow-key highlight together with each new suggestion list.",
   "references": [
+    "src/search/VisiumSections.tsx",
+    "src/search/search.css",
+    "src/expression-survey/GeneSurvey.tsx",
+    "scripts/smoke/expression.smoke.spec.ts",
     "docs/agent-context/workflows.md",
-    "src/search/hypomap/CellTypes.tsx",
-    "src/crossdataset/StudyAreaTable.tsx"
+    "src/search/portalCards.tsx",
+    "src/gene-explorer/GeneSearchBox.tsx"
   ]
 }

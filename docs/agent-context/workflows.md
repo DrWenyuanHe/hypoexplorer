@@ -240,9 +240,14 @@ link. Feature specs beside it walk one journey each: the pathway table, its
 filters and a pathway's detail (`pathways`), Compare's pathway matrix and the
 compare set built from the library (`compare`), the library's filters and study
 record (`library`), a gene page's expression panel and the population catalog on
-Methods (`expression`) and the message and retry after a refused data file
-(`recovery`); `exports.smoke.spec.ts` reads back
-the gene, pathway and Compare files on the desktop only. The studies and
+Methods (`expression`), the message and retry after a refused data file
+(`recovery`), the tracker's filters and study record, the verification guide's
+sections and study links and the nomenclature table's filters (`reference`), and
+the Quality control tab's summaries, report and row selection (`qc`);
+`exports.smoke.spec.ts` reads back the gene, pathway, Compare (workbooks, chart
+image and chart ZIPs), survey and nomenclature files on the desktop only. These
+run on Chromium; the `firefox` and `webkit` projects run only the view and
+volcano specs, at desktop size. The studies and
 populations they open are named in `viewLinks.ts`, which `smokeViewLinks.test.ts`
 checks against the registry. A renamed label or heading those specs query is
 changed there too.
@@ -553,7 +558,8 @@ the table. This tail is a display ranking aid, not a calibrated biological
 significance test across independent samples. The base rate is on the rows,
 not in `tracks.js`, to keep the
 manifest small; `--check` compares the rows, counts included, exactly. Full
-reports stay one click away. The hub's search box is its only gene and pathway
+reports stay one click away: a pathway's name and its Open report link both
+open the pathway page (`onOpenPathway`), the card's only pathway handler. The hub's search box is its only gene and pathway
 search; the hub nav has no separate Genes or Pathways entrance, and a report's
 header carries the same box rather than a search of its own. A report always
 names its term (`#/gene/<symbol>`, `#/pathway/<id>`) and carries its study

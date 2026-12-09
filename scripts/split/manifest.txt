@@ -70,6 +70,7 @@ explorer scripts/build_query_index.mts
 explorer scripts/build_expression_index.mts
 explorer scripts/build_visium_reference.mts
 explorer scripts/build_visium_maps.mts
+explorer scripts/place_visium_region_labels.mts
 explorer scripts/lib/entryPoint.mts
 explorer scripts/lib/indexProducts.mts
 explorer scripts/lib/queryIndexCorpus.mts

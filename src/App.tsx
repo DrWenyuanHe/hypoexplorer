@@ -263,7 +263,6 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         onSearch={searchFromHub}
         onSearchGene={searchGeneFromHub}
         onOpenDataset={openInExplorer}
-        onShowPathway={(pathwayId) => search(pathwayId, 'all')}
         onOpenPathway={(pathwayId) => searchPathwayFromHub(pathwayId)}
         headerRight={<><ShareAnalysisButton /><CompareSetButton onCompare={openCompareSet} onOpenLibrary={openLibraryPlain} /></>}
       />

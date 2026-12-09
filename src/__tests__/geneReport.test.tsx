@@ -954,21 +954,16 @@ describe('GeneReport — expression and context cards', () => {
     expect(onSearch).toHaveBeenCalledWith('oxytocin');
   });
 
-  it('leaves out the context cards unless both pathway handlers are wired', async () => {
-    const { container, unmount } = renderReport(undefined, vi.fn(), { onShowPathway: vi.fn() });
+  it('leaves out the context cards unless the pathway page handler is wired', async () => {
+    const { container } = renderReport();
     await findDeCard();
     expect(container.querySelector('[data-cards="context"]')).toBeNull();
     expect(container.querySelector('.report-gene-cards--after')).toBeNull();
     expect(summaries.loadConditionPathways).not.toHaveBeenCalled();
-    unmount();
-
-    const bare = renderReport();
-    await findDeCard();
-    expect(bare.container.querySelector('[data-cards="context"]')).toBeNull();
   });
 
   it('follows the selected studies in the context cards after the table', async () => {
-    const { container } = renderReport(undefined, vi.fn(), { onShowPathway: vi.fn(), onOpenPathway: vi.fn() });
+    const { container } = renderReport(undefined, vi.fn(), { onOpenPathway: vi.fn() });
     const table = await findDeCard();
     await waitFor(() => expect(summaries.loadConditionPathways).toHaveBeenCalled());
     const context = container.querySelector('[data-cards="context"]') as HTMLElement;

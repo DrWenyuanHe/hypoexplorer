@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "739aad13a08272cc15679dbcb9d1fa4ba59cd1eaef844de1a7926590c9b557c9",
+  "fingerprint": "30da7ee00bca4ab19d916b58945cbee919daeabb8249d45d818bd3480e535280",
   "outcome": "updated",
-  "explanation": "Adds the 2026-12-04 Codex pass over open Pipeline QC and Experimental design checks (data/quality/codex-2026-12-04): queue, worker and refuter prompts, runner scripts, findings, verdicts, corrected proposals, author questions and three maintainer-approved decision files written by scripts/build_decisions.mts. The README records each outcome, the decisions integrated and how the ledgers were rebuilt from the retained cache. The internal QC and quality ledgers were regenerated; no sealed ledger, producer or registered output changed. The worker prompt names the R 4.6.0 install by description instead of its absolute paths on the machine. Rebased onto main through #149; #147's HypoMap exporter change was reviewed there and does not touch the quality ledgers or the pass.",
+  "explanation": "Adds the 2026-12-04 Codex pass over open Pipeline QC and Experimental design checks (data/quality/codex-2026-12-04): queue, worker and refuter prompts, runner scripts, findings, verdicts, corrected proposals, author questions and three maintainer-approved decision files written by scripts/build_decisions.mts. The README records each outcome, the decisions integrated and how the ledgers were rebuilt from the retained cache. The internal QC and quality ledgers were regenerated; no sealed ledger, producer or registered output changed. The worker prompt names the R 4.6.0 install by description instead of its absolute paths on the machine. Rebased onto main through #149; #147's HypoMap exporter change was reviewed there and does not touch the quality ledgers or the pass. Merges main through #155, whose Visium region-anchor change was reviewed there and does not touch the quality ledgers or the pass.",
   "references": [
     "data/quality/codex-2026-12-04/README.md",
     "data/quality/codex-2026-12-04/AUTHOR_QUESTIONS.md",

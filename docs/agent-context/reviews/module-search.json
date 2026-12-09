@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "85fd2e1bd35b7e093721854cf44aaae6d1a63a31fe08ba9db533f463686cead7",
+  "fingerprint": "ffa210896e3d72d30cabfd2da2016e36ba6b2ed8d4bfe8580241d6f714781453",
   "outcome": "updated",
-  "explanation": "Merges main (#142, #143) into the HypoMap cell type branch. From this branch: the HypoMap preview gains a By cell type tab (CellTypes.tsx) read from the schema 2 atlas in atlas.ts. From main: a direct pathway match leads the results page and every pathway row opens the pathway page; the HypoMap files are untouched by main.",
+  "explanation": "Every HYPOMAP Visium regional cluster can now be labelled on the section maps. The section index (schema 3) carries candidate anchors per section and region instead of the main-nuclei label list. SectionPair places labels at the drawn width with placeLabels, positioned in px from the image top so the caption no longer shifts them. The tile's carousel gains a compact colour key and opens where the top region has the most spots. Merged with the pathway-name change: ConditionPathwaysSection and GeneContextCards drop onShowPathway, so a pathway's name in the condition-pathways matrix opens the pathway page through onOpenPathway, like the row's Open report link.",
   "references": [
-    "src/search/hypomap/CellTypes.tsx",
-    "src/search/hypomap/atlas.ts",
-    "src/search/SearchPage.tsx",
-    "src/search/portalCards.tsx"
+    "src/search/VisiumSections.tsx",
+    "src/search/visiumSectionIndex.ts",
+    "src/search/search.css",
+    "src/search/portalCards.tsx",
+    "src/crossdataset/GeneReport.tsx"
   ]
 }
