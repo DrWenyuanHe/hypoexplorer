@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "8ad0e07d74f0572d2acd9d613b5f6c17a8ea7f4d8b2bac52ae8371d2e0edf90d",
+  "fingerprint": "9fb68fc08030b5d5f488b342d4c31cfa22a1960f47702528a9e027ec973038ad",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. Three 2026-12-01 entries now stand side by side: this branch's \"Pathways read like genes\" (the shared table on the pathway page, pathway rows summarized like genes, and partly read studies named on both pages), then main's Expression survey retirement and its Visium sections entry.",
+  "explanation": "Adds a 2026-12-08 entry, 'One display for a source's survey': a source opened in full on a gene page shows ranked bars only, the Gene matrix switch is removed, probe-level sources keep one bar per probe and downloads are unchanged. CHANGELOG.md names the code that went with it. The entry's title escapes its apostrophe so the file parses.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

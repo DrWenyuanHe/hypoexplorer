@@ -6,6 +6,7 @@ import {
   catalogRegions,
   csvTable,
   exportManifestNeeds,
+  groupValue,
   inReferenceScope,
   panelGroups,
   sampleStatus,
@@ -113,17 +114,17 @@ describe('source selection', () => {
       res('study', 'Agrp', [], { status: 'not-retained' }), res('study', 'Npy', [], { status: 'ambiguous', candidates: ['Npy1', 'Npy2'] }),
       res('atlas', 'Agrp', [], { status: 'not-retained' }), res('atlas', 'Npy', [], { status: 'not-retained' }),
     ];
-    const coverage = surveyCoverage(selected, results, ['Agrp', 'Npy']);
+    const coverage = surveyCoverage(selected, results, 'Npy');
     // NeuroSeq has the gene in one population, so its panel stays (and names its own missing lookups).
     expect(coverage.measured.map(([key]) => key)).toEqual(['neuroseq']);
     expect(coverage.unmeasured.map(({ label, count, reason }) => [label, count, reason])).toEqual([
-      ['Study A', 1, 'Agrp: Not retained in this source; Npy: Ambiguous identifier: Npy1, Npy2'],
+      ['Study A', 1, 'Ambiguous identifier: Npy1, Npy2'],
       ['Atlas B', 1, 'Not in this probe panel'],
       ['Quiet', 1, 'Unavailable'],
     ]);
     expect(coverage.unmeasuredCount).toBe(3);
     // NeuroSeq without the gene anywhere is one line for all its populations.
-    const none = surveyCoverage(selected.slice(0, 2), [res('a', 'Agrp', [], { status: 'not-retained' })], ['Agrp']);
+    const none = surveyCoverage(selected.slice(0, 2), [res('a', 'Agrp', [], { status: 'not-retained' })], 'Agrp');
     expect(none.measured).toEqual([]);
     expect(none.unmeasured).toMatchObject([{ label: 'NeuroSeq · 2 populations', count: 2, source: null, reason: 'Not retained in this source' }]);
   });
@@ -154,20 +155,20 @@ describe('reference eligibility and value status', () => {
 
 describe('result panel', () => {
   const neuro = [src('a'), src('b')];
-  const options = { referenceOnly: false, matrix: false };
+  const options = { referenceOnly: false };
 
-  it('ranks the first gene\'s cohorts by value, missing last, and ignores other genes and other panels', () => {
+  it('ranks the gene\'s cohorts by value, missing last, and ignores other genes and other panels', () => {
     const results = [
       res('a', 'Agrp', [group('fed', 3), group('fasted', 30, { referenceEligible: false }), group('none', null)]),
       res('b', 'Agrp', [group('fed', 10)]),
       res('b', 'Npy', [group('fed', 999)]),
       res('elsewhere', 'Agrp', [group('fed', 500)]),
     ];
-    const panel = surveyPanel(neuro, results, ['Agrp', 'Npy'], options);
+    const panel = surveyPanel(neuro, results, 'Agrp', options);
     expect(panel.rows.map((row) => `${row.source.id}:${row.group.key}`)).toEqual(['a:fasted', 'b:fed', 'a:fed', 'a:none']);
     expect(panel.axis).toEqual({ minimum: 0, maximum: 30, range: 30 });
     expect(panel.results).toHaveLength(3);
-    const eligible = surveyPanel(neuro, results, ['Agrp'], { ...options, referenceOnly: true });
+    const eligible = surveyPanel(neuro, results, 'Agrp', { referenceOnly: true });
     expect(eligible.rows.map((row) => `${row.source.id}:${row.group.key}`)).toEqual(['b:fed', 'a:fed', 'a:none']);
   });
 
@@ -177,7 +178,7 @@ describe('result panel', () => {
     ['all-zero or missing values keep a unit range', [0, null], { minimum: 0, maximum: 0, range: 1 }],
   ])('axis: %s', (_name, values, axis) => {
     const results = [res('a', 'Agrp', values.map((value, index) => group(`g${index}`, value)))];
-    expect(surveyPanel(neuro, results, ['Agrp'], options).axis).toEqual(axis);
+    expect(surveyPanel(neuro, results, 'Agrp', options).axis).toEqual(axis);
   });
 
   it('places bars on the axis, negative values to the left of zero', () => {
@@ -193,12 +194,9 @@ describe('result panel', () => {
       group('c-1', null, { samples: [], n: 0, totalSamples: 0, summary: 4.1 }),
       group('c-2', null, { samples: [], n: 0, totalSamples: 0, summary: 27.4 }),
     ])];
-    const panel = surveyPanel([atlas], results, ['Pomc'], { ...options, matrix: true });
+    const panel = surveyPanel([atlas], results, 'Pomc', options);
     expect(panel.rows.map((row) => row.group.key)).toEqual(['c-2', 'c-1']);
-    expect(panel.matrix.map((row) => row.cells[0])).toEqual([
-      { gene: 'Pomc', text: '4.1', title: 'Published value · TPM' },
-      { gene: 'Pomc', text: '27.4', title: 'Published value · TPM' },
-    ]);
+    expect(panel.rows.map((row) => groupValue(row.group))).toEqual([27.4, 4.1]);
   });
 
   describe('probe-level sources', () => {
@@ -206,13 +204,9 @@ describe('result panel', () => {
     const probe = (query: string, id: string, value: number) =>
       res('allen', query, [group('donor', value)], { gene: 'POMC', geneId: id, probe: id });
 
-    it('keeps one ranked row per probe and splits matrix cells by probe', () => {
-      const panel = surveyPanel(array, [probe('Pomc', 'A_1', 9.5), probe('Pomc', 'C_2', 4.25)], ['Pomc'], { ...options, matrix: true });
+    it('keeps one ranked row per probe', () => {
+      const panel = surveyPanel(array, [probe('Pomc', 'A_1', 9.5), probe('Pomc', 'C_2', 4.25)], 'Pomc', options);
       expect(panel.rows.map((row) => row.result.probe)).toEqual(['A_1', 'C_2']);
-      expect(panel.matrix).toHaveLength(1);
-      expect(panel.matrix[0].cells).toEqual([
-        { gene: 'Pomc', text: '9.5 · 4.25', title: 'Probes A_1, C_2 · 1 measured samples · TPM' },
-      ]);
     });
 
     it.each<[string, ExpressionGeneResult[], string | null]>([
@@ -223,37 +217,28 @@ describe('result panel', () => {
       ['an exact match says nothing', [res('allen', 'POMC', [group('d', 1)])], null],
       ['an unavailable result says nothing', [res('allen', 'Pomc', [], { gene: 'POMC', status: 'ambiguous' })], null],
     ])('matched note: %s', (_name, results, note) => {
-      expect(surveyPanel(array, results, ['Pomc'], options).matched).toBe(note);
+      expect(surveyPanel(array, results, 'Pomc', options).matched).toBe(note);
     });
   });
 
-  it('labels matrix cells that have no value', () => {
+  it('lists the gene\'s lookups that have no value', () => {
     const results = [
       res('a', 'Agrp', [group('fed', 0), group('fasted', 2, { referenceEligible: false })]),
-      res('a', 'Npy', [], { status: 'not-retained' }),
-      res('a', 'Pomc', [], { status: 'ambiguous', candidates: ['Pomc1', 'Pomc2'] }),
+      res('b', 'Agrp', [], { status: 'not-retained' }),
     ];
-    const panel = surveyPanel([src('a')], results, ['Agrp', 'Npy', 'Pomc', 'Lepr'], { referenceOnly: true, matrix: true });
-    expect(panel.matrix.map((row) => row.group.key)).toEqual(['fed']);
-    expect(panel.matrix[0].cells).toEqual([
-      { gene: 'Agrp', text: '0', title: '1 measured samples · TPM' },
-      { gene: 'Npy', text: '—', title: 'Not retained in this source' },
-      { gene: 'Pomc', text: '—', title: 'Ambiguous identifier: Pomc1, Pomc2' },
-      { gene: 'Lepr', text: '—', title: 'Unavailable' },
-    ]);
-    expect(panel.unavailable.map((result) => result.query)).toEqual(['Npy', 'Pomc']);
+    const panel = surveyPanel(neuro, results, 'Agrp', { referenceOnly: true });
+    expect(panel.rows.map((row) => `${row.source.id}:${row.group.key}`)).toEqual(['a:fed']);
+    expect(panel.unavailable.map((result) => result.sourceId)).toEqual(['b']);
   });
 
-  it.each<[string, ExpressionGeneResult[], { referenceOnly: boolean; matrix: boolean }, string | null]>([
-    ['values are shown', [res('a', 'Agrp', [group('fed', 1)])], { referenceOnly: false, matrix: false }, null],
-    ['the filter removed every cohort', [res('a', 'Agrp', [group('fasted', 1, { referenceEligible: false })])], { referenceOnly: true, matrix: false },
+  it.each<[string, ExpressionGeneResult[], { referenceOnly: boolean }, string | null]>([
+    ['values are shown', [res('a', 'Agrp', [group('fed', 1)])], { referenceOnly: false }, null],
+    ['the filter removed every cohort', [res('a', 'Agrp', [group('fasted', 1, { referenceEligible: false })])], { referenceOnly: true },
       'No explicitly eligible reference cohort in this selection. Use all reported states to inspect the source.'],
-    ['nothing was measured', [res('a', 'Agrp', [], { status: 'not-retained' })], { referenceOnly: true, matrix: false },
+    ['nothing was measured', [res('a', 'Agrp', [], { status: 'not-retained' })], { referenceOnly: true },
       'No expression value is available for this selection.'],
-    ['only the second gene has values, in the matrix', [res('a', 'Agrp', [], { status: 'not-retained' }), res('a', 'Npy', [group('fed', 1)])],
-      { referenceOnly: false, matrix: true }, null],
   ])('empty state when %s', (_name, results, opts, empty) => {
-    expect(surveyPanel([src('a')], results, ['Agrp', 'Npy'], opts).empty).toBe(empty);
+    expect(surveyPanel([src('a')], results, 'Agrp', opts).empty).toBe(empty);
   });
 });
 

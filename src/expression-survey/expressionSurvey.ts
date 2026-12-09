@@ -1,5 +1,5 @@
 // The expression survey's derivations: which sources a filter selects, what a
-// result panel shows (ranked bars, the gene matrix, the "Matched X → Y" note)
+// result panel shows (ranked bars, the "Matched X → Y" note)
 // and what an export writes. Pure functions of their inputs; the view renders
 // what they return and the load hook (useSurveyLoad.ts) supplies the results.
 //
@@ -212,7 +212,7 @@ export function panelGroups(sources: readonly ExpressionSource[]): Array<[string
   return [...groups.entries()];
 }
 
-/** A selected source (or the NeuroSeq populations together) that holds none of the surveyed genes. */
+/** A selected source (or the NeuroSeq populations together) that holds no value for the surveyed gene. */
 export interface UnmeasuredSource {
   key: string;
   label: string;
@@ -233,14 +233,14 @@ export interface SurveyCoverage {
 }
 
 /**
- * Which panel groups hold something for the surveyed genes. A source with no
+ * Which panel groups hold something for the surveyed gene. A source with no
  * available result is not given a panel of its own; it is listed once, with
  * its reason, so the reader sees what was asked and why nothing came back.
  */
 export function surveyCoverage(
   sources: readonly ExpressionSource[],
   results: readonly ExpressionGeneResult[],
-  genes: readonly string[],
+  gene: string,
 ): SurveyCoverage {
   const measured: Array<[string, ExpressionSource[]]> = [];
   const unmeasured: UnmeasuredSource[] = [];
@@ -250,11 +250,7 @@ export function surveyCoverage(
       measured.push([key, group]);
       continue;
     }
-    const byGene = genes.map((gene) => {
-      const found = results.find((result) => ids.has(result.sourceId) && result.query === gene);
-      return [gene, missingLabel(found, group[0])] as const;
-    });
-    const reasons = new Set(byGene.map(([, reason]) => reason));
+    const found = results.find((result) => ids.has(result.sourceId) && result.query === gene);
     unmeasured.push({
       key,
       label: group.length > 1 || group[0].collection === 'neuroseq'
@@ -262,7 +258,7 @@ export function surveyCoverage(
         : group[0].label,
       source: group.length === 1 ? group[0] : null,
       count: group.length,
-      reason: reasons.size <= 1 ? (byGene[0]?.[1] ?? missingLabel(undefined)) : byGene.map(([gene, reason]) => `${gene}: ${reason}`).join('; '),
+      reason: missingLabel(found, group[0]),
     });
   }
   return { measured, unmeasured, unmeasuredCount: unmeasured.reduce((sum, item) => sum + item.count, 0) };
@@ -282,29 +278,14 @@ export interface BarAxis {
   range: number;
 }
 
-export interface MatrixCell {
-  gene: string;
-  /** Each probe's value, joined with " · "; a probe-level source is never merged. */
-  text: string;
-  title: string;
-}
-
-export interface MatrixRow {
-  source: ExpressionSource;
-  group: ResultGroup;
-  cells: MatrixCell[];
-}
-
 export interface SurveyPanel {
   /** Results that belong to this panel's sources. */
   results: ExpressionGeneResult[];
-  /** The first gene's cohorts (one row per probe), highest value first. */
+  /** The gene's cohorts (one row per probe), highest value first. */
   rows: RankRow[];
   axis: BarAxis;
   /** "query → gene (probe or gene id)" for each query whose matched feature differs, or null. */
   matched: string | null;
-  /** Cohort × gene cells; empty unless the matrix display was asked for. */
-  matrix: MatrixRow[];
   unavailable: ExpressionGeneResult[];
   /** What to say when nothing is shown, or null. */
   empty: string | null;
@@ -312,7 +293,6 @@ export interface SurveyPanel {
 
 export interface PanelOptions {
   referenceOnly: boolean;
-  matrix: boolean;
 }
 
 function matchedNote(results: readonly ExpressionGeneResult[]): string | null {
@@ -330,53 +310,18 @@ function matchedNote(results: readonly ExpressionGeneResult[]): string | null {
     .join(' · ');
 }
 
-function matrixRows(
-  sources: readonly ExpressionSource[],
-  results: readonly ExpressionGeneResult[],
-  genes: readonly string[],
-  referenceOnly: boolean,
-): MatrixRow[] {
-  const summary = isSummary(sources[0]);
-  return sources.flatMap((source) => {
-    const rowResult = results.find((r) => r.sourceId === source.id && r.status === 'available');
-    return (rowResult ? scopedGroups(rowResult, referenceOnly) : []).map((group) => ({
-      source,
-      group,
-      cells: genes.map((gene) => {
-        // A probe-level source has one result per probe; show each, never a merge.
-        const found = results.filter((r) => r.sourceId === source.id && r.query === gene);
-        const result = found[0];
-        const values = found.map((r) => r.groups.find((g) => g.key === group.key));
-        const probes = found.flatMap((r) => (r.probe ? [r.probe] : []));
-        return {
-          gene,
-          text: values.length
-            ? values.map((cell) => formatValue(cell ? groupValue(cell) : null)).join(' · ')
-            : formatValue(null),
-          title:
-            result?.status === 'available'
-              ? summary
-                ? `Published value · ${result.unit}`
-                : `${probes.length ? `Probes ${probes.join(', ')} · ` : ''}${values[0]?.n ?? 0} measured samples · ${result.unit}`
-              : missingLabel(result, source),
-        };
-      }),
-    }));
-  });
-}
-
-/** Everything one result panel shows, for its sources and the surveyed genes (the first gene drives the bars). */
+/** Everything one result panel shows, for its sources and the surveyed gene. */
 export function surveyPanel(
   sources: readonly ExpressionSource[],
   allResults: readonly ExpressionGeneResult[],
-  genes: readonly string[],
-  { referenceOnly, matrix }: PanelOptions,
+  gene: string,
+  { referenceOnly }: PanelOptions,
 ): SurveyPanel {
   const ids = new Set(sources.map((source) => source.id));
   const byId = new Map(sources.map((source) => [source.id, source]));
   const results = allResults.filter((result) => ids.has(result.sourceId));
   const rows: RankRow[] = [];
-  for (const result of results.filter((r) => r.query === genes[0])) {
+  for (const result of results.filter((r) => r.query === gene)) {
     const source = byId.get(result.sourceId);
     if (source && result.status === 'available')
       for (const group of scopedGroups(result, referenceOnly)) rows.push({ source, group, result });
@@ -386,16 +331,14 @@ export function surveyPanel(
   // same source matrix and unit, so a common axis is scientifically meaningful.
   const maximum = Math.max(0, ...rows.map((row) => groupValue(row.group) ?? 0));
   const minimum = Math.min(0, ...rows.map((row) => groupValue(row.group) ?? 0));
-  const cells = matrix ? matrixRows(sources, results, genes, referenceOnly) : [];
   return {
     results,
     rows,
     axis: { minimum, maximum, range: maximum - minimum || 1 },
     matched: matchedNote(results),
-    matrix: cells,
     unavailable: results.filter((result) => result.status !== 'available'),
     empty:
-      rows.length || (matrix && cells.length)
+      rows.length
         ? null
         : referenceOnly && results.some((r) => r.status === 'available')
           ? 'No explicitly eligible reference cohort in this selection. Use all reported states to inspect the source.'
