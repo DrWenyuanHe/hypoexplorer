@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "16fc8b9cc34f1fdd48f41a99c67e5e238d88587660c30d65fc147cddfbab605f",
+  "fingerprint": "1420c81bbe36bded557646c52ec137d79689ff7495a9f8b169677af89665ba4b",
   "outcome": "no-impact",
-  "explanation": "The survey runbook's probe-level note now says panels and exports name the probe, since the gene matrix is removed. Expression source intake, the query index, release-local JSON and the survey export formats are unchanged.",
+  "explanation": "The new smoke specs open published studies by the ids in viewLinks.ts, which smokeViewLinks.test.ts checks against the registry; intake, bundle building and registration are unchanged. Merges main through #152; neither side changes intake or bundles. Before that: The survey runbook's probe-level note now says panels and exports name the probe, since the gene matrix is removed. Expression source intake, the query index, release-local JSON and the survey export formats are unchanged.",
   "references": [
+    "scripts/smoke/viewLinks.ts",
+    "src/__tests__/smokeViewLinks.test.ts",
     "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

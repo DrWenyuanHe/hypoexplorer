@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "7f100f6a9c217857eac81bad6b358abb4e847bb135ed619b7d8ad003fb5c9ac1",
+  "fingerprint": "c41180f5536001b008adf8699fd9be7ab974eb37bf4989f220a04e2ba8d6ca22",
   "outcome": "no-impact",
-  "explanation": "Only survey display code and its tests change. No evidence ledger, QC policy, producer, retained-cache gate or verification command is touched; the expression reference check still covers every retained OXT value.",
+  "explanation": "The new export smoke tests only confirm that each file's provenance names its study; no producer, ledger, QC policy or verification command changed. The verification page change moves a link above its badges' tap targets and changes no evidence shown. Merges main through #152; the survey export columns the new CSV test reads are unchanged. Before that: Only survey display code and its tests change. No evidence ledger, QC policy, producer, retained-cache gate or verification command is touched; the expression reference check still covers every retained OXT value.",
   "references": [
+    "scripts/smoke/exports.smoke.spec.ts",
+    "src/verification/VerificationView.tsx",
     "src/expression-survey/expressionSurvey.ts",
     "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
