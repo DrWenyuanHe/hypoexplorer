@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-27T21:17:38.666Z",
+  "generatedAt": "2026-12-09T04:28:04.526Z",
   "thresholdDefinitions": {
     "significant": "adjusted p-value < 0.05",
     "strongEffect": "|author log2 fold-change| >= 0.5"
@@ -5601,6 +5601,72 @@
         }
       ],
       "note": "The male rat worksheet of Table S2 supplies 27-versus-6-month log2 fold changes and adjusted P values for 817 selected whole-hypothalamus genes. The authors selected genes across later ages versus 6 months using a 1.5-fold change and BH-adjusted P below 0.05. The deposited code applies FC > 1.5 or FC < 1/1.5. All listed hypothalamus rows contribute regardless of their 27-month significance or trajectory class. Both pipelines sum duplicate source GeneName labels. Applying the pinned release-113 mRatBN7.2 annotation to those groups recovers Cd4, Spaar and LOC100910620. The registered Or12d14 and Krt18 features each combine distinct author labels and remain unpaired. Each paired registered feature corresponds to exactly one author GeneName group. Effects could be paired for 613/817 (75.03%) selected genes. Both numerical agreement routes pass on paired effects. Reference coverage falls below the 90% requirement, and one endpoint animal differs. Adjusted P values are rounded by the authors. Every source row is retained, including unpairable rows marked with a reserved key. This spec records the scoped comparison and grants no sign-off. Exact unique identifiers; 0 author rows and 0 local rows lack finite effects and are excluded. 613 shared genes expose finite adjusted P in both results; FDR comparison is scoped to those genes. No missing adjusted P is counted as a negative author call."
+    },
+    {
+      "datasetId": "mouse_vlpo_galanin_sleep_gse132308",
+      "accession": "GSE132308",
+      "contrast": "sleep_deprivation_vs_spontaneous_sleep_zt6",
+      "comparisonType": "direct_author_result",
+      "interpretation": "effects_compared",
+      "localMethod": "edgeR 4.10.1 quasi-likelihood; TMM; the 12 ZT6 libraries only (6 sleep-deprived, 6 spontaneous sleep)",
+      "authorMethod": "limma over all 52 libraries with shared TMM normalization and variance moderation; per-timepoint SD-vs-SS coefficient at 6 h (SDvsSS_6hr.FC)",
+      "orientation": "Sleep deprivation minus spontaneous sleep at ZT6 in both; the author column is labelled FC and read as a limma log2 coefficient (Hspa8 +0.444 author, +0.455 registered).",
+      "metrics": {
+        "localGenes": 13281,
+        "authorGenes": 13856,
+        "sharedGenes": 13184,
+        "authorCoverage": 0.95150115,
+        "localCoverage": 0.99269633,
+        "pearsonLogFC": 0.94466852,
+        "spearmanLogFC": 0.95815722,
+        "medianAbsLogFCDelta": 0.01414594,
+        "rootMeanSquareLogFCDelta": 0.11792158,
+        "effectScaleRatio": 0.9010977,
+        "effectScaleGenes": 13184,
+        "signComparableGenes": 13184,
+        "signConcordance": 0.95001517,
+        "strongEffectGenes": 1396,
+        "strongEffectSignConcordance": 0.99068768,
+        "authorSignificantGenes": null,
+        "localSignificantGenes": 42,
+        "significantInBoth": null,
+        "significantSetJaccard": null,
+        "authorSignificantSignConcordance": null,
+        "oppositeDirectionAuthorSignificant": null
+      },
+      "references": [
+        {
+          "path": "data/author-validation/continued-sources/GSE132308/turbo-2026-11-16-wave2/downloads/12864_2020_7050_MOESM2_ESM.xlsx",
+          "sourceUrl": "https://static-content.springer.com/esm/art%3A10.1186%2Fs12864-020-07050-7/MediaObjects/12864_2020_7050_MOESM2_ESM.xlsx",
+          "bytes": 3043718,
+          "sha256": "2600a3b72b937bdc581a88c1b715931d247703dbd2083cd5e48866f342c1c5eb"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE132308/turbo-2026-11-16-wave2/compare_zt6.cjs",
+          "sourceUrl": "Reproducible extraction and scoped comparison script (2026-11-16 review)",
+          "bytes": 7628,
+          "sha256": "22ac79c16a6d4b57a59ac6812eed853114ac8b86a269dc1cbdff43785bf917e2"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE132308/turbo-2026-11-16-wave2/author-effects.tsv",
+          "sourceUrl": "Derived 2026-11-16 author ZT6 effects for paired genes, rewritten byte for byte by compare_zt6.cjs",
+          "bytes": 1394298,
+          "sha256": "11b45195e717ec034baf8ead3936e5a101680ee5f52bd848cc776b0c9e069474"
+        },
+        {
+          "path": "geo_replication/datasets/GSE132308_mmus_vlpo_galanin_sleep/processed/GSE132308_feature_map.tsv.gz",
+          "sourceUrl": "Registered feature map pinned in GSE132308_provenance.tsv",
+          "bytes": 243805,
+          "sha256": "afa3efb845e0fd7385f8d79dcd987f6c5d82af1146f9242424759f29a2de85d1"
+        },
+        {
+          "path": "geo_replication/datasets/GSE132308_mmus_vlpo_galanin_sleep/processed/GSE132308_DE.tsv",
+          "sourceUrl": "",
+          "bytes": 1316207,
+          "sha256": "5fb5171c032d03a0fab173f9c0a19bec2169167220ec391074f172a716406350"
+        }
+      ],
+      "note": "Full author table: Additional file 2, sheet DEG, lists all 13,856 author-tested genes with a separate SD-vs-SS effect per timepoint. The ZT6 column is the registered contrast in the same orientation, and the 12 registered libraries are the authors' ZT6 groups. Author Ensembl IDs are read from the original workbook and joined through the registered feature map, so every author row counts toward coverage; 374 IDs without a current symbol and the IDs in symbols summed over several features stay unpaired. The authors' only adjusted P is a moderated F test across four timepoints, which is not a ZT6 test, so author inference is not compared. The author effect comes from a 52-library fit; the registered fit uses the 12 ZT6 libraries. The R 4.6.0 output is keyed by symbol; its rows are re-keyed to the reviewed per-feature IDs through its feature map, and 9 symbols summed over several features stay unpaired. Exact unique identifiers; 0 author rows and 0 local rows lack finite effects and are excluded. 0 shared genes expose finite adjusted P in both results; author FDR comparison is not assessed. No missing adjusted P is counted as a negative author call."
     }
   ]
 }

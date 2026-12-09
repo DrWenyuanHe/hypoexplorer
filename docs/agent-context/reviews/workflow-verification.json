@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "5723b90f8c1a5ffbc8f20bb5ef89f31224a0ca64a819e9cd2980af7ca914dde4",
-  "outcome": "no-impact",
-  "explanation": "No QC table, ledger, evidence record or verification status changes. The evidence tests run unchanged, now also under vitest.analysis.config.ts with the same retained-cache gate; the retained-evidence tests the public suite excludes run there only when the cache is not declared absent.",
+  "fingerprint": "c9c5fe2ced2f9ce666eb9aed4ab3d003c4eccba7e2224c4cf85c2239f8231e8d",
+  "outcome": "updated",
+  "explanation": "Verification evidence advances: GSE132308 author concordance not assessed -> pass (effects only, 13,184 pairs, Pearson 0.945); GSE309435 flag records the BH adjustment; GSE314029 flag records the tissue-split label check; GSE229159 pipeline check gains the measured exclusion sensitivity while staying Review. scripts/build_quality_report_r460.mts now also runs assertPipelineMeasurementEvidence. data/author-validation/README.md documents the successor. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158. Merged with the analysis-tests change (#160): No QC table, ledger, evidence record or verification status changes. The evidence tests run unchanged, now also under vitest.analysis.config.ts with the same retained-cache gate; the retained-evidence tests the public suite excludes run there only when the cache is not declared absent.",
   "references": [
+    "data/author-validation/README.md",
+    "data/internal-qc/closable-2026-12-08/README.md",
+    "scripts/lib/pipelineMeasurements.mts",
     "vitest.analysis.config.ts",
     "src/__tests__/retainedAuditCache.ts"
   ]

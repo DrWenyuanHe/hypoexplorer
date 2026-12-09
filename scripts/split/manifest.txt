@@ -184,6 +184,7 @@ contract src/data/queryWire.ts
 contract src/data/rawTrack.ts
 contract src/data/releaseIdentity.ts
 contract src/data/reviewedPipelineLimitations.ts
+contract src/data/reviewedPipelineMeasurements.ts
 contract src/data/reviewedStudyMetadata.ts
 contract src/data/reviewedTrackLabels.ts
 contract src/data/september5Studies.generated.json
@@ -223,6 +224,7 @@ contract data/author-validation/validation-records.generated.json
 contract data/intake/september5-2026/studies.json
 contract data/internal-qc/assessments.generated.json
 contract data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json
+contract data/quality/closable-2026-12-08/pipeline-measurements.json
 # The committed gene nomenclature table: build_nomenclature.mts writes it, and the agent export ships it.
 contract data/nomenclature/nomenclature.tsv
 
@@ -266,6 +268,7 @@ analysis src/__tests__/replicationEvidence.test.ts
 analysis src/__tests__/retainedAuditCache.test.ts
 analysis src/__tests__/reviewedFgseaSpecies.test.ts
 analysis src/__tests__/reviewedPipelineLimitations.test.ts
+analysis src/__tests__/reviewedPipelineMeasurements.test.ts
 analysis src/__tests__/reviewedReplicationMapping.test.ts
 analysis src/__tests__/reviewedTextEvidence.test.ts
 analysis src/__tests__/sealedEvidenceProjection.test.ts

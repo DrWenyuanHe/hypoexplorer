@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "267b8c4468646af449f6b05fb33f242f3725fe8c4c09ca3eb52ca99bc3f9ee8c",
+  "fingerprint": "49c25b59c0cdb72a77e4602551221456924b98f40af36e1715f6576030e5ca98",
   "outcome": "no-impact",
-  "explanation": "No registry entry, bundle, builder output or intake step changes. The new Vitest configuration runs the same analysis tests the main suite runs, and the manifest only changes the planned owner of the nomenclature table, so the dataset-change workflow is unaffected.",
+  "explanation": "No dataset registration or bundle changes. The GSE132308 additional comparison spec follows the existing spec contract (xlsx author table, feature-map re-keying, pinned originals and local snapshot); regenerated direct-comparison, validation-record and quality ledgers change only GSE132308, GSE309435 and GSE314029 records. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158. Merged with the analysis-tests change (#160): No registry entry, bundle, builder output or intake step changes. The new Vitest configuration runs the same analysis tests the main suite runs, and the manifest only changes the planned owner of the nomenclature table, so the dataset-change workflow is unaffected.",
   "references": [
-    "vitest.analysis.config.ts",
-    "docs/agent-context/workflows.md"
+    "data/author-validation/additional-comparison-specs.json",
+    "docs/agent-context/workflows.md",
+    "vitest.analysis.config.ts"
   ]
 }

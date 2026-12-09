@@ -162,3 +162,9 @@ data/expression/visium/sections/**/*.webp binary
 scripts/render_visium_sections.R text eol=lf
 # The Visium map exporter, pinned by SHA-256 in visium-maps-release.json.
 scripts/export_visium_spots.R text eol=lf
+
+# The 2026-12-08 closable-items evidence is pinned by SHA-256
+# (data/quality/closable-2026-12-08/pipeline-measurements.json); keep it LF in
+# every checkout so the pins hold on Windows too.
+data/internal-qc/closable-2026-12-08/** text eol=lf
+data/internal-qc/closable-2026-12-08/**/*.gz binary

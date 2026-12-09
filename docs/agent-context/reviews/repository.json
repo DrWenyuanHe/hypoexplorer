@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "ecb4bd9946a17b4c935d23bb8190296dc6c3e46cfefbad24c059c2476b060557",
+  "fingerprint": "e743d5b7038a4a6ebd8c74ee3eef87fddcb1122626a5d1d1b8aca91b0683dc81",
   "outcome": "updated",
-  "explanation": "Adds vitest.analysis.config.ts, the analysis tests' own Vitest configuration (Node environment, the retained-cache gate, the registry's transform-time VITE_BUNDLE_BASE_URL pin), with pnpm run test:analysis; in hypoexplorer it lists the analysis tests through check:split, in the cut it runs every src test, and it runs the retained-evidence tests unless HYPOEXPLORER_RETAINED_CACHE=absent. The manifest gives the config to analysis and data/nomenclature/nomenclature.tsv to the contract, since the explorer's agent export reads it. refresh_seo_sources.mts gains --inputs <checkout> for the GEO SOFT files.",
+  "explanation": "2026-12-08 closable-items pass: new data/quality/closable-2026-12-08 decision file and builder, data/internal-qc/closable-2026-12-08 records (plans, scripts, summaries; large replay outputs stay in the retained cache), an eol=lf .gitattributes rule so the pinned evidence keeps its checksums on Windows checkouts, and regenerated ledgers. Repository structure and entry points are unchanged. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158. Merged with the analysis-tests change (#160): Adds vitest.analysis.config.ts, the analysis tests' own Vitest configuration (Node environment, the retained-cache gate, the registry's transform-time VITE_BUNDLE_BASE_URL pin), with pnpm run test:analysis; in hypoexplorer it lists the analysis tests through check:split, in the cut it runs every src test, and it runs the retained-evidence tests unless HYPOEXPLORER_RETAINED_CACHE=absent. The manifest gives the config to analysis and data/nomenclature/nomenclature.tsv to the contract, since the explorer's agent export reads it. refresh_seo_sources.mts gains --inputs <checkout> for the GEO SOFT files.",
   "references": [
+    ".gitattributes",
+    "data/internal-qc/closable-2026-12-08/README.md",
     "vitest.analysis.config.ts",
     "scripts/split/manifest.txt",
     "scripts/dev/refresh_seo_sources.mts",
