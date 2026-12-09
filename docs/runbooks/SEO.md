@@ -50,6 +50,10 @@ pnpm exec tsx scripts/dev/refresh_seo_sources.mts --fetch-series --fetch-papers
 pnpm exec tsx scripts/dev/refresh_seo_sources.mts --check
 ```
 
+Series titles come first from the GEO family SOFT files that `fetch:data` restores under
+`geo_replication/datasets/`. Where those live in another checkout (the analysis repository after
+the planned split), add `--inputs <checkout>`; recorded metadata paths stay relative to it.
+
 The first command fills missing titles from official GEO or EMBL-EBI records,
 then fetches registered PMIDs or a single unambiguous source-linked PMID. It
 backs up registered DOIs with exact Crossref matches when no PubMed title is

@@ -49,6 +49,13 @@ jobs:
       # inputs this repository does not carry; the maintainer runs them.
       - name: Test the build-script libraries
         run: pnpm run test:scripts
+      # The analysis tests under the configuration they take into hypoexplorer-analysis
+      # (vitest.analysis.config.ts). Unit tests already run them under vite.config.ts; this keeps
+      # their own configuration working until the split. Retained-evidence tests are left out.
+      - name: Test the analysis suite under its own configuration
+        env:
+          HYPOEXPLORER_RETAINED_CACHE: absent
+        run: pnpm run test:analysis
       # The service's side of the golden wire contract in
       # services/hypomap/codetection_wire.json; Unit tests cover the client's.
       - uses: actions/setup-python@v7
