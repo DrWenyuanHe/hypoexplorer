@@ -1,15 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "0990117d76a1023f40f10ca591feedd51fdd0251ed461619a9c15514854ad4c8",
+  "fingerprint": "90cc9bab2deeb82cdcc1a6b183e4929443578b011eb0c72993b7028ffde1c8da",
   "outcome": "no-impact",
-  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: No QC table, evidence record or verification status changes: the labels are display placement derived from the already pinned spot geometry, and the builder still verifies every pinned section file and each region's spots against sections.tsv. From main: The new export smoke tests only confirm that each file's provenance names its study; no producer, ledger, QC policy or verification command changed. The verification page change moves a link above its badges' tap targets and changes no evidence shown. Merges main through #152; the survey export columns the new CSV test reads are unchanged. Before that: Only survey display code and its tests change. No evidence ledger, QC policy, producer, retained-cache gate or verification command is touched; the expression reference check still covers every retained OXT value.",
+  "explanation": "No QC table, evidence record, ledger or verification status changes. The manifest only reassigns which planned repository owns the data/expression provenance (analysis for the reference builders' sources, explorer for the Visium atlas and expression-index evidence); every file keeps its path and bytes.",
   "references": [
-    "scripts/build_visium_reference.mts",
-    "data/expression/visium/README.md",
-    "scripts/smoke/exports.smoke.spec.ts",
-    "src/verification/VerificationView.tsx",
-    "src/expression-survey/expressionSurvey.ts",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "scripts/split/manifest.txt",
+    "data/expression/visium/README.md"
   ]
 }

@@ -1,18 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "d6a7a6b6d439fe86f449739bc04c5ff09a0623d8d2be97f2ae88ce82285ff7fc",
+  "fingerprint": "1fa51dd44d7d8a921572781f155d5b66ca7011d7db92193eb0687b6998865911",
   "outcome": "updated",
-  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: The split manifest gives scripts/place_visium_region_labels.mts the explorer owner, like the other Visium builders; its anchors table falls under the existing data/expression entry. It imports only the contract (visium-maps-release.json, visiumMapFormat.ts), so check:split reports no crossing import. From main: Two smoke specs join scripts/smoke (reference: tracker, verification and nomenclature; qc: the Quality control tab), exports.smoke.spec.ts reads back the Compare leading-edge workbook, chart image and chart ZIPs, the survey CSVs and the nomenclature workbook, and the Playwright config adds desktop firefox and webkit projects for the view and volcano specs. All fall under the existing explorer scripts/smoke/** entry. Merges main through #152 (the one-gene survey and the dependency bumps of #150 and #151); expression.smoke.spec.ts stops testing the dropped Gene matrix display and the new specs still fall under scripts/smoke/**. Before that: The gene-page smoke spec stops clicking the survey's Gene matrix switch, which no longer exists, and still checks the page for sideways overflow. No script, command, manifest entry or project-guidance statement changes; the guidance's description of GeneSurvey on the gene page still holds. Merged with the gene page's pathway-name change: the root CHANGELOG.md Unreleased list also gains its 2026-12-08 entry, naming the removed onShowPathway prop.",
+  "explanation": "The split manifest gains seed lines: explorer-owned files the analysis cut also keeps with their history (root .gitignore, .gitattributes, package.json, pnpm lockfile and workspace, patches, both tsconfigs, data-release.json and the fetch:data script with publicDataRelease.mts). check:split fails on a seed that matches no file or a non-explorer file, lets analysis import seeded files and requires a seeded file's imports to resolve on the analysis side; --list cut prints the filter-repo path list. data/expression/visium and existing plus the three Visium R producers move to the explorer; the other data/expression subtrees move to analysis, since their builders read them in --check.",
   "references": [
     "scripts/split/manifest.txt",
-    "scripts/place_visium_region_labels.mts",
-    "scripts/smoke/reference.smoke.spec.ts",
-    "scripts/smoke/qc.smoke.spec.ts",
-    "scripts/smoke/exports.smoke.spec.ts",
-    "scripts/smoke/playwright.config.ts",
-    "scripts/smoke/expression.smoke.spec.ts",
-    "docs/PROJECT_GUIDANCE.md",
-    "CHANGELOG.md"
+    "scripts/split/manifest.mts",
+    "scripts/split/imports.mts",
+    "scripts/split/check_manifest.mts",
+    "scripts/split/manifest.test.mts"
   ]
 }

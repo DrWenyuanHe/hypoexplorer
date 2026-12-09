@@ -1,14 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "d1988925e04598b7e5ffb2e660ec9fae2aaad459cbe3f4b2b9c75d85bcf3f0a4",
+  "fingerprint": "be4292668c756e5b092745949be4740ed6515c3b7c447ff4b7ccfbce6fdf7bea",
   "outcome": "no-impact",
-  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: The change touches only the HYPOMAP Visium reference's section labels and its builder; no registered dataset, bundle, registry entry or dataset intake step changes, so the dataset-change workflow is unaffected. From main: The new smoke specs open published studies by the ids in viewLinks.ts, which smokeViewLinks.test.ts checks against the registry; intake, bundle building and registration are unchanged. Merges main through #152; neither side changes intake or bundles. Before that: The survey runbook's probe-level note now says panels and exports name the probe, since the gene matrix is removed. Expression source intake, the query index, release-local JSON and the survey export formats are unchanged.",
+  "explanation": "Only the split manifest and its checker change: owners and seed lines for the planned repository split. No registry entry, bundle, builder, intake record or dataset-change step changes, so adding or changing a dataset works as before.",
   "references": [
-    "scripts/build_visium_reference.mts",
-    "docs/agent-context/workflows.md",
-    "scripts/smoke/viewLinks.ts",
-    "src/__tests__/smokeViewLinks.test.ts",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "scripts/split/manifest.txt",
+    "docs/agent-context/workflows.md"
   ]
 }
