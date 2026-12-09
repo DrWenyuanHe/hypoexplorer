@@ -379,14 +379,6 @@
   padding: 6px 8px;
   max-width: 215px;
 }
-.expression-survey .ex-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 10px;
-}
 /* A segmented control: one bordered strip whose pressed option is marked by
    the sliding thumb (.motion-indicator--fill), as in .gx-seg; the options
    themselves stay transparent. */
@@ -547,15 +539,6 @@
   top: -3px;
   width: 1px;
   background: var(--border-dark);
-}
-.expression-survey .ex-matrix {
-  min-width: 480px;
-}
-.expression-survey .ex-matrix th:first-child {
-  min-width: 200px;
-}
-.expression-survey .ex-matrix td:not(:first-child) {
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 .expression-survey .ex-caption {
   font-size: 11px;
@@ -938,10 +921,6 @@
   }
   .expression-survey .ex-results-heading {
     gap: 14px;
-  }
-  .expression-survey .ex-controls {
-    align-items: flex-start;
-    gap: 12px;
   }
   .expression-survey .ex-axis-note {
     flex-direction: column;

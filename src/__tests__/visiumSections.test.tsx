@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isTap, readoutPlace, resetSectionIndex, VisiumSectionsButton } from '../search/VisiumSections';
 import { type GeneMap, loadGeneMap, peekGeneMap } from '../search/visiumMaps';
-import { loadSectionIndex, type VisiumSectionIndex } from '../search/visiumSectionIndex';
+import { loadSectionIndex, placeLabels, type VisiumSectionIndex } from '../search/visiumSectionIndex';
 
 vi.mock('../search/visiumMaps', () => ({
   loadGeneMap: vi.fn(), peekGeneMap: vi.fn(), visiumMapsEnabled: () => true,
@@ -16,12 +16,13 @@ vi.mock('../search/visiumSectionIndex', async (original) => ({
 
 const SECTIONS = [1, 2];
 const index: VisiumSectionIndex = {
-  schemaVersion: 2, source: 'test', title: 'Sections', value: 'log-normalized expression',
+  schemaVersion: 3, source: 'test', title: 'Sections', value: 'log-normalized expression',
   scale: { min: 0, max: 3, stops: ['#E9E9E9', '#06302A'], above: 'drawn at the top color' }, order: 'Sections run front to back.',
   sections: SECTIONS.map((section) => ({ section, label: `Section ${section}`, width: 20, height: 12, spots: 2 })),
   regions: {
     images: SECTIONS.map((section) => ({ section, file: `regions/section-${section}.webp`, bytes: 1, sha256: 'a' })),
-    colours: [{ key: 'ARC', name: 'Arcuate nucleus', colour: '#336699' }], labels: [],
+    colours: [{ key: 'ARC', name: 'Arcuate nucleus', colour: '#336699' }],
+    anchors: [{ section: 1, region: 'ARC', spots: 2, points: [[5, 5]] }],
   },
   genes: [{ symbol: 'POMC', images: SECTIONS.map((section) => ({ section, file: `POMC/section-${section}.webp`, bytes: 1, sha256: 'a' })) }],
   notes: ['Curated note.', 'Shared note.'], credit: 'Tadross et al. 2025.', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
@@ -214,5 +215,40 @@ describe('the spot readout', () => {
     // Wider than the map: held inside the dialog.
     expect(readoutPlace({ x: 590, y: 100 }, { width: 240, height: 18 }, { left: 500, right: 600 }, 600).left).toBe(360);
     expect(readoutPlace({ x: 10, y: 100 }, { width: 240, height: 18 }, { left: 0, right: 100 }, 600).left).toBe(0);
+  });
+});
+
+describe('placeLabels', () => {
+  const frame = { section: 1, width: 100, height: 100 };
+  // 10 display px per character, so a three-letter label is 30 px wide; labels are 10 px tall.
+  const measure = (text: string) => text.length * 10;
+  const anchor = (region: string, points: Array<[number, number]>, section = 1) => ({ section, region, spots: 50, points });
+
+  it('labels each region at its first candidate that fits, in the given order', () => {
+    const placed = placeLabels([
+      anchor('ARC', [[50, 50]]),
+      // Its first candidate overlaps ARC, so it takes the second.
+      anchor('VMH', [[52, 52], [50, 80]]),
+      // Another section's anchors are ignored.
+      anchor('PVN', [[20, 20]], 2),
+    ], frame, 1, measure, 10);
+    expect(placed).toEqual([{ region: 'ARC', x: 50, y: 50 }, { region: 'VMH', x: 50, y: 80 }]);
+  });
+
+  it('leaves a region unlabelled when no candidate fits inside the image and clear of the others', () => {
+    const placed = placeLabels([
+      anchor('ARC', [[50, 50]]),
+      // Off the left edge, then on top of ARC.
+      anchor('SON', [[5, 50], [55, 50]]),
+    ], frame, 1, measure, 10);
+    expect(placed.map((label) => label.region)).toEqual(['ARC']);
+  });
+
+  it('lays out at the size the image is drawn', () => {
+    const anchors = [anchor('ARC', [[30, 50]]), anchor('VMH', [[70, 50]])];
+    // Drawn at full size the two labels are 40 px apart and fit; at half size they are 20 px apart and collide.
+    expect(placeLabels(anchors, frame, 1, measure, 10)).toHaveLength(2);
+    expect(placeLabels(anchors, frame, 0.5, measure, 10)).toHaveLength(1);
+    expect(placeLabels(anchors, frame, 0, measure, 10)).toEqual([]);
   });
 });

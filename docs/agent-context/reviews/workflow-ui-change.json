@@ -1,11 +1,17 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "ad536bfe7aa64e50e9655505cb0de8b8798993d10fe9279bcfa43f797908963e",
+  "fingerprint": "192945804fbc8d4fcd372569d62eff97842b2c1cf09ee347ef36a182b19b852a",
   "outcome": "updated",
-  "explanation": "The HypoMap paragraph of the ui-change runbook now says the co-detection card Region picker sends region to the service only when it is not the whole hypothalamus, that the client requires the echo, names measured datasets with no cells in the region and reports empty when none has any, and that the top 5 ranking stays whole-hypothalamus.",
+  "explanation": "Merges main through #152 into the Visium labels branch. From this branch: The gene page's Visium tile shows a compact region colour key under the carousel and labels every region that fits at the drawn width; the dialog reuses the same key component with full names. Navigation, views and exports are otherwise unchanged. From main (#152): The gene-page survey loses its Ranked bars / Gene matrix switch and keeps ranked bars; routing, lazy views, exports, the gene picker and the listing rules this workflow names are unchanged, and the gene-page smoke spec still covers the opened source. Merged with the pathway-name change: the runbook's condition-pathways paragraph says a pathway's name and its Open report link both open the pathway page through onOpenPathway, and GeneSearchBox resets its arrow-key highlight together with each new suggestion list. Merged with the region co-detection branch: the runbook HypoMap paragraph says the co-detection card Region picker sends region only when it is not the whole hypothalamus, the client requires the echo, names measured datasets with no cells there and reports empty when none has any, and the top 5 ranking stays whole-hypothalamus.",
   "references": [
+    "src/search/VisiumSections.tsx",
+    "src/search/search.css",
+    "src/expression-survey/GeneSurvey.tsx",
+    "scripts/smoke/expression.smoke.spec.ts",
     "docs/agent-context/workflows.md",
+    "src/search/portalCards.tsx",
+    "src/gene-explorer/GeneSearchBox.tsx",
     "src/search/hypomap/codetection.ts",
     "src/search/hypomap/Coexpression.tsx"
   ]

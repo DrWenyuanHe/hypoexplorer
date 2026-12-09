@@ -47,7 +47,7 @@ describe('browser smoke links', () => {
       expect(explorerTabAvailable(dataset, position.trackId, tab), tab).toBe(true);
   });
 
-  // The feature specs (pathways, compare, exports, recovery) open these.
+  // The feature specs (pathways, compare, exports, recovery, qc, reference) open these.
   it('opens the bulk study on its Pathway Explorer', () => {
     const dataset = getDataset(BULK_STUDY);
     if (!dataset) throw new Error('The bulk study is not registered');

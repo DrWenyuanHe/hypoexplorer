@@ -1,12 +1,16 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "82a5187aa7ceb9d532963ab752ecd8eaf954442f8f31b3a119e3a879ef4da85a",
+  "fingerprint": "306920aca570b232924d7effbe3d79bf3b3f84ddc860691490978921e44d4de7",
   "outcome": "updated",
-  "explanation": "The HypoMap co-detection card gains a Region picker over the export named regions. codetection.ts sends region to the service compare endpoint (left out for the whole hypothalamus), requires the response to echo it, records it on the measured comparison, adds an empty state when no measured dataset has cells in the region, and scopes the CSV title and per-dataset status to it. The top 5 ranking is unchanged and stays whole-hypothalamus.",
+  "explanation": "Every HYPOMAP Visium regional cluster can now be labelled on the section maps. The section index (schema 3) carries candidate anchors per section and region instead of the main-nuclei label list. SectionPair places labels at the drawn width with placeLabels, positioned in px from the image top so the caption no longer shifts them. The tile's carousel gains a compact colour key and opens where the top region has the most spots. Merged with the pathway-name change: ConditionPathwaysSection and GeneContextCards drop onShowPathway, so a pathway's name in the condition-pathways matrix opens the pathway page through onOpenPathway, like the row's Open report link. Merged with the region co-detection branch: the HypoMap co-detection card gains a Region picker over the export named regions; codetection.ts sends region to the service (left out for the whole hypothalamus), requires the echo, adds an empty state and scopes the CSV to the region. The top 5 ranking stays whole-hypothalamus.",
   "references": [
+    "src/search/VisiumSections.tsx",
+    "src/search/visiumSectionIndex.ts",
+    "src/search/search.css",
+    "src/search/portalCards.tsx",
+    "src/crossdataset/GeneReport.tsx",
     "src/search/hypomap/codetection.ts",
-    "src/search/hypomap/Coexpression.tsx",
-    "services/hypomap/comparison_service.py"
+    "src/search/hypomap/Coexpression.tsx"
   ]
 }

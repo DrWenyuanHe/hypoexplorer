@@ -181,7 +181,7 @@ beforeEach(() => {
 
 describe('ConditionPathwaysSection', () => {
   function renderSection(studies?: readonly Dataset[] | null) {
-    const props = { onShowPathway: vi.fn(), onOpenPathway: vi.fn() };
+    const props = { onOpenPathway: vi.fn() };
     const view = render(<ConditionPathwaysSection symbol="OXT" studies={studies} {...props} />);
     return { ...props, view };
   }
@@ -213,7 +213,7 @@ describe('ConditionPathwaysSection', () => {
 
   it('follows the gene to its conditions and ranks pathways by specificity to them', async () => {
     mocks.queryGeneViaIndex.mockResolvedValue(fourConditions());
-    const { onShowPathway, onOpenPathway } = renderSection();
+    const { onOpenPathway } = renderSection();
     const { cp, rows, heads } = await matrix();
     expect(verdict(cp)).toBe(
       'In the 3 conditions where OXT changes with a pathway analysis, 4 pathways are enriched; 3 in two or more (FDR < 0.05)',
@@ -243,13 +243,12 @@ describe('ConditionPathwaysSection', () => {
     expect(mocks.queryGeneAcrossDatasets).not.toHaveBeenCalled();
     expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
 
-    // The title shows the pathway; the quiet link opens its full report.
+    // The title and the quiet link both open the pathway page.
     fireEvent.click(within(rows[1]).getByRole('button', { name: 'HALLMARK_HYPOXIA' }));
-    expect(onShowPathway).toHaveBeenCalledWith('HALLMARK_HYPOXIA');
-    expect(onOpenPathway).not.toHaveBeenCalled();
+    expect(onOpenPathway).toHaveBeenLastCalledWith('HALLMARK_HYPOXIA');
     fireEvent.click(within(rows[3]).getByRole('button', { name: 'Open full pathway report for GOBP_RESPONSE_TO_INSULIN' }));
-    expect(onOpenPathway).toHaveBeenCalledWith('GOBP_RESPONSE_TO_INSULIN');
-    expect(onShowPathway).toHaveBeenCalledTimes(1);
+    expect(onOpenPathway).toHaveBeenLastCalledWith('GOBP_RESPONSE_TO_INSULIN');
+    expect(onOpenPathway).toHaveBeenCalledTimes(2);
     expect(heads).toHaveLength(4);
   });
 
@@ -579,6 +578,8 @@ describe('ReferenceAtlasSection', () => {
 
   it('opens the precomputed Visium section images of a curated gene', async () => {
     productFetch();
+    // jsdom lays nothing out; give each map the width of a dialog column, so its labels are placed.
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(180);
     render(<ReferenceAtlasSection symbol="Pomc" />);
     const open = await screen.findByRole('button', { name: 'POMC on all 9 sections' });
     fireEvent.click(open);
@@ -587,9 +588,13 @@ describe('ReferenceAtlasSection', () => {
     const images = [...dialog.querySelectorAll('img')];
     expect(images.map((image) => image.getAttribute('src')?.split('?')[0])).toEqual(
       Array.from({ length: 9 }, (_, at) => [`/expression/visium/sections/regions/section-${at + 1}.webp`, `/expression/visium/sections/POMC/section-${at + 1}.webp`]).flat());
-    expect(images[0].getAttribute('alt')).toBe('Regional clusters in Section 1 of 9, labeled MPOA, SCN.');
+    // The alt names every region the section can label, main nuclei first.
+    expect(images[0].getAttribute('alt')).toMatch(/^Regional clusters in Section 1 of 9, including MPOA, SCN, PVN, SON, LPOA, OT, .*Periventricular\.$/);
     expect(images[1].getAttribute('alt')).toMatch(/^POMC in Section 1 of 9 \(12,373 spots\)/);
-    expect([...dialog.querySelectorAll('.visium-sections-tag')].map((tag) => tag.textContent)).toContain('ARC');
+    // Beyond the main nuclei, the other clusters are labelled too where they fit.
+    const tags = [...dialog.querySelectorAll('.visium-sections-tag')].map((tag) => tag.textContent);
+    expect(tags).toContain('ARC');
+    expect(tags).toEqual(expect.arrayContaining(['LTN', 'OT', 'Fx/LH']));
     expect(dialog.querySelectorAll('.visium-sections-key li')).toHaveLength(23);
     expect(within(dialog).getByText(/log1p\(count \/ spot library × 10\^4\).*from 0 to 3/)).toBeTruthy();
     expect(within(dialog).getByText(/anterior to posterior/)).toBeTruthy();
@@ -606,10 +611,11 @@ describe('ReferenceAtlasSection', () => {
     // Each slide is one section's pair: the regional clusters, then the precomputed gene image.
     expect([...slides[0].querySelectorAll('img')].map((image) => image.getAttribute('src')?.split('?')[0]))
       .toEqual(['/expression/visium/sections/regions/section-1.webp', '/expression/visium/sections/POMC/section-1.webp']);
-    // ARC ranks first, so it opens on the first section that labels ARC.
+    // ARC ranks first, so it opens on the section holding the most ARC spots.
     const index = JSON.parse(readFileSync('public/expression/visium/sections/index.json', 'utf8'));
     const start = startSection(index, ['ARC']);
-    expect(index.regions.labels.some((label: { region: string; section: number }) => label.region === 'ARC' && label.section === index.sections[start].section)).toBe(true);
+    const arc = index.regions.anchors.filter((entry: { region: string }) => entry.region === 'ARC');
+    expect(index.sections[start].section).toBe(arc.reduce((best: { spots: number }, entry: { spots: number }) => (entry.spots > best.spots ? entry : best)).section);
     const position = carousel.querySelector('.visium-carousel-position')!;
     expect(position.textContent).toBe(`${index.sections[start].label} of 9`);
     const dots = [...carousel.querySelectorAll('.visium-carousel-dots button')];
@@ -702,11 +708,13 @@ describe('ReferenceAtlasSection', () => {
     }
   });
 
-  it('picks the carousel start from the highest-ranked region that a section labels', () => {
+  it('picks the carousel start from the highest-ranked region that a section labels, where it is largest', () => {
     const sections = [1, 2, 3].map((section) => ({ section, label: `Section ${section}`, width: 10, height: 10, spots: 1 }));
-    const index = { sections, regions: { labels: [{ region: 'PVN', section: 2, x: 1, y: 1 }, { region: 'ARC', section: 3, x: 1, y: 1 }] } } as unknown as Parameters<typeof startSection>[0];
+    const anchor = (region: string, section: number, spots: number) => ({ region, section, spots, points: [[1, 1]] });
+    const index = { sections, regions: { anchors: [anchor('PVN', 2, 40), anchor('ARC', 1, 30), anchor('ARC', 3, 90), anchor('PVN', 1, 40)] } } as unknown as Parameters<typeof startSection>[0];
     expect(startSection(index, ['ME', 'ARC', 'PVN'])).toBe(2);
-    expect(startSection(index, ['PVN', 'ARC'])).toBe(1);
+    // A tie goes to the earlier section.
+    expect(startSection(index, ['PVN', 'ARC'])).toBe(0);
     expect(startSection(index, ['Vascular'])).toBe(0);
     expect(startSection(index, [])).toBe(0);
   });

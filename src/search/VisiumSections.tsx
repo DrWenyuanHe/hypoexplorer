@@ -1,6 +1,6 @@
 // The gene page's HYPOMAP Visium sections: a button on the Visium tile opening
 // all nine sections in a modal, each as a pair: the authors' regional clusters
-// (main nuclei labelled) and the gene. For the curated genes the gene images are
+// (each labelled where it fits) and the gene. For the curated genes the gene images are
 // precomputed (src/search/visiumSectionIndex.ts). With interactive maps enabled
 // (VITE_VISIUM_MAPS, src/search/visiumMaps.ts), any other measured gene is drawn
 // here on a canvas from its per-spot counts, in the same frames and colours,
@@ -15,7 +15,9 @@ import { type KeyboardEvent, type ReactNode, type RefObject, type SyntheticEvent
 import { LoadFailed } from '../common/LoadFailed';
 import { Modal } from '../common/Modal';
 import { SwapLabel } from '../common/SwapLabel';
-import { labelInk, loadSectionIndex, sectionImageUrl, type VisiumSectionFrame, type VisiumSectionIndex } from './visiumSectionIndex';
+import {
+  labelInk, loadSectionIndex, type PlacedLabel, placeLabels, sectionImageUrl, type VisiumSectionFrame, type VisiumSectionIndex,
+} from './visiumSectionIndex';
 import { type GeneMap, loadGeneMap, peekGeneMap, visiumMapsEnabled } from './visiumMaps';
 import { type MapGeometry, POSITION_SCALE } from './visiumMapFormat';
 
@@ -343,7 +345,49 @@ function SectionImage({ image, frame, alt }: { image: VisiumSectionIndex['region
   );
 }
 
-/** One section's pair: the authors' regional clusters (main nuclei labelled) beside the gene. */
+/** A label's display font, as .visium-sections-tag sets it. */
+const TAG_FONT_PX = 10;
+const TAG_HEIGHT = 12;
+/** Padding the tag's text shadow needs on each side. */
+const TAG_PAD = 2;
+let tagContext: CanvasRenderingContext2D | null | undefined;
+/** A label's display width: measured where a canvas can measure text, otherwise estimated. */
+function tagWidth(text: string, family: string): number {
+  if (tagContext === undefined) {
+    try { tagContext = document.createElement('canvas').getContext('2d'); } catch { tagContext = null; }
+  }
+  if (tagContext && typeof tagContext.measureText === 'function') {
+    tagContext.font = `700 ${TAG_FONT_PX}px ${family}`;
+    const width = tagContext.measureText(text).width;
+    if (width > 0) return width + 2 * TAG_PAD;
+  }
+  return text.length * TAG_FONT_PX * 0.62 + 2 * TAG_PAD;
+}
+
+/**
+ * The section's labels that fit the figure at the width it is drawn, laid out
+ * again when that width changes, with that scale (display px per image px).
+ */
+function useLabels(figure: RefObject<HTMLElement | null>, index: VisiumSectionIndex, frame: VisiumSectionFrame): { labels: PlacedLabel[]; scale: number } {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const element = figure.current;
+    if (!element) return;
+    setWidth(element.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => setWidth(element.clientWidth));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [figure]);
+  return useMemo(() => {
+    if (!width) return { labels: [], scale: 0 };
+    const scale = width / frame.width;
+    const family = figure.current ? getComputedStyle(figure.current).fontFamily : 'sans-serif';
+    return { labels: placeLabels(index.regions.anchors, frame, scale, (text) => tagWidth(text, family), TAG_HEIGHT), scale };
+  }, [width, index.regions.anchors, frame, figure]);
+}
+
+/** One section's pair: the authors' regional clusters (each labelled where it fits) beside the gene. */
 function SectionPair({ gene, index, frame, geneFigure }: {
   gene: string;
   index: VisiumSectionIndex;
@@ -352,16 +396,19 @@ function SectionPair({ gene, index, frame, geneFigure }: {
 }) {
   const colour = new Map(index.regions.colours.map((entry) => [entry.key, entry.colour]));
   const regions = index.regions.images[frame.section - 1];
-  const labels = index.regions.labels.filter((label) => label.section === frame.section);
+  const present = index.regions.anchors.filter((entry) => entry.section === frame.section).map((entry) => entry.region);
+  const figure = useRef<HTMLElement>(null);
+  const { labels, scale } = useLabels(figure, index, frame);
   return (
     <div className="visium-sections-pair">
-      <figure className="visium-sections-map">
+      <figure className="visium-sections-map" ref={figure}>
         <SectionImage image={regions} frame={frame}
-          alt={`Regional clusters in ${frame.label} of ${index.sections.length}${labels.length ? `, labeled ${labels.map((label) => label.region).join(', ')}` : ''}.`} />
+          alt={`Regional clusters in ${frame.label} of ${index.sections.length}${present.length ? `, including ${present.join(', ')}` : ''}.`} />
         {labels.map((label) => (
           <span key={label.region} aria-hidden="true"
             className={`visium-sections-tag visium-sections-tag--${labelInk(colour.get(label.region) ?? '#FFFFFF')}`}
-            style={{ left: `${(100 * label.x) / frame.width}%`, top: `${(100 * label.y) / frame.height}%` }}>
+            // In px from the image's top: a percentage would count the caption under the image in the figure's height.
+            style={{ left: `${(100 * label.x) / frame.width}%`, top: `${label.y * scale}px` }}>
             {label.region}
           </span>
         ))}
@@ -372,6 +419,24 @@ function SectionPair({ gene, index, frame, geneFigure }: {
         <figcaption>{gene}</figcaption>
       </figure>
     </div>
+  );
+}
+
+/** The region colours, read beside the maps they color; `compact` (the tile's carousel) gives the keys, with each name as its title; the dialog names them all. */
+function RegionKey({ index, compact = false }: { index: VisiumSectionIndex; compact?: boolean }) {
+  return (
+    <ul className={`visium-sections-key${compact ? ' visium-sections-key--compact' : ''}`} aria-label="Regional cluster colors">
+      {index.regions.colours.map((entry) => {
+        const named = entry.name && entry.name !== entry.key ? entry.name : null;
+        return (
+          <li key={entry.key} title={compact && named ? named : undefined}>
+            <span className="visium-sections-swatch" style={{ background: entry.colour }} aria-hidden="true" />
+            {entry.key}
+            {named && !compact ? <span className="visium-sections-name"> {named}</span> : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -407,14 +472,7 @@ function Sections({ gene, index, geneFigure, status, summary, notes, credit, con
         </p>
       </div>
       {/* The region colors, read before the maps they color. */}
-      <ul className="visium-sections-key" aria-label="Regional cluster colors">
-        {index.regions.colours.map((entry) => (
-          <li key={entry.key}>
-            <span className="visium-sections-swatch" style={{ background: entry.colour }} aria-hidden="true" />
-            {entry.key}{entry.name && entry.name !== entry.key ? <span className="visium-sections-name"> {entry.name}</span> : null}
-          </li>
-        ))}
-      </ul>
+      <RegionKey index={index} />
       {status !== undefined && <div className="visium-sections-status">{status}</div>}
       <ol className="visium-sections-grid">
         {index.sections.map((frame) => (
@@ -609,15 +667,18 @@ export function VisiumSectionsButton({ gene }: { gene: string }) {
 // A drawn gene's spots load only once the tile comes near the viewport.
 
 /**
- * The slide to open on: the first section, in the authors' order, whose
- * labelled nuclei include the highest-ranked region that any section labels.
- * `regions` are the tile's region keys, highest pooled value first.
+ * The slide to open on: the section holding the most spots of the highest-ranked
+ * region that any section labels (the earlier section on a tie). `regions` are
+ * the tile's region keys, highest pooled value first.
  */
 export function startSection(index: Pick<VisiumSectionIndex, 'sections' | 'regions'>, regions: readonly string[]): number {
   for (const region of regions) {
-    const label = index.regions.labels.find((candidate) => candidate.region === region);
-    if (!label) continue;
-    const at = index.sections.findIndex((frame) => frame.section === label.section);
+    let best: { section: number; spots: number } | null = null;
+    for (const entry of index.regions.anchors) {
+      if (entry.region === region && (!best || entry.spots > best.spots || (entry.spots === best.spots && entry.section < best.section))) best = entry;
+    }
+    if (!best) continue;
+    const at = index.sections.findIndex((frame) => frame.section === best.section);
     if (at >= 0) return at;
   }
   return 0;
@@ -806,6 +867,8 @@ function Carousel({ gene, index, entry, regions }: {
       {!entry && map.state === 'failed' && <LoadFailed variant="block" what={`the ${gene} spot map`} onRetry={retry} />}
       {/* A drawn gene's line is there from the first frame, so the tile does not grow when its spots arrive. */}
       {!entry && map.state !== 'failed' && <p className="visium-sections-summary visium-carousel-summary" aria-hidden="true">{summaries?.[active] ?? ''}</p>}
+      {/* Every region's colour, so a cluster too small to hold its label on this slide is still named. */}
+      <RegionKey index={index} compact />
       <div ref={readout} className="visium-sections-readout" aria-hidden="true" hidden />
     </section>
   );

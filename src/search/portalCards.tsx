@@ -101,11 +101,10 @@ function cellFill(nes: number): { background: string; color: string } {
   };
 }
 
-export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpenPathway }: {
+export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
   symbol: string;
   /** Follow only these studies' conditions; omitted, every indexed study. null while still being decided. */
   studies?: readonly Dataset[] | null;
-  onShowPathway: (pathwayId: string) => void;
   onOpenPathway: (pathwayId: string) => void;
 }) {
   // A study selection still being decided loads nothing yet (idle) and shows as loading.
@@ -220,7 +219,7 @@ export function ConditionPathwaysSection({ symbol, studies, onShowPathway, onOpe
                       return (
                         <tr key={p.id}>
                           <th scope="row" className="cp-pathway">
-                            <button type="button" className="portal-link" onClick={() => onShowPathway(p.id)}>{described.title}</button>
+                            <button type="button" className="portal-link" onClick={() => onOpenPathway(p.id)}>{described.title}</button>
                             <DbBadge db={described.db} label={described.dbLabel} />
                           </th>
                           {columns.map(({ c, index, group, first }) => {
@@ -1012,15 +1011,14 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
 }
 
 /** What changes with the gene: pathways in its conditions, then co-expression where the build has it. */
-export function GeneContextCards({ symbol, studies, onShowPathway, onOpenPathway }: {
+export function GeneContextCards({ symbol, studies, onOpenPathway }: {
   symbol: string;
   studies?: readonly Dataset[] | null;
-  onShowPathway: (pathwayId: string) => void;
   onOpenPathway: (pathwayId: string) => void;
 }) {
   return (
     <div className="portal-grid" data-cards="context">
-      <ConditionPathwaysSection key={symbol} symbol={symbol} studies={studies} onShowPathway={onShowPathway} onOpenPathway={onOpenPathway} />
+      <ConditionPathwaysSection key={symbol} symbol={symbol} studies={studies} onOpenPathway={onOpenPathway} />
       {import.meta.env.VITE_HYPOMAP_COEXPRESSION === '1' && <Coexpression key={`coexpression-${symbol}`} symbol={symbol} />}
     </div>
   );

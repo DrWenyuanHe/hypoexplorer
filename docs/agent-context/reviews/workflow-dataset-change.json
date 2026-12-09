@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "066b16c7003a95606ed7b9c5d7ef9a75674fdb9ec2fdaf28432d2966d4e7981d",
+  "fingerprint": "d1988925e04598b7e5ffb2e660ec9fae2aaad459cbe3f4b2b9c75d85bcf3f0a4",
   "outcome": "no-impact",
-  "explanation": "The registry unit check moved, unchanged, from datasets.test.ts to registryUnits.test.ts, and the manifest gained owners for moved tests and helpers. Intake, bundle building and registration procedures are unchanged. Rebased onto main through #147 (the HypoMap README restates the index size, 3.8 GB) and merged main through #149, whose dataset-contract bullet says the gene query reads an unscannable DE table as unreadable without a retry; bundle shapes are unchanged.",
+  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: The change touches only the HYPOMAP Visium reference's section labels and its builder; no registered dataset, bundle, registry entry or dataset intake step changes, so the dataset-change workflow is unaffected. From main: The new smoke specs open published studies by the ids in viewLinks.ts, which smokeViewLinks.test.ts checks against the registry; intake, bundle building and registration are unchanged. Merges main through #152; neither side changes intake or bundles. Before that: The survey runbook's probe-level note now says panels and exports name the probe, since the gene matrix is removed. Expression source intake, the query index, release-local JSON and the survey export formats are unchanged.",
   "references": [
-    "src/__tests__/registryUnits.test.ts",
-    "scripts/split/manifest.txt",
-    "data/hypomap/README.md",
-    "docs/DATASET_CONTRACT.md"
+    "scripts/build_visium_reference.mts",
+    "docs/agent-context/workflows.md",
+    "scripts/smoke/viewLinks.ts",
+    "src/__tests__/smokeViewLinks.test.ts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }
