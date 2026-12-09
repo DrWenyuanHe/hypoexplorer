@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "6da33a771f57a0f06d65a52820bb0e1f158f3d322282b1bd91cfdb8d96cc6438",
+  "fingerprint": "c41180f5536001b008adf8699fd9be7ab974eb37bf4989f220a04e2ba8d6ca22",
   "outcome": "no-impact",
-  "explanation": "The new export smoke tests only confirm that each file's provenance names its study; no producer, ledger, QC policy or verification command changed. The verification page change moves a link above its badges' tap targets and changes no evidence shown. Before that: The ledger-consistency checks stay in qualityConsistency.test.ts and authorValidation.test.ts under their original names, so the commands in the evidence READMEs still run them. The retained-cache gate behaves the same from retainedCacheSetup.ts. No producer, ledger or QC policy changed. Rebased onto main through #147 (a new HypoMap exporter test) and merged main through #149 (the gene query's retry classification and its tests); neither changes a verification command or evidence rule.",
+  "explanation": "The new export smoke tests only confirm that each file's provenance names its study; no producer, ledger, QC policy or verification command changed. The verification page change moves a link above its badges' tap targets and changes no evidence shown. Merges main through #152; the survey export columns the new CSV test reads are unchanged. Before that: Only survey display code and its tests change. No evidence ledger, QC policy, producer, retained-cache gate or verification command is touched; the expression reference check still covers every retained OXT value.",
   "references": [
     "scripts/smoke/exports.smoke.spec.ts",
-    "src/verification/VerificationView.tsx"
+    "src/verification/VerificationView.tsx",
+    "src/expression-survey/expressionSurvey.ts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

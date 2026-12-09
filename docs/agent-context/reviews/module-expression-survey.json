@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-expression-survey",
-  "fingerprint": "32f00d07e82556139c5586c90ef6d2cb0db1a21cd20cb508115d61f628ac27b5",
+  "fingerprint": "f5a4747aaec684618cc73e26a5b86d129df2ca3f8c370fc63a0304b518519bce",
   "outcome": "updated",
-  "explanation": "ExpressionSurveyView, surveySession and useSurveyHandoff are removed with the #/expression page. SurveyReference.tsx renders the population catalog and the sources with their validation for Methods & statistics, loading the catalog and reports but never values; CatalogNotices takes an optional library action and SourceDetail points to the gene page when no values are loaded.",
+  "explanation": "GeneSurvey takes one gene: the Ranked bars / Gene matrix switch, the matrix table and the several-gene note are removed, as are the unused form, empty, showGenes and onResults props, and GeneSurvey is no longer exported (GenePageSurvey is its only host). surveyPanel and surveyCoverage take one gene; MatrixRow, MatrixCell, matrixRows and the .ex-matrix and .ex-controls styles are gone. Loaders, useSurveyLoad and surveyExport still take a gene list, so the metadata export keeps its genes field.",
   "references": [
-    "src/expression-survey/SurveyReference.tsx",
     "src/expression-survey/GeneSurvey.tsx",
-    "src/expression-survey/SourceDetail.tsx",
+    "src/expression-survey/expressionSurvey.ts",
+    "src/expression-survey/expressionSurvey.css",
     "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

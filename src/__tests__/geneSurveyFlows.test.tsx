@@ -95,7 +95,7 @@ describe('expression survey user flows', () => {
     expect(panel.querySelector('td[title="Published summary; no sample values"]')).toHaveTextContent('—');
   });
 
-  it('renders each probe of a microarray gene as its own bar and matrix value', async () => {
+  it('renders each probe of a microarray gene as its own bar', async () => {
     const array: ExpressionSource = {
       ...source, id: 'allen-array', collection: 'external', label: 'Human hypothalamus · Allen microarray',
       species: 'Homo sapiens', unit: 'log2 normalized intensity', featureLevel: 'probe',
@@ -115,8 +115,6 @@ describe('expression survey user flows', () => {
     expect(panel).toHaveTextContent('H0351.2001 · probe A_23_P1');
     expect(panel).toHaveTextContent('H0351.2001 · probe CUST_2');
     expect(screen.getByRole('img', { name: '4.25 log2 normalized intensity' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Gene matrix' }));
-    expect(await screen.findByText('9.5 · 4.25')).toBeInTheDocument();
   });
 
   it('opens a handed-over scope on the gene page', async () => {

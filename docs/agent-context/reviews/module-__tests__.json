@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "7f79223efeb946a27e96482db910399a3d5f2bbd7e13a5d1a268c67e4768b198",
+  "fingerprint": "ab2eac468ee4d27a28f5549ea50988e17cc76706ca270082e08b6005d347da4c",
   "outcome": "updated",
-  "explanation": "smokeViewLinks.test.ts's comment names the qc and reference smoke specs among those that open its checked studies; its assertions are unchanged. Before that: Step 2 of the repository split. Tests that mixed app surfaces with evidence are split along the boundary: the registry-card, tracker and library checks move to authorValidationSurfaces.test.ts and qualitySurfaces.test.ts, and the TMM CPM unit check against intake records moves from datasets.test.ts to registryUnits.test.ts. The retained-cache gate now loads from its own setup file, retainedCacheSetup.ts, so setup.ts imports no evidence tooling. Test names and assertions are unchanged. Merges main through #149: queryIndex.test.ts gains the cases for a cached track whose DE table cannot be scanned (partial or unreadable, not retryable, no second request); it stays under the explorer's src/** entry.",
+  "explanation": "smokeViewLinks.test.ts's comment names the qc and reference smoke specs among those that open its checked studies; its assertions are unchanged. Merges main through #152, whose survey tests change; no smoke link changes. Before that: expressionSurvey.test.ts calls surveyPanel and surveyCoverage with one gene; the matrix-cell cases become a ranked-row check per probe and a published-summary order check, and a case lists a source without the gene under unavailable. geneSurveyFlows.test.tsx drops the Gene matrix click from the microarray probe test. No other test changes.",
   "references": [
-    "src/__tests__/smokeViewLinks.test.ts"
+    "src/__tests__/smokeViewLinks.test.ts",
+    "src/__tests__/expressionSurvey.test.ts",
+    "src/__tests__/geneSurveyFlows.test.tsx"
   ]
 }

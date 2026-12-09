@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "23c194302d0442b1de629a5e4f2987c3db2d2a141bbed3b8dfe90253bb8b23b8",
+  "fingerprint": "1420c81bbe36bded557646c52ec137d79689ff7495a9f8b169677af89665ba4b",
   "outcome": "no-impact",
-  "explanation": "The new smoke specs open published studies by the ids in viewLinks.ts, which smokeViewLinks.test.ts checks against the registry; intake, bundle building and registration are unchanged. Before that: The registry unit check moved, unchanged, from datasets.test.ts to registryUnits.test.ts, and the manifest gained owners for moved tests and helpers. Intake, bundle building and registration procedures are unchanged. Rebased onto main through #147 (the HypoMap README restates the index size, 3.8 GB) and merged main through #149, whose dataset-contract bullet says the gene query reads an unscannable DE table as unreadable without a retry; bundle shapes are unchanged.",
+  "explanation": "The new smoke specs open published studies by the ids in viewLinks.ts, which smokeViewLinks.test.ts checks against the registry; intake, bundle building and registration are unchanged. Merges main through #152; neither side changes intake or bundles. Before that: The survey runbook's probe-level note now says panels and exports name the probe, since the gene matrix is removed. Expression source intake, the query index, release-local JSON and the survey export formats are unchanged.",
   "references": [
     "scripts/smoke/viewLinks.ts",
-    "src/__tests__/smokeViewLinks.test.ts"
+    "src/__tests__/smokeViewLinks.test.ts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }
