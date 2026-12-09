@@ -352,3 +352,9 @@ atlas (above). To publish a maps tag, in order:
 6. Only then decide whether a hosted build turns on `VITE_VISIUM_MAPS`.
 
 A new tag repeats steps 1, 2, 4 and 5, because the path rule names the tag.
+
+The section images' region labels are placed from this release's geometry
+(`data/expression/visium/sections/region-anchors.tsv`, pinned with the geometry's
+SHA-256). After a new tag, run
+`pnpm exec tsx scripts/place_visium_region_labels.mts`. If the geometry changed,
+record the new anchors with `--record` and rebuild with `pnpm run build:expression-visium`.

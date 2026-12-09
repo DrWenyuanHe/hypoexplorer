@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "ab2eac468ee4d27a28f5549ea50988e17cc76706ca270082e08b6005d347da4c",
+  "fingerprint": "436ba601ef2482268e438ca2d98b95f20a969e542b3efb698ae3d7b272cab577",
   "outcome": "updated",
-  "explanation": "smokeViewLinks.test.ts's comment names the qc and reference smoke specs among those that open its checked studies; its assertions are unchanged. Merges main through #152, whose survey tests change; no smoke link changes. Before that: expressionSurvey.test.ts calls surveyPanel and surveyCoverage with one gene; the matrix-cell cases become a ranked-row check per probe and a published-summary order check, and a case lists a source without the gene under unavailable. geneSurveyFlows.test.tsx drops the Gene matrix click from the microarray probe test. No other test changes.",
+  "explanation": "Merges main through #153 into the Visium labels branch. From this branch: Tests follow the schema 3 section index. They check ARC's anchors and spots per section, Unassigned and sub-20-spot fragments are never anchored, the dialog's alt text and the labels placed at a stubbed width, the carousel start where the top region is largest, and placeLabels' order, fallback candidates, edges and scale. From main: smokeViewLinks.test.ts's comment names the qc and reference smoke specs among those that open its checked studies; its assertions are unchanged. Merges main through #152, whose survey tests change; no smoke link changes. Before that: expressionSurvey.test.ts calls surveyPanel and surveyCoverage with one gene; the matrix-cell cases become a ranked-row check per probe and a published-summary order check, and a case lists a source without the gene under unavailable. geneSurveyFlows.test.tsx drops the Gene matrix click from the microarray probe test. No other test changes.",
   "references": [
+    "src/__tests__/visiumSections.test.tsx",
+    "src/__tests__/portalCards.test.tsx",
+    "src/__tests__/externalReference.test.ts",
     "src/__tests__/smokeViewLinks.test.ts",
     "src/__tests__/expressionSurvey.test.ts",
     "src/__tests__/geneSurveyFlows.test.tsx"

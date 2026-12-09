@@ -233,10 +233,17 @@ describe('HYPOMAP Visium by region', () => {
     // Every spot of the object is drawn once across the nine sections.
     expect(index.sections.reduce((sum, frame) => sum + frame.spots, 0)).toBe(86041);
     expect(index.scale).toMatchObject({ min: 0, max: 3, stops: ['#E9E9E9', '#B7D7CF', '#4FA593', '#16695C', '#06302A'] });
-    // The regional-cluster maps: one per section, a colour for each of the 23 clusters, labels inside their frame.
+    // The regional-cluster maps: one per section, a colour for each of the 23 clusters, label anchors inside their frame.
     expect(index.regions.images.map((image) => image.file)).toEqual(Array.from({ length: 9 }, (_, at) => `regions/section-${at + 1}.webp`));
     expect(index.regions.colours).toHaveLength(23);
-    expect(index.regions.labels.filter((label) => label.region === 'ARC').map((label) => label.section)).toEqual([4, 5, 8, 9]);
+    // Every named cluster with at least 20 spots on a section can be labelled there; Unassigned never is.
+    expect(index.regions.anchors.filter((entry) => entry.region === 'ARC').map((entry) => [entry.section, entry.spots]))
+      .toEqual([[3, 21], [4, 368], [5, 1032], [7, 312], [8, 1523], [9, 241]]);
+    expect(index.regions.anchors.some((entry) => entry.region === 'Unassigned' || entry.spots < 20)).toBe(false);
+    expect(new Set(index.regions.anchors.map((entry) => entry.region)).size).toBe(22);
+    // The main nuclei come first on each section, so they get the first pick of space.
+    const section4 = index.regions.anchors.filter((entry) => entry.section === 4).map((entry) => entry.region);
+    expect(section4.slice(0, 5).sort()).toEqual(['ARC', 'MPOA', 'PVN', 'SON', 'VMH']);
     expect(index.credit).toMatch(/10\.17863\/CAM\.111988.*Transformed by HypoExplorer/);
     for (const gene of [{ images: index.regions.images }, ...index.genes]) {
       for (const image of gene.images) {

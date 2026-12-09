@@ -113,6 +113,16 @@ interface SourceManifest {
     /** Every rendered file under sections/ (tables and images), by path. */
     files: Record<string, { bytes: number; sha256: string }>;
   };
+  /**
+   * Where each section's regions are labelled: candidate points placed by
+   * scripts/place_visium_region_labels.mts from the published map geometry.
+   */
+  sectionLabels: {
+    placer: { script: string; sha256: string };
+    geometry: { tag: string; rawSha256: string };
+    bytes: number;
+    sha256: string;
+  };
 }
 
 interface Cell { id: string; donor: string; region: string; spots: number; sections: number; library: number }
@@ -152,10 +162,16 @@ async function hashFile(file: string): Promise<{ bytes: number; md5: string; sha
   return { bytes, md5: md5.digest('hex'), sha256: sha.digest('hex') };
 }
 
-/** The renderer's tables, pinned beside the images. */
+/**
+ * The renderer's tables, pinned beside the images. Its region-labels.tsv (the
+ * main nuclei only) is still pinned as renderer output but no longer read: the
+ * page labels every region from ANCHORS_FILE.
+ */
 const SECTION_TABLES = ['frames.tsv', 'region-labels.tsv', 'legend.tsv'] as const;
 /** Image sets: the regional-cluster map, then each curated gene. */
 const SECTION_SETS = ['regions', ...SECTION_GENES];
+/** Label candidates for every region of every section (scripts/place_visium_region_labels.mts). */
+const ANCHORS_FILE = 'region-anchors.tsv';
 const sectionImageNames = () => SECTION_SETS.flatMap((set) => SECTION_ORDER.map((_, at) => `${set}/section-${at + 1}.webp`));
 
 /** Re-render the curated section images from the RDS; refuse any change unless recording. */
@@ -207,8 +223,9 @@ const HEX = /^#[0-9A-F]{6}$/;
 /**
  * The curated section images as products: every pinned file verified, each
  * image's size read from its header and matched with the frame table, the frame
- * spots matched with the retained section table, label positions kept inside
- * their frame and region colours matched with the authors' clusters. Adds
+ * spots matched with the retained section table, label anchors kept inside
+ * their frame and matched with the section table's spots, and region colours
+ * matched with the authors' clusters. Adds
  * sections/index.json, which the gene page reads to offer the images.
  */
 async function sectionProducts(manifest: SourceManifest, tables: Tables, panel: Set<string>, source: ExpressionSource): Promise<Map<string, string | Buffer>> {
@@ -234,13 +251,35 @@ async function sectionProducts(manifest: SourceManifest, tables: Tables, panel: 
     assert.equal(frames[index].spots, spots, `Section ${index + 1} draws ${frames[index].spots} spots; the section table holds ${spots}`);
   });
   const regionKeys = new Set(REGIONS.map((region) => region.key));
-  const labels = tsv((await read('region-labels.tsv')).toString('utf8'), 'sections/region-labels.tsv', ['section', 'region', 'x', 'y']).map(([n, region, x, y]) => {
-    const frame = frames[count(n, 'label section') - 1];
-    assert.ok(frame && regionKeys.has(region), `Label ${n}/${region} names no section or regional cluster`);
-    const at = { section: frame.section, region, x: count(x, 'label x'), y: count(y, 'label y') };
-    assert.ok(at.x >= 1 && at.x <= frame.width && at.y >= 1 && at.y <= frame.height, `Label ${n}/${region} lies outside its frame`);
-    return at;
-  });
+  const anchorBytes = await readFile(path.join(SECTIONS_DIR, ANCHORS_FILE));
+  assert.equal(anchorBytes.length, manifest.sectionLabels.bytes, `Section file ${ANCHORS_FILE} size changed`);
+  assert.equal(sha256(anchorBytes), manifest.sectionLabels.sha256, `Section file ${ANCHORS_FILE} bytes changed`);
+  assert.ok(!anchorBytes.includes(13), `${ANCHORS_FILE} is LF-only; a CR means the bytes were altered`);
+  // One entry per section and region, in the placer's order (the page places labels in this order), each with its candidates best first.
+  const anchors: Array<{ section: number; region: string; spots: number; points: Array<[number, number]> }> = [];
+  for (const [n, region, spots, rank, x, y] of tsv(anchorBytes.toString('utf8'), `sections/${ANCHORS_FILE}`, ['section', 'region', 'spots', 'rank', 'x', 'y'])) {
+    const frame = frames[count(n, 'anchor section') - 1];
+    assert.ok(frame && regionKeys.has(region) && region !== UNASSIGNED, `Anchor ${n}/${region} names no section or labelled regional cluster`);
+    const point: [number, number] = [count(x, 'anchor x'), count(y, 'anchor y')];
+    assert.ok(point[0] >= 1 && point[0] <= frame.width && point[1] >= 1 && point[1] <= frame.height, `Anchor ${n}/${region} lies outside its frame`);
+    const last = anchors.at(-1);
+    if (last && last.section === frame.section && last.region === region) {
+      assert.equal(count(rank, 'anchor rank'), last.points.length + 1, `Anchors of ${n}/${region} are out of order`);
+      assert.equal(count(spots, 'anchor spots'), last.spots, `Anchors of ${n}/${region} disagree on its spots`);
+      last.points.push(point);
+    } else {
+      assert.equal(count(rank, 'anchor rank'), 1, `Anchors of ${n}/${region} do not start at rank 1`);
+      assert.ok(!anchors.some((entry) => entry.section === frame.section && entry.region === region), `Anchors of ${n}/${region} are split`);
+      assert.ok(!last || last.section <= frame.section, 'Anchor sections are out of order');
+      anchors.push({ section: frame.section, region, spots: count(spots, 'anchor spots'), points: [point] });
+    }
+  }
+  // A region's spots on a section, as the retained section table counts them for that section.
+  for (const entry of anchors) {
+    const slice = SECTION_ORDER[entry.section - 1];
+    const spots = tables.sections.filter(([, section, key]) => section === slice && key === entry.region).reduce((sum, row) => sum + Number(row[3]), 0);
+    assert.equal(entry.spots, spots, `Anchors of ${entry.section}/${entry.region} count ${entry.spots} spots; the section table holds ${spots}`);
+  }
   const legend = tsv((await read('legend.tsv')).toString('utf8'), 'sections/legend.tsv', ['kind', 'key', 'colour']);
   for (const [, , colour] of legend) assert.match(colour, HEX, 'Legend colours are #RRGGBB');
   const stops = legend.filter(([kind]) => kind === 'stop').map(([, , colour]) => colour);
@@ -259,7 +298,7 @@ async function sectionProducts(manifest: SourceManifest, tables: Tables, panel: 
   const genes = [];
   for (const gene of SECTION_GENES) genes.push({ symbol: gene, images: await set(gene) });
   const index = {
-    schemaVersion: 2, source: SOURCE_ID,
+    schemaVersion: 3, source: SOURCE_ID,
     title: 'HYPOMAP Visium sections',
     value: 'log1p(count / spot library × 10^4), the authors\' per-spot log-normalised value',
     scale: { min: 0, max: 3, stops, above: 'shown at the top colour' },
@@ -268,12 +307,12 @@ async function sectionProducts(manifest: SourceManifest, tables: Tables, panel: 
     regions: {
       images: regionImages,
       colours: REGIONS.map((region) => ({ key: region.key, name: region.name, colour: colours[region.key] })),
-      labels,
+      anchors,
     },
     genes,
     notes: [
       'Precomputed images for a curated set of marker genes, drawn from the authors\' Visium object. Each disc is one 55 µm spot, drawn to touch its neighbours; a spot with no count is light grey.',
-      'Regions are the authors\' regional clusters of spots, coloured as in the legend; the main nuclei are labelled where a section holds at least 150 of their spots.',
+      'Regions are the authors\' regional clusters of spots, coloured as in the legend; each is labelled where it fits, and the colour key names them all.',
       'A spot mixes several cells, so a colour is a tissue average, not a cell type.',
     ],
     credit: source.provider!.attribution,

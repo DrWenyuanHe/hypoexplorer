@@ -414,6 +414,9 @@
 .visium-sections-key li { display: inline-flex; align-items: center; gap: 4px; }
 .visium-sections-swatch { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.1); }
 .visium-sections-name { color: var(--text-muted); opacity: 0.8; }
+/* The carousel's key: abbreviations only (the name is each entry's title), small and tight under the slides. */
+.visium-sections-key--compact { gap: 2px 8px; font-size: var(--fs-11); }
+.visium-sections-key--compact .visium-sections-swatch { width: 8px; height: 8px; }
 @media (max-width: 900px) { .visium-sections-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   .visium-sections { padding-inline: 12px; }
