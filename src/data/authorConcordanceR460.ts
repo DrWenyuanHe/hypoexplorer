@@ -35,3 +35,30 @@ export function assessCurrentAuthorConcordance(record: AuthorValidationRecord, c
   const assessment = assessAuthorConcordance(record, contrastId, ACTIVE_CONCORDANCE_REVIEWS);
   return { ...assessment, checks: assessment.checks.map((check) => citeAppliedLedger(check, record.datasetId)) };
 }
+
+/** The reviewed population-scoped author comparison for one track and contrast, if one is recorded. */
+export function trackAuthorComparison(record: AuthorValidationRecord, trackId?: string, contrastId?: string) {
+  if (!trackId || !contrastId) return undefined;
+  return record.trackComparisons?.find((entry) => entry.trackId === trackId && entry.contrastId === contrastId);
+}
+
+/**
+ * Author concordance for one population of a multi-population dataset.
+ *
+ * Applies the unchanged policy to one measured, reviewed track/contrast result
+ * (record.trackComparisons; see scripts/lib/trackAuthorEvidence.mts). It is used only
+ * when that exact track and contrast are selected: the dataset, other populations and
+ * other contrasts keep their own assessment, so one population's result never stands
+ * in for another's.
+ */
+export function assessTrackAuthorConcordance(record: AuthorValidationRecord, trackId?: string, contrastId?: string): QualityAssessment {
+  const entry = trackAuthorComparison(record, trackId, contrastId);
+  if (!entry) return assessCurrentAuthorConcordance(record, contrastId);
+  const assessment = assessCurrentAuthorConcordance({ ...record, scopedComparisons: undefined, trackComparisons: undefined,
+    directComparison: entry.comparison, contrastCount: 1,
+    verification: { ...record.verification, comparability: entry.comparability } }, entry.contrastId);
+  return { ...assessment, scope: `${entry.trackId} population only. ${assessment.scope}`,
+    checks: assessment.checks.map((check) => check.id === 'author_contrast_scope'
+      ? { ...check, note: `${check.note} Measured on the ${entry.trackId} population only; other populations of this dataset are assessed separately.` }
+      : check) };
+}

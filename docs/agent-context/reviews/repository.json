@@ -1,18 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "989cd93dc5dd0e7f32bea397c5a2a77cbdd91b3a7c35696270d221a4376fa40a",
+  "fingerprint": "c6be068d86bb0ca87cc88facd5f7a0c797b7c4111a5db861b694202472453cf6",
   "outcome": "updated",
-  "explanation": "Merges main through #160. From main: 2026-12-08 closable-items pass: new data/quality/closable-2026-12-08 decision file and builder, data/internal-qc/closable-2026-12-08 records (plans, scripts, summaries; large replay outputs stay in the retained cache), an eol=lf .gitattributes rule so the pinned evidence keeps its checksums on Windows checkouts, and regenerated ledgers. Repository structure and entry points are unchanged. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158. Merged with the analysis-tests change (#160): Adds vitest.analysis.config.ts, the analysis tests' own Vitest configuration (Node environment, the retained-cache gate, the registry's transform-time VITE_BUNDLE_BASE_URL pin), with pnpm run test:analysis; in hypoexplorer it lists the analysis tests through check:split, in the cut it runs every src test, and it runs the retained-evidence tests unless HYPOEXPLORER_RETAINED_CACHE=absent. The manifest gives the config to analysis and data/nomenclature/nomenclature.tsv to the contract, since the explorer's agent export reads it. refresh_seo_sources.mts gains --inputs <checkout> for the GEO SOFT files. From this branch: Merges main through #159. From main: 2026-12-08 closable-items pass: new data/quality/closable-2026-12-08 decision file and builder, data/internal-qc/closable-2026-12-08 records (plans, scripts, summaries; large replay outputs stay in the retained cache), an eol=lf .gitattributes rule so the pinned evidence keeps its checksums on Windows checkouts, and regenerated ledgers. Repository structure and entry points are unchanged. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158. From this branch: CONTEXT.md's query-index handle entry names the contrast-genes family and geneContrasts.ts, which reads it for the gene page's other comparisons and falls back to a study's bundles. No command, split entry, release pin or ignore rule changes; check:split passes.",
+  "explanation": "Adds population-scoped author comparisons (track specs, measured results, bound reviews, reader and app support) and their tests; no change to repository structure or routing.",
   "references": [
-    "CONTEXT.md",
-    "src/data/queryIndex.ts",
-    "src/data/geneContrasts.ts",
-    ".gitattributes",
-    "data/internal-qc/closable-2026-12-08/README.md",
-    "vitest.analysis.config.ts",
-    "scripts/split/manifest.txt",
-    "scripts/dev/refresh_seo_sources.mts",
-    "package.json"
+    "data/author-validation/README.md",
+    "docs/agent-context/workflows.md"
   ]
 }

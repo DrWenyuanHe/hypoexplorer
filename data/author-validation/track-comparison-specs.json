@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "description": "Population-scoped author comparisons: each spec names one registered track and contrast of a multi-population dataset. scripts/compare_author_results.mts measures them into track-comparisons.generated.json; their scientific reviews are in track-comparability-reviews.json.",
+  "comparisons": [
+    {
+      "datasetId": "gse262407",
+      "trackId": "astrocytes",
+      "accession": "GSE262407",
+      "contrast": "hfd_vs_chow_saline",
+      "localPath": "geo_replication/datasets/GSE262407_discovery_20260905/processed/GSE262407_astrocytes_DE.tsv",
+      "localKey": "id",
+      "authorPath": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/author-effects/astrocytes-hfd_vs_chow_saline.tsv",
+      "sourceUrl": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41467-026-77116-9/MediaObjects/41467_2026_77116_MOESM4_ESM.xlsx",
+      "sha256": "b30f4277be1ef208c5034895d94615074146dff213329a74782e535cc876091a",
+      "format": "tsv",
+      "authorKey": "output_id",
+      "authorEffect": "logFC",
+      "authorAdjustedP": "padj",
+      "orientationSign": 1,
+      "localMethod": "edgeR-QL",
+      "authorMethod": "edgeR estimateGLMRobustDisp, glmFit and glmLRT on per-mouse pseudobulk; BH FDR",
+      "orientation": "HFD minus control diet under saline infusion; publisher sheet Diet_Response_Saline_Infusion, unchanged sign.",
+      "note": "Selected 535-row ARC/VMH Astrocytes author reference (Supplementary Data 1 sheet Diet_Response_Saline_Infusion; every row nominal PValue<0.05); not the tested universe. Astrocyte track only; localPath identifies the registered astrocyte table. Recomputed 2026-11-15 against the current registered table: 535/535 paired, Pearson 0.9889, Spearman 0.9846, 100% same-gene direction. Under the published Methods rule (>=2 cells per sample) the author cohort would select identical mice and deposited nuclei to the registered 20-nucleus rule; the author DE script is unavailable, Arc15 sits exactly at 25 astrocyte nuclei (the pinned PCA helper uses a strict >25 cut), and 75 nuclei are unidentified, so author membership is inferred, not demonstrated. Author FDR derives from robust LRT on author-filtered genes and is not equated with local FDR. Missing author rows are not author negatives.",
+      "interpretation": "effect_match_inference_differs",
+      "originalReferences": [
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/downloads/SupplementaryData1.xlsx",
+          "sourceUrl": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41467-026-77116-9/MediaObjects/41467_2026_77116_MOESM4_ESM.xlsx",
+          "sha256": "fc6e15db3530e5efe76cbe51776cb47f0b075ac8fd7dcda516e2368193e4d7f2",
+          "bytes": 604604
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/compare_selected.py",
+          "sourceUrl": "Reproducible original-table extraction and comparison script",
+          "sha256": "dcc34ac449b06c8f6f7c031e1c65061ec9160b702240aa2f20d5979990fd56fa",
+          "bytes": 5998
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/eligibility_audit.py",
+          "sourceUrl": "Mouse-eligibility audit against the published Methods rule",
+          "sha256": "c93a65ba83d6406af68e4212853581ec8ad0ab68056c31998e2256f5f6e7cbea",
+          "bytes": 5101
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/downloads/accepted-manuscript.pdf",
+          "sourceUrl": "https://www.nature.com/articles/s41467-026-77116-9_reference.pdf",
+          "sha256": "5e978cbe6f3a245353d5faacca52936f806b860b6c1896a069018547f06caf04",
+          "bytes": 5198524
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/compare_selected.py",
+      "resultScope": "Selected 535-row ARC/VMH Astrocytes author reference (Supplementary Data 1 sheet Diet_Response_Saline_Infusion; every row nominal PValue<0.05); not the tested universe.",
+      "localSnapshot": {
+        "path": "geo_replication/datasets/GSE262407_discovery_20260905/processed/GSE262407_astrocytes_DE.tsv",
+        "sourceUrl": "Registered Explorer DE source; no public author-result claim",
+        "sha256": "fd65d5c5a428a028eee7d6d6441907f3db1a94d1ede7193c462f38367dd1e29e",
+        "bytes": 983111
+      }
+    },
+    {
+      "datasetId": "gse262407",
+      "trackId": "astrocytes",
+      "accession": "GSE262407",
+      "contrast": "glucose_vs_saline_chow",
+      "localPath": "geo_replication/datasets/GSE262407_discovery_20260905/processed/GSE262407_astrocytes_glucose_vs_saline_chow_DE.tsv",
+      "localKey": "id",
+      "authorPath": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/author-effects/astrocytes-glucose_vs_saline_chow.tsv",
+      "sourceUrl": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41467-026-77116-9/MediaObjects/41467_2026_77116_MOESM4_ESM.xlsx",
+      "sha256": "e8d893d792e7a7c0398d4e8ca66167323d6f93bd2e8ab814ee51373ab0405f6c",
+      "format": "tsv",
+      "authorKey": "output_id",
+      "authorEffect": "logFC",
+      "authorAdjustedP": "padj",
+      "orientationSign": 1,
+      "localMethod": "edgeR-QL",
+      "authorMethod": "edgeR estimateGLMRobustDisp, glmFit and glmLRT on per-mouse pseudobulk; BH FDR",
+      "orientation": "Glucose minus saline infusion within control (chow) diet; publisher sheet Glucose_Response_Control_Diet, unchanged sign.",
+      "note": "Selected 529-row ARC/VMH Astrocytes author reference (Supplementary Data 1 sheet Glucose_Response_Control_Diet; every row nominal PValue<0.05); not the tested universe. Astrocyte track only; localPath identifies the registered astrocyte table. Recomputed 2026-11-15 against the current registered table: 529/529 paired, Pearson 0.9935, Spearman 0.9842, 100% same-gene direction. Under the published Methods rule (>=2 cells per sample) the author cohort would select identical mice and deposited nuclei to the registered 20-nucleus rule; the author DE script is unavailable, Arc15 sits exactly at 25 astrocyte nuclei (the pinned PCA helper uses a strict >25 cut), and 75 nuclei are unidentified, so author membership is inferred, not demonstrated. Author FDR derives from robust LRT on author-filtered genes and is not equated with local FDR. Missing author rows are not author negatives.",
+      "interpretation": "effect_match_inference_differs",
+      "originalReferences": [
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/downloads/SupplementaryData1.xlsx",
+          "sourceUrl": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41467-026-77116-9/MediaObjects/41467_2026_77116_MOESM4_ESM.xlsx",
+          "sha256": "fc6e15db3530e5efe76cbe51776cb47f0b075ac8fd7dcda516e2368193e4d7f2",
+          "bytes": 604604
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/compare_selected.py",
+          "sourceUrl": "Reproducible original-table extraction and comparison script",
+          "sha256": "dcc34ac449b06c8f6f7c031e1c65061ec9160b702240aa2f20d5979990fd56fa",
+          "bytes": 5998
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/eligibility_audit.py",
+          "sourceUrl": "Mouse-eligibility audit against the published Methods rule",
+          "sha256": "c93a65ba83d6406af68e4212853581ec8ad0ab68056c31998e2256f5f6e7cbea",
+          "bytes": 5101
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/downloads/accepted-manuscript.pdf",
+          "sourceUrl": "https://www.nature.com/articles/s41467-026-77116-9_reference.pdf",
+          "sha256": "5e978cbe6f3a245353d5faacca52936f806b860b6c1896a069018547f06caf04",
+          "bytes": 5198524
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/compare_selected.py",
+      "resultScope": "Selected 529-row ARC/VMH Astrocytes author reference (Supplementary Data 1 sheet Glucose_Response_Control_Diet; every row nominal PValue<0.05); not the tested universe.",
+      "localSnapshot": {
+        "path": "geo_replication/datasets/GSE262407_discovery_20260905/processed/GSE262407_astrocytes_glucose_vs_saline_chow_DE.tsv",
+        "sourceUrl": "Registered Explorer DE source; no public author-result claim",
+        "sha256": "804dbe173d822be91f9d61906d43c553e5e166591632e6b5d6208a6161e5f457",
+        "bytes": 959473
+      }
+    },
+    {
+      "datasetId": "gse262407",
+      "trackId": "astrocytes",
+      "accession": "GSE262407",
+      "contrast": "glucose_vs_saline_hfd",
+      "localPath": "geo_replication/datasets/GSE262407_discovery_20260905/processed/GSE262407_astrocytes_glucose_vs_saline_hfd_DE.tsv",
+      "localKey": "id",
+      "authorPath": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/author-effects/astrocytes-glucose_vs_saline_hfd.tsv",
+      "sourceUrl": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41467-026-77116-9/MediaObjects/41467_2026_77116_MOESM4_ESM.xlsx",
+      "sha256": "11393284bd19b1e4853f8316bff7cfc6548f2c1c85f821e39e7677676bda6c2c",
+      "format": "tsv",
+      "authorKey": "output_id",
+      "authorEffect": "logFC",
+      "authorAdjustedP": "padj",
+      "orientationSign": 1,
+      "localMethod": "edgeR-QL",
+      "authorMethod": "edgeR estimateGLMRobustDisp, glmFit and glmLRT on per-mouse pseudobulk; BH FDR",
+      "orientation": "Glucose minus saline infusion within HFD; publisher sheet Glucose_Response_HFD, unchanged sign.",
+      "note": "Selected 513-row ARC/VMH Astrocytes author reference (Supplementary Data 1 sheet Glucose_Response_HFD; every row nominal PValue<0.05); not the tested universe. Astrocyte track only; localPath identifies the registered astrocyte table. Recomputed 2026-11-15 against the current registered table: 513/513 paired, Pearson 0.9795, Spearman 0.9743, 100% same-gene direction. Under the published Methods rule (>=2 cells per sample) the author cohort would select identical mice and deposited nuclei to the registered 20-nucleus rule; the author DE script is unavailable, Arc15 sits exactly at 25 astrocyte nuclei (the pinned PCA helper uses a strict >25 cut), and 75 nuclei are unidentified, so author membership is inferred, not demonstrated. Author FDR derives from robust LRT on author-filtered genes and is not equated with local FDR. Missing author rows are not author negatives.",
+      "interpretation": "effect_match_inference_differs",
+      "originalReferences": [
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/downloads/SupplementaryData1.xlsx",
+          "sourceUrl": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41467-026-77116-9/MediaObjects/41467_2026_77116_MOESM4_ESM.xlsx",
+          "sha256": "fc6e15db3530e5efe76cbe51776cb47f0b075ac8fd7dcda516e2368193e4d7f2",
+          "bytes": 604604
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/compare_selected.py",
+          "sourceUrl": "Reproducible original-table extraction and comparison script",
+          "sha256": "dcc34ac449b06c8f6f7c031e1c65061ec9160b702240aa2f20d5979990fd56fa",
+          "bytes": 5998
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/eligibility_audit.py",
+          "sourceUrl": "Mouse-eligibility audit against the published Methods rule",
+          "sha256": "c93a65ba83d6406af68e4212853581ec8ad0ab68056c31998e2256f5f6e7cbea",
+          "bytes": 5101
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/downloads/accepted-manuscript.pdf",
+          "sourceUrl": "https://www.nature.com/articles/s41467-026-77116-9_reference.pdf",
+          "sha256": "5e978cbe6f3a245353d5faacca52936f806b860b6c1896a069018547f06caf04",
+          "bytes": 5198524
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/compare_selected.py",
+      "resultScope": "Selected 513-row ARC/VMH Astrocytes author reference (Supplementary Data 1 sheet Glucose_Response_HFD; every row nominal PValue<0.05); not the tested universe.",
+      "localSnapshot": {
+        "path": "geo_replication/datasets/GSE262407_discovery_20260905/processed/GSE262407_astrocytes_glucose_vs_saline_hfd_DE.tsv",
+        "sourceUrl": "Registered Explorer DE source; no public author-result claim",
+        "sha256": "1d2e50a3a80dc63e13991a227e7e4d3ef05fee3ab37c30c0e7a0abe23e581a39",
+        "bytes": 982787
+      }
+    }
+  ]
+}

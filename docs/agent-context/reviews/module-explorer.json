@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-explorer",
-  "fingerprint": "01daedf1b6ac2c2caa651518917b5caa2f0e872d056c9a6c2df80edfdfb1fcc1",
+  "fingerprint": "ea53f6e8f1eb50946ab2ca62b9ec6440e5d23f949bd4b106119bd27a8c67749a",
   "outcome": "updated",
-  "explanation": "explorerSession exports ExplorerFocus and openingAnalysis: the analysis a link opens when it names only a comparison and genes, every other setting at its default and the chart scale left to the reader. Used by the gene page's Open links and the router.",
+  "explanation": "ExplorerShell passes the active track to DatasetVerificationContext so the verification badge can use a population-scoped author comparison for the selected track and contrast.",
   "references": [
-    "src/explorer/explorerSession.ts",
-    "src/appRouter.ts",
-    "src/crossdataset/GeneReport.tsx"
+    "src/explorer/ExplorerShell.tsx"
   ]
 }

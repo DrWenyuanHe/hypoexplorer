@@ -9,6 +9,7 @@ import {
   type AuthorValidationEvidenceLink,
 } from '../data/authorValidation';
 import { FONT_MONO } from '../styles/constants';
+import { trackAuthorComparison } from '../data/authorConcordanceR460';
 import { AUTHOR_FOLLOW_UPS, COMPARISON_OUTCOMES, EVIDENCE_LEVELS, RESULT_AVAILABILITY, VERIFICATION_CLAIMS, getVerificationClaim, type VerificationClaim, type VerificationState } from '../data/authorVerification';
 import { COMPARABILITY_ASSESSMENTS, COMPARABILITY_DIMENSIONS, COMPARABILITY_STATUS, COMPARISON_TARGETS, COMPARISON_SCOPES, type ComparisonReview } from '../data/authorComparability';
 
@@ -170,8 +171,8 @@ function ComparabilityPanel({ review, summary, references }: { review: Compariso
  * only `reviewFlags`, so an unresolved record that happened to carry none
  * displayed nothing at all and read as clean. `limitationText` closes that.
  */
-export function AuthorValidationSummary({ record, contrastId, onOpenReport }: {
-  record: AuthorValidationRecord; contrastId?: string; onOpenReport?: () => void;
+export function AuthorValidationSummary({ record, contrastId, trackId, onOpenReport }: {
+  record: AuthorValidationRecord; contrastId?: string; trackId?: string; onOpenReport?: () => void;
 }) {
   const { verification } = record;
   const unresolved = verification.state === 'unresolved';
@@ -189,7 +190,7 @@ export function AuthorValidationSummary({ record, contrastId, onOpenReport }: {
       borderRadius: 8, padding: '10px 12px', background: 'var(--bg-app)',
     }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7 }}>
-        <AuthorValidationBadge record={record} contrastId={contrastId} />
+        <AuthorValidationBadge record={record} contrastId={contrastId} trackId={trackId} />
         <AuthorReviewBadge record={record} />
       </div>
       <p style={{ margin: '8px 0 0', fontSize: 12, fontWeight: 600, lineHeight: 1.45, color: 'var(--text-primary)' }}>
@@ -221,21 +222,9 @@ export function AuthorValidationSummary({ record, contrastId, onOpenReport }: {
   );
 }
 
-export function AuthorValidationPanel({ record, contrastId, summaryShownAbove = false }: {
-  record: AuthorValidationRecord;
-  contrastId?: string;
-  /**
-   * Drop the badges/claim/summary header, because an <AuthorValidationSummary>
-   * already stands above this panel and would otherwise say it all twice. Only
-   * the library record passes this; the tracker and the explorer render the
-   * panel on its own and need it to introduce itself.
-   */
-  summaryShownAbove?: boolean;
-}) {
-  const verification = record.verification;
-  const metrics = record.directComparison?.metrics;
-  const pathway = record.pathwayValidation;
-  const metricFacts = metrics ? [
+type ComparisonMetrics = NonNullable<AuthorValidationRecord['directComparison']>['metrics'];
+function metricFactsOf(metrics: ComparisonMetrics | undefined): [string, string][] {
+  return metrics ? [
     ['Shared genes', metrics.sharedGenes?.toLocaleString() ?? null],
     ['Pearson log₂FC', decimal(metrics.pearsonLogFC)],
     ['Spearman log₂FC', decimal(metrics.spearmanLogFC)],
@@ -256,12 +245,68 @@ export function AuthorValidationPanel({ record, contrastId, summaryShownAbove = 
     ['Expressed-gene median |log₂FC delta|', decimal(metrics.expressedMedianAbsLogFCDelta)],
     ['Expressed-gene direction agreement', percent(metrics.expressedSignConcordance)],
   ].filter((fact): fact is [string, string] => fact[1] != null) : [];
+}
+
+function MetricRows({ facts }: { facts: [string, string][] }) {
+  return <>{facts.map(([label, value]) => (
+    <tr key={label}>
+      <th scope="row" style={labelStyle}>{label}</th>
+      <td style={{ ...valueStyle, fontFamily: FONT_MONO }}>{value}</td>
+    </tr>
+  ))}</>;
+}
+
+/** A reviewed author comparison measured on the selected population only. */
+function TrackComparisonPanel({ entry, references }: {
+  entry: NonNullable<AuthorValidationRecord['trackComparisons']>[number]; references: AuthorValidationEvidenceLink[];
+}) {
+  return <section aria-label="Selected population author comparison" data-track-comparison={`${entry.trackId}/${entry.contrastId}`}
+    style={{ margin: '0 0 18px', padding: '10px 12px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-app)' }}>
+    <h3 style={{ fontSize: 14, margin: '0 0 6px' }}>Selected population: {entry.trackId}, {entry.contrastId}</h3>
+    <p style={{ fontSize: 12, lineHeight: 1.55, margin: 0 }}>
+      The author concordance badge for this selection uses this population&apos;s own measured and reviewed comparison.
+      Other populations and comparisons of the dataset keep the dataset-level review that follows.
+    </p>
+    <ComparabilityPanel review={entry.comparability} summary="" references={references} />
+    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <tbody>
+        {entry.comparison.localMethod && entry.comparison.authorMethod && <tr>
+          <th scope="row" style={labelStyle}>Methods</th>
+          <td style={valueStyle}>Registered: {entry.comparison.localMethod}. Author: {entry.comparison.authorMethod}.</td>
+        </tr>}
+        <tr>
+          <th scope="row" style={labelStyle}>Registered output</th>
+          <td style={{ ...valueStyle, fontFamily: FONT_MONO, wordBreak: 'break-all' }}>{entry.localReference.path} · SHA-256 {entry.localReference.sha256.slice(0, 12)}…</td>
+        </tr>
+        <MetricRows facts={metricFactsOf(entry.comparison.metrics)} />
+      </tbody>
+    </table>
+  </section>;
+}
+
+export function AuthorValidationPanel({ record, contrastId, trackId, summaryShownAbove = false }: {
+  record: AuthorValidationRecord;
+  contrastId?: string;
+  /** The selected population, whose own reviewed author comparison is shown when one is recorded. */
+  trackId?: string;
+  /**
+   * Drop the badges/claim/summary header, because an <AuthorValidationSummary>
+   * already stands above this panel and would otherwise say it all twice. Only
+   * the library record passes this; the tracker and the explorer render the
+   * panel on its own and need it to introduce itself.
+   */
+  summaryShownAbove?: boolean;
+}) {
+  const verification = record.verification;
+  const pathway = record.pathwayValidation;
+  const track = trackAuthorComparison(record, trackId, contrastId);
+  const metricFacts = metricFactsOf(record.directComparison?.metrics);
 
   return (
     <section aria-label="Author validation" data-validation-detail={record.datasetId}>
       {!summaryShownAbove && <>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <AuthorValidationBadge record={record} contrastId={contrastId} />
+          <AuthorValidationBadge record={record} contrastId={contrastId} trackId={trackId} />
           <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{record.summary}</span>
         </div>
         <p style={{ margin: '0 0 10px', fontSize: 12, lineHeight: 1.55 }}>Hover, focus or tap a badge to inspect each check.
@@ -271,6 +316,8 @@ export function AuthorValidationPanel({ record, contrastId, summaryShownAbove = 
       <p style={{ margin: '0 0 8px', fontSize: 12, lineHeight: 1.55, color: 'var(--text-primary)' }}>
         {verification.reason}
       </p>
+      {track && <TrackComparisonPanel entry={track}
+        references={record.evidenceLinks.filter((link) => link.kind === 'author_result')} />}
       {verification.state !== 'excluded' && <ComparabilityPanel review={verification.comparability} summary={verification.reason}
         references={record.evidenceLinks.filter((link) => link.kind === 'author_result')} />}
       <details style={{ margin: '0 0 12px', fontSize: 12, lineHeight: 1.55 }}>
@@ -428,12 +475,7 @@ export function AuthorValidationPanel({ record, contrastId, summaryShownAbove = 
             <th scope="row" style={labelStyle}>Numerical comparison scope</th>
             <td style={valueStyle}>{record.directComparison.note}</td>
           </tr>}
-          {metricFacts.map(([label, value]) => (
-            <tr key={label}>
-              <th scope="row" style={labelStyle}>{label}</th>
-              <td style={{ ...valueStyle, fontFamily: FONT_MONO }}>{value}</td>
-            </tr>
-          ))}
+          <MetricRows facts={metricFacts} />
         </tbody>
       </table>
       {record.reviewFlags.length > 0 && (
