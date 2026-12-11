@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "8a77de5f5c416bcec3474deec90710a508cb515e4397bf6c4a1be5f36ca4db1a",
-  "outcome": "no-impact",
-  "explanation": "No registry, bundle, builder output or intake step changes. fetch:data restores the same files and additionally keeps the verified files.tsv in the git directory; the test changes only read committed records. Merged with main through #163, whose record read: Dataset registration, builders and bundles are unchanged. The new author-validation inputs are verification evidence, covered by the verification workflow. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
+  "fingerprint": "dce558a1cf99bbd6dd76fa05a0a594e528800738c39cdf4ab59c7839444728be",
+  "outcome": "updated",
+  "explanation": "The upstream-processing builder no longer lets retained evidence laid over a checkout change a row: a committed row keeps its evidence_path (a missing pinned or override file is an error), review copies under data/author-validation/ are never candidates, and --rediscover=<accessions> chooses a row afresh. workflows.md (dataset change) now says so. The committed TSV and generated JSON are unchanged byte for byte. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
   "references": [
-    "scripts/fetch/fetch_data.mts",
-    "docs/agent-context/workflows.md"
+    "docs/agent-context/workflows.md",
+    "scripts/lib/upstreamEvidence.mts",
+    "scripts/build_upstream_processing.mts"
   ]
 }

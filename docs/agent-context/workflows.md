@@ -24,6 +24,11 @@ Analysis runs use R 4.6.0 through the `scripts/regen-r460/` drivers and
 `scripts/lib/de_common.R`, which write a session record and provenance file per
 output and record the depositor's processing in
 `geo_replication/config/upstream_processing.tsv` (`pnpm run check:upstream`).
+A new accession's row takes the best repository record on disk. An existing row
+stays pinned to its committed `evidence_path` whatever retained copies are laid
+over the checkout, and review copies under `data/author-validation/` are never
+candidates. Pass `--rediscover=<accessions>` to choose a row's record again
+(`scripts/lib/upstreamEvidence.mts`).
 Choose the intake-specific checks in package.json. Rebuild nomenclature when
 the corpus changes. For the rat intake, the
 [dedicated runbook](../../data/intake/oxt-avp-2026-10-19/README.md) documents

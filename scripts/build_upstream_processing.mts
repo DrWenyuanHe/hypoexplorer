@@ -11,6 +11,7 @@
  * npx tsx scripts/build_upstream_processing.mts            regenerate
  * npx tsx scripts/build_upstream_processing.mts --check    fail on drift
  * npx tsx scripts/build_upstream_processing.mts --mark-reviewed=GSE1,GSE2|all
+ * npx tsx scripts/build_upstream_processing.mts --rediscover=GSE1,GSE2|all
  *
  * Outputs geo_replication/config/upstream_processing.tsv (one row per source
  * accession) and src/data/upstreamProcessing.generated.json (compact display
@@ -18,6 +19,12 @@
  * git tracks or would track, and every row carries its evidence's sha256
  * (raw bytes for .gz; LF-normalized bytes for plain text, so a CRLF checkout
  * hashes the same).
+ *
+ * The committed row's evidence_path pins its record (scripts/lib/upstreamEvidence.mts):
+ * other copies on disk, such as retained review evidence, never replace it, and a
+ * missing pinned file is an error. Only new accessions and those named by
+ * --rediscover are chosen from the files on disk; review copies under
+ * data/author-validation/ are never candidates.
  *
  * Hand review lives in geo_replication/config/upstream_processing.overrides.json:
  *   overrides[acc] = { fields: {column: value}, reason }   corrected parses
@@ -34,6 +41,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { listDatasets } from '../src/data/datasets';
 import { sourceAccession } from '../src/data/upstreamProcessing';
+import { evidenceCandidates, evidenceKind, pinnedEvidence, selectEvidence } from './lib/upstreamEvidence.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TSV = resolve(ROOT, 'geo_replication/config/upstream_processing.tsv');
@@ -42,6 +50,8 @@ const JSON_OUT = resolve(ROOT, 'src/data/upstreamProcessing.generated.json');
 const CONFIG = resolve(ROOT, 'geo_replication/config/datasets.tsv');
 const CHECK = process.argv.includes('--check');
 const MARK = process.argv.find((arg) => arg.startsWith('--mark-reviewed='))?.split('=')[1];
+const REDISCOVER = process.argv.find((arg) => arg.startsWith('--rediscover='))?.split('=')[1];
+const rediscover = (accession: string) => REDISCOVER === 'all' || (REDISCOVER?.split(',').includes(accession) ?? false);
 
 const COLUMNS = [
   'accession', 'repository', 'assay_class', 'platform_gpl', 'instrument', 'library_strategy',
@@ -78,14 +88,6 @@ interface Evidence {
 const listed = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
   cwd: ROOT, maxBuffer: 256 * 1024 * 1024,
 }).toString('utf8').split('\0').filter(Boolean);
-
-const SOFT = /(?:^|\/)(GSE\d+)_(?:family|gsm_brief)\.soft(?:\.gz)?$/;
-const MATRIX = /(?:^|\/)(GSE\d+)(?:-GPL\d+)?_series_matrix\.txt(?:\.gz)?$/;
-const IDF = /(?:^|\/)(E-MTAB-\d+)\.idf\.txt$/;
-
-function candidateAccession(path: string): string | undefined {
-  return SOFT.exec(path)?.[1] ?? MATRIX.exec(path)?.[1] ?? IDF.exec(path)?.[1];
-}
 
 function readText(path: string): { text: string; sha256: string } {
   const bytes = readFileSync(resolve(ROOT, path));
@@ -150,19 +152,13 @@ function loadEvidence(path: string): Evidence {
   const cached = evidenceCache.get(path);
   if (cached) return cached;
   const { text, sha256 } = readText(path);
-  const kind = SOFT.test(path) ? 'soft' : MATRIX.test(path) ? 'matrix' : IDF.test(path) ? 'idf' : 'other';
+  const kind = evidenceKind(path);
   const parsed = kind === 'soft' ? parseSoft(text) : kind === 'matrix' ? parseMatrix(text)
     : kind === 'idf' ? parseIdf(text) : { processing: [], platforms: [], instruments: [], strategies: [], supplementary: [] };
   const evidence: Evidence = { path, sha256, kind, ...parsed };
   evidenceCache.set(path, evidence);
   return evidence;
 }
-
-const LOCATION_RANK = [/^data\/upstream-processing\//, /^geo_replication\/datasets\//, /^data\/internal-qc\//, /^data\/author-validation\//];
-const locationRank = (path: string) => {
-  const index = LOCATION_RANK.findIndex((pattern) => pattern.test(path));
-  return index < 0 ? LOCATION_RANK.length : index;
-};
 
 // ── Conservative extractor ───────────────────────────────────────────────────
 
@@ -305,11 +301,9 @@ for (const [accession, entry] of Object.entries(overrideFile.overrides)) {
   }
 }
 
-const candidates = new Map<string, string[]>();
-for (const path of listed) {
-  const accession = candidateAccession(path);
-  if (accession && accessions.has(accession)) candidates.set(accession, [...(candidates.get(accession) ?? []), path]);
-}
+const candidates = evidenceCandidates(listed, new Set(accessions.keys()));
+const pins = existsSync(TSV) ? pinnedEvidence(readFileSync(TSV, 'utf8')) : new Map<string, string>();
+const missingEvidence: string[] = [];
 
 const configRows = readFileSync(CONFIG, 'utf8').replace(/\r\n/g, '\n').trim().split('\n').map((line) => line.split('\t'));
 const configHeader = configRows.shift() ?? [];
@@ -317,13 +311,15 @@ const configFor = (accession: string) => configRows
   .filter((row) => row[0] === accession || row[0].startsWith(`${accession}_`))
   .map((row) => Object.fromEntries(configHeader.map((key, index) => [key, row[index]])));
 
-function chooseEvidence(accession: string): Evidence | null {
-  const forced = overrideFile.overrides[accession]?.fields.evidence_path;
-  if (forced && forced !== NA) return loadEvidence(forced);
-  const loaded = (candidates.get(accession) ?? []).map(loadEvidence);
-  const kindRank = (e: Evidence) => (e.processing.length ? 0 : 2) + (e.kind === 'matrix' ? 1 : 0);
-  loaded.sort((a, b) => kindRank(a) - kindRank(b) || locationRank(a.path) - locationRank(b.path) || a.path.localeCompare(b.path));
-  return loaded[0] ?? null;
+function chooseEvidence(accession: string) {
+  return selectEvidence(accession, {
+    forced: overrideFile.overrides[accession]?.fields.evidence_path,
+    pin: pins.get(accession),
+    rediscover: rediscover(accession),
+    candidates: candidates.get(accession) ?? [],
+    exists: (path) => existsSync(resolve(ROOT, path)),
+    load: loadEvidence,
+  });
 }
 
 function truncate(text: string): string {
@@ -364,7 +360,11 @@ function rowPin(row: Row): string {
 
 const rows: Row[] = [];
 for (const accession of [...accessions.keys()].sort()) {
-  const evidence = chooseEvidence(accession);
+  const { evidence, missing } = chooseEvidence(accession);
+  if (missing) {
+    missingEvidence.push(`${accession}: ${missing}`);
+    continue;
+  }
   const text = evidence?.processing.join(' | ') ?? '';
   const aligners = toolColumns(findTools(text, 'aligner'));
   const quantifiers = toolColumns(findTools(text, 'quantifier'));
@@ -414,6 +414,10 @@ for (const accession of [...accessions.keys()].sort()) {
 
 // ── Validate and emit ────────────────────────────────────────────────────────
 
+if (missingEvidence.length) {
+  console.error(`upstream processing: ${missingEvidence.length} pinned or overriding evidence file(s) are missing, so their rows cannot be rebuilt:\n${missingEvidence.join('\n')}\nRestore the retained inputs (they are not in fetch:data), or rerun with --rediscover=<accessions> to choose new evidence for pinned rows.`);
+  process.exit(1);
+}
 const problems: string[] = [];
 for (const row of rows) {
   for (const column of COLUMNS) {

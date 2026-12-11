@@ -1,19 +1,13 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "c070d2627c34b17611b335bc5cc4dd136b07bc90c114496bf52abcd264558efb",
-  "outcome": "updated",
-  "explanation": "Adds scripts/lib/dataReleaseFiles.mts, which reads back the files.tsv that fetch:data now keeps in the git directory and refuses a copy that is not the one data-release.json pins. The split manifest gives it to the explorer and seeds it into analysis beside fetch_data.mts. historicalEvidence.test.mts builds its sealed-review fixture from the preserved archive rather than the live manual-review.json. Merged with main through #164 (the analysis configuration's 256 MB listing buffer), whose record read: The R2 uploader gains a --query-only mode and delivery.md documents it. No repository structure, entry point, ignore rule, split owner or release pin changes. Merged with the analysis-config buffer change (#164): vitest.analysis.config.ts now lets its check:split --list analysis call return more than 1 MB, so the configuration loads in a checkout with the retained evidence laid over it (about 12,000 listed paths). Which tests it selects, and everything else in the repository structure and entry points, is unchanged. Merged with main through #163, whose record read: Adds population-scoped author comparisons (track specs, measured results, bound reviews, reader and app support) and their tests; no change to repository structure or routing. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162. Merges main through #164 (analysis test list buffer), reviewed in #164.",
+  "fingerprint": "c7bf002770137805b05a9d1a1e6f3a985915436547e2ab85293038cd6a054395",
+  "outcome": "no-impact",
+  "explanation": "check:upstream now pins each committed row of upstream_processing.tsv to its own evidence_path and never treats data/author-validation/ review copies as candidates (new scripts/lib/upstreamEvidence.mts, with a node test added to test:scripts). The manifest comment on the seeded .gitignore is reworded to match. No repository structure, entry point, ignore rule, split owner or release pin changes: the new files fall under the existing analysis scripts/** owner. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
   "references": [
-    "scripts/lib/dataReleaseFiles.mts",
-    "scripts/fetch/fetch_data.mts",
+    "scripts/build_upstream_processing.mts",
+    "scripts/lib/upstreamEvidence.mts",
     "scripts/split/manifest.txt",
-    "scripts/lib/historicalEvidence.test.mts",
-    "scripts/deploy/upload_bundles_r2.mts",
-    "docs/agent-context/delivery.md",
-    "vitest.analysis.config.ts",
-    "scripts/split/check_manifest.mts",
-    "data/author-validation/README.md",
-    "docs/agent-context/workflows.md"
+    "package.json"
   ]
 }
