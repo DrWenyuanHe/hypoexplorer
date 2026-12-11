@@ -1,0 +1,199 @@
+{
+  "key": "round4",
+  "auditor": "data/internal-qc/source-authenticity-2026-09-05/round4/audit_relationships.mts",
+  "auditorSha256": "17ee65c6b363bc6e5612237bf201341797a17894dc5d90c157a570e8a3997c28",
+  "report": "data/internal-qc/source-authenticity-2026-09-05/round4/reader-evaluations.json",
+  "projection": "scripts/run_sealed_ts_check.mts supersession projection",
+  "beforeSha256": "7e928097282a5f3495f29feec43684184c18f1717fdabdfa704e5dfbb24facd2",
+  "candidateSha256": "14aae24c79d5699c23a866fe40232631f08111108b162623261bfa3139a7fe17",
+  "configReferencesChanged": 10,
+  "addedRowsListed": [],
+  "allScientificAndOtherFieldsUnchanged": true,
+  "currentConfig": {
+    "path": "geo_replication/config/datasets.tsv",
+    "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+    "bytes": 54570
+  },
+  "statuses": [
+    {
+      "accession": "GSE225038",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE235479",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE167264",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE314029",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE123983",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE135639",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE305688",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE157077",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE185074",
+      "status": "not_assessed"
+    },
+    {
+      "accession": "GSE160802",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE295250",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE181204",
+      "status": "pass"
+    }
+  ],
+  "differences": [
+    {
+      "path": "/records/0/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/1/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/2/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/3/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/4/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/6/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/8/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/9/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/10/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/11/checkedReferences/5",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    }
+  ]
+}

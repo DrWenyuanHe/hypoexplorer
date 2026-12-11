@@ -238,7 +238,7 @@ const DERIVED_LEDGER_KEYS = new Set(['generatedAt', 'summary', 'counts', 'totals
 // scripts/historical_evidence.py. Written by
 // `npx tsx scripts/regen-r460/build_successor_inventory.mts --finalize`.
 export const SUCCESSOR_INVENTORY = `${SUPERSESSION_DIR}/successor-inventory.json`;
-export const SUCCESSOR_INVENTORY_SHA256: string | null = '46446ff0df439df49505df26d6beb4955a7400b9acf8c028935fcbaf974b9334';
+export const SUCCESSOR_INVENTORY_SHA256: string | null = '089d2b7f38e95493a2b85550e6a0669884ece94d0d550aa9e70895a29d81f939';
 // The supersession manifest the declaration belongs to; any other manifest (a test fixture) has none.
 export const SUCCESSOR_INVENTORY_MANIFEST_SHA256: string | null = '48b10701d44588a28c16a70645f727fb554e379f6583b4df74bfd1274a4ff93d';
 export interface SuccessorDeclaration { retired: string[]; added: string[]; updated: Record<string, string> }

@@ -12,10 +12,19 @@ const TOTAL_KEYS = [
 
 type RegistryEntry = { id: string; geo?: string; contrasts: readonly unknown[] };
 export type CurrentIntakePathwayRecord = CurrentAuthorPathwayValidation & { datasetId: string; accession: string };
-const CURRENT_INTAKE_SOURCES: Record<string, [string, string]> = {
-  rat_son_lactation_gse30733: ['GSE30733', 'geo_replication/datasets/GSE30733_rnor_son_lactation/processed/'],
-  rat_son_salt_gse65663: ['GSE65663', 'geo_replication/datasets/GSE65663_rnor_son_salt/processed/'],
+// [accession, processed directory, source-bound audit]. A study without a GEO
+// series (Panda 2002, GNF1M SCN) is bound to its intake key and has no registry geo.
+const OXT_AVP_AUDIT = 'data/intake/oxt-avp-2026-10-19/audit.generated.json';
+const CIRCADB_AUDIT = 'data/intake/circadb-2026-11-20/audit.generated.json';
+const CURRENT_INTAKE_SOURCES: Record<string, [string, string, string]> = {
+  rat_son_lactation_gse30733: ['GSE30733', 'geo_replication/datasets/GSE30733_rnor_son_lactation/processed/', OXT_AVP_AUDIT],
+  rat_son_salt_gse65663: ['GSE65663', 'geo_replication/datasets/GSE65663_rnor_son_salt/processed/', OXT_AVP_AUDIT],
+  mouse_hypo_circadian_gse54650: ['GSE54650', 'geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/', CIRCADB_AUDIT],
+  mouse_scn_circadian_gse70384: ['GSE70384', 'geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/', CIRCADB_AUDIT],
+  mouse_scn_circadian_panda2002: ['PANDA2002', 'geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/', CIRCADB_AUDIT],
+  mouse_scn_circadian_gnf1m: ['GNF1M', 'geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/', CIRCADB_AUDIT],
 };
+const isGeoSeries = (accession: string) => /^GSE\d+$/.test(accession);
 const object = (value: unknown): value is Record<string, unknown> => (
   value !== null && typeof value === 'object' && !Array.isArray(value)
 );
@@ -41,7 +50,8 @@ export function pathwayValidationByDataset(
   for (const record of currentIntake) {
     const dataset = inScope.get(record.datasetId);
     const binding = CURRENT_INTAKE_SOURCES[record.datasetId];
-    if (!dataset || !binding || record.accession !== binding[0] || dataset.geo !== binding[0]) {
+    if (!dataset || !binding || record.accession !== binding[0]
+      || (isGeoSeries(binding[0]) ? dataset.geo !== binding[0] : Boolean(dataset.geo))) {
       throw new Error('Current pathway evidence is outside the declared new-intake source identities');
     }
     if (result.has(record.datasetId)) throw new Error(`${record.datasetId}: duplicate current pathway evidence`);
@@ -49,7 +59,7 @@ export function pathwayValidationByDataset(
       || record.contrastCount !== dataset.contrasts.length || record.contrastCount < 1
       || !Number.isSafeInteger(record.currentRows) || record.currentRows < 0
       || !Number.isSafeInteger(record.nonFiniteRows) || record.nonFiniteRows < 0 || record.nonFiniteRows > record.currentRows
-      || record.evidencePath !== 'data/intake/oxt-avp-2026-10-19/audit.generated.json'
+      || record.evidencePath !== binding[2]
       || typeof record.note !== 'string' || !record.note.trim()
       || ['totals', 'baselineKind', 'baselineCommit', 'baselineNote'].some(key => key in record)) {
       throw new Error(`${record.datasetId}: invalid current pathway evidence or fabricated migration baseline`);
