@@ -1,4 +1,0 @@
-local_path	role	source_url	bytes	sha256
-geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv	CircaDB assay 21 export, assembled from the retained responses	http://circadb.hogeneschlab.org/ (assay 21 CSV export)	5255809	1ae98dc65f477800f3d63834cfea07cb9308d29a2a64e8b119fbafe129c80e65
-geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl	CircaDB retrieval receipts (URL, time, SHA-256 per response)	http://circadb.hogeneschlab.org/	1906810	86f0aa5c10075f9a6443145b9207c29cde8b67a7391571214c96be1b7e3ea75e
-geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz	GEO platform annotation	https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL1nnn/GPL1073/annot/GPL1073.annot.gz	7871407	101cf12fd6fe1193c22ae4e1191123cd1bcf4b68c7492036ee17cffe3bd55a27
