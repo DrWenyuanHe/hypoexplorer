@@ -45,6 +45,7 @@ import { createHfdIntakeReader } from './lib/hfdIntakeEvidence.mjs';
 import { createSourceRelationshipR460Reader } from './lib/sourceRelationshipR460.mjs';
 import { createSourceComparisonScopeReader } from './lib/sourceComparisonScope.mjs';
 import { createReviewedReplicationReader, createReviewedSourceReplayReader } from './lib/reviewedDecisions20261204.mjs';
+import { createCircadbIntakeReader } from './lib/circadbIntakeEvidence.mjs';
 import { createOxtAvpIntakeReader } from './lib/oxtAvpIntakeEvidence.mjs';
 import {QC_ACCEPT_DOWNGRADE, QC_INPUT_AVAILABILITY, QC_INPUT_BASELINE, qcInputAvailabilityDocument, qcLedgerDowngrades, readQcInputBaseline, retainQcInputIdentities} from './lib/qcInputAvailability.mjs';
 
@@ -115,6 +116,7 @@ const replicationSupplements = createReplicationReviewSupplementReader(ROOT, { r
 const glucoseReplication = createGlucoseReplicationReader(ROOT, { readBytes: (path) => sealedView(path), fingerprint });
 const hfdReader = createHfdIntakeReader(ROOT, path => read(resolve(ROOT, path)));
 const oxtAvpReader = createOxtAvpIntakeReader(ROOT, path => read(resolve(ROOT, path)));
+const circadbReader = createCircadbIntakeReader(ROOT, path => read(resolve(ROOT, path)));
 const r460Conservation = createR460ConservationReader(ROOT, { readBytes: read, fingerprint });
 // Successor path for source integrity: datasets whose sealed source-relationship reader pins
 // a file the R 4.6.0 regeneration replaced (scripts/audit_source_relationship_r460.mts).
@@ -148,11 +150,15 @@ const oxtAvpStudiesPath = resolve(ROOT, 'data/intake/oxt-avp-2026-10-19/studies.
 const oxtAvpAnalysesPath = resolve(ROOT, 'data/intake/oxt-avp-2026-10-19/analyses.json');
 const oxtAvpStudies = existsSync(oxtAvpStudiesPath) ? JSON.parse(readText(oxtAvpStudiesPath)) as typeof septemberStudies : [];
 const oxtAvpAnalyses = existsSync(oxtAvpAnalysesPath) ? JSON.parse(readText(oxtAvpAnalysesPath)) as typeof septemberAnalyses : [];
-const intakeStudies = [...septemberStudies, ...hfdStudies, ...oxtAvpStudies];
-const intakeAnalyses = [...septemberAnalyses, ...hfdAnalyses, ...oxtAvpAnalyses];
+const circadbStudiesPath = resolve(ROOT, 'data/intake/circadb-2026-11-20/studies.json');
+const circadbAnalysesPath = resolve(ROOT, 'data/intake/circadb-2026-11-20/analyses.json');
+const circadbStudies = existsSync(circadbStudiesPath) ? JSON.parse(readText(circadbStudiesPath)) as typeof septemberStudies : [];
+const circadbAnalyses = existsSync(circadbAnalysesPath) ? JSON.parse(readText(circadbAnalysesPath)) as typeof septemberAnalyses : [];
+const intakeStudies = [...septemberStudies, ...hfdStudies, ...oxtAvpStudies, ...circadbStudies];
+const intakeAnalyses = [...septemberAnalyses, ...hfdAnalyses, ...oxtAvpAnalyses, ...circadbAnalyses];
 for (const path of ['scripts/build_internal_qc_r460.mts', 'scripts/lib/internalQc.mts',
   'scripts/lib/countConservationEvidence.mts', 'scripts/round_conservation_values.R',
-  'scripts/lib/hfdIntakeEvidence.mts', 'scripts/lib/oxtAvpIntakeEvidence.mts', 'scripts/lib/internalQcR460.mts', 'scripts/lib/intakeNumericR460.mts', 'scripts/lib/countConservationR460.mts', 'scripts/lib/macaqueQcR460.mts',
+  'scripts/lib/hfdIntakeEvidence.mts', 'scripts/lib/oxtAvpIntakeEvidence.mts', 'scripts/lib/circadbIntakeEvidence.mts', 'scripts/lib/internalQcR460.mts', 'scripts/lib/intakeNumericR460.mts', 'scripts/lib/countConservationR460.mts', 'scripts/lib/macaqueQcR460.mts',
   'scripts/lib/sourceRelationshipR460.mts', 'scripts/audit_source_relationship_r460.mts',
   'src/data/reviewedStudyMetadata.ts',
   'data/internal-qc/intake-replication-2026-09-11/intakeReplication.mts',
@@ -588,7 +594,9 @@ function auditTrack(dataset: Dataset): DatasetAudit {
       if (conservation.status !== 'fail') conservation = hfdEvidence.conservation;
       if (normalization.status !== 'fail') normalization = hfdEvidence.normalization;
     }
-    const oxtAvpEvidence = oxtAvpReader.evaluate(dataset.id, dataset.defaultTrack, contrast.id);
+    // The OXT/AVP and CircaDB intakes have the same source-bound audit shape; a dataset belongs to at most one.
+    const oxtAvpEvidence = oxtAvpReader.evaluate(dataset.id, dataset.defaultTrack, contrast.id)
+      ?? circadbReader.evaluate(dataset.id, dataset.defaultTrack, contrast.id);
     if (oxtAvpEvidence) {
       intakeChecks.push(oxtAvpEvidence.preparation, oxtAvpEvidence.effects);
       if (conservation.status !== 'fail') conservation = oxtAvpEvidence.conservation;

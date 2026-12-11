@@ -23,6 +23,7 @@ import type { Contrast, Dataset, TimeSeriesDescriptor } from '../types';
 import SEPTEMBER5_STUDIES from './september5Studies.generated.json';
 import HFD_STUDIES from './hfdStudies.generated.json';
 import OXT_AVP_STUDIES from './oxtAvpStudies.generated.json';
+import CIRCADB_STUDIES from './circadbStudies.generated.json';
 import { reviewedStudyMetadata } from './reviewedStudyMetadata';
 
 // Categories live in ./datasetCategories (dependency-free, so the Dataset type
@@ -2904,6 +2905,9 @@ DATASETS.push(...SEPTEMBER5_STUDIES.map((study) =>
   defineDataset(reviewedStudyMetadata(regeneratedUnit(study as DatasetDefinition)))));
 DATASETS.push(...HFD_STUDIES.map((study) => defineDataset(study as DatasetDefinition)));
 DATASETS.push(...OXT_AVP_STUDIES.map((study) => defineDataset(study as DatasetDefinition)));
+// CircaDB wild-type time courses: one exploratory night-vs-day contrast each,
+// with the whole course as a single-arm time series (timeSeries.phaseGroups).
+DATASETS.push(...CIRCADB_STUDIES.map((study) => defineDataset(study as DatasetDefinition)));
 
 // ── Dataset categories ──────────────────────────────────────────────────────
 // Category is a required field on each entry (type-checked), so a dataset can

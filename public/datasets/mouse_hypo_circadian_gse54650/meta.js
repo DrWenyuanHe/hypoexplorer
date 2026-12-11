@@ -1,0 +1,1 @@
+var HX_MOUSE_HYPO_CIRCADIAN_GSE54650_META = {"populations":["hypothalamus"],"labels":{"hypothalamus":"Whole hypothalamus"},"types":{"hypothalamus":"Tissue"},"nGenes":{"hypothalamus":20955},"colors":{"hypothalamus":"#3775BA"},"qcFlags":{"hypothalamus":{"is3v3":false,"nNormal":12,"nObese":12,"minCells":0,"status":"ok"}},"qaReportFilenames":{}};

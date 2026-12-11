@@ -1,13 +1,16 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "7217dcdf029b6ee943eb5f6d02bbfa4948a8c4a327f4a8094f3760641c9066ab",
+  "fingerprint": "64776222983378848d3d8381c443a00a1647c2ff075efa60b34ed75c10642a18",
   "outcome": "updated",
-  "explanation": "The 2026-12-11 Codex concordance-repair pass (data/author-validation/codex-2026-12-11/) re-examined the 27 author-concordance reviews blocked by something other than study design. Its upheld proposals for GSE123983, GSE198437 and GSE252779 were merged with the 2026-11-24 merge.cjs (two comparison specs replaced in place) and recomputed with compare_author_results.mts. The two effect-definition reviews live in the pass ledger codex-2026-12-11/concordance-reviews.json, which audit_concordance_review_ledger.mts now also checks. Author concordance moves from 33 to 36 passes; the other 24 proposals stay unmerged in the pass folder. Rerunning audit_author_advancement_2026_09_05.mts refreshed its retained output for GSE252779; that output is not yet in a data release.",
+  "explanation": "The 2026-12-11 Codex concordance-repair pass (data/author-validation/codex-2026-12-11/) re-examined the 27 author-concordance reviews blocked by something other than study design. Its upheld proposals for GSE123983, GSE198437 and GSE252779 were merged with the 2026-11-24 merge.cjs (two comparison specs replaced in place) and recomputed with compare_author_results.mts. The two effect-definition reviews live in the pass ledger codex-2026-12-11/concordance-reviews.json, which audit_concordance_review_ledger.mts now also checks. Author concordance moves from 33 to 36 passes; the other 24 proposals stay unmerged in the pass folder. Rerunning audit_author_advancement_2026_09_05.mts refreshed its retained output for GSE252779; that output is not yet in a data release. Merged with main through #168, whose record read: Adds the CircaDB circadian intake (four mouse hypothalamus/SCN time courses with one exploratory night-vs-day contrast each), ported from MONKEYBRAIN, and closes its evidence ledgers with the retained cache: scripts/lib/circadbIntakeEvidence.mts feeds internal QC and current-intake pathway records, a CircaDB reader-refresh reviewer refreshes the six sealed reports, and author validation, internal QC, the successor inventory and the quality report only add the four studies. Nomenclature stays sealed.",
   "references": [
     "data/author-validation/codex-2026-12-11/README.md",
     "data/author-validation/codex-2026-12-11/concordance-reviews.json",
     "scripts/audit_concordance_review_ledger.mts",
-    "data/author-validation/README.md"
+    "data/author-validation/README.md",
+    "data/intake/circadb-2026-11-20/README.md",
+    "scripts/lib/circadbIntakeEvidence.mts",
+    "data/intake/circadb-2026-11-20/reader-refresh/review_reader_refresh.mts"
   ]
 }

@@ -1,10 +1,15 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "a6c10dff6209e66f071b412b40a03b9636020660c2cec5c2a9c4216deba6b08a",
-  "outcome": "no-impact",
-  "explanation": "No dataset is added or changed. The 2026-12-11 pass edits author-validation review ledgers and their generated records only; the dataset-change workflow is unchanged.",
+  "fingerprint": "56ea808fa0aa6457d59ebb099e925ac98b42f5443d6f42abfc9f15c1a8b1fc62",
+  "outcome": "updated",
+  "explanation": "No dataset is added or changed. The 2026-12-11 pass edits author-validation review ledgers and their generated records only; the dataset-change workflow is unchanged. Merged with main through #168, whose record read: workflows.md names the CircaDB intake beside the OXT/AVP one: its runbook, check:circadb, and one exploratory night-vs-day contrast per study with rhythm tests on the full-course time-series sibling. The intake runbook records how the ledgers were closed and what remains before publication. Follow-up: the bundle builder writes a related paper's PMID in the GNF1M note as \"PubMed n\" so the registry does not link it as the study's source. Merged with main: The upstream-processing builder no longer lets retained evidence laid over a checkout change a row: a committed row keeps its evidence_path (a missing pinned or override file is an error), review copies under data/author-validation/ are never candidates, and --rediscover=<accessions> chooses a row afresh. workflows.md (dataset change) now says so. The committed TSV and generated JSON are unchanged byte for byte. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
   "references": [
-    "data/author-validation/codex-2026-12-11/README.md"
+    "data/author-validation/codex-2026-12-11/README.md",
+    "docs/agent-context/workflows.md",
+    "data/intake/circadb-2026-11-20/README.md",
+    "scripts/build_circadb_bundles_r460.mts",
+    "scripts/lib/upstreamEvidence.mts",
+    "scripts/build_upstream_processing.mts"
   ]
 }

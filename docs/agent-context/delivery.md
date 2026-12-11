@@ -116,6 +116,8 @@ The separate `check:oxt-avp` check covers the admitted GSE65663 dataset's
 bundles and current intake audit. Reproduce its R4.6 analysis through the
 [intake runbook](../../data/intake/oxt-avp-2026-10-19/README.md) when inputs or
 producer code change; the application build does not run a statistical refit.
+`check:circadb` does the same for the four CircaDB circadian studies
+([runbook](../../data/intake/circadb-2026-11-20/README.md)).
 
 The [incremental publisher](../../scripts/lib/r2Incremental.mts) compares a fresh
 R2 inventory with the actual stored-byte MD5, size and HTTP metadata. Unchanged

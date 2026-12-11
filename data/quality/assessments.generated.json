@@ -109496,6 +109496,2570 @@
           }
         }
       }
+    },
+    {
+      "datasetId": "mouse_hypo_circadian_gse54650",
+      "accession": "GSE54650",
+      "internalQc": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "source_integrity",
+            "label": "Source file integrity",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 2 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+            "evidence": [
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+              "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+              "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+            ]
+          },
+          {
+            "id": "sample_assignment",
+            "label": "Sample and group assignments",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 12 baseline and 12 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "evidence": [
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv",
+              "public/datasets/mouse_hypo_circadian_gse54650/track_hypothalamus.js",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. One array per circadian timepoint, each an RNA pool from three mice. The series matrix growth and extraction protocols state 12:12 LD entrainment for one week, release into constant darkness, collection from CT18, and RNA pooled from three mice for each organ and timepoint; the overall design states 24 hypothalamus arrays every 2 h for 2 days with no replicates. The 24 GSMs titled Hyp_CT18-Hyp_CT64 are selected by title and each maps to one CT on a complete 2 h lattice. Each array is a different set of animals, so the 24 arrays are independent units, but the day-night arms are phase groupings rather than replicated conditions. A retained check of 78 probes shows CircaDB assay 7 displays exactly the deposited values. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "matrix_values",
+            "label": "Input matrix values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 33,585 rows across 24 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+            "evidence": [
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "library_detection",
+            "label": "Library size and detected features",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+            "evidence": []
+          },
+          {
+            "id": "count_conservation",
+            "label": "Count conservation through preparation",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "normalization",
+            "label": "Normalization and transformation",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (log2(deposited linear value)), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 22 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_DE.tsv"
+            ]
+          },
+          {
+            "id": "prepared_input_trace",
+            "label": "Prepared matrix and output trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_effect_trace",
+            "label": "Registered model effects and coefficient SE trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "output_integrity",
+            "label": "Result integrity and statistical values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. All 20,955 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "evidence": [
+              "public/datasets/mouse_hypo_circadian_gse54650/track_hypothalamus.js",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_DE.tsv"
+            ]
+          }
+        ],
+        "scope": "Mouse hypothalamus — circadian time course (CircaDB 1.OST); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "internal-qc-v1"
+      },
+      "pipelineQc": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "source_integrity",
+            "label": "Source file integrity",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 2 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+            "evidence": [
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+              "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+              "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+            ]
+          },
+          {
+            "id": "sample_assignment",
+            "label": "Sample and group assignments",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 12 baseline and 12 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "evidence": [
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv",
+              "public/datasets/mouse_hypo_circadian_gse54650/track_hypothalamus.js",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "matrix_values",
+            "label": "Input matrix values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 33,585 rows across 24 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+            "evidence": [
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "library_detection",
+            "label": "Library size and detected features",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+            "evidence": []
+          },
+          {
+            "id": "count_conservation",
+            "label": "Count conservation through preparation",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "normalization",
+            "label": "Normalization and transformation",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (log2(deposited linear value)), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 22 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_DE.tsv"
+            ]
+          },
+          {
+            "id": "prepared_input_trace",
+            "label": "Prepared matrix and output trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_effect_trace",
+            "label": "Registered model effects and coefficient SE trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "output_integrity",
+            "label": "Result integrity and statistical values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. All 20,955 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "evidence": [
+              "public/datasets/mouse_hypo_circadian_gse54650/track_hypothalamus.js",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_DE.tsv"
+            ]
+          }
+        ],
+        "scope": "Mouse hypothalamus — circadian time course (CircaDB 1.OST); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "qc-separation-v1/internal-qc-v1"
+      },
+      "experimentalDesign": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. One array per circadian timepoint, each an RNA pool from three mice. The series matrix growth and extraction protocols state 12:12 LD entrainment for one week, release into constant darkness, collection from CT18, and RNA pooled from three mice for each organ and timepoint; the overall design states 24 hypothalamus arrays every 2 h for 2 days with no replicates. The 24 GSMs titled Hyp_CT18-Hyp_CT64 are selected by title and each maps to one CT on a complete 2 h lattice. Each array is a different set of animals, so the 24 arrays are independent units, but the day-night arms are phase groupings rather than replicated conditions. A retained check of 78 probes shows CircaDB assay 7 displays exactly the deposited values. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+              "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+            ]
+          }
+        ],
+        "scope": "Mouse hypothalamus — circadian time course (CircaDB 1.OST); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "qc-separation-v1/internal-qc-v1"
+      },
+      "authorConcordance": {
+        "status": "not_assessed",
+        "checks": [
+          {
+            "id": "author_reference",
+            "label": "Comparable author effects",
+            "status": "not_assessed",
+            "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+          }
+        ],
+        "scope": "Author effect concordance has not been assessed",
+        "policyVersion": "author-concordance-v2"
+      },
+      "contrasts": {
+        "night_vs_day": {
+          "internalQc": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 2 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+                "evidence": [
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 12 baseline and 12 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv",
+                  "public/datasets/mouse_hypo_circadian_gse54650/track_hypothalamus.js",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. One array per circadian timepoint, each an RNA pool from three mice. The series matrix growth and extraction protocols state 12:12 LD entrainment for one week, release into constant darkness, collection from CT18, and RNA pooled from three mice for each organ and timepoint; the overall design states 24 hypothalamus arrays every 2 h for 2 days with no replicates. The 24 GSMs titled Hyp_CT18-Hyp_CT64 are selected by title and each maps to one CT on a complete 2 h lattice. Each array is a different set of animals, so the 24 arrays are independent units, but the day-night arms are phase groupings rather than replicated conditions. A retained check of 78 probes shows CircaDB assay 7 displays exactly the deposited values. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 33,585 rows across 24 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+                "evidence": [
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+                "evidence": []
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation through preparation",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (log2(deposited linear value)), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 22 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_DE.tsv"
+                ]
+              },
+              {
+                "id": "prepared_input_trace",
+                "label": "Prepared matrix and output trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_effect_trace",
+                "label": "Registered model effects and coefficient SE trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. All 20,955 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_hypo_circadian_gse54650/track_hypothalamus.js",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse hypothalamus — circadian time course (CircaDB 1.OST); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "internal-qc-v1"
+          },
+          "pipelineQc": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 2 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+                "evidence": [
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 12 baseline and 12 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv",
+                  "public/datasets/mouse_hypo_circadian_gse54650/track_hypothalamus.js",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 33,585 rows across 24 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+                "evidence": [
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+                "evidence": []
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation through preparation",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (log2(deposited linear value)), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 22 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_samplesheet.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_DE.tsv"
+                ]
+              },
+              {
+                "id": "prepared_input_trace",
+                "label": "Prepared matrix and output trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_effect_trace",
+                "label": "Registered model effects and coefficient SE trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. All 20,955 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_hypo_circadian_gse54650/track_hypothalamus.js",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse hypothalamus — circadian time course (CircaDB 1.OST); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "qc-separation-v1/internal-qc-v1"
+          },
+          "experimentalDesign": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. One array per circadian timepoint, each an RNA pool from three mice. The series matrix growth and extraction protocols state 12:12 LD entrainment for one week, release into constant darkness, collection from CT18, and RNA pooled from three mice for each organ and timepoint; the overall design states 24 hypothalamus arrays every 2 h for 2 days with no replicates. The 24 GSMs titled Hyp_CT18-Hyp_CT64 are selected by title and each maps to one CT on a complete 2 h lattice. Each array is a different set of animals, so the 24 arrays are independent units, but the day-night arms are phase groupings rather than replicated conditions. A retained check of 78 probes shows CircaDB assay 7 displays exactly the deposited values. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54652-GPL6246_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_preparation_qc.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_circadb_display_check.json",
+                  "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/circadb_check_assay7/receipts.jsonl"
+                ]
+              }
+            ],
+            "scope": "Mouse hypothalamus — circadian time course (CircaDB 1.OST); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "qc-separation-v1/internal-qc-v1"
+          },
+          "authorConcordance": {
+            "status": "not_assessed",
+            "checks": [
+              {
+                "id": "author_reference",
+                "label": "Comparable author effects",
+                "status": "not_assessed",
+                "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+              }
+            ],
+            "scope": "Author effect concordance has not been assessed",
+            "policyVersion": "author-concordance-v2"
+          }
+        }
+      }
+    },
+    {
+      "datasetId": "mouse_scn_circadian_gse70384",
+      "accession": "GSE70384",
+      "internalQc": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "source_integrity",
+            "label": "Source file integrity",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 2 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+            "evidence": [
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+              "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+              "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+            ]
+          },
+          {
+            "id": "sample_assignment",
+            "label": "Sample and group assignments",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 12 baseline and 12 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "evidence": [
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv",
+              "public/datasets/mouse_scn_circadian_gse70384/track_scn.js",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. One array per circadian timepoint, each an equal-amount RNA pool from three mice. The series matrix states three weeks of 12:12 LD entrainment, release into constant darkness, collection from CT18, and equal amounts of SCN RNA pooled from three mice per timepoint; the overall design states 24 arrays every 2 h for 2 days with no replicates. GSM1726337-GSM1726360 are titled SCN_CT18-SCN_CT64 and form a complete 2 h lattice. Each array is a different set of animals; the day-night arms are phase groupings rather than replicated conditions. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "matrix_values",
+            "label": "Input matrix values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 33,585 rows across 24 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+            "evidence": [
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "library_detection",
+            "label": "Library size and detected features",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+            "evidence": []
+          },
+          {
+            "id": "count_conservation",
+            "label": "Count conservation through preparation",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "normalization",
+            "label": "Normalization and transformation",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (deposited log2 value unchanged), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 22 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_DE.tsv"
+            ]
+          },
+          {
+            "id": "prepared_input_trace",
+            "label": "Prepared matrix and output trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_effect_trace",
+            "label": "Registered model effects and coefficient SE trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "output_integrity",
+            "label": "Result integrity and statistical values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. All 20,955 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "evidence": [
+              "public/datasets/mouse_scn_circadian_gse70384/track_scn.js",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_DE.tsv"
+            ]
+          }
+        ],
+        "scope": "Mouse SCN — circadian time course (CircaDB SCN 2014); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "internal-qc-v1"
+      },
+      "pipelineQc": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "source_integrity",
+            "label": "Source file integrity",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 2 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+            "evidence": [
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+              "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+              "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+            ]
+          },
+          {
+            "id": "sample_assignment",
+            "label": "Sample and group assignments",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 12 baseline and 12 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "evidence": [
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv",
+              "public/datasets/mouse_scn_circadian_gse70384/track_scn.js",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "matrix_values",
+            "label": "Input matrix values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 33,585 rows across 24 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+            "evidence": [
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "library_detection",
+            "label": "Library size and detected features",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+            "evidence": []
+          },
+          {
+            "id": "count_conservation",
+            "label": "Count conservation through preparation",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "normalization",
+            "label": "Normalization and transformation",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (deposited log2 value unchanged), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 22 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_DE.tsv"
+            ]
+          },
+          {
+            "id": "prepared_input_trace",
+            "label": "Prepared matrix and output trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_effect_trace",
+            "label": "Registered model effects and coefficient SE trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "output_integrity",
+            "label": "Result integrity and statistical values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. All 20,955 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "evidence": [
+              "public/datasets/mouse_scn_circadian_gse70384/track_scn.js",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_DE.tsv"
+            ]
+          }
+        ],
+        "scope": "Mouse SCN — circadian time course (CircaDB SCN 2014); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "qc-separation-v1/internal-qc-v1"
+      },
+      "experimentalDesign": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. One array per circadian timepoint, each an equal-amount RNA pool from three mice. The series matrix states three weeks of 12:12 LD entrainment, release into constant darkness, collection from CT18, and equal amounts of SCN RNA pooled from three mice per timepoint; the overall design states 24 arrays every 2 h for 2 days with no replicates. GSM1726337-GSM1726360 are titled SCN_CT18-SCN_CT64 and form a complete 2 h lattice. Each array is a different set of animals; the day-night arms are phase groupings rather than replicated conditions. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+              "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+            ]
+          }
+        ],
+        "scope": "Mouse SCN — circadian time course (CircaDB SCN 2014); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "qc-separation-v1/internal-qc-v1"
+      },
+      "authorConcordance": {
+        "status": "not_assessed",
+        "checks": [
+          {
+            "id": "author_reference",
+            "label": "Comparable author effects",
+            "status": "not_assessed",
+            "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+          }
+        ],
+        "scope": "Author effect concordance has not been assessed",
+        "policyVersion": "author-concordance-v2"
+      },
+      "contrasts": {
+        "night_vs_day": {
+          "internalQc": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 2 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+                "evidence": [
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 12 baseline and 12 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv",
+                  "public/datasets/mouse_scn_circadian_gse70384/track_scn.js",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. One array per circadian timepoint, each an equal-amount RNA pool from three mice. The series matrix states three weeks of 12:12 LD entrainment, release into constant darkness, collection from CT18, and equal amounts of SCN RNA pooled from three mice per timepoint; the overall design states 24 arrays every 2 h for 2 days with no replicates. GSM1726337-GSM1726360 are titled SCN_CT18-SCN_CT64 and form a complete 2 h lattice. Each array is a different set of animals; the day-night arms are phase groupings rather than replicated conditions. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 33,585 rows across 24 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+                "evidence": [
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+                "evidence": []
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation through preparation",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (deposited log2 value unchanged), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 22 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_DE.tsv"
+                ]
+              },
+              {
+                "id": "prepared_input_trace",
+                "label": "Prepared matrix and output trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_effect_trace",
+                "label": "Registered model effects and coefficient SE trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. All 20,955 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_scn_circadian_gse70384/track_scn.js",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse SCN — circadian time course (CircaDB SCN 2014); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "internal-qc-v1"
+          },
+          "pipelineQc": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 2 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+                "evidence": [
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 12 baseline and 12 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv",
+                  "public/datasets/mouse_scn_circadian_gse70384/track_scn.js",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 33,585 rows across 24 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+                "evidence": [
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+                "evidence": []
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation through preparation",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (deposited log2 value unchanged), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 22 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_samplesheet.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_DE.tsv"
+                ]
+              },
+              {
+                "id": "prepared_input_trace",
+                "label": "Prepared matrix and output trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_effect_trace",
+                "label": "Registered model effects and coefficient SE trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. All 20,955 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_scn_circadian_gse70384/track_scn.js",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse SCN — circadian time course (CircaDB SCN 2014); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "qc-separation-v1/internal-qc-v1"
+          },
+          "experimentalDesign": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. One array per circadian timepoint, each an equal-amount RNA pool from three mice. The series matrix states three weeks of 12:12 LD entrainment, release into constant darkness, collection from CT18, and equal amounts of SCN RNA pooled from three mice per timepoint; the overall design states 24 arrays every 2 h for 2 days with no replicates. GSM1726337-GSM1726360 are titled SCN_CT18-SCN_CT64 and form a complete 2 h lattice. Each array is a different set of animals; the day-night arms are phase groupings rather than replicated conditions. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_preparation_qc.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_circadb_display_check.json",
+                  "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/circadb_check_assay13/receipts.jsonl"
+                ]
+              }
+            ],
+            "scope": "Mouse SCN — circadian time course (CircaDB SCN 2014); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "qc-separation-v1/internal-qc-v1"
+          },
+          "authorConcordance": {
+            "status": "not_assessed",
+            "checks": [
+              {
+                "id": "author_reference",
+                "label": "Comparable author effects",
+                "status": "not_assessed",
+                "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+              }
+            ],
+            "scope": "Author effect concordance has not been assessed",
+            "policyVersion": "author-concordance-v2"
+          }
+        }
+      }
+    },
+    {
+      "datasetId": "mouse_scn_circadian_panda2002",
+      "accession": "",
+      "internalQc": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "source_integrity",
+            "label": "Source file integrity",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 3 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+            "evidence": [
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+              "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+              "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+            ]
+          },
+          {
+            "id": "sample_assignment",
+            "label": "Sample and group assignments",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 6 baseline and 5 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "evidence": [
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv",
+              "public/datasets/mouse_scn_circadian_panda2002/track_scn.js",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. One circadian timepoint: the log2 mean of two replicate-labelled arrays. The CircaDB gcrma release names 22 arrays scn_ct<CT>_rep<1|2>.cel for CT18, 22, 26, 30, 34, 38, 42, 50, 54, 58 and 62; CT46 is missing, leaving a gap in the 4 h lattice. The arrays are not in GEO and the paper's methods are not available in PubMed Central, so pooling, entrainment and the independence of rep1 and rep2 could not be checked against primary text. Replicate independence is therefore unresolved and the unit is the timepoint (log2 mean of the pair); different timepoints come from different animals. Circadian-time labels imply sampling in constant darkness. Day-night arms are phase groupings rather than replicated conditions. A retained check of 41 probes shows CircaDB assay 24 displays exactly the mean of the two linear replicate values at every released timepoint, plus a CT46 value for every probe that has no source in the release. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "matrix_values",
+            "label": "Input matrix values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 10,481 rows across 11 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+            "evidence": [
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "library_detection",
+            "label": "Library size and detected features",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+            "evidence": []
+          },
+          {
+            "id": "count_conservation",
+            "label": "Count conservation through preparation",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "normalization",
+            "label": "Normalization and transformation",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (mean of log2(rep1) and log2(rep2), CircaDB linear gcrma), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_DE.tsv"
+            ]
+          },
+          {
+            "id": "prepared_input_trace",
+            "label": "Prepared matrix and output trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_effect_trace",
+            "label": "Registered model effects and coefficient SE trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "output_integrity",
+            "label": "Result integrity and statistical values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. All 8,782 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "evidence": [
+              "public/datasets/mouse_scn_circadian_panda2002/track_scn.js",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_DE.tsv"
+            ]
+          }
+        ],
+        "scope": "Mouse SCN — circadian time course (Panda 2002, CircaDB gcrma); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "internal-qc-v1"
+      },
+      "pipelineQc": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "source_integrity",
+            "label": "Source file integrity",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 3 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+            "evidence": [
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+              "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+              "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+            ]
+          },
+          {
+            "id": "sample_assignment",
+            "label": "Sample and group assignments",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 6 baseline and 5 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "evidence": [
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv",
+              "public/datasets/mouse_scn_circadian_panda2002/track_scn.js",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "matrix_values",
+            "label": "Input matrix values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 10,481 rows across 11 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+            "evidence": [
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "library_detection",
+            "label": "Library size and detected features",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+            "evidence": []
+          },
+          {
+            "id": "count_conservation",
+            "label": "Count conservation through preparation",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "normalization",
+            "label": "Normalization and transformation",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (mean of log2(rep1) and log2(rep2), CircaDB linear gcrma), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_DE.tsv"
+            ]
+          },
+          {
+            "id": "prepared_input_trace",
+            "label": "Prepared matrix and output trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "model_effect_trace",
+            "label": "Registered model effects and coefficient SE trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          },
+          {
+            "id": "output_integrity",
+            "label": "Result integrity and statistical values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. All 8,782 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "evidence": [
+              "public/datasets/mouse_scn_circadian_panda2002/track_scn.js",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_DE.tsv"
+            ]
+          }
+        ],
+        "scope": "Mouse SCN — circadian time course (Panda 2002, CircaDB gcrma); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "qc-separation-v1/internal-qc-v1"
+      },
+      "experimentalDesign": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. One circadian timepoint: the log2 mean of two replicate-labelled arrays. The CircaDB gcrma release names 22 arrays scn_ct<CT>_rep<1|2>.cel for CT18, 22, 26, 30, 34, 38, 42, 50, 54, 58 and 62; CT46 is missing, leaving a gap in the 4 h lattice. The arrays are not in GEO and the paper's methods are not available in PubMed Central, so pooling, entrainment and the independence of rep1 and rep2 could not be checked against primary text. Replicate independence is therefore unresolved and the unit is the timepoint (log2 mean of the pair); different timepoints come from different animals. Circadian-time labels imply sampling in constant darkness. Day-night arms are phase groupings rather than replicated conditions. A retained check of 41 probes shows CircaDB assay 24 displays exactly the mean of the two linear replicate values at every released timepoint, plus a CT46 value for every probe that has no source in the release. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+              "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+            ]
+          }
+        ],
+        "scope": "Mouse SCN — circadian time course (Panda 2002, CircaDB gcrma); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "qc-separation-v1/internal-qc-v1"
+      },
+      "authorConcordance": {
+        "status": "not_assessed",
+        "checks": [
+          {
+            "id": "author_reference",
+            "label": "Comparable author effects",
+            "status": "not_assessed",
+            "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+          }
+        ],
+        "scope": "Author effect concordance has not been assessed",
+        "policyVersion": "author-concordance-v2"
+      },
+      "contrasts": {
+        "night_vs_day": {
+          "internalQc": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 3 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+                "evidence": [
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 6 baseline and 5 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv",
+                  "public/datasets/mouse_scn_circadian_panda2002/track_scn.js",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. One circadian timepoint: the log2 mean of two replicate-labelled arrays. The CircaDB gcrma release names 22 arrays scn_ct<CT>_rep<1|2>.cel for CT18, 22, 26, 30, 34, 38, 42, 50, 54, 58 and 62; CT46 is missing, leaving a gap in the 4 h lattice. The arrays are not in GEO and the paper's methods are not available in PubMed Central, so pooling, entrainment and the independence of rep1 and rep2 could not be checked against primary text. Replicate independence is therefore unresolved and the unit is the timepoint (log2 mean of the pair); different timepoints come from different animals. Circadian-time labels imply sampling in constant darkness. Day-night arms are phase groupings rather than replicated conditions. A retained check of 41 probes shows CircaDB assay 24 displays exactly the mean of the two linear replicate values at every released timepoint, plus a CT46 value for every probe that has no source in the release. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 10,481 rows across 11 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+                "evidence": [
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+                "evidence": []
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation through preparation",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (mean of log2(rep1) and log2(rep2), CircaDB linear gcrma), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_DE.tsv"
+                ]
+              },
+              {
+                "id": "prepared_input_trace",
+                "label": "Prepared matrix and output trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_effect_trace",
+                "label": "Registered model effects and coefficient SE trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. All 8,782 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_scn_circadian_panda2002/track_scn.js",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse SCN — circadian time course (Panda 2002, CircaDB gcrma); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "internal-qc-v1"
+          },
+          "pipelineQc": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 3 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+                "evidence": [
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 6 baseline and 5 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv",
+                  "public/datasets/mouse_scn_circadian_panda2002/track_scn.js",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 10,481 rows across 11 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+                "evidence": [
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+                "evidence": []
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation through preparation",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Every model value is independently re-extracted from its original file and checked against the declared rule (mean of log2(rep1) and log2(rep2), CircaDB linear gcrma), with unambiguous same-symbol probes averaged before fitting and no other transformation. Upstream array normalization is source-documented; raw CEL normalization is outside this value-trace check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_samplesheet.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_DE.tsv"
+                ]
+              },
+              {
+                "id": "prepared_input_trace",
+                "label": "Prepared matrix and output trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "model_effect_trace",
+                "label": "Registered model effects and coefficient SE trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. All 8,782 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_scn_circadian_panda2002/track_scn.js",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse SCN — circadian time course (Panda 2002, CircaDB gcrma); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "qc-separation-v1/internal-qc-v1"
+          },
+          "experimentalDesign": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. One circadian timepoint: the log2 mean of two replicate-labelled arrays. The CircaDB gcrma release names 22 arrays scn_ct<CT>_rep<1|2>.cel for CT18, 22, 26, 30, 34, 38, 42, 50, 54, 58 and 62; CT46 is missing, leaving a gap in the 4 h lattice. The arrays are not in GEO and the paper's methods are not available in PubMed Central, so pooling, entrainment and the independence of rep1 and rep2 could not be checked against primary text. Replicate independence is therefore unresolved and the unit is the timepoint (log2 mean of the pair); different timepoints come from different animals. Circadian-time labels imply sampling in constant darkness. Day-night arms are phase groupings rather than replicated conditions. A retained check of 41 probes shows CircaDB assay 24 displays exactly the mean of the two linear replicate values at every released timepoint, plus a CT46 value for every probe that has no source in the release. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_preparation_qc.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_circadb_display_check.json",
+                  "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/circadb_check_assay24/receipts.jsonl"
+                ]
+              }
+            ],
+            "scope": "Mouse SCN — circadian time course (Panda 2002, CircaDB gcrma); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "qc-separation-v1/internal-qc-v1"
+          },
+          "authorConcordance": {
+            "status": "not_assessed",
+            "checks": [
+              {
+                "id": "author_reference",
+                "label": "Comparable author effects",
+                "status": "not_assessed",
+                "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+              }
+            ],
+            "scope": "Author effect concordance has not been assessed",
+            "policyVersion": "author-concordance-v2"
+          }
+        }
+      }
+    },
+    {
+      "datasetId": "mouse_scn_circadian_gnf1m",
+      "accession": "",
+      "internalQc": {
+        "status": "review",
+        "checks": [
+          {
+            "id": "source_integrity",
+            "label": "Source file integrity",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 3 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+            "evidence": [
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+              "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+              "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+            ]
+          },
+          {
+            "id": "sample_assignment",
+            "label": "Sample and group assignments",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 6 baseline and 6 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "evidence": [
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv",
+              "public/datasets/mouse_scn_circadian_gnf1m/track_scn.js",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. One CircaDB value per circadian timepoint from wild-type SCN. GSE3751's design text states that wild-type SCN was collected every 4 h for 48 h from CT18 after release into constant darkness, from ten mice per timepoint. CircaDB's export gives exactly 12 values at CT18-CT62 for every retrieved probe. Different animals were sampled at each timepoint, but whether a value is one array or a mean of arrays is not documented, and the arrays are not deposited. Day-night arms are phase groupings rather than replicated conditions. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          },
+          {
+            "id": "matrix_values",
+            "label": "Input matrix values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 29,257 rows across 12 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+            "evidence": [
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "library_detection",
+            "label": "Library size and detected features",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+            "evidence": []
+          },
+          {
+            "id": "count_conservation",
+            "label": "Count conservation through preparation",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          },
+          {
+            "id": "normalization",
+            "label": "Normalization and transformation",
+            "status": "review",
+            "note": "0/1 assessments pass this check. Every model value is independently re-extracted from the retained CircaDB export and checked against the declared rule (log2(CircaDB displayed value)), with unambiguous same-symbol probes averaged before fitting and no other transformation. The arrays were never deposited and CircaDB does not document its processing, so the upstream normalization cannot be checked against a primary source.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_DE.tsv"
+            ]
+          },
+          {
+            "id": "prepared_input_trace",
+            "label": "Prepared matrix and output trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          },
+          {
+            "id": "model_effect_trace",
+            "label": "Registered model effects and coefficient SE trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          },
+          {
+            "id": "output_integrity",
+            "label": "Result integrity and statistical values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. All 12,476 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "evidence": [
+              "public/datasets/mouse_scn_circadian_gnf1m/track_scn.js",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_DE.tsv"
+            ]
+          }
+        ],
+        "scope": "Mouse SCN — circadian time course (GNF1M, CircaDB); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "internal-qc-v1"
+      },
+      "pipelineQc": {
+        "status": "review",
+        "checks": [
+          {
+            "id": "source_integrity",
+            "label": "Source file integrity",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 3 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+            "evidence": [
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+              "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+              "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+            ]
+          },
+          {
+            "id": "sample_assignment",
+            "label": "Sample and group assignments",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 6 baseline and 6 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "evidence": [
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv",
+              "public/datasets/mouse_scn_circadian_gnf1m/track_scn.js",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "matrix_values",
+            "label": "Input matrix values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. 29,257 rows across 12 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+            "evidence": [
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz"
+            ]
+          },
+          {
+            "id": "library_detection",
+            "label": "Library size and detected features",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+            "evidence": []
+          },
+          {
+            "id": "count_conservation",
+            "label": "Count conservation through preparation",
+            "status": "not_applicable",
+            "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          },
+          {
+            "id": "normalization",
+            "label": "Normalization and transformation",
+            "status": "review",
+            "note": "0/1 assessments pass this check. Every model value is independently re-extracted from the retained CircaDB export and checked against the declared rule (log2(CircaDB displayed value)), with unambiguous same-symbol probes averaged before fitting and no other transformation. The arrays were never deposited and CircaDB does not document its processing, so the upstream normalization cannot be checked against a primary source.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          },
+          {
+            "id": "model_validity",
+            "label": "Model design and input scale",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "evidence": [
+              "geo_replication/config/datasets.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_DE.tsv"
+            ]
+          },
+          {
+            "id": "prepared_input_trace",
+            "label": "Prepared matrix and output trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          },
+          {
+            "id": "model_effect_trace",
+            "label": "Registered model effects and coefficient SE trace",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          },
+          {
+            "id": "output_integrity",
+            "label": "Result integrity and statistical values",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. All 12,476 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "evidence": [
+              "public/datasets/mouse_scn_circadian_gnf1m/track_scn.js",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_DE.tsv"
+            ]
+          }
+        ],
+        "scope": "Mouse SCN — circadian time course (GNF1M, CircaDB); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "qc-separation-v1/internal-qc-v1"
+      },
+      "experimentalDesign": {
+        "status": "pass",
+        "checks": [
+          {
+            "id": "independent_replication",
+            "label": "Independent biological replication",
+            "status": "pass",
+            "note": "1/1 assessments pass this check. One CircaDB value per circadian timepoint from wild-type SCN. GSE3751's design text states that wild-type SCN was collected every 4 h for 48 h from CT18 after release into constant darkness, from ten mice per timepoint. CircaDB's export gives exactly 12 values at CT18-CT62 for every retrieved probe. Different animals were sampled at each timepoint, but whether a value is one array or a mean of arrays is not documented, and the arrays are not deposited. Day-night arms are phase groupings rather than replicated conditions. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+            "evidence": [
+              "data/intake/circadb-2026-11-20/studies.json",
+              "data/intake/circadb-2026-11-20/audit.generated.json",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+              "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+            ]
+          }
+        ],
+        "scope": "Mouse SCN — circadian time course (GNF1M, CircaDB); all 1 registered tracks and 1 comparisons",
+        "policyVersion": "qc-separation-v1/internal-qc-v1"
+      },
+      "authorConcordance": {
+        "status": "not_assessed",
+        "checks": [
+          {
+            "id": "author_reference",
+            "label": "Comparable author effects",
+            "status": "not_assessed",
+            "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+          }
+        ],
+        "scope": "Author effect concordance has not been assessed",
+        "policyVersion": "author-concordance-v2"
+      },
+      "contrasts": {
+        "night_vs_day": {
+          "internalQc": {
+            "status": "review",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 3 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+                "evidence": [
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 6 baseline and 6 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv",
+                  "public/datasets/mouse_scn_circadian_gnf1m/track_scn.js",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. One CircaDB value per circadian timepoint from wild-type SCN. GSE3751's design text states that wild-type SCN was collected every 4 h for 48 h from CT18 after release into constant darkness, from ten mice per timepoint. CircaDB's export gives exactly 12 values at CT18-CT62 for every retrieved probe. Different animals were sampled at each timepoint, but whether a value is one array or a mean of arrays is not documented, and the arrays are not deposited. Day-night arms are phase groupings rather than replicated conditions. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 29,257 rows across 12 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+                "evidence": [
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+                "evidence": []
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation through preparation",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "review",
+                "note": "0/1 assessments pass this check. Every model value is independently re-extracted from the retained CircaDB export and checked against the declared rule (log2(CircaDB displayed value)), with unambiguous same-symbol probes averaged before fitting and no other transformation. The arrays were never deposited and CircaDB does not document its processing, so the upstream normalization cannot be checked against a primary source.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_DE.tsv"
+                ]
+              },
+              {
+                "id": "prepared_input_trace",
+                "label": "Prepared matrix and output trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              },
+              {
+                "id": "model_effect_trace",
+                "label": "Registered model effects and coefficient SE trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. All 12,476 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_scn_circadian_gnf1m/track_scn.js",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse SCN — circadian time course (GNF1M, CircaDB); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "internal-qc-v1"
+          },
+          "pipelineQc": {
+            "status": "review",
+            "checks": [
+              {
+                "id": "source_integrity",
+                "label": "Source file integrity",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 3 local source files match their pinned SHA-256 checksums; 0 are absent and 0 lack a usable checksum. Text line-ending normalization is allowed. No unique source-authenticity record exists for this dataset.",
+                "evidence": [
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "data/internal-qc/source-authenticity-2026-09-05/source-authenticity-evidence.json",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
+                  "data/internal-qc/source-authenticity-2026-09-05/audit-plan.json"
+                ]
+              },
+              {
+                "id": "sample_assignment",
+                "label": "Sample and group assignments",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 6 baseline and 6 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+                "evidence": [
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv",
+                  "public/datasets/mouse_scn_circadian_gnf1m/track_scn.js",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "matrix_values",
+                "label": "Input matrix values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. 29,257 rows across 12 analysis samples have finite values and valid dimensions. Negative normalized log-expression values are allowed.",
+                "evidence": [
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz"
+                ]
+              },
+              {
+                "id": "library_detection",
+                "label": "Library size and detected features",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. Library sizes cannot be inferred from normalized log-expression values.",
+                "evidence": []
+              },
+              {
+                "id": "count_conservation",
+                "label": "Count conservation through preparation",
+                "status": "not_applicable",
+                "note": "0/1 assessments pass this check. The input is log-scale microarray expression, not counts. Count conservation is not applicable; the preparation audit verifies the declared value rule instead.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              },
+              {
+                "id": "normalization",
+                "label": "Normalization and transformation",
+                "status": "review",
+                "note": "0/1 assessments pass this check. Every model value is independently re-extracted from the retained CircaDB export and checked against the declared rule (log2(CircaDB displayed value)), with unambiguous same-symbol probes averaged before fitting and no other transformation. The arrays were never deposited and CircaDB does not document its processing, so the upstream normalization cannot be checked against a primary source.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              },
+              {
+                "id": "model_validity",
+                "label": "Model design and input scale",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. limma matches the configured matrix input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+                "evidence": [
+                  "geo_replication/config/datasets.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_samplesheet.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_DE.tsv"
+                ]
+              },
+              {
+                "id": "prepared_input_trace",
+                "label": "Prepared matrix and output trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. Checksummed original GEO or CircaDB sources, the platform-annotation symbol binding and every prepared log-expression value trace to the current model input and public expression. Published DE, SE, pathways and the time-series sibling match their source outputs.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              },
+              {
+                "id": "model_effect_trace",
+                "label": "Registered model effects and coefficient SE trace",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. For the registered exploratory night-minus-day comparison, every published effect equals the independently computed difference of model-input means, and moderated t equals logFC/SE. Current producer, configuration and output hashes are verified. Empirical-Bayes hyperparameter estimation is not independently reconstructed by this check.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              },
+              {
+                "id": "output_integrity",
+                "label": "Result integrity and statistical values",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. All 12,476 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+                "evidence": [
+                  "public/datasets/mouse_scn_circadian_gnf1m/track_scn.js",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_DE.tsv"
+                ]
+              }
+            ],
+            "scope": "Mouse SCN — circadian time course (GNF1M, CircaDB); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "qc-separation-v1/internal-qc-v1"
+          },
+          "experimentalDesign": {
+            "status": "pass",
+            "checks": [
+              {
+                "id": "independent_replication",
+                "label": "Independent biological replication",
+                "status": "pass",
+                "note": "1/1 assessments pass this check. One CircaDB value per circadian timepoint from wild-type SCN. GSE3751's design text states that wild-type SCN was collected every 4 h for 48 h from CT18 after release into constant darkness, from ten mice per timepoint. CircaDB's export gives exactly 12 values at CT18-CT62 for every retrieved probe. Different animals were sampled at each timepoint, but whether a value is one array or a mean of arrays is not documented, and the arrays are not deposited. Day-night arms are phase groupings rather than replicated conditions. The reviewed unit is counted once; animals pooled into one array are not additional replicates.",
+                "evidence": [
+                  "data/intake/circadb-2026-11-20/studies.json",
+                  "data/intake/circadb-2026-11-20/audit.generated.json",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+                  "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_preparation_qc.json"
+                ]
+              }
+            ],
+            "scope": "Mouse SCN — circadian time course (GNF1M, CircaDB); Subjective night vs subjective day; all 1 registered tracks",
+            "policyVersion": "qc-separation-v1/internal-qc-v1"
+          },
+          "authorConcordance": {
+            "status": "not_assessed",
+            "checks": [
+              {
+                "id": "author_reference",
+                "label": "Comparable author effects",
+                "status": "not_assessed",
+                "note": "No structured paired-gene effect comparison supports this assessment. Source integrity and narrative reviews do not supply missing metrics."
+              }
+            ],
+            "scope": "Author effect concordance has not been assessed",
+            "policyVersion": "author-concordance-v2"
+          }
+        }
+      }
     }
   ]
 }

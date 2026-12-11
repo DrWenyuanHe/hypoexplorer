@@ -173,6 +173,7 @@ contract src/data/datasetQuality.ts
 contract src/data/datasetQualityR460.ts
 contract src/data/datasets.ts
 contract src/data/expressionUnits.ts
+contract src/data/circadbStudies.generated.json
 contract src/data/hfdStudies.generated.json
 contract src/data/indexFreshness.ts
 contract src/data/internalQc.ts

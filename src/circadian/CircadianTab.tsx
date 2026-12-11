@@ -51,7 +51,7 @@ import {
   type RhythmMethod, type RhythmResult, runRhythmicity,
 } from './rhythmicity';
 import { type RhythmRow, type ScanProgressStore, type ScanState, useArmScans, useScanProgress } from './scan';
-import { ALL_ARMS, armChoices, loadTimeSeries, seriesFor } from './timeSeriesSource';
+import { courseCycleCount, ALL_ARMS, armChoices, loadTimeSeries, seriesFor } from './timeSeriesSource';
 import type { ExportContext } from './circadianExport';
 import { type JtkSupport, jtkSupport } from './jtkCycle';
 import { armLombScargleFloor } from './lombScargleFloor';
@@ -444,13 +444,16 @@ export function CircadianTab({ dataset, trackId, initialGene }: CircadianTabProp
                 display: 'flex', gap: 'var(--sp-3)', alignItems: 'center', flexWrap: 'wrap',
                 fontSize: 11, color: 'var(--text-muted)', paddingLeft: 6,
               }}>
-                <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox" checked={doublePlot} onChange={(e) => setDoublePlot(e.target.checked)}
-                    style={{ accentColor: 'var(--text-primary)' }}
-                  />
-                  Double-plot
-                </label>
+                {/* A course longer than one cycle is already drawn across every cycle it covers. */}
+                {courseCycleCount(bundle.meta.timepoints, bundle.meta.cycleHours) === 1 && (
+                  <label style={{ display: 'inline-flex', gap: 5, alignItems: 'center', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox" checked={doublePlot} onChange={(e) => setDoublePlot(e.target.checked)}
+                      style={{ accentColor: 'var(--text-primary)' }}
+                    />
+                    Double-plot
+                  </label>
+                )}
                 <span>Dashed line: fitted cosine. Bars: mean ± SEM. Dots: individual libraries.</span>
               </div>
               <ArmStatsStrip

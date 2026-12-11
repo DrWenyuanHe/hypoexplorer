@@ -551,7 +551,7 @@ Start here:
 - [src/data/queryIndex.ts](<../../../src/data/queryIndex.ts>)
 - [data/intake/oxt-avp-2026-10-19/README.md](<../../../data/intake/oxt-avp-2026-10-19/README.md>)
 
-Covered source files (61):
+Covered source files (62):
 - [src/data/authorComparability.ts](<../../../src/data/authorComparability.ts>)
 - [src/data/authorConcordance.ts](<../../../src/data/authorConcordance.ts>)
 - [src/data/authorConcordanceR460.ts](<../../../src/data/authorConcordanceR460.ts>)
@@ -561,6 +561,7 @@ Covered source files (61):
 - [src/data/bundleBase.ts](<../../../src/data/bundleBase.ts>)
 - [src/data/bundleLocators.ts](<../../../src/data/bundleLocators.ts>)
 - [src/data/bundleSource.ts](<../../../src/data/bundleSource.ts>)
+- [src/data/circadbStudies.generated.json](<../../../src/data/circadbStudies.generated.json>)
 - [src/data/concordanceReviews.ts](<../../../src/data/concordanceReviews.ts>)
 - [src/data/constants.ts](<../../../src/data/constants.ts>)
 - [src/data/contrasts.ts](<../../../src/data/contrasts.ts>)

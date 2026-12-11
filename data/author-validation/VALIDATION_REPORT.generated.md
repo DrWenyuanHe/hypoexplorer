@@ -1,6 +1,6 @@
 # Author-source validation report
 
-Scope: 161 datasets and 175 registered contrasts; `macaque_snrna` is explicitly excluded. Each ledger row carries its own review date. Completion of recorded audit checks does not imply full scientific verification.
+Scope: 165 datasets and 179 registered contrasts; `macaque_snrna` is explicitly excluded. Each ledger row carries its own review date. Completion of recorded audit checks does not imply full scientific verification.
 
 ## Scientific verification
 
@@ -14,7 +14,7 @@ These are detailed author-reproduction classifications, retained separately from
 | Author results untested | 32 |
 | No comparison evidence | 0 |
 | Unresolved, review required | 52 |
-| Verification in progress | 0 |
+| Verification in progress | 4 |
 | Outside verification scope | 1 |
 
 | Author-result availability | Datasets |
@@ -24,7 +24,7 @@ These are detailed author-reproduction classifications, retained separately from
 | Only partial or non-equivalent author results available | 95 |
 | Comparable author results not located in reviewed sources | 7 |
 | Author-result access blocked or restricted | 2 |
-| Author-result availability not yet reviewed | 0 |
+| Author-result availability not yet reviewed | 4 |
 | Not assessed: outside scope | 1 |
 
 Full verification requires explicit contrast-level sign-off, byte/content source evidence, exact output trace, and comparable author results with no unresolved cohort, effect, statistical, or coverage limitations. A high correlation, a selected gene, a source checksum, or a completed checklist is insufficient. Unreviewed availability is not recorded as unavailable data. Unavailable data is not recorded as a mismatch. See the application Data verification workflow page and the per-dataset reasons/next steps in the TSV.
@@ -40,7 +40,7 @@ Downloaded manuscripts, supplementary workbooks, and author notebooks used in co
 | Status | Datasets |
 |---|---:|
 | Author result match | 0 |
-| Processed source match | 31 |
+| Processed source match | 35 |
 | Validated with notes | 75 |
 | Review required | 51 |
 | Source unavailable | 4 |
@@ -51,10 +51,10 @@ Downloaded manuscripts, supplementary workbooks, and author notebooks used in co
 
 | Access state | Datasets |
 |---|---:|
-| PMC full text accessed | 117 |
+| PMC full text accessed | 118 |
 | Publisher full text accessed | 19 |
-| PubMed record only; full text not accessed | 8 |
-| No linked publication | 17 |
+| PubMed record only; full text not accessed | 9 |
+| No linked publication | 19 |
 | Excluded from validation scope | 1 |
 
 ## Evidence level
@@ -63,14 +63,14 @@ Downloaded manuscripts, supplementary workbooks, and author notebooks used in co
 |---|---:|
 | Direct author-result comparison | 118 |
 | Reconstructed author effect | 5 |
-| Deposited processed-source comparison | 38 |
+| Deposited processed-source comparison | 42 |
 | Excluded from scope | 1 |
 
 ## Processed-source evidence
 
 | Source comparison | Datasets |
 |---|---:|
-| Exact checksum match | 106 |
+| Exact checksum match | 110 |
 | Checksum evidence includes external staging (one or more source files absent from checkout) | 8 |
 | Content match after text normalization | 1 |
 | Manual structure and contrast review | 46 |
@@ -277,6 +277,10 @@ Newly admitted analyses have no pre-migration baseline. Their current schema-3 p
 | Dataset | Contrasts | Current raw rows | Untestable rows | Evidence |
 |---|---:|---:|---:|---|
 | [GSE65663](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE65663) | 1 | 5003 | 0 | `data/intake/oxt-avp-2026-10-19/audit.generated.json` |
+| [GSE54650](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE54650) | 1 | 5337 | 0 | `data/intake/circadb-2026-11-20/audit.generated.json` |
+| [GSE70384](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE70384) | 1 | 5337 | 0 | `data/intake/circadb-2026-11-20/audit.generated.json` |
+| [mouse_scn_circadian_panda2002](http://circadb.hogeneschlab.org/mouse) | 1 | 4392 | 0 | `data/intake/circadb-2026-11-20/audit.generated.json` |
+| [mouse_scn_circadian_gnf1m](http://circadb.hogeneschlab.org/mouse) | 1 | 3120 | 22 | `data/intake/circadb-2026-11-20/audit.generated.json` |
 
 ## Direct author-result comparisons
 
@@ -432,6 +436,9 @@ These are unfinished comparisons, not failed comparisons or evidence of absent d
 
 | Dataset | Author-result availability | Next step |
 |---|---|---|
-| None | | |
+| [GSE54650](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE54650) | Author-result availability not yet reviewed | Review the official publication, supplementary files, and repository for comparable author results; record access attempts and comparison scope. |
+| [GSE70384](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE70384) | Author-result availability not yet reviewed | Review the official publication, supplementary files, and repository for comparable author results; record access attempts and comparison scope. |
+| [mouse_scn_circadian_panda2002](http://circadb.hogeneschlab.org/mouse) | Author-result availability not yet reviewed | Review the official publication, supplementary files, and repository for comparable author results; record access attempts and comparison scope. |
+| [mouse_scn_circadian_gnf1m](http://circadb.hogeneschlab.org/mouse) | Author-result availability not yet reviewed | Review the official publication, supplementary files, and repository for comparable author results; record access attempts and comparison scope. |
 
 The complete one-row-per-dataset ledger is in `validation-records.generated.tsv`; structured UI data and evidence links are in `validation-records.generated.json`. Direct comparison details are in `direct-comparisons.generated.tsv` and `direct-comparisons.generated.json`.

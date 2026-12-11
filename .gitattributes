@@ -154,6 +154,15 @@ geo_replication/datasets/GSE65663_rnor_son_salt/** -text !eol whitespace=blank-a
 data/intake/oxt-avp-2026-10-19/** -text !eol whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 # R's session record retains the package columns' original padding.
 
+# The CircaDB intake pins retained GEO/CircaDB source bytes (including a CRLF
+# MAS4 release and a CR-only gcrma release), model outputs and audit bytes.
+geo_replication/datasets/GSE54652_mmus_hypo_circadian/** -text !eol whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+geo_replication/datasets/GSE70384_mmus_scn_circadian/** -text !eol whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+geo_replication/datasets/PANDA2002_mmus_scn_circadian/** -text !eol whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+geo_replication/datasets/GNF1M_mmus_scn_circadian/** -text !eol whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+data/intake/circadb-2026-11-20/** -text !eol whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+geo_replication/datasets/*_mmus_*_circadian/processed/*_sessionInfo.txt whitespace=-blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
 
 # pnpm hashes patch files into pnpm-lock.yaml; keep their bytes identical on every checkout.
 patches/*.patch text eol=lf
