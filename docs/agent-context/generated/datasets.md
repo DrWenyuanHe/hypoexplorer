@@ -28,5 +28,5 @@ Analysis tables → bundleWriter → public dataset bundles → bundleSource →
 | [Reproduction & development](<datasets-reproduction-development.md>) | 28 | Reproductive and developmental comparisons in the profiled animal. |
 | [Developmental programming](<datasets-developmental-programming.md>) | 4 | Maternal metabolic exposures measured in offspring; inspect the actual contrast. |
 | [Aging](<datasets-aging.md>) | 9 | Direct chronological-age comparisons, excluding interventions merely performed in aged animals. |
-| [Circadian](<datasets-circadian.md>) | 15 | Clock, light, sleep and timed-expression studies; time-series capability is track-specific. |
+| [Circadian](<datasets-circadian.md>) | 19 | Clock, light, sleep and timed-expression studies; time-series capability is track-specific. |
 | [Stress, immune & disease](<datasets-stress-immune-disease.md>) | 29 | Stress, immune and disease-related perturbations. |

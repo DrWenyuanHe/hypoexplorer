@@ -120,7 +120,7 @@ effects, t = logFC/SE, bundles, pathways and the time-series sibling. It does
 not refit empirical-Bayes moderation, normalize CEL files or check CircaDB's
 own processing.
 
-## Verification status and remaining steps
+## Verification status
 
 Done on 2026-11-20 (task-local R 4.6.0 runtime, exact pinned packages): source
 preparation, the R producer and its `--check` replay, FGSEA, bundles,
@@ -132,65 +132,41 @@ arguments; the four new rows were added with every other row unchanged). Codex
 independently re-derived every prepared value (1,985,076 values, maximum
 difference 0) and reviewed the code; its findings were fixed.
 
-The remaining evidence closure needs the full retained audit cache. The
-`C:\Github Projects\MONKEYBRAIN` checkout lacks it: `build_internal_qc_r460.mts`
-reports 404 unavailable retained inputs and refuses to write, and the
-author-validation audit would downgrade nine studies whose discovery sources are
-missing. On the original computer (`D:\Monkey Brain\MONKEYBRAIN`), in order:
+The intake was prepared in MONKEYBRAIN and ported to hypoexplorer on
+2026-12-11, where its sources and bundles belong to the data release, not the
+repository. The evidence ledgers were then closed on a hypoexplorer checkout
+of main with the full retained audit cache laid over it, in this order:
 
-1. `npx tsx scripts/audit_author_validation.mts`, then
-   `npx tsx scripts/compare_author_results.mts`. The audit resolves intake
-   datasets through their manifests (`GSE54650` lives under its SuperSeries
-   directory; Panda and GNF1M have no GEO accession), and each source manifest
-   uses the shared `local_path`/`source_url` columns.
-2. Add a CircaDB reader to `scripts/lib/currentIntakePathwayEvidence.mts`
-   (it reads only the OXT/AVP audit today; bind this intake's
-   `audit.generated.json` the same way), then
-   `npx tsx scripts/audit_fgsea_migration.mts` and
-   `npx tsx scripts/build_author_validation.mts --require-complete`. CircaDB
-   datasets are additive intakes, so they are outside the migration baseline.
-3. Refresh the evidence that fingerprints the whole
-   `geo_replication/config/datasets.tsv`, which this intake extended by four
-   rows from SHA-256 `c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da`
-   (53,559 bytes) to `5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102`
-   (54,570 bytes), **before** rebuilding internal QC:
-   - The six sealed reader reports: write a CircaDB-specific reviewer under
-     `data/intake/circadb-2026-11-20/reader-refresh/`, modelled on
-     `data/intake/oxt-avp-2026-10-19/reader-refresh/review_reader_refresh.mts`
-     but with the pre-intake fingerprint above and the added rows `GSE54650`,
-     `GSE70384`, `PANDA2002_SCN` and `GNF1M_SCN`. The OXT/AVP driver hard-codes
-     its own fingerprint and `GSE65663`, so it cannot be reused, and its
-     before/candidate/review artifacts must stay unchanged. Every status must
-     stay the same; only the `datasets.tsv` reference may move.
-   - `npx tsx scripts/audit_source_relationship_r460.mts`. Four
-     source-relationship records pin the previous `datasets.tsv`; left stale,
-     EMTAB6929 loses its source-integrity pass and the internal-QC downgrade
-     guard rejects the rebuild even with the full cache.
-4. `npx tsx scripts/audit_hfd_intake_r460.mts`, then
-   `npx tsx scripts/build_internal_qc_r460.mts`. The vite config refuses to load
-   until every registered dataset has an internal QC record, so the app, Vitest
-   and knip cannot run on any checkout until this ledger includes the four
-   datasets.
-5. `npx tsx scripts/regen-r460/build_successor_inventory.mts --finalize` then
-   `--check`; `npx tsx scripts/build_quality_report_r460.mts`.
-6. `npx tsx scripts/build_verification_advancement.mts` and
-   `npx tsx scripts/build_verification_continuation.mts`.
-7. `npx tsx scripts/build_upstream_processing.mts` (overrides for the four
-   accessions are in `upstream_processing.overrides.json`; the non-GEO keys are
-   `CIRCADB-PANDA2002-SCN` and `CIRCADB-GNF1M-SCN`), the query and expression
-   indexes, `npm run build:nomenclature`, `npm run build:search-names` and the
-   tracker.
-8. Agent context: `npm run context:generate`, author the changed review
-   fingerprints by the procedure in `docs/agent-context/README.md`, then
-   `npm run context:check -- --ref HEAD`. At commit d2a40b76 five generated
-   maps and eight review fingerprints are stale; none of the rebuilds above
-   repairs them.
-9. Sealed checks, the full test suite without `HYPOEXPLORER_RETAINED_CACHE`,
-   `npm run build`, and a browser check of the four studies' Explorer and
-   Circadian tabs (one `course` arm, CT axis, Panda's CT46 gap).
-10. Rebase on current `main`. Before the public export, create and publish a
-    data release containing these datasets' track, pathway and time-series
-    bundles, and update the `data-release.json` pin (currently
-    `data-2026-11-06`); otherwise a fresh public clone restores no CircaDB
-    bundles and `data:offline` fails while generating indexes. Then run the
-    public export.
+1. `audit_author_validation.mts` and `compare_author_results.mts`: the four
+   studies are added and no other record changes.
+2. `scripts/lib/circadbIntakeEvidence.mts`, a source-bound reader of this
+   audit modelled on the OXT/AVP one, supplies the current-intake pathway
+   records and internal QC. `authorPathwayValidation.mts` declares the four
+   studies' sources (Panda 2002 and GNF1M under their non-GEO keys). Then
+   `audit_fgsea_migration.mts` and `build_author_validation.mts
+   --require-complete`. Author results stay unreviewed (`processed_source_match`,
+   like 31 other studies); `studies.json` records them as `not_located`.
+3. `reader-refresh/review_reader_refresh.mts`, the OXT/AVP reviewer with this
+   intake's pre-intake `datasets.tsv` fingerprint (`c2463a8d…`, 53,559 bytes)
+   and its four added rows, refreshed the six sealed reader reports: only the
+   `datasets.tsv` reference moves, and the scoped validation lists the four
+   rows. Then `audit_source_relationship_r460.mts`.
+4. `audit_hfd_intake_r460.mts` and `build_internal_qc_r460.mts`: GSE54650,
+   GSE70384 and Panda 2002 pass; GNF1M is `review` on normalization, because its
+   values exist only as CircaDB's undocumented export. No other dataset changes.
+5. `build_successor_inventory.mts --finalize` and `--check`, and
+   `build_quality_report_r460.mts`. In hypoexplorer the retained files the
+   inventory compares with MONKEYBRAIN commit `83acab3` are untracked, so
+   `git diff` lists them although their bytes match; the inventory ran with a
+   temporary index that marks those files intent-to-add, never the real one.
+6. `build_verification_advancement.mts` and
+   `build_verification_continuation.mts` (no change: historical scopes).
+7. Upstream processing (four rows), nomenclature (from the same authority
+   files: 2,574 new mouse symbols and higher dataset counts), and the query and
+   expression indexes, which build over all 166 studies.
+8. Agent context.
+
+Still to do before the studies go live: publish a data release holding this
+intake's `geo_replication/datasets` sources, its bundles and the refreshed
+retained evidence, and move the `data-release.json` pin; upload the four
+studies' bundles and the rebuilt indexes to the data origin; deploy.
