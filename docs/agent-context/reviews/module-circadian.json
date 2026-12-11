@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-circadian",
-  "fingerprint": "59d6240194feb9d552ca36e8a87fc98b6f0eb6506614ded21155bad9bb72b8da",
+  "fingerprint": "afca25730f43f9cff575a4c0d46a55d3068e41cd7eda9c76d0bae03535c0adb7",
   "outcome": "updated",
-  "explanation": "UI only, no statistic touched: the scan progress row keeps its slot, waits use .motion-delayed, the rescan dim uses .stale-dim, a failed time-course load renders LoadFailed, text buttons use .btn, and the About-these-settings disclosure uses the shared chevron. jtkCycle.ts, rhythmicity.ts, rhythmCall.ts, peak.ts and lombScargleFloor.ts are unchanged.",
+  "explanation": "UI only, no statistic touched: timeSeriesSource.ts gains courseCycleCount, and RhythmTrace spans the x axis over every cycle a course covers, so a free-running course that keeps absolute times past CT24 (CircaDB's CT18-CT64 series) stays on its axis with night shading per cycle. Double-plotting applies only to single-cycle courses; CircadianTab hides its toggle otherwise.",
   "references": [
-    "src/circadian/CircadianTab.tsx",
-    "src/circadian/CircadianControls.tsx"
+    "src/circadian/RhythmTrace.tsx",
+    "src/circadian/timeSeriesSource.ts",
+    "src/circadian/CircadianTab.tsx"
   ]
 }

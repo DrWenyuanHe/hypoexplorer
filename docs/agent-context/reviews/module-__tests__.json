@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "f0769f788c274c8aff18a1bb6bd00328864eebda39413091b97fda48889d24ca",
+  "fingerprint": "b1209137ad08863f509861d5a2afc67ce4633483d51f94fe186a548cb384e782",
   "outcome": "updated",
-  "explanation": "The registry golden, exploratory-flag, mechanical-audit and author-validation pins now include the four CircaDB studies; the bulk-default test pins their day/night phase colours and the two non-GEO keys as explicit exceptions; currentIntakePathwayEvidence.test.ts checks that a CircaDB study reaches its own audit reader under a non-GEO key.",
+  "explanation": "The registry golden, exploratory-flag, mechanical-audit and author-validation pins now include the four CircaDB studies; the bulk-default test pins their day/night phase colours and the two non-GEO keys as explicit exceptions; currentIntakePathwayEvidence.test.ts checks that a CircaDB study reaches its own audit reader under a non-GEO key. rhythmTrace.test.tsx adds multi-cycle course cases: the axis reaches CT72 for a CT18-CT62 course and double-plotting does not repeat it.",
   "references": [
     "src/__tests__/datasetsRegistry.test.ts",
-    "src/__tests__/currentIntakePathwayEvidence.test.ts"
+    "src/__tests__/currentIntakePathwayEvidence.test.ts",
+    "src/__tests__/rhythmTrace.test.tsx"
   ]
 }
