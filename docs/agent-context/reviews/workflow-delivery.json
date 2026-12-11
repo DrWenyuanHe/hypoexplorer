@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "58e23def5dae692165f4f8cdea1b7466e869975198e5191e5418e26c8cab1eea",
-  "outcome": "updated",
-  "explanation": "fetch:data keeps the release's verified files.tsv at git rev-parse --git-path fetch-data/files.tsv, inside the same install transaction as the exclude update; DEVELOPMENT.md documents it. The deploy, upload and CI steps are unchanged.",
+  "fingerprint": "b361a3b02d0b8da5d9b7614311f402cc654ac3b5441137d956356ac098353e02",
+  "outcome": "no-impact",
+  "explanation": "package.json only adds scripts/lib/upstreamEvidence.test.mts to the test:scripts list. No build, deploy, upload, edge or release command changes, so delivery.md needs no update. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
   "references": [
-    "scripts/fetch/fetch_data.mts",
-    "docs/DEVELOPMENT.md",
-    "scripts/lib/dataReleaseFiles.mts"
+    "package.json",
+    "docs/agent-context/delivery.md"
   ]
 }

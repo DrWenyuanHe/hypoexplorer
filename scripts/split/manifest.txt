@@ -39,7 +39,7 @@ explorer patches/**
 
 # The analysis repository starts from copies of the root configuration it needs to install, type-check
 # and run its producers. Without its own .gitignore, `git ls-files --exclude-standard` in
-# build_upstream_processing.mts sees ignored downloads and writes different evidence.
+# build_upstream_processing.mts sees ignored downloads as candidates for new or rediscovered rows.
 seed .gitignore
 seed .gitattributes
 seed package.json
