@@ -85,6 +85,13 @@ function table(path: string): Record<string, string>[] {
   assertUniqueKeys(header, `${path} header`);
   return rows.map(row => Object.fromEntries(header.map((name, index) => [name, row[index]])));
 }
+// The registry reads "PMID n" in citation prose as the study's own paper (datasetPmid
+// falls back to it and links it). A note may cite a related paper's PMID, as the GNF1M
+// note does for the GSE3751 series; write that one as "PubMed n" so it is not linked
+// as the source. studies.json stays as the R producer's sealed manifest.
+function citationProse(study: Study): string {
+  return study.note.replace(/\bPMID:?\s*(\d{5,9})/gi, (match, id: string) => (id === study.pmid ? match : `PubMed ${id}`));
+}
 function definition(study: Study): DatasetDefinition {
   const track = study.tracks[0];
   return {
@@ -92,7 +99,7 @@ function definition(study: Study): DatasetDefinition {
     region: study.region, preparation: study.preparation, perturbation: study.perturbation, modality: study.modality,
     featureType: 'gene', featureLabel: 'Gene', supportsPathways: true, isDefault: false,
     defaultTrack: track.id, trackNoun: 'track', trackCategoryOrder: ['Tissue'], expressionUnit: study.expressionUnit,
-    citation: study.note, geo: /^GSE\d+$/.test(study.accession) ? study.accession : '', doi: study.doi ?? '', pmid: study.pmid ?? '',
+    citation: citationProse(study), geo: /^GSE\d+$/.test(study.accession) ? study.accession : '', doi: study.doi ?? '', pmid: study.pmid ?? '',
     groups: study.groups.map(group => ({ ...group, color: group.color ?? GROUP_COLORS[group.key] })),
     contrasts: study.contrasts.map((contrast, index) => ({ ...contrast, isDefault: index === 0 })),
     timeSeries: { tracks: [track.id], ...study.timeSeries, phaseGroups: true },

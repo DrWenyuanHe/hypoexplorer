@@ -760,7 +760,7 @@
     "genome": "mm10",
     "quantifier": "featureCounts 2.0.1",
     "evidence": "geo_data_processing",
-    "status": "parsed"
+    "status": "reviewed"
   },
   "GSE261833": {
     "aligner": "HISAT2 2.1.0",
