@@ -1,4 +1,13 @@
 {
+  "CIRCADB-GNF1M-SCN": {
+    "evidence": "not_stated",
+    "status": "not_stated"
+  },
+  "CIRCADB-PANDA2002-SCN": {
+    "quantifier": "GCRMA (CircaDB release)",
+    "evidence": "not_stated",
+    "status": "not_stated"
+  },
   "CNP0003785": {
     "aligner": "STAR 2.5.3",
     "genome": "Macaca_fascicularis_5.0 (pre-mRNA reference)",
@@ -751,7 +760,7 @@
     "genome": "mm10",
     "quantifier": "featureCounts 2.0.1",
     "evidence": "geo_data_processing",
-    "status": "reviewed"
+    "status": "parsed"
   },
   "GSE261833": {
     "aligner": "HISAT2 2.1.0",
@@ -1082,6 +1091,11 @@
     "evidence": "geo_data_processing",
     "status": "reviewed"
   },
+  "GSE54650": {
+    "quantifier": "Affymetrix Expression Console (GC-RMA)",
+    "evidence": "geo_data_processing",
+    "status": "parsed"
+  },
   "GSE56238": {
     "aligner": "STAR 2.3.0e",
     "genome": "rn5",
@@ -1101,6 +1115,11 @@
     "quantifier": "HTSeq 0.6.1p1",
     "evidence": "geo_data_processing",
     "status": "reviewed"
+  },
+  "GSE70384": {
+    "quantifier": "Affymetrix Expression Console (RMA) 1.3.1.187",
+    "evidence": "geo_data_processing",
+    "status": "parsed"
   },
   "GSE87544": {
     "aligner": "Drop-seq tools",
