@@ -129,6 +129,10 @@ describe('generated mechanical audit evidence', () => {
       'mouse_cvh_hfd_gse104709',
       'rat_hypo_maternal_hfd_gse107324',
       'rat_son_salt_gse65663',
+      'mouse_hypo_circadian_gse54650',
+      'mouse_scn_circadian_gse70384',
+      'mouse_scn_circadian_panda2002',
+      'mouse_scn_circadian_gnf1m',
     ]);
     expect(report.datasets.flatMap((dataset) => dataset.contrasts)
       .every((contrast) => contrast.fdrNullnessMismatches === 0)).toBe(true);

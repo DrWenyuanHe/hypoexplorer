@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "9b09e59f817218b6353e27081c8a1fcb5c2d8bdd6f676506d4355d63ecba5a65",
-  "outcome": "no-impact",
-  "explanation": "The ported intake extends bundleWriter.test.ts (phaseGroups time-series sibling with a single course arm) and currentIntakePathwayEvidence.test.ts (CircaDB declared intake). No test is added to or removed from the test area's map, and no shared fixture or setup changes.",
+  "fingerprint": "f0769f788c274c8aff18a1bb6bd00328864eebda39413091b97fda48889d24ca",
+  "outcome": "updated",
+  "explanation": "The registry golden, exploratory-flag, mechanical-audit and author-validation pins now include the four CircaDB studies; the bulk-default test pins their day/night phase colours and the two non-GEO keys as explicit exceptions; currentIntakePathwayEvidence.test.ts checks that a CircaDB study reaches its own audit reader under a non-GEO key.",
   "references": [
-    "src/__tests__/bundleWriter.test.ts",
+    "src/__tests__/datasetsRegistry.test.ts",
     "src/__tests__/currentIntakePathwayEvidence.test.ts"
   ]
 }

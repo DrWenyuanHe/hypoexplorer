@@ -48,12 +48,14 @@ function canonical(value: unknown): unknown {
 
 describe('DATASETS registry golden', () => {
   it('has one entry per registered dataset', () => {
-    expect(DATASETS).toHaveLength(162);
+    expect(DATASETS).toHaveLength(166);
   });
 
   it('resolves every field of every entry to the pinned values, in order', () => {
     // Includes the reviewed R 4.6.0 edits and the deliberately added GSE65663
     // study; see data/intake/oxt-avp-2026-10-19/README.md for the new source.
+    // The four CircaDB circadian studies are deliberate additions too
+    // (data/intake/circadb-2026-11-20/README.md).
     expect(canonical(DATASETS)).toMatchSnapshot();
   });
 });
@@ -97,8 +99,20 @@ describe('defineBulkStudy (bulk-study defaults)', () => {
     ['cattle_hypo_nutrition_gse153495', 'log2(TMM-normalized count abundance + 1)'],
     ['cattle_arc_nutrition_gse153498', 'log2(TMM-normalized count abundance + 1)'],
     ['rat_son_salt_gse65663', 'log2 RMA (GeneSpring median-baselined)'],
+    ['mouse_hypo_circadian_gse54650', 'log2 GC-RMA (Affymetrix Expression Console)'],
+    ['mouse_scn_circadian_gse70384', 'log2 RMA (Affymetrix Expression Console)'],
+    ['mouse_scn_circadian_panda2002', 'log2 GCRMA (CircaDB release, replicate mean)'],
+    ['mouse_scn_circadian_gnf1m', 'log2 CircaDB value (GNF1M)'],
   ]);
 
+  // CircaDB time courses colour their phase bins (day amber, night blue), and two
+  // were never deposited in GEO: CircaDB's Panda 2002 and GNF1M releases.
+  const CIRCADB_PHASE_STUDIES = new Map<string, string>([
+    ['mouse_hypo_circadian_gse54650', 'GSE54650'],
+    ['mouse_scn_circadian_gse70384', 'GSE70384'],
+    ['mouse_scn_circadian_panda2002', ''],
+    ['mouse_scn_circadian_gnf1m', ''],
+  ]);
   it('every registered bulk study carries the shared defaults (no silent drift)', () => {
     for (const dataset of DATASETS.filter((entry) => !WIDE_IDS.has(entry.id))) {
       expect(dataset.expressionUnit, dataset.id).toBe(
@@ -115,11 +129,13 @@ describe('defineBulkStudy (bulk-study defaults)', () => {
       expect(dataset.isDefault, dataset.id).toBe(false);
       expect(dataset.trackNoun, dataset.id).toBe('track');
       expect(dataset.trackCategoryOrder, dataset.id).toEqual(['Tissue']);
-      expect(dataset.geo, dataset.id).toBeTruthy();
+      const phaseGeo = CIRCADB_PHASE_STUDIES.get(dataset.id);
+      if (phaseGeo === undefined) expect(dataset.geo, dataset.id).toBeTruthy();
+      else expect(dataset.geo, dataset.id).toBe(phaseGeo);
       expect(
         dataset.groups.map((group) => group.color),
         dataset.id,
-      ).toEqual(['#3775BA', '#B64342']);
+      ).toEqual(phaseGeo === undefined ? ['#3775BA', '#B64342'] : ['#C98A1B', '#3B4F8C']);
       expect(dataset.contrasts, dataset.id).toHaveLength(1);
       expect(dataset.contrasts[0], dataset.id).toMatchObject({
         baseline: dataset.groups[0].key,

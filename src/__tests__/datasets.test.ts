@@ -488,7 +488,7 @@ describe('developmental programming datasets', () => {
 // annotate a faithful re-fit of the paper's own axis). These pin the data side:
 // exactly the comparisons the source study never ran carry the flag.
 describe('contrast flags gate the exploratory warning', () => {
-  it('marks GSE135639\'s two diet contrasts and nothing else', () => {
+  it('marks GSE135639\'s two diet contrasts, GSE87544 and the CircaDB phase contrasts', () => {
     const flagged = DATASETS.flatMap((d) =>
       d.contrasts.filter((c) => c.exploratory).map((c) => `${d.id}/${c.id}`));
     // Was three: the age-adjusted contrast carried the flag too, until it was
@@ -499,6 +499,12 @@ describe('contrast flags gate the exploratory warning', () => {
       'mouse_pomc_maternal_hfd_gse135639/hfd_vs_chow_p0',
       'mouse_pomc_maternal_hfd_gse135639/hfd_vs_chow_p21',
       'mouse_hypo_fasting_gse87544/deprived_vs_fed',
+      // Each CircaDB time course registers one night-vs-day contrast of phase
+      // bins from a single course; rhythm tests use the time-series sibling.
+      'mouse_hypo_circadian_gse54650/night_vs_day',
+      'mouse_scn_circadian_gse70384/night_vs_day',
+      'mouse_scn_circadian_panda2002/night_vs_day',
+      'mouse_scn_circadian_gnf1m/night_vs_day',
     ]);
   });
 
