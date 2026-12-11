@@ -86,6 +86,7 @@ explorer data/performance/**
 # the upload guard, analysis for the inputs its producers and --check gates read. Each keeps its own pin.
 seed data-release.json
 seed scripts/fetch/fetch_data.mts
+seed scripts/lib/dataReleaseFiles.mts
 seed scripts/lib/publicDataRelease.mts
 
 # The HYPOMAP Visium atlas is built at deploy time from its tracked, pinned sources, and the
@@ -123,6 +124,7 @@ explorer scripts/lib/cloudflareApi.mts
 explorer scripts/lib/deployInputs.mts
 explorer scripts/lib/deployedDataVerification.mts
 explorer scripts/lib/edgePurge.mts
+explorer scripts/lib/dataReleaseFiles.mts
 explorer scripts/lib/edgeRules.mts
 explorer scripts/lib/expressionIndexBuildIdentity.mts
 explorer scripts/lib/html.mts
