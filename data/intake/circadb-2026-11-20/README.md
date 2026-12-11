@@ -161,9 +161,11 @@ of main with the full retained audit cache laid over it, in this order:
    temporary index that marks those files intent-to-add, never the real one.
 6. `build_verification_advancement.mts` and
    `build_verification_continuation.mts` (no change: historical scopes).
-7. Upstream processing (four rows), nomenclature (from the same authority
-   files: 2,574 new mouse symbols and higher dataset counts), and the query and
-   expression indexes, which build over all 166 studies.
+7. Upstream processing (four rows), and the query and expression indexes,
+   which build over all 166 studies. `data/nomenclature/nomenclature.tsv` is
+   sealed evidence (`compare_author_results.mts` reads it) and has not been
+   rebuilt for any intake since the initial release, so it stays as it is; a
+   rebuild (2,574 new mouse symbols here) needs its own re-sealing.
 8. Agent context.
 
 Still to do before the studies go live: publish a data release holding this

@@ -49,12 +49,12 @@
       "records": 57271
     }
   },
-  "rows": 205763,
+  "rows": 203189,
   "tally": {
-    "current": 162963,
-    "previous": 7031,
-    "alias": 6727,
-    "unrecognized": 28561,
+    "current": 161018,
+    "previous": 6806,
+    "alias": 6723,
+    "unrecognized": 28161,
     "ambiguous": 481
   },
   "authorityByOrganism": {

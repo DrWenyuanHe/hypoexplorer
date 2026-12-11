@@ -54,7 +54,7 @@
     "data/author-validation/continued-sources/GSE285906/s42003-026-10441-3_reference.pdf": "82e0f011233627125e6df61a71e653606d6b793a47c95b0948577d4a47899e7d",
     "data/author-validation/continued-sources/round4-2026-09-05/GSE167105/PMC8410017.xml": "e24a1a26ba9ae81805154ead30048c9f9dd7060d6f9b7808339594ce56f591dc",
     "data/author-validation/continued-sources/ten-dataset-followup-2026-09-04/GSE98519/PMC5570277.xml": "f9acc3d94b6d65974265609ad759782a95355fa30ca3c967f77b8db12a9ae684",
-    "data/author-validation/mechanical-audit.generated.json": "a13bd8706e5343481bb2a0ac2f7652c19e2d12f2f077a661bfe1c24ccbc2facc",
+    "data/author-validation/mechanical-audit.generated.json": "c78428c15c175067187be6d9856bb8ef134030b74b236216a2e7a8e8aba3e8ad",
     "data/intake/circadb-2026-11-20/analyses.json": "3ac2e026511344575cd50ac19176cc599c8bb0b38970d79cc01dc5e31f3b45bd",
     "data/intake/circadb-2026-11-20/audit.generated.json": "415bde6b1d85a577aacf09130fa3ea0975aa4782e15c370b50940485ef31eff7",
     "data/intake/circadb-2026-11-20/sources/fetch_circadb_assay.py": "242db50ef9c256ef9328105ebf97d366816fb1e989c74ea87bd2afc3bdc464c0",
