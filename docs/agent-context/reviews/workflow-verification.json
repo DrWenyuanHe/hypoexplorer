@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "e3a164627c74bdfb8573d13232d78f4c30a4fafb0f3811681520923f129f22b2",
-  "outcome": "no-impact",
-  "explanation": "No QC, evidence or verification rule changes. --query-only keeps the query index --check, which rebuilds the index from the local bundles and compares every product byte for byte before anything is uploaded.",
+  "fingerprint": "dd35627225a487697e66b217dd2a196521998608cd5ba398112a1ff6e25d3171",
+  "outcome": "updated",
+  "explanation": "The verification workflow now names the population-scoped author comparison route (track-comparison-specs.json, track-comparability-reviews.json, trackAuthorEvidence.mts) and states that the app applies it only for the selected track and contrast. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
   "references": [
-    "scripts/deploy/upload_bundles_r2.mts",
-    "scripts/build_query_index.mts"
+    "docs/agent-context/workflows.md",
+    "data/author-validation/README.md"
   ]
 }

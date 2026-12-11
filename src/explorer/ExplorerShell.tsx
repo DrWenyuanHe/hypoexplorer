@@ -503,7 +503,7 @@ export function ExplorerShell({
               </div>
             ))}
           </dl>
-          <DatasetVerificationContext key={dataset.id} datasetId={dataset.id} contrastId={contrast?.id} />
+          <DatasetVerificationContext key={dataset.id} datasetId={dataset.id} contrastId={contrast?.id} trackId={activeTrackId} />
         </div>
       )}
       </div>

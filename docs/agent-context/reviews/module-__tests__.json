@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "281a53f26f9bbd0874f3636a9f1ea3a42e50bb3cb6429a63700ec2615aecca47",
+  "fingerprint": "7457db0dc80393ad077fa7129d04ff277adf9f5024f0879641e8d2d33452892b",
   "outcome": "updated",
-  "explanation": "uxMotionRegressions.test.tsx runs the figure-export wait on Vitest's fake clock. Its real 60 ms pause could fire more than the 2 s budget late on a loaded machine, so untilChartsDrawn had already given up and the test failed about one run in four. A second case pins the give-up path with a 100 ms budget. untilChartsDrawn itself is unchanged.",
+  "explanation": "uxMotionRegressions.test.tsx runs the figure-export wait on Vitest's fake clock: a real 60 ms pause could fire more than the 2 s budget late under load, so untilChartsDrawn had already given up. A second case pins the give-up path with a 100 ms budget; untilChartsDrawn is unchanged. Merges main through #163: trackAuthorComparisons.test.tsx covers the GSE262407 astrocyte badges, their fallbacks and the panel's population section, and the builder source-gate test mocks the track evidence reader as it does the scoped one.",
   "references": [
     "src/__tests__/uxMotionRegressions.test.tsx",
-    "src/compare/compareFigureExport.ts"
+    "src/compare/compareFigureExport.ts",
+    "src/__tests__/trackAuthorComparisons.test.tsx",
+    "src/__tests__/authorValidationBuilderSourceGate.test.ts"
   ]
 }

@@ -197,6 +197,12 @@ export interface AuthorValidationRecord {
   directComparison: AuthorValidationDirectComparison | null;
   /** Independently measured results for explicit track/contrast pairs. Never reuse the legacy metric block across comparisons. */
   scopedComparisons?: AuthorValidationScopedComparison[];
+  /**
+   * Reviewed author comparisons measured for single populations (track/contrast pairs) of a
+   * multi-population dataset. They never stand in for the dataset or a contrast across all
+   * populations; datasetQualityR460 applies one only when its track and contrast are selected.
+   */
+  trackComparisons?: AuthorValidationScopedComparison[];
   evidenceLinks: AuthorValidationEvidenceLink[];
   validatedAt: string;
 }
@@ -234,6 +240,15 @@ for (const record of data.records) {
     if (!Array.isArray(record.scopedComparisons) || !record.scopedComparisons.length)
       throw new Error('[authorValidation] scoped comparisons are empty or malformed');
     for (const scoped of record.scopedComparisons) validateComparisonReview(scoped.comparability);
+  }
+  if (record.trackComparisons !== undefined) {
+    const entries = record.trackComparisons;
+    const keys = Array.isArray(entries) ? entries.map((entry) => `${entry?.trackId}/${entry?.contrastId}`) : [];
+    if (!Array.isArray(entries) || !entries.length || new Set(keys).size !== keys.length
+      || entries.some((entry) => entry.datasetId !== record.datasetId || entry.comparison?.contrast !== entry.contrastId
+        || entry.comparability?.registeredContrastIds?.length !== 1 || entry.comparability.registeredContrastIds[0] !== entry.contrastId))
+      throw new Error('[authorValidation] track comparisons are empty, duplicated, borrowed or malformed');
+    for (const entry of entries) validateComparisonReview(entry.comparability);
   }
 }
 
