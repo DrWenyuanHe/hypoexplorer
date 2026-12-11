@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-types",
-  "fingerprint": "665497321c8a2b3b14a222a02d50f967782ca40fdd4a07f46e790ce74987a1ea",
+  "fingerprint": "a16c9f5b100cd60d7666b4669d94712f020abd4048dcca958f242f2a3e058727",
   "outcome": "updated",
-  "explanation": "Fixes issue #138, after reproducing all three findings against main. DatasetGroup and PathwayDatasetGroup gain failedTracks: the tracks of the study that could not be read, whether or not others were, so a partial answer is distinguishable from a whole one.",
+  "explanation": "TimeSeriesDescriptor gains phaseGroups: when the registry groups are phase bins of one wild-type course, the time-series bundle carries a single course arm so rhythm tests always see the whole cycle. DATASET_CONTRACT.md documents the time-series sibling.",
   "references": [
-    "src/types/index.ts"
+    "src/types/index.ts",
+    "docs/DATASET_CONTRACT.md"
   ]
 }

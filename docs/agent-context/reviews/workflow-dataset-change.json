@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "8a77de5f5c416bcec3474deec90710a508cb515e4397bf6c4a1be5f36ca4db1a",
-  "outcome": "no-impact",
-  "explanation": "No registry, bundle, builder output or intake step changes. fetch:data restores the same files and additionally keeps the verified files.tsv in the git directory; the test changes only read committed records. Merged with main through #163, whose record read: Dataset registration, builders and bundles are unchanged. The new author-validation inputs are verification evidence, covered by the verification workflow. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
+  "fingerprint": "3d16de7c46af17f50178c6ebc9678868175840d872a1744b786dbc104b59fe80",
+  "outcome": "updated",
+  "explanation": "workflows.md names the CircaDB intake beside the OXT/AVP one: its runbook, check:circadb, and one exploratory night-vs-day contrast per study with rhythm tests on the full-course time-series sibling. The intake runbook records how the ledgers were closed and what remains before publication.",
   "references": [
-    "scripts/fetch/fetch_data.mts",
-    "docs/agent-context/workflows.md"
+    "docs/agent-context/workflows.md",
+    "data/intake/circadb-2026-11-20/README.md"
   ]
 }
