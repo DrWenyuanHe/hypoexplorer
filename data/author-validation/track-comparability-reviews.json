@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-11",
+  "description": "Scientific comparability reviews for population-scoped author comparisons (track-comparisons.generated.json). Each review is bound to the measured result by evidenceFingerprint; scripts/build_author_validation.mts refuses a missing, stale or borrowed review and re-verifies the pinned evidence.",
+  "reviews": [
+    {
+      "datasetId": "gse262407",
+      "trackId": "astrocytes",
+      "contrastId": "hfd_vs_chow_saline",
+      "evidenceFingerprint": "b13a5c8cda042dfe029d068db2716416fe22ee6d3ea5d51e22b71341bb9c427a",
+      "evidence": [
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/codex-2026-11-21/refit-metrics.tsv",
+          "sha256": "0d8fe1c7bd4ab29991cabf7150a4212ad7c9fe5ad4a0cb6ef4b327cc3fc152b6",
+          "bytes": 14614
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/codex-2026-11-21/RESULTS.md",
+          "sha256": "a2bdc3e534daea2d49b06e3ae64bea955879450a0f64d54a721629f3cfa8a9dc",
+          "bytes": 7477
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/codex-2026-11-21/comparisons.json",
+          "sha256": "5da656831667d862b1e87f217816e045382cd7cfa9dad9f49277fbc4089ed996",
+          "bytes": 432658
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/README.md",
+          "sha256": "1da71df76b3e12de5d3101e5c1ef501a6b4abdda8f2668e7bff0d39b00154b03",
+          "bytes": 8164
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/eligibility-audit.json",
+          "sha256": "c3d51327dd5b27175e86c5ba5586a586bc22b433e59a8130c9b118793b521d8f",
+          "bytes": 13074
+        }
+      ],
+      "comparability": {
+        "target": "registered_output",
+        "resultScope": "selected_results",
+        "registeredContrastIds": [
+          "hfd_vs_chow_saline"
+        ],
+        "basis": "Registered R 4.6.0 edgeR-QL ARC/VMH astrocyte hfd_vs_chow_saline output compared with every row of the authors' Supplementary Data 1 sheet Diet_Response_Saline_Infusion, joined on exact symbols.",
+        "reference": "Nature Communications 2026, DOI 10.1038/s41467-026-77116-9. Supplementary Data 1 (41467_2026_77116_MOESM4_ESM.xlsx, SHA-256 fc6e15db…), sheet Diet_Response_Saline_Infusion: every row, with the ARC/VMH astrocyte logFC, PValue and FDR columns. Normalized rows are in data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/author-effects/astrocytes-hfd_vs_chow_saline.tsv.",
+        "assessment": "limited",
+        "dimensions": {
+          "cohort": {
+            "status": "matched",
+            "note": "The registered fit uses chow + saline (Arc13, Arc15, Arc2, Arc24) as baseline and HFD + saline (Arc10, Arc20, Arc27, Arc28, Arc29) as case, from 5,588 deposited ARC astrocyte nuclei with at least 20 per mouse. The authors' Methods rule (at least two cells per sample) selects the same mice. Arc15 has exactly 25 astrocyte nuclei. The 2026-11-21 refit of the author method on exactly these mice reproduces SD1 (maximum absolute log2FC difference 8.2e-11 across all 535 SD1 rows, and 1.1e-10 across all 5,350 Figure 2g genes), which shows the published result used the same mice. Dropping Arc15 does not reproduce it."
+          },
+          "contrast": {
+            "status": "matched",
+            "note": "The publisher describes sheet Diet_Response_Saline_Infusion as HFD minus control diet under saline infusion, the registered case minus baseline. The orientation factor is +1, and the refit on the registered orientation reproduces the signed SD1 coefficients."
+          },
+          "features": {
+            "status": "compatible",
+            "note": "SD1 gene symbols join the symbol-keyed registered output exactly. Every author row pairs, with no duplicated or unmatched author symbols and no fuzzy matching."
+          },
+          "effects": {
+            "status": "compatible",
+            "note": "Both are edgeR log2 fold changes of HFD minus control diet under saline infusion on per-mouse ARC/VMH astrocyte pseudobulk counts. The registered fit uses edgeR-QL; the authors used robust-dispersion glmFit/glmLRT. The 2026-11-21 refit of the author method on the registered mice reproduces the SD1 coefficients to a maximum absolute log2FC difference of 8.2e-11 across all 535 SD1 rows, and 1.1e-10 across all 5,350 Figure 2g genes, so the remaining differences from the registered output (535/535 author rows paired, Pearson 0.98891, Spearman 0.98456, 100% same sign, median absolute log2FC difference 0.0202 and paired effect-scale ratio 1.023) come from the estimator, not the cohort or the quantity."
+          },
+          "inference": {
+            "status": "different",
+            "note": "Registered edgeR-QL F tests with BH over 9,857 registered genes differ from the authors' robust-dispersion likelihood-ratio tests with BH over their own filtered genes. The authors report 34 rows at FDR < 0.05; the registered output has 0 paired genes at FDR < 0.05. Missing author rows are not negative calls."
+          },
+          "coverage": {
+            "status": "limited",
+            "note": "Every SD1 row has nominal P < 0.05, so the list is a selection, not the tested universe. All 535 selected author rows pair (535/9,857 = 5.43% of the registered output). Genes outside the list have no assessed author effect."
+          }
+        },
+        "criteria": "Use every row of the selected author list, the reported case-minus-baseline logFC and exact one-to-one symbol pairs. The author-concordance-v2 minimum is 30 pairs, 90% coverage of the selected author rows, and compatible cohort, contrast, features and effects. Pearson and Spearman must both reach 0.90, or at least 90% of at least 30 nonzero pairs must agree in sign, with nonzero pairs covering at least 90% of all pairs. Median absolute log2FC difference and the paired effect-scale ratio are context. P values and FDR are context and do not gate effect concordance.",
+        "conclusion": "The selected-effect comparison meets both v2 routes (535/535 author rows paired, Pearson 0.98891, Spearman 0.98456, 100% same sign, median absolute log2FC difference 0.0202 and paired effect-scale ratio 1.023). Cohort, contrast, features and effects are compatible, so the ARC/VMH astrocyte hfd_vs_chow_saline badge can pass within this selected scope. It does not cover other populations, other contrasts or the tested universe."
+      }
+    },
+    {
+      "datasetId": "gse262407",
+      "trackId": "astrocytes",
+      "contrastId": "glucose_vs_saline_chow",
+      "evidenceFingerprint": "1f2477e97b29448da5b35636992215e73ea85f5a830119e912c69b3c3c2213f5",
+      "evidence": [
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/codex-2026-11-21/refit-metrics.tsv",
+          "sha256": "0d8fe1c7bd4ab29991cabf7150a4212ad7c9fe5ad4a0cb6ef4b327cc3fc152b6",
+          "bytes": 14614
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/codex-2026-11-21/RESULTS.md",
+          "sha256": "a2bdc3e534daea2d49b06e3ae64bea955879450a0f64d54a721629f3cfa8a9dc",
+          "bytes": 7477
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/codex-2026-11-21/comparisons.json",
+          "sha256": "5da656831667d862b1e87f217816e045382cd7cfa9dad9f49277fbc4089ed996",
+          "bytes": 432658
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/README.md",
+          "sha256": "1da71df76b3e12de5d3101e5c1ef501a6b4abdda8f2668e7bff0d39b00154b03",
+          "bytes": 8164
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/eligibility-audit.json",
+          "sha256": "c3d51327dd5b27175e86c5ba5586a586bc22b433e59a8130c9b118793b521d8f",
+          "bytes": 13074
+        }
+      ],
+      "comparability": {
+        "target": "registered_output",
+        "resultScope": "selected_results",
+        "registeredContrastIds": [
+          "glucose_vs_saline_chow"
+        ],
+        "basis": "Registered R 4.6.0 edgeR-QL ARC/VMH astrocyte glucose_vs_saline_chow output compared with every row of the authors' Supplementary Data 1 sheet Glucose_Response_Control_Diet, joined on exact symbols.",
+        "reference": "Nature Communications 2026, DOI 10.1038/s41467-026-77116-9. Supplementary Data 1 (41467_2026_77116_MOESM4_ESM.xlsx, SHA-256 fc6e15db…), sheet Glucose_Response_Control_Diet: every row, with the ARC/VMH astrocyte logFC, PValue and FDR columns. Normalized rows are in data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/author-effects/astrocytes-glucose_vs_saline_chow.tsv.",
+        "assessment": "limited",
+        "dimensions": {
+          "cohort": {
+            "status": "matched",
+            "note": "The registered fit uses chow + saline (Arc13, Arc15, Arc2, Arc24) as baseline and chow + glucose (Arc12, Arc14, Arc21, Arc23, Arc3) as case, from 5,588 deposited ARC astrocyte nuclei with at least 20 per mouse. The authors' Methods rule (at least two cells per sample) selects the same mice. Arc15 has exactly 25 astrocyte nuclei. The 2026-11-21 refit of the author method on exactly these mice reproduces SD1 (maximum absolute log2FC difference 4.2e-10 across all 529 SD1 rows), which shows the published result used the same mice. Dropping Arc15 does not reproduce it."
+          },
+          "contrast": {
+            "status": "matched",
+            "note": "The publisher describes sheet Glucose_Response_Control_Diet as glucose minus saline infusion on control diet, the registered case minus baseline. The orientation factor is +1, and the refit on the registered orientation reproduces the signed SD1 coefficients."
+          },
+          "features": {
+            "status": "compatible",
+            "note": "SD1 gene symbols join the symbol-keyed registered output exactly. Every author row pairs, with no duplicated or unmatched author symbols and no fuzzy matching."
+          },
+          "effects": {
+            "status": "compatible",
+            "note": "Both are edgeR log2 fold changes of glucose minus saline infusion on control diet on per-mouse ARC/VMH astrocyte pseudobulk counts. The registered fit uses edgeR-QL; the authors used robust-dispersion glmFit/glmLRT. The 2026-11-21 refit of the author method on the registered mice reproduces the SD1 coefficients to a maximum absolute log2FC difference of 4.2e-10 across all 529 SD1 rows, so the remaining differences from the registered output (529/529 author rows paired, Pearson 0.99347, Spearman 0.98415, 100% same sign, median absolute log2FC difference 0.0152 and paired effect-scale ratio 0.953) come from the estimator, not the cohort or the quantity."
+          },
+          "inference": {
+            "status": "different",
+            "note": "Registered edgeR-QL F tests with BH over 9,622 registered genes differ from the authors' robust-dispersion likelihood-ratio tests with BH over their own filtered genes. The authors report 76 rows at FDR < 0.05; the registered output has 10 paired genes at FDR < 0.05. Missing author rows are not negative calls."
+          },
+          "coverage": {
+            "status": "limited",
+            "note": "Every SD1 row has nominal P < 0.05, so the list is a selection, not the tested universe. All 529 selected author rows pair (529/9,622 = 5.50% of the registered output). Genes outside the list have no assessed author effect."
+          }
+        },
+        "criteria": "Use every row of the selected author list, the reported case-minus-baseline logFC and exact one-to-one symbol pairs. The author-concordance-v2 minimum is 30 pairs, 90% coverage of the selected author rows, and compatible cohort, contrast, features and effects. Pearson and Spearman must both reach 0.90, or at least 90% of at least 30 nonzero pairs must agree in sign, with nonzero pairs covering at least 90% of all pairs. Median absolute log2FC difference and the paired effect-scale ratio are context. P values and FDR are context and do not gate effect concordance.",
+        "conclusion": "The selected-effect comparison meets both v2 routes (529/529 author rows paired, Pearson 0.99347, Spearman 0.98415, 100% same sign, median absolute log2FC difference 0.0152 and paired effect-scale ratio 0.953). Cohort, contrast, features and effects are compatible, so the ARC/VMH astrocyte glucose_vs_saline_chow badge can pass within this selected scope. It does not cover other populations, other contrasts or the tested universe."
+      }
+    },
+    {
+      "datasetId": "gse262407",
+      "trackId": "astrocytes",
+      "contrastId": "glucose_vs_saline_hfd",
+      "evidenceFingerprint": "54c40c644e97c6148dadfee4b8459e6ac2916b9b5ec83c3eab651c2a8205da3c",
+      "evidence": [
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/codex-2026-11-21/refit-metrics.tsv",
+          "sha256": "0d8fe1c7bd4ab29991cabf7150a4212ad7c9fe5ad4a0cb6ef4b327cc3fc152b6",
+          "bytes": 14614
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/codex-2026-11-21/RESULTS.md",
+          "sha256": "a2bdc3e534daea2d49b06e3ae64bea955879450a0f64d54a721629f3cfa8a9dc",
+          "bytes": 7477
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/codex-2026-11-21/comparisons.json",
+          "sha256": "5da656831667d862b1e87f217816e045382cd7cfa9dad9f49277fbc4089ed996",
+          "bytes": 432658
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/README.md",
+          "sha256": "1da71df76b3e12de5d3101e5c1ef501a6b4abdda8f2668e7bff0d39b00154b03",
+          "bytes": 8164
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/eligibility-audit.json",
+          "sha256": "c3d51327dd5b27175e86c5ba5586a586bc22b433e59a8130c9b118793b521d8f",
+          "bytes": 13074
+        }
+      ],
+      "comparability": {
+        "target": "registered_output",
+        "resultScope": "selected_results",
+        "registeredContrastIds": [
+          "glucose_vs_saline_hfd"
+        ],
+        "basis": "Registered R 4.6.0 edgeR-QL ARC/VMH astrocyte glucose_vs_saline_hfd output compared with every row of the authors' Supplementary Data 1 sheet Glucose_Response_HFD, joined on exact symbols.",
+        "reference": "Nature Communications 2026, DOI 10.1038/s41467-026-77116-9. Supplementary Data 1 (41467_2026_77116_MOESM4_ESM.xlsx, SHA-256 fc6e15db…), sheet Glucose_Response_HFD: every row, with the ARC/VMH astrocyte logFC, PValue and FDR columns. Normalized rows are in data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/author-effects/astrocytes-glucose_vs_saline_hfd.tsv.",
+        "assessment": "limited",
+        "dimensions": {
+          "cohort": {
+            "status": "matched",
+            "note": "The registered fit uses HFD + saline (Arc10, Arc20, Arc27, Arc28, Arc29) as baseline and HFD + glucose (Arc16, Arc18, Arc19, Arc30, Arc7, Arc9) as case, from 5,588 deposited ARC astrocyte nuclei with at least 20 per mouse. Every mouse in this contrast has at least 37 astrocyte nuclei, so any author threshold up to 36 selects the same mice. The 2026-11-21 refit of the author method on exactly these mice reproduces SD1 (maximum absolute log2FC difference 5.5e-8 across all 513 SD1 rows)."
+          },
+          "contrast": {
+            "status": "matched",
+            "note": "The publisher describes sheet Glucose_Response_HFD as glucose minus saline infusion on HFD, the registered case minus baseline. The orientation factor is +1, and the refit on the registered orientation reproduces the signed SD1 coefficients."
+          },
+          "features": {
+            "status": "compatible",
+            "note": "SD1 gene symbols join the symbol-keyed registered output exactly. Every author row pairs, with no duplicated or unmatched author symbols and no fuzzy matching."
+          },
+          "effects": {
+            "status": "compatible",
+            "note": "Both are edgeR log2 fold changes of glucose minus saline infusion on HFD on per-mouse ARC/VMH astrocyte pseudobulk counts. The registered fit uses edgeR-QL; the authors used robust-dispersion glmFit/glmLRT. The 2026-11-21 refit of the author method on the registered mice reproduces the SD1 coefficients to a maximum absolute log2FC difference of 5.5e-8 across all 513 SD1 rows, so the remaining differences from the registered output (513/513 author rows paired, Pearson 0.97950, Spearman 0.97429, 100% same sign, median absolute log2FC difference 0.0235 and paired effect-scale ratio 1.025) come from the estimator, not the cohort or the quantity."
+          },
+          "inference": {
+            "status": "different",
+            "note": "Registered edgeR-QL F tests with BH over 9,846 registered genes differ from the authors' robust-dispersion likelihood-ratio tests with BH over their own filtered genes. The authors report 20 rows at FDR < 0.05; the registered output has 0 paired genes at FDR < 0.05. Missing author rows are not negative calls."
+          },
+          "coverage": {
+            "status": "limited",
+            "note": "Every SD1 row has nominal P < 0.05, so the list is a selection, not the tested universe. All 513 selected author rows pair (513/9,846 = 5.21% of the registered output). Genes outside the list have no assessed author effect."
+          }
+        },
+        "criteria": "Use every row of the selected author list, the reported case-minus-baseline logFC and exact one-to-one symbol pairs. The author-concordance-v2 minimum is 30 pairs, 90% coverage of the selected author rows, and compatible cohort, contrast, features and effects. Pearson and Spearman must both reach 0.90, or at least 90% of at least 30 nonzero pairs must agree in sign, with nonzero pairs covering at least 90% of all pairs. Median absolute log2FC difference and the paired effect-scale ratio are context. P values and FDR are context and do not gate effect concordance.",
+        "conclusion": "The selected-effect comparison meets both v2 routes (513/513 author rows paired, Pearson 0.97950, Spearman 0.97429, 100% same sign, median absolute log2FC difference 0.0235 and paired effect-scale ratio 1.025). Cohort, contrast, features and effects are compatible, so the ARC/VMH astrocyte glucose_vs_saline_hfd badge can pass within this selected scope. It does not cover other populations, other contrasts or the tested universe."
+      }
+    }
+  ]
+}

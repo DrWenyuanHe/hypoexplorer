@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "81356d744c85a4d5b30bc65c55dfebeb87786f6b06bb5d9b3433523808a851c3",
+  "fingerprint": "58ad10a71da0ea8ad248c4fc5b104ab372031a31479ad2ffffec349ce3d6cb01",
   "outcome": "no-impact",
-  "explanation": "Adding or changing a dataset still publishes through a full upload:bundles run, which uploads the bundles with their rebuilt query and expression indexes. The new --query-only mode is for an index rebuilt alone over unchanged bundles and changes no dataset step.",
+  "explanation": "Dataset registration, builders and bundles are unchanged. The new author-validation inputs are verification evidence, covered by the verification workflow. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
   "references": [
-    "scripts/deploy/upload_bundles_r2.mts",
-    "docs/agent-context/delivery.md"
+    "docs/agent-context/workflows.md"
   ]
 }

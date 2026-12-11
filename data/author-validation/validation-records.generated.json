@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T04:30:14.290Z",
+  "generatedAt": "2026-12-11T17:44:11.966Z",
   "scope": {
     "registryDatasets": 162,
     "inScopeDatasets": 161,
@@ -9,7 +9,7 @@
   },
   "inputSha256": {
     "data/author-validation/verification-review.json": "e567b82990ccd7306ac08c6cde24cef664d64075fe0509eb59bcace48c1a7dbe",
-    "data/author-validation/manual-review.json": "2cc1a8d494b451f902d1fe3a98135e31f88bfe372331c3f927b6ff8d39154f04",
+    "data/author-validation/manual-review.json": "871737940839c6c7860de5da50d8e332f52a4d15b4072f87d18f628fd1f5f94e",
     "data/author-validation/comparability-review.json": "224f7ac02cf7556a5e2a2e4ae747dbcd9f5630205bd61f52d0350ca2ad69c48a",
     "data/author-validation/additional-comparison-specs.json": "224824a2b0dad194291df400f1c8f4da04b6b6e1f78304320d5b859155ea174f",
     "data/author-validation/direct-comparisons.generated.json": "1eee76e5c2f780b3d24d37bc3d8927853b53e0d3dbe03b86b51964cf1c3709d5"
@@ -23531,7 +23531,7 @@
       },
       "contrastCount": 4,
       "summary": "Direct author effects cover 12 of 28 population–contrast pairs. The Figure 2g refit supports including Arc15. The two published estimates of the astrocyte glucose response on control diet remain unreconciled.",
-      "note": "Including Arc15 gives 5,350 of 5,350 Figure 2g genes, with a maximum absolute log2FC difference of 1.07674e-10. Applying the Figure 2c PCA mouse cutoff to the DE fit loses 10 published genes and adds six. With Arc15, the fit also reproduces all 529 selected control-diet astrocyte glucose effects in Supplementary Data 1 (SD1) to within 4.172e-10. The 510 genes shared with Supplementary Figure 5a agree in sign. Their median absolute log2FC difference is 0.004650 and the maximum is 0.078297. At FDR < 0.05, 70 shared genes are called in both sources, two only in SD1 and three only in the figure. SD3 and GEO count 75,862 nuclei, including 5,588 ARC/VMH astrocytes. The paper reports 75,787. Its regional totals localize the 75-nucleus difference to DVC neurons. See comparisons.json, refit-metrics.tsv and refute/ in data/author-validation/continued-sources/GSE262407/codex-2026-11-21.",
+      "note": "Including Arc15 gives 5,350 of 5,350 Figure 2g genes, with a maximum absolute log2FC difference of 1.07674e-10. Applying the Figure 2c PCA mouse cutoff to the DE fit loses 10 published genes and adds six. With Arc15, the fit also reproduces all 529 selected control-diet astrocyte glucose effects in Supplementary Data 1 (SD1) to within 4.172e-10. The 510 genes shared with Supplementary Figure 5a agree in sign. Their median absolute log2FC difference is 0.004650 and the maximum is 0.078297. At FDR < 0.05, 70 shared genes are called in both sources, two only in SD1 and three only in the figure. SD3 and GEO count 75,862 nuclei, including 5,588 ARC/VMH astrocytes. The paper reports 75,787. Its regional totals localize the 75-nucleus difference to DVC neurons. See comparisons.json, refit-metrics.tsv and refute/ in data/author-validation/continued-sources/GSE262407/codex-2026-11-21. On 2026-12-11 the three ARC/VMH astrocyte SD1 comparisons (hfd_vs_chow_saline, glucose_vs_saline_chow and glucose_vs_saline_hfd) were admitted as population-scoped author comparisons; see track-comparisons.generated.json and track-comparability-reviews.json. The author concordance badge passes for those three astrocyte selections only. The dataset and the other 25 population–contrast pairs remain unassessed.",
       "reviewFlags": [
         "Figure 2g pairs 5,350 of 9,857 registered genes. Coverage of the registered output is below the 90% requirement for a full author table.",
         "The ARC/VMH column in Supplementary Figure 5a contains the genes shared between regions. Its coefficients and five shared-gene FDR calls differ from SD1.",
@@ -23550,6 +23550,254 @@
       "sourceFileCount": 4,
       "preprocessingEvidence": [],
       "directComparison": null,
+      "trackComparisons": [
+        {
+          "datasetId": "gse262407",
+          "trackId": "astrocytes",
+          "contrastId": "hfd_vs_chow_saline",
+          "configId": "GSE262407_astrocytes",
+          "localReference": {
+            "path": "geo_replication/datasets/GSE262407_discovery_20260905/processed/GSE262407_astrocytes_DE.tsv",
+            "sha256": "fd65d5c5a428a028eee7d6d6441907f3db1a94d1ede7193c462f38367dd1e29e",
+            "bytes": 983111
+          },
+          "comparison": {
+            "evidenceFingerprint": "b13a5c8cda042dfe029d068db2716416fe22ee6d3ea5d51e22b71341bb9c427a",
+            "contrast": "hfd_vs_chow_saline",
+            "type": "direct_author_result",
+            "interpretation": "effect_match_inference_differs",
+            "localMethod": "edgeR-QL",
+            "authorMethod": "edgeR estimateGLMRobustDisp, glmFit and glmLRT on per-mouse pseudobulk; BH FDR",
+            "orientation": "HFD minus control diet under saline infusion; publisher sheet Diet_Response_Saline_Infusion, unchanged sign.",
+            "note": "Selected 535-row ARC/VMH Astrocytes author reference (Supplementary Data 1 sheet Diet_Response_Saline_Infusion; every row nominal PValue<0.05); not the tested universe. Astrocyte track only; localPath identifies the registered astrocyte table. Recomputed 2026-11-15 against the current registered table: 535/535 paired, Pearson 0.9889, Spearman 0.9846, 100% same-gene direction. Under the published Methods rule (>=2 cells per sample) the author cohort would select identical mice and deposited nuclei to the registered 20-nucleus rule; the author DE script is unavailable, Arc15 sits exactly at 25 astrocyte nuclei (the pinned PCA helper uses a strict >25 cut), and 75 nuclei are unidentified, so author membership is inferred, not demonstrated. Author FDR derives from robust LRT on author-filtered genes and is not equated with local FDR. Missing author rows are not author negatives. Exact unique identifiers; 0 author rows and 0 local rows lack finite effects and are excluded. 535 shared genes expose finite adjusted P in both results; FDR comparison is scoped to those genes. No missing adjusted P is counted as a negative author call.",
+            "metrics": {
+              "localGenes": 9857,
+              "authorGenes": 535,
+              "sharedGenes": 535,
+              "authorCoverage": 1,
+              "localCoverage": 0.05427615,
+              "pearsonLogFC": 0.9889087,
+              "spearmanLogFC": 0.98456283,
+              "medianAbsLogFCDelta": 0.02024824,
+              "rootMeanSquareLogFCDelta": 0.06260487,
+              "effectScaleRatio": 1.02293737,
+              "effectScaleGenes": 535,
+              "signComparableGenes": 535,
+              "signConcordance": 1,
+              "strongEffectGenes": 83,
+              "strongEffectSignConcordance": 1,
+              "authorSignificantGenes": 34,
+              "localSignificantGenes": 0,
+              "significantInBoth": 0,
+              "significantSetJaccard": 0,
+              "authorSignificantSignConcordance": 1,
+              "oppositeDirectionAuthorSignificant": 0
+            }
+          },
+          "comparability": {
+            "target": "registered_output",
+            "resultScope": "selected_results",
+            "registeredContrastIds": [
+              "hfd_vs_chow_saline"
+            ],
+            "basis": "Registered R 4.6.0 edgeR-QL ARC/VMH astrocyte hfd_vs_chow_saline output compared with every row of the authors' Supplementary Data 1 sheet Diet_Response_Saline_Infusion, joined on exact symbols.",
+            "reference": "Nature Communications 2026, DOI 10.1038/s41467-026-77116-9. Supplementary Data 1 (41467_2026_77116_MOESM4_ESM.xlsx, SHA-256 fc6e15db…), sheet Diet_Response_Saline_Infusion: every row, with the ARC/VMH astrocyte logFC, PValue and FDR columns. Normalized rows are in data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/author-effects/astrocytes-hfd_vs_chow_saline.tsv.",
+            "assessment": "limited",
+            "dimensions": {
+              "cohort": {
+                "status": "matched",
+                "note": "The registered fit uses chow + saline (Arc13, Arc15, Arc2, Arc24) as baseline and HFD + saline (Arc10, Arc20, Arc27, Arc28, Arc29) as case, from 5,588 deposited ARC astrocyte nuclei with at least 20 per mouse. The authors' Methods rule (at least two cells per sample) selects the same mice. Arc15 has exactly 25 astrocyte nuclei. The 2026-11-21 refit of the author method on exactly these mice reproduces SD1 (maximum absolute log2FC difference 8.2e-11 across all 535 SD1 rows, and 1.1e-10 across all 5,350 Figure 2g genes), which shows the published result used the same mice. Dropping Arc15 does not reproduce it."
+              },
+              "contrast": {
+                "status": "matched",
+                "note": "The publisher describes sheet Diet_Response_Saline_Infusion as HFD minus control diet under saline infusion, the registered case minus baseline. The orientation factor is +1, and the refit on the registered orientation reproduces the signed SD1 coefficients."
+              },
+              "features": {
+                "status": "compatible",
+                "note": "SD1 gene symbols join the symbol-keyed registered output exactly. Every author row pairs, with no duplicated or unmatched author symbols and no fuzzy matching."
+              },
+              "effects": {
+                "status": "compatible",
+                "note": "Both are edgeR log2 fold changes of HFD minus control diet under saline infusion on per-mouse ARC/VMH astrocyte pseudobulk counts. The registered fit uses edgeR-QL; the authors used robust-dispersion glmFit/glmLRT. The 2026-11-21 refit of the author method on the registered mice reproduces the SD1 coefficients to a maximum absolute log2FC difference of 8.2e-11 across all 535 SD1 rows, and 1.1e-10 across all 5,350 Figure 2g genes, so the remaining differences from the registered output (535/535 author rows paired, Pearson 0.98891, Spearman 0.98456, 100% same sign, median absolute log2FC difference 0.0202 and paired effect-scale ratio 1.023) come from the estimator, not the cohort or the quantity."
+              },
+              "inference": {
+                "status": "different",
+                "note": "Registered edgeR-QL F tests with BH over 9,857 registered genes differ from the authors' robust-dispersion likelihood-ratio tests with BH over their own filtered genes. The authors report 34 rows at FDR < 0.05; the registered output has 0 paired genes at FDR < 0.05. Missing author rows are not negative calls."
+              },
+              "coverage": {
+                "status": "limited",
+                "note": "Every SD1 row has nominal P < 0.05, so the list is a selection, not the tested universe. All 535 selected author rows pair (535/9,857 = 5.43% of the registered output). Genes outside the list have no assessed author effect."
+              }
+            },
+            "criteria": "Use every row of the selected author list, the reported case-minus-baseline logFC and exact one-to-one symbol pairs. The author-concordance-v2 minimum is 30 pairs, 90% coverage of the selected author rows, and compatible cohort, contrast, features and effects. Pearson and Spearman must both reach 0.90, or at least 90% of at least 30 nonzero pairs must agree in sign, with nonzero pairs covering at least 90% of all pairs. Median absolute log2FC difference and the paired effect-scale ratio are context. P values and FDR are context and do not gate effect concordance.",
+            "conclusion": "The selected-effect comparison meets both v2 routes (535/535 author rows paired, Pearson 0.98891, Spearman 0.98456, 100% same sign, median absolute log2FC difference 0.0202 and paired effect-scale ratio 1.023). Cohort, contrast, features and effects are compatible, so the ARC/VMH astrocyte hfd_vs_chow_saline badge can pass within this selected scope. It does not cover other populations, other contrasts or the tested universe."
+          }
+        },
+        {
+          "datasetId": "gse262407",
+          "trackId": "astrocytes",
+          "contrastId": "glucose_vs_saline_chow",
+          "configId": "GSE262407_astrocytes_glucose_vs_saline_chow",
+          "localReference": {
+            "path": "geo_replication/datasets/GSE262407_discovery_20260905/processed/GSE262407_astrocytes_glucose_vs_saline_chow_DE.tsv",
+            "sha256": "804dbe173d822be91f9d61906d43c553e5e166591632e6b5d6208a6161e5f457",
+            "bytes": 959473
+          },
+          "comparison": {
+            "evidenceFingerprint": "1f2477e97b29448da5b35636992215e73ea85f5a830119e912c69b3c3c2213f5",
+            "contrast": "glucose_vs_saline_chow",
+            "type": "direct_author_result",
+            "interpretation": "effect_match_inference_differs",
+            "localMethod": "edgeR-QL",
+            "authorMethod": "edgeR estimateGLMRobustDisp, glmFit and glmLRT on per-mouse pseudobulk; BH FDR",
+            "orientation": "Glucose minus saline infusion within control (chow) diet; publisher sheet Glucose_Response_Control_Diet, unchanged sign.",
+            "note": "Selected 529-row ARC/VMH Astrocytes author reference (Supplementary Data 1 sheet Glucose_Response_Control_Diet; every row nominal PValue<0.05); not the tested universe. Astrocyte track only; localPath identifies the registered astrocyte table. Recomputed 2026-11-15 against the current registered table: 529/529 paired, Pearson 0.9935, Spearman 0.9842, 100% same-gene direction. Under the published Methods rule (>=2 cells per sample) the author cohort would select identical mice and deposited nuclei to the registered 20-nucleus rule; the author DE script is unavailable, Arc15 sits exactly at 25 astrocyte nuclei (the pinned PCA helper uses a strict >25 cut), and 75 nuclei are unidentified, so author membership is inferred, not demonstrated. Author FDR derives from robust LRT on author-filtered genes and is not equated with local FDR. Missing author rows are not author negatives. Exact unique identifiers; 0 author rows and 0 local rows lack finite effects and are excluded. 529 shared genes expose finite adjusted P in both results; FDR comparison is scoped to those genes. No missing adjusted P is counted as a negative author call.",
+            "metrics": {
+              "localGenes": 9622,
+              "authorGenes": 529,
+              "sharedGenes": 529,
+              "authorCoverage": 1,
+              "localCoverage": 0.05497818,
+              "pearsonLogFC": 0.99347175,
+              "spearmanLogFC": 0.98415179,
+              "medianAbsLogFCDelta": 0.01518814,
+              "rootMeanSquareLogFCDelta": 0.04748073,
+              "effectScaleRatio": 0.95286917,
+              "effectScaleGenes": 529,
+              "signComparableGenes": 529,
+              "signConcordance": 1,
+              "strongEffectGenes": 70,
+              "strongEffectSignConcordance": 1,
+              "authorSignificantGenes": 76,
+              "localSignificantGenes": 10,
+              "significantInBoth": 10,
+              "significantSetJaccard": 0.13157895,
+              "authorSignificantSignConcordance": 1,
+              "oppositeDirectionAuthorSignificant": 0
+            }
+          },
+          "comparability": {
+            "target": "registered_output",
+            "resultScope": "selected_results",
+            "registeredContrastIds": [
+              "glucose_vs_saline_chow"
+            ],
+            "basis": "Registered R 4.6.0 edgeR-QL ARC/VMH astrocyte glucose_vs_saline_chow output compared with every row of the authors' Supplementary Data 1 sheet Glucose_Response_Control_Diet, joined on exact symbols.",
+            "reference": "Nature Communications 2026, DOI 10.1038/s41467-026-77116-9. Supplementary Data 1 (41467_2026_77116_MOESM4_ESM.xlsx, SHA-256 fc6e15db…), sheet Glucose_Response_Control_Diet: every row, with the ARC/VMH astrocyte logFC, PValue and FDR columns. Normalized rows are in data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/author-effects/astrocytes-glucose_vs_saline_chow.tsv.",
+            "assessment": "limited",
+            "dimensions": {
+              "cohort": {
+                "status": "matched",
+                "note": "The registered fit uses chow + saline (Arc13, Arc15, Arc2, Arc24) as baseline and chow + glucose (Arc12, Arc14, Arc21, Arc23, Arc3) as case, from 5,588 deposited ARC astrocyte nuclei with at least 20 per mouse. The authors' Methods rule (at least two cells per sample) selects the same mice. Arc15 has exactly 25 astrocyte nuclei. The 2026-11-21 refit of the author method on exactly these mice reproduces SD1 (maximum absolute log2FC difference 4.2e-10 across all 529 SD1 rows), which shows the published result used the same mice. Dropping Arc15 does not reproduce it."
+              },
+              "contrast": {
+                "status": "matched",
+                "note": "The publisher describes sheet Glucose_Response_Control_Diet as glucose minus saline infusion on control diet, the registered case minus baseline. The orientation factor is +1, and the refit on the registered orientation reproduces the signed SD1 coefficients."
+              },
+              "features": {
+                "status": "compatible",
+                "note": "SD1 gene symbols join the symbol-keyed registered output exactly. Every author row pairs, with no duplicated or unmatched author symbols and no fuzzy matching."
+              },
+              "effects": {
+                "status": "compatible",
+                "note": "Both are edgeR log2 fold changes of glucose minus saline infusion on control diet on per-mouse ARC/VMH astrocyte pseudobulk counts. The registered fit uses edgeR-QL; the authors used robust-dispersion glmFit/glmLRT. The 2026-11-21 refit of the author method on the registered mice reproduces the SD1 coefficients to a maximum absolute log2FC difference of 4.2e-10 across all 529 SD1 rows, so the remaining differences from the registered output (529/529 author rows paired, Pearson 0.99347, Spearman 0.98415, 100% same sign, median absolute log2FC difference 0.0152 and paired effect-scale ratio 0.953) come from the estimator, not the cohort or the quantity."
+              },
+              "inference": {
+                "status": "different",
+                "note": "Registered edgeR-QL F tests with BH over 9,622 registered genes differ from the authors' robust-dispersion likelihood-ratio tests with BH over their own filtered genes. The authors report 76 rows at FDR < 0.05; the registered output has 10 paired genes at FDR < 0.05. Missing author rows are not negative calls."
+              },
+              "coverage": {
+                "status": "limited",
+                "note": "Every SD1 row has nominal P < 0.05, so the list is a selection, not the tested universe. All 529 selected author rows pair (529/9,622 = 5.50% of the registered output). Genes outside the list have no assessed author effect."
+              }
+            },
+            "criteria": "Use every row of the selected author list, the reported case-minus-baseline logFC and exact one-to-one symbol pairs. The author-concordance-v2 minimum is 30 pairs, 90% coverage of the selected author rows, and compatible cohort, contrast, features and effects. Pearson and Spearman must both reach 0.90, or at least 90% of at least 30 nonzero pairs must agree in sign, with nonzero pairs covering at least 90% of all pairs. Median absolute log2FC difference and the paired effect-scale ratio are context. P values and FDR are context and do not gate effect concordance.",
+            "conclusion": "The selected-effect comparison meets both v2 routes (529/529 author rows paired, Pearson 0.99347, Spearman 0.98415, 100% same sign, median absolute log2FC difference 0.0152 and paired effect-scale ratio 0.953). Cohort, contrast, features and effects are compatible, so the ARC/VMH astrocyte glucose_vs_saline_chow badge can pass within this selected scope. It does not cover other populations, other contrasts or the tested universe."
+          }
+        },
+        {
+          "datasetId": "gse262407",
+          "trackId": "astrocytes",
+          "contrastId": "glucose_vs_saline_hfd",
+          "configId": "GSE262407_astrocytes_glucose_vs_saline_hfd",
+          "localReference": {
+            "path": "geo_replication/datasets/GSE262407_discovery_20260905/processed/GSE262407_astrocytes_glucose_vs_saline_hfd_DE.tsv",
+            "sha256": "1d2e50a3a80dc63e13991a227e7e4d3ef05fee3ab37c30c0e7a0abe23e581a39",
+            "bytes": 982787
+          },
+          "comparison": {
+            "evidenceFingerprint": "54c40c644e97c6148dadfee4b8459e6ac2916b9b5ec83c3eab651c2a8205da3c",
+            "contrast": "glucose_vs_saline_hfd",
+            "type": "direct_author_result",
+            "interpretation": "effect_match_inference_differs",
+            "localMethod": "edgeR-QL",
+            "authorMethod": "edgeR estimateGLMRobustDisp, glmFit and glmLRT on per-mouse pseudobulk; BH FDR",
+            "orientation": "Glucose minus saline infusion within HFD; publisher sheet Glucose_Response_HFD, unchanged sign.",
+            "note": "Selected 513-row ARC/VMH Astrocytes author reference (Supplementary Data 1 sheet Glucose_Response_HFD; every row nominal PValue<0.05); not the tested universe. Astrocyte track only; localPath identifies the registered astrocyte table. Recomputed 2026-11-15 against the current registered table: 513/513 paired, Pearson 0.9795, Spearman 0.9743, 100% same-gene direction. Under the published Methods rule (>=2 cells per sample) the author cohort would select identical mice and deposited nuclei to the registered 20-nucleus rule; the author DE script is unavailable, Arc15 sits exactly at 25 astrocyte nuclei (the pinned PCA helper uses a strict >25 cut), and 75 nuclei are unidentified, so author membership is inferred, not demonstrated. Author FDR derives from robust LRT on author-filtered genes and is not equated with local FDR. Missing author rows are not author negatives. Exact unique identifiers; 0 author rows and 0 local rows lack finite effects and are excluded. 513 shared genes expose finite adjusted P in both results; FDR comparison is scoped to those genes. No missing adjusted P is counted as a negative author call.",
+            "metrics": {
+              "localGenes": 9846,
+              "authorGenes": 513,
+              "sharedGenes": 513,
+              "authorCoverage": 1,
+              "localCoverage": 0.05210238,
+              "pearsonLogFC": 0.97950071,
+              "spearmanLogFC": 0.97429423,
+              "medianAbsLogFCDelta": 0.02354474,
+              "rootMeanSquareLogFCDelta": 0.0795723,
+              "effectScaleRatio": 1.02472922,
+              "effectScaleGenes": 513,
+              "signComparableGenes": 513,
+              "signConcordance": 1,
+              "strongEffectGenes": 57,
+              "strongEffectSignConcordance": 1,
+              "authorSignificantGenes": 20,
+              "localSignificantGenes": 0,
+              "significantInBoth": 0,
+              "significantSetJaccard": 0,
+              "authorSignificantSignConcordance": 1,
+              "oppositeDirectionAuthorSignificant": 0
+            }
+          },
+          "comparability": {
+            "target": "registered_output",
+            "resultScope": "selected_results",
+            "registeredContrastIds": [
+              "glucose_vs_saline_hfd"
+            ],
+            "basis": "Registered R 4.6.0 edgeR-QL ARC/VMH astrocyte glucose_vs_saline_hfd output compared with every row of the authors' Supplementary Data 1 sheet Glucose_Response_HFD, joined on exact symbols.",
+            "reference": "Nature Communications 2026, DOI 10.1038/s41467-026-77116-9. Supplementary Data 1 (41467_2026_77116_MOESM4_ESM.xlsx, SHA-256 fc6e15db…), sheet Glucose_Response_HFD: every row, with the ARC/VMH astrocyte logFC, PValue and FDR columns. Normalized rows are in data/author-validation/continued-sources/GSE262407/turbo-2026-11-15-partial4/author-effects/astrocytes-glucose_vs_saline_hfd.tsv.",
+            "assessment": "limited",
+            "dimensions": {
+              "cohort": {
+                "status": "matched",
+                "note": "The registered fit uses HFD + saline (Arc10, Arc20, Arc27, Arc28, Arc29) as baseline and HFD + glucose (Arc16, Arc18, Arc19, Arc30, Arc7, Arc9) as case, from 5,588 deposited ARC astrocyte nuclei with at least 20 per mouse. Every mouse in this contrast has at least 37 astrocyte nuclei, so any author threshold up to 36 selects the same mice. The 2026-11-21 refit of the author method on exactly these mice reproduces SD1 (maximum absolute log2FC difference 5.5e-8 across all 513 SD1 rows)."
+              },
+              "contrast": {
+                "status": "matched",
+                "note": "The publisher describes sheet Glucose_Response_HFD as glucose minus saline infusion on HFD, the registered case minus baseline. The orientation factor is +1, and the refit on the registered orientation reproduces the signed SD1 coefficients."
+              },
+              "features": {
+                "status": "compatible",
+                "note": "SD1 gene symbols join the symbol-keyed registered output exactly. Every author row pairs, with no duplicated or unmatched author symbols and no fuzzy matching."
+              },
+              "effects": {
+                "status": "compatible",
+                "note": "Both are edgeR log2 fold changes of glucose minus saline infusion on HFD on per-mouse ARC/VMH astrocyte pseudobulk counts. The registered fit uses edgeR-QL; the authors used robust-dispersion glmFit/glmLRT. The 2026-11-21 refit of the author method on the registered mice reproduces the SD1 coefficients to a maximum absolute log2FC difference of 5.5e-8 across all 513 SD1 rows, so the remaining differences from the registered output (513/513 author rows paired, Pearson 0.97950, Spearman 0.97429, 100% same sign, median absolute log2FC difference 0.0235 and paired effect-scale ratio 1.025) come from the estimator, not the cohort or the quantity."
+              },
+              "inference": {
+                "status": "different",
+                "note": "Registered edgeR-QL F tests with BH over 9,846 registered genes differ from the authors' robust-dispersion likelihood-ratio tests with BH over their own filtered genes. The authors report 20 rows at FDR < 0.05; the registered output has 0 paired genes at FDR < 0.05. Missing author rows are not negative calls."
+              },
+              "coverage": {
+                "status": "limited",
+                "note": "Every SD1 row has nominal P < 0.05, so the list is a selection, not the tested universe. All 513 selected author rows pair (513/9,846 = 5.21% of the registered output). Genes outside the list have no assessed author effect."
+              }
+            },
+            "criteria": "Use every row of the selected author list, the reported case-minus-baseline logFC and exact one-to-one symbol pairs. The author-concordance-v2 minimum is 30 pairs, 90% coverage of the selected author rows, and compatible cohort, contrast, features and effects. Pearson and Spearman must both reach 0.90, or at least 90% of at least 30 nonzero pairs must agree in sign, with nonzero pairs covering at least 90% of all pairs. Median absolute log2FC difference and the paired effect-scale ratio are context. P values and FDR are context and do not gate effect concordance.",
+            "conclusion": "The selected-effect comparison meets both v2 routes (513/513 author rows paired, Pearson 0.97950, Spearman 0.97429, 100% same sign, median absolute log2FC difference 0.0235 and paired effect-scale ratio 1.025). Cohort, contrast, features and effects are compatible, so the ARC/VMH astrocyte glucose_vs_saline_hfd badge can pass within this selected scope. It does not cover other populations, other contrasts or the tested universe."
+          }
+        }
+      ],
       "evidenceLinks": [
         {
           "label": "GEO record",

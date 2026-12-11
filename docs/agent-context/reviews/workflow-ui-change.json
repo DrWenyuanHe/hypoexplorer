@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "680e9fcb0d9253bd7b59b6518ed7ba7e071c57becd1864fc6dec1c7515e251f4",
-  "outcome": "updated",
-  "explanation": "Gene page: an Other comparisons block under the cross-study table and Open links that carry the comparison and gene. Explorer: a primary Export menu in the volcano toolbar with results table, figure, threshold-passing and selected-gene downloads. Both carry tests and were checked in the dev app.",
+  "fingerprint": "40e30c23abbbadb02572a2f6d492e0cd0e0c325d95a383a6f06a9cc3f4021b39",
+  "outcome": "no-impact",
+  "explanation": "Navigation, routes and exports are unchanged; the explorer only passes the active track to the existing verification component.",
   "references": [
-    "src/crossdataset/OtherComparisons.tsx",
-    "src/gene-explorer/VolcanoPlot.tsx",
-    "src/crossdataset/GeneReport.tsx"
+    "docs/agent-context/workflows.md"
   ]
 }

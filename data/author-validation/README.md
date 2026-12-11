@@ -20,6 +20,12 @@ passing QC decision or fresh verification. See the
 
 The reader-facing workflow is `#/verification`. The library, tracker, active Gene/Pathway Explorer, cross-dataset reports and comparison-set columns read the same generated verification record. A badge is a dataset-level decision with an explicit contrast scope, not a certification of every displayed gene or pathway.
 
+### Population-scoped author comparisons
+
+For multi-population datasets, a single population can carry its own author comparison. `track-comparison-specs.json` names the registered track, contrast and author table. `scripts/compare_author_results.mts` measures each spec against that track's registered output and writes `track-comparisons.generated.json`. The script refuses a track or contrast missing from the intake registry, and an output whose hash does not match the registered analysis. `track-comparability-reviews.json` holds one scientific review per measured result, bound by the SHA-256 of the complete generated comparison and pinned to its evidence. `scripts/lib/trackAuthorEvidence.mts` refuses an unreviewed result, a stale or borrowed review, and changed evidence. It attaches the rest to the record as `trackComparisons`.
+
+The app applies such a comparison only when its exact track and contrast are selected in the explorer (`assessTrackAuthorConcordance`). The dataset badge, other populations and other contrasts keep their own assessment, so one population's result never stands in for another. GSE262407 records the three ARC/VMH astrocyte comparisons with selected Supplementary Data 1 lists. The OPC, oligodendrocyte and Ghrh lists are not admitted because their author cohorts differ from the registered ones.
+
 ## Read the detailed author-review claim
 
 - **Fully verified:** explicit sign-off covering every registered contrast, suitable full author results, all scientific comparison requirements met, source/output integrity checks, and no unresolved limitations.

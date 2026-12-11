@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "9d39156e53249ee0d9f6e546a344a413fb0c7398eacf5ac6b04745c31f2f7507",
-  "outcome": "no-impact",
-  "explanation": "The R2 uploader gains a --query-only mode and delivery.md documents it. No repository structure, entry point, ignore rule, split owner or release pin changes. Merged with the analysis-config buffer change (#164): vitest.analysis.config.ts now lets its check:split --list analysis call return more than 1 MB, so the configuration loads in a checkout with the retained evidence laid over it (about 12,000 listed paths). Which tests it selects, and everything else in the repository structure and entry points, is unchanged.",
+  "fingerprint": "ccdb6b6e270807b47f466a14e14dfb492918e1b2c261d763039eabe447f3dac1",
+  "outcome": "updated",
+  "explanation": "Adds population-scoped author comparisons (track specs, measured results, bound reviews, reader and app support) and their tests; no change to repository structure or routing. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162. Merges main through #164 (analysis test list buffer), reviewed in #164.",
   "references": [
-    "scripts/deploy/upload_bundles_r2.mts",
-    "docs/agent-context/delivery.md",
-    "vitest.analysis.config.ts",
-    "scripts/split/check_manifest.mts"
+    "data/author-validation/README.md",
+    "docs/agent-context/workflows.md"
   ]
 }

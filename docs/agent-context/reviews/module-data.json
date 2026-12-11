@@ -1,16 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "69e068ceb7bcde2f7437889a8f16e0d69986baab23e37e323961aafd2301c87e",
+  "fingerprint": "ee80dcbad5b6121d0d0178ee7eb53eddfa649a2cec98958575aca13b27f660e9",
   "outcome": "updated",
-  "explanation": "Merges main through #159. From main: Adds src/data/reviewedPipelineMeasurements.ts, a successor to the sealed reviewed pipeline limitations: separateInternalQc (pipelineQc.ts) maps each sealed check through withReviewedMeasurements, which appends a maintainer-approved note and evidence to a check under review in a matching scope and never changes status. Its source is data/quality/closable-2026-12-08/pipeline-measurements.json; data/author-validation/README.md now names it. From this branch: queryWire adds the contrast-genes family (contrast-genes/c<NNN>.js, 256 shards, rows [trackIdx, contrastIdx, logFC, pval, fdr, se], manifest.contrastGenes naming the (dataset, contrast) pairs). The handle exposes it as contrastGenes and contrastGeneRows, null on an index without it. geneContrasts.ts reads a gene under each study's non-default contrasts from that family, or from the study's track bundles through strictDeTableFor.",
+  "explanation": "AuthorValidationRecord gains trackComparisons (validated per entry). authorConcordanceR460 adds trackAuthorComparison and assessTrackAuthorConcordance, which apply the unchanged policy to one reviewed track/contrast result; datasetQualityR460.datasetQuality takes an optional trackId and falls back to the existing assessment when no entry matches.",
   "references": [
-    "src/data/queryWire.ts",
-    "src/data/queryIndex.ts",
-    "src/data/geneContrasts.ts",
-    "scripts/build_query_index.mts",
-    "data/author-validation/README.md",
-    "src/data/reviewedPipelineMeasurements.ts",
-    "src/data/pipelineQc.ts"
+    "src/data/authorValidation.ts",
+    "src/data/authorConcordanceR460.ts",
+    "src/data/datasetQualityR460.ts"
   ]
 }
