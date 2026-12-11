@@ -1,17 +1,11 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "ec6a23978f2dc04b7b62a0a4705fbc7e401c6ea8289dcc4e8c92cf22735c556d",
+  "fingerprint": "281a53f26f9bbd0874f3636a9f1ea3a42e50bb3cb6429a63700ec2615aecca47",
   "outcome": "updated",
-  "explanation": "Merges main through #159. From main: Adds reviewedPipelineMeasurements.test.ts: the GSE229159 measurement appears on both reviewed scopes without a status change, applies only to checks under review in matching scopes, and every cited evidence path is pinned. No context impact beyond the test list the map generates. datasetQualityR460.test.ts now expects 33 current and 29 sealed author-concordance passes, with GSE132308 among the direct passes. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158. From this branch: New tests: volcanoExport.test.ts pins the volcano Export menu's results table (every gene, marked by the plot's cutoffs, filtering none) and the standalone SVG figure; geneContrasts.test.tsx covers each study's other comparisons from the query index and from its own bundles, the gene page block that lists them, and openingAnalysis. queryIndexBuild and queryWire pin the contrast-genes family; geneReport expects Open to carry the row's comparison and the gene.",
+  "explanation": "uxMotionRegressions.test.tsx runs the figure-export wait on Vitest's fake clock. Its real 60 ms pause could fire more than the 2 s budget late on a loaded machine, so untilChartsDrawn had already given up and the test failed about one run in four. A second case pins the give-up path with a 100 ms budget. untilChartsDrawn itself is unchanged.",
   "references": [
-    "src/__tests__/volcanoExport.test.ts",
-    "src/__tests__/geneContrasts.test.tsx",
-    "src/__tests__/queryIndexBuild.test.ts",
-    "src/__tests__/queryWire.test.ts",
-    "src/__tests__/geneReport.test.tsx",
-    "src/__tests__/datasetQualityR460.test.ts",
-    "src/__tests__/reviewedPipelineLimitations.test.ts",
-    "src/__tests__/reviewedPipelineMeasurements.test.ts"
+    "src/__tests__/uxMotionRegressions.test.tsx",
+    "src/compare/compareFigureExport.ts"
   ]
 }
