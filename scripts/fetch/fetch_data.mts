@@ -7,7 +7,9 @@
 // SHA-256, and files.tsv with every file's SHA-256. Each archive is downloaded,
 // checked, and unpacked into its usual path (data/..., geo_replication/...), and
 // each file is checked against files.tsv. The restored paths are listed in this
-// clone's .git/info/exclude, so they never show up as changes to commit.
+// clone's .git/info/exclude, so they never show up as changes to commit, and
+// files.tsv itself is kept in the git directory (scripts/lib/dataReleaseFiles.mts)
+// so later checks can tell which files on disk are the released ones.
 //
 // Only the analysis pipeline and the bundle builders need this; the app itself
 // reads its bundles from the data origin (pnpm run fetch:query).
@@ -20,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { readTar } from '../lib/tarball.mjs';
 import { PUBLIC_RELEASE_MARKER } from '../lib/publicDataRelease.mjs';
+import { parseReleaseFiles, releaseFilesCopyPath } from '../lib/dataReleaseFiles.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const skipMatrices = process.argv.includes('--no-matrices');
@@ -93,8 +96,8 @@ async function download(url: string, expected: string): Promise<Buffer> {
   }
 }
 
-const index = new Map((await download(pin.files.url, pin.files.sha256)).toString('utf8').trim().split('\n').slice(1)
-  .map((line) => { const [file, , , digest] = line.split('\t'); return [file, digest] as const; }));
+const filesTsv = await download(pin.files.url, pin.files.sha256);
+const index = parseReleaseFiles(filesTsv);
 
 // Phase 1: download and verify every selected archive and member. Nothing is
 // written until all of them check out, so a failed fetch leaves the checkout as it was.
@@ -169,6 +172,7 @@ try {
   for (const [i, { bytes }] of staged.entries()) install(targets[i], bytes);
   const current = existsSync(excludePath) ? readFileSync(excludePath, 'utf8') : '';
   const kept = current.replace(new RegExp(`${begin}[\\s\\S]*?${end}\\n?`), '');
+  install(releaseFilesCopyPath(ROOT), filesTsv);
   install(excludePath, Buffer.from(`${kept.trimEnd()}\n${begin}\n${[...new Set(staged.map((s) => s.file))].sort().map((f) => `/${f}`).join('\n')}\n${end}\n`, 'utf8'));
 } catch (error) {
   const unrecovered: string[] = [];
