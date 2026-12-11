@@ -1,0 +1,16 @@
+{
+  "datasetId": "mouse_arc_pnoc_trap_gse292416",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 13 source files matched their recorded hashes and sizes, and all 21 proposed metrics reproduced. The identifier repair yields 13,946 one-to-one pairs. Both numerical agreement checks pass, but the pairs cover only 82.85% of the 16,832 registered effects, below the required 90%. I corrected the unsupported full-text access claim and replaced an extraction script that would fail after adoption.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_arc_pnoc_trap_gse292416.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_arc_pnoc_trap_gse292416.json",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/refute/replay.py",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/refute/policy.mjs"
+  ],
+  "openIssues": [
+    "Adoption requires replacing the built-in comparison and removing the stale paper-access override.",
+    "The authors’ filtering and export rules remain unknown. Even perfect pairing of all deposited genotype effects would cover only 83.11% of the registered output.",
+    "The paper’s 236 joint calls reproduce as a count. Its reported 3,550 enriched genes and original Figure 4B plotting IDs remain unresolved."
+  ]
+}

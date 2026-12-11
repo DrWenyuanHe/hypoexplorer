@@ -1,0 +1,23 @@
+{
+  "merged": 3,
+  "held": [],
+  "manualReview": {
+    "changed": 3,
+    "added": 0
+  },
+  "verificationReview": {
+    "changed": 2,
+    "added": 1
+  },
+  "comparabilityReview": {
+    "changed": 3,
+    "added": 0
+  },
+  "additionalComparisonSpecs": {
+    "added": 0,
+    "replaced": [
+      "mouse_leprb_stat3_gse123983",
+      "mouse_pvn_hfd_gse198437"
+    ]
+  }
+}

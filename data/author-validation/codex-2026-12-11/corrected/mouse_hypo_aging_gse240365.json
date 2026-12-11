@@ -1,0 +1,80 @@
+{
+  "datasetId": "mouse_hypo_aging_gse240365",
+  "accession": "GSE240365",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "The registered expression filter retained 152 of the 171 genes in the published aged-versus-young DEG list. All 19 unpaired genes have exact one-to-one identifiers and sufficient total counts, but too few libraries reach the CPM cutoff for a registered coefficient. Coverage is 88.89% against the required 90%, even though all 152 paired effects agree in direction.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE240365/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "The publisher's mmc3 table reports selected DEGs, so selected_results uses all 171 finite author effects as the denominator. Replaying edgeR 4.10.1 filterByExpr on the deposited counts recovered exactly the 14,702 registered symbols. Each of the 19 unmatched symbols maps to itself in the registered feature map and reaches the CPM cutoff in fewer than three libraries. With 152 pairs, coverage falls short of the 154 pairs required. The 152/14,702 registered-output fraction is contextual."
+    }
+  ],
+  "proposed": {},
+  "expectedMetrics": {
+    "localGenes": 14702,
+    "authorGenes": 171,
+    "sharedGenes": 152,
+    "authorCoverage": 0.88888889,
+    "localCoverage": 0.01033873,
+    "pearsonLogFC": 0.99960686,
+    "spearmanLogFC": 0.99988723,
+    "medianAbsLogFCDelta": 0.00970519,
+    "rootMeanSquareLogFCDelta": 0.05266798,
+    "effectScaleRatio": 0.99818671,
+    "effectScaleGenes": 152,
+    "signComparableGenes": 152,
+    "signConcordance": 1,
+    "strongEffectGenes": 152,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 152,
+    "localSignificantGenes": 133,
+    "significantInBoth": 133,
+    "significantSetJaccard": 0.875,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Exact symbol join of the complete publisher list to the registered aged_vs_young table",
+      "value": "152/171 selected author genes (88.888889%); 152/14,702 registered genes (1.033873%).",
+      "script": "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/compare.R"
+    },
+    {
+      "claim": "One-to-one feature mapping and replay of the registered expression filter",
+      "value": "18,228 unique deposited identifiers map to themselves; 14,702 pass filterByExpr. The replayed and registered sets differ by zero symbols in either direction.",
+      "script": "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/compare.R"
+    },
+    {
+      "claim": "Reason for every unpaired symbol, recorded in gene-audit.tsv",
+      "value": "19/19 had at least 15 counts overall; 0/19 reached the 0.562558708275196 CPM cutoff in at least 3 libraries.",
+      "script": "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/compare.R"
+    },
+    {
+      "claim": "Compatible signed effects on paired genes",
+      "value": "Pearson 0.99960686, Spearman 0.99988723, 152/152 nonzero pairs agree in direction; median absolute log2 fold-change difference 0.00970519.",
+      "script": "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/compare.R"
+    },
+    {
+      "claim": "Reference direction and units in the publisher table",
+      "value": "171/171 signs agree with aged minus young mean expression. The maximum absolute difference between log2(FoldChange) and log2FoldChange was 1.02e-14.",
+      "script": "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/compare.R"
+    },
+    {
+      "claim": "Inference on genes with paired adjusted statistics",
+      "value": "152 finite adjusted pairs, 133 below 0.05 in both results, 19 below 0.05 only in the author table. A separate 854 registered FDR discoveries have no published author statistic.",
+      "script": "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/compare.R"
+    },
+    {
+      "claim": "Comparison against the queue and the generated record after independent computation",
+      "value": "Every expectedMetrics field matches both records. Both numerical routes and the paired-gene count pass; selected-reference coverage falls below 0.90.",
+      "script": "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/compare.R"
+    }
+  ],
+  "openIssues": [
+    "The full author testing table and exact fitting and q-value procedures remain unavailable in the sources examined. Inference outside the selected list remains unassessed.",
+    "design flag: The existing manual review records unresolved per-library sex annotation."
+  ]
+}

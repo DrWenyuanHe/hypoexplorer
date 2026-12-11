@@ -1,0 +1,30 @@
+{
+  "datasetId": "chicken_hypo_rfi_gse278826",
+  "outcome": "limitation_confirmed",
+  "summary": "The badge should remain under review. The registered DE table covers 48 of 257 author-selected genes (18.68%), below the 90% requirement. The expression filter excludes 167 genes. Another 42 pass the filter but lack a public symbol, explaining why the earlier review counted 90 pairs. All 48 published pairs agree in direction. The proposal corrects the review records while retaining the existing comparison metrics.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/chicken_hypo_rfi_gse278826.json",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/gene-audit.tsv",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/refit-selected.tsv",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/refit-metrics.json",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/refit-session.txt",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/search_sources.py",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/source-inventory.json",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/geo-series.txt",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/geo-supplements.html",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/GSE278826_gene_fpkm.xls.gz",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/biostudies-search.json",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/ena-runs.tsv",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/sra-project.csv",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/record_review.py"
+  ],
+  "openIssues": [
+    "Table S4 was the only hypothalamus effect table located. All-gene author inference remains unassessed.",
+    "A DESeq2 1.44.0 refit reproduced all 257 selected coefficients to within 1.1e-13. The authors used DESeq2 1.20.0, and their exact filtering and adjusted-P settings remain unconfirmed."
+  ]
+}

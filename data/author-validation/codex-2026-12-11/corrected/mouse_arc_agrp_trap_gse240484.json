@@ -1,0 +1,181 @@
+{
+  "datasetId": "mouse_arc_agrp_trap_gse240484",
+  "accession": "GSE240484",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "Different expression filters account for all 2,326 registered-only genes and all six author-only genes. The full author result pairs with 12,916 of 15,242 registered genes (84.74%), below the 90% coverage requirement, even though both numerical agreement routes pass. The proposed review text updates the FDR counts to the registered R 4.6.0 results.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "The archive writes the complete fitted result before selecting the paper’s 822 genes. Under full_results, coverage is 12,916/15,242 (84.74%). The reciprocal fraction, 12,916/12,922 (99.95%), describes author-table coverage. Of the 2,326 registered-only genes, 2,132 exceeded the author log2 CPM threshold in zero libraries and 194 in one. The author rule required at least two. All six author-only features fail registered filterByExpr. Both filter masks and the exact feature-ID join reproduce those sets."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "fast_vs_fed"
+      ],
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "basis": "Registered fast_vs_fed edgeR quasi-likelihood output compared with the archived fasting result. A separate refit checks the author procedure.",
+      "reference": "Zenodo record 10967242 v1, dea-rna-ffl-agrp.tar.gz, dea-rna/1_Init/fed_fasted.txt. Supplementary Table 2 contains the full results and flags the paper-selected genes.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "compatible",
+          "note": "Exact same three fed/four fasted four-mouse pools. The author's joint model also uses four leptin pools, explicitly identified in the archived design."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "Fasted minus fed AgRP ribosome-associated RNA, with the identical group contrast in original code and Explorer."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "The registered feature map in geo-matrices.tar (data-2026-11-06) identifies one input feature for each of the 15,242 published rows. The exact-ID join with the Zenodo 10967242 v1 fasting table gives 12,916 pairs. For each of the 21 nontext labels in Supplementary Table 2, the combination of logFC, logCPM, F, PValue and FDR identifies one archived row. Workbook rows 5258 and 6389 both contain serial 43892 and match March2 and Marc2, respectively. The direct comparison uses the archived text IDs."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Both effects are fasted-minus-fed edgeR log2 fold changes. Both fits use TMM library-size offsets. The author fit retains prefilter library sizes, and the registered fit recalculates library sizes after filtering. Pearson is 0.98571261, Spearman is 0.97527964 and 12,059 of 12,916 nonzero pairs agree in direction."
+        },
+        "inference": {
+          "status": "different",
+          "note": "At BH FDR < 0.05, the 12,916 jointly tested genes include 3,254 author calls and 430 registered calls, with 429 in common. Whole-table counts are 3,255 and 475 respectively. Fgb is the only author discovery without a registered result."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The full archived result contains 12,922 tested genes. Of 15,242 registered genes, 12,916 have a paired effect (84.739535%). All 2,326 registered-only genes fail the author expression filter. Six author-only genes fail the registered filter. The 45 registered FDR calls without an author row remain unassessed."
+        }
+      },
+      "criteria": "Require exact unique feature IDs and finite effects. For full_results use all registered genes as the coverage denominator. Replay the archived pre-TMM log2 CPM > 1 in at least two libraries and registered filterByExpr from the counts. Compare BH FDR < 0.05 only where both tests are finite and report whole-table totals separately.",
+      "conclusion": "Both numerical acceptance routes pass for the shared genes. Different expression filters keep registered coverage below the 90% requirement, so author concordance remains under review."
+    },
+    "manualReview": {
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct",
+      "sourceComparison": "manual_structure_match",
+      "auditState": "complete",
+      "summary": "Different expression filters explain the fasting comparison’s coverage limit.",
+      "note": "The archived filter and registered filterByExpr reproduce both tested gene sets exactly. The full author table has 12,922 genes, including the 822 marked Up or Down in Supplementary Table 2. The exact feature-ID join pairs 12,916 of 15,242 registered genes (84.74%). On those pairs, Pearson is 0.98571261, Spearman is 0.97527964 and 12,059 effects agree in direction. At BH FDR < 0.05 there are 3,254 author and 430 registered calls on paired tests, with 429 shared. Whole-table totals are 3,255 and 475. The separate diagnostic author-method fit reproduces the author call and selection sets. Its maximum absolute log2FC difference from the deposited result is 0.00000363. See data/author-validation/continued-sources/GSE240484/codex-2026-12-11/comparison.json and filter-refit.json.",
+      "reviewFlags": [
+        "The author expression filter excludes 2,326 of the 15,242 registered genes, leaving registered coverage at 84.74%, below the 90% requirement. The six author genes excluded by the registered filter bring coverage of the author table to 12,916 of 12,922 (99.95%).",
+        "The shared tests include 2,825 author-only and one registered-only FDR call. A further 45 registered discoveries lack an author row and remain unassessed."
+      ],
+      "evidenceLinks": [
+        {
+          "label": "GEO record",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE240484",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited files",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE240nnn/GSE240484/suppl/",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Open full text",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11143326/",
+          "kind": "paper"
+        },
+        {
+          "label": "Author fed-versus-fasted result (Supplementary Table 2)",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11143326.1/41467_2024_48885_MOESM4_ESM.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Original code, design and uncorrupted AgRP results",
+          "url": "https://zenodo.org/records/10967242",
+          "kind": "author_result"
+        },
+        {
+          "label": "Manuscript methods and source-code availability",
+          "url": "https://www.nature.com/articles/s41467-024-48885-y",
+          "kind": "paper"
+        }
+      ],
+      "reviewedAt": "2026-12-11"
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "The authors published the full set of fitted fasting effects. Replaying the two expression filters accounts for every unpaired feature. Both effect agreement routes pass on 12,916 shared genes, but coverage is 84.74% of the registered output. The full-table and paired FDR counts are recorded in data/author-validation/continued-sources/GSE240484/codex-2026-12-11/comparison.json.",
+      "nextStep": "Retain the coverage review for fast_vs_fed and use the R 4.6.0 paired-test counts when reporting inferential agreement. Carry the 45 registered discoveries without an author row as unassessed.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 15242,
+    "authorGenes": 12922,
+    "sharedGenes": 12916,
+    "authorCoverage": 0.99953568,
+    "localCoverage": 0.84739535,
+    "pearsonLogFC": 0.98571261,
+    "spearmanLogFC": 0.97527964,
+    "medianAbsLogFCDelta": 0.02892282,
+    "rootMeanSquareLogFCDelta": 0.05592608,
+    "effectScaleRatio": 0.99202667,
+    "effectScaleGenes": 12916,
+    "signComparableGenes": 12916,
+    "signConcordance": 0.93364819,
+    "strongEffectGenes": 999,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 3254,
+    "localSignificantGenes": 430,
+    "significantInBoth": 429,
+    "significantSetJaccard": 0.13179724,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Tested genes recovered by the two filters, using all deposited count rows",
+      "value": "12,922 author and 15,242 registered. Each replayed set equals its respective output ID for ID.",
+      "script": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/replay_filters.R"
+    },
+    {
+      "claim": "Unpaired genes by filter",
+      "value": "2,326 registered-only (2,132 with zero qualifying author libraries and 194 with one). Six author-only.",
+      "script": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/replay_filters.R"
+    },
+    {
+      "claim": "Author-only feature IDs",
+      "value": "Fgb, Gm12338, Rpl14-ps1, Steap4, Tubb2a-ps2 and Txk. Only Fgb has author FDR < 0.05.",
+      "script": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Exact-ID coverage on finite effects",
+      "value": "12,916/15,242 registered = 0.84739535. 12,916/12,922 author = 0.99953568.",
+      "script": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Numerical agreement routes",
+      "value": "Pearson 0.98571261, Spearman 0.97527964, and 12,059/12,916 nonzero pairs agree in direction (0.93364819).",
+      "script": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Jointly tested genes and BH FDR < 0.05 calls",
+      "value": "12,916 finite pairs. 3,254 author calls, 430 registered calls and 429 shared. 2,825 author-only calls and one registered-only call on shared tests.",
+      "script": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Whole-table calls and unavailable comparisons",
+      "value": "3,255 author calls and 475 registered calls. One author call lacks a registered row and 45 registered calls lack an author row.",
+      "script": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Supplementary Table 2 scope and nontext identifiers",
+      "value": "12,922 rows, 527 Up, 295 Down and 12,100 unselected. All 21 nontext labels resolve uniquely against the original fasting statistics.",
+      "script": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Separate author-method refit in R 4.6.0 with edgeR 4.10.7",
+      "value": "Maximum absolute log2FC difference 0.00000362718. All 3,255 author BH calls and all 822 paper selections agree.",
+      "script": "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/replay_filters.R"
+    }
+  ],
+  "openIssues": [
+    "design flag: The archived model includes the leptin condition and batch terms, while the registered model uses a group-only fasting contrast.",
+    "On jointly tested genes, 2,825 author-only and one registered-only FDR call remain."
+  ]
+}

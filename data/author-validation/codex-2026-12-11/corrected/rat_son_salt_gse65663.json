@@ -1,0 +1,182 @@
+{
+  "datasetId": "rat_son_salt_gse65663",
+  "accession": "GSE65663",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "Matching Entrez IDs and complete probe membership pair 3,564 of the 5,719 genes identified by a single author Entrez ID in Greenwood Table S1 (62.32%). At least 1,993 of those genes lack a required probe in S1 under the registered GPL1355 mapping. Even if every other gene could be paired, coverage would reach only 65.15%, below the 90% requirement.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "Of 9,843 S1 probes, 6,789 carry a single author Entrez ID, 2,648 have a blank ID and 406 list multiple IDs. The selected reference comprises the 5,719 distinct IDs in the first group, including 2,155 unpaired IDs. Eight blank-ID probes carry a gene-symbol label. The 3,564 pairs cover 62.32% of this reference and 24.40% of 14,604 registered genes. Across all exclusion categories, 1,993 exact-ID families lack a probe in S1. Even crediting all 67 IDs without a registered counterpart, at most 3,726/5,719 (65.15%) could pair while preserving known registered identities. Only 3,659/5,719 (63.98%) have both an exact registered ID and a physically complete family in S1. Even ignoring author IDs entirely, S1 contains only 3,922 complete registered families. Coverage requires 5,148 distinct pairs."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "registeredContrastIds": [
+        "salt_vs_control"
+      ],
+      "basis": "Registered son track, salt_vs_control, compared directly with Table S1. Complete-probe averages and single-probe effects are identified separately.",
+      "reference": "Greenwood et al. (PMID 25632023), PMC4386000, BioStudies S-EPMC4386000, workbook Tables S1–S6, sheet S1. Each row is an Affymetrix probe set selected by the authors.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "GSE65663, male Sprague-Dawley rat bulk supraoptic nucleus. The ten GSMs match the registered sample sheet by accession and source title. Each of the five arrays per group measures an independent RNA pool of five rats. Individual pool membership is unavailable."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "Seven days of 2% saline in place of drinking water minus euhydrated control. The S1 group means and signed Log FC confirm SL minus EU. Water deprivation is a separate GSE3110 experiment."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "The 6,789 probes with a single author Entrez ID represent 5,719 distinct IDs. Each paired ID maps to one registered symbol, and that symbol maps back to the same ID in the August 9, 2016 GEO GPL1355 annotation. Every probe in the symbol's registered average must appear in S1 under that ID. Neither displayed gene labels nor effect sizes or P values determine a pair. Among the 2,035 IDs rejected first for incomplete probe membership, 1,957 lack a probe in S1 and 78 have every probe physically present but lack consistent author IDs. Another 36 exact-ID families lack a probe among genes rejected first for an annotation issue."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Among 3,564 matched genes, 3,079 use the published single-probe log2 effect and 485 use the equal-weight mean of all constituent S1 log2 effects. Averaging group differences matches the registered pre-fit log-scale probe average. All 3,564 have the same nonzero sign. Pearson r and Spearman rho both round to 1.000000. The median absolute log2 difference is 3.39e-08."
+        },
+        "inference": {
+          "status": "different",
+          "note": "GeneSpring used unmoderated Welch tests with BH correction across probe-level tests. The registered limma analysis uses moderated gene tests after probe aggregation. Both raw and adjusted P are present on all S1 rows. Among 3,079 comparable single-probe tests, 3,079 author and 2,997 registered results pass BH < 0.05. For the 485 multi-probe effect pairs, S1 supplies no combined gene P or FDR. A separate replay of unpaired, two-sided Welch tests on the 31,099 deposited probes, with BH across all 31,099, recovers exactly the 9,843 S1 probe IDs at adjusted P < 0.05. The maximum absolute differences from S1 are 1.48e-7 or less for raw P and 3.89e-7 or less for adjusted P. Values outside S1 come from this reconstruction. The registered limma BH family comprises 24,482 fitted rows after aggregation, including 9,878 unpublished rows without gene symbols. Of the 6,192 published registered genes with BH < 0.05, 2,997 also meet the author cutoff on a comparable single probe. Of the remaining 3,195, 1,091 have no mapped S1 probe, 1,676 have a mapped S1 probe but no eligible effect pair, and 428 have a paired multi-probe effect without an author gene-level test."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "Of 9,843 S1 probes, 6,789 carry a single author Entrez ID, 2,648 have a blank ID and 406 list multiple IDs. The selected reference comprises the 5,719 distinct IDs in the first group, including 2,155 unpaired IDs. Eight blank-ID probes carry a gene-symbol label. The 3,564 pairs cover 62.32% of this reference and 24.40% of 14,604 registered genes. Across all exclusion categories, 1,993 exact-ID families lack a probe in S1. Even crediting all 67 IDs without a registered counterpart, at most 3,726/5,719 (65.15%) could pair while preserving known registered identities. Only 3,659/5,719 (63.98%) have both an exact registered ID and a physically complete family in S1. Even ignoring author IDs entirely, S1 contains only 3,922 complete registered families. Coverage requires 5,148 distinct pairs."
+        }
+      },
+      "criteria": "Use the published SL-minus-EU orientation, all selected S1 probe rows, and identical probe membership for the primary gene-effect join. Keep every distinct single author Entrez ID in the reference denominator, including unpaired IDs. Author-concordance-v2 requires at least 30 pairs and 90% relevant coverage, plus Pearson and Spearman at least 0.90 or at least 90% same-sign effects across at least 30 nonzero pairs covering 90% of pairs. Evaluate BH and raw P separately.",
+      "conclusion": "Both numerical effect-agreement criteria are met on the 3,564 paired genes. Coverage of the single-Entrez S1 reference is 62.32%, below the shared 90% requirement. The selected comparison is complete, with no full-contrast sign-off."
+    },
+    "manualReview": {
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "summary": "Published salt-loading probe selection limits gene-level coverage",
+      "note": "Greenwood et al., Table S1. The 9,843 salt-versus-euhydrated probe sets all have reported BH-adjusted P < 0.05. S1 omits probes outside this selected list. GSE65663, male Sprague-Dawley rat bulk supraoptic nucleus. The ten GSMs match the registered sample sheet by accession and source title. Each of the five arrays per group measures an independent RNA pool of five rats. Individual pool membership is unavailable. Seven days of 2% saline in place of drinking water minus euhydrated control. The S1 group means and signed Log FC confirm SL minus EU. Water deprivation is a separate GSE3110 experiment. Among 3,564 matched genes, 3,079 use the published single-probe log2 effect and 485 use the equal-weight mean of all constituent S1 log2 effects. Averaging group differences matches the registered pre-fit log-scale probe average. All 3,564 have the same nonzero sign. Pearson r and Spearman rho both round to 1.000000. The median absolute log2 difference is 3.39e-08. The pairs cover 3,564/5,719 (62.32%) of the selected single-Entrez reference and 3,564/14,604 (24.40%) of registered genes. The selected reference falls below the 90% v2 coverage requirement. GeneSpring used unmoderated Welch tests with BH correction across probe-level tests. The registered limma analysis uses moderated gene tests after probe aggregation. Both raw and adjusted P are present on all S1 rows. Among 3,079 comparable single-probe tests, 3,079 author and 2,997 registered results pass BH < 0.05. For the 485 multi-probe effect pairs, S1 supplies no combined gene P or FDR. The primary comparison, extraction and complementary Johnson et al. analysis are retained in data/author-validation/continued-sources/GSE65663/codex-2026-11-21. A separate replay of unpaired, two-sided Welch tests on the 31,099 deposited probes, with BH across all 31,099, recovers exactly the 9,843 S1 probe IDs at adjusted P < 0.05. The maximum absolute differences from S1 are 1.48e-7 or less for raw P and 3.89e-7 or less for adjusted P. Values outside S1 come from this reconstruction. The registered limma BH family comprises 24,482 fitted rows after aggregation, including 9,878 unpublished rows without gene symbols. Of the 6,192 published registered genes with BH < 0.05, 2,997 also meet the author cutoff on a comparable single probe. Of the remaining 3,195, 1,091 have no mapped S1 probe, 1,676 have a mapped S1 probe but no eligible effect pair, and 428 have a paired multi-probe effect without an author gene-level test. The December 11 review checked every single-Entrez reference row against the workbook and the August 9, 2016 GPL1355 annotation. The reference excludes 2,648 probes with blank author IDs and 406 with multiple IDs. Every unpaired single-Entrez gene stays in the denominator. Of the 5,719 reference IDs, 3,659 have an exact-ID registered probe family entirely present in S1, 1,993 have a family with at least one absent probe, and 67 have no exact registered ID. Even granting those 67 a pair, the upper bound is 3,726/5,719 (65.15%). Source hashes, gene dispositions and the independent replay are in data/author-validation/continued-sources/GSE65663/codex-2026-12-11.",
+      "reviewFlags": [],
+      "pmcId": "PMC4386000",
+      "pmcUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4386000/",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25632023/",
+      "evidenceLinks": [
+        {
+          "label": "GSE65663 source record",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE65663",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited normalized sample matrix",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE65nnn/GSE65663/matrix/GSE65663_series_matrix.txt.gz",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Primary publication",
+          "url": "https://doi.org/10.1152/ajpregu.00444.2014",
+          "kind": "paper"
+        },
+        {
+          "label": "Primary Tables S1–S6 workbook at BioStudies",
+          "url": "https://www.ebi.ac.uk/biostudies/files/S-EPMC4386000/9016251045f6927940162e8533b81f37_tableS1-S6.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Johnson et al. companion analysis of the GSE65663 microarrays",
+          "url": "https://doi.org/10.1371/journal.pone.0124523",
+          "kind": "paper"
+        }
+      ]
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 14604,
+    "authorGenes": 5719,
+    "sharedGenes": 3564,
+    "authorCoverage": 0.62318587,
+    "localCoverage": 0.24404273,
+    "pearsonLogFC": 1.0,
+    "spearmanLogFC": 1.0,
+    "medianAbsLogFCDelta": 3e-08,
+    "rootMeanSquareLogFCDelta": 5e-08,
+    "effectScaleRatio": 1.00000001,
+    "effectScaleGenes": 3564,
+    "signComparableGenes": 3564,
+    "signConcordance": 1.0,
+    "strongEffectGenes": 1812,
+    "strongEffectSignConcordance": 1.0,
+    "authorSignificantGenes": 3079,
+    "localSignificantGenes": 2997,
+    "significantInBoth": 2997,
+    "significantSetJaccard": 0.97336798,
+    "authorSignificantSignConcordance": 1.0,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "S1 probes / probes with a single author Entrez ID / missing ID / ambiguous ID",
+      "value": "9,843 / 6,789 / 2,648 / 406",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Paired / selected author / registered genes",
+      "value": "3,564 / 5,719 / 14,604",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Selected-reference coverage / registered coverage",
+      "value": "0.62318587 / 0.24404273",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Unpaired genes by cause: incomplete family / missing or ambiguous registered mapping / Entrez disagreement / multiple registered symbols",
+      "value": "2,035 / 92 / 25 / 3",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Incomplete families: probes absent from S1 only / missing or other author assignment only / both",
+      "value": "1,886 / 78 / 71",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Unpaired genes with an exact Entrez ID at one registered symbol / absent from that ID map",
+      "value": "2,088 / 67",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Known physical omissions across every exclusion category / optimistic coverage bound with known registered identities fixed",
+      "value": "1,957 + 30 + 4 + 2 = 1,993. (5,719 - 1,993) / 5,719 = 3,726/5,719 (65.15%), including credit for all 67 IDs without an exact registered counterpart.",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/refute/recheck.py"
+    },
+    {
+      "claim": "Complete registered families across all S1 probe IDs / pairs needed for 90% of the selected single-Entrez reference",
+      "value": "3,922 / 5,148",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Published BH-selected probes / independently replayed selected probes / symmetric difference",
+      "value": "9,843 / 9,843 / 0 (Welch and BH across 31,099 matrix rows)",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Nonzero pairs / directional agreement / Pearson / Spearman at builder precision",
+      "value": "3,564 / 100% / 1 / 1",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Pairs with finite FDR on both sides / paired multi-probe effects without an author gene test",
+      "value": "3,079 / 485",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Selected reference IDs with an exact registered family fully present in S1 / physically incomplete / without an exact registered ID",
+      "value": "3,659 / 1,993 / 67. The physically complete exact-ID families cover 63.98% of the selected reference before the author-probe identity checks.",
+      "script": "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/refute/recheck.py"
+    }
+  ],
+  "openIssues": [
+    "An unfiltered Greenwood GeneSpring probe-result export would extend direct comparison beyond the published selection. The normalized matrix supports a reconstruction.",
+    "The 485 paired multi-probe effects have no author gene-level P or FDR.",
+    "design flag: The registry reports that individual animals in each RNA pool are unidentified."
+  ]
+}

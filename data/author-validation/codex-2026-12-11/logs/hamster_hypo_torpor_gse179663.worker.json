@@ -1,0 +1,24 @@
+{
+  "datasetId": "hamster_hypo_torpor_gse179663",
+  "outcome": "limitation_confirmed",
+  "summary": "All 15,099 registered effects paired with the correctly oriented author worksheet. Pearson was 0.80508, Spearman was 0.82991, and 12,932 directions agreed (85.65%), below both acceptance routes. Holding sample-wide normalization fixed and removing only the gene-specific effective-length correction raised agreement to 94.73% in a diagnostic refit, confirming a genuine modeling difference. The proposal retains the review badge.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/hamster_hypo_torpor_gse179663.json",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/run_review.py",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/refit-effects.tsv.gz",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/refit-metrics.tsv",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.log",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/diagnostics.json",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/review.log"
+  ],
+  "openIssues": [
+    "The diagnostic refits used newer DESeq2 and edgeR versions. The DESeq2 refit recovered all 16,195 workbook directions, with a maximum absolute difference of 0.000197 log2 units.",
+    "design flag: The prior review records that Samples_SPHTvsSPNT.csv is absent from the archived author deposit."
+  ]
+}

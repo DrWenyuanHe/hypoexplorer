@@ -1,0 +1,16 @@
+{
+  "datasetId": "mouse_hypo_obesity_gse329539",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 124 manifest files matched their hashes and sizes, and all 21 proposed metrics reproduced. Only 23 of 54 selected genes pair (42.59%). Spearman correlation is 0.869286, and 22 of 23 directions agree. Pair count, coverage and the numerical route remain under review. The corrected proposal distinguishes 24 low-expression genes from three with zero counts in every deposited library, documents both Ppargc1b discrepancies, and corrects the evidence references.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_hypo_obesity_gse329539.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_hypo_obesity_gse329539.json",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/refute/check.py",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/refute/historical_check.py",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/refute/historical_check.R"
+  ],
+  "openIssues": [
+    "The authors’ fitted inputs and complete results are needed to explain the M6pr-ps sign reversal, the three positive effects with zero deposited counts, and the 393 reported discoveries versus zero in the historical refit.",
+    "Tables 1 and 2 give different Ppargc1b coefficients for both contrasts. Which values are authoritative remains unresolved."
+  ]
+}

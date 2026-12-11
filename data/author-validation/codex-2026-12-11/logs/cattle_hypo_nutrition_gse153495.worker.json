@@ -1,0 +1,29 @@
+{
+  "datasetId": "cattle_hypo_nutrition_gse153495",
+  "outcome": "limitation_confirmed",
+  "summary": "The effect-definition blocker is genuine. Averaging log-transformed abundance reverses GAL and PMCH relative to the authors’ count-scale effects. The proposal restores CTXN3 from [manuscript Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC8263617/#Tab3). Of 36 finite author effects, 35 pair with registered genes and 33 agree in direction (94.29%). Direction passes, but Pearson (0.8722) and Spearman (0.6846) fall below 0.90. The badge remains under review.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/cattle_hypo_nutrition_gse153495.json",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/PMC8263617.xml",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/author-effects.tsv",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/effect-diagnostics.tsv",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review-results.json",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/conditional_refit.R",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/conditional-refit-library.tsv",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/conditional-refit-selected.tsv",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/conditional-refit-summary.tsv",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/inventory.py",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/inventory-log.tsv",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/biostudies-arrayexpress.json",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/biostudies-paper.json",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/finalize.py"
+  ],
+  "openIssues": [
+    "Published numeric effects remain unavailable for RTP5, PDYN and Gm8618. Author FDR remains unassessed for those genes and CTXN3.",
+    "The conditional edgeR refit assumes each sample’s smallest positive abundance represents one read. It reproduced all 32 evaluable author directions, but the original count scale, testing family and FDR remain unresolved.",
+    "The Methods specify FDR < 0.10, while the Results and S6 heading state q < 0.05. Of 35 readable S6 q values, 35 meet the former cutoff and 27 meet the latter."
+  ]
+}

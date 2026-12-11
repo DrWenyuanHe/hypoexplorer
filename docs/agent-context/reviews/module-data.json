@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "181fefc4c714dd0307d6e81bf3f2f0c342d7de3c925ce308281a2acab3c0ac38",
+  "fingerprint": "edfd5349faedff0978a8c050390f11fdcdbf6fb97fcb665dd00d3fabc47a4de9",
   "outcome": "updated",
-  "explanation": "The registry imports src/data/circadbStudies.generated.json for four CircaDB studies, datasetFacets gains the Time of day perturbation, upstream processing accepts CircaDB as a database with CIRCADB-PANDA2002-SCN and CIRCADB-GNF1M-SCN keys for the two undeposited courses, and the regenerated upstream table adds their rows. Follow-up: the bundle builder writes a related paper's PMID in the GNF1M note as \"PubMed n\" so the registry does not link it as the study's source.",
+  "explanation": "CONCORDANCE_REVIEW_LEDGERS in concordanceReviews.ts lists a third ledger, data/author-validation/codex-2026-12-11/concordance-reviews.json, after the R 4.6.0 successor. Ledger order still defines each dataset/dimension chain, so a pass ledger can start a chain or supersede the latest earlier review; authorConcordanceR460 cites whichever ledger holds the active review. Merged with main through #168, whose record read: The registry imports src/data/circadbStudies.generated.json for four CircaDB studies, datasetFacets gains the Time of day perturbation, upstream processing accepts CircaDB as a database with CIRCADB-PANDA2002-SCN and CIRCADB-GNF1M-SCN keys for the two undeposited courses, and the regenerated upstream table adds their rows. Follow-up: the bundle builder writes a related paper's PMID in the GNF1M note as \"PubMed n\" so the registry does not link it as the study's source.",
   "references": [
+    "src/data/concordanceReviews.ts",
+    "src/data/authorConcordanceR460.ts",
     "src/data/datasets.ts",
     "src/data/upstreamProcessing.ts",
     "src/data/circadbStudies.generated.json",

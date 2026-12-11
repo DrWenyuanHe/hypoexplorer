@@ -1,0 +1,224 @@
+{
+  "datasetId": "mouse_arc_pnoc_trap_gse292416",
+  "accession": "GSE292416",
+  "batch": "A",
+  "closure": "fix_proposed",
+  "summary": "Joining through deposited Ensembl IDs repairs the symbol-matching artifact and yields 13,946 one-to-one KO-versus-WT IP pairs. Both numerical agreement routes pass, but those pairs cover only 82.85% of the registered output. The deposited coefficients cannot reach the 90% full-results threshold, so the badge remains under review.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_features",
+      "cause": "artifact",
+      "explanation": "The current comparator uses unique display names. It includes five conflicting source IDs and 31 aggregate features. Through the Salmon gene annotation and R 4.6.0 feature map, 13,946 effects pair unambiguously, including 864 with differing display names. The proposed features rating applies to these one-to-one pairs. All registered multi-ID aggregates remain in the coverage denominator."
+    },
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "This is the deposited full-result export for the genotype contrast. It includes effects across the range of adjusted P values before the separate enrichment selection. Of 16,832 registered rows, 2,621 link to an author row missing the IP coefficient, 221 have no row for their source ID, and 44 represent multiple IDs. All 13,989 finite author effects together could cover at most 83.11% of registered effects. The exact author-side filter or export rule is unknown."
+    }
+  ],
+  "proposed": {
+    "additionalComparisonSpec": {
+      "datasetId": "mouse_arc_pnoc_trap_gse292416",
+      "accession": "GSE292416",
+      "contrast": "lepRko_vs_wt",
+      "localPath": "geo_replication/datasets/GSE292416_mmus_arc_pnoc_bactrap/processed/GSE292416_DE.tsv",
+      "localKey": "symbol",
+      "authorPath": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/author-keys.tsv.gz",
+      "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE292nnn/GSE292416/suppl/GSE292416_deseq2_results.csv.gz",
+      "sha256": "c6ff20353fd9d5be7ff90b5a9f83cb843dc2acb84003b47eebe7e8fc09ce9239",
+      "format": "tsv",
+      "authorKey": "join_key",
+      "authorEffect": "log2FoldChange_ko_vs_wt_in_ip",
+      "authorAdjustedP": "padj_ko_vs_wt_in_ip",
+      "orientationSign": 1,
+      "localMethod": "edgeR quasi-likelihood",
+      "authorMethod": "DESeq2",
+      "orientation": "Both positive for KO minus WT within PNOC-IP.",
+      "note": "Use all deposited KO-versus-WT IP coefficients. The GRCm38 Salmon gene_id links each author Ensembl ID to its gene_name. The registered R 4.6.0 feature map links that name to the fitted symbol. A symbol can pair only when exactly one input Ensembl ID contributed to it. Each constituent of a multi-ID symbol keeps its original unpaired Ensembl key. The paper's enrichment selection is a separate analysis.",
+      "interpretation": "effect_match_inference_differs",
+      "originalReferences": [
+        {
+          "path": "geo_replication/datasets/_author_de/GSE292416_deseq2_results.csv.gz",
+          "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE292nnn/GSE292416/suppl/GSE292416_deseq2_results.csv.gz",
+          "sha256": "17b2368a166397bc6d8ca5271538e518f71d848b8ef87d026dd98b0ee832cfe7",
+          "bytes": 1661512
+        },
+        {
+          "path": "geo_replication/datasets/GSE292416_mmus_arc_pnoc_bactrap/raw/GSE292416_salmon.merged.gene_counts.tsv.gz",
+          "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE292nnn/GSE292416/suppl/GSE292416_salmon.merged.gene_counts.tsv.gz",
+          "sha256": "7e0c51adbba2fa08b2b5060d45d814d47e393c2cad93bbf580ae6162a6e14cc3",
+          "bytes": 1267794
+        },
+        {
+          "path": "geo_replication/datasets/GSE292416_mmus_arc_pnoc_bactrap/processed/GSE292416_feature_map.tsv.gz",
+          "sourceUrl": "Registered R 4.6.0 feature map",
+          "sha256": "8be002dadcf3438909b5baaf5b72fa6ea55218ed591835015bd8f8c8d739b70e",
+          "bytes": 308480
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py",
+          "sourceUrl": "Reproducible mapping and comparison script",
+          "sha256": "0e03ae96c54cf89ee23d6f90f1ad0253b197e6a20d4cf3c8c559e078307a24b2",
+          "bytes": 14325
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py",
+      "resultScope": "Full deposited KO-versus-WT IP result for the registered contrast.",
+      "localSnapshot": {
+        "path": "geo_replication/datasets/GSE292416_mmus_arc_pnoc_bactrap/processed/GSE292416_DE.tsv",
+        "sha256": "121265a524a68984ea7ce426ff8d8774f846e0862eb327fbb4425efe914e9a55",
+        "bytes": 1688565
+      }
+    },
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "lepRko_vs_wt"
+      ],
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "basis": "The full registered edgeR-QL table and the deposited DESeq2 KO-versus-WT IP columns are the comparison inputs. All registered genes contribute to the coverage denominator. IP/input enrichment is a separate paper analysis.",
+      "reference": "The GEO DESeq2 export, the deposited Salmon gene annotation and the registered R 4.6.0 feature map and DE table are pinned by path, SHA-256 and size in data/author-validation/continued-sources/GSE292416/codex-2026-12-11/SOURCES.tsv. The author comparison input and the disposition of every registered symbol are in author-keys.tsv.gz and registered-joins.tsv.gz beside it.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "GEO sample titles, genotype annotations, count columns and the registered design match four pulldowns per genotype. Each corresponds to a pool of four mice. Input and IP come from the same homogenate within a pool. KO and WT pools form separate groups. The biological material is PNOC-tagged ribosomes from hypothalamic dissections. The registry’s ARC label describes the study focus. The sources do not establish ARC-only sampling."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "Both tables report KO minus control within PNOC immunoprecipitates. Positive values indicate higher abundance in KO. The control arm in the sample metadata is Lepr-flox. The registered fit uses the eight IP libraries. The deposit identifies the author contrast and leaves the other libraries’ possible contribution to its model unspecified."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "Each of the 13,946 paired effects links exactly one author Ensembl ID to exactly one fitted symbol through the deposited GRCm38 gene_id/gene_name annotation and the registered R 4.6.0 feature map. Display names differ for 864 of these pairs. All 44 tested symbols backed by multiple Ensembl IDs remain unpaired and count toward the registered coverage denominator."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Both methods estimate a log2 change for the same genotype comparison. Across 13,946 finite pairs, Pearson is 0.999799, Spearman is 0.999776 and 13,545 of 13,946 nonzero directions agree. Median absolute log2FC difference is 0.011477 and local-to-author RMS effect ratio is 1.001643."
+        },
+        "inference": {
+          "status": "different",
+          "note": "Registered edgeR-QL uses unrounded counts, aggregation by symbol, expression filtering and TMM. The authors report DESeq2 1.38.3. At FDR < 0.05, the whole tables have 1,052 author and 89 registered calls. The corresponding paired counts are 1,049 and 84, with 84 shared (Jaccard 0.080076). Four registered calls lack a finite author genotype FDR and one is an aggregate. The export omits raw P values. Several historical fitting choices remain unknown."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The four-contrast export contains 13,989 finite KO-versus-WT IP effects among 24,405 Ensembl rows. The one-to-one join covers 13,946 of 16,832 registered effects (82.85%) and 13,946 of 13,989 finite author effects (99.69%). Of the registered genes, 2,621 have a unique author row with a missing IP estimate, 221 have a unique source ID absent from the author export, and 44 are aggregates. Even the upper bound of 13,989/16,832 (83.11%) falls below 90%."
+        }
+      },
+      "criteria": "For a full-results comparison, author-concordance-v2 requires at least 30 pairs, 90% coverage of the registered table and supported cohort, contrast, identifiers and effect definitions. Either both correlations must reach 0.90, or signs must agree for at least 90% of at least 30 nonzero pairs covering at least 90% of all pairs. Magnitudes and FDR calls provide context. Test FDR < 0.05 on both complete tables and again on shared finite tests. For paper and GEO selections, apply each source’s own thresholds to the deposited Ensembl rows.",
+      "conclusion": "Both numerical agreement routes pass for the source-ID pairs. The 90% registered-output coverage requirement keeps author concordance under review. The earlier Figure 4B selection question and the recorded differences in inference remain open."
+    },
+    "manualReview": {
+      "status": "review_required",
+      "comparisonLevel": "direct",
+      "sourceComparison": "manual_structure_match",
+      "auditState": "complete",
+      "paperAccess": "publisher_full_text",
+      "summary": "The deposited Ensembl IDs support 13,946 one-to-one comparisons. The author table supplies comparable effects for 82.85% of the registered output, below the 90% required for full-result concordance.",
+      "note": "WT and KO each contribute four hypothalamic PNOC-IP pools to the genotype comparison. The 13,946 one-to-one Ensembl pairs have Pearson 0.999799 and Spearman 0.999776. Of 13,946 nonzero pairs, 13,545 agree in sign. At FDR < 0.05, DESeq2 calls 1,049 paired genes and edgeR-QL calls 84. All 84 are shared. Applying the paper and GEO rules to the full deposit gives 236 and 69 joint calls. Under the paper rule, 2,048 WT and 1,502 KO enrichment calls include 1,202 IDs in both groups. The union contains 2,348 IDs, of which 2,197 have finite genotype results for both volcano axes. The paper reports 3,550 enriched genes. Summing the arm counts gives that number, but the authors’ plotting IDs and counting procedure remain unknown. The selection.tsv file records rule-derived joint calls.",
+      "reviewFlags": [
+        "The 16 GEO records describe hypothalamic tissue. The eight registered IP libraries match by title and genotype. The source identifies four-mouse pools by replicate label. Individual mouse identifiers and an ARC-only dissection are undocumented.",
+        "Of 89 registered FDR calls, four have a linked author row with missing genotype FDR and one is a multi-ID aggregate. The deposited author table provides adjusted P values only.",
+        "A literal-symbol join included five author IDs that conflict with the deposited count annotation and 31 registered aggregates. The proposed source-ID comparison excludes ambiguous pairs and accounts for every registered effect in its coverage denominator.",
+        "Index excerpts of the publisher’s Results, Figure 4B, STAR Methods and code-availability statement support the reported thresholds and counts. Direct requests for the publisher article and PDF returned HTTP 403. The paper-access designation falls back to the existing source inventory when this manual record replaces the previous one.",
+        "The paper’s 236 is reproduced as a count. Figure 4B reports 3,550 enriched genes, while the deposit supports 2,348 distinct enriched IDs. The historical DESeq2 fit and figure membership remain open. The separate raw-count reconstruction provides no registered-output sign-off."
+      ],
+      "evidenceLinks": [
+        {
+          "label": "Solheim et al., Cell. Indexed Results, Figure 4B and STAR Methods",
+          "url": "https://www.sciencedirect.com/science/article/pii/S0092867425004039",
+          "kind": "paper"
+        },
+        {
+          "label": "Deposited DESeq2 results for four comparisons",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE292nnn/GSE292416/suppl/GSE292416_deseq2_results.csv.gz",
+          "kind": "author_result"
+        },
+        {
+          "label": "GEO family metadata, pool assignments and submitter thresholds",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE292nnn/GSE292416/soft/GSE292416_family.soft.gz",
+          "kind": "database"
+        },
+        {
+          "label": "Salmon counts and deposited Ensembl-to-symbol mapping",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE292nnn/GSE292416/suppl/GSE292416_salmon.merged.gene_counts.tsv.gz",
+          "kind": "processed_data"
+        }
+      ],
+      "reviewedAt": "2026-12-11"
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "unresolved",
+      "reason": "The one-to-one comparison covers 13,946 of 16,832 registered effects (82.85%). Both numerical concordance routes pass. Of 1,049 author and 84 registered FDR calls on paired finite tests, 84 are shared. The historical fit and the distinct enriched-gene count in Figure 4B remain unresolved.",
+      "nextStep": "For fuller coverage, obtain the unfiltered KO-versus-WT IP table keyed by Ensembl ID, with the export and filtering rules. For the separate Figure 4B discrepancy, obtain the plotting IDs or code.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 16832,
+    "authorGenes": 13989,
+    "sharedGenes": 13946,
+    "authorCoverage": 0.99692616,
+    "localCoverage": 0.82854087,
+    "pearsonLogFC": 0.99979948,
+    "spearmanLogFC": 0.999776,
+    "medianAbsLogFCDelta": 0.01147748,
+    "rootMeanSquareLogFCDelta": 0.01229714,
+    "effectScaleRatio": 1.00164346,
+    "effectScaleGenes": 13946,
+    "signComparableGenes": 13946,
+    "signConcordance": 0.97124624,
+    "strongEffectGenes": 290,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 1049,
+    "localSignificantGenes": 84,
+    "significantInBoth": 84,
+    "significantSetJaccard": 0.08007626,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Current literal-symbol comparison",
+      "value": "The replay reproduces every published metric, including 13,116 pairs, 13,980 finite author keys and 77.923004% registered coverage.",
+      "script": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Changes in pairing by registered symbol",
+      "value": "13,080 pairs retain the same Ensembl ID, 862 registered symbols gain a pair, four switch to the correct ID, and 32 lose an invalid pair. The corrected total is 13,946. The per-symbol audit gives both identities.",
+      "script": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Full-result coverage",
+      "value": "13,946 of 13,989 finite author effects and 13,946 of 16,832 registered effects pair. The remaining 43 finite author effects map to multi-ID symbols. A 90% pass needs at least 15,149 pairs.",
+      "script": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Availability of author genotype results",
+      "value": "Of 24,405 Ensembl IDs in the four-contrast export, 10,416 lack both the genotype effect and FDR. The full output retains 2,621 uniquely linked registered rows with this missing result, 221 without any author row and 44 multi-ID aggregates.",
+      "script": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Effect agreement on direct pairs",
+      "value": "Pearson 0.99979948 and Spearman 0.99977600. Signs agree for 13,545 of 13,946 nonzero pairs (97.124624%).",
+      "script": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Adjusted P comparisons",
+      "value": "At FDR < 0.05, the complete tables have 1,052 author and 89 registered calls. Among the 13,946 finite paired tests, 1,049 author calls and 84 registered calls include 84 in common. Four further registered calls lack author FDR and one is an aggregate. Author raw P values are unavailable.",
+      "script": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Previous DESeq2 reconstruction, separate from registered-output metrics",
+      "value": "Rechecking the saved unshrunk raw-count fit yields a maximum absolute effect difference of 0.00044699 across 13,989 deposited coefficients. At the refit's default alpha of 0.1, 153 adjusted P values are finite only in the deposit and 157 only in the refit. The reconstruction cannot identify the complete historical filter or supply missing author coefficients.",
+      "script": "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py"
+    }
+  ],
+  "openIssues": [
+    "The maintainer must replace the built-in GSE292416 comparison when adopting the specification. Appending it alongside that block triggers the builder's duplicate-dataset check.",
+    "The authors' exact filter and export rules, the unreported KO-versus-WT IP coefficients, and the Figure 4B plotting IDs remain unavailable in the reviewed evidence.",
+    "design flag: The existing review records hypothalamic dissections and leaves ARC-only tissue sampling undocumented."
+  ]
+}

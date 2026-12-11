@@ -1,0 +1,146 @@
+{
+  "datasetId": "mouse_hypo_obesity_gse329539",
+  "accession": "GSE329539",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "Only 23 of the 54 selected obesity effects have one-to-one registered coefficients. The registered expression filter explains 27 missing pairs, three author IDs lack a supported match, and one enters a multi-ID aggregate. Directions agree for 22 of 23 genes, but the pair count, selected-reference coverage and numerical route all fall short of policy.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE329539/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_paired_genes",
+      "cause": "limitation",
+      "explanation": "Table 1 is the largest numerical Ob vs. C result located. Its 54 genes were selected for response to both obesity and resveratrol. Table 2 repeats nine genes, Figure 2 gives row Z-scores and counts, Figure 4 gives directions, and Table S1 describes sequencing QC. GEO deposits counts. Only 23 selected genes have one-to-one registered coefficients, below the required 30."
+    },
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "The selected_results denominator is already correct. All 54 printed effects count. The registered expression filter excludes 27 uniquely mapped genes, three stable IDs are absent from the deposit with no supported one-to-one replacement, and Palm2 enters a three-ID aggregate. Coverage is 23/54 (42.59%), below 90%."
+    },
+    {
+      "id": "author_concordance_route",
+      "cause": "limitation",
+      "explanation": "Pearson is 0.912609 but Spearman is 0.869286. M6pr-ps, Gm14387 and Crispld1 each move seven rank positions, which a uniform change of scale cannot explain. M6pr-ps alone changes sign. Directional agreement is 22/23 (95.65%) with all pairs nonzero, below the 30-pair minimum. The stated-version DESeq2 refit on deposited counts agrees with edgeR on all 23 signs and retains the rank disagreement with Table 1. The authors’ exact upstream input and coefficient settings remain unknown."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "obesity_vs_control"
+      ],
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "basis": "Registered whole-hypothalamus edgeR-QL output compared directly to the signed Table 1 DESeq2 Ob vs. C column. Its 54 RSV-responsive genes define the reference denominator.",
+      "reference": "De la Cruz-Concepción et al., Genes 2026, DOI 10.3390/genes17030297, Tables 1 and 2 and Figure 2. Table 1 enumerates the selected intersection with Ensembl IDs. The Table S1 raw-read column, GEO library records and ENA run reports link the numbered samples.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "The paper reports five male C57BL/6 mice per group for body weight and three biological RNA-seq replicates per group. For all nine sequenced samples in Table S1, the raw-read total equals twice the ENA paired-spot count for the corresponding GEO library. The registered fit uses the three vehicle controls C1–C3 and three vehicle HFD mice OB1–OB3 in the whole-hypothalamus track. Table S1 gives 45,716,864 clean reads for OB3 against 42,785,106 raw reads. The raw total independently matches ENA."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "The registered coefficient and Table 1 both compare HFD-obese mice with standard-diet controls after vehicle gavage. Orientation is +1. The resveratrol contrast determines membership in the published list. Figure 2a–b and the Table 1 header identify this second contrast as Ob + RSV vs. Ob, although one sentence in section 3.2 labels its 483 genes Ob + RSV vs. C. Section 2.1 starts the four weeks of dosing after eight weeks of HFD. Section 3.1 places dosing in the final four weeks of HFD. GEO’s summary and overall design also differ on timing. The sample matches establish the endpoint comparison despite this ambiguity."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "The registered feature map admits 23 unique source IDs with published coefficients. Ensembl release 102 assigns the same Ccl27a MGI identifier to three distinct stable IDs, including both the printed and registered IDs. Release 112 records Gm48908 and the suggested replacement Gm13483 as coexisting loci with different MGI IDs. The archived B130006D01Rik ID has no listed successor, and Palm2 contributes to a three-ID Pakap coefficient. These four author rows have no supported one-to-one coefficient. The gene-level evidence and release files are indexed in data/author-validation/continued-sources/GSE329539/codex-2026-12-11/SOURCES.tsv."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Table 1 reports rounded log2 obesity/control effects. The adjacent column measures the resveratrol contrast. Registered edgeR uses the groupcase coefficient, control reference, TMM effective library size offsets and the default prior count of 0.125. DESeq2 1.20.0 defaults to ratio size factors and unshrunken Wald coefficients. The paper also describes FPKM for abundance and leaves the actual DESeq2 offsets and shrinkage settings unspecified. In a DESeq2 1.20.0 refit of deposited integer counts using those defaults, all 23 paired effects have the registered direction (Spearman 0.998024). Ranks differ against Table 1 (Spearman 0.866321), and M6pr-ps remains negative (−0.116460, registered −0.100759, printed +2.65). The two printed Ppargc1b values are both negative. The direct comparison uses Table 1 throughout."
+        },
+        "inference": {
+          "status": "limited",
+          "note": "The paper reports DESeq2 1.20.0 with BH adjustment. Section 3.2 specifies adjusted P < 0.05 and |log2FC| ≥ 1. Section 2.5 and the Figure 2 caption omit the absolute-value bars. Figure 2a counts 170 upregulated and 223 downregulated obesity genes, totaling 393. The registered edgeR-QL fit adjusted across 20,050 tested features, including 42 unpublished unmapped rows. Zero of the 20,008 published rows meet FDR < 0.05, so the published positive-call lists have an empty intersection. Of the 23 paired author discoveries, zero meet registered FDR < 0.05 and 17 have nominal P < 0.05. The missing complete author table prevents reconciliation of gene membership and testing across the two universes. The published tables supply no numerical gene-level P or adjusted P for a paired comparison. The paper reports HISAT2 alignment and GEO reports Rsubread."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "Table 1 selects the intersection of the obesity and resveratrol results. All 54 entries belong in the selected-reference denominator. There are 23 pairs (42.59%) among 20,008 published registered rows. The registered expression filter accounts for the 27 one-to-one mapped genes without a coefficient. Three IDs are absent from the deposit and one maps to a multi-ID aggregate. Table 2 repeats nine Table 1 genes. The manuscript figures, QC supplement and GEO files yielded no larger obesity-versus-control coefficient table."
+        }
+      },
+      "criteria": "Use the printed Ob vs. C coefficient at orientation +1 for every one-to-one pair. Author-concordance-v2 requires compatible cohort, contrast, features and effect definitions, at least 30 pairs and 90% coverage of this selected reference. It also requires either Pearson and Spearman each ≥ 0.90, or ≥ 90% matching directions among ≥ 30 nonzero pairs covering ≥ 90% of the pairs. Magnitude and inference are contextual.",
+      "conclusion": "The 23 pairs fall short of the minimum of 30, and cover 42.59% of the selected reference against a requirement of 90%. Direct Pearson is 0.912609 and Spearman is 0.869286. The direction route has 22 matching signs in 23 nonzero pairs. The DESeq2 1.20.0 sensitivity preserves the M6pr-ps reversal relative to the manuscript. Gene-level author P and FDR remain unassessed."
+    },
+    "manualReview": {
+      "status": "review_required",
+      "comparisonLevel": "direct",
+      "sourceComparison": "manual_structure_match",
+      "auditState": "complete",
+      "summary": "Registered expression filtering and selected author results limit obesity-effect concordance",
+      "note": "Of 54 Table 1 Ob vs. C effects, 23 pair with the registered DE table. A replay of edgeR expression filtering recovers all 20,008 published symbols and explains 27 unpaired rows. Three author IDs are absent from the deposit and one enters the Pakap aggregate. Direct Pearson is 0.912609, Spearman is 0.869286, and 22 of 23 directions agree. DESeq2 1.20.0 fitted to the deposited counts gives M6pr-ps −0.116460, close to registered −0.100759. Table 1 prints +2.65. The article reports 393 obesity discoveries. The registered table has zero FDR < 0.05, and the printed results omit per-gene P and adjusted P. The row-level audit, historical refit and source hashes are in data/author-validation/continued-sources/GSE329539/codex-2026-12-11.",
+      "reviewFlags": [
+        "Only 23 of the 54 selected genes pair (42.59%). Both the pair minimum and selected-reference coverage block the badge, and neither numerical route passes.",
+        "Ppargc1b is −1.93 in Table 1 and −1.46 in Table 2 for Ob vs. C. M6pr-ps has opposite author and registered directions.",
+        "The reviewed sources lack the full author DESeq2 results, the exact count input for that fit and its filtering and design settings. The manuscript and GEO name different aligners. The manuscript also prints the effect cutoff both with and without absolute-value bars.",
+        "The legacy mechanical audit lists no study-specific source manifest. The original GEO download matches the SHA-256 recorded in data/intake/oxt-avp-2026-10-19/reader-refresh/round5.candidate.json. That record separately pins the cleaned input."
+      ],
+      "reviewedAt": "2026-12-11"
+    },
+    "verificationReview": {
+      "resultAvailability": "partial",
+      "comparisonOutcome": "unresolved",
+      "reason": "The selected author list supplies 23 registered pairs, including 22 with matching signs. The expression-filter replay accounts for all 27 uniquely mapped genes missing from the published DE table. The DESeq2 1.20.0 sensitivity retains the M6pr-ps sign difference from Table 1 and yields zero discoveries under the paper’s adjusted P < 0.05 and |log2FC| ≥ 1 rule. Figure 2 reports 393. Individual author P/FDR and the full fitted results remain unavailable.",
+      "nextStep": "Request the full Ob vs. C DESeq2 export with stable IDs, unrounded log2FC, P and adjusted P, the fitted count matrix and annotation, and the code specifying the control reference, size factors or offsets, and any lfcShrink call. Ask which Ppargc1b value is authoritative and how the M6pr-ps coefficient was obtained.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 20008,
+    "authorGenes": 54,
+    "sharedGenes": 23,
+    "authorCoverage": 0.42592593,
+    "localCoverage": 0.00114954,
+    "pearsonLogFC": 0.91260916,
+    "spearmanLogFC": 0.86928592,
+    "medianAbsLogFCDelta": 0.19496784,
+    "rootMeanSquareLogFCDelta": 0.96683703,
+    "effectScaleRatio": 0.76939898,
+    "effectScaleGenes": 23,
+    "signComparableGenes": 23,
+    "signConcordance": 0.95652174,
+    "strongEffectGenes": 23,
+    "strongEffectSignConcordance": 0.95652174,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 0,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+  },
+  "computed": [
+    {
+      "claim": "Independent direct-spec replay",
+      "value": "23/54 selected effects (42.592593%), 23/20,008 registered effects (0.114954%). Pearson 0.91260916, Spearman 0.86928592, sign agreement 22/23. Median absolute log2FC difference 0.19496784, RMSE 0.96683703, RMS scale ratio 0.76939898. All builder metrics match the saved comparison.",
+      "script": "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Expression filter",
+      "value": "The replay retains 20,050 fit rows and exactly the 20,008 published symbols. All 27 uniquely mapped selected genes without a DE row fail the filter. Both raw and filtered column sums agree with the registered library sizes.",
+      "script": "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Identifier history",
+      "value": "Ensembl releases 96, 102, 112 and 115 were checked against the registered feature map. Release 102 assigns MGI:1343459 to three stable IDs. Release 112 distinguishes the Gm48908 and Gm13483 features. Palm2 contributes to Pakap with two other IDs. See id-history.tsv and gene-audit.tsv.",
+      "script": "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Effect ranks",
+      "value": "M6pr-ps moves from rank 21 to 14, Gm14387 from 1 to 8 and Crispld1 from 12 to 5 (Table 1 to registered). Table 2 prints Ppargc1b −1.46, compared with −1.93 in Table 1. Using the Table 2 repeat values keeps Spearman at 0.86928592 and direction agreement at 22/23.",
+      "script": "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "DESeq2 1.20.0 sensitivity on the same 23 direct pairs",
+      "value": "The refit agrees with the registered output on 23/23 directions (Pearson 0.99982672, Spearman 0.99802372). It agrees with Table 1 on 22/23 directions (Pearson 0.91152565, Spearman 0.86632076). historical.R produces the coefficients and audit.py measures agreement.",
+      "script": "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "M6pr-ps and inference",
+      "value": "The historical refit gives M6pr-ps −0.116460. It yields zero genes meeting BH < 0.05 and |log2FC| ≥ 1 on the deposited counts. Figure 2a in genes-17-00297-g002.jpg reports 393 obesity discoveries. The printed tables have no numerical per-gene P or FDR, so these author statistics remain unassessed.",
+      "script": "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/historical.R"
+    }
+  ],
+  "openIssues": [
+    "The complete author Ob vs. C results, count matrix underlying the published fit and model settings would be needed to attribute the remaining coefficient and discovery-count differences. Ppargc1b also differs between the two printed tables.",
+    "design flag: The existing review records differing descriptions of diet and dosing duration in the manuscript and GEO."
+  ]
+}

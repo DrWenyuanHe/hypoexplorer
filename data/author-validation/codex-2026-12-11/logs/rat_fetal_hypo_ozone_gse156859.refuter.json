@@ -1,0 +1,13 @@
+{
+  "datasetId": "rat_fetal_hypo_ozone_gse156859",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 17 source files matched their recorded hashes and sizes, and all 21 proposed metrics reproduced. Both numerical routes pass across all 168 Table S5 genes. The sole blocker, author_effects, remains under review because Table S5 uses ratios of arithmetic means and limma uses differences of mean logs. Two corrections clarify that the extractor performs the signed-log2 conversion and that the 1.3-fold cutoff was used for a local diagnostic. The authors’ exact selection rule remains unresolved.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/rat_fetal_hypo_ozone_gse156859.json",
+    "data/author-validation/codex-2026-12-11/corrected/rat_fetal_hypo_ozone_gse156859.json",
+    "data/author-validation/continued-sources/GSE156859/codex-2026-12-11/refute/check.py"
+  ],
+  "openIssues": [
+    "Table S5 supplies rounded nominal P values for selected genes. Full-universe agreement and author FDR remain unassessed."
+  ]
+}

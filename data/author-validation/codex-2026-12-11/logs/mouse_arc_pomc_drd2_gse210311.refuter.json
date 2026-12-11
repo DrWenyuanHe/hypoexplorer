@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_arc_pomc_drd2_gse210311",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 38 source files verified, and every proposed metric reproduced. Both numerical agreement routes pass. Identifier compatibility and coverage remain under review: 14,355 of 16,167 registered effects pair (88.79%), 196 short of the 90% requirement. The corrected proposal identifies all 12 unpaired protein-coding single-feature IDs as mitochondrial, corrects the history of the 47 lost pairs, and identifies drd2_dre_ip as a row label in the deposited CSV.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_arc_pomc_drd2_gse210311.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_arc_pomc_drd2_gse210311.json",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/refute/audit.py"
+  ],
+  "openIssues": [
+    "The authors’ BioMart release, filtering order and reason for omitting mitochondrial coding genes remain undocumented.",
+    "The paper and GEO report different software versions. The conditional refit reproduces all 5,757 discoveries, with one log2-fold-change discrepancy of 0.771322 at ENSMUSG00000053706, whose deposited FDR is missing."
+  ]
+}

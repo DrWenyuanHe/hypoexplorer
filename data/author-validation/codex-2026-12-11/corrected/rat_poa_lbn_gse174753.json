@@ -1,0 +1,153 @@
+{
+  "datasetId": "rat_poa_lbn_gse174753",
+  "accession": "GSE174753",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "Retain review for the DESeq2 count-model effect versus the registered difference in mean log2(gene-summed FPKM + 1). All 176 selected male genes match exactly, yet only 135 agree in direction, with Pearson 0.518 and Spearman 0.521. A conditional count-model refit also left discordant genes.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE174753/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_effects",
+      "cause": "limitation",
+      "explanation": "The supplement reports a DESeq2 log2 fold change after StringTie quantification. The registered limma coefficient is the LBN minus control difference of mean log2(gene-summed FPKM + 1). The independent transcript-level replay recovered all 21,145 registered coefficients within 2.7e-14. Count normalization and the mean of pseudocount-transformed abundances define different quantities even with the same orientation. The authors’ exact count matrix, size factors or offsets, coefficient parameterization and LFC shrinkage settings are unspecified."
+    },
+    {
+      "id": "author_concordance_route",
+      "cause": "limitation",
+      "explanation": "Every printed male gene has one exact registered match with a finite nonzero effect. Pearson is 0.51783710 and Spearman is 0.52105877. Direction agrees for 135 of 176 pairs (76.7%). The 41 reversals span all four pages with male data, including 21 author-up/registered-down and 20 author-down/registered-up genes. A positive scale or log-base conversion preserves both ranks and signs and cannot account for this pattern. Both numerical routes fall below 0.90."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "registeredContrastIds": [
+        "lbn_vs_control"
+      ],
+      "basis": "Direct comparison of the male columns of Supplementary Table 2 with the current R 4.6.0 registered male mPOA output.",
+      "reference": "PMC9019015, Figure 3F and discussion. Supplementary Table 2 spans pages 11–15. Its male rows end on page 14 (DOI 10.1038/s41386-022-01282-9).",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "compatible",
+          "note": "Naive adult male medial preoptic area, six LBN and six controls; primary RNA cohort and all 12 exact current sample identities match. Litter/cage independence remains an internal-QC review."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "Figure 3F specifies male LBN versus male control. The discussion identifies Slc6a9 as downregulated after LBN. Its printed effect is −1.853862899. The registered case-minus-control coefficient is +0.330392127 for Slc6a9, one of the observed sign reversals under the documented orientation."
+        },
+        "features": {
+          "status": "matched",
+          "note": "Each of the 176 printed male symbols matches one registered DE row and one identical feature ID in the R 4.6.0 feature map. This match is at the level of the reported symbol. The registered input already sums transcripts by symbol. Across every deposited male GTF, Nupr1l1 spans 2 gene_id values, Lrrc4c spans 3 and RF00406 spans 22. Table 2 supplies no underlying gene IDs or aggregation rule for resolving those groups. All 176 original pairs enter the comparison."
+        },
+        "effects": {
+          "status": "different",
+          "note": "The supplement reports a DESeq2 log2 fold change after StringTie quantification. The registered limma coefficient is the LBN minus control difference of mean log2(gene-summed FPKM + 1). The independent transcript-level replay recovered all 21,145 registered coefficients within 2.7e-14. Count normalization and the mean of pseudocount-transformed abundances define different quantities even with the same orientation. The authors’ exact count matrix, size factors or offsets, coefficient parameterization and LFC shrinkage settings are unspecified."
+        },
+        "inference": {
+          "status": "different",
+          "note": "The published selection combines adjusted P < 0.1 and absolute log2FC > 0.58. The registered model uses limma moderated inference. All 176 pairs have finite adjusted P values. At the builder’s contextual cutoff of 0.05, 76 author genes and zero registered genes pass among the pairs. Raw author P values and author inference outside the selected list are unassessed."
+        },
+        "coverage": {
+          "status": "compatible",
+          "note": "All 176 selected male genes pair. The selected list supplies the policy denominator. These pairs cover 176 of 21,145 registered genes. The remaining registered genes lie outside this direct comparison."
+        }
+      },
+      "criteria": "author-concordance-v2 requires compatible definitions, at least 30 paired genes and 90% coverage of this selected list. Both correlations must reach 0.90, or same-gene direction must agree for 90% among at least 30 nonzero pairs covering 90% of all pairs. Magnitude and inference are contextual.",
+      "conclusion": "Retain review for the effect definition and numerical agreement on the selected male list. The sensitivity fit used the 41,063 transcripts in the deposited male expression matrix out of 91,744 in each sample GTF. It summed 75-bp prepDE count estimates by the deposited symbol. DESeq2 1.44.0 used median-ratio normalization and an unshrunken case-versus-control Wald coefficient. It agreed with the printed effects in direction for 133/176 genes (Pearson 0.45556611, Spearman 0.47153863). GEO reports author DESeq2 1.28.1. The original count grouping and model calls remain unknown."
+    },
+    "manualReview": {
+      "status": "review_required",
+      "comparisonLevel": "direct",
+      "sourceComparison": "checksum_match",
+      "auditState": "complete",
+      "summary": "Complete coverage of the selected male list, with different effect quantities and 41 opposite directions",
+      "note": "Every printed male gene has one exact registered match with a finite nonzero effect. Pearson is 0.51783710 and Spearman is 0.52105877. Direction agrees for 135 of 176 pairs (76.7%). The 41 reversals span all four pages with male data, including 21 author-up/registered-down and 20 author-down/registered-up genes. A positive scale or log-base conversion preserves both ranks and signs and cannot account for this pattern. Both numerical routes fall below 0.90. The sensitivity fit used the 41,063 transcripts in the deposited male expression matrix out of 91,744 in each sample GTF. It summed 75-bp prepDE count estimates by the deposited symbol. DESeq2 1.44.0 used median-ratio normalization and an unshrunken case-versus-control Wald coefficient. It agreed with the printed effects in direction for 133/176 genes (Pearson 0.45556611, Spearman 0.47153863). GEO reports author DESeq2 1.28.1. The original count grouping and model calls remain unknown. Inputs and outputs are in data/author-validation/continued-sources/GSE174753/codex-2026-12-11.",
+      "reviewFlags": [],
+      "evidenceLinks": [
+        {
+          "label": "Primary paper",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9019015/",
+          "kind": "paper"
+        },
+        {
+          "label": "Complete supplementary PDF",
+          "url": "https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41386-022-01282-9/MediaObjects/41386_2022_1282_MOESM1_ESM.pdf",
+          "kind": "author_result"
+        }
+      ],
+      "reviewedAt": "2026-12-11"
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "All 176 selected male author effects were compared. The DESeq2 count-model quantity differs from the registered limma mean difference on log2(FPKM + 1). The correlations and 135/176 direction matches fall below the project thresholds.",
+      "nextStep": "Retain the scoped review. Exact author-model reproduction requires the original gene-count matrix or its construction command and the DESeq2 design, normalization and coefficient or shrinkage calls behind Table 2.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 21145,
+    "authorGenes": 176,
+    "sharedGenes": 176,
+    "authorCoverage": 1,
+    "localCoverage": 0.00832348,
+    "pearsonLogFC": 0.5178371,
+    "spearmanLogFC": 0.52105877,
+    "medianAbsLogFCDelta": 1.75968808,
+    "rootMeanSquareLogFCDelta": 2.28212073,
+    "effectScaleRatio": 0.21806747,
+    "effectScaleGenes": 176,
+    "signComparableGenes": 176,
+    "signConcordance": 0.76704545,
+    "strongEffectGenes": 176,
+    "strongEffectSignConcordance": 0.76704545,
+    "authorSignificantGenes": 76,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0,
+    "authorSignificantSignConcordance": 0.76315789,
+    "oppositeDirectionAuthorSignificant": 18
+  },
+  "computed": [
+    {
+      "claim": "Complete selected male table, direct numerical and inference metrics",
+      "value": "metrics.json and paired.tsv, including 176/176 paired, 135 same direction, Pearson 0.51783710, Spearman 0.52105877 and 176 pairs with finite adjusted P",
+      "script": "data/author-validation/continued-sources/GSE174753/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Direction reversals across the printed male list",
+      "value": "21 author-up/registered-down, 20 author-down/registered-up. Page counts in diagnostics.json.",
+      "script": "data/author-validation/continued-sources/GSE174753/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Replay of registered coefficients starting from deposited transcript FPKM",
+      "value": "21145 coefficients, maximum absolute error 2.636779683484747e-14 (diagnostics.json)",
+      "script": "data/author-validation/continued-sources/GSE174753/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Conditional count-model input",
+      "value": "Each of the 12 GTFs contains 91,744 transcript rows. The count reconstruction uses all 41,063 transcripts in the deposited male matrix, the prepDE v2.1.2 default of 75 bp, and the registered symbol grouping. This yields 28,937 rows in estimated-counts.tsv. See count-reconstruction.json.",
+      "script": "data/author-validation/continued-sources/GSE174753/codex-2026-12-11/reconstruct_counts.py"
+    },
+    {
+      "claim": "Separate unshrunken, median-ratio DESeq2 sensitivity coefficients",
+      "value": "DESeq2 1.44.0 returned 28,937 rows in conditional-DESeq2.tsv. Of these, 21,152 have finite log2 fold changes and 7,785 all-zero rows have no coefficient. All 176 selected genes have finite coefficients. size-factors.tsv records 12 sample normalization factors, and refit-session.txt records the model environment.",
+      "script": "data/author-validation/continued-sources/GSE174753/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Same 176 genes in conditional fit versus printed author effects and registered effects",
+      "value": "Author: 133/176 same direction, Pearson 0.45556611, Spearman 0.47153863. Registered: 164/176 same direction, Pearson 0.88540521, Spearman 0.92744002. See refit-diagnostics.json.",
+      "script": "data/author-validation/continued-sources/GSE174753/codex-2026-12-11/refit_diagnostics.py"
+    },
+    {
+      "claim": "Transcript grouping and feature coverage of the conditional count fit",
+      "value": "Of the 50,681 GTF transcripts outside the male matrix per sample, 49,069 distinct omitted transcripts have positive coverage in at least one sample. Three selected symbols span multiple GTF gene_id values in all 12 files: Nupr1l1 (2), Lrrc4c (3) and RF00406 (22). Each still contributes one exact symbol-level pair.",
+      "script": "data/author-validation/continued-sources/GSE174753/codex-2026-12-11/refute/check_count_scope.py"
+    }
+  ],
+  "openIssues": [
+    "Exact reproduction of Table 2 requires the author count matrix or its transcript-to-gene construction rule and inputs, together with the DESeq2 normalization, design and coefficient or shrinkage calls.",
+    "design flag: The existing review records unresolved litter and cage identifiers."
+  ]
+}

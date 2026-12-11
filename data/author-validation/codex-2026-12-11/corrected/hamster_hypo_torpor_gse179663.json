@@ -1,0 +1,186 @@
+{
+  "datasetId": "hamster_hypo_torpor_gse179663",
+  "accession": "GSE179663",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "The full author worksheet pairs with every registered effect and its orientation is correct. Gene-specific effective-length offsets explain much of the remaining disagreement in the controlled refit. Across the published coefficients, Pearson is 0.80508, Spearman is 0.82991 and 12,932 of 15,099 directions agree (85.65%), below both numerical acceptance routes.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_concordance_route",
+      "cause": "limitation",
+      "explanation": "Both correlations fall below 0.90 and same-gene directional agreement is below 90% on the full set of nonzero pairs. The native refit reproduced the workbook’s exported normothermia-minus-torpor coefficient, and its sign is already aligned exactly once. With the author sample factors and group-only model held fixed, removing the gene-specific effective-length factors raised agreement with registered effects to 94.73%. A sex-adjustment-only control reached 86.86%. These are model-dependent differences across the same genes."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "registeredContrastIds": [
+        "spontaneous_torpor_vs_normothermia_author_mouse_projection"
+      ],
+      "basis": "Pair every published edgeR-QL effect with the DESeq2 coefficient from the full SP_HTvsNT worksheet through the registered mouse GeneID map. Align the literal workbook coefficient once from SPNT minus SPHT to SPHT minus SPNT. The December metrics.json contains the direct comparison. The separate model controls are in refit-metrics.tsv.",
+      "reference": "Ulm DOI 10.18725/OPARU-45070, File2statistics.R lines 25–49, File3results.xlsx worksheet SP_HTvsNT columns A–J, and ReadMe.pdf. Author S1/S2 animal and accession tables, GEO RSEM/metadata and ENA runs identify the biological groups.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "Eight individual short-photoperiod hamsters provided whole hypothalamus near ZT04. SPHT02, SPHT10, SPHT26 and SPHT33 were in torpor (one female, three males). SPNT19, SPNT36, SPNT37 and SPNT38 were normothermic (two females, two males). Four long-photoperiod animals fall outside the registered comparison. Table S1 documents sex, state and terminal temperature. Table S2, GEO, ENA and the registered sample sheet link the animals to their libraries. The original statistical input CSV is absent from the archived inventory."
+        },
+        "contrast": {
+          "status": "compatible",
+          "note": "The script sorts and exports results(dds), whose default coefficient compares SPNT with SPHT as the reference. It stores the explicit reverse contrast in another object. The refitted default coefficient reproduced every literal workbook direction. The current aligned column negates that coefficient once to give torpor relative to normothermia."
+        },
+        "features": {
+          "status": "matched",
+          "note": "The workbook identifies features by mouse GeneID on GRCm39, NCBI Annotation Release 109. The registered feature map uses org.Mm.eg.db 3.23.0. Each of the 15,099 published symbols maps to one workbook GeneID. All 409 pairs with different symbol strings were verified against that release. Of 1,096 author-only GeneIDs, 1,088 have mapped symbols. The other eight were tested in the registered fit and have no published symbol."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Both tables report log2 torpor effects. The aligned workbook gives an unshrunken, group-only DESeq2 coefficient with gene-by-sample effective-length offsets. The registered edgeR-QL coefficient adjusts for sex and uses TMM library offsets and the edgeR reporting prior count. The DESeq2 refit recovered the literal workbook direction on all 16,195 rows with a maximum absolute difference of 0.000197 log2 units. The two published estimates agree in direction for 12,932 of 15,099 pairs, with Pearson 0.805081 and Spearman 0.829910. The RMS local-to-author effect ratio is 0.805014."
+        },
+        "inference": {
+          "status": "different",
+          "note": "The authors used a group-only DESeq2 Wald test, rounded RSEM counts, tximport effective-length offsets and a rounded row-sum filter of at least 10. The registered edgeR-QL fit used fractional counts, filterByExpr, TMM and a sex covariate. Its FDR family included 15,107 tested rows, of which 15,099 have published symbols. Among shared genes, 15,088 raw-P pairs and 14,599 adjusted-P pairs are finite. At adjusted P < 0.05, 759 author and 277 registered calls are evaluable in both tables, including 227 shared. One additional registered call, Zfp729b (GeneID 100416706), has missing author adjusted P. Its author call is unassessed."
+        },
+        "coverage": {
+          "status": "compatible",
+          "note": "The complete torpor worksheet contains 16,195 finite effects. The join covers 15,099/15,099 registered genes and 15,099/16,195 author genes (93.23%). SP_HTvsNT_reg is a significance-filtered tab. The 68 predefined indicator genes in article Table S3 are a separate, selected reference."
+        }
+      },
+      "criteria": "Use all finite effects from the full torpor worksheet, unique GeneIDs, the code-defined sign and the fixed author-concordance-v2 rules. At least 30 pairs and 90% output coverage are required. Both correlations must reach 0.90, or at least 90% of at least 30 nonzero pairs must agree in direction with nonzero pairs covering at least 90% of the join. Require biological and feature compatibility. Treat P, FDR and magnitude differences as context.",
+      "conclusion": "On the complete registered output, neither numerical route passes. Removing only the gene-specific length factors from a group-only DESeq2 refit, with the sample factors held fixed, raised agreement with the registered output to Pearson 0.941198, Spearman 0.979590 and 14,303 matching directions. Adding sex while retaining the length offsets gave Pearson 0.820057, Spearman 0.844009 and 13,115 matching directions. These diagnostic fits explain a substantial part of the discrepancy. The badge uses the observed author and registered coefficients. See data/author-validation/continued-sources/GSE179663/codex-2026-12-11/refit-metrics.tsv."
+    },
+    "manualReview": {
+      "summary": "Effective-length offsets explain much of the disagreement between the published torpor coefficients.",
+      "note": "The authors exported the default SPNT-minus-SPHT log2 coefficient. A refit with their tximport reader and DESeq2 1.44.0 recovered every workbook direction, and the existing comparison already aligns that coefficient once. Across the full published output, removing only the gene-specific length factors in a diagnostic fit increased agreement with registered edgeR from 12,932 to 14,303 of 15,099 directions. The full-workbook comparison remains below both numerical cutoffs. See data/author-validation/continued-sources/GSE179663/codex-2026-12-11/refit-metrics.tsv and diagnostics.json.",
+      "reviewFlags": [
+        "After orientation, Pearson 0.805081, Spearman 0.829910 and directional agreement 85.65% fall below the policy cutoffs.",
+        "The archived inventory omits Samples_SPHTvsSPNT.csv. Supplementary Tables S1 and S2, GEO and ENA support the sample assignments. Count-derived base means verify the eight libraries as a set. The labeled HT/NT count ratios and the export code support the biological direction.",
+        "The authors fit a group-only DESeq2 model with transcript-length offsets. The registered edgeR-QL model adjusts for sex and uses TMM and different filtering."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "GEO series and sample assignments",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE179663",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited per-sample RSEM estimates",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE179nnn/GSE179663/suppl/GSE179663_RAW.tar",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Published paper and torpor baseline captions",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8804604/",
+          "kind": "paper"
+        },
+        {
+          "label": "Supplementary Tables S1–S3",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8804604.1/FEB4-12-443-s001.docx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Authors’ Ulm deposit for this paper",
+          "url": "https://doi.org/10.18725/OPARU-45070",
+          "kind": "author_result"
+        },
+        {
+          "label": "Archived author statistical script",
+          "url": "https://web.archive.org/web/20221110141752id_/https://oparu.uni-ulm.de/xmlui/bitstream/handle/123456789/45146/File2statistics.R?sequence=3&isAllowed=y",
+          "kind": "author_result"
+        },
+        {
+          "label": "Archived full author results workbook",
+          "url": "https://web.archive.org/web/20221110141752id_/https://oparu.uni-ulm.de/xmlui/bitstream/handle/123456789/45146/File3results.xlsx?sequence=4&isAllowed=y",
+          "kind": "author_result"
+        }
+      ],
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct"
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "All 15,099 registered effects pair to the full workbook. Both log2 coefficients have the code-supported torpor-minus-normothermia orientation after alignment. Pearson 0.805081, Spearman 0.829910 and 85.65% directional agreement miss the numerical cutoffs. A DESeq2 refit recovered the workbook and an offset control identified gene-specific effective lengths as a major contributor to the discrepancy. Among 14,599 pairs with finite adjusted P, 227 discoveries overlap. Zfp729b has a registered discovery and missing author adjusted P.",
+      "nextStep": "Report the full-workbook result with its numerical limitation. Keep Table S3 explicitly selected and use the offset and covariate refits to explain method sensitivity.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 15099,
+    "authorGenes": 16195,
+    "sharedGenes": 15099,
+    "authorCoverage": 0.93232479,
+    "localCoverage": 1,
+    "pearsonLogFC": 0.80508082,
+    "spearmanLogFC": 0.82990984,
+    "medianAbsLogFCDelta": 0.04193154,
+    "rootMeanSquareLogFCDelta": 0.21492005,
+    "effectScaleRatio": 0.80501374,
+    "effectScaleGenes": 15099,
+    "signComparableGenes": 15099,
+    "signConcordance": 0.85648056,
+    "strongEffectGenes": 1179,
+    "strongEffectSignConcordance": 0.93129771,
+    "authorSignificantGenes": 759,
+    "localSignificantGenes": 277,
+    "significantInBoth": 227,
+    "significantSetJaccard": 0.28059333,
+    "authorSignificantSignConcordance": 0.99209486,
+    "oppositeDirectionAuthorSignificant": 6
+  },
+  "computed": [
+    {
+      "claim": "Direct effect comparison across the complete registered output",
+      "value": "15,099/15,099 registered and 15,099/16,195 author effects pair. All pairs have nonzero effects. Pearson 0.80508082, Spearman 0.82990984 and 12,932 matching directions (0.85648056).",
+      "script": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Literal NT-minus-HT DESeq2 refit against the full workbook",
+      "value": "16,195/16,195 directions match. The median and maximum absolute coefficient differences are 2.272e-8 and 1.96700e-4 log2 units. Reading the decimal values in refit-effects.tsv.gz and the workbook with compare.py gives a maximum absolute baseMean difference of 4.55e-13.",
+      "script": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "In-memory DESeq2 baseMean against the full workbook before writing the refit TSV",
+      "value": "The maximum absolute difference across 16,195 GeneIDs is 2.7939677e-9 at GeneID 17721.",
+      "script": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/refute/replay.R"
+    },
+    {
+      "claim": "Length-factor control against registered effects, holding the author sample factors fixed",
+      "value": "14,303/15,099 same-direction pairs, Pearson 0.941197607141, Spearman 0.979590133723. The group-only fit retaining the offsets has 12,932 matching directions, Pearson 0.805081187312 and Spearman 0.829909976692.",
+      "script": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Sex-adjusted DESeq2 control with author length normalization against registered effects",
+      "value": "13,115/15,099 matching directions, Pearson 0.820057096438, Spearman 0.844008967929.",
+      "script": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Registered edgeR recipe replayed on the deposited counts",
+      "value": "15,099/15,099 published directions match. Maximum absolute coefficient difference 1.043e-7 log2 units.",
+      "script": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Magnitude and direction diagnostics with all published pairs retained",
+      "value": "Gm773 has the largest squared discrepancy (26.10% of total) and the same sign in both tables. Of 2,167 opposite-direction pairs, 2,086 have absolute author log2FC below the existing 0.5 strong-effect cutoff.",
+      "script": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Inference denominators at adjusted P < 0.05",
+      "value": "14,599 pairs have two finite adjusted P values. The paired discovery lists contain 759 author and 277 registered calls, with 227 in both. The complete registered list contains 278 calls. Zfp729b lacks an author adjusted P.",
+      "script": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Exact workbook GeneID-to-symbol cross-check using the registered feature map",
+      "value": "409 paired author symbols differ in spelling from their registered symbols. Among 1,096 author-only genes, 1,088 have mapped symbols and 8 lack a published symbol. All workbook effects and missing P/FDR cells were preserved.",
+      "script": "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/compare.py"
+    }
+  ],
+  "openIssues": [
+    "The diagnostic refits used DESeq2 1.44.0 and edgeR 4.10.7. The original versions were DESeq2 1.22.2 and edgeR 4.10.1. All comparable coefficient directions reproduced. Maximum absolute log2FC differences were 1.96700e-4 against the author workbook and 1.04273e-7 against the registered table.",
+    "design flag: The prior review records that Samples_SPHTvsSPNT.csv is absent from the archived author deposit."
+  ]
+}

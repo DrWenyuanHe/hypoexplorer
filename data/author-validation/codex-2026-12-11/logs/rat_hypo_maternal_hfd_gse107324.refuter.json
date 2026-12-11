@@ -1,0 +1,13 @@
+{
+  "datasetId": "rat_hypo_maternal_hfd_gse107324",
+  "outcome": "upheld",
+  "summary": "All 49 source files matched their recorded hashes and sizes, and all 21 proposed metrics reproduced. Every one of the 11,455 published male effects matched a unique workbook row. Both numerical concordance routes pass. Identifier compatibility remains the sole blocking check because 21 fitted rows lack public gene identifiers.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/rat_hypo_maternal_hfd_gse107324.json",
+    "data/author-validation/codex-2026-12-11/corrected/rat_hypo_maternal_hfd_gse107324.json"
+  ],
+  "openIssues": [
+    "The biological identities of 24 date-labelled workbook rows remain unresolved. Of these, 21 passed the registered expression filter and three were filtered out.",
+    "design flag: GEO does not link individual samples to litters."
+  ]
+}

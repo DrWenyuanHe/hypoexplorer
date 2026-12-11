@@ -1,0 +1,30 @@
+{
+  "datasetId": "pig_hypo_low_growth_gse324226",
+  "outcome": "limitation_confirmed",
+  "summary": "The author-concordance badge remains `review`. All 29 selected Figure 7 genes map uniquely, but CLDN9 falls below the registered expression filter, leaving 28 paired effects against a minimum of 30. All 28 agree in direction, selected-list coverage is 96.55%, and both correlations pass (Pearson 0.9954, Spearman 0.9854). The proposal updates only the manual-review note. [Figure 7](https://www.nature.com/articles/s41598-026-71457-7_reference.pdf#page=12)",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/pig_hypo_low_growth_gse324226.json",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/check_filter.R",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/filter.tsv",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/figure7-join.tsv",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/inventory.py",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/source-inventory.json",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/retrieve.py",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/retrieval.json",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/retrieved/arrayexpress.json",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/retrieved/datacite.json",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/retrieved/europepmc.json",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/validate.py",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/validation.json"
+  ],
+  "openIssues": [
+    "The five supplements in the retained publisher inventories describe Table S9, but its workbook and a larger day-39 author coefficient table were not located. Live publisher pages did not yield usable inventories. Author gene-wise DE P values and FDR remain unassessed.",
+    "The exact DESeq2 specification and sample-linked RIN values remain unavailable for an author-method refit.",
+    "The filter diagnostic used edgeR 4.2.2 and reproduced the exact published symbol set. All comparison metrics used the registered R 4.6.0 DE table and matched the generated record.",
+    "design flag: The standing cohort review records that pen and litter were not independently balanced."
+  ]
+}

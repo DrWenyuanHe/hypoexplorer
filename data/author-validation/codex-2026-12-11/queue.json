@@ -1,0 +1,1680 @@
+[
+ {
+  "datasetId": "mouse_arc_pnoc_trap_gse292416",
+  "accession": "GSE292416",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_features",
+    "status": "review",
+    "note": "For 13,946 pairs the Salmon gene_id, gene_name and registered feature map link a single Ensembl ID to a single tested symbol. Display names differ for 864 pairs. The 44 tested symbols with multiple source IDs lack one-to-one coefficients. The generated literal-symbol comparator includes five conflicting IDs and 31 aggregate features."
+   },
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "77.9% of registered local genes have paired effects; at least 90.0% is required. 13116 shared of 16832 local and 13980 author genes; 93.8% of the author reference is covered. The four-contrast union has 24,405 Ensembl IDs, of which 13,989 have a finite IP genotype coefficient and FDR. The 13,946 one-to-one pairs cover 99.69% of these and 82.85% of the 16,832 registered effects. Unpaired registered rows include 2,621 with missing author genotype estimates, 221 with no linked author row, and 44 multi-ID aggregates. Missing values are excluded from agreement and disagreement counts."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "PNOC-IP LepR KO versus WT",
+   "interpretation": "effect_match_inference_differs",
+   "evidenceFingerprint": "8030b3624d4cc40083c172d48cfb436cae9afd2fd056a965a2b05b76b9a78df2",
+   "metrics": {
+    "localGenes": 16832,
+    "authorGenes": 13980,
+    "sharedGenes": 13116,
+    "authorCoverage": 0.93819742,
+    "localCoverage": 0.77923004,
+    "pearsonLogFC": 0.99582444,
+    "spearmanLogFC": 0.9992643,
+    "medianAbsLogFCDelta": 0.01147929,
+    "rootMeanSquareLogFCDelta": 0.02406236,
+    "effectScaleRatio": 0.98509629,
+    "effectScaleGenes": 13116,
+    "signComparableGenes": 13116,
+    "signConcordance": 0.97049405,
+    "strongEffectGenes": 273,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 993,
+    "localSignificantGenes": 77,
+    "significantInBoth": 77,
+    "significantSetJaccard": 0.0775428,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "limited",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/mouse_arc_pnoc_trap_gse292416.json"
+ },
+ {
+  "datasetId": "mouse_leprb_stat3_gse123983",
+  "accession": "GSE123983",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_features",
+    "status": "review",
+    "note": "188 of 196 author symbols pair exactly; eight older or unmatched symbols left unmatched without renaming. Author universe restricted to protein-coding genes (Ensembl v94)."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "stat3ko_vs_control",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "b039dcf16a148a5c8c1c19ed07dfece57a2f7f6e3bdb992dd7488886d0be07f6",
+   "metrics": {
+    "localGenes": 17165,
+    "authorGenes": 196,
+    "sharedGenes": 188,
+    "authorCoverage": 0.95918367,
+    "localCoverage": 0.01095252,
+    "pearsonLogFC": 0.99930592,
+    "spearmanLogFC": 0.99978147,
+    "medianAbsLogFCDelta": 0.01248139,
+    "rootMeanSquareLogFCDelta": 0.07101312,
+    "effectScaleRatio": 0.99322001,
+    "effectScaleGenes": 188,
+    "signComparableGenes": 188,
+    "signConcordance": 0.99468085,
+    "strongEffectGenes": 140,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 76,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "compatible",
+   "contrast": "matched",
+   "features": "limited",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "mouse_tanycyte_insulin_gse185074",
+  "accession": "GSE185074",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_features",
+    "status": "review",
+    "note": "13,408 exact one-to-one Ensembl pairs. Of 313 unpaired author rows, 243 mapped genes fall below the expression filter, 15 unmapped genes fall below it, 33 unmapped genes enter the fit without publication and 22 contribute to a published aggregate. Another 4,089 published rows lack an individual author counterpart."
+   },
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "76.6% of registered local genes have paired effects; at least 90.0% is required. 13408 shared of 17497 local and 13721 author genes; 97.7% of the author reference is covered. Unique pairs cover 97.72% of author and 76.63% of registered effects. The registered fraction falls below the 90% v2 minimum. On 7,859 finite pairs from 7,904 deposited GEO markers, the author, registered and shared call counts are 4,687, 3,375 and 3,364. On 4,267 finite pairs from 4,280 genes enriched in both diets, these counts are 2,160, 1,409 and 1,402."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "hfd_vs_ncd",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "887d0a538be5b64120104c5711d8d27cfc3ec02b53e19569223727b18d055b8c",
+   "metrics": {
+    "localGenes": 17497,
+    "authorGenes": 13721,
+    "sharedGenes": 13408,
+    "authorCoverage": 0.97718825,
+    "localCoverage": 0.76630279,
+    "pearsonLogFC": 0.99996096,
+    "spearmanLogFC": 0.99997836,
+    "medianAbsLogFCDelta": 0.02663874,
+    "rootMeanSquareLogFCDelta": 0.02714685,
+    "effectScaleRatio": 1.00028867,
+    "effectScaleGenes": 13408,
+    "signComparableGenes": 13408,
+    "signConcordance": 0.98008652,
+    "strongEffectGenes": 4985,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 7236,
+    "localSignificantGenes": 5003,
+    "significantInBoth": 4985,
+    "significantSetJaccard": 0.68720706,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "limited",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/mouse_tanycyte_insulin_gse185074.json"
+ },
+ {
+  "datasetId": "mouse_arc_pomc_drd2_gse210311",
+  "accession": "GSE210311",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_features",
+    "status": "review",
+    "note": "14,402 exact registered/author Ensembl joins. Of 6,966 author IDs outside the registered table, 108 are author discoveries; 2,025 registered IDs, including 384 discoveries, have no author-table comparator."
+   },
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "88.8% of registered local genes have paired effects; at least 90.0% is required. 14355 shared of 16167 local and 17231 author genes; 83.3% of the author reference is covered. The full author table includes coding genes with missing effects/FDR. Paired-finite inference is explicit and outside-table IDs remain unknown. Final registered symbol projection and the 108 absent author discoveries require coverage review."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "drd2pomc_vs_pomc",
+   "interpretation": "effect_match_inference_differs",
+   "evidenceFingerprint": "1c12eab8d073eaecbff5ab197e9cbfbb6f7a3fec81726d0f63c42b3f22574f02",
+   "metrics": {
+    "localGenes": 16167,
+    "authorGenes": 17231,
+    "sharedGenes": 14355,
+    "authorCoverage": 0.83309152,
+    "localCoverage": 0.88791984,
+    "pearsonLogFC": 0.99911531,
+    "spearmanLogFC": 0.99928342,
+    "medianAbsLogFCDelta": 0.01206759,
+    "rootMeanSquareLogFCDelta": 0.05194381,
+    "effectScaleRatio": 0.99022672,
+    "effectScaleGenes": 14355,
+    "signComparableGenes": 14355,
+    "signConcordance": 0.99289446,
+    "strongEffectGenes": 8523,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 5636,
+    "localSignificantGenes": 5191,
+    "significantInBoth": 5102,
+    "significantSetJaccard": 0.89117904,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "limited",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "mouse_vmhvl_estradiol_gse181204",
+  "accession": "GSE181204",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_paired_genes",
+    "status": "review",
+    "note": "29 paired genes; at least 30 are required."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "100.0% among 29 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "eb_vs_vehicle",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "1068b9b74de11c917000f6cedbbe66f9c6a01c63862afac8a0775a7119bcc906",
+   "metrics": {
+    "localGenes": 18387,
+    "authorGenes": 29,
+    "sharedGenes": 29,
+    "authorCoverage": 1,
+    "localCoverage": 0.0015772,
+    "pearsonLogFC": 0.93103162,
+    "spearmanLogFC": 0.9137931,
+    "medianAbsLogFCDelta": 0.11217226,
+    "rootMeanSquareLogFCDelta": 0.40142495,
+    "effectScaleRatio": 1.48857074,
+    "effectScaleGenes": 29,
+    "signComparableGenes": 29,
+    "signConcordance": 1,
+    "strongEffectGenes": 15,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 29,
+    "localSignificantGenes": 16,
+    "significantInBoth": 16,
+    "significantSetJaccard": 0.55172414,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "compatible",
+   "contrast": "matched",
+   "features": "matched",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/mouse_vmhvl_estradiol_gse181204.json"
+ },
+ {
+  "datasetId": "mouse_arc_agrp_trap_gse240484",
+  "accession": "GSE240484",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "84.7% of registered local genes have paired effects; at least 90.0% is required. 12916 shared of 15242 local and 12922 author genes; 100.0% of the author reference is covered. Full 12,922-row author table with no missing P/FDR. 12,916 shared finite tests. Six author genes and 2,326 Explorer genes are unmatched; 46 Explorer discoveries without author rows are unassessed, not negative author tests."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "fast_vs_fed",
+   "interpretation": "effect_match_inference_differs",
+   "evidenceFingerprint": "6a088826850f508422e62a310707d0ff81e3ab855ab0657bdf3167dfd4ac2af5",
+   "metrics": {
+    "localGenes": 15242,
+    "authorGenes": 12922,
+    "sharedGenes": 12916,
+    "authorCoverage": 0.99953568,
+    "localCoverage": 0.84739535,
+    "pearsonLogFC": 0.98571261,
+    "spearmanLogFC": 0.97527964,
+    "medianAbsLogFCDelta": 0.02892282,
+    "rootMeanSquareLogFCDelta": 0.05592608,
+    "effectScaleRatio": 0.99202667,
+    "effectScaleGenes": 12916,
+    "signComparableGenes": 12916,
+    "signConcordance": 0.93364819,
+    "strongEffectGenes": 999,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 3254,
+    "localSignificantGenes": 430,
+    "significantInBoth": 429,
+    "significantSetJaccard": 0.13179724,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "compatible",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "mouse_hypo_aging_gse240365",
+  "accession": "GSE240365",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "88.9% of selected author genes have paired effects; at least 90.0% is required. 152 shared of 14702 local and 171 author genes; 88.9% of the author reference is covered. 152/171 selected author genes have registered coefficients (88.89%). The same 152 pairs cover 1.033873% of the 14,702 registered genes. The other 14,550 registered genes have no author row. The full author testing universe is unknown."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "aged_vs_young",
+   "interpretation": "effect_match_inference_differs",
+   "evidenceFingerprint": "aea1e23c4adac12f4e096bad6ec9c03672f881b1fce98b0f4d25c6a16e9fa578",
+   "metrics": {
+    "localGenes": 14702,
+    "authorGenes": 171,
+    "sharedGenes": 152,
+    "authorCoverage": 0.88888889,
+    "localCoverage": 0.01033873,
+    "pearsonLogFC": 0.99960686,
+    "spearmanLogFC": 0.99988723,
+    "medianAbsLogFCDelta": 0.00970519,
+    "rootMeanSquareLogFCDelta": 0.05266798,
+    "effectScaleRatio": 0.99818671,
+    "effectScaleGenes": 152,
+    "signComparableGenes": 152,
+    "signConcordance": 1,
+    "strongEffectGenes": 152,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 152,
+    "localSignificantGenes": 133,
+    "significantInBoth": 133,
+    "significantSetJaccard": 0.875,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/mouse_hypo_aging_gse240365.json"
+ },
+ {
+  "datasetId": "macaque_hypo_aging_gse128537",
+  "accession": "GSE128537",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_paired_genes",
+    "status": "review",
+    "note": "3 paired genes; at least 30 are required."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "100.0% among 3 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "middle_aged_vs_young",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "07696b781e1728493f818d63b321faae3d221f89c3b9df6f31d05aa1fa772355",
+   "metrics": {
+    "localGenes": 12439,
+    "authorGenes": 3,
+    "sharedGenes": 3,
+    "authorCoverage": 1,
+    "localCoverage": 0.00024118,
+    "pearsonLogFC": 0.99999983,
+    "spearmanLogFC": 1,
+    "medianAbsLogFCDelta": 0.02266138,
+    "rootMeanSquareLogFCDelta": 0.02087887,
+    "effectScaleRatio": 0.99658876,
+    "effectScaleGenes": 3,
+    "signComparableGenes": 3,
+    "signConcordance": 1,
+    "strongEffectGenes": 3,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 0,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "chicken_hypo_rfi_gse278826",
+  "accession": "GSE278826",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "18.7% of selected author genes have paired effects; at least 90.0% is required. 48 shared of 11342 local and 257 author genes; 18.7% of the author reference is covered. 167 selected genes are outside local filtering; the selected reference lacks the full nonsignificant tail."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "high_vs_low_residual_feed_intake",
+   "interpretation": "effect_match_inference_differs",
+   "evidenceFingerprint": "7082fe7ef913bfcc0cc23ee36480c5b116f95e9b7f7ea794a26d82a5a431748f",
+   "metrics": {
+    "localGenes": 11342,
+    "authorGenes": 257,
+    "sharedGenes": 48,
+    "authorCoverage": 0.18677043,
+    "localCoverage": 0.00423206,
+    "pearsonLogFC": 0.99994636,
+    "spearmanLogFC": 0.99891446,
+    "medianAbsLogFCDelta": 0.01129793,
+    "rootMeanSquareLogFCDelta": 0.01813323,
+    "effectScaleRatio": 0.99363661,
+    "effectScaleGenes": 48,
+    "signComparableGenes": 48,
+    "signConcordance": 1,
+    "strongEffectGenes": 48,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 1,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "pig_hypo_low_growth_gse324226",
+  "accession": "GSE324226",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_paired_genes",
+    "status": "review",
+    "note": "28 paired genes; at least 30 are required."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "100.0% among 28 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "low_vs_high_growth_day39",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "07446eb43cf572840957c106bcadce4991bd57f61cc6c28bbadf1f013b29a8e9",
+   "metrics": {
+    "localGenes": 13700,
+    "authorGenes": 29,
+    "sharedGenes": 28,
+    "authorCoverage": 0.96551724,
+    "localCoverage": 0.0020438,
+    "pearsonLogFC": 0.99535652,
+    "spearmanLogFC": 0.98535258,
+    "medianAbsLogFCDelta": 0.12891603,
+    "rootMeanSquareLogFCDelta": 0.16342697,
+    "effectScaleRatio": 0.87363394,
+    "effectScaleGenes": 28,
+    "signComparableGenes": 28,
+    "signConcordance": 1,
+    "strongEffectGenes": 13,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 0,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "compatible",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "compatible",
+   "inference": "limited",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/pig_hypo_low_growth_gse324226.json"
+ },
+ {
+  "datasetId": "gse135007",
+  "accession": "GSE135007",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "88.0% of selected author genes have paired effects; at least 90.0% is required. 431 shared of 15568 local and 490 author genes; 88.0% of the author reference is covered. The 431 pairs cover 87.96% of the 490 distinct genes in the selected author reference and 2.77% of the 15,568 published Explorer DE rows. All 59 unpaired author genes stay in the first denominator. Figure 1A reports 4,039 author discoveries, or 21% of detected four-week hypothalamus transcripts. The aggregate count does not identify the complete author tested-gene universe."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "gough_vs_wsb",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "03c5f2c61278727ca833f3e7ccc958cd0dc5e766750bcc8b55059901c46d41d2",
+   "metrics": {
+    "localGenes": 15568,
+    "authorGenes": 490,
+    "sharedGenes": 431,
+    "authorCoverage": 0.87959184,
+    "localCoverage": 0.02768499,
+    "pearsonLogFC": 0.98950984,
+    "spearmanLogFC": 0.97729825,
+    "medianAbsLogFCDelta": 0.02371905,
+    "rootMeanSquareLogFCDelta": 0.16464261,
+    "effectScaleRatio": 0.95179847,
+    "effectScaleGenes": 431,
+    "signComparableGenes": 431,
+    "signConcordance": 0.99535963,
+    "strongEffectGenes": 265,
+    "strongEffectSignConcordance": 0.99622642,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 371,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "compatible",
+   "contrast": "compatible",
+   "features": "compatible",
+   "effects": "compatible",
+   "inference": "limited",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/gse135007.json"
+ },
+ {
+  "datasetId": "rat_hypo_maternal_hfd_gse107324",
+  "accession": "GSE107324",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_features",
+    "status": "review",
+    "note": "Exact source feature IDs are joined. Author-only filtered genes and Excel-damaged identifiers remain visible exclusions; the complete author reference is not reduced to shared genes to inflate coverage."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "hfd_vs_control",
+   "interpretation": "effect_match_inference_differs",
+   "evidenceFingerprint": "bf972fa44d592904bed5089778d196597cdc1abf6055eb2a44d29d51df4467a8",
+   "metrics": {
+    "localGenes": 11455,
+    "authorGenes": 14077,
+    "sharedGenes": 11455,
+    "authorCoverage": 0.81373872,
+    "localCoverage": 1,
+    "pearsonLogFC": 0.9998883,
+    "spearmanLogFC": 0.99989148,
+    "medianAbsLogFCDelta": 0.00117092,
+    "rootMeanSquareLogFCDelta": 0.00257164,
+    "effectScaleRatio": 1.00259847,
+    "effectScaleGenes": 11455,
+    "signComparableGenes": 11455,
+    "signConcordance": 0.99467481,
+    "strongEffectGenes": 156,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 8,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "compatible",
+   "contrast": "matched",
+   "features": "limited",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "rat_son_salt_gse65663",
+  "accession": "GSE65663",
+  "batch": "A",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "62.3% of selected author genes have paired effects; at least 90.0% is required. 3564 shared of 14604 local and 5719 author genes; 62.3% of the author reference is covered. The pairs cover 3,564/5,719 (62.32%) of the selected single-Entrez reference and 3,564/14,604 (24.40%) of registered genes. The selected reference falls below the 90% v2 coverage requirement. The denominator excludes 2,648 S1 probes with no author Entrez ID and 406 with an ambiguous ID. All 2,155 unpaired single-Entrez genes remain in the denominator."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "salt_vs_control",
+   "interpretation": "effect_match_inference_differs",
+   "evidenceFingerprint": "2af85c448c82ff3f9fab2556c99b7f93181abc3f025a23179a2d8099568be290",
+   "metrics": {
+    "localGenes": 14604,
+    "authorGenes": 5719,
+    "sharedGenes": 3564,
+    "authorCoverage": 0.62318587,
+    "localCoverage": 0.24404273,
+    "pearsonLogFC": 1,
+    "spearmanLogFC": 1,
+    "medianAbsLogFCDelta": 3e-8,
+    "rootMeanSquareLogFCDelta": 5e-8,
+    "effectScaleRatio": 1.00000001,
+    "effectScaleGenes": 3564,
+    "signComparableGenes": 3564,
+    "signConcordance": 1,
+    "strongEffectGenes": 1812,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 3079,
+    "localSignificantGenes": 2997,
+    "significantInBoth": 2997,
+    "significantSetJaccard": 0.97336798,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/rat_son_salt_gse65663.json"
+ },
+ {
+  "datasetId": "mouse_pvn_hfd_gse198437",
+  "accession": "GSE198437",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "The compared published quantity is HFD-0 minus CTRL-0 from centered coefficients. Log2 units are plausible from the edgeR methods but not explicitly labeled; numerical agreement alone is insufficient to establish the definition."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "hfd_vs_chow",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "4a36ef5324372b93d072aee47d9d99f23ee35b8e5efc7d55434434ad5f55ff48",
+   "metrics": {
+    "localGenes": 16612,
+    "authorGenes": 1796,
+    "sharedGenes": 1717,
+    "authorCoverage": 0.95601336,
+    "localCoverage": 0.10335902,
+    "pearsonLogFC": 0.99996345,
+    "spearmanLogFC": 0.9999617,
+    "medianAbsLogFCDelta": 0.02917395,
+    "rootMeanSquareLogFCDelta": 0.03115341,
+    "effectScaleRatio": 0.99770931,
+    "effectScaleGenes": 1717,
+    "signComparableGenes": 1717,
+    "signConcordance": 1,
+    "strongEffectGenes": 1525,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 1068,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "compatible",
+   "contrast": "compatible",
+   "features": "compatible",
+   "effects": "limited",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "mouse_hypo_obesity_gse329539",
+  "accession": "GSE329539",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_paired_genes",
+    "status": "review",
+    "note": "23 paired genes; at least 30 are required."
+   },
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "42.6% of selected author genes have paired effects; at least 90.0% is required. 23 shared of 20008 local and 54 author genes; 42.6% of the author reference is covered. Of the 54 genes in the published obesity/resveratrol intersection, 23 pair (42.59%), covering 23 of 20,008 published registered rows (0.115%). A further 27 map uniquely to symbols outside the registered DE table, three author stable IDs are absent from the deposit, and Palm2 contributes to a three-feature aggregate. All 31 remain in the selected-reference denominator. Table 2 repeats nine Table 1 genes, seven of which pair."
+   },
+   {
+    "id": "author_concordance_route",
+    "status": "review",
+    "note": "Requires either strong Pearson and Spearman correlation, or sufficient agreement for the same matched genes with nonzero effects. Separate overall up/down percentages are not an accepted direction comparison."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.913; Spearman rho 0.869 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "95.7% among 23 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "obesity_vs_control",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "411efb328ab9316c3a3c270ffcc69d1126e08c204a4fb31fe9f13c11273714b2",
+   "metrics": {
+    "localGenes": 20008,
+    "authorGenes": 54,
+    "sharedGenes": 23,
+    "authorCoverage": 0.42592593,
+    "localCoverage": 0.00114954,
+    "pearsonLogFC": 0.91260916,
+    "spearmanLogFC": 0.86928592,
+    "medianAbsLogFCDelta": 0.19496784,
+    "rootMeanSquareLogFCDelta": 0.96683703,
+    "effectScaleRatio": 0.76939898,
+    "effectScaleGenes": 23,
+    "signComparableGenes": 23,
+    "signConcordance": 0.95652174,
+    "strongEffectGenes": 23,
+    "strongEffectSignConcordance": 0.95652174,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 0,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "compatible",
+   "inference": "limited",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/mouse_hypo_obesity_gse329539.json"
+ },
+ {
+  "datasetId": "mouse_hypo_pomc_estrogen_gse328990",
+  "accession": "GSE328990",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_concordance_route",
+    "status": "review",
+    "note": "Requires either strong Pearson and Spearman correlation, or sufficient agreement for the same matched genes with nonzero effects. Separate overall up/down percentages are not an accepted direction comparison."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.896; Spearman rho 0.863 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "87.5% among 18383 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "ko_vs_wt",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "dd4d86a75bc8cbc2343dc96f5e04dfa6daa858dc2f21a61c8d771614f971a13c",
+   "metrics": {
+    "localGenes": 18480,
+    "authorGenes": 23950,
+    "sharedGenes": 18383,
+    "authorCoverage": 0.76755741,
+    "localCoverage": 0.99475108,
+    "pearsonLogFC": 0.89551383,
+    "spearmanLogFC": 0.86296705,
+    "medianAbsLogFCDelta": 0.01579456,
+    "rootMeanSquareLogFCDelta": 0.10121274,
+    "effectScaleRatio": 0.8961369,
+    "effectScaleGenes": 18383,
+    "signComparableGenes": 18383,
+    "signConcordance": 0.8749932,
+    "strongEffectGenes": 707,
+    "strongEffectSignConcordance": 0.95190948,
+    "authorSignificantGenes": 28,
+    "localSignificantGenes": 4,
+    "significantInBoth": 4,
+    "significantSetJaccard": 0.14285714,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "compatible",
+   "contrast": "compatible",
+   "features": "compatible",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/mouse_hypo_pomc_estrogen_gse328990.json"
+ },
+ {
+  "datasetId": "mouse_hypo_celastrol_gse252779",
+  "accession": "GSE252779",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_features",
+    "status": "review",
+    "note": "Documented Excel-date symbol recovery; 14,533 local genes join 19,661 author genes."
+   },
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "Registered Pearson 0.7950, Spearman 0.9420; all 298 author-significant directions agree."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.795; Spearman rho 0.942 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_effect_magnitude",
+    "status": "review",
+    "note": "Median absolute log2FC difference 0.022 is compared with 0.25; paired RMS effect ratio 2.342 is compared with two-thirds to 1.5. The ratio must cover all paired genes. Magnitude differences are reported for context and do not prevent acceptance by correlation or matched-gene direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "Celastrol versus vehicle in DIO mouse hypothalamus",
+   "interpretation": "effect_match_inference_differs",
+   "evidenceFingerprint": "1db3998eb77dcd064b4b687bbc84ac064d183b91b8effd638dc7d6bd27ec7578",
+   "metrics": {
+    "localGenes": 14533,
+    "authorGenes": 19661,
+    "sharedGenes": 14533,
+    "authorCoverage": 0.73917909,
+    "localCoverage": 1,
+    "pearsonLogFC": 0.79501464,
+    "spearmanLogFC": 0.94195594,
+    "medianAbsLogFCDelta": 0.02157503,
+    "rootMeanSquareLogFCDelta": 0.11668563,
+    "effectScaleRatio": 2.34175257,
+    "effectScaleGenes": 14533,
+    "signComparableGenes": 14533,
+    "signConcordance": 0.97674259,
+    "strongEffectGenes": 0,
+    "strongEffectSignConcordance": null,
+    "authorSignificantGenes": 298,
+    "localSignificantGenes": 93,
+    "significantInBoth": 83,
+    "significantSetJaccard": 0.26948052,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "compatible",
+   "features": "limited",
+   "effects": "limited",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "rat_poa_lbn_gse174753",
+  "accession": "GSE174753",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "Author DESeq2 models gene counts. The registered limma coefficient is the mean difference in log2(gene FPKM+1), after summing inverse-transformed deposited transcript FPKM. These are different effect quantities; every current logFC was independently reproduced as that mean difference."
+   },
+   {
+    "id": "author_concordance_route",
+    "status": "review",
+    "note": "Requires either strong Pearson and Spearman correlation, or sufficient agreement for the same matched genes with nonzero effects. Separate overall up/down percentages are not an accepted direction comparison."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.518; Spearman rho 0.521 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "76.7% among 176 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   },
+   {
+    "id": "author_effect_magnitude",
+    "status": "review",
+    "note": "Median absolute log2FC difference 1.760 is compared with 0.25; paired RMS effect ratio 0.218 is compared with two-thirds to 1.5. The ratio must cover all paired genes. Magnitude differences are reported for context and do not prevent acceptance by correlation or matched-gene direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "lbn_vs_control",
+   "interpretation": "effect_differences",
+   "evidenceFingerprint": "1c741cd06f8369f9ebb6e672369ee57f1aa0797916b68c54e1c27ea342b28fb0",
+   "metrics": {
+    "localGenes": 21145,
+    "authorGenes": 176,
+    "sharedGenes": 176,
+    "authorCoverage": 1,
+    "localCoverage": 0.00832348,
+    "pearsonLogFC": 0.5178371,
+    "spearmanLogFC": 0.52105877,
+    "medianAbsLogFCDelta": 1.75968808,
+    "rootMeanSquareLogFCDelta": 2.28212073,
+    "effectScaleRatio": 0.21806747,
+    "effectScaleGenes": 176,
+    "signComparableGenes": 176,
+    "signConcordance": 0.76704545,
+    "strongEffectGenes": 176,
+    "strongEffectSignConcordance": 0.76704545,
+    "authorSignificantGenes": 76,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0,
+    "authorSignificantSignConcordance": 0.76315789,
+    "oppositeDirectionAuthorSignificant": 18
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "compatible",
+   "contrast": "matched",
+   "features": "matched",
+   "effects": "different",
+   "inference": "different",
+   "coverage": "compatible"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "mouse_hypo_lps_gse281503",
+  "accession": "GSE281503",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "Pearson 0.70337876 overall; 350/351 retained author-significant directions agree. Pde4b reverses."
+   },
+   {
+    "id": "author_concordance_route",
+    "status": "review",
+    "note": "Requires either strong Pearson and Spearman correlation, or sufficient agreement for the same matched genes with nonzero effects. Separate overall up/down percentages are not an accepted direction comparison."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.711; Spearman rho 0.597 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "75.5% among 16012 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "LPS plus vehicle versus saline plus vehicle in whole hypothalamus",
+   "interpretation": "effect_match_inference_differs",
+   "evidenceFingerprint": "66723fd137e2d53637da9785241d093aef3a8c8d851b83fb56bf59b4304d5079",
+   "metrics": {
+    "localGenes": 16676,
+    "authorGenes": 49585,
+    "sharedGenes": 16635,
+    "authorCoverage": 0.33548452,
+    "localCoverage": 0.99754138,
+    "pearsonLogFC": 0.71119215,
+    "spearmanLogFC": 0.59737345,
+    "medianAbsLogFCDelta": 0.0637202,
+    "rootMeanSquareLogFCDelta": 0.41609174,
+    "effectScaleRatio": 0.82154897,
+    "effectScaleGenes": 16635,
+    "signComparableGenes": 16012,
+    "signConcordance": 0.75530852,
+    "strongEffectGenes": 1997,
+    "strongEffectSignConcordance": 0.78668002,
+    "authorSignificantGenes": 350,
+    "localSignificantGenes": 559,
+    "significantInBoth": 315,
+    "significantSetJaccard": 0.53030303,
+    "authorSignificantSignConcordance": 0.99714286,
+    "oppositeDirectionAuthorSignificant": 1,
+    "allAuthorSignificantGenes": 374,
+    "allLocalSignificantGenes": 560,
+    "allSignificantInBoth": 315,
+    "allSignificantSetJaccard": 0.5088853,
+    "paperFilteredAuthorGenes": 265,
+    "paperFilteredLocalGenes": 313,
+    "paperFilteredInBoth": 223,
+    "paperFilteredSetJaccard": 0.62816901,
+    "paperFilteredDirectionConcordance": 1,
+    "authorPaperFilteredGenesMeetingLocalQAndEffect": 223
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "limited",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "rat_fetal_hypo_ozone_gse156859",
+  "accession": "GSE156859",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "Author arithmetic ratios and registered mean-log differences are algebraically distinct; all 168 signs agree."
+   }
+  ],
+  "contextChecks": [],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "female_fetal_ozone_vs_air",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "5d3e52780792dce0d3c0d7bf50b108a25894280a48c37f3392981192295f1888",
+   "metrics": {
+    "localGenes": 11083,
+    "authorGenes": 168,
+    "sharedGenes": 168,
+    "authorCoverage": 1,
+    "localCoverage": 0.01515835,
+    "pearsonLogFC": 0.94652343,
+    "spearmanLogFC": 0.99257679,
+    "medianAbsLogFCDelta": 0.02029337,
+    "rootMeanSquareLogFCDelta": 0.28992896,
+    "effectScaleRatio": 1.16361663,
+    "effectScaleGenes": 168,
+    "signComparableGenes": 168,
+    "signConcordance": 1,
+    "strongEffectGenes": 95,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 0,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "different",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "mouse_scn_trf_gse190389",
+  "accession": "GSE190389",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_features",
+    "status": "review",
+    "note": "The author workbooks share 18,846 unique Ensembl/symbol pairs. The DE join uses 16,212 exact author and registered output symbols. Among 18,309 expression pairs traced through the feature map, 38 exceed the historical tolerance, including 35 on the DE join. Of 20 joined output symbols normalized from GEO labels, Septin1 is the sole additional discrepancy. Its author profile matches GEO Gm4532 across 45 libraries. Distinct NCBI GeneIDs share the author Ensembl ID for 13 of the 38 cases. The historical feature assignments remain unresolved."
+   },
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "Both coefficients are log2 TRF over ALF. Across all pairs Pearson is 0.6883 and Spearman is 0.7867. Signs agree in 14,215/16,212 nonzero pairs (87.68%). Median absolute log2FC difference is 0.0451. Both numerical routes fall below v2 thresholds."
+   },
+   {
+    "id": "author_concordance_route",
+    "status": "review",
+    "note": "Requires either strong Pearson and Spearman correlation, or sufficient agreement for the same matched genes with nonzero effects. Separate overall up/down percentages are not an accepted direction comparison."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.688; Spearman rho 0.787 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "87.7% among 16212 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "Time-restricted feeding minus ad-libitum feeding in SCN",
+   "interpretation": "rank_direction_match_magnitude_review",
+   "evidenceFingerprint": "9dfc846ba4b6fa4c0ac44f73e07635c60efa5b0fc5969afa941727203947e54f",
+   "metrics": {
+    "localGenes": 16997,
+    "authorGenes": 18846,
+    "sharedGenes": 16212,
+    "authorCoverage": 0.86023559,
+    "localCoverage": 0.95381538,
+    "pearsonLogFC": 0.68833434,
+    "spearmanLogFC": 0.78668128,
+    "medianAbsLogFCDelta": 0.04509517,
+    "rootMeanSquareLogFCDelta": 0.52965558,
+    "effectScaleRatio": 0.90177412,
+    "effectScaleGenes": 16212,
+    "signComparableGenes": 16212,
+    "signConcordance": 0.87681964,
+    "strongEffectGenes": 3191,
+    "strongEffectSignConcordance": 0.88498903,
+    "authorSignificantGenes": 22,
+    "localSignificantGenes": 3,
+    "significantInBoth": 1,
+    "significantSetJaccard": 0.04166667,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0,
+    "allAuthorSignificantGenes": 22,
+    "allLocalSignificantGenes": 3,
+    "allSignificantInBoth": 1,
+    "allSignificantSetJaccard": 0.04166667,
+    "paperFilteredAuthorGenes": 22,
+    "paperFilteredLocalGenes": 3,
+    "paperFilteredInBoth": 1,
+    "paperFilteredSetJaccard": 0.04166667,
+    "paperFilteredDirectionConcordance": 1,
+    "authorPaperFilteredGenesMeetingLocalQAndEffect": 1
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "compatible",
+   "features": "limited",
+   "effects": "limited",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/mouse_scn_trf_gse190389.json"
+ },
+ {
+  "datasetId": "hamster_hypo_torpor_gse179663",
+  "accession": "GSE179663",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_concordance_route",
+    "status": "review",
+    "note": "Requires either strong Pearson and Spearman correlation, or sufficient agreement for the same matched genes with nonzero effects. Separate overall up/down percentages are not an accepted direction comparison."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.805; Spearman rho 0.830 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "85.6% among 15099 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "spontaneous_torpor_vs_normothermia_author_mouse_projection",
+   "interpretation": "effect_differences",
+   "evidenceFingerprint": "c36070e5ff8824f642b0fa51360c4b6a44fb3401c5910bd2a35ab35a91ae7d59",
+   "metrics": {
+    "localGenes": 15099,
+    "authorGenes": 16195,
+    "sharedGenes": 15099,
+    "authorCoverage": 0.93232479,
+    "localCoverage": 1,
+    "pearsonLogFC": 0.80508082,
+    "spearmanLogFC": 0.82990984,
+    "medianAbsLogFCDelta": 0.04193154,
+    "rootMeanSquareLogFCDelta": 0.21492005,
+    "effectScaleRatio": 0.80501374,
+    "effectScaleGenes": 15099,
+    "signComparableGenes": 15099,
+    "signConcordance": 0.85648056,
+    "strongEffectGenes": 1179,
+    "strongEffectSignConcordance": 0.93129771,
+    "authorSignificantGenes": 759,
+    "localSignificantGenes": 277,
+    "significantInBoth": 227,
+    "significantSetJaccard": 0.28059333,
+    "authorSignificantSignConcordance": 0.99209486,
+    "oppositeDirectionAuthorSignificant": 6
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "compatible",
+   "features": "matched",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "compatible"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/hamster_hypo_torpor_gse179663.json"
+ },
+ {
+  "datasetId": "dormouse_hypo_torpor_gse207494",
+  "accession": "GSE207494",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "Pearson 0.830899, Spearman 0.833134 and 84.313% directional agreement. Median delta 0.064018 and RMS ratio 0.873019 do not erase correlation/direction differences."
+   },
+   {
+    "id": "author_concordance_route",
+    "status": "review",
+    "note": "Requires either strong Pearson and Spearman correlation, or sufficient agreement for the same matched genes with nonzero effects. Separate overall up/down percentages are not an accepted direction comparison."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.831; Spearman rho 0.833 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "84.3% among 14525 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "early_torpor_vs_interbout_arousal_author_mouse_projection",
+   "interpretation": "effect_disagreement_review",
+   "evidenceFingerprint": "c77de4f736c66a422ce928a6c1fb1053c11156074ef1cc211c78f92922a40049",
+   "metrics": {
+    "localGenes": 14526,
+    "authorGenes": 14862,
+    "sharedGenes": 14525,
+    "authorCoverage": 0.97732472,
+    "localCoverage": 0.99993116,
+    "pearsonLogFC": 0.83091834,
+    "spearmanLogFC": 0.83320039,
+    "medianAbsLogFCDelta": 0.0640141,
+    "rootMeanSquareLogFCDelta": 0.20696024,
+    "effectScaleRatio": 0.87305939,
+    "effectScaleGenes": 14525,
+    "signComparableGenes": 14525,
+    "signConcordance": 0.84316695,
+    "strongEffectGenes": 1643,
+    "strongEffectSignConcordance": 0.95374315,
+    "authorSignificantGenes": 764,
+    "localSignificantGenes": 1149,
+    "significantInBoth": 558,
+    "significantSetJaccard": 0.41180812,
+    "authorSignificantSignConcordance": 0.9947644,
+    "oppositeDirectionAuthorSignificant": 4
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "limited",
+   "inference": "different",
+   "coverage": "compatible"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "zebrafish_hypo_cyp19a1b_gse299412",
+  "accession": "GSE299412",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_features",
+    "status": "review",
+    "note": "All 231 source symbols are unique in GEO. Of 52 failing the registered CPM support rule, 47 have published-symbol mappings and five have reserved labels. Another 22 pass the filter under reserved labels. Exactly 157 have published effects."
+   },
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "The author-side effect is calculated by subtracting the two published group values. Table S4 contains no fitted limma coefficient column. The registered effect is the edgeR log2 coefficient for groupcase with TMM offsets. Signs agree in 149 of 157 nonzero pairs. Pearson r = 0.882737 and Spearman rho = 0.681191. Eight author-down genes have positive registered coefficients."
+   },
+   {
+    "id": "author_coverage",
+    "status": "review",
+    "note": "68.0% of selected author genes have paired effects; at least 90.0% is required. 157 shared of 5007 local and 231 author genes; 68.0% of the author reference is covered. The 157 pairs cover 67.97% of the 231 author-flagged genes and 3.14% of the 5,007 published local DE rows. The 703-gene workbook includes results from 12 contrasts. Of the other 43 local discoveries, three appear with a dash in this column and 40 have no workbook row. Neither observation gives a gene-wise author P value or shows which screen a gene failed."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.883; Spearman rho 0.681 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_effect_magnitude",
+    "status": "review",
+    "note": "Median absolute log2FC difference 0.265 is compared with 0.25; paired RMS effect ratio 1.077 is compared with two-thirds to 1.5. The ratio must cover all paired genes. Magnitude differences are reported for context and do not prevent acceptance by correlation or matched-gene direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "cyp19a1b_mutant_vs_wild_type_male",
+   "interpretation": "effects_compared",
+   "evidenceFingerprint": "ed1dfb3afaaa3d0a6b0d5487b28e9eb224290b9398b45846c44f3bad203a2fda",
+   "metrics": {
+    "localGenes": 5007,
+    "authorGenes": 231,
+    "sharedGenes": 157,
+    "authorCoverage": 0.67965368,
+    "localCoverage": 0.0313561,
+    "pearsonLogFC": 0.88273743,
+    "spearmanLogFC": 0.68119065,
+    "medianAbsLogFCDelta": 0.26498119,
+    "rootMeanSquareLogFCDelta": 0.47242043,
+    "effectScaleRatio": 1.0770352,
+    "effectScaleGenes": 157,
+    "signComparableGenes": 157,
+    "signConcordance": 0.94904459,
+    "strongEffectGenes": 157,
+    "strongEffectSignConcordance": 0.94904459,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 46,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "limited",
+   "effects": "different",
+   "inference": "not_tested",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/zebrafish_hypo_cyp19a1b_gse299412.json"
+ },
+ {
+  "datasetId": "mouse_sst_neuron_sex_gse224254",
+  "accession": "GSE224254",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_features",
+    "status": "review",
+    "note": "Exact Ensembl IDs pair 15,075 published single-feature rows. For 34 published symbols several stable IDs were aggregated before testing, and the single-feature H2bc24 ID is absent from the CSV. The files unpaired_author.tsv and unpaired_registered.tsv give the reason for each unpaired row."
+   },
+   {
+    "id": "author_concordance_route",
+    "status": "review",
+    "note": "Requires either strong Pearson and Spearman correlation, or sufficient agreement for the same matched genes with nonzero effects. Separate overall up/down percentages are not an accepted direction comparison."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.873; Spearman rho 0.893 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_gene_direction",
+    "status": "review",
+    "note": "87.7% among 15075 matched genes with nonzero effects in both results. Requires at least 30 such genes, 90.0% of all pairs, and 90.0% agreement. Zero effects do not establish a direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "Male minus female hypothalamic SST neurons",
+   "interpretation": "rank_direction_match_magnitude_review",
+   "evidenceFingerprint": "581821489385d9aa6159cdf433b0809404724913076bcc8aa202ccf584c1568b",
+   "metrics": {
+    "localGenes": 15110,
+    "authorGenes": 24909,
+    "sharedGenes": 15075,
+    "authorCoverage": 0.60520294,
+    "localCoverage": 0.99768365,
+    "pearsonLogFC": 0.8734726,
+    "spearmanLogFC": 0.89261263,
+    "medianAbsLogFCDelta": 0.08603482,
+    "rootMeanSquareLogFCDelta": 0.29315213,
+    "effectScaleRatio": 1.490787,
+    "effectScaleGenes": 15075,
+    "signComparableGenes": 15075,
+    "signConcordance": 0.87661692,
+    "strongEffectGenes": 2371,
+    "strongEffectSignConcordance": 0.98945593,
+    "authorSignificantGenes": 499,
+    "localSignificantGenes": 25,
+    "significantInBoth": 23,
+    "significantSetJaccard": 0.04590818,
+    "authorSignificantSignConcordance": 0.99599198,
+    "oppositeDirectionAuthorSignificant": 2,
+    "allAuthorSignificantGenes": 505,
+    "allLocalSignificantGenes": 25
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "limited",
+   "effects": "compatible",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "full_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/mouse_sst_neuron_sex_gse224254.json"
+ },
+ {
+  "datasetId": "cattle_hypo_nutrition_gse153495",
+  "accession": "GSE153495",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "Registered r=0.878049 with two sign changes; arithmetic-ratio r=0.999975 explains the different estimators."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.877; Spearman rho 0.698 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_effect_magnitude",
+    "status": "review",
+    "note": "Median absolute log2FC difference 0.616 is compared with 0.25; paired RMS effect ratio 0.512 is compared with two-thirds to 1.5. The ratio must cover all paired genes. Magnitude differences are reported for context and do not prevent acceptance by correlation or matched-gene direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "high_vs_moderate_plane_nutrition",
+   "interpretation": "effect_disagreement_review",
+   "evidenceFingerprint": "82037f3b355caaf73ae92c0eb0e9884d81dcd088ada2b9fa20027ccf805fb957",
+   "metrics": {
+    "localGenes": 15634,
+    "authorGenes": 35,
+    "sharedGenes": 34,
+    "authorCoverage": 0.97142857,
+    "localCoverage": 0.00217475,
+    "pearsonLogFC": 0.87701861,
+    "spearmanLogFC": 0.69809015,
+    "medianAbsLogFCDelta": 0.61572811,
+    "rootMeanSquareLogFCDelta": 0.85238114,
+    "effectScaleRatio": 0.51199391,
+    "effectScaleGenes": 34,
+    "signComparableGenes": 34,
+    "signConcordance": 0.94117647,
+    "strongEffectGenes": 34,
+    "strongEffectSignConcordance": 0.94117647,
+    "authorSignificantGenes": 26,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0,
+    "authorSignificantSignConcordance": 0.96153846,
+    "oppositeDirectionAuthorSignificant": 1
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "different",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": null
+ },
+ {
+  "datasetId": "cattle_arc_nutrition_gse153498",
+  "accession": "GSE153498",
+  "batch": "B",
+  "authorConcordance": "review",
+  "blockingChecks": [
+   {
+    "id": "author_effects",
+    "status": "review",
+    "note": "Registered r=0.853854, 79/80 signs. AVP reversal follows estimator choice; arithmetic ratios retain up to 0.183519 log2 residual."
+   }
+  ],
+  "contextChecks": [
+   {
+    "id": "author_effect_correlation",
+    "status": "review",
+    "note": "Pearson r 0.855; Spearman rho 0.769 across the same paired genes. Both must be at least 0.9."
+   },
+   {
+    "id": "author_effect_magnitude",
+    "status": "review",
+    "note": "Median absolute log2FC difference 0.341 is compared with 0.25; paired RMS effect ratio 0.539 is compared with two-thirds to 1.5. The ratio must cover all paired genes. Magnitude differences are reported for context and do not prevent acceptance by correlation or matched-gene direction."
+   }
+  ],
+  "comparison": {
+   "type": "direct_author_result",
+   "contrast": "high_vs_moderate_plane_nutrition",
+   "interpretation": "effect_disagreement_review",
+   "evidenceFingerprint": "30b7d6bdbcd944cc34f2b071ed390c35152dc0275429a95219dcc27384b41b79",
+   "metrics": {
+    "localGenes": 15708,
+    "authorGenes": 80,
+    "sharedGenes": 75,
+    "authorCoverage": 0.9375,
+    "localCoverage": 0.00477464,
+    "pearsonLogFC": 0.85515404,
+    "spearmanLogFC": 0.76854032,
+    "medianAbsLogFCDelta": 0.34090063,
+    "rootMeanSquareLogFCDelta": 0.65459123,
+    "effectScaleRatio": 0.53942673,
+    "effectScaleGenes": 75,
+    "signComparableGenes": 75,
+    "signConcordance": 0.98666667,
+    "strongEffectGenes": 75,
+    "strongEffectSignConcordance": 0.98666667,
+    "authorSignificantGenes": 54,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0,
+    "authorSignificantSignConcordance": 0.98148148,
+    "oppositeDirectionAuthorSignificant": 1
+   }
+  },
+  "comparabilityDimensions": {
+   "cohort": "matched",
+   "contrast": "matched",
+   "features": "compatible",
+   "effects": "different",
+   "inference": "different",
+   "coverage": "limited"
+  },
+  "resultScope": "selected_results",
+  "priorCodexProposal": "data/author-validation/codex-2026-11-21/corrected/cattle_arc_nutrition_gse153498.json"
+ }
+]

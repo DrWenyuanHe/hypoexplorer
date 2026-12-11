@@ -1,0 +1,17 @@
+{
+  "datasetId": "gse135007",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 252 source files matched their recorded hashes and sizes, and all 21 expected metrics reproduced. Coverage remains the sole blocker: 431 of 490 selected author genes pair, ten short of the required 441. Both numerical agreement routes pass. The corrected proposal identifies the MGI fallback used for BC035947 and two filtered genes, confirmed against Ensembl release 94. It also distinguishes 3,324 published discoveries from 3,388 discoveries in the full registered fit.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/gse135007.json",
+    "data/author-validation/codex-2026-12-11/corrected/gse135007.json",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refute/compare.py",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refute/discoveries.R",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refute/native.py",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refute/sources.py"
+  ],
+  "openIssues": [
+    "The reviewed sources lack the complete author effect table, numeric gene-level P and FDR values, and exact DESeq2 run settings. Genome-wide concordance remains unassessed.",
+    "design flag: Individual litter assignments remain unavailable."
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "datasetId": "gse135007",
+  "accession": "GSE135007",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "Direct one-to-one coefficients cover 431/490 (87.96%) selected author genes, below 90%. Of the 59 unpaired genes, 55 failed the registered expression filter, three were tested under unpublished IDs and one contributed to a combined Eno1 coefficient. Both numerical agreement routes pass on the 431 pairs.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "GO, KEGG and QTL selections define resultScope selected_results, so all 490 distinct author IDs count. The registered expression filter excluded 55 unique mapped genes. Three passed the filter under unpublished Ensembl IDs. The published Eno1 coefficient combines two input IDs. The one-to-one join gives 431 pairs versus 441 required. Replaying filterByExpr recovered the complete published row set. See feature-audit.tsv and filter-replay.log."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "registeredContrastIds": [
+        "gough_vs_wsb"
+      ],
+      "basis": "Registered four-week whole-hypothalamus edgeR-QL output. The registered feature map, canonical count matrix, per-sample filtered library sizes and full published DE row set reconcile in the native filter replay.",
+      "reference": "Nolte et al. supplementary Tables 3 and 4 give DE genes in enriched GO terms and KEGG pathways. Table 10 lists DE genes near body-size QTL, and Table 11 describes QTL/SNP candidates. All 24 Table 11 hypothalamus effects and all nine corresponding main Table 2 entries repeat Table 10 effects at its reported precision.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "compatible",
+          "note": "The paper sampled four-week-old mouse hypothalamus from both strains and treated each mouse as a replicate. All 20 registered GSMs, tissue, age, sex, strain and animal labels reconcile to GEO, with five mice of each sex per strain. The coefficient lists omit GSMs. The paper describes related litters, including one litter for the four-week island males."
+        },
+        "contrast": {
+          "status": "compatible",
+          "note": "Both measure the island-minus-WSB difference across sexes in four-week whole hypothalamus. The paper averages sex-specific log2 contrasts from a strain-by-sex model. The registered additive model estimates a common strain effect adjusted for sex in the balanced cohort. Positive values indicate higher expression in Gough mice throughout."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "Each of the 431 paired Ensembl IDs contributes the entire count vector of exactly one published symbol across all 20 samples. org.Mm.eg.db 3.23.0 gives one-to-one mappings for 430 pairs, including all 26 whose published symbol differs from the author label. The registered MGI fallback maps ENSMUSG00000090486 to BC035947 and supplies two filtered symbols, Gm9945 and 5730419F03Rik. Ensembl release 94 (GRCm38) confirms all three fallback mappings in both directions. A430046D13Rik, Gm26809 and Gm29125 passed filtering and were fitted under their Ensembl IDs without published DE rows. Both ENSMUSG00000059040 and ENSMUSG00000063524 contribute counts to the published Eno1 coefficient. The selected author tables report only ENSMUSG00000063524."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Both sources report Gough-minus-WSB log2 effects. DESeq2 averages two sex-specific strain effects. The registered edgeR-QL model estimates one common sex-adjusted strain coefficient from length-scaled counts with TMM normalization. The direct pairs have Pearson r = 0.98951, Spearman rho = 0.97730 and 429/431 agreeing signs. A DESeq2 1.22.2 sensitivity fit using rounded RSEM expected counts, ratio size factors and an unshrunk sex-average contrast reproduced the direction of all 490 selected author effects. The authors' exact run settings remain undocumented."
+        },
+        "inference": {
+          "status": "limited",
+          "note": "The authors selected DE genes at BH-adjusted P < 0.05 in the DESeq2 strain-by-sex model before pathway and QTL selection. The registered edgeR quasi-likelihood fit used length-scaled counts and an additive sex term. Of the 431 paired author discoveries, 371 meet registered FDR < 0.05 and 60 have registered FDR at or above 0.05. The full fit has 3,388 discoveries among 15,820 tested rows. Of those discoveries, 3,324 have published symbols and 64 are unpublished. Of the 3,324 published discoveries, 2,953 lack a paired effect in these selections. The selected author tables supply zero numeric gene-level P or FDR pairs. Whole-list overlap remains unknown."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The selected author list supplies the denominator. Coverage is 431/490 (87.96%), ten pairs short of the required 441. The registered expression filter excluded 55 unique mapped genes. Three passed the filter under unpublished Ensembl IDs. The published Eno1 coefficient combines two input IDs. The paired genes cover 2.77% of the 15,568 published registered rows."
+        }
+      },
+      "criteria": "author-concordance-v2 requires at least 30 pairs and 90% relevant coverage. Either Pearson and Spearman must both reach 0.90, or at least 90% of at least 30 nonzero pairs must agree in sign with those pairs covering at least 90% of all pairs. Cohort, contrast, features and effect definitions must also be compatible. Selected scope uses every distinct selected author gene as its denominator.",
+      "conclusion": "Selected-reference coverage remains below 90%. The filter and the publication of symbol-level rows fully account for the shortfall. Both numerical agreement routes pass on the 431 pairs. Numeric author P and FDR remain unassessed."
+    },
+    "manualReview": {
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct",
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "summary": "One-to-one registered coefficients cover 431/490 (87.96%) of the selected four-week hypothalamus effects.",
+      "note": "The union of GO, KEGG and QTL Tables 3, 4, 10 and 11 contains 490 distinct Ensembl IDs. The registered expression filter excluded 55 unique mapped genes. Three passed the filter under unpublished Ensembl IDs. The published Eno1 coefficient combines two input IDs. Of the 431 direct pairs, 429 agree in direction and 371 have registered FDR below 0.05. Author numeric P and FDR are unavailable in these selections.",
+      "reviewFlags": [
+        "Coverage is 431/490 (87.96%). The selected-reference policy threshold requires 441 pairs.",
+        "Published GO, KEGG and QTL selections limit the comparison. Sixty paired author discoveries have registered FDR ≥ 0.05. The tables omit numeric gene-level P and FDR.",
+        "The models handle sex differently. The paper reports a single litter for four-week Gough males, and individual litter assignments are unavailable in the registered model."
+      ],
+      "evidenceLinks": [
+        {
+          "label": "Primary paper",
+          "url": "https://doi.org/10.1093/gbe/evaa118",
+          "kind": "paper"
+        },
+        {
+          "label": "Dryad file inventory",
+          "url": "https://datadryad.org/api/v2/versions/78227/files",
+          "kind": "author_result"
+        },
+        {
+          "label": "Zenodo preservation copy of Dryad Tables 3, 7 and 11",
+          "url": "https://zenodo.org/records/3990425",
+          "kind": "author_result"
+        },
+        {
+          "label": "PMC supplementary archive with Tables 4 and 10",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7487164.1/evaa118_supplementary_data.zip",
+          "kind": "author_result"
+        },
+        {
+          "label": "Article Figure 1A with the hypothalamus discovery count",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC7487164.1/evaa118f1.jpg",
+          "kind": "paper"
+        }
+      ]
+    },
+    "verificationReview": {
+      "resultAvailability": "partial",
+      "comparisonOutcome": "method_differences",
+      "reason": "Direct agreement meets both numerical routes, with selected-reference coverage of 431/490 (87.96%). The registered expression filter excluded 55 unique mapped genes. Three passed the filter under unpublished Ensembl IDs. The published Eno1 coefficient combines two input IDs. The public selections omit the authors' numeric gene-level P and FDR.",
+      "nextStep": "For a full comparison, obtain the complete four-week hypothalamus sex-averaged Gough-minus-WSB DESeq2 table with Ensembl IDs, log2 effects, raw P and BH-adjusted P, including missing values, and the count-import and contrast code.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 15568,
+    "authorGenes": 490,
+    "sharedGenes": 431,
+    "authorCoverage": 0.87959184,
+    "localCoverage": 0.02768499,
+    "pearsonLogFC": 0.98950984,
+    "spearmanLogFC": 0.97729825,
+    "medianAbsLogFCDelta": 0.02371905,
+    "rootMeanSquareLogFCDelta": 0.16464261,
+    "effectScaleRatio": 0.95179847,
+    "effectScaleGenes": 431,
+    "signComparableGenes": 431,
+    "signConcordance": 0.99535963,
+    "strongEffectGenes": 265,
+    "strongEffectSignConcordance": 0.99622642,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 371,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+  },
+  "computed": [
+    {
+      "claim": "Direct selected-reference coverage",
+      "value": "431/490 (87.96%)",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Coverage of published registered rows",
+      "value": "431/15568 (2.77%)",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Native expression filter excluded uniquely mapped selected genes",
+      "value": "55, including Cd209f and Gm9945",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/filter_replay.R"
+    },
+    {
+      "claim": "Selected genes retained under unpublished IDs",
+      "value": "3: A430046D13Rik, Gm26809, Gm29125",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Published Eno1 fit-row contributors",
+      "value": "ENSMUSG00000059040 and ENSMUSG00000063524",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Passing requirement for the selected list",
+      "value": "441/490",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Pearson and Spearman across direct pairs",
+      "value": "0.98950984 and 0.97729825",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Direct same-sign nonzero pairs",
+      "value": "429/431",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Paired registered FDR below 0.05",
+      "value": "371",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Diagnostic DESeq2 refit against author effects, same-sign pairs",
+      "value": "490/490",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Diagnostic DESeq2 refit against author effects, median absolute log2 difference",
+      "value": "0.000141176292263623",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Mapping authority for the selected features",
+      "value": "430 direct pairs from org.Mm.eg.db 3.23.0 and one from the registered MGI fallback (BC035947). The same fallback supplies the filtered Gm9945 and 5730419F03Rik IDs. Ensembl GRCm38 release 94 confirms each fallback ID and symbol uniquely.",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refute/compare.py"
+    },
+    {
+      "claim": "Registered discoveries at FDR < 0.05 by publication status",
+      "value": "3,388 in the full fit, comprising 3,324 published and 64 unpublished rows",
+      "script": "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refute/discoveries.R"
+    }
+  ],
+  "openIssues": [
+    "The complete author effects and numeric gene-level P/FDR remain unavailable in the reviewed public sources. The DESeq2 1.22.2 refit assumes rounded RSEM expected counts and default size factors. The paper reports Bioconductor 3.2 and omits the exact run settings.",
+    "design flag: The existing review records unavailable individual litter assignments."
+  ]
+}
