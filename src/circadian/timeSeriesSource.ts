@@ -44,6 +44,17 @@ export const ALL_ARMS = '__all__';
  * that produced no measurement, and zero is a real CPM that would drag a
  * least-squares fit toward a trough that never happened.
  */
+/**
+ * How many cycles the sampled course covers on an axis that starts at 0. Most
+ * series sample one cycle; a free-running course can run longer (CircaDB's 48 h
+ * series sample CT18-CT64) and keeps its absolute times, which the rhythm tests
+ * use, so the axis must reach its last timepoint.
+ */
+export function courseCycleCount(timepoints: readonly number[], cycleHours: number): number {
+  const last = timepoints.length ? Math.max(...timepoints) : 0;
+  return Math.max(1, Math.ceil(last / cycleHours));
+}
+
 export function seriesFor(
   bundle: TimeSeriesBundle,
   gene: string,

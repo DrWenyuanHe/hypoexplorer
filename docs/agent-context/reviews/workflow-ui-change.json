@@ -1,10 +1,10 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "40e30c23abbbadb02572a2f6d492e0cd0e0c325d95a383a6f06a9cc3f4021b39",
+  "fingerprint": "7335fa2953fba20656cac9cdcb855a4923c2579f91726665b23e66309ec7ab63",
   "outcome": "no-impact",
-  "explanation": "Navigation, routes and exports are unchanged; the explorer only passes the active track to the existing verification component.",
+  "explanation": "The rhythm trace now draws a multi-cycle course across all its cycles and hides double-plotting for it. No navigation, view, export or tab declaration changes, so the UI-change workflow and its checks stay as written.",
   "references": [
-    "docs/agent-context/workflows.md"
+    "src/circadian/RhythmTrace.tsx"
   ]
 }

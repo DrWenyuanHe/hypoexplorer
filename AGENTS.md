@@ -13,7 +13,7 @@ follow [the maintenance procedure](docs/agent-context/README.md).
 <!-- agent-context:start -->
 ## Startup context map
 
-HypoExplorer: 162 registered datasets in 11 categories; 26 source areas, 11 application views and 4 explorer tabs. Counts describe checked-in declarations.
+HypoExplorer: 166 registered datasets in 11 categories; 26 source areas, 11 application views and 4 explorer tabs. Counts describe checked-in declarations.
 
 Directories:
 - `brand/`: Approved logo masters, reusable exports and licensed companion typography.

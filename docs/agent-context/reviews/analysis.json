@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "a65030c2dd452f6368d5a0e675cc4b4ff7ff5be86308369cc83af7566d9b07a4",
+  "fingerprint": "0f8f7fce8761b058e9f9f9c43310247ddf20cd88231688def2b82535f1c1a890",
   "outcome": "updated",
-  "explanation": "compare_author_results.mts also measures population-scoped author comparisons from track-comparison-specs.json (registered track/contrast, registered output hash) into track-comparisons.generated.json. build_author_validation.mts attaches them as trackComparisons through scripts/lib/trackAuthorEvidence.mts, which binds each to one review in track-comparability-reviews.json by evidence fingerprint and re-verifies its pinned evidence. GSE262407 records three ARC/VMH astrocyte comparisons.",
+  "explanation": "Adds the CircaDB circadian intake (four mouse hypothalamus/SCN time courses with one exploratory night-vs-day contrast each), ported from MONKEYBRAIN, and closes its evidence ledgers with the retained cache: scripts/lib/circadbIntakeEvidence.mts feeds internal QC and current-intake pathway records, a CircaDB reader-refresh reviewer refreshes the six sealed reports, and author validation, internal QC, the successor inventory and the quality report only add the four studies. Nomenclature stays sealed.",
   "references": [
-    "scripts/compare_author_results.mts",
-    "scripts/lib/trackAuthorEvidence.mts",
-    "data/author-validation/README.md"
+    "data/intake/circadb-2026-11-20/README.md",
+    "scripts/lib/circadbIntakeEvidence.mts",
+    "data/intake/circadb-2026-11-20/reader-refresh/review_reader_refresh.mts"
   ]
 }

@@ -32,10 +32,13 @@ describe('author-validation sidecar', () => {
       }));
       expect(pathway?.provenanceFiles).toHaveLength(record.contrastCount);
       if (pathway?.state === 'current_provenance_checked') {
-        expect(['rat_son_lactation_gse30733', 'rat_son_salt_gse65663']).toContain(record.datasetId);
+        const circadb = ['mouse_hypo_circadian_gse54650', 'mouse_scn_circadian_gse70384', 'mouse_scn_circadian_panda2002', 'mouse_scn_circadian_gnf1m'].includes(record.datasetId);
+        expect(circadb || ['rat_son_lactation_gse30733', 'rat_son_salt_gse65663'].includes(record.datasetId)).toBe(true);
         expect(pathway.currentRows).toBeGreaterThanOrEqual(pathway.nonFiniteRows);
         expect(pathway.nonFiniteRows).toBeGreaterThanOrEqual(0);
-        expect(pathway.evidencePath).toBe('data/intake/oxt-avp-2026-10-19/audit.generated.json');
+        expect(pathway.evidencePath).toBe(circadb
+          ? 'data/intake/circadb-2026-11-20/audit.generated.json'
+          : 'data/intake/oxt-avp-2026-10-19/audit.generated.json');
         expect(pathway).not.toHaveProperty('totals');
         expect(pathway).not.toHaveProperty('baselineCommit');
         continue;

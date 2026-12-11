@@ -1,0 +1,5 @@
+id	dir	organism	id_type	id_col	id_map	input_kind	input_path	samplesheet	batch_var	status
+GSE54650	datasets/GSE54652_mmus_hypo_circadian	Mus musculus	SYMBOL	gene_id	NA	matrix	datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz	datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_analysis_samplesheet.tsv	NA	ready
+GSE70384	datasets/GSE70384_mmus_scn_circadian	Mus musculus	SYMBOL	gene_id	NA	matrix	datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz	datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_analysis_samplesheet.tsv	NA	ready
+PANDA2002_SCN	datasets/PANDA2002_mmus_scn_circadian	Mus musculus	SYMBOL	gene_id	NA	matrix	datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz	datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_analysis_samplesheet.tsv	NA	ready
+GNF1M_SCN	datasets/GNF1M_mmus_scn_circadian	Mus musculus	SYMBOL	gene_id	NA	matrix	datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz	datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_analysis_samplesheet.tsv	NA	ready

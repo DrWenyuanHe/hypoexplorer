@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T17:44:11.966Z",
+  "generatedAt": "2026-12-11T19:29:47.777Z",
   "scope": {
-    "registryDatasets": 162,
-    "inScopeDatasets": 161,
+    "registryDatasets": 166,
+    "inScopeDatasets": 165,
     "excludedDatasetId": "macaque_snrna",
     "unit": "dataset x registered contrast"
   },
@@ -16,7 +16,7 @@
   },
   "counts": {
     "not_applicable": 1,
-    "processed_source_match": 31,
+    "processed_source_match": 35,
     "review_required": 51,
     "validated_with_notes": 75,
     "source_unavailable": 4
@@ -25180,6 +25180,396 @@
         }
       ],
       "validatedAt": "2026-11-21"
+    },
+    {
+      "datasetId": "mouse_hypo_circadian_gse54650",
+      "accession": "GSE54650",
+      "status": "processed_source_match",
+      "verification": {
+        "resultAvailability": "not_assessed",
+        "comparisonOutcome": "not_tested",
+        "reason": "Processed-source checks are recorded, but author-result availability has not yet been explicitly reviewed. This is unfinished review, not evidence of absent data or disagreement.",
+        "nextStep": "Review the official publication, supplementary files, and repository for comparable author results; record access attempts and comparison scope.",
+        "fullyVerifiedContrasts": [],
+        "evidenceLevel": "source_only",
+        "comparability": {
+          "target": "not_tested",
+          "resultScope": "not_tested",
+          "registeredContrastIds": [],
+          "basis": "Registered Explorer output. Source and output-integrity checks are recorded separately; they do not establish agreement with author results.",
+          "reference": "No comparable author result has been tested. See author-result availability and the source links below.",
+          "assessment": "not_established",
+          "dimensions": {
+            "cohort": {
+              "status": "not_tested",
+              "note": "Author-result cohort equivalence is not established by this comparison. See the source and sample review for input checks."
+            },
+            "contrast": {
+              "status": "not_tested",
+              "note": "No comparable author-result test establishes the same biological question and direction."
+            },
+            "features": {
+              "status": "not_tested",
+              "note": "A comparable author tested-gene universe has not been checked."
+            },
+            "effects": {
+              "status": "not_tested",
+              "note": "Agreement of registered effects with comparable author effects has not been tested."
+            },
+            "inference": {
+              "status": "not_tested",
+              "note": "Comparable author P values, FDR and significant-gene calls have not been tested."
+            },
+            "coverage": {
+              "status": "not_tested",
+              "note": "Full author-result coverage of the registered comparisons is not established."
+            }
+          },
+          "criteria": "No author-result agreement claim or numerical acceptance tolerance is established. File integrity cannot substitute for this comparison.",
+          "conclusion": "Processed-source checks are recorded, but author-result availability has not yet been explicitly reviewed. This is unfinished review, not evidence of absent data or disagreement."
+        },
+        "state": "in_progress"
+      },
+      "auditState": "complete",
+      "comparisonLevel": "processed_source",
+      "sourceComparison": "checksum_match",
+      "pipelineTrace": "exact",
+      "pathwayValidation": {
+        "state": "current_provenance_checked",
+        "provenanceSchemaVersion": 3,
+        "contrastCount": 1,
+        "currentRows": 5337,
+        "nonFiniteRows": 0,
+        "provenanceFiles": [
+          "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_FGSEA_provenance.tsv"
+        ],
+        "evidencePath": "data/intake/circadb-2026-11-20/audit.generated.json",
+        "note": "Current schema-3 FGSEA provenance and output hashes are verified against the source-bound intake audit. This newly admitted analysis has no pre-migration baseline; no migration change or author pathway-result agreement is inferred."
+      },
+      "contrastCount": 1,
+      "summary": "Processed source verified",
+      "note": "Author-deposited processed inputs match their pinned local files by byte count and SHA-256.",
+      "reviewFlags": [],
+      "database": "GEO",
+      "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE54650",
+      "processedDataAccession": "GSE54650",
+      "processedInventoryUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE54nnn/GSE54650/suppl/",
+      "paperAccess": "pmc_full_text",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25349387/",
+      "pmcId": "PMC4234565",
+      "pmcUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4234565/",
+      "sourceManifest": "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+      "sourceFileCount": 2,
+      "preprocessingEvidence": [],
+      "directComparison": null,
+      "evidenceLinks": [
+        {
+          "label": "GEO record",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE54650",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited files",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE54nnn/GSE54650/suppl/",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Open full text",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4234565/",
+          "kind": "paper"
+        }
+      ],
+      "validatedAt": "2026-09-03"
+    },
+    {
+      "datasetId": "mouse_scn_circadian_gse70384",
+      "accession": "GSE70384",
+      "status": "processed_source_match",
+      "verification": {
+        "resultAvailability": "not_assessed",
+        "comparisonOutcome": "not_tested",
+        "reason": "Processed-source checks are recorded, but author-result availability has not yet been explicitly reviewed. This is unfinished review, not evidence of absent data or disagreement.",
+        "nextStep": "Review the official publication, supplementary files, and repository for comparable author results; record access attempts and comparison scope.",
+        "fullyVerifiedContrasts": [],
+        "evidenceLevel": "source_only",
+        "comparability": {
+          "target": "not_tested",
+          "resultScope": "not_tested",
+          "registeredContrastIds": [],
+          "basis": "Registered Explorer output. Source and output-integrity checks are recorded separately; they do not establish agreement with author results.",
+          "reference": "No comparable author result has been tested. See author-result availability and the source links below.",
+          "assessment": "not_established",
+          "dimensions": {
+            "cohort": {
+              "status": "not_tested",
+              "note": "Author-result cohort equivalence is not established by this comparison. See the source and sample review for input checks."
+            },
+            "contrast": {
+              "status": "not_tested",
+              "note": "No comparable author-result test establishes the same biological question and direction."
+            },
+            "features": {
+              "status": "not_tested",
+              "note": "A comparable author tested-gene universe has not been checked."
+            },
+            "effects": {
+              "status": "not_tested",
+              "note": "Agreement of registered effects with comparable author effects has not been tested."
+            },
+            "inference": {
+              "status": "not_tested",
+              "note": "Comparable author P values, FDR and significant-gene calls have not been tested."
+            },
+            "coverage": {
+              "status": "not_tested",
+              "note": "Full author-result coverage of the registered comparisons is not established."
+            }
+          },
+          "criteria": "No author-result agreement claim or numerical acceptance tolerance is established. File integrity cannot substitute for this comparison.",
+          "conclusion": "Processed-source checks are recorded, but author-result availability has not yet been explicitly reviewed. This is unfinished review, not evidence of absent data or disagreement."
+        },
+        "state": "in_progress"
+      },
+      "auditState": "complete",
+      "comparisonLevel": "processed_source",
+      "sourceComparison": "checksum_match",
+      "pipelineTrace": "exact",
+      "pathwayValidation": {
+        "state": "current_provenance_checked",
+        "provenanceSchemaVersion": 3,
+        "contrastCount": 1,
+        "currentRows": 5337,
+        "nonFiniteRows": 0,
+        "provenanceFiles": [
+          "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_FGSEA_provenance.tsv"
+        ],
+        "evidencePath": "data/intake/circadb-2026-11-20/audit.generated.json",
+        "note": "Current schema-3 FGSEA provenance and output hashes are verified against the source-bound intake audit. This newly admitted analysis has no pre-migration baseline; no migration change or author pathway-result agreement is inferred."
+      },
+      "contrastCount": 1,
+      "summary": "Processed source verified",
+      "note": "Author-deposited processed inputs match their pinned local files by byte count and SHA-256.",
+      "reviewFlags": [],
+      "database": "GEO",
+      "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE70384",
+      "processedDataAccession": "GSE70384",
+      "processedInventoryUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70384/suppl/",
+      "paperAccess": "no_linked_publication",
+      "pubmedUrl": null,
+      "pmcId": null,
+      "pmcUrl": null,
+      "sourceManifest": "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+      "sourceFileCount": 2,
+      "preprocessingEvidence": [],
+      "directComparison": null,
+      "evidenceLinks": [
+        {
+          "label": "GEO record",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE70384",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited files",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70384/suppl/",
+          "kind": "processed_data"
+        }
+      ],
+      "validatedAt": "2026-09-03"
+    },
+    {
+      "datasetId": "mouse_scn_circadian_panda2002",
+      "accession": "",
+      "status": "processed_source_match",
+      "verification": {
+        "resultAvailability": "not_assessed",
+        "comparisonOutcome": "not_tested",
+        "reason": "Processed-source checks are recorded, but author-result availability has not yet been explicitly reviewed. This is unfinished review, not evidence of absent data or disagreement.",
+        "nextStep": "Review the official publication, supplementary files, and repository for comparable author results; record access attempts and comparison scope.",
+        "fullyVerifiedContrasts": [],
+        "evidenceLevel": "source_only",
+        "comparability": {
+          "target": "not_tested",
+          "resultScope": "not_tested",
+          "registeredContrastIds": [],
+          "basis": "Registered Explorer output. Source and output-integrity checks are recorded separately; they do not establish agreement with author results.",
+          "reference": "No comparable author result has been tested. See author-result availability and the source links below.",
+          "assessment": "not_established",
+          "dimensions": {
+            "cohort": {
+              "status": "not_tested",
+              "note": "Author-result cohort equivalence is not established by this comparison. See the source and sample review for input checks."
+            },
+            "contrast": {
+              "status": "not_tested",
+              "note": "No comparable author-result test establishes the same biological question and direction."
+            },
+            "features": {
+              "status": "not_tested",
+              "note": "A comparable author tested-gene universe has not been checked."
+            },
+            "effects": {
+              "status": "not_tested",
+              "note": "Agreement of registered effects with comparable author effects has not been tested."
+            },
+            "inference": {
+              "status": "not_tested",
+              "note": "Comparable author P values, FDR and significant-gene calls have not been tested."
+            },
+            "coverage": {
+              "status": "not_tested",
+              "note": "Full author-result coverage of the registered comparisons is not established."
+            }
+          },
+          "criteria": "No author-result agreement claim or numerical acceptance tolerance is established. File integrity cannot substitute for this comparison.",
+          "conclusion": "Processed-source checks are recorded, but author-result availability has not yet been explicitly reviewed. This is unfinished review, not evidence of absent data or disagreement."
+        },
+        "state": "in_progress"
+      },
+      "auditState": "complete",
+      "comparisonLevel": "processed_source",
+      "sourceComparison": "checksum_match",
+      "pipelineTrace": "exact",
+      "pathwayValidation": {
+        "state": "current_provenance_checked",
+        "provenanceSchemaVersion": 3,
+        "contrastCount": 1,
+        "currentRows": 4392,
+        "nonFiniteRows": 0,
+        "provenanceFiles": [
+          "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_FGSEA_provenance.tsv"
+        ],
+        "evidencePath": "data/intake/circadb-2026-11-20/audit.generated.json",
+        "note": "Current schema-3 FGSEA provenance and output hashes are verified against the source-bound intake audit. This newly admitted analysis has no pre-migration baseline; no migration change or author pathway-result agreement is inferred."
+      },
+      "contrastCount": 1,
+      "summary": "Processed source verified",
+      "note": "Author-deposited processed inputs match their pinned local files by byte count and SHA-256.",
+      "reviewFlags": [],
+      "database": "CircaDB",
+      "databaseRecordUrl": "http://circadb.hogeneschlab.org/mouse",
+      "processedDataAccession": "CIRCADB-PANDA2002-SCN",
+      "processedInventoryUrl": "http://circadb.hogeneschlab.org/about",
+      "paperAccess": "pubmed_record_only",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/12015981/",
+      "pmcId": null,
+      "pmcUrl": null,
+      "sourceManifest": "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+      "sourceFileCount": 3,
+      "preprocessingEvidence": [],
+      "directComparison": null,
+      "evidenceLinks": [
+        {
+          "label": "CircaDB record",
+          "url": "http://circadb.hogeneschlab.org/mouse",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited files",
+          "url": "http://circadb.hogeneschlab.org/about",
+          "kind": "processed_data"
+        },
+        {
+          "label": "PubMed record",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/12015981/",
+          "kind": "paper"
+        }
+      ],
+      "validatedAt": "2026-09-03"
+    },
+    {
+      "datasetId": "mouse_scn_circadian_gnf1m",
+      "accession": "",
+      "status": "processed_source_match",
+      "verification": {
+        "resultAvailability": "not_assessed",
+        "comparisonOutcome": "not_tested",
+        "reason": "Processed-source checks are recorded, but author-result availability has not yet been explicitly reviewed. This is unfinished review, not evidence of absent data or disagreement.",
+        "nextStep": "Review the official publication, supplementary files, and repository for comparable author results; record access attempts and comparison scope.",
+        "fullyVerifiedContrasts": [],
+        "evidenceLevel": "source_only",
+        "comparability": {
+          "target": "not_tested",
+          "resultScope": "not_tested",
+          "registeredContrastIds": [],
+          "basis": "Registered Explorer output. Source and output-integrity checks are recorded separately; they do not establish agreement with author results.",
+          "reference": "No comparable author result has been tested. See author-result availability and the source links below.",
+          "assessment": "not_established",
+          "dimensions": {
+            "cohort": {
+              "status": "not_tested",
+              "note": "Author-result cohort equivalence is not established by this comparison. See the source and sample review for input checks."
+            },
+            "contrast": {
+              "status": "not_tested",
+              "note": "No comparable author-result test establishes the same biological question and direction."
+            },
+            "features": {
+              "status": "not_tested",
+              "note": "A comparable author tested-gene universe has not been checked."
+            },
+            "effects": {
+              "status": "not_tested",
+              "note": "Agreement of registered effects with comparable author effects has not been tested."
+            },
+            "inference": {
+              "status": "not_tested",
+              "note": "Comparable author P values, FDR and significant-gene calls have not been tested."
+            },
+            "coverage": {
+              "status": "not_tested",
+              "note": "Full author-result coverage of the registered comparisons is not established."
+            }
+          },
+          "criteria": "No author-result agreement claim or numerical acceptance tolerance is established. File integrity cannot substitute for this comparison.",
+          "conclusion": "Processed-source checks are recorded, but author-result availability has not yet been explicitly reviewed. This is unfinished review, not evidence of absent data or disagreement."
+        },
+        "state": "in_progress"
+      },
+      "auditState": "complete",
+      "comparisonLevel": "processed_source",
+      "sourceComparison": "checksum_match",
+      "pipelineTrace": "exact",
+      "pathwayValidation": {
+        "state": "current_provenance_checked",
+        "provenanceSchemaVersion": 3,
+        "contrastCount": 1,
+        "currentRows": 3120,
+        "nonFiniteRows": 22,
+        "provenanceFiles": [
+          "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_FGSEA_provenance.tsv"
+        ],
+        "evidencePath": "data/intake/circadb-2026-11-20/audit.generated.json",
+        "note": "Current schema-3 FGSEA provenance and output hashes are verified against the source-bound intake audit. This newly admitted analysis has no pre-migration baseline; no migration change or author pathway-result agreement is inferred."
+      },
+      "contrastCount": 1,
+      "summary": "Processed source verified",
+      "note": "Author-deposited processed inputs match their pinned local files by byte count and SHA-256.",
+      "reviewFlags": [],
+      "database": "CircaDB",
+      "databaseRecordUrl": "http://circadb.hogeneschlab.org/mouse",
+      "processedDataAccession": "CIRCADB-GNF1M-SCN",
+      "processedInventoryUrl": "http://circadb.hogeneschlab.org/mouse",
+      "paperAccess": "no_linked_publication",
+      "pubmedUrl": null,
+      "pmcId": null,
+      "pmcUrl": null,
+      "sourceManifest": "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+      "sourceFileCount": 3,
+      "preprocessingEvidence": [],
+      "directComparison": null,
+      "evidenceLinks": [
+        {
+          "label": "CircaDB record",
+          "url": "http://circadb.hogeneschlab.org/mouse",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited files",
+          "url": "http://circadb.hogeneschlab.org/mouse",
+          "kind": "processed_data"
+        }
+      ],
+      "validatedAt": "2026-09-03"
     }
   ]
 }

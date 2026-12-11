@@ -1,0 +1,1 @@
+var HX_MOUSE_SCN_CIRCADIAN_PANDA2002_META = {"populations":["scn"],"labels":{"scn":"Suprachiasmatic nucleus (SCN)"},"types":{"scn":"Tissue"},"nGenes":{"scn":8782},"colors":{"scn":"#3775BA"},"qcFlags":{"scn":{"is3v3":false,"nNormal":6,"nObese":5,"minCells":0,"status":"ok"}},"qaReportFilenames":{}};

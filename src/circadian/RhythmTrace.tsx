@@ -28,7 +28,7 @@ import { FONT_MONO, FONT_SANS } from '../styles/constants';
 import type { TimeSeriesBundle } from '../types';
 import { hasEstimablePeak } from './peak';
 import { fittedCurve, type RhythmResult } from './rhythmicity';
-import { type ArmSummary, summarizeGene } from './timeSeriesSource';
+import { courseCycleCount, type ArmSummary, summarizeGene } from './timeSeriesSource';
 
 const INK = 'var(--text-primary)';
 const PAPER = 'var(--bg-panel)';
@@ -269,7 +269,12 @@ export function RhythmTrace({
   }, []);
 
   const cycle = bundle.meta.cycleHours;
-  const span = doublePlot ? cycle * 2 : cycle;
+  // Double-plotting repeats one sampled cycle; a course that already spans several
+  // cycles is drawn once across all of them.
+  const courseCycles = courseCycleCount(bundle.meta.timepoints, cycle);
+  const repeat = doublePlot && courseCycles === 1;
+  const plotCycles = repeat ? 2 : courseCycles;
+  const span = plotCycles * cycle;
   const summaries: ArmSummary[] = useMemo(() => summarizeGene(bundle, gene), [bundle, gene]);
   // summarizeGene keeps the bundle's arm order, so the index here is the arm's
   // position in the manifest — the shape stays with the arm whichever are shown.
@@ -353,7 +358,7 @@ export function RhythmTrace({
   const hover = (() => {
     const h = hoverMark;
     if (!h || h.gene !== gene || h.bundle !== bundle) return null;
-    if (h.off !== 0 && !(doublePlot && h.off === cycle)) return null;
+    if (h.off !== 0 && !(repeat && h.off === cycle)) return null;
     const arm = shown.find((a) => a.arm.key === h.arm);
     const tp = arm?.timepoints.find((t) => t.time === h.time);
     if (!arm || !tp) return null;
@@ -375,7 +380,7 @@ export function RhythmTrace({
     setHoverMark({ bundle, gene, arm: armKey, time, off, replicate });
   const hoverOff = () => setHoverMark(null);
   const ariaLabel = `${gene} expression (${bundle.meta.expressionUnit}) across ${timeAxis}`
-    + `${doublePlot ? ', double-plotted' : ''}. ${armSummaries.join('. ')}.`;
+    + `${repeat ? ', double-plotted' : ''}. ${armSummaries.join('. ')}.`;
 
   const textSize = 11;
 
@@ -394,7 +399,7 @@ export function RhythmTrace({
             clock time; for a free-running (CT) series it is SUBJECTIVE night,
             drawn hollow so the figure never implies lights the animals did not
             see. */}
-        {Array.from({ length: doublePlot ? 2 : 1 }, (_, cycleIdx) => {
+        {Array.from({ length: plotCycles }, (_, cycleIdx) => {
           const t0 = cycleIdx * cycle;
           const dayW = xOf(t0 + cycle / 2) - xOf(t0);
           return (
@@ -416,7 +421,7 @@ export function RhythmTrace({
         })}
 
         {/* Dark-phase wash behind the plot, faint enough to sit under the data. */}
-        {Array.from({ length: doublePlot ? 2 : 1 }, (_, cycleIdx) => {
+        {Array.from({ length: plotCycles }, (_, cycleIdx) => {
           const t0 = cycleIdx * cycle + cycle / 2;
           return (
             <rect
@@ -460,7 +465,7 @@ export function RhythmTrace({
               x={xOf(t)} y={PAD.top + PLOT_H + 28} textAnchor="middle"
               fontSize={textSize} fontFamily={FONT_MONO} fill="var(--text-muted)"
             >
-              {unit}{doublePlot ? t % cycle : t}
+              {unit}{repeat ? t % cycle : t}
             </text>
           </g>
         ))}
@@ -484,7 +489,7 @@ export function RhythmTrace({
         {shown.map((arm) => {
           const color = arm.arm.color;
           const fit = fits?.[arm.arm.key];
-          const reps = doublePlot ? [0, cycle] : [0];
+          const reps = repeat ? [0, cycle] : [0];
 
           // A fit with no estimable peak (a zero-amplitude or failed cosine
           // fit) has no curve to draw: a flat line would read as a fitted shape.

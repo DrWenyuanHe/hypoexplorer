@@ -7611,6 +7611,97 @@
       "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25632023/",
       "pmcId": "PMC4386000",
       "pmcUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4386000/"
+    },
+    {
+      "datasetId": "mouse_hypo_circadian_gse54650",
+      "accession": "GSE54650",
+      "processedDataAccession": "GSE54650",
+      "database": "GEO",
+      "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE54650",
+      "processedInventoryUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE54nnn/GSE54650/suppl/",
+      "processedInventoryAccess": "listed",
+      "processedInventoryHttpStatus": 200,
+      "depositedFiles": [
+        {
+          "name": "GSE54650_RAW.tar",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE54nnn/GSE54650/suppl/GSE54650_RAW.tar",
+          "bytes": null,
+          "repositorySection": "supplementary"
+        }
+      ],
+      "pmid": "25349387",
+      "paperAccess": "pmc_full_text",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25349387/",
+      "pmcId": "PMC4234565",
+      "pmcUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4234565/"
+    },
+    {
+      "datasetId": "mouse_scn_circadian_gse70384",
+      "accession": "GSE70384",
+      "processedDataAccession": "GSE70384",
+      "database": "GEO",
+      "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE70384",
+      "processedInventoryUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70384/suppl/",
+      "processedInventoryAccess": "listed",
+      "processedInventoryHttpStatus": 200,
+      "depositedFiles": [
+        {
+          "name": "GSE70384_RAW.tar",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70384/suppl/GSE70384_RAW.tar",
+          "bytes": null,
+          "repositorySection": "supplementary"
+        }
+      ],
+      "pmid": "",
+      "paperAccess": "no_linked_publication",
+      "pubmedUrl": null,
+      "pmcId": null,
+      "pmcUrl": null
+    },
+    {
+      "datasetId": "mouse_scn_circadian_panda2002",
+      "accession": "CIRCADB-PANDA2002-SCN",
+      "processedDataAccession": "CIRCADB-PANDA2002-SCN",
+      "database": "CircaDB",
+      "databaseRecordUrl": "http://circadb.hogeneschlab.org/mouse",
+      "processedInventoryUrl": "http://circadb.hogeneschlab.org/about",
+      "processedInventoryAccess": "listed",
+      "processedInventoryHttpStatus": null,
+      "depositedFiles": [
+        {
+          "name": "SCN_2002_U74Av1_MAS4.csv",
+          "url": "http://circadb.hogeneschlab.org/files/SCN_2002_U74Av1_MAS4.csv",
+          "bytes": 1390051,
+          "repositorySection": "CircaDB data references"
+        },
+        {
+          "name": "SCN_2002_U74Av1_gcrma.csv",
+          "url": "http://circadb.hogeneschlab.org/files/SCN_2002_U74Av1_gcrma.csv",
+          "bytes": 1696025,
+          "repositorySection": "CircaDB data references"
+        }
+      ],
+      "pmid": "12015981",
+      "paperAccess": "pubmed_record_only",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/12015981/",
+      "pmcId": null,
+      "pmcUrl": null
+    },
+    {
+      "datasetId": "mouse_scn_circadian_gnf1m",
+      "accession": "CIRCADB-GNF1M-SCN",
+      "processedDataAccession": "CIRCADB-GNF1M-SCN",
+      "database": "CircaDB",
+      "databaseRecordUrl": "http://circadb.hogeneschlab.org/mouse",
+      "processedInventoryUrl": "http://circadb.hogeneschlab.org/mouse",
+      "processedInventoryAccess": "empty",
+      "processedInventoryHttpStatus": null,
+      "depositedFiles": [],
+      "pmid": "",
+      "paperAccess": "no_linked_publication",
+      "pubmedUrl": null,
+      "pmcId": null,
+      "pmcUrl": null
     }
   ]
 }

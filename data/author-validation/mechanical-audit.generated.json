@@ -1,15 +1,15 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-27T21:17:59.086Z",
+  "generatedAt": "2026-12-11T18:54:52.146Z",
   "excludedDataset": "macaque_snrna",
-  "datasetCount": 161,
-  "contrastCount": 175,
+  "datasetCount": 165,
+  "contrastCount": 179,
   "summary": {
-    "sourceManifestPass": 90,
+    "sourceManifestPass": 94,
     "sourceManifestMismatch": 0,
     "sourceManifestMissingLocal": 8,
     "sourceManifestMissing": 63,
-    "bundlePass": 161,
+    "bundlePass": 165,
     "bundleFail": 0
   },
   "datasets": [
@@ -11574,6 +11574,250 @@
           "bundleRows": 14604,
           "table": "geo_replication/datasets/GSE65663_rnor_son_salt/processed/GSE65663_DE.tsv",
           "sharedRows": 14604,
+          "bundleCoverage": 1,
+          "maxAbsLogFcDelta": 0,
+          "maxAbsPValueDelta": 0,
+          "maxAbsFdrDelta": 0,
+          "fdrNullnessMismatches": 0,
+          "directionMismatches": 0,
+          "duplicateSourceSymbols": 0,
+          "result": "pass"
+        }
+      ],
+      "bundleIntegrity": "pass"
+    },
+    {
+      "datasetId": "mouse_hypo_circadian_gse54650",
+      "accession": "GSE54650",
+      "directory": "geo_replication/datasets/GSE54652_mmus_hypo_circadian",
+      "configId": "GSE54650",
+      "inputKind": "matrix",
+      "inputPath": "datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_model_input.tsv.gz",
+      "sourceManifest": "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GSE54650_source_files.tsv",
+      "sourceFiles": [
+        {
+          "file": "geo_replication/datasets/GSE54652_mmus_hypo_circadian/raw/GSE54650_series_matrix.txt.gz",
+          "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE54nnn/GSE54650/matrix/GSE54650_series_matrix.txt.gz",
+          "expectedBytes": 20423134,
+          "observedBytes": 20423134,
+          "expectedSha256": "a16c139851774c9a5585f3df05407fa96c4429b358c6f7c784a2d56d5b026e17",
+          "observedSha256": "a16c139851774c9a5585f3df05407fa96c4429b358c6f7c784a2d56d5b026e17",
+          "normalizedTextSha256": null,
+          "result": "match"
+        },
+        {
+          "file": "geo_replication/datasets/GSE54652_mmus_hypo_circadian/metadata/GPL6246.annot.gz",
+          "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL6nnn/GPL6246/annot/GPL6246.annot.gz",
+          "expectedBytes": 7325203,
+          "observedBytes": 7325203,
+          "expectedSha256": "e402315b8693822706d3340e188a00c1017ef3114a65c6193dbcd0a2a64aca81",
+          "observedSha256": "e402315b8693822706d3340e188a00c1017ef3114a65c6193dbcd0a2a64aca81",
+          "normalizedTextSha256": null,
+          "result": "match"
+        }
+      ],
+      "sourceIntegrity": "pass",
+      "trackId": "hypothalamus",
+      "sampleCount": 24,
+      "groupCounts": {
+        "day": 12,
+        "night": 12
+      },
+      "deTableMapping": "explicit",
+      "contrasts": [
+        {
+          "contrastId": "night_vs_day",
+          "bundleRows": 20955,
+          "table": "geo_replication/datasets/GSE54652_mmus_hypo_circadian/processed/GSE54650_DE.tsv",
+          "sharedRows": 20955,
+          "bundleCoverage": 1,
+          "maxAbsLogFcDelta": 0,
+          "maxAbsPValueDelta": 0,
+          "maxAbsFdrDelta": 0,
+          "fdrNullnessMismatches": 0,
+          "directionMismatches": 0,
+          "duplicateSourceSymbols": 0,
+          "result": "pass"
+        }
+      ],
+      "bundleIntegrity": "pass"
+    },
+    {
+      "datasetId": "mouse_scn_circadian_gse70384",
+      "accession": "GSE70384",
+      "directory": "geo_replication/datasets/GSE70384_mmus_scn_circadian",
+      "configId": "GSE70384",
+      "inputKind": "matrix",
+      "inputPath": "datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_model_input.tsv.gz",
+      "sourceManifest": "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GSE70384_source_files.tsv",
+      "sourceFiles": [
+        {
+          "file": "geo_replication/datasets/GSE70384_mmus_scn_circadian/raw/GSE70384_series_matrix.txt.gz",
+          "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE70nnn/GSE70384/matrix/GSE70384_series_matrix.txt.gz",
+          "expectedBytes": 2964308,
+          "observedBytes": 2964308,
+          "expectedSha256": "51d1cb8d29517b64ce7c356dd3cefaa621eb99fea227a9fb58cb2832be96ef0c",
+          "observedSha256": "51d1cb8d29517b64ce7c356dd3cefaa621eb99fea227a9fb58cb2832be96ef0c",
+          "normalizedTextSha256": null,
+          "result": "match"
+        },
+        {
+          "file": "geo_replication/datasets/GSE70384_mmus_scn_circadian/metadata/GPL6246.annot.gz",
+          "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL6nnn/GPL6246/annot/GPL6246.annot.gz",
+          "expectedBytes": 7325203,
+          "observedBytes": 7325203,
+          "expectedSha256": "e402315b8693822706d3340e188a00c1017ef3114a65c6193dbcd0a2a64aca81",
+          "observedSha256": "e402315b8693822706d3340e188a00c1017ef3114a65c6193dbcd0a2a64aca81",
+          "normalizedTextSha256": null,
+          "result": "match"
+        }
+      ],
+      "sourceIntegrity": "pass",
+      "trackId": "scn",
+      "sampleCount": 24,
+      "groupCounts": {
+        "day": 12,
+        "night": 12
+      },
+      "deTableMapping": "explicit",
+      "contrasts": [
+        {
+          "contrastId": "night_vs_day",
+          "bundleRows": 20955,
+          "table": "geo_replication/datasets/GSE70384_mmus_scn_circadian/processed/GSE70384_DE.tsv",
+          "sharedRows": 20955,
+          "bundleCoverage": 1,
+          "maxAbsLogFcDelta": 0,
+          "maxAbsPValueDelta": 0,
+          "maxAbsFdrDelta": 0,
+          "fdrNullnessMismatches": 0,
+          "directionMismatches": 0,
+          "duplicateSourceSymbols": 0,
+          "result": "pass"
+        }
+      ],
+      "bundleIntegrity": "pass"
+    },
+    {
+      "datasetId": "mouse_scn_circadian_panda2002",
+      "accession": "",
+      "directory": "geo_replication/datasets/PANDA2002_mmus_scn_circadian",
+      "configId": "PANDA2002_SCN",
+      "inputKind": "matrix",
+      "inputPath": "datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_model_input.tsv.gz",
+      "sourceManifest": "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/PANDA2002_SCN_source_files.tsv",
+      "sourceFiles": [
+        {
+          "file": "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_gcrma.csv",
+          "sourceUrl": "http://circadb.hogeneschlab.org/files/SCN_2002_U74Av1_gcrma.csv",
+          "expectedBytes": 1696025,
+          "observedBytes": 1696025,
+          "expectedSha256": "a0bc40f92fb22d9cd8fd45fad3153c5a16b36dd589e0462e95f97e58246a324a",
+          "observedSha256": "a0bc40f92fb22d9cd8fd45fad3153c5a16b36dd589e0462e95f97e58246a324a",
+          "normalizedTextSha256": "a0bc40f92fb22d9cd8fd45fad3153c5a16b36dd589e0462e95f97e58246a324a",
+          "result": "match"
+        },
+        {
+          "file": "geo_replication/datasets/PANDA2002_mmus_scn_circadian/raw/SCN_2002_U74Av1_MAS4.csv",
+          "sourceUrl": "http://circadb.hogeneschlab.org/files/SCN_2002_U74Av1_MAS4.csv",
+          "expectedBytes": 1390051,
+          "observedBytes": 1390051,
+          "expectedSha256": "559714189cf3b42e0b9211cdd6b304ae4df491cf40adb096b5334316103772a6",
+          "observedSha256": "559714189cf3b42e0b9211cdd6b304ae4df491cf40adb096b5334316103772a6",
+          "normalizedTextSha256": "eaf49ac3f99989ebe8bfcc4dad5ae6d7685e9ee219d6a6cf62b0ef9831c4faef",
+          "result": "match"
+        },
+        {
+          "file": "geo_replication/datasets/PANDA2002_mmus_scn_circadian/metadata/GPL32.annot.gz",
+          "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPLnnn/GPL32/annot/GPL32.annot.gz",
+          "expectedBytes": 2819496,
+          "observedBytes": 2819496,
+          "expectedSha256": "e3b3b4bc62fa2d9d3d3524f2a7c283c0df598448dd49228ce24e1c15c35af579",
+          "observedSha256": "e3b3b4bc62fa2d9d3d3524f2a7c283c0df598448dd49228ce24e1c15c35af579",
+          "normalizedTextSha256": null,
+          "result": "match"
+        }
+      ],
+      "sourceIntegrity": "pass",
+      "trackId": "scn",
+      "sampleCount": 11,
+      "groupCounts": {
+        "day": 6,
+        "night": 5
+      },
+      "deTableMapping": "explicit",
+      "contrasts": [
+        {
+          "contrastId": "night_vs_day",
+          "bundleRows": 8782,
+          "table": "geo_replication/datasets/PANDA2002_mmus_scn_circadian/processed/PANDA2002_SCN_DE.tsv",
+          "sharedRows": 8782,
+          "bundleCoverage": 1,
+          "maxAbsLogFcDelta": 0,
+          "maxAbsPValueDelta": 0,
+          "maxAbsFdrDelta": 0,
+          "fdrNullnessMismatches": 0,
+          "directionMismatches": 0,
+          "duplicateSourceSymbols": 0,
+          "result": "pass"
+        }
+      ],
+      "bundleIntegrity": "pass"
+    },
+    {
+      "datasetId": "mouse_scn_circadian_gnf1m",
+      "accession": "",
+      "directory": "geo_replication/datasets/GNF1M_mmus_scn_circadian",
+      "configId": "GNF1M_SCN",
+      "inputKind": "matrix",
+      "inputPath": "datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_model_input.tsv.gz",
+      "sourceManifest": "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GNF1M_SCN_source_files.tsv",
+      "sourceFiles": [
+        {
+          "file": "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/combined.tsv",
+          "sourceUrl": "http://circadb.hogeneschlab.org/ (assay 21 CSV export)",
+          "expectedBytes": 5255809,
+          "observedBytes": 5255809,
+          "expectedSha256": "1ae98dc65f477800f3d63834cfea07cb9308d29a2a64e8b119fbafe129c80e65",
+          "observedSha256": "1ae98dc65f477800f3d63834cfea07cb9308d29a2a64e8b119fbafe129c80e65",
+          "normalizedTextSha256": "1ae98dc65f477800f3d63834cfea07cb9308d29a2a64e8b119fbafe129c80e65",
+          "result": "match"
+        },
+        {
+          "file": "geo_replication/datasets/GNF1M_mmus_scn_circadian/raw/circadb_assay21/receipts.jsonl",
+          "sourceUrl": "http://circadb.hogeneschlab.org/",
+          "expectedBytes": 1906810,
+          "observedBytes": 1906810,
+          "expectedSha256": "86f0aa5c10075f9a6443145b9207c29cde8b67a7391571214c96be1b7e3ea75e",
+          "observedSha256": "86f0aa5c10075f9a6443145b9207c29cde8b67a7391571214c96be1b7e3ea75e",
+          "normalizedTextSha256": null,
+          "result": "match"
+        },
+        {
+          "file": "geo_replication/datasets/GNF1M_mmus_scn_circadian/metadata/GPL1073.annot.gz",
+          "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL1nnn/GPL1073/annot/GPL1073.annot.gz",
+          "expectedBytes": 7871407,
+          "observedBytes": 7871407,
+          "expectedSha256": "101cf12fd6fe1193c22ae4e1191123cd1bcf4b68c7492036ee17cffe3bd55a27",
+          "observedSha256": "101cf12fd6fe1193c22ae4e1191123cd1bcf4b68c7492036ee17cffe3bd55a27",
+          "normalizedTextSha256": null,
+          "result": "match"
+        }
+      ],
+      "sourceIntegrity": "pass",
+      "trackId": "scn",
+      "sampleCount": 12,
+      "groupCounts": {
+        "day": 6,
+        "night": 6
+      },
+      "deTableMapping": "explicit",
+      "contrasts": [
+        {
+          "contrastId": "night_vs_day",
+          "bundleRows": 12476,
+          "table": "geo_replication/datasets/GNF1M_mmus_scn_circadian/processed/GNF1M_SCN_DE.tsv",
+          "sharedRows": 12476,
           "bundleCoverage": 1,
           "maxAbsLogFcDelta": 0,
           "maxAbsPValueDelta": 0,

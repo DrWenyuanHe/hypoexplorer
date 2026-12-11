@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RhythmTrace, markerShapeFor, yDomain, yTickLabels, yTickValues } from '../circadian/RhythmTrace';
 import { DEFAULT_PERIODS, type RhythmResult, runRhythmicity } from '../circadian/rhythmicity';
-import { seriesFor, summarizeGene } from '../circadian/timeSeriesSource';
+import { courseCycleCount, seriesFor, summarizeGene } from '../circadian/timeSeriesSource';
 import type { TimeSeriesBundle } from '../types';
 
 const times = [0, 4, 8, 12, 16, 20];
@@ -98,6 +98,52 @@ describe('RhythmTrace', () => {
     const svg = container.querySelector('svg');
     expect(svg?.getAttribute('data-layout')).toBe('wide');
     expect(svg?.getAttribute('viewBox')).toBe('0 0 760 320');
+  });
+});
+
+describe('RhythmTrace over a course longer than one cycle', () => {
+  // A CircaDB-style free-running course: one library every 4 h from CT18 to CT62.
+  const courseTimes = Array.from({ length: 12 }, (_, i) => 18 + 4 * i);
+  function course(): TimeSeriesBundle {
+    const arms = [{ key: 'course', label: 'Wild type (whole course)', color: '#3775BA' }];
+    const samples = courseTimes.map((time) => ({ id: `s${time}`, arm: 'course', time, replicate: 1 }));
+    return {
+      meta: {
+        trackId: 'scn', label: 'Course fixture', cycleHours: 24, timeUnit: 'CT', expressionUnit: 'log2 RMA',
+        arms, samples, timepoints: courseTimes, nGenes: 1,
+      },
+      values: { Per2: samples.map((sample) => 5 + Math.cos(((sample.time - 8) / 24) * 2 * Math.PI)) },
+    };
+  }
+  const tickLabels = (container: HTMLElement) => [...container.querySelectorAll('text')]
+    .map((node) => node.textContent ?? '').filter((label) => /^CT\d+$/.test(label));
+  const pathXs = (d: string) => [...d.matchAll(/[ML]([\d.]+),/g)].map((match) => Number(match[1]));
+
+  it('counts the cycles a course covers from 0', () => {
+    expect(courseCycleCount([0, 4, 8, 12, 16, 20], 24)).toBe(1);
+    expect(courseCycleCount([0, 6, 12, 18, 24], 24)).toBe(1);
+    expect(courseCycleCount(courseTimes, 24)).toBe(3);
+    expect(courseCycleCount([], 24)).toBe(1);
+  });
+
+  it('spans every cycle the course covers, so no timepoint falls off the axis', () => {
+    const { container } = render(<RhythmTrace bundle={course()} gene="Per2" />);
+    const labels = tickLabels(container);
+    expect(labels[0]).toBe('CT0');
+    expect(labels.at(-1)).toBe('CT72');
+    const meanPath = container.querySelector('[data-arm="course"] path[stroke-width="1.1"]')?.getAttribute('d') ?? '';
+    const xs = pathXs(meanPath);
+    expect(xs).toHaveLength(courseTimes.length);
+    const axis = [...container.querySelectorAll('line')].find((line) => line.getAttribute('y1') === line.getAttribute('y2')
+      && Number(line.getAttribute('x2')) - Number(line.getAttribute('x1')) > 100);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(Number(axis?.getAttribute('x2')));
+  });
+
+  it('draws the course once when double-plotting is asked for', () => {
+    const { container } = render(<RhythmTrace bundle={course()} gene="Per2" doublePlot />);
+    expect(tickLabels(container).at(-1)).toBe('CT72');
+    expect(container.querySelectorAll('[data-arm="course"] [data-shape]')).toHaveLength(courseTimes.length * 2);
+    expect(screen.getByRole('img').getAttribute('aria-label')).not.toContain('double-plotted');
   });
 });
 

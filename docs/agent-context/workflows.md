@@ -59,6 +59,10 @@ producer writes isolated analyses/config, the bundle builder reads current
 provenance, and `pnpm run check:oxt-avp` verifies public products and the
 source/model/output audit. GSE30733 remains held and is not an admitted manifest
 row. Preserve the declared pool units and deposited log-expression scale.
+The CircaDB circadian intake follows the same pattern with
+[its runbook](../../data/intake/circadb-2026-11-20/README.md) and
+`pnpm run check:circadb`; its studies register one exploratory night-vs-day
+contrast and keep rhythm tests on the full-course time-series sibling.
 
 Expression-only sources follow the [survey runbook](../runbooks/EXPRESSION_SURVEY.md)
 instead of creating a contrast. GSE147092 uses

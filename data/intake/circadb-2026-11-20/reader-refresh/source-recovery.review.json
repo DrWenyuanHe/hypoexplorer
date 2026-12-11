@@ -1,0 +1,72 @@
+{
+  "key": "source-recovery",
+  "auditor": "data/internal-qc/source-recovery-2026-09-11/audit_recovery.mts",
+  "auditorSha256": "f06fa646bda4ff17cadcd3c0e19fc1393a3955112f565b4e87bafe8bba6d1b68",
+  "report": "data/internal-qc/source-recovery-2026-09-11/reader-evaluations.json",
+  "projection": "scripts/run_sealed_ts_check.mts supersession projection",
+  "beforeSha256": "df4294507afd88fb112dca04e73fdde1112dd2d491f75c669af8f53b2d598f0a",
+  "candidateSha256": "aaad5ed16d8e3b467319c18ac9164458ca0f6083f6c54e5c6d1d22b18b84e198",
+  "configReferencesChanged": 3,
+  "addedRowsListed": [],
+  "allScientificAndOtherFieldsUnchanged": true,
+  "currentConfig": {
+    "path": "geo_replication/config/datasets.tsv",
+    "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+    "bytes": 54570
+  },
+  "statuses": [
+    {
+      "accession": "E-MTAB-6929",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE132308",
+      "status": "pass"
+    },
+    {
+      "accession": "GSE95243",
+      "status": "pass"
+    }
+  ],
+  "differences": [
+    {
+      "path": "/records/0/checkedReferences/9",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/1/checkedReferences/9",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    },
+    {
+      "path": "/records/2/checkedReferences/9",
+      "before": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "c2463a8d08af93a8f28c772540b263f4dd0334b68f36d26f44c80b9f3780f9da",
+        "bytes": 53559
+      },
+      "after": {
+        "path": "geo_replication/config/datasets.tsv",
+        "sha256": "5876b28eeaba8bfcab15f9b5850221f27f0bec68c0129d1e33f62acf6e001102",
+        "bytes": 54570
+      }
+    }
+  ]
+}
