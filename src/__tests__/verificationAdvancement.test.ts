@@ -31,13 +31,21 @@ describe('existing dataset verification advancement', () => {
     expect(record.directComparison!.note).toContain('coefficient units');
   });
 
-  it('keeps the deposited hamster direction conflict visible instead of flipping effects to pass', () => {
+  // The 2026-11-22/24 review passes (87890f4, d86e46d) replaced the 53-gene extract with the full
+  // SP_HTvsNT worksheet and resolved the direction conflict from the deposited counts: the export is
+  // SPNT relative to SPHT, so the aligned column negates it once. The record stays in review.
+  it('orients the deposited hamster effects once from count evidence without passing them', () => {
     const record = requireAuthorValidation('hamster_hypo_torpor_gse179663');
+    const comparability = record.verification.comparability;
     expect(record.directComparison?.type).toBe('direct_author_result');
-    expect(record.directComparison?.metrics.sharedGenes).toBe(53);
-    expect(record.directComparison?.metrics.pearsonLogFC).toBeLessThan(-0.9);
-    expect(record.directComparison?.metrics.signConcordance).toBeLessThan(0.1);
-    expect(record.verification.comparability.dimensions.contrast.status).toBe('different');
+    expect(record.directComparison?.metrics.authorGenes).toBe(16195);
+    expect(record.directComparison?.metrics.sharedGenes).toBe(15099);
+    expect(record.directComparison?.metrics.pearsonLogFC).toBeGreaterThan(0.75);
+    expect(record.directComparison?.metrics.signConcordance).toBeGreaterThan(0.8);
+    expect(comparability.dimensions.contrast.status).toBe('compatible');
+    expect(comparability.dimensions.contrast.note).toContain('run opposite to the workbook');
+    expect(comparability.dimensions.contrast.note).toContain('negates the literal effect exactly once');
+    expect(comparability.dimensions.inference.status).toBe('different');
     expect(assessAuthorConcordance(record).status).toBe('review');
     expect(datasetQuality(record).authorConcordance.status).toBe('review');
     expect(exportedQuality.records.find(row => row.datasetId === record.datasetId)?.authorConcordance.status).toBe('review');
@@ -73,8 +81,9 @@ describe('existing dataset verification advancement', () => {
     expect(metrics.localGenes! - metrics.sharedGenes!).toBe(109);
     expect(metrics.localCoverage).toBeCloseTo(14483 / 14592, 7);
     expect(review.dimensions.features.status).toBe('compatible');
-    expect(review.dimensions.features.note).toContain('109');
     expect(review.dimensions.coverage.status).toBe('limited');
+    expect(review.dimensions.coverage.note).toContain('The other 109 local genes');
+    expect(review.dimensions.coverage.note).toContain('lack author statistics');
     expect(assessAuthorConcordance(record).status).toBe('pass');
     expect(record.verification.fullyVerifiedContrasts).toEqual([]);
     expect(exportedQuality.records.find(row => row.datasetId === record.datasetId)?.authorConcordance.status).toBe('pass');
@@ -99,6 +108,9 @@ describe('existing dataset verification advancement', () => {
     expect(compound.split('\t')[outputIdColumn]).toMatch(/^__AUTHOR_UNMAPPED/);
     const metrics = requireAuthorValidation('cattle_hypo_diet_restriction_gse49540').directComparison!.metrics;
     expect(metrics.authorGenes).toBe(132);
-    expect(metrics.sharedGenes).toBe(102);
+    // 102 exact-symbol pairs plus five traced to their source (87890f4); the compound row stays unpaired.
+    expect(metrics.sharedGenes).toBe(107);
+    expect(requireAuthorValidation('cattle_hypo_diet_restriction_gse49540').directComparison!.note)
+      .toContain('102 exact-symbol and five source-traced pairs');
   });
 });

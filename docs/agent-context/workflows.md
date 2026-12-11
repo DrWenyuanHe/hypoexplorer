@@ -129,6 +129,12 @@ through its producer instead; see the
 [verification-chain record](../../data/quality/verification-chain-2026-09-24/README.md).
 Expected outputs are traceable evidence records and accurately qualified status;
 a successful command alone does not establish scientific agreement.
+A single population of a multi-population dataset can carry its own author
+comparison: a spec in `data/author-validation/track-comparison-specs.json`, a
+review bound to the measured result in `track-comparability-reviews.json`, read by
+`scripts/lib/trackAuthorEvidence.mts`. The app applies it only when that track and
+contrast are selected (`assessTrackAuthorConcordance`); see the
+[guide](../../data/author-validation/README.md#population-scoped-author-comparisons).
 
 Current outputs can have a separately verified successor without rewriting the
 September supersession manifest. `scripts/lib/historicalEvidence.mts` checks the

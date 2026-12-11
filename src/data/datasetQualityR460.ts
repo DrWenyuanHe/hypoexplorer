@@ -1,4 +1,4 @@
-import { assessCurrentAuthorConcordance } from './authorConcordanceR460';
+import { assessTrackAuthorConcordance } from './authorConcordanceR460';
 import { QUALITY_BADGES, QUALITY_STATUS } from './datasetQuality';
 import { getInternalQc } from './internalQc';
 import type { AuthorValidationRecord } from './authorValidation';
@@ -15,9 +15,11 @@ export { QUALITY_BADGES, QUALITY_STATUS };
  * against the original definition-review ledger. Pipeline QC and experimental
  * design are unchanged; author concordance uses the active reviews
  * (data/quality/regeneration-r460-2026-09-25/README.md). Sealed audits that
- * reproduce dated decisions keep importing datasetQuality.ts.
+ * reproduce dated decisions keep importing datasetQuality.ts. With a track and a
+ * contrast, author concordance uses that population's reviewed comparison when one
+ * is recorded (assessTrackAuthorConcordance).
  */
-export function datasetQuality(record: AuthorValidationRecord, contrastId?: string) {
+export function datasetQuality(record: AuthorValidationRecord, contrastId?: string, trackId?: string) {
   const internalQc: QualityAssessment = getInternalQc(record.datasetId, contrastId) ?? {
     status: 'not_assessed', policyVersion: 'internal-qc-v1',
     scope: contrastId ? `Comparison: ${contrastId}` : 'Dataset',
@@ -25,7 +27,7 @@ export function datasetQuality(record: AuthorValidationRecord, contrastId?: stri
   };
   // Retain the original combined assessment for historical reports and audits.
   return { internalQc, ...separateInternalQc(internalQc, { datasetId: record.datasetId, contrastId }),
-    authorConcordance: assessCurrentAuthorConcordance(record, contrastId) };
+    authorConcordance: assessTrackAuthorConcordance(record, trackId, contrastId) };
 }
 
 export function qualitySearchText(record: AuthorValidationRecord): string {

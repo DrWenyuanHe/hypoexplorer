@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "81356d744c85a4d5b30bc65c55dfebeb87786f6b06bb5d9b3433523808a851c3",
+  "fingerprint": "8a77de5f5c416bcec3474deec90710a508cb515e4397bf6c4a1be5f36ca4db1a",
   "outcome": "no-impact",
-  "explanation": "Adding or changing a dataset still publishes through a full upload:bundles run, which uploads the bundles with their rebuilt query and expression indexes. The new --query-only mode is for an index rebuilt alone over unchanged bundles and changes no dataset step.",
+  "explanation": "No registry, bundle, builder output or intake step changes. fetch:data restores the same files and additionally keeps the verified files.tsv in the git directory; the test changes only read committed records. Merged with main through #163, whose record read: Dataset registration, builders and bundles are unchanged. The new author-validation inputs are verification evidence, covered by the verification workflow. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
   "references": [
-    "scripts/deploy/upload_bundles_r2.mts",
-    "docs/agent-context/delivery.md"
+    "scripts/fetch/fetch_data.mts",
+    "docs/agent-context/workflows.md"
   ]
 }

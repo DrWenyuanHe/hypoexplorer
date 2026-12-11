@@ -16,10 +16,12 @@ import { pathwayValidationByDataset } from './lib/authorPathwayValidation.mjs';
 import { readCurrentIntakePathwayRecords } from './lib/currentIntakePathwayEvidence.mjs';
 import { carriedForwardWarning, missingLocalInputs } from './lib/authorValidationAudit.mjs';
 import { readScopedAuthorEvidence } from './lib/scopedAuthorEvidence.mjs';
+import { readTrackAuthorEvidence } from './lib/trackAuthorEvidence.mjs';
 import { authorValidationInputSha256 } from './lib/authorValidationInputs.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const scopedAuthorEvidence = readScopedAuthorEvidence(ROOT);
+const trackAuthorEvidence = readTrackAuthorEvidence(ROOT);
 const EVIDENCE = resolve(ROOT, 'data', 'author-validation');
 const OUTPUT = resolve(EVIDENCE, 'validation-records.generated.json');
 const TSV_OUTPUT = resolve(EVIDENCE, 'validation-records.generated.tsv');
@@ -388,6 +390,7 @@ const records = DATASETS.map((dataset) => {
       metrics: comparison.metrics,
     } : null,
     ...(scopedAuthorEvidence.has(dataset.id) ? {scopedComparisons: scopedAuthorEvidence.get(dataset.id)!} : {}),
+    ...(trackAuthorEvidence.has(dataset.id) ? {trackComparisons: trackAuthorEvidence.get(dataset.id)!} : {}),
     evidenceLinks: uniqueLinks,
     validatedAt: assessment.reviewedAt ?? (SEPTEMBER5_STUDIES.some((study) => study.id === dataset.id) ? '2026-09-05' : VALIDATED_AT),
   };

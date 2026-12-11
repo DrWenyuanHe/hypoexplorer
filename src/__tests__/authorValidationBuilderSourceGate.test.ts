@@ -30,6 +30,9 @@ vi.mock('../../scripts/lib/currentIntakePathwayEvidence.mjs', () => ({
 vi.mock('../../scripts/lib/scopedAuthorEvidence.mjs', () => ({
   readScopedAuthorEvidence: () => new Map(),
 }));
+vi.mock('../../scripts/lib/trackAuthorEvidence.mjs', () => ({
+  readTrackAuthorEvidence: () => new Map(),
+}));
 
 // Exercise the production builder without reading or writing any real ledgers.
 vi.mock('node:fs', () => {

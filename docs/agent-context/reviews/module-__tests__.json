@@ -1,17 +1,15 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "ec6a23978f2dc04b7b62a0a4705fbc7e401c6ea8289dcc4e8c92cf22735c556d",
+  "fingerprint": "61ed9e4cf2ce793b1e198259ef23da839f85588d687b84d8a6f95eb12628c9a1",
   "outcome": "updated",
-  "explanation": "Merges main through #159. From main: Adds reviewedPipelineMeasurements.test.ts: the GSE229159 measurement appears on both reviewed scopes without a status change, applies only to checks under review in matching scopes, and every cited evidence path is pinned. No context impact beyond the test list the map generates. datasetQualityR460.test.ts now expects 33 current and 29 sealed author-concordance passes, with GSE132308 among the direct passes. Merges main through #158 (HypoMap region co-detection, analysis-repository split gaps), whose changes were reviewed in #157 and #158. From this branch: New tests: volcanoExport.test.ts pins the volcano Export menu's results table (every gene, marked by the plot's cutoffs, filtering none) and the standalone SVG figure; geneContrasts.test.tsx covers each study's other comparisons from the query index and from its own bundles, the gene page block that lists them, and openingAnalysis. queryIndexBuild and queryWire pin the contrast-genes family; geneReport expects Open to carry the row's comparison and the gene.",
+  "explanation": "Retained-only tests brought up to date with the reviewed evidence they guard. analysisCorpusIntegrity counts a file as committed when Git tracks it or the pinned data release lists it with the bytes on disk (fetch:data keeps files.tsv), accepts a GEO SOFT source pinned by its dataset's source manifest, and treats the licence-withheld KEGG results as unreleased, so its hash-pin checks cover real files again instead of an empty Git list. qualityConsistency expects the 2026-12-04 comparison-scope pass for GSE185074. verificationAdvancement checks the post-2026-11-22 hamster orientation (full worksheet, one documented negation, still in review), the 107 cattle pairs and the emulsifier coverage note. Merged with main through #163, whose record read: trackAuthorComparisons.test.tsx covers the GSE262407 astrocyte badges, their fallback for the dataset, other populations and other contrasts, and the panel's population section; the builder source-gate test mocks the track evidence reader as it does the scoped one.",
   "references": [
-    "src/__tests__/volcanoExport.test.ts",
-    "src/__tests__/geneContrasts.test.tsx",
-    "src/__tests__/queryIndexBuild.test.ts",
-    "src/__tests__/queryWire.test.ts",
-    "src/__tests__/geneReport.test.tsx",
-    "src/__tests__/datasetQualityR460.test.ts",
-    "src/__tests__/reviewedPipelineLimitations.test.ts",
-    "src/__tests__/reviewedPipelineMeasurements.test.ts"
+    "src/__tests__/analysisCorpusIntegrity.test.ts",
+    "src/__tests__/qualityConsistency.test.ts",
+    "src/__tests__/verificationAdvancement.test.ts",
+    "scripts/lib/dataReleaseFiles.mts",
+    "src/__tests__/trackAuthorComparisons.test.tsx",
+    "src/__tests__/authorValidationBuilderSourceGate.test.ts"
   ]
 }
