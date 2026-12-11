@@ -186,17 +186,44 @@ describe('figure exports', () => {
     expect(markup).not.toMatch(/opacity:\s*0(?![.\d])/);
   });
 
+  // On a fake clock: on a loaded machine a real 60 ms wait could run more than
+  // the 2 s budget late, and the wait had already given up.
   it('waits for a tile whose chart has not mounted yet, then reads it', async () => {
+    vi.useFakeTimers();
     const tile = document.createElement('div');
     document.body.appendChild(tile);
-    let drawn: boolean | null = null;
-    const wait = untilChartsDrawn([tile], 2000).then((ok) => { drawn = ok; });
-    await new Promise((r) => setTimeout(r, 60));
-    expect(drawn).toBeNull();
-    tile.innerHTML = '<svg class="recharts-surface" width="220" height="200"></svg>';
-    await wait;
-    expect(drawn).toBe(true);
-    tile.remove();
+    try {
+      let drawn: boolean | null = null;
+      const wait = untilChartsDrawn([tile], 2000).then((ok) => { drawn = ok; });
+      await vi.advanceTimersByTimeAsync(60);
+      expect(drawn).toBeNull();
+      tile.innerHTML = '<svg class="recharts-surface" width="220" height="200"></svg>';
+      await vi.advanceTimersByTimeAsync(20);
+      await wait;
+      expect(drawn).toBe(true);
+    } finally {
+      vi.useRealTimers();
+      tile.remove();
+    }
+  });
+
+  it('gives up on a tile that never draws once its budget runs out', async () => {
+    vi.useFakeTimers();
+    const tile = document.createElement('div');
+    document.body.appendChild(tile);
+    try {
+      let drawn: boolean | null = null;
+      // A short budget: each fake frame yields to the real event loop once.
+      const wait = untilChartsDrawn([tile], 100).then((ok) => { drawn = ok; });
+      await vi.advanceTimersByTimeAsync(80);
+      expect(drawn).toBeNull();
+      await vi.advanceTimersByTimeAsync(40);
+      await wait;
+      expect(drawn).toBe(false);
+    } finally {
+      vi.useRealTimers();
+      tile.remove();
+    }
   });
 });
 
