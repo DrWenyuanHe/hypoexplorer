@@ -54,6 +54,10 @@ pnpm run dev:offline    # http://localhost:5173, reading public/ only
 - `data:offline` runs `fetch:data --no-matrices` (the release in
   `data-release.json`, checked against its SHA-256 values), then
   `build:query-index` and `build:expression-index` over the restored bundles.
+- `fetch:data` lists the restored files in `.git/info/exclude` and keeps the
+  release's verified `files.tsv` at `git rev-parse --git-path fetch-data/files.tsv`.
+  The corpus-integrity test (`analysisCorpusIntegrity.test.ts`) uses it to count
+  a released file as committed when its bytes are the released bytes.
 - `dev:offline` (`scripts/dev/dev_offline.mjs`) starts Vite in `offline` mode with
   `VITE_BUNDLE_BASE_URL` forced empty, even if your shell sets it, so every bundle
   and index is read same-origin from `public/`. It refuses to start until

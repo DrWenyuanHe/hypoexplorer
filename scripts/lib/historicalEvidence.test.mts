@@ -5,7 +5,7 @@ import { closeSync, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, prom
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import test from 'node:test';
 import { projectSuperseded, routeSealedChild } from '../run_sealed_ts_check.mjs';
 import { canonicalJson, diffRegistry, registrySha256, revertRegistryEdits, withoutAdditiveIntake, type RegistryEdits } from './registryEdits.mjs';
@@ -16,7 +16,9 @@ import { ADDITIVE_INTAKE, checkLedgerTransition, GSE135007_SERIALIZATION_SUCCESS
 const root = process.cwd();
 const path = 'data/author-validation/manual-review.json';
 const seal = 'a77611e9814fbba8b935c3237652cef5b7779a7dc7a05555ce5318cea968bebc';
-const current = JSON.parse(readFileSync(resolve(root, path), 'utf8'));
+// The fixture starts from the sealed review itself. Later review passes legitimately edit the live
+// file (GSE128660 since 87890f4), and these tests check the seal's rules, not today's records.
+const current = JSON.parse(gunzipSync(readFileSync(resolve(root, 'data/quality/hfd-intake-2026-09-12/preserved-inputs', `${seal}.gz`))).toString('utf8'));
 const readWith = (doc: unknown) => (file: string): Buffer => file === resolve(root, path)
   ? Buffer.from(JSON.stringify(doc)) : readFileSync(file);
 
@@ -28,7 +30,7 @@ test('additive intake rows do not replace the original sealed review', () => {
 });
 
 test('historical review edits and deletions are still refused', () => {
-  const original = JSON.parse(readSealedHistoricalInput(root, path, seal).toString('utf8'));
+  const original = JSON.parse(readSealedHistoricalInput(root, path, seal, readWith(current)).toString('utf8'));
   const id = Object.keys(original.records)[0];
   const edited = structuredClone(current);
   edited.records[id].note = 'A substituted scientific decision.';

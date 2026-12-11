@@ -11,6 +11,12 @@
  *
  * Everything here reads the working tree the way a clean clone would see it,
  * so a failure means "do not commit this", not "the pipeline is wrong".
+ *
+ * The committed corpus is what Git tracks plus the pinned hypoexplorer-data
+ * release that `pnpm run fetch:data` restores (data-release.json). fetch:data
+ * keeps the release's files.tsv and lists the restored files in
+ * .git/info/exclude, so a released file counts as committed when its bytes on
+ * disk are the bytes files.tsv pins, and its exclusion is expected.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -19,6 +25,7 @@ import { basename, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DATASETS } from '../data/datasets';
 import { LOCAL_INPUT_DATASETS } from '../../scripts/lib/authorValidationAudit.mjs';
+import { readPinnedReleaseFiles } from '../../scripts/lib/dataReleaseFiles.mjs';
 
 const ROOT = process.cwd();
 const GEO = resolve(ROOT, 'geo_replication');
@@ -43,6 +50,27 @@ function git(args: string[], input?: string): string {
 
 /** Repo-relative POSIX paths Git tracks, so "committed" never means "happens to be on disk". */
 const tracked = new Set(git(['ls-files', '-z']).split('\0').filter(Boolean));
+const release = readPinnedReleaseFiles(ROOT);
+const releaseFiles = release?.files ?? new Map<string, string>();
+const releasedCache = new Map<string, boolean>();
+/** A file of the pinned release whose bytes on disk are the released bytes. */
+function released(path: string): boolean {
+  if (!releasedCache.has(path)) {
+    const digest = releaseFiles.get(path);
+    const absolute = resolve(ROOT, path);
+    releasedCache.set(path, !!digest && existsSync(absolute) && sha256(readFileSync(absolute)) === digest);
+  }
+  return releasedCache.get(path)!;
+}
+const committed = (path: string): boolean => tracked.has(path) || released(path);
+/**
+ * KEGG results the pinned release leaves out by licence (docs/DEVELOPMENT.md, "KEGG is not
+ * included"). They stay hash-pinned by their FGSEA provenance; they are only not released.
+ */
+const withheldFromRelease = (path: string): boolean => release !== null && !tracked.has(path)
+  && path.endsWith('_FGSEA_KEGG.tsv') && !releaseFiles.has(path);
+/** Committed paths: tracked, or listed by the pinned release. */
+const corpusPaths = [...new Set([...tracked, ...releaseFiles.keys()])];
 
 function readTsv(path: string): Record<string, string>[] {
   const lines = readFileSync(path, 'utf8').replace(/^﻿/, '').trim().split(/\r?\n/);
@@ -102,6 +130,11 @@ function resolveManifestFile(datasetDir: string, value: string): string | null {
 const registered = DATASETS.filter((dataset) => dataset.id !== EXCLUDED_DATASET);
 
 describe('registered datasets are committed analysis directories', () => {
+  it('reads the corpus from Git or from the pinned data release', () => {
+    const geoTracked = [...tracked].some((path) => path.startsWith('geo_replication/datasets/'));
+    expect(geoTracked || release !== null, 'run pnpm run fetch:data: this checkout has no committed geo_replication datasets and no kept files.tsv').toBe(true);
+  });
+
   it('every registered bulk dataset has a geo_replication directory with a tracked DE table', () => {
     const problems: string[] = [];
     for (const dataset of registered) {
@@ -116,7 +149,7 @@ describe('registered datasets are committed analysis directories', () => {
         : [];
       if (!tables.length) problems.push(`${dataset.id}: ${posix(dir)}/processed has no *_DE.tsv`);
       for (const table of tables) {
-        if (!tracked.has(table)) problems.push(`${dataset.id}: ${table} exists but is not tracked by Git`);
+        if (!committed(table)) problems.push(`${dataset.id}: ${table} exists but is neither tracked by Git nor the pinned release's bytes`);
       }
     }
     expect(problems).toEqual([]);
@@ -143,7 +176,8 @@ describe('registered datasets are committed analysis directories', () => {
       if (failure.status !== 1) throw error;
       ignored = failure.stdout ?? '';
     }
-    expect(ignored.trim()).toBe('');
+    // fetch:data excludes the files it restores; those are expected.
+    expect(ignored.split(/\r?\n/).filter((path) => path && !released(path))).toEqual([]);
   });
 
   it('only registered local-input datasets keep an untracked source, and only the declared file is ignored', () => {
@@ -159,10 +193,20 @@ describe('registered datasets are committed analysis directories', () => {
         const failure = error as { status?: number; stdout?: string };
         if (failure.status !== 1) throw error;
       }
-      expect(new Set(ignored)).toEqual(untracked);
+      expect(new Set(ignored.filter((path) => !released(path)))).toEqual(untracked);
+      // A third-party source the data release does not redistribute (GEO family SOFT files) is
+      // available when the dataset's committed source manifest pins it from its public URL.
+      const manifestPath = `${dataset.directory}/metadata/${dataset.accession}_source_files.tsv`;
+      const pinnedSources = committed(manifestPath)
+        ? new Map(readTsv(resolve(ROOT, manifestPath)).filter((row) => /^https:\/\//.test(row.source ?? ''))
+          .map((row) => [`${dataset.directory}/metadata/${row.file}`, (row.sha256 ?? '').toLowerCase()] as const))
+        : new Map<string, string>();
+      const pinnedSource = (path: string) => pinnedSources.has(path) && sha256(readFileSync(resolve(ROOT, path))) === pinnedSources.get(path);
       for (const path of required) {
-        if (untracked.has(path)) continue;
-        if (existsSync(resolve(ROOT, path))) expect(tracked.has(path), `${path} is on disk but not tracked`).toBe(true);
+        if (untracked.has(path) || withheldFromRelease(path)) continue;
+        if (existsSync(resolve(ROOT, path))) {
+          expect(committed(path) || pinnedSource(path), `${path} is on disk but neither tracked, released nor pinned by its source manifest`).toBe(true);
+        }
       }
     }
   });
@@ -173,7 +217,7 @@ describe('registered datasets are committed analysis directories', () => {
   it('the GSE281503 baseline snapshot and processed DE table are the recorded pre- and post-regeneration bytes', () => {
     const snapshot = resolve(ROOT, 'data/author-validation/fgsea-baselines/GSE281503/GSE281503_DE.tsv');
     const processed = resolve(ROOT, 'geo_replication/datasets/GSE281503_mmus_hypo_lps/processed/GSE281503_DE.tsv');
-    expect(tracked.has(posix(processed))).toBe(true);
+    expect(committed(posix(processed))).toBe(true);
     const manifest = JSON.parse(readFileSync(resolve(ROOT, 'data/quality/regeneration-r460-2026-09-25/supersession.json'), 'utf8'));
     const record = manifest.records.find((row: { path: string }) => row.path === posix(processed));
     expect(record, 'GSE281503 DE is not in the supersession manifest').toBeDefined();
@@ -187,7 +231,7 @@ describe('registered datasets are committed analysis directories', () => {
 });
 
 describe('hash-pinned FGSEA artifacts match the bytes Git checks out', () => {
-  const provenanceFiles = [...tracked].filter((path) => /^geo_replication\/.*_FGSEA_provenance\.tsv$/.test(path));
+  const provenanceFiles = corpusPaths.filter((path) => /^geo_replication\/.*_FGSEA_provenance\.tsv$/.test(path) && committed(path));
   const pinnedFiles: string[] = [];
   const mismatches: string[] = [];
   for (const provenancePath of provenanceFiles) {
@@ -224,21 +268,23 @@ describe('hash-pinned FGSEA artifacts match the bytes Git checks out', () => {
     expect(mismatches).toEqual([]);
   });
 
-  it('every pinned artifact is tracked and marked -text so Git cannot rewrite its bytes', () => {
-    const untracked = pinnedFiles.filter((path) => !tracked.has(path));
-    expect(untracked).toEqual([]);
-    const attributes = git(['check-attr', '--stdin', 'text'], `${pinnedFiles.join('\n')}\n`)
+  it('every pinned artifact is committed, and each one Git tracks is marked -text so Git cannot rewrite its bytes', () => {
+    const uncommitted = pinnedFiles.filter((path) => !committed(path) && !withheldFromRelease(path));
+    expect(uncommitted).toEqual([]);
+    // Released files are written byte for byte by fetch:data and never pass through Git.
+    const inGit = pinnedFiles.filter((path) => tracked.has(path));
+    const attributes = inGit.length ? git(['check-attr', '--stdin', 'text'], `${inGit.join('\n')}\n`)
       .split(/\r?\n/)
       .filter(Boolean)
-      .map((line) => line.split(': text: '));
-    expect(attributes).toHaveLength(pinnedFiles.length);
+      .map((line) => line.split(': text: ')) : [];
+    expect(attributes).toHaveLength(inGit.length);
     const converting = attributes.filter(([, value]) => value !== 'unset').map(([path, value]) => `${path}: text=${value}`);
     expect(converting).toEqual([]);
   });
 });
 
 describe('source manifests can be verified on any checkout', () => {
-  const manifests = [...tracked].filter((path) => /^geo_replication\/(?:datasets|archive)\/[^/]+\/metadata\/[^/]+_source_files\.tsv$/.test(path));
+  const manifests = corpusPaths.filter((path) => /^geo_replication\/(?:datasets|archive)\/[^/]+\/metadata\/[^/]+_source_files\.tsv$/.test(path) && committed(path));
 
   it('finds the committed manifests', () => {
     expect(manifests.length).toBeGreaterThan(50);
