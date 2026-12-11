@@ -1,0 +1,15 @@
+{
+  "datasetId": "macaque_hypo_aging_gse128537",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 53 source hashes and sizes matched, and all 21 proposed metrics reproduced. All three published hypothalamus age effects mapped one-to-one and agreed in direction. The 30-pair minimum is the sole blocking check. The corrected proposal names the mapping releases and clarifies that additional directly reported effects could extend the comparison without a full regional export.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/macaque_hypo_aging_gse128537.json",
+    "data/author-validation/codex-2026-12-11/corrected/macaque_hypo_aging_gse128537.json",
+    "data/author-validation/continued-sources/GSE128537/codex-2026-12-11/refute/audit.py"
+  ],
+  "openIssues": [
+    "Reaching the minimum requires 27 additional distinct, eligible pairs. Coverage and agreement would need reassessment on the expanded reference.",
+    "Per-gene author FDR and FDR overlap remain unassessed.",
+    "The existing design flag about a second hypothalamus sample in Fan et al. remains open and outside this review."
+  ]
+}

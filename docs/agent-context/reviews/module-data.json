@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "ee80dcbad5b6121d0d0178ee7eb53eddfa649a2cec98958575aca13b27f660e9",
+  "fingerprint": "b2158a495360892bc44bb09f6ae2b47aaf4e26a7701b816a13fefa59b1c6c8fe",
   "outcome": "updated",
-  "explanation": "AuthorValidationRecord gains trackComparisons (validated per entry). authorConcordanceR460 adds trackAuthorComparison and assessTrackAuthorConcordance, which apply the unchanged policy to one reviewed track/contrast result; datasetQualityR460.datasetQuality takes an optional trackId and falls back to the existing assessment when no entry matches.",
+  "explanation": "CONCORDANCE_REVIEW_LEDGERS in concordanceReviews.ts lists a third ledger, data/author-validation/codex-2026-12-11/concordance-reviews.json, after the R 4.6.0 successor. Ledger order still defines each dataset/dimension chain, so a pass ledger can start a chain or supersede the latest earlier review; authorConcordanceR460 cites whichever ledger holds the active review.",
   "references": [
-    "src/data/authorValidation.ts",
-    "src/data/authorConcordanceR460.ts",
-    "src/data/datasetQualityR460.ts"
+    "src/data/concordanceReviews.ts",
+    "src/data/authorConcordanceR460.ts"
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "datasetId": "mouse_vmhvl_estradiol_gse181204",
+  "outcome": "limitation_confirmed",
+  "summary": "The author table contains 43 rows, including 14 exact repeats. All 29 distinct genes matched the registered result and agreed in direction (Pearson 0.9310, Spearman 0.9138). The source search found no thirtieth author-reported coefficient, so the badge remains `review`. The proposal updates only the manual review note and date.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_vmhvl_estradiol_gse181204.json",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/pairs.tsv",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/printed-table.png",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/inspect_sources.py",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/source-audit.json",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/verify.py",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/verification.txt",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/retrieve.py",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/retrieval.tsv",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/downloads.tsv",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/downloads/arrayexpress.json",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/downloads/biostudies.json",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/downloads/cut-run.txt",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/downloads/figshare.json",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/downloads/geo-filelist.txt",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/downloads/geo.html",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/downloads/pmc-objects.xml",
+    "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/downloads/thesis.pdf"
+  ],
+  "openIssues": [
+    "The full author DESeq2 table was not located. Genome-wide concordance and gene-wise author raw P values remain unassessed."
+  ]
+}

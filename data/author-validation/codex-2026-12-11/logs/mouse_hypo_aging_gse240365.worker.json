@@ -1,0 +1,22 @@
+{
+  "datasetId": "mouse_hypo_aging_gse240365",
+  "outcome": "limitation_confirmed",
+  "summary": "The `review` badge is correct. The registered expression filter retained 152 of 171 selected author genes (88.89%), below the 90% requirement. All 19 missing genes mapped one-to-one but failed the expression cutoff. All 152 paired effects agreed in direction, and every stored comparison metric was reproduced. No ledger correction is needed.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_hypo_aging_gse240365.json",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/compare.R",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/expected-metrics.json",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/filter-and-scope.json",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/gene-audit.tsv",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/sources.py",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/source-inventory.json",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/retrieval.json",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/biostudies-accession.json"
+  ],
+  "openIssues": [
+    "The accessible sources did not supply the full author results or exact fitting and q-value procedures. Author inference outside the selected list remains unassessed.",
+    "design flag: The existing manual review records unresolved per-library sex annotation."
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "datasetId": "rat_hypo_maternal_hfd_gse107324",
+  "accession": "GSE107324",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "All 11,455 published male effects match unique workbook names. The registered expression filter excludes 2,598 named author rows, and 24 additional author rows have date-damaged names, including 21 retained in the model without public gene IDs. Full-results coverage and both numerical routes pass, while author_features remains limited.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE107324/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_features",
+      "cause": "limitation",
+      "explanation": "The two source maps and workbook row numbers reconcile all 11,455 published IDs. The genuine identifier limitation is the 24 Excel-date rows whose registered map has no gene symbol, including 21 that passed the expression filter. The other 2,598 unpaired names fail the registered filter. Full-results coverage passes on the published output, while the paired effects cannot establish biological identity for the unnamed rows."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "registeredContrastIds": [
+        "hfd_vs_control"
+      ],
+      "basis": "Default male track against the complete deposited male author table; female results retained separately, never reused as male evidence.",
+      "reference": "Original GEO male differential-count workbook, with control-minus-HFD logFC reversed according to the primary paper.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "compatible",
+          "note": "The twelve male samples in the workbook supply the registered six-per-diet columns. The paper defines n as litters; GSM-to-litter pairing across sexes is not available."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "Maternal HFD minus control in PN10 male hypothalamus; source control-minus-HFD effects are negated once."
+        },
+        "features": {
+          "status": "limited",
+          "note": "Every one of the 11,455 published male IDs matches one unique text name in the original GEO workbook. The source and registered gene maps identify 24 other workbook rows only by row number after Excel converted their names to dates. Three fail filterByExpr and 21 enter the fit without a public gene ID. No additional one-to-one registered effect can be assigned to them."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Both tables estimate the male log2 HFD/control diet effect. The author extraction negates control-minus-HFD logFC once. A separate edgeR likelihood-ratio refit using all deposited counts and dispersions, TMM offsets and default prior count reproduced those oriented effects within 8.0e-15. The registered quasi-likelihood result gives Pearson 0.99988830 and Spearman 0.99989148 against the author values."
+        },
+        "inference": {
+          "status": "different",
+          "note": "All 11,455 paired rows have finite adjusted P values. Eight have author FDR < 0.05 and zero have registered FDR < 0.05. The full GEO workbook has 11 calls. The other three (Chrna6, LOC680227 and Mpz) fail the registered filter and have no registered test. The eight paired author calls are the eight male entries in S2 Table."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The full workbook has 14,077 finite effects. All 11,455 published male effects pair, satisfying v2 full-results coverage (11,455/11,455). Author coverage is 11,455/14,077 (81.373872%). The 2,622 author-only rows comprise 2,598 named rows removed by filterByExpr and 24 date-labelled rows. The full workbook remains the reference for author coverage."
+        }
+      },
+      "criteria": "Report paired effect correlations and direction, complete reference/output coverage, missing identifiers and FDR separately. Never tune the expression filter to force author significance or a coverage threshold.",
+      "conclusion": "The complete male workbook covers every published male DE row and both numerical concordance routes pass. Excel-damaged identities remain unresolved among fitted rows, and the registered quasi-likelihood analysis makes zero FDR discoveries among the eight paired author discoveries. The female track has its own prior intake measurement."
+    },
+    "manualReview": {
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct",
+      "sourceComparison": "checksum_match",
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "summary": "All published male effects pair, with unresolved workbook identifiers and different FDR calls",
+      "note": "The complete male workbook covers every published male DE row and both numerical concordance routes pass. Excel-damaged identities remain unresolved among fitted rows, and the registered quasi-likelihood analysis makes zero FDR discoveries among the eight paired author discoveries. The female track has its own prior intake measurement. The full workbook contains 11 FDR calls. The three outside the registered output were filtered. Row-level exclusions, metrics and the conditional refit are recorded in data/author-validation/continued-sources/GSE107324/codex-2026-12-11.",
+      "reviewFlags": [],
+      "paperAccess": "publisher_full_text",
+      "evidenceLinks": [
+        {
+          "label": "Primary PLOS ONE paper",
+          "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0189492",
+          "kind": "paper"
+        },
+        {
+          "label": "PLOS S2 Table of selected discoveries",
+          "url": "https://doi.org/10.1371/journal.pone.0189492.s002",
+          "kind": "author_result"
+        }
+      ]
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "The complete male workbook covers every published male DE row and both numerical concordance routes pass. Excel-damaged identities remain unresolved among fitted rows, and the registered quasi-likelihood analysis makes zero FDR discoveries among the eight paired author discoveries. The female track has its own prior intake measurement. The reference covers 14,077 male author effects, including 24 rows with date-damaged names.",
+      "nextStep": "Revisit the 24 date-labelled rows if a row-linked, pre-Excel gene annotation becomes available. Retain the complete workbook and the separate registered FDR results.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 11455,
+    "authorGenes": 14077,
+    "sharedGenes": 11455,
+    "authorCoverage": 0.81373872,
+    "localCoverage": 1,
+    "pearsonLogFC": 0.9998883,
+    "spearmanLogFC": 0.99989148,
+    "medianAbsLogFCDelta": 0.00117092,
+    "rootMeanSquareLogFCDelta": 0.00257164,
+    "effectScaleRatio": 1.00259847,
+    "effectScaleGenes": 11455,
+    "signComparableGenes": 11455,
+    "signConcordance": 0.99467481,
+    "strongEffectGenes": 156,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 8,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Full male workbook rows with finite effects and exact published pairs",
+      "value": "14,077 author effects, 11,455 published effects, 11,455 unique pairs, zero published effects without an author row",
+      "script": "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Partition of 2,622 author-only rows",
+      "value": "2,598 named and filtered, 3 date-labelled and filtered, 21 date-labelled and tested without a public symbol",
+      "script": "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Coverage under full_results",
+      "value": "1.00000000 for the published output and 0.81373872 for the complete author workbook",
+      "script": "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Concordance on the published pairs",
+      "value": "Pearson 0.99988830, Spearman 0.99989148, same direction in 11,394 of 11,455 nonzero pairs (0.99467481)",
+      "script": "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "FDR below 0.05",
+      "value": "11 full-workbook calls, 8 paired author calls, 0 registered calls, 11,455 paired rows with finite adjusted P in both tables",
+      "script": "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Male S2 Table against the full GEO workbook",
+      "value": "8 male entries, all paired. Chrna6, LOC680227 and Mpz occur among the 11 workbook calls only and fail the registered expression filter.",
+      "script": "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Conditional author-style likelihood-ratio refit against all once-oriented deposited effects",
+      "value": "14,077 effects, maximum absolute log2FC difference 7.993605777301127e-15, 11 BH FDR calls with the deposited dispersions",
+      "script": "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/filter_and_refit.R"
+    }
+  ],
+  "openIssues": [
+    "The date-labelled workbook rows lack a row-linked biological identifier in the deposited and registered gene maps.",
+    "design flag: The existing review records that GEO does not link individual GSMs to litters."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "datasetId": "mouse_arc_pomc_drd2_gse210311",
+  "outcome": "limitation_confirmed",
+  "summary": "The review badge is warranted. Exactly 14,355 of 16,167 registered effects pair with the full author result, giving 88.79% coverage against the 90% requirement. The author table omits 1,790 single-feature IDs, and 22 registered rows combine multiple features. Both correlation and direction checks pass on the exact pairs. The proposal updates the historical review counts. No ledgers were edited.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_arc_pomc_drd2_gse210311.json",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/coverage-and-refit.json",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/registered-feature-audit.tsv",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/author-feature-audit.tsv",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/refit.tsv",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/filter_replay.R",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/filter-replay.log",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/source_search.py",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/source-search.log",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/retrieval.tsv",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/geo-inventory.html",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/arrayexpress-search.json",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/biostudies-publication.json",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/supplement.pdf",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/supplement.txt",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/package_review.py",
+    "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/validation.log"
+  ],
+  "openIssues": [
+    "The authors did not specify their BioMart release or filtering order. Ensembl release 102 classifies 12 of the 1,790 omitted IDs as protein-coding.",
+    "The paper and GEO report different Salmon and DESeq2 versions. A conditional DESeq2 refit reproduced all 5,757 author discovery IDs but differed by 0.771322 log2 fold change for ENSMUSG00000053706, whose author FDR is missing."
+  ]
+}

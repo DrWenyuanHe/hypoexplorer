@@ -285,10 +285,10 @@ Newly admitted analyses have no pre-migration baseline. Their current schema-3 p
 | [GSE284408](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE284408) | Review required | hfd_vs_ncd | 14,119 | 0.9270 | 0.9214 | 98.1% | 19/7 | 0.3684 |
 | [GSE294478](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE294478) | Validated with notes | 72-hour fasted versus fed | 15,276 | 0.9999 | 0.9999 | 100.0% | n/a | n/a |
 | [GSE292416](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE292416) | Review required | PNOC-IP LepR KO versus WT | 13,116 | 0.9958 | 0.9993 | 100.0% | 993/77 | 0.0775 |
-| [GSE198437](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE198437) | Validated with notes | hfd_vs_chow | 1,717 | 1.0000 | 1.0000 | 100.0% | n/a | n/a |
+| [GSE198437](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE198437) | Validated with notes | hfd_vs_chow | 1,789 | 1.0000 | 1.0000 | 100.0% | n/a | n/a |
 | [GSE329539](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE329539) | Review required | obesity_vs_control | 23 | 0.9126 | 0.8693 | 95.7% | n/a | n/a |
 | [GSE68177](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE68177) | Validated with notes | 24-hour food-deprived versus fed AgRP neurons | 14,548 all; 8,183 expressed | 0.9319 all; 0.9868 expressed | 0.9260 | 100.0% | 826/748 (paper rule) | 0.7745 |
-| [GSE123983](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE123983) | Processed source match | stat3ko_vs_control | 188 | 0.9993 | 0.9998 | 100.0% | n/a | n/a |
+| [GSE123983](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE123983) | Processed source match | stat3ko_vs_control | 195 | 0.9990 | 0.9998 | 100.0% | n/a | n/a |
 | [GSE328990](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE328990) | Review required | ko_vs_wt | 18,383 | 0.8955 | 0.8630 | 95.2% | 28/4 | 0.1429 |
 | [GSE135639](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE135639) | Validated with notes | p21_vs_p0_chow | 223 | 0.9982 | 0.9987 | 100.0% | 108/109 | 0.9727 |
 | [GSE185074](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE185074) | Review required | hfd_vs_ncd | 13,408 | 1.0000 | 1.0000 | 100.0% | 7236/5003 | 0.6872 |

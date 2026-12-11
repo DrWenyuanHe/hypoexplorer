@@ -1,0 +1,36 @@
+{
+  "datasetId": "mouse_hypo_pomc_estrogen_gse328990",
+  "outcome": "limitation_confirmed",
+  "summary": "The independent comparison reproduced every recorded metric. Across 18,383 paired genes, Pearson was 0.89551, Spearman was 0.86297 and 87.50% agreed in direction. Both numerical routes fall below 0.90 despite 99.48% registered coverage. A DESeq2 sensitivity fit closely followed the registered edgeR effects and retained the discrepancy with GEO. The proposal keeps the badge under review and updates the supporting evidence.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_hypo_pomc_estrogen_gse328990.json",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/diagnostics.json",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/paired-diagnostics.tsv.gz",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/refit.tsv.gz",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.log",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/collect_sources.py",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/collect_sources.log",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/method_sources.py",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/method_sources.log",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/write_finding.py",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/write_finding.log",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/GSE328990_DESeq2_KO_vs_WT.csv.gz",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/GSE328990_family.soft.gz",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/article.xml",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/supplements.zip",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/biostudies.json",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/ena-analysis.json",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/DESeq2_1.40.2.tar.gz",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/edgeR_4.10.1.tar.gz"
+  ],
+  "openIssues": [
+    "The sensitivity fit used DESeq2 1.44.0, rounded counts and sample-level size factors. The paper reports DESeq2 1.40. Identifying what produced the deposited Cenpf log2 fold change of −2.27126 requires the original tximport and DESeq2 fit objects or equivalent inputs and code.",
+    "design flag: The existing review records that GEO labels the controls wildtype while the manuscript describes homozygous C451A floxed littermates."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "datasetId": "mouse_hypo_celastrol_gse252779",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 115 source files matched their recorded hashes and sizes, and all 21 comparison metrics reproduced. The corrected proposal passes author-concordance-v2 through direction agreement for 14,195 of 14,533 genes. Correlation and magnitude remain under review. The correction qualifies shrinkage as a supported explanation and quantifies the historical refit’s inference differences: it called 311 genes, shared 284 of the authors’ 298 calls, and lacked adjusted P values for 1,363 genes the authors assessed.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_hypo_celastrol_gse252779.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_hypo_celastrol_gse252779.json",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refute/sources.py",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refute/pairs.py",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refute/replay.py",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refute/policy.cjs"
+  ],
+  "openIssues": [
+    "The authors’ exact DESeq2 version, prior, dispersion and independent-filter settings remain unconfirmed.",
+    "The GitHub release archive and inventory returned HTTP 404. The retained registered files matched producer hashes, and fresh downloads of both workbooks and the family SOFT matched GEO receipts.",
+    "design flag: The earlier design review left the animal-to-library relationship unresolved."
+  ]
+}

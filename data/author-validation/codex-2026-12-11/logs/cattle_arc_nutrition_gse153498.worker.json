@@ -1,0 +1,40 @@
+{
+  "datasetId": "cattle_arc_nutrition_gse153498",
+  "outcome": "limitation_confirmed",
+  "summary": "The direction check passes: 75 of 80 selected genes pair, and 74 agree in sign. The effect-definition check remains under review. For AVP, holding the +1 offset fixed, averaging before taking the logarithm gives +0.783 log2FC, while the registered mean-log contrast gives −0.697. The proposal corrects the stale 79/80 note and preserves the review badge.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/cattle_arc_nutrition_gse153498.json",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/local_inputs.tsv",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/diagnostics.json",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/S2_by_gene.tsv",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/candidate_libraries.tsv",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refit_by_gene.tsv",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refit_offsets.tsv",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/41598_2021_93080_MOESM1_ESM.xlsx",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/article.xml",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/arrayexpress.json",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/biostudies.json",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/ena-analysis.tsv",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/edgeR-DESCRIPTION",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/exactTest.R",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/glm_one_group.cpp",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/sources.py",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/replay.py",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/proposal.py",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/sources.log",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.log",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/proposal.log",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/Microsoft/Windows/PowerShell/ModuleAnalysisCache"
+  ],
+  "openIssues": [
+    "Which fitted edgeR object and export commands produced S2 and S5? All nine shared regulators have an S2 fold-change magnitude 0.174 larger than S5. The conditional refits used inferred integer counts.",
+    "Which filtering and selection commands produced S2? All 80 listed genes meet the Methods’ 10% FDR and fold-change cutoffs, while 57 meet the table’s 5% FDR heading.",
+    "PowerShell created a temporary module cache in the evidence folder. Automatic approval rejected its removal with “approval request failed.” The proposal cites only the scientific evidence files."
+  ]
+}

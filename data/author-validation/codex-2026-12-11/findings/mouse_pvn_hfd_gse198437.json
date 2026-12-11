@@ -1,0 +1,280 @@
+{
+  "datasetId": "mouse_pvn_hfd_gse198437",
+  "accession": "GSE198437",
+  "batch": "B",
+  "closure": "fix_proposed",
+  "summary": "The paper's fold-change rule and an independent edgeR refit establish that subtracting the centered control coefficient from the centered HFD coefficient yields a log2 HFD-versus-chow effect. The proposed exact join recovers 72 additional genes, giving 1,789 of 1,796 selected genes with Pearson 0.99996378, Spearman 0.99996206 and complete directional agreement.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_effects",
+      "cause": "artifact",
+      "explanation": "Table 1's three coefficients sum to zero within rounding. Subtracting CTRL-0 from HFD-0 cancels the common center. Applying the published 1.5-fold rule on the centered HFD column in log2 units recovers the paper's 839 upregulated and 797 downregulated genes. A three-group edgeR count refit with TMM offsets on the nonzero count universe recovers the HFD-minus-control difference on all 1,796 rows (median absolute error 0.00000792 in log2 units). This establishes compatible units and orientation with the registered edgeR-QL contrast. The historical filtering, prior count and dispersion settings are undocumented. The workbook's omnibus statistics apply to the three-group analysis."
+    }
+  ],
+  "proposed": {
+    "additionalComparisonSpec": {
+      "datasetId": "mouse_pvn_hfd_gse198437",
+      "accession": "GSE198437",
+      "contrast": "hfd_vs_chow",
+      "localPath": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/processed/GSE198437_DE.tsv",
+      "localKey": "symbol",
+      "authorPath": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/author-effects.tsv",
+      "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC9244633.1/Table1.xlsx",
+      "sha256": "fdd6185f38ff00e70c4269bcf063c3ac27f273b3faeeade1e48d927b8f20a4af",
+      "format": "tsv",
+      "authorKey": "output_symbol",
+      "authorEffect": "published_hfd_minus_ctrl",
+      "orientationSign": 1,
+      "localMethod": "edgeR-QL",
+      "authorMethod": "edgeR, published centered log2 group effects on trajectory-selected PVN genes",
+      "orientation": "Table 1 HFD-0 minus CTRL-0. The common center cancels. Positive is higher in HFD relative to chow.",
+      "note": "Both Table 1 sheets enter the selected-list denominator. Each integer Geneid maps through its unique deposited count row and the registered feature map to one output symbol. The paper's 1.5-fold rule on the centered HFD column reproduces both published counts in log2 units. The count-based three-group edgeR refit independently recovers the centered log2 effects. Workbook omnibus P and FDR have no pairwise interpretation.",
+      "interpretation": "effects_compared",
+      "originalReferences": [
+        {
+          "path": "data/author-validation/continued-sources/continuation-2026-09-05/GSE198437/Table1.xlsx",
+          "sha256": "8da225dc9b7befd46bc9d775e7e950f494a7bb969c9d84be33c6e395f850061e",
+          "bytes": 241852,
+          "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC9244633.1/Table1.xlsx"
+        },
+        {
+          "path": "data/author-validation/continued-sources/advancement-sources-b-2026-09-05/GSE198437/PMC9244633.xml",
+          "sha256": "851ddc30a48394a549c0a5e1c77c409c558fd83dfa78bacd6390e2ae3d11af42",
+          "bytes": 119643,
+          "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9244633/fullTextXML"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/raw/GSE198437_Raw_gene_count_matrix.txt.gz",
+          "sha256": "90c91dd39bf2309cc620eeaa2900731bc1b3ef38c7185408940d2d8914e25828",
+          "bytes": 916759,
+          "sourceUrl": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE198nnn/GSE198437/suppl/GSE198437_Raw_gene_count_matrix.txt.gz"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/processed/GSE198437_feature_map.tsv.gz",
+          "sha256": "18f36b0b551d9591326f7b5dde1de25c50826ae30f14f29723d96c37ab02fcdb",
+          "bytes": 188681,
+          "sourceUrl": "Current feature-to-public-symbol map, released with R 4.6.0 output."
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/compare.py",
+          "sha256": "76df384208ed026942a1fa6d205a607b66970ccf462d7d1bbaa4e1854f42adc7",
+          "bytes": 9463,
+          "sourceUrl": "Analysis evidence from this review."
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit.R",
+          "sha256": "e4121a10d58e1310a836838809105fb6dc88a9091f88a4bca129f829cfa952c2",
+          "bytes": 4425,
+          "sourceUrl": "Analysis evidence from this review."
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-metrics.tsv",
+          "sha256": "5986345511da3e286c3461579f09f25f29c5b8c76a37a9053b35ed51b71483c9",
+          "bytes": 2086,
+          "sourceUrl": "Analysis evidence from this review."
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/compare.py",
+      "resultScope": "selected_results",
+      "localSnapshot": {
+        "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/processed/GSE198437_DE.tsv",
+        "sha256": "bcb5431d9705ed7f19298d12cd7d4517f35c00705fbd5ec9c3c511c1533b473c",
+        "bytes": 1653125
+      }
+    },
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "hfd_vs_chow"
+      ],
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "basis": "Registered pairwise edgeR-QL log2 fold change for HFD relative to chow in the PVN.",
+      "reference": "Coker et al., Supplementary Table 1, both trajectory-selected worksheets. The published HFD-0 and CTRL-0 coefficients share a three-condition center.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "compatible",
+          "note": "The primary RNA-seq methods specify three independent mice per group. Exact HFD and control source profiles form the registered pairwise contrast; the minocycline arm is excluded from the local pairwise fit but contributes to the author model and selection."
+        },
+        "contrast": {
+          "status": "compatible",
+          "note": "Reported pairwise effect is HFD minus control."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "All 1,796 original Geneid values map one-to-one through the deposited count annotation and current feature map. Of these, 1,789 have a registered DE row. The other seven fail the pairwise expression filter in the count refit."
+        },
+        "effects": {
+          "status": "limited",
+          "note": "The compared published quantity is HFD-0 minus CTRL-0 from centered coefficients. Log2 units are plausible from the edgeR methods but not explicitly labeled; numerical agreement alone is insufficient to establish the definition."
+        },
+        "inference": {
+          "status": "different",
+          "note": "Author FDR is from a three-group omnibus/selected analysis, not the local pairwise test."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The registered output covers 1,789 of 1,796 selected rows. The workbook supplies selected trajectories across the three conditions and covers 1,789 of 16,612 registered effects."
+        }
+      },
+      "criteria": "Use all published rows as the selected reference, match identifiers one-to-one, establish units and baseline from the publication and count refit, and apply author-concordance-v2 to the registered pairwise effects.",
+      "conclusion": "The source-bound effect review resolves the historical units question. The selected HFD-minus-chow effects meet both numerical routes. Full-universe coverage and pairwise author inference remain unavailable."
+    },
+    "concordanceReview": {
+      "datasetId": "mouse_pvn_hfd_gse198437",
+      "contrastId": "hfd_vs_chow",
+      "reviewedAt": "2026-12-11",
+      "dimension": "effects",
+      "status": "compatible",
+      "evidenceFingerprint": "RECOMPUTE",
+      "localMethod": "edgeR-QL",
+      "authorMethod": "edgeR, published centered log2 group effects on trajectory-selected PVN genes",
+      "orientation": "Table 1 HFD-0 minus CTRL-0. The common center cancels. Positive is higher in HFD relative to chow.",
+      "priorReview": {
+        "status": "limited",
+        "note": "The compared published quantity is HFD-0 minus CTRL-0 from centered coefficients. Log2 units are plausible from the edgeR methods but not explicitly labeled; numerical agreement alone is insufficient to establish the definition."
+      },
+      "note": "Table 1's three coefficients sum to zero within rounding. Subtracting CTRL-0 from HFD-0 cancels the common center. Applying the published 1.5-fold rule on the centered HFD column in log2 units recovers the paper's 839 upregulated and 797 downregulated genes. A three-group edgeR count refit with TMM offsets on the nonzero count universe recovers the HFD-minus-control difference on all 1,796 rows (median absolute error 0.00000792 in log2 units). This establishes compatible units and orientation with the registered edgeR-QL contrast. The historical filtering, prior count and dispersion settings are undocumented. The workbook's omnibus statistics apply to the three-group analysis.",
+      "sources": [
+        {
+          "path": "data/author-validation/continued-sources/advancement-sources-b-2026-09-05/GSE198437/PMC9244633.xml",
+          "sha256": "851ddc30a48394a549c0a5e1c77c409c558fd83dfa78bacd6390e2ae3d11af42"
+        },
+        {
+          "path": "data/author-validation/continued-sources/continuation-2026-09-05/GSE198437/Table1.xlsx",
+          "sha256": "8da225dc9b7befd46bc9d775e7e950f494a7bb969c9d84be33c6e395f850061e"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/raw/GSE198437_Raw_gene_count_matrix.txt.gz",
+          "sha256": "90c91dd39bf2309cc620eeaa2900731bc1b3ef38c7185408940d2d8914e25828"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/processed/GSE198437_feature_map.tsv.gz",
+          "sha256": "18f36b0b551d9591326f7b5dde1de25c50826ae30f14f29723d96c37ab02fcdb"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/processed/GSE198437_DE.tsv",
+          "sha256": "bcb5431d9705ed7f19298d12cd7d4517f35c00705fbd5ec9c3c511c1533b473c"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/compare.py",
+          "sha256": "76df384208ed026942a1fa6d205a607b66970ccf462d7d1bbaa4e1854f42adc7"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/comparison.json",
+          "sha256": "dbc3e041c497fb736a4d5c7f7b1de1580cd8c763dc92e5466dfd4124318b5943"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit.R",
+          "sha256": "e4121a10d58e1310a836838809105fb6dc88a9091f88a4bca129f829cfa952c2"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-metrics.tsv",
+          "sha256": "5986345511da3e286c3461579f09f25f29c5b8c76a37a9053b35ed51b71483c9"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-offsets.tsv",
+          "sha256": "e8dc6f6aa914625ef02eac77d67a99a90018e80f45359c23f6070de449ae714c"
+        }
+      ]
+    },
+    "manualReview": {
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct",
+      "sourceComparison": "checksum_match",
+      "auditState": "complete",
+      "summary": "Published centered log2 effects support the selected PVN HFD-versus-chow comparison",
+      "note": "The paper's fold criterion and a native edgeR count refit establish the scale of Table 1. Subtracting the centered control coefficient from the centered HFD coefficient yields the pairwise log2 effect. The deposited Geneid annotation recovers 72 additional exact pairs. All 1,789 paired genes agree in direction, with Pearson 0.99996378 and Spearman 0.99996206. Table 1 retains all 1,796 trajectory-selected rows in the reference denominator.",
+      "reviewFlags": [
+        "The workbook covers selected trajectories. Pairwise author P values, FDR and the rest of the tested universe remain unassessed.",
+        "The paper identifies edgeR but leaves its exact filtering, offsets, dispersion estimation and prior-count settings unspecified."
+      ],
+      "paperAccess": "pmc_full_text",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "Original published Table 1",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC9244633.1/Table1.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Primary methods and cohort",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9244633/",
+          "kind": "paper"
+        }
+      ]
+    },
+    "verificationReview": {
+      "resultAvailability": "partial",
+      "comparisonOutcome": "method_differences",
+      "reason": "The published centered coefficients support HFD-minus-chow log2 effects and agree with the registered output across the selected genes. The author workbook gives three-group inference and selected trajectories.",
+      "nextStep": "A full-universe comparison of inference would require the authors' complete HFD-versus-control estimates, pairwise P values and FDR, with their original analysis settings.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 16612,
+    "authorGenes": 1796,
+    "sharedGenes": 1789,
+    "authorCoverage": 0.99610245,
+    "localCoverage": 0.10769323,
+    "pearsonLogFC": 0.99996378,
+    "spearmanLogFC": 0.99996206,
+    "medianAbsLogFCDelta": 0.02920098,
+    "rootMeanSquareLogFCDelta": 0.03111821,
+    "effectScaleRatio": 0.99762802,
+    "effectScaleGenes": 1789,
+    "signComparableGenes": 1789,
+    "signConcordance": 1,
+    "strongEffectGenes": 1586,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 1108,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+  },
+  "computed": [
+    {
+      "claim": "Maximum absolute sum of the three published centered coefficients",
+      "value": "1.021405182655144e-14",
+      "script": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Manuscript 1.5-fold and omnibus FDR criterion on centered HFD, up/down",
+      "value": "log2 839/797, natural log 896/899, log10 896/900",
+      "script": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Exact join through current map versus predecessor-based join",
+      "value": "1789 versus 1717 of 1796 selected genes, 72 recovered, 7 absent from registered DE",
+      "script": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Registered selected-list comparison",
+      "value": "Pearson 0.99996378, Spearman 0.99996206, 1789/1789 nonzero pairs have matching signs",
+      "script": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Three-group nonzero-universe edgeR refit, all 1796 published differences, log2 median absolute error / RMSE",
+      "value": "7.920333120498e-06 / 0.000308136183827231",
+      "script": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Same three-group coefficients in natural-log units, pairwise RMSE",
+      "value": "0.461432781867158",
+      "script": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Registered-arm refit against registered effects, paired genes / RMSE",
+      "value": "1789 / 4.40949083576945e-05",
+      "script": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit.R"
+    }
+  ],
+  "openIssues": [
+    "A complete author HFD-versus-control table with pairwise P values and FDR was not located.",
+    "The original edgeR version, expression filter, normalization offsets, dispersion settings and prior count are undocumented. The refit establishes effect compatibility within the selected reference."
+  ]
+}

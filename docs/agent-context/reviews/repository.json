@@ -1,13 +1,10 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "c7bf002770137805b05a9d1a1e6f3a985915436547e2ab85293038cd6a054395",
+  "fingerprint": "465e4f4943d6720a3fc4f7e9e296497364593e721669eeb790796283a58727ee",
   "outcome": "no-impact",
-  "explanation": "check:upstream now pins each committed row of upstream_processing.tsv to its own evidence_path and never treats data/author-validation/ review copies as candidates (new scripts/lib/upstreamEvidence.mts, with a node test added to test:scripts). The manifest comment on the seeded .gitignore is reworded to match. No repository structure, entry point, ignore rule, split owner or release pin changes: the new files fall under the existing analysis scripts/** owner. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
+  "explanation": "scripts/split/manifest.txt gains one exact contract entry for data/author-validation/codex-2026-12-11/concordance-reviews.json, which the app imports. The rest of the pass folder falls under existing analysis owners. No entry point, ignore rule or release pin changes.",
   "references": [
-    "scripts/build_upstream_processing.mts",
-    "scripts/lib/upstreamEvidence.mts",
-    "scripts/split/manifest.txt",
-    "package.json"
+    "scripts/split/manifest.txt"
   ]
 }

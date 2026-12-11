@@ -1,0 +1,239 @@
+{
+  "datasetId": "zebrafish_hypo_cyp19a1b_gse299412",
+  "accession": "GSE299412",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "Table S4 supplies group values for all 231 selected genes. The registered edgeR output covers 157 of them (67.97%), and 149 pairs agree in direction. Replaying rlog on all 63 deposited libraries reproduces the two published group medians for every selected gene.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_features",
+      "cause": "limitation",
+      "explanation": "Each selected gene identifies one deposited count row. Of the 52 rows removed by the registered expression filter, 47 have accepted symbols and five have reserved labels. A further 22 were fitted under reserved labels and omitted from the public DE table. In the NCBI Danio rerio gene_info snapshot retrieved on 2026-09-01, 11 of the 27 reserved rows have official symbols containing a colon, which the registered symbol rule excludes. Fourteen resolve by exact synonym and two by the GeneID in their LOC label. All 27 resolve to distinct GeneIDs absent from the 5,007 published rows. The exact-symbol join supplies 157 pairs."
+    },
+    {
+      "id": "author_effects",
+      "cause": "limitation",
+      "explanation": "For all selected genes the two published entries reproduce within-group medians of log2-scale rlog expression after transforming the full deposited count matrix. Their difference is a descriptive contrast of medians. The full-matrix rlog median was 1.048976 (paper 1.049). Across the 462 group entries, the maximum absolute discrepancy was 4.8e-14 for within-group medians and 0.7085 for arithmetic means. The registered groupcase coefficient estimates a TMM-adjusted count-rate ratio on the log2 scale. On the same 157 pairs, Spearman rho with edgeR was 0.681191 for the published median difference and 0.945891 for the conditional rlog-limma mean contrast. Both rlog fits retain the author direction for all eight edgeR reversals."
+    },
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "The male hypothalamus UP/DOWN column selects 231 of the 703 genes in the cross-contrast workbook. All 231 enter the selected_results denominator. The 157 pairs cover 67.97% of that list and 3.14% of 5,007 published local rows. The policy requires 208 pairs for this list. Published output is missing for the other 74 selected genes."
+    }
+  ],
+  "proposed": {
+    "additionalComparisonSpec": {
+      "datasetId": "zebrafish_hypo_cyp19a1b_gse299412",
+      "accession": "GSE299412",
+      "contrast": "cyp19a1b_mutant_vs_wild_type_male",
+      "localPath": "geo_replication/datasets/GSE299412_drer_hypothalamus/processed/GSE299412_DE.tsv",
+      "localKey": "symbol",
+      "localMethod": "edgeR-QL",
+      "authorMethod": "Mutant-minus-WT difference between the two published Table S4 group values for limma-selected genes. A full-matrix rlog replay identifies those values as within-group medians.",
+      "orientation": "Adult male hypothalamus mutant minus WT in both results. Subtract Adult_Hypo_male_wt from Adult_Hypo_male_ko and check the sign against the contrast flag.",
+      "note": "Preserve all 231 selected rows before the exact symbol join. The current public DE table supplies 157 finite pairs, with eight sign reversals. The workbook reports group values and direction flags. Numerical author P and FDR are unavailable.",
+      "authorPath": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/author-effects.tsv",
+      "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12376962.1/JNC-169-0-s006.xlsx",
+      "sha256": "733265e195cec0a939461e591df0c0490fba123ea575be138ea653cf9c15141d",
+      "format": "tsv",
+      "authorKey": "source_symbol",
+      "authorEffect": "author_effect",
+      "orientationSign": 1,
+      "interpretation": "effects_compared",
+      "resultScope": "selected_results",
+      "originalReferences": [
+        {
+          "path": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/JNC-169-0-s006.xlsx",
+          "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12376962.1/JNC-169-0-s006.xlsx",
+          "bytes": 403318,
+          "sha256": "da25bd90c2554881da65db414ab71ccef6a200cf9e50b5665798da1ea6964c87"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/compare.py",
+          "sourceUrl": "Workbook extraction and independent registered-output comparison",
+          "bytes": 9622,
+          "sha256": "26bbee76af8fa22a72b57f6fbb09a0c8e8e522e1e2d03dc304f698dcff7b81d2"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/native_refit.R",
+          "sourceUrl": "Reconstruction of the group summaries and conditional limma coefficient",
+          "bytes": 5259,
+          "sha256": "f8086004c5feee9b68afdcfd61f23ec03c1b7f6ae399480b0930638fee0146c9"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/refit-metrics.tsv",
+          "sourceUrl": "Measured agreement of medians and means with Table S4",
+          "bytes": 1167,
+          "sha256": "8e8fe4687ff00b5efb0dc74416a2929ae3a0a34fd4817343de8d1034cdcdea8f"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/refit-genes.tsv",
+          "sourceUrl": "Gene-wise verification of both group columns and the conditional limma effect",
+          "bytes": 79328,
+          "sha256": "c047fbf98e29728943f7367bb12d8e1ccd11d4d001a47799bd5d283e40853599"
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/compare.py",
+      "localSnapshot": {
+        "path": "geo_replication/datasets/GSE299412_drer_hypothalamus/processed/GSE299412_DE.tsv",
+        "sourceUrl": "Registered R 4.6.0 output",
+        "bytes": 495232,
+        "sha256": "c7a77d9a84a6807d8820a8aa62457d467917ab87d5cfc22e38185df75fb60ec9"
+      }
+    },
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "cyp19a1b_mutant_vs_wild_type_male"
+      ],
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "basis": "Exact source-symbol comparison of the Table S4 mutant-minus-WT difference with the published log2 edgeR-QL coefficient. For all selected genes the two published entries reproduce within-group medians of log2-scale rlog expression after transforming the full deposited count matrix. Their difference is a descriptive contrast of medians.",
+      "reference": "PMC Table S4, worksheet STRATEGY2.LIMMA_suptable_export, Adult_Hypo_male_ko vs Adult_Hypo_male_wt. All 231 flagged rows retained.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "The GEO family and sample sheet identify the same adult male hypothalamus pools, six WT and five mutant, each representing three fish. Each pool is one biological replicate."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "Both quantities are oriented mutant minus wild type within adult male hypothalamus. All 231 Table S4 flags agree with the sign of the difference between its two group columns."
+        },
+        "features": {
+          "status": "limited",
+          "note": "Each selected gene identifies one deposited count row. Of the 52 rows removed by the registered expression filter, 47 have accepted symbols and five have reserved labels. A further 22 were fitted under reserved labels and omitted from the public DE table. In the NCBI Danio rerio gene_info snapshot retrieved on 2026-09-01, 11 of the 27 reserved rows have official symbols containing a colon, which the registered symbol rule excludes. Fourteen resolve by exact synonym and two by the GeneID in their LOC label. All 27 resolve to distinct GeneIDs absent from the 5,007 published rows. The exact-symbol join supplies 157 pairs."
+        },
+        "effects": {
+          "status": "different",
+          "note": "The measured author effect subtracts the WT column from the mutant column. For all selected genes the two published entries reproduce within-group medians of log2-scale rlog expression after transforming the full deposited count matrix. Their difference is a descriptive contrast of medians. The registered effect is the edgeR-QL groupcase coefficient on the log2 scale with WT as reference, log effective-library-size offsets from TMM after filtering, and edgeR's default prior count of 0.125 for reported coefficients. Rlog regularizes sample-level expression on a log2 scale. The paper reports no apeglm, ashr or normal shrinkage of a genotype coefficient. The full-matrix rlog median was 1.048976 (paper 1.049). Across the 462 group entries, the maximum absolute discrepancy was 4.8e-14 for within-group medians and 0.7085 for arithmetic means."
+        },
+        "inference": {
+          "status": "not_tested",
+          "note": "Table S4 records selection flags. Numerical author P and BH-adjusted P are unavailable. In the registered DE table, 89 genes have FDR < 0.05. Of these, 46 are flagged in this contrast, three have a dash and 40 have no workbook row. None of the eight reversals has local raw P or FDR below 0.05."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The male hypothalamus UP/DOWN column selects 231 of the 703 genes in the cross-contrast workbook. All 231 enter the selected_results denominator. The 157 pairs cover 67.97% of that list and 3.14% of 5,007 published local rows. The policy requires 208 pairs for this list. Published output is missing for the other 74 selected genes."
+        }
+      },
+      "criteria": "Use all 231 flagged genes for selected-reference coverage and all 157 exact pairs for effect metrics. The 30-pair minimum passes. All pairs have nonzero effects and 149 agree in sign, so the direction and numerical-route checks pass. Coverage is under review at 67.97% against the 90% requirement. Both correlations fall below 0.90. Magnitude is also under review because the median absolute difference is 0.26498119 against a maximum of 0.25, although the RMS ratio of 1.0770352 is within bounds. Correlation and magnitude are contextual here. Numerical inference is unassessed.",
+      "conclusion": "The selected list meets the directional agreement criterion on 157 pairs. Identifier compatibility, effect-definition compatibility and selected-reference coverage keep the overall assessment under review."
+    },
+    "manualReview": {
+      "summary": "The selected reference pairs 157 of 231 genes and agrees in direction for 149 pairs",
+      "note": "The male hypothalamus UP/DOWN column selects 231 of the 703 genes in the cross-contrast workbook. All 231 enter the selected_results denominator. The 157 pairs cover 67.97% of that list and 3.14% of 5,007 published local rows. The policy requires 208 pairs for this list. Published output is missing for the other 74 selected genes. 149 of 157 nonzero pairs agree in direction (94.90%). All eight reversals are author-down and edgeR-positive. Pearson r is 0.88273743 and Spearman rho is 0.68119065. Within the 122 paired DOWN genes, rho is 0.326795. A positive scale conversion would preserve ranks. Both rlog-limma sensitivities recover the directions of all 231 author flags from the deposited counts, including all eight reversals, while their fitted coefficients differ in magnitude from the S4 differences. On the same 157 genes, Spearman rho with edgeR is 0.945891 for the full-matrix rlog mean contrast and 0.681191 for the published median contrast. Changing from medians to means on the same transformed values raises rank agreement with edgeR. All eight sign reversals persist for the rlog mean contrast. The full-matrix rlog median was 1.048976 (paper 1.049). Across the 462 group entries, the maximum absolute discrepancy was 4.8e-14 for within-group medians and 0.7085 for arithmetic means.",
+      "reviewFlags": [
+        "Selected-reference coverage is 67.97%.",
+        "The reported group medians and the registered edgeR coefficient measure different quantities. All eight sign reversals persist when limma is fitted to the reconstructed rlog values.",
+        "Numerical gene-wise author P and BH-adjusted P remain unassessed."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "Published methods and Figure 7",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12376962/",
+          "kind": "paper"
+        },
+        {
+          "label": "Table S4 from the PMC open-access article package",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12376962.1/JNC-169-0-s006.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Europe PMC supplementary archive",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12376962/supplementaryFiles",
+          "kind": "author_result"
+        },
+        {
+          "label": "GEO deposited UMI-count matrix",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE299nnn/GSE299412/suppl/GSE299412_data.txt.gz",
+          "kind": "processed_data"
+        }
+      ],
+      "paperAccess": "pmc_full_text",
+      "pmcUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12376962/",
+      "pmcId": "PMC12376962",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/40853063/",
+      "status": "review_required",
+      "comparisonLevel": "direct"
+    },
+    "verificationReview": {
+      "resultAvailability": "partial",
+      "comparisonOutcome": "unresolved",
+      "reason": "All 231 flagged Table S4 rows supply a mutant-minus-WT group difference. The registered DE table supplies a coefficient for 157. A full-deposit rlog replay reproduces all 462 published group values as within-group medians (maximum absolute error 4.8e-14, compared with 0.7085 for arithmetic means). Both diagnostic limma fits recover all 231 flag directions, including the eight that disagree with edgeR. Gene-wise author limma coefficients, raw P values, BH-adjusted P values and membership of the testing family remain unresolved.",
+      "nextStep": "Can the authors provide the male hypothalamus limma design and contrast, per-gene fitted coefficients, raw P values and BH-adjusted P values, with the genes carried through the detection, fold-change and multiple-testing steps?",
+      "followUp": "author_contact",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 5007,
+    "authorGenes": 231,
+    "sharedGenes": 157,
+    "authorCoverage": 0.67965368,
+    "localCoverage": 0.0313561,
+    "pearsonLogFC": 0.88273743,
+    "spearmanLogFC": 0.68119065,
+    "medianAbsLogFCDelta": 0.26498119,
+    "rootMeanSquareLogFCDelta": 0.47242043,
+    "effectScaleRatio": 1.0770352,
+    "effectScaleGenes": 157,
+    "signComparableGenes": 157,
+    "signConcordance": 0.94904459,
+    "strongEffectGenes": 157,
+    "strongEffectSignConcordance": 0.94904459,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 46,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+  },
+  "computed": [
+    {
+      "claim": "Selected reference",
+      "value": "703 workbook genes across 12 contrasts. This contrast flags 50 UP and 181 DOWN. All 231 flags agree with the signed group difference.",
+      "script": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Row identity and expression filter",
+      "value": "The registered cutoff is 21.23525477 CPM in at least five libraries and 15 total counts. All 52 selected filter failures miss the CPM support rule. The other 22 missing rows pass under reserved labels. The 27 selected reserved rows resolve to 27 distinct GeneIDs in the pinned NCBI snapshot. None has a published coefficient.",
+      "script": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/refute/audit.py"
+    },
+    {
+      "claim": "Coverage and sign route",
+      "value": "157/231 selected and 157/5,007 public rows. All 157 pairs are nonzero and 149 agree. All of the exact builder metrics are in metrics.json.",
+      "script": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Correlation, scale and within-flag rank disagreement",
+      "value": "Pearson 0.88273743, Spearman 0.68119065, median absolute difference 0.26498119 and RMS local/author effect ratio 1.07703520. Within-direction Spearman is 0.326795 for the 122 DOWN pairs and 0.735014 for the 35 UP pairs. All pairs remain in the primary metrics.",
+      "script": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Sign reversals and depth diagnostics",
+      "value": "arl1, cnot8, kcmf1, kras, mea1, pde6d, tcf3b, tsc2. All eight have lower mutant mean raw UMI counts. Seven have higher mutant mean TMM CPM. All eight have local raw P and BH-adjusted P above 0.05.",
+      "script": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Registered estimator",
+      "value": "edgeR 4.10.1 passes the TMM offset to glmFit. Its default prior.count is 0.125. glmLRT reports the fitted coefficient divided by log(2).",
+      "script": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/collect_sources.py"
+    },
+    {
+      "claim": "Native rlog-limma diagnostic, same registered contrast",
+      "value": "DESeq2 1.52.0 blind rlog and limma 3.68.5 recovered 231/231 author directions in both domains. The registered-only and whole-deposit transforms had S4-versus-refit selected effect RMSEs of 0.481661 and 0.283123. In the whole-deposit fit, all eight reversed genes were negative. The full-matrix rlog median was 1.048976 (paper 1.049). Across the 462 group entries, the maximum absolute discrepancy was 4.8e-14 for within-group medians and 0.7085 for arithmetic means.",
+      "script": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/native_refit.R"
+    },
+    {
+      "claim": "Numerical inference",
+      "value": "89 published local FDR discoveries, 46 with this author flag. Three further local discoveries have a dash and 40 have no S4 row. Author significance metrics are null.",
+      "script": "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/compare.py"
+    }
+  ],
+  "openIssues": [
+    "Can the authors provide the male hypothalamus limma design and contrast, per-gene fitted coefficients, raw P values and BH-adjusted P values, with the genes carried through the detection, fold-change and multiple-testing steps?"
+  ]
+}

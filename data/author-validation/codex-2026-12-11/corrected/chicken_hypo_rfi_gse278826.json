@@ -1,0 +1,209 @@
+{
+  "datasetId": "chicken_hypo_rfi_gse278826",
+  "accession": "GSE278826",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "The registered hypothalamus DE table covers 48 of 257 author-selected genes (18.68%), below the 90% requirement. The expression filter excludes 167, and the pipeline withholds 42 fitted features for which the registered feature map retained reserved IDs. All 48 published pairs agree in direction.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE278826/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "Table S4 lists 257 genes selected at nominal P < 0.05 and |log2 fold change| > 1. The selected_results denominator of 257 is correct. Of the 257 selected genes, 167 fail the registered expression filter. The registered feature map assigns symbols to 40 of those genes and retains reserved IDs for 127. Of the 90 genes that pass the filter, the pipeline publishes 48 and withholds 42 for which it retained reserved IDs. All 257 source features have unique identities. The shortfall arises in filtering and publication, so changing the join cannot recover more registered effects."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "high_vs_low_residual_feed_intake"
+      ],
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "basis": "Published edgeR-QL log2 fold changes for high relative to low RFI in the registered R 4.6.0 hypothalamus DE table.",
+      "reference": "mmc5.xlsx, Table S4. Table S4 lists 257 genes selected at nominal P < 0.05 and |log2 fold change| > 1.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "Five two-bird pools per group; all 257 sample-expression rows match deposited counts after sample scaling."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "Author low-minus-high effects are negated to high minus low."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "Each Table S4 gene_id identifies one deposited count row and one unique prepared feature. The registered map uses author-supplied NCBI GeneIDs or exact official symbols from the NCBI Gallus gallus gene_info snapshot of 2026-09-01 (taxon 9031). It traces 48 selected genes to published DE rows. The snapshot lists FAM160A1, gga-mir-6613 and PRLL as synonyms of FHIP1A, MIR6613 and PRL2, respectively. The pipeline kept reserved IDs for these features and the published DE table contains none of the three official symbols."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Table S4 reports a low-relative-to-high log2 coefficient. Negating it aligns the author and registered group effects. A separate unshrunken DESeq2 1.44.0 Wald fit reproduces all 257 oriented author effects to within 1.1e-13. All 48 published pairs agree in direction. Pearson r is 0.99994636 and Spearman rho is 0.99891446."
+        },
+        "inference": {
+          "status": "different",
+          "note": "Table S4 reports adjusted P for all 257 selected genes. Two have author adjusted P < 0.05, CHAT and novel.872. Only CHAT has a published registered test. Among the 48 pairs with both adjusted P values, one passes on the author side and zero pass locally. DESeq2 and edgeR-QL use different inference."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "Of the 257 selected genes, 167 fail the registered expression filter. The registered feature map assigns symbols to 40 of those genes and retains reserved IDs for 127. Of the 90 genes that pass the filter, the pipeline publishes 48 and withholds 42 for which it retained reserved IDs."
+        }
+      },
+      "criteria": "For selected_results, the coverage denominator is every selected author gene with a finite effect. Policy author-concordance-v2 requires at least 90% coverage. Both numerical agreement routes pass on the 48 pairs.",
+      "conclusion": "Selected-reference coverage is 18.68%. The author-concordance badge stays under review."
+    },
+    "manualReview": {
+      "summary": "The registered output covers 48 of 257 author-selected hypothalamic genes",
+      "note": "Table S4 lists 257 genes selected at nominal P < 0.05 and |log2 fold change| > 1. Of the 257 selected genes, 167 fail the registered expression filter. The registered feature map assigns symbols to 40 of those genes and retains reserved IDs for 127. Of the 90 genes that pass the filter, the pipeline publishes 48 and withholds 42 for which it retained reserved IDs. The earlier 90-pair review included the 42 filtered-in features with reserved IDs. All 48 published pairs agree in direction. Pearson r is 0.99994636 and Spearman rho is 0.99891446. The paired median absolute log2 fold-change difference is 0.01129793. The paper's nominal-P and fold-change rule selects 36 of the 48 pairs locally and 53 genes across the published table. The only paired author FDR call is CHAT. The other author call, novel.872, has no published registered effect or adjusted P. The filter replay, ID-by-ID trace and separate DESeq2 sensitivity fit are in data/author-validation/continued-sources/GSE278826/codex-2026-12-11.",
+      "reviewFlags": [
+        "Selected-reference coverage is 48/257 (18.68%), below the 90% policy requirement.",
+        "All-gene author inference remains unassessed. The available author table was selected by nominal P and effect size."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "GEO record",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE278826",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited files",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE278nnn/GSE278826/suppl/",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Open full text",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13223840/",
+          "kind": "paper"
+        },
+        {
+          "label": "Publication record",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42184746/",
+          "kind": "paper"
+        },
+        {
+          "label": "Author supplementary evidence",
+          "url": "https://doi.org/10.1016/j.psj.2026.107098",
+          "kind": "author_result"
+        },
+        {
+          "label": "Author supplementary evidence",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/13223840/bin/mmc2.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Author supplementary evidence",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/13223840/bin/mmc3.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Author supplementary evidence",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/13223840/bin/mmc4.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Author supplementary evidence",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/13223840/bin/mmc5.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Author supplementary evidence",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/13223840/bin/mmc6.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Retrieved official supplement archive, Table S4 mmc5.xlsx",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13223840/supplementaryFiles",
+          "kind": "author_result"
+        },
+        {
+          "label": "Official deposited raw count matrix",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE278nnn/GSE278826/suppl/GSE278826_gene_count.xls.gz",
+          "kind": "processed_data"
+        }
+      ],
+      "paperAccess": "pmc_full_text",
+      "pmcUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13223840/",
+      "pmcId": "PMC13223840",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/42184746/",
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct"
+    },
+    "verificationReview": {
+      "resultAvailability": "partial",
+      "comparisonOutcome": "method_differences",
+      "reason": "Of the 257 selected genes, 167 fail the registered expression filter. The registered feature map assigns symbols to 40 of those genes and retains reserved IDs for 127. Of the 90 genes that pass the filter, the pipeline publishes 48 and withholds 42 for which it retained reserved IDs. All 48 published pairs agree in direction. Pearson r is 0.99994636 and Spearman rho is 0.99891446. Both adjusted P values are available for each published pair. One author call and zero registered calls pass FDR < 0.05 on this intersection.",
+      "nextStep": "Retain the selected-gene comparison. Revisit full-output coverage and inference if the authors release the complete hypothalamus DESeq2 result, tested identifiers and analysis settings.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 11342,
+    "authorGenes": 257,
+    "sharedGenes": 48,
+    "authorCoverage": 0.18677043,
+    "localCoverage": 0.00423206,
+    "pearsonLogFC": 0.99994636,
+    "spearmanLogFC": 0.99891446,
+    "medianAbsLogFCDelta": 0.01129793,
+    "rootMeanSquareLogFCDelta": 0.01813323,
+    "effectScaleRatio": 0.99363661,
+    "effectScaleGenes": 48,
+    "signComparableGenes": 48,
+    "signConcordance": 1.0,
+    "strongEffectGenes": 48,
+    "strongEffectSignConcordance": 1.0,
+    "authorSignificantGenes": 1,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0.0,
+    "authorSignificantSignConcordance": 1.0,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Coverage of the selected author list and of the published local table",
+      "value": "48/257 = 0.18677043 and 48/11342 = 0.00423206",
+      "script": "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Source-to-feature identity and filter disposition",
+      "value": "All 257 source IDs have one-to-one prepared feature IDs. Of the 90 that pass the expression filter, 48 are published and 42 have reserved IDs. Of the 167 below the filter, the registered map assigned symbols to 40 and reserved IDs to 127.",
+      "script": "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Historical pair membership reconciled to the R 4.6.0 output",
+      "value": "The predecessor DE table contains exactly the current 48 pairs plus 42 fitted features for which the registered map retained reserved IDs.",
+      "script": "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Numerical agreement among current published pairs",
+      "value": "48/48 agree in sign. Pearson 0.99994636, Spearman 0.99891446, median absolute log2 difference 0.01129793, RMS scale ratio 0.99363661.",
+      "script": "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Adjusted-P availability and calls on the selected list",
+      "value": "257 finite author adjusted P values, 2 below 0.05. On 48 jointly finite pairs, author 1, registered 0, shared 0. CHAT pairs and novel.872 has no published local test.",
+      "script": "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Nominal P < 0.05 and absolute log2 fold change > 1",
+      "value": "Author 257/257, registered 36/48 on paired genes and 53/11342 across the published table.",
+      "script": "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Default DESeq2 sensitivity fit on the deposited count rows using the registered sample columns",
+      "value": "DESeq2 1.44.0, unshrunken high-minus-low coefficient. 257/257 signs agree with the oriented author results. Maximum absolute log2 difference 1.07914e-13.",
+      "script": "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Official synonyms among the 42 historical pairs withheld from the registered table",
+      "value": "In the NCBI Gallus gallus gene_info snapshot of 2026-09-01, the deposited names FAM160A1, gga-mir-6613 and PRLL each match one synonym entry for taxon 9031. The corresponding symbols are FHIP1A (GeneID 422479), MIR6613 (102465357) and PRL2 (417800). None occurs in the registered DE table.",
+      "script": "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/refute/recheck.py"
+    }
+  ],
+  "openIssues": [
+    "The sources searched yielded only the selected Table S4 for hypothalamus. Full author coverage and all-gene inference remain unassessed.",
+    "The paper reports DESeq2 1.20.0. A default DESeq2 1.44.0 refit reproduces the selected coefficients. The maximum absolute adjusted-P difference is 0.043906 on the selected genes. The original analysis settings for independent filtering and adjustment remain unconfirmed."
+  ]
+}

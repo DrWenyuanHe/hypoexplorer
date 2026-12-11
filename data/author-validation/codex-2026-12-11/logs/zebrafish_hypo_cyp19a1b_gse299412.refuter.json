@@ -1,0 +1,15 @@
+{
+  "datasetId": "zebrafish_hypo_cyp19a1b_gse299412",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 48 source files matched their hashes and sizes, and every proposed metric reproduced. The comparison uses published Table S4 values. The independent count replay confirmed that those values are group medians. All 27 reserved gene identifiers resolved, but none had a published registered coefficient. The direction check passes at 149 of 157 pairs. Coverage is 157 of 231 selected genes (67.97%), below the required 90%. The overall verdict remains review.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/zebrafish_hypo_cyp19a1b_gse299412.json",
+    "data/author-validation/codex-2026-12-11/corrected/zebrafish_hypo_cyp19a1b_gse299412.json",
+    "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/refute/audit.py",
+    "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/refute/check_policy.mjs",
+    "data/author-validation/continued-sources/GSE299412/codex-2026-12-11/refute/replay_rlog.R"
+  ],
+  "openIssues": [
+    "The authors’ original limma design and contrast, fitted gene-wise coefficients, raw and BH-adjusted P values, and gene membership at each filtering stage remain unavailable."
+  ]
+}

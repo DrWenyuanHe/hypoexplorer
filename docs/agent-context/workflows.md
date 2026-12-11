@@ -108,7 +108,10 @@ report's freshness, given the same restored inputs.
 Commit regenerated author-validation records with any ledger edit:
 `src/__tests__/authorValidationFreshness.test.ts` fails in CI when
 `validation-records.generated.json` disagrees with its ledgers or their recorded hashes.
-Sealed design and source ledgers stay byte-identical. A later approved pipeline or
+Sealed design and source ledgers stay byte-identical. A new effect-definition review
+goes in a pass ledger listed in `src/data/concordanceReviews.ts` (for example
+`data/author-validation/codex-2026-12-11/concordance-reviews.json`), never in the sealed
+`concordance-reviews.json`. A later approved pipeline or
 design decision is applied by a successor reader in `scripts/build_internal_qc_r460.mts`
 that re-verifies its pins at each rebuild. See the
 [2026-12-04 pass](../../data/quality/codex-2026-12-04/README.md) and its decision files;

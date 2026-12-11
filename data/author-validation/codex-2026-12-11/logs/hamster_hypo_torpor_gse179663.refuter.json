@@ -1,0 +1,15 @@
+{
+  "datasetId": "hamster_hypo_torpor_gse179663",
+  "outcome": "upheld_with_corrections",
+  "summary": "The numerical limitation is confirmed. All 48 source files passed integrity checks, all 409 changed gene labels matched the named annotation release, and all 21 expected metrics reproduced. Across 15,099 paired genes, Pearson was 0.80508, Spearman was 0.82991, and 85.65% agreed in direction. Both concordance routes remain under review. The correction concerns refit precision. The maximum baseMean difference from the workbook was 2.79e-9 before TSV rounding and 4.55e-13 when comparing the saved values.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/hamster_hypo_torpor_gse179663.json",
+    "data/author-validation/codex-2026-12-11/corrected/hamster_hypo_torpor_gse179663.json",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/refute/audit.py",
+    "data/author-validation/continued-sources/GSE179663/codex-2026-12-11/refute/replay.R"
+  ],
+  "openIssues": [
+    "The diagnostic refits used newer DESeq2 and edgeR versions than the original analyses. All comparable coefficient directions reproduced, with maximum absolute log2FC differences of 1.97e-4 and 1.04e-7, respectively.",
+    "design flag: Samples_SPHTvsSPNT.csv is absent from the archived author deposit."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_hypo_pomc_estrogen_gse328990",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 26 source files matched their recorded sizes and SHA-256 hashes. All 21 metrics and 11 numerical claims reproduced. Across 18,383 exact feature pairs, Pearson was 0.89551, Spearman was 0.86297, and 87.50% agreed in direction. Both acceptance routes remain below 0.90. The corrected proposal documents ambiguous symbol labels for 92 paired IDs and qualifies the DESeq2 baseMean calculation when observation weights are present. Neither correction changes the pairs or the verdict.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_hypo_pomc_estrogen_gse328990.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_hypo_pomc_estrogen_gse328990.json",
+    "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/refute/replay.py"
+  ],
+  "openIssues": [
+    "The public counts and sensitivity refit do not explain the deposited Cenpf log2FC of −2.27126. Attribution requires the original fit or equivalent inputs and analysis code.",
+    "design flag: GEO labels the controls wildtype, while the manuscript describes homozygous C451A floxed littermates."
+  ]
+}

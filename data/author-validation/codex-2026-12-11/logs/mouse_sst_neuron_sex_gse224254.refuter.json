@@ -1,0 +1,16 @@
+{
+  "datasetId": "mouse_sst_neuron_sex_gse224254",
+  "outcome": "upheld_with_corrections",
+  "summary": "Both blockers are genuine. All 137 source files matched their recorded hashes and sizes, and all 23 expected metrics reproduced. Across 15,075 exact-ID pairs, Pearson was 0.87347260, Spearman was 0.89261263, and 87.66% agreed in direction. Both numerical routes remain below 0.90. The corrected proposal explains that four aggregate rows had only one observed contributor, that DESeq2 re-estimated the prior variance when normalization changed, and that release 104 was selected by its match to the author’s positive-mean gene set.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_sst_neuron_sex_gse224254.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_sst_neuron_sex_gse224254.json",
+    "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/refute/compare_check.py",
+    "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/refute/replay.py",
+    "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/refute/sources_check.py"
+  ],
+  "openIssues": [
+    "The original Galaxy job history and transcript-to-gene mapping checksum remain unavailable.",
+    "The reconstruction reproduces all 505 author discoveries. Some per-gene coefficients and P values still differ, including raw-P availability for Cd22, Gm3298 and Gm10045 and adjusted-P availability for Cd22."
+  ]
+}

@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "dce558a1cf99bbd6dd76fa05a0a594e528800738c39cdf4ab59c7839444728be",
-  "outcome": "updated",
-  "explanation": "The upstream-processing builder no longer lets retained evidence laid over a checkout change a row: a committed row keeps its evidence_path (a missing pinned or override file is an error), review copies under data/author-validation/ are never candidates, and --rediscover=<accessions> chooses a row afresh. workflows.md (dataset change) now says so. The committed TSV and generated JSON are unchanged byte for byte. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
+  "fingerprint": "a6c10dff6209e66f071b412b40a03b9636020660c2cec5c2a9c4216deba6b08a",
+  "outcome": "no-impact",
+  "explanation": "No dataset is added or changed. The 2026-12-11 pass edits author-validation review ledgers and their generated records only; the dataset-change workflow is unchanged.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "scripts/lib/upstreamEvidence.mts",
-    "scripts/build_upstream_processing.mts"
+    "data/author-validation/codex-2026-12-11/README.md"
   ]
 }

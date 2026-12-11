@@ -2810,12 +2810,12 @@
       "comparisonLevel": "direct",
       "sourceComparison": "checksum_match",
       "auditState": "complete",
-      "summary": "Corrected raw-count celastrol effects reproduce the matching author sheet",
-      "note": "The official Gene-count workbook contains a fractional Cuff-gene-count sheet and a separate integer STRA-gee-count sheet. The fail-closed adapter authenticates both workbooks and SOFT, uses the integer sheet with the GEO/SRA-defined 4-versus-4 CS-minus-Veh labels, and preserves all 24,047 source rows. Excel had converted 27 historical gene symbols to dates; 26 nonzero identifiers are recovered from the independent author-result workbook, including Marc1/March1 and Marc2/March2 assignments supported across five contrasts (effect correlations 0.9971-0.9998; base-mean assignment ratios 1,347 and 85). The remaining all-zero 12-Sep row is recorded as the MGI-backed historical Sept12 alias and never enters DE. All five deposited DESeq2 result sheets show a systematic PF/CS filename shift: the registered CS-minus-Veh contrast matches PF_v_Veh.deseq, not Veh_v_CS.deseq. Across 14,533 shared edgeR genes, Pearson log2FC=0.7950, Spearman=0.9420, median absolute log2FC delta=0.0216, and all 298 author-significant effects agree in direction. Eighty-three genes are significant in both (author=298, local=93; Jaccard 0.269). A method-matched DESeq2 reconstruction joins all 19,661 author genes with base-mean Pearson 1.0000, 287 shared FDR calls (author=298, local=304; Jaccard 0.911), and 100% direction agreement. Source workbooks and SOFT metadata are pinned by size and SHA-256.",
+      "summary": "Celastrol effects agree in direction for 14,195 of 14,533 registered hypothalamus genes.",
+      "note": "The integer STRA-gee-count worksheet supplies the registered counts. On the registered samples, DESeq2 normalized base means reproduce the PF_v_Veh.deseq column to the precision of the export. All registered symbols join exactly once. Every one of the 23 tested Excel-date repairs has independent count-vector and author base-mean support. Pearson is 0.79501464, Spearman is 0.94195594 and the paired RMS local/author scale ratio is 2.34175257. The deposited coefficients are consistent with gene-dependent normal-prior shrinkage. A separate DESeq2 normal-prior refit has Pearson 0.99994088 across all 19,661 finite author effects. Among 7,463 finite FDR pairs, 298 author and 83 registered genes meet FDR < 0.05, with 83 in common. Ten additional registered discoveries lack author FDR.",
       "reviewFlags": [
-        "The author result-sheet filenames systematically exchange PF and CS; use the audited all-pair mapping rather than interpreting a filename literally.",
-        "Effect sizes and directions validate strongly, but edgeR-QL calls fewer FDR<0.05 genes than the author DESeq2 result; the method-matched DESeq2 reconstruction nearly reproduces the author call set.",
-        "Twenty-seven Excel date-coerced gene identifiers required explicit recovery; Sept12 is an all-zero nomenclature-backed reconstruction rather than an author-result-confirmed identifier."
+        "The author worksheet title is shifted. Use PF_v_Veh.deseq for the registered CS-minus-vehicle contrast.",
+        "The normal-prior sensitivity fit closely matches the deposited coefficients, especially relative to the unshrunken fit. The authors' DESeq2 version and settings remain unconfirmed. The normal-prior fit yields 311 FDR calls, the author table yields 298, and 284 occur in both.",
+        "The registered expression filter excludes 5,128 finite author rows. The two date-labelled rows with zero counts in this contrast, Sept12 and Sept14 in the registered input, supply no paired effects."
       ],
       "evidenceLinks": [
         {
@@ -2823,7 +2823,8 @@
           "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE252nnn/GSE252779/suppl/GSE252779_Expression_data.xlsx",
           "kind": "author_result"
         }
-      ]
+      ],
+      "reviewedAt": "2026-12-11"
     },
     "mouse_hypo_diabetes_gse235792": {
       "status": "processed_source_match",
@@ -3698,14 +3699,14 @@
       "comparisonLevel": "direct",
       "sourceComparison": "checksum_match",
       "auditState": "complete",
-      "summary": "Original PVN selected-gene workbook recovered and compared",
-      "note": "The authentic original Table1.xlsx is now retained with its checksum, extraction script and complete 1,796-row selected universe. Original integer Geneid joins avoid symbol inference. The compared quantity is HFD-0 minus CTRL-0 from the published centered group coefficients. Numerical similarity is strong, but the workbook does not explicitly label coefficient units, so interpretation as log2 fold-change remains a review gate. Author omnibus P/FDR are not reused as pairwise significance. The primary methods explicitly identify three independent mice per RNA-seq group; the local comparison selects the same HFD and control arms and excludes minocycline.",
+      "summary": "Published centered log2 effects support the selected PVN HFD-versus-chow comparison",
+      "note": "The paper's fold criterion and a three-group count replay in R 4.6.0 with edgeR 4.10.1 support the log2 scale of HFD-0 minus CTRL-0. The deposited IDs and release-specific feature map recover 72 additional pairs. All 1,789 paired effects agree in direction, with Pearson 0.99996378 and Spearman 0.99996206. The coverage denominator includes all 1,796 trajectory-selected rows on both worksheets.",
       "reviewFlags": [
-        "The coefficient units require explicit confirmation; high correlation does not establish effect-definition compatibility.",
-        "This is a trajectory-selected list, with omnibus statistics, not a complete pairwise result table."
+        "The workbook covers selected trajectories. Pairwise author P values, FDR and the rest of the tested universe remain unassessed.",
+        "The paper identifies edgeR but leaves its exact filtering, offsets, dispersion estimation and prior-count settings unspecified."
       ],
       "paperAccess": "pmc_full_text",
-      "reviewedAt": "2026-09-05",
+      "reviewedAt": "2026-12-11",
       "evidenceLinks": [
         {
           "label": "Original published Table 1",
@@ -3793,14 +3794,14 @@
       "comparisonLevel": "direct",
       "sourceComparison": "manual_structure_match",
       "auditState": "complete",
-      "summary": "Deposited LepRb TRAP count source verified",
-      "note": "The official count matrix is accessible, supports control versus Stat3 knockout within LepRb TRAP samples, and was rehashed locally (source SHA-256 951a05b8...; cleaned matrix c8781814...). The open paper supplements emphasize pathway/regulator summaries and do not provide a complete same-contrast all-gene statistics table. 2026-11-15 turbo notloc1: Europe PMC OA supplement mmc1.xlsx (SHA-256 93ca2691...) Table2 provides 196 author-selected genes that are LepRb-enriched (from the 2,463 bead/sup-enriched set) and regulated in at least one STAT3KO or ob/ob comparison, with DESeq2 STAT3KO-vs-control log2 effects and an unlabelled P (raw vs adjusted not stated). The retained paper full text (PMC6437596 JATS XML, SHA-256 24364c77...) states DESeq2 on Ensembl v94 protein-coding genes with no threshold for genotype-regulated genes, and pooling of hypothalami from 5-8 mice per TRAP replicate (the Table 2 legend says 4-6). 188 pair by exact symbol with the registered edgeR-QL output: Pearson 0.99931, Spearman 0.99978, nonzero direction agreement 99.47% (sole discordant gene Vwa5a, author P 0.995), 100% among 128 author P<0.05 pairs, median absolute log2FC difference 0.0125 (max 0.691, F830016B08Rik). Eight author symbols (Fam159a, Gm4951, Svs2, Trim55, Ddx58, Fam159b, Gm8773, Olfr56) were left unmatched rather than renamed. The selected table does not establish full-universe agreement, and DESeq2 versus edgeR-QL inference is not reconciled. Evidence and reproducible extraction (xlsx2tsv.py, make_author_effects.py, compare_table2.py) are in continued-sources/GSE123983/turbo-2026-11-15-notloc1/.",
+      "summary": "Historical gene names reconciled for the selected STAT3KO effects",
+      "note": "Supplemental Table 2 contains 196 LepRb-enriched genes selected across genotype comparisons. The STAT3KO vs. Control column supplies the author effects. All 196 workbook symbols resolve one-to-one within the deposited count matrix and registered feature map. 188 symbols pair directly. Ensembl GRCm38 release 94 identifies five renamed genes by their worksheet symbols. For Fam159a and Fam159b, the MGI reports retrieved on 2026-11-22 link each worksheet symbol to one official marker (MGI:3651644 and MGI:1925053, respectively) and one release 94 gene (Shisal2a and Shisal2b). Five exact worksheet symbols (Psme2, Irgm1, Gm12185, Tgtp1 and Ifi47) also label patch or haplotype loci in the expanded release 94 GTF. For each symbol, only its primary-assembly stable ID occurs in the deposited counts and the registered feature map. All seven added pairs are unique even in the expanded GTF. Trim55 (ENSMUSG00000060913) has 46 reads across the six registered libraries. Two reach the pre-TMM expression cutoff of 0.282312712 CPM and three are required. Its author effect counts toward the 196-row denominator. Methods 2.6 specifies protein-coding genes. Of the 196 Table 2 entries, release 94 classifies 195 as protein_coding and Gm9843 (ENSMUSG00000050299) as processed_pseudogene. Its published and registered effects form an exact-symbol pair and are included. 195 of 196 selected effects pair (99.49%). Pearson r is 0.998960 and Spearman rho is 0.999777. 194 of 195 nonzero pairs agree in direction. Median absolute log2 effect difference is 0.012622. The authors report DESeq2 and leave the shrinkage setting unspecified. 80 paired genes have registered FDR below 0.05. The Table 2 P (ko-ctrl) header and legend leave its adjustment unspecified, so author FDR calls and overlap are unassessed. The row-level mapping is in data/author-validation/continued-sources/GSE123983/codex-2026-12-11/feature-audit.tsv.",
       "reviewFlags": [
         "This is a TRAP translatome contrast, not whole-tissue expression.",
         "This legacy source has no committed source-file checksum manifest.",
         "Author reference is a 196-gene selected table (Supplemental Table 2: LepRb-enriched genes regulated in at least one STAT3KO or ob/ob comparison); the P column is not labelled raw or adjusted."
       ],
-      "reviewedAt": "2026-11-15"
+      "reviewedAt": "2026-12-11"
     },
     "mouse_poa_fgf_gse285006": {
       "status": "validated_with_notes",

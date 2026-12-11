@@ -1,0 +1,14 @@
+{
+  "datasetId": "chicken_hypo_rfi_gse278826",
+  "outcome": "upheld_with_corrections",
+  "summary": "Three of the 42 withheld features have official symbols in the pinned NCBI annotation. The registered pipeline assigned them reserved IDs, and none of those symbols appears in the published table. All 55 source hashes and sizes matched, and all 21 expected metrics reproduced. All 48 paired genes agree in direction. Coverage remains the sole blocking check at 48 of 257 selected genes (18.68%), below the 90% requirement.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/chicken_hypo_rfi_gse278826.json",
+    "data/author-validation/codex-2026-12-11/corrected/chicken_hypo_rfi_gse278826.json",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/refute/recheck.py",
+    "data/author-validation/continued-sources/GSE278826/codex-2026-12-11/refute/refit_check.R"
+  ],
+  "openIssues": [
+    "The available author table contains only selected genes. Full-table inference and the authors’ original independent-filtering and adjustment settings remain unverified."
+  ]
+}

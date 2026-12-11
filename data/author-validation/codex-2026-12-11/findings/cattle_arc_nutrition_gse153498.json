@@ -1,0 +1,271 @@
+{
+  "datasetId": "cattle_arc_nutrition_gse153498",
+  "accession": "GSE153498",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "The published S2 fold changes and the registered mean-log effects differ in definition. Of 80 selected genes, 75 pair and 74 agree in direction. AVP reverses sign when the logarithm is taken before averaging the same deposited abundances.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_effects",
+      "cause": "limitation",
+      "explanation": "The deposit reproduces every paired registered coefficient as the high-minus-moderate mean of log2(x + 1). On the same 75 genes, the log ratio of arithmetic means raises Pearson from 0.855154 to 0.995684 and Spearman from 0.768540 to 0.999538, and resolves AVP's sign. S2 reports a signed-linear FC from a count-model analysis with an undocumented export step. The workbook conversion, orientation and exact joins check out. The obsolete 79/80 sign count in the existing note warrants a text correction. The estimator difference still blocks author_effects."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "high_vs_moderate_plane_nutrition"
+      ],
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "basis": "Compare the published S2 signed-linear fold changes, converted as sign(FC) × log2(|FC|), against the registered high-minus-moderate limma coefficient through the two registered identifier maps. Use every finite pair. S5, arithmetic ratios from the deposit and conditional edgeR refits provide separate checks of the reported quantity.",
+      "reference": "Sánchez et al., Supplemental Table S2, all 80 selected ARC Ensembl IDs. S1A, GEO and the deposited matrix establish subject membership. Table 1 repeats 18 selected IDs. S5 gives a second FC for nine of the 80, all also reported in Table 2A.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "One ARC library per heifer at 21 weeks, 14 high-plane and 15 moderate-plane. The 29 S1A subject IDs, GEO GSMs, sample-sheet assignments and matrix columns reconcile. The unique ARC column 981_F corresponds to subject 981, whose S1A filename uses 981_A."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "The sole registered coefficient and S2 describe high relative to moderate early-life nutrition in heifer ARC. Positive values indicate higher expression in the high-plane group."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "Each S2 Ensembl ID has a unique output label in the registered identifier map. The R 4.6.0 feature map links 75 of those labels one-to-one to published genes and marks the other five dropped_no_symbol."
+        },
+        "effects": {
+          "status": "different",
+          "note": "Both effects are high relative to moderate. The registered coefficient is the difference of group means of log2(deposited abundance + 1). S2 reports signed-linear fold changes following TMM and edgeR exact testing. The comparison converts them to log2. Among 75 pairs, 74 agree in sign, with Pearson 0.855154 and Spearman 0.768540. AVP is −0.696924 in the registered fit, +0.784144 for the deposited ratio of arithmetic means and +0.935083 in S2. The authors' S2 export calculation remains unresolved."
+        },
+        "inference": {
+          "status": "different",
+          "note": "S2 supplies finite q values for all 80 selected genes. At 5% there are 57 S2 calls, 54 paired. At 10% there are 80 S2 calls, 75 paired. Across 15,708 published limma rows, BH calls and overlaps at both thresholds are zero. The Methods specify BH, TMM and edgeR 3.20.9 exact testing. GEO sample processing gives FDR < 0.1 and lists edgeR v3.5. Table 2A P values match S5’s upstream-regulator overlap P values. Gene-level author raw P values and the unselected testing family remain unassessed."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The 75 pairs cover 93.75% of S2 and 0.47746% of the 15,708 published registered genes. The registered BH family has 19,923 tested features. Five S2 IDs have no published row. The Results assign 14,417 genes to ARC, while Figure 1a assigns 13,872 shared plus 149 ARC-only genes, or 14,021. The reviewed files supply no full ARC list against which to resolve the discrepancy."
+        }
+      },
+      "criteria": "Use all 80 selected S2 IDs and all 75 unique finite pairs. Under author-concordance-v2, selected-reference coverage is 93.75%, all 75 pairs are nonzero, and 98.6667% agree in sign. The numerical direction route passes. Both correlations fall below 0.90 and the effect-definition assessment remains different, so overall concordance remains under review. Count calls at both published q cutoffs. Use S5 only for the nine shared regulators, without extrapolating their FC difference to the other 71.",
+      "conclusion": "The direction route passes for the selected S2 reference. The mean-log and count-model effects answer different quantitative questions. On the eight S5 regulators retained by the literal Methods filter, a conditional exact-test refit has median absolute log2 differences of 0.000969 from S5 and 0.139825 from S2. The original fit, reporting calculation and tested family remain unresolved."
+    },
+    "concordanceReview": {
+      "datasetId": "cattle_arc_nutrition_gse153498",
+      "contrastId": "high_vs_moderate_plane_nutrition",
+      "reviewedAt": "2026-12-11",
+      "dimension": "effects",
+      "status": "compatible",
+      "evidenceFingerprint": "RECOMPUTE",
+      "localMethod": "limma",
+      "authorMethod": "edgeR exact test; signed-linear FC converted to log2",
+      "orientation": "Author and registered directions aligned as documented in the previous source review.",
+      "priorReview": {
+        "status": "different",
+        "note": "Both effects are high relative to moderate. The registered coefficient is the difference of group means of log2(deposited abundance + 1). S2 reports signed-linear fold changes following TMM and edgeR exact testing. The comparison converts them to log2. Among 75 pairs, 74 agree in sign, with Pearson 0.855154 and Spearman 0.768540. AVP is −0.696924 in the registered fit, +0.784144 for the deposited ratio of arithmetic means and +0.935083 in S2. The authors' S2 export calculation remains unresolved."
+      },
+      "reason": "Replaced the pre-regeneration pair counts in the effects note and checked the reporting scale against the deposit and conditional exact-test fits.",
+      "supersedes": {
+        "reviewedAt": "2026-09-26",
+        "evidenceFingerprint": "30b7d6bdbcd944cc34f2b071ed390c35152dc0275429a95219dcc27384b41b79"
+      },
+      "note": "Both tables use high relative to moderate and their reported directions can be compared. The R 4.6.0 mean-log coefficient and the reported count-model fold change differ in definition. The current direct comparison has 75 paired genes and 74 agreeing directions. The effects dimension retains its different assessment and the selected-reference concordance badge remains under review.",
+      "sources": [
+        {
+          "path": "geo_replication/datasets/GSE153498_btau_arcuate_nutrition/processed/GSE153498_DE.tsv",
+          "sha256": "c032a2829b30cbb6d65338d43234f58b273e297c379cb3f2cb3bee308d35b5b5"
+        },
+        {
+          "path": "geo_replication/datasets/GSE153498_btau_arcuate_nutrition/processed/GSE153498_provenance.tsv",
+          "sha256": "776b0e572a5d5dceb76d14bf8f562a8b492c05ab46e357fbb21366ec0c08fcb3"
+        },
+        {
+          "path": "geo_replication/datasets/GSE153498_btau_arcuate_nutrition/processed/GSE153498_feature_map.tsv.gz",
+          "sha256": "c8b5f2967a4235a11b727d57d44bad3c847c8fad8cba822f359f070797aeaef4"
+        },
+        {
+          "path": "geo_replication/datasets/GSE153498_btau_arcuate_nutrition/metadata/GSE153498_identifier_mapping.tsv.gz",
+          "sha256": "cf4b815f327dc285f1f8e028cc8b63a6db69a0d2dfe6b410acedd0e6272db8d3"
+        },
+        {
+          "path": "geo_replication/datasets/GSE153498_btau_arcuate_nutrition/raw/GSE153498_Arcuate_merged_counts.txt.gz",
+          "sha256": "64f3dd4b6c5f2b2df7f512099a7e69c3d22abc7d7f2d8d996ae9baf82f8acfee"
+        },
+        {
+          "path": "data/author-validation/continued-sources/advancement-sources-a-2026-09-05/GSE153498/author-effects.tsv",
+          "sha256": "267521a47e2f5757df900a5e602673a7c5a020193a72452a8c657667297eb6f4"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/41598_2021_93080_MOESM1_ESM.xlsx",
+          "sha256": "e0ef401f0f02f77f2dad6c9a67036f34e1f6d001169e5e571ce4ee43accf29fc"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/article.xml",
+          "sha256": "a0fd75c99d2a72194079ff13924b95005ed218eff16a5c2cc4f4b8cfca13f5e9"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/exactTest.R",
+          "sha256": "188a4eaa8900c093348991230949330d2b178bfad8a8a7a2e5da2442f3020fce"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py",
+          "sha256": "0c803e1e67fd7d109bfc6addebd17785d14936b7bd871cf4953a70c2c90f8413"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/metrics.json",
+          "sha256": "be8aa9bb5b65ce948ae0664490b5d8e043803e37359fb48fd979a3d3bfa433aa"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/diagnostics.json",
+          "sha256": "f59d69ad56188a032f8e6feeb48f561e623e4bb751d60b98c94c3759e69a5187"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refit.R",
+          "sha256": "01c2a392d74a93756e35245bbed8f98605e43d85f792c2999beedc2885aeb3db"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refit_by_gene.tsv",
+          "sha256": "6bea7ecd23161a917eb8e43a87bd4c992b3ea0b3a097f16d5ba3b85584ee7fd6"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refit.log",
+          "sha256": "27983773c09cb9291103f0195ac612f6501fe380cefafcfe7cb88742badf3fae"
+        }
+      ]
+    },
+    "manualReview": {
+      "summary": "The registered effect agrees in direction for 74 of 75 paired S2 genes. The comparison remains under review because the registered mean-log contrast and the reported count-model fold changes differ.",
+      "note": "All 75 registered coefficients replay from the deposited abundances using the high-minus-moderate difference in means of log2(x + 1). Five of the 80 selected S2 IDs lack published registered rows. For AVP the registered effect is −0.696924, the log2 ratio of arithmetic means is +0.784144 and the S2 effect is +0.935083. All nine numeric S5 regulators have an S2 fold-change magnitude larger by 0.174 on the signed-linear reporting scale. A conditional edgeR exact-test refit using candidate integer counts and the literal Methods filter yields a median absolute log2 difference of 0.000969 against S5 and 0.139825 against S2 for the same eight fitted regulators. The authors' export formula is unknown. All 80 S2 rows meet |FC| > 1.5 and q < 0.10, 57 meet q < 0.05, and there are zero published registered BH calls at either cutoff. Gene-level author raw P values remain unassessed.",
+      "reviewFlags": [
+        "The Results and S2 heading give q < 0.05. Only 57 S2 rows qualify. The Methods specify BH FDR 10% and FC > 1.5. GEO sample records corroborate the FDR cutoff. The unselected tests and selection command are needed to establish which rule produced S2.",
+        "S2 and S5 give consistently different FC magnitudes for the nine regulators reported in both sheets. KMT2A crosses |FC| = 1.5 (−1.549 in S2, −1.375 in S5). The S2 reporting calculation, author model inputs and gene-level raw P values remain unresolved.",
+        "The Results assign 14,417 tested genes to ARC and 14,021 to the remaining hypothalamus. Figure 1a’s region labels assign those totals in reverse. The gene list after filtering is unavailable in the reviewed sources, and five S2 IDs lack published registered rows."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "GEO series and sample metadata",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE153498",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited ARC expression matrix",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153498/suppl/GSE153498_Arcuate_merged_counts.txt.gz",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Publisher Methods and Results",
+          "url": "https://www.nature.com/articles/s41598-021-93080-4",
+          "kind": "paper"
+        },
+        {
+          "label": "Publisher workbook, ARC sample QC (S1A), selected genes (S2) and regulators (S5)",
+          "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41598-021-93080-4/MediaObjects/41598_2021_93080_MOESM1_ESM.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Published Table 1, selected ARC genes",
+          "url": "https://www.nature.com/articles/s41598-021-93080-4/tables/1",
+          "kind": "author_result"
+        },
+        {
+          "label": "Published Table 2A, ARC regulator fold changes and overlap P values",
+          "url": "https://www.nature.com/articles/s41598-021-93080-4/tables/2",
+          "kind": "author_result"
+        },
+        {
+          "label": "Published Figure 1, region labels, gene counts and shared-gene fold changes",
+          "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8263617.1/41598_2021_93080_Fig1_HTML.jpg",
+          "kind": "author_result"
+        }
+      ],
+      "paperAccess": "pmc_full_text",
+      "pmcUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8263617/",
+      "pmcId": "PMC8263617",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/34234169/",
+      "status": "review_required",
+      "comparisonLevel": "direct"
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 15708,
+    "authorGenes": 80,
+    "sharedGenes": 75,
+    "authorCoverage": 0.9375,
+    "localCoverage": 0.00477464,
+    "pearsonLogFC": 0.85515404,
+    "spearmanLogFC": 0.76854032,
+    "medianAbsLogFCDelta": 0.34090063,
+    "rootMeanSquareLogFCDelta": 0.65459123,
+    "effectScaleRatio": 0.53942673,
+    "effectScaleGenes": 75,
+    "signComparableGenes": 75,
+    "signConcordance": 0.98666667,
+    "strongEffectGenes": 75,
+    "strongEffectSignConcordance": 0.98666667,
+    "authorSignificantGenes": 54,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0.0,
+    "authorSignificantSignConcordance": 0.98148148,
+    "oppositeDirectionAuthorSignificant": 1
+  },
+  "computed": [
+    {
+      "claim": "Current direct comparison and v2 routes",
+      "value": "75/80 selected genes pair (93.75%). All 75 are nonzero and 74 agree. Pearson 0.85515404 and Spearman 0.76854032. Direction passes and correlation falls below the policy thresholds.",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Agreement of registered coefficients with the deposited mean-log contrasts",
+      "value": "Maximum absolute error over 75 paired genes is 5.17e-15 or less.",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Log ratio of deposited arithmetic means on the same 75 genes",
+      "value": "75 agreeing signs, Pearson 0.99568434, Spearman 0.99953769 and median absolute log2 difference from S2 of 0.15093839.",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Effect of averaging before or after the logarithm with the same +1 offset",
+      "value": "Taking log2 of the group means of x + 1 gives AVP +0.783274, Pearson 0.97997528 and Spearman 0.96997845 across the 75 pairs. Taking group means of log2(x + 1) gives the registered coefficients, including AVP −0.696924.",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "AVP high-minus-moderate effects on the log2 scale",
+      "value": "S2 +0.935083, deposited arithmetic ratio +0.784144, registered mean-log coefficient −0.696924.",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Comparison of published regulator FC magnitudes",
+      "value": "All nine numeric S5 rows have the same direction as S2. Each S2 magnitude is 0.174 larger on the signed-linear scale, to workbook precision.",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Conditional fit families from the candidate integer lattice",
+      "value": "Literal CPM filter fits 14,086 genes, including 71 S2 genes. The alternative fits 14,189, including 74 S2 genes. Case and reference libraries come from the registered sample sheet.",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Conditional tagwise exact-test fit compared with S2 and S5",
+      "value": "Median excess of S2 signed-linear FC magnitude over the fitted magnitude is 0.173960 for the literal filter and 0.173782 for the alternative. On the same eight fitted S5 regulators, median absolute log2 differences from the literal fit are 0.000969 (S5) and 0.139825 (S2).",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Conditional historical edgeR effect bounds",
+      "value": "78/80 S2 effects fall outside the outer intervals for nonnegative dispersions with the default 0.125 prior, candidate counts and deposit-implied effective library sizes.",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Author inference on the available rows",
+      "value": "All 80 S2 rows meet |FC| > 1.5 and q < 0.10. Of the 57 at q < 0.05, 54 are paired. There are zero registered BH calls at either cutoff. S2 supplies no gene-level raw P column.",
+      "script": "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/compare.py"
+    }
+  ],
+  "openIssues": [
+    "What fitted ARC DGEList and reporting commands generated the signed-linear FCs in S2 and S5, including their 0.174 magnitude difference for all nine shared regulators?",
+    "Which retained gene IDs, gene-level tests and selection commands produced the S2 list and its 5% heading given the 10% cutoff in Methods?"
+  ]
+}

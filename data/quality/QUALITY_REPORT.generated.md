@@ -4,8 +4,8 @@ Three separate assessments. A pass applies only to the recorded checks and scope
 
 | Status | Pipeline QC | Experimental design | Author concordance |
 |---|---:|---:|---:|
-| Passed | 145 | 86 | 33 |
-| Review needed | 16 | 62 | 47 |
+| Passed | 145 | 86 | 36 |
+| Review needed | 16 | 62 | 44 |
 | Failed | 0 | 0 | 0 |
 | Not assessed | 1 | 14 | 81 |
 | Not applicable | 0 | 0 | 1 |

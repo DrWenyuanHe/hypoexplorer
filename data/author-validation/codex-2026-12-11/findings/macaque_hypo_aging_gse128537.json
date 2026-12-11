@@ -1,0 +1,96 @@
+{
+  "datasetId": "macaque_hypo_aging_gse128537",
+  "accession": "GSE128537",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "Yin et al. report three selected HTHA middle-aged versus young log2 fold changes in Supplementary Data 2. Each maps to a distinct registered gene, and all three effects agree in direction. The public source search found no larger table for this contrast, so the comparison falls below the 30-pair minimum.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE128537/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_paired_genes",
+      "cause": "limitation",
+      "explanation": "The author code selects regional age results by permutation-calibrated significance and absolute DESeq2 log2 fold change greater than one. All three HTHA rows survive the exact identifier and finite-effect checks. The selected_results denominator gives 3/3 coverage, or 3/12,439 when described against the published local output. The correlation route passes. The separate direction check also requires 30 nonzero pairs and has only three. The figures, other supplements, GEO, ArrayExpress and the named code repository yielded no additional direct gene-level fold changes for the registered contrast."
+    }
+  ],
+  "proposed": {
+    "manualReview": {
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct",
+      "sourceComparison": "manual_structure_match",
+      "auditState": "complete",
+      "summary": "Three published hypothalamus age effects compared",
+      "note": "The historical audit recorded byte matches for both deposited inputs. On 2026-11-24 the count matrix again matched its SHA-256. The fresh family SOFT is 32,027 bytes against the historical 32,032-byte pin. Its eight hypothalamus GSMs match the registered sample sheet by library title, donor, age and sex. Supplementary Data 1 and Supplementary Table 2 independently confirm those assignments. All three HTHA log2 fold changes in Supplementary Data 2 agree in direction with the registered age effect. The table supplies raw age P values. Per-gene author FDR and effects for the rest of the regional test set remain unassessed. See data/author-validation/continued-sources/GSE128537/codex-2026-11-24/SEARCH_LOG.md. The December review reproduced the exact joins and found no larger public HTHA age-effect table. All three selected genes pair. The 30-gene minimum is the sole required check under review. See data/author-validation/continued-sources/GSE128537/codex-2026-12-11/SEARCH_LOG.md.",
+      "reviewFlags": [],
+      "reviewedAt": "2026-12-11"
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 12439,
+    "authorGenes": 3,
+    "sharedGenes": 3,
+    "authorCoverage": 1.0,
+    "localCoverage": 0.00024118,
+    "pearsonLogFC": 0.99999983,
+    "spearmanLogFC": 1.0,
+    "medianAbsLogFCDelta": 0.02266138,
+    "rootMeanSquareLogFCDelta": 0.02087887,
+    "effectScaleRatio": 0.99658876,
+    "effectScaleGenes": 3,
+    "signComparableGenes": 3,
+    "signConcordance": 1,
+    "strongEffectGenes": 3,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 0,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+  },
+  "computed": [
+    {
+      "claim": "Age-list rows across all regions and HTHA rows",
+      "value": "245 and 3",
+      "script": "data/author-validation/continued-sources/GSE128537/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Selected genes with a one-to-one registered stable-ID/symbol mapping",
+      "value": "CHRNA1, EBF3, SLC18A2",
+      "script": "data/author-validation/continued-sources/GSE128537/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Selected-reference and registered-output coverage",
+      "value": "3/3 and 3/12439",
+      "script": "data/author-validation/continued-sources/GSE128537/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Pearson and Spearman across the selected pairs",
+      "value": "0.99999983 and 1",
+      "script": "data/author-validation/continued-sources/GSE128537/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Nonzero pairs agreeing in direction",
+      "value": "3/3",
+      "script": "data/author-validation/continued-sources/GSE128537/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Pairs with raw P and pairs with adjusted P in both outputs",
+      "value": "3 and 0",
+      "script": "data/author-validation/continued-sources/GSE128537/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Article attachments reconciled across the article XML, BioStudies and PMC OA",
+      "value": "16",
+      "script": "data/author-validation/continued-sources/GSE128537/codex-2026-12-11/inventory.py"
+    },
+    {
+      "claim": "Current policy replay with independently computed metrics",
+      "value": "review, sole blocker author_paired_genes, minimum 30",
+      "script": "data/author-validation/continued-sources/GSE128537/codex-2026-12-11/check-policy.mts"
+    }
+  ],
+  "openIssues": [
+    "A broader comparison needs the full HTHA DESeq2 Mid-minus-Young export or the regional Age_res object. Per-gene author FDR and FDR overlap remain unassessed.",
+    "design flag: Fan et al. report a second hypothalamus sample from one animal in their separate sex-stratified analysis of GSE128537."
+  ]
+}

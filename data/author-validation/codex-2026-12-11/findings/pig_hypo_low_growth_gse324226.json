@@ -1,0 +1,115 @@
+{
+  "datasetId": "pig_hypo_low_growth_gse324226",
+  "accession": "GSE324226",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "Figure 7 prints 29 selected day-39 hypothalamic effects. All 29 genes map uniquely, but CLDN9 falls below the registered expression filter, leaving 28 pairs against a minimum of 30. All 28 agree in direction, and the reviewed sources yielded no larger original-author coefficient table for this contrast.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_paired_genes",
+      "cause": "limitation",
+      "explanation": "The selected reference itself contains fewer than 30 finite effects. CLDN9 maps to ENSSSCG00000021536 and lacks a registered DE row after expression filtering. Coverage passes using 28/29 selected author genes, and the correlation route passes. Figure 4B labels establish directions, while the supplementary workbooks report biomarker correlations. Neither source supplies further printed gene-level coefficients."
+    }
+  ],
+  "proposed": {
+    "manualReview": {
+      "summary": "Figure 7 supplies 28 of the 30 paired effects required for day-39 hypothalamus",
+      "note": "Figure 7 prints 29 selected day-39 hypothalamic log2 fold changes for low relative to high average daily gain (ADG). All 29 identifiers map one-to-one. CLDN9 has a registered expression row and falls below the edgeR expression filter. Only one library meets its cutoff, and six are required. The filter replay reproduces the complete published symbol set. The other 28 genes agree in direction (Pearson 0.9954, Spearman 0.9854). They cover 96.55% of the selected list. Figure 4B gives a separate direction check on 41 of 50 labels, with 41 matching signs. The authors used DESeq2 with median-of-ratios normalization and a Wald test. Their formula includes ADG and sex, and the text also reports RIN adjustment. The registered edgeR quasi-likelihood fit uses TMM and ADG class alone. The five supplements linked in the retained publisher inventories include a description of a Table S9 DEG workbook, whose data file was not located. Both GEO workbooks contain sample-level expression. The normalized sheet has a gene identifier in A035's expression cell X4333. Author gene-wise DE P values and FDR remain unassessed.",
+      "reviewFlags": [
+        "The original paper supplies selected effects. The full gene-wise author statistics and the exact covariate specification remain unresolved."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "Official deposited data",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324226",
+          "kind": "database"
+        },
+        {
+          "label": "Day-39 hypothalamus, high ADG (A025)",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9571539",
+          "kind": "database"
+        },
+        {
+          "label": "Day-39 hypothalamus, low ADG (A027)",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9571541",
+          "kind": "database"
+        },
+        {
+          "label": "Official deposited data",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE324nnn/GSE324226/suppl/GSE324226_Processed_data_normalized.xlsx",
+          "kind": "database"
+        },
+        {
+          "label": "Official deposited data",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE324nnn/GSE324226/suppl/GSE324226_Processed_data_raw.xlsx",
+          "kind": "database"
+        },
+        {
+          "label": "Original Scientific Reports manuscript and supplementary inventory",
+          "url": "https://www.nature.com/articles/s41598-026-71457-7",
+          "kind": "paper"
+        },
+        {
+          "label": "Original day-39 effects, Figure 7 and direction labels in Figure 4B",
+          "url": "https://www.nature.com/articles/s41598-026-71457-7_reference.pdf",
+          "kind": "author_result"
+        }
+      ],
+      "paperAccess": "publisher_full_text"
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 13700,
+    "authorGenes": 29,
+    "sharedGenes": 28,
+    "authorCoverage": 0.96551724,
+    "localCoverage": 0.0020438,
+    "pearsonLogFC": 0.99535652,
+    "spearmanLogFC": 0.98535258,
+    "medianAbsLogFCDelta": 0.12891603,
+    "rootMeanSquareLogFCDelta": 0.16342697,
+    "effectScaleRatio": 0.87363394,
+    "effectScaleGenes": 28,
+    "signComparableGenes": 28,
+    "signConcordance": 1,
+    "strongEffectGenes": 13,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 0,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+  },
+  "computed": [
+    {
+      "claim": "Finite registered rows, selected author effects, one-to-one identifiers, paired effects and matching nonzero directions",
+      "value": "13,700 registered, 29 author, 29 uniquely mapped, 28 paired, 28 matching directions.",
+      "script": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Coverage of the selected reference and registered output, Pearson and tie-aware Spearman correlation",
+      "value": "28/29 = 0.96551724, 28/13,700 = 0.00204380, Pearson 0.99535652, Spearman 0.98535258. All expectedMetrics fields are written to metrics.json.",
+      "script": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "CLDN9 filter result on the registered count matrix",
+      "value": "One library meets 0.620637167894637 CPM, six required. The filter replay recovered 15,110 tested features by count and the exact 13,700 published symbols.",
+      "script": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/check_filter.R"
+    },
+    {
+      "claim": "Available larger tables in the two retained publisher inventories and in the GEO supplementary directory",
+      "value": "Five distinct publisher supplements. The two XLSX supplements contain correlation coefficients and their P values. Both GEO workbooks contain 22,924 gene rows and 48 expression columns.",
+      "script": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/inventory.py"
+    }
+  ],
+  "openIssues": [
+    "The supplementary PDF describes Table S9, but its workbook was not located. The authors’ day-39 hypothalamus DESeq2 export with stable IDs, log2 fold changes, raw P and adjusted P would permit a broader comparison.",
+    "The live publisher pages did not yield usable inventories. The supplementary-file review used the two retained publisher listings and all five linked files.",
+    "The paper displays an ADG-plus-sex formula and separately reports RIN adjustment. The exact DESeq2 specification and sample-linked RIN values remain unavailable for a native refit.",
+    "design flag: The standing cohort review records that pen and litter were not independently balanced."
+  ]
+}

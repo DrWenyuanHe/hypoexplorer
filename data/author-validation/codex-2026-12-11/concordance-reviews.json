@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "reason": "Codex concordance-repair pass 2026-12-11: first effect-definition reviews for two datasets whose blocking check was the effect definition. See data/author-validation/codex-2026-12-11/README.md.",
+  "reviews": [
+    {
+      "datasetId": "mouse_pvn_hfd_gse198437",
+      "contrastId": "hfd_vs_chow",
+      "reviewedAt": "2026-12-11",
+      "dimension": "effects",
+      "status": "compatible",
+      "evidenceFingerprint": "73c4302b3e1bebb172419cd5749f5e12fe8566413f1bcda344434859165a61b9",
+      "localMethod": "edgeR-QL",
+      "authorMethod": "edgeR, published centered log2 group effects on trajectory-selected PVN genes",
+      "orientation": "Table 1 HFD-0 minus CTRL-0. The common center cancels. Positive is higher in HFD relative to chow.",
+      "priorReview": {
+        "status": "limited",
+        "note": "The compared published quantity is HFD-0 minus CTRL-0 from centered coefficients. Log2 units are plausible from the edgeR methods but not explicitly labeled; numerical agreement alone is insufficient to establish the definition."
+      },
+      "note": "Table 1 places each group relative to a common center. Its three coefficients sum to zero within rounding. Applying the paper's 1.5-fold criterion and FDR < 0.01 to the centered HFD column in log2 units gives the reported 839 increases and 797 decreases. All 1,796 workbook rows enter the comparison. A three-group fit to the deposited nonzero counts in R 4.6.0 with edgeR 4.10.1 and TMM normalization reproduces HFD-0 minus CTRL-0 with median absolute error 0.00001174 and RMSE 0.00039970 in log2 units. Using natural-log coefficients gives RMSE 0.46142915. This supports compatible units and HFD-minus-chow orientation. The authors' exact fitting settings remain undocumented. Table 1 supplies one P value and FDR per gene for the three-group analysis.",
+      "sources": [
+        {
+          "path": "data/author-validation/continued-sources/advancement-sources-b-2026-09-05/GSE198437/PMC9244633.xml",
+          "sha256": "851ddc30a48394a549c0a5e1c77c409c558fd83dfa78bacd6390e2ae3d11af42"
+        },
+        {
+          "path": "data/author-validation/continued-sources/continuation-2026-09-05/GSE198437/Table1.xlsx",
+          "sha256": "8da225dc9b7befd46bc9d775e7e950f494a7bb969c9d84be33c6e395f850061e"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/raw/GSE198437_Raw_gene_count_matrix.txt.gz",
+          "sha256": "90c91dd39bf2309cc620eeaa2900731bc1b3ef38c7185408940d2d8914e25828"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/processed/GSE198437_feature_map.tsv.gz",
+          "sha256": "18f36b0b551d9591326f7b5dde1de25c50826ae30f14f29723d96c37ab02fcdb"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/processed/GSE198437_DE.tsv",
+          "sha256": "bcb5431d9705ed7f19298d12cd7d4517f35c00705fbd5ec9c3c511c1533b473c"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/compare.py",
+          "sha256": "76df384208ed026942a1fa6d205a607b66970ccf462d7d1bbaa4e1854f42adc7"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/comparison.json",
+          "sha256": "dbc3e041c497fb736a4d5c7f7b1de1580cd8c763dc92e5466dfd4124318b5943"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit.R",
+          "sha256": "e4121a10d58e1310a836838809105fb6dc88a9091f88a4bca129f829cfa952c2"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-metrics.tsv",
+          "sha256": "5986345511da3e286c3461579f09f25f29c5b8c76a37a9053b35ed51b71483c9"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-offsets.tsv",
+          "sha256": "e8dc6f6aa914625ef02eac77d67a99a90018e80f45359c23f6070de449ae714c"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/processed/GSE198437_provenance.tsv",
+          "sha256": "27d8ba7fd41ff72d654ac3fa6de097f212540dd3c7b97c51f66020e002653a14"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refute/replay.R",
+          "sha256": "7ac82207eedecb9ddf5cab347e38b2d9e12e8a99cf03ff12bb204ee29f5450a2"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-session.txt",
+          "sha256": "2007c4f2e5aa98943411d18066d9c84d845fc3fe620bcc5bdc930b5d974bbd95"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/metadata/GSE198437_samplesheet.tsv",
+          "sha256": "c55ab4ccced90f42ff9ad9378b13a3cc4169bf2d5131ace4edf964c43a973b16"
+        },
+        {
+          "path": "geo_replication/archive/GSE198437_mmus_hypothalamus_rnaseq/processed/GSE198437_cpm_normalization.tsv",
+          "sha256": "d436246166c1c4e9fd161638de53592e396bdf019c5cf91bd926ad379c7f596a"
+        }
+      ]
+    },
+    {
+      "datasetId": "mouse_hypo_celastrol_gse252779",
+      "contrastId": "celastrol_vs_vehicle",
+      "reviewedAt": "2026-12-11",
+      "dimension": "effects",
+      "status": "compatible",
+      "evidenceFingerprint": "1db3998eb77dcd064b4b687bbc84ac064d183b91b8effd638dc7d6bd27ec7578",
+      "localMethod": "edgeR quasi-likelihood",
+      "authorMethod": "DESeq2",
+      "orientation": "Both positive for GEO-defined CS minus vehicle; the matching author result is in the shifted PF_v_Veh.deseq sheet.",
+      "priorReview": {
+        "status": "limited",
+        "note": "Registered Pearson 0.7950, Spearman 0.9420; all 298 author-significant directions agree."
+      },
+      "note": "Registered edgeR-QL uses the groupcase coefficient with vehicle as reference, a filtered TMM library-size offset and a prior count of 0.125. The DESeq2 log2FoldChange column estimates the same CS-minus-vehicle contrast. Ratio size factors reproduce the deposited base means to export precision. Across all 19,661 author effects, the separate DESeq2 1.22.2 fit with a normal prior on the group coefficients gives Pearson r = 0.99994088 and a median absolute log2 difference of 0.00020605. The unshrunken fit gives r = 0.30849869. This supports shrinkage as an explanation for the magnitude differences. The authors' software version and prior settings remain unconfirmed.",
+      "sources": [
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/raw/GSE252779_Expression_data.xlsx",
+          "sha256": "a743d81d37391d0b889c9569779d5cf6feee0f69299caa537f9072fdf5b51575"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/processed/GSE252779_provenance.tsv",
+          "sha256": "4592fb260dcf85b9381fd7b803fda0d583375f378ed6de577d2d0b166a887508"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/raw/GSE252779_hypo_CS_vs_Veh_counts.tsv.gz",
+          "sha256": "edf21e9b730f44e3250dd330e7f631951689a624e2f77bff38c09ca831056246"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/processed/GSE252779_DE.tsv",
+          "sha256": "50ddb68ae7c1d2f986ff49763ac735fa6c3da2c697d7ad1ddb5c3e46424cd6d8"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/processed/GSE252779_feature_map.tsv.gz",
+          "sha256": "63207ec69a0076afd8575f2fc81ba19a035dd91b5fe466458f5d95d5dd699c02"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refit.R",
+          "sha256": "7ec772b91eb6d12befd2f0d984c6eb8b567194d0b9382ea1f74bbfd4b0ecbfae"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/compare.py",
+          "sha256": "94cbecaf10f51754d18734c52a4e00f2f66905e6e6678eb532cdf6ab10c255e1"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/diagnostics.json",
+          "sha256": "4723f44061291072bc5f12cb2cf97d34c170050a67586e0a353ebc5311a907a2"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/raw/GSE252779_Gene-count.xlsx",
+          "sha256": "b4f3566c8f83f1f7e606604d5424dccfcd2568fa8fd9fc5bed4470b11dc46c3c"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/metadata/GSE252779_samplesheet.tsv",
+          "sha256": "273e692f52909c3a3d8701a179315142619af7ad7beb5a5bd86642c9b08bc00a"
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refit.tsv.gz",
+          "sha256": "e5198933663df83d127713e81d37dbc0646ff24e65c06f3fbda14054586bd460"
+        }
+      ]
+    }
+  ]
+}

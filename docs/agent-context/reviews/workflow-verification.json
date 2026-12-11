@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "233f2f9285f3712e19876909ef9c964fc7958cca1a694d0a5f5ced79db3d5a84",
-  "outcome": "no-impact",
-  "explanation": "Only the upstream-processing builder changes: a committed row stays pinned to its evidence_path, and review copies under data/author-validation/ are no longer candidates, so retained evidence cannot alter check:upstream. QC, author-validation and quality ledgers, their builders and the verification guidance are unchanged; the upstream table and JSON stay byte-identical. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
+  "fingerprint": "818278162bd1b980ef1a37a93c545e7903bcb3422231d2c99b400ea423b64fc4",
+  "outcome": "updated",
+  "explanation": "workflows.md (verification) now says a new effect-definition review goes in a pass ledger listed in src/data/concordanceReviews.ts, never in the sealed concordance-reviews.json. The 2026-12-11 Codex pass is the first such ledger; check:author-validation and audit_concordance_review_ledger.mts verify it.",
   "references": [
-    "scripts/build_upstream_processing.mts",
-    "scripts/lib/upstreamEvidence.mts",
-    "docs/agent-context/workflows.md"
+    "docs/agent-context/workflows.md",
+    "data/author-validation/codex-2026-12-11/README.md",
+    "src/data/concordanceReviews.ts"
   ]
 }

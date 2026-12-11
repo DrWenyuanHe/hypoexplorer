@@ -397,8 +397,8 @@
     "mouse_leprb_stat3_gse123983": {
       "resultAvailability": "partial",
       "comparisonOutcome": "method_differences",
-      "reason": "2026-11-15: An author selected-gene table (Supplemental Table 2, 196 LepRb-enriched and regulated genes, STAT3KO versus control DESeq2 effects with an unlabelled P) was retrieved from the Europe PMC open-access bundle. On 188 exact-symbol pairs it tracks the registered edgeR-QL output closely (Pearson 0.99931, Spearman 0.99978, nonzero direction agreement 99.47%, 100% among 128 author P<0.05 pairs, median absolute log2FC difference 0.0125). DESeq2 versus edgeR-QL inference and the unlabelled author P remain unreconciled, and the table is not a complete same-contrast author result. Evidence is in continued-sources/GSE123983/turbo-2026-11-15-notloc1/.",
-      "nextStep": "Obtain the complete author DESeq2 table and the P-value definition before any full-coverage or inferential claim. Keep the eight unmatched author symbols unmatched rather than renaming them to raise coverage.",
+      "reason": "Supplemental Table 2 selects LepRb-enriched genes regulated in at least one STAT3KO or ob/ob comparison. The measured column is STAT3KO vs. Control. 195 of 196 selected effects pair (99.49%). Pearson r is 0.998960 and Spearman rho is 0.999777. 194 of 195 nonzero pairs agree in direction. 80 paired genes have registered FDR below 0.05. The Table 2 P (ko-ctrl) header and legend leave its adjustment unspecified, so author FDR calls and overlap are unassessed.",
+      "nextStep": "Full-universe and inference review requires the complete same-contrast DESeq2 result and the definition of P (ko-ctrl).",
       "fullyVerifiedContrasts": []
     },
     "mouse_arc_clock_gse248462": {
@@ -924,8 +924,9 @@
     "mouse_pvn_hfd_gse198437": {
       "resultAvailability": "partial",
       "comparisonOutcome": "method_differences",
-      "reason": "The original selected workbook is checksum-pinned and numerically compared, but its centered coefficient units are not explicitly declared and omnibus FDR is not a pairwise reference.",
-      "nextStep": "Recover the exact coefficient-generation definition and, if available, the complete HFD-versus-control author result; do not infer units or pairwise FDR from agreement alone."
+      "reason": "The published centered coefficients support HFD-minus-chow log2 effects and agree with the registered output across the selected genes. The author workbook gives three-group inference and selected trajectories.",
+      "nextStep": "A full-universe comparison of inference would require the authors' complete HFD-versus-control estimates, pairwise P values and FDR, with their original analysis settings.",
+      "fullyVerifiedContrasts": []
     },
     "gse278158": {
       "resultAvailability": "available",
@@ -1052,6 +1053,13 @@
       "comparisonOutcome": "method_differences",
       "reason": "2026-11-15 derived-effect comparison: Table S2 hypothalamus genes listed in both male and female mouse sheets (246); reference = equal-weight mean of per-sex limma 27-vs-6-month log2FC, an effect the authors did not report. 241 finite pairs (97.97% of the 246-gene scope); Pearson 0.995957, Spearman 0.991571, nonzero direction agreement 100.000% (241/241), median absolute log2FC difference 0.031536, paired RMS effect ratio 1.019241. 241 of 817 hypothalamus genes listed in either sex (29.5%) are in scope; prior 753-gene reconstructed comparison r=0.93550 is retained for context. Table S1 reconciles all 36 author-used 6/27-month hypothalamus samples to the 36 registered libraries by ID, age and sex, with 36 distinct animal IDs. Selected age-related genes only; no combined author P/FDR for the pooled estimand. Evidence and reproducible extraction are in continued-sources/GSE314817/turbo-2026-11-15-partial2/.",
       "nextStep": "Keep the selected both-sex scope explicit; full-universe concordance would need author per-sex results for all tested genes, which are not deposited.",
+      "fullyVerifiedContrasts": []
+    },
+    "mouse_hypo_celastrol_gse252779": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "Every registered effect has a match in the full author worksheet, and the direction criterion passes. The effect magnitudes differ. A separate normal-prior fit closely matches the author coefficients. Of 93 registered discoveries, 83 also meet the author FDR cutoff and the other 10 lack author FDR.",
+      "nextStep": "For exact historical reproduction, obtain the DESeq2 version, model and results calls, dispersion, prior and independent-filter settings. Retain the finite-FDR denominator and report the historical refit separately.",
       "fullyVerifiedContrasts": []
     }
   }
