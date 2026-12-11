@@ -18,6 +18,7 @@
 //   pnpm run upload:bundles --dry-run            # list keys, upload nothing
 //   pnpm run upload:bundles --remote-dry-run     # compare origin metadata, 0 PUTs
 //   pnpm run upload:bundles --expression-only    # new expression index + pointer
+//   pnpm run upload:bundles --query-only         # new query index build + tracks.js pointer
 //   pnpm run upload:bundles --env-file .env.cfdeploy # explicit Wrangler env
 //   pnpm run upload:bundles --only macaque_snrna # one dataset subtree
 //   pnpm run upload:bundles --skip-index-check   # skip the index/corpus verify
@@ -96,7 +97,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseEnv } from 'node:util';
 import {
-  BUNDLE_TREES, generationPrefixes, HYPOMAP_KEY_PREFIX, inGeneration, isPointerKey, POINTER_NAMES, POINTERS, uploadDecision, VISIUM_KEY_PREFIX,
+  BUNDLE_TREES, generationPrefixes, HYPOMAP_KEY_PREFIX, trackGenerationPrefix, inGeneration, isPointerKey, POINTER_NAMES, POINTERS, uploadDecision, VISIUM_KEY_PREFIX,
 } from '../../src/data/dataOriginLayout';
 import { acquireR2LocalLock, prepareR2Object, synchronizeR2Objects, type R2PreparedObject } from '../lib/r2Incremental.mjs';
 import { createR2InventoryReader } from '../lib/r2RemoteInventory.mjs';
@@ -166,6 +167,11 @@ const remoteDryRun = argv.includes('--remote-dry-run');
 // their previous bytes from the edge (docs/runbooks/EDGE_PROTECTION.md).
 const noPurge = argv.includes('--no-purge');
 const expressionOnly = argv.includes('--expression-only');
+// Publishes the local query build (query/<build id>/ and query/tracks.js) and
+// nothing else: no dataset, QC, expression, HypoMap or Visium object. For a
+// rebuild of the query index alone over bundles R2 already serves, where a full
+// upload would also republish local bundles that may be older than R2's.
+const queryOnly = argv.includes('--query-only');
 const allowReduced = argv.includes('--allow-reduced-bundles');
 const hypomapOnly = argv.includes('--hypomap-only');
 const visiumOnly = argv.includes('--visium-only');
@@ -194,8 +200,9 @@ if (onlyIdx >= 0) {
   only = val;
 }
 if (only && expressionOnly) throw new Error('--only and --expression-only cannot be combined.');
-if (hypomapOnly && (only || expressionOnly)) throw new Error('--hypomap-only cannot be combined with --only or --expression-only.');
-if (visiumOnly && (only || expressionOnly || hypomapOnly)) throw new Error('--visium-only cannot be combined with --only, --expression-only or --hypomap-only.');
+if (queryOnly && (only || expressionOnly)) throw new Error('--query-only cannot be combined with --only or --expression-only.');
+if (hypomapOnly && (only || expressionOnly || queryOnly)) throw new Error('--hypomap-only cannot be combined with --only, --expression-only or --query-only.');
+if (visiumOnly && (only || expressionOnly || hypomapOnly || queryOnly)) throw new Error('--visium-only cannot be combined with --only, --expression-only or --hypomap-only.');
 
 
 // Store these as brotli bytes (Content-Encoding: br) when big enough to matter.
@@ -352,6 +359,10 @@ function putObject(object: R2PreparedObject): Promise<void> {
 const generation = only || releaseOnly ? null
   : generationOf(await readQueryGeneration(diskOrigin(PUBLIC_ROOT), { tracks: !expressionOnly }));
 const queryPrefixes = generation ? generationPrefixes(generation) : [];
+// --query-only: the tracks build and its pointer, never the expression side.
+const trackPrefixes = generation?.tracks ? [trackGenerationPrefix(generation.tracks), POINTERS.tracks.key] : [];
+const inTrackGeneration = (key: string): boolean =>
+  trackPrefixes.some((prefix) => (prefix.endsWith('/') ? key.startsWith(prefix) : key === prefix));
 const files: string[] = [];
 const refused: string[] = [];
 const perDir: Record<string, number> = {};
@@ -371,6 +382,7 @@ for (const dir of releaseOnly ? [] : UPLOAD_DIRS) {
     // are global, so both are excluded when a single dataset is targeted.
     if (only && !key.startsWith(`datasets/${only}/`)) continue;
     if (expressionOnly && !(generation && inGeneration(key, generation))) continue;
+    if (queryOnly && !inTrackGeneration(key)) continue;
     // Dotfiles are leftover server config (public/datasets/.htaccess, an Apache
     // policy dormant since the R2 cutover) or local markers, never data.
     const decision = uploadDecision(key, generation);
@@ -383,24 +395,24 @@ for (const dir of releaseOnly ? [] : UPLOAD_DIRS) {
 }
 // The atlas is optional on a full upload (the HypoMap views are build-flagged),
 // required with --hypomap-only, and never part of --only / --expression-only.
-const hypomapFiles = only || expressionOnly || visiumOnly ? [] : await installedHypomapAtlas(PUBLIC_ROOT) ?? [];
+const hypomapFiles = only || expressionOnly || queryOnly || visiumOnly ? [] : await installedHypomapAtlas(PUBLIC_ROOT) ?? [];
 if (hypomapOnly && !hypomapFiles.length) {
   console.error(`Error: --hypomap-only needs public/${HYPOMAP_KEY_PREFIX}. Run pnpm run fetch:hypomap first.`);
   process.exit(2);
 }
-if (!only && !expressionOnly && !visiumOnly && !hypomapFiles.length) console.log(`  · public/${HYPOMAP_KEY_PREFIX} is not installed; the HypoMap atlas is not part of this upload.`);
+if (!only && !expressionOnly && !queryOnly && !visiumOnly && !hypomapFiles.length) console.log(`  · public/${HYPOMAP_KEY_PREFIX} is not installed; the HypoMap atlas is not part of this upload.`);
 if (hypomapFiles.length) {
   files.push(...hypomapFiles);
   perDir.hypomap = hypomapFiles.length;
 }
 // The Visium maps likewise: optional on a full upload (the interactive maps are
 // build-flagged), required with --visium-only.
-const visiumFiles = only || expressionOnly || hypomapOnly ? [] : await installedVisiumMaps(PUBLIC_ROOT) ?? [];
+const visiumFiles = only || expressionOnly || queryOnly || hypomapOnly ? [] : await installedVisiumMaps(PUBLIC_ROOT) ?? [];
 if (visiumOnly && !visiumFiles.length) {
   console.error(`Error: --visium-only needs public/${VISIUM_KEY_PREFIX}. Run tsx scripts/build_visium_maps.mts first.`);
   process.exit(2);
 }
-if (!only && !expressionOnly && !hypomapOnly && !visiumFiles.length) console.log(`  · public/${VISIUM_KEY_PREFIX} is not installed; the Visium section maps are not part of this upload.`);
+if (!only && !expressionOnly && !queryOnly && !hypomapOnly && !visiumFiles.length) console.log(`  · public/${VISIUM_KEY_PREFIX} is not installed; the Visium section maps are not part of this upload.`);
 if (visiumFiles.length) {
   files.push(...visiumFiles);
   perDir.visium = visiumFiles.length;
@@ -443,7 +455,8 @@ if (reduced.length) {
 }
 
 if (!only && !releaseOnly) {
-  const requiredPointers = expressionOnly ? [POINTERS.expression.key] : POINTER_NAMES.map((name) => POINTERS[name].key);
+  const requiredPointers = expressionOnly ? [POINTERS.expression.key]
+    : queryOnly ? [POINTERS.tracks.key] : POINTER_NAMES.map((name) => POINTERS[name].key);
   for (const key of requiredPointers) {
     if (!files.some((file) => toKey(file) === key)) throw new Error(`Required query pointer is missing: ${key}. Rebuild the indexes before publication.`);
   }
@@ -509,7 +522,7 @@ if (!only && !expressionOnly && !releaseOnly && !skipIndexCheck) {
     process.exit(1);
   }
 }
-if (!only && !releaseOnly && !skipIndexCheck) {
+if (!only && !releaseOnly && !queryOnly && !skipIndexCheck) {
   console.log('\nverifying the lossless expression index against the source bundles (build_expression_index.mts --check)…');
   const check = spawnSync(process.execPath, [require.resolve('tsx/cli'), 'scripts/build_expression_index.mts', '--check'], { stdio: 'inherit' });
   if (check.status !== 0) throw new Error('Refusing to publish: the expression index does not match its source bundles. Run npm run build:expression-index.');
@@ -581,7 +594,7 @@ try {
 } catch { throw new Error('Wrangler did not return a supported API/OAuth token.'); }
 const releasePrefixes = [...(hypomapFiles.length ? [HYPOMAP_KEY_PREFIX] : []), ...(visiumFiles.length ? [VISIUM_KEY_PREFIX] : [])];
 const list = createR2InventoryReader({ account, bucket: BUCKET, token, prefixes: releaseOnly ? releasePrefixes
-  : expressionOnly ? queryPrefixes : only ? [`datasets/${only}/`]
+  : expressionOnly ? queryPrefixes : queryOnly ? trackPrefixes : only ? [`datasets/${only}/`]
   : [...UPLOAD_DIRS.filter((dir) => dir !== 'query').map((dir) => `${dir}/`), ...queryPrefixes, ...releasePrefixes] });
 const releaseLock = await acquireR2LocalLock(path.join(os.tmpdir(), 'hypoexplorer-r2-locks'), account, BUCKET);
 try {

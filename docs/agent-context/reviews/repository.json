@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "c6be068d86bb0ca87cc88facd5f7a0c797b7c4111a5db861b694202472453cf6",
+  "fingerprint": "6cdcae8762922a7fd7d3bc30920d8d039697e0b8f4adc4a59b021af792ab2592",
   "outcome": "updated",
-  "explanation": "Adds population-scoped author comparisons (track specs, measured results, bound reviews, reader and app support) and their tests; no change to repository structure or routing.",
+  "explanation": "Adds population-scoped author comparisons (track specs, measured results, bound reviews, reader and app support) and their tests; no change to repository structure or routing. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
   "references": [
     "data/author-validation/README.md",
     "docs/agent-context/workflows.md"

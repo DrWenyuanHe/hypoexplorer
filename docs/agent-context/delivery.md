@@ -139,7 +139,11 @@ Use `pnpm run upload:bundles --remote-dry-run --env-file .env.local` for a
 read-only remote comparison; `.env.local` must set `CLOUDFLARE_ACCOUNT_ID`
 beside the R2 token. With `--env-file .env.cfdeploy` the R2 inventory answers
 HTTP 401. Add `--expression-only` to limit it to the current
-expression generation and its pointer. Omit `--remote-dry-run` only for an
+expression generation and its pointer, or `--query-only` to limit it to the current
+query build (`query/<build id>/`) and `query/tracks.js`. `--query-only` still runs the
+query index `--check` against the local bundles but skips the expression check, and
+uploads no dataset, QC or atlas object: use it when the index alone was rebuilt over
+bundles R2 already serves, so older local bundles cannot replace newer ones there. Omit `--remote-dry-run` only for an
 authorized publication. Offline `--dry-run` makes no remote requests. The source
 checks remain enabled; `--skip-index-check` is only for a rerun already verified
 in the same session. The ignored compression cache is `.wrangler/r2-upload-cache/`.

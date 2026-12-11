@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "0573ccbce62e3406064b644bb44144294d484d42f744a0605876d50691e094c3",
+  "fingerprint": "58ad10a71da0ea8ad248c4fc5b104ab372031a31479ad2ffffec349ce3d6cb01",
   "outcome": "no-impact",
-  "explanation": "Dataset registration, builders and bundles are unchanged. The new author-validation inputs are verification evidence, covered by the verification workflow.",
+  "explanation": "Dataset registration, builders and bundles are unchanged. The new author-validation inputs are verification evidence, covered by the verification workflow. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
   "references": [
     "docs/agent-context/workflows.md"
   ]

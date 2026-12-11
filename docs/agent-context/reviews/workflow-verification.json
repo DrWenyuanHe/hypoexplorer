@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "b675d4ba213da2c27c3e6e0f65f90cf96e2488e3f25bdeb02eee718a285a2d2b",
+  "fingerprint": "dd35627225a487697e66b217dd2a196521998608cd5ba398112a1ff6e25d3171",
   "outcome": "updated",
-  "explanation": "The verification workflow now names the population-scoped author comparison route (track-comparison-specs.json, track-comparability-reviews.json, trackAuthorEvidence.mts) and states that the app applies it only for the selected track and contrast.",
+  "explanation": "The verification workflow now names the population-scoped author comparison route (track-comparison-specs.json, track-comparability-reviews.json, trackAuthorEvidence.mts) and states that the app applies it only for the selected track and contrast. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
   "references": [
     "docs/agent-context/workflows.md",
     "data/author-validation/README.md"
