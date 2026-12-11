@@ -25,6 +25,8 @@ function analysisTests(): string[] {
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
+    // A checkout with the retained evidence laid over it lists every untracked file too; past 1 MB.
+    maxBuffer: 256 * 1024 * 1024,
     windowsHide: true,
   });
   return listed.split(/\r?\n/).filter((file) => /^src\/.*\.test\.ts$/.test(file));
