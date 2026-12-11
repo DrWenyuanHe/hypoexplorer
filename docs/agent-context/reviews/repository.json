@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "465e4f4943d6720a3fc4f7e9e296497364593e721669eeb790796283a58727ee",
+  "fingerprint": "355591775ae749c431bc573784cc74d4e2d79020bb96721eb288d176db921b09",
   "outcome": "no-impact",
-  "explanation": "scripts/split/manifest.txt gains one exact contract entry for data/author-validation/codex-2026-12-11/concordance-reviews.json, which the app imports. The rest of the pass folder falls under existing analysis owners. No entry point, ignore rule or release pin changes.",
+  "explanation": "scripts/split/manifest.txt gains one exact contract entry for data/author-validation/codex-2026-12-11/concordance-reviews.json, which the app imports. The rest of the pass folder falls under existing analysis owners. No entry point, ignore rule or release pin changes. public-safety.json gains four thesis allowances for the 2026-12-11 GSE181204 records, which cite a study coauthor's published dissertation as third-party evidence, as the 2026-11-21 pass records do.",
   "references": [
-    "scripts/split/manifest.txt"
+    "scripts/split/manifest.txt",
+    "public-safety.json"
   ]
 }

@@ -206,6 +206,26 @@
       "reason": "published doctoral theses by the original study authors, cited as third-party evidence in author-result reviews"
     },
     {
+      "file": "data/author-validation/codex-2026-12-11/corrected/mouse_vmhvl_estradiol_gse181204.json",
+      "label": "thesis",
+      "reason": "published doctoral theses by the original study authors, cited as third-party evidence in author-result reviews"
+    },
+    {
+      "file": "data/author-validation/codex-2026-12-11/findings/mouse_vmhvl_estradiol_gse181204.json",
+      "label": "thesis",
+      "reason": "published doctoral theses by the original study authors, cited as third-party evidence in author-result reviews"
+    },
+    {
+      "file": "data/author-validation/codex-2026-12-11/logs/mouse_vmhvl_estradiol_gse181204.worker.json",
+      "label": "thesis",
+      "reason": "published doctoral theses by the original study authors, cited as third-party evidence in author-result reviews"
+    },
+    {
+      "file": "data/author-validation/codex-2026-12-11/verdicts/mouse_vmhvl_estradiol_gse181204.json",
+      "label": "thesis",
+      "reason": "published doctoral theses by the original study authors, cited as third-party evidence in author-result reviews"
+    },
+    {
       "file": "data/author-validation/VALIDATION_REPORT.generated.md",
       "label": "thesis",
       "reason": "published doctoral theses by the original study authors, cited as third-party evidence in author-result reviews"
