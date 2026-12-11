@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "9a78207c74bea314821ade7e563470598e4076ffb0d627a3189b0b16e06a81e3",
+  "fingerprint": "5108f58be2203efdd35f4f6693df3470e51aaf813b6c98651510cac67a2a5824",
   "outcome": "updated",
-  "explanation": "No ledger, evidence record or verification status changes; build:quality reproduces all four ledgers byte for byte in a checkout with the retained inputs. The retained-evidence tests now match the reviewed state: the sealed manual-review fixture comes from its archive, GSE185074 follows the comparison-scope decision, the hamster, cattle and emulsifier expectations follow the 2026-11-22/24 review passes, and the corpus-integrity checks read the pinned data release.",
+  "explanation": "No ledger, evidence record or verification status changes; build:quality reproduces all four ledgers byte for byte in a checkout with the retained inputs. The retained-evidence tests now match the reviewed state: the sealed manual-review fixture comes from its archive, GSE185074 follows the comparison-scope decision, the hamster, cattle and emulsifier expectations follow the 2026-11-22/24 review passes, and the corpus-integrity checks read the pinned data release. Merged with main through #163, whose record read: The verification workflow now names the population-scoped author comparison route (track-comparison-specs.json, track-comparability-reviews.json, trackAuthorEvidence.mts) and states that the app applies it only for the selected track and contrast. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
   "references": [
     "scripts/lib/historicalEvidence.test.mts",
     "src/__tests__/qualityConsistency.test.ts",
     "src/__tests__/verificationAdvancement.test.ts",
-    "src/__tests__/analysisCorpusIntegrity.test.ts"
+    "src/__tests__/analysisCorpusIntegrity.test.ts",
+    "docs/agent-context/workflows.md",
+    "data/author-validation/README.md"
   ]
 }

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "9e34d6daedeb990ba40e5320be483340006bc53b8e178564b77cb2bbc3c17f68",
+  "fingerprint": "8a77de5f5c416bcec3474deec90710a508cb515e4397bf6c4a1be5f36ca4db1a",
   "outcome": "no-impact",
-  "explanation": "No registry, bundle, builder output or intake step changes. fetch:data restores the same files and additionally keeps the verified files.tsv in the git directory; the test changes only read committed records.",
+  "explanation": "No registry, bundle, builder output or intake step changes. fetch:data restores the same files and additionally keeps the verified files.tsv in the git directory; the test changes only read committed records. Merged with main through #163, whose record read: Dataset registration, builders and bundles are unchanged. The new author-validation inputs are verification evidence, covered by the verification workflow. Merges main through #162 (upload:bundles --query-only), whose delivery changes were reviewed in #162.",
   "references": [
     "scripts/fetch/fetch_data.mts",
     "docs/agent-context/workflows.md"

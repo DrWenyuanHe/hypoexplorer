@@ -116,10 +116,12 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
   </>;
 }
 
-export function DatasetQualityBadges({ record, compact, icon, contrastId }: {
+export function DatasetQualityBadges({ record, compact, icon, contrastId, trackId }: {
   record: AuthorValidationRecord; compact?: boolean; icon?: boolean; contrastId?: string;
+  /** The selected population; author concordance uses its own reviewed comparison when one is recorded. */
+  trackId?: string;
 }) {
-  const quality = datasetQuality(record, contrastId);
+  const quality = datasetQuality(record, contrastId, trackId);
   return <span className={`dataset-quality-badges${icon ? ' dataset-quality-badges-icon' : ''}`}>
     {QUALITY_BADGES.map(({ key, label, description }) => <QualityBadge key={key} label={label} description={description} assessment={quality[key]} compact={compact} icon={icon} />)}
   </span>;

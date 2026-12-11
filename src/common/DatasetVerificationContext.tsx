@@ -22,7 +22,7 @@ export function DatasetVerificationLink({ datasetId }: { datasetId: string }) {
  * keyboard-accessible "Evidence & limitations" disclosure. The explorer mounts it
  * inside the study line's "Study details & verification" panel, so it needs no
  * bundle and is reachable before plots load. */
-export function DatasetVerificationContext({ datasetId, contrastId }: { datasetId: string; contrastId?: string }) {
+export function DatasetVerificationContext({ datasetId, contrastId, trackId }: { datasetId: string; contrastId?: string; trackId?: string }) {
   const record = getAuthorValidation(datasetId);
   if (!record) return (
     <div style={{ padding: '7px 24px', fontSize: 12, flexShrink: 0, borderTop: '1px solid var(--border)' }}>
@@ -37,7 +37,7 @@ export function DatasetVerificationContext({ datasetId, contrastId }: { datasetI
     }}>
       <div style={{ padding: '7px 24px', color: 'var(--text-primary)', lineHeight: 1.7 }}>
         <span style={{ marginRight: 9, fontWeight: 600 }}>Dataset verification</span>
-        <AuthorValidationBadge record={record} compact contrastId={contrastId} />
+        <AuthorValidationBadge record={record} compact contrastId={contrastId} trackId={trackId} />
         <span style={{ marginLeft: 9, color: 'var(--text-muted)' }}>
           {EVIDENCE_LEVELS[verification.evidenceLevel].label} · {RESULT_AVAILABILITY[verification.resultAvailability].label}
         </span>
@@ -52,7 +52,7 @@ export function DatasetVerificationContext({ datasetId, contrastId }: { datasetI
             certify every displayed gene or pathway. Exact author-reproduction sign-off is recorded separately below.
           </p>
         )}
-        <AuthorValidationPanel record={record} contrastId={contrastId} />
+        <AuthorValidationPanel record={record} contrastId={contrastId} trackId={trackId} />
       </div>
       </details>
     </div>
