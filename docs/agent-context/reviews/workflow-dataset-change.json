@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "9356d7da5ffeca7e8c9a49e512aa4ad64197239d852b7519619483c6a9a6fd39",
+  "fingerprint": "b41b8a8ba3ded0b03ed8e3a1c9ce5966a7efd94d218af2655530a3035a3bd743",
   "outcome": "updated",
   "explanation": "workflows.md names the CircaDB intake beside the OXT/AVP one: its runbook, check:circadb, and one exploratory night-vs-day contrast per study with rhythm tests on the full-course time-series sibling. The intake runbook records how the ledgers were closed and what remains before publication. Follow-up: the bundle builder writes a related paper's PMID in the GNF1M note as \"PubMed n\" so the registry does not link it as the study's source. Merged with main: The upstream-processing builder no longer lets retained evidence laid over a checkout change a row: a committed row keeps its evidence_path (a missing pinned or override file is an error), review copies under data/author-validation/ are never candidates, and --rediscover=<accessions> chooses a row afresh. workflows.md (dataset change) now says so. The committed TSV and generated JSON are unchanged byte for byte. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
   "references": [

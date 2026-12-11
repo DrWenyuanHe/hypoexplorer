@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "ba5a4366d7f0bc83827dcf2748f00146e7f2e3baeddce0c4f1c9355d077bee45",
+  "fingerprint": "c3336b77258576ef2e6cfdfc2bda75e47467d37943689b5f0bceefa5859ff8f9",
   "outcome": "updated",
   "explanation": "delivery.md notes that check:circadb covers the four CircaDB studies' bundles and audit, as check:oxt-avp does for GSE65663. Publishing still needs a data release with the intake's sources, bundles and refreshed retained evidence, then the bundle and index upload; nothing in the delivery commands changes. Merged with main: package.json only adds scripts/lib/upstreamEvidence.test.mts to the test:scripts list. No build, deploy, upload, edge or release command changes, so delivery.md needs no update. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
   "references": [
