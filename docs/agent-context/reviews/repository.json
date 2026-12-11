@@ -1,13 +1,17 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "1b8650ca6e39cc462136f53568c4e77d0a7d008507e88d823718f0a4877f28a3",
+  "fingerprint": "ca758f4ab075cacff7cd5538e69954d52696080dddc388d4449bfc7e0d394a43",
   "outcome": "updated",
-  "explanation": "Adds scripts/lib/dataReleaseFiles.mts, which reads back the files.tsv that fetch:data now keeps in the git directory and refuses a copy that is not the one data-release.json pins. The split manifest gives it to the explorer and seeds it into analysis beside fetch_data.mts. historicalEvidence.test.mts builds its sealed-review fixture from the preserved archive rather than the live manual-review.json.",
+  "explanation": "Adds scripts/lib/dataReleaseFiles.mts, which reads back the files.tsv that fetch:data now keeps in the git directory and refuses a copy that is not the one data-release.json pins. The split manifest gives it to the explorer and seeds it into analysis beside fetch_data.mts. historicalEvidence.test.mts builds its sealed-review fixture from the preserved archive rather than the live manual-review.json. Merged with main through #164 (the analysis configuration's 256 MB listing buffer), whose record read: The R2 uploader gains a --query-only mode and delivery.md documents it. No repository structure, entry point, ignore rule, split owner or release pin changes. Merged with the analysis-config buffer change (#164): vitest.analysis.config.ts now lets its check:split --list analysis call return more than 1 MB, so the configuration loads in a checkout with the retained evidence laid over it (about 12,000 listed paths). Which tests it selects, and everything else in the repository structure and entry points, is unchanged.",
   "references": [
     "scripts/lib/dataReleaseFiles.mts",
     "scripts/fetch/fetch_data.mts",
     "scripts/split/manifest.txt",
-    "scripts/lib/historicalEvidence.test.mts"
+    "scripts/lib/historicalEvidence.test.mts",
+    "scripts/deploy/upload_bundles_r2.mts",
+    "docs/agent-context/delivery.md",
+    "vitest.analysis.config.ts",
+    "scripts/split/check_manifest.mts"
   ]
 }
