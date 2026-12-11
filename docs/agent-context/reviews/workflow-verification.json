@@ -3,11 +3,14 @@
   "area": "workflow-verification",
   "fingerprint": "02cb5047c7dadef1f7bc8d0c14e3adebbde3e87ae51fa7b968c13e5e6f8791bb",
   "outcome": "updated",
-  "explanation": "Internal QC reads the CircaDB audit through scripts/lib/circadbIntakeEvidence.mts: GSE54650, GSE70384 and Panda 2002 pass, and GNF1M is review on normalization because its values exist only as CircaDB's undocumented export. Author validation declares the four sources, and their author results stay unreviewed (processed_source_match). Follow-up: the bundle builder writes a related paper's PMID in the GNF1M note as \"PubMed n\" so the registry does not link it as the study's source.",
+  "explanation": "Internal QC reads the CircaDB audit through scripts/lib/circadbIntakeEvidence.mts: GSE54650, GSE70384 and Panda 2002 pass, and GNF1M is review on normalization because its values exist only as CircaDB's undocumented export. Author validation declares the four sources, and their author results stay unreviewed (processed_source_match). Follow-up: the bundle builder writes a related paper's PMID in the GNF1M note as \"PubMed n\" so the registry does not link it as the study's source. Merged with main: Only the upstream-processing builder changes: a committed row stays pinned to its evidence_path, and review copies under data/author-validation/ are no longer candidates, so retained evidence cannot alter check:upstream. QC, author-validation and quality ledgers, their builders and the verification guidance are unchanged; the upstream table and JSON stay byte-identical. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
   "references": [
     "scripts/lib/circadbIntakeEvidence.mts",
     "scripts/lib/authorPathwayValidation.mts",
     "data/intake/circadb-2026-11-20/README.md",
-    "scripts/build_circadb_bundles_r460.mts"
+    "scripts/build_circadb_bundles_r460.mts",
+    "scripts/build_upstream_processing.mts",
+    "scripts/lib/upstreamEvidence.mts",
+    "docs/agent-context/workflows.md"
   ]
 }
