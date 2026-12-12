@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "55c9d1b0fa0d3532a4b3cf9aa0f905d36b4181c8ef39a82f6460e8b8106d8df3",
+  "fingerprint": "35a6f4c670030d3f7a5e0d99395e5058e34066de6c9a8d6d8991207df52107ce",
   "outcome": "no-impact",
   "explanation": "Adds src/__tests__/assetRecovery.test.ts, a jsdom test that runs the serialised (toString) copy of installAssetRecovery, so a reference outside its body fails. It covers the repair-and-reload path, ignoring foreign failures, the three-attempt cap and message, the reset on load and lazy-chunk refresh. No test conventions or shared setup change.",
   "references": [
