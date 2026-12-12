@@ -188,6 +188,20 @@ describe('upload guard: public data release bundles', () => {
     expect(await reducedBundleFindings(root, { only: 'gse1' })).toEqual([expect.stringContaining('datasets/gse1/track_a.pathways.js')]);
   });
 
+  it('refuses the released macaque QC bundle, which loses its KEGG rows', async () => {
+    const root = scratch();
+    macaque(root, '{"cpm":{"OXT":[1,2]}}');
+    put(root, 'datasets/macaque_snrna/qc_global.js', 'var HX_MACAQUE_SNRNA_QC = {"fgseaSummary":[{"db":"KEGG","n_fgsea_kegg_0.05":5}]};\n');
+    // Other studies' QC bundles carry no KEGG in full either.
+    put(root, 'datasets/gse1/qc_global.js', 'var X = {"fgseaSummary":[]};\n');
+    expect(await reducedBundleFindings(root)).toEqual([]);
+    put(root, 'datasets/macaque_snrna/qc_global.js', 'var HX_MACAQUE_SNRNA_QC = {"fgseaSummary":[{"db":"GO_BP"}]};\n');
+    expect(await reducedBundleFindings(root, { only: 'macaque_snrna' })).toEqual([
+      '1 published QC bundle mentions no KEGG result where the full one carries them, as in the public release: datasets/macaque_snrna/qc_global.js',
+    ]);
+    expect(await reducedBundleFindings(root, { only: 'gse1' })).toEqual([]);
+  });
+
   it('lists at most five files and counts the rest', async () => {
     const root = scratch();
     for (const id of ['gse2', 'gse3', 'gse4', 'gse5', 'gse6', 'gse7']) put(root, `datasets/${id}/track_a.pathways.js`, pathways('[]'));
@@ -249,6 +263,24 @@ describe('upload guard: public data release bundles', () => {
       circadb(root, PANDA, { cpm: '{}' });
       circadb(root, 'mouse_scn_circadian_gse70384');
       expect(await reducedBundleFindings(root, { only: 'mouse_scn_circadian_gse70384' })).toEqual([]);
+    });
+
+    it('refuses a required bundle without its field, but not an optional sibling', async () => {
+      const root = scratch();
+      circadb(root, PANDA);
+      put(root, `datasets/${PANDA}/timeseries_scn.js`, `var HX_${PANDA.toUpperCase()}_TS_SCN = {"meta":{}};\n`);
+      expect(await reducedBundleFindings(root, { only: PANDA })).toEqual([
+        `1 of 1 datasets/${PANDA} time-series bundles lack \`values\` (withheld CircaDB per-sample values), which every full one carries`,
+      ]);
+    });
+
+    it('ignores files the uploader would not publish', async () => {
+      const root = scratch();
+      circadb(root, GNF);
+      // The uploader refuses a key with `..` and skips dotfiles; neither reaches R2.
+      put(root, `datasets/${GNF}/track_scn..bak.js`, 'var POP = {"cpm":{}};\n');
+      put(root, `datasets/${GNF}/.old/timeseries_scn.js`, 'var POP = {"values":{}};\n');
+      expect(await reducedBundleFindings(root, { only: GNF })).toEqual([]);
     });
 
     it('checks an undeclared bundle and refuses one under the wrong global', async () => {

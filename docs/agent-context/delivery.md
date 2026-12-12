@@ -82,8 +82,9 @@ bundles restored from the public data release (`fetch:data`, `data:offline`),
 whose KEGG collections and [withheld fields](../../scripts/lib/withheldBundleFields.mts)
 (macaque per-animal CPM, two CircaDB studies' per-sample values) are emptied: the
 marker `fetch:data` writes, the release's `KEGG_NOT_INCLUDED.md`, an emptied
-withheld field, a published pathway bundle with no KEGG results or a pathway index
-naming no KEGG pathway stops every mode, dry runs and `--only` included
+withheld field, a published pathway bundle with no KEGG results, a pathway index
+naming no KEGG pathway or a macaque QC bundle without its KEGG summary stops every
+mode, dry runs and `--only` included
 ([the checks](../../scripts/lib/publicDataRelease.mts)). The withheld-field list
 must match hypoexplorer-analysis `WITHHELD_BUNDLE_FIELDS`. `--allow-reduced-bundles`
 overrides it. The expression
