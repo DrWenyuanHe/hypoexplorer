@@ -1,0 +1,238 @@
+{
+  "datasetId": "dormouse_hypo_torpor_gse207494",
+  "accession": "GSE207494",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "The published model reproduces File S1 across all 14,862 genes. The registered group-only edgeR model and the authors’ sex- and effective-length-adjusted DESeq2 model disagree on 2,278 of 14,525 matched directions, and both correlations fall below 0.90. Correct the earlier statement that the registered model adjusted for sex and retain the review badge.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_effects",
+      "cause": "limitation",
+      "explanation": "File S1 reports the sex-adjusted ET-minus-IBA DESeq2 log2 fold change with gene- and sample-specific RSEM effective-length offsets. The registered edgeR coefficient compares ET with IBA using group alone, unrounded expected counts and TMM effective library sizes. Using the archived analysis and deposited RSEM estimates, the author-method refit recovered all 14,862 published effects within 1.28e-7 log2 units. The earlier claim that the registered fit adjusted for sex is contradicted by its model provenance."
+    },
+    {
+      "id": "author_concordance_route",
+      "cause": "limitation",
+      "explanation": "Among 14,525 matched genes, Pearson r is 0.83091834, Spearman rho is 0.83320039 and 12,247 have the same sign (84.316695%). All pairs are direction-comparable. Of 2,278 sign reversals, 2,202 have absolute author log2 fold change below 0.5 and 76 meet the builder’s strong-effect definition. On the same 14,521 diagnostic genes, the DESeq2 refit on the registered samples correlated with edgeR at r = 0.84647885 with sex adjustment and effective-length offsets, 0.87166842 after removing sex adjustment, and 0.99939904 after also removing the length offsets. The sensitivity fits retained every gene meeting the prespecified count filter on the registered samples. The 14,525-pair badge comparison uses the complete direct join."
+    }
+  ],
+  "proposed": {
+    "additionalComparisonSpec": {
+      "datasetId": "dormouse_hypo_torpor_gse207494",
+      "accession": "GSE207494",
+      "contrast": "early_torpor_vs_interbout_arousal_author_mouse_projection",
+      "localPath": "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/processed/GSE207494_DE.tsv",
+      "localKey": "id",
+      "authorPath": "data/author-validation/continued-sources/advancement-sources-a-2026-09-05/GSE207494/author-effects.tsv",
+      "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10839406/supplementaryFiles",
+      "sha256": "c5121463ebf43b607d45708230a25ff12efc12742a06a0cf69978038ea0988f2",
+      "format": "tsv",
+      "authorKey": "output_id",
+      "authorEffect": "logFC",
+      "authorAdjustedP": "padj",
+      "orientationSign": 1,
+      "localMethod": "edgeR-QL 4.10.1 with group only and TMM",
+      "authorMethod": "DESeq2 1.22.2 Wald contrast with sex and group, using tximport 1.10.1 RSEM effective-length offsets",
+      "orientation": "Early torpor minus interbout arousal in both tables. File S1 column E and the registered groupcase coefficient use the same positive direction.",
+      "note": "File S1 reports the sex-adjusted ET-minus-IBA DESeq2 log2 fold change with gene- and sample-specific RSEM effective-length offsets. The registered edgeR coefficient compares ET with IBA using group alone, unrounded expected counts and TMM effective library sizes. The published three-group fit uses rounded expected counts and a mean of at least ten counts in any group. The registered two-group fit uses filterByExpr. Both tables were joined by exact mouse GeneID through the registered feature map. Missing author adjusted P remains unassessed.",
+      "interpretation": "effect_disagreement_review",
+      "originalReferences": [
+        {
+          "path": "data/author-validation/continued-sources/advancement-sources-a-2026-09-05/GSE207494/FEB4-14-241-s002.xlsx",
+          "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10839406/supplementaryFiles",
+          "sha256": "b29cd916c97ece90358d5f182a64a9aae60cc23574e06eac4bdefc191d14c09f",
+          "bytes": 2880108
+        },
+        {
+          "path": "data/author-validation/continued-sources/advancement-sources-a-2026-09-05/prepare_comparisons.py",
+          "sourceUrl": "Reproducible original-table extraction and normalization script",
+          "sha256": "f189e0a58e1c13907e1d81806f4243f6ed1d00dd2ec5a78b6f336c7ab3b9fef0",
+          "bytes": 22388
+        },
+        {
+          "path": "data/author-validation/continued-sources/advancement-sources-a-2026-09-05/review-baseline.json",
+          "sourceUrl": "Fixed pre-advancement comparison definitions",
+          "sha256": "8f63c37dafb8be2bf3b07d67013af0792d96545f842c929ef6799f5779a4a8ad",
+          "bytes": 361493
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/Statistics.R",
+          "sourceUrl": "https://oparu.uni-ulm.de/bitstreams/a01768ca-ab6b-4627-ac1f-bef7dee653c3/download",
+          "sha256": "5134fcc6d2f2384fb0e2bc85477bec7efb3855104f90ddc530dbe9499e6188c0",
+          "bytes": 14065
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/compare.py",
+          "sourceUrl": "Workbook, GeneID and registered comparison audit",
+          "sha256": "5bf1ffb44b29ba7dd5fbc7fe28ae559261519d3f3282227faaf8a7624eb579bb",
+          "bytes": 7048
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/advancement-sources-a-2026-09-05/prepare_comparisons.py",
+      "resultScope": "Full 14,862-gene author ET-vs-IBA result table.",
+      "localSnapshot": {
+        "path": "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/processed/GSE207494_DE.tsv",
+        "sourceUrl": "Registered Explorer DE source; no public author-result claim",
+        "sha256": "87c59033f21eec63b9354c938aad8a04b460d07c790f73da9428d55a970e5a95",
+        "bytes": 1439314
+      }
+    },
+    "comparabilityReview": {
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "registeredContrastIds": [
+        "early_torpor_vs_interbout_arousal_author_mouse_projection"
+      ],
+      "basis": "Current registered R 4.6.0 edgeR-QL table against the full File S1 ET versus IBA result. Refit results diagnose method differences.",
+      "reference": "FEB4-14-241-s002.xlsx, worksheet 14862analyzedgenes, columns A (geneID), C (padj) and E (log2(FC)) under ET vs IBA. OPARU GeneralScripts/Statistics.R defines the fitted contrast.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "Prior review matched the ET and IBA target arms. Covariate adjustment is addressed under effects."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "Early torpor minus interbout arousal in both tables. File S1 column E and the registered groupcase coefficient use the same positive direction."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "14,525 of 14,526 registered effects join the 14,862-row File S1 table by exact projected GeneID. The registered feature map (org.Mm.eg.db 3.23.0) gives a single source ID per published symbol. Of the 337 author-only IDs, 334 have mapped symbols outside the published tested set and three have no published symbol."
+        },
+        "effects": {
+          "status": "different",
+          "note": "File S1 reports the sex-adjusted ET-minus-IBA DESeq2 log2 fold change with gene- and sample-specific RSEM effective-length offsets. The registered edgeR coefficient compares ET with IBA using group alone, unrounded expected counts and TMM effective library sizes. The author reports an unshrunken Wald results() contrast. The script uses no apeglm, ashr or normal LFC shrinkage. Centering is confined to the heatmap. edgeR reports its groupcase log2 coefficient with the default 0.125 prior count. Using the archived analysis and deposited RSEM estimates, the author-method refit recovered all 14,862 published effects within 1.28e-7 log2 units."
+        },
+        "inference": {
+          "status": "different",
+          "note": "The author uses DESeq2 Wald tests with independent filtering. The registered analysis uses edgeR quasi-likelihood F tests and BH across tested fit rows. Among 14,253 pairs with finite adjusted P in both tables, 764 author and 1,149 registered genes pass FDR < 0.05, with 558 in common. The complete tables have 765 and 1,158 calls, respectively. Of 272 paired genes with missing author adjusted P, nine are registered discoveries and their author calls are unassessed. File S1 supplies adjusted P only."
+        },
+        "coverage": {
+          "status": "compatible",
+          "note": "File S1 contains all tested author results. The full-results coverage denominator is the 14,526 published registered effects, of which 14,525 pair (99.993116%)."
+        }
+      },
+      "criteria": "author-concordance-v2 requires at least 30 paired genes, 90% full-table registered coverage, compatible effect definitions, and either both correlations at least 0.90 or 90% directional agreement on at least 30 nonzero pairs spanning 90% of the join. Significance and effect magnitude are contextual.",
+      "conclusion": "Among 14,525 matched genes, Pearson r is 0.83091834, Spearman rho is 0.83320039 and 12,247 have the same sign (84.316695%). Both numerical routes remain below policy thresholds. Adjustment for sex and effective length changes the coefficient and accounts for much of the measured disagreement."
+    },
+    "manualReview": {
+      "summary": "The author analysis reproduces File S1. The registered model estimates a different ET-versus-IBA effect.",
+      "note": "File S1 reports the sex-adjusted ET-minus-IBA DESeq2 log2 fold change with gene- and sample-specific RSEM effective-length offsets. The registered edgeR coefficient compares ET with IBA using group alone, unrounded expected counts and TMM effective library sizes. Using the archived analysis and deposited RSEM estimates, the author-method refit recovered all 14,862 published effects within 1.28e-7 log2 units. Among 14,525 matched genes, Pearson r is 0.83091834, Spearman rho is 0.83320039 and 12,247 have the same sign (84.316695%). Among 14,253 pairs with finite adjusted P in both tables, 764 author and 1,149 registered genes pass FDR < 0.05, with 558 in common. The complete tables have 765 and 1,158 calls, respectively. Of 272 paired genes with missing author adjusted P, nine are registered discoveries and their author calls are unassessed. File S1 supplies adjusted P only. The independent metrics and fixed-sample fits are in data/author-validation/continued-sources/GSE207494/codex-2026-12-11.",
+      "reviewFlags": [
+        "Sex adjustment and gene-specific length normalization change the effect estimate. Both registered numerical routes remain below the concordance thresholds."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "GEO record",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE207494",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited files",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE207nnn/GSE207494/suppl/",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Open full text",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10839406/",
+          "kind": "paper"
+        },
+        {
+          "label": "OPARU archived statistical analysis (GeneralScripts/Statistics.R)",
+          "url": "https://doi.org/10.18725/OPARU-50321",
+          "kind": "author_result"
+        },
+        {
+          "label": "Published File S1 workbook in the Europe PMC supplement archive",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10839406/supplementaryFiles",
+          "kind": "author_result"
+        }
+      ],
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct"
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "Using the archived analysis and deposited RSEM estimates, the author-method refit recovered all 14,862 published effects within 1.28e-7 log2 units. File S1 reports the sex-adjusted ET-minus-IBA DESeq2 log2 fold change with gene- and sample-specific RSEM effective-length offsets. The registered edgeR coefficient compares ET with IBA using group alone, unrounded expected counts and TMM effective library sizes. Among 14,525 matched genes, Pearson r is 0.83091834, Spearman rho is 0.83320039 and 12,247 have the same sign (84.316695%).",
+      "nextStep": "Retain method_differences and the full-table direct comparison. Use the saved refits to document the coefficient difference when updating the review.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 14526,
+    "authorGenes": 14862,
+    "sharedGenes": 14525,
+    "authorCoverage": 0.97732472,
+    "localCoverage": 0.99993116,
+    "pearsonLogFC": 0.83091834,
+    "spearmanLogFC": 0.83320039,
+    "medianAbsLogFCDelta": 0.0640141,
+    "rootMeanSquareLogFCDelta": 0.20696024,
+    "effectScaleRatio": 0.87305939,
+    "effectScaleGenes": 14525,
+    "signComparableGenes": 14525,
+    "signConcordance": 0.84316695,
+    "strongEffectGenes": 1643,
+    "strongEffectSignConcordance": 0.95374315,
+    "authorSignificantGenes": 764,
+    "localSignificantGenes": 1149,
+    "significantInBoth": 558,
+    "significantSetJaccard": 0.41180812,
+    "authorSignificantSignConcordance": 0.9947644,
+    "oppositeDirectionAuthorSignificant": 4
+  },
+  "computed": [
+    {
+      "claim": "Exact registered GeneID join and independent comparison",
+      "value": "14,525 / 14,526 registered and 14,525 / 14,862 author effects. All builder fields are in direct-metrics.json.",
+      "script": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Normalization of File S1 into author-effects.tsv",
+      "value": "Every retained row matched the workbook GeneID, ET-vs-IBA effect and adjusted P, including missing values.",
+      "script": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Same-gene direction",
+      "value": "12247 agree, 2278 reverse. 2202 reversals have |author log2FC| < 0.5.",
+      "script": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Paired inference and missingness",
+      "value": "Among 14,253 pairs with finite adjusted P in both tables, 764 author and 1,149 registered genes pass FDR < 0.05, with 558 in common. The complete tables have 765 and 1,158 calls, respectively. Of 272 paired genes with missing author adjusted P, nine are registered discoveries and their author calls are unassessed. File S1 supplies adjusted P only.",
+      "script": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Historical-package full author refit against File S1",
+      "value": "14862 shared. Maximum absolute effect difference 1.2758101064491711e-7 and maximum finite adjusted-P difference 4.726212359251747e-7. All 765 FDR calls agree.",
+      "script": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Fixed-sample DESeq2 sensitivities against registered edgeR, on the common gene set",
+      "value": "registered_samples_adjusted (n=14521, r=0.84647885, rho=0.84095627, sign agreement=0.84897734). registered_samples_group (n=14521, r=0.87166842, rho=0.87949609, sign agreement=0.88382343). registered_samples_group_no_length (n=14521, r=0.99939904, rho=0.9994423, sign agreement=0.99063425)",
+      "script": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Replayed normalization and software",
+      "value": "refit.R imports GEO RSEM gene estimates with tximport 1.10.1 and fits DESeq2 1.22.2 in R 3.5.3. The authors report R 3.5.2. refit.log records the model matrix coefficient names, offset availability and package versions.",
+      "script": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Registered edgeR logFC convention",
+      "value": "The published group coefficient has the glmFit default prior.count of 0.125 and is converted to log2 units by glmLRT inside glmQLFTest. The package source is retained in edgeR_4.10.1.tar.gz.",
+      "script": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/local_method.py"
+    },
+    {
+      "claim": "Unpublished author GeneIDs and source integrity",
+      "value": "334 mapped, three with no published symbol. audit.json verifies the deposited RSEM members, the source hashes and equality with every current builder metric.",
+      "script": "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/audit.mjs"
+    }
+  ],
+  "openIssues": [
+    "design flag: The prior review’s eligibility assessment for the late-torpor exclusion lies outside this ET versus IBA effect review."
+  ]
+}

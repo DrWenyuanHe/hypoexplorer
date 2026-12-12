@@ -1,0 +1,193 @@
+{
+  "datasetId": "mouse_arc_pomc_drd2_gse210311",
+  "accession": "GSE210311",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "The full deposited contrast pairs 14,355 of 16,167 registered effects (88.79%), below the 90% requirement. The unmatched rows comprise 1,790 single-feature IDs outside the deposited table and 22 multi-feature sums. Both numerical agreement routes pass on the exact pairs.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_features",
+      "cause": "limitation",
+      "explanation": "Each of 14,355 published symbols has exactly one input Ensembl ID with a finite deposited effect for that same ID. The registered feature map uses org.Mm.eg.db 3.23.0 and the MGI snapshot pinned in GSE210311_provenance.tsv. All 21,368 deposited target IDs occur in the raw count matrix. Of the unpaired published rows, 1,790 have a single input ID absent from the deposit and 22 have coefficients fitted to sums of multiple IDs."
+    },
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "The full drd2_dre_ip result pairs 14,355 of 16,167 registered effects (88.7920%) and 14,355 of 17,231 finite author effects (83.3092%). The manuscript reports a BioMart protein-coding filter. Among the count-matrix IDs, all 21,368 annotated as protein_coding outside chromosome MT in Ensembl release 102 occur in the deposited contrast, and these are its only IDs. Of the 1,790 absent single-feature registered IDs, 1,778 have other biotypes and 12 are mitochondrial protein-coding genes. The authors' BioMart release and filtering order are undocumented. Full results include nonsignificant rows and missing estimates. The policy requires at least 14,551 paired registered effects."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "drd2pomc_vs_pomc"
+      ],
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "basis": "Registered Explorer Drd2-positive minus broad-POMC IP result. The six-IP author-compatible DESeq2 call-set reproduction is a separate analysis, not the registered output.",
+      "reference": "GSE210311_de.csv.gz, rows with comparison = drd2_dre_ip. The deposited log2FoldChange and padj cover the full contrast within its reported gene universe. See data/author-validation/continued-sources/GSE210311/codex-2026-12-11/SOURCES.tsv and refute/audit.py in the same directory.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "Exact six IP libraries: three Drd2-positive-POMC pools from 56 mice and three broad-POMC pools from 9 mice. Randomly fed 11-13-week pooled hypothalami; no local missing-replicate exclusion. Input fractions are paired within pools but not included in this direct-IP contrast."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "The registered coefficient compares Drd2-positive POMC IP with broad POMC IP as the reference. It corresponds to the drd2_dre_ip rows. GEO labels the input, IP/input and interaction contrasts separately."
+        },
+        "features": {
+          "status": "limited",
+          "note": "Each of 14,355 published symbols has exactly one input Ensembl ID with a finite deposited effect for that same ID. The registered feature map uses org.Mm.eg.db 3.23.0 and the MGI snapshot pinned in GSE210311_provenance.tsv. All 21,368 deposited target IDs occur in the raw count matrix. Of the unpaired published rows, 1,790 have a single input ID absent from the deposit and 22 have coefficients fitted to sums of multiple IDs."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Both effects measure log2 fold change for Drd2-positive versus broad POMC IP. Registered edgeR-QL uses the groupcase coefficient with TMM effective library sizes. The unshrunk DESeq2 group-coefficient refit on the deposited result universe supports this interpretation of the deposited drd2_dre_ip log2FoldChange. Registered versus author Pearson r = 0.99911531, Spearman rho = 0.99928342 and nonzero sign agreement = 99.2894%."
+        },
+        "inference": {
+          "status": "different",
+          "note": "Among 14,336 paired finite adjusted P values, the author has 5,636 discoveries and edgeR has 5,191, with 5,102 shared at FDR < 0.05 (Jaccard 0.89117904). 19 paired effects have missing author FDR, including 7 registered discoveries. Their author calls remain unassessed. The deposit omits raw P values."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The full drd2_dre_ip result pairs 14,355 of 16,167 registered effects (88.7920%) and 14,355 of 17,231 finite author effects (83.3092%). The manuscript reports a BioMart protein-coding filter. Among the count-matrix IDs, all 21,368 annotated as protein_coding outside chromosome MT in Ensembl release 102 occur in the deposited contrast, and these are its only IDs. Of the 1,790 absent single-feature registered IDs, 1,778 have other biotypes and 12 are mitochondrial protein-coding genes. The authors' BioMart release and filtering order are undocumented."
+        }
+      },
+      "criteria": "Require a unique Ensembl input feature for each compared symbol, finite effects and the full registered denominator. Apply author-concordance-v2 to the paired effects. Compare discoveries only where both FDRs are finite.",
+      "conclusion": "The full deposited contrast pairs 14,355 of 16,167 registered effects (88.79%), below the 90% requirement. The unmatched rows comprise 1,790 single-feature IDs outside the deposited table and 22 multi-feature sums. Both numerical agreement routes pass on the exact pairs."
+    },
+    "manualReview": {
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct",
+      "sourceComparison": "manual_structure_match",
+      "auditState": "complete",
+      "summary": "Registered and deposited effects agree on exact pairs. The deposited gene universe and the registered feature sums limit coverage.",
+      "note": "Each of 14,355 published symbols has exactly one input Ensembl ID with a finite deposited effect for that same ID. The registered feature map uses org.Mm.eg.db 3.23.0 and the MGI snapshot pinned in GSE210311_provenance.tsv. All 21,368 deposited target IDs occur in the raw count matrix. Of the unpaired published rows, 1,790 have a single input ID absent from the deposit and 22 have coefficients fitted to sums of multiple IDs. The full drd2_dre_ip result pairs 14,355 of 16,167 registered effects (88.7920%) and 14,355 of 17,231 finite author effects (83.3092%). The manuscript reports a BioMart protein-coding filter. Among the count-matrix IDs, all 21,368 annotated as protein_coding outside chromosome MT in Ensembl release 102 occur in the deposited contrast, and these are its only IDs. Of the 1,790 absent single-feature registered IDs, 1,778 have other biotypes and 12 are mitochondrial protein-coding genes. The authors' BioMart release and filtering order are undocumented. Among 14,336 paired finite adjusted P values, the author has 5,636 discoveries and edgeR has 5,191, with 5,102 shared at FDR < 0.05 (Jaccard 0.89117904). 19 paired effects have missing author FDR, including 7 registered discoveries. Their author calls remain unassessed. The deposit omits raw P values. A separate DESeq2 1.44.0 fit on rounded counts restricted to the deposited IDs reproduces the effect and FDR missingness masks and all 5,757 deposited discoveries. See data/author-validation/continued-sources/GSE210311/codex-2026-12-11/coverage-and-refit.json, metrics.json and refute/audit.py.",
+      "reviewFlags": [
+        "Registered symbol aggregates cannot be assigned to individual author IDs.",
+        "Of 121 author discoveries without a per-feature registered effect, 104 fall below the registered expression filter, 4 have no registered symbol and 13 contribute to published sums.",
+        "The paper and GEO give different Salmon and DESeq2 versions. The conditional refit leaves one log2-fold-change residual of 0.771322 at ENSMUSG00000053706, whose deposited FDR is missing."
+      ],
+      "evidenceLinks": [
+        {
+          "label": "GEO record",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE210311",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited files",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE210nnn/GSE210311/suppl/",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Open full text",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9675440/",
+          "kind": "paper"
+        },
+        {
+          "label": "Deposited Drd2-positive versus broad-POMC author result",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE210nnn/GSE210311/suppl/GSE210311_de.csv.gz",
+          "kind": "author_result"
+        },
+        {
+          "label": "Official counts verified against local source",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE210nnn/GSE210311/suppl/GSE210311_counts.csv.gz",
+          "kind": "processed_data"
+        }
+      ],
+      "reviewedAt": "2026-12-11",
+      "paperAccess": "pmc_full_text"
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "The full deposited contrast pairs 14,355 of 16,167 registered effects (88.79%), below the 90% requirement. The unmatched rows comprise 1,790 single-feature IDs outside the deposited table and 22 multi-feature sums. Both numerical agreement routes pass on the exact pairs. Among 14,336 paired finite adjusted P values, the author has 5,636 discoveries and edgeR has 5,191, with 5,102 shared at FDR < 0.05 (Jaccard 0.89117904). 19 paired effects have missing author FDR, including 7 registered discoveries. Their author calls remain unassessed. The deposit omits raw P values.",
+      "nextStep": "Reassess coverage if broader author results for this coefficient become available. Full author-result verification also requires reconciling the registered inference with the deposited tests.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 16167,
+    "authorGenes": 17231,
+    "sharedGenes": 14355,
+    "authorCoverage": 0.83309152,
+    "localCoverage": 0.88791984,
+    "pearsonLogFC": 0.99911531,
+    "spearmanLogFC": 0.99928342,
+    "medianAbsLogFCDelta": 0.01206759,
+    "rootMeanSquareLogFCDelta": 0.05194381,
+    "effectScaleRatio": 0.99022672,
+    "effectScaleGenes": 14355,
+    "signComparableGenes": 14355,
+    "signConcordance": 0.99289446,
+    "strongEffectGenes": 8523,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 5636,
+    "localSignificantGenes": 5191,
+    "significantInBoth": 5102,
+    "significantSetJaccard": 0.89117904,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Eligible effects and denominator",
+      "value": "14,355 paired / 16,167 registered effects (full_results). Of 21,368 deposited rows, 17,231 have finite effects. Reaching 90% requires 14,551 pairs, 196 more than observed.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Registered row accounting",
+      "value": "1,790 absent single-feature IDs and 22 published sums. No absent single-feature row has the registered symbol of a different deposited ID. Gm3164 has one nonzero constituent across the six IP libraries, but the registered feature map assigns two IDs to its coefficient. It remains among the 22 unpaired sums under the one-to-one rule.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/refute/audit.py"
+    },
+    {
+      "claim": "Release 102 biotypes of absent single-feature IDs",
+      "value": "1,778 have biotypes other than protein_coding. The other 12 are on chromosome MT. Of 21,381 count-matrix IDs annotated as protein_coding in release 102, the 21,368 outside MT exactly equal the deposited target set. All 13 MT protein-coding input IDs are absent from the deposit. The thirteenth, ENSMUSG00000065947 (mt-Nd4l), also falls below the registered expression filter.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/refute/audit.py"
+    },
+    {
+      "claim": "Finite author effects without a registered per-feature effect",
+      "value": "2,794 map to symbols excluded by the expression filter, 50 have no published symbol and 32 contribute to a published sum.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Deposited discoveries by registered representation",
+      "value": "5,636 paired, 104 filtered, 4 without a published symbol and 13 in published sums.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Registered discoveries by author representation",
+      "value": "5,198 with a paired author effect, 337 single-feature IDs absent from the deposit and 9 sums.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Historical paired IDs lost on regeneration",
+      "value": "Of 14,402 earlier exact pairs, 25 IDs have no current published symbol. In registered-result.tsv, 24 of these had the raw Ensembl ID in the symbol field and only ENSMUSG00000094083 had a gene symbol (Gm1604b). Another 22 earlier IDs contribute to 18 current published sums. No pairs were gained. Five of the 22 also have multiple candidate symbols in org.Mm.eg.db 3.23.0. All five remain unpaired. Run refute/audit.py with --release to inspect each changed ID.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/refute/audit.py"
+    },
+    {
+      "claim": "Paired inference",
+      "value": "Among 14,336 paired finite adjusted P values, the author has 5,636 discoveries and edgeR has 5,191, with 5,102 shared at FDR < 0.05 (Jaccard 0.89117904). 19 paired effects have missing author FDR, including 7 registered discoveries. Their author calls remain unassessed. The deposit omits raw P values.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Direct extraction and normalized TSV",
+      "value": "Identical builder-rounded metrics and missingness on both source representations.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Conditional author-method refit versus deposit",
+      "value": "17231 finite effect pairs, median absolute delta 9.976461351e-07. 15879 finite FDR pairs, maximum absolute FDR delta 2.783457202e-05. Missingness masks and all 5757 discoveries match. refit.R and refit.log record the model and environment.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Registered expression-filter replay",
+      "value": "The edgeR 4.2.2 replay on unrounded counts retained 16,420 of 45,624 fit rows. Its 16,167 mapped symbols exactly match the DE output produced with edgeR 4.10.1. The other 253 retained rows have no published symbol.",
+      "script": "data/author-validation/continued-sources/GSE210311/codex-2026-12-11/filter_replay.R"
+    }
+  ],
+  "openIssues": [
+    "The release-102 non-mitochondrial protein-coding IDs in the count matrix reproduce the deposited target universe exactly. The authors' BioMart release, filtering order and reason the mitochondrial coding genes are absent are undocumented.",
+    "The paper and GEO give different Salmon and DESeq2 versions. The conditional refit leaves one log2-fold-change residual of 0.771322 at ENSMUSG00000053706, whose deposited FDR is missing."
+  ]
+}

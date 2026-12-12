@@ -1,0 +1,27 @@
+{
+  "datasetId": "mouse_arc_agrp_trap_gse240484",
+  "outcome": "limitation_confirmed",
+  "summary": "The full author result covers 12,916 of 15,242 registered genes (84.74%), below the 90% requirement. Replaying both expression filters accounted for all 2,326 registered-only genes and all six author-only genes. Both numerical agreement routes pass on the paired genes. The proposal retains the review badge and corrects the FDR counts to 430 registered calls on shared tests, 429 calls in common, and 45 registered discoveries with no author result.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_arc_agrp_trap_gse240484.json",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/comparison.json",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/replay_filters.R",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/filter-refit.json",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/unpaired-filters.tsv",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/workbook-identifiers.tsv",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/source-inventory.json",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/retrieve.py",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/retrieval.json",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/41467_2024_48885_MOESM6_ESM.xlsx",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/verify_finding.py",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/verification.log"
+  ],
+  "openIssues": [
+    "design flag: The archived model includes the leptin condition and batch terms, while the registered model uses a group-only fasting contrast.",
+    "Among jointly tested genes, 2,825 met the FDR threshold only in the author analysis and one met it only in the registered analysis."
+  ]
+}

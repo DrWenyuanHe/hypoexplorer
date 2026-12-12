@@ -1,0 +1,255 @@
+{
+  "datasetId": "cattle_hypo_nutrition_gse153495",
+  "accession": "GSE153495",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "The registered mean of log-transformed abundances and the authors’ count-scale fold changes estimate different quantities. Table 3 restores the CTXN3 effect, bringing directional agreement to 33 of 35 paired genes. The direction criterion passes and the required effect-definition check remains under review.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_effects",
+      "cause": "limitation",
+      "explanation": "Both results use high relative to moderate nutrition and log2 units after conversion. The registered limma group coefficient subtracts group means of log2(abundance + 1). The authors used a TMM-normalized edgeR exact test. Across the same 35 direct pairs, a log2 ratio of arithmetic group means from the deposit follows the published effects (Pearson 0.99997529, 35 agreeing signs). Averaging log-transformed abundance reverses GAL and PMCH, reproducing the registered signs. The difference depends on the gene, so changing a log base or reversing the contrast cannot reconcile it. The CTXN3 extraction correction leaves this limitation in place."
+    }
+  ],
+  "proposed": {
+    "additionalComparisonSpec": {
+      "datasetId": "cattle_hypo_nutrition_gse153495",
+      "accession": "GSE153495",
+      "contrast": "high_vs_moderate_plane_nutrition",
+      "localPath": "geo_replication/datasets/GSE153495_btau_hypothalamus_nutrition/processed/GSE153495_DE.tsv",
+      "localKey": "symbol",
+      "authorPath": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/author-effects.tsv",
+      "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8263617/",
+      "sha256": "29f87ab79c45cce816f0c33f5ad6df14a803b82314f555ef7d39e21b805b2b86",
+      "format": "tsv",
+      "authorKey": "output_id",
+      "authorEffect": "logFC",
+      "authorAdjustedP": "padj",
+      "orientationSign": 1,
+      "localMethod": "limma",
+      "authorMethod": "edgeR exact test with TMM normalization, published signed-linear fold changes converted to log2",
+      "orientation": "High relative to moderate nutrition in remaining hypothalamus. A reported -k denotes a high/moderate ratio of 1/k.",
+      "note": "All 39 S6 Ensembl IDs are retained. Table 3 supplies the CTXN3 effect at its published precision. Three effects and four adjusted P values remain unavailable. The registered comparison uses published limma coefficients.",
+      "interpretation": "effect_disagreement_review",
+      "originalReferences": [
+        {
+          "path": "data/author-validation/continued-sources/final-numerical-batch-b/GSE153495_GSE153498/41598_2021_93080_MOESM1_ESM.xlsx",
+          "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8263617/supplementaryFiles",
+          "sha256": "e0ef401f0f02f77f2dad6c9a67036f34e1f6d001169e5e571ce4ee43accf29fc",
+          "bytes": 183914
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/PMC8263617.xml",
+          "sourceUrl": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8263617.1/PMC8263617.1.xml",
+          "sha256": "a0fd75c99d2a72194079ff13924b95005ed218eff16a5c2cc4f4b8cfca13f5e9",
+          "bytes": 143413
+        },
+        {
+          "path": "geo_replication/datasets/GSE153495_btau_hypothalamus_nutrition/metadata/GSE153495_identifier_mapping.tsv.gz",
+          "sourceUrl": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-29/files.tsv",
+          "sha256": "cf4b815f327dc285f1f8e028cc8b63a6db69a0d2dfe6b410acedd0e6272db8d3",
+          "bytes": 246402
+        },
+        {
+          "path": "geo_replication/datasets/GSE153495_btau_hypothalamus_nutrition/processed/GSE153495_feature_map.tsv.gz",
+          "sourceUrl": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-29/files.tsv",
+          "sha256": "c8b5f2967a4235a11b727d57d44bad3c847c8fad8cba822f359f070797aeaef4",
+          "bytes": 155609
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py",
+          "sourceUrl": "Reproducible S6 and Table 3 extraction",
+          "sha256": "3bc1628a470e94f0ec029b407606426804e4cd9990c943a6f3128b3e2a18bb80",
+          "bytes": 11840
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py",
+      "resultScope": "Selected author reference from Supplementary Table S6 with the CTXN3 effect from manuscript Table 3.",
+      "localSnapshot": {
+        "path": "geo_replication/datasets/GSE153495_btau_hypothalamus_nutrition/processed/GSE153495_DE.tsv",
+        "sourceUrl": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-29/files.tsv",
+        "sha256": "ca5c2ee46157ca3d7d303a78bb3cd65a4546038dc371da47b17937671f8eeab5",
+        "bytes": 1497801
+      }
+    },
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "high_vs_moderate_plane_nutrition"
+      ],
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "basis": "R 4.6.0 registered limma groupcase coefficient on log2(deposited normalized abundance + 1), high minus moderate.",
+      "reference": "Supplementary Table S6 selects 39 remaining-hypothalamus genes. Manuscript Table 3 gives the signed CTXN3 fold change missing from S6.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "All 29 author QC subjects match, 14 high and 15 moderate nutrition."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "High minus moderate nutrition in remaining hypothalamus, not ARC."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "All 39 S6 Ensembl IDs have unique source-to-analysis labels. Of 36 finite author effects, 35 have published registered coefficients. CALCB has a reserved feature label. Gm8618 also lacks a public symbol and a numeric author effect."
+        },
+        "effects": {
+          "status": "different",
+          "note": "On 35 direct pairs, Pearson is 0.87219985 and Spearman is 0.68459384. The registered mean-log coefficient reproduces from the fit input. The count-scale arithmetic ratio agrees in sign with all 35 published effects. GAL and PMCH reverse when the log transform precedes averaging."
+        },
+        "inference": {
+          "status": "different",
+          "note": "Of 34 shared genes with finite q values on both sides, 26 have author q < 0.05 and zero have registered BH < 0.05. Four S6 q fields are unreadable. Gene-level author raw P values and the complete testing family are unavailable."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The selected author list supplies 36 finite effects for 39 rows. The policy denominator is 36, of which 35 pair (97.22%). The comparison covers 35 of 15,634 published registered coefficients."
+        }
+      },
+      "criteria": "Compare all finite published effects on exact one-to-one registered features. Use the selected finite author list for coverage. Evaluate FDR only for shared genes with two numeric adjusted P values. The Methods use BH FDR < 0.10 and |signed FC| > 1.5, while the S6 title and Results give q < 0.05.",
+      "conclusion": "The direction route passes on 33 of 35 pairs. Different effect definitions keep author concordance under review. The selected table and conditional refit leave full-universe effects and inference unverified."
+    },
+    "manualReview": {
+      "summary": "Published CTXN3 effect recovered. Mean-log and count-scale effects differ.",
+      "note": "The paper reports signed-linear high-versus-moderate effects for remaining hypothalamus. Supplementary Table S6 provides 35 usable effects and adjusted P values. Manuscript Table 3 separately reports CTXN3 at −2.19 (log2FC −1.13093087), with no gene-level q. Across 35 exact pairs, Pearson is 0.87219985, Spearman is 0.68459384 and 33 directions agree. The median absolute log2FC difference is 0.60710091 and the paired RMS scale ratio is 0.52060290. All 15,634 published group coefficients reproduce from the registered matrix within 5.7e-15. A log2 ratio of arithmetic means on the same 35 pairs has median absolute difference 0.00607439 from the published effects and recovers both reversed directions. A conditional TMM/edgeR exact-test refit on inferred integer units gives 32 of 32 matching directions among the direct pairs that pass the stated CPM filter, with Pearson 0.99999815. The model inputs, filter family and FDR do not reproduce exactly. Reproducible measurements and source hashes are in data/author-validation/continued-sources/GSE153495/codex-2026-12-11.",
+      "reviewFlags": [
+        "S6 has three unavailable numeric effects and four unavailable adjusted P values after the independent Table 3 recovery.",
+        "The Methods specify q < 0.10 while S6 and the Results say q < 0.05. Of 35 numeric S6 q values, 35 meet the former and 27 the latter.",
+        "Averaging on the count versus log scale changes two directions. The complete author result and original fit settings are unavailable."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "GEO record",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE153495",
+          "kind": "database"
+        },
+        {
+          "label": "Deposited files",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153495/suppl/",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Open full text",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8263617/",
+          "kind": "paper"
+        },
+        {
+          "label": "Publication record",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/34234169/",
+          "kind": "paper"
+        },
+        {
+          "label": "Author supplementary evidence",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/8263617/bin/41598_2021_93080_MOESM1_ESM.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Retrieved official supplement archive, S6 and sample QC S1A-B",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8263617/supplementaryFiles",
+          "kind": "author_result"
+        },
+        {
+          "label": "Official deposited remaining-hypothalamus expression",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153495/suppl/GSE153495_Hypothalamus_merged_counts.txt.gz",
+          "kind": "processed_data"
+        },
+        {
+          "label": "Manuscript Table 3, CTXN3 signed fold change",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8263617/#Tab3",
+          "kind": "author_result"
+        }
+      ],
+      "paperAccess": "pmc_full_text",
+      "pmcUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8263617/",
+      "pmcId": "PMC8263617",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/34234169/",
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct"
+    },
+    "verificationReview": {
+      "resultAvailability": "partial",
+      "comparisonOutcome": "method_differences",
+      "reason": "The selected author list yields 35 paired effects, with 33 agreeing directions. Different averaging scales explain the reversals for GAL and PMCH. Table 3 restores CTXN3, and its FDR is unassessed. The selected-list comparison and conditional refit leave the authors’ count-model inference unresolved.",
+      "nextStep": "To reproduce inference, obtain the original gene-by-library counts and edgeR code or fitted object, including retained genes, effective library sizes, prior count and dispersion settings. Request the complete DE table and corrected S6 fields.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 15634,
+    "authorGenes": 36,
+    "sharedGenes": 35,
+    "authorCoverage": 0.97222222,
+    "localCoverage": 0.00223871,
+    "pearsonLogFC": 0.87219985,
+    "spearmanLogFC": 0.68459384,
+    "medianAbsLogFCDelta": 0.60710091,
+    "rootMeanSquareLogFCDelta": 0.84053476,
+    "effectScaleRatio": 0.5206029,
+    "effectScaleGenes": 35,
+    "signComparableGenes": 35,
+    "signConcordance": 0.94285714,
+    "strongEffectGenes": 35,
+    "strongEffectSignConcordance": 0.94285714,
+    "authorSignificantGenes": 26,
+    "localSignificantGenes": 0,
+    "significantInBoth": 0,
+    "significantSetJaccard": 0.0,
+    "authorSignificantSignConcordance": 0.96153846,
+    "oppositeDirectionAuthorSignificant": 1
+  },
+  "computed": [
+    {
+      "claim": "Selected list, exact joins and policy denominator",
+      "value": "39 S6 rows. 35 finite S6 effects plus CTXN3 from Table 3 give 36. 35/36 pair (0.97222222 selected coverage), covering 35/15,634 registered genes. CALCB is the only finite author effect without a published coefficient.",
+      "script": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Recovered CTXN3 effect at manuscript precision",
+      "value": "ENSBTAG00000031135, Table 3 signed FC −2.19, log2FC −1.1309308698264486. Registered log2FC −0.973987777356703. Author q unavailable.",
+      "script": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Direct numerical routes",
+      "value": "Pearson 0.87219985, Spearman 0.68459384. All 35 pairs are nonzero, 33 agree in direction. Median absolute difference 0.60710091, RMS scale ratio 0.52060290.",
+      "script": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Registered group coefficient replay",
+      "value": "15,634/15,634 coefficients reconstructed from the fitted matrix. Maximum absolute difference 5.64e-15 or less.",
+      "script": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Arithmetic-mean log ratio versus published effect, exactly the same 35 pairs",
+      "value": "Pearson 0.99997529, Spearman 0.99943978, 35 matching signs, median absolute difference 0.00607439.",
+      "script": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Published, arithmetic-mean diagnostic and registered log2 effects, respectively",
+      "value": "GAL −0.881273, −0.876666, +0.192985. PMCH −0.997834, −0.985599, +0.599431.",
+      "script": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "FDR context",
+      "value": "34 direct pairs have two finite q values. 26 author and 0 registered q < 0.05. Across all published registered rows, 0 q < 0.10.",
+      "script": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Conditional integer-unit reconstruction",
+      "value": "All 713,284 abundance cells are within 0.004504 of an integer after division by the sample minimum positive increment.",
+      "script": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/conditional_refit.R"
+    },
+    {
+      "claim": "Conditional edgeR exact-test sensitivity",
+      "value": "13,785 genes pass the CPM screen. 32 of 35 direct pairs are evaluable. Pearson versus author 0.99999815, Spearman 1, 32 agreeing signs, median absolute difference 0.00098788. Of 31 pairs with author q, 23 meet author q < 0.05 and 0 meet refit BH < 0.05.",
+      "script": "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/conditional_refit.R"
+    }
+  ],
+  "openIssues": [
+    "RTP5, PDYN and Gm8618 lack independently reported numeric effects. Their q values and the CTXN3 q value remain unassessed.",
+    "The original integer counts, exact edgeR inputs and complete gene-level results were not located. The conditional reconstruction retains 13,785 genes versus 14,021 reported, and the authors’ q < 0.05 versus q < 0.10 selection wording remains unresolved."
+  ]
+}

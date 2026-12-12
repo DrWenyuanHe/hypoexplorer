@@ -1,0 +1,35 @@
+{
+  "datasetId": "mouse_hypo_lps_gse281503",
+  "outcome": "limitation_confirmed",
+  "summary": "The author and registered effects use different count fields. On the same 16,635 genes, an exact-test refit using `Expression values` closely reproduced the author effects (Pearson r = 0.99996), while `Total gene reads` closely reproduced the registered effects (r = 0.99997). The direct comparison remains under review: Pearson r = 0.71119, Spearman rho = 0.59737, and 12,094 of 16,012 nonzero pairs agreed in direction (75.53%). All recomputed metrics matched the existing comparison. Corrected review records were proposed without editing any ledger.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_hypo_lps_gse281503.json",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/article.xml",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/clc-edge.html",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/clc-output.html",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/clc-parameters.html",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/sources.py",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/extract.py",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/workbook-check.json",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/workbook-inputs.tsv.gz",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/diagnostics.json",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/run_refit.py",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit-session.txt",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit-effects.tsv.gz",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit-libraries.tsv",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit_diagnostics.py",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit-metrics.tsv",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/input-diagnostics.json",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/proposal.py"
+  ],
+  "openIssues": [
+    "The refit used documented CLC defaults in edgeR 4.10.1. The authors’ exact CLC settings and the small residual differences between coefficients remain unverified.",
+    "design flag: The registry flags RNA replication structure for separate review."
+  ]
+}

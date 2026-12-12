@@ -1,0 +1,174 @@
+{
+  "datasetId": "mouse_hypo_lps_gse281503",
+  "accession": "GSE281503",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "The deposited and registered results disagree across 16,635 feature pairs. Pearson r is 0.71119215, Spearman rho is 0.59737345 and 12,094 of 16,012 nonzero pairs agree in direction (75.53%). A separate exact-test fit on the workbook's Expression values closely approximates the deposited effects (r = 0.99995861). The same model on Total gene reads closely approximates the registered effects (r = 0.99997492), supporting a difference in input counts.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_effects",
+      "cause": "limitation",
+      "explanation": "A positive effect in either result denotes higher abundance with LPS plus vehicle than with saline plus vehicle. CLC reports a signed fold-change ratio of fitted relative abundances. The comparison converts it to log2 units with sign(ratio) * log2(abs(ratio)). The registered edgeR quasi-likelihood groupcase coefficient is already in log2 units and uses Total gene reads, design-based filtering and TMM effective-library offsets. The registered GLM and the CLC 12.0 manual both specify a 0.125 prior count. Expression values and Total gene reads differ for 16,625 of 16,635 paired features. Under the same tagwise exact-test recipe, the former closely approximate the deposited effects and the latter the registered effects. These measurements support different count inputs. The author's executed CLC settings are unavailable."
+    },
+    {
+      "id": "author_concordance_route",
+      "cause": "limitation",
+      "explanation": "On all 16,635 pairs, Pearson r = 0.71119215 and Spearman rho = 0.59737345. Both are below 0.90. The 16,012 nonzero pairs cover 96.25% of paired genes. Of these, 12,094 agree in direction (75.53%), below the 90% requirement. Switching only the count field in the diagnostic fits recovers both observed signs for 3,753 of 3,918 reversals. All 623 paired zero author effects have zero Expression values in the eight registered columns and a positive sum of Total gene reads."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "lps_vs_saline_vehicle"
+      ],
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "basis": "Registered edgeR quasi-likelihood log2 effects on Total gene reads compared with the signed ratios from the complete deposited CLC EDGE contrast after conversion to log2 units.",
+      "reference": "GSE281503 whole-hypothalamus GEO workbook, vehicle-matched Saline_Vehi vs LPS_Vehi tagwise EDGE test. Paper Table S1 supplies a secondary selected list.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "The direct comparison uses the four deposited vehicle-arm RNA profiles per group. Table S1 displays two RPKM columns per group."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "LPS plus vehicle minus saline plus vehicle."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "Direct pairing uses the deposited Ensembl IDs and GSE281503_feature_map.tsv.gz from the registered R 4.6.0 output. Its provenance names org.Mm.eg.db 3.23.0 and pins the MGI fallback. Each of the 16,635 paired published symbols has exactly one input feature. The other 41 published symbols aggregate 85 input features and contribute only to the registered denominator."
+        },
+        "effects": {
+          "status": "limited",
+          "note": "A positive effect in either result denotes higher abundance with LPS plus vehicle than with saline plus vehicle. CLC reports a signed fold-change ratio of fitted relative abundances. The comparison converts it to log2 units with sign(ratio) * log2(abs(ratio)). The registered edgeR quasi-likelihood groupcase coefficient is already in log2 units and uses Total gene reads, design-based filtering and TMM effective-library offsets. The registered GLM and the CLC 12.0 manual both specify a 0.125 prior count. Expression values and Total gene reads differ for 16,625 of 16,635 paired features. Under the same tagwise exact-test recipe, the former closely approximate the deposited effects and the latter the registered effects. These measurements support different count inputs. The author's executed CLC settings are unavailable."
+        },
+        "inference": {
+          "status": "different",
+          "note": "The deposited tagwise EDGE exact test and registered edgeR quasi-likelihood test have 374 and 560 FDR <0.05 calls across their full results, with 315 in common. Among shared genes the corresponding counts are 350 and 559, with the same 315 in common."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The full author table pairs with 16,635 of 16,676 published genes (99.75%). Within the 49,585-row author universe, 32,950 rows have no individual registered coefficient. Of the 24 unpaired author FDR calls, 23 map to symbols absent from published DE and one lacks a mapped symbol."
+        }
+      },
+      "criteria": "Author-concordance-v2 requires compatible cohort, contrast, identifiers and effect definitions. The full-reference comparison needs at least 30 pairs covering at least 90% of the 16,676 registered genes. One numerical route must also pass. Either Pearson and Spearman must both reach 0.90, or at least 90% of the nonzero pairs must agree in direction, with at least 30 such pairs covering at least 90% of all pairs.",
+      "conclusion": "Registered coverage passes at 99.75%. Input-specific refits support a count-definition difference. Effect compatibility remains limited and neither numerical route passes for the direct comparison."
+    },
+    "manualReview": {
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct",
+      "sourceComparison": "checksum_match",
+      "auditState": "complete",
+      "summary": "Count-field refits recover most direction reversals in the full deposited LPS comparison",
+      "note": "On all 16,635 pairs, Pearson r = 0.71119215 and Spearman rho = 0.59737345. Both are below 0.90. The 16,012 nonzero pairs cover 96.25% of paired genes. Of these, 12,094 agree in direction (75.53%), below the 90% requirement. Switching only the count field in the diagnostic fits recovers both observed signs for 3,753 of 3,918 reversals. All 623 paired zero author effects have zero Expression values in the eight registered columns and a positive sum of Total gene reads. Among 350 paired author FDR calls, 349 agree in direction. Pde4b changes from +0.361 in CLC to -0.061 in the registered result. The separate fits give +0.356 on Expression values and -0.062 on Total gene reads. Applying FDR <0.05 and |log2FC| >=1 to each complete result yields 265 author calls, 313 registered calls and 223 in common, all agreeing in direction. The separate Table S1 lists 214 selected genes. Of those, 200 pair with a registered gene, and all 200 agree in direction.",
+      "reviewFlags": [
+        "Count-field attribution for the CLC result is supported by sensitivity fits. The complete registered comparison remains below both numerical acceptance thresholds.",
+        "The paper's selected Table S1 has a separate comparison. Its direction agreement applies only to the paired selected genes."
+      ],
+      "reviewedAt": "2026-12-11"
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "The complete deposited result is available. Changing the count field in a controlled refit recovers both signs for 3,753 of 3,918 direct reversals. The original run settings remain unverified, and the registered effects fall below both numerical acceptance thresholds.",
+      "nextStep": "Keep the complete deposited contrast as the direct reference. Any future full-reproduction claim requires comparable count quantification and reconciliation of the inferential results.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 16676,
+    "authorGenes": 49585,
+    "sharedGenes": 16635,
+    "authorCoverage": 0.33548452,
+    "localCoverage": 0.99754138,
+    "pearsonLogFC": 0.71119215,
+    "spearmanLogFC": 0.59737345,
+    "medianAbsLogFCDelta": 0.0637202,
+    "rootMeanSquareLogFCDelta": 0.41609174,
+    "effectScaleRatio": 0.82154897,
+    "effectScaleGenes": 16635,
+    "signComparableGenes": 16012,
+    "signConcordance": 0.75530852,
+    "strongEffectGenes": 1997,
+    "strongEffectSignConcordance": 0.78668002,
+    "authorSignificantGenes": 350,
+    "localSignificantGenes": 559,
+    "significantInBoth": 315,
+    "significantSetJaccard": 0.53030303,
+    "authorSignificantSignConcordance": 0.99714286,
+    "oppositeDirectionAuthorSignificant": 1,
+    "allAuthorSignificantGenes": 374,
+    "allLocalSignificantGenes": 560,
+    "allSignificantInBoth": 315,
+    "allSignificantSetJaccard": 0.5088853,
+    "paperFilteredAuthorGenes": 265,
+    "paperFilteredLocalGenes": 313,
+    "paperFilteredInBoth": 223,
+    "paperFilteredSetJaccard": 0.62816901,
+    "paperFilteredDirectionConcordance": 1.0,
+    "authorPaperFilteredGenesMeetingLocalQAndEffect": 223
+  },
+  "computed": [
+    {
+      "claim": "Workbook rows whose feature ID, sample counts and four EDGE fields match the retained extracts",
+      "value": "49585",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/extract.py"
+    },
+    {
+      "claim": "Registered coverage, both correlations, nonzero agreement and discordant genes",
+      "value": "16635/16676, r=0.71119215, rho=0.59737345, 12094/16012 directions agree, 3918 reverse",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Reversals with |author log2FC| below the builder's pre-existing 0.5 strong-effect cutoff",
+      "value": "3492",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Pairs with different Expression values and Total gene reads vectors",
+      "value": "16625",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit_diagnostics.py"
+    },
+    {
+      "claim": "Pairs with all-zero Expression values, neutral CLC effect and positive registered total reads",
+      "value": "623",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit_diagnostics.py"
+    },
+    {
+      "claim": "Two-arm tagwise exact-test refits on the 49,585 workbook features, scored against the deposited effects on the 16,635 direct pairs",
+      "value": "Expression values r=0.99995861, rho=0.99978871, median absolute delta=0.00464099. Total gene reads r=0.71130034, rho=0.59732983.",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit_diagnostics.py"
+    },
+    {
+      "claim": "Two-arm exact-test refit on Total gene reads, scored against the registered effects on the 16,635 direct pairs",
+      "value": "r=0.99997492, rho=0.99989191",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit_diagnostics.py"
+    },
+    {
+      "claim": "Direct reversals whose author and registered signs are both recovered with the corresponding refit input",
+      "value": "3753",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit_diagnostics.py"
+    },
+    {
+      "claim": "Pde4b direct and separate exact-test coefficients",
+      "value": "{\"id\": \"ENSMUSG00000028525\", \"samples\": [\"Saline_Vehi1\", \"Saline_Vehi2\", \"Saline_Vehi3\", \"Saline_Vehi4\", \"LPS_Vehi1\", \"LPS_Vehi2\", \"LPS_Vehi3\", \"LPS_Vehi4\"], \"expressionValues\": [671, 661, 678, 576, 857, 900, 824, 847], \"totalGeneReads\": [13368, 12239, 10677, 12437, 11574, 10954, 12046, 13171], \"authorLogFC\": 0.36083272232112407, \"registeredLogFC\": -0.061113331885667, \"exactExpressionLogFC\": 0.356435037571355, \"exactTotalGeneLogFC\": -0.0623714846903875}",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refit_diagnostics.py"
+    },
+    {
+      "claim": "Selected Table S1, secondary comparison",
+      "value": "{\"authorGenes\": 214, \"sharedGenes\": 200, \"pearsonLogFC\": 0.91561179, \"spearmanLogFC\": 0.92321758, \"signComparableGenes\": 200, \"signConcordance\": 1.0}",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Separate normalization and dispersion sensitivity using all four workbook groups and Expression values. Score the same vehicle-arm contrast on all 49,585 author rows (verify.py --workbook).",
+      "value": "r=0.99994087, RMS log2FC difference=0.01083666, maximum absolute log2FC difference=0.06339404, maximum absolute P-value difference=0.20799001.",
+      "script": "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refute/verify.py"
+    }
+  ],
+  "openIssues": [
+    "The original CLC run history, exact count-field selection and normalization/dispersion settings remain unverified. The CLC 12.0 manual references edgeR 3.4.0 defaults. The edgeR 4.10.1 refits on the eight registered columns and the four-group sensitivity both leave residual differences.",
+    "design flag: The registry flags RNA replication structure for separate review."
+  ]
+}

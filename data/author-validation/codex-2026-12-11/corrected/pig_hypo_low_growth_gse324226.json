@@ -1,0 +1,115 @@
+{
+  "datasetId": "pig_hypo_low_growth_gse324226",
+  "accession": "GSE324226",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "Figure 7 prints 29 selected day-39 hypothalamic effects. All 29 genes map one-to-one, but only 28 have a registered coefficient. CLDN9 falls below the expression filter. All 28 pairs agree in direction, and the reviewed sources yielded no larger original-author coefficient table for this contrast.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_paired_genes",
+      "cause": "limitation",
+      "explanation": "The author selected 29 genes for Figure 7, one fewer than the 30-pair minimum even with complete local coverage. CLDN9 (ENSSSCG00000021536) has a registered expression row. Only A027 clears the CPM cutoff, leaving 28 published pairs. Selected-reference coverage, both correlations and the alternative numerical route pass. The separate direction check is review because it also requires 30 nonzero pairs. Figure 4B supplies signs, and the two publisher workbooks report biomarker correlations. Neither supplies further printed day-39 hypothalamic coefficients."
+    }
+  ],
+  "proposed": {
+    "manualReview": {
+      "summary": "28 of 29 selected Figure 7 effects pair with registered day-39 hypothalamus coefficients",
+      "note": "Figure 7 reports 29 hypothalamic log2 fold changes for low relative to high average daily gain (ADG) at day 39. All 29 labels trace to distinct registered features. The pig Ensembl ID and symbol pairs were checked against babelgene 22.9 (taxon 9823) and the intake identifier map. The 2026-09-01 NCBI Sus scrofa gene_info snapshot links RANBP2 to ENSSSCG00000008136 (registered as LOC100511376). CLDN9 has 487 total counts. Only A027 meets the 0.62063717 CPM cutoff, and six libraries are required. Independent filter replays with edgeR 4.2.2 and 4.10.7 recover 15,110 tested features by count and the exact 13,700 published symbols. The coefficients come from the registered R 4.6.0 and edgeR 4.10.1 fit. The 28 pairs cover 96.55% of the selected list and 0.204% of the published table. All 28 agree in sign (Pearson 0.9954, Spearman 0.9854). Concordance remains in review under the 30-pair minimum. Figure 4B separately gives 41 matching signs among 50 labels. The authors report DESeq2 median-of-ratios normalization and Wald tests. Their formula includes ADG and sex, and the text also reports adjustment for RNA integrity number (RIN). The registered edgeR quasi-likelihood fit uses TMM and ADG class alone. The supplementary PDF describes a DEG workbook (Table S9) outside the five linked files. The two GEO workbooks contain sample-level expression. The normalized sheet has a gene identifier in A035's cell X4333. Author gene-wise DE P values and FDR remain unassessed.",
+      "reviewFlags": [
+        "The original paper supplies selected effects. The full gene-wise author statistics and the exact covariate specification remain unresolved."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "Official deposited data",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE324226",
+          "kind": "database"
+        },
+        {
+          "label": "Day-39 hypothalamus, high ADG (A025)",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9571539",
+          "kind": "database"
+        },
+        {
+          "label": "Day-39 hypothalamus, low ADG (A027)",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM9571541",
+          "kind": "database"
+        },
+        {
+          "label": "Official deposited data",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE324nnn/GSE324226/suppl/GSE324226_Processed_data_normalized.xlsx",
+          "kind": "database"
+        },
+        {
+          "label": "Official deposited data",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE324nnn/GSE324226/suppl/GSE324226_Processed_data_raw.xlsx",
+          "kind": "database"
+        },
+        {
+          "label": "Original Scientific Reports manuscript and supplementary inventory",
+          "url": "https://www.nature.com/articles/s41598-026-71457-7",
+          "kind": "paper"
+        },
+        {
+          "label": "Original day-39 effects, Figure 7 and direction labels in Figure 4B",
+          "url": "https://www.nature.com/articles/s41598-026-71457-7_reference.pdf",
+          "kind": "author_result"
+        }
+      ],
+      "paperAccess": "publisher_full_text"
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 13700,
+    "authorGenes": 29,
+    "sharedGenes": 28,
+    "authorCoverage": 0.96551724,
+    "localCoverage": 0.0020438,
+    "pearsonLogFC": 0.99535652,
+    "spearmanLogFC": 0.98535258,
+    "medianAbsLogFCDelta": 0.12891603,
+    "rootMeanSquareLogFCDelta": 0.16342697,
+    "effectScaleRatio": 0.87363394,
+    "effectScaleGenes": 28,
+    "signComparableGenes": 28,
+    "signConcordance": 1,
+    "strongEffectGenes": 13,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 0,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+  },
+  "computed": [
+    {
+      "claim": "Finite registered rows, selected author effects, one-to-one identifiers, paired effects and matching nonzero directions",
+      "value": "13,700 finite registered effects, 29 selected effects, 29 one-to-one identifiers, 28 pairs and 28 matching signs. The pig identifier columns in babelgene 22.9 independently confirm the registered mapping. The two printed Ensembl IDs ending in 35675 and 27491 resolve to METTL7A and COA1. RANBP2 is an exact synonym of GeneID 100511376 in the 2026-09-01 pig NCBI Gene snapshot.",
+      "script": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/refute/replay.R"
+    },
+    {
+      "claim": "Coverage of the selected reference and registered output, Pearson and tie-aware Spearman correlation",
+      "value": "28/29 = 0.96551724 selected-reference coverage and 28/13,700 = 0.00204380 registered coverage. Pearson 0.99535652 and tie-aware Spearman 0.98535258. The replay reproduces all 21 expectedMetrics values.",
+      "script": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/refute/replay.R"
+    },
+    {
+      "claim": "CLDN9 filter result on the registered count matrix",
+      "value": "CLDN9 has 487 total counts. One library (A027) meets 0.620637167894637 CPM, and six are required. Both replays (R 4.4.1 with edgeR 4.2.2 and R 4.6.0 with edgeR 4.10.7) match the registered count of 15,110 tested features, the 12 filtered library sizes and the exact 13,700 published symbols. The registered coefficients were fitted with edgeR 4.10.1.",
+      "script": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/refute/replay.R"
+    },
+    {
+      "claim": "Available larger tables in the two retained publisher inventories and in the GEO supplementary directory",
+      "value": "Five distinct publisher supplements. The two XLSX supplements contain correlation coefficients and their P values. Both GEO workbooks contain 22,924 gene rows and 48 expression columns.",
+      "script": "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/inventory.py"
+    }
+  ],
+  "openIssues": [
+    "The supplementary PDF describes Table S9, but its workbook was not located. The authors’ day-39 hypothalamus DESeq2 export with stable IDs, log2 fold changes, raw P and adjusted P would permit a broader comparison.",
+    "The December 11 retrieval script could not read the two live publisher inventories. The retained Nature and SpringerLink pages link the same five supplements, all of which were inspected.",
+    "The paper displays an ADG-plus-sex formula and separately reports RIN adjustment. The exact DESeq2 specification and sample-linked RIN values remain unavailable for a native refit.",
+    "design flag: The standing cohort review records that pen and litter were not independently balanced."
+  ]
+}

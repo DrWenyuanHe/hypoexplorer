@@ -1,0 +1,17 @@
+{
+  "datasetId": "cattle_hypo_nutrition_gse153495",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 37 source hashes and sizes matched, and the production comparison reproduced all 21 proposed metrics. Table 3 restores CTXN3, yielding 33 agreeing directions among 35 paired genes. Direction passes, but the different effect definitions keep overall concordance under review. The proposal misread the CPM filter. Applied literally, it retains 13,676 genes and 29 evaluable pairs. The reviewer's alternative retains 13,785 genes and 32 pairs. I also corrected the release attribution for two locally prepared files. [Manuscript Methods and Table 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC8263617/)",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/cattle_hypo_nutrition_gse153495.json",
+    "data/author-validation/codex-2026-12-11/corrected/cattle_hypo_nutrition_gse153495.json",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/refute/check_evidence.py",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/refute/score.cjs",
+    "data/author-validation/continued-sources/GSE153495/codex-2026-12-11/refute/sensitivity.R"
+  ],
+  "openIssues": [
+    "Three selected genes still lack numeric author effects, and four lack numeric adjusted P values.",
+    "Neither conditional refit recovered the reported 14,021-gene testing family. The original filter implementation and the conflicting 5% and 10% FDR descriptions remain unresolved.",
+    "The November 29 release index returned HTTP 404. I verified study-file membership using the SHA-pinned November 27 index and confirmed that the November 29 update retained the same GEO archives."
+  ]
+}

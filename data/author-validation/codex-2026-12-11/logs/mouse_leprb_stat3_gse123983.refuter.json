@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_leprb_stat3_gse123983",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 28 source files matched their recorded hashes and sizes, and all 21 expected metrics reproduced. The seven renames are one-to-one, yielding 195 paired effects from 196 Table 2 genes. Both concordance routes pass, with 194 of 195 pairs agreeing in direction. The corrected proposal explains that five other symbols have multiple IDs in the expanded Ensembl release but only one ID each in the deposited counts. It also documents the Gm9843 biotype discrepancy and clarifies the source of the two MGI accessions.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_leprb_stat3_gse123983.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_leprb_stat3_gse123983.json",
+    "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/refute/recheck.py"
+  ],
+  "openIssues": [
+    "Full-universe concordance and author FDR remain unassessed. Table 2 is selected, and the adjustment status of P (ko-ctrl) is unspecified.",
+    "The paper does not explain why Table 2 includes Gm9843, which Ensembl release 94 classifies as a processed pseudogene despite the stated protein-coding restriction.",
+    "The public release index returned HTTP 404. The registered files were verified against their local provenance hashes."
+  ]
+}

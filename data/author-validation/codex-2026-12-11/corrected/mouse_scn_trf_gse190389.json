@@ -1,0 +1,210 @@
+{
+  "datasetId": "mouse_scn_trf_gse190389",
+  "accession": "GSE190389",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "The full SCN worksheet and registered output agree in direction for 14,215 of 16,212 paired genes (87.68%), and neither correlation reaches 0.90. Historical identifiers remain ambiguous, and the manuscript describes pooling across time while the registered model adjusts for collection time. The feeding-only refit reaches 90.19% on a smaller set where the registered effects already agree in direction for 90.12% of pairs.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_features",
+      "cause": "limitation",
+      "explanation": "The Mendeley V1 SCN DE and expression sheets share all 18,846 unique Ensembl ID and symbol pairs. Tracing 18,309 expression profiles through the registered feature map found 38 discrepancies at the historical tolerance, including 35 paired DE genes. All 38 match at least one alternative count profile. Gpr146 matches two. In the 2026-11-22 NCBI Gene snapshot, 16 of the 38 author Ensembl IDs occur on two distinct official mouse GeneID records. For 13, the worksheet label and a matching count label are the two literal official symbols. The three additional cases involve the worksheet symbol Gm9866 (a synonym of Silc1) and the candidate count labels 2310045n01rik-mef2b (Mef2bl) and Gm21948 (Il4i1b). The registered Sep-01 input is published as Septin1. Its author expression profile matches Gm4532. Both Septin1 (GeneID 54204) and Gm4532 (GeneID 100043580) cite ENSMUSG00000000486. The MGI marker and MGI-to-Ensembl snapshots from the same date establish no one-to-one reassignment consistent with both deposited IDs and a unique registered target. The direct comparison retains every exact symbol pair."
+    },
+    {
+      "id": "author_effects",
+      "cause": "limitation",
+      "explanation": "Both tables label a positive log2 fold change as TRF over ALF. The manuscript describes treating collection times as replicates and reports edgeR 3.26.7. The registered edgeR 4.10.1 groupcase coefficient adjusts for categorical collection time, with ALF as reference, TMM effective-library offsets and a fitted prior.count of 0.125. The SCN worksheet gives logFC, logCPM, F, PValue and FDR. It does not identify the design matrix, offsets or prior count of the deposited fit. The sources document neither a centered coefficient nor DESeq2 fold-change shrinkage. Removing ZT changes the coefficient in a controlled refit and leaves both concordance routes below threshold. The evidence supports a difference between the reported analysis and the registered model. The exact specification behind the worksheet and its contribution to the disagreement remain unresolved."
+    },
+    {
+      "id": "author_concordance_route",
+      "cause": "limitation",
+      "explanation": "Both v2 routes fall short on all 16,212 pairs. Of 1,997 opposite directions, 1,980 are outside the flagged expression rows. With the registered filter and TMM offsets fixed, the feeding-only fit gives Pearson 0.6719, Spearman 0.7646 and 86.00% sign agreement. With a feeding-only filter and legacy QL, 11,918 of 13,214 signs agree (90.19%). That sensitivity omits 2,998 registered pairs, including 692 opposite directions. The original coefficients already agree on 90.12% of those 13,214 genes. A positive rescaling cannot change ranks or repair opposite signs."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "trf_vs_ad_libitum_zt_adjusted"
+      ],
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "basis": "Registered R 4.6.0 / edgeR 4.10.1 SCN feeding coefficient adjusted for categorical ZT. The direct metrics use the registered DE table. Feeding-only refits on the same count estimates test the effects of adjustment, relative offsets and filtering.",
+      "reference": "Mendeley V1 Dataset 2, complete exported SCN DE worksheet. Dataset 1 supplies the paired expression and sample inventory. The manuscript and Figure 2 were checked for the conflicting SCN result.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "Dataset 1 marks three SCN outliers and contains expression for the remaining 23 ALF and 22 TRF libraries at 12 collection times. All 83 SCN GEO sample records map to those 45 registered libraries. Dataset 2 reports gene statistics without a fitted sample list."
+        },
+        "contrast": {
+          "status": "compatible",
+          "note": "Both effects compare nine-hour Western-diet TRF with Western-diet ALF in mouse SCN across the day. The manuscript describes pooling collection times as replicates. The registered effect adjusts for categorical ZT. Only ZT6 has unequal arm sizes (two ALF, one TRF)."
+        },
+        "features": {
+          "status": "limited",
+          "note": "The Mendeley V1 SCN DE and expression sheets share all 18,846 unique Ensembl ID and symbol pairs. Tracing 18,309 expression profiles through the registered feature map found 38 discrepancies at the historical tolerance, including 35 paired DE genes. All 38 match at least one alternative count profile. Gpr146 matches two. In the 2026-11-22 NCBI Gene snapshot, 16 of the 38 author Ensembl IDs occur on two distinct official mouse GeneID records. For 13, the worksheet label and a matching count label are the two literal official symbols. The three additional cases involve the worksheet symbol Gm9866 (a synonym of Silc1) and the candidate count labels 2310045n01rik-mef2b (Mef2bl) and Gm21948 (Il4i1b). The registered Sep-01 input is published as Septin1. Its author expression profile matches Gm4532. Both Septin1 (GeneID 54204) and Gm4532 (GeneID 100043580) cite ENSMUSG00000000486. The MGI marker and MGI-to-Ensembl snapshots from the same date establish no one-to-one reassignment consistent with both deposited IDs and a unique registered target. The direct comparison retains every exact symbol pair."
+        },
+        "effects": {
+          "status": "limited",
+          "note": "Both tables label a positive log2 fold change as TRF over ALF. The manuscript describes treating collection times as replicates and reports edgeR 3.26.7. The registered edgeR 4.10.1 groupcase coefficient adjusts for categorical collection time, with ALF as reference, TMM effective-library offsets and a fitted prior.count of 0.125. The SCN worksheet gives logFC, logCPM, F, PValue and FDR. It does not identify the design matrix, offsets or prior count of the deposited fit. The sources document neither a centered coefficient nor DESeq2 fold-change shrinkage. Removing ZT changes the coefficient in a controlled refit and leaves both concordance routes below threshold. The evidence supports a difference between the reported analysis and the registered model. The exact specification behind the worksheet and its contribution to the disagreement remain unresolved."
+        },
+        "inference": {
+          "status": "different",
+          "note": "All 16,212 pairs have finite raw and adjusted P values. All 22 author calls and all three registered calls have statistics on both sides. Only Gfap passes both discovery rules. The Gfap adjusted/raw P ratio implies a BH family of at least 19,268 tests at workbook precision under standard unweighted BH. The manuscript reports zero SCN discoveries."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The full exported SCN worksheet pairs 16,212 of 16,997 published registered genes (95.38%) and 16,212 of 18,846 author genes (86.02%). The registered denominator applies under full_results. The 785 registered-only symbols have no exact author DE row. Of 2,634 author-only symbols, 2,097 occur among mapped inputs but have no published DE row, and 537 have no exact mapped input symbol. Two tested rows with ambiguous labels are retained in the registered BH family."
+        }
+      },
+      "criteria": "Use the full deposited worksheet, unique author and registered output symbols, and the labelled log2 TRF/ALF orientation. Under v2 the minimum is 30 pairs and 90% registered output coverage, with compatible cohort, contrast, identifiers and effect definitions. Both correlations must reach 0.90, or at least 90% of nonzero pairs must agree in direction with at least 30 nonzero pairs covering 90% of all pairs. For author calls, Results uses FDR <0.05 and STAR Methods uses FDR ≤0.05, both with logCPM >0. The dataset comparison uses local FDR ≤0.05 on the registered filtered universe. Neither table has a boundary tie. Significance and effect magnitude are contextual.",
+      "conclusion": "The complete Mendeley V1 SCN worksheet pairs 16,212 of 16,997 published registered effects (95.38%) by exact symbol. Pearson is 0.6883, Spearman is 0.7867 and 14,215 pairs agree in sign (87.68%). Both v2 routes fall short on all 16,212 pairs. Of 1,997 opposite directions, 1,980 are outside the flagged expression rows. With the registered filter and TMM offsets fixed, the feeding-only fit gives Pearson 0.6719, Spearman 0.7646 and 86.00% sign agreement. With a feeding-only filter and legacy QL, 11,918 of 13,214 signs agree (90.19%). That sensitivity omits 2,998 registered pairs, including 692 opposite directions. The original coefficients already agree on 90.12% of those 13,214 genes. A positive rescaling cannot change ranks or repair opposite signs."
+    },
+    "manualReview": {
+      "summary": "The full SCN worksheet and registered output agree in direction for 14,215 of 16,212 paired genes (87.68%), and neither correlation reaches 0.90. Historical identifiers remain ambiguous, and the manuscript describes pooling across time while the registered model adjusts for collection time. The feeding-only refit reaches 90.19% on a smaller set where the registered effects already agree in direction for 90.12% of pairs.",
+      "note": "The complete Mendeley V1 SCN worksheet pairs 16,212 of 16,997 published registered effects (95.38%) by exact symbol. Pearson is 0.6883, Spearman is 0.7867 and 14,215 pairs agree in sign (87.68%). Both v2 routes fall short on all 16,212 pairs. Of 1,997 opposite directions, 1,980 are outside the flagged expression rows. With the registered filter and TMM offsets fixed, the feeding-only fit gives Pearson 0.6719, Spearman 0.7646 and 86.00% sign agreement. With a feeding-only filter and legacy QL, 11,918 of 13,214 signs agree (90.19%). That sensitivity omits 2,998 registered pairs, including 692 opposite directions. The original coefficients already agree on 90.12% of those 13,214 genes. A positive rescaling cannot change ranks or repair opposite signs. Gfap alone meets the discovery rules in both tables. All 22 worksheet discoveries agree in direction with the registered coefficients. The registered result calls three genes. The manuscript reports zero in SCN. The deposited Gfap FDR/raw P ratio is approximately 19,268, exceeding the number of exported SCN rows under ordinary BH. The original tested family remains unknown.",
+      "reviewFlags": [
+        "The historical feature assignments remain ambiguous for the discrepant profiles. The feature-level audit records the original Ensembl, MGI, registered source label, and candidate profiles.",
+        "The manuscript treats collection times as replicates in the reported feeding comparison. The registered model adjusts for time. The worksheet does not identify the exact design, fitting filter, effective offsets or prior count used to generate its coefficients.",
+        "The manuscript's zero SCN discoveries and the 22 deposited calls remain unreconciled under both published FDR conventions."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "Manuscript, methods and availability statement",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10026518/",
+          "kind": "paper"
+        },
+        {
+          "label": "Mendeley V1 full SCN DE worksheet",
+          "url": "https://data.mendeley.com/public-files/datasets/wc5wy48x93/files/9c2be9b9-8713-4c15-beaa-18605da93698/file_downloaded",
+          "kind": "author_result"
+        },
+        {
+          "label": "Mendeley V1 sample list and SCN expression",
+          "url": "https://data.mendeley.com/public-files/datasets/wc5wy48x93/files/ad26994b-63e9-4502-9dac-3ceaedc020ed/file_downloaded",
+          "kind": "author_result"
+        },
+        {
+          "label": "Figure 2 tissue overlap and discovery counts",
+          "url": "https://ars.els-cdn.com/content/image/1-s2.0-S1550413122005435-gr2_lrg.jpg",
+          "kind": "paper"
+        },
+        {
+          "label": "GEO series, sample metadata and source count matrix",
+          "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE190389",
+          "kind": "processed_data"
+        },
+        {
+          "label": "NCBI Gene mouse symbol and Ensembl cross-references",
+          "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Mammalia/Mus_musculus.gene_info.gz",
+          "kind": "database"
+        }
+      ],
+      "status": "review_required",
+      "comparisonLevel": "direct"
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 16997,
+    "authorGenes": 18846,
+    "sharedGenes": 16212,
+    "authorCoverage": 0.86023559,
+    "localCoverage": 0.95381538,
+    "pearsonLogFC": 0.68833434,
+    "spearmanLogFC": 0.78668128,
+    "medianAbsLogFCDelta": 0.04509517,
+    "rootMeanSquareLogFCDelta": 0.52965558,
+    "effectScaleRatio": 0.90177412,
+    "effectScaleGenes": 16212,
+    "signComparableGenes": 16212,
+    "signConcordance": 0.87681964,
+    "strongEffectGenes": 3191,
+    "strongEffectSignConcordance": 0.88498903,
+    "authorSignificantGenes": 22,
+    "localSignificantGenes": 3,
+    "significantInBoth": 1,
+    "significantSetJaccard": 0.04166667,
+    "authorSignificantSignConcordance": 1.0,
+    "oppositeDirectionAuthorSignificant": 0,
+    "allAuthorSignificantGenes": 22,
+    "allLocalSignificantGenes": 3,
+    "allSignificantInBoth": 1,
+    "allSignificantSetJaccard": 0.04166667,
+    "paperFilteredAuthorGenes": 22,
+    "paperFilteredLocalGenes": 3,
+    "paperFilteredInBoth": 1,
+    "paperFilteredSetJaccard": 0.04166667,
+    "paperFilteredDirectionConcordance": 1.0,
+    "authorPaperFilteredGenesMeetingLocalQAndEffect": 1
+  },
+  "computed": [
+    {
+      "claim": "Exact-symbol comparison of the full worksheet with the registered DE table (metrics.json)",
+      "value": "The complete Mendeley V1 SCN worksheet pairs 16,212 of 16,997 published registered effects (95.38%) by exact symbol. Pearson is 0.6883, Spearman is 0.7867 and 14,215 pairs agree in sign (87.68%).",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Agreement among nonzero pairs and maximum if every currently opposite flagged pair changed direction, with membership fixed",
+      "value": "14,215/16,212 agree. Only 17 of 1,997 opposites are among the 35 flagged pairs. Upper bound 87.7868%.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Contribution to total squared logFC difference from the paper's low-expression stratum",
+      "value": "2200 pairs with author logCPM <=0 account for 75.09% of squared error. Both strata are retained.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Author-only genes classified by the registered feature map",
+      "value": "2,097 mapped input symbols without a published DE row and 537 without an exact visible input symbol.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Profile and identity audit against the registered source labels and frozen Nov 22 MGI/NCBI files",
+      "value": "38 of 18,309 expression profiles exceed tolerance, including 35 in the DE join. All 38 have a candidate profile. In the frozen NCBI Gene snapshot, 16 flagged author Ensembl IDs each occur on two official GeneID records. For 13, both labels match the official symbols literally. The remaining three are Gm9866, Mef2b and Il4i1. The MGI check supports zero unique alternative assignments.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/refute/verify.py"
+    },
+    {
+      "claim": "Shared finite raw P and FDR, and discovery overlap (context)",
+      "value": "16212 pairs. Of 22 author and 3 registered discoveries, only Gfap overlaps. Gfap FDR/raw P is 19268 at worksheet precision.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Maximum absolute registered logFC residual of the R 4.6.0 / edgeR 4.10.1 adjusted replay",
+      "value": "6.13968986762e-09 on the exact paired genes, all published rows checked in refit.log.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Feeding-only, fixed registered filter and offsets (refit-metrics.tsv, using the fits from refit.R)",
+      "value": "13942/16212 signs agree, Pearson 0.671852892628, Spearman 0.764599968532.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/refit_metrics.py"
+    },
+    {
+      "claim": "Feeding-only, fixed registered filter and offsets, legacy QL (refit-metrics.tsv, using the fits from refit.R)",
+      "value": "14234/16212 signs agree, Pearson 0.690448454421, Spearman 0.792083773666.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/refit_metrics.py"
+    },
+    {
+      "claim": "Feeding-only, fixed registered filter and expression-derived relative offsets, legacy QL (refit-metrics.tsv, using the fits from refit.R)",
+      "value": "14258/16212 signs agree, Pearson 0.690471573804, Spearman 0.792004108108.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/refit_metrics.py"
+    },
+    {
+      "claim": "Feeding-only with its own filter and TMM, legacy QL (refit-metrics.tsv, using the fits from refit.R)",
+      "value": "11918/13214 signs agree, Pearson 0.825965159653, Spearman 0.888949983653.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/refit_metrics.py"
+    },
+    {
+      "claim": "Direct registered directions on the sensitivity's retained versus omitted genes",
+      "value": "11909/13214 agree among retained genes. 692/2998 oppose among omitted genes.",
+      "script": "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/refit_metrics.py"
+    }
+  ],
+  "openIssues": [
+    "Which pre-annotation IDs and count rows did the authors use for the SCN fit, and which annotation release and duplicate-handling rule connected those rows to the GEO and workbook labels?",
+    "Which fitted edgeR object and selection rule yielded the manuscript's zero SCN discoveries? The design matrix, feature filter, effective offsets, prior count, dispersion settings and BH family would identify how that result relates to Mendeley V1.",
+    "design flag: The DE worksheet has no fit-level sample list for the manuscript result."
+  ]
+}

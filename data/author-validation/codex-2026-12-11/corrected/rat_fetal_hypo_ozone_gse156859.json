@@ -1,0 +1,105 @@
+{
+  "datasetId": "rat_fetal_hypo_ozone_gse156859",
+  "accession": "GSE156859",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "Table S5 and the registered limma output estimate different ozone-to-air effects in female fetal hypothalamus. The same deposited expression values reproduce all 168 published signed ratios when averaged on the linear scale and all 11,083 registered coefficients when averaged on the log2 scale. All 168 selected genes agree in direction and both numerical routes pass, but the effect-definition check remains under review.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE156859/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_effects",
+      "cause": "limitation",
+      "explanation": "The pinned extractor scripts/prepare_author_round2.py converts each printed signed fold to sign(r) × log2(|r|). Filtered air is the reference. S5 encodes a decrease as minus air/ozone. The comparison spec reads the prepared author_effect column with orientationSign +1. S5 estimates the ratio of arithmetic group means. The registered ozone coefficient estimates the difference of means of deposited log2(CPM + 0.0001), equivalent to a log2 ratio of geometric means. Ttr illustrates the distinction on identical inputs: the reconstructed log2 ratio of arithmetic means is 1.43307 and the reconstructed mean-log difference is 3.63289. The R 4.6.0 review retains the prior 'different' effect definition, which author-concordance-v2 does not promote on the strength of correlation or directional agreement."
+    }
+  ],
+  "proposed": {
+    "manualReview": {
+      "summary": "All 168 Table S5 directions agree. The published and registered fold changes use different means.",
+      "note": "For the registered female ozone-versus-air contrast, all 168 Table S5 symbols join exactly, including 79 increases and 89 decreases. Both numerical routes pass on the selected list (Pearson 0.94652343, Spearman 0.99257679, 168 of 168 nonzero directions agree). Using the deposited log2(CPM + 0.0001) values, averaging on the linear scale reproduces every published signed fold within 0.005 and both group means for every gene within combined source and table precision. Averaging on the log2 scale reproduces every registered limma coefficient across 11,083 genes, with a maximum absolute difference below 5e-15. For Ttr, the printed ratio of 2.70 converts to 1.43296 in log2 units, while the registered ozone coefficient is 3.63289. The two averaging operations explain this discrepancy. Table S5 prints signed linear fold ratios despite the manuscript's log2 cutoff wording. The smallest absolute fold printed in S5 is 1.30. The exact Partek selection rule remains unresolved. Applying the historical diagnostic of an absolute signed arithmetic fold of at least 1.3 and local nominal P ≤ 0.05 gives 172 calls, of which 159 appear in S5. Nine listed genes miss this local nominal cutoff and 13 further diagnostic calls lack an S5 row. Those unlisted genes have unknown author call status under a comparable test. Partek nominal P values in S5 are rounded, including 0.00. Author FDR and full-universe agreement remain unassessed. See continued-sources/GSE156859/codex-2026-12-11 for the independent effect replay, source inventory and per-gene results.",
+      "reviewFlags": [
+        "The effect definitions differ even after signed ratios are converted to log2. The selected list limits the scope of the numerical agreement.",
+        "Only rounded author nominal P values are available. Nine listed genes miss the local nominal cutoff. Whole-universe author inference and exact Partek model choices remain unassessed."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "Reviewed manuscript and methods",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7588867/",
+          "kind": "paper"
+        },
+        {
+          "label": "Located author DEG Tables S4-S5",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/instance/7588867/bin/mmc1.docx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Original selected author result used for structured comparison",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7588867/supplementaryFiles",
+          "kind": "author_result"
+        }
+      ],
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct"
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 11083,
+    "authorGenes": 168,
+    "sharedGenes": 168,
+    "authorCoverage": 1,
+    "localCoverage": 0.01515835,
+    "pearsonLogFC": 0.94652343,
+    "spearmanLogFC": 0.99257679,
+    "medianAbsLogFCDelta": 0.02029337,
+    "rootMeanSquareLogFCDelta": 0.28992896,
+    "effectScaleRatio": 1.16361663,
+    "effectScaleGenes": 168,
+    "signComparableGenes": 168,
+    "signConcordance": 1,
+    "strongEffectGenes": 95,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 0,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+  },
+  "computed": [
+    {
+      "claim": "Coverage on the selected S5 list, with a finite effect on each side of the exact-symbol join",
+      "value": "168/168 selected author genes and 168/11,083 registered genes. Coverage for the policy is 100%.",
+      "script": "data/author-validation/continued-sources/GSE156859/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Agreement of registered coefficients with converted, printed author fold ratios",
+      "value": "Pearson 0.94652343, Spearman 0.99257679, direction 168/168 nonzero pairs. The author table contains 79 increases and 89 decreases.",
+      "script": "data/author-validation/continued-sources/GSE156859/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Reproduction of S5 from the deposited female expression matrix",
+      "value": "All 168 signed ratios have absolute error below 0.005 (maximum 0.004994915815726975). Both group-mean rounding intervals overlap the corresponding printed intervals for all 168 genes.",
+      "script": "data/author-validation/continued-sources/GSE156859/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Reproduction of the registered ozone coefficient as the difference of group means on the deposited log2 scale",
+      "value": "11,083 coefficients checked. Maximum absolute error 4.135580766728708e-15.",
+      "script": "data/author-validation/continued-sources/GSE156859/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Largest selected-gene difference between the printed author effect converted to log2 and the registered effect",
+      "value": "Ttr: S5 signed ratio 2.70, converted log2 effect 1.4329594072761063, registered logFC 3.63289366666667. On identical source values, log2 ratio of arithmetic means 1.4330706149599608, difference of mean logs 3.632893666666667.",
+      "script": "data/author-validation/continued-sources/GSE156859/codex-2026-12-11/review.py"
+    },
+    {
+      "claim": "Contextual call overlap using the historical nominal P and arithmetic fold diagnostic",
+      "value": "172 local diagnostic calls, 159 shared with the 168 listed genes. Nine published-only and 13 diagnostic-only symbols are itemized in replay-summary.json. Author FDR is unassessed.",
+      "script": "data/author-validation/continued-sources/GSE156859/codex-2026-12-11/review.py"
+    }
+  ],
+  "openIssues": [
+    "The reviewed sources provide selected, rounded nominal P values. A complete author result and exact Partek settings would be needed to assess full-universe inference.",
+    "design flag: The registered samplesheet uses deposited matrix row labels and leaves the individual GEO sample accession unassigned."
+  ]
+}
