@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { allAtlasProblems, ATLAS_DIRS, atlasFiles, atlasProblems, BUILT_ATLASES, FETCHED_ATLAS_DIRS } from '../../scripts/lib/deployInputs.mjs';
-import { KEGG_NOTE, keggCollections, PUBLIC_RELEASE_MARKER, reducedBundleFindings, resolveWithheldRules } from '../../scripts/lib/publicDataRelease.mjs';
+import { expandBraces, KEGG_NOTE, keggCollections, PUBLIC_RELEASE_MARKER, reducedBundleFindings, resolveWithheldRules } from '../../scripts/lib/publicDataRelease.mjs';
 import { WITHHELD_BUNDLE_FIELDS } from '../../scripts/lib/withheldBundleFields.mjs';
 import { EXTERNAL_LOOKUP_SHARDS } from '../expression-survey/externalReferenceFormat';
 
@@ -79,13 +79,13 @@ describe('upload guard: public data release bundles', () => {
   it('finds nothing in full bundles', async () => {
     const root = scratch();
     put(root, 'datasets/gse1/track_a.pathways.js', pathways('[{"pathway":"KEGG_RIBOSOME"}]'));
-    // One empty KEGG collection beside full ones, and a pathway bundle with no KEGG slot.
-    put(root, 'datasets/gse2/track_b.pathways.js', pathways('[]'));
-    put(root, 'datasets/gse2/track_c.pathways.js', pathways('[{"pathway":"KEGG_RIBOSOME"}]'));
-    put(root, 'datasets/gse3/track_d.pathways.js', 'var POP_PATHWAYS = {"GO_BP":[]};\n');
+    // One empty KEGG collection beside a full one in the same bundle.
+    put(root, 'datasets/gse2/track_b.pathways.js', 'var X = {"default":{"KEGG":[]},"byContrast":{"b":{"KEGG":[{"pathway":"KEGG_A"}]}}};\n');
+    put(root, 'datasets/gse2/pathways_index.js', 'var X = ["GOBP_A","KEGG_A"];\n');
     macaque(root, '{"genes":[],"cpm":{"OXT":[1,2]}}');
+    put(root, 'datasets/macaque_snrna/track_Ast1.pathways.js', `var HX_MACAQUE_SNRNA_AST1_PATH = ${pathways('[{"pathway":"KEGG_A"}]').slice('var POP_PATHWAYS = '.length)}`);
     expect(await reducedBundleFindings(root)).toEqual([]);
-    expect(await reducedBundleFindings(root, { only: 'gse3' })).toEqual([]);
+    expect(await reducedBundleFindings(root, { only: 'gse2' })).toEqual([]);
   });
 
   it('refuses a macaque track bundle that assigns another global instead of passing it', async () => {
@@ -99,7 +99,7 @@ describe('upload guard: public data release bundles', () => {
     // The uploader publishes every file in the folder, so coverage cannot rest on meta.js.
     const bare = scratch();
     put(bare, 'datasets/macaque_snrna/track_Ast1.js', 'var HX_MACAQUE_SNRNA_AST1 = {"cpm":{}};\n');
-    put(bare, 'datasets/macaque_snrna/track_Ast1.pathways.js', 'var HX_MACAQUE_SNRNA_AST1_PATH = {};\n');
+    put(bare, 'datasets/macaque_snrna/track_Ast1.pathways.js', 'var HX_MACAQUE_SNRNA_AST1_PATH = {"KEGG":[{"pathway":"KEGG_A"}]};\n');
     expect(await reducedBundleFindings(bare, { only: 'macaque_snrna' })).toEqual([
       expect.stringContaining('1 of 1 datasets/macaque_snrna track bundles'),
     ]);
@@ -114,47 +114,84 @@ describe('upload guard: public data release bundles', () => {
     await expect(reducedBundleFindings(undeclared, { only: 'macaque_snrna' })).rejects.toThrow('assigns POP; expected HX_MACAQUE_SNRNA_EXT2');
   });
 
-  it('recognizes the marker, the KEGG note, withheld CPM and an all-empty KEGG corpus', async () => {
+  it('checks a present field in an optional pathway sibling, which may lack it', async () => {
+    const root = scratch();
+    macaque(root, '{"cpm":{"OXT":[1,2]}}');
+    put(root, 'datasets/macaque_snrna/track_Ast1.pathways.js', 'var HX_MACAQUE_SNRNA_AST1_PATH = {"KEGG":[{"pathway":"KEGG_A"}],"cpm":{}};\n');
+    expect(await reducedBundleFindings(root, { only: 'macaque_snrna' })).toEqual([
+      expect.stringContaining('1 of 1 datasets/macaque_snrna pathway bundles have an empty `cpm`'),
+    ]);
+  });
+
+  it('recognizes the marker, the KEGG note, withheld CPM, KEGG-less pathway bundles and stripped indexes', async () => {
     const root = scratch();
     put(root, PUBLIC_RELEASE_MARKER, JSON.stringify({ tag: 'data-2026-11-06' }));
     put(root, KEGG_NOTE, '# KEGG is not included\n');
     put(root, 'datasets/gse1/track_a.pathways.js', pathways('[]'));
+    put(root, 'datasets/gse1/pathways_index.js', 'var X = ["GOBP_A"];\n');
     macaque(root, '{"genes":[],"cpm":{}}', '// header\n');
-    put(root, 'datasets/macaque_snrna/track_Ast1.pathways.js', pathways('[]'));
+    put(root, 'datasets/macaque_snrna/track_Ast1.pathways.js', 'var HX_MACAQUE_SNRNA_AST1_PATH = {"KEGG":[]};\n');
     const findings = await reducedBundleFindings(root);
-    expect(findings).toHaveLength(4);
-    expect(findings[0]).toContain('data-2026-11-06');
-    expect(findings[2]).toContain('1 of 1 datasets/macaque_snrna track bundles have an empty `cpm`');
-    expect(findings[3]).toContain('2 datasets have every KEGG collection empty (2 in all: gse1, macaque_snrna)');
+    expect(findings).toEqual([
+      expect.stringContaining('data-2026-11-06'),
+      expect.stringContaining('KEGG_NOT_INCLUDED.md is present'),
+      expect.stringContaining('1 of 1 datasets/macaque_snrna track bundles have an empty `cpm`'),
+      '2 published pathway bundles hold no KEGG results (no KEGG collection, or every one empty), as in the public release: datasets/gse1/track_a.pathways.js, datasets/macaque_snrna/track_Ast1.pathways.js',
+      '1 published pathway index names no KEGG pathway, as in the public release: datasets/gse1/pathways_index.js',
+    ]);
   });
 
-  it('judges a single-dataset upload by the markers and that dataset\'s own content', async () => {
+  it('judges a single-dataset upload by the markers and that dataset\'s own files', async () => {
     const root = scratch();
     put(root, 'datasets/gse1/track_a.pathways.js', pathways('[{"pathway":"KEGG_RIBOSOME"}]'));
     put(root, 'datasets/gse2/track_b.pathways.js', pathways('[]'));
     macaque(root, '{"cpm":{}}');
     expect(await reducedBundleFindings(root, { only: 'gse1' })).toEqual([]);
     expect(await reducedBundleFindings(root, { only: 'macaque_snrna' })).toHaveLength(1);
-    // Every full dataset has KEGG results, so one whose collections are all
-    // empty is reduced even when it is uploaded alone.
+    // Every full pathway bundle has KEGG results, so one without is reduced even uploaded alone.
     expect(await reducedBundleFindings(root, { only: 'gse2' })).toEqual([
-      expect.stringContaining('1 dataset has every KEGG collection empty (1 in all: gse2)'),
+      expect.stringContaining('1 published pathway bundle holds no KEGG results'),
     ]);
     // The path-based marker applies whatever the scope.
     put(root, PUBLIC_RELEASE_MARKER, '{}');
     expect(await reducedBundleFindings(root, { only: 'gse1' })).toHaveLength(1);
   });
 
-  it('names every dataset whose KEGG collections are all empty, even beside full ones', async () => {
+  it('checks each published pathway bundle and index on its own', async () => {
     const root = scratch();
-    put(root, 'datasets/gse1/track_a.pathways.js', pathways('[{"pathway":"KEGG_RIBOSOME"}]'));
-    for (const id of ['gse2', 'gse3', 'gse4', 'gse5', 'gse6', 'gse7']) put(root, `datasets/${id}/track_a.pathways.js`, pathways('[]'));
-    // A dataset with one empty KEGG collection among full ones is not flagged.
-    put(root, 'datasets/gse8/track_a.pathways.js', pathways('[]'));
-    put(root, 'datasets/gse8/track_b.pathways.js', pathways('[{"pathway":"KEGG_A"}]'));
+    // One rebuilt sibling does not cover a restored one beside it.
+    put(root, 'datasets/gse1/track_a.pathways.js', pathways('[{"pathway":"KEGG_A"}]'));
+    put(root, 'datasets/gse1/track_b.pathways.js', pathways('[]'));
+    // A rebuild from tables without KEGG writes no KEGG slot at all.
+    put(root, 'datasets/gse1/track_c.pathways.js', 'var X = {"GO_BP":[{"pathway":"GOBP_A"}]};\n');
+    // A stripped index beside full siblings.
+    put(root, 'datasets/gse2/track_a.pathways.js', pathways('[{"pathway":"KEGG_A"}]'));
+    put(root, 'datasets/gse2/pathways_index.js', 'var X = ["GOBP_A"];\n');
+    // Nested files are published too.
+    put(root, 'datasets/gse3/sub/track_a.pathways.js', pathways('[]'));
     expect(await reducedBundleFindings(root)).toEqual([
-      '6 datasets have every KEGG collection empty (6 in all: gse2, gse3, gse4, gse5, gse6 and 1 more), as in the public release',
+      '3 published pathway bundles hold no KEGG results (no KEGG collection, or every one empty), as in the public release: datasets/gse1/track_b.pathways.js, datasets/gse1/track_c.pathways.js, datasets/gse3/sub/track_a.pathways.js',
+      expect.stringContaining('datasets/gse2/pathways_index.js'),
     ]);
+    expect(await reducedBundleFindings(root, { only: 'gse2' })).toEqual([expect.stringContaining('datasets/gse2/pathways_index.js')]);
+  });
+
+  it('judges only the files the uploader publishes', async () => {
+    const root = scratch();
+    // A dotfile backup is never uploaded: a full one cannot vouch for the
+    // published bundle, and a reduced one does not block the upload.
+    put(root, 'datasets/gse1/.backup/track_a.pathways.js', pathways('[]'));
+    put(root, 'datasets/gse1/.track_b.pathways.js', pathways('[{"pathway":"KEGG_A"}]'));
+    put(root, 'datasets/gse1/track_a.pathways.js', pathways('[{"pathway":"KEGG_A"}]'));
+    expect(await reducedBundleFindings(root, { only: 'gse1' })).toEqual([]);
+    put(root, 'datasets/gse1/track_a.pathways.js', pathways('[]'));
+    expect(await reducedBundleFindings(root, { only: 'gse1' })).toEqual([expect.stringContaining('datasets/gse1/track_a.pathways.js')]);
+  });
+
+  it('lists at most five files and counts the rest', async () => {
+    const root = scratch();
+    for (const id of ['gse2', 'gse3', 'gse4', 'gse5', 'gse6', 'gse7']) put(root, `datasets/${id}/track_a.pathways.js`, pathways('[]'));
+    expect(await reducedBundleFindings(root)).toEqual([expect.stringMatching(/^6 published pathway bundles .*datasets\/gse6\/track_a\.pathways\.js and 1 more$/)]);
   });
 
   it('refuses an --only value that is not one dataset directory', async () => {
@@ -167,14 +204,13 @@ describe('upload guard: public data release bundles', () => {
   describe('CircaDB per-sample values (step-4 decision D2)', () => {
     const PANDA = 'mouse_scn_circadian_panda2002';
     const GNF = 'mouse_scn_circadian_gnf1m';
-    const fullPathways = 'var HX_%_SCN_PATH = {"GO_BP":[],"KEGG":[{"pathway":"KEGG_A"}]};\n';
     // The released shapes: track_scn.js {meta,qc,de,cpm} and timeseries_scn.js {meta,values}.
-    const circadb = (root: string, id: string, { cpm = '{"Per1":[1,2]}', values = '{"Per1":[[1],[2]]}' } = {}) => {
+    const circadb = (root: string, id: string, { cpm = '{"Per1":[1,2]}', values = '{"Per1":[[1],[2]]}', kegg = '[{"pathway":"KEGG_A"}]' } = {}) => {
       const global = `HX_${id.toUpperCase()}`;
       put(root, `datasets/${id}/meta.js`, `var ${global}_META = {"populations":["scn"]};\n`);
       put(root, `datasets/${id}/track_scn.js`, `var ${global}_SCN = {"meta":{},"qc":{},"de":[],"cpm":${cpm}};\n`);
       put(root, `datasets/${id}/timeseries_scn.js`, `var ${global}_TS_SCN = {"meta":{},"values":${values}};\n`);
-      put(root, `datasets/${id}/track_scn.pathways.js`, fullPathways.replace('%', id.toUpperCase()));
+      put(root, `datasets/${id}/track_scn.pathways.js`, `var ${global}_SCN_PATH = {"GO_BP":[],"KEGG":${kegg}};\n`);
     };
 
     it('passes full bundles', async () => {
@@ -200,11 +236,12 @@ describe('upload guard: public data release bundles', () => {
 
     it('refuses the release as fetched: both fields emptied and KEGG stripped', async () => {
       const root = scratch();
-      circadb(root, PANDA, { cpm: '{}', values: '{}' });
-      put(root, `datasets/${PANDA}/track_scn.pathways.js`, `var HX_${PANDA.toUpperCase()}_SCN_PATH = {"GO_BP":[],"KEGG":[]};\n`);
-      const findings = await reducedBundleFindings(root, { only: PANDA });
-      expect(findings).toHaveLength(3);
-      expect(findings[2]).toContain(`(1 in all: ${PANDA})`);
+      circadb(root, PANDA, { cpm: '{}', values: '{}', kegg: '[]' });
+      expect(await reducedBundleFindings(root, { only: PANDA })).toEqual([
+        expect.stringContaining('track bundles have an empty `cpm`'),
+        expect.stringContaining('time-series bundles have an empty `values`'),
+        expect.stringContaining(`datasets/${PANDA}/track_scn.pathways.js`),
+      ]);
     });
 
     it('checks only the dataset an --only upload publishes', async () => {
@@ -226,25 +263,26 @@ describe('upload guard: public data release bundles', () => {
     });
   });
 
-  it('holds the step-4 withheld-field rules, in the shape the analysis release builder uses', () => {
-    // Must match hypoexplorer-analysis scripts/release/data-manifest.mjs WITHHELD_BUNDLE_FIELDS.
+  it('holds the analysis release builder\'s withheld-field rules verbatim', () => {
+    // A copy of hypoexplorer-analysis scripts/release/data-manifest.mjs WITHHELD_BUNDLE_FIELDS.
     expect(WITHHELD_BUNDLE_FIELDS.map(({ files, optional, field, empty }) => ({ files, optional, field, empty }))).toEqual([
       { files: ['public/datasets/macaque_snrna/track_*.js'], optional: ['public/datasets/macaque_snrna/track_*.pathways.js'], field: 'cpm', empty: {} },
-      { files: ['public/datasets/mouse_scn_circadian_panda2002/track_*.js'], optional: ['public/datasets/mouse_scn_circadian_panda2002/track_*.pathways.js'], field: 'cpm', empty: {} },
-      { files: ['public/datasets/mouse_scn_circadian_panda2002/timeseries_*.js'], optional: undefined, field: 'values', empty: {} },
-      { files: ['public/datasets/mouse_scn_circadian_gnf1m/track_*.js'], optional: ['public/datasets/mouse_scn_circadian_gnf1m/track_*.pathways.js'], field: 'cpm', empty: {} },
-      { files: ['public/datasets/mouse_scn_circadian_gnf1m/timeseries_*.js'], optional: undefined, field: 'values', empty: {} },
+      { files: ['public/datasets/mouse_scn_circadian_{panda2002,gnf1m}/track_*.js'], optional: ['public/datasets/mouse_scn_circadian_{panda2002,gnf1m}/track_*.pathways.js'], field: 'cpm', empty: {} },
+      { files: ['public/datasets/mouse_scn_circadian_{panda2002,gnf1m}/timeseries_*.js'], optional: undefined, field: 'values', empty: {} },
     ]);
-    expect(resolveWithheldRules().map(({ datasetId, kind }) => `${datasetId}:${kind}`)).toEqual([
-      'macaque_snrna:track', 'mouse_scn_circadian_panda2002:track', 'mouse_scn_circadian_panda2002:timeSeries',
-      'mouse_scn_circadian_gnf1m:track', 'mouse_scn_circadian_gnf1m:timeSeries',
+    expect(resolveWithheldRules().map(({ datasetId, kind, optional }) => `${datasetId}:${kind}${optional ? '?' : ''}`)).toEqual([
+      'macaque_snrna:track', 'macaque_snrna:pathways?',
+      'mouse_scn_circadian_panda2002:track', 'mouse_scn_circadian_gnf1m:track', 'mouse_scn_circadian_panda2002:pathways?', 'mouse_scn_circadian_gnf1m:pathways?',
+      'mouse_scn_circadian_panda2002:timeSeries', 'mouse_scn_circadian_gnf1m:timeSeries',
     ]);
   });
 
-  it('fails on a withheld-field rule the guard cannot check', () => {
+  it('expands brace alternatives and fails on a rule the guard cannot check', () => {
+    expect(expandBraces('a/{b,c}/x_{1,2}.js')).toEqual(['a/b/x_1.js', 'a/b/x_2.js', 'a/c/x_1.js', 'a/c/x_2.js']);
+    expect(() => expandBraces('a/{b,c/x.js')).toThrow('unbalanced braces');
     const rule = { field: 'cpm', empty: {}, label: 'x' };
-    expect(() => resolveWithheldRules([{ ...rule, files: ['public/datasets/x/qc_global.js'] }])).toThrow('checks only track_*.js and timeseries_*.js');
+    expect(() => resolveWithheldRules([{ ...rule, files: ['public/datasets/x/qc_global.js'] }])).toThrow('the upload guard checks only');
     expect(() => resolveWithheldRules([{ ...rule, files: ['public/datasets/*/track_*.js'] }])).toThrow('expected public/datasets/<id>/<file name>');
-    expect(() => resolveWithheldRules([{ ...rule, files: ['public/datasets/x/track_*.js'], optional: ['public/datasets/y/track_*.pathways.js'] }])).toThrow('not in datasets/x');
+    expect(() => resolveWithheldRules([{ ...rule, files: ['public/datasets/x/track_*.js'], optional: ['public/datasets/y/track_*.pathways.js'] }])).toThrow('no files glob of its rule names datasets/y');
   });
 });

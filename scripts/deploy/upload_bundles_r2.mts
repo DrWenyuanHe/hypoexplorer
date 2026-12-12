@@ -448,10 +448,12 @@ if (reduced.length && !allowReduced) {
   console.error('\nThat release has KEGG emptied and the fields in scripts/lib/withheldBundleFields.mts withheld');
   console.error('(macaque per-animal CPM, CircaDB per-sample values); uploading it would replace the full');
   console.error('production bundles. Publish from the full analysis bundles instead.');
-  console.error('If only the marker or the KEGG note is named and every dataset this upload publishes was');
-  console.error('rebuilt from the full analysis bundles, delete those two files and re-run. The guard then');
-  console.error('checks only what it can see in the published datasets (all-empty KEGG, the withheld fields);');
-  console.error('it cannot tell any other reduction from full data. --allow-reduced-bundles overrides this.');
+  console.error('The marker and the KEGG note describe the whole checkout: do not delete them to let a');
+  console.error('single dataset or an index through. Upload from a separate checkout whose public/ holds only');
+  console.error('full bundles; delete them only in a checkout whose every dataset was rebuilt from the full');
+  console.error('analysis bundles. Without them the guard sees only KEGG-less pathway bundles and indexes and');
+  console.error('the withheld fields in the published files, not any other reduction.');
+  console.error('--allow-reduced-bundles overrides this.');
   process.exit(1);
 }
 if (reduced.length) {

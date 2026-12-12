@@ -11,16 +11,19 @@
 // - the marker fetch:data writes beside the bundles (a dotfile, never uploaded);
 // - the KEGG_NOT_INCLUDED.md note the release adds to public/datasets/;
 // - a bundle a withheld-field rule covers whose field is present and empty;
-// - a dataset whose pathway bundles hold KEGG collections and every one is
-//   empty. Every dataset of the full corpus has KEGG results (no full
-//   pathway bundle holds an empty KEGG collection), so this is checked per
-//   dataset, including for a single-dataset upload (`--only`).
-// The two path-based signs apply to every upload, whatever its scope; the
-// content signs cover exactly the datasets the upload publishes.
+// - a pathway bundle with no KEGG results: no KEGG collection, or every one
+//   empty. Every pathway bundle of the full corpus holds a non-empty KEGG
+//   collection, so each published one is checked on its own;
+// - a pathway index that names no KEGG pathway (every full index does).
+// The two path-based signs apply to every upload, whatever its scope. The
+// content signs cover the files the upload publishes: every dataset, or the
+// one `--only` names. A full dataset that ever lacks KEGG results by design
+// is a reviewed false positive for --allow-reduced-bundles.
 
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { uploadDecision } from '../../src/data/dataOriginLayout';
 import { getDataset } from '../../src/data/datasets';
 import { datasetBundlePaths, readOptionalJsonp } from './bundleReader.mjs';
 import { WITHHELD_BUNDLE_FIELDS, type WithheldBundleField } from './withheldBundleFields.mjs';
@@ -29,25 +32,51 @@ import { WITHHELD_BUNDLE_FIELDS, type WithheldBundleField } from './withheldBund
 export const PUBLIC_RELEASE_MARKER = 'datasets/.public-data-release.json';
 /** Added by the release, relative to public/. */
 export const KEGG_NOTE = 'datasets/KEGG_NOT_INCLUDED.md';
+const PATHWAY_INDEX = 'pathways_index.js';
 
 export interface ReducedBundleScope {
   /** Only this dataset's bundles are being published (`upload:bundles --only`). */
   only?: string | null;
 }
 
-/** A withheld-field rule resolved to the one dataset directory it covers. */
+type BundleKind = 'track' | 'timeSeries' | 'pathways';
+
+/** One file glob of a withheld-field rule, resolved to the dataset directory it covers. */
 interface ResolvedRule {
   rule: WithheldBundleField;
   datasetId: string;
-  /** Which bundle locator names the files: `track_<id>.js` or `timeseries_<id>.js`. */
-  kind: 'track' | 'timeSeries';
+  /** Which bundle locator names the files. */
+  kind: BundleKind;
   pattern: RegExp;
-  optional: RegExp[];
+  /** Names this glob matches that another glob of the rule covers instead. */
+  exclude: RegExp[];
+  /** From `optional`: the files may lack the field (when present it is still emptied). */
+  optional: boolean;
+  /** File name = prefix + track id + suffix. */
+  prefix: string;
+  suffix: string;
 }
 
-const RULE_GLOB = /^public\/datasets\/([^/*]+)\/([^/]+)$/;
-const KINDS: Record<string, ResolvedRule['kind']> = { 'track_*.js': 'track', 'timeseries_*.js': 'timeSeries' };
+const RULE_GLOB = /^public\/datasets\/([^/*{}]+)\/([^/{}]+)$/;
+// The file-name globs the guard can locate, longest suffix first.
+const KINDS: Record<string, { kind: BundleKind; prefix: string; suffix: string }> = {
+  'track_*.pathways.js': { kind: 'pathways', prefix: 'track_', suffix: '.pathways.js' },
+  'track_*.js': { kind: 'track', prefix: 'track_', suffix: '.js' },
+  'timeseries_*.js': { kind: 'timeSeries', prefix: 'timeseries_', suffix: '.js' },
+};
 const nameRegExp = (glob: string) => new RegExp(`^${glob.split('*').map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')}$`);
+
+/** Expand `{a,b}` groups (not nested), as the analysis manifest writes them. */
+export function expandBraces(glob: string): string[] {
+  const match = /\{([^{}]*)\}/.exec(glob);
+  if (!match) {
+    if (/[{}]/.test(glob)) throw new Error(`withheld-field glob ${glob}: unbalanced braces`);
+    return [glob];
+  }
+  const head = glob.slice(0, match.index);
+  const tail = glob.slice(match.index + match[0].length);
+  return match[1].split(',').flatMap((choice) => expandBraces(`${head}${choice}${tail}`));
+}
 
 function splitGlob(glob: string): { datasetId: string; name: string } {
   const match = RULE_GLOB.exec(glob);
@@ -55,20 +84,26 @@ function splitGlob(glob: string): { datasetId: string; name: string } {
   return { datasetId: match[1], name: match[2] };
 }
 
-/** Every withheld-field rule, resolved; throws for one the guard cannot check. */
+/** Every withheld-field rule, resolved per dataset; throws for one the guard cannot check. */
 export function resolveWithheldRules(rules: readonly WithheldBundleField[] = WITHHELD_BUNDLE_FIELDS): ResolvedRule[] {
   const resolved: ResolvedRule[] = [];
   for (const rule of rules) {
-    for (const glob of rule.files) {
+    const globs = [
+      ...rule.files.flatMap(expandBraces).map((glob) => ({ glob, optional: false })),
+      ...(rule.optional ?? []).flatMap(expandBraces).map((glob) => ({ glob, optional: true })),
+    ].map(({ glob, optional }) => {
       const { datasetId, name } = splitGlob(glob);
       const kind = KINDS[name];
-      if (!kind) throw new Error(`withheld-field glob ${glob}: the upload guard checks only track_*.js and timeseries_*.js`);
-      const optional = (rule.optional ?? []).map((other) => {
-        const split = splitGlob(other);
-        if (split.datasetId !== datasetId) throw new Error(`withheld-field glob ${other}: not in datasets/${datasetId}`);
-        return nameRegExp(split.name);
-      });
-      resolved.push({ rule, datasetId, kind, pattern: nameRegExp(name), optional });
+      if (!kind) throw new Error(`withheld-field glob ${glob}: the upload guard checks only ${Object.keys(KINDS).join(', ')}`);
+      return { datasetId, name, optional, ...kind };
+    });
+    for (const own of globs) {
+      if (own.optional && !globs.some((other) => !other.optional && other.datasetId === own.datasetId)) {
+        throw new Error(`withheld-field optional glob public/datasets/${own.datasetId}/${own.name}: no files glob of its rule names datasets/${own.datasetId}`);
+      }
+      // A file the more specific optional glob matches is that glob's alone.
+      const exclude = own.optional ? [] : globs.filter((other) => other.optional && other.datasetId === own.datasetId).map((other) => nameRegExp(other.name));
+      resolved.push({ rule, datasetId: own.datasetId, kind: own.kind, pattern: nameRegExp(own.name), exclude, optional: own.optional, prefix: own.prefix, suffix: own.suffix });
     }
   }
   return resolved;
@@ -86,6 +121,9 @@ export function keggCollections(text: string): { total: number; empty: number } 
   }
   return { total, empty };
 }
+
+/** Whether a pathway index's text names at least one KEGG pathway. */
+export const indexNamesKegg = (text: string): boolean => /"KEGG_/.test(text);
 
 /**
  * Reasons to believe `publicRoot` (the checkout's public/) holds bundles from the
@@ -115,28 +153,44 @@ export async function reducedBundleFindings(publicRoot: string, scope: ReducedBu
     if (finding) findings.push(finding);
   }
 
-  const reduced: string[] = [];
-  let collections = 0;
+  const noKegg: string[] = [];
+  const strippedIndexes: string[] = [];
   for (const entry of (await readdir(datasetsRoot, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!entry.isDirectory() || (scope.only && entry.name !== scope.only)) continue;
-    let total = 0;
-    let empty = 0;
-    for (const name of await readdir(path.join(datasetsRoot, entry.name))) {
-      if (!name.endsWith('.pathways.js')) continue;
-      const counts = keggCollections(await readFile(path.join(datasetsRoot, entry.name, name), 'utf8'));
-      total += counts.total;
-      empty += counts.empty;
-    }
-    if (total > 0 && empty === total) {
-      reduced.push(entry.name);
-      collections += total;
+    for (const key of await publishedKeys(publicRoot, `datasets/${entry.name}`)) {
+      const name = key.slice(key.lastIndexOf('/') + 1);
+      if (name.endsWith('.pathways.js')) {
+        const counts = keggCollections(await readFile(path.join(publicRoot, key), 'utf8'));
+        if (counts.empty === counts.total) noKegg.push(key);
+      } else if (name === PATHWAY_INDEX && !indexNamesKegg(await readFile(path.join(publicRoot, key), 'utf8'))) {
+        strippedIndexes.push(key);
+      }
     }
   }
-  if (reduced.length) {
-    const named = reduced.length > 5 ? `${reduced.slice(0, 5).join(', ')} and ${reduced.length - 5} more` : reduced.join(', ');
-    findings.push(`${reduced.length} dataset${reduced.length === 1 ? ' has' : 's have'} every KEGG collection empty (${collections} in all: ${named}), as in the public release`);
+  if (noKegg.length) {
+    findings.push(`${counted(noKegg, 'pathway bundle')} ${noKegg.length === 1 ? 'holds' : 'hold'} no KEGG results (no KEGG collection, or every one empty), as in the public release: ${named(noKegg)}`);
+  }
+  if (strippedIndexes.length) {
+    findings.push(`${counted(strippedIndexes, 'pathway index', 'pathway indexes')} ${strippedIndexes.length === 1 ? 'names' : 'name'} no KEGG pathway, as in the public release: ${named(strippedIndexes)}`);
   }
   return findings;
+}
+
+const counted = (keys: string[], one: string, many = `${one}s`) => `${keys.length} published ${keys.length === 1 ? one : many}`;
+const named = (keys: string[]) => (keys.length > 5 ? `${keys.slice(0, 5).join(', ')} and ${keys.length - 5} more` : keys.join(', '));
+
+/** The keys under `prefix` (relative to public/) that the uploader would publish, sorted. */
+async function publishedKeys(publicRoot: string, prefix: string): Promise<string[]> {
+  const keys: string[] = [];
+  const walk = async (relative: string): Promise<void> => {
+    for (const entry of await readdir(path.join(publicRoot, relative), { withFileTypes: true })) {
+      const key = `${relative}/${entry.name}`;
+      if (entry.isDirectory()) await walk(key);
+      else if (entry.isFile() && uploadDecision(key, null) === 'selected') keys.push(key);
+    }
+  };
+  await walk(prefix);
+  return keys.sort();
 }
 
 /**
@@ -148,18 +202,17 @@ export async function reducedBundleFindings(publicRoot: string, scope: ReducedBu
  * "not reduced": the upload stops on it in every mode.
  */
 async function withheldFieldFinding(publicRoot: string, resolved: ResolvedRule): Promise<string | null> {
-  const { rule, datasetId, kind, pattern, optional } = resolved;
+  const { rule, datasetId, kind, pattern, exclude, prefix, suffix } = resolved;
   const dataset = getDataset(datasetId);
   if (!dataset) throw new Error(`${datasetId} is not in the dataset registry`);
   const paths = datasetBundlePaths(dataset, { publicRoot });
-  const locate = (trackId: string) => (kind === 'track' ? paths.track(trackId) : paths.timeSeries(trackId));
+  const locate = (trackId: string) => (kind === 'track' ? paths.track(trackId) : kind === 'timeSeries' ? paths.timeSeries(trackId) : paths.pathways(trackId));
   const meta = readOptionalJsonp<{ populations?: string[] }>(paths.meta.file, paths.meta.global);
   const trackIds = new Set(meta?.populations ?? []);
   if (existsSync(paths.dir)) {
-    const prefix = kind === 'track' ? 'track_' : 'timeseries_';
     for (const name of (await readdir(paths.dir)).sort()) {
-      if (!pattern.test(name) || optional.some((skip) => skip.test(name))) continue;
-      const trackId = name.slice(prefix.length, -'.js'.length);
+      if (!pattern.test(name) || exclude.some((skip) => skip.test(name))) continue;
+      const trackId = name.slice(prefix.length, name.length - suffix.length);
       if (path.resolve(locate(trackId).file) !== path.resolve(paths.dir, name)) {
         throw new Error(`datasets/${datasetId}/${name}: not a bundle its locator names; cannot check it`);
       }
@@ -176,6 +229,6 @@ async function withheldFieldFinding(publicRoot: string, resolved: ResolvedRule):
     if (typeof payload === 'object' && rule.field in payload && sameJson(payload[rule.field], rule.empty)) withheld++;
   }
   if (!withheld) return null;
-  const files = kind === 'track' ? 'track' : 'time-series';
+  const files = kind === 'track' ? 'track' : kind === 'timeSeries' ? 'time-series' : 'pathway';
   return `${withheld} of ${present} datasets/${datasetId} ${files} bundles have an empty \`${rule.field}\` (${rule.label}), as the public release withholds it`;
 }
