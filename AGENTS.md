@@ -46,7 +46,7 @@ Source areas:
 - `methodology`: Methods & statistics reference page for the collection.
 - `nomenclature`: Symbol and authority reference interface.
 - `pathway-explorer`: Enrichment tables, leading edges and pathway plots.
-- `pwa`: Version-stamp update prompt and the opt-in service worker.
+- `pwa`: Version-stamp update prompt, boot-time repair of cached failed assets and the opt-in service worker.
 - `qc`: Track-level QC tables and enrichment diagnostics.
 - `search`: Unified gene and pathway search, synonym dictionary, results portal and gated HypoMap atlas views.
 - `statistics`: Significance policy, the cross-study listing and the shared FDR / p < 0.05 listing toggle.

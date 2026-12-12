@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-pwa",
-  "fingerprint": "292ab2be3aefe51c6b00547600326d6387d03d08663a127e0f856fcae895426d",
+  "fingerprint": "0d3748ede93752a775109791d845ace2e9550321bf8ce7ecd9a5e515602086b6",
   "outcome": "updated",
-  "explanation": "The update prompt also waits (same cap) while an export is in flight (exportsBusy) or a pointer is down, the confirm dialog focuses itself rather than its primary button, and wording is \"Reload\" throughout with \"Clear cached files and reload\" and \"Current version:\". The mandatory-update policy and version polling are unchanged.",
+  "explanation": "New src/pwa/assetRecovery.ts: an inline boot script (vite.config.ts serialises it after <meta charset>) that repairs a browser which cached a failed same-origin /assets/ script, preload or stylesheet. It refetches the shell assets with cache: reload, reloads up to three times, then shows a message; a vite:preloadError only refreshes the named chunk. It must stay self-contained. The pwa summary in catalog.json now names it; delivery.md documents the behaviour and how readers recover.",
   "references": [
-    "src/pwa/UpdateModal.tsx",
-    "src/pwa/ConfirmDialog.tsx",
-    "src/pwa/VersionBadge.tsx"
+    "src/pwa/assetRecovery.ts",
+    "vite.config.ts",
+    "docs/agent-context/delivery.md",
+    "docs/agent-context/catalog.json"
   ]
 }

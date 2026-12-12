@@ -167,7 +167,7 @@
       ]
     },
     "pwa": {
-      "summary": "Version-stamp update prompt and the opt-in service worker",
+      "summary": "Version-stamp update prompt, boot-time repair of cached failed assets and the opt-in service worker",
       "references": [
         "src/pwa/versionWatch.ts",
         "src/pwa/registerUpdates.ts"

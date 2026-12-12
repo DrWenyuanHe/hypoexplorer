@@ -19,10 +19,17 @@
 # for them today, deliberately NOT immutable, because their filenames never
 # change. The ETag makes the revalidation a 304 rather than a re-download.
 
-# Vite content-hashes these filenames, so the bytes behind a given name can
-# never change. The one path class that is safe to freeze.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+# Vite content-hashes the filenames in /assets/, so the bytes behind a given
+# name can never change: the one path class that is safe to freeze. The build
+# (pinHashedAssetHeaders in vite.config.ts) replaces the marker below with one
+# exact `Cache-Control: public, max-age=31536000, immutable` rule per emitted
+# file. It is NOT a `/assets/*` rule, because Cloudflare applies a matching rule
+# to 404s too: a browser that asked for a new chunk while the edge still ran the
+# previous deploy cached that 404 as immutable for a year (2026-12-11). An
+# /assets/ URL the build did not emit now matches no rule, and its 404 carries
+# no caching headers, so the browser asks again.
+# Rationale and the 100-rule cap: scripts/lib/hashedAssetHeaders.mts.
+# @hashed-assets
 
 # Self-hosted fonts and the approved brand art. Their filenames are stable but
 # not content-hashed, so they cannot be immutable; under the default policy,

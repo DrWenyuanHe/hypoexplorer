@@ -127,6 +127,8 @@ explorer scripts/lib/edgePurge.mts
 explorer scripts/lib/dataReleaseFiles.mts
 explorer scripts/lib/edgeRules.mts
 explorer scripts/lib/expressionIndexBuildIdentity.mts
+explorer scripts/lib/hashedAssetHeaders.mts
+explorer scripts/lib/hashedAssetHeaders.test.mts
 explorer scripts/lib/html.mts
 explorer scripts/lib/hypomapAtlas.mts
 explorer scripts/lib/publicDataRelease.mts

@@ -1,16 +1,12 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "5f054a306fbf618603713946e56647d7e34a43c8416b7fb3db27ca3a279dbf74",
-  "outcome": "updated",
-  "explanation": "Internal QC reads the CircaDB audit through scripts/lib/circadbIntakeEvidence.mts: GSE54650, GSE70384 and Panda 2002 pass, and GNF1M is review on normalization because its values exist only as CircaDB's undocumented export. Author validation declares the four sources, and their author results stay unreviewed (processed_source_match). Follow-up: the bundle builder writes a related paper's PMID in the GNF1M note as \"PubMed n\" so the registry does not link it as the study's source. Merged with main: Only the upstream-processing builder changes: a committed row stays pinned to its evidence_path, and review copies under data/author-validation/ are no longer candidates, so retained evidence cannot alter check:upstream. QC, author-validation and quality ledgers, their builders and the verification guidance are unchanged; the upstream table and JSON stay byte-identical. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
+  "fingerprint": "78dbf9fba74a8f221e9a57293c946c596e148fcaeeb030b9a1f9aeee98426a22",
+  "outcome": "no-impact",
+  "explanation": "Only package.json (test:scripts gains scripts/lib/hashedAssetHeaders.test.mts) and the split manifest changed within this workflow. QC review, author-evidence ledgers and verification commands are unchanged, so the verification runbook needs no edit.",
   "references": [
-    "scripts/lib/circadbIntakeEvidence.mts",
-    "scripts/lib/authorPathwayValidation.mts",
-    "data/intake/circadb-2026-11-20/README.md",
-    "scripts/build_circadb_bundles_r460.mts",
-    "scripts/build_upstream_processing.mts",
-    "scripts/lib/upstreamEvidence.mts",
+    "package.json",
+    "scripts/split/manifest.txt",
     "docs/agent-context/workflows.md"
   ]
 }

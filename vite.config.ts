@@ -11,10 +11,12 @@ import { generateSeoPages, renderSeoRoute } from './scripts/lib/seoPages.mjs';
 import { readQueryCatalogBuild } from './scripts/lib/queryCatalogBuild.mjs';
 import { readExpressionIndexBuild } from './scripts/lib/expressionIndexBuildIdentity.mjs';
 import { readReleaseBuild } from './scripts/lib/releaseBuild.mjs';
+import { expandHashedAssetRules, listHashedAssets } from './scripts/lib/hashedAssetHeaders.mjs';
 import type { ReleaseIdentity } from './src/data/releaseIdentity';
 import { isPointerRequest, POINTER_MAX_AGE_SECONDS, POINTERS } from './src/data/dataOriginLayout';
 import { BRAND, BRAND_HEAD } from './src/common/brand';
 import { bundleBaseFrom } from './src/data/bundleBase';
+import { installAssetRecovery } from './src/pwa/assetRecovery';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 function queryCatalogDefinitions(mode: string): Record<string, string> {
@@ -393,6 +395,35 @@ function publicStudyPages(): Plugin {
   };
 }
 
+// Give each content-hashed file in dist/assets/ its own exact immutable rule in
+// dist/_headers, in place of the `# @hashed-assets` marker Vite copied from
+// public/. Not a `/assets/*` rule: Cloudflare applies that to 404s as well, and
+// browsers then keep a missing chunk for a year (scripts/lib/hashedAssetHeaders.mts).
+// Runs after every other writeBundle so it sees the final assets directory, and
+// fails the build instead of shipping a policy that is wrong or over Cloudflare's
+// rule limit.
+function pinHashedAssetHeaders(): Plugin {
+  let outDir = '';
+  return {
+    name: 'pin-hashed-asset-headers',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    writeBundle: {
+      order: 'post',
+      sequential: true,
+      handler() {
+        const headersPath = resolve(outDir, '_headers');
+        if (!existsSync(headersPath)) throw new Error(`${headersPath} is missing; public/_headers was not copied`);
+        const assets = listHashedAssets(outDir);
+        writeFileSync(headersPath, expandHashedAssetRules(readFileSync(headersPath, 'utf8'), assets));
+        console.log(`[pin-hashed-asset-headers] ${assets.length} immutable asset rules written to _headers`);
+      },
+    },
+  };
+}
+
 // ── Test environments and scheduling ────────────────────────────────────────
 // Logic, data and build-script tests (.ts) run in Node; component tests (.tsx)
 // keep jsdom. Constructing a jsdom window is a fixed cost per test file that
@@ -453,10 +484,25 @@ export default defineConfig(async ({ mode }): Promise<ViteUserConfig> => {
       name: 'brand-identity',
       transformIndexHtml: (html) => html.replace('<!--BRAND_HEAD-->', BRAND_HEAD),
     },
+    {
+      // Repairs a cached failed /assets/ download and reloads
+      // (src/pwa/assetRecovery.ts). Inline, because the entry chunk it guards is
+      // the file that may be missing, and placed straight after <meta charset>,
+      // which must stay in the first 1,024 bytes, so it listens before any
+      // /assets/ script or preload starts.
+      name: 'asset-recovery',
+      apply: 'build',
+      transformIndexHtml(html) {
+        const charset = /<meta charset="UTF-8"\s*\/?>/i;
+        if (!charset.test(html)) throw new Error('[asset-recovery] index.html has no <meta charset="UTF-8"> to follow');
+        return html.replace(charset, (tag) => `${tag}\n  <script>(${installAssetRecovery.toString()})(window);</script>`);
+      },
+    },
     cacheBustPublicScripts(),
     dropOffOriginData(),
     emitVersionManifest(release),
     publicStudyPages(),
+    pinHashedAssetHeaders(),
     trackerReviewsApi(),
     // SERVICE WORKER — NOT NEEDED ON CLOUDFLARE, KEPT FOR A FUTURE HOST.
     //
