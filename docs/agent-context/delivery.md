@@ -79,8 +79,13 @@ in every tab, even after the edge served 200. `public/_headers` now holds a
 `# @hashed-assets` marker. The build's `pinHashedAssetHeaders` plugin replaces it
 with one rule per emitted file ([hashedAssetHeaders.mts](../../scripts/lib/hashedAssetHeaders.mts)).
 An unknown `/assets/` URL then gets a 404 with no caching headers.
-Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets. The build
-fails past the cap. The fallback then is a Worker script (`main`, with the
+Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets, and 98 (90
+assets) once the gene page's single-cell lanes added their lazy chunks, which
+are emitted even with the atlas flags off. Two rules are left, so a change that
+adds hashed files must first merge chunks or move to the fallback below. A
+`codeSplitting` group over the lane modules was tried and rejected: under this
+config it also captured the modules they import, giving a 270 KB chunk that the
+gene page imported statically. The build fails past the cap. The fallback then is a Worker script (`main`, with the
 default `run_worker_first: false`), which runs only when no asset matches and
 answers 404 with `Cache-Control: no-store`. It ends the assets-only setup, and
 those requests count as Worker invocations. A zone Cache Rule is not a substitute:
