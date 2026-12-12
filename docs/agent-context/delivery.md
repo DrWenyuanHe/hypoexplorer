@@ -79,10 +79,13 @@ Worker that blocks the data host when month-to-date Class B reads reach
 Dataset bundles and the query indexes are published together by `upload:bundles`;
 inspect [the uploader](../../scripts/deploy/upload_bundles_r2.mts) before use. It refuses
 bundles restored from the public data release (`fetch:data`, `data:offline`),
-whose KEGG collections and macaque per-animal CPM are emptied: the marker
-`fetch:data` writes, the release's `KEGG_NOT_INCLUDED.md`, an empty macaque `cpm`
-or an all-empty KEGG corpus stops every mode, dry runs included
-([the checks](../../scripts/lib/publicDataRelease.mts)). `--allow-reduced-bundles`
+whose KEGG collections and [withheld fields](../../scripts/lib/withheldBundleFields.mts)
+(macaque per-animal CPM, two CircaDB studies' per-sample values) are emptied: the
+marker `fetch:data` writes, the release's `KEGG_NOT_INCLUDED.md`, an emptied
+withheld field or a published dataset whose KEGG collections are all empty stops
+every mode, dry runs and `--only` included
+([the checks](../../scripts/lib/publicDataRelease.mts)). The withheld-field list
+must match hypoexplorer-analysis `WITHHELD_BUNDLE_FIELDS`. `--allow-reduced-bundles`
 overrides it. The expression
 survey has a separate exact-value index: `pnpm run build:expression-index` builds it
 and `pnpm run check:expression-index` verifies the full retained corpus. Both index

@@ -88,6 +88,7 @@ seed data-release.json
 seed scripts/fetch/fetch_data.mts
 seed scripts/lib/dataReleaseFiles.mts
 seed scripts/lib/publicDataRelease.mts
+seed scripts/lib/withheldBundleFields.mts
 
 # The HYPOMAP Visium atlas is built at deploy time from its tracked, pinned sources, and the
 # expression index writes its validation beside its own evidence. The other data/expression
@@ -130,6 +131,7 @@ explorer scripts/lib/expressionIndexBuildIdentity.mts
 explorer scripts/lib/html.mts
 explorer scripts/lib/hypomapAtlas.mts
 explorer scripts/lib/publicDataRelease.mts
+explorer scripts/lib/withheldBundleFields.mts
 explorer scripts/lib/publicationArchive.mts
 explorer scripts/lib/queryCatalogBuild.mts
 explorer scripts/lib/queryGeneration.mts

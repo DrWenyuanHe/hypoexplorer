@@ -418,6 +418,7 @@
         "scripts/fetch/fetch_expression_references.mts",
         "scripts/fetch/fetch_data.mts",
         "scripts/lib/publicDataRelease.mts",
+        "scripts/lib/withheldBundleFields.mts",
         "docs/DEVELOPMENT.md",
         ".github/workflows/application.yml"
       ]
