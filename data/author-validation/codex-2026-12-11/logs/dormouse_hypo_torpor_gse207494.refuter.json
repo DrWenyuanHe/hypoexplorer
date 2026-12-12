@@ -1,0 +1,13 @@
+{
+  "datasetId": "dormouse_hypo_torpor_gse207494",
+  "outcome": "upheld_with_corrections",
+  "summary": "Both blockers are genuine limitations. The registered and author models estimate different effects. Across 14,525 pairs, Pearson r was 0.83091834, Spearman rho was 0.83320039, and 84.32% agreed in direction. Neither route reaches 0.90, so the badge remains review. All 138 source hashes and sizes matched, all four refits reproduced, and the builder returned all 21 expected metrics. The corrected proposal limits the replay claim to ET versus IBA, identifies the 337 author-only GeneIDs as published in File S1, and corrects the companion-workbook and software-package labels.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/dormouse_hypo_torpor_gse207494.json",
+    "data/author-validation/codex-2026-12-11/corrected/dormouse_hypo_torpor_gse207494.json",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/refute/check_sources_and_pairs.py"
+  ],
+  "openIssues": [
+    "design flag: The prior review’s eligibility assessment for the late-torpor exclusion lies outside this ET versus IBA effect review."
+  ]
+}

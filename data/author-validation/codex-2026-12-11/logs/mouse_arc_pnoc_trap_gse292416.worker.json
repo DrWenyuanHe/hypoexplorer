@@ -1,0 +1,21 @@
+{
+  "datasetId": "mouse_arc_pnoc_trap_gse292416",
+  "outcome": "fix_proposed",
+  "summary": "The proposed Ensembl-ID join corrects the symbol-matching artifact and increases one-to-one pairs from 13,116 to 13,946. Both numerical concordance routes pass, and the producer’s measurement function reproduced every proposed metric. The badge remains under review because the pairs cover 82.85% of registered effects. Even pairing every finite author effect could cover only 83.11%, below the required 90%.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_arc_pnoc_trap_gse292416.json",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/comparison.json",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/author-keys.tsv.gz",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/registered-joins.tsv.gz",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/check.mjs",
+    "data/author-validation/continued-sources/GSE292416/codex-2026-12-11/check.json"
+  ],
+  "openIssues": [
+    "Adoption requires replacing the built-in comparison because the builder rejects duplicate dataset entries.",
+    "The historical filtering and export rules and the Figure 4B plotting IDs remain unresolved.",
+    "design flag: The existing review records hypothalamic dissections and leaves ARC-only sampling undocumented."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_tanycyte_insulin_gse185074",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 36 source files passed integrity and content checks, and all 21 expected metrics reproduced. Both numerical agreement routes pass, but the 13,408 exact Ensembl pairs cover only 76.63% of registered effects, below the 90% requirement. Identifier compatibility and coverage remain under review. The corrected proposal documents ambiguous symbol labels for 57 paired IDs, qualifies the explanation for missing genes, and restores the separate marker-list results.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_tanycyte_insulin_gse185074.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_tanycyte_insulin_gse185074.json",
+    "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/refute/recheck.py"
+  ],
+  "openIssues": [
+    "The author export does not establish why each of the 4,067 registered single-feature genes is absent. The original filtering and DESeq2 settings remain unresolved.",
+    "The annotation release lists multiple symbols for 57 paired IDs. Eleven registered labels differ from the authors’ printed names. Each coefficient still traces to one exact Ensembl input.",
+    "design flag: The existing discrepancy between the GEO genotype field and the manuscript’s control-genotype description remains open."
+  ]
+}

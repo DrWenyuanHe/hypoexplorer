@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_hypo_aging_gse240365",
+  "outcome": "upheld",
+  "summary": "All 29 source files matched their recorded hashes and sizes, and all 21 metrics reproduced. The registered expression filter explains all 19 unpaired genes. Coverage was 152/171 (88.89%), two pairs short of the 154 required. All 152 paired effects agreed in direction. Coverage is the sole reason the badge remains under review.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_hypo_aging_gse240365.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_hypo_aging_gse240365.json",
+    "data/author-validation/continued-sources/GSE240365/codex-2026-12-11/refute/check.py"
+  ],
+  "openIssues": [
+    "The full author testing table and exact fitting and q-value procedures remain unavailable. Inference outside the published list remains unassessed.",
+    "The publisher returned HTTP 403 on a fresh supplement request. The retained copy matched its pinned hash, and all 1,026 expression values agreed with the GEO deposit to within 4.27e-8.",
+    "design flag: Per-library sex annotation remains unresolved and was outside this review."
+  ]
+}

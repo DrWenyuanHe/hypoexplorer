@@ -1,0 +1,175 @@
+{
+  "datasetId": "mouse_hypo_pomc_estrogen_gse328990",
+  "accession": "GSE328990",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "The full KO-versus-control comparison reproduces Pearson 0.89551, Spearman 0.86297 and 87.50% direction agreement across 18,383 paired genes. Of 2,298 sign differences, 2,264 occur below |author log2FC| of 0.5. A rounded-count DESeq2 fit closely follows the registered effects, while the original normalization and fitted object would be needed to explain the deposited coefficients.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_concordance_route",
+      "cause": "limitation",
+      "explanation": "The complete GEO log2FoldChange and padj columns match the comparison input on all 23,950 versioned IDs, including missing values. At 99.48% registered coverage, Pearson r is 0.89551, Spearman rho is 0.86297, and 16,085/18,383 nonzero pairs (87.50%) agree in direction. Both correlations and the same-gene direction fraction fall below the 0.90 cutoffs. Among 2,298 opposite-sign pairs, 2,264 have |author log2FC| < 0.5. Cenpf has the largest absolute discrepancy and contributes 2.42% of total squared differences. A change of log base or a positive constant rescaling preserves ranks and directions. The disagreement spans genes and persists in a DESeq2 sensitivity fit on the registered count input."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "ko_vs_wt"
+      ],
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "basis": "Registered edgeR-QL logFC against the full GEO DESeq2 log2FoldChange export, joined on exact versioned Ensembl IDs through the R 4.6.0 feature map. Each paired symbol represents one input feature. The DESeq2 sensitivity fit uses the registered sample sheet and deposited gene counts, R 4.4.1 and DESeq2 1.44.0, a control-reference group model, rounding, median-ratio size factors, no transcript-length offsets and no coefficient shrinkage. The manuscript reports DESeq2 1.40. Only the registered output supplies badge metrics.",
+      "reference": "GSE328990_DESeq2_KO_vs_WT.csv.gz supplies the full deposited numerical reference. Supplementary Table 4 supplies the paper-selected hits. The GEO family SOFT, registered sample sheet and Supplementary Figure 3A identify the same eight pools and arms. The manuscript’s Animals section gives the control genotype, which differs in wording from the GEO sample annotations.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "compatible",
+          "note": "All eight GEO Library names match the registered sample sheet and the arm labels in Supplementary Figure 3A. The RNA came from bulk hypothalamus of 16-week-old gonadal-intact females. Eight animals per arm were pooled in pairs, giving four independent RNA pools per arm. The manuscript calls the controls homozygous C451A floxed littermates, while GEO calls the control samples wildtype."
+        },
+        "contrast": {
+          "status": "compatible",
+          "note": "Both coefficients are mutant minus control for the same libraries. Positive values indicate higher expression in POMC-C451A pools. The KO/WT labels in the deposited filename and registered ko_vs_wt contrast preserve the orientation. The biological comparison in the manuscript is POMC-C451A offspring versus homozygous C451A floxed littermate controls. The manipulation targets POMC neurons and the assay used whole hypothalamus."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "Each of 18,383 pairs has one exact versioned Ensembl ID per registered symbol. All 97 unpaired registered symbols aggregate multiple source IDs. Of the 5,567 unpaired author rows, 250 lack a public symbol, 5,155 map to symbols outside the expression filter and 162 map to retained aggregates."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Both columns express the gene-level log2 fold change for POMC-C451A relative to control. Supplementary Table 4 gives that direction and unit, and the paper uses variance stabilization for visualization. The registered coefficient is groupcase with an intercept, unrounded counts, filterByExpr, TMM effective library sizes and the edgeR 4.10.1 default prior.count of 0.125. The authors describe Salmon 1.10, GENCODE vM32, tximport 1.28 and DESeq2 1.40. The deposited Wald statistic agrees with log2FoldChange/lfcSE to numerical precision. This supports a Wald coefficient. The public methods leave countsFromAbundance, gene-by-library offsets, exact model call and any coefficient prior or post-fit shrinkage unspecified. On the identical 18,383 pairs, the rounded-count DESeq2 sensitivity fit gives Pearson 0.99889 and Spearman 0.99884 against edgeR. Against the GEO coefficients it gives Pearson 0.89673, Spearman 0.86414 and 87.70% sign agreement. Cenpf log2FC is -2.27126 in GEO, -0.13475 in the registered table and -0.14020 in the sensitivity fit. The supplement also prints the GEO effect (−2.27)."
+        },
+        "inference": {
+          "status": "different",
+          "note": "The deposit gives DESeq2 P and BH-adjusted P. The registered analysis uses edgeR quasi-likelihood tests and BH across 18,593 fit rows. The full tables have 31 author and four registered FDR < 0.05 calls. Among 18,377 pairs with both FDRs, 28 author calls include all four registered calls. Six paired author rows lack both P and FDR. At raw P < 0.05, 978 author and 939 registered calls on finite pairs share 508 genes. The six other registered nominal calls comprise five multi-feature coefficients and one unique pair, Tuba1c, with missing author P."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "Paired effects cover 18,383/18,480 registered symbols (99.48%) and 18,383/23,950 author genes (76.76%). All 18 paper effect/P pairs resolve to the deposit. Fifteen have one-to-one registered effects, two fail the registered expression filter and Nlrp5-ps has a multi-feature registered coefficient."
+        }
+      },
+      "criteria": "Use all uniquely pairable finite effects for ko_vs_wt. Author-concordance-v2 requires at least 30 pairs and 90% registered coverage for a full reference, plus both correlations ≥0.90 or ≥90% sign agreement among at least 30 nonzero pairs covering ≥90% of pairs. Report gene-wise P and FDR on finite pairs, and compare the separate paper rule of FDR ≤0.05 and |log2FC| >0.5 as a selected list.",
+      "conclusion": "The full-table comparison uses compatible effect units and orientation. Neither numerical acceptance route passes. DESeq2 baseMean is the mean normalized count. Across all deposited rows, the smallest RMS relative error achievable with one multiplier per library is 3.47% using fractional counts and 3.41% using rounded counts. The exported base means therefore require something beyond a change in sample size factors on either supplied matrix. The original inputs and normalization factors are needed to attribute the residual to a specific processing step. The existing six-dimension assessment remains limited."
+    },
+    "manualReview": {
+      "status": "review_required",
+      "comparisonLevel": "direct",
+      "sourceComparison": "checksum_match",
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "summary": "The full deposited and registered effects agree in direction for 16,085 of 18,383 paired genes. Neither numerical route passes. A DESeq2 refit from the deposited counts closely reproduces the registered effects and leaves the GEO discrepancy unresolved.",
+      "note": "GEO Library names and Supplementary Figure 3A place pools 1, 3, 5 and 7 in the POMC-C451A arm and pools 2, 4, 6 and 8 in the control arm. The RNA came from whole hypothalamus of 16-week-old gonadal-intact females, with two animals per pool. GEO calls the controls wildtype and the registry uses WT. The manuscript’s Animals section identifies the controls as homozygous C451A floxed littermates. The count matrix matches the registered input SHA-256, and the deposited DESeq2 table matches the original-source SHA-256 in the comparison spec. Of 18,480 registered symbols, 18,383 have one-to-one effects. Pearson is 0.8955, Spearman is 0.8630, and 16,085 of 18,383 nonzero pairs agree in direction. Among 18,377 pairs with finite FDR, the authors have 28 discoveries and the registered analysis has four, all shared. All 18 effect and raw-P pairs in Supplementary Table 4 identify unique deposited rows at printed precision. Gm49510 has a small printed FDR discrepancy. All 15 individually comparable paper hits agree in direction. Fam205a3 (Spata31f1d in the pre-fit map) and Gm8116 fall below the required number of expressing pools. The registered Nlrp5-ps coefficient combines two input features. Cenpf is lower in the mutant pools in both analyses, with deposited log2FC −2.2713 and registered log2FC −0.1348. The public files do not identify the cause. On the identical 18,383 pairs, the rounded-count DESeq2 sensitivity fit gives Pearson 0.99889 and Spearman 0.99884 against edgeR. Against the GEO coefficients it gives Pearson 0.89673, Spearman 0.86414 and 87.70% sign agreement. Cenpf log2FC is -2.27126 in GEO, -0.13475 in the registered table and -0.14020 in the sensitivity fit. The supplement also prints the GEO effect (−2.27). DESeq2 baseMean is the mean normalized count. Across all deposited rows, the smallest RMS relative error achievable with one multiplier per library is 3.47% using fractional counts and 3.41% using rounded counts. The exported base means therefore require something beyond a change in sample size factors on either supplied matrix. The original inputs and normalization factors are needed to attribute the residual to a specific processing step. See data/author-validation/continued-sources/GSE328990/codex-2026-12-11/diagnostics.json and compare.py.",
+      "reviewFlags": [
+        "Both numerical routes fall below threshold on all 18,383 pairs. Of 2,298 sign differences, 2,264 have |author log2FC| < 0.5. The full author result sets the comparison scope.",
+        "The public gene estimates, deposited coefficients and published methods do not identify which normalization factors, offsets or fit choices account for the Cenpf magnitude and inference.",
+        "The paper identifies C451A floxed littermates as controls. GEO calls the four control pools wildtype. Pool membership and the direction of the coefficient agree across sources."
+      ],
+      "evidenceLinks": [
+        {
+          "label": "Deposited KO versus WT DESeq2 result",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE328nnn/GSE328990/suppl/GSE328990_DESeq2_KO_vs_WT.csv.gz",
+          "kind": "author_result"
+        },
+        {
+          "label": "Manuscript, pooled-replicate methods and data availability",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13192689/",
+          "kind": "paper"
+        },
+        {
+          "label": "Supplementary Table 4, page 10 of the PDF in the Europe PMC archive",
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13192689/supplementaryFiles",
+          "kind": "author_result"
+        },
+        {
+          "label": "GEO family SOFT with GSM accessions, Library names and genotype labels",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE328nnn/GSE328990/soft/GSE328990_family.soft.gz",
+          "kind": "database"
+        }
+      ]
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 18480,
+    "authorGenes": 23950,
+    "sharedGenes": 18383,
+    "authorCoverage": 0.76755741,
+    "localCoverage": 0.99475108,
+    "pearsonLogFC": 0.89551383,
+    "spearmanLogFC": 0.86296705,
+    "medianAbsLogFCDelta": 0.01579456,
+    "rootMeanSquareLogFCDelta": 0.10121274,
+    "effectScaleRatio": 0.8961369,
+    "effectScaleGenes": 18383,
+    "signComparableGenes": 18383,
+    "signConcordance": 0.8749932,
+    "strongEffectGenes": 707,
+    "strongEffectSignConcordance": 0.95190948,
+    "authorSignificantGenes": 28,
+    "localSignificantGenes": 4,
+    "significantInBoth": 4,
+    "significantSetJaccard": 0.14285714,
+    "authorSignificantSignConcordance": 1.0,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Prepared author IDs, effects, and adjusted P values equal the full deposit row by row",
+      "value": "23,950 rows",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "One-to-one finite effect pairs and the two coverage denominators",
+      "value": "18,383/18,480 registered and 18,383/23,950 author",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Full comparison routes",
+      "value": "Pearson 0.89551383, Spearman 0.86296705, same sign 16,085/18,383",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Opposite signs by the builder's existing |author log2FC| split",
+      "value": "2,264 below 0.5 and 34 at or above 0.5",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Largest contributor to the sum of squared effect differences",
+      "value": "Cenpf (ENSMUSG00000026605.15), 2.423945% of total",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Finite paired FDR and shared FDR < 0.05 calls",
+      "value": "18,377 finite pairs, 4/28 author calls and 4/4 registered calls shared",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Absolute discrepancy between finite deposited Wald statistic and log2FoldChange/lfcSE",
+      "value": "maximum 2.84217e-14 over 23,950 rows",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Sensitivity fit on the same registered pairs versus GEO",
+      "value": "Pearson 0.89672754, Spearman 0.86414080, direction 0.87700593",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Sensitivity fit on the same registered pairs versus edgeR",
+      "value": "Pearson 0.99888879, Spearman 0.99884118, direction 0.98950117",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Cenpf log2FC in GEO, registered output, and sensitivity fit",
+      "value": "-2.27126333, -0.13475436, -0.14020076",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Minimum RMS relative error fitting deposited baseMean with one free scaling weight per library",
+      "value": "0.03472344 for fractional counts and 0.03413703 for rounded counts",
+      "script": "data/author-validation/continued-sources/GSE328990/codex-2026-12-11/compare.py"
+    }
+  ],
+  "openIssues": [
+    "Which tximport countsFromAbundance setting, effective lengths or normalization factors, DESeq2 design/contrast and shrinkage settings produced the deposited effects, particularly Cenpf? The saved tximport and DESeqDataSet objects or the quant.sf files, transcript-to-gene map and analysis code would allow an exact refit.",
+    "design flag: The existing review records that GEO labels the controls wildtype while the manuscript describes homozygous C451A floxed littermates."
+  ]
+}

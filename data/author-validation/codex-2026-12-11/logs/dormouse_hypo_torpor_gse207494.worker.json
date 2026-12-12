@@ -1,0 +1,38 @@
+{
+  "datasetId": "dormouse_hypo_torpor_gse207494",
+  "outcome": "limitation_confirmed",
+  "summary": "Retain the review badge. The authors’ sex-adjusted DESeq2 model with effective-length offsets reproduced all 14,862 published effects within 1.28 × 10⁻⁷ log2 units, using the published package versions under R 3.5.3 instead of R 3.5.2. The registered group-only edgeR model agreed in direction for 12,247 of 14,525 paired genes (84.32%), with Pearson 0.83092 and Spearman 0.83320. The proposal corrects the earlier claim that edgeR adjusted for sex and documents how adjustment and offsets contributed to the disagreement.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/dormouse_hypo_torpor_gse207494.json",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/direct-metrics.json",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/direct-diagnostics.json",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/refit-metrics.json",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/comparison.log",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/GeneralScripts.zip",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/Statistics.R",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/oparu-item.html",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/retrieve.py",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/retrieval.tsv",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/retrieval.log",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/run_refit.py",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/author_model.tsv.gz",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/registered_samples_adjusted.tsv.gz",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/registered_samples_group.tsv.gz",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/registered_samples_group_no_length.tsv.gz",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/edgeR_4.10.1.tar.gz",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/local_method.py",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/local-method-source.tsv",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/local-method.log",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/audit.mjs",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/audit.json",
+    "data/author-validation/continued-sources/GSE207494/codex-2026-12-11/write_proposal.mjs"
+  ],
+  "openIssues": [
+    "design flag: The prior review’s eligibility assessment for the late-torpor exclusion lies outside this ET versus IBA effect review."
+  ]
+}

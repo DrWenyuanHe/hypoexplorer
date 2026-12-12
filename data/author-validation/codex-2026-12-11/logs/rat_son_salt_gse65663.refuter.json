@@ -1,0 +1,15 @@
+{
+  "datasetId": "rat_son_salt_gse65663",
+  "outcome": "upheld_with_corrections",
+  "summary": "Coverage is the sole blocking check. All 17 source files verified, and all 21 expected metrics reproduced. The comparison pairs 3,564 of 5,719 selected genes identified by a single author Entrez ID (62.32%). Checking every exclusion category found 36 additional genes missing a required probe, bringing the total to 1,993. Even if every other gene could be paired, coverage would reach only 65.15%, below the required 90%.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/rat_son_salt_gse65663.json",
+    "data/author-validation/codex-2026-12-11/corrected/rat_son_salt_gse65663.json",
+    "data/author-validation/continued-sources/GSE65663/codex-2026-12-11/refute/recheck.py"
+  ],
+  "openIssues": [
+    "Direct comparison beyond Greenwood Table S1 requires an unfiltered author result export.",
+    "The 485 paired multi-probe effects lack published gene-level P values or FDR.",
+    "design flag: Individual animals within each RNA pool are unidentified."
+  ]
+}

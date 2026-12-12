@@ -1,0 +1,205 @@
+{
+  "datasetId": "mouse_leprb_stat3_gse123983",
+  "accession": "GSE123983",
+  "batch": "A",
+  "closure": "fix_proposed",
+  "summary": "Seven historical gene names resolve uniquely, increasing the comparison from 188 to 195 of 196 selected author genes. Trim55 has a unique identifier and fails the registered expression filter. Both concordance routes pass within Supplemental Table 2.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_features",
+      "cause": "artifact",
+      "explanation": "The earlier join used exact symbols alone. All 196 Table 2 identifiers resolve to distinct registered input features. 188 pair under the published symbol and 7 more pair through Ensembl release 94 stable IDs. Five historical names match the GTF directly. For Fam159a and Fam159b the pinned MGI marker synonyms and Ensembl links identify Shisal2a and Shisal2b, respectively, in that release. Each selected symbol has one registered source feature. Trim55 (ENSMUSG00000060913) maps uniquely. Only 2 libraries reach 0.282313 CPM under the registered filterByExpr rule, which requires 3. Its author effect remains in the denominator."
+    }
+  ],
+  "proposed": {
+    "additionalComparisonSpec": {
+      "datasetId": "mouse_leprb_stat3_gse123983",
+      "accession": "GSE123983",
+      "contrast": "stat3ko_vs_control",
+      "localPath": "geo_replication/datasets/GSE123983_mmus_leprb_stat3_trap/processed/GSE123983_DE.tsv",
+      "localKey": "symbol",
+      "authorPath": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/author-effects.tsv",
+      "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6437596/supplementaryFiles",
+      "sha256": "9eb8719c91feb2c4b43db03ebaeac48586ca9b2db0edb679a047cbcfe92a1c46",
+      "format": "tsv",
+      "authorKey": "output_id",
+      "authorEffect": "logFC",
+      "orientationSign": 1,
+      "localMethod": "edgeR-QL",
+      "authorMethod": "DESeq2; Supplemental Table 2 STAT3KO vs. Control",
+      "orientation": "STAT3KO minus control bead fraction; unchanged author orientation.",
+      "note": "Supplemental Table 2 selects LepRb-enriched genes regulated in at least one STAT3KO or ob/ob comparison. The measured column is STAT3KO vs. Control. All 196 Table 2 identifiers resolve to distinct registered input features. 188 pair under the published symbol and 7 more pair through Ensembl release 94 stable IDs. Five historical names match the GTF directly. For Fam159a and Fam159b the pinned MGI marker synonyms and Ensembl links identify Shisal2a and Shisal2b, respectively, in that release. Each selected symbol has one registered source feature. Trim55 (ENSMUSG00000060913) maps uniquely. Only 2 libraries reach 0.282313 CPM under the registered filterByExpr rule, which requires 3. Its author effect remains in the denominator. The P column is unclassified and author FDR is unassessed.",
+      "interpretation": "effects_compared",
+      "originalReferences": [
+        {
+          "path": "data/author-validation/continued-sources/GSE123983/turbo-2026-11-15-notloc1/original/mmc1.xlsx",
+          "sourceUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6437596/supplementaryFiles",
+          "sha256": "93ca26916ccafb8518cac4720d76fe29e995b37bdc0230958313e572c0db2577",
+          "bytes": 372142
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/Mus_musculus.GRCm38.94.gtf.gz",
+          "sourceUrl": "https://ftp.ensembl.org/pub/release-94/gtf/mus_musculus/Mus_musculus.GRCm38.94.gtf.gz",
+          "sha256": "7b5c3a0ad8b9b850c804b6fd0d997fbf8b6ff3b8bde36e4bb491ad120b96c144",
+          "bytes": 29397390
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE190389/codex-2026-11-21/MGI-markers.rpt",
+          "sourceUrl": "https://www.informatics.jax.org/downloads/reports/MRK_List2.rpt",
+          "sha256": "b5ca6f34bef6f3043eaf0e1d2a3da813f34ce676ab3d87b30887353862c55cdc",
+          "bytes": 78776476
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE190389/codex-2026-11-21/MGI-Ensembl.rpt",
+          "sourceUrl": "https://www.informatics.jax.org/downloads/reports/MRK_ENSEMBL.rpt",
+          "sha256": "39c260219e43c9016bd5d958eca9fab8461dce68657d821dc1037254bf0c0d67",
+          "bytes": 16192673
+        },
+        {
+          "path": "geo_replication/datasets/GSE123983_mmus_leprb_stat3_trap/processed/GSE123983_feature_map.tsv.gz",
+          "sourceUrl": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-29/files.tsv",
+          "sha256": "4b5df7be6d2492ae5e843d26419c800a429923958b08d3c3b4c52e8efd9fb7f8",
+          "bytes": 398653
+        },
+        {
+          "path": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/audit.py",
+          "sourceUrl": "Workbook extraction, one-to-one crosswalk, metric calculation and filter diagnostic.",
+          "sha256": "8e08aa264c22089742b4a453bb582efb579dfb8d1f7da601bfb8b04ade9ba2e4",
+          "bytes": 12396
+        }
+      ],
+      "normalizationScript": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/audit.py",
+      "resultScope": "Selected author reference: Supplemental Table 2.",
+      "localSnapshot": {
+        "path": "geo_replication/datasets/GSE123983_mmus_leprb_stat3_trap/processed/GSE123983_DE.tsv",
+        "sourceUrl": "Registered Explorer DE source; no public author-result claim",
+        "sha256": "a0efe85e76a6d17d782c6e5b0bc2f229619ac7a8c9a8ed70dca08342212ef4a6",
+        "bytes": 1716231
+      }
+    },
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "stat3ko_vs_control"
+      ],
+      "target": "registered_output",
+      "resultScope": "selected_results",
+      "basis": "Registered edgeR-QL bead-fraction result against the author's selected Supplemental Table 2 STAT3KO-vs-control effects.",
+      "reference": "PMC6437596 Supplemental Table 2 (196 genes) from mmc1.xlsx, retrieved via the Europe PMC OA bundle and hashed on 2026-11-15.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "compatible",
+          "note": "GEO series matrix maps three Stat3KO bead and three Ctrl bead libraries to the registered case/control. Each TRAP replicate pools hypothalami from 5-8 mice (paper Methods 2.5; the Table 2 legend says 4-6 animals). Author Table 2 also involves separate ob/ob comparisons not in this series; author sample membership for the KO-vs-control test is inferred from GEO, not stated per sample."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "STAT3KO minus control within LepRb TRAP bead fractions; same orientation (Agrp +1.85 author, +1.84 registered)."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "All 196 Table 2 identifiers resolve to distinct registered input features. 188 pair under the published symbol and 7 more pair through Ensembl release 94 stable IDs. Five historical names match the GTF directly. For Fam159a and Fam159b the pinned MGI marker synonyms and Ensembl links identify Shisal2a and Shisal2b, respectively, in that release. Each selected symbol has one registered source feature. Trim55 (ENSMUSG00000060913) maps uniquely. Only 2 libraries reach 0.282313 CPM under the registered filterByExpr rule, which requires 3. Its author effect remains in the denominator."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "195 of 196 selected effects pair (99.49%). Pearson r is 0.998960 and Spearman rho is 0.999777. 194 of 195 nonzero pairs agree in direction. Median absolute log2 effect difference is 0.012622. The authors report DESeq2 and leave the shrinkage setting unspecified."
+        },
+        "inference": {
+          "status": "different",
+          "note": "80 paired genes have registered FDR below 0.05. The Table 2 P (ko-ctrl) header and legend leave its adjustment unspecified, so author FDR calls and overlap are unassessed."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The selected author list supplies the policy denominator. 195 of 196 author effects pair with 17,165 registered effects available. Trim55 (ENSMUSG00000060913) maps uniquely. Only 2 libraries reach 0.282313 CPM under the registered filterByExpr rule, which requires 3. Its author effect remains in the denominator. The paper describes 243 enriched genes differing in at least one comparison. Only the rows supplied in Table 2 have direct genotype effects here."
+        }
+      },
+      "criteria": "Use the full selected list, unique stable IDs in both directions, exact output keys and finite effects. Apply author-concordance-v2 to the registered contrast.",
+      "conclusion": "The identifier check is compatible on the selected reference. Both numerical routes pass. Full-universe agreement and author FDR remain unassessed."
+    },
+    "manualReview": {
+      "status": "processed_source_match",
+      "comparisonLevel": "direct",
+      "sourceComparison": "manual_structure_match",
+      "auditState": "complete",
+      "summary": "Historical gene names reconciled for the selected STAT3KO effects",
+      "note": "The deposited and cleaned count matrices were rehashed in SOURCES.tsv. Supplemental Table 2 selects LepRb-enriched genes regulated in at least one STAT3KO or ob/ob comparison. The measured column is STAT3KO vs. Control. All 196 Table 2 identifiers resolve to distinct registered input features. 188 pair under the published symbol and 7 more pair through Ensembl release 94 stable IDs. Five historical names match the GTF directly. For Fam159a and Fam159b the pinned MGI marker synonyms and Ensembl links identify Shisal2a and Shisal2b, respectively, in that release. Each selected symbol has one registered source feature. Trim55 (ENSMUSG00000060913) maps uniquely. Only 2 libraries reach 0.282313 CPM under the registered filterByExpr rule, which requires 3. Its author effect remains in the denominator. 195 of 196 selected effects pair (99.49%). Pearson r is 0.998960 and Spearman rho is 0.999777. 194 of 195 nonzero pairs agree in direction. 80 paired genes have registered FDR below 0.05. The Table 2 P (ko-ctrl) header and legend leave its adjustment unspecified, so author FDR calls and overlap are unassessed. The complete mapping and paired values are in data/author-validation/continued-sources/GSE123983/codex-2026-12-11/feature-audit.tsv.",
+      "reviewFlags": [
+        "This is a TRAP translatome contrast, not whole-tissue expression.",
+        "This legacy source has no committed source-file checksum manifest.",
+        "Author reference is a 196-gene selected table (Supplemental Table 2: LepRb-enriched genes regulated in at least one STAT3KO or ob/ob comparison); the P column is not labelled raw or adjusted."
+      ],
+      "reviewedAt": "2026-12-11"
+    },
+    "verificationReview": {
+      "resultAvailability": "partial",
+      "comparisonOutcome": "method_differences",
+      "reason": "Supplemental Table 2 selects LepRb-enriched genes regulated in at least one STAT3KO or ob/ob comparison. The measured column is STAT3KO vs. Control. 195 of 196 selected effects pair (99.49%). Pearson r is 0.998960 and Spearman rho is 0.999777. 194 of 195 nonzero pairs agree in direction. 80 paired genes have registered FDR below 0.05. The Table 2 P (ko-ctrl) header and legend leave its adjustment unspecified, so author FDR calls and overlap are unassessed.",
+      "nextStep": "Full-universe and inference review requires the complete same-contrast DESeq2 result and the definition of P (ko-ctrl).",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 17165,
+    "authorGenes": 196,
+    "sharedGenes": 195,
+    "authorCoverage": 0.99489796,
+    "localCoverage": 0.01136033,
+    "pearsonLogFC": 0.99896007,
+    "spearmanLogFC": 0.99977666,
+    "medianAbsLogFCDelta": 0.01262206,
+    "rootMeanSquareLogFCDelta": 0.08888114,
+    "effectScaleRatio": 0.99591188,
+    "effectScaleGenes": 195,
+    "signComparableGenes": 195,
+    "signConcordance": 0.99487179,
+    "strongEffectGenes": 147,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": null,
+    "localSignificantGenes": 80,
+    "significantInBoth": null,
+    "significantSetJaccard": null,
+    "authorSignificantSignConcordance": null,
+    "oppositeDirectionAuthorSignificant": null
+  },
+  "computed": [
+    {
+      "claim": "Baseline exact-symbol pairs, reproduced against the dated queue",
+      "value": "188",
+      "script": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Additional one-to-one symbol pairs",
+      "value": "Fam159a -> Shisal2a, Gm4951 -> Iigp1c, Svs2 -> Semg1, Ddx58 -> Rigi, Fam159b -> Shisal2b, Gm8773 -> Fam237b, Olfr56 -> Or2v1",
+      "script": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Selected-reference coverage",
+      "value": "195/196 = 0.99489796",
+      "script": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Pearson r and Spearman rho",
+      "value": "0.99896007, 0.99977666",
+      "script": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Nonzero pairs with the same sign",
+      "value": "194/195",
+      "script": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Trim55 libraries at the pre-TMM expression cutoff",
+      "value": "2 of 3 required at 0.282312712 CPM",
+      "script": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/audit.py"
+    },
+    {
+      "claim": "Registered FDR calls among paired genes",
+      "value": "80",
+      "script": "data/author-validation/continued-sources/GSE123983/codex-2026-12-11/audit.py"
+    }
+  ],
+  "openIssues": [
+    "The selected table leaves full-universe effects and the adjustment status of P (ko-ctrl) unresolved.",
+    "design flag: The existing cohort review records a discrepancy between the pooled-animal counts in Methods and the Table 2 legend."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_hypo_lps_gse281503",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 23 source files matched their recorded hashes and sizes, and all 31 expected metrics reproduced. Across 16,635 paired genes, Pearson r was 0.71119, Spearman rho was 0.59737, and 75.53% of nonzero pairs agreed in direction. Neither numerical route passes. The corrected proposal keeps effect compatibility limited: the refits strongly support a count-field difference, while the authors’ exact CLC input remains unverified. Table S1’s 100% directional agreement applies only to its 200 paired selected genes.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_hypo_lps_gse281503.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_hypo_lps_gse281503.json",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refute/verify.py",
+    "data/author-validation/continued-sources/GSE281503/codex-2026-12-11/refute/replay.R"
+  ],
+  "openIssues": [
+    "The original CLC run history and exact normalization and dispersion settings remain unverified.",
+    "design flag: The registry retains RNA replication structure for separate review."
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "datasetId": "mouse_vmhvl_estradiol_gse181204",
+  "accession": "GSE181204",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "All 29 distinct genes in the selected author table match the registered estradiol-versus-vehicle result and agree in direction. The paired-gene minimum is 30, and the manuscript, supplements, figure sources, repositories and coauthor dissertation yielded no additional author-reported coefficient for this contrast.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE181204/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_paired_genes",
+      "cause": "limitation",
+      "explanation": "Extended Data Table 1 in bioRxiv v2 contains 43 rows across three enriched groups. Fourteen repeat a symbol with identical log2 fold change and adjusted P. Each of the 29 unique symbols maps to one registered feature and has a finite effect on both sides. Coverage passes at 29/29 under selected_results. Both correlations pass. The direction check has 29 agreeing nonzero pairs and shares the 30-gene minimum. Pgr and Greb1 add plotted directions only, and GEO supplies counts. The selected reference therefore remains one numerical pair short."
+    }
+  ],
+  "proposed": {
+    "manualReview": {
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct",
+      "sourceComparison": "manual_structure_match",
+      "auditState": "complete",
+      "summary": "All 29 genes in the preprint’s selected RNA-seq table agree in direction with the registered VMHvl result.",
+      "note": "The October 10, 2019 supplement prints log2 fold changes and adjusted P values for three overlapping groups. Its 43 rows yield 29 unique exact-symbol matches. All 17 increases and 12 decreases agree. Sixteen genes meet the BH threshold of 0.05 in both analyses. Nature Figure 1d labels four positive RNA-seq effects from the same study, including Pgr and Greb1 outside the table. The seven GEO sample identifiers reconcile to the registered treatment groups. The earlier preprint identifies the tissue, treatment and group sizes. The December review checked the published attachments, GEO count files and the coauthor dissertation. The dissertation names further estradiol-responsive genes without giving their VMHvl RNA-seq coefficients.",
+      "reviewFlags": [
+        "The selected numerical reference contains 29 pairs. Author-concordance-v2 requires at least 30.",
+        "The public table contains selected discoveries and rounded adjusted P values. Genome-wide author inference, raw P values and the testing universe remain unassessed.",
+        "The registered provenance fingerprints the staged count matrix and sample sheet. The legacy staging record lacks per-download checksums tying the original seven inputs to the current GEO archive."
+      ],
+      "reviewedAt": "2026-12-11"
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 18387,
+    "authorGenes": 29,
+    "sharedGenes": 29,
+    "authorCoverage": 1,
+    "localCoverage": 0.0015772,
+    "pearsonLogFC": 0.93103162,
+    "spearmanLogFC": 0.9137931,
+    "medianAbsLogFCDelta": 0.11217226,
+    "rootMeanSquareLogFCDelta": 0.40142495,
+    "effectScaleRatio": 1.48857074,
+    "effectScaleGenes": 29,
+    "signComparableGenes": 29,
+    "signConcordance": 1,
+    "strongEffectGenes": 15,
+    "strongEffectSignConcordance": 1,
+    "authorSignificantGenes": 29,
+    "localSignificantGenes": 16,
+    "significantInBoth": 16,
+    "significantSetJaccard": 0.55172414,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Printed rows, identical repeats and distinct numerical measurements in preprint Extended Data Table 1, page 7",
+      "value": "43 rows (15 + 11 + 17), 14 repeated measurements, 29 distinct genes",
+      "script": "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Finite paired coverage of the selected author list and registered genes",
+      "value": "29/29 selected (1.0), 29/18,387 registered (0.00157720), zero unmatched author symbols",
+      "script": "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Effect correlation and nonzero sign agreement on the full selected list",
+      "value": "Pearson 0.93103162, Spearman 0.91379310, same sign 29/29",
+      "script": "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Contextual adjusted-P comparisons on pairs with finite adjusted P in both results",
+      "value": "29 evaluated, 29 author calls, 16 registered calls, 16 shared, 13 author-only at adjusted P < 0.05",
+      "script": "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Published manuscript attachment inventory, GEO count archive and series matrix",
+      "value": "12 manuscript attachments, 7 count-only archive members, 0 series-matrix data rows",
+      "script": "data/author-validation/continued-sources/GSE181204/codex-2026-12-11/inspect_sources.py"
+    }
+  ],
+  "openIssues": [
+    "The full author DESeq2 result, including the tested genes, their coefficients and raw and adjusted P values, was not located. Genome-wide concordance and gene-wise author raw P remain unassessed."
+  ]
+}

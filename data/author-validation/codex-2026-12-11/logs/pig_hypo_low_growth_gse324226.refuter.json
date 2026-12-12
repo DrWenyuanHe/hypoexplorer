@@ -1,0 +1,14 @@
+{
+  "datasetId": "pig_hypo_low_growth_gse324226",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 44 source hashes and sizes matched, and all 21 expected metrics reproduced. Figure 7 reports 29 selected effects. CLDN9 falls below the registered expression filter, leaving 28 pairs. All 28 agree in direction, but the policy requires 30, so author concordance remains in review. The corrected proposal names the identifier-mapping release and distinguishes the filter replays from the registered fit.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/pig_hypo_low_growth_gse324226.json",
+    "data/author-validation/codex-2026-12-11/corrected/pig_hypo_low_growth_gse324226.json",
+    "data/author-validation/continued-sources/GSE324226/codex-2026-12-11/refute/replay.R"
+  ],
+  "openIssues": [
+    "The reviewed sources yielded neither the cited Table S9 workbook nor a full day-39 hypothalamus DESeq2 export. Author gene-wise P values and FDR remain unassessed.",
+    "The paper gives an ADG-plus-sex formula and separately reports RIN adjustment. The exact model specification remains unresolved."
+  ]
+}

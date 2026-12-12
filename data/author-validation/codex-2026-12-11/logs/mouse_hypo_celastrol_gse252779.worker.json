@@ -1,0 +1,31 @@
+{
+  "datasetId": "mouse_hypo_celastrol_gse252779",
+  "outcome": "fix_proposed",
+  "summary": "Both blocking reviews can be corrected. All 14,533 registered genes match unique author rows, and a DESeq2 refit supports shrinkage of the same celastrol-versus-vehicle effect as the explanation for the magnitude differences. The proposed records passed author-concordance-v2 in memory through agreement on 14,195 of 14,533 directions (97.67%).",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_hypo_celastrol_gse252779.json",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/GSE252779.series.soft.txt",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/paper-methods.txt",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/retrieval.json",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/sources.py",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/diagnostics.json",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/date-recovery.tsv",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/registered_filter.R",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/registered-filter.log",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/run_refit.py",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refit.tsv.gz",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/check-proposal.cjs",
+    "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/policy-check.json"
+  ],
+  "openIssues": [
+    "The authors’ exact DESeq2 version, shrinkage and filtering settings remain undocumented. The registered Pearson correlation of 0.795 and paired RMS effect ratio of 2.342 remain under review.",
+    "Ten of the 93 registered FDR discoveries lack an author-adjusted P value. All 83 with a finite author-adjusted P value also meet the author cutoff.",
+    "design flag: The earlier design review left the animal-to-library relationship unresolved."
+  ]
+}

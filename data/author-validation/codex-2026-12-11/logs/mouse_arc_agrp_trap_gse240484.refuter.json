@@ -1,0 +1,14 @@
+{
+  "datasetId": "mouse_arc_agrp_trap_gse240484",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 33 source files matched their recorded sizes and SHA-256 hashes. All 21 comparison metrics reproduced. Both numerical agreement routes pass, but only 12,916 of 15,242 registered genes have author effects (84.74%), below the 90% requirement. Two explanations needed correction. Only the 2,326 registered-only genes reduce registered coverage. The 21 numeric Excel labels resolve uniquely using the five fasting statistics together. FDR alone is tied for 11 of those rows.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_arc_agrp_trap_gse240484.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_arc_agrp_trap_gse240484.json",
+    "data/author-validation/continued-sources/GSE240484/codex-2026-12-11/refute/recompute.R"
+  ],
+  "openIssues": [
+    "Among jointly tested genes, 2,825 FDR calls are author-only and one is registered-only. A further 45 registered discoveries have no author row and remain unassessed.",
+    "design flag: The archived model includes the leptin condition and batch terms. The registered fasting model uses group alone."
+  ]
+}

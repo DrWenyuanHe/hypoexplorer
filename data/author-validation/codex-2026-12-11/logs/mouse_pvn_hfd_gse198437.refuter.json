@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_pvn_hfd_gse198437",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 25 source hashes and sizes matched. I verified every recovered mapping and reproduced all expected metrics. The repair adds 72 pairs, covering 1,789 of 1,796 selected genes. All paired effects agree in direction, with Pearson 0.99996378 and Spearman 0.99996206. The corrected proposal passes author-concordance-v2 for selected effects. It identifies HFD-minus-control as a difference derived from the published coefficients, distinguishes the two edgeR runtimes, and pins the missing extraction input.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_pvn_hfd_gse198437.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_pvn_hfd_gse198437.json",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refute/check_sources.py",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refute/replay.R"
+  ],
+  "openIssues": [
+    "The reviewed sources provide no complete author HFD-versus-control table with pairwise P values and FDR.",
+    "The authors’ exact edgeR version, filtering, normalization, dispersion and prior-count settings remain undocumented."
+  ]
+}

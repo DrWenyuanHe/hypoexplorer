@@ -1,0 +1,40 @@
+{
+  "datasetId": "gse135007",
+  "outcome": "limitation_confirmed",
+  "summary": "The comparison pairs 431 of 490 selected author genes (87.96%), ten pairs short of the 90% coverage requirement. Of the 59 unpaired genes, 55 failed the registered expression filter, three were tested under unpublished identifiers, and Eno1 had a combined coefficient for two input genes. Both numerical agreement routes pass, with Pearson 0.98951, Spearman 0.97730 and 429 of 431 signs agreeing. The proposal retains the review badge.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/gse135007.json",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/feature-audit.tsv",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/metrics.json",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit-summary.json",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.py",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/audit.log",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/filter_replay.R",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/filter-replay.tsv",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/filter-replay.log",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/native_replay.py",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/native-replay.log",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refit-selected.tsv",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refit-metrics.tsv",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/source-inventory.json",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/retrieve.py",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/retrieval.tsv",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/retrieval.log",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/dryad-inventory.json",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/biostudies-record.json",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/arrayexpress-search.json",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/bioc32-PACKAGES.gz",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/DESeq2_1.10.1.tar.gz",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/proposal.py",
+    "data/author-validation/continued-sources/GSE135007/codex-2026-12-11/proposal.log"
+  ],
+  "openIssues": [
+    "The reviewed public sources omit the complete author coefficient table and numeric gene-level P and FDR values. Genome-wide agreement and author inference remain unassessed.",
+    "The diagnostic DESeq2 1.22.2 refit used rounded RSEM expected counts and default size factors. It reproduced all 490 selected effect directions. The paper omits the exact run settings.",
+    "design flag: The existing review records unavailable individual litter assignments."
+  ]
+}

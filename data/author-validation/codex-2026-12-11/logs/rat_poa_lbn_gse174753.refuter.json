@@ -1,0 +1,14 @@
+{
+  "datasetId": "rat_poa_lbn_gse174753",
+  "outcome": "upheld_with_corrections",
+  "summary": "Both blocking checks remain under review. All 39 source hashes and sizes matched, and all 21 comparison metrics reproduced. Across 176 selected male genes, 135 agreed in direction (76.7%). Pearson was 0.518 and Spearman was 0.521. Both numerical routes fall below 0.90. The corrected proposal documents that three matched symbols span multiple deposited gene IDs and that the separate count-model fit used 41,063 of 91,744 transcripts per sample.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/rat_poa_lbn_gse174753.json",
+    "data/author-validation/codex-2026-12-11/corrected/rat_poa_lbn_gse174753.json",
+    "data/author-validation/continued-sources/GSE174753/codex-2026-12-11/refute/check_count_scope.py"
+  ],
+  "openIssues": [
+    "Exact attribution of the 41 sign reversals requires the authors’ count matrix or aggregation procedure and their DESeq2 model settings.",
+    "design flag: Litter and cage identifiers remain unresolved in the existing review."
+  ]
+}
