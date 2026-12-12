@@ -68,6 +68,37 @@ edge and ignores the sidecars, so `public/.htaccess`, `scripts/deploy/precompres
 and `deploy:dist` are kept only as an Apache rollback; `public/_headers` is the
 live cache policy.
 
+Hashed files in `/assets/` are immutable by exact path only. Cloudflare applies a
+matching `_headers` rule to 404s as well, and a rule cannot test status or
+existence. On 2026-12-11 (release b511b091) the old `/assets/*` rule let a browser
+that loaded the new `index.html` while an edge still ran the previous version
+keep a 404 for the new entry chunk for a year. That browser showed a blank app
+in every tab, even after the edge served 200. `public/_headers` now holds a
+`# @hashed-assets` marker. The build's `pinHashedAssetHeaders` plugin replaces it
+with one rule per emitted file ([hashedAssetHeaders.mts](../../scripts/lib/hashedAssetHeaders.mts)).
+An unknown `/assets/` URL then gets a 404 with no caching headers.
+Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets. The build
+fails past the cap. The fallback then is a Worker script (`main`, with the
+default `run_worker_first: false`), which runs only when no asset matches and
+answers 404 with `Cache-Control: no-store`. It ends the assets-only setup, and
+those requests count as Worker invocations. A zone Cache Rule is not a substitute:
+it governs Worker subrequests, not the assets the Worker serves. `verify:release` rejects
+a `dist/_headers` with an `/assets/` pattern, a missing exact rule or too many
+rules. `verify:deploy` requires the live entry chunk to be immutable and a
+made-up `/assets/` name to return an uncached 404.
+
+The shell also repairs a cached failure. `src/pwa/assetRecovery.ts`, inlined
+straight after `<meta charset>`, listens for a failed same-origin `/assets/`
+script, module preload or stylesheet. It downloads the shell's `/assets/` files
+again with `cache: 'reload'`, which replaces the cached 404, and reloads the
+page. It makes three attempts (0.5 s, 5 s and 20 s after a failure), then shows
+a message with a Reload button. For a failed lazy chunk (`vite:preloadError`),
+it only refreshes the named file, and the view's error boundary offers the reload.
+A browser that cached a 404 before this change recovers on its first visit to a
+build that carries the script. Before then, or without JavaScript, the reader
+can hard-reload (Ctrl+Shift+R, or Cmd+Shift+R on a Mac) or clear the site's
+cached data.
+
 The R2 custom domain `data.hypoexplorer.com` serves bundles directly; no Worker
 sits in front of it (the earlier data gate Worker was retired in 2026-10). R2
 egress is free, so the cost to bound is Class B reads on edge-cache misses.
@@ -185,7 +216,8 @@ The service worker is off by default: unless a build sets
 `sw.js`, which unregisters a returning visitor's old worker, clears its caches and
 reloads its tabs, and `registerUpdates()` registers nothing. On this hosting the
 worker no longer paid for itself: cross-origin bundles arrive opaque, so its data
-caches stayed empty, and the assets Worker deploys atomically. `public/_headers`
+caches stayed empty, and a Worker version replaces the whole asset set at once
+(though not on every edge at the same moment; see the hashed-asset rules above). `public/_headers`
 keeps `/sw.js` on `no-cache` so the self-destroying stub reaches old installs.
 `src/pwa/versionWatch.ts` polls `/version.json` and is the stale-tab detector
 either way. The full worker code is kept for a host where it would help. With

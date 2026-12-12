@@ -791,6 +791,44 @@ for (const relative of [...ATLAS_DIRS.map((dir) => `expression/${dir}/manifest.j
   check(status === 200, `/${relative} served`, `HTTP ${status}`);
 }
 
+const liveBody = (await fetchText(`${ORIGIN}/`)).body;
+const liveEntry = liveBody.match(/assets\/(index-[A-Za-z0-9_-]+\.js)/)?.[1] ?? null;
+
+// ── Hashed assets: immutable when present, never when missing ────────────────
+// public/_headers names each built /assets/ file exactly instead of `/assets/*`,
+// because Cloudflare applies a matching rule to 404s too. On 2026-12-11 a browser
+// that asked for the new entry chunk while an edge still ran the old deploy kept
+// that 404 for a year (scripts/lib/hashedAssetHeaders.mts). The random name below
+// stands in for a chunk this deploy does not have; it must come back as a 404
+// that a browser will not reuse. Cloudflare sends an unmatched 404 with no
+// Cache-Control at all (as for /no-such-file.js anywhere on the site). Without
+// Last-Modified or Expires, a browser has no basis for heuristic freshness and
+// fetches the URL again next time, so that passes as well as an explicit
+// revalidating policy does.
+if (liveEntry) {
+  const entry = await probe(`/assets/${liveEntry}`, 'br, gzip');
+  check(
+    entry.status === 200 && (entry.headers['cache-control'] ?? '').includes('immutable'),
+    'hashed entry chunk is immutable-cached',
+    `/assets/${liveEntry}: HTTP ${entry.status}, cache-control: ${entry.headers['cache-control'] || '(none)'}`,
+  );
+} else {
+  check(false, 'hashed entry chunk is immutable-cached', 'the live index.html names no /assets/index-*.js entry');
+}
+const missingAssetPath = `/assets/index-verify-missing-${Date.now().toString(36)}.js`;
+const missingAsset = await probe(missingAssetPath, 'br, gzip');
+const missingHeaders = missingAsset.headers;
+const missingNeverFresh = missingHeaders['cache-control']
+  ? revalidatesEveryRequest(missingHeaders['cache-control'])
+  : !missingHeaders.expires && !missingHeaders['last-modified'];
+check(
+  missingAsset.status === 404 && missingNeverFresh,
+  'a missing /assets/ file is a 404 that is not cached',
+  `${missingAssetPath}: HTTP ${missingAsset.status}, cache-control: ${missingHeaders['cache-control'] || '(none)'}`
+    + `${missingHeaders.expires ? `, expires: ${missingHeaders.expires}` : ''}`
+    + `${missingHeaders['last-modified'] ? `, last-modified: ${missingHeaders['last-modified']}` : ''}`,
+);
+
 // ── Deployed build identity ──────────────────────────────────────────────────
 // dist/ is gitignored and uploaded by hand, so "did the upload actually happen"
 // is a real and recurring question. The entry chunk's content hash answers it:
@@ -804,9 +842,6 @@ try {
 } catch {
   // No local dist/ — nothing to compare against. Reported below, not failed.
 }
-
-const liveBody = (await fetchText(`${ORIGIN}/`)).body;
-const liveEntry = liveBody.match(/assets\/(index-[A-Za-z0-9_-]+\.js)/)?.[1] ?? null;
 
 if (localEntry && liveEntry) {
   check(

@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (299):
+Covered source files (300):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -63,6 +63,7 @@ Covered source files (299):
 - [src/__tests__/appUpdatePrompt.test.tsx](<../../../src/__tests__/appUpdatePrompt.test.tsx>)
 - [src/__tests__/armPills.test.tsx](<../../../src/__tests__/armPills.test.tsx>)
 - [src/__tests__/armStatsStrip.test.tsx](<../../../src/__tests__/armStatsStrip.test.tsx>)
+- [src/__tests__/assetRecovery.test.ts](<../../../src/__tests__/assetRecovery.test.ts>)
 - [src/__tests__/atlasCsv.test.ts](<../../../src/__tests__/atlasCsv.test.ts>)
 - [src/__tests__/authorComparability.test.tsx](<../../../src/__tests__/authorComparability.test.tsx>)
 - [src/__tests__/authorConcordance.test.ts](<../../../src/__tests__/authorConcordance.test.ts>)
@@ -790,16 +791,17 @@ Covered source files (10):
 
 ## pwa
 
-Version-stamp update prompt and the opt-in service worker.
+Version-stamp update prompt, boot-time repair of cached failed assets and the opt-in service worker.
 
 Start here:
 - [src/pwa/versionWatch.ts](<../../../src/pwa/versionWatch.ts>)
 - [src/pwa/registerUpdates.ts](<../../../src/pwa/registerUpdates.ts>)
 
-Covered source files (7):
+Covered source files (8):
 - [src/pwa/ConfirmDialog.tsx](<../../../src/pwa/ConfirmDialog.tsx>)
 - [src/pwa/UpdateModal.tsx](<../../../src/pwa/UpdateModal.tsx>)
 - [src/pwa/VersionBadge.tsx](<../../../src/pwa/VersionBadge.tsx>)
+- [src/pwa/assetRecovery.ts](<../../../src/pwa/assetRecovery.ts>)
 - [src/pwa/forceRefresh.ts](<../../../src/pwa/forceRefresh.ts>)
 - [src/pwa/registerUpdates.ts](<../../../src/pwa/registerUpdates.ts>)
 - [src/pwa/updateStore.ts](<../../../src/pwa/updateStore.ts>)
