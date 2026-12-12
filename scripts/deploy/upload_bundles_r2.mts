@@ -49,10 +49,12 @@
 // Their .bin.gz and .bin files are stored as-is, like the atlas's .json.gz.
 //
 // Reduced bundles: the public data release (fetch:data, data:offline) empties
-// every KEGG collection and the macaque per-animal CPM. Publishing it would
-// replace the full production bundles, so the uploader refuses when it finds
-// signs of it (scripts/lib/publicDataRelease.mts), in every mode including the
-// dry runs. --allow-reduced-bundles overrides that, for a deliberate reduced
+// every KEGG collection and the fields in scripts/lib/withheldBundleFields.mts
+// (the macaque per-animal CPM, two CircaDB studies' per-sample values).
+// Publishing it would replace the full production bundles, so the uploader
+// refuses when it finds signs of it (scripts/lib/publicDataRelease.mts), in
+// every mode including the dry runs; under --only the content checks cover
+// that dataset. --allow-reduced-bundles overrides that, for a deliberate reduced
 // publication or a reviewed false positive.
 //
 // Edge purge: the data host's cache rule ignores the query string, so ?v= no
@@ -443,10 +445,15 @@ const reduced = releaseOnly ? [] : await reducedBundleFindings(PUBLIC_ROOT, { on
 if (reduced.length && !allowReduced) {
   console.error('\nERROR: refusing to publish — these bundles look restored from the public data release:');
   for (const finding of reduced) console.error(`  ✗ ${finding}`);
-  console.error('\nThat release has KEGG emptied and the macaque per-animal CPM withheld; uploading it would');
-  console.error('replace the full production bundles. Publish from the full analysis bundles instead.');
-  console.error('If these are full bundles rebuilt over a restore, delete the marker and the KEGG note named');
-  console.error('above and re-run; the content checks still apply. --allow-reduced-bundles overrides this.');
+  console.error('\nThat release has KEGG emptied and the fields in scripts/lib/withheldBundleFields.mts withheld');
+  console.error('(macaque per-animal CPM, CircaDB per-sample values); uploading it would replace the full');
+  console.error('production bundles. Publish from the full analysis bundles instead.');
+  console.error('The marker and the KEGG note describe the whole checkout: do not delete them to let a');
+  console.error('single dataset or an index through. Upload from a separate checkout whose public/ holds only');
+  console.error('full bundles; delete them only in a checkout whose every dataset was rebuilt from the full');
+  console.error('analysis bundles. Without them the guard sees only KEGG-less pathway bundles and indexes and');
+  console.error('the withheld fields in the published files, not any other reduction.');
+  console.error('--allow-reduced-bundles overrides this.');
   process.exit(1);
 }
 if (reduced.length) {

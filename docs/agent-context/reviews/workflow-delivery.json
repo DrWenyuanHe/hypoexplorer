@@ -1,11 +1,15 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "c3336b77258576ef2e6cfdfc2bda75e47467d37943689b5f0bceefa5859ff8f9",
+  "fingerprint": "5e8d0a137578855c7af6a566d79f8f6eeb3ade1cdad2eaac66d0a45e71b01a69",
   "outcome": "updated",
-  "explanation": "delivery.md notes that check:circadb covers the four CircaDB studies' bundles and audit, as check:oxt-avp does for GSE65663. Publishing still needs a data release with the intake's sources, bundles and refreshed retained evidence, then the bundle and index upload; nothing in the delivery commands changes. Merged with main: package.json only adds scripts/lib/upstreamEvidence.test.mts to the test:scripts list. No build, deploy, upload, edge or release command changes, so delivery.md needs no update. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
+  "explanation": "The R2 upload guard (scripts/lib/publicDataRelease.mts) reads the withheld bundle fields from scripts/lib/withheldBundleFields.mts, a verbatim copy of hypoexplorer-analysis WITHHELD_BUNDLE_FIELDS (macaque track cpm; panda2002 and gnf1m track cpm and timeseries values, step-4 decision D2; brace globs expanded; optional pathway siblings checked when they carry the field). It also flags each published pathway bundle with no KEGG results, each pathway index naming no KEGG pathway, a macaque qc_global.js without its KEGG summary, and a required withheld-field bundle lacking the field, judged per file over the files the uploader selects (uploadDecision), so an upload:bundles --only <id> from a fetched tree is refused without the marker. delivery.md and DEVELOPMENT.md describe the signs and the list to keep in sync. The uploader's refusal message no longer claims the content checks still apply after the marker is deleted: it says not to delete the checkout-wide marker and note for a scoped upload, to upload from a checkout holding only full bundles, and what the remaining checks cannot see. No command, flag or output path changes. Merged with the earlier review, which read: delivery.md notes that check:circadb covers the four CircaDB studies' bundles and audit, as check:oxt-avp does for GSE65663. Publishing still needs a data release with the intake's sources, bundles and refreshed retained evidence, then the bundle and index upload; nothing in the delivery commands changes. Merged with main: package.json only adds scripts/lib/upstreamEvidence.test.mts to the test:scripts list. No build, deploy, upload, edge or release command changes, so delivery.md needs no update. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
   "references": [
     "docs/agent-context/delivery.md",
+    "docs/DEVELOPMENT.md",
+    "scripts/deploy/upload_bundles_r2.mts",
+    "scripts/lib/publicDataRelease.mts",
+    "scripts/lib/withheldBundleFields.mts",
     "data/intake/circadb-2026-11-20/README.md",
     "package.json"
   ]

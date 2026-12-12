@@ -72,9 +72,14 @@ pnpm run dev:offline    # http://localhost:5173, reading public/ only
 - **Never publish these bundles.** `fetch:data` writes
   `public/datasets/.public-data-release.json` beside them, and
   `pnpm run upload:bundles` refuses to upload while it finds that marker,
-  `KEGG_NOT_INCLUDED.md`, an emptied macaque CPM or a corpus whose KEGG collections
-  are all empty: uploading them would replace the full production bundles on R2.
-  `--allow-reduced-bundles` overrides the check.
+  `KEGG_NOT_INCLUDED.md`, an emptied withheld field
+  (`scripts/lib/withheldBundleFields.mts`: the macaque CPM and two CircaDB
+  studies' per-sample values), a published pathway bundle with no KEGG results, a
+  pathway index that names no KEGG pathway or a macaque QC bundle without its KEGG
+  summary, including for a single-dataset
+  `--only` upload: uploading them would replace the full production bundles on R2.
+  Do not delete the marker to get a scoped upload through; upload from a checkout
+  that holds only full bundles. `--allow-reduced-bundles` overrides the check.
 - The Dataset Tracker page is not available offline; its catalog is not in the
   release.
 - The GTEx, HPA and Allen reference atlases are third-party data and are not in
