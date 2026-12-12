@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { readReleaseBuild } from '../lib/releaseBuild.mjs';
 import { allAtlasProblems, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
+import { hashedAssetHeaderProblems, listHashedAssets } from '../lib/hashedAssetHeaders.mjs';
 
 const root = process.cwd();
 const dist = resolve(root, process.argv[2] ?? 'dist');
@@ -20,6 +21,10 @@ const index = read('index.html');
 const scripts = [...index.matchAll(/<script\b[^>]*\bsrc="(\/assets\/[^"?]+)(?:[^"]*)"/g)];
 assert(scripts.length > 0, 'No production app bootstrap script');
 for (const match of scripts) assert(existsSync(resolve(dist, `.${match[1]}`)), `Missing ${match[1]}`);
+// Hashed assets are immutable by exact path only, so a 404 under /assets/ is not
+// (scripts/lib/hashedAssetHeaders.mts).
+const headerProblems = hashedAssetHeaderProblems(read('_headers'), listHashedAssets(dist));
+assert(headerProblems.length === 0, `dist/_headers is wrong; rebuild:\n  ${headerProblems.join('\n  ')}`);
 for (const guide of ['methods', 'how-to-cite', 'about', 'studies']) {
   assert(read(`${guide}/index.html`).includes('<h1'), `${guide} public page is absent or empty`);
 }
