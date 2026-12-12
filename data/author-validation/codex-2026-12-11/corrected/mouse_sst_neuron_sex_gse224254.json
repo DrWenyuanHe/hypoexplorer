@@ -1,0 +1,181 @@
+{
+  "datasetId": "mouse_sst_neuron_sex_gse224254",
+  "accession": "GSE224254",
+  "batch": "B",
+  "closure": "limitation_confirmed",
+  "summary": "Both blockers are genuine. The registered map pairs 15,075 of 15,110 effects to individual author IDs. Pearson, Spearman and the direction fraction all fall below 0.90. In the DESeq2 reconstruction, changing normalization brings 1,650 previously discordant signs into agreement with edgeR and moves 77 out of agreement. With length-aware normalization, disabling the normal prior reduces the RMS effect difference.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE224254/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_features",
+      "cause": "limitation",
+      "explanation": "The exact-ID rule pairs 15,075 registered rows. Each of 34 other published symbols represents multiple stable IDs in the fitted feature map. For Gdf1, Ddit3, Vmn1r216 and Or4x15 only one component had nonzero counts across the eight samples. Their observed counts equal that component's counts, but the registered feature identity is still the aggregate. The other 30 aggregates have multiple contributing IDs. H2bc24 is the one unmatched single-ID row. Its stable ID is absent from the author CSV. Its main release-97 transcript lacks a release-104 assignment, and the candidate reconstruction yields a zero mean and no coefficient for the gene."
+    },
+    {
+      "id": "author_concordance_route",
+      "cause": "limitation",
+      "explanation": "After reversing the documented author contrast, Pearson is 0.87347260, Spearman is 0.89261263 and 13,215 of 15,075 signs agree. Of the 1,860 disagreements, 1,835 have absolute author log2FC below the builder's descriptive 0.5 cutoff. On the same rounded counts and genes, changing from length-aware normalization to count-only size factors resolves 1,650 disagreements and introduces 77. DESeq2 re-estimates dispersions and, when enabled, the normal prior variance. The normalization change produces the same sign changes with the prior disabled. All 15,075 pairs enter the direct comparison."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "male_vs_female"
+      ],
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "basis": "Full-precision registered edgeR-QL table geo_replication/datasets/GSE224254_mouse_sst_neuron_sex/processed/GSE224254_DE.tsv (SHA-256 57e2c1f84960b45b9d18f39e917b71bf7261c5208d8b2d701df22f4e35c27591), joined through the registered GSE224254_feature_map.tsv.gz (SHA-256 c333f9b49b8109ab7a2f8720e56aecddf871dbfebada49d1912b53b941286b7b). The release-104 tximport/DESeq2 fit is a separate reconstruction.",
+      "reference": "Author hypothalamus DEGs FoverM.csv linked by the paper's repository, SHA-256 022cdf99360b2b9b98fd7ae04d44ccf28a25e6028b87d8439a0eaf25795f6ed8.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "GEO identifies four female and four male mice with FACS-isolated tuberal-hypothalamic SST neurons. The eight GSMs match the registry sample sheet by sex, BioSample and experiment. ENA lists two single-end runs per GSM. Each GSM abundance file contains two transcript blocks without individual run labels."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "The author CSV reports female relative to male. Esr1 has author log2FC +1.240360837, consistent with the female-higher expression in the paper. The registered contrast male_vs_female uses female as baseline, so each author coefficient was negated."
+        },
+        "features": {
+          "status": "limited",
+          "note": "The registered feature map pairs 15,075 single-ID rows. Thirty-four published symbols each have multiple input IDs. In four of these (Gdf1, Ddit3, Vmn1r216 and Or4x15), just one ID contributes observed counts. All 34 retain their fitted aggregate identities. The remaining unmatched row, H2bc24 (ENSMUSG00000069303), is absent from the CSV. Its main expressed transcript ENSMUST00000110476.4 maps to this gene in Ensembl release 97 and lacks a release-104 assignment. The two retained transcripts yield zero counts after per-sample rounding in the reconstruction. The two unpaired TSVs list all exclusions."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Both results estimate a between-sex log2 fold change. The archived Galaxy wrapper supports a zero-centered normal beta prior and length-aware tximport normalization. Registered edgeR uses female as the baseline, unrounded counts, TMM library offsets and a prior count of 0.125. Negating the author LogFC gives Pearson 0.87347260, Spearman 0.89261263 and 13,215 matching signs in 15,075 pairs. With length-aware normalization in the reconstruction, disabling the prior changes no paired signs and reduces the RMS difference from edgeR from 0.29320747 to 0.21129709. With the prior enabled, the count-only refit produces Spearman 0.98683143 and 14,788 matching signs. DESeq2 estimates the prior width within each fit."
+        },
+        "inference": {
+          "status": "different",
+          "note": "The author Wald and registered edgeR-QL tests use different models, filters and BH families. The author CSV has 14,478 finite adjusted P values. The registered fit adjusts across 15,386 tested rows, of which 15,110 have published symbols. At adjusted P < 0.05, the 14,335 jointly evaluable pairs give Jaccard 23/501. The complete positive lists give 23/507 under the one-to-one ID rule. Of the 740 pairs missing author adjusted P, 35 also lack author raw P. All 25 registered calls have a finite author adjusted P."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The full author CSV covers 15,075 of 15,110 registered effects (99.7684%, above the v2 coverage minimum). The reverse coverage is 15,075 of 24,909 (60.5203%). Six author-positive IDs lack a one-to-one registered result. The other unpaired author rows and missing statistics remain unassessed."
+        }
+      },
+      "criteria": "Author-concordance-v2 on unselected, finite paired effects. The pair count, full-reference registered-output coverage and nonzero-pair coverage pass. Both correlations and the direction fraction are below 0.90. FDR calls use the original adjusted P < 0.05 without an effect cutoff and are contextual.",
+      "conclusion": "Registered coverage and pair count pass. Both numerical routes fall below the v2 cutoff, and 35 registered rows lack a one-to-one author counterpart under the fitted feature map. The four refits support a normalization-dependent change in direction and a shrinkage-dependent change in magnitude. Release 104 was selected by comparing candidate mappings to the author export. The historical Galaxy mapping and exact per-gene inference remain unresolved."
+    },
+    "manualReview": {
+      "summary": "The registered and author effects agree in direction for 13,215 of 15,075 paired genes. In the separate reconstruction, changing normalization raises agreement to 14,788 pairs, with the same paired directions whether the normal prior is enabled or disabled.",
+      "note": "The paper-linked CSV reports female relative to male. Reversing it to the registered male-minus-female contrast gives Pearson 0.87347260 and Spearman 0.89261263 on all one-to-one pairs. The full-precision registered table has 34 multi-ID rows and one single-ID row (H2bc24) without an author counterpart. At adjusted P < 0.05 the complete lists contain 505 author and 25 registered calls. The 14,335 pairs with two finite adjusted P values contain 499 author calls, 25 registered calls and 23 shared calls. Another 740 paired effects lack an author adjusted P. Of the Ensembl release-103 through release-108 mappings checked, release 104 alone recovers the exported positive-mean IDs. The candidate reconstruction agrees with all 24,909 means at printed precision, every author effect direction and all 505 positive IDs. Switching to count-only normalization on the same 15,075 pairs brings 1,650 discordant signs into agreement with edgeR and reverses 77 earlier agreements. Both prior settings give the same sign changes. Changing the prior alters effect magnitudes. See the source search and refute scripts in data/author-validation/continued-sources/GSE224254/codex-2026-12-11/.",
+      "reviewFlags": [
+        "Both numerical routes fall below 0.90. The registered map designates 34 multi-ID rows as aggregates, including four with a single observed count contributor. H2bc24 lacks a single-ID author counterpart. Six author discoveries lack a one-to-one registered effect.",
+        "Exact historical Galaxy inputs and annotation checksum remain unknown. The reconstruction has residual per-gene coefficient and P-value differences, including raw-P availability for Cd22, Gm3298 and Gm10045 and adjusted-P availability for Cd22."
+      ],
+      "auditState": "complete",
+      "reviewedAt": "2026-12-11",
+      "evidenceLinks": [
+        {
+          "label": "Reviewed full manuscript",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10561062/",
+          "kind": "paper"
+        },
+        {
+          "label": "Publication record",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37817932/",
+          "kind": "paper"
+        },
+        {
+          "label": "Author repository linking mouse results",
+          "url": "https://github.com/Leandromvelez/sex-specific-endocrine-signals",
+          "kind": "author_result"
+        },
+        {
+          "label": "Author repository's linked Drive folder",
+          "url": "https://drive.google.com/drive/folders/1FldQDp-I9NGqgBo0cW9WS3KuYCSeHDM7?usp=sharing",
+          "kind": "author_result"
+        },
+        {
+          "label": "Author datasets-used folder",
+          "url": "https://drive.google.com/drive/folders/1FtjDbjrlzpuEUmTjvpeN-PK2mWunz8jH",
+          "kind": "author_result"
+        },
+        {
+          "label": "Downloaded full author female/male CSV",
+          "url": "https://drive.google.com/uc?export=download&id=19wI0sPFuFvj0yurcH_Cz2exf57fBj8cd",
+          "kind": "author_result"
+        }
+      ],
+      "paperAccess": "pmc_full_text",
+      "pmcUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10561062/",
+      "pmcId": "PMC10561062",
+      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/37817932/",
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct"
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "The full-table direct comparison gives Pearson 0.87347260, Spearman 0.89261263 and 87.66% directional agreement. The release-104 reconstruction recovers all 24,909 author directions and 505 discoveries. Normalization accounts for most of the change in paired directions in the controlled refits, and disabling shrinkage reduces the RMS effect difference under length-aware normalization. Thirty-five registered rows lack a one-to-one author match.",
+      "nextStep": "Retain the direct registered comparison. Exact per-gene inference would require the original Galaxy history, input annotation and diagnostic output, especially for Cd22, Gm3298 and Gm10045.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 15110,
+    "authorGenes": 24909,
+    "sharedGenes": 15075,
+    "authorCoverage": 0.60520294,
+    "localCoverage": 0.99768365,
+    "pearsonLogFC": 0.8734726,
+    "spearmanLogFC": 0.89261263,
+    "medianAbsLogFCDelta": 0.08603482,
+    "rootMeanSquareLogFCDelta": 0.29315213,
+    "effectScaleRatio": 1.490787,
+    "effectScaleGenes": 15075,
+    "signComparableGenes": 15075,
+    "signConcordance": 0.87661692,
+    "strongEffectGenes": 2371,
+    "strongEffectSignConcordance": 0.98945593,
+    "authorSignificantGenes": 499,
+    "localSignificantGenes": 25,
+    "significantInBoth": 23,
+    "significantSetJaccard": 0.04590818,
+    "authorSignificantSignConcordance": 0.99599198,
+    "oppositeDirectionAuthorSignificant": 2,
+    "allAuthorSignificantGenes": 505,
+    "allLocalSignificantGenes": 25
+  },
+  "computed": [
+    {
+      "claim": "Full-table coverage and effects",
+      "value": "15,075/15,110 registered effects and 15,075/24,909 author effects pair. Pearson 0.87347260, Spearman 0.89261263 and 13,215/15,075 matching nonzero signs. The full-results denominator is the registered output.",
+      "script": "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Unpaired identifiers",
+      "value": "34 registered aggregates and 1 absent single ID. Among 9,834 unpaired author IDs, 9,547 map to symbols outside the filtered output, 133 lack published symbols, 87 lack registered input IDs and 67 contribute to published aggregates. Four aggregates have exactly one component with observed counts. All 34 are multi-ID fitted features.",
+      "script": "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/refute/compare_check.py"
+    },
+    {
+      "claim": "H2bc24 transcript assignment",
+      "value": "ENSMUST00000110476.4 contributes 166.445002 expected counts to registered ENSMUSG00000069303 under release 97 and lacks a release-104 assignment. The other two registered transcripts keep that gene ID and contribute 0.877241 counts combined.",
+      "script": "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/sources.py"
+    },
+    {
+      "claim": "Within-pair disagreement",
+      "value": "1,860 opposite signs, including 1,835 below absolute author log2FC 0.5. Median absolute author effect is 0.06833224 in opposite-sign pairs and 0.23107971 in matching pairs. The largest single squared residual contributes 2.35% of total squared error.",
+      "script": "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Native model against all author effects",
+      "value": "35,939 genes entered the fit. All 24,909 positive-mean IDs, normalized means at printed precision, directions and all 505 discoveries reproduce. Pearson 0.99998804 for the 24,909 effects. H2bc24 has zero mean and no finite coefficient.",
+      "script": "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Controlled refits on all registered pairs",
+      "value": "The length-aware fit with the normal prior gives 13,215/15,075 matching directions against edgeR (Pearson 0.87343097, Spearman 0.89260239). Disabling the prior leaves all signs unchanged (Pearson 0.92770517, Spearman 0.89764071). Count-only normalization with the normal prior resolves 1,650 disagreements and introduces 77 (14,788 agreements, Pearson 0.93169385, Spearman 0.98683143). The estimated sex-level prior variance is 0.284436664 for the length-aware fit and 0.249096311 for the count-only fit. Count-only normalization without the prior gives the same paired directions (Pearson 0.98860208, Spearman 0.99212431). The native variance readout is reproducible with refute/replay.py.",
+      "script": "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/refute/compare_check.py"
+    },
+    {
+      "claim": "Inference under the original adjusted-P < 0.05 rule",
+      "value": "14,335 jointly evaluable pairs yield 499 author, 25 registered and 23 shared calls. The complete positive lists have 505 author and 25 registered IDs. Six author positives lack a one-to-one registered coefficient. Missing author adjusted P for 740 pairs remains unassessed.",
+      "script": "data/author-validation/continued-sources/GSE224254/codex-2026-12-11/compare.py"
+    }
+  ],
+  "openIssues": [
+    "The original Galaxy history and transcript-to-gene file checksum are unavailable. Among the six releases tested, release 104 was selected because it reproduced the author positive-mean ID set. The matching normalized means support this reconstruction, while the historical annotation remains unidentified.",
+    "Some reconstructed per-gene effects and P values differ. Raw-P availability differs for Cd22, Gm3298 and Gm10045, and adjusted-P availability differs for Cd22."
+  ]
+}

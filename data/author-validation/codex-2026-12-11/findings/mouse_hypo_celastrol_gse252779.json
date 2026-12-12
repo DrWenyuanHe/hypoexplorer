@@ -1,0 +1,202 @@
+{
+  "datasetId": "mouse_hypo_celastrol_gse252779",
+  "accession": "GSE252779",
+  "batch": "B",
+  "closure": "fix_proposed",
+  "summary": "Both blocking reviews can be corrected using the existing comparison. Every registered effect has a unique author match, and the deposited coefficient is consistent with a shrunken estimate of the same celastrol-versus-vehicle log2 contrast. Registered effect directions agree for 14,195 of 14,533 nonzero pairs.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_features",
+      "cause": "artifact",
+      "explanation": "The legacy review treated the larger author universe and date recovery as unresolved identifier limitations. The feature map contains 24,047 distinct identity mappings. Every registered gene joins literally and all 23 tested date-cell assignments have a unique author base-mean match. Replaying filterByExpr recovers exactly the registered universe and accounts for the 5,128 author-only rows."
+    },
+    {
+      "id": "author_effects",
+      "cause": "artifact",
+      "explanation": "The prior effects note reports magnitude and correlation. Both columns estimate a log2 CS-minus-vehicle count contrast. In the separate refit, the historical normal-prior contrast tracks all deposited coefficients (r = 0.99994088), and the unshrunken estimate tracks registered edgeR on its tested genes (r = 0.99519838). Expression-dependent shrinkage explains the larger local magnitudes and lower Pearson. Direction is assessed over all 14,533 pairs."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "celastrol_vs_vehicle"
+      ],
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "basis": "Registered corrected integer-count edgeR; the DESeq2 reconstruction is separate.",
+      "reference": "GSE252779 Expression_data.xlsx, shifted PF_v_Veh.deseq sheet matching CS minus vehicle.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "GEO/SRA-defined four-versus-four CS/vehicle cohort; integer count sheet authenticated."
+        },
+        "contrast": {
+          "status": "compatible",
+          "note": "Five-sheet audit supports a systematic filename shift; the matching sheet is explicitly recorded."
+        },
+        "features": {
+          "status": "compatible",
+          "note": "All 14,533 registered DE IDs pair once by exact symbol. The 5,128 additional author IDs are present in the registered input and fail filterByExpr. All 23 tested Excel-date repairs match unique author base means from the source count vectors, including the assignments for the two repeated March dates."
+        },
+        "effects": {
+          "status": "limited",
+          "note": "Registered Pearson 0.7950, Spearman 0.9420; all 298 author-significant directions agree."
+        },
+        "inference": {
+          "status": "different",
+          "note": "The author and registered FDR < 0.05 lists contain 298 and 93 genes, with 83 in common. Among the 7,463 jointly assessed genes the counts are 298 and 83, with all 83 in common. Author FDR is unavailable for 7,070 registered genes, including the other 10 local discoveries."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The full author worksheet covers all 14,533 registered effects. The registered expression filter retains 73.917909% of the 19,661 finite author effects."
+        }
+      },
+      "criteria": "Use exact identifiers and the registered denominator for this full table. Apply author-concordance-v2 to the registered effect pairs. Assess effect magnitude, finite-pair FDR and historical reconstruction separately.",
+      "conclusion": "The registered result meets the matched-gene direction criterion. The source-bound effects review supports compatible treatment-versus-vehicle log2 contrasts with different shrinkage. Effect magnitudes, gene filtering and inference limit full reproduction."
+    },
+    "concordanceReview": {
+      "datasetId": "mouse_hypo_celastrol_gse252779",
+      "contrastId": "celastrol_vs_vehicle",
+      "reviewedAt": "2026-12-11",
+      "dimension": "effects",
+      "status": "compatible",
+      "evidenceFingerprint": "RECOMPUTE",
+      "localMethod": "edgeR quasi-likelihood",
+      "authorMethod": "DESeq2",
+      "orientation": "Both positive for GEO-defined CS minus vehicle; the matching author result is in the shifted PF_v_Veh.deseq sheet.",
+      "priorReview": {
+        "status": "limited",
+        "note": "Registered Pearson 0.7950, Spearman 0.9420; all 298 author-significant directions agree."
+      },
+      "note": "Registered edgeR-QL uses the groupcase coefficient with vehicle as reference, a filtered TMM library-size offset and a prior count of 0.125. The DESeq2 log2FoldChange column estimates the same case-minus-vehicle contrast. Ratio size factors reproduce the deposited base means. In a separate DESeq2 1.22.2 fit, the difference of two normal-prior group coefficients nearly reproduces all 19,661 author effects. This supports the effect definition and explains the gene-dependent magnitude differences. The original software version, prior settings and exact inference remain unconfirmed.",
+      "sources": [
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/raw/GSE252779_Expression_data.xlsx",
+          "sha256": "a743d81d37391d0b889c9569779d5cf6feee0f69299caa537f9072fdf5b51575"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/processed/GSE252779_provenance.tsv",
+          "sha256": "4592fb260dcf85b9381fd7b803fda0d583375f378ed6de577d2d0b166a887508"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/raw/GSE252779_hypo_CS_vs_Veh_counts.tsv.gz",
+          "sha256": "edf21e9b730f44e3250dd330e7f631951689a624e2f77bff38c09ca831056246"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/processed/GSE252779_DE.tsv",
+          "sha256": "50ddb68ae7c1d2f986ff49763ac735fa6c3da2c697d7ad1ddb5c3e46424cd6d8"
+        },
+        {
+          "path": "geo_replication/datasets/GSE252779_mmus_hypo_celastrol/processed/GSE252779_feature_map.tsv.gz",
+          "sha256": "63207ec69a0076afd8575f2fc81ba19a035dd91b5fe466458f5d95d5dd699c02"
+        },
+        {
+          "sha256": "7ec772b91eb6d12befd2f0d984c6eb8b567194d0b9382ea1f74bbfd4b0ecbfae",
+          "path": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/refit.R"
+        },
+        {
+          "sha256": "94cbecaf10f51754d18734c52a4e00f2f66905e6e6678eb532cdf6ab10c255e1",
+          "path": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/compare.py"
+        },
+        {
+          "sha256": "4723f44061291072bc5f12cb2cf97d34c170050a67586e0a353ebc5311a907a2",
+          "path": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/diagnostics.json"
+        }
+      ]
+    },
+    "manualReview": {
+      "status": "validated_with_notes",
+      "comparisonLevel": "direct",
+      "sourceComparison": "checksum_match",
+      "auditState": "complete",
+      "summary": "Celastrol effects agree in direction for 14,195 of 14,533 registered hypothalamus genes.",
+      "note": "The integer STRA-gee-count worksheet supplies the registered counts. On the registered samples, DESeq2 normalized base means reproduce the PF_v_Veh.deseq column to the precision of the export. All registered symbols join exactly once. Every one of the 23 tested Excel-date repairs has independent count-vector and author base-mean support. Pearson is 0.79501464, Spearman is 0.94195594 and the paired RMS local/author scale ratio is 2.34175257. The deposited coefficients are consistent with gene-dependent normal-prior shrinkage. A separate DESeq2 normal-prior refit has Pearson 0.99994088 across all 19,661 finite author effects. Among 7,463 finite FDR pairs, 298 author and 83 registered genes meet FDR < 0.05, with 83 in common. Ten additional registered discoveries lack author FDR.",
+      "reviewFlags": [
+        "The author worksheet title is shifted. Use PF_v_Veh.deseq for the registered CS-minus-vehicle contrast.",
+        "The original DESeq2 release and prior settings are undocumented. The historical sensitivity explains the compression of low-expression effects. Registered magnitudes and inference still differ.",
+        "The registered expression filter excludes 5,128 finite author rows. The two date-labelled rows with zero counts in this contrast, Sept12 and Sept14 in the registered input, supply no paired effects."
+      ],
+      "evidenceLinks": [
+        {
+          "label": "Author Celastrol DESeq workbook",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE252nnn/GSE252779/suppl/GSE252779_Expression_data.xlsx",
+          "kind": "author_result"
+        }
+      ],
+      "reviewedAt": "2026-12-11"
+    },
+    "verificationReview": {
+      "resultAvailability": "available",
+      "comparisonOutcome": "method_differences",
+      "reason": "The full author worksheet covers the entire registered result and the direction route passes. Effect shrinkage differs between fits. The two observed positive FDR lists share 83 genes. Ten of the 93 registered discoveries lack author FDR.",
+      "nextStep": "For exact historical reproduction, obtain the DESeq2 version, model and results calls, dispersion, prior and independent-filter settings. Retain the finite-FDR denominator and report the historical refit separately.",
+      "fullyVerifiedContrasts": []
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 14533,
+    "authorGenes": 19661,
+    "sharedGenes": 14533,
+    "authorCoverage": 0.73917909,
+    "localCoverage": 1,
+    "pearsonLogFC": 0.79501464,
+    "spearmanLogFC": 0.94195594,
+    "medianAbsLogFCDelta": 0.02157503,
+    "rootMeanSquareLogFCDelta": 0.11668563,
+    "effectScaleRatio": 2.34175257,
+    "effectScaleGenes": 14533,
+    "signComparableGenes": 14533,
+    "signConcordance": 0.97674259,
+    "strongEffectGenes": 0,
+    "strongEffectSignConcordance": null,
+    "authorSignificantGenes": 298,
+    "localSignificantGenes": 93,
+    "significantInBoth": 83,
+    "significantSetJaccard": 0.26948052,
+    "authorSignificantSignConcordance": 1,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Exact identifiers and source coverage",
+      "value": "24,047 one-to-one input features, 19,661 nonzero with author effects, 14,533 registered DE pairs, 0 registered-only and 5,128 author-only rows. Of 27 source date cells, 25 occur on this sheet, 26 across all sheets and 23 enter registered DE.",
+      "script": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Registered expression filter and negative-binomial coefficient replay",
+      "value": "All 14,533 filter survivors match the registered keys. Maximum absolute logFC difference is less than 2e-11 using edgeR 4.10.1 and R 4.6.0.",
+      "script": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/registered_filter.R"
+    },
+    {
+      "claim": "Registered effect concordance",
+      "value": "14,195/14,533 nonzero directions agree (97.674259%). Pearson 0.79501464, Spearman 0.94195594, paired RMS ratio 2.34175257 and median absolute difference 0.02157503.",
+      "script": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Source worksheet and normalization",
+      "value": "Only PF_v_Veh.deseq reproduces the pairwise normalized base means across all 19,661 nonzero rows. Maximum absolute difference from the serialized refit is below 2e-16.",
+      "script": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Historical DESeq2 sensitivities on all author effects, using refit.R output",
+      "value": "The normal-prior fit gives Pearson 0.99994088, median absolute difference 0.00020605 and maximum 0.03981454. The unshrunken fit gives Pearson 0.30849869 and median absolute difference 0.04025720. On registered genes edgeR versus unshrunken DESeq2 Pearson is 0.99519838.",
+      "script": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Low-expression contribution to the squared discrepancy",
+      "value": "The lowest author base-mean quartile contains 3,634 pairs and contributes 83.557479% of the total squared difference.",
+      "script": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "FDR availability and positive calls",
+      "value": "Among 7,463 finite FDR pairs, 298 author and 83 registered genes meet the cutoff, with 83 shared (Jaccard 0.27852349). Of 93 registered calls overall, 10 lack author FDR. The builder's positive-list Jaccard is 0.26948052.",
+      "script": "data/author-validation/continued-sources/GSE252779/codex-2026-12-11/compare.py"
+    }
+  ],
+  "openIssues": [
+    "The exact author DESeq2 version, dispersion, shrinkage and independent-filter settings remain undocumented. The historical refit leaves small coefficient and inference differences.",
+    "design flag: The earlier design review left the animal-to-library relationship unresolved."
+  ]
+}

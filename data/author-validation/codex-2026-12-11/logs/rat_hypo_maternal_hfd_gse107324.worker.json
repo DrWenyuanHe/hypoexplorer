@@ -1,0 +1,30 @@
+{
+  "datasetId": "rat_hypo_maternal_hfd_gse107324",
+  "outcome": "limitation_confirmed",
+  "summary": "All 11,455 published male DE rows match unique author genes, giving 100% registered-output coverage and 99.47% directional agreement. The expression filter excluded 2,598 named genes and three rows with Excel-damaged names. Another 21 date-labelled rows passed the filter but lack public gene IDs, which justifies retaining `author_features` under review. All 21 comparison metrics were reproduced.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/rat_hypo_maternal_hfd_gse107324.json",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/author-only-rows.tsv",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/comparison-metrics.json",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/feature-audit.json",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/model-check.json",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/validation.json",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/review.py",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/filter_and_refit.R",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/verify_evidence.py",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/collect_sources.py",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/retrieval.tsv",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/biostudies-search.json",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/S1-diets.pdf",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/S2-differential-genes.pdf",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/S2-extracted.txt",
+    "data/author-validation/continued-sources/GSE107324/codex-2026-12-11/S1-litter-sizes.tif"
+  ],
+  "openIssues": [
+    "Resolving the 24 date-labelled rows requires an annotation linking the original gene IDs to workbook rows.",
+    "The conditional refit reproduced the deposited effects using workbook dispersions, TMM offsets and edgeR’s default prior count. The authors’ historical settings remain undocumented.",
+    "design flag: The existing review records that GEO does not link individual GSMs to litters."
+  ]
+}

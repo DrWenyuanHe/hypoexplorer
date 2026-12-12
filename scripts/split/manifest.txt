@@ -223,6 +223,7 @@ contract scripts/lib/visiumMaps.mts
 contract data/author-validation/concordance-reviews.json
 contract data/author-validation/verification-review.json
 contract data/author-validation/regeneration-r460-2026-09-25/concordance-reviews-r460.json
+contract data/author-validation/codex-2026-12-11/concordance-reviews.json
 contract data/author-validation/validation-records.generated.json
 contract data/intake/september5-2026/studies.json
 contract data/internal-qc/assessments.generated.json

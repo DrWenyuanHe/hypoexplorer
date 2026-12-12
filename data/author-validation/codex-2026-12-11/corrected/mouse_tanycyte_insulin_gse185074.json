@@ -1,0 +1,173 @@
+{
+  "datasetId": "mouse_tanycyte_insulin_gse185074",
+  "accession": "GSE185074",
+  "batch": "A",
+  "closure": "limitation_confirmed",
+  "summary": "Both blocking checks reflect limits of the deposited and registered results. The two full diet exports agree on the available author effects, but unique Ensembl pairs cover only 13,408 of 17,497 registered effects (76.63%). Both numerical agreement routes pass on those pairs.",
+  "evidenceFolder": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11",
+  "blockingChecks": [
+    {
+      "id": "author_features",
+      "cause": "limitation",
+      "explanation": "All 13,721 author Ensembl IDs occur in the input map. Of 313 without an individual published coefficient, 243 mapped and 15 unmapped IDs fall below the registered expression filter. Another 33 unmapped IDs enter the fit without a published symbol and 22 IDs belong to 14 published sums. All 14 unmatched author rows whose printed name occurs in the DE table point to multi-feature rows. Each paired coefficient belongs to one registered count feature with the exact author Ensembl ID. The published symbol can be ambiguous. Of 13,408 pairs, org.Mm.eg.db 3.23.0 lists one symbol for 13,290 IDs and multiple symbols for 57. The registered producer takes the first symbol in a one-to-many lookup. Eleven of those 57 registered labels differ from the author's printed name. The other 61 paired IDs use the registered MGI fallback. Pairing uses the recorded input ID for all three groups. The feature map, fallback and registered input hashes are in data/author-validation/continued-sources/GSE185074/codex-2026-12-11/audit.json. The release SQLite snapshot is identified in the comparability reference."
+    },
+    {
+      "id": "author_coverage",
+      "cause": "limitation",
+      "explanation": "The complete deposited diet table includes both marker classes and genes on both sides of the discovery threshold. Unique pairs cover 13,408 of 17,497 registered effects (76.63%) and 13,408 of 13,721 author effects (97.72%). Of the 4,089 unpaired registered rows, 4,067 have a single input ID absent from the author table. Fourteen summed rows have one or more author components and eight have none. Even matching every author row could cover only 78.42% of registered effects. The 90% full-result criterion requires 15,748 unique pairs. The paper describes protein-coding and minimum-TPM filters. The registered model uses edgeR filterByExpr on aggregated counts. The per-gene reason for exclusion by the authors cannot be assigned from their result table alone."
+    }
+  ],
+  "proposed": {
+    "comparabilityReview": {
+      "registeredContrastIds": [
+        "hfd_vs_ncd"
+      ],
+      "target": "registered_output",
+      "resultScope": "full_results",
+      "basis": "Compare the full deposited control IP diet workbook with the registered R 4.6.0 edgeR quasi-likelihood table. Join an author Ensembl gene ID only when a single input feature maps to the published symbol. The second author export is a cross-check on the deposited coefficient. The two marker comparisons use their own reference sets.",
+      "reference": "The GEO GSE185074_wt_hfd_ncd.xlsx workbook, the Figure 8 WT HFD vs NCD publisher worksheet (42255_2021_499_MOESM11_ESM.xlsx), the counts workbook, the GEO family SOFT and the methods in PMC8688146 establish the sources. The workbooks, SOFT and November comparison.json are in data/author-validation/continued-sources/GSE185074/codex-2026-11-21/. The December source manifest, audit.json, row dispositions and independent refute/recheck.py are in data/author-validation/continued-sources/GSE185074/codex-2026-12-11/. The org.Mm.eg.db 3.23.0 database and its compressed and uncompressed SHA-256 hashes are identified by data/internal-qc/source-authenticity-2026-09-05/round5/runtime/initial-3.23.0-annotation-database.json. The registered MGI MRK_ENSEMBL fallback is scripts/lib/mmus_ens2sym.json, SHA-256 bde9008d7396df3efa081b63b419413045fde32acd99c5961cf78b6f2df37aaa.",
+      "assessment": "limited",
+      "dimensions": {
+        "cohort": {
+          "status": "matched",
+          "note": "Library membership matches. The HFD pools are GSM5605735–GSM5605738 and the NCD pools are GSM5605742–GSM5605744. The paper specifies arcuate nucleus and median eminence dissections within the mediobasal hypothalamus. The registry uses a broader region label. The methods and GSM protocols report four to seven pooled hypothalami per replicate, and the GEO series summary of the design gives five to seven. The count columns use wt, the GSM titles say IR expressed, and their genotype/variation field says IRmKate2. The TRAP methods specify IRwt/wt L10a-EGFP controls with AAV-Dio2-Cre. Exact animal rosters and the reason for the genotype label remain unresolved."
+        },
+        "contrast": {
+          "status": "matched",
+          "note": "HFD minus NCD within WT tanycyte IP. GEO hfd_ncd_ip and the Figure 8 log2FoldChange_hfd_ncd_ip column identify the direction directly. Input-only, interaction and KO coefficients answer other questions."
+        },
+        "features": {
+          "status": "limited",
+          "note": "All 13,721 author Ensembl IDs occur in the input map. Of 313 without an individual published coefficient, 243 mapped and 15 unmapped IDs fall below the registered expression filter. Another 33 unmapped IDs enter the fit without a published symbol and 22 IDs belong to 14 published sums. All 14 unmatched author rows whose printed name occurs in the DE table point to multi-feature rows. Each paired coefficient belongs to one registered count feature with the exact author Ensembl ID. The published symbol can be ambiguous. Of 13,408 pairs, org.Mm.eg.db 3.23.0 lists one symbol for 13,290 IDs and multiple symbols for 57. The registered producer takes the first symbol in a one-to-many lookup. Eleven of those 57 registered labels differ from the author's printed name. The other 61 paired IDs use the registered MGI fallback. Pairing uses the recorded input ID for all three groups."
+        },
+        "effects": {
+          "status": "compatible",
+          "note": "Both estimates measure log2 HFD-relative-to-NCD change for the same WT IP fraction. On 13,408 finite pairs Pearson is 0.999961, Spearman is 0.999978, the median absolute difference is 0.02664 and 13,141 of 13,408 nonzero signs agree."
+        },
+        "inference": {
+          "status": "different",
+          "note": "At FDR < 0.05, the full author and registered positive lists contain 7,291 and 5,794 calls, of which 4,985 are shared by unique ID. On 13,406 finite pairs, the counts are 7,236 and 5,003 with 4,985 shared. Of the eight missing author diet adjusted P values, two have a paired registered row. Neither registered row is significant. Another 791 registered calls lack a unique author match. The deposited diet tables omit raw diet P values. The figure caption reports Wald testing. The registered edgeR quasi-likelihood fit adjusts over 17,904 tested rows, including 407 without a published symbol. The 17,497 published effects form the v2 coverage denominator."
+        },
+        "coverage": {
+          "status": "limited",
+          "note": "The complete deposited diet table includes both marker classes and genes on both sides of the discovery threshold. Unique pairs cover 13,408 of 17,497 registered effects (76.63%) and 13,408 of 13,721 author effects (97.72%). Of the 4,089 unpaired registered rows, 4,067 have a single input ID absent from the author table. Fourteen summed rows have one or more author components and eight have none. Even matching every author row could cover only 78.42% of registered effects. The 90% full-result criterion requires 15,748 unique pairs. Among 7,904 deposited GEO markers, 7,859 have finite adjusted P on both sides. The author, registered and shared call counts are 4,687, 3,375 and 3,364. Among 4,280 genes enriched in both diets, 4,267 have finite pairs and the counts are 2,160, 1,409 and 1,402. Each comparison uses its own selected reference."
+        }
+      },
+      "criteria": "Use the full author file, unique feature-map joins and deposited orientation. Author-concordance-v2 requires at least 30 pairs, at least 90% relevant coverage, compatible cohort/contrast/identifiers/effects and either Pearson and Spearman both ≥0.90 or ≥90% same-sign agreement on ≥30 nonzero pairs covering ≥90% of pairs. Report magnitude and finite-pair FDR <0.05 separately. The paper's positive IP/input log2 fold change and adjusted P ≤0.05 define enrichment in each diet.",
+      "conclusion": "Both numerical routes pass on 13,408 matched Ensembl features. Identifiers and full-result coverage remain under review. The deposited diet table omits 4,067 IDs that support individual registered effects. The registered filter, unpublished features and multi-feature sums account for the 313 unpaired author rows. The authors describe protein-coding and TPM filters. Their table does not give a per-gene reason for exclusion. The separate DESeq2 sensitivity fit supports the orientation and units of the diet effect. The published FDR values remain unreproduced."
+    },
+    "manualReview": {
+      "status": "review_required",
+      "comparisonLevel": "direct",
+      "sourceComparison": "manual_structure_match",
+      "auditState": "complete",
+      "summary": "The registered and deposited WT IP diet effects agree closely on 13,408 uniquely paired genes. Full-result coverage is 76.63%.",
+      "note": "The complete GEO and Figure 8 diet exports have the same 13,721 IDs. Their IP diet effects and finite adjusted P values agree to workbook precision. Of the 4,089 unpaired registered rows, 4,067 have single input IDs missing from the author export and 22 report sums across input genes. Registration also filters or withholds individual author features. Pearson is 0.99996096 and 13,141 of 13,408 nonzero pairs agree in direction. On 13,406 pairs with finite adjusted P on both sides, 7,236 author and 5,003 registered calls include 4,985 shared at FDR < 0.05. The eight missing author FDRs remain unassessed. A separate DESeq2 sensitivity fit on the observed author gene set corroborates the HFD-relative-to-NCD coefficient under the stated diagnostic assumptions. The deposited marker flag and plotted figure class retain their secondary, selected-gene scopes. The GEO marker flag agrees with enrichment in either diet on 13,714 assessable rows. The red Figure 8b class agrees with enrichment in both diets plus a diet discovery on 13,713 assessable figure labels. Both scopes are quantified in the coverage review.",
+      "reviewFlags": [
+        "Seven GEO sample titles and count columns identify the registered control IP libraries. The GSM genotype field says IRmKate2, while the TRAP methods describe Cre-treated IRwt/wt reporter controls. The exact construct assignment for those pools needs clarification.",
+        "The publisher’s interaction column agrees with both differences of simple effects to workbook precision. That identity leaves the dispersion-estimation cohort, pool terms, Salmon import, length offsets and filter order undetermined.",
+        "Registered-output coverage is below 90%. Several input features can share a published symbol. The two exports omit raw diet P values, and eight author diet adjusted P values are missing.",
+        "The GEO marker flag and the red Figure 8b category describe different selections. Both marker comparisons are secondary to the full-table comparison."
+      ],
+      "evidenceLinks": [
+        {
+          "label": "GEO WT IP diet effects and adjusted P values",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE185nnn/GSE185074/suppl/GSE185074_wt_hfd_ncd.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Published Figure 8 diet, genotype and interaction results",
+          "url": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs42255-021-00499-0/MediaObjects/42255_2021_499_MOESM11_ESM.xlsx",
+          "kind": "author_result"
+        },
+        {
+          "label": "Original article and supplementary inventory",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8688146/",
+          "kind": "paper"
+        },
+        {
+          "label": "GEO Salmon gene counts",
+          "url": "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE185nnn/GSE185074/suppl/GSE185074_counts.xlsx",
+          "kind": "processed_data"
+        }
+      ],
+      "reviewedAt": "2026-12-11",
+      "paperAccess": "pmc_full_text"
+    }
+  },
+  "expectedMetrics": {
+    "localGenes": 17497,
+    "authorGenes": 13721,
+    "sharedGenes": 13408,
+    "authorCoverage": 0.97718825,
+    "localCoverage": 0.76630279,
+    "pearsonLogFC": 0.99996096,
+    "spearmanLogFC": 0.99997836,
+    "medianAbsLogFCDelta": 0.02663874,
+    "rootMeanSquareLogFCDelta": 0.02714685,
+    "effectScaleRatio": 1.00028867,
+    "effectScaleGenes": 13408,
+    "signComparableGenes": 13408,
+    "signConcordance": 0.98008652,
+    "strongEffectGenes": 4985,
+    "strongEffectSignConcordance": 1.0,
+    "authorSignificantGenes": 7236,
+    "localSignificantGenes": 5003,
+    "significantInBoth": 4985,
+    "significantSetJaccard": 0.68720706,
+    "authorSignificantSignConcordance": 1.0,
+    "oppositeDirectionAuthorSignificant": 0
+  },
+  "computed": [
+    {
+      "claim": "Author export and scope",
+      "value": "The GEO diet workbook has 7,904 flagged and 5,817 other genes. Figure 8 supplies the same 13,721 IDs. The overlap sheet repeats 13,544 finite diet effects and adds no IDs with a finite diet effect.",
+      "script": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Unique registered feature pairs and full-result coverage",
+      "value": "The complete deposited diet table includes both marker classes and genes on both sides of the discovery threshold. Unique pairs cover 13,408 of 17,497 registered effects (76.63%) and 13,408 of 13,721 author effects (97.72%). Of the 4,089 unpaired registered rows, 4,067 have a single input ID absent from the author table. Fourteen summed rows have one or more author components and eight have none. Even matching every author row could cover only 78.42% of registered effects. The 90% full-result criterion requires 15,748 unique pairs.",
+      "script": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Author rows missing an individual registered coefficient",
+      "value": "All 13,721 author Ensembl IDs occur in the registered input map. A single input ID supports each of the 13,408 paired effects. The registered expression filter excludes 243 mapped and 15 unmapped author IDs. Another 33 enter the fit without a published symbol. The remaining 22 contribute to 14 published sums. Among the unpaired author rows, every printed gene name found in the DE table labels a sum of several features. None supplies an individual coefficient.",
+      "script": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Assembly-matched annotation of local single-feature rows without author effects",
+      "value": "Of 4,067 IDs, Ensembl GRCm38 release 102 labels 1,684 protein_coding and 2,383 with other biotypes. The GTF is a cross-check on the stated protein-coding filter. The author biomaRt release and exact per-gene TPM decisions are unknown.",
+      "script": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Registered effects",
+      "value": "Pearson 0.99996096, Spearman 0.99997836 and 13,141 of 13,408 nonzero pairs with the same sign. Median absolute log2 difference 0.02663874.",
+      "script": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "FDR < 0.05 on both-finite pairs",
+      "value": "13,406 pairs with both FDRs. Author 7,236, registered 5,003, shared 4,985. Of eight missing author adjusted P values, two occur on paired effects. Neither export supplies raw diet P values.",
+      "script": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/compare.py"
+    },
+    {
+      "claim": "Conditional DESeq2 fit on registered samples",
+      "value": "DESeq2 1.44.0, rounded counts, median-ratio size factors, no length offsets, no coefficient shrinkage and the observed author IDs. On 13,719 finite pairs, median absolute log2 difference 0.00008720 and Pearson 0.99999932. On 13,706 finite FDR pairs, 7,291 author and 5,752 refit calls include 5,708 shared. These are sensitivity results.",
+      "script": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/refit.R"
+    },
+    {
+      "claim": "Registered feature identity and symbol annotation",
+      "value": "Each paired coefficient belongs to one registered count feature with the exact author Ensembl ID. The published symbol can be ambiguous. Of 13,408 pairs, org.Mm.eg.db 3.23.0 lists one symbol for 13,290 IDs and multiple symbols for 57. The registered producer takes the first symbol in a one-to-many lookup. Eleven of those 57 registered labels differ from the author's printed name. The other 61 paired IDs use the registered MGI fallback. Pairing uses the recorded input ID for all three groups.",
+      "script": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/refute/recheck.py"
+    },
+    {
+      "claim": "Secondary marker comparisons",
+      "value": "Among 7,904 deposited GEO markers, 7,859 have finite adjusted P on both sides. The author, registered and shared call counts are 4,687, 3,375 and 3,364. Among 4,280 genes enriched in both diets, 4,267 have finite pairs and the counts are 2,160, 1,409 and 1,402. Each comparison uses its own selected reference.",
+      "script": "data/author-validation/continued-sources/GSE185074/codex-2026-12-11/refute/recheck.py"
+    }
+  ],
+  "openIssues": [
+    "The exact protein-coding annotation, TPM inputs and filtering order, Salmon length offsets, and DESeq2 normalization and shrinkage settings used for the deposited results remain undocumented.",
+    "org.Mm.eg.db 3.23.0 assigns several candidate symbols to 57 paired Ensembl IDs. The registered feature map identifies the coefficient for each ID. These pairs alone cannot resolve the biological symbol assignment. For the 61 fallback labels the registered analysis pins the MGI table by hash without recording its upstream release date.",
+    "design flag: The existing review records an unresolved difference between the GEO genotype field and the manuscript’s control-genotype description."
+  ]
+}

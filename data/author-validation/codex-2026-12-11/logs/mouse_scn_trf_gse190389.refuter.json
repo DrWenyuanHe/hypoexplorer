@@ -1,0 +1,15 @@
+{
+  "datasetId": "mouse_scn_trf_gse190389",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 12 source files, 31 expected metrics and five edgeR fits checked out. The proposal undercounted ambiguous identifiers. Sixteen flagged Ensembl IDs link to two official GeneIDs. Thirteen match both labels literally. I also clarified that the manuscript describes pooling across time, while the exact worksheet model remains unknown. All three blocking checks remain under review. Across 16,212 pairs, sign agreement was 87.68%, Pearson was 0.6883 and Spearman was 0.7867.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_scn_trf_gse190389.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_scn_trf_gse190389.json",
+    "data/author-validation/continued-sources/GSE190389/codex-2026-12-11/refute/verify.py"
+  ],
+  "openIssues": [
+    "The historical count-to-gene mapping remains unresolved for the discrepant profiles.",
+    "The original fit, tested gene set and selection rule are needed to reconcile the manuscript’s zero SCN discoveries with the worksheet’s 22.",
+    "design flag: The DE worksheet does not identify the samples used in the manuscript fit."
+  ]
+}

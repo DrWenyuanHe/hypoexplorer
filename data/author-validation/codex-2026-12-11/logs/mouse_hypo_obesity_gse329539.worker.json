@@ -1,0 +1,42 @@
+{
+  "datasetId": "mouse_hypo_obesity_gse329539",
+  "outcome": "limitation_confirmed",
+  "summary": "All three blocking checks are confirmed. Only 23 of 54 selected author genes pair with registered coefficients (42.59% coverage). The registered expression filter explains 27 missing pairs, three identifiers lack a one-to-one match, and one gene enters an aggregate. Pearson was 0.9126 and Spearman was 0.8693. Directions agreed for 22 of 23 genes, below the required 30 pairs. A DESeq2 1.20.0 refit on deposited counts agreed with all 23 registered directions and retained the M6pr-ps disagreement with Table 1. The proposal updates the review text and retains the review badge.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_hypo_obesity_gse329539.json",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/audit.py",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/audit.json",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/gene-audit.tsv",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/id-history.tsv",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/historical.py",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/historical.R",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/historical.log",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/historical-selected.tsv",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/historical-offsets.tsv",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/refit.log",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/refit-session.txt",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/refit-selected.tsv",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/refit-offsets.tsv",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/sources.py",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/retrieval.json",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/supplement-text.txt",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/genes-17-00297-g002.jpg",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/genes-17-00297-g004.jpg",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/DESeq2_1.20.0.tar.gz",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/DESeq2_1.20.0.zip",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/mus_musculus_core_96_38-gene.txt.gz",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/mus_musculus_core_102_38-gene.txt.gz",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/mus_musculus_core_112_39-gene.txt.gz",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/mus_musculus_core_115_39-gene.txt.gz",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/proposal.py",
+    "data/author-validation/continued-sources/GSE329539/codex-2026-12-11/validation.json"
+  ],
+  "openIssues": [
+    "The refit used default size factors and unshrunken coefficients. The authors’ fitted count matrix, model settings and complete results are needed to explain the remaining differences in coefficients and discovery counts. Per-gene author P and FDR remain unassessed.",
+    "Tables 1 and 2 report different obesity coefficients for Ppargc1b. Either value gives the same concordance decision.",
+    "design flag: The existing review records differing descriptions of diet and dosing duration in the manuscript and GEO."
+  ]
+}

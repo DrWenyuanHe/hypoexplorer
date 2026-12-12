@@ -1,0 +1,16 @@
+{
+  "datasetId": "cattle_arc_nutrition_gse153498",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 10 source files passed integrity checks, and all 21 proposed metrics reproduced. Of 80 selected S2 genes, 75 pair with the registered output and 74 agree in direction. The direction check passes. Effect definition remains the sole blocker because the paper documents edgeR testing but does not establish how the S2 fold changes were calculated. The corrected proposal qualifies that attribution and names the identifier release and software versions used for the conditional refits.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/cattle_arc_nutrition_gse153498.json",
+    "data/author-validation/codex-2026-12-11/corrected/cattle_arc_nutrition_gse153498.json",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refute/audit.py",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refute/check_identifiers.R",
+    "data/author-validation/continued-sources/GSE153498/codex-2026-12-11/refute/replay_refits.R"
+  ],
+  "openIssues": [
+    "The authors’ fitted model and export commands are needed to explain why S2 fold-change magnitudes exceed S5 by 0.174 for all nine shared regulators.",
+    "The full ARC testing family and S2 selection rule remain unresolved. Only 57 of the 80 listed genes meet the stated 5% FDR cutoff."
+  ]
+}

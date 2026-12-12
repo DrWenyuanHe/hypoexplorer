@@ -1,0 +1,29 @@
+{
+  "datasetId": "mouse_pvn_hfd_gse198437",
+  "outcome": "fix_proposed",
+  "summary": "The paper’s fold-change rule and an independent edgeR refit establish that subtracting the centered control coefficient from the centered HFD coefficient gives the HFD-versus-chow log2 effect. The corrected identifier join recovers 72 additional genes, pairing 1,789 of 1,796 selected genes with Pearson 0.99996378, Spearman 0.99996206 and 100% directional agreement. The proposed records pass the in-memory policy check for this selected list.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/findings/mouse_pvn_hfd_gse198437.json",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/SEARCH_LOG.md",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/SOURCES.tsv",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/source-inventory.json",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/sources.py",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/compare.py",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/author-effects.tsv",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/join-audit.tsv",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/comparison.json",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit.R",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-effects.tsv",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-metrics.tsv",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-offsets.tsv",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/refit-session.txt",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/propose.py",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/check-policy.mts",
+    "data/author-validation/continued-sources/GSE198437/codex-2026-12-11/policy-preview.json"
+  ],
+  "openIssues": [
+    "The workbook reports three-group omnibus statistics. A complete author HFD-versus-control table with pairwise P values and FDR was not located.",
+    "The original edgeR version, filtering, offsets, dispersion settings and prior count remain undocumented. The refit used explicit assumptions recorded in the evidence.",
+    "Production metric and fingerprint regeneration remain pending maintainer review."
+  ]
+}

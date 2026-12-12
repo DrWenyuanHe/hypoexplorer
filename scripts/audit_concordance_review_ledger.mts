@@ -1,6 +1,7 @@
 /**
- * Check every definition review in the sealed concordance-reviews.json and its R 4.6.0
- * successor ledger (regeneration-r460-2026-09-25/concordance-reviews-r460.json), including expired ones.
+ * Check every definition review in the sealed concordance-reviews.json, its R 4.6.0
+ * successor ledger (regeneration-r460-2026-09-25/concordance-reviews-r460.json) and the
+ * later pass ledgers listed in src/data/concordanceReviews.ts, including expired reviews.
  *
  * Successor to the sealed scripts/audit_concordance_reviews.mts, which accepts only
  * one review per dataset and dimension and therefore cannot hold a review that

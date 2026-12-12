@@ -1,0 +1,12 @@
+{
+  "datasetId": "mouse_vmhvl_estradiol_gse181204",
+  "outcome": "upheld_with_corrections",
+  "summary": "All 50 source files matched their recorded hashes and sizes, and all 21 expected metrics reproduced. All 29 selected genes agree in direction, and both correlations pass. The badge remains in review because the policy requires 30 paired genes. The corrected proposal clarifies that two of the three printed table blocks share the same heading. This affects how the groups can be described, but every gene pair is accounted for.",
+  "filesWritten": [
+    "data/author-validation/codex-2026-12-11/verdicts/mouse_vmhvl_estradiol_gse181204.json",
+    "data/author-validation/codex-2026-12-11/corrected/mouse_vmhvl_estradiol_gse181204.json"
+  ],
+  "openIssues": [
+    "The reviewed sources yielded no additional author-reported coefficient for this contrast. Genome-wide concordance and gene-wise author raw P values remain unassessed."
+  ]
+}

@@ -1,16 +1,18 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "5f054a306fbf618603713946e56647d7e34a43c8416b7fb3db27ca3a279dbf74",
+  "fingerprint": "4408ba37ec56fb6d2bb51f7c6146a466141fbd727f521e5feb0b51697cb0527d",
   "outcome": "updated",
-  "explanation": "Internal QC reads the CircaDB audit through scripts/lib/circadbIntakeEvidence.mts: GSE54650, GSE70384 and Panda 2002 pass, and GNF1M is review on normalization because its values exist only as CircaDB's undocumented export. Author validation declares the four sources, and their author results stay unreviewed (processed_source_match). Follow-up: the bundle builder writes a related paper's PMID in the GNF1M note as \"PubMed n\" so the registry does not link it as the study's source. Merged with main: Only the upstream-processing builder changes: a committed row stays pinned to its evidence_path, and review copies under data/author-validation/ are no longer candidates, so retained evidence cannot alter check:upstream. QC, author-validation and quality ledgers, their builders and the verification guidance are unchanged; the upstream table and JSON stay byte-identical. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
+  "explanation": "workflows.md (verification) now says a new effect-definition review goes in a pass ledger listed in src/data/concordanceReviews.ts, never in the sealed concordance-reviews.json. The 2026-12-11 Codex pass is the first such ledger; check:author-validation and audit_concordance_review_ledger.mts verify it. Merged with main through #168, whose record read: Internal QC reads the CircaDB audit through scripts/lib/circadbIntakeEvidence.mts: GSE54650, GSE70384 and Panda 2002 pass, and GNF1M is review on normalization because its values exist only as CircaDB's undocumented export. Author validation declares the four sources, and their author results stay unreviewed (processed_source_match). Follow-up: the bundle builder writes a related paper's PMID in the GNF1M note as \"PubMed n\" so the registry does not link it as the study's source. Merged with main: Only the upstream-processing builder changes: a committed row stays pinned to its evidence_path, and review copies under data/author-validation/ are no longer candidates, so retained evidence cannot alter check:upstream. QC, author-validation and quality ledgers, their builders and the verification guidance are unchanged; the upstream table and JSON stay byte-identical. Based on main through #165 (retained-test fixes and the fetch:data files.tsv reader), reviewed there.",
   "references": [
+    "docs/agent-context/workflows.md",
+    "data/author-validation/codex-2026-12-11/README.md",
+    "src/data/concordanceReviews.ts",
     "scripts/lib/circadbIntakeEvidence.mts",
     "scripts/lib/authorPathwayValidation.mts",
     "data/intake/circadb-2026-11-20/README.md",
     "scripts/build_circadb_bundles_r460.mts",
     "scripts/build_upstream_processing.mts",
-    "scripts/lib/upstreamEvidence.mts",
-    "docs/agent-context/workflows.md"
+    "scripts/lib/upstreamEvidence.mts"
   ]
 }
