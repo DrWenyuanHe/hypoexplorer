@@ -1,0 +1,47 @@
+/* The shared single-cell atlas panel (CellAtlasBody / CellAtlasPanel): the ranked table and the
+   group × unit dot matrix. Adapted from the HypoMap By cell type rules (hypomap/preview.css). */
+.sc-panel { display: grid; gap: 10px; min-width: 0; }
+.sc-panel > .portal-note { margin: 0; }
+.sc-body { display: grid; gap: 12px; min-width: 0; }
+.sc-body > .portal-note { margin: 0; }
+.sc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+/* A fieldset of toggles in a row; the floated legend takes its place as the row's first item. */
+.sc-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sc-choice-label { float: left; padding: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.sc-controls [aria-pressed="true"] { color: white; background: #21547d; border-color: #21547d; }
+.sc-download { margin-left: auto; }
+.sc-card { border: 1px solid var(--border-dark); border-radius: 8px; padding: 12px; background: var(--bg-panel); min-width: 0; }
+.sc-card h5 { font-size: 15px; margin: 0 0 4px; }
+.sc-card small { display: block; }
+.sc-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sc-mono { font-family: var(--font-mono); }
+/* position: relative keeps absolutely positioned descendants (the screen-reader labels) inside the scroll box,
+   so a table wider than its panel scrolls on its own instead of widening the page. */
+.sc-types-scroll, .sc-matrix-scroll { position: relative; overflow-x: auto; }
+.sc-types { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.sc-types th, .sc-types td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.sc-types thead th { font-weight: 600; color: var(--text-muted); border-bottom-color: var(--border-dark); vertical-align: bottom; }
+.sc-unit { display: block; font-weight: 400; font-size: 11px; }
+.sc-types tbody th { font-weight: 600; white-space: nowrap; }
+.sc-cluster { margin-left: 6px; font-weight: 400; font-size: 11px; color: var(--text-muted); }
+.sc-few { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--text-muted); }
+.sc-types .sc-few { display: inline; }
+/* A group's detail (mouse C66 children) and note (human cluster-assigned region) sit under its name. */
+.sc-detail, .sc-note { display: block; min-width: 14em; max-width: 30em; white-space: normal; font-size: 11px; font-weight: 400; }
+.sc-detail { color: var(--text-mono); }
+.sc-note { color: var(--text-muted); }
+.sc-types tbody tr:hover { background: var(--row-hover); }
+.sc-types .sc-num { text-align: right; white-space: nowrap; }
+.sc-types .sc-action { white-space: nowrap; }
+.sc-of { margin-left: 4px; font-size: 11px; color: var(--text-muted); }
+.sc-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.sc-bar { flex: 1 1 80px; height: 8px; border-radius: 2px; background: #e1e8ed; overflow: hidden; }
+.sc-bar > i { display: block; height: 100%; background: #266997; }
+.sc-matrix { display: block; width: 100%; min-width: 540px; max-width: 760px; margin: 8px 0; }
+.sc-matrix text { font-size: 10px; fill: var(--text-muted); }
+.sc-matrix .sc-matrix-row { fill: var(--text-primary); }
+.sc-matrix-rule { stroke: var(--border); }
+.sc-matrix-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--text-muted); }
+.sc-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+/* On a phone the bar and the class (the group's name carries it) give way, so % detected is in view. */
+@media (max-width: 480px) { .sc-bar, .sc-class { display: none; } .sc-bar-cell { min-width: 0; } .sc-download { margin-left: 0; } }

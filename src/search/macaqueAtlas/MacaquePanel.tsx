@@ -1,0 +1,64 @@
+import { openingAnalysis } from '../../explorer/explorerSession';
+import { routeHref } from '../../utils/appLinks';
+import { CellAtlasBody } from '../singlecell/CellAtlasBody';
+import { CellAtlasPanel } from '../singlecell/CellAtlasPanel';
+import type { CellAtlasReady, CellGroup } from '../singlecell/model';
+import { symbolKey } from '../singlecell/releaseReader';
+import { loadMacaqueCells, MACAQUE_COHORT, MACAQUE_CONTRAST_ID, MACAQUE_DATASET_ID, MACAQUE_MIN_CELLS } from './atlas';
+import { MACAQUE_ATLAS_CELLS } from './source';
+
+/**
+ * The macaque atlas panel under the animal lane: the shared table and dot matrix over the
+ * registered populations, with the animals' Normal and Obese % detected as columns, a
+ * dashed dot for an animal under the DE's 15-nucleus floor, and a link from each
+ * population to its obese-vs-normal analysis in the explorer, the gene selected.
+ */
+
+const count = new Intl.NumberFormat('en-US');
+const listed = (items: readonly string[]) => `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+/**
+ * The cohort line, shown before the gene loads. Its counts are MACAQUE_COHORT's, which the
+ * client checks against every release's metadata (Σ eligible, extra.unregistered) on load.
+ */
+const COHORT = `${count.format(MACAQUE_COHORT.nuclei)} nuclei from ${MACAQUE_COHORT.animals} animals (3 Normal, 3 Obese); `
+  + `the ${count.format(MACAQUE_COHORT.registeredNuclei)} in the ${MACAQUE_COHORT.populations} populations registered for the `
+  + `${MACAQUE_DATASET_ID} dataset are shown, pooled over animals (${listed(MACAQUE_COHORT.unregistered)} are not registered).`;
+
+/** The population's obese-vs-normal analysis in the explorer, with the gene selected. */
+export function explorerHref(group: CellGroup, symbol: string): string {
+  return routeHref({
+    view: 'explorer', datasetId: MACAQUE_DATASET_ID, trackId: group.key,
+    analysis: openingAnalysis({ contrastId: MACAQUE_CONTRAST_ID, genes: [symbol] }),
+  });
+}
+
+function Note({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) {
+  const stored = ready.gene.symbol;
+  return (
+    <>
+      {symbolKey(stored) !== symbolKey(symbol) && <>This atlas stores {symbol} as {stored}; HGNC lists both symbols for the same gene. </>}
+      % detected counts nuclei with at least one count, so it can include ambient RNA: abundant transcripts such as
+      POMC are detected in nuclei of other populations, at a lower mean, so compare the mean over all nuclei
+      too. The Normal and Obese columns pool each group's
+      three animals and are descriptive, with no test. A dashed dot is an animal with fewer than {MACAQUE_MIN_CELLS} nuclei
+      of the population, which the registered analysis leaves out of its DE. This is the gene page's only macaque
+      expression readout: the obese-vs-normal DE and the pseudobulk CPM (TMM) are in the explorer.
+    </>
+  );
+}
+
+export function MacaquePanel({ symbol }: { symbol: string }) {
+  return (
+    <CellAtlasPanel symbol={symbol} source={MACAQUE_ATLAS_CELLS} cohort={COHORT} load={loadMacaqueCells}>
+      {ready => (
+        <CellAtlasBody ready={ready} symbol={symbol} minUnitCells={MACAQUE_MIN_CELLS} note={<Note ready={ready} symbol={symbol} />}
+          action={group => (
+            <a className="portal-link portal-link--quiet" href={explorerHref(group, ready.gene.symbol)}>
+              Open {group.code} in the explorer
+            </a>
+          )} />
+      )}
+    </CellAtlasPanel>
+  );
+}

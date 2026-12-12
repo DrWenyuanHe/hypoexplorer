@@ -1,3 +1,26 @@
+import { ATLAS_RELEASE_IDS } from '../../src/data/dataOriginLayout';
+
+/**
+ * Every flag upload:bundles takes. Anything else stops the run before any work: an
+ * unknown flag would otherwise be ignored, and a mistyped --<id>-only would fall
+ * through to a full upload.
+ */
+export const UPLOAD_FLAGS: readonly string[] = [
+  '--dry-run', '--remote-dry-run', '--no-purge', '--expression-only', '--query-only', '--allow-reduced-bundles',
+  '--visium-only', '--skip-index-check', ...ATLAS_RELEASE_IDS.map((id) => `--${id}-only`),
+];
+/** The flags that take the next argument as their value. */
+const UPLOAD_VALUE_FLAGS: readonly string[] = ['--only', '--env-file'];
+
+/** The first argument upload:bundles does not know, or null when it knows them all. */
+export function unknownUploadArgument(argv: readonly string[]): string | null {
+  for (let index = 0; index < argv.length; index++) {
+    if (UPLOAD_VALUE_FLAGS.includes(argv[index])) index++;
+    else if (!UPLOAD_FLAGS.includes(argv[index])) return argv[index];
+  }
+  return null;
+}
+
 /** A mutable pointer can name a release only after all its objects are available. */
 export async function uploadWithPublicationBarrier<T>(
   objects: readonly T[],

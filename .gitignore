@@ -155,6 +155,10 @@ data/raw/results/*/de/rawcpm.csv
 # Interactive HYPOMAP Visium maps (about 240 MB), built by scripts/build_visium_maps.mts
 # and published to the data origin; pinned by visium-maps-release.json.
 /public/visium/
+# The macaque single-nucleus atlas release (scripts/fetch/fetch_hypomap.mts --tree macaque-atlas),
+# pinned by macaque-atlas-release.json, and its build inputs and outputs.
+/public/macaque-atlas/
+data/macaque-atlas/build/
 
 # HypoMap atlas build inputs and outputs (data/hypomap/README.md). The CELLxGENE H5AD
 # (3.8 GB) and the MGI reports are pinned by SHA-256 in data/hypomap/provenance.json;

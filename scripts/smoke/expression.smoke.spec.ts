@@ -22,6 +22,8 @@ test('a gene page shows where the gene is expressed, and opens a source in full'
   await page.goto('/#/gene/POMC', { waitUntil: 'domcontentloaded' });
   const expressed = page.getByRole('region', { name: 'Where POMC is expressed' });
   await expect(expressed).toBeVisible({ timeout: DATA_TIMEOUT });
+  // The single-cell atlases are off in a hosted build: no lane is drawn, and none is held open.
+  await expect(expressed.locator('[data-lane]')).toHaveCount(0);
   // The NeuroSeq lane ranks the gene's own neurons first.
   await expect(
     expressed.getByRole('list', { name: /^Highest mean expression of Pomc/ }).getByRole('listitem').first(),

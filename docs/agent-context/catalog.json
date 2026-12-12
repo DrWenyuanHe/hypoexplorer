@@ -181,13 +181,14 @@
       ]
     },
     "search": {
-      "summary": "Unified gene and pathway search, synonym dictionary, results portal and gated HypoMap atlas views",
+      "summary": "Unified gene and pathway search, synonym dictionary, results portal and gated single-cell atlas views (mouse HypoMap, human HYPOMAP snRNA-seq, macaque nuclei)",
       "references": [
         "src/search/searchTypes.ts",
         "src/search/searchVocabulary.ts",
         "src/search/searchSummaries.ts",
         "src/search/SearchPage.tsx",
-        "src/search/hypomap/atlas.ts"
+        "src/search/hypomap/atlas.ts",
+        "src/search/singlecell/sources.ts"
       ]
     },
     "statistics": {

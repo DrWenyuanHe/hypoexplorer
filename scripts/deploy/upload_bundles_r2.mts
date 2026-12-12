@@ -28,8 +28,12 @@
 //   pnpm run upload:bundles --no-purge           # skip the post-upload edge purge (see below)
 //   pnpm run upload:bundles --allow-reduced-bundles  # publish bundles that look like the public release
 //   pnpm run upload:bundles --hypomap-only       # the pinned HypoMap atlas alone
+//   pnpm run upload:bundles --hypomap-human-only # the pinned human HYPOMAP atlas alone, once published
+//   pnpm run upload:bundles --macaque-atlas-only # the pinned macaque atlas alone, once published
 //   pnpm run upload:bundles --visium-only        # the pinned Visium section maps alone
-// (pnpm passes a literal `--` through to the script, so do not add one.)
+// (pnpm passes a literal `--` through to the script, so do not add one.) Any other
+// argument stops the run before any work (unknownUploadArgument), so a mistyped flag
+// never becomes a full upload.
 //
 // HypoMap atlas: when public/hypomap/<tag>/ is installed (pnpm run fetch:hypomap,
 // tag pinned in hypomap-release.json), a full upload also publishes it under
@@ -41,6 +45,13 @@
 // files are stored as-is with Content-Type application/gzip and no
 // Content-Encoding: the app verifies their checksums on the gzip bytes and
 // decompresses them itself. manifest.json follows the usual brotli rule below.
+//
+// Human HYPOMAP snRNA-seq and macaque atlas releases (hypomap-human-release.json
+// under hypomap/<tag>/, macaque-atlas-release.json under macaque-atlas/<tag>/):
+// never part of a full upload, installed or not. --hypomap-human-only and
+// --macaque-atlas-only publish one alone, with the same checks, and refuse
+// unless the release is in PUBLISHED_ATLAS_RELEASES (src/data/dataOriginLayout.ts),
+// which only its approved go-live commit adds (docs/agent-context/delivery.md).
 //
 // Visium section maps: the same, for public/visium/<tag>/ (built by
 // scripts/build_visium_maps.mts, tag and manifest pinned in visium-maps-release.json,
@@ -99,14 +110,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseEnv } from 'node:util';
 import {
-  BUNDLE_TREES, generationPrefixes, HYPOMAP_KEY_PREFIX, trackGenerationPrefix, inGeneration, isPointerKey, POINTER_NAMES, POINTERS, uploadDecision, VISIUM_KEY_PREFIX,
+  ATLAS_RELEASE_IDS, ATLAS_RELEASES, BUNDLE_TREES, generationPrefixes, trackGenerationPrefix, inGeneration, isPointerKey, POINTER_NAMES, POINTERS,
+  uploadDecision, VISIUM_KEY_PREFIX,
 } from '../../src/data/dataOriginLayout';
 import { acquireR2LocalLock, prepareR2Object, synchronizeR2Objects, type R2PreparedObject } from '../lib/r2Incremental.mjs';
 import { createR2InventoryReader } from '../lib/r2RemoteInventory.mjs';
 import { createCloudflareClient, resolveEdgeCredentials } from '../lib/cloudflareApi.mjs';
 import { manualPurgeInstructions, purgeEdgeCache, purgeRequestForKeys } from '../lib/edgePurge.mjs';
 import { reducedBundleFindings } from '../lib/publicDataRelease.mjs';
-import { installedHypomapAtlas } from '../lib/hypomapAtlas.mjs';
+import { AtlasUploadError, atlasUploads, type AtlasUpload } from '../lib/hypomapAtlas.mjs';
+import { unknownUploadArgument } from '../lib/uploadPublication.mjs';
 import { installedVisiumMaps } from '../lib/visiumMaps.mjs';
 import { diskOrigin, generationOf, readQueryGeneration } from '../lib/queryGeneration.mjs';
 import { BundleReadError, listDiskCorpus, readOptionalJsonp } from '../lib/bundleReader.mjs';
@@ -162,6 +175,12 @@ const PUT_ATTEMPTS = putAttemptsFromEnv(process.env.R2_PUT_ATTEMPTS);
 const UPLOAD_DIRS = BUNDLE_TREES;
 
 const argv = process.argv.slice(2);
+// Before any work: a mistyped flag (--macaque-only) would otherwise be ignored, and the run would be a full upload.
+const unknownArgument = unknownUploadArgument(argv);
+if (unknownArgument !== null) {
+  console.error(`Error: unknown argument ${unknownArgument}. See the usage at the top of scripts/deploy/upload_bundles_r2.mts.`);
+  process.exit(2);
+}
 const dryRun = argv.includes('--dry-run');
 const remoteDryRun = argv.includes('--remote-dry-run');
 // Skip the post-upload edge purge. Only for a publisher that purges by other
@@ -170,15 +189,18 @@ const remoteDryRun = argv.includes('--remote-dry-run');
 const noPurge = argv.includes('--no-purge');
 const expressionOnly = argv.includes('--expression-only');
 // Publishes the local query build (query/<build id>/ and query/tracks.js) and
-// nothing else: no dataset, QC, expression, HypoMap or Visium object. For a
+// nothing else: no dataset, QC, expression, atlas or Visium object. For a
 // rebuild of the query index alone over bundles R2 already serves, where a full
 // upload would also republish local bundles that may be older than R2's.
 const queryOnly = argv.includes('--query-only');
 const allowReduced = argv.includes('--allow-reduced-bundles');
-const hypomapOnly = argv.includes('--hypomap-only');
+// --hypomap-only, --hypomap-human-only or --macaque-atlas-only: one atlas release.
+const atlasOnlyIds = ATLAS_RELEASE_IDS.filter((id) => argv.includes(`--${id}-only`));
+if (atlasOnlyIds.length > 1) throw new Error(`Publish one atlas release at a time: ${atlasOnlyIds.map((id) => `--${id}-only`).join(', ')}.`);
+const atlasOnly = atlasOnlyIds[0] ?? null;
 const visiumOnly = argv.includes('--visium-only');
 // Publishes one pinned release and none of the dataset, query and QC trees.
-const releaseOnly = hypomapOnly || visiumOnly;
+const releaseOnly = atlasOnly !== null || visiumOnly;
 const envFileIndex = argv.indexOf('--env-file');
 const envFile = envFileIndex >= 0 ? argv[envFileIndex + 1] : undefined;
 if (envFileIndex >= 0 && (!envFile || envFile.startsWith('--'))) throw new Error('--env-file requires a filename.');
@@ -203,8 +225,8 @@ if (onlyIdx >= 0) {
 }
 if (only && expressionOnly) throw new Error('--only and --expression-only cannot be combined.');
 if (queryOnly && (only || expressionOnly)) throw new Error('--query-only cannot be combined with --only or --expression-only.');
-if (hypomapOnly && (only || expressionOnly || queryOnly)) throw new Error('--hypomap-only cannot be combined with --only, --expression-only or --query-only.');
-if (visiumOnly && (only || expressionOnly || hypomapOnly || queryOnly)) throw new Error('--visium-only cannot be combined with --only, --expression-only or --hypomap-only.');
+if (atlasOnly && (only || expressionOnly || queryOnly)) throw new Error(`--${atlasOnly}-only cannot be combined with --only, --expression-only or --query-only.`);
+if (visiumOnly && (only || expressionOnly || atlasOnly || queryOnly)) throw new Error('--visium-only cannot be combined with --only, --expression-only, --query-only or an atlas --<id>-only flag.');
 
 
 // Store these as brotli bytes (Content-Encoding: br) when big enough to matter.
@@ -395,26 +417,40 @@ for (const dir of releaseOnly ? [] : UPLOAD_DIRS) {
   }
   perDir[dir] = n;
 }
-// The atlas is optional on a full upload (the HypoMap views are build-flagged),
-// required with --hypomap-only, and never part of --only / --expression-only.
-const hypomapFiles = only || expressionOnly || queryOnly || visiumOnly ? [] : await installedHypomapAtlas(PUBLIC_ROOT) ?? [];
-if (hypomapOnly && !hypomapFiles.length) {
-  console.error(`Error: --hypomap-only needs public/${HYPOMAP_KEY_PREFIX}. Run pnpm run fetch:hypomap first.`);
+// The mouse atlas is optional on a full upload (the HypoMap views are
+// build-flagged), and every atlas is required with its --<id>-only flag and never
+// part of --only / --expression-only / --query-only / --visium-only. A full upload
+// never carries the human or macaque release (scripts/lib/hypomapAtlas.mts).
+let atlases: AtlasUpload[];
+try {
+  atlases = await atlasUploads(PUBLIC_ROOT, only || expressionOnly || queryOnly || visiumOnly ? 'none' : atlasOnly ?? 'full');
+} catch (error) {
+  if (!(error instanceof AtlasUploadError)) throw error;
+  console.error(`Error: ${error.message}`);
   process.exit(2);
 }
-if (!only && !expressionOnly && !queryOnly && !visiumOnly && !hypomapFiles.length) console.log(`  · public/${HYPOMAP_KEY_PREFIX} is not installed; the HypoMap atlas is not part of this upload.`);
-if (hypomapFiles.length) {
-  files.push(...hypomapFiles);
-  perDir.hypomap = hypomapFiles.length;
+for (const { release, files: atlasFiles } of atlases) {
+  if (!atlasFiles) {
+    console.log(`  · public/${release.keyPrefix} is not installed; the ${release.name} is not part of this upload.`);
+    continue;
+  }
+  files.push(...atlasFiles);
+  perDir[release.keyPrefix.slice(0, -1)] = atlasFiles.length;
 }
+if (!releaseOnly && !only && !expressionOnly && !queryOnly) {
+  const held = ATLAS_RELEASE_IDS.filter((id) => !atlases.some((upload) => upload.release.id === id)
+    && existsSync(path.join(PUBLIC_ROOT, ATLAS_RELEASES[id].keyPrefix, 'manifest.json')));
+  for (const id of held) console.log(`  · public/${ATLAS_RELEASES[id].keyPrefix} is installed but never part of a full upload; it goes up only with --${id}-only.`);
+}
+const atlasPrefixes = atlases.filter((upload) => upload.files).map((upload) => upload.release.keyPrefix);
 // The Visium maps likewise: optional on a full upload (the interactive maps are
 // build-flagged), required with --visium-only.
-const visiumFiles = only || expressionOnly || queryOnly || hypomapOnly ? [] : await installedVisiumMaps(PUBLIC_ROOT) ?? [];
+const visiumFiles = only || expressionOnly || queryOnly || atlasOnly ? [] : await installedVisiumMaps(PUBLIC_ROOT) ?? [];
 if (visiumOnly && !visiumFiles.length) {
   console.error(`Error: --visium-only needs public/${VISIUM_KEY_PREFIX}. Run tsx scripts/build_visium_maps.mts first.`);
   process.exit(2);
 }
-if (!only && !expressionOnly && !queryOnly && !hypomapOnly && !visiumFiles.length) console.log(`  · public/${VISIUM_KEY_PREFIX} is not installed; the Visium section maps are not part of this upload.`);
+if (!only && !expressionOnly && !queryOnly && !atlasOnly && !visiumFiles.length) console.log(`  · public/${VISIUM_KEY_PREFIX} is not installed; the Visium section maps are not part of this upload.`);
 if (visiumFiles.length) {
   files.push(...visiumFiles);
   perDir.visium = visiumFiles.length;
@@ -440,7 +476,7 @@ const summary = Object.entries(perDir).map(([d, n]) => `${n} in public/${d}/`).j
 console.log(`Found ${files.length} files (${summary})${only ? ` (filtered: ${only})` : ''} → bucket "${BUCKET}"`);
 // Before any index check: those pass on the public release too, because its
 // query indexes are rebuilt from the same reduced bundles.
-// --hypomap-only and --visium-only publish no dataset bundles, so the reduced-release check has nothing to protect.
+// The atlas and --visium-only uploads publish no dataset bundles, so the reduced-release check has nothing to protect.
 const reduced = releaseOnly ? [] : await reducedBundleFindings(PUBLIC_ROOT, { only });
 if (reduced.length && !allowReduced) {
   console.error('\nERROR: refusing to publish — these bundles look restored from the public data release:');
@@ -599,7 +635,7 @@ try {
   token = auth.token;
   resolvedToken = token;
 } catch { throw new Error('Wrangler did not return a supported API/OAuth token.'); }
-const releasePrefixes = [...(hypomapFiles.length ? [HYPOMAP_KEY_PREFIX] : []), ...(visiumFiles.length ? [VISIUM_KEY_PREFIX] : [])];
+const releasePrefixes = [...atlasPrefixes, ...(visiumFiles.length ? [VISIUM_KEY_PREFIX] : [])];
 const list = createR2InventoryReader({ account, bucket: BUCKET, token, prefixes: releaseOnly ? releasePrefixes
   : expressionOnly ? queryPrefixes : queryOnly ? trackPrefixes : only ? [`datasets/${only}/`]
   : [...UPLOAD_DIRS.filter((dir) => dir !== 'query').map((dir) => `${dir}/`), ...queryPrefixes, ...releasePrefixes] });

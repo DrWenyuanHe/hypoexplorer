@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { hypomapFileAllowed } from '../../scripts/lib/hypomapAtlas.mjs';
 import { visiumMapFileAllowed } from '../../scripts/lib/visiumMaps.mjs';
+import humanPin from '../../hypomap-human-release.json';
+import macaquePin from '../../macaque-atlas-release.json';
+import mousePin from '../../hypomap-release.json';
 import {
-  BUNDLE_EXTENSIONS, BUNDLE_TREES, expressionManifestKey, generationPrefixes, HYPOMAP_FIXED_FILES, HYPOMAP_KEY_PREFIX,
+  ATLAS_RELEASE_IDS, ATLAS_RELEASES, BUNDLE_EXTENSIONS, BUNDLE_TREES, expressionManifestKey, generationPrefixes, HYPOMAP_FIXED_FILES, HYPOMAP_KEY_PREFIX,
   HYPOMAP_TAG, inGeneration, isBuildId, isPointerKey, isPointerRequest, originObject, parseBuildId, parsePointer,
-  POINTER_MAX_AGE_SECONDS, POINTER_NAMES, POINTERS, uploadDecision, verifyExpressionManifest, type OriginObject,
+  POINTER_MAX_AGE_SECONDS, POINTER_NAMES, POINTERS, PUBLISHED_ATLAS_RELEASES, PUBLISHED_RELEASE_PREFIXES, RELEASE_PATH_RULES, uploadDecision, verifyExpressionManifest, type OriginObject,
   type QueryGeneration, VISIUM_KEY_PREFIX, VISIUM_TAG,
 } from '../data/dataOriginLayout';
 import { MAP_FIXED_FILES } from '../search/visiumMapFormat';
@@ -13,6 +16,8 @@ import { expressionIndexGlobal } from '../expression-survey/expressionIndexForma
 const TRACKS = '98dhrb1c2an0x';
 const EXPRESSION = '468473da6fb9d9b6b4368fd049c6ce158f58a8ed737f07b15017bbcf4235370d';
 const ATLAS = HYPOMAP_KEY_PREFIX;
+const HUMAN = ATLAS_RELEASES['hypomap-human'].keyPrefix;
+const MACAQUE = ATLAS_RELEASES['macaque-atlas'].keyPrefix;
 const MAPS = VISIUM_KEY_PREFIX;
 const POINTER = 'public, max-age=300';
 const IMMUTABLE = 'public, max-age=31536000, immutable';
@@ -82,6 +87,14 @@ describe('originObject: one answer per key', () => {
     [`${ATLAS}geometry.bin.gz`, refused('hypomap', ATLAS, 'application/gzip')],
     ['visium/visium-maps-2000-01-01/manifest.json', refused('visium', 'visium/visium-maps-2000-01-01/', JSON_TYPE)],
     [`visium/${VISIUM_TAG}.old/manifest.json`, refused('visium', `visium/${VISIUM_TAG}.old/`, JSON_TYPE)],
+    // The human and macaque releases are pinned but not published: the edge refuses
+    // every file, though each keeps its tree and its release purge prefix.
+    [`${HUMAN}manifest.json`, refused('hypomap', HUMAN, JSON_TYPE)],
+    [`${HUMAN}genes-0000.json.gz`, refused('hypomap', HUMAN, 'application/gzip')],
+    [`${MACAQUE}manifest.json`, refused('macaque-atlas', MACAQUE, JSON_TYPE)],
+    [`${MACAQUE}search-index.json.gz`, refused('macaque-atlas', MACAQUE, 'application/gzip')],
+    [`${MACAQUE}genes-0127.json.gz`, refused('macaque-atlas', MACAQUE, 'application/gzip')],
+    [`macaque-atlas/${HYPOMAP_TAG}/manifest.json`, refused('macaque-atlas', `macaque-atlas/${HYPOMAP_TAG}/`, JSON_TYPE)],
     // Outside every tree.
     ['robots.txt', refused(null, 'robots.txt')],
     ['other/x.js', refused(null, 'other/x.js', JS)],
@@ -114,6 +127,29 @@ describe('originObject: one answer per key', () => {
   });
 });
 
+describe('single-cell atlas releases', () => {
+  it('places each pinned release under its tree and tag', () => {
+    expect(ATLAS_RELEASE_IDS.map((id) => [id, ATLAS_RELEASES[id].pinFile, ATLAS_RELEASES[id].keyPrefix])).toEqual([
+      ['hypomap', 'hypomap-release.json', `hypomap/${mousePin.tag}/`],
+      ['hypomap-human', 'hypomap-human-release.json', `hypomap/${humanPin.tag}/`],
+      ['macaque-atlas', 'macaque-atlas-release.json', `macaque-atlas/${macaquePin.tag}/`],
+    ]);
+    expect(ATLAS_RELEASES.hypomap.pathRule.exactPaths).toEqual(HYPOMAP_FIXED_FILES.map((file) => `/${ATLAS}${file}`));
+  });
+
+  it('publishes only the mouse HypoMap release: the edge admits no human or macaque path until its go-live commit', () => {
+    expect(PUBLISHED_ATLAS_RELEASES).toEqual(['hypomap']);
+    expect(PUBLISHED_RELEASE_PREFIXES).toEqual([ATLAS, MAPS]);
+    expect(RELEASE_PATH_RULES).toEqual([ATLAS_RELEASES.hypomap.pathRule, expect.objectContaining({ shardStart: `/${MAPS}genes-` })]);
+    for (const prefix of [HUMAN, MACAQUE]) {
+      for (const file of [...HYPOMAP_FIXED_FILES, 'genes-0000.json.gz']) {
+        expect([`${prefix}${file}`, originObject(`${prefix}${file}`).wafAllowed, uploadDecision(`${prefix}${file}`, null)])
+          .toEqual([`${prefix}${file}`, false, 'refused']);
+      }
+    }
+  });
+});
+
 describe('invariants', () => {
   const generation: QueryGeneration = { tracks: TRACKS, expression: EXPRESSION };
   // Every shape a local public/ tree can hold, admissible or not.
@@ -122,7 +158,7 @@ describe('invariants', () => {
     ...BUNDLE_TREES.flatMap((tree) => names.flatMap((name) => [`${tree}/${name}`, `${tree}/sub/${name}`])),
     ...names.flatMap((name) => [`query/${TRACKS}/genes/${name}`, `query/oldbuild/genes/${name}`, `query/expression/${EXPRESSION}/shards/${name}`]),
     ...POINTER_NAMES.map((name) => POINTERS[name].key),
-    ...[...HYPOMAP_FIXED_FILES, 'genes-0000.json.gz', 'genes-abcd.json.gz', 'extra.json'].map((file) => `${ATLAS}${file}`),
+    ...[ATLAS, HUMAN, MACAQUE].flatMap((prefix) => [...HYPOMAP_FIXED_FILES, 'genes-0000.json.gz', 'genes-abcd.json.gz', 'extra.json'].map((file) => `${prefix}${file}`)),
   ];
 
   it('the uploader selects only keys the edge admits', () => {

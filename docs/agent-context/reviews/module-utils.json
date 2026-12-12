@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "74e63042fde8455dfb9235c34620c0258d23a825f8b515be7c3b90e2c8d865e8",
+  "fingerprint": "06539da7198b0140fd4581aef5e1c04ac0e24e62cad2fa0bf6fc9c6f2948832d",
   "outcome": "updated",
-  "explanation": "exportProvenance adds the de_table and volcano_figure export kinds, both linking back to the gene tab. exportAction exports RunExport, the run type of useExportAction, so a caller can render menu items into another component's export control.",
+  "explanation": "exportProvenance.ts takes the atlas identity from the table: AtlasSubject gains source (an AtlasSource with name, dataset, evidence, citation, DOI and licence), the atlas block records citation, doi, license and licenseUrl, and the source URL scope names the atlas. The hard-coded HypoMap dataset and evidence strings move to HYPOMAP_SOURCE in src/search/hypomap/atlas.ts, and AtlasExportKind adds the human and macaque cell-type kinds. AtlasSource.licenseUrl is now string | null, so an atlas whose licence page is not recorded (the macaque CNP0003785 terms) writes null in the export JSON and 'Unrecorded' in the sheet, as exportProvenance's missing-evidence rule says, instead of an empty string.",
   "references": [
     "src/utils/exportProvenance.ts",
-    "src/utils/exportAction.ts"
+    "src/search/hypomap/atlas.ts",
+    "src/search/macaqueAtlas/atlas.ts"
   ]
 }

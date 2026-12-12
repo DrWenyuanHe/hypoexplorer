@@ -21,7 +21,8 @@
 //     https://developers.cloudflare.com/waf/rate-limiting-rules/parameters/
 
 import {
-  BUNDLE_EXTENSIONS, BUNDLE_TREES, HYPOMAP_KEY_PREFIX, MAX_PATH_LENGTH, RELEASE_PATH_RULES, type ReleasePathRule, VISIUM_KEY_PREFIX,
+  ATLAS_RELEASES, BUNDLE_EXTENSIONS, BUNDLE_TREES, MAX_PATH_LENGTH, PUBLISHED_ATLAS_RELEASES, PUBLISHED_RELEASE_PREFIXES, RELEASE_PATH_RULES,
+  type ReleasePathRule,
 } from '../../src/data/dataOriginLayout';
 
 export const DATA_HOST = 'data.hypoexplorer.com';
@@ -62,13 +63,16 @@ export const RUNTIME_OWNED_ENABLED = new Set([REF_SHUTOFF]);
  * custom rules do not offer; R2 answers such keys with a 404 (one Class B read),
  * which the rate limit and the spend guard bound.
  *
- * Plus the pinned releases: the HypoMap atlas (the tag named in
- * hypomap-release.json; gene shards `genes-` + exactly four characters +
- * `.json.gz`) and the Visium section maps (visium-maps-release.json; shards
+ * Plus the pinned releases: the published single-cell atlases
+ * (PUBLISHED_ATLAS_RELEASES in the layout; today only the mouse HypoMap tag
+ * named in hypomap-release.json; gene shards `genes-` + exactly four characters
+ * + `.json.gz`) and the Visium section maps (visium-maps-release.json; shards
  * `genes-` + four characters + `.bin.gz`), each by its three fixed files' exact
  * paths and its shard path length. Without regex the rule cannot require those
- * four characters to be digits; a non-digit name is a 404. A new tag changes
- * this rule, so apply it before deploying a build that reads the new tag.
+ * four characters to be digits; a non-digit name is a 404. A new tag, or an
+ * atlas joining the published list, changes this rule, so apply it before
+ * uploading the release or deploying a build that reads it. The human and
+ * macaque releases are pinned but unpublished, so this rule refuses them.
  */
 const ALLOWED_PREFIXES = BUNDLE_TREES.map((tree) => `/${tree}/`);
 export const ALLOWED_METHODS = ['GET', 'HEAD'] as const;
@@ -133,9 +137,18 @@ export function pathExpression(host = DATA_HOST): string {
   return `(${hostIs(host)} and (${outside.join(' or ')}))`;
 }
 
-/** Free rate-limit expressions may use only the URI path, so the host cannot be named. */
+/**
+ * Free rate-limit expressions may use only the URI path, so the host cannot be
+ * named. It counts the bundle trees and every published release prefix.
+ */
 export function burstExpression(): string {
-  return any([...prefixTerms(), ...[HYPOMAP_KEY_PREFIX, VISIUM_KEY_PREFIX].map((prefix) => `starts_with(${PATH}, ${q(`/${prefix}`)})`)]);
+  return any([...prefixTerms(), ...PUBLISHED_RELEASE_PREFIXES.map((prefix) => `starts_with(${PATH}, ${q(`/${prefix}`)})`)]);
+}
+
+/** The top-level trees of the published releases, for the path rule's description: `/hypomap/ and /visium/` today. */
+function releaseTreeList(): string {
+  const trees = [...new Set([...PUBLISHED_ATLAS_RELEASES.map((id) => ATLAS_RELEASES[id].tree), 'visium'])].map((tree) => `/${tree}/`);
+  return trees.length <= 2 ? trees.join(' and ') : `${trees.slice(0, -1).join(', ')} and ${trees[trees.length - 1]}`;
 }
 
 export function buildEdgeRules(host = DATA_HOST): Record<EdgePhase, EdgeRule[]> {
@@ -163,7 +176,7 @@ export function buildEdgeRules(host = DATA_HOST): Record<EdgePhase, EdgeRule[]> 
       },
       {
         ref: REF_PATHS,
-        description: `Data host: block paths outside ${ALLOWED_PREFIXES.join(', ')} with ${BUNDLE_EXTENSIONS.join(' or ')} and the pinned /hypomap/ and /visium/ release files`,
+        description: `Data host: block paths outside ${ALLOWED_PREFIXES.join(', ')} with ${BUNDLE_EXTENSIONS.join(' or ')} and the pinned ${releaseTreeList()} release files`,
         expression: pathExpression(host),
         action: 'block',
         enabled: true,

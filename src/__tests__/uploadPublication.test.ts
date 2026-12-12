@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { uploadWithPublicationBarrier } from '../../scripts/lib/uploadPublication.mjs';
+import { UPLOAD_FLAGS, unknownUploadArgument, uploadWithPublicationBarrier } from '../../scripts/lib/uploadPublication.mjs';
 
 function deferred() {
   let resolve!: () => void;
@@ -70,5 +70,26 @@ describe('R2 upload publication barrier', () => {
         upload: async () => { throw new Error('Must not upload'); },
       })).rejects.toThrow('positive integer');
     }
+  });
+});
+
+describe('upload:bundles arguments', () => {
+  it('knows every flag the uploader reads, each atlas release\'s --<id>-only among them', () => {
+    expect(UPLOAD_FLAGS).toEqual(expect.arrayContaining(['--hypomap-only', '--hypomap-human-only', '--macaque-atlas-only', '--visium-only']));
+    expect(unknownUploadArgument([])).toBeNull();
+    expect(unknownUploadArgument(['--macaque-atlas-only', '--remote-dry-run', '--env-file', '.env.local'])).toBeNull();
+    expect(unknownUploadArgument(['--only', 'macaque_snrna', '--dry-run', '--no-purge', '--skip-index-check'])).toBeNull();
+    expect(unknownUploadArgument(['--query-only', '--allow-reduced-bundles'])).toBeNull();
+  });
+
+  it('names a mistyped atlas flag, which would otherwise fall through to a full upload', () => {
+    for (const typo of ['--macaque-only', '--human-only', '--hypomap-humans-only', '--hypomap']) {
+      expect(unknownUploadArgument(['--remote-dry-run', typo])).toBe(typo);
+    }
+    // A literal `--` (pnpm passes it through) and a stray value are refused too.
+    expect(unknownUploadArgument(['--', '--hypomap-only'])).toBe('--');
+    expect(unknownUploadArgument(['--hypomap-only', 'extra'])).toBe('extra');
+    // A value flag's value is never read as a flag.
+    expect(unknownUploadArgument(['--env-file', '--weird-name'])).toBeNull();
   });
 });

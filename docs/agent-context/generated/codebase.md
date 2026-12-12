@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (300):
+Covered source files (313):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -96,6 +96,7 @@ Covered source files (300):
 - [src/__tests__/bundleSlim.test.ts](<../../../src/__tests__/bundleSlim.test.ts>)
 - [src/__tests__/bundleSource.test.ts](<../../../src/__tests__/bundleSource.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
+- [src/__tests__/cellAtlasFixture.ts](<../../../src/__tests__/cellAtlasFixture.ts>)
 - [src/__tests__/cellNavigator.test.ts](<../../../src/__tests__/cellNavigator.test.ts>)
 - [src/__tests__/cellSelector.test.tsx](<../../../src/__tests__/cellSelector.test.tsx>)
 - [src/__tests__/changelogTab.test.tsx](<../../../src/__tests__/changelogTab.test.tsx>)
@@ -195,11 +196,16 @@ Covered source files (300):
 - [src/__tests__/geneVocabulary.test.tsx](<../../../src/__tests__/geneVocabulary.test.tsx>)
 - [src/__tests__/hubSections.test.ts](<../../../src/__tests__/hubSections.test.ts>)
 - [src/__tests__/hubUnits.test.tsx](<../../../src/__tests__/hubUnits.test.tsx>)
+- [src/__tests__/humanHypomapAtlasClient.test.ts](<../../../src/__tests__/humanHypomapAtlasClient.test.ts>)
+- [src/__tests__/humanHypomapInstalledAtlas.test.ts](<../../../src/__tests__/humanHypomapInstalledAtlas.test.ts>)
+- [src/__tests__/humanHypomapPanel.test.tsx](<../../../src/__tests__/humanHypomapPanel.test.tsx>)
 - [src/__tests__/hypomapAtlas.test.ts](<../../../src/__tests__/hypomapAtlas.test.ts>)
 - [src/__tests__/hypomapAtlasClient.test.ts](<../../../src/__tests__/hypomapAtlasClient.test.ts>)
+- [src/__tests__/hypomapCellAtlas.test.ts](<../../../src/__tests__/hypomapCellAtlas.test.ts>)
 - [src/__tests__/hypomapCodetection.test.ts](<../../../src/__tests__/hypomapCodetection.test.ts>)
 - [src/__tests__/hypomapCoexpression.test.tsx](<../../../src/__tests__/hypomapCoexpression.test.tsx>)
 - [src/__tests__/hypomapFixture.ts](<../../../src/__tests__/hypomapFixture.ts>)
+- [src/__tests__/hypomapInstalledAtlas.test.ts](<../../../src/__tests__/hypomapInstalledAtlas.test.ts>)
 - [src/__tests__/hypomapPreview.test.tsx](<../../../src/__tests__/hypomapPreview.test.tsx>)
 - [src/__tests__/imeComposing.test.ts](<../../../src/__tests__/imeComposing.test.ts>)
 - [src/__tests__/indexFreshness.test.ts](<../../../src/__tests__/indexFreshness.test.ts>)
@@ -219,6 +225,10 @@ Covered source files (300):
 - [src/__tests__/loadDatasetMeta.test.ts](<../../../src/__tests__/loadDatasetMeta.test.ts>)
 - [src/__tests__/loadTrack.test.ts](<../../../src/__tests__/loadTrack.test.ts>)
 - [src/__tests__/lombScargleFloor.test.ts](<../../../src/__tests__/lombScargleFloor.test.ts>)
+- [src/__tests__/macaqueAtlasClient.test.ts](<../../../src/__tests__/macaqueAtlasClient.test.ts>)
+- [src/__tests__/macaqueAtlasInstalledAtlas.test.ts](<../../../src/__tests__/macaqueAtlasInstalledAtlas.test.ts>)
+- [src/__tests__/macaqueAtlasPanel.test.tsx](<../../../src/__tests__/macaqueAtlasPanel.test.tsx>)
+- [src/__tests__/macaqueAtlasSource.test.tsx](<../../../src/__tests__/macaqueAtlasSource.test.tsx>)
 - [src/__tests__/macaqueQc.test.ts](<../../../src/__tests__/macaqueQc.test.ts>)
 - [src/__tests__/matrixShape.test.ts](<../../../src/__tests__/matrixShape.test.ts>)
 - [src/__tests__/methodology.test.tsx](<../../../src/__tests__/methodology.test.tsx>)
@@ -303,6 +313,9 @@ Covered source files (300):
 - [src/__tests__/seoStudyContent.test.ts](<../../../src/__tests__/seoStudyContent.test.ts>)
 - [src/__tests__/september5Intake.test.ts](<../../../src/__tests__/september5Intake.test.ts>)
 - [src/__tests__/setup.ts](<../../../src/__tests__/setup.ts>)
+- [src/__tests__/singleCellLanes.test.tsx](<../../../src/__tests__/singleCellLanes.test.tsx>)
+- [src/__tests__/singleCellModel.test.ts](<../../../src/__tests__/singleCellModel.test.ts>)
+- [src/__tests__/singleCellViews.test.tsx](<../../../src/__tests__/singleCellViews.test.tsx>)
 - [src/__tests__/smoke.test.tsx](<../../../src/__tests__/smoke.test.tsx>)
 - [src/__tests__/smokeViewLinks.test.ts](<../../../src/__tests__/smokeViewLinks.test.ts>)
 - [src/__tests__/sortableHeaderA11y.test.tsx](<../../../src/__tests__/sortableHeaderA11y.test.tsx>)
@@ -823,7 +836,7 @@ Covered source files (4):
 
 ## search
 
-Unified gene and pathway search, synonym dictionary, results portal and gated HypoMap atlas views.
+Unified gene and pathway search, synonym dictionary, results portal and gated single-cell atlas views (mouse HypoMap, human HYPOMAP snRNA-seq, macaque nuclei).
 
 Start here:
 - [src/search/searchTypes.ts](<../../../src/search/searchTypes.ts>)
@@ -831,8 +844,9 @@ Start here:
 - [src/search/searchSummaries.ts](<../../../src/search/searchSummaries.ts>)
 - [src/search/SearchPage.tsx](<../../../src/search/SearchPage.tsx>)
 - [src/search/hypomap/atlas.ts](<../../../src/search/hypomap/atlas.ts>)
+- [src/search/singlecell/sources.ts](<../../../src/search/singlecell/sources.ts>)
 
-Covered source files (24):
+Covered source files (40):
 - [src/search/DbBadge.tsx](<../../../src/search/DbBadge.tsx>)
 - [src/search/SearchPage.tsx](<../../../src/search/SearchPage.tsx>)
 - [src/search/UnifiedSearchBox.tsx](<../../../src/search/UnifiedSearchBox.tsx>)
@@ -842,10 +856,18 @@ Covered source files (24):
 - [src/search/hypomap/Coexpression.tsx](<../../../src/search/hypomap/Coexpression.tsx>)
 - [src/search/hypomap/HypoMapPreview.tsx](<../../../src/search/hypomap/HypoMapPreview.tsx>)
 - [src/search/hypomap/atlas.ts](<../../../src/search/hypomap/atlas.ts>)
-- [src/search/hypomap/atlasCsv.ts](<../../../src/search/hypomap/atlasCsv.ts>)
+- [src/search/hypomap/c25Children.json](<../../../src/search/hypomap/c25Children.json>)
+- [src/search/hypomap/cellAtlas.ts](<../../../src/search/hypomap/cellAtlas.ts>)
 - [src/search/hypomap/codetection.ts](<../../../src/search/hypomap/codetection.ts>)
 - [src/search/hypomap/coexpression.css](<../../../src/search/hypomap/coexpression.css>)
 - [src/search/hypomap/preview.css](<../../../src/search/hypomap/preview.css>)
+- [src/search/hypomap/source.tsx](<../../../src/search/hypomap/source.tsx>)
+- [src/search/hypomapHuman/HumanPanel.tsx](<../../../src/search/hypomapHuman/HumanPanel.tsx>)
+- [src/search/hypomapHuman/atlas.ts](<../../../src/search/hypomapHuman/atlas.ts>)
+- [src/search/hypomapHuman/source.tsx](<../../../src/search/hypomapHuman/source.tsx>)
+- [src/search/macaqueAtlas/MacaquePanel.tsx](<../../../src/search/macaqueAtlas/MacaquePanel.tsx>)
+- [src/search/macaqueAtlas/atlas.ts](<../../../src/search/macaqueAtlas/atlas.ts>)
+- [src/search/macaqueAtlas/source.tsx](<../../../src/search/macaqueAtlas/source.tsx>)
 - [src/search/pathwaySpecificity.ts](<../../../src/search/pathwaySpecificity.ts>)
 - [src/search/portalCards.tsx](<../../../src/search/portalCards.tsx>)
 - [src/search/search.css](<../../../src/search/search.css>)
@@ -853,6 +875,14 @@ Covered source files (24):
 - [src/search/searchSynonyms.ts](<../../../src/search/searchSynonyms.ts>)
 - [src/search/searchTypes.ts](<../../../src/search/searchTypes.ts>)
 - [src/search/searchVocabulary.ts](<../../../src/search/searchVocabulary.ts>)
+- [src/search/singlecell/CellAtlasBody.tsx](<../../../src/search/singlecell/CellAtlasBody.tsx>)
+- [src/search/singlecell/CellAtlasPanel.tsx](<../../../src/search/singlecell/CellAtlasPanel.tsx>)
+- [src/search/singlecell/atlasTable.ts](<../../../src/search/singlecell/atlasTable.ts>)
+- [src/search/singlecell/cellWire.ts](<../../../src/search/singlecell/cellWire.ts>)
+- [src/search/singlecell/cells.css](<../../../src/search/singlecell/cells.css>)
+- [src/search/singlecell/model.ts](<../../../src/search/singlecell/model.ts>)
+- [src/search/singlecell/releaseReader.ts](<../../../src/search/singlecell/releaseReader.ts>)
+- [src/search/singlecell/sources.ts](<../../../src/search/singlecell/sources.ts>)
 - [src/search/useSearchVocabulary.ts](<../../../src/search/useSearchVocabulary.ts>)
 - [src/search/visiumMapFormat.ts](<../../../src/search/visiumMapFormat.ts>)
 - [src/search/visiumMaps.ts](<../../../src/search/visiumMaps.ts>)

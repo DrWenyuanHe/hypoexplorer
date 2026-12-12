@@ -136,11 +136,37 @@
   .gene-expr-drill { padding: 12px; }
   .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 318px; }
   .gene-expr-row[data-species="mouse"] .gene-tile[data-tile="neuroseq"] { min-height: 270px; }
-  .gene-expr-row[data-species="mouse"] .gene-tile[data-tile="single-cell"] { min-height: 0; }
   .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="gtex"] { min-height: 158px; }
   .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="allen"] { min-height: 258px; }
   .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 234px; }
   .gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 806px; }
+}
+/* A row's single-cell lane (portalCards.tsx CellLane): its atlases two across under the row's own
+   tiles, each panel opening directly after its tile's row. A lane tile is held at the height its three
+   ranked rows settle at, measured with the mouse, macaque and human atlases installed: POMC, AGRP and
+   FOS settle alike (one line per row, the sub-line cut with an ellipsis). Two across that is 291px at
+   1440, 309px at 1024 and 327px at 768; a lane's only tile, at full width, 255px at 1440 and 1024 and
+   273px at 768; one across on a phone (390), 363px. A miss or an empty ranking is shorter and leaves
+   the frame as it is. */
+.gene-expr-lane { display: grid; gap: 8px; min-width: 0; }
+.gene-expr-lane-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: var(--fs-12); font-weight: 600; color: var(--text-mono); }
+.gene-expr-lane .gene-expr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gene-expr-lane .gene-expr-tiles[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.gene-expr-row .gene-expr-lane .gene-tile { min-height: 291px; }
+.gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 255px; }
+:where(.gene-expr-lane .gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-2, 999); }
+@media (max-width: 1100px) {
+  .gene-expr-row .gene-expr-lane .gene-tile { min-height: 309px; }
+}
+@media (min-width: 561px) and (max-width: 839px) {
+  .gene-expr-row .gene-expr-lane .gene-tile { min-height: 327px; }
+  .gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 273px; }
+}
+@media (max-width: 560px) {
+  .gene-expr-lane .gene-expr-tiles { grid-template-columns: minmax(0, 1fr); }
+  :where(.gene-expr-lane .gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-1, 999); }
+  .gene-expr-row .gene-expr-lane .gene-tile,
+  .gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 363px; }
 }
 .portal-source { min-width: 0; }
 .portal-source-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 8px; font-size: var(--fs-12); font-weight: 600; color: var(--text-mono); }
@@ -149,6 +175,10 @@
 .portal-ref-value b { font-size: var(--fs-18); font-weight: 600; color: var(--text-primary); }
 /* The label takes the free width: a cohort line cut at a third of the tile said too little. The bar keeps a readable run. */
 .portal-source .portal-bars li { grid-template-columns: minmax(0, 1fr) minmax(48px, 0.45fr) 3.5em; }
+/* A cell-type row prints % detected and the mean over all cells ('55.7% · 1.97'), so its value column
+   fits its text on one line. It follows the rule above, which has the same specificity. */
+.portal-source .portal-bars--cells li { grid-template-columns: minmax(0, 1fr) minmax(40px, 0.35fr) auto; }
+.portal-source .portal-bars--cells .portal-bar-value { white-space: nowrap; }
 /* A label's second line (the source group, or the study and cohort): cut with an ellipsis, in full in its title. */
 .portal-bar-sub { display: block; overflow: hidden; text-overflow: ellipsis; }
 /* HYPOMAP Visium by region: a bar at each region's donor mean, a dot per donor on the same scale. */
@@ -289,6 +319,7 @@
   .search-row--pathway .search-row-main { grid-row: auto; grid-column: 1; }
   .search-row--featured .search-row-title { font-size: var(--fs-18); }
   .portal-bars li, .portal-source .portal-bars li, .portal-source .portal-bars--regions li { grid-template-columns: minmax(0, 1fr) 4.5em; }
+  .portal-source .portal-bars--cells li { grid-template-columns: minmax(0, 1fr) auto; }
   .portal-bar-track { grid-column: 1 / -1; grid-row: 2; }
   /* A phone wraps the verdict: three lines are kept for it and the strongest change. */
   .search-row-summary:not([data-summary="none"]) { min-height: calc(3em + 3px + 1.5 * var(--fs-12)); }

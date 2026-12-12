@@ -156,6 +156,8 @@ contract docs/REAL_DATA_SHAPES.md
 # The HypoMap and Visium map release pins name data-origin layout that the contract encodes.
 contract hypomap-release.json
 contract visium-maps-release.json
+contract hypomap-human-release.json
+contract macaque-atlas-release.json
 contract src/acknowledgements/references.ts
 contract src/common/brand.ts
 contract src/data/authorComparability.ts

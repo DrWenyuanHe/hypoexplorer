@@ -1,10 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { downloadAtlasTable } from '../search/hypomap/atlasCsv';
-import type { AtlasTable } from '../search/hypomap/atlas';
+import { HYPOMAP_SOURCE } from '../search/hypomap/atlas';
+import { type AtlasTable, downloadAtlasTable } from '../search/singlecell/atlasTable';
 import { csvDownloadTable } from './csvDownload';
 
-// A HypoMap table downloads at once through the CSV seam, named and stamped with the
-// atlas release by the export-provenance seam.
+// A HypoMap table downloads at once through the shared single-cell CSV seam
+// (singlecell/atlasTable.ts), named and stamped with the atlas release by the
+// export-provenance seam.
 
 const downloadFile = vi.hoisted(() => vi.fn());
 vi.mock('../utils/exportAction', async (importOriginal) => ({
@@ -21,6 +22,7 @@ const table: AtlasTable = {
   },
   subject: {
     shape: 'atlas',
+    source: HYPOMAP_SOURCE,
     release: { tag: 'hypomap-atlas-2026-11-05', manifestSha256: 'ab'.repeat(32) },
     cohort: 'fixture cohort',
     gene: { id: 'ENSMUSG1', symbol: 'Pomc' },

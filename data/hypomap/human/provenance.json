@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "description": "Inputs and pins for the human HYPOMAP snRNA-seq atlas release (data/hypomap/human/README.md). Files are relative to data/hypomap/; source/ is not tracked.",
+  "atlas": {
+    "file": "source/af06d70d-a2bc-43c1-8378-bc545bc8ee2c.h5ad",
+    "bytes": 5231283640,
+    "sha256": "be57c19981e67a76f7ff0f1c6005cd5c9d550e47d3f742c2123b2c9062bb7b43",
+    "provider": "CELLxGENE Discover",
+    "title": "Human HYPOMAP single-nucleus data",
+    "collection": "d0941303-7ce3-4422-9249-cf31eb98c480",
+    "dataset": "a2c833f7-b7f1-4f4d-ad31-cae478b601b7",
+    "datasetVersion": "af06d70d-a2bc-43c1-8378-bc545bc8ee2c",
+    "url": "https://datasets.cellxgene.cziscience.com/af06d70d-a2bc-43c1-8378-bc545bc8ee2c.h5ad",
+    "citation": "https://doi.org/10.1038/s41586-024-08504-8",
+    "terms": "CC BY 4.0 under the CELLxGENE Discover data submission policy; the curation API's licence field is null, so the basis is to be confirmed before publication",
+    "cells": 433369,
+    "primaryCells": 311964,
+    "features": 36924,
+    "schema": "7.1.0"
+  },
+  "release": {
+    "tag": "hypomap-human-2026-12-11",
+    "archive": "hypomap-human-atlas.tar.gz",
+    "archiveSha256": "71bc396334a9adc0c342ca0b5f100977e17c460640015e1b70fdaea2fc687aad",
+    "manifestSha256": "e8c1f9cda1fb45a5d63f2707faa831c595aff15865de673ad442e43e8c0fc17b",
+    "generatedAt": "2026-12-11T00:00:00+00:00",
+    "shardSize": 64,
+    "logSumDecimals": 6,
+    "recipe": "scripts/hypomap/export_human_atlas.py through scripts/hypomap/cell_atlas_wire.py (schema 3)",
+    "runtime": {
+      "python": "3.12.10",
+      "zlib": "1.3.1",
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "pandas": "3.0.5",
+      "h5py": "3.16.0"
+    }
+  }
+}

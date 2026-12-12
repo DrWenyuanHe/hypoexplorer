@@ -7,9 +7,14 @@ const pin = vi.hoisted(() => ({ tag: 'hypomap-atlas-test', archive: '', archiveS
 vi.mock('../../hypomap-release.json', () => ({ default: pin }));
 
 const {
-  _resetAtlasCache, _setAtlasTransport, atlasTable, cellTypeTable, datasetSummary, datasetTable, EXPRESSION_UNIT, findAtlasGene, loadAtlasGene,
-  missMessage, NO_REGION, POOLED, spatialTable, WHOLE,
+  _resetAtlasCache, _setAtlasTransport, atlasTable, datasetSummary, datasetTable, EXPRESSION_UNIT, findAtlasGene, HYPOMAP_SOURCE,
+  loadAtlasGene, missMessage, NO_REGION, spatialTable, WHOLE,
 } = await import('../search/hypomap/atlas');
+const { c25Detail, cellTypeTable } = await import('../search/hypomap/cellAtlas');
+
+const POOLED = 'All contributing datasets (pooled)';
+const WHEN_DETECTED = `Mean when detected, ${EXPRESSION_UNIT}`;
+const OVER_ALL = `Mean over all cells, ${EXPRESSION_UNIT}`;
 
 const ARC = 'Arcuate hypothalamic nucleus';
 // D03 has no stored feature for Pomc: its metrics are unavailable, not zero. D04–D18 lack it too.
@@ -79,23 +84,32 @@ describe('loadAtlasGene', () => {
   it('reads each dataset for one region and keeps an absent feature unavailable', async () => {
     serve();
     expect((await ready()).byDataset(ARC).slice(0, 4)).toEqual([
-      { id: 'D01', label: 'Study 1', eligible: 10, positive: 5, logSum: 10, detection: 50, mean: 2 },
-      { id: 'D02', label: 'Study 2', eligible: 0, positive: 0, logSum: 0, detection: null, mean: null },
-      { id: 'D03', label: 'Study 3', eligible: 4, positive: null, logSum: null, detection: null, mean: null },
-      { id: 'D04', label: 'Study 4', eligible: 1, positive: null, logSum: null, detection: null, mean: null },
+      { id: 'D01', label: 'Study 1', eligible: 10, positive: 5, logSum: 10, detection: 50, mean: 2, meanAll: 1 },
+      { id: 'D02', label: 'Study 2', eligible: 0, positive: 0, logSum: 0, detection: null, mean: null, meanAll: null },
+      { id: 'D03', label: 'Study 3', eligible: 4, positive: null, logSum: null, detection: null, mean: null, meanAll: null },
+      { id: 'D04', label: 'Study 4', eligible: 1, positive: null, logSum: null, detection: null, mean: null, meanAll: null },
     ]);
   });
 
   it('pools cells over datasets that measured the gene, leaving out unavailable ones', async () => {
     serve();
     const { pooled } = await ready();
-    expect(pooled[WHOLE]).toEqual({ eligible: 150, positive: 20, logSum: 40, detection: 100 * 20 / 150, mean: 2 });
-    expect(pooled[ARC]).toEqual({ eligible: 10, positive: 5, logSum: 10, detection: 50, mean: 2 });
+    expect(pooled[WHOLE]).toEqual({ eligible: 150, positive: 20, logSum: 40, detection: 100 * 20 / 150, mean: 2, meanAll: 40 / 150 });
+    expect(pooled[ARC]).toEqual({ eligible: 10, positive: 5, logSum: 10, detection: 50, mean: 2, meanAll: 1 });
   });
 
-  it('reports no detection when no dataset measured the gene', async () => {
+  // The shared metric contract: a scope no dataset measured has no value, never 0 detected cells.
+  it('reports no value, not zero, when no dataset measured the gene', async () => {
     serve();
-    expect((await ready('Agrp')).pooled[ARC]).toEqual({ eligible: 0, positive: 0, logSum: 0, detection: null, mean: null });
+    const { pooled } = await ready('Agrp');
+    expect(pooled[ARC]).toEqual({ eligible: 0, positive: null, logSum: null, detection: null, mean: null, meanAll: null });
+    expect(pooled[WHOLE].positive).toBeNull();
+  });
+
+  it('reads nothing while the pin names no built release', async () => {
+    serve();
+    pin.manifestSha256 = '';
+    await expect(loadAtlasGene('Pomc')).rejects.toThrow('No atlas release is pinned');
   });
 
   it('reads stored gzip files and files a host has already decoded alike', async () => {
@@ -185,15 +199,22 @@ describe('dataset summary and tables', () => {
       kind: 'hypomap_spatial',
       csv: {
         title: 'Pomc · Spatial expression',
-        headers: ['Region', 'Eligible cells', 'Detected cells', '% detected', EXPRESSION_UNIT],
-        rows: [[WHOLE, 150, 20, 100 * 20 / 150, 2], [ARC, 10, 5, 50, 2], [NO_REGION, 7, 1, 100 / 7, 2]],
+        headers: ['Region', 'Eligible cells', 'Detected cells', '% detected', WHEN_DETECTED, OVER_ALL],
+        rows: [[WHOLE, 150, 20, 100 * 20 / 150, 2, 40 / 150], [ARC, 10, 5, 50, 2, 1], [NO_REGION, 7, 1, 100 / 7, 2, 2 / 7]],
       },
       subject: {
-        shape: 'atlas', release: { tag: 'hypomap-atlas-test', manifestSha256: pin.manifestSha256 }, cohort: 'fixture cohort',
+        shape: 'atlas', source: HYPOMAP_SOURCE, release: { tag: 'hypomap-atlas-test', manifestSha256: pin.manifestSha256 }, cohort: 'fixture cohort',
         gene: { id: 'ENSMUSG01', symbol: 'Pomc' }, expressionUnit: EXPRESSION_UNIT,
       },
       settings: {},
     });
+  });
+
+  it('leaves a scope no dataset measured blank in the spatial table, never 0', async () => {
+    serve();
+    expect(spatialTable(await ready('Agrp')).csv.rows).toEqual([
+      [WHOLE, 0, null, null, null, null], [ARC, 0, null, null, null, null], [NO_REGION, 0, null, null, null, null],
+    ]);
   });
 
   it('builds the by-dataset table for the chosen datasets in export order', async () => {
@@ -210,8 +231,10 @@ describe('dataset summary and tables', () => {
     // A table of percentages never records the log-expression unit.
     expect(detection.subject.expressionUnit).toBe('Not applicable: percentages of eligible cells.');
     const mean = datasetTable(atlas, WHOLE, 'mean', ['D01']);
-    expect(mean.csv.title).toBe(`Pomc · ${WHOLE} · Mean expression by dataset`);
-    expect(mean.csv.headers[3]).toBe(EXPRESSION_UNIT);
+    // A dataset's mean is its mean when detected (the chart's value); the title and header name it,
+    // as the spatial and cell-type tables do beside their mean over all cells.
+    expect(mean.csv.title).toBe(`Pomc · ${WHOLE} · Mean when detected by dataset`);
+    expect(mean.csv.headers).toEqual(['Dataset', 'Accession', 'Region', WHEN_DETECTED, 'Publication', 'Technology']);
     expect(mean.csv.rows).toEqual([['Study 1', 'D01', WHOLE, 2, 'Author1 et al. 2021, Cell', '10x v3']]);
     expect(mean.subject.expressionUnit).toBe(EXPRESSION_UNIT);
   });
@@ -250,28 +273,43 @@ describe('cell types', () => {
   it('pools a type over the datasets that hold it and measured the gene', async () => {
     serve(typed);
     const [glu, gaba] = (await ready()).cellTypes;
-    expect(glu.pooled).toEqual({ eligible: 60, positive: 12, logSum: 24, detection: 20, mean: 2 });
+    expect(glu.pooled).toEqual({ eligible: 60, positive: 12, logSum: 24, detection: 20, mean: 2, meanAll: 0.4 });
     // D02 holds GABA-1 and detects none of it: it counts as zero, not as missing.
-    expect(gaba.pooled).toEqual({ eligible: 90, positive: 8, logSum: 16, detection: 100 * 8 / 90, mean: 2 });
+    expect(gaba.pooled).toEqual({ eligible: 90, positive: 8, logSum: 16, detection: 100 * 8 / 90, mean: 2, meanAll: 16 / 90 });
     expect(glu.byDataset.slice(0, 3).map(row => [row.id, row.eligible, row.positive, row.detection])).toEqual([
       ['D01', 60, 12, 20], ['D02', 0, 0, null], ['D03', 24, null, null],
     ]);
   });
 
-  it('builds the cell-type table with a pooled row, then one row per dataset', async () => {
+  it('builds the cell-type table with a pooled row, then one row per dataset, with the C66 children and both means', async () => {
     serve(typed);
     const table = cellTypeTable(await ready());
     expect(table.kind).toBe('hypomap_cell_types');
-    expect(table.settings).toEqual({ region: WHOLE });
+    expect(table.settings).toEqual({ region: WHOLE, level: 'C25' });
+    expect(table.subject).toMatchObject({ source: HYPOMAP_SOURCE, cohort: 'fixture cohort', gene: { id: 'ENSMUSG01', symbol: 'Pomc' } });
     expect(table.subject.expressionUnit).toBe(EXPRESSION_UNIT);
-    expect(table.csv.headers).toEqual(['Cell type', 'Cluster', 'Class', 'Dataset', 'Accession', 'Eligible cells', 'Detected cells', '% detected', EXPRESSION_UNIT]);
-    expect(table.csv.rows).toHaveLength(2 * 19);
-    expect(table.csv.rows.slice(0, 4)).toEqual([
-      ['GLU-2', 'C25-2', 'GLU', POOLED, null, 60, 12, 20, 2],
-      ['GLU-2', 'C25-2', 'GLU', 'Study 1', 'D01', 60, 12, 20, 2],
-      ['GLU-2', 'C25-2', 'GLU', 'Study 2', 'D02', 0, 0, null, null],
-      ['GLU-2', 'C25-2', 'GLU', 'Study 3', 'D03', 24, null, null, null],
+    expect(table.csv.title).toBe('Pomc · Expression by cell type');
+    expect(table.csv.headers).toEqual([
+      'Cell type', 'Cluster', 'Class', 'Detail', 'Note', 'Dataset', 'Accession', 'Dataset group',
+      'Eligible cells', 'Detected cells', '% detected', WHEN_DETECTED, OVER_ALL,
     ]);
+    expect(table.csv.rows).toHaveLength(2 * 19);
+    // GLU-2 is a real HypoMap label, so its C66 children come from c25Children.json; the fixture's GABA-1 code is not.
+    const glu = ['GLU-2', 'C25-2', 'GLU', c25Detail('C25-2: GLU-2'), null];
+    expect(glu[3]).toMatch(/^[^·]+( · [^·]+)+$/);
+    expect(table.csv.rows.slice(0, 4)).toEqual([
+      [...glu, POOLED, null, null, 60, 12, 20, 2, 0.4],
+      [...glu, 'Study 1', 'D01', null, 60, 12, 20, 2, 0.4],
+      [...glu, 'Study 2', 'D02', null, 0, 0, null, null, null],
+      [...glu, 'Study 3', 'D03', null, 24, null, null, null, null],
+    ]);
+    expect(table.csv.rows[19].slice(0, 6)).toEqual(['GABA-1', 'C25-9', 'GABA', null, null, POOLED]);
+  });
+
+  it('leaves the pooled row blank, never 0, for a type no dataset measured the gene in', async () => {
+    serve(typed);
+    const [pooled] = cellTypeTable(await ready('Agrp')).csv.rows;
+    expect(pooled.slice(5)).toEqual([POOLED, null, null, 0, null, null, null, null]);
   });
 
   it('refuses an export without cell types (schema 1)', async () => {

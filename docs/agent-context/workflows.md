@@ -293,10 +293,32 @@ so the tab is absent and a `/circadian` link degrades to the Gene Explorer; on i
 `.env.development` and `.env.offline`. Its unit tests render the tab directly; the
 browser smoke checks that a hosted build leaves it out.
 
-HypoMap views in `src/search/hypomap/` sit behind two build flags that stay off in
-hosted builds: `VITE_HYPOMAP_EXPRESSION` adds the atlas preview under the gene
-report's expression lanes (Spatial, By dataset, and By cell type in `CellTypes.tsx`,
-which reads the C25 metrics of manifest schema 2 that `atlas.ts` requires), and `VITE_HYPOMAP_COEXPRESSION` replaces the
+Single-cell atlases join the gene page as lanes: under each row of "Where <gene> is
+expressed", `CellLane` in `portalCards.tsx` sets one tile per enabled atlas from the
+registry `src/search/singlecell/sources.ts` (mouse HypoMap and macaque nuclei in the
+animal row, human HYPOMAP snRNA-seq in the human row; never pooled across rows). A
+descriptor (`src/search/<atlas>/source.tsx`) is an atlas's only integration point: it
+is enabled only when its build flag (`VITE_HYPOMAP_EXPRESSION`,
+`VITE_MACAQUE_ATLAS_EXPRESSION`, `VITE_HYPOMAP_HUMAN_EXPRESSION`) is `1` and its pin
+(`hypomap-release.json`, `macaque-atlas-release.json`, `hypomap-human-release.json`)
+carries a 64-hex `manifestSha256`, so hosted builds render no `[data-lane]` and
+request no `/hypomap*`, `/macaque-atlas` or human-tag files until each flag is
+flipped. The browser smoke (`scripts/smoke/expression.smoke.spec.ts`) asserts that
+no lane is drawn, so the commit that flips a flag in `.env.production` also updates
+that assertion ([delivery](delivery.md#hypomap-atlas)). The shared modules in `src/search/singlecell/` hold the one metric contract
+(detected = raw count ≥ 1; ln(1 + 10,000 × count / cell total); an absent feature is
+null, never 0), the verified release reader, the schema-3 wire reader, the shared
+table, dot matrix and CSV, and the panel frame; `scripts/hypomap/cell_atlas_wire.py`
+writes schema-3 releases for the human and macaque builders. Delivery to R2 is still
+mouse-only: the edge admits only the releases in `PUBLISHED_ATLAS_RELEASES`
+(`src/data/dataOriginLayout.ts`, today the mouse release), and the human and
+macaque releases go up only with `upload:bundles --hypomap-human-only` or
+`--macaque-atlas-only` after their go-live commits add them there. HypoMap views in `src/search/hypomap/` sit behind two build flags that
+stay off in hosted builds: `VITE_HYPOMAP_EXPRESSION` adds the mouse tile, whose
+panel is the atlas preview (By cell type, the default, then Spatial and By dataset;
+`CellTypes.tsx` renders the shared `CellAtlasBody` over the C25 metrics of manifest
+schema 2 that `atlas.ts` requires, each type with its C66 sub-lines from
+`src/search/hypomap/c25Children.json`), and `VITE_HYPOMAP_COEXPRESSION` replaces the
 co-expression placeholder. The preview reads the export pinned in
 `hypomap-release.json` (installed by `pnpm run fetch:hypomap`). `pnpm run build:hypomap`
 rebuilds that release and the service's comparison index from the CELLxGENE atlas

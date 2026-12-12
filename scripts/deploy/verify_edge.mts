@@ -5,6 +5,8 @@
 //   npm run verify:edge
 //   npm run verify:edge -- --allow-gate      # before the gate Worker is deleted
 //   npm run verify:edge -- --hypomap         # also probe the published HypoMap atlas
+//   npm run verify:edge -- --hypomap-human   # also probe the human HYPOMAP atlas, once published
+//   npm run verify:edge -- --macaque-atlas   # also probe the macaque atlas, once published
 //   npm run verify:edge -- --visium          # also probe the published Visium section maps
 //   DATA_ORIGIN=https://data.example.org npm run verify:edge
 //
@@ -13,26 +15,32 @@
 //      ?v= values is a cache HIT the second time;
 //   2. both query pointers carry the layout's pointer TTL (max-age=300);
 //   3. a disallowed method and disallowed paths are blocked (403) by the WAF,
-//      with no sign of an R2 response (no ETag / Last-Modified / cf-cache-status);
+//      with no sign of an R2 response (no ETag / Last-Modified / cf-cache-status),
+//      including the manifest of every pinned atlas release that is not in
+//      PUBLISHED_ATLAS_RELEASES (src/data/dataOriginLayout.ts);
 //   4. GET and HEAD of a real object still succeed;
 //   5. no response carries x-hypoexplorer-gate (the retired gate Worker is gone);
-//   6. with --hypomap, after the pinned HypoMap atlas is uploaded and the bucket
-//      has a CORS policy: the atlas answers app-origin reads with CORS, its
-//      .json.gz files arrive as gzip bytes without Content-Encoding, and a cached
-//      response to a request without Origin still carries CORS for the app.
+//   6. with --hypomap (or --hypomap-human, --macaque-atlas), after that pinned
+//      atlas release is published and uploaded and the bucket has a CORS policy:
+//      the atlas answers app-origin reads with CORS, its .json.gz files arrive as
+//      gzip bytes without Content-Encoding, and a cached response to a request
+//      without Origin still carries CORS for the app. An atlas that is not in
+//      PUBLISHED_ATLAS_RELEASES fails without a probe: the path rule refuses it.
 //      APP_ORIGIN overrides the app origin (default https://hypoexplorer.com).
 //   7. with --visium, the same for the pinned Visium section maps: manifest.json
 //      with CORS, geometry.bin.gz as gzip bytes without Content-Encoding, and
 //      shard-hashes.bin with CORS after a cached no-Origin response.
 import { randomBytes } from 'node:crypto';
-import { HYPOMAP_KEY_PREFIX, POINTER_MAX_AGE_SECONDS, POINTER_NAMES, POINTERS, VISIUM_KEY_PREFIX } from '../../src/data/dataOriginLayout';
+import {
+  ATLAS_RELEASE_IDS, ATLAS_RELEASES, HYPOMAP_KEY_PREFIX, POINTER_MAX_AGE_SECONDS, POINTER_NAMES, POINTERS, PUBLISHED_ATLAS_RELEASES, VISIUM_KEY_PREFIX,
+} from '../../src/data/dataOriginLayout';
 
 const HYPOMAP_PATH_PREFIX = `/${HYPOMAP_KEY_PREFIX}`;
 const VISIUM_PATH_PREFIX = `/${VISIUM_KEY_PREFIX}`;
 
 const origin = (process.env.DATA_ORIGIN ?? 'https://data.hypoexplorer.com').replace(/\/+$/, '');
 const appOrigin = (process.env.APP_ORIGIN ?? 'https://hypoexplorer.com').replace(/\/+$/, '');
-const checkAtlas = process.argv.includes('--hypomap');
+const checkAtlases = ATLAS_RELEASE_IDS.filter((id) => process.argv.includes(`--${id}`));
 const checkVisium = process.argv.includes('--visium');
 // --allow-gate: the cutover check run while the retired gate Worker is still
 // routed (runbook step 3). It skips check 5 and only reports whether the gate answered.
@@ -92,6 +100,11 @@ await blocked('GET', `${HYPOMAP_PATH_PREFIX}${version()}.json`, 'path rule');
 await blocked('GET', `/hypomap/${version()}/manifest.json`, 'path rule');
 await blocked('GET', `${VISIUM_PATH_PREFIX}${version()}.bin`, 'path rule');
 await blocked('GET', `/visium/${version()}/manifest.json`, 'path rule');
+await blocked('GET', `/macaque-atlas/${version()}/manifest.json`, 'path rule');
+// Pinned but unpublished atlas releases stay refused until their go-live commit.
+for (const id of ATLAS_RELEASE_IDS.filter((id) => !PUBLISHED_ATLAS_RELEASES.includes(id))) {
+  await blocked('GET', `/${ATLAS_RELEASES[id].keyPrefix}manifest.json`, `path rule (unpublished ${id})`);
+}
 
 /** One release file, fetched with or without the app's Origin. */
 async function releaseFile(prefix: string, file: string, withOrigin: boolean) {
@@ -104,21 +117,26 @@ async function releaseFile(prefix: string, file: string, withOrigin: boolean) {
   return { response, bytes, cors, corsOk: cors === '*' || cors === appOrigin };
 }
 
-// 6 (--hypomap): the published atlas is served as the app reads it.
-if (checkAtlas) {
-  const atlas = (file: string, withOrigin: boolean) => releaseFile(HYPOMAP_PATH_PREFIX, file, withOrigin);
+// 6 (--hypomap, --hypomap-human, --macaque-atlas): each published atlas is served as the app reads it.
+for (const id of checkAtlases) {
+  const release = ATLAS_RELEASES[id];
+  if (!PUBLISHED_ATLAS_RELEASES.includes(id)) {
+    check(`${id} atlas is published`, false, `${release.pinFile} (${release.tag}) is not in PUBLISHED_ATLAS_RELEASES; the path rule refuses it`);
+    continue;
+  }
+  const atlas = (file: string, withOrigin: boolean) => releaseFile(`/${release.keyPrefix}`, file, withOrigin);
   const manifest = await atlas('manifest.json', true);
-  check('atlas manifest.json served with CORS', manifest.response.status === 200 && manifest.corsOk,
+  check(`${id} atlas manifest.json served with CORS`, manifest.response.status === 200 && manifest.corsOk,
     `${describe(manifest.response)}, access-control-allow-origin=${manifest.cors ?? '-'}`);
   const metadata = await atlas('metadata.json.gz', true);
   const encoding = metadata.response.headers.get('content-encoding');
-  check('atlas metadata.json.gz is gzip bytes without Content-Encoding',
+  check(`${id} atlas metadata.json.gz is gzip bytes without Content-Encoding`,
     metadata.response.status === 200 && metadata.corsOk && !encoding && metadata.bytes[0] === 0x1f && metadata.bytes[1] === 0x8b,
     `${describe(metadata.response)}, content-type=${metadata.response.headers.get('content-type') ?? '-'}, content-encoding=${encoding ?? '-'}, access-control-allow-origin=${metadata.cors ?? '-'}`);
   // A response cached for a request without Origin must not strip CORS from later app reads.
   await atlas('search-index.json.gz', false);
   const after = await atlas('search-index.json.gz', true);
-  check('atlas CORS survives a cached no-Origin response', after.response.status === 200 && after.corsOk,
+  check(`${id} atlas CORS survives a cached no-Origin response`, after.response.status === 200 && after.corsOk,
     `${describe(after.response)}, access-control-allow-origin=${after.cors ?? '-'}`);
 }
 

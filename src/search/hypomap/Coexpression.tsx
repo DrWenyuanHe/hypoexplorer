@@ -4,7 +4,7 @@ import {
   CATEGORIES, type Category, categoryLabels, comparisonCsv, type DatasetOutcome, loadComparison, loadRanking, noCellsInRegion, scopeLabel,
   unsupportedReason,
 } from './codetection';
-import { downloadAtlasTable } from './atlasCsv';
+import { downloadAtlasTable } from '../singlecell/atlasTable';
 import { useLoad } from '../../common/useLoad';
 import { LoadFailed } from '../../common/LoadFailed';
 import { ExportButton } from '../../common/ExportButton';

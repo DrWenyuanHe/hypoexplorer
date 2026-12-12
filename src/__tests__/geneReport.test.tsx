@@ -922,7 +922,7 @@ describe('GeneReport — expression and context cards', () => {
     });
     expect(within(baseline).getByText('813')).toBeTruthy();
     expect(summaries.loadBaselineTeaser).toHaveBeenCalledWith('POMC');
-    expect(cards.querySelector('[data-tile="single-cell"]')).toBeNull();
+    expect(cards.querySelector('[data-lane]')).toBeNull();
     // The atlases resolve to nothing here, so the human column says so once
     // instead of drawing an empty block per atlas.
     const human = cards.querySelector('[data-section="reference-atlases"]') as HTMLElement;

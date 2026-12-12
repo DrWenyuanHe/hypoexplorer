@@ -17,6 +17,7 @@ const pin = vi.hoisted(() => ({ tag: 'hypomap-atlas-test', archive: '', archiveS
 vi.mock('../../hypomap-release.json', () => ({ default: pin }));
 
 const { _resetAtlasCache, _setAtlasTransport } = await import('../search/hypomap/atlas');
+const { c25Detail } = await import('../search/hypomap/cellAtlas');
 const { HypoMapPreview } = await import('../search/hypomap/HypoMapPreview');
 
 const { files, manifestSha256 } = atlasFiles({
@@ -43,6 +44,13 @@ async function renderReady() {
   return screen.findByRole('tablist', { name: 'HypoMap view' });
 }
 
+/** Opens the Spatial view (the panel opens on By cell type). */
+async function renderSpatial() {
+  const tablist = await renderReady();
+  fireEvent.click(within(tablist).getByRole('tab', { name: /Spatial/ }));
+  return tablist;
+}
+
 describe('tabKeyTarget', () => {
   it('wraps the arrow keys, jumps with Home and End and ignores other keys', () => {
     expect(tabKeyTarget('ArrowRight', 2, 3)).toBe(0);
@@ -54,12 +62,18 @@ describe('tabKeyTarget', () => {
 });
 
 describe('HypoMapPreview views', () => {
-  it('switches views from a click, focusing the clicked tab and showing the spatial export only on Spatial', async () => {
+  it('opens on By cell type and switches views from a click, focusing the clicked tab', async () => {
     const tablist = await renderReady();
-    const [spatial, datasets] = within(tablist).getAllByRole('tab');
+    const [cellTypes, spatial, datasets] = within(tablist).getAllByRole('tab');
+    expect(within(tablist).getAllByRole('tab').map(tab => tab.querySelector('span')?.textContent)).toEqual(['By cell type', 'Spatial', 'By dataset']);
+    expect(cellTypes.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(cellTypes.id);
+    expect(screen.getByRole('button', { name: 'Download CSV' }).title).toMatch(/^Expression by cell type/);
+
+    fireEvent.click(spatial);
     expect(spatial.getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(spatial.id);
-    expect(screen.getByRole('button', { name: 'Download CSV' })).toBeTruthy();
+    expect(document.activeElement).toBe(spatial);
+    expect(screen.getByRole('button', { name: 'Download CSV' }).title).toMatch(/^Spatial expression/);
 
     fireEvent.click(datasets);
     expect(datasets.getAttribute('aria-selected')).toBe('true');
@@ -74,7 +88,7 @@ describe('HypoMapPreview views', () => {
   it('downloads every dataset with a value in one press when none is ticked', async () => {
     const tablist = await renderReady();
     fireEvent.click(within(tablist).getByRole('tab', { name: /By dataset/ }));
-    const [detection] = screen.getAllByRole('button', { name: 'Download CSV' });
+    const [detection, mean] = screen.getAllByRole('button', { name: 'Download CSV' });
     expect(detection).not.toBeDisabled();
     const shown = Number(/\((\d+)\)/.exec(detection.title)?.[1]);
     expect(shown).toBeGreaterThan(0);
@@ -84,29 +98,34 @@ describe('HypoMapPreview views', () => {
     const [header, ...rows] = csvDownloadTable(downloadFile.mock.calls[0][1] as string);
     expect(header[0]).toBe('Dataset');
     expect(rows).toHaveLength(shown);
+    // The mean chart's file says which mean it holds, as the chart title does.
+    expect(mean.title).toMatch(/^Mean when detected for every dataset with a value/);
+    fireEvent.click(mean);
+    expect(downloadFile).toHaveBeenCalledTimes(2);
+    expect(csvDownloadTable(downloadFile.mock.calls[1][1] as string)[0][3]).toBe('Mean when detected, ln(1 + counts per 10k)');
   });
 
   it('moves selection and focus with the arrow, Home and End keys', async () => {
     const tablist = await renderReady();
-    const [spatial, datasets, cellTypes] = within(tablist).getAllByRole('tab');
-    fireEvent.keyDown(spatial, { key: 'ArrowRight' });
-    expect(datasets.getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(datasets);
-    fireEvent.keyDown(datasets, { key: 'ArrowRight' });
-    expect(cellTypes.getAttribute('aria-selected')).toBe('true');
+    const [cellTypes, spatial, datasets] = within(tablist).getAllByRole('tab');
     fireEvent.keyDown(cellTypes, { key: 'ArrowRight' });
     expect(spatial.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(spatial);
-    fireEvent.keyDown(spatial, { key: 'End' });
+    fireEvent.keyDown(spatial, { key: 'ArrowRight' });
+    expect(datasets.getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(datasets, { key: 'ArrowRight' });
+    expect(cellTypes.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(cellTypes);
-    fireEvent.keyDown(cellTypes, { key: 'Home' });
-    expect(spatial.getAttribute('aria-selected')).toBe('true');
-    fireEvent.keyDown(spatial, { key: 'Enter' });
-    expect(spatial.getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(cellTypes, { key: 'End' });
+    expect(document.activeElement).toBe(datasets);
+    fireEvent.keyDown(datasets, { key: 'Home' });
+    expect(cellTypes.getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(cellTypes, { key: 'Enter' });
+    expect(cellTypes.getAttribute('aria-selected')).toBe('true');
   });
 
   it('scopes the summary to an off-plane region and resets it to the whole hypothalamus', async () => {
-    await renderReady();
+    await renderSpatial();
     expect(screen.queryByRole('button', { name: 'Reset to whole hypothalamus' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Supraoptic nucleus/ }));
     expect(screen.getByRole('heading', { name: 'Supraoptic nucleus' })).toBeTruthy();
@@ -114,23 +133,45 @@ describe('HypoMapPreview views', () => {
     expect(screen.getByRole('heading', { name: 'Whole hypothalamus' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reset to whole hypothalamus' })).toBeNull();
   });
+
+  it('summarizes a scope by % detected and both means', async () => {
+    await renderSpatial();
+    // Whole hypothalamus: 25 of 150 cells, log sum 50 (studies 1 and 2; the rest lack the feature).
+    const summary = document.querySelector('.hm-summary') as HTMLElement;
+    expect(summary.textContent).toContain('16.67% detected');
+    expect(summary.textContent).toContain('2.00 mean when detected');
+    expect(summary.textContent).toContain('0.33 mean over all cells');
+  });
 });
 
 describe('HypoMapPreview cell types', () => {
   async function openCellTypes() {
-    const tablist = await renderReady();
-    fireEvent.click(within(tablist).getByRole('tab', { name: /By cell type/ }));
-    return screen.getByRole('table', { name: /Pomc detection by HypoMap cell type/ });
+    await renderReady();
+    return screen.getByRole('table', { name: 'Pomc detection by HypoMap cell type, most detected first' });
   }
 
-  it('ranks cell types by pooled detection, most detected first, with class, counts and mean', async () => {
+  it('ranks cell types by pooled detection, most detected first, with class, C66 children, counts and both means', async () => {
     const table = await openCellTypes();
     const rows = within(table).getAllByRole('row').slice(1).map(row =>
       Array.from((row as HTMLTableRowElement).cells, cell => cell.textContent));
+    // Both types pool under 100 cells; GLU-2 is a real HypoMap label, so its C66 children sit under its name.
     expect(rows).toEqual([
-      ['GABA-1C25-9', 'GABA', '31.67%', '19of 60', '2.00'],
-      ['GLU-2C25-2', 'GLU', '6.67%', '6of 90', '1.00'],
+      ['GABA-1C25-9n < 100', 'GABA', '31.67%', '19of 60', '2.00', '0.63'],
+      [`GLU-2C25-2n < 100${c25Detail('C25-2: GLU-2')}`, 'GLU', '6.67%', '6of 90', '1.00', '0.07'],
     ]);
+    expect(within(table).getAllByRole('columnheader').map(header => header.textContent)).toEqual([
+      'Cell type', 'Class', '% detected', 'Detected cells', 'Mean when detectedln(1 + counts per 10k)', 'Mean over all cellsln(1 + counts per 10k)',
+    ]);
+  });
+
+  it('explains the pooling, the C66 children and the ambient-RNA caveat, and ranks by mean over all cells on request', async () => {
+    await openCellTypes();
+    const note = screen.getByText(/cells pooled across the 18 contributing datasets/);
+    expect(note.textContent).toMatch(/C25\s+clusters, each with its C7 class/);
+    expect(note.textContent).toMatch(/finer C66 clusters/);
+    expect(note.textContent).toMatch(/ambient RNA, so mean over all cells is the steadier rank/);
+    fireEvent.click(screen.getByRole('button', { name: 'Mean over all cells' }));
+    expect(screen.getByRole('table', { name: 'Pomc detection by HypoMap cell type, highest mean over all cells first' })).toBeTruthy();
   });
 
   it("draws each study's cells of a type as a dot labelled with its counts, and a ring when none is detected", async () => {
@@ -149,12 +190,16 @@ describe('HypoMapPreview cell types', () => {
   it('downloads every cell type, pooled and per dataset, from the header button', async () => {
     await openCellTypes();
     downloadFile.mockClear();
+    // The body offers no second download: the tab header's button is the view's.
     fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
     expect(downloadFile).toHaveBeenCalledTimes(1);
     const [header, ...rows] = csvDownloadTable(downloadFile.mock.calls[0][1] as string);
-    expect(header.slice(0, 4)).toEqual(['Cell type', 'Cluster', 'Class', 'Dataset']);
+    expect(header.slice(0, 13)).toEqual([
+      'Cell type', 'Cluster', 'Class', 'Detail', 'Note', 'Dataset', 'Accession', 'Dataset group', 'Eligible cells', 'Detected cells',
+      '% detected', 'Mean when detected, ln(1 + counts per 10k)', 'Mean over all cells, ln(1 + counts per 10k)',
+    ]);
     expect(rows).toHaveLength(2 * 19);
-    expect(rows[0].slice(0, 4)).toEqual(['GLU-2', 'C25-2', 'GLU', 'All contributing datasets (pooled)']);
+    expect(rows[0].slice(0, 6)).toEqual(['GLU-2', 'C25-2', 'GLU', c25Detail('C25-2: GLU-2'), '', 'All contributing datasets (pooled)']);
   });
 });
 
@@ -194,8 +239,24 @@ describe('HypoMapPreview states', () => {
   });
 
   it('states the cohort and lists the off-plane region with its detection', async () => {
-    await renderReady();
+    await renderSpatial();
     expect(screen.getByText('Among cells included in HypoMap · 384,925 cells from 18 contributing datasets.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Supraoptic nucleus · 20.00%' })).toBeTruthy();
+  });
+
+  it('leaves the title to the drill that opens it and credits the atlas and its licence', async () => {
+    await renderReady();
+    const panel = screen.getByRole('region', { name: 'Mouse single-cell expression in HypoMap' });
+    expect(within(panel).queryAllByRole('heading', { level: 3 })).toEqual([]);
+    const credit = panel.querySelector('.portal-credit') as HTMLElement;
+    expect(credit.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Steuernagel et al. 2022, Nat Metab (doi:10.1038/s42255-022-00657-y). Atlas from CELLxGENE Discover '
+      + '(dataset dbb4e1ed-d820-4e83-981f-88ef7eb55a35, version 2408fb24-d43f-42a2-8962-72ad13b899e8), CC BY 4.0, '
+      + 'aggregated per gene, region and cell type by HypoExplorer.',
+    );
+    expect(within(credit).getByRole('link', { name: 'doi:10.1038/s42255-022-00657-y' }).getAttribute('href'))
+      .toBe('https://doi.org/10.1038/s42255-022-00657-y');
+    expect(within(credit).getByRole('link', { name: 'CC BY 4.0' }).getAttribute('href')).toBe('https://creativecommons.org/licenses/by/4.0/');
+    expect(Array.from(credit.querySelectorAll('a'), link => link.className)).toEqual(['site-reference-link', 'site-reference-link']);
   });
 });

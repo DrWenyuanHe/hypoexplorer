@@ -6,7 +6,9 @@ import {
   pathExpression, payloadPath, planPhase, RATELIMIT_PHASE, REF_BURST, REF_METHODS, REF_PATHS,
   REF_SHUTOFF, validateRule, type EdgeRule, type RemoteRuleset,
 } from '../../scripts/lib/edgeRules.mjs';
-import { BUNDLE_EXTENSIONS, BUNDLE_TREES, HYPOMAP_FIXED_FILES, HYPOMAP_KEY_PREFIX, MAX_PATH_LENGTH, VISIUM_KEY_PREFIX } from '../data/dataOriginLayout';
+import {
+  ATLAS_RELEASES, BUNDLE_EXTENSIONS, BUNDLE_TREES, HYPOMAP_FIXED_FILES, HYPOMAP_KEY_PREFIX, MAX_PATH_LENGTH, VISIUM_KEY_PREFIX,
+} from '../data/dataOriginLayout';
 import { MAP_FIXED_FILES } from '../search/visiumMapFormat';
 
 // Which paths the rule admits is pinned once, on its JavaScript twin
@@ -88,6 +90,18 @@ describe('expressions', () => {
     for (const file of HYPOMAP_FIXED_FILES) expect(expression).toContain(`"${HYPOMAP_PATH_PREFIX}${file}"`);
     expect(expression).toContain(`starts_with(http.request.uri.path, "${HYPOMAP_PATH_PREFIX}genes-")`);
     expect(expression).toContain(`len(http.request.uri.path) eq ${`${HYPOMAP_PATH_PREFIX}genes-0000.json.gz`.length}`);
+  });
+
+  it('leave the pinned but unpublished human and macaque releases out of the path, burst and description', () => {
+    const rendered = JSON.stringify(rules);
+    for (const id of ['hypomap-human', 'macaque-atlas'] as const) {
+      const { keyPrefix, tag } = ATLAS_RELEASES[id];
+      expect(pathExpression()).not.toContain(`/${keyPrefix}`);
+      expect(burstExpression()).not.toContain(`/${keyPrefix}`);
+      expect(rendered).not.toContain(tag);
+    }
+    expect(rendered).not.toContain('/macaque-atlas/');
+    expect(rules[CUSTOM_PHASE].find((rule) => rule.ref === REF_PATHS)?.description).toContain('the pinned /hypomap/ and /visium/ release files');
   });
 
   it('render the Visium maps branch with exact fixed paths and the shard path length', () => {

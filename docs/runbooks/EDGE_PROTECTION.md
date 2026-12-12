@@ -34,9 +34,9 @@ and says nothing about whether the cache rule works. Verified on 2026-11-23:
 | --- | --- | --- |
 | `hypoexplorer_data_cache` | cache rule, [payload](../../cloudflare/http_request_cache_settings/hypoexplorer_data_cache.json) | Every response on the data host is eligible for cache. The cache key ignores the query string, so `?v=` values cannot force misses. Edge and browser TTLs follow the origin's `Cache-Control`. |
 | `hypoexplorer_data_methods` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_methods.json) | Blocks every method except GET and HEAD on the data host. |
-| `hypoexplorer_data_paths` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json) | Allows `/datasets/`, `/query/` and `/qc/` paths ending in `.js` or `.pdf`, the pinned HypoMap atlas files under `/hypomap/<tag>/` and the pinned Visium section map files under `/visium/<tag>/`. Blocks every other path, paths containing `..` or `//`, and paths longer than 256 bytes. |
+| `hypoexplorer_data_paths` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json) | Allows `/datasets/`, `/query/` and `/qc/` paths ending in `.js` or `.pdf`, the files of each published single-cell atlas release under `/<tree>/<tag>/` (today only the mouse HypoMap tag under `/hypomap/`) and the pinned Visium section map files under `/visium/<tag>/`. Blocks every other path, paths containing `..` or `//`, and paths longer than 256 bytes. |
 | `hypoexplorer_data_shutoff` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_shutoff.json) | Blocks every request to the data host. Created **disabled**. Only the spend guard toggles it. |
-| `hypoexplorer_data_burst` | rate limiting rule, [payload](../../cloudflare/http_ratelimit/hypoexplorer_data_burst.json) | Counts `/datasets/`, `/query/`, `/qc/`, `/hypomap/<tag>/` and `/visium/<tag>/` requests. More than 400 in 10 seconds from one IP at one Cloudflare location blocks that IP for 10 seconds. |
+| `hypoexplorer_data_burst` | rate limiting rule, [payload](../../cloudflare/http_ratelimit/hypoexplorer_data_burst.json) | Counts `/datasets/`, `/query/`, `/qc/`, each published atlas's `/<tree>/<tag>/` (today `/hypomap/<tag>/`) and `/visium/<tag>/` requests. More than 400 in 10 seconds from one IP at one Cloudflare location blocks that IP for 10 seconds. |
 | Upload purge | [uploader](../../scripts/deploy/upload_bundles_r2.mts) | After a real upload, purges the changed keys from the edge cache. |
 | Spend guard | [Worker](../../workers/spend-guard/src/index.ts) | Every 10 minutes, enables the shutoff rule when month-to-date Class B operations on the bucket reach 8,000,000, and disables it again when they are below that (on the first run of each UTC month). |
 
@@ -49,18 +49,30 @@ Free custom rules do not support, so it was dropped. A random path with an
 allowed prefix and extension still reaches R2 and costs one Class B read. The rate
 limit and the spend guard bound that cost.
 
-The HypoMap atlas branch admits only the tag pinned in
-[hypomap-release.json](../../hypomap-release.json): `manifest.json`,
-`metadata.json.gz` and `search-index.json.gz` by exact path, and gene shards as
-`genes-` followed by exactly four characters and `.json.gz`, checked by prefix,
-suffix and path length. Without a regular expression the rule cannot require
-those four characters to be digits. Any other four characters reach R2 as a
-404, like any other random key. The shared shape, and the JavaScript twin of
-the whole path rule (`originObject(key).wafAllowed`), are in the
-[data-origin layout](../../src/data/dataOriginLayout.ts); the uploader publishes
-only keys it admits. Because the tag is part of
-the rule, a new atlas tag needs `pnpm run edge:apply --apply` before an app that
-reads that tag is deployed.
+The atlas branch admits one tag per published single-cell atlas release. Three
+releases are pinned: the mouse HypoMap atlas ([hypomap-release.json](../../hypomap-release.json),
+under `/hypomap/<tag>/`), the human HYPOMAP snRNA-seq atlas
+([hypomap-human-release.json](../../hypomap-human-release.json), also under
+`/hypomap/<tag>/`) and the macaque atlas
+([macaque-atlas-release.json](../../macaque-atlas-release.json), under
+`/macaque-atlas/<tag>/`). Only the releases listed in `PUBLISHED_ATLAS_RELEASES`
+in the [data-origin layout](../../src/data/dataOriginLayout.ts) reach the rule,
+and today that list holds the mouse release alone; the human and macaque
+releases are built and pinned but not approved for publication, so the edge
+answers their paths with a 403. Each joins the list in its own approved go-live
+commit, which regenerates the payloads with `pnpm run edge:apply --write-payloads`
+([delivery runbook](../agent-context/delivery.md)). For each admitted release the
+rule takes `manifest.json`, `metadata.json.gz` and `search-index.json.gz` by
+exact path, and gene shards as `genes-` followed by exactly four characters and
+`.json.gz`, checked by prefix, suffix and path length. Without a regular
+expression the rule cannot require those four characters to be digits. Any other
+four characters reach R2 as a 404, like any other random key. The shared shape,
+and the JavaScript twin of the whole path rule (`originObject(key).wafAllowed`),
+are in the data-origin layout; the uploader publishes only keys it admits. Because
+the tag is part of the rule, a new atlas tag, or a release joining the published
+list, needs `pnpm run edge:apply --apply` before its files are uploaded and before
+an app that reads them is deployed. `pnpm run verify:edge` checks that every
+unpublished release's manifest is still blocked.
 
 The Visium section maps branch works the same way for the tag pinned in
 [visium-maps-release.json](../../visium-maps-release.json): `manifest.json`,

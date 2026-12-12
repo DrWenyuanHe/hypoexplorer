@@ -56,15 +56,50 @@ To use a local build in the app:
 pnpm run fetch:hypomap data/hypomap/build/<tag>/hypomap-atlas.tar.gz
 ```
 
-Then start the app with `VITE_HYPOMAP_EXPRESSION=1`. For co-expression, also set
-`VITE_HYPOMAP_COEXPRESSION=1` and run the service against the comparison index
-(`services/hypomap/README.md`).
+Then start the app with `VITE_HYPOMAP_EXPRESSION=1` (for example in `.env.offline.local`
+with `pnpm run dev:offline`; `.env.development` points at R2, where the tag is not
+published). The gene page then shows the HypoMap tile in its animal single-cell lane,
+and the tile's button opens the HypoMap preview on By cell type. For co-expression,
+also set `VITE_HYPOMAP_COEXPRESSION=1` and run the service against the comparison index
+(`services/hypomap/README.md`). With the release installed,
+`src/__tests__/hypomapInstalledAtlas.test.ts` checks the real values (Pomc, Agrp, Avp,
+Oxt, TAC3) through the client; without it the suite is skipped.
+
+## C66 children of each cell type
+
+The release names a C25 cell type only by HypoMap's generic label ("C25-5: GLU-5").
+`scripts/hypomap/c25_children.py` counts the cells of each C66 cluster inside each C25
+type from the pinned H5AD and writes `src/search/hypomap/c25Children.json`; the gene
+page shows the names under each type, largest first (C25-5 holds Pomc.GLU-5, Tac2.GLU-5
+and Bace2.GLU-5: 4,655, 2,284 and 1,661 cells). No atlas rebuild or new tag is needed.
+
+```sh
+python scripts/hypomap/c25_children.py --atlas <mouse h5ad>          # write the JSON
+python scripts/hypomap/c25_children.py --atlas <mouse h5ad> --check  # compare with the committed file
+```
+
+The script checks the H5AD's size and SHA-256 against `provenance.json` (without
+`--atlas` it reads `source/<datasetVersion>.h5ad`) and the cell total against
+`atlas.cells`. It reads only the obs categoricals `C25_named` and `C66_named`, never
+the expression matrix. Blank and `NA` become *Unannotated C25* and *Unannotated C66*,
+and it refuses a C66 cluster that spans two C25 types. The JSON records the source
+dataset version and SHA-256, the licence (CC BY 4.0) and the attribution. It sits in
+`src/` because `check:split` forbids `src` importing `data/**`. Its per-type totals
+equal the release's `c25_eligible_cells` summed over datasets.
+
+Without the H5AD, `pnpm run test:hypomap-build` (in CI) still holds the committed file to
+the pin: its `source` must equal `atlas.datasetVersion` and `atlas.sha256`, its cells must
+sum to `atlas.cells`, and its bytes must be what the script writes. When the atlas is
+re-pinned, rerun the script against the new H5AD in the same change.
 
 ## Metric definitions
 
 - **Detection:** a stored count of at least 1 in `raw/X`.
 - **Expression when detected:** ln(1 + 10,000 × count / the cell's total `raw/X`
   counts), summed over detected cells. The app divides by detected cells.
+- **Mean over all cells:** the same log sum divided by every eligible cell, so an
+  undetected cell counts as 0 (the shared single-cell contract in
+  `src/search/singlecell/model.ts`). No new release field is needed.
 - **Regions:** `Region_summarized`. Blank and `NA` become *No HypoMap region*.
 - **Populations:** `C7_named`. Blank and `NA` become *Unannotated C7*.
 - **Cell types:** `C25_named`, in cluster order (C25-1 to C25-25), each with the one
@@ -72,11 +107,14 @@ Then start the app with `VITE_HYPOMAP_EXPRESSION=1`. For co-expression, also set
   two classes). Blank and `NA` become *Unannotated C25*; the pinned atlas has none.
   Each gene record's fourth field holds detected cells and log sums per type for every
   dataset (manifest schema 2). Cell types cover the whole hypothalamus, not each region,
-  and per type they add up to the whole. The HypoMap By cell type view ranks them by
-  pooled % detected and draws each study's share as a dot.
+  and per type they add up to the whole. The gene page's tile lists the top three by
+  pooled % detected among types with at least 100 cells; the HypoMap By cell type view
+  ranks every type by pooled % detected or by mean over all cells and draws each study's
+  share as a dot.
 - **Pooled metrics** add cells across the datasets that measured the gene. Every
   dataset shares the atlas's single feature list, so the feature list says nothing
-  about per-study assay coverage.
+  about per-study assay coverage. A scope or type no dataset measured has no pooled
+  value (blank in a CSV), never 0 detected cells.
 
 The exporter does not read `is_primary_data`, and does not need to. CELLxGENE marks
 21,421 cells as non-primary (363,504 primary). All of them, and only them, are the
@@ -99,3 +137,54 @@ index; it contains no per-cell data. Before attaching it, confirm the
 redistribution terms and attribution for the CELLxGENE atlas, the MGI reports
 and the study card. Also note that hypoexplorer-data is a private repository,
 so an anonymous `fetch:hypomap` cannot download from it.
+
+## Hosted status and go-live (approval-gated)
+
+As checked on 2026-12-11: the bucket's CORS policy is already set for both app origins
+(`https://hypoexplorer.com`, `https://www.hypoexplorer.com`). The live WAF path and burst
+rules still name `hypomap-atlas-2026-11-26`, so
+`/hypomap/hypomap-atlas-2026-12-04/manifest.json` returns 403 today. Nothing of the
+pinned tag is uploaded and `VITE_HYPOMAP_EXPRESSION` is off in every hosted build.
+
+Each step below needs the maintainer's explicit approval, in this order
+(`docs/agent-context/delivery.md`, HypoMap atlas):
+
+1. `pnpm run edge:apply` (dry run: only `hypoexplorer_data_paths` and
+   `hypoexplorer_data_burst` change, from the 2026-11-26 tag to 2026-12-04), then
+   `pnpm run edge:apply --apply` and `pnpm run verify:edge`.
+2. `pnpm run upload:bundles --hypomap-only --remote-dry-run --env-file .env.local`, then
+   the same without `--remote-dry-run`: 404 objects, about 141 MB. Never a full upload.
+3. `pnpm run verify:edge --hypomap`, once with each app origin (`APP_ORIGIN`).
+4. Commit `VITE_HYPOMAP_EXPRESSION=1` in `.env.production`, run `pnpm run deploy:cf` and
+   check on the hosted POMC gene page that the HypoMap tile shows GLU-5 55.7%,
+   GABA-7 25.6% and GABA-6 23.0%. In the same commit, change
+   `scripts/smoke/expression.smoke.spec.ts` to expect the animal lane and its HypoMap
+   tile: it asserts that a hosted build draws no `[data-lane]`, so the required
+   "Build and browser smoke" job fails on the flag commit otherwise.
+
+The release asset on DrWenyuanHe/hypoexplorer-data (for an argument-free
+`fetch:hypomap`) is a separate decision; R2 delivery does not depend on it.
+
+## Methods text (draft)
+
+For the Methods page and the changelog when the flag goes on; not shown anywhere yet.
+
+> **Mouse single-cell atlas (HypoMap).** The gene page's mouse single-cell tile and
+> panel read an aggregate of the HypoMap atlas (Steuernagel et al. 2022, *Nat Metab*,
+> doi:10.1038/s42255-022-00657-y; CELLxGENE Discover dataset
+> dbb4e1ed-d820-4e83-981f-88ef7eb55a35, version 2408fb24-d43f-42a2-8962-72ad13b899e8,
+> CC BY 4.0): 384,925 cells from 18 datasets, pooled per gene over the datasets that
+> measured it. A cell counts as detected when its stored raw count is at least 1;
+> % detected is detected cells divided by eligible cells. Each cell's value is
+> ln(1 + 10,000 × count / cell total), where the cell total is the sum of all of that
+> cell's stored raw counts in the atlas. *Mean when detected* averages that
+> value over detected cells; *mean over all cells* averages it over every eligible cell,
+> counting undetected cells as 0. Cell types are HypoMap's 25 C25 clusters across the
+> whole hypothalamus, each with its C7 class and the finer C66 clusters it holds; the
+> tile lists the three most detected types with at least 100 cells. For highly
+> expressed transcripts, % detected can include ambient RNA (Pomc is detected in about
+> a quarter of GABA-7, GABA-6 and GABA-4 cells), so mean over all cells, which stays near
+> 0 where only stray counts occur (Pomc: 1.97 in GLU-5, at most 0.27 elsewhere), is the
+> steadier rank; the panel ranks by either. HypoExplorer holds no QC or replication
+> evidence for the atlas; the release tag and manifest SHA-256 in every download
+> identify the exact export read.

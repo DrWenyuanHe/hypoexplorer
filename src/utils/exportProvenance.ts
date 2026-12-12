@@ -29,8 +29,10 @@
 //   timeSeriesSubject      one registered time course (no contrast exists)
 //   columnsSubject         side-by-side columns, each its own track: the
 //                          Compare tab's populations or the compare set's studies
-//   AtlasSubject           one gene of the pinned HypoMap atlas export, built by
-//                          src/search/hypomap/atlas.ts (atlasExportProvenance)
+//   AtlasSubject           one gene of a pinned single-cell atlas release, built by
+//                          each atlas client (src/search/hypomap/atlas.ts for the
+//                          mouse cards; src/search/singlecell/atlasTable.ts is the
+//                          generic one) and recorded by atlasExportProvenance
 //
 // The snapshot never upgrades an absence into a claim: missing evidence is
 // recorded as missing ("Unrecorded" in the sheet, null in the JSON).
@@ -105,18 +107,38 @@ export interface ColumnsSubject {
 
 export type ExportSubject = TrackSubject | ColumnsSubject;
 
-/** Every kind of file the HypoMap atlas cards write, recorded as `exportKind`. */
-export type AtlasExportKind = 'hypomap_spatial' | 'hypomap_datasets' | 'hypomap_cell_types' | 'hypomap_comparison';
+/** Every kind of file the single-cell atlas cards write, recorded as `exportKind`. */
+export type AtlasExportKind = 'hypomap_spatial' | 'hypomap_datasets' | 'hypomap_cell_types' | 'hypomap_comparison'
+  | 'hypomap_human_cell_types' | 'macaque_atlas_cell_types';
 
 /**
- * One gene read from a pinned release of the HypoMap atlas export
- * (src/search/hypomap/atlas.ts builds it). The atlas is an external reference,
- * not a registered dataset: it has no track, contrast, retained evidence or
- * explorer link, and its snapshot says so rather than leaving them out.
+ * Who made the atlas a file was read from and on what terms. Each atlas client
+ * defines one (HYPOMAP_SOURCE in src/search/hypomap/atlas.ts and its siblings).
+ * `dataset` and `evidence` are the explicit absences a registered dataset would
+ * fill, worded for that atlas.
+ */
+export interface AtlasSource {
+  name: string;
+  dataset: string;
+  evidence: string;
+  citation: string;
+  doi: string;
+  license: string;
+  /** The licence's page, or null when the terms are not recorded (null in the JSON, 'Unrecorded' in the sheet). */
+  licenseUrl: string | null;
+}
+
+/**
+ * One gene read from a pinned release of a single-cell atlas export. The atlas
+ * is an external reference, not a registered dataset: it has no track,
+ * contrast, retained evidence or explorer link, and its snapshot says so rather
+ * than leaving them out.
  */
 export interface AtlasSubject {
   shape: 'atlas';
-  /** The tag and manifest SHA-256 pinned in hypomap-release.json. */
+  /** The atlas, its citation and its licence. */
+  source: AtlasSource;
+  /** The tag and manifest SHA-256 pinned in the atlas's release pin (hypomap-release.json and its siblings). */
   release: { tag: string; manifestSha256: string };
   cohort: string;
   gene: { id: string; symbol: string };
@@ -415,31 +437,33 @@ export function exportProvenance(kind: ExportKind, subject: ExportSubject, setti
 
 export type ExportProvenance = ReturnType<typeof exportProvenance>;
 
-const ATLAS_DATASET = 'Not applicable: HypoMap is an external single-cell atlas, not a registered HypoExplorer dataset. Each row names its contributing study by HypoMap label and accession.';
 const ATLAS_CONTRASTS = 'Not applicable: atlas exports describe cells within each scope, not a baseline/case contrast.';
-const ATLAS_EVIDENCE = 'Not recorded: HypoExplorer retains no QC or replication evidence for the HypoMap atlas. The release tag and manifest SHA-256 identify the exact export that was read.';
-const ATLAS_SOURCE_URL_SCOPE = 'Not applicable: the HypoMap cards have no link of their own; the gene and the settings are recorded here.';
 
 /**
- * The snapshot for one HypoMap atlas file. It names the pinned release (tag
- * and manifest SHA-256), the cohort and the gene, and spells every field a
- * registered dataset would fill as an explicit absence.
+ * The snapshot for one single-cell atlas file. It names the atlas (with its
+ * citation and licence), the pinned release (tag and manifest SHA-256), the
+ * cohort and the gene, and spells every field a registered dataset would fill
+ * as an explicit absence.
  */
 export function atlasExportProvenance(kind: AtlasExportKind, subject: AtlasSubject, settings: ExportSettings = {}) {
+  const { source } = subject;
   return {
     schemaVersion: 1 as const,
     exportKind: kind,
     exportedAt: new Date().toISOString(),
     release: RELEASE_IDENTITY,
-    atlas: { name: 'HypoMap', releaseTag: subject.release.tag, manifestSha256: subject.release.manifestSha256, cohort: subject.cohort },
+    atlas: {
+      name: source.name, releaseTag: subject.release.tag, manifestSha256: subject.release.manifestSha256, cohort: subject.cohort,
+      citation: source.citation, doi: source.doi, license: source.license, licenseUrl: source.licenseUrl,
+    },
     gene: subject.gene,
-    dataset: ATLAS_DATASET,
+    dataset: source.dataset,
     contrasts: ATLAS_CONTRASTS,
     expression: { unit: subject.expressionUnit, exportScale: 'Values as the card shows them, computed from the stored export counts.' },
-    evidence: ATLAS_EVIDENCE,
+    evidence: source.evidence,
     settings,
     sourceUrl: null,
-    sourceUrlScope: ATLAS_SOURCE_URL_SCOPE,
+    sourceUrlScope: `Not applicable: the ${source.name} cards have no link of their own; the gene and the settings are recorded here.`,
     csvMetadataPlacement: CSV_METADATA_PLACEMENT,
     methodsUrl: METHODS_URL,
     reuse: REUSE,
