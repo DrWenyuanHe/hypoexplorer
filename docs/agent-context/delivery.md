@@ -149,6 +149,14 @@ these files as Workers static assets; nothing goes to R2. They are most of
 so measure the file count before adding another provider. The HYPOMAP Visium atlas
 (`public/expression/visium/`, 19.2 MB in 2,050 files, plus 2.1 MB of section
 images in 118 files) is built from its tracked extract rather than fetched.
+`prepare:deploy` byte-checks a local copy with `build:expression-visium --check`
+and rebuilds it on any difference, because a complete copy can still be stale: from
+2026-12-11 to 12-13 three deploys from one long-lived worktree shipped a copy built
+on 2026-11-27, before the section images and the current regional values, and the
+gene page lost its section carousel and its interactive maps until the 2026-12-13
+deploy (#173) shipped a current copy. `verify:release`
+refuses a `dist/` whose Visium atlas lacks `sections/index.json` or an image it
+names, and `verify:deploy` checks that the live site serves that index.
 Measured on 2026-11-27 with all four atlases, an off-origin `pnpm run build` wrote
 11,079 deployable `dist/` files before the section images (2,050 of them Visium),
 11,198 with them; the largest was `nomenclature/table.js` at 17.5 MB, under the 25 MiB

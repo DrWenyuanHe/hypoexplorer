@@ -2,7 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { allAtlasProblems, ATLAS_DIRS, atlasFiles, atlasProblems, BUILT_ATLASES, FETCHED_ATLAS_DIRS } from '../../scripts/lib/deployInputs.mjs';
+import {
+  allAtlasProblems, ATLAS_DIRS, atlasFiles, atlasProblems, BUILT_ATLASES, FETCHED_ATLAS_DIRS, SECTION_INDEX, SECTIONED_ATLAS_DIRS,
+} from '../../scripts/lib/deployInputs.mjs';
 import { expandBraces, KEGG_NOTE, keggCollections, PUBLIC_RELEASE_MARKER, reducedBundleFindings, resolveWithheldRules } from '../../scripts/lib/publicDataRelease.mjs';
 import { WITHHELD_BUNDLE_FIELDS } from '../../scripts/lib/withheldBundleFields.mjs';
 import { EXTERNAL_LOOKUP_SHARDS } from '../expression-survey/externalReferenceFormat';
@@ -19,10 +21,20 @@ function put(root: string, relative: string, text: string): void {
 }
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
-function writeAtlas(root: string, dir: string, options: { skip?: string } = {}): void {
+const SECTION_IMAGES = ['regions/section-1.webp', 'regions/section-2.webp', 'POMC/section-1.webp', 'POMC/section-2.webp'];
+
+function writeAtlas(root: string, dir: string, options: { skip?: string; sections?: boolean } = {}): void {
   const manifest = { lookupShardCount: EXTERNAL_LOOKUP_SHARDS, valueShardCount: 2, validationPath: 'validation.json' };
   put(root, `expression/${dir}/manifest.json`, JSON.stringify(manifest));
   for (const file of atlasFiles(manifest)) if (file !== options.skip) put(root, `expression/${dir}/${file}`, '{}');
+  if (!(options.sections ?? SECTIONED_ATLAS_DIRS.includes(dir))) return;
+  const image = (file: string) => ({ section: Number(file.match(/(\d+)\.webp$/)![1]), file, bytes: 1, sha256: '0'.repeat(64) });
+  put(root, `expression/${dir}/${SECTION_INDEX}`, JSON.stringify({
+    schemaVersion: 3,
+    regions: { images: SECTION_IMAGES.filter((file) => file.startsWith('regions/')).map(image) },
+    genes: [{ symbol: 'POMC', images: SECTION_IMAGES.filter((file) => file.startsWith('POMC/')).map(image) }],
+  }));
+  for (const file of SECTION_IMAGES) if (`sections/${file}` !== options.skip) put(root, `expression/${dir}/sections/${file}`, 'RIFF');
 }
 
 describe('deploy inputs: reference atlases', () => {
@@ -52,6 +64,41 @@ describe('deploy inputs: reference atlases', () => {
       'dist/expression/allen-human/manifest.json is missing',
       'dist/expression/visium/manifest.json is missing',
     ]);
+  });
+
+  it('requires the Visium section index and every image it names', () => {
+    // A Visium atlas built before the section images existed passed as complete,
+    // and deploys from 2026-12-11 shipped it without its carousel or maps.
+    expect(SECTIONED_ATLAS_DIRS).toEqual(['visium']);
+    const visium = (root: string) => atlasProblems(path.join(root, 'expression/visium'), 'public/expression/visium');
+
+    const complete = scratch();
+    writeAtlas(complete, 'visium');
+    expect(visium(complete)).toEqual([]);
+
+    const noSections = scratch();
+    writeAtlas(noSections, 'visium', { sections: false });
+    expect(visium(noSections)).toEqual(['public/expression/visium/sections/index.json is missing']);
+
+    const missingImage = scratch();
+    writeAtlas(missingImage, 'visium', { skip: 'sections/POMC/section-2.webp' });
+    expect(visium(missingImage)).toEqual([expect.stringContaining('public/expression/visium/ is missing 1 of')]);
+    expect(visium(missingImage)[0]).toContain('sections/POMC/section-2.webp');
+
+    const unreadable = scratch();
+    writeAtlas(unreadable, 'visium');
+    put(unreadable, `expression/visium/${SECTION_INDEX}`, 'not json');
+    expect(visium(unreadable)).toEqual(['public/expression/visium/sections/index.json does not parse']);
+
+    const outsideRoot = scratch();
+    writeAtlas(outsideRoot, 'visium');
+    put(outsideRoot, `expression/visium/${SECTION_INDEX}`, JSON.stringify({ regions: { images: [{ file: '../../index.html' }] }, genes: [] }));
+    expect(visium(outsideRoot)).toEqual(['public/expression/visium/sections/index.json names no valid section images']);
+
+    // The fetched atlases carry no section images and need none.
+    const gtex = scratch();
+    writeAtlas(gtex, 'gtex');
+    expect(atlasProblems(path.join(gtex, 'expression/gtex'), 'gtex')).toEqual([]);
   });
 
   it('rejects an unreadable manifest', () => {

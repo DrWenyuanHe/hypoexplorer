@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "0b374c944c8edbebdd5b904513a5535650e04d78a0bf5306080c512f48ce3503",
+  "fingerprint": "ce7d49e68e1e60273b0cff73d350d1b3ba715d8cb928efe5adefdb361bd91aff",
   "outcome": "updated",
-  "explanation": "data/hypomap/README.md records that hypomap-atlas-2026-12-04 was published on 2026-12-12 by steps 1 to 3 (edge rules, 404 objects in R2, verify:edge --hypomap for both app origins) and that step 4's commit turns the flag on. It now says a new tag works on a branch that changes the pin, uploads first, then runs edge:apply, verify:edge and deploy:cf back to back, because the rules admit one tag and the deployed tile cannot read in between. Its dev note now gives the real reason a localhost server cannot read R2 (the CORS policy), and its Methods text is marked as shown on the Methods page. The human and macaque go-live steps now say the smoke spec expects exactly the mouse cells-animal lane. No analysis input, builder or pinned value changed.",
+  "explanation": "Deploy guard for built reference atlases (the 2026-12-11 to 12-13 Visium regression: three deploys from one long-lived worktree shipped a public/expression/visium/ built on 2026-11-27, before the section images and the current regional values, so the gene page lost its Visium carousel and interactive maps). scripts/lib/deployInputs.mts now requires sections/index.json and every image it names for the atlases in SECTIONED_ATLAS_DIRS (visium), so prepare:deploy and verify:release refuse an atlas without them; prepare_deploy.mts byte-checks every built atlas with its builder's --check and rebuilds it when it differs; verify_deploy.mts checks that the live site serves the Visium section index. data/expression/visium/README.md now says prepare:deploy rebuilds the atlas when it is missing, incomplete or no longer byte-identical to what the tracked extract produces. The builder, its products and every value are unchanged. Merged with main (#173), whose review of this area read: data/hypomap/README.md records that hypomap-atlas-2026-12-04 was published on 2026-12-12 by steps 1 to 3 (edge rules, 404 objects in R2, verify:edge --hypomap for both app origins) and that step 4's commit turns the flag on. It now says a new tag works on a branch that changes the pin, uploads first, then runs edge:apply, verify:edge and deploy:cf back to back, because the rules admit one tag and the deployed tile cannot read in between. Its dev note now gives the real reason a localhost server cannot read R2 (the CORS policy), and its Methods text is marked as shown on the Methods page. The human and macaque go-live steps now say the smoke spec expects exactly the mouse cells-animal lane. No analysis input, builder or pinned value changed.",
   "references": [
+    "data/expression/visium/README.md",
+    "scripts/build_visium_reference.mts",
+    "scripts/deploy/prepare_deploy.mts",
     "data/hypomap/README.md",
     "data/hypomap/human/README.md",
     "data/macaque-atlas/README.md",
