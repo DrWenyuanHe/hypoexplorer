@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "df9cfd925c67861a509c05dd5caaa37e35865ea4bbf6ebf57bcc62888c2ca97c",
+  "fingerprint": "f0554867be2fe422bb1c593a4b02a0719208c3788636013057d0023764633a41",
   "outcome": "updated",
-  "explanation": "Adds a 2026-12-08 entry, 'One display for a source's survey': a source opened in full on a gene page shows ranked bars only, the Gene matrix switch is removed, probe-level sources keep one bar per probe and downloads are unchanged. CHANGELOG.md names the code that went with it. The entry's title escapes its apostrophe so the file parses. Merged beside a second 2026-12-08 entry, 'Pathway names open pathway pages': on a gene page, a pathway's name in the condition-pathways card opens its pathway page; both entries stand, each in CHANGELOG.md too.",
+  "explanation": "Adds a 2026-12-12 entry, 'Mouse single-cell expression by cell type': the gene page's animal single-cell row with the mouse HypoMap atlas (384,925 cells from 18 datasets), ranked by the share of cells with at least one count, POMC's lead cell type GLU-5 at 55.7%, the panel's ranked table, cell type × dataset dot matrix and CSV beside the Spatial and By dataset views, and the first-use download (about 2 MB once, then about 350 KB per gene, each file checked against its SHA-256). CHANGELOG.md carries the matching developer entry.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

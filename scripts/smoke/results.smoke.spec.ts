@@ -2,7 +2,8 @@
 
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { test } from './support';
 
 /** Reach a control through the real tab order, without assigning focus in JS. */
 async function tabTo(page: Page, control: Locator) {

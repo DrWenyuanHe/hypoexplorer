@@ -34,6 +34,14 @@ describe('MethodologyView', () => {
     expect(screen.getByText(/FDR \(or fgsea adjusted P\) is below 0\.05/)).toBeTruthy();
   });
 
+  it('defines the mouse single-cell atlas metrics the gene page shows', () => {
+    render(<MethodologyView onHome={vi.fn()} />);
+    const atlas = screen.getByRole('region', { name: 'Mouse single-cell atlas (HypoMap)' });
+    expect(atlas.textContent).toMatch(/384,925 cells from 18 datasets/);
+    expect(atlas.textContent).toMatch(/ln\(1 \+ 10,000 × count \/ cell total\)/);
+    expect(atlas.textContent).toMatch(/ambient RNA/);
+  });
+
   it('carries the statistics guide that used to be its own page', () => {
     render(<MethodologyView onHome={vi.fn()} />);
     expect(screen.getByRole('heading', { name: 'Reading the statistics within one study' })).toBeTruthy();

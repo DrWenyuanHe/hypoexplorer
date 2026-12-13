@@ -164,8 +164,9 @@ hosted build turns it on:
    ([delivery](../../docs/agent-context/delivery.md#macaque-single-nucleus-atlas)).
 3. Upload, verify the edge, then add the Methods text and the citation. The commit
    that sets `VITE_MACAQUE_ATLAS_EXPRESSION=1` in `.env.production` also changes
-   `scripts/smoke/expression.smoke.spec.ts` to expect the animal lane and the macaque
-   tile; it asserts that a hosted build draws no `[data-lane]`.
+   `scripts/smoke/expression.smoke.spec.ts` to expect the macaque tile beside the
+   mouse HypoMap tile in the animal lane; the spec checks only the HypoMap tile, so
+   it does not fail by itself when the macaque tile appears.
 4. Settle the licence: CNP0003785's terms are not recorded, so the CSV says so.
 
 ## Methods text (draft)

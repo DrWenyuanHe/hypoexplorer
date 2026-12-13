@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { VOLCANO_SELECTED_COLOR } from '../../src/gene-explorer/volcanoColors';
-import { DATA_TIMEOUT, expectHealthy, volcanoPlot, watchForProblems } from './support';
+import { DATA_TIMEOUT, expectHealthy, test, volcanoPlot, watchForProblems } from './support';
 import { BULK_STUDY } from './viewLinks';
 
 /**

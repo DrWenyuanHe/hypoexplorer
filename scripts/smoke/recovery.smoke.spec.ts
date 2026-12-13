@@ -1,5 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
-import { DATA_TIMEOUT, refuseUntilReleased, volcanoPlot } from './support';
+import { expect, type Page } from '@playwright/test';
+import { DATA_TIMEOUT, refuseUntilReleased, test, volcanoPlot } from './support';
 import { BULK_STUDY, COMPARE_POPULATIONS, COMPARE_STUDY } from './viewLinks';
 
 // A data file that does not arrive is said so where it was expected, the rest

@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
-import { DATA_TIMEOUT, expectHealthy, expectNoSidewaysOverflow, volcanoPlot, watchForProblems } from './support';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { DATA_TIMEOUT, expectHealthy, expectNoSidewaysOverflow, test, volcanoPlot, watchForProblems } from './support';
 import { COMPARE_POPULATIONS, COMPARE_STUDY } from './viewLinks';
 
 // The Quality control tab of a many-population study: its section links,

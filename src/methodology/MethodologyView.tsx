@@ -87,6 +87,7 @@ const SECTIONS = [
   { id: 'methods-verification', title: 'Data verification and evidence' },
   { id: 'methods-survey-catalog', title: 'Expression survey: population catalog' },
   { id: 'methods-survey-sources', title: 'Expression survey: sources and validation' },
+  { id: 'methods-single-cell', title: 'Mouse single-cell atlas (HypoMap)' },
   { id: 'methods-macaque', title: 'Macaque single-nucleus pipeline' },
   { id: 'methods-missing', title: 'Why some macaque pathways are missing' },
   { id: 'methods-glossary', title: 'Glossary' },
@@ -461,6 +462,34 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
             its retained source.
           </P>
           <SurveySourcesValidation />
+        </Section>
+
+        {/* 10. Mouse single-cell atlas (data/hypomap/README.md, Methods text) */}
+        <Section id="methods-single-cell">
+          <P>
+            The gene page&apos;s mouse single-cell tile and panel read an aggregate of the HypoMap atlas
+            (Steuernagel et al. 2022, <em>Nat Metab</em>, doi:10.1038/s42255-022-00657-y; CELLxGENE
+            Discover dataset dbb4e1ed-d820-4e83-981f-88ef7eb55a35, version
+            2408fb24-d43f-42a2-8962-72ad13b899e8, CC BY 4.0): 384,925 cells from 18 datasets, pooled
+            per gene over the datasets that measured it.
+          </P>
+          <P>
+            A cell counts as detected when its stored raw count is at least 1; % detected is detected
+            cells divided by eligible cells. Each cell&apos;s value is ln(1 + 10,000 × count / cell total),
+            where the cell total is the sum of all of that cell&apos;s stored raw counts in the atlas.{' '}
+            <em>Mean when detected</em> averages that value over detected cells; <em>mean over all
+            cells</em> averages it over every eligible cell, counting undetected cells as 0.
+          </P>
+          <P>
+            Cell types are HypoMap&apos;s 25 C25 clusters across the whole hypothalamus, each with its C7
+            class and the finer C66 clusters it holds; the tile lists the three most detected types with
+            at least 100 cells. For highly expressed transcripts, % detected can include ambient RNA
+            (Pomc is detected in about a quarter of GABA-7, GABA-6 and GABA-4 cells), so mean over all
+            cells, which stays near 0 where only stray counts occur (Pomc: 1.97 in GLU-5, at most 0.27
+            elsewhere), is the steadier rank; the panel ranks by either. HypoExplorer holds no QC or
+            replication evidence for the atlas; the release tag and manifest SHA-256 in every download
+            identify the exact export read.
+          </P>
         </Section>
 
         {/* 6. Macaque pipeline */}

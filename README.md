@@ -116,18 +116,17 @@ data deposits and derived analysis outputs keep their own terms; see
 
 `pnpm run fetch:hypomap` installs and verifies the pinned browser export.
 During release review, pass the candidate archive as a positional argument.
-Offline development serves it from `public/hypomap`. Both HypoMap flags
-(`VITE_HYPOMAP_EXPRESSION`, `VITE_HYPOMAP_COEXPRESSION`) stay off for hosted
-builds for now. Hosted builds would read the atlas from the R2 data host. The
-repository has the changes for that: the data host's path rule
+Offline development serves it from `public/hypomap`. Hosted builds turn on
+`VITE_HYPOMAP_EXPRESSION` (since 2026-12-12) and read the atlas from the R2 data
+host: the data host's path rule
 ([`cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json`](cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json))
 admits only the pinned tag's atlas files, and `pnpm run upload:bundles --hypomap-only`
-publishes the verified atlas. Before a hosted build can turn the expression view on,
-the release must be published, the rules applied, the bucket given a CORS policy
-for the app origins and the atlas uploaded. Those are manual steps in
-[the delivery runbook](docs/agent-context/delivery.md#hypomap-atlas). Co-expression
-also needs the loopback comparison service, which only the offline dev server
-reaches, so it stays local.
+publishes the verified atlas. A new tag changes the pin on a branch, then follows the
+manual steps in [the delivery runbook](docs/agent-context/delivery.md#hypomap-atlas):
+upload the atlas, then apply the rules, verify the edge and deploy back to back,
+because the rules admit one tag at a time.
+`VITE_HYPOMAP_COEXPRESSION` stays off for hosted builds: co-expression needs the
+loopback comparison service, which only the offline dev server reaches.
 
 The Spatial tab uses the same heatmap for every gene with HypoMap spatial data.
 Its legend shows mean expression among detected cells in `ln(1 + counts per 10k)`.
