@@ -1,12 +1,58 @@
 /// <reference lib="dom" />
 
-import { expect, type Locator, type Page } from '@playwright/test';
+import { test as base, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 /** Remote bundles come from the data origin; a cold fetch outlasts the 5 s default. */
 export const DATA_TIMEOUT = 30_000;
 
 /** The served app and the data origin. */
-const OUR_ORIGINS = new Set(['http://127.0.0.1:4179', 'https://data.hypoexplorer.com']);
+const APP_ORIGIN = 'http://127.0.0.1:4179';
+const OUR_ORIGINS = new Set([APP_ORIGIN, 'https://data.hypoexplorer.com']);
+
+/** The data origin's release trees the app reads with fetch(); dataset bundles load as scripts. */
+const FETCHED_RELEASES = /^https:\/\/data\.hypoexplorer\.com\/(hypomap|macaque-atlas|visium)\//;
+
+/**
+ * The bucket's CORS policy names only the two hosted app origins, so a page served
+ * from this smoke server may not read the releases the app fetches: any gene page's
+ * HypoMap lane reads its atlas once the lane nears the viewport. Fetch them from the
+ * test runner, which CORS does not govern, and give the page the same bytes with
+ * this origin allowed. The bytes still come from the data origin; verify:edge checks
+ * CORS for the hosted origins.
+ */
+async function readReleasesAsTheApp(context: BrowserContext) {
+  await context.route(FETCHED_RELEASES, async (route) => {
+    // The runner asks for gzip, deflate or br, which it decodes. Firefox's own
+    // Accept-Encoding adds zstd, which the edge then sends and the runner cannot decode.
+    const sent = Object.fromEntries(
+      Object.entries(route.request().headers()).filter(([name]) => name !== 'accept-encoding'),
+    );
+    const response = await route.fetch({ headers: sent }).catch(() => null);
+    // A refused or dropped read fails in the page as it would have without the route.
+    if (!response) return route.abort('failed');
+    // body() is decoded and whole, so drop the encoding, length and chunking it came with.
+    const headers = Object.fromEntries(
+      Object.entries(response.headers()).filter(
+        ([name]) => !['content-encoding', 'content-length', 'transfer-encoding'].includes(name),
+      ),
+    );
+    await route.fulfill({
+      status: response.status(),
+      headers: { ...headers, 'access-control-allow-origin': APP_ORIGIN },
+      body: await response.body(),
+    });
+  });
+}
+
+/** Every spec's test: its browser context reads the data origin's releases as the hosted app does. */
+export const test = base.extend({
+  context: async ({ context }, use) => {
+    await readReleasesAsTheApp(context);
+    await use(context);
+    // A read still in flight when the test ends must not fail the next one.
+    await context.unrouteAll({ behavior: 'ignoreErrors' });
+  },
+});
 
 /**
  * Collect every sign that the page broke: uncaught errors, console errors (a

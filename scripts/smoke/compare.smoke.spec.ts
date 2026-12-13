@@ -1,9 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import {
   DATA_TIMEOUT,
   expectHealthy,
   expectNoSidewaysOverflow,
   selectedGene,
+  test,
   volcanoPlot,
   watchForProblems,
 } from './support';

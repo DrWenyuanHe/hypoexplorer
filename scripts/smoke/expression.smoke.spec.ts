@@ -1,8 +1,9 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import {
   DATA_TIMEOUT,
   expectHealthy,
   expectNoSidewaysOverflow,
+  test,
   watchForProblems,
 } from './support';
 
@@ -22,8 +23,21 @@ test('a gene page shows where the gene is expressed, and opens a source in full'
   await page.goto('/#/gene/POMC', { waitUntil: 'domcontentloaded' });
   const expressed = page.getByRole('region', { name: 'Where POMC is expressed' });
   await expect(expressed).toBeVisible({ timeout: DATA_TIMEOUT });
-  // The single-cell atlases are off in a hosted build: no lane is drawn, and none is held open.
-  await expect(expressed.locator('[data-lane]')).toHaveCount(0);
+  // The mouse HypoMap is the hosted build's one single-cell atlas: the animal row has
+  // its lane, and the human row has none.
+  const lane = expressed.locator('[data-lane]');
+  await expect(lane).toHaveCount(1);
+  await expect(lane).toHaveAttribute('data-lane', 'cells-animal');
+  // The tile reads the atlas from the data origin and ranks the POMC cell type first.
+  await lane.scrollIntoViewIfNeeded();
+  await expect(
+    lane.getByRole('list', { name: 'Pomc: % of cells detected, by cell type' }).getByRole('listitem').first(),
+  ).toContainText('Pomc.GLU-5', { timeout: DATA_TIMEOUT });
+  // Its panel opens under the lane with the atlas's views by cell type.
+  await lane.getByRole('button', { name: /^Every cell type and study/ }).click();
+  await expect(expressed.getByRole('heading', { name: 'Detection by cell type', exact: true })).toBeVisible({
+    timeout: DATA_TIMEOUT,
+  });
   // The NeuroSeq lane ranks the gene's own neurons first.
   await expect(
     expressed.getByRole('list', { name: /^Highest mean expression of Pomc/ }).getByRole('listitem').first(),

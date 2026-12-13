@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import * as XLSX from 'xlsx';
 import {
   addGene,
@@ -7,6 +7,7 @@ import {
   expectHealthy,
   openPathwayTable,
   pathwayTotal,
+  test,
   watchForProblems,
 } from './support';
 import { BULK_PATHWAYS, BULK_STUDY, COMPARE_POPULATIONS, COMPARE_STUDY } from './viewLinks';

@@ -1,8 +1,9 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import {
   DATA_TIMEOUT,
   expectHealthy,
   expectNoSidewaysOverflow,
+  test,
   volcanoPlot,
   watchForProblems,
 } from './support';

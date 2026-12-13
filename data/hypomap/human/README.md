@@ -198,7 +198,8 @@ None of these steps has been taken. Each needs the maintainer's approval.
 5. Add the How to cite entry, the Methods text and the changelog entry below, then
    commit `VITE_HYPOMAP_HUMAN_EXPRESSION=1` in `.env.production` and deploy. In the
    same commit, change `scripts/smoke/expression.smoke.spec.ts` to expect the human
-   lane and its tile; it asserts that a hosted build draws no `[data-lane]`.
+   lane and its tile; it expects exactly one `[data-lane]` (the mouse HypoMap's
+   `cells-animal` lane), so it fails until it expects two.
 
 ## Methods text (draft)
 
