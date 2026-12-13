@@ -33,7 +33,7 @@ import { manifestFreshness, REBUILD_HINT } from '../../src/data/indexFreshness';
 import { MANIFEST_GLOBAL } from '../../src/data/queryWire';
 import { parseJsonp } from '../lib/bundleReader.mjs';
 import { readReleaseBuild } from '../lib/releaseBuild.mjs';
-import { ATLAS_DIRS, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
+import { ATLAS_DIRS, SECTION_INDEX, SECTIONED_ATLAS_DIRS, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
 import { buildDataOrigin } from '../lib/buildOrigin.mjs';
 import { verifyServedReleaseData } from '../lib/deployedDataVerification.mjs';
 import { releaseBundleVersion } from '../../src/data/releaseIdentity';
@@ -786,7 +786,13 @@ for (const result of await verifyServedReleaseData(path.resolve(__dirname, '../.
 // The reference atlases and the tracker catalog are gitignored and reach dist/
 // only when prepare:deploy put them in public/. A deploy without them still
 // loads, and the Expression survey just reports three collections unavailable.
-for (const relative of [...ATLAS_DIRS.map((dir) => `expression/${dir}/manifest.json`), TRACKER_CATALOG]) {
+// The Visium section index is checked too: without it the gene page drops the
+// section carousel and the interactive maps' button (2026-12-11 to 12-13).
+for (const relative of [
+  ...ATLAS_DIRS.map((dir) => `expression/${dir}/manifest.json`),
+  ...SECTIONED_ATLAS_DIRS.map((dir) => `expression/${dir}/${SECTION_INDEX}`),
+  TRACKER_CATALOG,
+]) {
   const { status } = await fetchBytes(`${ORIGIN}/${relative}`);
   check(status === 200, `/${relative} served`, `HTTP ${status}`);
 }

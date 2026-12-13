@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "93f1de0fe23a073603b4f37e1a26d5ad655cc23b7d2111563d16addf1b939f25",
-  "outcome": "updated",
-  "explanation": "Every smoke spec now imports test from scripts/smoke/support.ts, whose context fixture fetches the data origin's hypomap/, macaque-atlas/ and visium/ paths from the test runner (without the browser's Accept-Encoding, since Firefox's adds zstd, which the runner cannot decode) and gives the page the same bytes with Access-Control-Allow-Origin for the smoke server, because the bucket's CORS policy names only the two hosted origins; the fixture unroutes at teardown so a read still in flight cannot fail the next test. watchForProblems and expectHealthy are unchanged, so a release the data origin refuses or drops still fails the test. expression.smoke.spec.ts expects the HypoMap lane, its POMC ranking and its panel. The scientific verification guidance is unchanged.",
+  "fingerprint": "b9c57da49e05350bf70f7c561dbebe68abe419b9122b9be24d340a1c6befda53",
+  "outcome": "no-impact",
+  "explanation": "Deploy guard for built reference atlases (the 2026-12-11 to 12-13 Visium regression: three deploys from one long-lived worktree shipped a public/expression/visium/ built on 2026-11-27, before the section images and the current regional values, so the gene page lost its Visium carousel and interactive maps). scripts/lib/deployInputs.mts now requires sections/index.json and every image it names for the atlases in SECTIONED_ATLAS_DIRS (visium), so prepare:deploy and verify:release refuse an atlas without them; prepare_deploy.mts byte-checks every built atlas with its builder's --check and rebuilds it when it differs; verify_deploy.mts checks that the live site serves the Visium section index. QC, author validation and retained evidence are untouched; the builder's --check that prepare:deploy now runs is the same offline byte comparison CI already runs through build:expression-visium. Merged with main (#173), whose review of this area read: Every smoke spec now imports test from scripts/smoke/support.ts, whose context fixture fetches the data origin's hypomap/, macaque-atlas/ and visium/ paths from the test runner (without the browser's Accept-Encoding, since Firefox's adds zstd, which the runner cannot decode) and gives the page the same bytes with Access-Control-Allow-Origin for the smoke server, because the bucket's CORS policy names only the two hosted origins; the fixture unroutes at teardown so a read still in flight cannot fail the next test. watchForProblems and expectHealthy are unchanged, so a release the data origin refuses or drops still fails the test. expression.smoke.spec.ts expects the HypoMap lane, its POMC ranking and its panel. The scientific verification guidance is unchanged.",
   "references": [
+    "scripts/deploy/prepare_deploy.mts",
     "scripts/smoke/support.ts",
     "scripts/smoke/expression.smoke.spec.ts"
   ]
