@@ -11,7 +11,11 @@
 //   HYPOMAP Visium reference atlases the Expression survey loads same-origin. A
 //   deploy without them removes them from the live site. GTEx, HPA and Allen are
 //   fetched from the app host; Visium's retained source is tracked, so it is
-//   built here (scripts/build_visium_reference.mts).
+//   built here (scripts/build_visium_reference.mts). Visium also carries its
+//   curated section images under sections/, named by sections/index.json; the
+//   gene page's carousel and its "<GENE> on all 9 sections" maps need that index.
+//   Presence is not freshness: prepare:deploy byte-checks a built atlas against
+//   its tracked source (the builder's --check) and rebuilds it when it differs.
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -35,6 +39,38 @@ export const FETCHED_ATLAS_DIRS: readonly string[] = ATLAS_DIRS.filter((dir) => 
 
 export const TRACKER_CATALOG = 'tracker/catalog.js';
 
+/**
+ * The section index under an atlas directory that has curated section images
+ * (src/search/visiumSectionIndex.ts reads it). Without it the gene page drops the
+ * Visium carousel and the interactive maps' button, and the tile keeps its
+ * reserved height empty.
+ */
+export const SECTION_INDEX = 'sections/index.json';
+
+/** Atlas directories that must carry SECTION_INDEX and every image it names. */
+export const SECTIONED_ATLAS_DIRS: readonly string[] = ['visium'];
+
+interface SectionImageRef { file?: unknown }
+interface SectionIndexFiles { regions?: { images?: SectionImageRef[] }; genes?: Array<{ images?: SectionImageRef[] }> }
+
+/** Every file of an atlas's sections/ tree: the index, then each image it names. */
+function sectionFiles(atlasRoot: string, label: string): { files: string[]; problems: string[] } {
+  const indexPath = path.join(atlasRoot, SECTION_INDEX);
+  if (!existsSync(indexPath)) return { files: [], problems: [`${label}/${SECTION_INDEX} is missing`] };
+  let index: SectionIndexFiles;
+  try {
+    index = JSON.parse(readFileSync(indexPath, 'utf8'));
+  } catch {
+    return { files: [], problems: [`${label}/${SECTION_INDEX} does not parse`] };
+  }
+  const images = [...(index.regions?.images ?? []), ...(index.genes ?? []).flatMap((gene) => gene.images ?? [])];
+  const names = images.map((image) => image.file);
+  if (!names.length || names.some((name) => typeof name !== 'string' || !/^(?:regions|[A-Z0-9]+)\/section-\d+\.webp$/.test(name))) {
+    return { files: [], problems: [`${label}/${SECTION_INDEX} names no valid section images`] };
+  }
+  return { files: (names as string[]).map((name) => `sections/${name}`), problems: [] };
+}
+
 interface AtlasManifestCounts {
   lookupShardCount: number;
   valueShardCount: number;
@@ -54,8 +90,10 @@ export function atlasFiles(manifest: AtlasManifestCounts): string[] {
 }
 
 /**
- * Problems with one atlas directory: a missing or unreadable manifest, or files
- * the manifest names that are absent. An empty list means the atlas is complete.
+ * Problems with one atlas directory: a missing or unreadable manifest, files the
+ * manifest names that are absent, and, for an atlas with section images, a
+ * missing or unreadable section index or images it names that are absent. An
+ * empty list means the atlas is complete; it does not mean it is current.
  */
 export function atlasProblems(atlasRoot: string, label: string): string[] {
   const manifestPath = path.join(atlasRoot, 'manifest.json');
@@ -74,6 +112,11 @@ export function atlasProblems(atlasRoot: string, label: string): string[] {
     files = atlasFiles(manifest);
   } catch (error) {
     return [`${label}/manifest.json: ${error instanceof Error ? error.message : String(error)}`];
+  }
+  if (SECTIONED_ATLAS_DIRS.includes(path.basename(atlasRoot))) {
+    const sections = sectionFiles(atlasRoot, label);
+    if (sections.problems.length) return sections.problems;
+    files = [...files, SECTION_INDEX, ...sections.files];
   }
   const missing = files.filter((file) => !existsSync(path.join(atlasRoot, file)));
   if (!missing.length) return [];

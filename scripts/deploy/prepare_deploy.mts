@@ -19,9 +19,14 @@
 //   pass --refresh-query to take the origin's.
 // - Tracker catalog: fetched from the app host when missing.
 // - Reference atlases: any missing or incomplete atlas is fetched from the app
-//   host (pnpm run fetch:expression <atlas>), or, for an atlas whose source is
-//   tracked here (HYPOMAP Visium), built from it. A complete local atlas is
-//   kept, so a rebuilt atlas (build:expression-external) deploys as built.
+//   host (pnpm run fetch:expression <atlas>). An atlas whose source is tracked
+//   here (HYPOMAP Visium) is byte-checked against that source with its builder's
+//   --check, and rebuilt when it is missing, incomplete or differs, so a copy
+//   built before a source change never ships. (From 2026-12-11 to 12-12 three
+//   deploys shipped a Visium atlas built on 2026-11-27: older regional values and
+//   no section images, so the gene page lost its carousel and maps.) A complete
+//   fetched atlas is kept, so a rebuilt one (build:expression-external) deploys
+//   as built.
 //
 // Exits non-zero, having changed nothing it could not verify, if any input is
 // still missing afterwards.
@@ -95,16 +100,29 @@ else console.log(`  public/${TRACKER_CATALOG} present`);
 // ── Reference atlases ────────────────────────────────────────────────────────
 console.log('Reference atlases');
 const require = createRequire(import.meta.url);
-const tsx = (script: string, args: string[] = []) => spawnSync(process.execPath, [require.resolve('tsx/cli'), path.join(ROOT, script), ...args], {
-  cwd: ROOT, stdio: 'inherit', env: { ...process.env, HYPOEXPLORER_APP_ORIGIN: app },
+const tsx = (script: string, args: string[] = [], quiet = false) => spawnSync(process.execPath, [require.resolve('tsx/cli'), path.join(ROOT, script), ...args], {
+  cwd: ROOT, stdio: quiet ? 'pipe' : 'inherit', encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, HYPOEXPLORER_APP_ORIGIN: app },
 });
 const incomplete = ATLAS_DIRS.filter((dir) => atlasProblems(local(`expression/${dir}`), `public/expression/${dir}`).length);
-for (const dir of ATLAS_DIRS) if (!incomplete.includes(dir)) console.log(`  public/expression/${dir} complete`);
-for (const { dir, builder } of BUILT_ATLASES.filter((atlas) => incomplete.includes(atlas.dir))) {
+const isBuilt = (dir: string) => BUILT_ATLASES.some((atlas) => atlas.dir === dir);
+for (const dir of ATLAS_DIRS) if (!incomplete.includes(dir) && !isBuilt(dir)) console.log(`  public/expression/${dir} complete`);
+for (const { dir, builder } of BUILT_ATLASES) {
+  if (!incomplete.includes(dir)) {
+    // Complete is not current: the tracked source may have changed since this copy was built.
+    console.log(`  checking public/expression/${dir} against its tracked source`);
+    const check = tsx(builder, ['--check'], true);
+    if (check.status === 0) {
+      console.log(`  public/expression/${dir} matches its tracked source`);
+      continue;
+    }
+    // The builder's assertion names the first stale file; its full diff is not useful here.
+    const reason = `${check.stderr ?? ''}`.split('\n').find((line) => /Error/.test(line))?.trim().slice(0, 240);
+    console.log(`  public/expression/${dir} differs from its tracked source${reason ? ` (${reason})` : ''}`);
+  }
   console.log(`  building ${dir} from its tracked source`);
   if (tsx(builder).status !== 0) failures.push(`building ${dir} failed`);
 }
-const toFetch = incomplete.filter((dir) => !BUILT_ATLASES.some((atlas) => atlas.dir === dir));
+const toFetch = incomplete.filter((dir) => !isBuilt(dir));
 if (toFetch.length) {
   console.log(`  fetching ${toFetch.join(', ')} from ${app}`);
   if (tsx('scripts/fetch/fetch_expression_references.mts', toFetch).status !== 0) failures.push(`fetching ${toFetch.join(', ')} failed`);

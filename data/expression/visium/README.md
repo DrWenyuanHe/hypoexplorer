@@ -58,8 +58,9 @@ re-extracted tables' content with the pinned hashes; `--fetch --record` is for a
 deliberate source update and rewrites the hashes.
 
 Because the extract is tracked, a checkout builds the products itself in about
-five seconds: CI runs `pnpm run build:expression-visium` and `prepare:deploy`
-builds the atlas when it is missing, instead of fetching it from the app host.
+five seconds: CI runs `pnpm run build:expression-visium`, and `prepare:deploy`
+builds the atlas when it is missing, incomplete or no longer byte-identical to what
+the tracked extract produces (`--check`), instead of fetching it from the app host.
 
 ## Derivation
 
