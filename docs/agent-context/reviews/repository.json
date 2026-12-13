@@ -1,17 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "df2b162930e72bee652cae8292bb7bc329317065c3305a7280c41782da84202a",
-  "outcome": "updated",
-  "explanation": "The mouse HypoMap goes live in hosted builds: .env.production sets VITE_HYPOMAP_EXPRESSION=1 and .env.example says so; README.md, delivery.md, workflows.md and EXPRESSION_SURVEY.md say the mouse flag is on since 2026-12-12 while the human, macaque and co-expression flags stay off, and README.md gives the new-tag order (pin, upload, then rules, edge check and deploy back to back). CHANGELOG.md records it. Every smoke spec now imports test from scripts/smoke/support.ts, whose context fixture fetches the data origin's hypomap/, macaque-atlas/ and visium/ paths from the test runner (without the browser's Accept-Encoding, since Firefox's adds zstd, which the runner cannot decode) and gives the page the same bytes with Access-Control-Allow-Origin for the smoke server, because the bucket's CORS policy names only the two hosted origins; the fixture unroutes at teardown so a read still in flight cannot fail the next test. expression.smoke.spec.ts now expects one cells-animal lane whose HypoMap tile ranks the Pomc.GLU-5 cell type first, and opens its panel. The Methods & statistics page gains 'Mouse single-cell atlas (HypoMap)' (methods-single-cell), the Methods text drafted in data/hypomap/README.md for when the flag goes on: the CELLxGENE source and licence, 384,925 cells from 18 datasets, the detection and ln(1 + 10,000 × count / cell total) definitions, the two means, the C25 types and the three-type tile, and the ambient-RNA caveat (Pomc mean over all cells 1.97 in GLU-5, at most 0.27 elsewhere, recomputed from the release).",
+  "fingerprint": "019f25b031e0fbe5b29cdaa3da6a243eef19c700e3056c01fa174b681686d18f",
+  "outcome": "no-impact",
+  "explanation": "data-release.json now pins hypoexplorer-data release data-2026-12-13. It rebuilds the bundles (the 158 recounted qc_global.js files plus the 20 CircaDB bundles), reissues the evidence archive, and adds circadb-2026-12, the optional circadb-2026-12-matrices, evidence-codex-2026-12-11 and a top-level contract key that fetch:data does not install. geo-matrices, geo-results and macaque-results stay at data-2026-11-06, and the earlier evidence parts at data-2026-11-27 and data-2026-11-29. PROJECT_GUIDANCE.md and DEVELOPMENT.md already describe the pin without naming a tag, and say that one release can combine parts first published under different tags, so no authored context changes. In a fresh clone, fetch:data --no-matrices verified all nine non-optional parts (7,780 files) with no tracked file modified, installed no contract, and gave GSE220533 nSig 0.",
   "references": [
-    ".env.production",
-    ".env.example",
-    "README.md",
-    "scripts/smoke/support.ts",
-    "scripts/smoke/expression.smoke.spec.ts",
-    "src/methodology/MethodologyView.tsx",
-    "docs/agent-context/delivery.md",
-    "docs/agent-context/workflows.md"
+    "data-release.json",
+    "docs/PROJECT_GUIDANCE.md",
+    "docs/DEVELOPMENT.md"
   ]
 }
