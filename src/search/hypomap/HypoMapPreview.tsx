@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AtlasMap, regions } from './AtlasMap';
 import {
-  type AtlasDataset, type AtlasTable, COHORT, cellTypeTable, type DatasetMetrics, datasetSummary, datasetTable, EXPRESSION_UNIT, loadAtlasGene,
+  type AtlasDataset, COHORT, type DatasetMetrics, datasetSummary, datasetTable, EXPRESSION_UNIT, HYPOMAP_SOURCE, loadAtlasGene,
   type MetricField, type Metrics, missMessage, type ReadyAtlas, spatialTable, WHOLE,
 } from './atlas';
 import { CellTypes } from './CellTypes';
-import { downloadAtlasTable } from './atlasCsv';
+import { cellTypeTable, HYPOMAP_DATASET_COLORS as colors } from './cellAtlas';
+import { type AtlasTable, downloadAtlasTable } from '../singlecell/atlasTable';
 import { useLoad } from '../../common/useLoad';
 import { LoadFailed } from '../../common/LoadFailed';
 import { ExportButton } from '../../common/ExportButton';
@@ -15,18 +16,18 @@ import { useExportAction } from '../../utils/exportAction';
 import { tabKeyTarget } from '../../utils/tabKeys';
 import './preview.css';
 
-const colors = ['#376592', '#a6632c', '#338071', '#96577f', '#577a32', '#785ca5', '#a94953', '#24758b', '#7d663a', '#58768c', '#5c6fc6', '#aa5835', '#3c8262', '#8e5272', '#777442', '#315f83', '#6578a2', '#a35c53'];
 const count = new Intl.NumberFormat('en-US');
+/** By cell type first: the gene page's lane tile ranks cell types, and its button opens this view. */
 const views = [
+  { id: 'cellTypes', label: 'By cell type', hint: 'Rank populations' },
   { id: 'spatial', label: 'Spatial', hint: 'Explore regions' },
   { id: 'datasets', label: 'By dataset', hint: 'Compare studies' },
-  { id: 'cellTypes', label: 'By cell type', hint: 'Rank populations' },
 ] as const;
 
 /** The whole-view download each tab offers beside the tabs; By dataset downloads per chart instead. */
 const viewExports: Partial<Record<(typeof views)[number]['id'], { title: string; table: (data: ReadyAtlas) => AtlasTable }>> = {
-  spatial: { title: 'Spatial expression: cells, detection and mean expression for every region', table: spatialTable },
-  cellTypes: { title: 'Expression by cell type: pooled and per-dataset cells, detection and mean expression', table: cellTypeTable },
+  spatial: { title: 'Spatial expression: cells, % detected and both means for every region', table: spatialTable },
+  cellTypes: { title: 'Expression by cell type: pooled and per-dataset cells, % detected and both means', table: cellTypeTable },
 };
 
 function value(n: number | null, suffix = '') {
@@ -61,6 +62,10 @@ function Summary({ row }: { row: Metrics }) {
           </div>
           <p className="hm-formula-note">Cell total = total stored counts per cell.<br />Averaged over detected cells only.</p>
         </details>
+      </div>
+      <div>
+        <strong>{value(row.meanAll)}</strong> mean over all cells
+        <small>{EXPRESSION_UNIT}; undetected cells count as 0</small>
       </div>
     </div>
   );
@@ -105,7 +110,7 @@ function Chart({ rows, field, checked, onExport }: {
   // the chart draws a value for, so the button works in one press.
   const withValues = rows.filter((row) => row[field] !== null).map((row) => row.id);
   const ids = checked.length ? checked : withValues;
-  const metric = field === 'detection' ? '% detected' : 'Mean expression';
+  const metric = field === 'detection' ? '% detected' : 'Mean when detected';
   const exportTitle = checked.length
     ? `${metric} for the ${checked.length} ticked ${checked.length === 1 ? 'dataset' : 'datasets'}`
     : `${metric} for every dataset with a value (${withValues.length}); tick datasets to download only those`;
@@ -146,7 +151,7 @@ function Chart({ rows, field, checked, onExport }: {
 
 
 function AtlasViews({ data }: { data: ReadyAtlas }) {
-  const [view, setView] = useState<(typeof views)[number]['id']>('spatial');
+  const [view, setView] = useState<(typeof views)[number]['id']>('cellTypes');
   const [region, setRegion] = useState(WHOLE);
   const [checked, setChecked] = useState<string[]>([]);
   const rows = data.byDataset(region);
@@ -197,7 +202,7 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
       </div>
       {/* Keyed by view, so switching tabs fades the new view in. */}
       <div key={view} id="hm-view-panel" role="tabpanel" aria-labelledby={`hm-tab-${view}`} className="motion-fade">
-      {view === 'cellTypes' ? <CellTypes data={data} colors={colors} /> : view === 'spatial' ? (
+      {view === 'cellTypes' ? <CellTypes data={data} /> : view === 'spatial' ? (
         <div className="hm-grid">
           <section className="hm-card">
             <h5>Coronal hypothalamus schematic</h5>
@@ -270,13 +275,19 @@ export function HypoMapPreview({ symbol }: { symbol: string }) {
   const load = useLoad(symbol, () => loadAtlasGene(symbol));
   const result = load.state === 'loaded' ? load.value : null;
 
+  // The drill that opens this panel titles it, so the panel names itself only for assistive technology.
   return (
-    <section className="hm-preview" id="hypomap-preview" aria-labelledby="hypomap-preview-title">
-      <h3 id="hypomap-preview-title">Mouse single-cell expression in HypoMap</h3>
+    <section className="hm-preview" id="hypomap-preview" aria-label="Mouse single-cell expression in HypoMap">
       <p className="portal-note">Among cells included in HypoMap · {count.format(COHORT.cells)} cells from {COHORT.datasets} contributing datasets.</p>
       {load.state === 'loading' && <p role="status" className="motion-delayed">Loading HypoMap expression…</p>}
       {load.state === 'failed' && <LoadFailed variant="block" what="the HypoMap expression" onRetry={load.retry} />}
       {result && (result.state === 'ready' ? <AtlasViews data={result} /> : <p>{missMessage(result, symbol)}</p>)}
+      <p className="portal-note portal-credit">
+        Steuernagel et al. 2022, Nat Metab (<a className="site-reference-link" href={`https://doi.org/${HYPOMAP_SOURCE.doi}`} target="_blank" rel="noreferrer">doi:{HYPOMAP_SOURCE.doi}</a>).
+        Atlas from CELLxGENE Discover (dataset dbb4e1ed-d820-4e83-981f-88ef7eb55a35, version 2408fb24-d43f-42a2-8962-72ad13b899e8),{' '}
+        <a className="site-reference-link" href={HYPOMAP_SOURCE.licenseUrl} target="_blank" rel="noreferrer">{HYPOMAP_SOURCE.license}</a>,
+        aggregated per gene, region and cell type by HypoExplorer.
+      </p>
     </section>
   );
 }

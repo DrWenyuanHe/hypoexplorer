@@ -1,0 +1,126 @@
+{
+  "attribution": "Steuernagel L, Lam BYH, Klemm P, et al. HypoMap, a unified single-cell gene expression atlas of the murine hypothalamus. Nat Metab. 2022;4(10):1402-1419 (doi:10.1038/s42255-022-00657-y). Atlas from CELLxGENE Discover (dataset dbb4e1ed-d820-4e83-981f-88ef7eb55a35). Cells counted per C25_named and C66_named label by HypoExplorer.",
+  "c25": {
+    "C25-10: GABA-2": [
+      ["C66-29: Vipr2.GABA-2", 23271],
+      ["C66-28: Mixed.GABA-2", 15552],
+      ["C66-31: Lhx1.GABA-2", 7943],
+      ["C66-30: Onecut2.GABA-2", 5920],
+      ["C66-33: Tnfrsf12a.GABA-2", 1056],
+      ["C66-32: Aldh3b2.GABA-2", 629]
+    ],
+    "C25-11: GABA-1": [
+      ["C66-34: Il1rapl2.GABA-1", 6598],
+      ["C66-43: Nts.GABA-1", 6272],
+      ["C66-42: Lhx8.GABA-1", 5708],
+      ["C66-35: Lef1.GABA-1", 5368],
+      ["C66-39: Lhx6.GABA-1", 5150],
+      ["C66-41: Tbx3.GABA-1", 4392],
+      ["C66-36: Hmcn1.GABA-1", 4361],
+      ["C66-37: Crh.GABA-1", 2635],
+      ["C66-38: Ppp1r17.GABA-1", 2272],
+      ["C66-40: Hdc.GABA-1", 793]
+    ],
+    "C25-12: GABA-3": [
+      ["C66-45: Ghrh.GABA-3", 2511],
+      ["C66-44: Nkx2-4.GABA-3", 2421]
+    ],
+    "C25-13: GABA-4": [
+      ["C66-47: Sst.GABA-4", 5414],
+      ["C66-46: Agrp.GABA-4", 5244]
+    ],
+    "C25-14: GABA-5": [
+      ["C66-48: Meis2.GABA-5", 8775]
+    ],
+    "C25-15: GABA-6": [
+      ["C66-49: Satb2.GABA-6", 4105]
+    ],
+    "C25-16: GABA-7": [
+      ["C66-50: Chat.GABA-7", 227]
+    ],
+    "C25-17: Ependymal-like": [
+      ["C66-51: Tanycytes", 9759],
+      ["C66-52: Ependymal", 4495]
+    ],
+    "C25-18: Astrocytes": [
+      ["C66-53: Etnppl.Astrocytes", 48680],
+      ["C66-54: Lgals3.Astrocytes", 1976]
+    ],
+    "C25-19: Oligodendrocytes": [
+      ["C66-55: Ermn.Oligodendrocytes", 43810],
+      ["C66-56: Gpr17.Oligodendrocytes", 4912]
+    ],
+    "C25-1: GLU-1": [
+      ["C66-1: GLU-1", 1396]
+    ],
+    "C25-20: OPC": [
+      ["C66-57: OPC", 21163]
+    ],
+    "C25-21: Immune": [
+      ["C66-58: Tmem119.Immune", 13678],
+      ["C66-59: F13a1.Immune", 618],
+      ["C66-60: Ms4a4b.Immune", 98]
+    ],
+    "C25-22: Immune-Trbc1": [
+      ["C66-61: Immune-Trbc1", 168]
+    ],
+    "C25-23: ParsTuber": [
+      ["C66-62: ParsTuber", 726]
+    ],
+    "C25-24: Mural+Endothelial": [
+      ["C66-64: Endothelial", 10272],
+      ["C66-63: Mural", 3772]
+    ],
+    "C25-25: Fibroblasts": [
+      ["C66-65: Dcn.Fibroblasts", 1505],
+      ["C66-66: Krt19.Fibroblasts", 263]
+    ],
+    "C25-2: GLU-2": [
+      ["C66-4: Trh.GLU-2", 7031],
+      ["C66-3: Nxph4.GLU-2", 4540],
+      ["C66-2: Irx5.GLU-2", 3724],
+      ["C66-6: Samd3.GLU-2", 3599],
+      ["C66-7: Foxb1.GLU-2", 2464],
+      ["C66-8: Lmx1a.GLU-2", 943],
+      ["C66-5: Tent5a.GLU-2", 648],
+      ["C66-9: Sln.GLU-2", 212]
+    ],
+    "C25-3: GLU-3": [
+      ["C66-12: Gpr149.GLU-3", 16218],
+      ["C66-10: Fezf1.GLU-3", 9583],
+      ["C66-11: Cd40.GLU-3", 8142],
+      ["C66-14: Tcf4.GLU-3", 4294],
+      ["C66-13: Vcan.GLU-3", 2011],
+      ["C66-15: Adcyap1.GLU-3", 1504]
+    ],
+    "C25-4: GLU-4": [
+      ["C66-16: Mixed.GLU-4", 4865],
+      ["C66-18: Rfx4.GLU-4", 1936],
+      ["C66-17: Lpar1.GLU-4", 736]
+    ],
+    "C25-5: GLU-5": [
+      ["C66-19: Pomc.GLU-5", 4655],
+      ["C66-20: Tac2.GLU-5", 2284],
+      ["C66-21: Bace2.GLU-5", 1661]
+    ],
+    "C25-6: GLU-6": [
+      ["C66-22: Caprin2.GLU-6", 2055],
+      ["C66-23: Mixed.GLU-6", 356]
+    ],
+    "C25-7: GLU-7": [
+      ["C66-24: Pmch.GLU-7", 682]
+    ],
+    "C25-8: GLU-8": [
+      ["C66-25: Foxb1.GLU-8", 6444],
+      ["C66-26: Prkch.GLU-8", 369]
+    ],
+    "C25-9: GLU-9": [
+      ["C66-27: Gnrh1.GLU-9", 61]
+    ]
+  },
+  "licence": "CC BY 4.0",
+  "source": {
+    "datasetVersion": "2408fb24-d43f-42a2-8962-72ad13b899e8",
+    "sha256": "1771194977ddfb0f856b6cd0aa1c177a4605e70e64b05798f0396ab9ace00ce0"
+  }
+}

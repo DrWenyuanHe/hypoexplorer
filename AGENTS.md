@@ -48,7 +48,7 @@ Source areas:
 - `pathway-explorer`: Enrichment tables, leading edges and pathway plots.
 - `pwa`: Version-stamp update prompt, boot-time repair of cached failed assets and the opt-in service worker.
 - `qc`: Track-level QC tables and enrichment diagnostics.
-- `search`: Unified gene and pathway search, synonym dictionary, results portal and gated HypoMap atlas views.
+- `search`: Unified gene and pathway search, synonym dictionary, results portal and gated single-cell atlas views (mouse HypoMap, human HYPOMAP snRNA-seq, macaque nuclei).
 - `statistics`: Significance policy, the cross-study listing and the shared FDR / p < 0.05 listing toggle.
 - `styles`: Shared display constants.
 - `types`: Shared registry, track, report and time-series contracts.

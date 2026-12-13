@@ -208,9 +208,54 @@ The animal row, "Animal hypothalamus", holds four tiles:
   source that cannot be read is counted as unread, never as a source that lacks
   the gene: when none can be read the tile says it could not be loaded and a
   later visit retries, and a partial read is stated and not cached.
-- Single-cell atlases: a reserved slot. With `VITE_HYPOMAP_EXPRESSION` the tile
-  opens the HypoMap preview. A new mouse single-cell source joins the card here,
-  as this tile's teaser and the panel it opens.
+- Single-cell atlases, by cell type: a lane of its own under each row's tiles
+  (`CellLane` in `src/search/portalCards.tsx`), one tile per atlas registered in
+  `src/search/singlecell/sources.ts`. A tile lists the atlas's top three cell
+  types by % of cells (or nuclei) with at least one count, pooled over the
+  atlas's units (datasets, donors or animals), on a fixed 0–100% scale, with the
+  mean over all cells beside it, in ln(1 + counts per 10k). A cell type needs 100
+  or more pooled cells, and at least one with a count, to be listed; a gene no
+  such cell type detects lists none and the tile says so. When the atlas holds the
+  gene under another name (a HypoMap alias, a primate atlas's alias or HGNC
+  rename), the tile says which symbol it read, and the panel's CSV records it. A
+  release whose search index holds no aliases (the human 2026-12-11 one) words a
+  miss as not found under that symbol, not as absent from the gene list. Each atlas has one build flag and one pin,
+  and its tile shows only when the flag is `1` and the pin names a built release;
+  no atlas is on in a hosted build until its release is published. Animal and
+  human atlases stay in their own rows and are never pooled. The tile opens the
+  atlas's own panel (a ranked table, a cell type × unit dot matrix and a CSV)
+  under the lane.
+
+  - Mouse HypoMap (Steuernagel et al. 2022): `VITE_HYPOMAP_EXPRESSION`,
+    `src/search/hypomap/`, pinned by `hypomap-release.json`. The tile ranks its 25
+    C25 cell types across the whole hypothalamus, cells pooled over the 18
+    contributing datasets; each type's sub-line names the finer C66 clusters it
+    holds (`c25Children.json`, counted from the pinned atlas by
+    `scripts/hypomap/c25_children.py`). Its panel is the HypoMap preview, which
+    opens on By cell type (the shared ranked table and type × dataset matrix) and
+    keeps its Spatial and By dataset views. A pooled value no dataset measured is
+    blank, never 0. Runbook: [data/hypomap/README.md](../../data/hypomap/README.md).
+
+  - Macaque nuclei (Lei et al. 2024, the registered `macaque_snrna` dataset):
+    `VITE_MACAQUE_ATLAS_EXPRESSION`, `src/search/macaqueAtlas/`. Its 60 registered
+    populations, pooled over six animals, with % detected for the three Normal and
+    the three Obese animals as descriptive columns (no test), a dashed dot for an
+    animal under the DE's 15 nuclei, and a link from each population to its
+    obese-vs-normal analysis in the explorer, which holds the DE and pseudobulk CPM.
+    Built locally from `data/macaque-atlas/README.md`, not published.
+
+  - Human HYPOMAP snRNA-seq (Tadross et al. 2025), in the human row:
+    `VITE_HYPOMAP_HUMAN_EXPRESSION`, `src/search/hypomapHuman/`, pinned by
+    `hypomap-human-release.json` (built locally, not published). The 433,369
+    nuclei of 11 donors (8 Tadross, 3 Siletti et al. 2023) are pooled over donors.
+    The tile ranks the C4 clusters with at least 100 nuclei (421 of 452); the
+    panel switches to C3 and C2, which are exact roll-ups of the C4 counts, adds
+    % detected per Dataset and flags a donor with fewer than 15 nuclei of a
+    cluster. A cluster's region is the authors' cluster-level assignment, shown
+    as a muted note, never as a dissection. Symbols match case-insensitively or
+    by Ensembl ID; a missing symbol is retried once through its HGNC rename
+    group, never a mouse or rat one. The builder, metrics and caveats are in
+    `data/hypomap/human/README.md`.
 
 The human row, "Human hypothalamus", holds five tiles:
 

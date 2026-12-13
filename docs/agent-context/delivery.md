@@ -11,8 +11,10 @@ The app CI workflow runs type checks, lint, `deadcode` (knip), `context:check`, 
 built-site Chromium smoke (views, tabs, links, exports and the volcano canvas, with
 one retry). Beside the Vitest suite it runs `test:scripts`
 (the `scripts/lib` tests that need no retained evidence), `test:analysis` (the analysis-owned tests
-under their own `vitest.analysis.config.ts`, retained-evidence tests left out) and `test:service` (the
-HypoMap co-detection service against its golden wire contract). It also runs `check:split`, which fails unless every file has exactly one owner in the
+under their own `vitest.analysis.config.ts`, retained-evidence tests left out), `test:service` (the
+HypoMap co-detection service against its golden wire contract), `test:hypomap-build` (the mouse and
+human HYPOMAP builders, the C66-children producer and the shared schema-3 writer on synthetic inputs)
+and `test:macaque-atlas-build` (the macaque atlas exporter on synthetic aggregates). It also runs `check:split`, which fails unless every file has exactly one owner in the
 [repository split manifest](../../scripts/split/manifest.txt) and no import crosses from one
 side of the planned split to the other except through the shared contract or a file the manifest
 seeds into the analysis repository (root configuration and the `fetch:data` tooling). It fetches the
@@ -77,8 +79,13 @@ in every tab, even after the edge served 200. `public/_headers` now holds a
 `# @hashed-assets` marker. The build's `pinHashedAssetHeaders` plugin replaces it
 with one rule per emitted file ([hashedAssetHeaders.mts](../../scripts/lib/hashedAssetHeaders.mts)).
 An unknown `/assets/` URL then gets a 404 with no caching headers.
-Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets. The build
-fails past the cap. The fallback then is a Worker script (`main`, with the
+Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets, and 98 (90
+assets) once the gene page's single-cell lanes added their lazy chunks, which
+are emitted even with the atlas flags off. Two rules are left, so a change that
+adds hashed files must first merge chunks or move to the fallback below. A
+`codeSplitting` group over the lane modules was tried and rejected: under this
+config it also captured the modules they import, giving a 270 KB chunk that the
+gene page imported statically. The build fails past the cap. The fallback then is a Worker script (`main`, with the
 default `run_worker_first: false`), which runs only when no asset matches and
 answers 404 with `Cache-Control: no-store`. It ends the assets-only setup, and
 those requests count as Worker invocations. A zone Cache Rule is not a substitute:
@@ -271,15 +278,21 @@ Turning it on for a hosted build is a release decision, not a deploy default.
 
 ## HypoMap atlas
 
-The HypoMap views are build-flagged and off: `VITE_HYPOMAP_EXPRESSION` and
-`VITE_HYPOMAP_COEXPRESSION`. When on, they read the atlas pinned in
-[hypomap-release.json](../../hypomap-release.json) from
-`${VITE_BUNDLE_BASE_URL}/hypomap/<tag>/` ([atlas.ts](../../src/search/hypomap/atlas.ts)).
+The HypoMap views are build-flagged and off: `VITE_HYPOMAP_EXPRESSION` (the
+gene page's mouse single-cell tile, [source.tsx](../../src/search/hypomap/source.tsx),
+and its HypoMap preview panel) and `VITE_HYPOMAP_COEXPRESSION`. When on, they read
+the atlas pinned in [hypomap-release.json](../../hypomap-release.json) from
+`${VITE_BUNDLE_BASE_URL}/hypomap/<tag>/` ([atlas.ts](../../src/search/hypomap/atlas.ts),
+through the shared single-cell release reader
+[releaseReader.ts](../../src/search/singlecell/releaseReader.ts)). The tile's C66
+sub-lines come from the tracked `src/search/hypomap/c25Children.json`, so they need
+no hosted file.
 Hosted builds are off-origin, so the atlas lives in R2. `pnpm run fetch:hypomap`
 installs it in the ignored `public/hypomap/<tag>/`, from the release asset or from a
 local archive path. `pnpm run build:hypomap` produces that archive from the pinned
 CELLxGENE atlas and compares it with the pins ([runbook](../../data/hypomap/README.md)). A full `upload:bundles`
-publishes it when that directory exists. `--hypomap-only` publishes only the atlas
+would also publish it when that directory exists, but it re-sends every dataset tree
+too, so the atlas goes up only with `--hypomap-only`, which publishes only the atlas
 and skips the dataset, query and QC trees and their checks. The uploader reads only
 the pinned tag. Before any remote request it checks `manifest.json` against
 `manifestSha256` and every listed file against the manifest's size and SHA-256
@@ -293,23 +306,25 @@ The steps below therefore make the expression view deliverable, not co-expressio
 Every atlas object is immutable under its tag. The uploader stores the `.json.gz`
 files unchanged, with `Content-Type: application/gzip` and no `Content-Encoding`.
 R2 returns the HTTP metadata stored with an object, and Cloudflare does not
-compress `application/gzip`, so `fetch()` returns the gzip bytes. `atlas.ts` checks
-them against the manifest's SHA-256 and decompresses them. If an object were stored
+compress `application/gzip`, so `fetch()` returns the gzip bytes. The release reader
+checks them against the manifest's SHA-256 and decompresses them. If an object were stored
 with `Content-Encoding: gzip`, for example by a manual upload, the browser would
-decode it before `fetch()` returned. `atlas.ts` would still parse the JSON, but it
+decode it before `fetch()` returned. The reader would still parse the JSON, but it
 would skip that file's checksum, because it verifies only gzip bytes.
 `manifest.json` follows the uploader's brotli rule for text; it is checked against
 `manifestSha256` after decoding either way. This follows from the uploader and
-`atlas.ts`, not from a live response. The repository's edge path rule
+the reader, not from a live response. The repository's edge path rule
 (`cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json`) admits the
-pinned tag's manifest, metadata, search index and `genes-` shards; whether the live
+pinned tag's manifest, metadata, search index and `genes-` shards, because `hypomap`
+is in `PUBLISHED_ATLAS_RELEASES` in the
+[data-origin layout](../../src/data/dataOriginLayout.ts); whether the live
 zone rule and the bucket match it is checked against the zone, not this file.
 
 The spend guard counts Class B operations for the whole bucket, and the shutoff
 rule blocks the whole data host, so atlas reads are covered without a change. A
 gene lookup reads the manifest, metadata and search index once, then one shard.
 
-`atlas.ts` reads with `fetch()`, so the bucket needs a CORS policy for the app
+The reader uses `fetch()`, so the bucket needs a CORS policy for the app
 origins whatever `VITE_BUNDLE_CORS` says:
 
 ```json
@@ -330,20 +345,37 @@ for `starts_with(http.request.uri.path, "/hypomap/")` that sets
 The atlas is public and read without credentials. `edge:apply` does not manage
 transform rules, so that rule is added by hand.
 
-To publish an atlas tag, in order:
+Hosted status of the pinned `hypomap-atlas-2026-12-04`, as checked on 2026-12-11:
+the bucket CORS policy is set for both app origins, but the live WAF path and burst
+rules still name the never-published `hypomap-atlas-2026-11-26`, so
+`/hypomap/hypomap-atlas-2026-12-04/manifest.json` returns 403. Nothing of the tag
+is uploaded and no hosted build sets `VITE_HYPOMAP_EXPRESSION`.
 
-1. Publish the release asset named in `hypomap-release.json`, then run
-   `pnpm run fetch:hypomap`.
+To publish an atlas tag, in order, each step only with the maintainer's approval:
+
+1. Install the pinned release with `pnpm run fetch:hypomap <archive>` from the
+   local archive `build:hypomap` produced (or with no argument, once the release
+   asset named in `hypomap-release.json` is attached; R2 delivery does not need it).
+   For `hypomap-atlas-2026-12-04` it prints `Verified 404 atlas files`.
 2. `pnpm run edge:apply`. The dry run should show updates to
    `hypoexplorer_data_paths` and `hypoexplorer_data_burst` only. Then run
    `pnpm run edge:apply --apply` and `pnpm run verify:edge`.
-3. Write the CORS policy above to a file and run
-   `pnpm exec wrangler r2 bucket cors set hypoexplorer-datasets --file <file>`.
+3. If the bucket's CORS policy is ever replaced, write the policy above to a file
+   and run `pnpm exec wrangler r2 bucket cors set hypoexplorer-datasets --file <file>`.
 4. `pnpm run upload:bundles --hypomap-only --remote-dry-run --env-file .env.local`,
    then the same command without `--remote-dry-run` for the authorized upload. It
-   purges `hypomap/<tag>/`.
+   purges `hypomap/<tag>/`. Never publish the atlas through a full upload. The
+   uploader refuses any argument it does not know before doing any work, so a
+   mistyped `--<id>-only` stops the run instead of becoming a full upload.
 5. `pnpm run verify:edge --hypomap`, once for each app origin.
-6. Only then decide whether a hosted build turns on `VITE_HYPOMAP_EXPRESSION`.
+6. Only then commit `VITE_HYPOMAP_EXPRESSION=1` in `.env.production` and run
+   `pnpm run deploy:cf`, with a hosted smoke check that the POMC gene page shows the
+   HypoMap tile. In the same commit, update
+   [expression.smoke.spec.ts](../../scripts/smoke/expression.smoke.spec.ts): it
+   asserts that a hosted build draws no `[data-lane]`, and a lane is drawn as soon
+   as the flag is on and the pin names a built release, before any data loads, so
+   the required "Build and browser smoke" job fails until the spec expects that
+   row's lane and tile.
 
 A new tag repeats steps 1, 2, 4 and 5, because the path rule names the tag.
 
@@ -402,3 +434,54 @@ The section images' region labels are placed from this release's geometry
 SHA-256). After a new tag, run
 `pnpm exec tsx scripts/place_visium_region_labels.mts`. If the geometry changed,
 record the new anchors with `--record` and rebuild with `pnpm run build:expression-visium`.
+
+## Human HYPOMAP snRNA-seq atlas
+
+Built locally, not published; `VITE_HYPOMAP_HUMAN_EXPRESSION` stays off in hosted
+builds. `hypomap-human-release.json` pins the tag, the archive and manifest SHA-256 that
+`pnpm run build:hypomap-human --atlas <human h5ad>` reproduces from the CELLxGENE H5AD
+pinned in `data/hypomap/human/provenance.json` (runbook `data/hypomap/human/README.md`).
+`pnpm run fetch:hypomap-human <archive>` installs it into `public/hypomap/<tag>/` for
+`dev:offline`, where the flag may be `1`. The release would be served under
+`hypomap/<tag>/` beside the mouse one, but nothing admits it yet: it is not in
+`PUBLISHED_ATLAS_RELEASES` in the [data-origin layout](../../src/data/dataOriginLayout.ts),
+so the data host's path rule answers its paths with a 403, `upload:bundles
+--hypomap-human-only` refuses it, a full upload never carries it
+([hypomapAtlas.mts](../../scripts/lib/hypomapAtlas.mts)) and `verify:edge` checks that
+its manifest stays blocked. Publishing needs the maintainer's decision on the derived
+per-donor aggregates and the CC BY 4.0 basis. Then, in one approved go-live commit,
+add `'hypomap-human'` to `PUBLISHED_ATLAS_RELEASES`, run
+`pnpm run edge:apply --write-payloads` and commit the regenerated `cloudflare/`
+payloads; then follow [the HypoMap atlas](#hypomap-atlas) steps 2 to 6 with
+`pnpm run upload:bundles --hypomap-human-only` (`--remote-dry-run` first),
+`pnpm run verify:edge --hypomap-human` and `VITE_HYPOMAP_HUMAN_EXPRESSION=1`. Never a
+full upload.
+
+## Macaque single-nucleus atlas
+
+Built locally, not published; `VITE_MACAQUE_ATLAS_EXPRESSION` stays off.
+`macaque-atlas-release.json` pins the release (tag, archive and both SHA-256), and
+[the runbook](../../data/macaque-atlas/README.md) rebuilds it from the six
+maintainer-held per-animal objects, passed only as `HX_MACAQUE_RDS_DIR`. When the
+flag is on, [atlas.ts](../../src/search/macaqueAtlas/atlas.ts) reads the schema-3
+files from `${VITE_BUNDLE_BASE_URL}/macaque-atlas/<tag>/` through the shared release
+reader, which checks `manifest.json` against `manifestSha256` and each gzip file
+against the manifest. `pnpm run fetch:macaque-atlas` installs a release asset or a
+local archive in the ignored `public/macaque-atlas/<tag>/`; only the Vite dev
+server serves it, and off-origin builds remove `dist/macaque-atlas/`.
+
+The archive is 33 MB: 16,283 features in 128 shards, and a gene lookup reads the
+manifest, metadata and search index once, then one shard (about 256 KB on average).
+The release is not in `PUBLISHED_ATLAS_RELEASES` in the
+[data-origin layout](../../src/data/dataOriginLayout.ts), so the data host's path rule
+answers `macaque-atlas/<tag>/` with a 403, `upload:bundles --macaque-atlas-only`
+refuses it, a full upload never carries it
+([hypomapAtlas.mts](../../scripts/lib/hypomapAtlas.mts)) and `verify:edge` checks that
+its manifest stays blocked. Publishing first needs the maintainer's decision on the
+per-animal aggregates and the source terms. Then, in one approved go-live commit, add
+`'macaque-atlas'` to `PUBLISHED_ATLAS_RELEASES`, run
+`pnpm run edge:apply --write-payloads` and commit the regenerated `cloudflare/`
+payloads; then follow [the HypoMap atlas](#hypomap-atlas) steps 2 to 6 with
+`pnpm run upload:bundles --macaque-atlas-only` (`--remote-dry-run` first),
+`pnpm run verify:edge --macaque-atlas` and `VITE_MACAQUE_ATLAS_EXPRESSION=1`. The bucket
+CORS policy above already covers the whole bucket. Never a full upload.

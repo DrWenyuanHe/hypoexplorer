@@ -17,10 +17,11 @@ export function isReleaseSource(path: string): boolean {
   if (['.gitignore', '.gitattributes', 'public/.htaccess', 'public/.assetsignore'].includes(path)) return true;
   if (path === 'nar-research/dataset-survey/scout_master_combined.json') return true;
   if (/(^|\/)(?:\.[^/]+|node_modules|dist)(\/|$)/.test(path)) return false;
-  // hypomap-release.json and visium-maps-release.json pin the release tags the
-  // app reads and the data-origin layout (src/data/dataOriginLayout.ts) imports,
-  // so verify:release loads them too.
-  if (/^(?:package(?:-lock)?\.json|hypomap-release\.json|visium-maps-release\.json|index\.html|(?:vite|playwright)\.config\.ts|tsconfig(?:\.node)?\.json|biome\.json|wrangler\.jsonc|VERSION|README\.md|CHANGELOG\.md|CITATION\.cff|LICENSE|REUSE\.md)$/.test(path)) return true;
+  // hypomap-release.json, hypomap-human-release.json, macaque-atlas-release.json and
+  // visium-maps-release.json pin the release tags the app reads; the data-origin
+  // layout (src/data/dataOriginLayout.ts) imports all four (mouse, human, macaque,
+  // Visium), so verify:release must load them too.
+  if (/^(?:package(?:-lock)?\.json|hypomap-release\.json|hypomap-human-release\.json|macaque-atlas-release\.json|visium-maps-release\.json|index\.html|(?:vite|playwright)\.config\.ts|tsconfig(?:\.node)?\.json|biome\.json|wrangler\.jsonc|VERSION|README\.md|CHANGELOG\.md|CITATION\.cff|LICENSE|REUSE\.md)$/.test(path)) return true;
   // These retained evidence/config imports affect rendered scientific claims
   // independently of the query index. They are required to rebuild the app.
   if (/^data\/.+\.(?:json|ts|mts|mjs|R|py)$/.test(path)) return true;

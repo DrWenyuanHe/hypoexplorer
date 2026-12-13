@@ -11,11 +11,13 @@
 //
 // What this module does NOT own: the query index's file names inside a
 // generation (queryWire.ts), the expression index's (expressionIndexFormat.ts),
-// the HypoMap release's integrity checks (scripts/lib/hypomapAtlas.mts), the
+// the single-cell atlas releases' integrity checks (scripts/lib/hypomapAtlas.mts), the
 // Visium maps' file format (src/search/visiumMapFormat.ts) and checks
 // (scripts/lib/visiumMaps.mts), and the
 // Cloudflare expression syntax the path rule is rendered in (edgeRules.mts).
 import release from '../../hypomap-release.json';
+import humanRelease from '../../hypomap-human-release.json';
+import macaqueRelease from '../../macaque-atlas-release.json';
 import visiumRelease from '../../visium-maps-release.json';
 import { EXPRESSION_INDEX_POINTER_GLOBAL, expressionIndexGlobal } from '../expression-survey/expressionIndexFormat';
 import {
@@ -35,25 +37,25 @@ import { MANIFEST_FILE, MANIFEST_GLOBAL } from './queryWire';
 export const BUNDLE_TREES = ['datasets', 'query', 'qc'] as const;
 /** The extensions the edge admits under a bundle tree, and so the only ones the uploader publishes there. */
 export const BUNDLE_EXTENSIONS = ['.js', '.pdf'] as const;
-const ORIGIN_TREES = [...BUNDLE_TREES, 'hypomap', 'visium'] as const;
+const ORIGIN_TREES = [...BUNDLE_TREES, 'hypomap', 'macaque-atlas', 'visium'] as const;
 export type OriginTree = (typeof ORIGIN_TREES)[number];
 
 /** Longest request path the edge admits, in UTF-8 bytes. */
 export const MAX_PATH_LENGTH = 256;
 
-// ── HypoMap atlas ──────────────────────────────────────────────────────────
-// The pinned release (hypomap-release.json) under `hypomap/<tag>/`: three fixed
-// files and gene shards `genes-NNNN.json.gz`. Only the pinned tag is on the
-// edge's allow-list; a new tag changes the path rule.
+// ── Single-cell atlas releases ─────────────────────────────────────────────
+// Three pinned releases share one file layout: three fixed files and gene
+// shards `genes-NNNN.json.gz`. The mouse HypoMap release (hypomap-release.json)
+// and the human HYPOMAP snRNA-seq release (hypomap-human-release.json) sit under
+// `hypomap/<tag>/`, the macaque atlas (macaque-atlas-release.json) under
+// `macaque-atlas/<tag>/`. Only the pinned tags can be admitted, and only the
+// releases in PUBLISHED_ATLAS_RELEASES are: a new tag or a newly published
+// release changes the path rule.
 
 // A tag is interpolated into object keys and a firewall expression; refuse
 // anything but a plain release name rather than escape it.
 const TAG = /^[a-z0-9][a-z0-9.-]{0,63}$/;
-if (!TAG.test(release.tag)) throw new Error(`hypomap-release.json has an invalid tag: ${release.tag}`);
 
-export const HYPOMAP_TAG: string = release.tag;
-/** Key prefix of the pinned atlas (no leading slash). Its request path is `/${HYPOMAP_KEY_PREFIX}`. */
-export const HYPOMAP_KEY_PREFIX = `hypomap/${HYPOMAP_TAG}/`;
 export const HYPOMAP_FIXED_FILES = ['manifest.json', 'metadata.json.gz', 'search-index.json.gz'] as const;
 export const HYPOMAP_SHARD_PREFIX = 'genes-';
 export const HYPOMAP_SHARD_DIGITS = 4;
@@ -84,7 +86,66 @@ function releasePathRule(prefix: string, fixed: readonly string[], shardPrefix: 
   };
 }
 
-export const HYPOMAP_PATH_RULE: ReleasePathRule = releasePathRule(HYPOMAP_KEY_PREFIX, HYPOMAP_FIXED_FILES, HYPOMAP_SHARD_PREFIX, HYPOMAP_SHARD_DIGITS, HYPOMAP_SHARD_SUFFIX);
+/** The ids double as the uploader's `--<id>-only` and verify:edge's `--<id>` flags. */
+export type AtlasReleaseId = 'hypomap' | 'hypomap-human' | 'macaque-atlas';
+export const ATLAS_RELEASE_IDS: readonly AtlasReleaseId[] = ['hypomap', 'hypomap-human', 'macaque-atlas'];
+
+/** A root release pin (hypomap-release.json and its two siblings). */
+export interface AtlasPin {
+  tag: string;
+  archive: string;
+  archiveSha256: string;
+  manifestSha256: string;
+}
+
+export interface AtlasRelease {
+  id: AtlasReleaseId;
+  /** Display name for messages. */
+  name: string;
+  /** The root pin file. */
+  pinFile: string;
+  /** The pin as imported; read its checksums when they are used, not when this module loads. */
+  pin: AtlasPin;
+  tree: 'hypomap' | 'macaque-atlas';
+  tag: string;
+  /** Key prefix (no leading slash); its request path is `/${keyPrefix}`. */
+  keyPrefix: string;
+  /** The package script that installs it under public/<tree>/<tag>/. */
+  fetchScript: string;
+  pathRule: ReleasePathRule;
+}
+
+function atlasRelease(id: AtlasReleaseId, name: string, pinFile: string, pin: AtlasPin, tree: AtlasRelease['tree'], fetchScript: string): AtlasRelease {
+  if (!TAG.test(pin.tag)) throw new Error(`${pinFile} has an invalid tag: ${pin.tag}`);
+  const keyPrefix = `${tree}/${pin.tag}/`;
+  return {
+    id, name, pinFile, pin, tree, tag: pin.tag, keyPrefix, fetchScript,
+    pathRule: releasePathRule(keyPrefix, HYPOMAP_FIXED_FILES, HYPOMAP_SHARD_PREFIX, HYPOMAP_SHARD_DIGITS, HYPOMAP_SHARD_SUFFIX),
+  };
+}
+
+export const ATLAS_RELEASES: Readonly<Record<AtlasReleaseId, AtlasRelease>> = {
+  hypomap: atlasRelease('hypomap', 'HypoMap atlas', 'hypomap-release.json', release, 'hypomap', 'fetch:hypomap'),
+  'hypomap-human': atlasRelease('hypomap-human', 'human HYPOMAP snRNA-seq atlas', 'hypomap-human-release.json', humanRelease, 'hypomap', 'fetch:hypomap-human'),
+  'macaque-atlas': atlasRelease('macaque-atlas', 'macaque single-nucleus atlas', 'macaque-atlas-release.json', macaqueRelease, 'macaque-atlas', 'fetch:macaque-atlas'),
+};
+if (new Set(ATLAS_RELEASE_IDS.map((id) => ATLAS_RELEASES[id].keyPrefix)).size !== ATLAS_RELEASE_IDS.length) {
+  throw new Error('Two atlas release pins name the same tag');
+}
+
+/**
+ * The atlas releases the data host serves: the edge path rule admits exactly
+ * these (and the burst rule counts them), and only these may be uploaded. The
+ * human and macaque releases are built and pinned but not approved for
+ * publication; each joins this list in its own approved go-live commit
+ * (docs/agent-context/delivery.md), which also regenerates the cloudflare/
+ * payloads. A full upload never carries them either way (scripts/lib/hypomapAtlas.mts).
+ */
+export const PUBLISHED_ATLAS_RELEASES: readonly AtlasReleaseId[] = ['hypomap'];
+
+export const HYPOMAP_TAG: string = ATLAS_RELEASES.hypomap.tag;
+/** Key prefix of the pinned mouse atlas (no leading slash). Its request path is `/${HYPOMAP_KEY_PREFIX}`. */
+export const HYPOMAP_KEY_PREFIX = ATLAS_RELEASES.hypomap.keyPrefix;
 
 // ── Visium section maps ────────────────────────────────────────────────────
 // The pinned release (visium-maps-release.json) under `visium/<tag>/`: three
@@ -98,8 +159,11 @@ export const VISIUM_TAG: string = visiumRelease.tag;
 export const VISIUM_KEY_PREFIX = `visium/${VISIUM_TAG}/`;
 export const VISIUM_PATH_RULE: ReleasePathRule = releasePathRule(VISIUM_KEY_PREFIX, MAP_FIXED_FILES, VISIUM_SHARD_PREFIX, VISIUM_SHARD_DIGITS, VISIUM_SHARD_SUFFIX);
 
+/** Key prefixes of the published pinned releases: the atlases in PUBLISHED_ATLAS_RELEASES, then the Visium maps. */
+export const PUBLISHED_RELEASE_PREFIXES: readonly string[] = [...PUBLISHED_ATLAS_RELEASES.map((id) => ATLAS_RELEASES[id].keyPrefix), VISIUM_KEY_PREFIX];
+
 /** The pinned releases the edge admits besides the bundle trees. */
-export const RELEASE_PATH_RULES: readonly ReleasePathRule[] = [HYPOMAP_PATH_RULE, VISIUM_PATH_RULE];
+export const RELEASE_PATH_RULES: readonly ReleasePathRule[] = [...PUBLISHED_ATLAS_RELEASES.map((id) => ATLAS_RELEASES[id].pathRule), VISIUM_PATH_RULE];
 
 // ── Pointers ───────────────────────────────────────────────────────────────
 // The only mutable objects on the origin. Each is a classic script assigning
@@ -249,7 +313,7 @@ export interface OriginObject {
 }
 
 // Exactly the types the edge admits: .js and .pdf under the bundle trees,
-// .json and .json.gz in the atlas, .json, .bin and .bin.gz in the Visium maps.
+// .json and .json.gz in the atlases, .json, .bin and .bin.gz in the Visium maps.
 // A gzip release file is stored as-is with no Content-Encoding, so neither the
 // edge nor the browser decodes it before the app checks its SHA-256.
 const CONTENT_TYPES: Readonly<Record<string, { contentType: string; compressible: boolean }>> = {

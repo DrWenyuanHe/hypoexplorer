@@ -47,6 +47,8 @@ describe('release source identity', () => {
     }
     expect(missing).toEqual([]);
     expect(isReleaseSource('hypomap-release.json')).toBe(true);
+    expect(isReleaseSource('hypomap-human-release.json')).toBe(true);
+    expect(isReleaseSource('macaque-atlas-release.json')).toBe(true);
   });
 
   it('ignores checkout EOL but changes when source contents or paths change', () => {

@@ -860,8 +860,8 @@ describe('GeneExpressionCards', () => {
     const section = screen.getByRole('region', { name: 'Where OXT is expressed' });
     const mouse = within(section).getByRole('region', { name: 'Animal hypothalamus' });
     expect(await within(mouse).findByText('PVH oxytocin')).toBeTruthy();
-    // Without the atlas build there is no single-cell tile at all, not a "coming soon" one.
-    expect(mouse.querySelector('[data-tile="single-cell"]')).toBeNull();
+    // Without an atlas build there is no single-cell lane at all, not a "coming soon" one.
+    expect(mouse.querySelector('[data-lane]')).toBeNull();
     // The study library: each population's highest cohort, its study and cohort named, in the shared unit.
     const studies = mouse.querySelector('[data-section="study-populations"]') as HTMLElement;
     expect(await within(studies).findByText('Hypothalamic OXT')).toBeTruthy();
@@ -911,25 +911,6 @@ describe('GeneExpressionCards', () => {
     expect(visiumTile.nextElementSibling?.getAttribute('data-drill')).toBe('visium');
     expect(human.querySelector('[data-tile="clusters"]')?.nextElementSibling).toBeNull();
     fireEvent.click(within(human).getByRole('button', { name: 'Every region and donor' }));
-  });
-
-  it('puts the HypoMap preview behind the single-cell tile, keeping every other source', async () => {
-    vi.stubEnv('VITE_HYPOMAP_EXPRESSION', '1');
-    try {
-      productFetch();
-      render(<GeneExpressionCards symbol="OXT" />);
-      const section = screen.getByRole('region', { name: 'Where OXT is expressed' });
-      const mouse = within(section).getByRole('region', { name: 'Animal hypothalamus' });
-      expect(await within(mouse).findByText('PVH oxytocin')).toBeTruthy();
-      expect(mouse.querySelector('[data-tile="single-cell"]')).toBeTruthy();
-      expect(section.querySelector('[data-section="reference-atlases"]')).toBeTruthy();
-      expect(within(section).queryByRole('region', { name: 'Mouse single-cell expression in HypoMap' })).toBeNull();
-      fireEvent.click(within(mouse).getByRole('button', { name: 'Open the atlas' }));
-      const preview = within(mouse).getByRole('region', { name: 'Mouse single-cell expression in HypoMap' });
-      expect(await within(preview).findByText('OXT is not in the atlas export.')).toBeTruthy();
-    } finally {
-      vi.unstubAllEnvs();
-    }
   });
 });
 
