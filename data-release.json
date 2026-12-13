@@ -1,29 +1,29 @@
 {
   "schemaVersion": 1,
-  "tag": "data-2026-11-29",
+  "tag": "data-2026-12-13",
   "repository": "https://github.com/DrWenyuanHe/hypoexplorer-data",
-  "createdAt": "2026-11-29T15:10:10.000Z",
+  "createdAt": "2026-12-13T02:44:11.723Z",
   "files": {
     "name": "files.tsv",
-    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-29/files.tsv",
-    "sha256": "b24e07f78ecd7d1c972f0fa28509f86384514c18a6a4938130bec4eb1e3ced5a"
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-13/files.tsv",
+    "sha256": "4842142a7f2b28f79944ab0132e7231a88a231069b9264c6ffac1a818554ee52"
   },
   "scrubbed": {
     "name": "scrubbed.json",
-    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-29/scrubbed.json",
-    "sha256": "7c3790a459715dd34a41fd84320cced8cc7fcd3513bf4c8678b7c977fdeaaf46"
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-13/scrubbed.json",
+    "sha256": "8b76b65d6ae2ab187084eb44e2b93a61c019a1ef6bf7cc6a27ff8d3726cb73b1"
   },
   "parts": [
     {
       "name": "bundles",
       "file": "bundles.tar.gz",
-      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-06/bundles.tar.gz",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-13/bundles.tar.gz",
       "compression": "gzip",
       "optional": false,
-      "files": 848,
-      "unpackedBytes": 1245990543,
-      "bytes": 437535285,
-      "sha256": "d27fff69a1225a9fe2cdf49f14a3642045e2f75ac04f8159d2e9d9c7c8e0d1fb"
+      "files": 868,
+      "unpackedBytes": 1279015964,
+      "bytes": 447816527,
+      "sha256": "cefb242c33b45e2cf1426ed78990154b59c4678132b998e9137f60f8ba384527"
     },
     {
       "name": "geo-matrices",
@@ -61,13 +61,13 @@
     {
       "name": "evidence",
       "file": "evidence.tar.gz",
-      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-06/evidence.tar.gz",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-13/evidence.tar.gz",
       "compression": "gzip",
       "optional": false,
       "files": 1342,
-      "unpackedBytes": 115929376,
-      "bytes": 11549069,
-      "sha256": "e9ebdd38fb4d98680c6c3a3f8ffb1998d8cd6975319eb048266b3ce0f6ab2450"
+      "unpackedBytes": 116245085,
+      "bytes": 11617264,
+      "sha256": "0bc0f410945cfe2fefbfde891f11c2950a304d36456f5eea3fe641b3e58e4cd7"
     },
     {
       "name": "evidence-codex-2026-11-21",
@@ -101,6 +101,52 @@
       "unpackedBytes": 141824,
       "bytes": 39740,
       "sha256": "593989929f928d532852ef274d769f74d3c2c85c0872d1e0299c5023081d79a6"
+    },
+    {
+      "name": "circadb-2026-12",
+      "file": "circadb-2026-12.tar.gz",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-13/circadb-2026-12.tar.gz",
+      "compression": "gzip",
+      "optional": false,
+      "files": 52,
+      "unpackedBytes": 12018668,
+      "bytes": 5025961,
+      "sha256": "0bc05427d73efbfa1fc66c50c52c47acfb7194c94da4da6390e5b3ff0740038e"
+    },
+    {
+      "name": "circadb-2026-12-matrices",
+      "file": "circadb-2026-12-matrices.tar",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-13/circadb-2026-12-matrices.tar",
+      "compression": "none",
+      "optional": true,
+      "files": 8,
+      "unpackedBytes": 12250506,
+      "bytes": 12258304,
+      "sha256": "4df42668521047e837329e08657df5db463ae58d0f320cc9fbd6254cfb0ccfe5"
+    },
+    {
+      "name": "evidence-codex-2026-12-11",
+      "file": "evidence-codex-2026-12-11.tar.gz",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-13/evidence-codex-2026-12-11.tar.gz",
+      "compression": "gzip",
+      "optional": false,
+      "files": 328,
+      "unpackedBytes": 2373353,
+      "bytes": 666950,
+      "sha256": "0282f77987af5ee45490604d51aa8992a4ca24d61d0f1da0e6064350179be17c"
     }
-  ]
+  ],
+  "contract": {
+    "name": "contract",
+    "file": "contract.tgz",
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-13/contract.tgz",
+    "compression": "gzip",
+    "files": 81,
+    "unpackedBytes": 29612590,
+    "bytes": 5369595,
+    "sha256": "12bc107d894f19a6b2021871051ad3ab41961660954f9dd361326b8d568e31b2",
+    "contractVersion": "2026.12.13-a976579",
+    "analysisCommit": "a9765792883492842afb726a3fda10d33e43dc34",
+    "explorerCommit": "328d26c078d53ea4f3b67899b5e165ba5a0ecc0e"
+  }
 }
