@@ -153,7 +153,8 @@ images in 118 files) is built from its tracked extract rather than fetched.
 and rebuilds it on any difference, because a complete copy can still be stale: from
 2026-12-11 to 12-13 three deploys from one long-lived worktree shipped a copy built
 on 2026-11-27, before the section images and the current regional values, and the
-gene page lost its section carousel and its interactive maps. `verify:release`
+gene page lost its section carousel and its interactive maps until the 2026-12-13
+deploy (#173) shipped a current copy. `verify:release`
 refuses a `dist/` whose Visium atlas lacks `sections/index.json` or an image it
 names, and `verify:deploy` checks that the live site serves that index.
 Measured on 2026-11-27 with all four atlases, an off-origin `pnpm run build` wrote
@@ -285,9 +286,10 @@ Turning it on for a hosted build is a release decision, not a deploy default.
 
 ## HypoMap atlas
 
-The HypoMap views are build-flagged and off: `VITE_HYPOMAP_EXPRESSION` (the
-gene page's mouse single-cell tile, [source.tsx](../../src/search/hypomap/source.tsx),
-and its HypoMap preview panel) and `VITE_HYPOMAP_COEXPRESSION`. When on, they read
+The HypoMap views are build-flagged: `VITE_HYPOMAP_EXPRESSION` (the gene page's
+mouse single-cell tile, [source.tsx](../../src/search/hypomap/source.tsx), and its
+HypoMap preview panel), on in `.env.production` since 2026-12-12, and
+`VITE_HYPOMAP_COEXPRESSION`, which stays off. When on, they read
 the atlas pinned in [hypomap-release.json](../../hypomap-release.json) from
 `${VITE_BUNDLE_BASE_URL}/hypomap/<tag>/` ([atlas.ts](../../src/search/hypomap/atlas.ts),
 through the shared single-cell release reader
@@ -352,11 +354,18 @@ for `starts_with(http.request.uri.path, "/hypomap/")` that sets
 The atlas is public and read without credentials. `edge:apply` does not manage
 transform rules, so that rule is added by hand.
 
-Hosted status of the pinned `hypomap-atlas-2026-12-04`, as checked on 2026-12-11:
-the bucket CORS policy is set for both app origins, but the live WAF path and burst
-rules still name the never-published `hypomap-atlas-2026-11-26`, so
-`/hypomap/hypomap-atlas-2026-12-04/manifest.json` returns 403. Nothing of the tag
-is uploaded and no hosted build sets `VITE_HYPOMAP_EXPRESSION`.
+Hosted status of the pinned `hypomap-atlas-2026-12-04`, published on 2026-12-12
+by the steps below: the edge path and burst rules name the tag, its 404 objects
+(141.5 MB) are in R2, `verify:edge --hypomap` passed for both app origins, and
+`.env.production` sets `VITE_HYPOMAP_EXPRESSION=1`.
+
+The browser smoke serves the build from `http://127.0.0.1:4179`, which the bucket's
+CORS policy does not name, so the app's fetched releases would be refused there.
+Every smoke test's browser context therefore fetches the data origin's `hypomap/`,
+`macaque-atlas/` and `visium/` paths from the test runner and gives the page the
+same bytes with that origin allowed ([support.ts](../../scripts/smoke/support.ts);
+specs import `test` from it). The smoke still reads the live release; CORS for the
+hosted origins is checked by `verify:edge --hypomap`, not by the smoke.
 
 To publish an atlas tag, in order, each step only with the maintainer's approval:
 
@@ -378,13 +387,20 @@ To publish an atlas tag, in order, each step only with the maintainer's approval
 6. Only then commit `VITE_HYPOMAP_EXPRESSION=1` in `.env.production` and run
    `pnpm run deploy:cf`, with a hosted smoke check that the POMC gene page shows the
    HypoMap tile. In the same commit, update
-   [expression.smoke.spec.ts](../../scripts/smoke/expression.smoke.spec.ts): it
-   asserts that a hosted build draws no `[data-lane]`, and a lane is drawn as soon
-   as the flag is on and the pin names a built release, before any data loads, so
-   the required "Build and browser smoke" job fails until the spec expects that
-   row's lane and tile.
+   [expression.smoke.spec.ts](../../scripts/smoke/expression.smoke.spec.ts). Done
+   for the mouse atlas on 2026-12-12: the spec now expects exactly one
+   `cells-animal` lane whose HypoMap tile ranks `Pomc.GLU-5` first. A lane is drawn
+   as soon as a flag is on and its pin names a built release, before any data
+   loads, so a human go-live must expect the `cells-human` lane (two lanes), and a
+   macaque go-live must add an assertion for its tile in the animal lane, since
+   nothing in the spec fails on its own when that tile appears.
 
-A new tag repeats steps 1, 2, 4 and 5, because the path rule names the tag.
+A new tag repeats steps 1, 2, 4 and 5 on a branch that changes the pin, because the
+path rule names the tag and is written from the pin. The rule admits one tag, so
+while the flag is on, `edge:apply --apply` stops admitting the tag the deployed build
+reads: upload and check the new tag first (R2 uploads do not pass the edge rules),
+then run `edge:apply --apply`, `verify:edge --hypomap` and `deploy:cf` back to back,
+and expect the tile to fail to load in between.
 
 ## Visium section maps
 

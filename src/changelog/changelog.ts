@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-12',
+    title: 'Mouse single-cell expression by cell type',
+    items: [
+      'On a gene page, "Where <gene> is expressed" now has a single-cell row under the animal sources: the mouse HypoMap atlas (Steuernagel et al. 2022, Nat Metab), 384,925 hypothalamic cells from 18 datasets. Its tile lists the cell types with the highest share of cells that have at least one count of the gene, with the mean over all cells. For POMC it leads with GLU-5, the cell type that holds the Pomc neurons, where 55.7% of cells have a count.',
+      '"Every cell type and study" opens the atlas under the row: every cell type ranked, a cell type × dataset dot matrix and a CSV download, beside the Spatial and By dataset views.',
+      'The atlas is read on first use: about 2 MB of shared index once, then about 350 KB for each gene, and every file is checked against its published SHA-256 before it is shown.',
+    ],
+  },
+  {
     date: '2026-12-08',
     title: 'Pathway names open pathway pages',
     items: [

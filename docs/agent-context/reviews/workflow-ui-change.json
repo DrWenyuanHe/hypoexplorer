@@ -1,25 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "1997933bc7931d5ad7459d30852f7e79427484099a33ca8a6af32afdb798833f",
+  "fingerprint": "41b36c88f96403c539715b8a7d1cfc925f16d2021d12c18ede6aa488bb803c6b",
   "outcome": "updated",
-  "explanation": "The HypoMap panel the mouse tile opens now starts on By cell type (tab order By cell type, Spatial, By dataset), renders the shared CellAtlasBody with each type's C66 children and a rank switch between % detected and mean over all cells, and downloads its CSVs through singlecell/atlasTable and the export-provenance seam with explicit mean columns (the By dataset mean file says 'Mean when detected'); pooled values no dataset measured are blank. The drill keeps the panel title; the panel adds a credit line. Routes and other views are unchanged. The workflows.md ui-change paragraph now lists the preview as By cell type (the default), Spatial and By dataset, with each type's C66 sub-lines from src/search/hypomap/c25Children.json. The human row's single-cell lane gets a real atlas behind VITE_HYPOMAP_HUMAN_EXPRESSION: the descriptor in src/search/hypomapHuman/source.tsx lazy-loads atlas.ts and HumanPanel.tsx, whose panel adds the C4/C3/C2 level switch, % detected per Dataset and a 15-nucleus minimum for donor dots, and whose CSV carries the atlas release and manifest SHA-256 through the export-provenance seam. A missing symbol is retried through its HGNC rename group only, and the panel names the stored symbol. Hosted builds keep the flag off, so they still draw no lane and read no human file. The animal single-cell lane gains the macaque atlas when VITE_MACAQUE_ATLAS_EXPRESSION=1 and its pin names the built release: a tile from the shared CellLane and a lazily loaded MacaquePanel whose cohort line states the 343,111 nuclei shown of 346,100, with Normal/Obese % detected columns, dashed dots for animals under 15 nuclei, the stored symbol named when a search resolves through an HGNC alias or rename, and links into the explorer's obese-vs-normal analysis. Hosted builds keep the flag off, so the rendered UI and smoke expectations are unchanged. The lane's teaser value ('% detected · mean over all') no longer wraps after the percentage in a narrow tile (white-space: nowrap in search.css). workflows.md's single-cell paragraph now names PUBLISHED_ATLAS_RELEASES as the gate for delivery to R2 and the --hypomap-human-only and --macaque-atlas-only upload flags; the views, routes and flags are unchanged. The lane tile now names the stored symbol when an alias or rename answered, its value column fits '% detected · mean' after a cascade fix in search.css, and the lane tiles hold the heights measured with all three atlases installed instead of the provisional 236px; routes, flags and hosted output (flags off) are unchanged. Review follow-ups in the single-cell lanes: a tile lists only cell types with a count and says when none has one; its lazy load observes from the page's <main> scroll container (scrollContainer), so it preloads 400px ahead; the human lane stays mounted through a reference-atlas Retry; the lane label is a non-heading <p>, so the outline is row h3 > tiles and open atlas panel h4; a release without index aliases words a miss as not found under that symbol; the panel CSV names the searched symbol beside the stored gene; the macaque export records licenseUrl null. workflows.md adds the smoke-spec step for go-live. Routes and flags are unchanged and hosted output (flags off) still draws no lane. Panel tables now show a unit group’s count beside its % detected below the 100-cell floor, with both counts in the tooltip, and a table wider than its panel scrolls inside its own box instead of giving the gene page a horizontal scrollbar (cells.css). The UI-change workflow steps are unchanged. Rebased onto main through #171, whose review of this area read: The rhythm trace now draws a multi-cycle course across all its cycles and hides double-plotting for it. No navigation, view, export or tab declaration changes, so the UI-change workflow and its checks stay as written.",
+  "explanation": "The Methods & statistics page gains 'Mouse single-cell atlas (HypoMap)' (methods-single-cell), the Methods text drafted in data/hypomap/README.md for when the flag goes on: the CELLxGENE source and licence, 384,925 cells from 18 datasets, the detection and ln(1 + 10,000 × count / cell total) definitions, the two means, the C25 types and the three-type tile, and the ambient-RNA caveat (Pomc mean over all cells 1.97 in GLU-5, at most 0.27 elsewhere, recomputed from the release). It is prose in the page's existing Section and P components, with no new control or route; the contents list picks it up from SECTIONS.",
   "references": [
-    "src/search/hypomap/HypoMapPreview.tsx",
-    "src/search/hypomap/CellTypes.tsx",
-    "src/search/singlecell/CellAtlasBody.tsx",
-    "docs/agent-context/workflows.md",
-    "src/search/hypomapHuman/source.tsx",
-    "src/search/hypomapHuman/HumanPanel.tsx",
-    "src/search/macaqueAtlas/MacaquePanel.tsx",
-    "src/search/macaqueAtlas/source.tsx",
-    "src/search/portalCards.tsx",
-    "src/search/search.css",
-    "docs/runbooks/EXPRESSION_SURVEY.md",
-    "src/search/singlecell/model.ts",
-    "src/search/singlecell/atlasTable.ts",
-    "CONTEXT.md",
-    "src/search/singlecell/cells.css",
-    "src/circadian/RhythmTrace.tsx"
+    "src/methodology/MethodologyView.tsx",
+    "src/__tests__/methodology.test.tsx"
   ]
 }

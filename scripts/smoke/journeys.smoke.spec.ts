@@ -1,11 +1,12 @@
 /// <reference lib="dom" />
 
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import {
   addGene,
   DATA_TIMEOUT,
   expectHealthy,
   selectedGene,
+  test,
   volcanoPlot,
   watchForProblems,
 } from './support';

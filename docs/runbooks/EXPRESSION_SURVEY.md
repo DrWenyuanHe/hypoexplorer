@@ -221,7 +221,8 @@ The animal row, "Animal hypothalamus", holds four tiles:
   release whose search index holds no aliases (the human 2026-12-11 one) words a
   miss as not found under that symbol, not as absent from the gene list. Each atlas has one build flag and one pin,
   and its tile shows only when the flag is `1` and the pin names a built release;
-  no atlas is on in a hosted build until its release is published. Animal and
+  an atlas is on in a hosted build only once its release is published (the mouse
+  HypoMap since 2026-12-12; the human and macaque atlases are off). Animal and
   human atlases stay in their own rows and are never pooled. The tile opens the
   atlas's own panel (a ranked table, a cell type × unit dot matrix and a CSV)
   under the lane.

@@ -57,8 +57,8 @@ pnpm run fetch:hypomap data/hypomap/build/<tag>/hypomap-atlas.tar.gz
 ```
 
 Then start the app with `VITE_HYPOMAP_EXPRESSION=1` (for example in `.env.offline.local`
-with `pnpm run dev:offline`; `.env.development` points at R2, where the tag is not
-published). The gene page then shows the HypoMap tile in its animal single-cell lane,
+with `pnpm run dev:offline`; `.env.development` reads R2, whose CORS policy names only
+the two hosted origins, so a localhost dev server is refused the atlas). The gene page then shows the HypoMap tile in its animal single-cell lane,
 and the tile's button opens the HypoMap preview on By cell type. For co-expression,
 also set `VITE_HYPOMAP_COEXPRESSION=1` and run the service against the comparison index
 (`services/hypomap/README.md`). With the release installed,
@@ -140,11 +140,16 @@ so an anonymous `fetch:hypomap` cannot download from it.
 
 ## Hosted status and go-live (approval-gated)
 
-As checked on 2026-12-11: the bucket's CORS policy is already set for both app origins
-(`https://hypoexplorer.com`, `https://www.hypoexplorer.com`). The live WAF path and burst
-rules still name `hypomap-atlas-2026-11-26`, so
-`/hypomap/hypomap-atlas-2026-12-04/manifest.json` returns 403 today. Nothing of the
-pinned tag is uploaded and `VITE_HYPOMAP_EXPRESSION` is off in every hosted build.
+Published on 2026-12-12 by steps 1 to 3 below: the live WAF path and burst rules name
+`hypomap-atlas-2026-12-04`, its 404 objects are in R2, and `verify:edge --hypomap` passed
+for both app origins (`https://hypoexplorer.com`, `https://www.hypoexplorer.com`).
+Step 4's commit sets `VITE_HYPOMAP_EXPRESSION=1` in `.env.production`.
+
+A new tag works on a branch that changes the pin, since the edge rules and the
+uploader read the pin: install the release (`pnpm run fetch:hypomap <archive>`), upload
+it (step 2; uploads do not pass the edge rules), then run `edge:apply --apply`,
+`verify:edge --hypomap` and `deploy:cf` back to back. The rules admit one tag, so the
+deployed tile cannot read its atlas between `edge:apply` and the deploy.
 
 Each step below needs the maintainer's explicit approval, in this order
 (`docs/agent-context/delivery.md`, HypoMap atlas):
@@ -159,15 +164,18 @@ Each step below needs the maintainer's explicit approval, in this order
    check on the hosted POMC gene page that the HypoMap tile shows GLU-5 55.7%,
    GABA-7 25.6% and GABA-6 23.0%. In the same commit, change
    `scripts/smoke/expression.smoke.spec.ts` to expect the animal lane and its HypoMap
-   tile: it asserts that a hosted build draws no `[data-lane]`, so the required
-   "Build and browser smoke" job fails on the flag commit otherwise.
+   tile, or the required "Build and browser smoke" job fails on the flag commit. The
+   flag commit (2026-12-12) made this spec change; the smoke reads the release through
+   `scripts/smoke/support.ts`, because the bucket's CORS policy does not name the
+   smoke server's origin.
 
 The release asset on DrWenyuanHe/hypoexplorer-data (for an argument-free
 `fetch:hypomap`) is a separate decision; R2 delivery does not depend on it.
 
-## Methods text (draft)
+## Methods text
 
-For the Methods page and the changelog when the flag goes on; not shown anywhere yet.
+Shown on the Methods & statistics page ("Mouse single-cell atlas (HypoMap)",
+`src/methodology/MethodologyView.tsx`) since the flag commit; keep the two in step.
 
 > **Mouse single-cell atlas (HypoMap).** The gene page's mouse single-cell tile and
 > panel read an aggregate of the HypoMap atlas (Steuernagel et al. 2022, *Nat Metab*,
