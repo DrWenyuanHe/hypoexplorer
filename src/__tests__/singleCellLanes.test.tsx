@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vite
 import { HYPOMAP_SOURCE } from '../search/hypomap/atlas';
 import type { CellAtlasReady, CellAtlasResult, CellGroup, CellSource } from '../search/singlecell/model';
 import { cellMetrics } from '../search/singlecell/model';
+import { tipText } from './tipText';
 
 // The gene page's single-cell lanes, with the three atlas descriptors replaced by fakes
 // whose flags, loads and panels each test sets: which lanes appear, what a tile lists,
@@ -127,7 +128,7 @@ describe('GeneExpressionCards single-cell lanes', () => {
     const { section } = cards();
     expect(section.querySelector('[data-lane]')).toBeNull();
     expect(section.querySelector('.gene-expr-tiles')?.getAttribute('data-count')).toBe('3');
-    expect(section.querySelector('.gene-expr-foot-note')?.textContent).not.toMatch(/Single-cell/);
+    expect(tipText(section, 'About these sources')).not.toMatch(/Single-cell/);
     for (const load of Object.values(fake.loads)) expect(load).not.toHaveBeenCalled();
   });
 
@@ -141,7 +142,7 @@ describe('GeneExpressionCards single-cell lanes', () => {
     // The lane's label is not a heading: its tiles keep the row's h4 level under the row's h3.
     const label = lane.querySelector('.gene-expr-lane-sub') as HTMLElement;
     expect(label.tagName).toBe('P');
-    expect(label.textContent).toBe('Single-cell atlases, by cell type % of cells or nuclei with at least one count');
+    expect(label.textContent).toBe('Single-cell atlases, by cell type');
     expect([...lane.querySelectorAll('h1, h2, h3, h4, h5, h6')].map(heading => heading.tagName)).toEqual(['H4', 'H4']);
     // After the animal row's own tiles, never inside the human row.
     expect(animal.querySelector('.gene-expr-tiles')?.nextElementSibling).toBe(lane);
@@ -153,7 +154,7 @@ describe('GeneExpressionCards single-cell lanes', () => {
 
     const mouse = tiles.querySelector('[data-section="cells-hypomap-mouse"]') as HTMLElement;
     expect(within(mouse).getByRole('heading', { name: /HypoMap/ }).id).toBe('cells-hypomap-mouse-title');
-    const list = await within(mouse).findByRole('list', { name: 'Pomc: % of cells detected, by cell type' });
+    const list = await within(mouse).findByRole('list', { name: 'Pomc: % of cells detected, then mean over all cells in ln(1 + counts per 10k), by cell type' });
     const rows = [...list.querySelectorAll('li')];
     // Fewer than 100 cells (type 2), an absent feature (type 5) and no count at all (type 4) are left out.
     expect(rows.map(row => row.querySelector('.portal-bar-label')?.firstChild?.textContent)).toEqual(['Type 1', 'Type 3', 'Type 6']);
@@ -163,17 +164,22 @@ describe('GeneExpressionCards single-cell lanes', () => {
     expect((rows[0].querySelector('.portal-bar') as HTMLElement).style.width).toBe('55.7%');
     expect(rows[0].getAttribute('title')).toBe(
       'C25-1 Type 1 · Pomc.GLU-5 · 557 of 1,000 cells · mean when detected 3.54, mean over all cells 1.97 ln(1 + counts per 10k)');
-    expect(mouse.textContent).toContain(
-      '% of cells with at least one count · mean over all cells, ln(1 + counts per 10k). Pooled over 2 datasets; top 3 of 3 C25 cell types with ≥100 cells where Pomc is detected.');
+    // The two numbers' unit at the tile's top right; how to read them, and what the ranking pools, behind its (?).
+    expect(mouse.querySelector('.portal-source-unit')?.textContent).toBe('ln(1+CP10k)');
+    const help = tipText(mouse, /^About the .* values$/);
+    expect(help).toContain('% of cells with at least one count, on a fixed 0–100% scale. The second: the mean over all cells, ln(1 + counts per 10k).');
+    expect(help).toContain('Pooled over 2 datasets; top 3 of 3 C25 cell types with ≥100 cells where Pomc is detected.');
+    expect(mouse.textContent).not.toContain('Pooled over');
     expect(within(mouse).getByText('HypoMap credit')).toBeTruthy();
     expect(within(tiles.querySelector('[data-tile="hypomap-mouse"]') as HTMLElement).getByRole('button', { name: 'Every cell type and study' })).toBeTruthy();
 
     // A symbol the atlas lacks is said so, and its tile offers no panel.
     const macaque = tiles.querySelector('[data-tile="macaque-atlas"]') as HTMLElement;
     expect(await within(macaque).findByText('Pomc is not in the Macaque hypothalamus gene list.')).toBeTruthy();
-    expect(within(macaque).queryByRole('button')).toBeNull();
+    // Only its (?) on reading the atlas, which stays from the first paint.
+    expect(within(macaque).getAllByRole('button').map(button => button.getAttribute('aria-label'))).toEqual(['About the Macaque hypothalamus values']);
     expect(fake.loads['macaque-atlas']).toHaveBeenCalledWith('Pomc');
-    expect(section.querySelector('.gene-expr-foot-note')?.textContent).toMatch(/Single-cell tiles draw the share of cells or nuclei/);
+    expect(tipText(section, 'About these sources')).toMatch(/Single-cell tiles draw the share of cells or nuclei/);
   });
 
   it('opens an atlas\'s own panel directly after its tile, inside its lane', async () => {
@@ -264,11 +270,11 @@ describe('GeneExpressionCards single-cell lanes', () => {
       { gene: { id: 'ENSMUSG2', symbol: 'Olig3' } },
     ));
     const { animal } = cards('Olig3');
-    const list = await within(animal).findByRole('list', { name: 'Olig3: % of cells detected, by cell type' });
+    const list = await within(animal).findByRole('list', { name: 'Olig3: % of cells detected, then mean over all cells in ln(1 + counts per 10k), by cell type' });
     const rows = [...list.querySelectorAll('li')];
     expect(rows.map(row => row.querySelector('.portal-bar-label')?.firstChild?.textContent)).toEqual(['Type 4', 'Type 2']);
     expect(rows.map(row => row.querySelector('.portal-bar-value')?.textContent)).toEqual(['2.0% · 0.01', '1.5% · 0.01']);
-    expect(animal.querySelector('[data-section="cells-hypomap-mouse"]')?.textContent)
+    expect(tipText(animal.querySelector('[data-section="cells-hypomap-mouse"]') as HTMLElement, /^About the .* values$/))
       .toContain('Pooled over 2 datasets; top 2 of 2 C25 cell types with ≥100 cells where Olig3 is detected.');
   });
 
@@ -281,8 +287,9 @@ describe('GeneExpressionCards single-cell lanes', () => {
     const { animal, human } = cards('IFT54');
     const tile = human.querySelector('[data-tile="hypomap-human"]') as HTMLElement;
     const note = (await within(tile).findByText(/This atlas stores IFT54 as TRAF3IP1\./)).textContent;
-    expect(note).toMatch(/^This atlas stores IFT54 as TRAF3IP1\. % of cells with at least one count/);
-    expect(within(tile).getByRole('list').getAttribute('aria-label')).toBe('TRAF3IP1: % of cells detected, by cell type');
+    // A status, not a reading note: it stays on the tile, on its own line.
+    expect(note).toBe('This atlas stores IFT54 as TRAF3IP1.');
+    expect(within(tile).getByRole('list').getAttribute('aria-label')).toBe('TRAF3IP1: % of cells detected, then mean over all cells in ln(1 + counts per 10k), by cell type');
     const macaque = animal.querySelector('[data-tile="macaque-atlas"]') as HTMLElement;
     await within(macaque).findByRole('list');
     expect(macaque.textContent).not.toContain('This atlas stores');

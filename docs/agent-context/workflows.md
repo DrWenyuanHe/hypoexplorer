@@ -580,11 +580,15 @@ forest plot. Its cross-study table is `src/crossdataset/StudyAreaTable.tsx`,
 which the pathway page (`PathwayReport`) shares: the same card, header line,
 research-area folds, row cells and actions, with the effect (log2FC or NES), its
 words ("4.1× lower in Stat3 KO", "Up in Stat3 KO"), the preview and the Open
-tab passed in. First, where the gene is expressed (`src/search/portalCards.tsx`): the
-NeuroSeq baseline-expression card, a reserved slot for mouse single-cell atlases,
-the HPA human snRNA clusters, and a wide "Human hypothalamus" card with GTEx, HPA
-subregion, per-probe Allen and HYPOMAP Visium region values. Those last two read the reference-atlas
-products through `loadReferenceAtlases`, each atlas in its own unit. Then "Differential expression across studies":
+tab passed in. First, where the gene is expressed (`src/search/portalCards.tsx`): an
+animal row (NeuroSeq, the study library, tissue & bulk, then the single-cell lane) and a
+human row (the HYPOMAP Visium sections and region values across it, then GTEx, per-probe
+Allen and the HPA subregions and snRNA clusters). The human tiles read the reference-atlas
+products through `loadReferenceAtlases`, each atlas in its own unit. Most tiles print their
+unit at the top right and keep their reading notes behind a (?) beside the heading (`SourceTitle`),
+outside the h4 so the tile's section keeps the source's name; the Visium tile, with two units,
+labels each where it is drawn, and the section's (?) sits beside its h2. Status (an unread
+source, a stored-as symbol) stays visible on the tile. The table's axis note is behind its "About this table" (?) with the rest of the help. Then "Differential expression across studies":
 the tracks of the selected studies and visible categories, grouped by research
 area (most significant tracks first, each area with its tally; measured areas
 with none are named in one line), significant tracks only until the toggle adds

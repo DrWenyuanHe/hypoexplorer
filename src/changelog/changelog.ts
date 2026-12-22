@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-22',
+    title: 'Less text on gene pages, larger Visium sections',
+    items: [
+      'On a gene page, "Where <gene> is expressed" now shows numbers without explanatory sentences under them. Most tiles show their unit at the top right (TPM, CPM, log2, nTPM, nCPM, or ln(1+CP10k) for a single-cell atlas\'s means); the HYPOMAP Visium tile names each of its two units where it is drawn. The (?) beside the unit says how to read the tile: the statistic, the top N of M and what is left out. The (?) beside the section heading says how the sources relate. Notices that a source could not be read, or that an atlas stores the gene under another name, are still shown on the tile.',
+      'The HYPOMAP Visium sections span the whole tile, with the region bars under them: on a desktop each map is nearly twice as wide as before. On a phone a slide shows one map across the tile, and a switch in the carousel\'s head shows either the gene or the regions. What the color scale measures, the section order and every region\'s color and name are behind the carousel\'s (?). For a gene the Visium atlas holds, the tile keeps its place while it loads, so the page below it does not move; a gene outside its probe panel settles to a one-line note.',
+      'The gene page drops the line "Where it is expressed and how it changes across studies" under the gene\'s name. The note on reading the table\'s bars is now inside the table\'s "About this table" (?), on gene and pathway pages.',
+      'No data, statistic or exported value changed.',
+    ],
+  },
+  {
+    date: '2026-12-22',
     title: 'Sample values corrected for GSE135639 and GSE157077',
     items: [
       'Expression values for two studies, GSE135639 (POMC neurons, maternal high-fat diet) and GSE157077 (SCN, high-fat diet), had the log2 transform applied twice from 26 September 2026 until this correction. Every sample value, group mean and SEM shown or downloaded for them was wrong, for most genes too small: Pomc in GSE135639 P21 chow read 3.76 and is 12.56.',

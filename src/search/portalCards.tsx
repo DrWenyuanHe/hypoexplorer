@@ -16,6 +16,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, u
 import type { CSSProperties, ReactNode } from 'react';
 import { useEntryMemory } from '../common/entryMemory';
 import { FoldCaret } from '../common/FoldCaret';
+import { HelpTip } from '../common/HelpTip';
 import { lazyView, ViewLoading } from '../common/lazyView';
 import { LoadFailed } from '../common/LoadFailed';
 import { usePresence } from '../common/motion';
@@ -28,7 +29,9 @@ import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
 import { DbBadge } from './DbBadge';
-import { prefetchVisiumSections, scrollContainer, VisiumCarousel, VisiumSectionsButton } from './VisiumSections';
+import {
+  prefetchVisiumSections, scrollContainer, useVisiumSectionsExpected, VisiumCarousel, VisiumCarouselFrame, VisiumSectionsButton, VisiumSectionsButtonFrame,
+} from './VisiumSections';
 import { describePathway } from './searchVocabulary';
 import {
   loadBaselineTeaser, loadConditionPathways, loadFamilyTeaser, loadReferenceAtlases, REFERENCE_ATLAS_SOURCES,
@@ -340,13 +343,41 @@ function fmtTpm(tpm: number): string {
   return tpm.toFixed(2);
 }
 
-/** One source inside the expression section: its name and method, then its readout. */
-function SourceTitle({ id, name, method }: { id: string; name: string; method: string }) {
+/**
+ * One source inside the expression section: its name and method, then, at the
+ * tile's top right, the unit its values are in and a (?) with how to read them.
+ * Both sit beside the heading, not in it: the heading names the tile's section,
+ * and that name stays the source's.
+ */
+function SourceTitle({ id, name, method, unit, unitTitle, help, helpLabel }: {
+  id: string;
+  name: string;
+  method: string;
+  /** The values' unit, short ('CPM'); the full unit is its title. */
+  unit?: string;
+  unitTitle?: string;
+  /** How to read the tile: shown behind the (?), from the first paint. */
+  help?: ReactNode;
+  helpLabel?: string;
+}) {
   return (
-    <h4 id={id} className="portal-source-title">
-      {name} <span className="portal-card-sub">{method}</span>
-    </h4>
+    <div className="portal-source-head">
+      <h4 id={id} className="portal-source-title">
+        {name} <span className="portal-card-sub">{method}</span>
+      </h4>
+      {unit && <span className="portal-source-unit" title={unitTitle ?? unit}>{unit}</span>}
+      {help && <HelpTip label={helpLabel ?? `About the ${name} values`} width={320}>{help}</HelpTip>}
+    </div>
   );
+}
+
+/**
+ * A free-text unit's short form for a tile header. Only a trailing note that changes nothing about the scale
+ * goes: a normalization ('CPM (TMM-normalized)' → 'CPM') or an abbreviation of the unit ('… (VST)'). A transform,
+ * such as 'log2 RMA (GeneSpring median-baselined)', whose values go below zero, stays.
+ */
+export function shortUnit(unit: string): string {
+  return unit.replace(/\s+\((?:[\w-]*normali[sz]ed|[\w-]+)\)$/, '');
 }
 
 /** The sources a tile can open: a survey source, or a single-cell atlas (its own panel). */
@@ -415,6 +446,11 @@ function Tile({ id, label, nav, wide, order, children }: {
           {label} <span className="motion-chevron" aria-hidden="true">▾</span>
         </button>
       )}
+      {/* The wide tile's button keeps its place while the source answers, so the tile does not grow when it
+          arrives; the other tiles hold their settled height with a reserved minimum (search.css). */}
+      {wide && nav?.onOpen && label && source === 'pending' && (
+        <span className="gene-tile-open place-frame" aria-hidden="true">{label} <span className="motion-chevron">▾</span></span>
+      )}
     </div>
   );
 }
@@ -445,7 +481,16 @@ export function BaselineSection({ symbol }: { symbol: string }) {
   useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.status === 'absent' ? 'lacks' : 'has');
   return (
     <section className="portal-source" data-section="baseline-expression" aria-labelledby="portal-baseline-title">
-      <SourceTitle id="portal-baseline-title" name="NeuroSeq" method="sorted populations · TPM" />
+      <SourceTitle id="portal-baseline-title" name="NeuroSeq" method="sorted populations" unit="TPM"
+        help={(
+          <p>
+            Mean TPM of each source group's sorted-neuron libraries
+            {teaser?.status === 'available'
+              ? <>; top {Math.min(BASELINE_TOP, teaser.groups.length)} of {teaser.groups.length} source groups in {teaser.populationCount} populations</>
+              : null}
+            . Subfornical organ (SFO) boundary records are left out.
+          </p>
+        )} />
       {load.state === 'failed' ? (
         <LoadFailed what="population expression" onRetry={load.retry} />
       ) : !teaser ? (
@@ -472,10 +517,6 @@ export function BaselineSection({ symbol }: { symbol: string }) {
               </li>
             ))}
           </ul>
-          <p className="portal-note">
-            Mean TPM of each source group's sorted-neuron libraries; top {Math.min(BASELINE_TOP, teaser.groups.length)} of{' '}
-            {teaser.groups.length} source groups in {teaser.populationCount} populations, excluding subfornical organ (SFO) boundary records.
-          </p>
         </div>
       )}
     </section>
@@ -484,9 +525,9 @@ export function BaselineSection({ symbol }: { symbol: string }) {
 
 // Each study-library source is one population (GSE210311 has two), so the
 // tile counts populations, not studies.
-const FAMILY_TEXT: Record<SourceFamily, { name: string; method: string; noun: string }> = {
-  studies: { name: 'Dataset library', method: 'sorted and tagged populations', noun: 'populations' },
-  tissue: { name: 'Tissue & bulk', method: 'animal tissue', noun: 'sources' },
+const FAMILY_TEXT: Record<SourceFamily, { name: string; method: string; noun: string; each: string; drill: string }> = {
+  studies: { name: 'Dataset library', method: 'sorted and tagged populations', noun: 'populations', each: 'population', drill: 'Every study population' },
+  tissue: { name: 'Tissue & bulk', method: 'animal tissue', noun: 'sources', each: 'source', drill: 'Every tissue source' },
 };
 
 const COMMON_NAME: Record<string, string> = { 'Mus musculus': 'mouse', 'Rattus norvegicus': 'rat', 'Sus scrofa': 'pig' };
@@ -518,7 +559,14 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
   useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.levels.length ? 'has' : 'lacks');
   return (
     <section className="portal-source" data-section={family === 'studies' ? 'study-populations' : 'tissue'} aria-labelledby={titleId}>
-      <SourceTitle id={titleId} name={text.name} method={method} />
+      <SourceTitle id={titleId} name={text.name} method={method}
+        unit={teaser?.levels.length ? shortUnit(teaser.unit) : undefined} unitTitle={teaser?.unit}
+        help={teaser?.levels.length ? (
+          <p>
+            Each {text.each}'s highest cohort mean, in {teaser.unit}. {teaser.inUnit} of the {teaser.measured} {text.noun} with {symbol} use
+            this unit{teaser.measured > teaser.inUnit ? <>; {text.drill} lists the rest in their own units</> : null}.
+          </p>
+        ) : <p>Each {text.each}'s highest cohort mean, in the unit most of them publish.</p>} />
       {load.state === 'failed' ? (
         <LoadFailed what={`these ${text.noun}`} onRetry={load.retry} />
       ) : !teaser ? (
@@ -549,10 +597,9 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
               );
             })}
           </ul>
-          <p className="portal-note">
-            Highest cohort mean per source, {teaser.unit}. {teaser.inUnit} of the {teaser.measured} {text.noun} with {symbol} use
-            this unit{teaser.measured > teaser.inUnit ? '; the rest are listed in their own units inside' : ''}.{unreadNote}
-          </p>
+          {/* A partial read is a status, not a note on reading: it stays in the open. Sources in another unit are
+              not: nearly every gene has some, so their count is with the unit, behind the (?). */}
+          {unreadNote && <p className="portal-note">{unreadNote.trim()}</p>}
         </div>
       )}
     </section>
@@ -590,10 +637,10 @@ function CellBars({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) 
       </p>
     );
   }
-  const ranked = detectedGroups(ready.groups).length;
   return (
     <div className="motion-fade">
-      <ul className="portal-bars portal-bars--cells" aria-label={`${ready.gene.symbol}: % of ${words.cells} detected, by ${words.group}`}>
+      <ul className="portal-bars portal-bars--cells"
+        aria-label={`${ready.gene.symbol}: % of ${words.cells} detected, then mean over all ${words.cells} in ${CELL_EXPRESSION_UNIT}, by ${words.group}`}>
         {top.map((group) => {
           const { pooled } = group;
           const context = group.detail ?? group.parent;
@@ -615,13 +662,34 @@ function CellBars({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) 
           );
         })}
       </ul>
-      <p className="portal-note">
-        {storedLine}
-        % of {words.cells} with at least one count · mean over all {words.cells}, {CELL_EXPRESSION_UNIT}. Pooled over{' '}
-        {plurals(ready.units.length, words.unit)}; top {top.length} of {ranked} {ready.level} {words.group}s with ≥{MIN_TEASER_CELLS} {words.cells}{' '}
-        where {symbol} is detected.
-      </p>
+      {stored && <p className="portal-note">This atlas stores {symbol} as {stored}.</p>}
     </div>
+  );
+}
+
+/**
+ * The tile head's unit for a cell-type row's second number, the mean over all cells; the first prints its own %.
+ * Short, so the head stays one line on a 360px phone; the full unit is its title.
+ */
+const CELL_UNIT_SHORT = 'ln(1+CP10k)';
+
+/** How to read an atlas tile, behind its (?): the two numbers, and what the ranking pools. */
+function CellHelp({ ready, symbol }: { ready: CellAtlasReady | null; symbol: string }) {
+  const cells = ready?.words.cells ?? 'cells or nuclei';
+  const top = ready ? teaserGroups(ready.groups) : [];
+  return (
+    <>
+      <p>
+        The bar and first number: % of {cells} with at least one count, on a fixed 0–100% scale. The second: the mean
+        over all {cells}, {CELL_EXPRESSION_UNIT}.
+      </p>
+      {ready && top.length > 0 && (
+        <p>
+          Pooled over {plurals(ready.units.length, ready.words.unit)}; top {top.length} of {detectedGroups(ready.groups).length}{' '}
+          {ready.level} {ready.words.group}s with ≥{MIN_TEASER_CELLS} {cells} where {symbol} is detected.
+        </p>
+      )}
+    </>
   );
 }
 
@@ -647,7 +715,9 @@ function CellTeaser({ source, symbol }: { source: CellSource; symbol: string }) 
   const titleId = `cells-${source.id}-title`;
   return (
     <section ref={ref} className="portal-source" data-section={`cells-${source.id}`} aria-labelledby={titleId}>
-      <SourceTitle id={titleId} name={source.name} method={source.method} />
+      <SourceTitle id={titleId} name={source.name} method={source.method} unit={CELL_UNIT_SHORT}
+        unitTitle={`% of cells or nuclei detected · mean over all, ${CELL_EXPRESSION_UNIT}`}
+        help={<CellHelp ready={result?.state === 'ready' ? result : null} symbol={symbol} />} />
       {load.state === 'failed' ? (
         <LoadFailed what={`the ${source.name} cell types`} onRetry={load.retry} />
       ) : !result ? (
@@ -670,9 +740,7 @@ function CellLane({ row, symbol, nav, drill }: { row: CellSource['row']; symbol:
     <section className="gene-expr-lane" data-lane={`cells-${row}`} aria-label={row === 'animal' ? 'Animal single-cell atlases' : 'Human single-cell atlases'}>
       {/* A label, not a heading: the region is named by aria-label, and its tiles keep the row's
           h4 level, so the outline reads row (h3) > tiles and open panel (h4). */}
-      <p className="gene-expr-lane-sub">
-        Single-cell atlases, by cell type <span className="portal-card-sub">% of cells or nuclei with at least one count</span>
-      </p>
+      <p className="gene-expr-lane-sub">Single-cell atlases, by cell type</p>
       <div className="gene-expr-tiles" data-count={sources.length}>
         {sources.map((source, i) => (
           <Tile key={source.id} id={source.id} label={source.tileLabel} nav={nav} order={i}>
@@ -734,14 +802,19 @@ function GtexAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: st
   useTileSource(atlasSource(atlas));
   return (
     <section className="portal-source" data-atlas="gtex" aria-labelledby="portal-gtex-title">
-      <SourceTitle id="portal-gtex-title" name="GTEx v10" method="bulk RNA-seq" />
+      <SourceTitle id="portal-gtex-title" name="GTEx v10" method="bulk RNA-seq" unit="TPM"
+        help={spread ? (
+          <p>
+            Median and interquartile range (25th–75th percentile) of {spread.donors} donors' TPM. The donor mean,{' '}
+            {fmtTpm(spread.mean)} TPM, is what the full survey (Every donor) ranks.
+          </p>
+        ) : <p>Median TPM across the GTEx v10 hypothalamus donors.</p>} />
       {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !spread ? <p className="portal-note motion-fade">No donor has a value.</p> : (
         <div className="motion-fade">
-          <p className="portal-ref-value"><b className="mono">{fmtTpm(spread.median)}</b> TPM</p>
+          {/* "median" stays in the open: Every donor ranks the donor mean, a different number. */}
+          <p className="portal-ref-value"><b className="mono">{fmtTpm(spread.median)}</b> TPM median</p>
           <p className="portal-note">
-            Median of {spread.donors} donors; <abbr title="Interquartile range (25th–75th percentile)">IQR</abbr>{' '}
-            {fmtTpm(spread.low)}–{fmtTpm(spread.high)}. The donor mean,{' '}
-            {fmtTpm(spread.mean)} TPM, is what the full survey ranks.
+            <abbr title="Interquartile range (25th–75th percentile)">IQR</abbr> <span className="mono">{fmtTpm(spread.low)}–{fmtTpm(spread.high)}</span>
           </p>
         </div>
       )}
@@ -755,11 +828,12 @@ function SubregionAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbo
   useTileSource(atlasSource(atlas));
   return (
     <section className="portal-source" data-atlas="subregions" aria-labelledby="portal-subregions-title">
-      <SourceTitle id="portal-subregions-title" name="Human Protein Atlas" method="subregions" />
+      <SourceTitle id="portal-subregions-title" name="Human Protein Atlas" method="subregions" unit="nTPM"
+        helpLabel="About the HPA subregion values"
+        help={<p>Published HPA nTPM, one value per hypothalamic subregion{levels.length ? <>; top {Math.min(REFERENCE_LEVELS_TOP, levels.length)} of {levels.length} subregions</> : null}.</p>} />
       {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : (
         <div className="motion-fade">
           <LevelBars levels={levels} top={REFERENCE_LEVELS_TOP} unit="nTPM" gene={atlas.status === 'available' ? atlas.gene : symbol} />
-          <p className="portal-note">Published nTPM; top {Math.min(REFERENCE_LEVELS_TOP, levels.length)} of {levels.length} subregions.</p>
         </div>
       )}
     </section>
@@ -773,11 +847,12 @@ function ClustersAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol
   useTileSource(atlasSource(atlas));
   return (
     <section className="portal-source" data-section="single-cell-human" aria-labelledby="portal-clusters-title">
-      <SourceTitle id="portal-clusters-title" name="Human Protein Atlas" method="snRNA-seq clusters" />
+      <SourceTitle id="portal-clusters-title" name="Human Protein Atlas" method="snRNA-seq clusters" unit="nCPM"
+        helpLabel="About the HPA cluster values"
+        help={<p>Published HPA nCPM, one value per snRNA-seq cluster{levels.length ? <>; top {Math.min(CLUSTERS_TOP, levels.length)} of {levels.length} clusters</> : null}.</p>} />
       {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : (
         <div className="motion-fade">
           <LevelBars levels={levels} top={CLUSTERS_TOP} unit="nCPM" gene={atlas.status === 'available' ? atlas.gene : symbol} />
-          <p className="portal-note">Published cluster nCPM; top {Math.min(CLUSTERS_TOP, levels.length)} of {levels.length} clusters.</p>
         </div>
       )}
     </section>
@@ -791,7 +866,15 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
   useTileSource(atlasSource(atlas));
   return (
     <section className="portal-source" data-atlas="allen" aria-labelledby="portal-allen-title">
-      <SourceTitle id="portal-allen-title" name="Allen Human Brain Atlas" method="microarray" />
+      <SourceTitle id="portal-allen-title" name="Allen Human Brain Atlas" method="microarray" unit="log2" unitTitle="log2 intensity"
+        helpLabel="About the Allen values"
+        help={(
+          <p>
+            One row per probe{first ? <> for {atlas?.status === 'available' ? atlas.gene : symbol}</> : null}: the median and range of each donor's mean
+            log2 signal over their hypothalamic samples{first ? <> ({first.samples} across {first.donors} donors)</> : null}. Microarray
+            intensity, not comparable with TPM.
+          </p>
+        )} />
       {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !first ? <p className="portal-note motion-fade">No probe has a value.</p> : (
         <div className="motion-fade">
           <table className="portal-probes">
@@ -813,10 +896,6 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
               ))}
             </tbody>
           </table>
-          <p className="portal-note">
-            One row per probe for {atlas.status === 'available' ? atlas.gene : symbol}, in log2 signal: the median and range of
-            each donor's mean over their hypothalamic samples ({first.samples} across {first.donors} donors). Not comparable with TPM.
-          </p>
         </div>
       )}
     </section>
@@ -838,7 +917,7 @@ function RegionBar({ region, max }: { region: ReferenceRegion; max: number }) {
   return (
     <li>
       <span className="portal-bar-label" title={`${region.label}: ${plural(region.donors.length, 'donor')}`}>
-        {region.key}<span className="portal-region-n"> · {region.donors.length}</span>
+        {region.key}<span className="portal-region-n"> · {plural(region.donors.length, 'donor')}</span>
       </span>
       <span className="portal-bar-track portal-bar-track--dots" aria-hidden="true">
         <span className="portal-bar" style={{ width: max > 0 && region.value > 0 ? `max(2px, ${at(region.value)})` : 0 }} />
@@ -851,6 +930,32 @@ function RegionBar({ region, max }: { region: ReferenceRegion; max: number }) {
         {region.label}: pooled {fmtCpm(region.value)} CPM; {region.donors.map((donor) => `${donor.donor} ${fmtCpm(donor.value)}`).join(', ')}.
       </span>
     </li>
+  );
+}
+
+/**
+ * The Visium readout's place while the atlases load: three bar rows, the note, the sections button and the
+ * credit in the readout's own classes and words, hidden, so the tile is its settled height at every width
+ * from the first paint. The wait shows in the first row's place; the row's status line announces it.
+ */
+function VisiumReadoutFrame({ symbol, button }: { symbol: string; button: boolean }) {
+  return (
+    <div className="visium-tile-readout place-frame" aria-hidden="true">
+      <div className="visium-tile-regions">
+        <ul className="portal-bars portal-bars--regions">
+          {[0, 1, 2].map((at) => (
+            <li key={at}>
+              <span className={at ? 'portal-bar-label' : 'portal-bar-label place-frame-wait motion-delayed'}>{at ? '\u00a0' : 'Loading…'}</span>
+              <span className="portal-bar-track" />
+              <span className="portal-bar-value">{'\u00a0'}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="portal-note">CPM by region, top 3 of 30</p>
+      </div>
+      {button && <VisiumSectionsButtonFrame gene={symbol} />}
+      <p className="portal-note portal-credit">Tadross et al. 2025, Nature · Data, CC BY 4.0 · aggregated by HypoExplorer</p>
+    </div>
   );
 }
 
@@ -869,30 +974,47 @@ function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: 
   const shown = ranked.slice(0, VISIUM_TOP);
   const max = Math.max(0, ...shown.flatMap((region) => [region.value, ...region.donors.map((donor) => donor.value)]));
   const gene = atlas?.status === 'available' ? atlas.gene : symbol;
+  // Whether sections will follow, as far as is known before the atlases answer: the frames below are drawn only
+  // then, so a build without interactive maps does not hold a carousel's place for a gene that will have none.
+  const sections = useVisiumSectionsExpected(gene);
   return (
     <section className="portal-source" data-atlas="visium" aria-labelledby="portal-visium-title">
-      <SourceTitle id="portal-visium-title" name="HYPOMAP Visium" method="spatial, by region" />
-      {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !shown.length ? <p className="portal-note motion-fade">No region has a value.</p> : (
-        <div className="motion-fade visium-tile-body">
-          {/* The sections lead; the bars after them give each region's value and its donors.
-              A wide tile sets the two side by side (search.css); a narrow one stacks them. */}
-          <VisiumCarousel gene={gene} regions={ranked.map((region) => region.key)} />
+      <SourceTitle id="portal-visium-title" name="HYPOMAP Visium" method="spatial, by region" helpLabel="About the Visium region values"
+        help={(
+          <>
+            <p>
+              The bars: FFPE Visium probe counts, summed per donor and region and converted to CPM by HypoExplorer; not
+              comparable with TPM or nCPM. A bar pools every spot of one of the authors' regional clusters; a dot is one
+              donor{row ? <> ({row.donors} donors in all)</> : null}.
+              {shown.length ? <> Top {shown.length} of {ranked.length} regions; unassigned spots are not ranked.</> : <> Unassigned spots are not ranked.</>}
+            </p>
+            <p>A 55 µm spot mixes several cells, so values are tissue averages, not cell types.</p>
+          </>
+        )} />
+      {gap ? <p className="portal-note motion-fade">{gap}</p> : atlas && !shown.length ? <p className="portal-note motion-fade">No region has a value.</p> : (
+        // One body from the first paint: the sections' frame, then the bars' place, each at its settled size
+        // (search.css), so the cards below do not move as the atlases and the sections land.
+        <div className="visium-tile-body">
+          {/* The sections lead, across the tile; the bars under them give each region's value and its donors. */}
+          {atlas ? <VisiumCarousel gene={gene} regions={ranked.map((region) => region.key)} /> : sections ? <VisiumCarouselFrame /> : null}
           <div className="visium-tile-aside">
-            <ul className="portal-bars portal-bars--regions" aria-label={`Regional clusters with the highest pooled ${gene}, FFPE Visium probe-count CPM`}>
-              {shown.map((region) => <RegionBar key={region.key} region={region} max={max} />)}
-            </ul>
-            <p className="portal-note">
-              FFPE Visium probe-count CPM, not comparable with TPM or nCPM. A bar pools every spot of one of the authors'
-              regional clusters; a dot is one donor ({row?.donors} donors in all; the number after a region counts its donors).
-              Top {shown.length} of {ranked.length} regions; unassigned spots are not ranked. A 55 µm spot mixes several cells,
-              so values are tissue averages, not cell types.
-            </p>
-            <p className="portal-note portal-credit">
-              Tadross et al. 2025, <a className="site-reference-link" href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>.
-              Data <a className="site-reference-link" href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">doi:10.17863/CAM.111988</a>,{' '}
-              <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>, summed per donor and region and converted to CPM by HypoExplorer.
-            </p>
-            <VisiumSectionsButton gene={gene} />
+            {!atlas ? <VisiumReadoutFrame symbol={symbol} button={sections} /> : (
+              <div className="motion-fade visium-tile-readout">
+                <div className="visium-tile-regions">
+                  <ul className="portal-bars portal-bars--regions" aria-label={`Regional clusters with the highest pooled ${gene}, FFPE Visium probe-count CPM`}>
+                    {shown.map((region) => <RegionBar key={region.key} region={region} max={max} />)}
+                  </ul>
+                  <p className="portal-note">CPM by region, top {shown.length} of {ranked.length}</p>
+                </div>
+                <VisiumSectionsButton gene={gene} />
+                <p className="portal-note portal-credit">
+                  Tadross et al. 2025, <a className="site-reference-link" href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>{' '}
+                  · <a className="site-reference-link" href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">Data</a>,{' '}
+                  <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+                  {' '}· aggregated by HypoExplorer
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -933,9 +1055,7 @@ export function ReferenceAtlasSection({ symbol, nav, drill, drillId, cells }: {
   const human = matchedGene(atlases, symbol);
   return (
     <section className="gene-expr-row" data-section="reference-atlases" aria-labelledby="portal-ref-title">
-      <h3 id="portal-ref-title" className="gene-expr-lane-title">
-        Human hypothalamus <span className="portal-card-sub">Reference atlases of postmortem adult tissue</span>
-      </h3>
+      <h3 id="portal-ref-title" className="gene-expr-lane-title">Human hypothalamus</h3>
       {load.state === 'failed' ? (
         <>
           <LoadFailed variant="block" what="the reference atlases" onRetry={load.retry} />
@@ -949,7 +1069,7 @@ export function ReferenceAtlasSection({ symbol, nav, drill, drillId, cells }: {
           {!atlases && <p className="visually-hidden" role="status">Loading the reference atlases…</p>}
           {human && (
             <p className="portal-verdict motion-fade">
-              {symbol} → <b>{human}</b>, the human gene of the same symbol. Shown apart from the mouse data and never pooled with it.
+              {symbol} → <b>{human}</b>, the human gene of the same symbol.
             </p>
           )}
           <AtlasRetry.Provider value={load.state === 'loaded' ? load.retry : undefined}>
@@ -1148,6 +1268,18 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
     <section ref={sectionRef} className="portal-card gene-expr" data-cards="expression" aria-labelledby="gene-expr-title">
       <div className="gene-expr-head">
         <h2 id="gene-expr-title" className="portal-card-title" tabIndex={-1}>Where {symbol} is expressed</h2>
+        {/* How to read every tile, once; each tile's own (?) says what its numbers are. */}
+        <HelpTip label="About these sources" width={340}>
+          <p>
+            Each source keeps its own published unit, shown at the top right of its tile (on the Visium tile, under
+            each map and under its bars), and its bars are scaled to its own highest value. Choose Every … under a tile for every cohort, sample and export.
+          </p>
+          {anyCells && <p>Single-cell tiles draw the share of cells or nuclei with at least one count on a fixed 0–100% scale.</p>}
+          <p>
+            The human atlases are postmortem adult tissue. Animal and human values are shown apart and never pooled; a
+            mouse symbol is matched to the human gene of the same symbol.
+          </p>
+        </HelpTip>
       </div>
       <section className="gene-expr-row" data-species="mouse" aria-labelledby="gene-expr-mouse-title">
         <h3 id="gene-expr-mouse-title" className="gene-expr-lane-title">Animal hypothalamus</h3>
@@ -1164,11 +1296,6 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
       </section>
       <ReferenceAtlasSection symbol={symbol} nav={nav} drill={panel('human')} drillId={current ?? undefined}
         cells={<CellLane row="human" symbol={symbol} nav={nav} drill={panel('cells-human')} />} />
-      <p className="portal-note gene-expr-foot-note">
-        Each source keeps its own published unit, and its bars are scaled to its own highest value. Choose a source for
-        every cohort, sample and export.
-        {anyCells && ' Single-cell tiles draw the share of cells or nuclei with at least one count on a fixed 0–100% scale.'}
-      </p>
     </section>
   );
 }

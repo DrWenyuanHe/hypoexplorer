@@ -9,6 +9,7 @@ import { resetSearchSummaries } from '../search/searchSummaries';
 import { resetSourceRequests } from '../expression-survey/sourceJson';
 import { resetSectionIndex, scrollContainer, sectionSummary, spotAt, spotReadout, startSection } from '../search/VisiumSections';
 import { _setMapTransport } from '../search/visiumMaps';
+import { tipText } from './tipText';
 import {
   encodeGene, encodeGeometry, encodeShard, GEOMETRY_FILE, MANIFEST_FILE, SHARD_COUNT, SHARD_HASHES_FILE, shardFile, shardOf,
 } from '../search/visiumMapFormat';
@@ -530,7 +531,9 @@ describe('BaselineSection', () => {
     expect(within(card).getByText('AVP.QZ20.Ai_sup')).toBeTruthy();
     expect(within(card).getByTitle('SO AVP, source group AVP.QZ20.Ai_sup')).toBeTruthy();
     expect(within(card).getByTitle('PVH oxytocin').textContent).toBe('PVH oxytocin');
-    expect(within(card).getByText(/top 2 of 2 source groups in 15 populations/)).toBeTruthy();
+    // How to read it is behind the tile's (?), beside its unit.
+    expect(card.querySelector('.portal-source-unit')?.textContent).toBe('TPM');
+    expect(tipText(card, 'About the NeuroSeq values')).toMatch(/top 2 of 2 source groups in 15 populations\. Subfornical organ \(SFO\) boundary records are left out\./);
     expect(mocks.loadBaselineTeaser).toHaveBeenCalledWith('OXT');
   });
 });
@@ -561,47 +564,55 @@ describe('ReferenceAtlasSection', () => {
     expect(card.querySelector('.portal-verdict b')?.textContent).toBe('POMC');
     const gtex = card.querySelector('[data-atlas="gtex"]') as HTMLElement;
     expect(within(gtex).getByText('7.79')).toBeTruthy();
-    expect(gtex.textContent).toMatch(/Median of 257 donors; IQR 5\.10–15\.0/);
+    // "median" stays on the tile: the survey ranks the donor mean, which the (?) gives.
+    expect(gtex.querySelector('.portal-ref-value')?.textContent).toBe('7.79 TPM median');
+    expect(gtex.querySelector('.portal-source-unit')?.textContent).toBe('TPM');
+    expect(gtex.textContent).toMatch(/IQR 5\.10–15\.0/);
     expect(within(gtex).getByText('IQR')).toHaveAttribute('title', 'Interquartile range (25th–75th percentile)');
-    // The donor mean is what the source's full survey ranks; the tile names it so the two agree.
-    expect(within(gtex).getByText(/donor mean,\s+52\.6 TPM/)).toBeTruthy();
+    expect(tipText(gtex, 'About the GTEx v10 values')).toMatch(/of 257 donors' TPM\. The donor mean,\s+52\.6 TPM, is what the full survey/);
     const subregions = card.querySelector('[data-atlas="subregions"]') as HTMLElement;
     expect([...subregions.querySelectorAll('.portal-bar-label')].map((label) => label.textContent))
       .toEqual(['arcuate nucleus', 'supraoptic nucleus', 'ventromedial nucleus']);
     expect(within(subregions).getByText('68.4')).toBeTruthy();
-    expect(within(subregions).getByText(/top 3 of 8 subregions/)).toBeTruthy();
+    expect(subregions.querySelector('.portal-source-unit')?.textContent).toBe('nTPM');
+    expect(tipText(subregions, 'About the HPA subregion values')).toMatch(/top 3 of 8 subregions/);
     // Without a handler the tiles open nothing.
     expect(within(card).queryByRole('button', { name: /Every/ })).toBeNull();
     const allen = card.querySelector('[data-atlas="allen"]') as HTMLElement;
     expect([...allen.querySelectorAll('.portal-probe')].map((probe) => probe.textContent).sort())
       .toEqual(['A_23_P5875', 'CUST_15470_PI416261804', 'CUST_15474_PI416261804']);
     expect(within(allen).getByText('9.50')).toBeTruthy();
-    expect(within(allen).getByText(/hypothalamic samples\s+\(102 across 6 donors\)/)).toBeTruthy();
+    expect(allen.querySelector('.portal-source-unit')?.textContent).toBe('log2');
+    expect(tipText(allen, 'About the Allen values')).toMatch(/hypothalamic samples\s+\(102 across 6 donors\)\. Microarray\s+intensity, not comparable with TPM/);
   });
 
   it('ranks HYPOMAP Visium regional clusters by their pooled value, with a dot per donor and its credit', async () => {
     productFetch();
     render(<ReferenceAtlasSection symbol="Pomc" />);
     const card = document.querySelector('[data-section="reference-atlases"]') as HTMLElement;
+    // The settled readout, not its placeholder (VisiumReadoutFrame draws the same bars from the first paint).
     const visium = await waitFor(() => {
       const column = card.querySelector('[data-atlas="visium"]') as HTMLElement;
-      expect(column?.querySelector('.portal-bars')).toBeTruthy();
+      expect(column?.querySelector('.visium-tile-readout:not(.place-frame) .portal-bars')).toBeTruthy();
       return column;
     });
     const rows = [...visium.querySelectorAll('.portal-bars li')];
     // Regional clusters ranked as the authors list them, except Unassigned; the top 3 under the sections.
     expect(rows.map((row) => row.querySelector('.portal-bar-label')?.textContent))
-      .toEqual(['ARC · 7', 'VMH · 7', 'LTN · 6']);
-    expect(within(visium).getByText(/Top 3 of \d+ regions/)).toBeTruthy();
+      .toEqual(['ARC · 7 donors', 'VMH · 7 donors', 'LTN · 6 donors']);
+    expect(within(visium).getByText(/^CPM by region, top 3 of \d+$/)).toBeTruthy();
     expect(rows[0].querySelectorAll('.portal-bar-dot')).toHaveLength(7);
     expect(within(rows[0] as HTMLElement).getByText('1,208')).toBeTruthy();
-    expect(within(visium).getByText(/unassigned spots are not ranked/)).toBeTruthy();
-    expect(within(visium).getByText(/FFPE Visium probe-count CPM, not comparable with TPM or nCPM/)).toBeTruthy();
-    expect(within(visium).getByText(/7 donors in all/)).toBeTruthy();
-    expect(within(visium).getByText(/55 µm spot mixes several cells/)).toBeTruthy();
+    // How the values are made and read is behind the tile's (?); the credit and licence stay in the open.
+    const values = tipText(visium, 'About the Visium region values');
+    expect(values).toMatch(/summed per donor and region and converted to CPM by HypoExplorer; not\s+comparable with TPM or nCPM/);
+    expect(values).toMatch(/\(7 donors in all\)/);
+    expect(values).toMatch(/Top 3 of \d+ regions; unassigned spots are not ranked/);
+    expect(values).toMatch(/55 µm spot mixes several cells/);
+    expect(visium.querySelector('a[href="https://doi.org/10.1038/s41586-024-08504-8"]')).toBeTruthy();
     expect(visium.querySelector('a[href="https://doi.org/10.17863/CAM.111988"]')).toBeTruthy();
     expect(visium.querySelector('a[href="https://creativecommons.org/licenses/by/4.0/"]')).toBeTruthy();
-    expect(within(visium).getByText(/converted to CPM by HypoExplorer/)).toBeTruthy();
+    expect(visium.querySelector('.portal-credit')?.textContent).toMatch(/aggregated by HypoExplorer$/);
   });
 
   it('opens the precomputed Visium section images of a curated gene', async () => {
@@ -672,6 +683,65 @@ describe('ReferenceAtlasSection', () => {
     expect(within(carousel).getByRole('button', { name: 'Next section' })).toHaveAttribute('aria-disabled', 'true');
     // The full grid stays one click away.
     expect(screen.getByRole('button', { name: 'POMC on all 9 sections' })).toBeTruthy();
+  });
+
+  it('names the maps\' units under them and every region behind the carousel\'s (?), and switches one map at a time', async () => {
+    productFetch();
+    render(<ReferenceAtlasSection symbol="Pomc" />);
+    const carousel = await screen.findByRole('region', { name: 'POMC on the HYPOMAP Visium sections' });
+    const slide = carousel.querySelector('.visium-carousel-slide') as HTMLElement;
+    // The gene map's unit is under it, where the map is read, not in a tip.
+    expect([...slide.querySelectorAll('figcaption')].map((caption) => caption.textContent)).toEqual(['Regions', 'POMC · ln(1+CP10k)']);
+    // Behind the (?): what the colour measures, the section order, and every region's colour, key and name.
+    const index = JSON.parse(readFileSync('public/expression/visium/sections/index.json', 'utf8'));
+    const tip = tipText(carousel, 'About the maps');
+    expect(tip).toContain(`POMC color: ${index.value}, on a scale from 0 to 3`);
+    expect(tip).toContain(index.order);
+    for (const entry of index.regions.colours as Array<{ key: string; name: string }>) expect(tip).toContain(entry.key);
+    expect(tip).toContain('Arcuate');
+    // The switch a phone-width tile shows (search.css hides it while the pair fits): one map, the gene's first.
+    const layers = within(carousel).getByRole('group', { name: 'Map shown' });
+    const [geneLayer, regionsLayer] = within(layers).getAllByRole('button');
+    expect([geneLayer.textContent, regionsLayer.textContent]).toEqual(['POMC', 'Regions']);
+    expect(carousel.dataset.layer).toBe('gene');
+    expect([geneLayer.getAttribute('aria-pressed'), regionsLayer.getAttribute('aria-pressed')]).toEqual(['true', 'false']);
+    fireEvent.click(regionsLayer);
+    expect(carousel.dataset.layer).toBe('regions');
+    expect([geneLayer.getAttribute('aria-pressed'), regionsLayer.getAttribute('aria-pressed')]).toEqual(['false', 'true']);
+  });
+
+  it('holds the carousel\'s place only for a gene that will have sections, and lets it go if the index fails', async () => {
+    // Interactive maps are off here: GLP1R, measured but not curated, gets no carousel, so no place is held for one.
+    productFetch();
+    const { unmount } = render(<ReferenceAtlasSection symbol="GLP1R" />);
+    const tile = document.querySelector('[data-atlas="visium"]') as HTMLElement;
+    expect(tile.querySelector('.visium-tile-readout.place-frame')).toBeTruthy();
+    expect(tile.querySelector('.visium-carousel--frame')).toBeNull();
+    expect(tile.querySelector('.visium-sections-open.place-frame')).toBeNull();
+    await waitFor(() => expect(tile.querySelector('.visium-tile-readout:not(.place-frame)')).toBeTruthy());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(tile.querySelector('.visium-carousel, .place-frame')).toBeNull();
+    unmount();
+
+    // With interactive maps on (hosted builds) every gene the maps are not known to lack holds both places from
+    // the first paint: the carousel's frame and, in the readout's placeholder, the sections button's.
+    resetSourceRequests();
+    resetSectionIndex();
+    vi.stubEnv('VITE_VISIUM_MAPS', '1');
+    try {
+      productFetch((url) => url.includes('/visium/sections/index.json'));
+      render(<ReferenceAtlasSection symbol="POMC" />);
+      const pomc = document.querySelector('[data-atlas="visium"]') as HTMLElement;
+      expect(pomc.querySelector('.visium-carousel--frame')).toBeTruthy();
+      expect(pomc.querySelector('.visium-tile-readout.place-frame .visium-sections-open.place-frame')).toBeTruthy();
+      // The index cannot be read: once the atlases answer, neither place stays behind.
+      await waitFor(() => expect(pomc.querySelector('.visium-tile-readout:not(.place-frame)')).toBeTruthy());
+      await waitFor(() => expect(pomc.querySelector('.place-frame, .visium-carousel--frame')).toBeNull());
+      expect(screen.queryByRole('region', { name: /HYPOMAP Visium sections/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: /on all 9 sections/ })).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('keeps every step of quick clicks while the carousel is still gliding', async () => {
@@ -761,12 +831,109 @@ describe('ReferenceAtlasSection', () => {
   it('offers no sections for any other measured gene without interactive maps', async () => {
     productFetch();
     render(<ReferenceAtlasSection symbol="GLP1R" />);
-    await screen.findByText(/7 donors in all/);
+    // The settled readout (its placeholder prints the same note from the first paint).
+    await waitFor(() => expect(document.querySelector('[data-atlas="visium"] .visium-tile-readout:not(.place-frame)')).toBeTruthy());
     // Let the section index settle: still no button, and no unclickable list of curated genes.
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(screen.queryByRole('button', { name: /on all 9 sections/ })).toBeNull();
     expect(screen.queryByText(/Section images are precomputed/)).toBeNull();
     expect(screen.queryByRole('region', { name: /HYPOMAP Visium sections/ })).toBeNull();
+  });
+
+  /** A maps release whose shards hold no gene, served through the test transport; `fail` makes reads throw. */
+  function installEmptyMaps(fail: { now: boolean } = { now: false }) {
+    const index = JSON.parse(readFileSync('public/expression/visium/sections/index.json', 'utf8'));
+    const sections = index.sections.map((frame: { section: number; width: number; height: number }) => ({ ...frame, spots: 1, radius: 2.9 }));
+    const geometryRaw = encodeGeometry({
+      regions: ['ARC'], sections, x: Uint16Array.from(sections.map(() => 40)), y: Uint16Array.from(sections.map(() => 40)),
+      region: new Uint8Array(9), library: Uint32Array.from(sections.map(() => 1000)),
+    });
+    const geometryGz = gzipSync(geometryRaw);
+    const hashes = new Uint8Array(SHARD_COUNT * 32);
+    const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest();
+    const manifest = Buffer.from(JSON.stringify({
+      schemaVersion: 1, tag: visiumRelease.tag, genes: 0, spots: 9, regions: ['ARC'], shards: { count: SHARD_COUNT, written: 0 },
+      files: [
+        { path: GEOMETRY_FILE, sha256: sha(geometryGz).toString('hex'), rawSha256: sha(geometryRaw).toString('hex') },
+        { path: SHARD_HASHES_FILE, sha256: sha(hashes).toString('hex') },
+      ],
+      credit: 'Tadross et al. 2025, per-spot counts.', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    }));
+    const files = new Map<string, Uint8Array>([[MANIFEST_FILE, manifest], [GEOMETRY_FILE, geometryGz], [SHARD_HASHES_FILE, hashes]]);
+    _setMapTransport(async (file) => {
+      if (fail.now) throw new Error('offline');
+      return new Uint8Array(files.get(file)!);
+    }, sha(manifest).toString('hex'));
+  }
+  const geneCaptions = (carousel: HTMLElement) =>
+    [...carousel.querySelectorAll('.visium-carousel-slide')].map((slide) => slide.querySelector('figure:last-child figcaption')?.textContent);
+
+  it('keeps the carousel in place, captioned, when a drawn gene\'s map turns out to hold no spots', async () => {
+    productFetch();
+    vi.stubEnv('VITE_VISIUM_MAPS', '1');
+    // GLP1R is measured in the regional summary, but this maps release lacks it.
+    installEmptyMaps();
+    try {
+      const { rerender } = render(<ReferenceAtlasSection symbol="GLP1R" />);
+      const carousel = await screen.findByRole('region', { name: 'GLP1R on the HYPOMAP Visium sections' });
+      await waitFor(() => expect(geneCaptions(carousel)).toEqual(Array(9).fill('No GLP1R spots')));
+      // The sections button under it says so in its own place, without being pointed at first.
+      expect(await screen.findByRole('button', { name: 'No GLP1R spots in the sections' })).toHaveAttribute('aria-disabled', 'true');
+      // A later render of the tile keeps it: the page under the tile does not move.
+      rerender(<ReferenceAtlasSection symbol="GLP1R" />);
+      expect(screen.getByRole('region', { name: 'GLP1R on the HYPOMAP Visium sections' })).toBe(carousel);
+      expect(carousel.querySelectorAll('.visium-carousel-slide')).toHaveLength(9);
+    } finally {
+      _setMapTransport(null);
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('holds no place on a mouse symbol\'s return once the maps are known to lack its human gene', async () => {
+    productFetch();
+    vi.stubEnv('VITE_VISIUM_MAPS', '1');
+    installEmptyMaps();
+    try {
+      const first = render(<ReferenceAtlasSection symbol="Glp1r" />);
+      const carousel = await screen.findByRole('region', { name: 'GLP1R on the HYPOMAP Visium sections' });
+      await waitFor(() => expect(geneCaptions(carousel)).toEqual(Array(9).fill('No GLP1R spots')));
+      first.unmount();
+      // Back on the mouse symbol's page: the maps are keyed by GLP1R, and no frame is drawn to be taken away.
+      render(<ReferenceAtlasSection symbol="Glp1r" />);
+      const tile = document.querySelector('[data-atlas="visium"]') as HTMLElement;
+      expect(tile.querySelector('.visium-carousel--frame')).toBeNull();
+      expect(tile.querySelector('.visium-sections-open.place-frame')).toBeNull();
+      await waitFor(() => expect(tile.querySelector('.visium-tile-readout:not(.place-frame)')).toBeTruthy());
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(tile.querySelector('.visium-carousel, .place-frame')).toBeNull();
+    } finally {
+      _setMapTransport(null);
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('says a spot map that could not be read in its caption, with Try again, and keeps the carousel in place', async () => {
+    productFetch();
+    vi.stubEnv('VITE_VISIUM_MAPS', '1');
+    const fail = { now: true };
+    installEmptyMaps(fail);
+    try {
+      render(<ReferenceAtlasSection symbol="GLP1R" />);
+      const carousel = await screen.findByRole('region', { name: 'GLP1R on the HYPOMAP Visium sections' });
+      await waitFor(() => expect(within(carousel).getByRole('alert').textContent).toBe('Could not load the GLP1R spot map.'));
+      const captions = geneCaptions(carousel);
+      // Only the slide in view carries the button (the others are hidden from assistive technology).
+      expect(captions.filter((caption) => caption === 'Map not loaded · Try again')).toHaveLength(1);
+      expect(captions.filter((caption) => caption === 'Map not loaded')).toHaveLength(8);
+      expect(carousel.querySelector('.load-failed')).toBeNull();
+      fail.now = false;
+      fireEvent.click(within(carousel).getByRole('button', { name: 'Try again' }));
+      await waitFor(() => expect(geneCaptions(carousel)).toEqual(Array(9).fill('No GLP1R spots')));
+      expect(within(carousel).queryByRole('alert')).toBeNull();
+    } finally {
+      _setMapTransport(null);
+      vi.unstubAllEnvs();
+    }
   });
 
   it('draws any other measured gene from its spot counts when interactive maps are on', async () => {
@@ -885,12 +1052,13 @@ describe('ReferenceAtlasSection', () => {
     });
     expect(within(card).getByText('c-1 · splatter')).toBeTruthy();
     expect(within(card).getByText('27.4')).toBeTruthy();
-    expect(within(card).getByText(/top 3 of 26 clusters/)).toBeTruthy();
+    expect(card.querySelector('.portal-source-unit')?.textContent).toBe('nCPM');
+    expect(tipText(card, 'About the HPA cluster values')).toMatch(/top 3 of 26 clusters/);
   });
 });
 
 describe('GeneExpressionCards', () => {
-  beforeEach(() => resetSourceRequests());
+  beforeEach(() => { resetSourceRequests(); resetSectionIndex(); });
   afterEach(() => { vi.unstubAllGlobals(); });
 
   it('sets an animal row and a human row of source tiles, each opening its own source under its row', async () => {
@@ -905,7 +1073,12 @@ describe('GeneExpressionCards', () => {
     const studies = mouse.querySelector('[data-section="study-populations"]') as HTMLElement;
     expect(await within(studies).findByText('Hypothalamic OXT')).toBeTruthy();
     expect(within(studies).getByText('GSE242245 · Vehicle')).toBeTruthy();
-    expect(within(studies).getByText(/2 of the 3 populations with OXT use this unit; the rest are listed/)).toBeTruthy();
+    expect(tipText(studies, 'About the Dataset library values')).toMatch(/2 of the 3 populations with OXT use\s+this unit; Every study population lists the rest in their own units/);
+    // The unit at the top right, its normalization note in its title; the population in another unit is counted
+    // behind the (?), not on the tile.
+    expect(studies.querySelector('.portal-source-unit')?.textContent).toBe('CPM');
+    expect(studies.querySelector('.portal-source-unit')?.getAttribute('title')).toBe('CPM (TMM-normalized)');
+    expect(studies.textContent).not.toMatch(/other units|own units/);
     const tissueTile = mouse.querySelector('[data-section="tissue"]') as HTMLElement;
     expect(within(tissueTile).getByText('OXT is not among the genes these 6 sources retained.')).toBeTruthy();
     // The tissue tile names the species its sources come from.
@@ -954,7 +1127,7 @@ describe('GeneExpressionCards', () => {
 });
 
 describe('GeneExpressionCards: frames and surveys', () => {
-  beforeEach(() => resetSourceRequests());
+  beforeEach(() => { resetSourceRequests(); resetSectionIndex(); });
   afterEach(() => { vi.unstubAllGlobals(); });
 
   it('draws every tile frame at once and announces the atlases in one line that takes no room', async () => {
@@ -972,9 +1145,24 @@ describe('GeneExpressionCards: frames and surveys', () => {
     expect(status.textContent).toBe('Loading the reference atlases…');
     // A source that has not answered offers no survey yet.
     expect(within(section).queryByRole('button', { name: /^Every / })).toBeNull();
+    // The wide Visium tile, which has no reserved height, holds its readout's place and its survey button's
+    // place hidden and out of the accessibility tree; the wait shows in the first bar's place.
+    const visium = human.querySelector('[data-tile="visium"]') as HTMLElement;
+    const readoutFrame = visium.querySelector('.visium-tile-readout.place-frame') as HTMLElement;
+    expect(readoutFrame).toHaveAttribute('aria-hidden', 'true');
+    expect(readoutFrame.querySelectorAll('.portal-bars li')).toHaveLength(3);
+    expect(readoutFrame.querySelector('.place-frame-wait')?.textContent).toBe('Loading…');
+    expect(readoutFrame.querySelector('a, button:not([disabled])')).toBeNull();
+    const openerFrame = visium.querySelector(':scope > .gene-tile-open.place-frame') as HTMLElement;
+    expect(openerFrame).toHaveAttribute('aria-hidden', 'true');
+    expect(openerFrame.textContent).toContain('Every region and donor');
+    expect(human.querySelectorAll('.gene-tile-open.place-frame')).toHaveLength(1);
 
     await waitFor(() => expect(human.querySelector('[data-atlas="gtex"] .portal-ref-value')).toBeTruthy(), { timeout: 5000 });
     expect(within(human).queryByRole('status')).toBeNull();
+    expect(visium.querySelector('.visium-tile-readout.place-frame')).toBeNull();
+    expect(visium.querySelector('.gene-tile-open.place-frame')).toBeNull();
+    expect(within(visium).getByRole('button', { name: 'Every region and donor' })).toBeInTheDocument();
     // The readouts arrive under the shared fade, inside the frames that were already there.
     expect(human.querySelector('[data-atlas="gtex"] .portal-ref-value')?.parentElement).toHaveClass('motion-fade');
     // The Visium credit's links are the site's reference links, not bare anchors.

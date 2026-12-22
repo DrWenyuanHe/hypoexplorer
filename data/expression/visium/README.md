@@ -158,11 +158,12 @@ the placer's hash and the map geometry it was placed from.
   main nuclei first (MPOA, SCN, SON, PVN, ARC, ME, VMH, DMH, TMN, MAM), then the
   other clusters, largest first. The page places labels in that order, each at
   its first candidate that clears the labels already placed at the size the map
-  is drawn. A region with no room is left unlabelled, and the colour key under
-  the tile's carousel and in the dialog still names it. At the tile's width of
-  about 190 px every region fits on most sections; in the dialog's 145 px
-  columns, the diffuse clusters (Vascular, Periventricular, Fx/OT/ac) are the
-  ones most often left out.
+  is drawn. A region with no room is left unlabelled, and the colour key behind
+  the tile carousel's (?) and in the dialog still names it. The carousel draws
+  each map at half the tile (at least about 210 px) or, on a tile under 460 px,
+  at the tile's full width, where every region fits on most sections; in the
+  dialog's 145 px columns, the diffuse clusters (Vascular, Periventricular,
+  Fx/OT/ac) are the ones most often left out.
   `pnpm exec tsx scripts/place_visium_region_labels.mts` re-derives the table
   from the published geometry and refuses any change; `--record` records a new
   one (needed after a new maps release changes the geometry); `--from <file>`

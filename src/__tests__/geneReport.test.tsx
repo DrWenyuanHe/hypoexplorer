@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { DATASETS, getDataset } from '../data/datasets';
 import { Q_EXPLANATION } from '../statistics/ListingModeToggle';
 import { getActiveContrast } from '../data/contrasts';
@@ -253,14 +253,13 @@ describe('GeneReport — differential expression table', () => {
     const help = screen.getByRole('tooltip');
     expect(help).toHaveTextContent('Each change is POMC in the first group of the comparison (in bold), relative to the second.');
     expect(help.querySelector('b')).toHaveTextContent('first group');
-    // The header sits above the area tables, and the axis note below them.
+    // The header sits above the area tables. How to read the bars is in the same (?), not under the table.
     expect(precedes(head, deTables(card)[0])).toBe(true);
-    const notes = [...card.querySelectorAll('.portal-note')];
-    const axis = notes.find((n) => n.textContent?.includes('log₂FC axis')) as Element;
+    const axis = help.querySelector('.report-de-axis') as Element;
     expect(axis).toHaveTextContent('Bars share one ±2 log₂FC axis. Fold change = 2|log₂FC|.');
     expect(card.querySelector('[data-cut]')).toBeNull();
     expect(axis.querySelector('sup')).toHaveTextContent('|log₂FC|');
-    expect(precedes(deTables(card).at(-1) as Element, axis)).toBe(true);
+    expect(card.textContent).not.toMatch(/log₂FC axis/);
   });
 
   it('draws one table per research area with its own tally, ordered by significant count', async () => {
@@ -362,8 +361,14 @@ describe('GeneReport — differential expression table', () => {
     expect(bar('lower')).toHaveAttribute('data-cut', 'down');
     // A change of exactly the bound is drawn whole.
     expect(bar('edge')).not.toHaveAttribute('data-cut');
-    const axis = [...card.querySelectorAll('.portal-note')].find((n) => n.textContent?.includes('log₂FC axis'));
-    expect(axis).toHaveTextContent('Bars share one ±8 log₂FC axis. A bar with an arrow runs past it; the exact value is beside the bar. Fold change =');
+    // In the open, as the mark is on the rows; how to read the bars in general stays behind the (?).
+    const cutNote = /A bar with an arrow runs past the shared ±8 axis; the exact value is beside the bar\./;
+    expect(within(card).getByText(cutNote)).toHaveClass('portal-note');
+    // Without a cut bar nothing explains an arrow that no row shows.
+    cleanup();
+    REPORT_REF.current = base;
+    renderReport();
+    expect(within(await findDeCard()).queryByText(/bar with an arrow/)).toBeNull();
   });
 
   it('finds the table as it was left on Back: all tracks, the closed area and the filters', async () => {
@@ -436,8 +441,16 @@ describe('GeneReport — differential expression table', () => {
     expect(precedes(more, deTables(card)[0])).toBe(true);
     expect(more).toHaveAccessibleName('Show all 6 measured tracks');
     expect(more).toHaveAttribute('aria-expanded', 'false');
-    const axisNote = () => [...card.querySelectorAll('.portal-note')].find((n) => n.textContent?.includes('log₂FC axis'))?.textContent;
+    // The axis note, behind the table's (?).
+    const axisNote = () => {
+      const about = within(card).getByRole('button', { name: 'About this table' });
+      fireEvent.click(about);
+      const text = document.getElementById(about.getAttribute('aria-controls') ?? '')?.querySelector('.report-de-axis')?.textContent;
+      fireEvent.click(about);
+      return text;
+    };
     const axisBefore = axisNote();
+    expect(axisBefore).toMatch(/±\d+ log₂FC axis/);
 
     fireEvent.click(more);
     // The full list REPLACES the significant-only lead: no row renders twice.

@@ -190,7 +190,23 @@ The gene page's "Where <gene> is expressed" section (`GeneExpressionCards` in
 source tiles. Each tile's **Every …** button opens that source's survey in a panel
 under its row, held to the source; one panel is open at a time.
 
-The animal row, "Animal hypothalamus", holds four tiles:
+The tiles carry numbers, not paragraphs. Most tiles print the unit of their values
+at the top right (TPM, CPM, log2, nTPM, nCPM, and ln(1+CP10k) for the mean beside a
+single-cell row's %, which labels itself), shortened only by a trailing normalization note or abbreviation
+(`shortUnit`; the full unit is its title), and keep how to read them (the
+statistic, the top N of M, what is left out) behind a (?) beside it
+(`SourceTitle`, with `HelpTip` from `src/common/HelpTip.tsx`). The Visium tile has
+two units, so it labels each where it is drawn: ln(1+CP10k) under each gene map,
+CPM under the region bars. The section's own (?), beside its heading, says how the
+sources relate: each keeps its unit and its own scale, **Every …** holds every
+cohort and export, the single-cell scale, and the human atlases' postmortem
+tissue, never pooled with animal data. Status stays in the open: an unread source,
+a symbol an atlas stores under another name, the human gene a mouse symbol matched,
+and the single-cell atlases' and HYPOMAP Visium's credit and licence. How many of a
+study-library or tissue tile's sources use another unit (and so are not drawn) is
+behind its (?): nearly every gene has some, so it is a note on reading, not a status.
+
+The animal row, "Animal hypothalamus", holds three tiles, with the single-cell lane under them:
 
 - NeuroSeq (`loadBaselineTeaser`): each population read through the survey's own
   NeuroSeq reader, the top three of the 15 source groups by the survey's group
@@ -262,15 +278,39 @@ The animal row, "Animal hypothalamus", holds four tiles:
 
 The human row, "Human hypothalamus", holds five tiles:
 
-- GTEx: the median TPM and interquartile range across its 257 donors, and the
-  donor mean, which is the value the source's survey ranks.
+- GTEx: the median TPM, named as the median, and the interquartile range across
+  its 257 donors; behind its (?), the donor mean, which is the value the source's
+  survey ranks.
 - Allen: one row per probe, with the median and range of the six donor means in
   log2, never of the pooled tissue samples.
 - HPA subregions: the top three by published nTPM.
 - HPA snRNA-seq clusters: the top three by published nCPM.
-- HYPOMAP Visium (`regionalSummary`), across the row: the five regional
-  clusters with the highest pooled value, each a bar at that value with a dot
-  per donor on the same scale and its donor count. Unassigned spots are not
+- HYPOMAP Visium (`regionalSummary`), across the row. It leads with a carousel of
+  the nine sections across the tile (`VisiumCarousel` in `VisiumSections.tsx`),
+  one section's pair per slide, the regional clusters beside the gene, each map
+  half the tile wide. A tile narrower than 460px (a phone) shows one map per slide
+  at the tile's full width and switches between the gene and the regions in the
+  carousel's head. Each gene map's caption names the spot value's unit,
+  ln(1+CP10k). What the colour scale measures, the section order and every
+  region's colour and name sit behind the carousel's (?), whose panel scrolls
+  when it is taller than the room it opens into. The tile has no reserved
+  height: until the atlases and the section index answer, `VisiumCarouselFrame`,
+  `VisiumReadoutFrame` and hidden placeholders for the sections button and the
+  **Every …** button (`.place-frame`) hold each part's settled size at every
+  width, so nothing under the tile moves as they land. The carousel's and the
+  sections button's places are held only for a gene that will fill them
+  (`visiumSectionsExpected`): with `VITE_VISIUM_MAPS` on (hosted builds), any
+  gene the maps are not already known to lack; with it off, a curated gene, and
+  only once the section index has answered, so a cold first visit in such a build
+  can still grow the tile. A map that turns out to hold no spots, or that cannot
+  be read, keeps the carousel in place, its gene frames empty and captioned
+  "No <GENE> spots" or "Map not loaded · Try again"; the sections button then
+  says the map is empty in the same place. A gene outside the probe panel
+  settles to its one-line note (only the atlas's answer says so, and few genes
+  are outside it), and an index that cannot be read lets both places go.
+  Under the carousel: the three regional clusters with the highest pooled value,
+  each a bar at that value with a dot per donor on the same scale and its donor
+  count ("ARC · 7 donors"). Unassigned spots are not
   ranked. Its groups are regions, so the GTEx/Allen donor spread does not apply:
   it would count regions as donors. It carries the source credit. For a gene with
   section images it offers "<GENE> on all 9 sections" (`VisiumSections.tsx`), a

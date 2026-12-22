@@ -205,9 +205,9 @@ function GeneStudyTable({ page, gene, groups, narrowed, onOpenDataset, onRetry }
       )}
       failedDetail={<>{gene} may be measured there.</>}
       missingIn={(where) => <>{gene} is not measured in {where}.</>}
-      axisNote={(bound, cutNote) => (
+      axisNote={(bound) => (
         <>
-          Bars share one ±{bound} log₂FC axis.{cutNote} Fold change = 2<sup>|log₂FC|</sup>. Select a change
+          Bars share one ±{bound} log₂FC axis. Fold change = 2<sup>|log₂FC|</sup>. Select a change
           to preview the samples behind it. Each estimate belongs to its own study and comparison;
           the table does not pool them.
         </>
@@ -331,7 +331,8 @@ export function GeneReport({
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 20 }}>
           <div>
             <h1 style={{ margin: 0, fontFamily: FONT_MONO, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', lineHeight: 1 }}>{gene}</h1>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{scopeLabel ? `Across the ${scopeLabel} studies` : 'Where it is expressed and how it changes across studies'}</div>
+            {/* The page's sections name themselves; only a scope set from the hub is said here. */}
+            {scopeLabel && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Across the {scopeLabel} studies</div>}
             <button type="button" className="text-action report-jump" onClick={jumpToTable}>Jump to differential expression <span aria-hidden="true">↓</span></button>
           </div>
           {/* The same box as the hub and the results page. It shows the gene the

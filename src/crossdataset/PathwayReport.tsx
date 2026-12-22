@@ -118,9 +118,9 @@ function PathwayStudyTable({ pathway, title, groups, narrowed, onRetry }: {
       )}
       failedDetail={<>The pathway may be enriched there.</>}
       missingIn={(where) => <>No enrichment found for “{title}” in {where}.</>}
-      axisNote={(bound, cutNote) => (
+      axisNote={(bound) => (
         <>
-          Bars share one ±{bound} NES axis.{cutNote} Select a score to preview its running enrichment. Each score
+          Bars share one ±{bound} NES axis. Select a score to preview its running enrichment. Each score
           belongs to its own study and comparison; the table does not pool them.
         </>
       )}

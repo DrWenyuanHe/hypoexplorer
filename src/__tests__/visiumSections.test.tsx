@@ -92,6 +92,27 @@ describe('VisiumSectionsButton', () => {
     expect(loadGeneMap).not.toHaveBeenCalled();
   });
 
+  it('holds the opener\'s place, hidden and out of reach, until the index answers; a failed index leaves none', async () => {
+    const gate = deferred<VisiumSectionIndex | null>();
+    vi.mocked(loadSectionIndex).mockReturnValue(gate.promise);
+    const { container, unmount } = render(<VisiumSectionsButton gene="GLP1R" />);
+    const frame = container.querySelector('.visium-sections-open.place-frame');
+    expect(frame).toHaveAttribute('aria-hidden', 'true');
+    expect(frame).toHaveAttribute('tabindex', '-1');
+    expect(frame).toBeDisabled();
+    expect(screen.queryByRole('button')).toBeNull();
+    await act(async () => { gate.resolve(index); });
+    expect(container.querySelector('.place-frame')).toBeNull();
+    expect(screen.getByRole('button', { name: 'GLP1R on all 2 sections' })).toBeInTheDocument();
+    unmount();
+
+    resetSectionIndex();
+    vi.mocked(loadSectionIndex).mockResolvedValue(null);
+    const failed = render(<VisiumSectionsButton gene="GLP1R" />);
+    await act(async () => { await Promise.resolve(); });
+    expect(failed.container).toBeEmptyDOMElement();
+  });
+
   it('shows no opener when the absence is known before it first renders', async () => {
     vi.mocked(peekGeneMap).mockReturnValue(null);
     const { container } = render(<VisiumSectionsButton gene="GLP1R" />);

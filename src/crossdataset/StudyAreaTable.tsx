@@ -100,8 +100,8 @@ export interface StudyAreaTableProps<R extends AreaTableTrack, G extends AreaTab
   failedDetail: ReactNode;
   /** Said when nothing could be found where the studies loaded: "the tracks that loaded" or "any selected study that loaded". */
   missingIn: (where: string) => ReactNode;
-  /** The note under the table, given the shared axis bound and, when a bar is cut at it, the sentence that says so. */
-  axisNote: (bound: number, cutNote: ReactNode) => ReactNode;
+  /** How to read the bars, given the shared axis bound: behind the table's (?), after `help`. */
+  axisNote: (bound: number) => ReactNode;
   /** Runs the report's query again, for the studies whose data did not load. */
   onRetry?: () => void;
 }
@@ -307,8 +307,9 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
               <SwapLabel on={showAll} onLabel={`Show only the ${leadingTracks(mode, lead.length)}`} offLabel={`Show all ${tracks.measured} measured tracks`} />
             </button>
           )}
+          {/* How to read the bars goes with how to read the rows: behind the one (?), not under the table. */}
           <ListingModeToggle kind={kind} helpLabel="About this table"
-            help={help({ significant: significantCount, up, down, nominal, areasSignificant })} />
+            help={<>{help({ significant: significantCount, up, down, nominal, areasSignificant })}<p className="report-de-axis">{axisNote(bound)}</p></>} />
         </div>
       </div>
       {nominal === 0 && significantCount === 0 && (
@@ -434,8 +435,10 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
           <span>{quietAreas.join(' · ')}</span>
         </div>
       )}
-      <p className="portal-note">{axisNote(bound, anyCut && <> A bar with an arrow runs past it; the exact value is beside the bar.</>)}</p>
-      {/* Said once in the open, for a reader who cannot hover the mark on a row. */}
+      {/* Said once in the open, and only when a row carries the mark, for a reader who cannot hover it. */}
+      {anyCut && (
+        <p className="portal-note">A bar with an arrow runs past the shared ±{bound} axis; the exact value is beside the bar.</p>
+      )}
       {anyLowPower && (
         <p className="portal-note"><span className="portal-lowpower report-de-lowpower-key">low power</span> {LOW_POWER_EXPLANATION}</p>
       )}
