@@ -64,6 +64,25 @@ describe('QCTab — de-macaque labels + section gating', () => {
     expect(headings).toContain('QA reports');
   });
 
+  it('several comparisons: the DE summary names the default one its counts belong to', () => {
+    const factorial = {
+      ...bulkDataset,
+      groups: [...bulkDataset.groups, { key: 'fast', label: 'Fasted', color: '#59A14F' }],
+      contrasts: [
+        { id: 'hfd_vs_chow', label: 'HFD vs Chow', baseline: 'chow', case: 'hfd', isDefault: true },
+        { id: 'fast_vs_chow', label: 'Fasted vs Chow', baseline: 'chow', case: 'fast' },
+      ],
+    } as unknown as Dataset;
+    const text = (dataset: Dataset, contrastId?: string) => render(
+      <QCTab onSelectTrack={noop} qcData={emptyQc} meta={bulkMeta}
+        dataset={dataset} contrast={getActiveContrast(dataset, contrastId)} />
+    ).container.textContent;
+    expect(text(factorial, 'fast_vs_chow')).toContain("Counts are for HFD vs Chow, the study's default comparison, not Fasted vs Chow.");
+    expect(text(factorial)).toContain("Counts are for HFD vs Chow, the study's default comparison.");
+    // One comparison: nothing to mistake it for.
+    expect(text(bulkDataset)).not.toContain('Counts are for');
+  });
+
   it('no dataset prop (legacy/global fallback): NEUTRAL arm labels, macaque sections', () => {
     // The null-contrast arm labels come from the group-label seam
     // (sampleValues.groupLabels): neutral 'Baseline'/'Case', never the macaque

@@ -1,7 +1,8 @@
 import type { SortableColumn } from '../common/SortableTable';
+import { trackArmCounts } from '../data/contrasts';
 import { trackColor } from '../data/datasetMeta';
 import { reviewedTrackLabel } from '../data/reviewedTrackLabels';
-import type { Dataset, DatasetMeta, Group, QcGlobal, QCFlags, ResolvedContrast } from '../types';
+import type { Dataset, DatasetMeta, Group, QcGlobal, QCFlags, RawTrack, ResolvedContrast } from '../types';
 import { commonSamplePrefix } from '../utils/sampleIds';
 import { groupLabels } from '../utils/sampleValues';
 import { isLowPower } from '../utils/qcFlags';
@@ -56,6 +57,7 @@ export interface QcVocabulary {
   trackNounCap: string;
   supportsPathways: boolean;
   hasDataset: boolean;
+  /** The active contrast's arms, case first: the order its title names them in. */
   sampleGroups: Group[];
 }
 
@@ -108,8 +110,8 @@ export interface QcSection {
 // (neutral, never the macaque vocabulary); colors are the registry's standard
 // baseline/case palette, spelled here because there is no Dataset to read.
 const LEGACY_FALLBACK_ARMS = [
-  { key: 'normal', color: '#3775BA' },
   { key: 'obese', color: '#B64342' },
+  { key: 'normal', color: '#3775BA' },
 ] as const;
 
 const QC_SECTIONS: QcSection[] = [
@@ -152,10 +154,10 @@ export function qcVocabulary(
     supportsPathways: dataset ? !!dataset.supportsPathways : true,
     hasDataset: !!dataset,
     sampleGroups: contrast
-      ? [contrast.baseline, contrast.caseGroup]
+      ? [contrast.caseGroup, contrast.baseline]
       : LEGACY_FALLBACK_ARMS.map((arm, i) => ({
           ...arm,
-          label: i === 0 ? baseLabel : caseLabel,
+          label: i === 0 ? caseLabel : baseLabel,
         })),
   };
 }
@@ -192,22 +194,35 @@ export function runTable(
   return { rows, columns };
 }
 
+/**
+ * Every track's sample sizes in the ACTIVE comparison, by the rule the hero's
+ * arm pills follow (`trackArmCounts`). `qcFlags` alone is one pooled pair per
+ * track: read under a factorial study's selected comparison it put 8 and 9
+ * beneath group names whose arms hold 5 and 3. The Design column is worked out
+ * from the same two counts. `minCells` is the track's smallest sample across
+ * every group; the note above the table says so where there are more than two.
+ */
 export function sizeTable(
   meta: DatasetMeta | null | undefined,
   v: QcVocabulary,
+  study: {
+    dataset?: Dataset | null;
+    contrast?: ResolvedContrast | null;
+    getTrack?: (trackId: string) => RawTrack | undefined;
+  } = {},
 ): QcTableSpec<QcSizeRow> {
   const qcFlags: Record<string, QCFlags> = meta?.qcFlags ?? {};
   const labels = meta?.labels ?? {};
   const rows = (meta?.populations ?? []).map((id) => {
-    const q = qcFlags[id] || {};
+    const { nBaseline, nCase } = trackArmCounts(study.dataset, study.contrast ?? null, meta, id, study.getTrack?.(id));
     return {
       _key: id,
       cluster: id,
       label: labels[id] || id,
-      nNormal: q.nNormal ?? null,
-      nObese: q.nObese ?? null,
-      is3v3: q.is3v3,
-      minCells: q.minCells ?? null,
+      nNormal: nBaseline,
+      nObese: nCase,
+      is3v3: nBaseline == null || nCase == null ? undefined : nBaseline === 3 && nCase === 3,
+      minCells: qcFlags[id]?.minCells ?? null,
     };
   });
   return {
@@ -215,8 +230,8 @@ export function sizeTable(
     columns: [
       { key: 'cluster', label: v.trackNounCap, align: 'left', color: (r) => trackColor(meta, r.cluster) },
       { key: 'label', label: 'Label', align: 'left' },
-      { key: 'nNormal', label: `n ${v.baseLabel}`, align: 'right' },
       { key: 'nObese', label: `n ${v.caseLabel}`, align: 'right' },
+      { key: 'nNormal', label: `n ${v.baseLabel}`, align: 'right' },
       { key: 'is3v3', label: 'Design', align: 'left',
         sortValue: (r) => r.is3v3 === true ? 0 : r.is3v3 === false ? 1 : 2 },
       { key: 'minCells', label: 'Min cells', align: 'right' },
@@ -371,18 +386,57 @@ export function reportTable(
   };
 }
 
+export interface QcKpis {
+  pops: number;
+  /** Rows of the run table: the analysis runs the pipeline recorded, 0 when it recorded none. */
+  runs: number;
+  statusOk: number;
+  statusFail: number;
+  /** Failed runs whose track is not one of the study's `pops` (the atlas dropped three clusters). */
+  failedLeftOut: number;
+  lowPower: number;
+  /** Tracks with an arm of unknown size, which `lowPower` cannot judge. */
+  sizesUnknown: number;
+  noQa: number;
+}
+
+/**
+ * The figures above the tables. Each counts what its table lists, so a card
+ * and the rows under it cannot disagree: runs come from the run table, which
+ * may hold more tracks than the study kept; low power from the Sizes rows of
+ * the active comparison; missing reports from every track, not from the
+ * filename map, which most bundles leave empty.
+ */
 export function qcKpis(
   qc: QcGlobal | null | undefined,
   meta: DatasetMeta | null | undefined,
-): { pops: number; statusOk: number; statusFail: number; lowPower: number; noQa: number } {
+  sizes: readonly QcSizeRow[],
+): QcKpis {
   const runStatus = (qc?.runStatus ?? []) as QcRunStatusRecord[];
+  const populations = meta?.populations ?? [];
+  const failed = runStatus.filter((r) => r.status && r.status !== 'ok');
   return {
-    pops: meta?.populations?.length || 0,
+    pops: populations.length,
+    sizesUnknown: sizes.filter((r) => r.nNormal == null || r.nObese == null).length,
+    runs: runStatus.length,
     statusOk: runStatus.filter((r) => r.status === 'ok').length,
-    statusFail: runStatus.filter((r) => r.status && r.status !== 'ok').length,
-    lowPower: Object.values(meta?.qcFlags ?? {}).filter(isLowPower).length,
-    noQa: Object.values(meta?.qaReportFilenames ?? {}).filter((value) => !value).length,
+    statusFail: failed.length,
+    // Without the metadata there is no track list to be missing from.
+    failedLeftOut: !meta ? 0 : failed.filter((r) => !populations.includes(clusterId(r.cluster))).length,
+    lowPower: sizes.filter((r) => isLowPower({ nNormal: r.nNormal ?? undefined, nObese: r.nObese ?? undefined })).length,
+    noQa: populations.filter((id) => !meta?.qaReportFilenames?.[id]).length,
   };
+}
+
+/** What the "Ran OK" card says under its figure, in the terms of the run table below it. */
+export function runDetail(kpis: QcKpis, v: QcVocabulary): string {
+  if (kpis.runs === 0) return 'No run status recorded';
+  const without = `no DE${v.supportsPathways ? '/FGSEA' : ''}`;
+  if (kpis.statusFail === 0) return `0 failed (${without})`;
+  const outcome = kpis.failedLeftOut === kpis.statusFail
+    ? `${kpis.statusFail} failed and ${kpis.statusFail === 1 ? 'is' : 'are'} not in this study`
+    : `${kpis.statusFail} failed (${without})`;
+  return `Of ${kpis.runs} ${v.trackNounPlural} run; ${outcome}`;
 }
 
 export function visibleQcSections(v: QcVocabulary, hasComposition: boolean): QcSection[] {

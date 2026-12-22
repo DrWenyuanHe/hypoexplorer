@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { QCTab } from '../qc/QCTab';
 import { getActiveContrast } from '../data/contrasts';
@@ -127,9 +127,43 @@ describe('QCTab — the QC summary on its way, failed, and empty', () => {
     expect(retried).toBe(1);
   });
 
+  // The metadata failing with it used to leave "Loading quality control…" up
+  // for good, with the banner's own Try again hidden.
+  it('when neither file arrives: loading until both have failed, then a Try again', () => {
+    const onRetry = vi.fn();
+    const none = { qcData: null, meta: null, onRetry };
+    const at = (props: Partial<Parameters<typeof QCTab>[0]>) => (
+      <QCTab onSelectTrack={noop} dataset={dataset} contrast={getActiveContrast(dataset)} {...none} {...props} />
+    );
+    const { rerender } = render(at({ qcStatus: 'failed', metaStatus: 'loading' }));
+    expect(screen.getByText('Loading quality control…')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    rerender(at({ qcStatus: 'failed', metaStatus: 'failed' }));
+    expect(screen.queryByText('Loading quality control…')).toBeNull();
+    expect(screen.getByRole('alert').textContent).toContain('Could not load the quality control data.');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    // The retry is a load again, and its answer replaces the message.
+    rerender(at({ qcStatus: 'loading', metaStatus: 'loading' }));
+    expect(screen.getByText('Loading quality control…')).toBeTruthy();
+    rerender(at({ qcData: emptyQc, qcStatus: 'ready', meta, metaStatus: 'ready' }));
+    expect(screen.getByRole('heading', { name: 'Quality control' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('without the metadata: dashes and what did not load, never "0 populations"', () => {
+    const { container } = tab({ qcData: emptyQc, qcStatus: 'ready', meta: null, metaStatus: 'failed' });
+    expect(container.textContent).not.toMatch(/\b0 populations/);
+    expect(container.textContent).toContain('Could not load the sample sizes.');
+    expect(container.textContent).toContain('Could not load the list of QA reports.');
+  });
+
   it('a study whose QC is simply empty still says it has no rows', () => {
     const { container } = tab({ qcData: emptyQc, qcStatus: 'ready' });
-    expect(ranOk(container)).toEqual(['0', '0 failed (no DE/FGSEA)']);
+    // No run was recorded, which is not the same as none that succeeded.
+    expect(ranOk(container)).toEqual(['–', 'No run status recorded']);
     expect(container.textContent).toContain('No rows to show.');
     expect(screen.queryByRole('alert')).toBeNull();
   });

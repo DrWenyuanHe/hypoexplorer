@@ -1,13 +1,17 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useSortedRows } from '../common/useSortedRows';
 import { mean } from '../utils/math';
 import { pToStar, fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { getValuesForGroups } from '../utils/sampleValues';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { SortableTh } from '../common/SortableTh';
-import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO } from '../styles/constants';
+import { FONT_MONO } from '../styles/constants';
+import { directionTextColor } from '../statistics/direction';
+import { effectDirection, significanceTier } from '../statistics/policy';
+import './pathwayTable.css';
 import { BarSEMChart, type ChartComparison } from '../gene-explorer/BarSEMChart';
 import type { ContrastSlice } from '../gene-explorer/ContrastMatrix';
+import { noResultNote } from '../gene-explorer/noResult';
 import type { Group, PathwayRecordWithDb, PopData } from '../types';
 
 type StatKey = 'gene' | 'logFC' | 'PValue' | 'FDR' | 'star';
@@ -37,6 +41,36 @@ interface LeadingEdgeGenesViewProps {
   contrastSlices?: ContrastSlice[];
 }
 
+/**
+ * Whether the summary table fits its frame's width. A sticky header holds
+ * against the nearest scroller, so a table that fits is only clipped sideways
+ * and its header holds against the panel; a wider one scrolls inside a frame no
+ * taller than the panel's own window (`--genes-room`), which holds the header and
+ * the gene names (pathwayTable.css).
+ */
+function useTableFits(hasTable: boolean) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(true);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    const table = el?.querySelector('table');
+    if (!hasTable || !el || !table) return undefined;
+    // Less the frame's two borders; the 1px is for fractional widths. Its own
+    // box, not its client width: a scrollbar it shows only when it scrolls must
+    // not decide whether it scrolls.
+    const panel = el.closest<HTMLElement>('.pathway-detail-body');
+    const measure = () => {
+      setFits(table.getBoundingClientRect().width <= el.getBoundingClientRect().width - 2 + 1);
+      if (panel) el.style.setProperty('--genes-room', `${panel.clientHeight - 16}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const box of [el, table, panel]) if (box) observer.observe(box);
+    return () => observer.disconnect();
+  }, [hasTable]);
+  return { frame, fits };
+}
+
 export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices }: LeadingEdgeGenesViewProps) {
   const [showAll, setShowAll] = useState(false);
   const allGenes = pathway.leadingEdge ?? [];
@@ -49,11 +83,11 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
     const de = slice.popData.deByGene[gene];
     return {
       from: slice.contrast.baseline.key, to: slice.contrast.caseGroup.key,
-      // Drawn into the chart, and so into a downloaded image of it: kept as it was.
-      star: de ? pToStar(de.PValue) : 'n/a',
+      // No result, no bracket (BarSEMChart).
+      star: de ? pToStar(de.PValue) : null,
       title: de
         ? `${slice.contrast.label}: log₂FC ${fmtSigned(de.logFC, 3)} · p = ${fmtP(de.PValue)} · FDR ${fmtFDR(de.FDR)}`
-        : `${slice.contrast.label}: not detected`,
+        : `${slice.contrast.label}: ${noResultNote(slice.popData, gene, slice.contrast)}`,
     };
   });
 
@@ -77,6 +111,7 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
   });
   const { sortKey, sortDir, sorted: sortedRows, toggle } =
     useSortedRows<GeneRow, SortKey>(rows, geneSortValue, { key: 'PValue', dir: 1 });
+  const { frame, fits } = useTableFits(allGenes.length > 0);
 
   if (allGenes.length === 0) {
     return (
@@ -125,10 +160,10 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
       <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>
         Gene summary{allConditions ? ` · statistics for ${popData.contrast?.label ?? 'the active comparison'}` : ''}
       </div>
-      <div style={{ border: '1px solid var(--border)', overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10, fontFamily: FONT_MONO }}>
-          <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)' }}>
-            <tr style={{ borderBottom: '1px solid var(--border)' }}>
+      <div ref={frame} className="pathway-genes-frame" data-fits={fits || undefined}>
+        <table className="pathway-genes" style={{ fontFamily: FONT_MONO }}>
+          <thead>
+            <tr>
               {columns.map(([k, h]) => (
                 <SortableTh key={k} active={sortKey === k} dir={sortDir} onSort={() => toggle(k)}
                   style={{ padding: '3px 6px', textAlign: k === 'gene' ? 'left' : 'right',
@@ -141,10 +176,10 @@ export function LeadingEdgeGenesView({ pathway, popData, groups, contrastSlices 
           </thead>
           <tbody>
             {sortedRows.map(({ gene, logFC, PValue, FDR, means }) => (
-              <tr key={gene} style={{ borderBottom: '1px solid var(--border)' }}>
+              <tr key={gene}>
                 <td style={{ padding: '3px 6px' }}>{gene}</td>
                 <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
-                  color: logFC != null ? (logFC > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : 'var(--text-muted)', fontWeight: 600 }}>
+                  color: logFC != null ? directionTextColor(effectDirection(logFC), significanceTier(FDR, PValue)) : 'var(--text-muted)', fontWeight: 600 }}>
                   {logFC != null ? fmtSigned(logFC, 3) : MISSING}
                 </td>
                 <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>

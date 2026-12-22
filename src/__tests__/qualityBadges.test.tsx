@@ -46,6 +46,19 @@ describe('quality badge checklist interaction', () => {
     expect(screen.getByRole('region', { name: 'Pipeline QC checks' })).toBeTruthy();
     vi.unstubAllGlobals();
   });
+  it('stays shut when a click brought it under a pointer that has not moved since', () => {
+    const at = { clientX: 40, clientY: 60 };
+    // The press opened whatever the badge is in, at the badge's own spot.
+    fireEvent(document.body, new MouseEvent('pointerdown', { bubbles: true, ...at }));
+    render(<QualityBadge label="Pipeline QC" assessment={assessment} />);
+    const badge = screen.getByRole('button', { name: /Pipeline QC not assessed/ });
+    fireEvent.mouseEnter(badge, at);
+    fireEvent.mouseMove(badge, at);
+    expect(screen.queryByRole('region')).toBeNull();
+    // The pointer moves on the badge: now someone is asking.
+    fireEvent.mouseMove(badge, { clientX: 44, clientY: 61 });
+    expect(screen.getByRole('region', { name: 'Pipeline QC checks' })).toBeTruthy();
+  });
   it('opens with keyboard focus and dismisses with Escape without reopening', () => {
     render(<QualityBadge label="Pipeline QC" assessment={assessment} />);
     const badge = screen.getByRole('button', { name: /Pipeline QC not assessed/ });

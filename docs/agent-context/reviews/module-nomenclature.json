@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-nomenclature",
-  "fingerprint": "55a355512f05314f95257620b24e7e0a5e630b41f6b528f19659f57996d61db2",
+  "fingerprint": "8f1207417b1b4def1ef6a6b0df828be14ef605691bf1b21c7d75b8f33d5cb472",
   "outcome": "updated",
-  "explanation": "The query and filters persist for the tab (a sessionStorage record validated on read), the status blurb sits in an always-present line under the result count so ticking a chip no longer moves the table, the rules disclosure uses the shared chevron and the undo notice reads \"Cleared filters\". Symbol data and matching are unchanged.",
+  "explanation": "Sorting puts rows without a value last in both directions, on screen and in the sorted Excel file; default order, rows and columns are unchanged. At 900px and below the table frame scrolls with its header and symbol column pinned, and the filter rows fade where they continue.",
   "references": [
     "src/nomenclature/NomenclatureView.tsx",
     "src/nomenclature/nomenclature.css"

@@ -6,6 +6,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-21',
+    title: 'Results that say what they mean',
+    items: [
+      'Search no longer calls a gene "Not measured in any study" when only its study count is unknown: it looks the gene up. Pathway search treats spaces, hyphens and underscores alike, so "insulin secretion" finds its pathways.',
+      'A gene a population did not detect reads "not detected", with no fold change, p-value or bracket, instead of measured zeros. Quality control counts the samples of the selected comparison.',
+      'Red and blue mean FDR < 0.05 in the Pathway tab, Compare and the gene tables; other values are gray. The case group comes first wherever two groups are named, as in "HFD vs Chow".',
+      'A file that fails to load says so and offers Try again, instead of looking like an empty result or loading forever. A link to a missing study says so on the home page.',
+      'Names of populations and databases are dark text beside a dot in their color, and links, labels and placeholders are darker, so small text reads clearly.',
+      'Wide tables keep their column headers and row names in view, and the gene page, Compare, study records, Methods and the public study pages fit tablets and phones.',
+      'By keyboard, every page starts with a "Skip to main content" link, and the explorer\'s population list is one Tab stop moved through with the arrow keys. Windows high-contrast mode marks only what is selected.',
+      'No data, statistic or exported value changed. Downloaded bar charts place their brackets above the data points, and pathway heatmaps give each sample its own label.',
+    ],
+  },
+  {
     date: '2026-12-12',
     title: 'Mouse single-cell expression by cell type',
     items: [

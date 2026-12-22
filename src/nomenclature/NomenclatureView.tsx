@@ -145,8 +145,8 @@ type SortKey = 'symbol' | 'authority' | 'status' | 'currentSymbol' | 'geneName' 
 const TH: CSSProperties = {
   padding: '7px 10px', fontSize: 11, fontWeight: 600, textAlign: 'left',
   color: 'var(--text-muted)', whiteSpace: 'nowrap', background: 'var(--bg-panel)',
-  borderBottom: '1px solid var(--border-dark)', fontFamily: FONT_SANS,
-  position: 'sticky', top: 0, zIndex: 1,
+  // Its lower line is drawn in nomenclature.css: a collapsed border would not stick with it.
+  fontFamily: FONT_SANS, position: 'sticky', top: 0, zIndex: 1,
 };
 const TD: CSSProperties = {
   padding: '6px 10px', fontSize: 12, color: 'var(--text-primary)',
@@ -185,7 +185,8 @@ function Facet({ label, children }: { label: string; children: ReactNode }) {
     // biome-ignore lint/a11y/useSemanticElements: a fieldset's rendered legend cannot sit in a grid column beside its chips; role + aria-labelledby name the group the same way
     <div className="nm-facet" role="group" aria-labelledby={id}>
       <span id={id} className="nm-facet-label">{label}</span>
-      <div className="nm-chips">{children}</div>
+      {/* On a narrow screen the row scrolls sideways; its trailing edge fades to say so. */}
+      <div className="nm-chips scroll-fade">{children}</div>
     </div>
   );
 }
@@ -387,7 +388,9 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
   }, [indexed, deferredQuery, statusFilter, authorityFilter]);
   const filtering = Boolean(query.trim()) || statusFilter !== null || authorityFilter !== null;
 
-  const sortValue = useCallback((row: NomenclatureRow, key: SortKey) => row[key], []);
+  // An empty cell ('' in the table, a dash on screen) is a missing value: null
+  // sorts last in both directions, so no sort opens on a page of dashes.
+  const sortValue = useCallback((row: NomenclatureRow, key: SortKey) => (row[key] === '' ? null : row[key]), []);
   const { sortKey, sortDir, sorted, toggle } = useSortedRows<NomenclatureRow, SortKey>(
     filtered, sortValue, null);
 
@@ -520,8 +523,10 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
         </div>
       </div>
 
-      {/* Results */}
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+      {/* Results. One element scrolls the table: this pane on a wide page, the
+          table's own frame on a narrow one (nomenclature.css), so the column
+          headers stay in both. */}
+      <div className="nm-results">
         {loading ? (
           // Held back a beat, so a cached table never flashes the line.
           <div className="motion-delayed" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 60, color: 'var(--text-muted)', fontSize: 13, fontFamily: FONT_SANS }}>
@@ -563,7 +568,9 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                 ) : 'Status compares each stored symbol with its authority\'s current record. Choose a status to see what it means.'}
               </p>
             </div>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            {/* Marked, so Back from a gene returns to the row it was opened from (viewScroll). */}
+            <div className="nm-table-frame" data-view-scroller="">
+            <table className="nm-table">
               <thead>
                 <tr>
                   {([
@@ -576,7 +583,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                     ['datasetCount', 'Datasets'],
                   ] as Array<[SortKey, string]>).map(([key, label], i) => (
                     <SortableTh key={key} active={sortKey === key} dir={sortDir}
-                      onSort={() => toggle(key)} style={i === 0 ? { ...TH, padding: `7px 10px 7px ${GUTTER}` } : TH} scope="col">
+                      onSort={() => toggle(key)} style={i === 0 ? { ...TH, padding: `7px 10px 7px ${GUTTER}`, left: 0, zIndex: 2 } : TH} scope="col">
                       {label}
                     </SortableTh>
                   ))}
@@ -588,7 +595,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                   <tr key={`${r.authority}\x00${r.symbol}`} className="hover-row">
                     <td style={{ ...TD_MONO, fontWeight: 600, paddingLeft: GUTTER }}>
                       {onSearchGene ? (
-                        <button type="button" className="text-action" onClick={() => onSearchGene(r.symbol)}
+                        <button type="button" className="text-action nm-symbol" onClick={() => onSearchGene(r.symbol)}
                           title={`View ${r.symbol} results across studies`}>
                           {r.symbol}
                         </button>
@@ -619,6 +626,7 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                 )}
               </tbody>
             </table>
+            </div>
           </>
         )}
       </div>

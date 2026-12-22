@@ -91,14 +91,19 @@ export function OtherComparisons({ gene, groups, phrase, openLink }: OtherCompar
           <details key={dataset.id} className="report-contrasts-study"
             onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) load(group); }}>
             <summary>
-              <span className="report-contrasts-name">{dataset.name}</span>
-              <span className="report-contrasts-count">
-                {count} more {count === 1 ? 'comparison' : 'comparisons'}
-                {significant !== undefined && <> · {significant > 0 ? <><b>{significant}</b> significant</> : 'none significant'}</>}
-              </span>
-              <span className="report-de-source">
-                <i>{dataset.organism}</i> · {dataset.preparation}
-                {dataset.geo && <> · <span className="report-de-acc">{dataset.geo}</span></>}
+              {/* The caret the area headers above draw, turning the same way. */}
+              <svg className="report-de-chevron motion-chevron motion-chevron--side" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+              <span className="report-contrasts-head">
+                <span className="report-contrasts-name">{dataset.name}</span>
+                <span className="report-contrasts-count">
+                  {count} more {count === 1 ? 'comparison' : 'comparisons'}
+                  {significant !== undefined && <> · {significant > 0 ? <><b>{significant}</b> significant</> : 'none significant'}</>}
+                </span>
+                <span className="report-de-source">
+                  <i>{dataset.organism}</i> · {dataset.preparation}
+                  {dataset.geo && <> · <span className="report-de-acc">{dataset.geo}</span></>}
+                </span>
               </span>
             </summary>
             {indexed === undefined || rows?.state === 'loading' ? (
@@ -162,11 +167,11 @@ function ContrastTable({ gene, dataset, rows, phrase, openLink }: {
                   {track.lowPower && <span className="portal-lowpower" title={LOW_POWER_EXPLANATION}>low power</span>}
                   {track.storedAs && <span className="report-de-stored">as {track.storedAs}</span>}
                 </td>
-                <td>
+                <td className="report-de-effect">
                   <span className="report-de-phrase" style={{ color }}>{phrase(track, contrast)}</span>
                   <span className="report-de-fc"> log₂FC {fmtSigned(track.logFC, 2)}</span>
                 </td>
-                <td className="num mono">
+                <td className="report-de-q num mono">
                   <span className="report-de-qlabel"><QTerm focusable={false}>FDR</QTerm></span> {fmtFDR(track.fdr)}
                   {track.tier !== 'none' && <TierLabel tier={track.tier} className="report-de-tier" />}
                 </td>

@@ -25,20 +25,22 @@ const INSULIN: SearchResults = {
   best: null,
 };
 
-const { searchAll, useSearchVocabulary } = vi.hoisted(() => ({
+const { searchAll, useSearchVocabulary, loadSearchVocabulary } = vi.hoisted(() => ({
   searchAll: vi.fn(),
+  loadSearchVocabulary: vi.fn(),
   useSearchVocabulary: vi.fn(),
 }));
 vi.mock('../search/searchVocabulary', () => ({
   searchAll,
   geneMatchLabel: (hit: GeneHit) => (hit.match === 'name' ? 'Gene name' : hit.match === 'alias' ? `Alias “${hit.matchedText}”` : 'Name starts with'),
   describePathway: () => ({ db: 'OTHER', dbLabel: '', title: '' }),
-  loadSearchVocabulary: () => Promise.resolve(VOCAB),
+  loadSearchVocabulary,
 }));
 vi.mock('../search/useSearchVocabulary', () => ({ useSearchVocabulary }));
 
 beforeEach(() => {
   useSearchVocabulary.mockReset().mockImplementation((enabled = true) => (enabled ? VOCAB : null));
+  loadSearchVocabulary.mockReset().mockResolvedValue(VOCAB);
   searchAll.mockReset().mockImplementation((_vocab: SearchVocabulary, query: string): SearchResults => (
     query.trim().toLowerCase().startsWith('ins') ? { ...INSULIN, query } : { query, genes: [], pathways: [], best: null }
   ));
@@ -81,6 +83,67 @@ describe('UnifiedSearchBox', () => {
     const [oxt, oxtr] = within(form).getAllByRole('option');
     expect(oxt.textContent).toContain('Gene name');
     expect(oxtr.querySelector('.why')).toBeNull();
+  });
+
+  it('says nothing beside a name that shows the typed words, and says why when it does not', () => {
+    searchAll.mockImplementation((_v: SearchVocabulary, query: string) => ({
+      query,
+      genes: [
+        gene('IGFBP3', 'insulin like growth factor binding protein 3', 'name-prefix', query),
+        gene('GHR', 'growth hormone receptor', 'name-word', query),
+        // Matched by another authority's name, which the row does not show.
+        gene('IGFALS', 'acid labile subunit', 'name-prefix', query),
+      ],
+      pathways: [], best: null,
+    }));
+    const { form, box } = renderBox();
+    typeInto(box, 'growth');
+    const why = () => within(form).getAllByRole('option').map((o) => o.querySelector('.why') !== null);
+    expect(why()).toEqual([false, false, true]);
+    typeInto(box, 'insulin-like gro');
+    expect(why()).toEqual([false, true, true]);
+  });
+
+  it('asks for a second character instead of searching for one', () => {
+    const { onSearch, form, box } = renderBox();
+    box.focus();
+    typeInto(box, 'p');
+    expect(within(form).getByRole('status').textContent).toBe('Type at least 2 characters to search.');
+    fireEvent.submit(form);
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(box).toHaveFocus();
+    expect(within(form).getByRole('status')).toBeTruthy();
+    fireEvent.change(box, { target: { value: 'pp' } });
+    fireEvent.submit(form);
+    expect(onSearch).toHaveBeenCalledWith('pp');
+  });
+
+  it('says the names did not load, never "No suggestions", and asks for them again on focus', () => {
+    useSearchVocabulary.mockImplementation((enabled = true) => (enabled ? { ...VOCAB, missing: ['genes', 'pathways'] } : null));
+    const { form, box } = renderBox({ variant: 'page' });
+    expect(loadSearchVocabulary).not.toHaveBeenCalled();
+    typeInto(box, 'zzz');
+    expect(loadSearchVocabulary).toHaveBeenCalledTimes(1);
+    expect(within(form).getByRole('status').textContent).toBe('Could not load all suggestions. Press Enter to search for “zzz”.');
+  });
+
+  it('caps the open list at the room left below the field', () => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ top: 300 } as DOMRect);
+    const height = window.innerHeight;
+    try {
+      window.innerHeight = 560;
+      const { form, box } = renderBox();
+      typeInto(box, 'insulin');
+      const list = within(form).getByRole('listbox');
+      expect(list.style.getPropertyValue('--suggest-room')).toBe('248px');
+      // An on-screen keyboard, or a shorter window: never less than three rows.
+      window.innerHeight = 380;
+      fireEvent(window, new Event('resize'));
+      expect(list.style.getPropertyValue('--suggest-room')).toBe('132px');
+    } finally {
+      window.innerHeight = height;
+      rect.mockRestore();
+    }
   });
 
   it('cycles the arrow keys across both groups and back to the typed text', () => {

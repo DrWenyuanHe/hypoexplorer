@@ -125,13 +125,13 @@ A restrained neutral field carrying a small set of meaning-bearing accents. Ther
 - **Signal Orange** (`#F28E2B`): The one voice. Marks the single active or selected element in any view, the chosen population, the active tab underline, the primary action button, the input focus ring. It never decorates and never appears twice as a selection in the same frame.
 
 ### Secondary (the direction pair)
-- **Up Red** (`#E45756`): Up-regulated genes and positive logFC and NES. Appears on volcano points, summary tables and pathway NES cells. Its CSS token is still named `--color-obese`, from when every study was obese versus normal.
-- **Down Blue** (`#4C78A8`): Down-regulated genes (token `--color-normal`) and the calm structural accent (selectors, links, neutral emphasis). The same blue doubles as the GO:BP pathway-database hue.
+- **Up Red** (`#E45756`): Up-regulated genes and positive logFC and NES. Appears on volcano points, and as text in summary tables and pathway NES cells where the result passes FDR (`src/statistics/direction.ts`); a value that does not is neutral. Its CSS token is still named `--color-obese`, from when every study was obese versus normal.
+- **Down Blue** (`#4C78A8`): Down-regulated genes (token `--color-normal`) as a mark. The same blue doubles as the GO:BP pathway-database hue. Links and control text use the darker `--accent` (`#3e6592`), which keeps 4.5:1 on the page as well as on a panel.
 
 ### Tertiary (the categorical and pathway palette)
 - **Hallmark Purple** (`#B07AA1`), **KEGG Green** (`#59A14F`): Pathway-database identity colors, alongside GO:BP blue (`#4C78A8`) and Reactome red (`#E45756`). This four-color set tags where an enrichment result came from.
 - **Taxonomy Brown** (`#9C755F`): The fifth voice, used for non-neuronal and cross-model contexts and as the closing stop of the brand ribbon.
-- **The Population Palette**: Cell-population dots use a generated per-dataset palette (a curated head plus HSL-spaced remainder), roughly 60 hues. These are categorical identity, not semantic, and are generated at preprocess time, not hand-authored here.
+- **The Population Palette**: Cell-population dots use a generated per-dataset palette (a curated head plus HSL-spaced remainder), roughly 60 hues. These are categorical identity, not semantic, and are generated at preprocess time, not hand-authored here. They are for marks: a name is ink beside a dot in its colour (`IdentityLabel` in `src/common/IdentityLabel.tsx`; `DbPill` and `DbBadge` do the same for a pathway database), because most of these hues fall well under 4.5:1 as text.
 
 ### Neutral
 - **Ink** (`#27251e`, text-primary): Primary text. The darkest value in the system; the system never reaches pure black.
@@ -192,13 +192,13 @@ Quiet chrome around live data. Controls are small, bordered, and rectangular wit
 
 ### Buttons
 - **Shape:** Gently rounded (`4px`, `--r-md`) for both. `.btn--primary` extends `.btn` in `index.html`, so it differs only in fill, border and glow.
-- **Primary:** Signal Orange fill (`#F28E2B`), white text, `4px 12px` padding, with the orange accent glow. Used once per view for the dominant action (Compare, Retry).
+- **Primary:** Signal Orange fill (`#F28E2B`), white text, `4px 12px` padding, with the orange accent glow. Used once per view for the dominant action (Compare, Retry). The prerendered public pages use ink text on the same orange, which also survives printing without the fill.
 - **Default / Ghost:** White or transparent fill, `#27251e` text, 1px `#d4cfc8` edge, `4px 12px` padding. The everyday control (Changelog, table toggles).
-- **Hover / Focus:** Default buttons warm to Row Hover (`#f4f1ed`); primary darkens to `#e07a1e`. Focus is always a 2px Signal Orange outline at `-2px`/`1px` offset, never removed.
+- **Hover / Focus:** Default buttons warm to Row Hover (`#f4f1ed`); primary darkens to `#e07a1e`. Focus is always a 2px Signal Orange outline at `-2px`/`1px` offset, never removed. The first Tab stop of every view is a skip link to its main content (`src/common/SkipLink.tsx`). In a forced-colours mode (Windows High Contrast) one shared sheet, `src/styles/forcedColors.css`, says what is chosen and what has focus in the system's own colours; a new kind of selected state is added there.
 
 ### Chips
 - **Gene chip:** Row Selected background (`#ede8e2`), down-blue text, `4px` radius, `3px 9px` padding, mono. Selected genes carry the warm Chip Cream (`#FFF8F0`) variant.
-- **Group / contrast pill:** A small dot in the arm's group color plus a mono count, in a faint tinted pill with a 12px radius (`ArmPills` in `src/common/StudyMetadata.tsx`). The hero's arm readout, labelled with the active contrast's own arm names.
+- **Group / contrast pill:** A small dot in the arm's group color plus a mono count, in a faint tinted pill with a 12px radius (`ArmPills` in `src/common/StudyMetadata.tsx`). The hero's arm readout, labelled with the active contrast's own arm names, the case group first, as every comparison is titled ("HFD vs Chow").
 
 ### Cards / Containers
 - **Corner Style:** `6px` (`--r-lg`) for cards. There is no larger radius token; the few 12px radii (arm pills, the confirm dialog) are set inline.
@@ -218,7 +218,7 @@ Quiet chrome around live data. Controls are small, bordered, and rectangular wit
 - **Sidebar navigator:** A scrollable list of population rows, each a colored dot, a mono id, and a truncated marker label. The active row carries Row Selected fill and a 3px Signal Orange left border.
 
 ### Signature: The Accent Strip
-A 4px horizontal bar. In the explorer it sits at the top of the main column and takes on the active population's color; Compare mode has no single population, so it has no strip (`src/App.tsx`). Full-page views built on `src/common/PageShell.tsx` render a five-stop brand gradient (blue, green, red, purple, brown: `PAGE_ACCENT_GRADIENT` in `src/styles/constants.ts`) above their header; the hub draws the same gradient through its own CSS (`.hub-ribbon` in `index.html`), and the tracker has no strip. It is the app's one piece of pure color-as-identity and its strongest brand signal.
+A 4px horizontal bar. In the explorer it sits at the top of the main column and takes on the active population's color; Compare mode has no single population, so it has no strip (`src/App.tsx`). Full-page views built on `src/common/PageShell.tsx` render a five-stop brand gradient (blue, green, red, purple, brown: `PAGE_ACCENT_GRADIENT` in `src/styles/constants.ts`) above their header; the hub draws the same gradient through its own CSS (`.hub-ribbon` in `index.html`), the prerendered public pages draw it above their header (`scripts/lib/seoPages.mts`), and the tracker has no strip. It is the app's one piece of pure color-as-identity and its strongest brand signal.
 
 ## 6. Do's and Don'ts
 

@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "cf61b63fd55b206b6519fedf307ba406d483b3c8736caf7c6d0d0c3b034790e4",
+  "fingerprint": "23ee1075cce177afe5994e742c4fa94d623a5c363839c5e011783a3f7db74cdc",
   "outcome": "updated",
-  "explanation": "Deploy guard for built reference atlases (the 2026-12-11 to 12-13 Visium regression: three deploys from one long-lived worktree shipped a public/expression/visium/ built on 2026-11-27, before the section images and the current regional values, so the gene page lost its Visium carousel and interactive maps). scripts/lib/deployInputs.mts now requires sections/index.json and every image it names for the atlases in SECTIONED_ATLAS_DIRS (visium), so prepare:deploy and verify:release refuse an atlas without them; prepare_deploy.mts byte-checks every built atlas with its builder's --check and rebuilds it when it differs; verify_deploy.mts checks that the live site serves the Visium section index. deployGuards.test.ts writes a section index and images for sectioned atlases in its fixture and adds a case for a Visium atlas with no index, a missing image, an unreadable index and an index naming a path outside sections/, and checks that fetched atlases need none. No other test changes. Merged with main (#173), whose review of this area read: methodology.test.tsx adds a test that the Methods page's 'Mouse single-cell atlas (HypoMap)' region states the 384,925 cells from 18 datasets, the ln(1 + 10,000 × count / cell total) value and the ambient-RNA caveat.",
+  "explanation": "New tests pin what the 2026-12-21 design fixes decided: bracketLayout and chartLabels (brackets clear of points and each other, group names that fit), sampleLabels (distinct heatmap labels), keyboardFocus (skip link, one Tab stop in the population list, focus after Try again) and proseContents (the marked contents entry). Existing tests changed where behaviour did: the case group first, colour only where FDR passes, \"not detected\" / \"not tested\" and no bracket for a missing result, a link to a missing study landing with what was missing, and viewScroll restoring the page around a pane that scrolls inside it. Fixtures and scientific values are unchanged.",
   "references": [
-    "scripts/lib/deployInputs.mts",
-    "src/__tests__/methodology.test.tsx",
-    "src/methodology/MethodologyView.tsx"
+    "src/__tests__/bracketLayout.test.ts",
+    "src/__tests__/keyboardFocus.test.tsx",
+    "src/__tests__/uxMotionRegressions.test.tsx",
+    "src/__tests__/routeLanding.test.ts"
   ]
 }

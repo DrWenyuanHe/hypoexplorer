@@ -18,7 +18,7 @@
 /* Instant, like every row hover in a long table (DESIGN.md §7 Restraint). */
 .report-effect-trigger:hover, .report-effect-trigger[aria-expanded="true"] { background: var(--bg-app); }
 .report-effect-trigger:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 3px; }
-.report-effect-preview { position: fixed; z-index: 100; box-sizing: border-box; width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; padding: 14px; background: var(--bg-panel); color: var(--text-primary); border: 1px solid var(--border-dark); border-radius: 10px; box-shadow: 0 8px 32px #0002; }
+.report-effect-preview { position: fixed; z-index: 100; box-sizing: border-box; width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 14px; background: var(--bg-panel); color: var(--text-primary); border: 1px solid var(--border-dark); border-radius: 10px; box-shadow: 0 8px 32px #0002; }
 .report-preview-heading { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
 .report-preview-heading > div { flex: 1; min-width: 0; }
 .report-preview-heading strong { display: block; font-size: 13px; line-height: 1.4; }
@@ -71,7 +71,7 @@
 .report-de-key-rule { width: 1px; height: 12px; background: var(--border-dark); }
 .report-de-areas { display: flex; flex-direction: column; gap: 12px; }
 .report-de-area { margin: 0; border: 1px solid var(--border); border-radius: 8px; }
-.report-de-table { width: 100%; min-width: 900px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+.report-de-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
 .report-de-table caption { padding: 0; text-align: left; background: var(--bg-app); border-radius: 8px; }
 .report-de-area[data-open] .report-de-table caption { border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; }
 /* The whole header is the fold toggle: a 44px target, chevron turned when open. */
@@ -83,13 +83,12 @@
 /* The chevron is the shared .motion-chevron--side (motion.css), which turns it and honours reduced motion. */
 .report-de-chevron { flex-shrink: 0; color: var(--text-muted); }
 .report-de-area-lead { min-width: 0; overflow: hidden; font-size: 12px; color: var(--text-muted); white-space: nowrap; text-overflow: ellipsis; }
-.report-de-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .report-de-area-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
 .report-de-area-count { font-size: 12px; color: var(--text-muted); }
 .report-de-area-count b { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
 .report-de-area-dirs { margin-left: auto; font-family: var(--font-mono); font-size: 12px; }
-.report-de-col-comparison { width: 23%; }
-.report-de-col-bar { width: 120px; }
+.report-de-col-comparison { width: 21.5%; }
+.report-de-col-bar { width: 112px; }
 .report-de-col-effect { width: 200px; }
 .report-de-col-q { width: 96px; }
 .report-de-qlabel { color: var(--text-muted); }
@@ -111,8 +110,13 @@
 .report-de-first { font-weight: 600; color: var(--text-primary); }
 .report-de-study { line-height: 1.4; }
 .report-de-population { font-size: 13px; color: var(--text-mono); }
-.report-de-source { display: block; margin-top: 1px; overflow: hidden; font-size: 12px; color: var(--text-muted); white-space: nowrap; text-overflow: ellipsis; }
-.report-de-acc { font-family: var(--font-mono); font-size: 11px; }
+/* Wraps when the column is short of it: a cut accession names no study. */
+.report-de-source { display: block; margin-top: 1px; font-size: 12px; color: var(--text-muted); }
+.report-de-acc { font-family: var(--font-mono); font-size: 11px; white-space: nowrap; }
+/* The studies a failure stands for, folded: its sentence names only the first few. */
+.report-de-unread { margin-top: 6px; }
+.report-de-unread > summary { font-size: 12px; }
+.report-de-unread > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 3px 20px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
 /* In the (?) note, the stored symbol keeps the note's size. */
 .report-de-renamed .report-de-acc { font-size: inherit; }
 /* A row read under another member of the gene's rename group (Gm8773 on Fam237b). */
@@ -129,38 +133,62 @@
 .report-de-actions > * + * { margin-left: 10px; }
 .report-de-actions a { font-size: 12px; font-weight: 600; color: var(--accent); text-decoration: none; }
 .report-de-actions a:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* Phones: each track reads as one stacked row (comparison, population, then the
-   change beside its bar, then the actions beside q) instead of a 900px table
-   scrolled sideways, which left the change, q and actions off screen. The
-   cells, their order and the hidden column headers stay as they are. */
+.report-de-actions a:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; border-radius: 2px; }
+/* Up to 1100px the six columns no longer fit side by side, so the population
+   goes under the comparison and the actions under q. Never a table scrolled
+   sideways, which left q and the actions off screen. The cells, their order and
+   the hidden column headers stay as they are; the areas are named by cell,
+   because the other-comparisons table has no bar. */
+@media (max-width: 1100px) {
+  .report-de-area.portal-table-wrap, .report-contrasts-study .portal-table-wrap { overflow-x: visible; }
+  .report-de-table { display: block; }
+  .report-de-table caption { display: block; }
+  .report-de-table colgroup { display: none; }
+  /* A block box, so the visually hidden header row's clip applies again. */
+  .report-de-table thead:not([hidden]) { display: block; }
+  .report-de-table tbody:not([hidden]) { display: block; }
+  .report-de-table tbody > tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) 112px 200px 176px;
+    grid-template-areas: "comparison bar effect q" "study bar effect actions";
+    align-items: start; gap: 4px 16px; padding: 10px 14px; border-top: 1px solid var(--border);
+  }
+  .report-contrasts-table tbody > tr { grid-template-columns: minmax(0, 1fr) 200px 176px; grid-template-areas: "comparison effect q" "study effect actions"; }
+  .report-de-table tbody > tr:first-child { border-top: 0; }
+  .report-de-table td, .report-de-table td:first-child { display: block; min-width: 0; padding: 0; border-top: 0; }
+  .report-de-comparison { grid-area: comparison; }
+  .report-de-study { grid-area: study; }
+  .report-de-table .report-de-bar-cell { grid-area: bar; align-self: center; }
+  .report-de-table .report-de-effect { grid-area: effect; align-self: center; }
+  .report-de-q { grid-area: q; }
+  .report-de-actions { grid-area: actions; }
+  /* On q's own line: under it, the call would push the actions down. */
+  .report-de-table .report-de-tier.portal-tier { display: inline-block; margin: 0 0 0 6px; }
+}
+/* Tablets held upright: the bar goes under the change too. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .report-de-area .report-de-table tbody > tr {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 176px;
+    grid-template-areas: "comparison effect q" "study bar actions"; row-gap: 8px;
+  }
+  .report-de-area .report-de-table .report-de-bar-cell, .report-de-table .report-de-effect { align-self: start; }
+}
+/* Phones: one stacked row per track (comparison, population, then the change
+   beside its bar, then the actions beside q). */
 @media (max-width: 640px) {
   /* The verdict takes its own line, then the key; the controls share the last
      one. The verdict no longer changes with the listing, so no line is reserved. */
   .report-de-head .portal-verdict { flex-basis: 100%; }
   .report-de-mode { flex: 1 1 100%; justify-content: space-between; }
-  .report-de-area.portal-table-wrap { overflow-x: visible; }
-  .report-de-table { display: block; min-width: 0; }
-  .report-de-table caption { display: block; }
-  .report-de-table colgroup { display: none; }
-  /* A block box, so the visually hidden header row's clip applies again. */
-  .report-de-table thead:not([hidden]) { display: block; }
+  .report-de-table .report-de-tier.portal-tier { display: block; margin: 3px 0 0 auto; }
   .report-de-caption { flex-wrap: wrap; gap: 4px 10px; padding-inline: 12px; }
   .report-de-area-lead { flex-basis: 100%; padding-left: 22px; }
-  .report-de-table tbody:not([hidden]) { display: block; }
-  .report-de-table tbody > tr {
-    display: grid; grid-template-columns: minmax(0, 1fr) 96px;
+  .report-de-table tbody > tr, .report-contrasts-table tbody > tr {
+    grid-template-columns: minmax(0, 1fr) 96px;
     grid-template-areas: "comparison comparison" "study study" "effect bar" "actions q";
-    align-items: center; gap: 6px 12px; padding: 12px; border-top: 1px solid var(--border);
+    align-items: center; gap: 6px 12px; padding: 12px;
   }
-  .report-de-table tbody > tr:first-child { border-top: 0; }
-  .report-de-table td, .report-de-table td:first-child { display: block; min-width: 0; padding: 0; border-top: 0; }
-  .report-de-table td:nth-child(1) { grid-area: comparison; }
-  .report-de-table td:nth-child(2) { grid-area: study; }
-  .report-de-table td:nth-child(3) { grid-area: bar; }
-  .report-de-table td:nth-child(4) { grid-area: effect; }
-  .report-de-table td:nth-child(5) { grid-area: q; }
-  .report-de-table td:nth-child(6) { grid-area: actions; }
-  .report-de-source { white-space: normal; }
+  /* No bar here, so the change takes the whole line. */
+  .report-contrasts-table tbody > tr { grid-template-areas: "comparison comparison" "study study" "effect effect" "actions q"; }
   .report-de-table .report-effect-trigger { margin: -4px; padding: 4px; }
   /* No "q " prefix here: the q cell names its value itself (QTerm) at every width. */
   .report-de-table td.report-de-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; text-align: left; white-space: normal; }
@@ -173,7 +201,11 @@
 .report-contrasts { margin-top: 20px; }
 .report-contrasts-title { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text-primary); }
 .report-contrasts-study { margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; }
-.report-contrasts-study > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 44px; padding: 10px 14px; font-size: 13px; background: var(--bg-app); border-radius: 8px; cursor: pointer; }
+.report-contrasts-study > summary { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 14px; font-size: 13px; background: var(--bg-app); border-radius: 8px; cursor: pointer; list-style: none; }
+.report-contrasts-study > summary::-webkit-details-marker { display: none; }
+/* Centred on the name's line, as in the area headers above. */
+.report-contrasts-study > summary .report-de-chevron { margin-top: 4px; }
+.report-contrasts-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
 .report-contrasts-study > summary:hover { background: var(--row-hover); }
 .report-contrasts-study > summary:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
 .report-contrasts-study[open] > summary { border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; }
@@ -181,6 +213,7 @@
 .report-contrasts-name { font-weight: 600; color: var(--text-primary); }
 .report-contrasts-count { color: var(--text-muted); }
 .report-contrasts-study > .portal-note, .report-contrasts-study .portal-table-wrap > .portal-note { margin: 10px 14px; }
-.report-contrasts-table { min-width: 720px; }
+/* Inside the fold's border, not over it. */
+.report-contrasts-study .portal-table-wrap { margin: 0; }
 .report-contrasts-table .report-de-fc { display: block; }
 .report-contrasts-col-open { width: 72px; }

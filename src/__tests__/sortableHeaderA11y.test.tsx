@@ -181,7 +181,7 @@ const CIRCADIAN_DATASET = defineDataset({
 // harness holds the state the tab reads back.
 function PathwayHarness() {
   const pathway = usePathwayView<PathwayRecordWithDb>();
-  return <PathwayExplorerTab pathway={pathway} popData={LE_POP} />;
+  return <PathwayExplorerTab pathway={pathway} popData={LE_POP} pathwayStatus="ready" onRetryPathways={() => {}} />;
 }
 
 /**

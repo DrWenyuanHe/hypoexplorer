@@ -346,7 +346,8 @@ describe('Macques migration regression', () => {
     const { PopWarningBadge } = await import('../common/PopWarningBadge');
     // macaque 2v3 (a dropped sample) → still warns, with general wording.
     const { container: cFalse } = render(<PopWarningBadge is3v3={false} nNormal={2} nObese={3} />);
-    expect(cFalse.textContent).toMatch(/n = 2 vs 3 · low power/);
+    // Case first, like the arm pills beside it: 3 obese vs the 2 kept normals.
+    expect(cFalse.textContent).toMatch(/n = 3 vs 2 · low power/);
     // is3v3 → no badge.
     const { container: cTrue } = render(<PopWarningBadge is3v3={true} nNormal={3} nObese={3} />);
     expect(cTrue.textContent).toBe('');
@@ -475,7 +476,7 @@ describe('Compare redesign Variant A', () => {
     });
   });
 
-  it('26. Pathway row click opens inline accordion (not side panel) with NES SVG bars', async () => {
+  it('26. Pathway row click opens inline accordion (not side panel) with NES bars', async () => {
     renderApp();
     fireEvent.click(screen.getByRole('button', { name: /Compare populations/i }));
     // Switch to Pathways sub-tab
@@ -491,22 +492,20 @@ describe('Compare redesign Variant A', () => {
       return;
     }
     fireEvent.click(firstRow);
-    // Accordion row uses colSpan and contains an SVG with NES bars
+    // Accordion row uses colSpan and contains the NES chart
     const accordionRow = [...pwTable.querySelectorAll('tbody > tr')].find(
       r => (r as HTMLTableRowElement).cells[0]?.hasAttribute('colspan'),
     );
     expect(accordionRow).toBeTruthy();
     expect(accordionRow!.textContent).toMatch(/NES across populations/);
-    const rects = accordionRow!.querySelectorAll('svg rect');
-    expect(rects.length).toBeGreaterThan(0);
-    // Every rect has either the sig styling (opacity=1 + dark stroke) or
-    // non-sig styling (gray #CBD5E0 fill with low opacity).
-    for (const r of rects) {
-      const fill = r.getAttribute('fill');
-      const op = parseFloat(r.getAttribute('opacity')!);
-      const stroke = r.getAttribute('stroke');
-      const isSigStyled = op === 1 && stroke === '#1a202c';
-      const isNonSigStyled = fill === '#CBD5E0' && op < 0.5;
+    const bars = accordionRow!.querySelectorAll<HTMLElement>('.compare-nes-bar');
+    expect(bars.length).toBeGreaterThan(0);
+    // Every bar is either significant (full opacity, outlined) or not (the
+    // gray #CBD5E0 fill, faint and without an outline).
+    for (const { style } of bars) {
+      const op = parseFloat(style.opacity);
+      const isSigStyled = op === 1 && style.border.includes('solid');
+      const isNonSigStyled = style.background === 'rgb(203, 213, 224)' && op < 0.5 && !style.border;
       expect(isSigStyled || isNonSigStyled).toBe(true);
     }
   });

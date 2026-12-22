@@ -289,6 +289,8 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
 .undo-notice-action:active, .inline-action:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .undo-notice-action:focus-visible, .inline-action:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
 .inline-action { flex: none; font-size: 12px; white-space: nowrap; touch-action: manipulation; }
+/* Waiting for a retry under way: still focused, no longer pressable. */
+.inline-action[aria-disabled="true"], .inline-action[aria-disabled="true"]:hover { background: var(--bg-panel); color: var(--text-muted); cursor: default; scale: none; }
 
 /* The × that closes, removes or clears (a chip's remove, a row's remove, a
    popover's close, a field's clear). One answer everywhere: a wash on hover,
@@ -323,10 +325,11 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
 .sort-th:hover { color: var(--text-primary); }
 .sort-th:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; border-radius: 2px; }
 /* A region that receives focus from script when the control holding it goes
-   (Compare's held-out note and pathway view after Try again): no ring for a
-   pointer, an inset ring for the keyboard so a clipping panel cannot hide it. */
-.focus-handoff:focus { outline: none; }
-.focus-handoff:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
+   (Compare's held-out note and pathway view after Try again; any LoadFailed
+   and the skip link, through focusHandoff.tsx): no ring for a pointer, an
+   inset ring for the keyboard so a clipping panel cannot hide it. */
+.focus-handoff:focus, [data-focus-handoff]:focus { outline: none; }
+.focus-handoff:focus-visible, [data-focus-handoff]:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
 .sort-th-arrow { display: inline-block; width: 1.3em; text-align: center; white-space: pre; }
 
 /* Rows of the shared sortable table (src/common/SortableTable.tsx): striped

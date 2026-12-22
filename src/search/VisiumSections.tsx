@@ -1,6 +1,6 @@
 // The gene page's HYPOMAP Visium sections: a button on the Visium tile opening
 // all nine sections in a modal, each as a pair: the authors' regional clusters
-// (each labelled where it fits) and the gene. For the curated genes the gene images are
+// (each labelled where a label fits on it) and the gene. For the curated genes the gene images are
 // precomputed (src/search/visiumSectionIndex.ts). With interactive maps enabled
 // (VITE_VISIUM_MAPS, src/search/visiumMaps.ts), any other measured gene is drawn
 // here on a canvas from its per-spot counts, in the same frames and colours,
@@ -16,7 +16,8 @@ import { LoadFailed } from '../common/LoadFailed';
 import { Modal } from '../common/Modal';
 import { SwapLabel } from '../common/SwapLabel';
 import {
-  labelInk, loadSectionIndex, type PlacedLabel, placeLabels, sectionImageUrl, type VisiumSectionFrame, type VisiumSectionIndex,
+  labelInk, loadSectionIndex, type PlacedLabel, placeLabels, type RegionCells, regionCells, sectionImageUrl, type VisiumSectionFrame,
+  type VisiumSectionIndex,
 } from './visiumSectionIndex';
 import { type GeneMap, loadGeneMap, peekGeneMap, visiumMapsEnabled } from './visiumMaps';
 import { type MapGeometry, POSITION_SCALE } from './visiumMapFormat';
@@ -335,14 +336,41 @@ function useSpotReadout(map: GeneMap | null, root: RefObject<HTMLElement | null>
 
 // ── The dialog ─────────────────────────────────────────────────────────────
 
-/** An image that fades in once decoded; one already in the cache shows at once. */
-function SectionImage({ image, frame, alt }: { image: VisiumSectionIndex['regions']['images'][number]; frame: VisiumSectionFrame; alt: string }) {
+/** An image that fades in once decoded; one already in the cache shows at once. `onLoaded` is given the image once it can be read. */
+function SectionImage({ image, frame, alt, onLoaded }: {
+  image: VisiumSectionIndex['regions']['images'][number]; frame: VisiumSectionFrame; alt: string; onLoaded?: (element: HTMLImageElement) => void;
+}) {
   const shown = (event: SyntheticEvent<HTMLImageElement>) => { event.currentTarget.dataset.loaded = ''; };
+  const loaded = (element: HTMLImageElement) => { element.dataset.loaded = ''; onLoaded?.(element); };
   return (
     <img src={sectionImageUrl(image)} width={frame.width} height={frame.height} loading="lazy" decoding="async" draggable={false} alt={alt}
-      ref={(element) => { if (element?.complete && element.naturalWidth > 0) element.dataset.loaded = ''; }}
-      onLoad={shown} onError={shown} />
+      ref={(element) => { if (element?.complete && element.naturalWidth > 0) loaded(element); }}
+      onLoad={(event) => loaded(event.currentTarget)} onError={shown} />
   );
+}
+
+/** Each section's region image as read for its labels, once per index: the tile and the dialog draw the same images. */
+const cellsRead = new WeakMap<VisiumSectionIndex, Map<number, RegionCells | null>>();
+
+/** The regions under a loaded image, or null where its pixels cannot be read. */
+function readCells(index: VisiumSectionIndex, frame: VisiumSectionFrame, image: HTMLImageElement): RegionCells | null {
+  let sections = cellsRead.get(index);
+  if (!sections) { sections = new Map(); cellsRead.set(index, sections); }
+  const known = sections.get(frame.section);
+  if (known !== undefined) return known;
+  let cells: RegionCells | null = null;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = frame.width;
+    canvas.height = frame.height;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (context) {
+      context.drawImage(image, 0, 0, frame.width, frame.height);
+      cells = regionCells(context.getImageData(0, 0, frame.width, frame.height).data, frame.width, frame.height, index.regions.colours);
+    }
+  } catch { /* A label that cannot be checked against its region is not drawn; the colour key names them all. */ }
+  sections.set(frame.section, cells);
+  return cells;
 }
 
 /** A label's display font, as .visium-sections-tag sets it. */
@@ -365,10 +393,13 @@ function tagWidth(text: string, family: string): number {
 }
 
 /**
- * The section's labels that fit the figure at the width it is drawn, laid out
- * again when that width changes, with that scale (display px per image px).
+ * The section's labels at the width the figure is drawn, once its image has
+ * loaded and been read, laid out again when that width changes, with that scale
+ * (display px per image px).
  */
-function useLabels(figure: RefObject<HTMLElement | null>, index: VisiumSectionIndex, frame: VisiumSectionFrame): { labels: PlacedLabel[]; scale: number } {
+function useLabels(
+  figure: RefObject<HTMLElement | null>, index: VisiumSectionIndex, frame: VisiumSectionFrame, cells: RegionCells | null,
+): { labels: PlacedLabel[]; scale: number } {
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const element = figure.current;
@@ -380,14 +411,14 @@ function useLabels(figure: RefObject<HTMLElement | null>, index: VisiumSectionIn
     return () => observer.disconnect();
   }, [figure]);
   return useMemo(() => {
-    if (!width) return { labels: [], scale: 0 };
+    if (!width || !cells) return { labels: [], scale: 0 };
     const scale = width / frame.width;
     const family = figure.current ? getComputedStyle(figure.current).fontFamily : 'sans-serif';
-    return { labels: placeLabels(index.regions.anchors, frame, scale, (text) => tagWidth(text, family), TAG_HEIGHT), scale };
-  }, [width, index.regions.anchors, frame, figure]);
+    return { labels: placeLabels(index.regions.anchors, frame, scale, (text) => tagWidth(text, family), cells, TAG_HEIGHT), scale };
+  }, [width, cells, index.regions.anchors, frame, figure]);
 }
 
-/** One section's pair: the authors' regional clusters (each labelled where it fits) beside the gene. */
+/** One section's pair: the authors' regional clusters (each labelled where a label fits on it) beside the gene. */
 function SectionPair({ gene, index, frame, geneFigure }: {
   gene: string;
   index: VisiumSectionIndex;
@@ -398,15 +429,16 @@ function SectionPair({ gene, index, frame, geneFigure }: {
   const regions = index.regions.images[frame.section - 1];
   const present = index.regions.anchors.filter((entry) => entry.section === frame.section).map((entry) => entry.region);
   const figure = useRef<HTMLElement>(null);
-  const { labels, scale } = useLabels(figure, index, frame);
+  const [cells, setCells] = useState<RegionCells | null>(null);
+  const { labels, scale } = useLabels(figure, index, frame, cells);
   return (
     <div className="visium-sections-pair">
       <figure className="visium-sections-map" ref={figure}>
-        <SectionImage image={regions} frame={frame}
+        <SectionImage image={regions} frame={frame} onLoaded={(image) => setCells(readCells(index, frame, image))}
           alt={`Regional clusters in ${frame.label} of ${index.sections.length}${present.length ? `, including ${present.join(', ')}` : ''}.`} />
         {labels.map((label) => (
           <span key={label.region} aria-hidden="true"
-            className={`visium-sections-tag visium-sections-tag--${labelInk(colour.get(label.region) ?? '#FFFFFF')}`}
+            className={`motion-fade visium-sections-tag visium-sections-tag--${labelInk(colour.get(label.region) ?? '#FFFFFF')}`}
             // In px from the image's top: a percentage would count the caption under the image in the figure's height.
             style={{ left: `${(100 * label.x) / frame.width}%`, top: `${label.y * scale}px` }}>
             {label.region}
@@ -853,8 +885,10 @@ function Carousel({ gene, index, entry, regions }: {
           </li>
         ))}
       </ol>
+      {/* At either end the step is aria-disabled, not disabled, which would drop the focus of
+          whoever stepped there; go() stops at the ends. */}
       <div className="visium-carousel-nav">
-        <button type="button" className="visium-carousel-step" aria-label="Previous section" disabled={active === 0} onClick={() => go(from() - 1)}>‹</button>
+        <button type="button" className="visium-carousel-step" aria-label="Previous section" aria-disabled={active === 0} onClick={() => go(from() - 1)}>‹</button>
         <ol className="visium-carousel-dots" aria-label="Sections">
           {index.sections.map((frame, at) => (
             <li key={frame.section}>
@@ -862,7 +896,7 @@ function Carousel({ gene, index, entry, regions }: {
             </li>
           ))}
         </ol>
-        <button type="button" className="visium-carousel-step" aria-label="Next section" disabled={active === count - 1} onClick={() => go(from() + 1)}>›</button>
+        <button type="button" className="visium-carousel-step" aria-label="Next section" aria-disabled={active === count - 1} onClick={() => go(from() + 1)}>›</button>
       </div>
       {!entry && map.state === 'failed' && <LoadFailed variant="block" what={`the ${gene} spot map`} onRetry={retry} />}
       {/* A drawn gene's line is there from the first frame, so the tile does not grow when its spots arrive. */}

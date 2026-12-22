@@ -126,6 +126,23 @@ describe('GeneExplorerTab — loading a gene list', () => {
     expect(selectedCount()).toBe('No genes selected');
   });
 
+  it('loads every gene of a list written over several comma lines', async () => {
+    await mount();
+    const dialog = openDialog();
+    pasteList(dialog, 'POMC, TBX3\nIP6K1, AARS');
+    fireEvent.click(within(dialog).getByRole('button', { name: /Add 4 genes to the selection/ }));
+    expect(selectedCount()).toBe('4 genes selected');
+  });
+
+  it('names the text it left out, so nothing is dropped in silence', async () => {
+    await mount();
+    const dialog = openDialog();
+    pasteList(dialog, 'POMC,up\nTBX3,down');
+    expect(within(dialog).getByText('2 genes')).toBeTruthy();
+    expect(within(dialog).getByText('2 entries left out: not read as gene names')).toBeTruthy();
+    expect(within(dialog).getByText('up, down')).toBeTruthy();
+  });
+
   it('says how to write the list in a line that stays, not in the placeholder', async () => {
     await mount();
     const dialog = openDialog();

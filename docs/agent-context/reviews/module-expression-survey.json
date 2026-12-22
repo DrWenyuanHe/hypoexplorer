@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "module-expression-survey",
-  "fingerprint": "f5a4747aaec684618cc73e26a5b86d129df2ca3f8c370fc63a0304b518519bce",
+  "fingerprint": "818f94d7cabead2f0e340c5a127e4bf061b1bb66edcc23843feb950e4d130cda",
   "outcome": "updated",
-  "explanation": "GeneSurvey takes one gene: the Ranked bars / Gene matrix switch, the matrix table and the several-gene note are removed, as are the unused form, empty, showGenes and onResults props, and GeneSurvey is no longer exported (GenePageSurvey is its only host). surveyPanel and surveyCoverage take one gene; MatrixRow, MatrixCell, matrixRows and the .ex-matrix and .ex-controls styles are gone. Loaders, useSurveyLoad and surveyExport still take a gene list, so the metadata export keeps its genes field.",
+  "explanation": "The matched-gene note prints an id only when there is one. On phones a ranked bar takes the full width under its name with its value on screen; the catalog and sources tables fit the column, print whole and become blocks on phones. Bars use --accent-down, so the darker link colour did not change them. Loaders and values are unchanged.",
   "references": [
-    "src/expression-survey/GeneSurvey.tsx",
     "src/expression-survey/expressionSurvey.ts",
     "src/expression-survey/expressionSurvey.css",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "src/expression-survey/SurveyReference.tsx"
   ]
 }

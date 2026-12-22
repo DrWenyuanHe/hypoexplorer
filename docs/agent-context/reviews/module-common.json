@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "21fd23065e4a0a1ea0b75f60e9671db4df2a77a0d13d3fdc7eaff7e2f2d4ef55",
+  "fingerprint": "07cc47e1d486a392137946680f05f0cef6769727b6b03073324f7b1a19691c50",
   "outcome": "updated",
-  "explanation": "DatasetQualityBadges, AuthorValidationSummary, AuthorValidationPanel and DatasetVerificationContext take an optional trackId. With a reviewed population comparison for the selected track and contrast, the author concordance badge uses it and the panel shows a 'Selected population' section with its comparability review and metrics before the dataset-level review.",
+  "explanation": "New shared pieces: IdentityLabel (a dot in an identity colour beside ink text; DbPill now draws the same and lost its padding and radius props), SkipLink (first Tab stop of every view), focusHandoff (HandoffButton keeps focus near a Try again that removes itself) and sortableTable.css. HelpTip and EffectPreview share placeAnchored and useAnchoredDismiss and are capped to the side with room. Modal opens without letting showModal() focus a control inside, and a quality badge that lands under a still pointer or gets script focus stays shut. ArmPills lists the case group first and wraps long names. prose.tsx marks the contents entry by scroll position. viewScroll keeps the page offset around a pane that scrolls inside it. useSortedRows now serves SummaryTable too.",
   "references": [
-    "src/common/QualityBadges.tsx",
-    "src/common/AuthorValidation.tsx",
-    "src/common/DatasetVerificationContext.tsx"
+    "src/common/IdentityLabel.tsx",
+    "src/common/focusHandoff.tsx",
+    "src/common/anchoredPopover.ts",
+    "src/common/viewScroll.ts",
+    "src/common/Modal.tsx"
   ]
 }

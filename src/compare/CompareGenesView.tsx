@@ -13,6 +13,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { pToStar, fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { BarSEMChart } from '../gene-explorer/BarSEMChart';
 import { PopWarningBadge } from '../common/PopWarningBadge';
+import { IdentityLabel } from '../common/IdentityLabel';
+import { LoadFailed } from '../common/LoadFailed';
 import { Spinner } from '../common/Spinner';
 import { EmptyState } from '../common/EmptyState';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
@@ -22,15 +24,18 @@ import { useExportAction } from '../utils/exportAction';
 import { usePresence } from '../common/motion';
 import { withExportEvidence } from '../utils/lazyExport';
 import { columnsSubject, exportName } from '../utils/exportProvenance';
-import { COLOR_WARNING_TEXT, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS, UP_TEXT_COLOR } from '../styles/constants';
-import type { PopData } from '../types';
+import { directionTextColor } from '../statistics/direction';
+import { COLOR_WARNING_TEXT, FONT_MONO, FONT_SANS } from '../styles/constants';
+import type { Direction, PopData } from '../types';
+import { ColumnName } from './ColumnName';
 import type { CompareColumn } from './compareColumns';
-import { cellDE, compareCell, type UnavailableStatus } from './compareCell';
+import { cellDE, compareCell, effectTextColor, type UnavailableStatus } from './compareCell';
 import { tallyGene } from './compareSummary';
 import { useSymbolRenames } from '../data/useSymbolRenames';
 import type { SymbolRenames } from '../data/symbolRenames';
 import { EXPORT_IGNORE_ATTR, chartTileExport, saveChartPng, saveChartSvg, saveElementPng, untilChartsDrawn } from './compareFigureExport';
 import { DownloadIcon, DownloadMenu } from './DownloadMenu';
+import './compare.css';
 
 interface CompareGenesViewProps {
   columns: readonly CompareColumn[];
@@ -61,8 +66,11 @@ interface CompareGenesViewProps {
    * it and the summary table is a short footer under it. 'flow': both take
    * their natural height and the PARENT scrolls, for phones and short
    * windows, where a fixed footer and fixed toolbars left the charts a sliver.
+   * 'docked': the parent scrolls too, with whatever it has above the charts,
+   * and the summary table stays at the bottom of it (the compare set, whose
+   * volcano left the charts a sliver on a laptop).
    */
-  layout?: 'fill' | 'flow';
+  layout?: 'fill' | 'flow' | 'docked';
   /**
    * 'wide' (default): one row per gene, four cells per column across — right
    * for a handful of studies, and where the compare-set tally leads each row.
@@ -72,7 +80,7 @@ interface CompareGenesViewProps {
   summaryLayout?: 'wide' | 'long';
   /** Whether the summary table starts open (default) or as a bar to expand. */
   summaryStartsOpen?: boolean;
-  /** The long summary's column of columns, as the dataset names them: "Population" unless told otherwise. */
+  /** What one column is, as the dataset names it: "Population" unless told otherwise. */
   columnHeading?: string;
 }
 
@@ -92,6 +100,15 @@ const UNAVAILABLE_LABEL: Record<UnavailableStatus, string> = {
   'unknown-track': 'Track not in this study',
 };
 
+/** A chart's caption: the column, and the comparison it shows where that is the column's own. */
+function tileLabel(col: CompareColumn): string {
+  const label = col.chartLabel ?? col.label;
+  return col.contrast ? `${label} · ${col.contrast}` : label;
+}
+
+/** The colour of a tally's up or down count: a count of none is no result. */
+const tallyColor = (direction: Direction, count: number) => directionTextColor(direction, count > 0 ? 'fdr' : 'none');
+
 /** The table text for a column that has no data to show, and why: the tile's words, in a cell. */
 function unavailableText(status: UnavailableStatus): string {
   return status === 'failed' ? 'could not load' : status === 'loading' ? 'loading…' : 'not in this study';
@@ -103,6 +120,11 @@ function unavailableText(status: UnavailableStatus): string {
 const STICKY_FIRST = {
   position: 'sticky' as const, left: 0, zIndex: 1,
   background: 'var(--bg-panel)', boxShadow: '1px 0 0 var(--border)',
+};
+
+// A figure is one word: "2.6e-5" would otherwise break after its hyphen.
+const WIDE_FIGURE: CSSProperties = {
+  padding: '3px 4px', textAlign: 'right', whiteSpace: 'nowrap', borderBottom: '1px solid var(--border)',
 };
 
 // How many genes get a row of bar charts before the grid asks first. A
@@ -125,6 +147,7 @@ export const CompareGenesView = memo(function CompareGenesView({
   columnHeading = 'Population',
 }: CompareGenesViewProps) {
   const long = summaryLayout === 'long';
+  const noun = `this ${columnHeading.toLowerCase()}`;
   // A study that stores a gene under a renamed symbol (Gm8773 for Fam237b) is
   // measured under that symbol once the rename table arrives (compareCell).
   const renames = useSymbolRenames();
@@ -135,6 +158,7 @@ export const CompareGenesView = memo(function CompareGenesView({
   const [tableOpen, setTableOpen] = useState(summaryStartsOpen);
   const nRows = selectedGenes.length * columns.length;
   const flow = layout === 'flow';
+  const docked = layout === 'docked';
   // A fresh selection gets the cap back: "show all" was an answer about the
   // list that asked, not a standing preference.
   const nGenes = selectedGenes.length;
@@ -160,7 +184,7 @@ export const CompareGenesView = memo(function CompareGenesView({
     next?.focus({ preventScroll: true });
   });
 
-  const geneBlock = (gene: string) => (
+  const geneBlock = (gene: string, row: number) => (
     // The block is what a gene's PNG captures: its name and every tile,
     // minus the buttons marked EXPORT_IGNORE_ATTR.
     <div key={gene} {...{ [GENE_BLOCK_ATTR]: gene }} style={{ marginBottom: 12 }}>
@@ -181,8 +205,7 @@ export const CompareGenesView = memo(function CompareGenesView({
             // captions its bars Pomc while the row is headed POMC.
             return <ChartTile key={col.key} col={col} pd={pd} gene={de.gene} pValue={de.PValue} downloads={chartDownloads} blocked={downloadsBlocked} />;
           }
-          const unavailable = cell.kind === 'unavailable' ? cell : null;
-          const status = unavailable?.status;
+          const status = cell.kind === 'unavailable' ? cell.status : undefined;
           return (
             <div key={col.key} style={{
               borderTop: `2px solid ${col.color}`,
@@ -197,15 +220,19 @@ export const CompareGenesView = memo(function CompareGenesView({
               padding: '0 12px',
               textAlign: 'center',
             }}>
-              <span style={{ fontSize: 11, fontWeight: 600, color: col.color }}>
-                {col.chartLabel ?? col.label}
-              </span>
+              <IdentityLabel color={col.color} style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-primary)', textAlign: 'left' }}>
+                {tileLabel(col)}
+              </IdentityLabel>
               {status === 'loading' ? (
                 <span className="motion-delayed"><Spinner size={12} label={UNAVAILABLE_LABEL.loading} /></span>
+              ) : cell.kind === 'unavailable' && status === 'failed' && row === 0 ? (
+                // In the first gene's row only: the same alert and button down
+                // fifty rows would say one failure fifty times.
+                <LoadFailed what={noun} className="compare-tile-failed" onRetry={col.unavailable?.retry}
+                  detail={cell.message === UNAVAILABLE_LABEL.failed ? undefined : cell.message} />
               ) : status ? (
-                <span style={{ fontSize: 12, color: status === 'failed' ? COLOR_WARNING_TEXT : 'var(--text-muted)' }}>
-                  {UNAVAILABLE_LABEL[status]}
-                  {status === 'failed' && unavailable?.message && unavailable.message !== UNAVAILABLE_LABEL.failed ? `: ${unavailable.message}` : ''}
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                  {status === 'failed' ? `Could not load ${noun}.` : UNAVAILABLE_LABEL[status]}
                 </span>
               ) : (
                 <span style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>
@@ -222,18 +249,20 @@ export const CompareGenesView = memo(function CompareGenesView({
   return (
     <>
       {/* Bar chart comparison grid */}
-      <div ref={gridRef} style={flow ? { flexShrink: 0, padding: 8 } : { flex: 1, minHeight: 0, overflowY: 'auto', padding: 8 }}>
-        {caveat && (
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', margin: '2px 4px 10px', maxWidth: '78ch', lineHeight: 1.5 }}>
-            {caveat}
-          </div>
-        )}
-        {/* Above the grid rather than in the page header: the scale is a fact
-            about these bars, and the columns here are often a MIX of units, so
-            it wants to sit where the axis it changes is visible. */}
-        {selectedGenes.length > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
-            <ChartScaleToggle />
+      <div ref={gridRef} style={flow ? { flexShrink: 0, padding: 8 }
+        : docked ? { flex: '1 0 auto', padding: 8 }
+          : { flex: 1, minHeight: 0, overflowY: 'auto', padding: 8 }}>
+        {(caveat || selectedGenes.length > 0) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '8px 16px', marginBottom: 8 }}>
+            {caveat && (
+              <div style={{ fontSize: 11, color: 'var(--text-muted)', margin: '2px 4px', flex: '1 1 320px', maxWidth: '110ch', lineHeight: 1.5 }}>
+                {caveat}
+              </div>
+            )}
+            {/* Above the grid rather than in the page header: the scale is a fact
+                about these bars, and the columns here are often a MIX of units, so
+                it wants to sit where the axis it changes is visible. */}
+            {selectedGenes.length > 0 && <ChartScaleToggle style={{ marginLeft: 'auto' }} />}
           </div>
         )}
         {selectedGenes.length === 0 ? (
@@ -242,7 +271,9 @@ export const CompareGenesView = memo(function CompareGenesView({
           <>
             {chartGenes.slice(0, CHART_CAP).map(geneBlock)}
             {/* The charts past the cap, shown on request, arrive as one group. */}
-            {chartGenes.length > CHART_CAP && <div className="motion-fade">{chartGenes.slice(CHART_CAP).map(geneBlock)}</div>}
+            {chartGenes.length > CHART_CAP && (
+              <div className="motion-fade">{chartGenes.slice(CHART_CAP).map((gene, i) => geneBlock(gene, CHART_CAP + i))}</div>
+            )}
           </>
         )}
         {selectedGenes.length > CHART_CAP && (
@@ -257,7 +288,7 @@ export const CompareGenesView = memo(function CompareGenesView({
 
       {/* Summary table */}
       {selectedGenes.length > 0 && (
-        <div style={flow ? {
+        <div className={docked ? 'compare-summary-dock' : undefined} style={flow ? {
           flexShrink: 0, borderTop: '1px solid var(--border)', padding: '4px 8px 8px', background: 'var(--bg-panel)',
         } : {
           // Capped by the viewport too: 200px of a 500px-tall panel was 40% of it.
@@ -286,24 +317,24 @@ export const CompareGenesView = memo(function CompareGenesView({
             </button>
             {summaryActions}
           </div>
-          {tableOpen && long && <div className="motion-reveal"><LongSummaryTable columns={columns} popDataMap={popDataMap} genes={selectedGenes} renames={renames} columnHeading={columnHeading} /></div>}
+          {tableOpen && long && <div className="motion-reveal compare-long-scroll"><LongSummaryTable columns={columns} popDataMap={popDataMap} genes={selectedGenes} renames={renames} columnHeading={columnHeading} /></div>}
           {tableOpen && !long && <div className="motion-reveal" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', minWidth: 'max-content', borderCollapse: 'separate', borderSpacing: 0, fontSize: 11, fontFamily: FONT_MONO }}>
               <thead>
                 <tr>
-                  <th style={{ ...STICKY_FIRST, padding: '3px 6px', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>Gene</th>
+                  <th style={{ ...STICKY_FIRST, padding: '3px 6px', textAlign: 'left', verticalAlign: 'bottom', borderBottom: '1px solid var(--border)' }}>Gene</th>
                   {showTally && (
                     <th
                       title="A tally of per-study FDR < 0.05 calls. Each FDR was computed within its own study; this is a count, not a combined test."
-                      style={{ padding: '3px 6px', textAlign: 'center', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}
+                      style={{ padding: '3px 6px', textAlign: 'center', verticalAlign: 'bottom', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' }}
                     >
                       Sig. (tally)
                     </th>
                   )}
                   {columns.map((col) => (
-                    <th key={col.key} colSpan={4} title={col.label}
-                      style={{ padding: '3px 6px', textAlign: 'center', borderBottom: `2px solid ${col.color}`, whiteSpace: 'nowrap' }}>
-                      {col.label}
+                    <th key={col.key} colSpan={4}
+                      style={{ padding: '3px 6px', textAlign: 'center', verticalAlign: 'bottom', borderBottom: `2px solid ${col.color}`, whiteSpace: 'nowrap' }}>
+                      <ColumnName col={col} />
                     </th>
                   ))}
                 </tr>
@@ -333,9 +364,9 @@ export const CompareGenesView = memo(function CompareGenesView({
                             <>
                               {`sig ${tally.sig}/${tally.detected}`}
                               <span style={{ color: 'var(--text-muted)' }}> · </span>
-                              <span style={{ color: UP_TEXT_COLOR }}>▲{tally.up}</span>
+                              <span style={{ color: tallyColor('up', tally.up) }}>▲{tally.up}</span>
                               {' '}
-                              <span style={{ color: DOWN_TEXT_COLOR }}>▼{tally.down}</span>
+                              <span style={{ color: tallyColor('down', tally.down) }}>▼{tally.down}</span>
                             </>
                           )}
                         </td>
@@ -356,11 +387,11 @@ export const CompareGenesView = memo(function CompareGenesView({
                         const de = cellDE(cell);
                         return (
                           <Fragment key={key}>
-                            <td style={{ padding: '3px 4px', textAlign: 'right', borderBottom: '1px solid var(--border)', color: de ? (de.logFC > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : undefined }}>
+                            <td style={{ ...WIDE_FIGURE, color: de ? effectTextColor(de.logFC, de.FDR) : undefined }}>
                               {de ? fmtSigned(de.logFC, 3) : '–'}
                             </td>
-                            <td style={{ padding: '3px 4px', textAlign: 'right', borderBottom: '1px solid var(--border)' }}>{de ? fmtP(de.PValue) : '–'}</td>
-                            <td style={{ padding: '3px 4px', textAlign: 'right', borderBottom: '1px solid var(--border)', color: 'var(--text-muted)' }}>{de && de.FDR != null ? fmtFDR(de.FDR) : '–'}</td>
+                            <td style={WIDE_FIGURE}>{de ? fmtP(de.PValue) : '–'}</td>
+                            <td style={{ ...WIDE_FIGURE, color: 'var(--text-muted)' }}>{de && de.FDR != null ? fmtFDR(de.FDR) : '–'}</td>
                             <td style={{ padding: '3px 4px', textAlign: 'center', borderBottom: '1px solid var(--border)' }}>{de ? pToStar(de.PValue) : '–'}</td>
                           </Fragment>
                         );
@@ -379,70 +410,63 @@ export const CompareGenesView = memo(function CompareGenesView({
 
 // ── Long summary table ──────────────────────────────────────────────────────
 
-const LONG_CELL: CSSProperties = { padding: '3px 6px', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' };
-// The header stays in view while the rows scroll under it. No horizontal
-// scroller wraps this table (it is six columns), so `top: 0` sticks to the
-// panel that scrolls vertically.
-const LONG_HEAD: CSSProperties = {
-  ...LONG_CELL, position: 'sticky', top: 0, zIndex: 1, background: 'var(--bg-panel)',
-  fontSize: 10, color: 'var(--text-muted)', fontWeight: 600,
-};
+const NUMERIC: CSSProperties = { textAlign: 'right' };
 
 /**
  * The summary read down: a block per gene, a row per population. The gene is
- * named on its block's first row, and a heavier rule separates blocks, so a
- * long block stays attributable without repeating the name on every row.
+ * named once, in a cell as tall as its block, where its name follows the rows
+ * as they scroll (compare.css .compare-long); a heavier rule separates blocks.
+ * So a row of a long block can always be attributed, on a phone too. The
+ * header stays in view: `top: 0` of the panel that scrolls the table, or, on
+ * a narrow window, of the pane the table scrolls sideways in.
  */
 function LongSummaryTable({ columns, popDataMap, genes, renames, columnHeading }: {
   columns: readonly CompareColumn[]; popDataMap: Record<string, PopData | null>; genes: readonly string[];
   renames: SymbolRenames | null; columnHeading: string;
 }) {
   return (
-    <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: 11, fontFamily: FONT_MONO }}>
+    <table className="compare-long">
       <thead>
         <tr>
-          <th style={{ ...LONG_HEAD, textAlign: 'left' }}>Gene</th>
-          <th style={{ ...LONG_HEAD, textAlign: 'left' }}>{columnHeading}</th>
-          <th style={{ ...LONG_HEAD, textAlign: 'right' }}>log₂FC</th>
-          <th style={{ ...LONG_HEAD, textAlign: 'right' }}>p</th>
-          <th style={{ ...LONG_HEAD, textAlign: 'right' }}>FDR</th>
-          <th style={{ ...LONG_HEAD, textAlign: 'center' }}>Stars</th>
+          <th className="compare-long-gene" style={{ textAlign: 'left' }}>Gene</th>
+          <th style={{ textAlign: 'left' }}>{columnHeading}</th>
+          <th style={NUMERIC}>log₂FC</th>
+          <th style={NUMERIC}>p</th>
+          <th style={NUMERIC}>FDR</th>
+          <th style={{ textAlign: 'center' }}>Stars</th>
         </tr>
       </thead>
       {genes.map((gene) => (
         <tbody key={gene} data-summary-gene={gene}>
           {columns.map((col, i) => {
-            const first = i === 0;
-            const rule: CSSProperties = first ? { borderTop: '2px solid var(--border-dark, var(--border))' } : {};
             const cell = compareCell(col, popDataMap, gene, renames);
             const de = cellDE(cell);
             return (
               <tr key={col.key}>
-                <td style={{ ...LONG_CELL, ...rule, fontWeight: 600 }}>{first ? gene : ''}</td>
-                <td style={{ ...LONG_CELL, ...rule }} title={col.chartLabel ?? col.label}>
-                  <span aria-hidden="true" style={{
-                    display: 'inline-block', width: 7, height: 7, borderRadius: '50%', background: col.color, marginRight: 6,
-                  }} />
-                  <span style={{ fontWeight: 600 }}>{col.label}</span>
-                  {col.chartLabel && col.chartLabel !== col.label && (
-                    <span style={{ color: 'var(--text-muted)', fontFamily: FONT_SANS }}> {col.chartLabel.replace(col.label, '').trim()}</span>
-                  )}
+                {i === 0 && <td className="compare-long-gene" rowSpan={columns.length}><span>{gene}</span></td>}
+                <td className="compare-long-name" title={col.chartLabel ?? col.label}>
+                  <IdentityLabel color={col.color}>
+                    <span style={{ fontWeight: 600 }}>{col.label}</span>
+                    {col.chartLabel && col.chartLabel !== col.label && (
+                      <span style={{ color: 'var(--text-muted)', fontFamily: FONT_SANS }}> {col.chartLabel.replace(col.label, '').trim()}</span>
+                    )}
+                  </IdentityLabel>
                 </td>
                 {cell.kind === 'unavailable' ? (
                   <td colSpan={4} style={{
-                    ...LONG_CELL, ...rule, textAlign: 'center', fontStyle: 'italic',
+                    textAlign: 'center', fontStyle: 'italic',
                     color: cell.status === 'failed' ? COLOR_WARNING_TEXT : 'var(--text-muted)',
                   }}>
                     {unavailableText(cell.status)}
                   </td>
                 ) : (
                   <>
-                    <td style={{ ...LONG_CELL, ...rule, textAlign: 'right', color: de ? (de.logFC > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : undefined }}>
+                    <td style={{ ...NUMERIC, color: de ? effectTextColor(de.logFC, de.FDR) : undefined }}>
                       {de ? fmtSigned(de.logFC, 3) : '–'}
                     </td>
-                    <td style={{ ...LONG_CELL, ...rule, textAlign: 'right' }}>{de ? fmtP(de.PValue) : '–'}</td>
-                    <td style={{ ...LONG_CELL, ...rule, textAlign: 'right', color: 'var(--text-muted)' }}>{de && de.FDR != null ? fmtFDR(de.FDR) : '–'}</td>
-                    <td style={{ ...LONG_CELL, ...rule, textAlign: 'center' }}>{de ? pToStar(de.PValue) : '–'}</td>
+                    <td style={NUMERIC}>{de ? fmtP(de.PValue) : '–'}</td>
+                    <td style={{ ...NUMERIC, color: 'var(--text-muted)' }}>{de && de.FDR != null ? fmtFDR(de.FDR) : '–'}</td>
+                    <td style={{ textAlign: 'center' }}>{de ? pToStar(de.PValue) : '–'}</td>
                   </>
                 )}
               </tr>
@@ -479,6 +503,7 @@ function sameTile(a: ChartTileProps, b: ChartTileProps): boolean {
   return a.pd === b.pd && a.gene === b.gene && a.pValue === b.pValue && a.downloads === b.downloads
     && a.blocked === b.blocked
     && a.col.key === b.col.key && a.col.label === b.col.label && a.col.chartLabel === b.col.chartLabel
+    && a.col.contrast === b.col.contrast
     && a.col.color === b.col.color && a.col.qc === b.col.qc;
 }
 
@@ -492,13 +517,14 @@ const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads, bl
   const qc = col.qc;
   const chartScale = useChartScale();
   const label = col.chartLabel ?? col.label;
+  const caption = tileLabel(col);
   const file = chartTileExport({ pd, gene, label, pValue, chartScale });
   // One element for as long as it draws the same chart: the tile renders
   // again when its downloads are held or released, and React skips an element
   // it has already rendered, so the chart is not drawn again for that.
   const chart = useMemo(
-    () => <BarSEMChart gene={gene} popData={pd} contrast={pd.contrast} popLabel={label} />,
-    [gene, pd, label],
+    () => <BarSEMChart gene={gene} popData={pd} contrast={pd.contrast} popLabel={caption} />,
+    [gene, pd, caption],
   );
   // The chart chunk loads lazily, so a tile pressed before it lands has no
   // <svg> yet. The save waits a moment for it; only if it still has not drawn
@@ -545,7 +571,7 @@ const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads, bl
   return (
     <div ref={tileRef} {...{ [TILE_ATTR]: col.key }} style={{ borderTop: `2px solid ${col.color}`, position: 'relative' }}>
       {downloads && (
-        <div style={{ position: 'absolute', top: 4, right: 4, zIndex: 2 }}>
+        <div className="compare-tile-download">
           {/* Icon-sized: the icon gives way to a ring while the file is
               prepared, then to a tick (ExportButton, busyLabel=""). */}
           {/* Held like the toolbar's menu: it still opens, its choices are

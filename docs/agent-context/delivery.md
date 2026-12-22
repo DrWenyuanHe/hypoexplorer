@@ -454,7 +454,9 @@ A new tag repeats steps 1, 2, 4 and 5, because the path rule names the tag.
 
 The section images' region labels are placed from this release's geometry
 (`data/expression/visium/sections/region-anchors.tsv`, pinned with the geometry's
-SHA-256). After a new tag, run
+SHA-256). Those anchors are where a label may start; the page then reads the region
+image and keeps a label only where its own colour fills enough of the label's box
+(`placeLabels` in `src/search/visiumSectionIndex.ts`). After a new tag, run
 `pnpm exec tsx scripts/place_visium_region_labels.mts`. If the geometry changed,
 record the new anchors with `--record` and rebuild with `pnpm run build:expression-visium`.
 

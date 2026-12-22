@@ -8,6 +8,9 @@
 /** The results page's breakdown. 'all' is the default. */
 export type SearchFilter = 'all' | 'gene' | 'pathway';
 
+/** The shortest term searchAll ranks; a shorter one is answered with this rule. */
+export const MIN_QUERY_LENGTH = 2;
+
 /** One gene the corpus stores, with the names a visitor might search it by. */
 export interface GeneEntry {
   /** UPPERCASE stored symbol: the key the cross-dataset query index uses. */
@@ -21,8 +24,12 @@ export interface GeneEntry {
   otherNames: readonly string[];
   /** Other names: authority aliases and previous symbols, as spelled upstream. */
   aliases: readonly string[];
-  /** Number of datasets that store this symbol; 0 when unknown. Ranks ties. */
-  datasets: number;
+  /**
+   * Number of datasets that stored this symbol when the names file was built;
+   * null when that file does not list it. Ranks ties and nothing else: the
+   * studies that measure a gene are counted from the cross-study index.
+   */
+  datasets: number | null;
 }
 
 /**
@@ -85,8 +92,16 @@ export interface SearchResults {
   best: BestMatch | null;
 }
 
+/** What the vocabulary is joined from: the names file, the gene index and the pathway index. */
+export type VocabularySource = 'names' | 'genes' | 'pathways';
+
 export interface SearchVocabulary {
   genes: readonly GeneEntry[];
   /** Stored pathway ids (MSigDB gs_names). */
   pathways: readonly string[];
+  /**
+   * The sources that could not be loaded, when there are any: a term they might
+   * have answered is unanswered, not without a match.
+   */
+  missing?: readonly VocabularySource[];
 }

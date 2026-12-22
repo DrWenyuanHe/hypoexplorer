@@ -557,10 +557,8 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
                     <td style={tdStyle}>{r.cluster}</td>
                     <td style={NUM_TD}>{r.universe}</td>
                     <td style={NUM_TD}>{r.size}</td>
-                    <td style={{
-                      ...tdStyle, fontFamily: FONT_SANS, fontWeight: 600,
-                      color: r.dropped ? 'var(--color-obese)' : 'var(--color-normal)',
-                    }}>
+                    {/* Ink, not the direction pair: red is up and blue is down, nothing else. */}
+                    <td style={{ ...tdStyle, fontFamily: FONT_SANS, fontWeight: r.dropped ? 600 : 400 }}>
                       {r.outcome}
                     </td>
                     <td style={NUM_TD}>{r.child}</td>

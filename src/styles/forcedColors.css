@@ -1,0 +1,63 @@
+/* Forced colours: Windows High Contrast and its like.
+   The browser replaces every colour with the reader's own and drops shadows
+   and fills, which are what mark a choice everywhere else in the app. It also
+   draws a border the design keeps transparent, so every tab and every row of
+   the population list looked selected. These rules, in one place for all
+   views, say the same things in the system's own colours:
+
+     - a chosen control (segment, toggle, chip, suggestion) is filled with
+       Highlight; menu choices carry a tick already;
+     - a chosen tab, row or card carries a Highlight bar or outline, because a
+       row holds dots, links and charts that a fill would drown;
+     - keyboard focus is a ring in the text colour, so it never reads as a choice;
+     - a dot, swatch or bar whose colour means something keeps that colour.
+
+   !important, because much of what they undo is an inline style. */
+@media (forced-colors: active) {
+  /* ── Tabs and rows: only the chosen one is marked ── */
+  [role="tab"] { border-bottom-color: Canvas !important; }
+  [role="tab"][aria-selected="true"] { border-bottom-color: Highlight !important; }
+  .cell-nav-row { border-left-color: Canvas !important; }
+  .cell-nav-row[aria-current="page"] { border-left-color: Highlight !important; }
+  .motion-indicator::after { background: Highlight !important; }
+  tr[aria-selected="true"], tr[aria-current="true"], .library-card[data-selected] {
+    outline: 2px solid Highlight; outline-offset: -2px;
+  }
+  /* The section being read, in a page's contents list. */
+  .prose-contents button[aria-current] { text-decoration: underline 2px Highlight; text-underline-offset: 3px; }
+
+  /* ── Controls: the chosen one is filled ── */
+  button[aria-pressed="true"], [role="option"][aria-selected="true"], .header-control--on {
+    forced-color-adjust: none;
+    background: Highlight !important; color: HighlightText !important; border-color: Highlight !important;
+  }
+  /* What is written inside follows the fill; an empty element is a mark (below). */
+  :is(button[aria-pressed="true"], [role="option"][aria-selected="true"], .header-control--on) :not(:empty) {
+    color: inherit !important; background-color: transparent !important; border-color: currentColor !important;
+  }
+
+  /* ── Focus ── */
+  :focus-visible { outline-color: CanvasText !important; }
+  :is(button[aria-pressed="true"], .header-control--on):focus-visible {
+    outline: 2px solid HighlightText !important; outline-offset: -4px !important;
+  }
+  /* Fields and rows that show focus with a shadow or a tint. */
+  :is(input, select, textarea, tr):focus-visible { outline: 2px solid CanvasText; outline-offset: -1px; }
+  /* The pill round this field has the ring. */
+  .hub-search-bar input:focus-visible { outline: none; }
+
+  /* ── Marks ── */
+  /* An empty element given its background inline is a dot, a swatch or a bar
+     in a group's, category's or direction's colour; likewise a legend's glyph. */
+  :empty[style*="background"], .gx-legend [aria-hidden="true"] { forced-color-adjust: none; }
+  /* The browser leaves SVG alone, so a chart's marks keep their colours; its
+     labels are text, and dark grey on a black theme is not. */
+  svg:not(.recharts-surface) text { fill: CanvasText !important; }
+  /* The expression chart is exported with the colours it wears on screen
+     (compareFigureExport.ts), so its labels keep theirs, on the white they are made for. */
+  .recharts-surface { forced-color-adjust: none; background: #fff; }
+  /* The halo that lifts some of them off the marks. */
+  svg text[style*="paint-order"], .hm-map text { stroke: Canvas !important; }
+  /* Bars that say how much by their length alone take the text colour. */
+  .portal-bar, .ex-bar, .progress-fill { background: CanvasText !important; }
+}

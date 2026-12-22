@@ -50,7 +50,9 @@ export function TrackerTable({
   // Fixed column widths keep every row on one line; long text is truncated with
   // its full value in a tooltip and in the detail drawer.
   return (
-    <div className="tablewrap">
+    // Marked for the app's scroll memory: on a narrow window this box, not the
+    // page, scrolls the rows (tracker.css).
+    <div className="tablewrap" data-view-scroller="">
       <table className="tk-table">
         <colgroup>
           <col className="c-acc" />

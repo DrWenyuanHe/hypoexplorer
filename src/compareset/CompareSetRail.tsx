@@ -41,7 +41,7 @@ function statusLine(state: CompareSetColumnState, progress: { loaded: number; to
       return { text: 'Loading…', warn: false };
     }
     case 'failed':
-      return { text: `Could not load this study${state.error ? `: ${state.error}` : ''}.`, warn: true };
+      return { text: 'Could not load this study.', warn: true };
     case 'unknown-track':
       return { text: 'Track not in this study', warn: true };
     case 'ready':
@@ -121,10 +121,11 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 7 }}>
       {state.contrast && (
         <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          {/* Case first, as the comparison above it is titled ("HFD vs Chow"). */}
           <span>
-            {counts.nBaseline ?? '–'} {state.contrast.baseline.label}
-            <span style={{ color: 'var(--text-muted)' }}> vs </span>
             {counts.nCase ?? '–'} {state.contrast.caseGroup.label}
+            <span style={{ color: 'var(--text-muted)' }}> vs </span>
+            {counts.nBaseline ?? '–'} {state.contrast.baseline.label}
           </span>
           {lowPower && (
             <PopWarningBadge nNormal={counts.nBaseline ?? undefined} nObese={counts.nCase ?? undefined}

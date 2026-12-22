@@ -63,7 +63,19 @@
 .library-filter-lead .motion-swap { justify-items: start; }
 /* The trailing 20px is the row's fading edge (.scroll-fade): padded, so the
    last chip is drawn whole when the row is not scrolling. */
-.library-chips { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; padding-right: 20px; }
+.library-chips { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; padding-right: 20px; scroll-padding-inline: 20px; }
+/* The leading edge fades too once the row has slid: adding a filter slides it by
+   itself, and the chips that left on that side had nothing to say so. The fade
+   grows with the first 20px of scrolling, so an unscrolled row has none. */
+@property --library-chips-lead { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .library-chips.scroll-fade {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--library-chips-lead), #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--library-chips-lead), #000 calc(100% - 20px), transparent);
+    animation: library-chips-lead linear both; animation-timeline: scroll(self inline); animation-range: 0 20px;
+  }
+}
+@keyframes library-chips-lead { to { --library-chips-lead: 20px; } }
 .library-chips:empty { display: none; }
 .library-filter-trail { display: flex; align-items: center; flex-shrink: 0; min-width: 0; }
 .library-filter-trail .undo-notice { min-width: 0; }
@@ -122,6 +134,11 @@
 .library-list-pending > span[aria-hidden] {
   display: flex; align-items: center; height: 38px; padding: 0 20px; border-bottom: 1px solid var(--border);
 }
+/* Why the numbers are missing: above the list, and under an open record's facts. */
+.library-notice {
+  flex-shrink: 0; padding: 7px 20px; font-size: 12px; color: #B45309; background: #FEF3C7;
+  border-bottom: 1px solid rgba(217, 119, 6, 0.34);
+}
 .library-results[data-arriving] .library-num { animation: motion-fade var(--dur-base) var(--ease-out) both; }
 
 /* Dataset library record grid (LibraryTable).
@@ -159,6 +176,20 @@
   border-bottom-color: var(--border-dark, var(--border));
 }
 .library-table th.is-right { text-align: right; }
+/* The list in category order: each category is a row group under its own name,
+   pinned below the column headers for as long as its studies run. The name is
+   sticky on the left as well, so a sideways scroll keeps it. */
+.library-table .library-category-row th {
+  position: sticky; top: 44px; z-index: 2; height: 28px; padding: 0; background: var(--bg-app);
+  font-size: 12px; font-weight: 600; color: var(--text-primary); overflow: visible;
+}
+.library-category-name { position: sticky; left: 0; display: inline-block; padding: 0 10px; }
+.library-category-name .library-count-cell { margin-left: 4px; font-weight: 500; color: var(--text-muted); }
+/* In any other order the study's category stands under its name. */
+.library-study-category { font-size: 11px; line-height: 1.3; color: var(--text-muted); }
+/* What is pinned over the pane's edges (column headers and a category's name
+   above, the footer below): a control focused from the keyboard stops clear of it. */
+.library-results[data-layout="table"] { scroll-padding-block: 76px 36px; }
 .library-table .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .library-table .mono { font-family: var(--font-mono); font-size: 11.5px; }
 .library-table .library-study-cell {
@@ -174,6 +205,7 @@
    hovered row changes every frame, and a fade on each would cost frames. */
 .library-table tbody tr { background: var(--bg-panel); cursor: pointer; }
 .library-table tbody tr:hover { background: var(--row-hover); }
+.library-table tbody tr.library-category-row { cursor: default; }
 .library-table tbody tr.is-selected { background: var(--row-selected); }
 .library-table .library-study-cell button {
   display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; padding: 0;
@@ -302,9 +334,10 @@
 .study-record-tile {
   width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; display: grid; place-items: center;
   font-family: var(--font-mono); font-size: 13px; font-weight: 600; letter-spacing: -0.02em;
+  color: var(--text-mono); background: var(--row-selected);
 }
 .study-record-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--text-primary); outline: none; }
-.study-record-subtitle { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: var(--text-muted); }
+.study-record-subtitle { margin-top: 2px; font-size: 12px; color: var(--text-muted); }
 /* Pinned to the right edge whether beside the title or on a line above it, so
    the controls after the optional first one (Dataset tracker) never shift. */
 .study-record-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-block: 3px; margin-left: auto; }
@@ -345,7 +378,9 @@
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
 .study-record-details > table { margin-top: 6px; }
-.study-volcano { padding: 0; overflow: hidden; }
+/* The card's own padding would be a second frame: the head, the offer and the
+   plot each bring theirs. Two classes, so .study-record-card below cannot win. */
+.study-record-card.study-volcano { padding: 0; overflow: hidden; }
 .study-volcano-head {
   display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
   padding: 9px 14px; border-bottom: 1px solid var(--border);
@@ -405,7 +440,8 @@
   transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
 }
 .study-top-gene-name { font-family: var(--font-mono); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-.study-top-gene[aria-pressed="true"] .study-top-gene-name { color: var(--color-selected); }
+/* Selected is said by the fill and the weight: orange text is 2:1 on this fill. */
+.study-top-gene[aria-pressed="true"] .study-top-gene-name { color: var(--text-primary); font-weight: 700; }
 .study-top-genes-none { padding: 4px 6px; color: var(--text-muted); font-size: 11.5px; }
 .study-top-genes { display: flex; flex-direction: column; }
 .study-gene-search { position: relative; margin: 0 0 8px; }
@@ -440,11 +476,13 @@
   padding: 0 24px; font-size: 12px; color: var(--text-muted);
 }
 .study-record-tabs [role="tab"] {
-  display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 10px; margin-bottom: -1px;
-  border: none; border-bottom: 2px solid transparent; background: none; cursor: pointer;
+  /* 41px and the row's 1px rule: level with the Details heading beside it. The
+     underline is the shared sliding 2px mark (.motion-indicator), drawn inside
+     the tab's own box: the row clips whatever hangs below it. */
+  display: inline-flex; align-items: center; gap: 7px; height: 41px; padding: 0 10px;
+  border: none; background: none; cursor: pointer;
   font: inherit; font-size: 13px; color: var(--text-muted); white-space: nowrap;
-  /* Motion: the underline and the label ease to the selected tab. */
-  transition: color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+  transition: color var(--dur-fast) var(--ease-standard);
 }
 .study-record-tabs [role="tab"]:hover { color: var(--text-primary); }
 .study-record-tabs [role="tab"]:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
@@ -643,8 +681,10 @@
   .study-volcano-plot { height: 380px; }
   .study-top-genes { width: auto; border-left: none; border-top: 1px solid var(--border); padding: 8px 0 0; }
   .library-results { overflow-y: visible !important; }
-  .pathway-table-scroll { min-width: 0; }
-  .pathway-table-scroll table { min-width: 620px; }
+  /* The table is wider than the window here, so this pane scrolls it sideways,
+     and its sticky headers hold only in their nearest scroller: the pane takes
+     the rows as well, at a height that leaves the page around it in reach. */
+  .library-results[data-layout="table"] { overflow-y: auto !important; max-height: 80dvh; scroll-padding-bottom: 0; }
   .modal-panel { width: calc(100vw - 16px) !important; max-width: 640px !important; max-height: calc(100dvh - 16px) !important; }
   /* A content-sized dialog hangs from its top margin (modal.css); its cap
      leaves that margin and the 8px gutter below it. */
@@ -654,7 +694,7 @@
   .modal-header-actions { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 6px; }
   .modal-header-actions > div { flex-wrap: wrap; min-width: 0; }
   .modal-close { grid-column: 2; grid-row: 1; min-height: 44px; }
-  .report-effect-preview { max-height: calc(100dvh - 16px); }
+  .report-effect-preview { max-height: calc(100dvh - 24px); }
 }
 
 /* Touch targets. Sized for a finger wherever the pointer is one: a phone, and

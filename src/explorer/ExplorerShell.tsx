@@ -33,6 +33,8 @@ import { Modal } from '../common/Modal';
 import { Spinner } from '../common/Spinner';
 import { Skeleton } from '../common/Skeleton';
 import { EmptyState } from '../common/EmptyState';
+import { HandoffButton } from '../common/focusHandoff';
+import { LoadFailed } from '../common/LoadFailed';
 import { BrandLink } from '../common/BrandLink';
 import { CellNavigator, trackNouns } from './CellNavigator';
 import { EXPLORER_TABS, explorerTabAvailable } from './explorerTabs';
@@ -102,7 +104,8 @@ export function ExplorerShell({
     store, session, compare: compareView,
   } = screen;
   const {
-    meta: datasetMeta, qc: datasetQC, qcStatus, getTrack, loadingTrack, loadingProgress, loadError, retry: retryLoad,
+    meta: datasetMeta, metaStatus, qc: datasetQC, qcStatus, getTrack, loadingTrack, loadingProgress, loadError, retry: retryLoad,
+    pathwayStatus, retryPathways,
   } = store;
   const { genes: geneSelection, volcano, volcanoDisplay, pathway, cellSearch, setCellSearch } = session;
   const isQC = !isCompare && activeTab === 'qc';
@@ -368,9 +371,9 @@ export function ExplorerShell({
           {/* When the body already carries the retry (the selected track
               failed), the banner explains and the body acts: one button. */}
           {!trackFailed && !qcFailedHere && (
-            <button type="button" className="inline-action" onClick={retryLoad}>
+            <HandoffButton className="inline-action" onClick={retryLoad}>
               Try again
-            </button>
+            </HandoffButton>
           )}
         </div>
       )}
@@ -514,6 +517,8 @@ export function ExplorerShell({
         <CellNavigator
           dataset={dataset}
           meta={datasetMeta}
+          failed={metaStatus === 'failed'}
+          onRetry={retryLoad}
           populations={populations}
           activeTrackId={activeTrackId}
           isCompare={isCompare}
@@ -524,8 +529,8 @@ export function ExplorerShell({
           onLeaveCompare={leaveCompare}
         />
 
-        {/* Main column */}
-        <div className="explorer-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, position: 'relative' }}>
+        {/* Main column, and the skip link's target */}
+        <main className="explorer-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, position: 'relative' }}>
           {/* Accent strip: the active track's colour. Compare has no single
               track, so it has no strip. */}
           {!isCompare && (
@@ -678,6 +683,8 @@ export function ExplorerShell({
                   <CompareTab key={compareView.epoch} meta={datasetMeta} dataset={dataset} contrast={contrast}
                     defaultPops={comparePops}
                     initialView={compareViewHere} seed={compareView.seed} onViewChange={reportCompareView} />
+                ) : metaStatus === 'failed' ? (
+                  <div style={{ padding: '12px 24px' }}><LoadFailed variant="block" what={`the ${trackPlural}`} onRetry={retryLoad} /></div>
                 ) : (
                   <div role="status" className="motion-delayed" style={{ padding: 24 }}><Spinner size={14} label={`Loading ${trackPlural}…`} /></div>
                 )}
@@ -725,7 +732,7 @@ export function ExplorerShell({
                 {activeTab === 'qc' ? (
                   <ErrorBoundary key={`qc-${dataset.id}`}>
                     <QCTab onSelectTrack={selectTrack} qcData={datasetQC} qcStatus={qcStatus} onRetry={retryLoad}
-                      meta={datasetMeta} dataset={dataset} contrast={contrast} getTrack={getTrack} />
+                      meta={datasetMeta} metaStatus={metaStatus} dataset={dataset} contrast={contrast} getTrack={getTrack} />
                   </ErrorBoundary>
                 ) : !body ? (
                   trackFailed ? (
@@ -734,10 +741,10 @@ export function ExplorerShell({
                       title={`Could not load this ${trackNoun}.`}
                       hint={`The ${trackNoun}'s data did not arrive. The message above says why, when it is known.`}
                       action={(
-                        <button type="button" className="btn" onClick={retryLoad}
+                        <HandoffButton className="btn" onClick={retryLoad}
                           style={{ fontSize: 12, padding: '5px 14px' }}>
                           Try again
-                        </button>
+                        </HandoffButton>
                       )}
                     />
                   ) : (
@@ -779,6 +786,8 @@ export function ExplorerShell({
                     <PathwayExplorerTab
                       pathway={pathway}
                       popData={body.popData}
+                      pathwayStatus={pathwayStatus}
+                      onRetryPathways={retryPathways}
                       contrastSlices={body.contrastSlices}
                       onSendGenesToGeneExplorer={sendGenesToGeneExplorer}
                     />
@@ -797,7 +806,7 @@ export function ExplorerShell({
               progress={loadingProgress}
             />
           )}
-        </div>
+        </main>
       </div>
 
       {showChangelog && (

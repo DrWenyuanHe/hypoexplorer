@@ -12,9 +12,6 @@ import { useCallback, useMemo, useState } from 'react';
 // the gene summary is a fixed 7-column layout), and folding them together would
 // mean exposing every one of those differences as interface. What they genuinely
 // share is the ordering, which is what lives here.
-//
-// NOT for SummaryTable.tsx: its comparator relies on the row builder having
-// already coerced nulls, so routing it through here would change its output.
 
 export type SortValue = string | number | null | undefined;
 

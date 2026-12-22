@@ -143,12 +143,12 @@ export function PopulationCatalog() {
                     </button>
                     <span className="ex-subline">{source.species}</span>
                   </td>
-                  <td className="ex-mono">{source.region}</td>
-                  <td>
+                  <td className="ex-mono" data-label="Region">{source.region}</td>
+                  <td data-label="Source / definition">
                     <span className="ex-source-id">{source.id}</span>
                     <span className="ex-subline">{source.assay}</span>
                   </td>
-                  <td className="ex-mono">{sampleCount(source)}</td>
+                  <td className="ex-mono" data-label="Libraries / samples">{sampleCount(source)}</td>
                   <td>
                     <span className="ex-tag">
                       {isBoundary(source)
@@ -363,7 +363,7 @@ export function SurveySourcesValidation() {
                       </a>
                     )}
                   </td>
-                  <td>
+                  <td data-label="Sources">
                     {providerSources.map((source) => (
                       <button
                         type="button"
@@ -375,7 +375,7 @@ export function SurveySourcesValidation() {
                       </button>
                     ))}
                   </td>
-                  <td>
+                  <td data-label="Values compared">
                     {typeof report === 'object' ? (
                       <>
                         {report.exactMatches.toLocaleString()} exact of {report.comparedValues.toLocaleString()}
@@ -395,7 +395,7 @@ export function SurveySourcesValidation() {
                         : <span role="status" className="motion-delayed">Loading…</span>
                     )}
                   </td>
-                  <td>
+                  <td data-label="Independent checks">
                     {typeof report === 'object'
                       ? report.notes.slice(0, 4).map((note) => (
                           <span className="ex-subline" key={note}>
@@ -441,14 +441,14 @@ export function SurveySourcesValidation() {
                       {sourceCollection(source)} ↗
                     </a>
                   </td>
-                  <td>
+                  <td data-label="Preparation">
                     {source.assay}
                     <span className="ex-subline">
                       {source.rnaFraction} · {source.region}
                     </span>
                   </td>
-                  <td>{source.unit}</td>
-                  <td>{source.conditions.map((condition) => condition.label).join(' · ')}</td>
+                  <td data-label="Expression unit">{source.unit}</td>
+                  <td data-label="Reported cohorts">{source.conditions.map((condition) => condition.label).join(' · ')}</td>
                 </tr>
               ))}
           </tbody>

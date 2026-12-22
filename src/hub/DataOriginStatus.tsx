@@ -37,10 +37,14 @@ const CHECKING_DELAY_MS = 280;
 // and test): the app shell just loaded from that host, so the light could only
 // ever be green, and a light that cannot go red is decoration.
 
-/** How often a tab left open re-probes. Well over originHealth's 30 s memo, so
- *  each tick is a real request (a bodiless HEAD). Waking the tab or regaining
- *  the network re-probes immediately, which is when the answer actually changes. */
+/** How often a healthy light re-probes in a tab left open (a bodiless HEAD).
+ *  Waking the tab, or losing or regaining the network, re-probes immediately,
+ *  which is when the answer actually changes. */
 const RECHECK_MS = 5 * 60 * 1000;
+/** How soon a light that is not green looks again: a network that has just come
+ *  back often refuses the first request, and nothing announces an origin that
+ *  recovers. */
+const RECHECK_FAILING_MS = 15 * 1000;
 
 interface Presentation {
   /** Modifier class carrying the hue. */
@@ -86,57 +90,61 @@ export function DataOriginStatus() {
   const [showChecking, setShowChecking] = useState(false);
   const checkButton = useRef<HTMLButtonElement>(null);
   const live = useRef(true);
+  const next = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
     live.current = true;
-    return () => { live.current = false; };
+    return () => { live.current = false; clearTimeout(next.current); };
   }, []);
 
-  // Pressing the word re-probes now rather than in up to five minutes. The
-  // 30 s memo exists to collapse a burst of failing loads into one probe; a
-  // visitor's own "check again" is exactly the case it must not answer.
+  /**
+   * One probe, its verdict shown, and the next one set by that verdict. `fresh`
+   * skips originHealth's 30 s memo, which exists to collapse a burst of failing
+   * loads: a network that just changed, or a scheduled look, must not be answered
+   * with the verdict from before. A hidden tab lets its turn pass and looks
+   * again when it is shown. diagnoseDataOrigin never rejects.
+   */
+  const check = useCallback((fresh: boolean): Promise<void> => diagnoseDataOrigin({ fresh }).then((d) => {
+    if (!live.current) return;
+    setDiagnosis(d);
+    clearTimeout(next.current);
+    const failing = d.status === 'origin-unreachable' || d.status === 'offline';
+    next.current = setTimeout(() => {
+      if (document.visibilityState === 'visible') void check(true);
+    }, failing ? RECHECK_FAILING_MS : RECHECK_MS);
+  }), []);
+
+  // Pressing the word re-probes now rather than in up to five minutes.
   const recheck = useCallback(() => {
     setChecking(true);
     const wait = setTimeout(() => { if (live.current) setShowChecking(true); }, CHECKING_DELAY_MS);
-    diagnoseDataOrigin({ fresh: true }).then((d) => {
+    void check(true).then(() => {
       clearTimeout(wait);
       if (!live.current) return;
-      setDiagnosis(d);
       setChecking(false);
       setShowChecking(false);
       // The press is answered even when the verdict is unchanged: one soft pulse.
       restartAnimation(checkButton.current, 'motion-bump');
     });
-  }, []);
+  }, [check]);
 
   useEffect(() => {
     if (!BUNDLE_BASE) return;
-    let live = true;
-    const run = () => {
-      // diagnoseDataOrigin never rejects; a late resolve after unmount is dropped.
-      diagnoseDataOrigin().then((d) => {
-        if (live) setDiagnosis(d);
-      });
-    };
-    run();
-
-    const id = setInterval(() => {
-      if (typeof document === 'undefined' || document.visibilityState === 'visible') run();
-    }, RECHECK_MS);
+    void check(false);
     const onWake = () => {
-      if (document.visibilityState === 'visible') run();
+      if (document.visibilityState === 'visible') void check(false);
     };
+    // The network just changed, so the last verdict is about the one before.
+    const onNetwork = () => { void check(true); };
     document.addEventListener('visibilitychange', onWake);
-    window.addEventListener('online', onWake);
-    window.addEventListener('offline', run);
+    window.addEventListener('online', onNetwork);
+    window.addEventListener('offline', onNetwork);
 
     return () => {
-      live = false;
-      clearInterval(id);
       document.removeEventListener('visibilitychange', onWake);
-      window.removeEventListener('online', onWake);
-      window.removeEventListener('offline', run);
+      window.removeEventListener('online', onNetwork);
+      window.removeEventListener('offline', onNetwork);
     };
-  }, []);
+  }, [check]);
 
   if (!BUNDLE_BASE) return null;
   const view = present(diagnosis);

@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { LoadFailed } from '../common/LoadFailed';
 import { ResponsiveSidebar } from '../common/ResponsiveSidebar';
 import { useCompactLayout } from '../common/useCompactLayout';
 import { trackColor } from '../data/datasetMeta';
@@ -54,6 +56,20 @@ function revealActiveRow(list: HTMLElement, center = false): void {
   else if (r.bottom > c.bottom) list.scrollTop += r.bottom - c.bottom;
 }
 
+/**
+ * The row an arrow key, Home or End moves to from row `at` of `count`,
+ * wrapping at the ends as the app's tab bars and menus do. Null for any other key.
+ */
+export function nextRow(key: string, at: number, count: number): number | null {
+  switch (key) {
+    case 'ArrowDown': return (at + 1) % count;
+    case 'ArrowUp': return (at - 1 + count) % count;
+    case 'Home': return 0;
+    case 'End': return count - 1;
+    default: return null;
+  }
+}
+
 /** Track counts the loaded metadata reported this session, by dataset id. */
 const seenTrackCounts = new Map<string, number>();
 
@@ -89,6 +105,9 @@ interface CellNavigatorProps {
   dataset: Dataset;
   /** The active dataset's metadata (labels, types, colors, qcFlags). */
   meta: DatasetMeta | null;
+  /** The metadata did not arrive: the list says so and offers `onRetry`, instead of waiting. */
+  failed?: boolean;
+  onRetry?: () => void;
   /** Track ids to list, in the dataset's own order. */
   populations: string[];
   /** The selected track id, or 'compare' in Compare mode. */
@@ -107,7 +126,7 @@ interface CellNavigatorProps {
 }
 
 export function CellNavigator({
-  dataset, meta, populations, activeTrackId, isCompare, comparedTracks, search, onSearchChange, onSelectTrack, onLeaveCompare,
+  dataset, meta, failed = false, onRetry, populations, activeTrackId, isCompare, comparedTracks, search, onSearchChange, onSelectTrack, onLeaveCompare,
 }: CellNavigatorProps) {
   const compared = useMemo(() => new Set(isCompare ? comparedTracks ?? [] : []), [isCompare, comparedTracks]);
   const compact = useCompactLayout();
@@ -163,6 +182,22 @@ export function CellNavigator({
     cancelAnimationFrame(frame.current);
     if (el) frame.current = requestAnimationFrame(() => { if (el.isConnected) revealActiveRow(el, true); });
   }, []);
+
+  // One Tab stop for the whole list (a roving tabindex, as in common/tabList.ts):
+  // the current track, or the first row where a filter hides it or Compare has
+  // none. The arrow keys, Home and End move between rows; Enter or Space opens
+  // one. While focus is in the list the stop follows it, so Tab and Shift+Tab
+  // both leave from there; it goes back to the current track once focus is out.
+  const rows = useMemo(() => Object.values(filteredGroups).flat(), [filteredGroups]);
+  const [focusedRow, setFocusedRow] = useState<string | null>(null);
+  const tabStop = [focusedRow, isCompare ? null : activeTrackId].find((id) => id != null && rows.includes(id)) ?? rows[0];
+  const onRowKeyDown = (e: KeyboardEvent<HTMLButtonElement>, id: string) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const next = nextRow(e.key, rows.indexOf(id), rows.length);
+    if (next == null) return;
+    e.preventDefault();
+    listRef.current?.querySelectorAll<HTMLElement>('.cell-nav-row')[next]?.focus();
+  };
 
   // Remember what the loaded list said, so a return to this study is exact.
   const loadedCount = meta ? populations.length : null;
@@ -236,7 +271,8 @@ export function CellNavigator({
         }}>
           <span>{heading}</span>
           <span style={{ fontFamily: FONT_MONO, fontWeight: 500, letterSpacing: 0 }}>
-            {search ? `${totalMatches}/${populations.length}` : populations.length}
+            {/* "–" while the list is unknown: a 0 would claim an empty study. */}
+            {!meta ? '–' : search ? `${totalMatches}/${populations.length}` : populations.length}
           </span>
         </div>
         <div style={{ position: 'relative' }}>
@@ -265,8 +301,15 @@ export function CellNavigator({
         </div>
       </div>
 
-      <div ref={setList} style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
-        {!meta && populations.length === 0 ? (
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a toolbar whenever it holds rows; it only observes focus leaving them */}
+      <div ref={setList}
+        {...(totalMatches > 0 ? { role: 'toolbar', 'aria-orientation': 'vertical' as const, 'aria-label': heading } : {})}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusedRow(null); }}
+        // A row reached with the arrow keys keeps its neighbour (or its group's name) in view.
+        style={{ flex: 1, overflowY: 'auto', minHeight: 0, scrollPaddingBlock: 32 }}>
+        {!meta && failed ? (
+          <div style={{ padding: '4px 14px' }}><LoadFailed variant="block" what={`the ${plural}`} onRetry={onRetry} /></div>
+        ) : !meta && populations.length === 0 ? (
           // Still on its way: said after the usual beat, never as "no match".
           <div role="status" className="motion-delayed" style={{ padding: '16px 14px', fontSize: 12, color: 'var(--text-muted)' }}>
             Loading {plural}…
@@ -307,6 +350,9 @@ export function CellNavigator({
                   const inComparison = compared.has(id);
                   return (
                     <button key={id} type="button" onClick={() => select(id)}
+                      tabIndex={id === tabStop ? 0 : -1}
+                      onFocus={() => setFocusedRow(id)}
+                      onKeyDown={(e) => onRowKeyDown(e, id)}
                       title={(meta?.labels?.[id] || id)
                         + (inComparison ? ' · in the comparison' : '')
                         + (is2v3 ? ` · ${LOW_POWER_EXPLANATION}` : '')}

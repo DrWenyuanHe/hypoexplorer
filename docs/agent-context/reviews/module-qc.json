@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-qc",
-  "fingerprint": "61f36274e16515870dc64942f4f6da8b527c7ae62b08cc4fc2677c5668289eb9",
+  "fingerprint": "2c47c710181df7f68ee356873f4679405f5b92bced7cdc0a0c5ec0f2e8a0d299",
   "outcome": "updated",
-  "explanation": "QCTab shows a loading state for the qc-derived parts and LoadFailed on failure, driven by the store's qcStatus; its section rail is a motion-indicator with bold-stable labels and jumps through scrollToSection; an empty search names the query and offers Clear search; the tab is \"Quality control\" and qcVocabulary falls back to \"track\". Table contents and the low-power rule (isLowPower) are unchanged.",
+  "explanation": "sizeTable counts samples in the selected comparison through trackArmCounts and names the case group first; an unknown size is an en dash. qcKpis counts what the tables list, so the cards and tables agree (runs that failed and were left out, tracks without a QA report). The DE summary names the study's default comparison when another is selected, because its counts belong to that one. LoadFailed covers a failed metadata load too, headers and the section bar stay in view (qcTab.css). The low-power rule isLowPower is unchanged.",
   "references": [
-    "src/qc/QCTab.tsx",
     "src/qc/qcTables.ts",
-    "src/utils/qcFlags.ts"
+    "src/qc/QCTab.tsx",
+    "src/qc/qcTab.css",
+    "src/data/contrasts.ts"
   ]
 }

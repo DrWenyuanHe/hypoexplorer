@@ -60,6 +60,21 @@ describe('pathwayTable — filtering', () => {
     expect(result.current.filtered.map((r) => r.pathway)).toEqual(['ADIPOGENESIS']);
   });
 
+  it('treats spaces, hyphens and underscores as the same, in any mix and case', () => {
+    // The databases disagree on what stands between two words, and a reader
+    // cannot know which one a name uses: "insulin secretion" used to find
+    // nothing, because the names have underscores.
+    const names = ['GOBP_INSULIN_SECRETION', 'Regulation of insulin secretion', 'insulin-secretion', 'INSULIN_RECEPTOR'];
+    const rows = names.map((pathway) => ({ ...ROWS[0], pathway }));
+    for (const search of ['insulin secretion', 'insulin_secretion', 'Insulin-Secretion', '  INSULIN  secretion ', 'insulin_ secretion']) {
+      const { result } = renderTable({ rows, search });
+      expect(result.current.filtered.map((r) => r.pathway)).toEqual(names.slice(0, 3));
+    }
+    // A name's own text still finds it, part of a word included.
+    const { result } = renderTable({ rows, search: 'gobp_insulin_sec' });
+    expect(result.current.filtered).toHaveLength(1);
+  });
+
   it('ignores a whitespace-only search', () => {
     const { result } = renderTable({ search: '   ' });
     expect(result.current.filtered).toHaveLength(ROWS.length);

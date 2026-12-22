@@ -69,6 +69,14 @@ describe('ContrastMatrix', () => {
     expect(screen.getAllByText('Maternal-diet effect')).toHaveLength(1);
   });
 
+  it('colours an effect only where that comparison passes the FDR call', () => {
+    render(<ContrastMatrix selectedGenes={['Timp1', 'Sirt2']} slices={slices} onRemove={() => {}} />);
+    const color = (text: string) => screen.getByText(text).style.color;
+    expect(color('+1.41')).toBe('rgb(173, 52, 51)');
+    expect(color('-0.83')).toBe('rgb(49, 95, 141)');
+    for (const nominal of ['+0.12', '-0.10']) expect(color(nominal)).toBe('rgb(90, 86, 80)');
+  });
+
   it('removes a gene through its row button', () => {
     const onRemove = vi.fn();
     render(
@@ -88,6 +96,23 @@ describe('ContrastMatrix', () => {
     );
     expect(screen.getByText('-0.10')).toBeTruthy();  // adjusted table has it
     expect(screen.getByText('–')).toBeTruthy(); // P21 table does not
+  });
+
+  it('writes out every comparison\'s exact statistics when a gene is selected', () => {
+    const mixed = [slices[0], { contrast: C_P21, popData: makePopData({ de: [DE_P21[0]], cpm: {}, contrast: C_P21 }) }];
+    render(<ContrastMatrix selectedGenes={['Sirt2', 'Timp1']} slices={mixed} onRemove={() => {}} />);
+    const row = screen.getByText('Sirt2').closest('tr')!;
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    // A finger and the keyboard reach what only a cell's hover text said.
+    fireEvent.click(row);
+    expect(row.getAttribute('aria-expanded')).toBe('true');
+    const items = [...document.querySelectorAll('tbody li')].map((li) => li.textContent?.replace(/\u00a0/g, ' '));
+    expect(items).toEqual([
+      'Maternal HFD vs chow at P0: log₂FC -0.100 · p = 0.600 · FDR 0.950',
+      'Maternal HFD vs chow at P21: not detected',
+    ]);
+    fireEvent.keyDown(row, { key: 'Enter' });
+    expect(row.getAttribute('aria-expanded')).toBe('false');
   });
 });
 
@@ -145,6 +170,21 @@ describe('ContrastMatrix — sorting', () => {
     expect(adjHeader.closest('th')!.getAttribute('aria-sort')).toBe('descending');
     expect(screen.getByText('Maternal HFD vs chow at P21').closest('th')!.getAttribute('aria-sort'))
       .toBe('none');
+  });
+});
+
+describe('ContrastMatrix — sorting genes without a result', () => {
+  it('keeps a gene the comparison has no result for last, in both directions', () => {
+    const partial = [{ contrast: C_P21, popData: makePopData({ de: DE_P21, contrast: C_P21 }) }];
+    const { container } = render(
+      <ContrastMatrix selectedGenes={['Absent', 'Timp1', 'Sirt2']} slices={partial} onRemove={() => {}} />,
+    );
+    const order = () => [...container.querySelectorAll('tbody tr td:first-child')].map((td) => td.textContent);
+    const header = screen.getByText('Maternal HFD vs chow at P21');
+    fireEvent.click(header);
+    expect(order()).toEqual(['Timp1', 'Sirt2', 'Absent']);
+    fireEvent.click(header);
+    expect(order()).toEqual(['Sirt2', 'Timp1', 'Absent']);
   });
 });
 

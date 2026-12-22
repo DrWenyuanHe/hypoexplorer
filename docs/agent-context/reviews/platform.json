@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "platform",
-  "fingerprint": "5bd75adb62eb432d88dd37f8276a54ba85dd4d264707107694eeeb363851cbce",
+  "fingerprint": "f6a38f551cd174e0f49c489b2c7d414b116b8daca7f5411517c2a26c3ea3307a",
   "outcome": "updated",
-  "explanation": "appRouter's openInExplorer takes an optional ExplorerFocus (comparison and genes) and lands on the explorer route with openingAnalysis, so a gene page row opens its own comparison with the gene selected. Calls without it behave as before.",
+  "explanation": "index.html sets --accent to #3e6592 for links and controls (marks keep #4C78A8), darkens the search placeholder, and gives the search box its focus ring and full-width suggestion names. App.tsx mounts SkipLink first in every view and passes the missing link to the hub; main.tsx loads forcedColors.css. routeLanding.ts names what a stay landing lacked, and appRouter.ts holds it until the next navigation attempt; the hash format is unchanged.",
   "references": [
+    "index.html",
+    "src/App.tsx",
     "src/appRouter.ts",
-    "src/explorer/explorerSession.ts"
+    "src/routeLanding.ts"
   ]
 }

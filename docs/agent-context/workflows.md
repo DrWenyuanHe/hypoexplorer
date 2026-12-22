@@ -388,9 +388,12 @@ screen under `.stale-dim`; a sideways scroller with a hidden scrollbar is
 (`src/common/motion.ts`). A failed export says so beside its button
 (`src/common/ExportFailure.tsx`), never in a browser alert. A view that scrolls
 a pane of its own marks it `data-view-scroller`, so `viewScroll` restores it on
-Back. A removed control hands keyboard focus to its neighbour, never to the
+Back, with the page around it where a narrow window scrolls both (at 900px and
+below the library and nomenclature tables are such panes, so their headers stay). A removed control hands keyboard focus to its neighbour, never to the
 page; a region that takes that focus from script is `.focus-handoff`, whose
-inset ring shows it to the keyboard. A `Modal` with `height="auto"` is the size of its content and anchored
+inset ring shows it to the keyboard. A button that may remove itself (Try again)
+is a `HandoffButton` (`src/common/focusHandoff.tsx`), which hands its focus to the
+nearest part of the page still standing. A `Modal` with `height="auto"` is the size of its content and anchored
 toward the top, so growing content never re-centres it; pointer presses inside
 a dialog are ignored until its entrance has played, and on a coarse pointer
 (`prefersCoarsePointer()`) a dialog or menu does not focus a text field on
@@ -436,8 +439,10 @@ focus trap, inert page, Escape and focus restoration. A popup that portals
 that handles Escape itself calls `preventDefault()` so the dialog stays open.
 Those popups and `LibraryPopover` open through `useAnchoredPopover`
 (`src/common/anchoredPopover.ts`): `popover="manual"` in the top layer, placed by
-CSS anchor positioning where supported, with each popup's JavaScript placement
-kept for browsers without it. Toolbar menus (`ToolbarPopover`, `DownloadMenu`,
+CSS anchor positioning where supported, with a JavaScript placement for browsers
+without it (`placeAnchored`, shared by `HelpTip` and `EffectPreview`, which also
+share `useAnchoredDismiss`: a small scroll keeps the popup, losing its trigger
+from the screen closes it). Toolbar menus (`ToolbarPopover`, `DownloadMenu`,
 `SaveGeneListMenu`) close through `useMenuPopover` instead: `popover="auto"`
 where both APIs exist, so the browser light-dismisses them, and an in-place
 dropdown with its own outside-press listener otherwise. Escape stays the hook's
@@ -457,7 +462,8 @@ warning) at every width; with more than one dataset registered the name is the
 button that opens the library at that study. Region, preparation and the dataset
 verification record sit behind its "Study details & verification" toggle. The
 volcano toolbar is one row at rest (search and Gene list ▾, view, statistic,
-a thresholds summary that opens the cutoff inputs, and an "N pass ▾" menu;
+a thresholds summary that opens the cutoff inputs ("Thresholds" alone on
+phones, where the cutoffs stay as the plot's dashed lines), and an "N pass ▾" menu;
 `src/common/ToolbarPopover.tsx`); its counts and key are the plot's top line,
 and the view buttons appear beside the selection count. Nothing is folded on
 phones: the row wraps to two lines. Compare's link carries its view
@@ -532,7 +538,10 @@ the hub fetches no query data until a visitor reaches for the search. The box's
 suggestions follow `subscribeSearchVocabulary`: named genes show as soon as the
 same-origin `names.js` lands, and the data origin's symbol and pathway indexes
 fold in when they arrive. The results page waits for the full vocabulary
-(`loadSearchVocabulary`), so its counts never shift under the reader.
+(`loadSearchVocabulary`), so its counts never shift under the reader. A name list
+that failed is named in the vocabulary's `missing`, so search says it could not
+load instead of that nothing matches, and Try again or the `online` event fetches
+it again. A symbol absent from `names.js` has an unknown study count (`null`), not zero.
 The same builder
 writes `public/nomenclature/renames.js`, the rename groups (`src/data/symbolRenames.ts`,
 CONTEXT.md): members of a group are always each other's search aliases, a

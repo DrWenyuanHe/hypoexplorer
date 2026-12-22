@@ -24,6 +24,12 @@
 //   * A URL IS UNTRUSTED INPUT. The codec (utils/appLinks.ts) says what a URL
 //     names; this module checks it against the registry.
 //   * A REFUSAL APPLIES NOTHING: no view, no explorer intent, no chart scale.
+//   * A LINK THAT LEADS NOWHERE LANDS ON THE HOME PAGE AND SAYS SO. A study the
+//     registry lacks, or a `#/…` address no view answers, still lands where it
+//     always did (home at boot, the current view after), and its landing names
+//     what was not found (`missing`), so the home page can tell the reader. The
+//     router holds it until the next navigation attempt. An in-page anchor
+//     (`#some-anchor`) names no page, so nothing was missed.
 //   * A URL DESTINATION IS ABSOLUTE. An explorer route that names no track, or
 //     names one the dataset lacks, lands on the dataset's default track, so the
 //     same link lands in the same place whatever was open. "Keep the current
@@ -89,14 +95,17 @@ export type PageLanding =
   | { view: 'pathway-report'; pathway: string; selection: StudySelection }
   | { view: 'compare-set'; items: CompareSetItem[] };
 
+/** What a link asked for that this release does not have. The id is untrusted text from the URL. */
+export type MissingLink = { kind: 'study'; id: string } | { kind: 'page' };
+
 type ExplorerRoute = Extract<AppRoute, { view: 'explorer' }>;
 type OpenIntent = Extract<NavigationIntent, { type: 'open' }>;
 
 export type Landing =
-  /** Not a route (an in-page anchor, junk): leave the view alone. */
+  /** Not a route (an in-page anchor): leave the view, and the address, alone. */
   | { kind: 'ignore' }
-  /** Names nothing the registry has, and carries no analysis: stay, and restore the address bar. */
-  | { kind: 'stay' }
+  /** Names nothing this release has, and carries no analysis: stay, restore the address bar, and say what was missing. */
+  | { kind: 'stay'; missing: MissingLink }
   | { kind: 'refuse'; refusal: RouteRefusal }
   | { kind: 'page'; page: PageLanding; chartScale?: ChartScale }
   /** Always names a track or Compare: a URL destination is absolute. */
@@ -265,13 +274,15 @@ function carriesAnalysis(hash: string): boolean {
 
 /**
  * Land a hash as the browser hands it over. A hash the codec cannot parse is
- * left alone, unless it carries a saved analysis: an analysis link that does
- * not parse is refused rather than ignored, wherever its `analysis` key sits.
+ * refused when it carries a saved analysis, wherever its `analysis` key sits.
+ * Written as a route (`#/…`), it is a link to a page this release does not
+ * have; anything else is an in-page anchor and is left alone.
  */
 export function landHash(hash: string): Landing {
   const route = parseRoute(hash);
-  if (!route) return carriesAnalysis(hash) ? { kind: 'refuse', refusal: 'invalid-analysis' } : { kind: 'ignore' };
-  return landRoute(route);
+  if (route) return landRoute(route);
+  if (carriesAnalysis(hash)) return { kind: 'refuse', refusal: 'invalid-analysis' };
+  return /^#?\//.test(hash.trim()) ? { kind: 'stay', missing: { kind: 'page' } } : { kind: 'ignore' };
 }
 
 /** The registry's vote on one parsed route. */
@@ -313,7 +324,11 @@ export function landRoute(route: AppRoute): Landing {
       return { kind: 'page', page: compareSetPage(route.items) };
     case 'explorer': {
       const dataset = getDataset(route.datasetId);
-      if (!dataset) return route.analysis ? { kind: 'refuse', refusal: 'dataset-unavailable' } : { kind: 'stay' };
+      if (!dataset) {
+        return route.analysis
+          ? { kind: 'refuse', refusal: 'dataset-unavailable' }
+          : { kind: 'stay', missing: { kind: 'study', id: route.datasetId } };
+      }
       // An unknown saved contrast cannot silently become the default result.
       const contrastId = route.analysis?.contrastId;
       if (contrastId && !listContrasts(dataset).some((contrast) => contrast.id === contrastId)) {

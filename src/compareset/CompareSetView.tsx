@@ -35,7 +35,6 @@ import { withExportEvidence } from '../utils/lazyExport';
 import { columnsSubject, exportName, exportProvenance, metadataSheet } from '../utils/exportProvenance';
 import { writeWorkbook, type WorkbookRow } from '../utils/workbook';
 import { fmtBytes } from '../utils/format';
-import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import type { PopData } from '../types';
 import { compareSetKey, hasItem, insertItem, type CompareSetItem } from './compareSetStore';
 import { COMPARE_SET_EMPTY } from './CompareSetDrawer';
@@ -43,6 +42,7 @@ import { useUndo } from '../common/UndoNotice';
 import { useCompareSetColumns } from './useCompareSetColumns';
 import { columnLabel, columnsForStates, sameStudyGroups } from './compareSetColumns';
 import { pathwayPending } from '../compare/comparePathways';
+import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { CompareSetRail } from './CompareSetRail';
 import { CompareSetVolcanoPanel } from './CompareSetVolcanoPanel';
 import { useTabList } from '../common/tabList';
@@ -260,10 +260,9 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
 
   const unitCaveat = (
     <>
-      Bars show baseline and case group means ± SEM in each study&apos;s expression unit.
-      Compare direction and effect size across studies. Absolute expression levels are not comparable.
-      Each column shows the contrast named in its header. Results are not pooled.{' '}
-      <span style={{ color: UP_TEXT_COLOR }}>Red = up in case</span> · <span style={{ color: DOWN_TEXT_COLOR }}>blue = down</span>.
+      Bars show group means ± SEM in each study&apos;s own unit. A bar&apos;s color marks its group, not a direction.
+      Compare direction and effect size across studies. Absolute expression levels are not comparable, and results are not pooled.
+      In the table, a red log₂FC is up in the case group and a blue one is down, at FDR &lt; {DEFAULT_FDR_CUTOFF}.
     </>
   );
 
@@ -342,14 +341,18 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
           )}
 
           {/* Content */}
-          {/* Keyed by the sub-tab, so its body fades in on each switch. */}
-          <div key={mode} className="compare-set-results motion-fade" {...modeTabs.panelProps} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {/* Keyed by the sub-tab, so its body fades in on each switch.
+              Genes scrolls here, volcano and charts as one column: with the
+              volcano held in place above a scroller of their own, the charts
+              had a sliver of a laptop's screen. Pathways scrolls its matrix. */}
+          <div key={mode} className="compare-set-results motion-fade" {...modeTabs.panelProps}
+            style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: mode === 'genes' ? 'auto' : 'hidden' }}>
             {allFailed ? (
               <EmptyState
                 style={{ flex: 1 }}
                 title={`Could not load any of the ${states.length} ${states.length === 1 ? 'study' : 'studies'}.`}
                 hint={retriable.length > 0
-                  ? 'Without their data this view cannot show whether a gene is present in these studies. Each study’s note in the list says what went wrong.'
+                  ? 'Without their data this view cannot show whether a gene is present in these studies.'
                   : 'These studies or tracks are not in this version of HypoExplorer. Each study’s note in the list says which.'}
                 action={retriable.length > 0 && (
                   <button type="button" className="btn btn--primary" onClick={retryAll}>Try again</button>
@@ -379,6 +382,8 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
                 selectedGenes={selectedGenes}
                 onRemoveGene={removeGene}
                 showTally
+                layout="docked"
+                columnHeading="Study"
                 caveat={unitCaveat}
                 emptyState={{
                   title: 'Search for a gene above to compare it across these studies.',

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { getDataset } from '../data/datasets';
+import { DATASETS, getDataset } from '../data/datasets';
 import { Q_EXPLANATION } from '../statistics/ListingModeToggle';
 import { getActiveContrast } from '../data/contrasts';
 import { routeHref } from '../utils/appLinks';
@@ -606,6 +606,22 @@ describe('GeneReport — differential expression table', () => {
     // Trying again re-runs the report's query.
     expect(within(card).getByRole('button', { name: 'Try again' })).toBeTruthy();
     expect(card.querySelector('table')).not.toBeNull();
+  });
+
+  it('names three of many studies that failed to load, and folds the full list', async () => {
+    const [loaded, broken] = report().groups;
+    const many = DATASETS.filter((d) => d.id !== loaded.dataset.id).slice(0, 12)
+      .map((dataset) => ({ ...broken, dataset, tracks: [], error: true }));
+    const [a, b, c] = many.map((g) => g.dataset.name);
+    REPORT_REF.current = { ...report(), groups: [loaded, ...many] };
+    renderReport();
+    const card = await findDeCard();
+    expect(within(card).getByText(
+      `Could not load 12 selected studies (${a}, ${b}, ${c} and 9 more). POMC may be measured there.`,
+    )).toBeTruthy();
+    const fold = within(card).getByText(/Name all 12 studies/).closest('details') as HTMLDetailsElement;
+    expect(fold.open).toBe(false);
+    expect(Array.from(fold.querySelectorAll('li')).map((li) => li.textContent)).toEqual(many.map((g) => g.dataset.name));
   });
 
   // A study read in part keeps its rows, and the tracks it could not read

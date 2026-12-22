@@ -16,11 +16,12 @@
  * section alike), so an anchor drawn over a regions image sits on its region.
  *
  * Every regional cluster except Unassigned that holds at least MIN_SPOTS spots of
- * a section gets up to ANCHORS candidate points there, best first. The page
- * labels each region at the first of its candidates that does not collide with
- * a label already placed at the size the image is drawn (VisiumSections.tsx), in
- * the table's order: the main nuclei first, then the other clusters, each group
- * largest first.
+ * a section gets up to ANCHORS candidate points there, best first. The page takes
+ * the regions in the table's order (the main nuclei first, then the other
+ * clusters, each group largest first) and labels each over one of its candidates,
+ * moved about it to where the region's own colour fills the most of the label;
+ * a region with no such place is left to the colour key (placeLabels in
+ * src/search/visiumSectionIndex.ts).
  *
  * A candidate is one of the region's own spots (so the label always sits on its
  * colour): those at least DEPTH px from any other cluster's spot first, nearest

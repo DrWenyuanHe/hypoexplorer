@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import App from '../App';
@@ -15,6 +17,32 @@ import type { TrackerRow } from '../types';
 beforeAll(() => preloadAppViews());
 // The tracker remembers its filters for the tab; each test starts fresh.
 afterEach(() => { try { window.sessionStorage.clear(); } catch { /* no storage */ } });
+
+describe('tracker.css', () => {
+  const css = readFileSync(resolve(process.cwd(), 'src/dataset-tracker/tracker.css'), 'utf8');
+
+  it('keeps the candidate table\'s cell rules off the study details', () => {
+    // The dialog is drawn inside .tracker-root: a rule on every cell there put
+    // its long design notes on one line, three dialogs wide.
+    expect(css).not.toMatch(/\.tracker-root (table|th|td)\s*[,{]/);
+  });
+
+  it('writes status words at 4.5:1 or better on the panel and on a hovered row', () => {
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const tokens = [...css.matchAll(/--t-([a-z]+)-text:\s*(#[0-9a-f]{6})/g)];
+    expect(tokens.map(([, name]) => name)).toEqual(['new', 'reviewed', 'pipeline', 'added', 'rejected', 'integ']);
+    for (const [, name, hex] of tokens) {
+      for (const ground of ['#ffffff', '#f4f1ed']) {
+        const ratio = (luminance(ground) + 0.05) / (luminance(hex) + 0.05);
+        expect(ratio, `${name} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+});
 
 // The matcher that decides which candidates are already in the explorer. Two
 // tiers: a shared accession/BioProject means the SAME dataset (integrated); only

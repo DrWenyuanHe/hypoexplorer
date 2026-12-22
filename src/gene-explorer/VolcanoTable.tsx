@@ -6,7 +6,9 @@ import { useUndo } from '../common/UndoNotice';
 import './volcanoToolbar.css';
 import { useSortedRows } from '../common/useSortedRows';
 import { fmtFDR, fmtP, fmtSigned } from '../utils/format';
-import { btnStyle, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS, UP_TEXT_COLOR, NEUTRAL_TEXT_COLOR } from '../styles/constants';
+import { btnStyle, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { directionTextColor } from '../statistics/direction';
+import { effectDirection, significanceTier } from '../statistics/policy';
 import type { VolcanoPoint } from '../types';
 import { VOLCANO_SELECTED_BACKGROUND, VOLCANO_SELECTED_COLOR } from './volcanoColors';
 
@@ -110,8 +112,9 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
         <span style={{ color: 'var(--text-muted)' }}>log₂FC: {caseLabel} / {baselineLabel}</span>
         {undoNotice}
       </div>
-      <div ref={scrollRef} style={{ overflow: 'auto', flex: 1, minHeight: 0, border: '1px solid var(--border)', borderRadius: 4 }}>
-        <table aria-label="Volcano gene results" style={{ width: '100%', borderCollapse: 'collapse', fontFamily: FONT_MONO, fontSize: 11 }}>
+      {/* The padding keeps a focused row clear of the sticky header (44px on a phone). */}
+      <div ref={scrollRef} className="volcano-table-scroll" style={{ overflow: 'auto', flex: 1, minHeight: 0, scrollPaddingTop: 48, border: '1px solid var(--border)', borderRadius: 4 }}>
+        <table aria-label="Volcano gene results" className="volcano-table" style={{ width: '100%', borderCollapse: 'collapse', fontFamily: FONT_MONO, fontSize: 11 }}>
           <thead style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--bg-app)' }}>
             <tr>
               {([['gene', 'Gene'], ['logfc', 'log₂FC'], ['pval', 'p'], ['fdr', 'FDR']] as const).map(([key, label]) => (
@@ -128,13 +131,16 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
             {pageRows.map((point) => {
               const selected = selectedGenes.has(point.gene);
               const passing = passingGenes.has(point.gene);
-              const color = passing ? (point.logfc > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : NEUTRAL_TEXT_COLOR;
+              // Red and blue are for an FDR result, whatever cutoff the plot is
+              // set to; the status column says in words which genes pass that.
+              const color = directionTextColor(effectDirection(point.logfc), significanceTier(point.fdr, point.pval));
               return (
                 <tr key={point.gene} style={{ background: selected ? VOLCANO_SELECTED_BACKGROUND : 'var(--bg-panel)', borderBottom: '1px solid var(--border)' }}>
                   <td style={{ padding: '5px 8px', fontWeight: 500 }}>{point.gene}</td>
-                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', color }}>{fmtSigned(point.logfc, 3)}</td>
-                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{fmtP(point.pval)}</td>
-                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{fmtFDR(point.fdr)}</td>
+                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color }}>{fmtSigned(point.logfc, 3)}</td>
+                  {/* One figure, one line: "2.6e-5" broke after its minus sign on a phone. */}
+                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtP(point.pval)}</td>
+                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtFDR(point.fdr)}</td>
                   <td style={{ padding: '5px 8px', color, whiteSpace: 'nowrap' }}>
                     {passing ? (point.logfc > 0 ? `↑ Up in ${caseLabel}` : `↓ Down in ${caseLabel}`) : 'Below thresholds'}
                   </td>

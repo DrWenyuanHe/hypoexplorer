@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "b6aee2436e3bec256b2330c13cc870b3b545aced5364c6a17d5e87845c1ed9b3",
+  "fingerprint": "755d0a7947bb73afa9b30808f4fc6316a2abde91a85c008110d17909eec67726",
   "outcome": "no-impact",
-  "explanation": "Deploy guard for built reference atlases (the 2026-12-11 to 12-13 Visium regression: three deploys from one long-lived worktree shipped a public/expression/visium/ built on 2026-11-27, before the section images and the current regional values, so the gene page lost its Visium carousel and interactive maps). scripts/lib/deployInputs.mts now requires sections/index.json and every image it names for the atlases in SECTIONED_ATLAS_DIRS (visium), so prepare:deploy and verify:release refuse an atlas without them; prepare_deploy.mts byte-checks every built atlas with its builder's --check and rebuilds it when it differs; verify_deploy.mts checks that the live site serves the Visium section index. Adding or changing a dataset is unaffected: the guard reads only the gitignored reference-atlas products at deploy time, not dataset bundles, the registry or the dataset contract. Merged with main (#173), whose review of this area read: EXPRESSION_SURVEY.md now says an atlas is on in a hosted build only once its release is published: the mouse HypoMap since 2026-12-12, while the human and macaque atlases are off. Every smoke spec now imports test from scripts/smoke/support.ts, whose context fixture fetches the data origin's hypomap/, macaque-atlas/ and visium/ paths from the test runner (without the browser's Accept-Encoding, since Firefox's adds zstd, which the runner cannot decode) and gives the page the same bytes with Access-Control-Allow-Origin for the smoke server, because the bucket's CORS policy names only the two hosted origins; the fixture unroutes at teardown so a read still in flight cannot fail the next test. expression.smoke.spec.ts also expects the HypoMap lane on the POMC page. The dataset intake steps are unchanged.",
+  "explanation": "No step for adding or changing a dataset changes. trackArmCounts reads the existing groupN and qcFlags of a dataset's metadata, the library names the existing categories, and the registry, bundles and builders are untouched. scripts/place_visium_region_labels.mts changed only in its header comment, which now says the page chooses a label's place over the anchors.",
   "references": [
-    "scripts/lib/deployInputs.mts",
-    "docs/runbooks/EXPRESSION_SURVEY.md",
-    "scripts/smoke/support.ts",
-    "scripts/smoke/expression.smoke.spec.ts"
+    "src/data/contrasts.ts",
+    "src/library/DatasetLibrary.tsx",
+    "scripts/place_visium_region_labels.mts"
   ]
 }

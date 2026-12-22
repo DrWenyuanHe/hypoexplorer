@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import { fmtCutoff, fmtP, fmtFDR } from '../utils/format';
 import { groupLabels } from '../utils/sampleValues';
 import { niceTicks } from '../utils/axes';
+import { labelWidth, wrapInSlot } from './chartLabels';
 import { EmptyState } from '../common/EmptyState';
 import { MenuGroup, MenuItem, ToolbarPopover } from '../common/ToolbarPopover';
 import { downloadFile, useExportAction, type RunExport } from '../utils/exportAction';
@@ -33,6 +34,8 @@ function readDpr(): number {
 // `legendH`), so a line that wraps on a phone pushes the plot down instead of
 // covering it.
 const VM = { top: 26, right: 20, bottom: 48, left: 58 };
+/** Line height of an x-axis title that needs more than one line. */
+const X_TITLE_LINE = 15;
 // Below this plot width the key line starts at the panel edge rather than the
 // y axis, and the click hint is dropped.
 const NARROW_PLOT = 600;
@@ -242,7 +245,19 @@ export function VolcanoPlot({
     obs.observe(el);
     return () => obs.disconnect();
   }, [view, hasPoints]);
-  const M = useMemo(() => ({ ...VM, top: Math.max(VM.top, legendH + 4) }), [legendH]);
+  const { baselineLabel: baseLabel, caseLabel } = groupLabels(popData.contrast);
+  // The x-axis names both groups in full. Where one line cannot hold them (a
+  // phone), the title takes a second one and the bottom margin grows with it.
+  const xTitle = useMemo(() => {
+    const groups = `(${caseLabel} / ${baseLabel})`;
+    const whole = `log₂ fold change ${groups}`;
+    // Centred on the plot, which sits right of the panel's middle.
+    const room = svgSize.w - VM.left + VM.right - 8;
+    return labelWidth(whole, 12) <= room ? [whole] : ['log₂ fold change', ...wrapInSlot(groups, room, 12)];
+  }, [caseLabel, baseLabel, svgSize.w]);
+  const M = useMemo(() => ({
+    ...VM, top: Math.max(VM.top, legendH + 4), bottom: VM.bottom + (xTitle.length - 1) * X_TITLE_LINE,
+  }), [legendH, xTitle.length]);
 
   // Watch for devicePixelRatio changes. A media query keyed to the current ratio
   // fires when it leaves that value (monitor switch / zoom); re-subscribe on each
@@ -339,7 +354,6 @@ export function VolcanoPlot({
   const passingGenes = useMemo(() => new Set([...upGenes, ...downGenes]), [upGenes, downGenes]);
   // Contrast direction labels (e.g. Obese/Normal, HFD/Chow) drive the axis +
   // up/down headings so non-macaque datasets aren't mislabelled.
-  const { baselineLabel: baseLabel, caseLabel } = groupLabels(popData?.contrast);
 
   // The pass list as file rows: up first, then down, each with the statistics
   // it was judged on. Read from the DE table rather than the volcano points so
@@ -574,7 +588,12 @@ export function VolcanoPlot({
         {/* The cutoffs as one summary, in the figures the dashed lines carry;
             the inputs that set them open under it. */}
         <ToolbarPopover kind="dialog" popupLabel="Plot thresholds"
-          label={<span className="gx-num gx-threshold-summary">{thresholdSummary}</span>}
+          // On a phone the figures would push the settings onto a third line;
+          // the dashed lines carry them there, and the accessible name always does.
+          label={<>
+            <span className="gx-num gx-threshold-summary gx-phone-hide">{thresholdSummary}</span>
+            <span className="gx-phone-only">Thresholds</span>
+          </>}
           ariaLabel={`Thresholds: ${thresholdSummary}`}
           title="Change the significance and fold-change cutoffs">
           {() => (
@@ -771,8 +790,10 @@ export function VolcanoPlot({
               <text x={toSvgX(t)} y={M.top + chartH + 15} textAnchor="middle" fontSize={11} fill="var(--text-muted)" fontFamily={FONT_MONO}>{t}</text>
             </g>
           ))}
-          <text x={M.left + chartW / 2} y={svgSize.h - 4} textAnchor="middle" fontSize={12} fill="var(--text-primary)">
-            log₂ fold change ({caseLabel} / {baseLabel})
+          <text textAnchor="middle" fontSize={12} fill="var(--text-primary)">
+            {xTitle.map((line, i) => (
+              <tspan key={line} x={M.left + chartW / 2} y={svgSize.h - 4 - (xTitle.length - 1 - i) * X_TITLE_LINE}>{line}</tspan>
+            ))}
           </text>
 
           {/* Y axis */}

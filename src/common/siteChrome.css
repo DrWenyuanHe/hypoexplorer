@@ -20,6 +20,16 @@
 .tracker-root .tk-top.site-header-row { height: auto; min-height: 44px; padding: 8px var(--site-header-padding); }
 .tracker-root .tk-crumb { flex-wrap: wrap; }
 
+/* Skip to main content (SkipLink.tsx): off the top edge until the keyboard reaches it. */
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 1000;
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px;
+  font-size: var(--fs-13); font-weight: 600; text-decoration: none; color: var(--text-primary);
+  background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: var(--r-md); box-shadow: var(--shadow-sm);
+}
+.skip-link:not(:focus) { width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
+
 @media (max-width: 600px) {
   .site-header { --site-header-padding: 16px; }
 }

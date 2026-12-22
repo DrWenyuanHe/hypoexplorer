@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
-import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { FONT_MONO, FONT_SANS } from '../styles/constants';
+import { directionTextColor } from '../statistics/direction';
+import { effectDirection, significanceTier } from '../statistics/policy';
 import { DbPill } from '../common/DbPill';
 import '../gene-explorer/volcanoToolbar.css';
 import { ExportButton } from '../common/ExportButton';
@@ -126,7 +128,7 @@ export function PathwayDetailPanel({
           {popData.contrast?.label ?? 'Active comparison'}
         </div>
         <div style={{ display: 'flex', gap: 12, marginTop: 6, fontSize: 11, fontFamily: FONT_MONO }}>
-          <span style={{ color: pathway.NES > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR, fontWeight: 600 }}>
+          <span style={{ color: directionTextColor(effectDirection(pathway.NES), significanceTier(pathway.padj, pathway.pval)), fontWeight: 600 }}>
             NES {fmtSigned(pathway.NES, 3)}
           </span>
           <span style={{ color: 'var(--text-muted)' }}>FDR {fmtFDR(pathway.padj)}</span>
@@ -197,8 +199,12 @@ export function PathwayDetailPanel({
       </div>
 
       {/* Content: the two views cross-fade as one replaces the other. */}
-      <div ref={bodyRef} key={showGenes ? 'genes' : 'overview'} className="motion-fade"
-        style={{ flex: 1, overflowY: 'auto', padding: '8px 10px' }}>
+      <div ref={bodyRef} key={showGenes ? 'genes' : 'overview'} className="pathway-detail-body motion-fade"
+        style={{ flex: 1, overflowY: 'auto', padding: '0 10px 8px' }}>
+        {/* The top space scrolls with the content: as the scroller's own padding
+            it would hold a stuck table header that far below the edge, with
+            rows passing above it. */}
+        <div style={{ paddingTop: 8 }}>
         {showGenes ? (
           <LeadingEdgeGenesView pathway={pathway} popData={popData} groups={displayGroups}
             contrastSlices={conditionsMode ? contrastSlices : undefined} />
@@ -211,6 +217,7 @@ export function PathwayDetailPanel({
             <RunningScorePlot pathway={pathway} popData={popData} />
           </>
         )}
+        </div>
       </div>
     </section>
   );

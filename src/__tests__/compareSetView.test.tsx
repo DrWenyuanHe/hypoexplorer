@@ -9,6 +9,7 @@ import { getDataset } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { resolveTrackUrl } from '../data/bundleLocators';
 import { _resetNomenclature } from '../data/nomenclature';
+import { NEUTRAL_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import type { Dataset, DatasetMeta, RawTrack } from '../types';
 import { HX_MACAQUE_SNRNA_E9_FIXTURE, POP_META_FIXTURE } from './fixtures';
 
@@ -146,7 +147,7 @@ describe('CompareSetView — columns', () => {
     // The macaque column is up; the mouse column is still on its way.
     const macaque = await screen.findByRole('group', { name: /^Macaque hypothalamus/ });
     await waitFor(() => expect(macaque).toHaveTextContent(/Obese vs Normal/));
-    expect(macaque).toHaveTextContent(/3 Normal vs 3 Obese/);
+    expect(macaque).toHaveTextContent(/3 Obese vs 3 Normal/);
     expect(chip(MOUSE.name)).toHaveTextContent(/Loading/);
 
     await act(async () => { gate.release(metaUrl(MOUSE)); });
@@ -156,7 +157,7 @@ describe('CompareSetView — columns', () => {
     const mouse = chip(MOUSE.name);
     await waitFor(() => expect(mouse).toHaveTextContent(/Ready/));
     expect(mouse).toHaveTextContent(MOUSE_CONTRAST);
-    expect(mouse).toHaveTextContent(new RegExp(`3 ${MOUSE_BASE?.label} vs 3 ${MOUSE_CASE?.label}`));
+    expect(mouse).toHaveTextContent(new RegExp(`3 ${MOUSE_CASE?.label} vs 3 ${MOUSE_BASE?.label}`));
   });
 
   it('reports a column it could not read as failed, never as "not detected"', async () => {
@@ -177,6 +178,28 @@ describe('CompareSetView — columns', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
     const absent = await screen.findByText(/Not in this matrix/);
     expect(absent.textContent).toContain(`${ARC.name} (failed to load)`);
+  });
+
+  it('says a study could not be loaded in plain words, with the file address in the console only', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    _setBundleTransport(mapTransport(FILES));
+    renderView([E9, { datasetId: ARC.id, trackId: ARC.defaultTrack }]);
+    await waitFor(() => expect(chip(ARC.name)).toHaveTextContent(/Could not load this study/));
+    selectGene('POMC');
+    selectGene('TBX3');
+
+    expect(document.body.textContent).not.toMatch(/Failed to load|\.js\b/);
+    // The first gene's tile offers the retry; the next one only says it again.
+    const tiles = [...document.querySelectorAll('[data-compare-gene]')];
+    expect(tiles).toHaveLength(2);
+    for (const tile of tiles) expect(tile).toHaveTextContent('Could not load this study.');
+    expect(within(tiles[0] as HTMLElement).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(within(tiles[1] as HTMLElement).queryByRole('button', { name: 'Try again' })).toBeNull();
+    // Once for the failure, however often the page renders.
+    const reports = warn.mock.calls.filter(([text]) => String(text).startsWith('[compare set]'));
+    expect(reports).toHaveLength(1);
+    expect(reports[0][0]).toMatch(/Failed to load/);
+    warn.mockRestore();
   });
 
   it('keeps one status line per study from loading to ready, and offers Undo in the header row', async () => {
@@ -313,6 +336,25 @@ describe('CompareSetView — genes', () => {
     expect(row).toHaveTextContent('▼0');
   });
 
+  it('names each column with its comparison, and says what its colors mean', async () => {
+    _setBundleTransport(mapTransport(FILES));
+    renderView([E9, WHOLE]);
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    selectGene('POMC');
+
+    const head = (name: string) => screen.getByRole('columnheader', { name: (text) => text.startsWith(name) });
+    expect(head(MOUSE.name)).toHaveTextContent(`${MOUSE.name} ${MOUSE.geo} · ${MOUSE_CONTRAST}`);
+    expect(head('Macaque hypothalamus')).toHaveTextContent('Obese vs Normal');
+    // Bars are drawn in group colors, so the note must not read them as direction.
+    expect(screen.getByText(/A bar's color marks its group, not a direction/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Red = up/);
+
+    // In the table a direction has its color only where the study's own FDR passes.
+    const row = summaryRow('POMC');
+    expect(within(row).getByText('+1.200')).toHaveStyle({ color: UP_TEXT_COLOR });
+    expect(within(row).getByText('-0.900')).toHaveStyle({ color: NEUTRAL_TEXT_COLOR });
+  });
+
   it('shows an honest empty tile for a column that lacks the gene', async () => {
     _setBundleTransport(mapTransport(FILES));
     renderView([E9, WHOLE]);
@@ -398,6 +440,21 @@ describe('CompareSetView — pathways', () => {
     expect(row).toHaveTextContent('+1.800');
     expect(row).toHaveTextContent('-1.200');
     expect(screen.queryByText(/Not in this matrix/)).toBeNull();
+    // Not significant (FDR 0.3): the sign says down, the color claims nothing.
+    expect(within(row).getByText('-1.200')).toHaveStyle({ color: NEUTRAL_TEXT_COLOR });
+  });
+
+  it('names the columns as the study list does, with the accession as a second line', async () => {
+    _setBundleTransport(mapTransport(FILES));
+    renderView([E9, WHOLE]);
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
+
+    expect(await screen.findByRole('columnheader', { name: `${MOUSE.name} NES` })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: `${MOUSE.name} FDR` })).toBeTruthy();
+    expect(screen.queryByRole('columnheader', { name: `${MOUSE.geo} NES` })).toBeNull();
+    expect(screen.getByRole('columnheader', { name: (text) => text.startsWith(`${MOUSE.name} ${MOUSE.geo}`) }))
+      .toHaveTextContent(MOUSE_CONTRAST);
   });
 });
 

@@ -117,7 +117,7 @@ describe('ArmPills', () => {
     expect(container.firstElementChild?.lastElementChild?.textContent).toBe('warning');
   });
 
-  it('matches the former hero metrics without adding wrapping styles', () => {
+  it('keeps the hero metrics, and wraps rather than leaving its box', () => {
     const { container } = render(
       <ArmPills
         baseline={baseline} caseGroup={caseGroup}
@@ -130,24 +130,47 @@ describe('ArmPills', () => {
     expect(wrapper.tagName).toBe('DIV');
     expect(wrapper.style.display).toBe('flex');
     expect(wrapper.style.gap).toBe('6px');
-    expect(wrapper.style.flexWrap).toBe('');
+    expect(wrapper.style.flexWrap).toBe('wrap');
     expect(baselinePill.style.gap).toBe('6px');
     expect(baselinePill.style.padding).toBe('3px 10px');
     expect(baselinePill.style.fontSize).toBe('12px');
     expect(baselinePill.style.whiteSpace).toBe('');
     expect(dot.style.width).toBe('8px');
     expect(dot.style.height).toBe('8px');
-    expect(dot.style.flexShrink).toBe('');
+    expect(dot.style.flexShrink).toBe('0');
   });
 
-  it('renders the design arrow without counts or pill chrome', () => {
+  // "Heterozygous littermate controls…": nowrap pills ran past the record's edge
+  // and widened the page on a phone.
+  it('lets a long group name wrap inside its pill at every size', () => {
+    for (const size of ['sm', 'md', 'lg'] as const) {
+      const { container, unmount } = render(
+        <ArmPills baseline={baseline} caseGroup={caseGroup} nBaseline={3} nCase={3} size={size} />,
+      );
+      const box = pill(container, caseGroup.label)!;
+      expect(box.style.whiteSpace).toBe('');
+      expect(box.style.maxWidth).toBe('100%');
+      expect(box.style.overflowWrap).toBe('anywhere');
+      unmount();
+    }
+  });
+
+  it('names the case arm first in both variants, the order of the contrast title', () => {
+    const { container, rerender } = render(
+      <ArmPills baseline={baseline} caseGroup={caseGroup} nBaseline={3} nCase={4} />,
+    );
+    expect(container.textContent).toBe('4 Obesevs3 Normal');
+    rerender(<ArmPills baseline={baseline} caseGroup={caseGroup} nBaseline={3} nCase={4} variant="design" />);
+    expect(container.textContent).toBe('ObesevsNormal');
+  });
+
+  it('renders the design without counts or pill chrome', () => {
     const { container } = render(
       <ArmPills
         baseline={baseline} caseGroup={caseGroup}
         nBaseline={99} nCase={88} variant="design"
       />,
     );
-    expect(container.textContent).toBe('Normal→Obese');
     expect(container.textContent).not.toContain('99');
     expect(container.textContent).not.toContain('88');
     expect(container.querySelector('[style*="border-radius: 12px"]')).toBeNull();

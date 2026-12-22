@@ -28,6 +28,8 @@
 
 import { mean, std } from '../utils/math';
 import { getGroupColumns, valueAt } from '../utils/sampleValues';
+import { directionTextColor } from '../statistics/direction';
+import { effectDirection, significanceTier } from '../statistics/policy';
 import type { GeneDERecord, PopData } from '../types';
 import type { CompareColumn } from './compareColumns';
 import { resolveGeneCI } from './resolveGene';
@@ -125,4 +127,13 @@ export function compareCell(
 /** The DE record of a measured cell, or undefined for the other two kinds. */
 export function cellDE(cell: CompareCell): GeneDERecord | undefined {
   return cell.kind === 'measured' ? cell.de : undefined;
+}
+
+/**
+ * The text colour of an effect (log₂FC or NES) in a comparison table: red or
+ * blue when its own FDR passes, else neutral, by the rule every result table
+ * follows (statistics/direction.ts). The sign says which way it goes either way.
+ */
+export function effectTextColor(effect: number, fdr: number | null | undefined): string {
+  return directionTextColor(effectDirection(effect), significanceTier(fdr, null));
 }

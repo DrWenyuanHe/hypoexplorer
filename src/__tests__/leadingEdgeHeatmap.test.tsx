@@ -57,6 +57,29 @@ describe('LeadingEdgeHeatmap (n-agnostic)', () => {
   });
 });
 
+describe('LeadingEdgeHeatmap — sample names', () => {
+  it('names columns apart when their ids end alike, and keeps the full id in the tooltip', () => {
+    // "ount", four times over: the last letters are what these ids share.
+    const ids = ['Control-Chow-M_302742-1_count', 'Control-Chow-F_302806-2_count', 'Control-HFD-M_303239-2_count', 'Control-HFD-F_303262-1_count'];
+    const base = popData4();
+    const { container } = render(<LeadingEdgeHeatmap leadingEdge={['Pomc']}
+      popData={{ ...base, sampleOrder: ids, groupSamples: { chow: ids.slice(0, 2), hfd: ids.slice(2) } }} />);
+    const svg = container.querySelector('svg[aria-label="Leading edge gene heatmap"]')!;
+    const names = [...svg.querySelectorAll('text')].map((t) => t.textContent);
+    expect(names).toHaveLength(4);
+    expect(new Set(names).size).toBe(4);
+    names.forEach((name, i) => { expect(ids[i]).toContain(name); });
+    expect([...svg.querySelectorAll('text')].map((t) => t.parentElement?.querySelector('title')?.textContent))
+      .toEqual([`${ids[0]} · Chow`, `${ids[1]} · Chow`, `${ids[2]} · HFD`, `${ids[3]} · HFD`]);
+    expect(container.textContent).toContain('Sample names are shortened');
+  });
+
+  it('says nothing about shortening when the ids are shown whole', () => {
+    const { container } = render(<LeadingEdgeHeatmap leadingEdge={['Pomc']} popData={popData4()} />);
+    expect(container.textContent).not.toContain('shortened');
+  });
+});
+
 // ── Characterization golden ──────────────────────────────────────────────────
 // Pins the rendered output across the move onto the sample-value seam. Two edge
 // cases the seam must NOT quietly change:

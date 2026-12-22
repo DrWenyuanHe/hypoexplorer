@@ -338,7 +338,7 @@ describe('ConditionPathwaysSection', () => {
     expect([...legend.querySelectorAll('.cp-key')].map((k) => k.textContent)).toEqual(['NES above 0', 'NES below 0', 'not enriched']);
     expect(legend.textContent).toMatch(/Enrichment ratio \(×\): how many times more often the pathway is enriched in these\s+conditions than across all 39 tracks with a pathway analysis\./);
     // Four pathways fit: no "Show more".
-    expect(legend.querySelector('button.search-more')).toBeNull();
+    expect(cp.querySelector('button.search-more')).toBeNull();
 
     const how = cp.querySelector('details.cp-how') as HTMLDetailsElement;
     expect(how.open).toBe(false);
@@ -367,17 +367,19 @@ describe('ConditionPathwaysSection', () => {
     const { cp, rows } = await matrix();
     expect(verdict(cp)).toMatch(/13 pathways are enriched/);
     expect(rows).toHaveLength(10);
-    const legend = cp.querySelector('.cp-legend') as HTMLElement;
-    const more = within(legend).getByRole('button', { name: 'Show 3 more' });
+    const more = within(cp).getByRole('button', { name: 'Show 3 more' });
+    // Above the table it lengthens, so the rows it adds never push it from under the pointer.
+    const table = cp.querySelector('table.cp-matrix') as HTMLElement;
+    expect(more.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(more).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(more);
     expect(cp.querySelectorAll('table.cp-matrix tbody tr')).toHaveLength(13);
     // The expansion takes itself back: the same button, its label swapped in place.
-    expect(within(legend).queryByRole('button', { name: 'Show 3 more' })).toBeNull();
-    const fewer = within(legend).getByRole('button', { name: 'Show top 10' });
+    expect(within(cp).queryByRole('button', { name: 'Show 3 more' })).toBeNull();
+    const fewer = within(cp).getByRole('button', { name: 'Show top 10' });
     expect(fewer).toBe(more);
     expect(fewer).toHaveAttribute('aria-expanded', 'true');
-    expect(legend.querySelectorAll('button.search-more')).toHaveLength(1);
+    expect(cp.querySelectorAll('button.search-more')).toHaveLength(1);
     fireEvent.click(fewer);
     expect(cp.querySelectorAll('table.cp-matrix tbody tr')).toHaveLength(10);
   });
@@ -591,10 +593,21 @@ describe('ReferenceAtlasSection', () => {
     // The alt names every region the section can label, main nuclei first.
     expect(images[0].getAttribute('alt')).toMatch(/^Regional clusters in Section 1 of 9, including MPOA, SCN, PVN, SON, LPOA, OT, .*Periventricular\.$/);
     expect(images[1].getAttribute('alt')).toMatch(/^POMC in Section 1 of 9 \(12,373 spots\)/);
-    // Beyond the main nuclei, the other clusters are labelled too where they fit.
-    const tags = [...dialog.querySelectorAll('.visium-sections-tag')].map((tag) => tag.textContent);
-    expect(tags).toContain('ARC');
-    expect(tags).toEqual(expect.arrayContaining(['LTN', 'OT', 'Fx/LH']));
+    // A label is checked against the image it is drawn on, so none is drawn before that has loaded.
+    const tags = () => [...dialog.querySelectorAll('.visium-sections-tag')].map((tag) => tag.textContent);
+    expect(tags()).toEqual([]);
+    const published = JSON.parse(readFileSync('public/expression/visium/sections/index.json', 'utf8'));
+    const { colour } = published.regions.colours.find((entry: { key: string }) => entry.key === 'ARC');
+    const { section } = published.regions.anchors.find((entry: { region: string }) => entry.region === 'ARC');
+    // The whole section is painted ARC, so ARC is the one label with a place on it.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({
+      drawImage() {},
+      getImageData: (_x: number, _y: number, width: number, height: number) => ({
+        data: new Uint8ClampedArray(width * height * 4).map((_, at) => (at % 4 === 3 ? 255 : Number.parseInt(colour.slice(1 + 2 * (at % 4), 3 + 2 * (at % 4)), 16))),
+      }),
+    }) as unknown as CanvasRenderingContext2D);
+    fireEvent.load(images[2 * (section - 1)]);
+    expect(tags()).toEqual(['ARC']);
     expect(dialog.querySelectorAll('.visium-sections-key li')).toHaveLength(23);
     expect(within(dialog).getByText(/log1p\(count \/ spot library × 10\^4\).*from 0 to 3/)).toBeTruthy();
     expect(within(dialog).getByText(/anterior to posterior/)).toBeTruthy();
@@ -627,10 +640,10 @@ describe('ReferenceAtlasSection', () => {
     expect(position.textContent).toBe(`${index.sections[start + 1].label} of 9`);
     fireEvent.keyDown(carousel.querySelector('.visium-carousel-track')!, { key: 'Home' });
     expect(position.textContent).toBe('Section 1 of 9');
-    expect((within(carousel).getByRole('button', { name: 'Previous section' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(carousel).getByRole('button', { name: 'Previous section' })).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(dots[8]);
     expect(position.textContent).toBe('Section 9 of 9');
-    expect((within(carousel).getByRole('button', { name: 'Next section' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(carousel).getByRole('button', { name: 'Next section' })).toHaveAttribute('aria-disabled', 'true');
     // The full grid stays one click away.
     expect(screen.getByRole('button', { name: 'POMC on all 9 sections' })).toBeTruthy();
   });

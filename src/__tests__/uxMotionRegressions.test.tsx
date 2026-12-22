@@ -437,6 +437,36 @@ describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => 
     expect(document.documentElement.scrollTop).toBe(0);
   });
 
+  it('restores the page around the pane too, where a narrow window scrolls both', async () => {
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      return this.hasAttribute('data-view-scroller') ? 2000 : this === document.documentElement ? 1100 : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      return this.hasAttribute('data-view-scroller') ? 500 : this === document.documentElement ? 800 : 0;
+    });
+
+    const { rerender } = render(<ScrollHarness viewKey="nomenclature" own />);
+    const entry = (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+    document.documentElement.scrollTop = 250;
+    const pane = screen.getByTestId('own');
+    pane.scrollTop = 900;
+    fireEvent.scroll(pane);
+    await frame();
+
+    rerender(<ScrollHarness viewKey="gene" own={false} />);
+    window.history.pushState({}, '', '#/gene/POMC');
+    rerender(<ScrollHarness viewKey="gene" own={false} />);
+    document.documentElement.scrollTop = 0;
+
+    window.history.replaceState({ hxScrollEntry: entry }, '', '#/nomenclature');
+    rerender(<ScrollHarness viewKey="nomenclature" own />);
+    await frame();
+    await frame();
+    expect(screen.getByTestId('own').scrollTop).toBe(900);
+    expect(document.documentElement.scrollTop).toBe(250);
+    document.documentElement.scrollTop = 0;
+  });
+
   it('restores to the page when the layout has handed scrolling to it since the offset was saved', async () => {
     // Saved on a desktop, where the pane scrolls; the window is narrowed while
     // the reader is away, and on Back the same pane is laid out in the page.

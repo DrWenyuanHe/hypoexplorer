@@ -27,6 +27,7 @@ import { unitProvenance } from '../utils/sampleValues';
 import { isLowPower } from '../utils/qcFlags';
 import { contrastArmCounts, defaultArmCounts, getActiveContrast } from '../data/contrasts';
 import { studyPageHref } from '../data/siteInfo';
+import { IdentityLabel } from './IdentityLabel';
 import { upstreamDisplay, upstreamProcessingFor, upstreamSource, upstreamSummary } from '../data/upstreamProcessing';
 import type { Dataset, DatasetMeta, Group, ResolvedContrast } from '../types';
 
@@ -106,7 +107,15 @@ export function ArmVariesBadge({
 }
 
 /**
- * "3 Normal vs 3 Obese" — the canonical replicate display.
+ * "3 Obese vs 3 Normal" — the canonical replicate display.
+ *
+ * The case arm comes first, in both variants, because that is how a contrast is
+ * titled everywhere ("HFD vs Chow", `ResolvedContrast.label`). With the baseline
+ * first, "3 Chow vs 4 HFD" sat directly above "HFD vs Chow", and a reader who
+ * matched the two by position gave each group the other's count.
+ *
+ * Group names run long ("Heterozygous littermate controls, 12 weeks"), so a pill
+ * takes a line of its own and then wraps inside itself; it never leaves its box.
  *
  * Arms are named from the dataset's OWN groups, never from the `nNormal` /
  * `nObese` keys the bundles store them under: on a mouse study those keys mean
@@ -125,32 +134,34 @@ export function ArmPills({
   if (!baseline || !caseGroup) return null;
   if (variant === 'design') {
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: FONT_MONO }}>
-        <span style={{ width: 7, height: 7, borderRadius: '50%', background: baseline.color }} />
-        {baseline.label}
-        <span style={{ color: 'var(--text-muted)' }}>→</span>
-        <span style={{ width: 7, height: 7, borderRadius: '50%', background: caseGroup.color }} />
-        {caseGroup.label}
+      <span style={{
+        display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0 6px',
+        minWidth: 0, maxWidth: '100%', overflowWrap: 'anywhere', fontFamily: FONT_MONO,
+      }}>
+        <IdentityLabel color={caseGroup.color}>{caseGroup.label}</IdentityLabel>
+        <span style={{ color: 'var(--text-muted)' }}>vs</span>
+        <IdentityLabel color={baseline.color}>{baseline.label}</IdentityLabel>
       </span>
     );
   }
   const fs = size === 'sm' ? 10.5 : 12;
   const gap = size === 'lg' ? 6 : 5;
+  const dot = size === 'lg' ? 8 : 7;
   const pill = (group: Group, n: number | null, title: string | undefined) => (
     <span title={title} style={{
-      display: 'inline-flex', alignItems: 'center', gap,
+      display: 'inline-flex', alignItems: 'flex-start', gap,
+      minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', overflowWrap: 'anywhere',
       padding: size === 'sm' ? '2px 8px' : '3px 10px',
       background: withAlpha(group.color, 0.09),
       border: `1px solid ${withAlpha(group.color, 0.22)}`,
       borderRadius: 12, fontSize: fs, fontFamily: FONT_MONO,
       color: 'var(--text-mono)',
-      ...(size === 'lg' ? {} : { whiteSpace: 'nowrap' as const }),
       cursor: title ? 'help' : undefined,
     }}>
       <span style={{
-        width: size === 'lg' ? 8 : 7, height: size === 'lg' ? 8 : 7,
-        borderRadius: '50%', background: group.color,
-        ...(size === 'lg' ? {} : { flexShrink: 0 }),
+        // Centred on the first line, which is the only line of a short name.
+        width: dot, height: dot, marginTop: `calc((1lh - ${dot}px) / 2)`,
+        borderRadius: '50%', background: group.color, flexShrink: 0,
       }} />
       {/* One text node, not `{n} {label}` — React would otherwise split "3 Normal"
           into two nodes, which a screen reader reads as two separate strings. */}
@@ -159,9 +170,9 @@ export function ArmPills({
   );
   const contents = (
     <>
-      {pill(baseline, nBaseline, baselineTitle)}
-      <span style={{ color: 'var(--text-muted)', fontSize: fs }}>vs</span>
       {pill(caseGroup, nCase, caseTitle)}
+      <span style={{ color: 'var(--text-muted)', fontSize: fs }}>vs</span>
+      {pill(baseline, nBaseline, baselineTitle)}
       {nVaries && (
         <ArmVariesBadge
           trackNoun={trackNoun}
@@ -172,10 +183,10 @@ export function ArmPills({
     </>
   );
   if (size === 'lg') {
-    return <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{contents}</div>;
+    return <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, minWidth: 0 }}>{contents}</div>;
   }
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
       {contents}
     </span>
   );
@@ -201,7 +212,7 @@ function GroupList({ groups, counts }: { groups: Group[]; counts?: Record<string
             fontSize: 11, fontFamily: FONT_MONO, color: 'var(--text-mono)',
             border: '1px solid var(--border)', background: 'var(--bg-app)',
           }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: g.color }} />
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: g.color, flexShrink: 0 }} />
             {n != null ? `${n} ${g.label}` : g.label}
           </span>
         );

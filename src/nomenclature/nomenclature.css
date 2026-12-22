@@ -75,6 +75,8 @@
   color: var(--text-muted);
 }
 .nm-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+/* Wrapped, nothing runs off the row: no scroller and no fade. */
+@media (min-width: 901px) { .nm-chips.scroll-fade { overflow: visible; -webkit-mask-image: none; mask-image: none; } }
 .nm-chip {
   /* relative: contains the visually hidden separator, which would otherwise
      escape the scrolling chip row and widen the page. */
@@ -115,20 +117,43 @@
 @media (max-width: 620px) { .nm-status-note { min-height: 4.65em; } }
 @media (max-width: 400px) { .nm-status-note { min-height: 6.2em; } }
 
+/* The table's scroller, with the sticky column headers and the pinned symbol
+   column. A row focused from the keyboard stops below the header row. */
+.nm-results { flex: 1; min-height: 0; overflow-y: auto; scroll-padding-top: 40px; }
+.nm-table { width: 100%; border-collapse: collapse; }
+/* Shadows, not borders: a collapsed border stays behind when its cell sticks. */
+.nm-table thead th { box-shadow: inset 0 -1px 0 var(--border-dark); }
+.nm-table tbody td:first-child { position: sticky; left: 0; background: var(--bg-app); }
+.nm-table tbody .hover-row:hover > td:first-child { background: var(--row-hover); }
+/* A finger's 44px target (responsive.css) hangs below the symbol, which stays
+   on the row's first line, level with the other cells. */
+.nm-symbol { display: inline-flex; align-items: flex-start; text-align: left; }
+
 .nm-sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
   white-space: nowrap;
 }
 
 @media (max-width: 900px) {
-  /* Each facet scrolls sideways on one line, edge to edge, like the library's chips. */
+  /* Each facet scrolls sideways on one line, edge to edge, like the library's
+     chips, its trailing 20px fading (.scroll-fade). That much is padded, so the
+     last chip is drawn whole at the end; the 4px above and below hold the ring
+     of a focused chip, which a scroller would cut. */
   .nm-facet { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
   .nm-chips {
-    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-    margin-inline: calc(-1 * var(--nm-gutter)); padding-inline: var(--nm-gutter);
+    flex-wrap: nowrap;
+    margin: -4px calc(-1 * var(--nm-gutter)); padding: 4px max(var(--nm-gutter), 20px) 4px var(--nm-gutter);
     scroll-padding-inline: var(--nm-gutter);
   }
-  .nm-chips::-webkit-scrollbar { display: none; }
+  /* The page itself scrolls here (responsive.css), and the eight columns are
+     wider than the window. The table's frame scrolls both ways, so the headers
+     and the symbols stay while the rest moves. */
+  .nm-results { overflow: visible; }
+  .nm-table-frame { max-height: 80dvh; overflow: auto; scroll-padding-top: 52px; border-block: 1px solid var(--border-dark); }
+  .nm-table thead th:first-child { box-shadow: inset 0 -1px 0 var(--border-dark), inset -1px 0 0 var(--border); }
+  .nm-table tbody td:first-child { box-shadow: inset -1px 0 0 var(--border); }
+  /* A long id wraps rather than letting the pinned column take the screen. */
+  .nm-symbol { max-width: 45vw; white-space: normal; overflow-wrap: anywhere; }
 }
 
 @media (max-width: 600px) {

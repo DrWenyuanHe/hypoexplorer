@@ -1,6 +1,10 @@
 import { displayUnit, groupLabels, sampleAxis, unitProvenance, valueAt } from '../utils/sampleValues';
 import type { SampleSlot } from '../utils/sampleValues';
+import { fmtFDR, fmtSigned } from '../utils/format';
 import { FONT_MONO } from '../styles/constants';
+import { directionTextColor } from '../statistics/direction';
+import { effectDirection, significanceTier } from '../statistics/policy';
+import { sampleLabels } from './sampleLabels';
 import type { Group, PopData } from '../types';
 
 function zToColor(z: number): string {
@@ -23,6 +27,9 @@ interface LeadingEdgeHeatmapProps {
 const BASE_COLOR = '#888888';
 const CASE_COLOR = '#F0A500';
 
+/** A character's width in the monospace face, as a share of its size. */
+const MONO_ADVANCE = 0.6;
+
 export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdgeHeatmapProps) {
   if (!leadingEdge?.length) {
     return <div style={{ color: 'var(--text-muted)', fontSize: 12, padding: 8 }}>No leading edge genes.</div>;
@@ -31,7 +38,8 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
   // Explicit groups select the comparison's pair or every design condition.
   // Without them, retain the historical full sample axis, including unassigned
   // samples. Values stay indexed by their original sampleOrder positions.
-  const axis = sampleAxis(popData, undefined, groups).filter((slot) => !groups || slot.group != null);
+  const allSamples = sampleAxis(popData, undefined, groups);
+  const axis = allSamples.filter((slot) => !groups || slot.group != null);
   // The value columns, as cpm indices. Normally one per axis slot (a slot's
   // index IS its cpm column — cpm arrays are parallel to sampleOrder). The
   // historical `|| 6` only fires when sampleOrder is empty, where there are no
@@ -48,19 +56,19 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
       // to the old raw cpm[i] read: a gene missing from cpm, a short row and an
       // over-long row all read exactly as `?? new Array(N).fill(null)` plus the
       // `i < N` filter did.
-      return de ? [{ gene: g, logFC: de.logFC, values: columns.map((i) => valueAt(popData, g, i)) }] : [];
+      return de ? [{ gene: g, de, values: columns.map((i) => valueAt(popData, g, i)) }] : [];
     })
-    .sort((a, b) => b.logFC - a.logFC);
+    .sort((a, b) => b.de.logFC - a.de.logFC);
 
   // Z-score per gene across the present (non-null) columns, so cells, column
   // headers, and the group bar all share one axis.
-  const zData = genes.map(({ gene, logFC, values }) => {
+  const zData = genes.map(({ gene, de, values }) => {
     const present = values.filter((v): v is number => v != null);
     const m = present.length ? present.reduce((s, v) => s + v, 0) / present.length : 0;
     const variance = present.length ? present.reduce((s, v) => s + (v - m) ** 2, 0) / present.length : 0;
     const sd = Math.sqrt(variance) || 1;
     const z = values.map((v) => (v == null ? null : (v - m) / sd));
-    return { gene, logFC, values, z };
+    return { gene, de, values, z };
   });
   // An empty grid of headers says nothing: say why there is no heatmap.
   if (zData.length === 0) {
@@ -92,11 +100,18 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
       : '#cccccc');
 
   const CELL_W = 38, CELL_H = 18;
-  const LEFT = 10, GENE_W = 90;
-  // Short sample labels: macaque "…S001" → "S001"; otherwise keep the tail.
-  const SAMPLE_NAMES = axis.map(({ id }) => (id.length > 6 ? id.slice(-4) : id));
-  const GROUP_H = 8, GAP = 4, HEADER_H = 28;
-  const totalW = LEFT + CELL_W * N + GENE_W;
+  const LEFT = 10, GENE_FONT = 10;
+  const GENE_W = Math.max(90, Math.ceil(Math.max(...zData.map(({ gene }) => gene.length)) * GENE_FONT * MONO_ADVANCE) + 8);
+  // Short names, no two alike, worked out over the whole track so a sample keeps
+  // its name when the view narrows to one comparison.
+  const shortNames = sampleLabels(allSamples.map((s) => s.id), (id) => allSamples.find((s) => s.id === id)?.group?.label);
+  const SAMPLE_NAMES = axis.map((s) => shortNames[s.index]);
+  const shortened = axis.some((s, i) => s.id !== SAMPLE_NAMES[i]);
+  // The names slant at 45 degrees; the header is as tall as the longest of them.
+  const HEADER_FONT = 9;
+  const longestName = Math.max(0, ...SAMPLE_NAMES.map((name) => name.length)) * HEADER_FONT * MONO_ADVANCE;
+  const GROUP_H = 8, GAP = 4, HEADER_H = Math.max(28, Math.ceil(longestName * Math.SQRT1_2) + 10);
+  const cellsW = LEFT + CELL_W * N;
   const totalH = HEADER_H + GROUP_H + GAP + zData.length * CELL_H + 4;
 
   return (
@@ -105,22 +120,27 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
         Leading-edge genes, n={zData.length}.{' '}
         <span title={unitProvenance(popData)} style={{ cursor: 'help', borderBottom: '1px dotted currentColor' }}>
           {displayUnit(popData)}
-        </span>, z-scored per gene
+        </span>, z-scored per gene{shortened && <span style={{ fontWeight: 400 }}>. Sample names are shortened; Download Excel has them in full</span>}
       </div>
+      {/* Two drawings side by side: the cells scroll, and the gene names stay
+          at the right edge however many samples there are. */}
       <div style={{ border: '1px solid var(--border)', overflowX: 'auto' }}>
-        <svg width={totalW} height={totalH} style={{ display: 'block', fontFamily: FONT_MONO }} role="img" aria-label="Leading edge gene heatmap">
+        <div style={{ display: 'flex', width: 'max-content' }}>
+        <svg width={cellsW} height={totalH} style={{ display: 'block', flex: 'none', overflow: 'visible', fontFamily: FONT_MONO }} role="img" aria-label="Leading edge gene heatmap">
           {/* Column headers */}
           {SAMPLE_NAMES.map((s, i) => (
-            <text
-              // biome-ignore lint/suspicious/noArrayIndexKey: sample column position is the identity
-              key={`${s}-${i}`}
-              x={LEFT + i * CELL_W + CELL_W / 2}
-              y={HEADER_H - 2}
-              fontSize={9}
-              textAnchor="start"
-              transform={`rotate(-45, ${LEFT + i * CELL_W + CELL_W / 2}, ${HEADER_H - 2})`}
-              fill="var(--text-muted)"
-            >{s}</text>
+            // biome-ignore lint/suspicious/noArrayIndexKey: sample column position is the identity
+            <g key={`${s}-${i}`}>
+              <title>{`${axis[i].id} · ${axis[i].group?.label ?? 'Unassigned'}`}</title>
+              <text
+                x={LEFT + i * CELL_W + CELL_W / 2}
+                y={HEADER_H - 2}
+                fontSize={HEADER_FONT}
+                textAnchor="start"
+                transform={`rotate(-45, ${LEFT + i * CELL_W + CELL_W / 2}, ${HEADER_H - 2})`}
+                fill="var(--text-muted)"
+              >{s}</text>
+            </g>
           ))}
 
           {/* Group colour bar — one cell per sample, coloured by its group. */}
@@ -133,7 +153,7 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
           ))}
 
           {/* Heatmap cells — dropped-sample slots render as hatched grey */}
-          {zData.map(({ gene, logFC, values, z }, gi) => {
+          {zData.map(({ gene, values, z }, gi) => {
             const y = HEADER_H + GROUP_H + GAP + gi * CELL_H;
             return (
               <g key={gene}>
@@ -155,18 +175,28 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
                     </rect>
                   );
                 })}
-                {/* Gene label */}
-                <text
-                  x={LEFT + CELL_W * N + 4}
-                  y={y + CELL_H / 2 + 4}
-                  fontSize={10}
-                  fill={logFC > 0 ? '#C0392B' : '#2471A3'}
-                  fontWeight={500}
-                >{gene}</text>
               </g>
             );
           })}
         </svg>
+        {/* Clear above the group bar, where the last samples' names slant over it. */}
+        <svg width={GENE_W} height={totalH} aria-hidden="true"
+          style={{ display: 'block', flex: 'none', position: 'sticky', right: 0, fontFamily: FONT_MONO }}>
+          <rect x={0} y={HEADER_H} width={GENE_W} height={totalH - HEADER_H} fill="var(--bg-panel)" />
+          {zData.map(({ gene, de }, gi) => (
+            <g key={gene}>
+              <title>{`${gene} · log₂FC ${fmtSigned(de.logFC, 3)} · FDR ${fmtFDR(de.FDR)}`}</title>
+              <text
+                x={4}
+                y={HEADER_H + GROUP_H + GAP + gi * CELL_H + CELL_H / 2 + 4}
+                fontSize={GENE_FONT}
+                fill={directionTextColor(effectDirection(de.logFC), significanceTier(de.FDR, de.PValue))}
+                fontWeight={500}
+              >{gene}</text>
+            </g>
+          ))}
+        </svg>
+        </div>
       </div>
       {/* Color scale legend */}
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4, marginTop: 4, fontSize: 9, color: 'var(--text-muted)', fontFamily: FONT_MONO }}>

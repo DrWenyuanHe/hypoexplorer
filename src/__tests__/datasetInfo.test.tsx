@@ -213,7 +213,7 @@ describe('DatasetInfoPanel — meta whose tracks disagree with the registry', ()
     );
     // The default contrast is the P21 cell pair, so both rows describe those two
     // groups. They must quote the same track's counts.
-    expect(row('Replicates')).toBe('2 Chow · P21vs3 HFD · P21');
+    expect(row('Replicates')).toBe('3 HFD · P21vs2 Chow · P21');
     expect(row('Groups')).toContain('2 Chow · P21');
     expect(row('Groups')).toContain('3 HFD · P21');
     expect(row('Groups')).not.toMatch(/8|9/);
@@ -241,6 +241,6 @@ describe('DatasetInfoPanel — meta whose tracks disagree with the registry', ()
         onClose={() => {}}
       />,
     );
-    expect(row('Replicates')).toBe('4 Chowvs4 HFD');
+    expect(row('Replicates')).toBe('4 HFDvs4 Chow');
   });
 });

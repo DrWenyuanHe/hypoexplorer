@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "276972572a815c15f9571a54b7c869dd8afe2b3b88a5cad953fb6f5cd7e324b8",
+  "fingerprint": "dd55544e6a47b27d5035591538a7b0d8f5fe53f502702f6ab420102a6866f22d",
   "outcome": "updated",
-  "explanation": "Codex review of the #128 fix. The held-out note and the pathway view's root, where Try again hands focus, use the shared .focus-handoff class instead of an inline outline: none, so the keyboard sees where focus went. Before that: Fixes issue #128, the three follow-ups from the fourth Codex review of #117. pathwayAbsence adds 'no enrichment table for this comparison' for a read column whose popData has no table for the active contrast (a legacy default-only sibling under a non-default comparison), keeping 'no enrichment results' for a table that was read and is empty or a dataset without pathways; the note and columnsNotInMatrix carry it. When Try again unmounts with the columns it retried, an effect on the matrix hands keyboard focus to the note (data-absent-note) or, if the note went too, the view's root, unless the reader has already moved focus elsewhere.",
+  "explanation": "effectTextColor (compareCell.ts) colours log2FC and NES by the FDR rule of statistics/direction.ts. ColumnName names a column with its dot, name and comparison. The pathway table pins its first column, and an opened pathway is pinned to the visible width with an HTML bar list in place of the SVG chart; numbers never wrap (compare.css). compareCell's measured / not detected / no value outcomes and every exported value are unchanged.",
   "references": [
+    "src/compare/compareCell.ts",
+    "src/compare/ColumnName.tsx",
     "src/compare/ComparePathwayView.tsx",
-    "src/styles/motion.css",
-    "src/compare/comparePathways.ts"
+    "src/compare/compare.css"
   ]
 }

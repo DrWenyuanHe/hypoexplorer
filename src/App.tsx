@@ -21,6 +21,7 @@ import {
 } from './appViews';
 import { preloadWhenIdle } from './common/lazyView';
 import { ExportFailureFallback } from './common/ExportFailure';
+import { SkipLink } from './common/SkipLink';
 
 const DEFAULT_DATASET = getDefaultDataset();
 
@@ -61,9 +62,11 @@ interface AppProps {
 // The new-version prompt is mounted here, once, above the view switch, so every
 // route shows it (the full-page views and the route-error page included) and it
 // keeps its countdown across navigation instead of remounting with each view.
+// The skip link is here for the same reason: first in every view's Tab order.
 export default function App(props: AppProps = {}) {
   return (
     <>
+      <SkipLink />
       <UpdateModal />
       <ExportFailureFallback />
       <AppViews {...props} />
@@ -97,7 +100,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // hands over one whole intent and never sets a position field itself, and
   // reads back `explorer.at` to put it in the URL.
   const {
-    view, routeError, reportGene, reportPathway, trackerSelectedAcc,
+    view, routeError, missingLink, reportGene, reportPathway, trackerSelectedAcc,
     goHome, enterTool,
     searchGene: searchGeneFromHub,
     searchPathway: searchPathwayFromHub,
@@ -401,6 +404,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
       <LandingHub
         onHome={goHome}
         datasets={listDatasets()}
+        missingLink={missingLink}
         onEnterTool={enterTool}
         onSearch={searchFromHub}
         onOpenGene={(symbol) => searchGeneFromHub(symbol)}

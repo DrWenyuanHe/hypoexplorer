@@ -1,6 +1,7 @@
 import type { ChangeEvent, ReactNode } from 'react';
 import { DB_NAMES } from '../data/constants';
 import { btnStyle, LP_DB_COLOR } from '../styles/constants';
+import { IdentityLabel } from '../common/IdentityLabel';
 import type { PathwayPageSize } from './pathwayTable';
 
 // The visual chrome that sits above the pathway-table seam: the database
@@ -42,8 +43,8 @@ export interface PathwayToolbarProps {
   setPage: (updater: number | ((prev: number) => number)) => void;
   totalPages: number;
   safePage: number;
-  /** How many rows survived the filters — `filtered.length`. */
-  total: number;
+  /** How many rows survived the filters — `filtered.length` — or null when the rows are not here to count. */
+  total: number | null;
   /** Per-view controls, between the DB toggles and the paging strip. */
   children?: ReactNode;
   /** Per-view buttons, after the row count — in both views, the ExportButton. */
@@ -62,12 +63,13 @@ export function PathwayToolbar({
     }}>
       {/* DB toggles — rendered in DB_NAMES order, which is the order the tests
           (and users scanning the row) address them by. */}
-      <div style={{ display: 'flex', gap: 6 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0 6px' }}>
         {DB_NAMES.map((db) => (
           <label key={db} className="touch-row" style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, cursor: 'pointer', userSelect: 'none' }}>
             <input type="checkbox" checked={!!dbFilter[db]}
               onChange={(e) => onDatabaseToggle(db, e.target.checked)} />
-            <span style={{ color: LP_DB_COLOR[db], fontWeight: 500 }}>{db}</span>
+            {/* The dot is the database's colour in the table; the name is ink. */}
+            <IdentityLabel color={LP_DB_COLOR[db]} style={{ gap: 4, fontWeight: 500 }}>{db}</IdentityLabel>
           </label>
         ))}
       </div>
@@ -111,9 +113,11 @@ export function PathwayToolbar({
             </span>
           );
         })()}
-        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-          ({total} total)
-        </span>
+        {total != null && (
+          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            ({total} total)
+          </span>
+        )}
         {actions}
       </div>
     </div>

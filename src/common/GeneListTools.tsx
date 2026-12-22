@@ -287,6 +287,7 @@ function LoadGeneListBody({
     close();
   };
 
+  const ignored = loaded?.parsed.ignored ?? [];
   const n = resolution?.found.length ?? 0;
   const newCount = n - alreadySelected;
   const plural = (k: number, word: string) => `${k.toLocaleString()} ${word}${k === 1 ? '' : 's'}`;
@@ -358,6 +359,17 @@ function LoadGeneListBody({
               <span style={{ fontFamily: FONT_MONO }}>{loaded.source}</span>
               <span style={{ color: 'var(--text-muted)' }}> · {describeGeneListSource(loaded.parsed)}</span>
             </div>
+
+            {/* Nothing in the list goes missing in silence: what was not read
+                as a gene is written out, like the names not found below. */}
+            {ignored.length > 0 && (
+              <div>
+                <div style={{ fontSize: 11.5, color: COLOR_WARNING_TEXT, marginBottom: 2 }}>
+                  {ignored.length === 1 ? '1 entry' : `${ignored.length.toLocaleString()} entries`} left out: not read as {ignored.length === 1 ? 'a gene name' : 'gene names'}
+                </div>
+                <NameList names={ignored} color="var(--text-muted)" />
+              </div>
+            )}
 
             {loaded.parsed.genes.length === 0 ? (
               <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>

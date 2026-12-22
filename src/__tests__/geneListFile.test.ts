@@ -85,6 +85,19 @@ describe('parseGeneListText — tables', () => {
     expect(parseGeneListText('POMC,up\nAGRP,down\n').genes).toEqual(['POMC', 'AGRP']);
   });
 
+  it('names the text it did not read as a gene, and never a number or a repeat', () => {
+    expect(parseGeneListText('POMC,1.2,up\nAGRP,-1,down\nLEPR,NA,up\n').ignored).toEqual(['up', 'down']);
+    expect(parseGeneListText('ENSG00000115138,POMC,1.2\nENSG00000159723,AGRP,-2\n'))
+      .toMatchObject({ genes: ['POMC', 'AGRP'], ignored: ['ENSG00000115138', 'ENSG00000159723'] });
+    // A named gene column says which column the names are in: the rest is not lost.
+    expect(parseGeneListText('Gene,logFC,Direction\nPOMC,1.2,up\n').ignored).toBeUndefined();
+  });
+
+  it('takes the symbols, not the Ensembl ids, when a table heads both', () => {
+    expect(parseGeneListText('gene_id,gene_name,log2FoldChange\nENSG00000115138,POMC,1.2\nENSG00000159723,AGRP,-2\n'))
+      .toMatchObject({ genes: ['POMC', 'AGRP'], column: 'gene_name' });
+  });
+
   it('unquotes CSV cells, including a quoted delimiter and a doubled quote', () => {
     expect(parseGeneListText('"Gene","Name"\n"POMC","pro-opiomelanocortin, alpha"\n"AGRP","agouti ""related"""\n'))
       .toMatchObject({ genes: ['POMC', 'AGRP'], column: 'Gene' });
@@ -98,6 +111,37 @@ describe('parseGeneListText — tables', () => {
     // …and the stray separator is not part of the symbol.
     expect(genes).toHaveLength(20);
     expect(genes).toContain('GENE3');
+  });
+});
+
+// "POMC, AGRP" over "LEPR, SST" used to be read as a two-column table, and the
+// second column was dropped without a word.
+describe('parseGeneListText — a delimited list over several lines', () => {
+  const four = ['POMC', 'AGRP', 'LEPR', 'SST'];
+  it.each([
+    ['commas', 'POMC, AGRP\nLEPR, SST'],
+    ['commas and Windows line ends', 'POMC,AGRP\r\nLEPR,SST\r\n'],
+    ['a comma ending each line', 'POMC, AGRP,\nLEPR, SST,\n'],
+    ['lines of different lengths', 'POMC, AGRP, LEPR\nSST'],
+    ['tabs', 'POMC\tAGRP\nLEPR\tSST'],
+    ['semicolons', 'POMC; AGRP\nLEPR; SST'],
+    ['spaces', 'POMC AGRP\nLEPR SST'],
+    ['a mix of separators', 'POMC, AGRP; LEPR\nSST'],
+    ['quoted cells', '"POMC","AGRP"\n"LEPR","SST"'],
+    ['one line', 'POMC, AGRP, LEPR, SST'],
+    ['a heading over the list', 'Genes\nPOMC, AGRP\nLEPR, SST'],
+    ['repeats', 'POMC, AGRP\nAGRP, LEPR\nSST, POMC'],
+  ])('loads every gene separated by %s', (_name, text) => {
+    const parsed = parseGeneListText(text);
+    expect(parsed.genes).toEqual(four);
+    expect(parsed.ignored).toBeUndefined();
+  });
+
+  it('keeps Ensembl ids and symbols with hyphens and dots whole', () => {
+    expect(parseGeneListText('HLA-DRB1, mt-Rnr2\nNKX2-1, AC004889.1').genes)
+      .toEqual(['HLA-DRB1', 'mt-Rnr2', 'NKX2-1', 'AC004889.1']);
+    expect(parseGeneListText('ENSG00000115138.9, ENSMUSG00000020660\nENSG00000159723, ENSG00000116678').genes)
+      .toHaveLength(4);
   });
 });
 
@@ -181,6 +225,8 @@ describe('describeGeneListSource', () => {
     expect(describeGeneListSource({ genes: [], format: 'csv', column: 'Gene' })).toBe('comma-separated table · column “Gene”');
     expect(describeGeneListSource({ genes: [], format: 'tsv', column: null }))
       .toBe('tab-separated table · no header recognised, column chosen by its contents');
+    expect(describeGeneListSource({ genes: [], format: 'csv', column: null, list: true })).toBe('comma-separated list');
+    expect(describeGeneListSource({ genes: [], format: 'tsv', column: null, list: true })).toBe('tab-separated list');
     expect(describeGeneListSource({ genes: [], format: 'gmt', column: null, sets: 1 })).toBe('GMT gene sets · 1 set merged');
   });
 });

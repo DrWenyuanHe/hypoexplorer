@@ -98,13 +98,14 @@ function conditionTitle(c: ConditionRef, symbol: string): string {
     + `${fmtSigned(c.track.logFC, 2)}, FDR ${fmtFDR(c.track.fdr)}. ${conditionStatus(c)}.`;
 }
 
-/** Cell fill: the direction's colour, stronger for larger |NES| (1.3 to 2.4 spans the range). */
-function cellFill(nes: number): { background: string; color: string } {
-  const alpha = 0.3 + 0.6 * Math.min(1, Math.max(0, (Math.abs(nes) - 1.3) / 1.1));
-  return {
-    background: nes > 0 ? `rgba(228, 87, 86, ${alpha.toFixed(2)})` : `rgba(76, 120, 168, ${alpha.toFixed(2)})`,
-    color: alpha > 0.6 ? '#ffffff' : 'var(--text-primary)',
-  };
+/**
+ * Cell fill: the direction's colour, stronger for larger |NES| (1.3 to 2.4 spans
+ * the range). It stops at 0.8, where the figure in ink still has 4.5:1 on either
+ * colour; white has less than that on both, at any strength.
+ */
+function cellFill(nes: number): { background: string } {
+  const alpha = 0.3 + 0.5 * Math.min(1, Math.max(0, (Math.abs(nes) - 1.3) / 1.1));
+  return { background: nes > 0 ? `rgba(228, 87, 86, ${alpha.toFixed(2)})` : `rgba(76, 120, 168, ${alpha.toFixed(2)})` };
 }
 
 export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
@@ -164,6 +165,7 @@ export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
         </p>
       ) : (
         <>
+          <div className="cp-top">
           <p className="portal-verdict">
             {data.read === 0 ? (
               <>None of the conditions where {symbol} changes has a pathway analysis.</>
@@ -176,6 +178,14 @@ export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
               </>
             )}
           </p>
+          {/* One control for both directions, above the table it lengthens: it stays under the
+              pointer either way, and keeps its width as the label swaps. */}
+          {listed > CONDITION_PATHWAYS_TOP && (
+            <button type="button" className="search-more" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+              <SwapLabel on={expanded} onLabel={`Show top ${CONDITION_PATHWAYS_TOP}`} offLabel={`Show ${listed - CONDITION_PATHWAYS_TOP} more`} />
+            </button>
+          )}
+          </div>
           {data.conditionsTotal > data.conditions.length && (
             <p className="portal-note">
               Following the {data.conditions.length} conditions where {symbol} changes most significantly,
@@ -270,13 +280,6 @@ export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
                   Darker is a larger |NES|. Enrichment ratio (×): how many times more often the pathway is enriched in these
                   conditions than across all {data.corpusTracks} tracks with a pathway analysis.
                 </span>
-                <span className="cp-legend-gap" />
-                {/* One control for both directions: it keeps its place and its width as the label swaps. */}
-                {listed > CONDITION_PATHWAYS_TOP && (
-                  <button type="button" className="search-more" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
-                    <SwapLabel on={expanded} onLabel={`Show top ${CONDITION_PATHWAYS_TOP}`} offLabel={`Show ${listed - CONDITION_PATHWAYS_TOP} more`} />
-                  </button>
-                )}
               </div>
               {data.pathways.length > shown.length && expanded && (
                 <p className="portal-note">

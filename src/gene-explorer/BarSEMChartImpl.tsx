@@ -6,7 +6,7 @@
 // BarSEMChart.tsx; import it directly and you put recharts back on the landing
 // page's critical path, which is exactly what the split exists to prevent.
 //
-import { useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import {
   ComposedChart, Bar, XAxis, YAxis, ErrorBar,
   ResponsiveContainer, Cell, useXAxisTicks, useYAxisScale, ZIndexLayer, DefaultZIndexes,
@@ -16,9 +16,10 @@ import { mean, std } from '../utils/math';
 import { pToStar, fmtP } from '../utils/format';
 import { getGroupedValues, getValuesForGroups } from '../utils/sampleValues';
 import { formatAxisTick, resolveChartScale } from '../utils/chartScale';
-import { wrapLabel } from '../utils/axes';
 import { useChartScale } from '../common/chartScaleStore';
-import { FONT_MONO, FONT_SANS } from '../styles/constants';
+import { FONT_MONO, FONT_SANS, NEUTRAL_TEXT_COLOR } from '../styles/constants';
+import { BRACKET_LABEL, BRACKET_LEG, bracketHeadroom, placeBrackets, type BracketSpan } from './bracketLayout';
+import { keepFigures, wordsFit, wrapInSlot } from './chartLabels';
 import type { Group, PopData, ResolvedContrast } from '../types';
 
 // Near-black "ink" for axes, bar edges, error bars and significance brackets.
@@ -49,53 +50,27 @@ interface GroupDots {
  * One significance bracket, already resolved to BAR POSITIONS.
  *
  * `from`/`to` are indices into the drawn bars rather than group keys, because
- * the overlay only ever sees bars — the key→index resolution belongs to the
- * component that decided the bar order, and doing it there keeps this pure
- * geometry. `level` stacks brackets that overlap horizontally (see `stack`).
+ * the overlay only ever sees bars: the key→index resolution belongs to the
+ * component that decided the bar order. Where it goes is bracketLayout.ts's.
  */
-interface Bracket {
-  from: number;
-  to: number;
-  star: string;
+interface Bracket extends BracketSpan {
   title?: string;
-  level: number;
 }
 
-/** Vertical pitch between stacked bracket levels, in px. */
-const BRACKET_PITCH = 15;
-
-/**
- * Assign each bracket a vertical level so that no two brackets sharing a level
- * overlap horizontally. Short spans are placed first, so adjacent-pair brackets
- * sit closest to the bars and wider ones arch over them — the convention a
- * reader of a factorial figure already expects.
- *
- * Two brackets touching only at an endpoint (a shared bar) do NOT overlap: their
- * ticks land on the same x, which reads fine and keeps the stack shallow.
- */
-function stack(specs: Array<Omit<Bracket, 'level'>>): Bracket[] {
-  const byLevel: Array<Array<[number, number]>> = [];
-  return [...specs]
-    .map((s, i) => ({ s, i, lo: Math.min(s.from, s.to), hi: Math.max(s.from, s.to) }))
-    // Stable within a span width: declaration order decides, so the same dataset
-    // always draws the same picture.
-    .sort((a, b) => (a.hi - a.lo) - (b.hi - b.lo) || a.i - b.i)
-    .map(({ s, lo, hi }) => {
-      let level = 0;
-      while (byLevel[level]?.some(([l, h]) => lo < h && l < hi)) level++;
-      byLevel[level] ??= [];
-      byLevel[level].push([lo, hi]);
-      return { ...s, level };
-    });
-}
+/** Radius of a sample point, and how far its white edge reaches. */
+const DOT_RADIUS = 3.5;
+const DOT_REACH = DOT_RADIUS + 0.4;
 
 interface DotOverlayProps {
-  /** Bar means, in bar order. */
+  /** Bar means and their SEM, in bar order. */
   means: number[];
+  sems: number[];
   /** Pixel width of every bar (the Bar's barSize). */
   barSize: number;
   groupDots: GroupDots[];
   brackets: Bracket[];
+  /** Written across the plot when there is nothing to draw. */
+  emptyNote: string | null;
 }
 
 // ─── Bar chart dot overlay ────────────────────────────────────────────────────
@@ -106,7 +81,7 @@ interface DotOverlayProps {
 // centred on its x tick (interval={0} gives every bar one, and ticks are indexed,
 // so duplicate group labels still resolve) and is barSize wide; heights come from
 // the y scale. The bars rise from 0, which the y domain always contains.
-function DotOverlay({ means, barSize, groupDots, brackets }: DotOverlayProps) {
+function DotOverlay({ means, sems, barSize, groupDots, brackets, emptyNote }: DotOverlayProps) {
   const ticks = useXAxisTicks();
   const yScale = useYAxisScale();
   if (!ticks?.length || !yScale) return null;
@@ -120,6 +95,12 @@ function DotOverlay({ means, barSize, groupDots, brackets }: DotOverlayProps) {
     return [{ x: center - barSize / 2, width: barSize, y: Math.min(top, zeroY), height: Math.abs(top - zeroY) }];
   });
   if (bars.length !== means.length) return null;
+  if (emptyNote) {
+    return (
+      <text x={(bars[0].x + bars[bars.length - 1].x + barSize) / 2} y={zeroY - PLOT_HEIGHT / 2} textAnchor="middle"
+        fontFamily={FONT_SANS} fontSize={12} fontStyle="italic" fill={NEUTRAL_TEXT_COLOR}>{emptyNote}</text>
+    );
+  }
 
   const offsetsFor = (n: number): number[] => {
     if (n <= 1) return [0];
@@ -144,7 +125,7 @@ function DotOverlay({ means, barSize, groupDots, brackets }: DotOverlayProps) {
           key={`${color}-${gi}-${i}`}
           cx={bar.x + bar.width * (0.5 + offs[i])}
           cy={toY(v)}
-          r={3.5}
+          r={DOT_RADIUS}
           fill={color}
           stroke="white"
           strokeWidth={0.8}
@@ -154,28 +135,35 @@ function DotOverlay({ means, barSize, groupDots, brackets }: DotOverlayProps) {
     });
   });
 
-  // Significance brackets. Each one clears the tallest bar it spans, then rises
-  // by its level so stacked brackets do not collide.
-  for (const b of brackets) {
-    const fromBar = bars[b.from];
-    const toBar = bars[b.to];
-    if (!fromBar || !toBar) continue;
-    const lo = Math.min(b.from, b.to);
-    const hi = Math.max(b.from, b.to);
-    const clearance = Math.min(...bars.slice(lo, hi + 1).map((bar) => Math.min(bar.y, bar.y + bar.height)));
-    const lineY = clearance - 6 - b.level * BRACKET_PITCH;
-    const midNx = fromBar.x + fromBar.width / 2;
-    const midOx = toBar.x + toBar.width / 2;
+  // Significance brackets. Each one clears everything drawn for the bars it
+  // spans (bar, error bar, points) and every bracket already placed under it.
+  const columns = bars.map((bar, i) => ({
+    center: bar.x + bar.width / 2,
+    halfWidth: bar.width / 2,
+    top: Math.min(
+      bar.y,
+      sems[i] > 0 ? toY(means[i] + sems[i]) : bar.y,
+      ...(groupDots[i]?.vals ?? []).map((v) => toY(v) - DOT_REACH),
+    ),
+  }));
+  for (const { span, x1, x2, y } of placeBrackets(columns, brackets)) {
+    // The asterisks hang near the top of their line box and "ns" stands on its
+    // baseline, so each is set to sit the same 3px over the line.
+    const stars = /^\*+$/.test(span.label);
     elems.push(
-      <g key={`bracket-${b.from}-${b.to}`}>
-        {b.title && <title>{b.title}</title>}
-        <line x1={midNx} y1={lineY + 8} x2={midNx} y2={lineY} stroke={NATURE.ink} strokeWidth={0.8} />
-        <line x1={midNx} y1={lineY} x2={midOx} y2={lineY} stroke={NATURE.ink} strokeWidth={0.8} />
-        <line x1={midOx} y1={lineY} x2={midOx} y2={lineY + 8} stroke={NATURE.ink} strokeWidth={0.8} />
-        <text x={(midNx + midOx) / 2} y={lineY - 3} textAnchor="middle"
-          fontFamily={FONT_SANS}
-          fontSize={b.star === 'ns' ? 11 : 15} fill={NATURE.ink} fontStyle={b.star === 'ns' ? 'italic' : 'normal'}>
-          {b.star}
+      <g key={`bracket-${span.from}-${span.to}`} className="bar-bracket">
+        {span.title && <title>{span.title}</title>}
+        {/* The whole bracket answers the pointer, not only its hairlines. */}
+        {span.title && (
+          <rect x={x1} y={y - BRACKET_LABEL} width={x2 - x1} height={BRACKET_LABEL + BRACKET_LEG} fill="none" pointerEvents="all" />
+        )}
+        <line x1={x1} y1={y + BRACKET_LEG} x2={x1} y2={y} stroke={NATURE.ink} strokeWidth={0.8} />
+        <line x1={x1} y1={y} x2={x2} y2={y} stroke={NATURE.ink} strokeWidth={0.8} />
+        <line x1={x2} y1={y} x2={x2} y2={y + BRACKET_LEG} stroke={NATURE.ink} strokeWidth={0.8} />
+        <text x={(x1 + x2) / 2} y={stars ? y + 3 : y - 3} textAnchor="middle"
+          fontFamily={FONT_SANS} fill={NATURE.ink}
+          fontSize={stars ? 15 : 11} fontStyle={stars ? 'normal' : 'italic'}>
+          {span.label}
         </text>
       </g>,
     );
@@ -193,67 +181,100 @@ function DotOverlay({ means, barSize, groupDots, brackets }: DotOverlayProps) {
 }
 
 // ─── X-axis labels ────────────────────────────────────────────────────────────
-// Long study group labels (see wrapLabel) would collide on one line, so
-// every tick wraps to its bar's slot and the axis grows by the lines it needs —
-// the plot keeps its height rather than being squeezed by the labels.
+// Long study group labels would collide on one line, so every tick wraps to its
+// bar's slot and the axis grows by the lines it needs: the plot keeps its
+// height rather than being squeezed by the labels.
 
 /** Chart margins and y-axis width, shared by the layout and the slot estimate. */
-const MARGIN = { right: 16, left: 36, bottom: 16 };
+const MARGIN = { top: 28, right: 16, left: 36, bottom: 16 };
+/** Height of the plot itself, whatever is written over and under it. */
+const PLOT_HEIGHT = 134;
 const Y_AXIS_WIDTH = 38;
-/** Assumed chart width before the container reports its size (a grid cell). */
-const FALLBACK_CHART_WIDTH = 300;
+/** The left margin when the labels need the width more than the air does. */
+const TIGHT_LEFT = 6;
+/** Assumed chart width before the container reports its size (a grid cell; a multi-condition one is wider). */
+const FALLBACK_CHART_WIDTH = { arms: 300, conditions: 360 };
+/** Group names never go smaller than this to fit. */
+const MIN_TICK_FONT = 10;
 
 interface TickLayout {
-  /** Label text per bar, before wrapping. */
-  texts: string[];
-  /** Per-bar n, drawn on its own smaller line in the multi-condition chart. */
-  counts: number[] | null;
+  /** The lines under each bar, ending in its n. */
+  lines: string[][];
+  /** Font size of the last line: the multi-condition chart's n is smaller and quieter. */
+  countSize: number | null;
   fontSize: number;
+  marginLeft: number;
 }
 
 const lineHeight = (fontSize: number) => Math.round(fontSize * 1.2);
 
 // Each bar owns an equal share of the plot width; a label wraps to it, less a
 // little air so neighbouring labels never touch.
-const slotWidth = (plotWidth: number, bars: number) => Math.max(40, plotWidth / Math.max(1, bars) - 8);
+const slotWidth = (chartWidth: number, marginLeft: number, bars: number, air: number) =>
+  Math.max(16, (chartWidth - marginLeft - MARGIN.right - Y_AXIS_WIDTH) / Math.max(1, bars) - air);
 
-/** Height the x-axis needs for the tallest tick, wrapped to `plotWidth`. */
-function axisHeight({ texts, counts, fontSize }: TickLayout, plotWidth: number): number {
-  const slot = slotWidth(plotWidth, texts.length);
-  const labelLines = Math.max(1, ...texts.map((t) => wrapLabel(t, slot, fontSize).length));
-  return 4 + labelLines * lineHeight(fontSize) + (counts ? lineHeight(fontSize - 1) : 0) + 4;
+/**
+ * How the group names fit under their bars. A name with a word wider than its
+ * slot ("Constitutionally" in a narrow compare column) would run into its
+ * neighbour, so such a chart first gives the plot its spare left margin, then
+ * takes a smaller size, then less air, and only then breaks the word.
+ *
+ * The two-arm chart wraps "<label> (n=<n>)" as one string, so a short label is
+ * the same single line it always was; a label cut at the line limit keeps its
+ * n on a line of its own. The multi-condition chart always puts n there: four
+ * labelled conditions on a single line collide at any readable font size.
+ */
+function layoutTicks(groups: Array<{ label: string; n: number }>, chartWidth: number, multiCondition: boolean): TickLayout {
+  const base = groups.length > 2 ? MIN_TICK_FONT : 12;
+  const texts = groups.map((g) => (multiCondition ? g.label : `${g.label} (n=${g.n})`));
+  const option = (marginLeft: number, fontSize: number, air = 8) =>
+    ({ marginLeft, fontSize, slot: slotWidth(chartWidth, marginLeft, groups.length, air) });
+  const options = [option(MARGIN.left, base)];
+  for (let size = base; size >= MIN_TICK_FONT; size--) options.push(option(TIGHT_LEFT, size));
+  options.push(option(TIGHT_LEFT, MIN_TICK_FONT, 4));
+  const { marginLeft, fontSize, slot } =
+    options.find((o) => texts.every((t) => wordsFit(t, o.slot, o.fontSize))) ?? options[options.length - 1];
+  const lines = groups.map((g, i) => {
+    if (multiCondition) return [...wrapInSlot(g.label, slot, fontSize), `n=${g.n}`];
+    const whole = wrapInSlot(texts[i], slot, fontSize);
+    return whole[whole.length - 1].endsWith('…') ? [...wrapInSlot(g.label, slot, fontSize), `(n=${g.n})`] : whole;
+  });
+  return { lines, fontSize, marginLeft, countSize: multiCondition ? fontSize - 1 : null };
+}
+
+/** Height the x-axis needs for its tallest tick. */
+function axisHeight({ lines, countSize, fontSize }: TickLayout, maxLines = Math.max(...lines.map((l) => l.length))): number {
+  const labelLines = countSize == null ? maxLines : maxLines - 1;
+  return 4 + labelLines * lineHeight(fontSize) + (countSize == null ? 0 : lineHeight(countSize)) + 4;
 }
 
 interface WrappedTickProps {
-  // Injected by recharts: `width` is the plot width and `index` the tick's
-  // position along the axis. Recharts types the geometry as number | string.
+  // Injected by recharts: `index` is the tick's position along the axis.
+  // Recharts types the geometry as number | string.
   x?: number | string;
   y?: number | string;
-  width?: number | string;
   index?: number;
   payload?: { value?: unknown };
   layout: TickLayout;
 }
 
-// The two-arm chart wraps "<label> (n=<n>)" as one string, so a short label is
-// the same single line it always was. The multi-condition chart puts n on its
-// own line: four labelled conditions on a single line collide at any readable
-// font size, and shrinking the label to fit is the worse trade — the group name
-// is the thing a reader needs to identify the bar.
-function WrappedTick({ x: rawX = 0, y: rawY = 0, width: rawWidth = 0, index = 0, payload, layout }: WrappedTickProps) {
-  const x = Number(rawX), y = Number(rawY), width = Number(rawWidth);
-  const { fontSize, counts, texts } = layout;
-  const lines = wrapLabel(texts[index] ?? String(payload?.value ?? ''), slotWidth(width, texts.length), fontSize);
-  const truncated = lines[lines.length - 1]?.endsWith('…');
+function WrappedTick({ x: rawX = 0, y: rawY = 0, index = 0, payload, layout }: WrappedTickProps) {
+  const x = Number(rawX), y = Number(rawY);
+  const { fontSize, countSize } = layout;
+  const lines = layout.lines[index] ?? [];
   return (
     <g>
-      {truncated && <title>{String(payload?.value ?? '')}</title>}
+      {/* The full name, where the line limit cut it. */}
+      {lines.some((line) => line.endsWith('…')) && <title>{String(payload?.value ?? '')}</title>}
       <text x={x} y={y} textAnchor="middle" fill={NATURE.ink} fontFamily={FONT_SANS}>
-        {lines.map((line, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a wrapped line's position is its identity
-          <tspan key={i} x={x} dy={lineHeight(fontSize)} fontSize={fontSize}>{line}</tspan>
-        ))}
-        {counts && <tspan x={x} dy={lineHeight(fontSize - 1)} fontSize={fontSize - 1} opacity={0.75}>{`n=${counts[index] ?? 0}`}</tspan>}
+        {lines.map((line, i) => {
+          const count = countSize != null && i === lines.length - 1;
+          const size = count ? countSize : fontSize;
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a wrapped line's position is its identity
+            <tspan key={i} x={x} dy={lineHeight(size)} fontSize={size} opacity={count ? 0.75 : undefined}>{line}</tspan>
+          );
+        })}
       </text>
     </g>
   );
@@ -269,8 +290,12 @@ function WrappedTick({ x: rawX = 0, y: rawY = 0, width: rawWidth = 0, index = 0,
 export interface ChartComparison {
   from: string;
   to: string;
-  star: string;
-  /** SVG <title> on the bracket — the contrast's label and its stats. */
+  /** Null when this comparison has no result for the gene: nothing is bracketed. */
+  star: string | null;
+  /**
+   * The contrast's label and its stats: the bracket's hover text, and a line of
+   * the list a press on the chart opens (a finger cannot hover).
+   */
   title?: string;
 }
 
@@ -330,7 +355,10 @@ export default function BarSEMChartImpl({
     const m = mean(g.values);
     return { m, sem: g.values.length > 1 ? std(g.values) / Math.sqrt(g.values.length) : 0 };
   });
-  const pval = popData.deByGene[gene]?.PValue ?? 1;
+  // No DE row means the comparison has no result for this gene. That is not a
+  // p of 1: the chart then names the gap and draws neither P nor a bracket.
+  const de = popData.deByGene[gene];
+  const undetected = !de && drawn.every((g) => g.n === 0);
   const allVals = drawn.flatMap((g) => g.values);
   // Centered log-expression values can be negative. Include zero, every sample
   // and both SEM bounds; retain the historical upper padding for positive data.
@@ -358,37 +386,31 @@ export default function BarSEMChartImpl({
 
   // Bracket specs → bar indices. The default (no `comparisons`) is the historical
   // single bracket over the two arms, so every existing call site is untouched.
+  // A bracket needs a result to state and values on both sides to compare.
   const indexOfKey = new Map(drawn.map((g, i) => [g.key, i]));
-  const brackets = stack(
-    comparisons?.length
-      ? comparisons.flatMap((c) => {
-        const from = indexOfKey.get(c.from);
-        const to = indexOfKey.get(c.to);
-        return from == null || to == null ? [] : [{ from, to, star: c.star, title: c.title }];
-      })
-      : drawn.length > 1 ? [{ from: 0, to: 1, star: pToStar(pval) }] : [],
-  );
-  const maxLevel = brackets.reduce((m, b) => Math.max(m, b.level), 0);
+  const wanted: Array<{ from?: number; to?: number; label: string | null; title?: string }> = comparisons?.length
+    ? comparisons.map((c) => ({ from: indexOfKey.get(c.from), to: indexOfKey.get(c.to), label: c.star, title: c.title }))
+    : drawn.length > 1 ? [{ from: 0, to: 1, label: de ? pToStar(de.PValue) : null }] : [];
+  const brackets = wanted.flatMap(({ from, to, label, title }): Bracket[] =>
+    (from == null || to == null || label == null || !drawn[from].n || !drawn[to].n ? [] : [{ from, to, label, title }]));
 
-  // Four labelled conditions do not fit on one line in a 260 px grid cell, so a
-  // multi-condition chart splits the tick into label + n and gets a wider tile
-  // (the grid's minmax is widened alongside this in the charts pop-up).
-  const tickFontSize = drawn.length > 2 ? 10 : 12;
-  const tickLayout: TickLayout = {
-    texts: drawn.map((g) => (multiCondition ? g.label : `${g.label} (n=${g.n})`)),
-    counts: multiCondition ? drawn.map((g) => g.n) : null,
-    fontSize: tickFontSize,
-  };
-  // The ticks wrap against the plot width recharts hands them; the axis height
-  // has to be fixed before that render, so it wraps against the container's
-  // last reported width instead (the two agree once the container has measured).
-  // The tile is measured before its first paint, so the chart is drawn once at
+  // Every comparison's exact statistics, for a finger or a keyboard: a bracket's
+  // hover text reaches neither. The Statistics button and a press anywhere on
+  // the chart open the same list.
+  const statLines = (comparisons ?? []).flatMap((c) => (c.title ? [c.title] : []));
+  const untested = undetected ? 0 : (comparisons ?? []).filter((c) => c.star == null).length;
+  const [statsOpen, setStatsOpen] = useState(false);
+  const statsId = useId();
+  const toggleStats = () => setStatsOpen((open) => !open);
+
+  // The labels wrap, and the axis takes its height, against the container's last
+  // reported width. The tile is measured before its first paint, so the chart is drawn once at
   // the height it keeps: waiting for the container's first report drew it at
   // the fallback width and then moved everything under it by a wrapped line.
   // A tile with no width yet (jsdom, a hidden parent) keeps the fallback.
   // Measured again when the number of bars changes: the charts pop-up widens
   // its grid for the all-conditions view, and the tile with it.
-  const [chartWidth, setChartWidth] = useState(FALLBACK_CHART_WIDTH);
+  const [chartWidth, setChartWidth] = useState(multiCondition ? FALLBACK_CHART_WIDTH.conditions : FALLBACK_CHART_WIDTH.arms);
   const tileRef = useRef<HTMLDivElement>(null);
   const barCount = drawn.length;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new bar count is the trigger; the tile is read from the DOM
@@ -399,13 +421,19 @@ export default function BarSEMChartImpl({
     const width = tile.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
     if (width > 0) setChartWidth(width);
   }, [barCount]);
-  const plotWidth = chartWidth - MARGIN.left - MARGIN.right - Y_AXIS_WIDTH;
-  const xAxisHeight = axisHeight(tickLayout, plotWidth);
-  // The axis's extra height is added to the chart rather than taken from the
-  // plot, so wrapped labels never shorten the bars. 200 px matches the lazy
-  // wrapper's skeleton for the common single-line case.
-  const singleLineAxis = axisHeight({ ...tickLayout, texts: drawn.map(() => '') }, plotWidth);
-  const chartHeight = (drawn.length > 2 ? 226 : 200) + xAxisHeight - singleLineAxis;
+  const ticks = layoutTicks(drawn, chartWidth, multiCondition);
+  const xAxisHeight = axisHeight(ticks);
+  // The plot keeps one height. What the wrapped labels and the brackets need is
+  // added around it, never taken from the bars: the y domain's own headroom
+  // over the highest mark holds a bracket or two, and the margin the rest. It
+  // is worked out for bars of equal height, so every gene's tile in a grid
+  // keeps the same size. For the common single-line case the total is the
+  // 200 px of the lazy wrapper's skeleton.
+  const highest = Math.max(0, ...stats.map((s) => s.m + s.sem), ...allVals);
+  const domainRoom = PLOT_HEIGHT * (yMax - highest) / (yMax - yMin);
+  const barPitch = (chartWidth - ticks.marginLeft - MARGIN.right - Y_AXIS_WIDTH) / drawn.length;
+  const marginTop = Math.max(MARGIN.top, Math.ceil(bracketHeadroom(drawn.length, barPitch, brackets) + DOT_REACH - domainRoom));
+  const chartHeight = marginTop + PLOT_HEIGHT + MARGIN.bottom + xAxisHeight;
 
   return (
     <div ref={tileRef}
@@ -426,15 +454,31 @@ export default function BarSEMChartImpl({
         <span title={scaleView.provenance} style={{ cursor: 'help', borderBottom: '1px dotted currentColor' }}>
           {scaleView.unitLabel}{scaleView.unavailable ? '†' : ''}
         </span>{' '}
-        (mean ± SEM){multiCondition
-          ? ` · ${drawn.length} conditions`
-          : ` · P = ${fmtP(pval)}`}
+        (mean ± SEM){multiCondition ? ` · ${drawn.length} conditions` : ''}
+        {undetected ? <>{' · '}<span style={{ whiteSpace: 'nowrap' }}>not detected</span></>
+          : multiCondition
+            ? untested > 0 && ` · ${untested} of ${comparisons?.length} comparisons not tested`
+            : <>{' · '}{/* One figure, one line: "7.4e-4" broke after its hyphen in a narrow tile. */}
+              <span style={{ whiteSpace: 'nowrap' }}>{de ? `P = ${fmtP(de.PValue)}` : 'not tested'}</span></>}
+        {statLines.length > 0 && !undetected && (
+          <span data-html2canvas-ignore="true">{' '}
+            <button type="button" className="inline-action" onClick={toggleStats}
+              style={{ fontSize: 11, fontWeight: 500, padding: '0 6px', marginLeft: 2 }}
+              aria-expanded={statsOpen} aria-controls={statsOpen ? statsId : undefined}
+              aria-label={`Statistics for ${gene}`}>Statistics</button>
+          </span>
+        )}
       </div>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a larger press target for the Statistics button above, which is the keyboard and screen reader path */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: as above */}
+      <div onClick={statLines.length > 0 && !undetected ? toggleStats : undefined}>
       <ResponsiveContainer width="100%" height={chartHeight}
         onResize={(width) => { if (width > 0) setChartWidth(width); }}>
-        <ComposedChart data={chartData} margin={{ ...MARGIN, top: 28 + maxLevel * BRACKET_PITCH }}>
+        {/* No tooltip to walk with the arrow keys, so the drawing is not a tab
+            stop: it took one, and drew a focus box when pressed. */}
+        <ComposedChart accessibilityLayer={false} data={chartData} margin={{ ...MARGIN, left: ticks.marginLeft, top: marginTop }}>
           <XAxis dataKey="name"
-            tick={(props: XAxisTickContentProps) => <WrappedTick {...props} layout={tickLayout} />}
+            tick={(props: XAxisTickContentProps) => <WrappedTick {...props} layout={ticks} />}
             height={xAxisHeight}
             axisLine={{ stroke: NATURE.ink, strokeWidth: 0.8 }}
             tickLine={{ stroke: NATURE.ink, strokeWidth: 0.8 }}
@@ -443,7 +487,8 @@ export default function BarSEMChartImpl({
           />
           <YAxis
             domain={[yMin, yMax]}
-            tick={{ fontSize: 10, fontFamily: FONT_SANS, fill: NATURE.ink }}
+            // No scale to read where nothing was measured.
+            tick={undetected ? false : { fontSize: 10, fontFamily: FONT_SANS, fill: NATURE.ink }}
             axisLine={{ stroke: NATURE.ink, strokeWidth: 0.8 }}
             tickLine={{ stroke: NATURE.ink, strokeWidth: 0.8 }}
             tickFormatter={formatAxisTick}
@@ -455,9 +500,17 @@ export default function BarSEMChartImpl({
             {chartData.map((d, i) => <Cell key={d.name || i} fill={colors[i]} />)}
             <ErrorBar dataKey="sem" isAnimationActive={false} width={6} strokeWidth={1.4} stroke={NATURE.ink} direction="y" />
           </Bar>
-          <DotOverlay means={chartData.map((d) => d.mean)} barSize={barSize} groupDots={groupDots} brackets={brackets} />
+          <DotOverlay means={chartData.map((d) => d.mean)} sems={chartData.map((d) => d.sem)} barSize={barSize}
+            groupDots={groupDots} brackets={brackets} emptyNote={undetected ? 'No detected expression' : null} />
         </ComposedChart>
       </ResponsiveContainer>
+      </div>
+      {statsOpen && !undetected && (
+        <ul id={statsId} data-html2canvas-ignore="true" className="motion-reveal"
+          style={{ listStyle: 'none', margin: '4px 0', padding: 0, fontSize: 11, lineHeight: 1.5, color: 'var(--text-muted)', fontFamily: FONT_SANS }}>
+          {statLines.map((line) => <li key={line}>{keepFigures(line)}</li>)}
+        </ul>
+      )}
       {/* A gene that leads no pathway has nothing to drill into: a muted line,
           not a button that opens an empty list. */}
       {canDrillDown && pathwayCount === 0 && (

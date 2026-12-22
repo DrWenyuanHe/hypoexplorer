@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, cleanup, waitFor, fireEvent } from '@testing-library/react';
 import type { OriginDiagnosis } from '../data/originHealth';
 
 // The light reads two modules that are BUILD-time facts in production: the
@@ -75,6 +75,38 @@ describe('DataOriginStatus', () => {
     expect(await screen.findByText('Data online')).toBeTruthy();
   });
 
+  it('asks again, past the remembered verdict, as soon as the network goes or comes back', async () => {
+    await renderLight({ status: 'origin-reachable', origin: DATA_ORIGIN });
+    await screen.findByText('Data online');
+    diagnose.mockResolvedValue({ status: 'offline', origin: DATA_ORIGIN });
+    fireEvent(window, new Event('offline'));
+    expect(await screen.findByText('You are offline')).toBeTruthy();
+    expect(diagnose).toHaveBeenLastCalledWith({ fresh: true });
+    diagnose.mockResolvedValue({ status: 'origin-reachable', origin: DATA_ORIGIN });
+    fireEvent(window, new Event('online'));
+    expect(await screen.findByText('Data online')).toBeTruthy();
+    expect(diagnose).toHaveBeenLastCalledWith({ fresh: true });
+  });
+
+  it('looks again within seconds while the light is not green, and every five minutes when it is', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await renderLight({ status: 'origin-unreachable', origin: DATA_ORIGIN });
+      await screen.findByText('Data unreachable');
+      expect(diagnose).toHaveBeenCalledTimes(1);
+      diagnose.mockResolvedValue({ status: 'origin-reachable', origin: DATA_ORIGIN });
+      await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+      expect(screen.getByText('Data online')).toBeTruthy();
+      const calls = diagnose.mock.calls.length;
+      await act(async () => { await vi.advanceTimersByTimeAsync(4 * 60_000); });
+      expect(diagnose).toHaveBeenCalledTimes(calls);
+      await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+      expect(diagnose).toHaveBeenCalledTimes(calls + 1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('blames the connection, not the origin, when the browser is offline', async () => {
     await renderLight({ status: 'offline', origin: DATA_ORIGIN });
     const light = await screen.findByText('You are offline');
@@ -91,7 +123,7 @@ describe('DataOriginStatus', () => {
 
   it('carries the state in words, not in color alone', async () => {
     await renderLight({ status: 'origin-reachable', origin: DATA_ORIGIN });
-    const status = await screen.findByRole('status');
-    expect(status.textContent?.trim()).toBe('Data online');
+    await screen.findByText('Data online');
+    expect(screen.getByRole('status').textContent?.trim()).toBe('Data online');
   });
 });

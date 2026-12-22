@@ -71,7 +71,11 @@ describe('gene effect expression preview', () => {
     expect(screen.queryByRole('region')).toBeNull();
     fireEvent.click(button);
     expect(screen.getByRole('region')).toBeVisible();
+    // Scrolling a little keeps it; it closes when its trigger leaves the
+    // screen (anchoredPopover.test.tsx) or on a press elsewhere.
     fireEvent.scroll(window);
+    expect(screen.getByRole('region')).toBeVisible();
+    fireEvent.pointerDown(document.body);
     expect(screen.queryByRole('region')).toBeNull();
   });
 

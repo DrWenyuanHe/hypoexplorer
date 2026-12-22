@@ -30,7 +30,6 @@ import { useListingMode, type ListingMode } from '../statistics/listingModeStore
 import { ListingModeToggle, QTerm } from '../statistics/ListingModeToggle';
 import { CompareSetToggle } from '../compareset/CompareSetToggle';
 import { toggleItem, useCompareSet } from '../compareset/compareSetStore';
-import { categoryColor } from '../library/LibraryToolbar';
 import { LoadFailed } from '../common/LoadFailed';
 import { SwapLabel } from '../common/SwapLabel';
 import type { Dataset, Direction, ResolvedContrast } from '../types';
@@ -146,6 +145,41 @@ function Comparison({ contrast }: { contrast: ResolvedContrast | null }) {
   return <><b className="report-de-first">{contrast.caseGroup.label}</b> vs {contrast.baseline.label}</>;
 }
 
+/** How many study names a failure's sentence gives before the rest fold away under it. */
+const NAMED_STUDIES = 3;
+
+/**
+ * Studies that did not load, or not whole. The sentence counts them and names
+ * a few; a long list (every study, when the data host is out of reach) waits
+ * behind a disclosure instead of filling the page. One name past the limit is
+ * simply given: "and 1 more" would take its room.
+ */
+function UnreadStudies({ what, studies, detail, onRetry, retryLabel }: {
+  /** The count, before the names: "3 selected studies". */
+  what: string;
+  studies: readonly Dataset[];
+  detail: ReactNode;
+  onRetry?: () => void;
+  retryLabel?: string;
+}) {
+  const names = studies.map((d) => d.name);
+  const folded = names.length > NAMED_STUDIES + 1;
+  const named = folded ? `${names.slice(0, NAMED_STUDIES).join(', ')} and ${names.length - NAMED_STUDIES} more` : names.join(', ');
+  return (
+    <div className="portal-note">
+      <LoadFailed what={<>{what} ({named})</>} detail={detail} onRetry={onRetry} retryLabel={retryLabel} />
+      {folded && (
+        <details className="report-de-unread">
+          <summary className="disclosure-summary">
+            <span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span> Name all {names.length} studies
+          </summary>
+          <ul>{studies.map((d) => <li key={d.id}>{d.name}</li>)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
 export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGroup<R>>({
   groups, keys, kind, verdictWord, directionWords, phrase, effectCell, populationMarks, openLink,
   help, notMeasured, failedDetail, missingIn, axisNote, onRetry,
@@ -170,23 +204,21 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
   // cached-unusable table reads the same on every retry.
   const retryFor = (list: G[]) => (list.some((g) => g.retryable !== false) ? onRetry : undefined);
   const failedNote = failed.length > 0 && (
-    <p className="portal-note">
-      <LoadFailed
-        what={<>{failed.length} selected {failed.length === 1 ? 'study' : 'studies'} ({failed.map((g) => g.dataset.name).join(', ')})</>}
-        detail={failedDetail}
-        onRetry={retryFor(failed)} />
-    </p>
+    <UnreadStudies
+      what={`${failed.length} selected ${failed.length === 1 ? 'study' : 'studies'}`}
+      studies={failed.map((g) => g.dataset)}
+      detail={failedDetail}
+      onRetry={retryFor(failed)} />
   );
   const unreadTracks = partial.reduce((n, g) => n + (g.failedTracks ?? 0), 0);
   const partialNote = partial.length > 0 && (
-    <p className="portal-note">
-      <LoadFailed
-        what={<>{unreadTracks} {unreadTracks === 1 ? 'track' : 'tracks'} of {partial.length === 1 ? 'a selected study' : `${partial.length} selected studies`} ({partial.map((g) => g.dataset.name).join(', ')})</>}
-        // "The rows below" only when there are rows: with none, the empty state stands alone.
-        detail={<>{failedDetail}{measured.length > 0 ? ' The rows below are from the tracks that loaded.' : ''}</>}
-        onRetry={retryFor(partial)}
-        retryLabel={failed.length > 0 ? 'Try loading the missing tracks again' : undefined} />
-    </p>
+    <UnreadStudies
+      what={`${unreadTracks} ${unreadTracks === 1 ? 'track' : 'tracks'} of ${partial.length === 1 ? 'a selected study' : `${partial.length} selected studies`}`}
+      studies={partial.map((g) => g.dataset)}
+      // "The rows below" only when there are rows: with none, the empty state stands alone.
+      detail={<>{failedDetail}{measured.length > 0 ? ' The rows below are from the tracks that loaded.' : ''}</>}
+      onRetry={retryFor(partial)}
+      retryLabel={failed.length > 0 ? 'Try loading the missing tracks again' : undefined} />
   );
   const significantCount = tracks.fdr;
   const studiesSignificant = datasets.fdr;
@@ -287,7 +319,6 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
                   onClick={() => toggleArea(area)}>
                   <svg className="report-de-chevron motion-chevron motion-chevron--side" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-                  <span className="report-de-dot" aria-hidden="true" style={{ background: categoryColor(area.category) }} />
                   <span className="report-de-area-name">{area.category}</span>
                   <span className="report-de-area-count">
                     {area.significant > 0 ? <><b>{area.significant}</b> significant</> : area.nominal > 0 ? 'none significant' : `${area.rows.length} measured, none significant`}
@@ -354,16 +385,16 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
                           {dataset.geo && <> · <span className="report-de-acc">{dataset.geo}</span></>}
                         </span>
                       </td>
-                      <td aria-hidden="true">
+                      <td className="report-de-bar-cell" aria-hidden="true">
                         <span className="report-de-bar">
                           <span className="report-de-bar-zero" />
                           <span className="report-de-bar-fill" style={{ left: `${effect > 0 ? 50 : 50 - half}%`, width: `${half}%`, background: color }} />
                         </span>
                       </td>
-                      <td>
+                      <td className="report-de-effect">
                         {effectCell(row, <span className="report-de-phrase" style={{ color }}>{phrase(track, contrast)}</span>)}
                       </td>
-                      <td className="num mono">
+                      <td className="report-de-q num mono">
                         {/* Named in the cell: the column headers are for screen readers only, and a bare
                             number above "p < 0.05 only" reads as the p-value. */}
                         {/* Hover-only per row: one tab stop per row would bury the actions.

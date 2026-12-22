@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "5044f005ae69cff6fe5f617184696f90202750b1ef0165ad07447d138624552a",
+  "fingerprint": "54a21c8ee8052014965125d0d931a5e25eb4e753df44a2b713f3cda75a9c370e",
   "outcome": "updated",
-  "explanation": "The Methods & statistics page gains 'Mouse single-cell atlas (HypoMap)' (methods-single-cell), the Methods text drafted in data/hypomap/README.md for when the flag goes on: the CELLxGENE source and licence, 384,925 cells from 18 datasets, the detection and ln(1 + 10,000 × count / cell total) definitions, the two means, the C25 types and the three-type tile, and the ambient-RNA caveat (Pomc mean over all cells 1.97 in GLU-5, at most 0.27 elsewhere, recomputed from the release). The section sits after the expression survey sections and joins the page's contents.",
+  "explanation": "In the pathway-size table, \"kept\" and \"dropped\" are plain ink with \"dropped\" in bold, since red and blue mean direction elsewhere. The page's text and figures are unchanged.",
   "references": [
-    "src/methodology/MethodologyView.tsx",
-    "data/hypomap/README.md"
+    "src/methodology/MethodologyView.tsx"
   ]
 }

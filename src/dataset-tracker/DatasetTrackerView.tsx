@@ -180,9 +180,9 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
           <nav className="tk-crumb" aria-label="Breadcrumb">
             <button type="button" className="tk-crumb-home" onClick={onHome}>Home</button>
             <span>/</span>
+            {/* The current page closes the trail. How many candidates there are
+                is on the All chip and in the "shown" count, not a page. */}
             <b>Dataset tracker</b>
-            <span>/</span>
-            <span>{catalog ? `${catalog.count} candidates` : '…'}</span>
           </nav>
           {/* Only the dev server's editable mode is worth a badge: on the
               published site every page is read-only, so saying so tells nothing. */}

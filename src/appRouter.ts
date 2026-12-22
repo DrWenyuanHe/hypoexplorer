@@ -52,7 +52,7 @@
 //     Back/Forward, a pasted or edited address) REPLACES: the browser already
 //     made its entry, so the canonical form is written in place and Back never
 //     lands on a raw link that pushes its own canonical form behind itself. A
-//     user action PUSHES. A fragment the router does not recognize (an in-page
+//     user action PUSHES. A fragment that is no route at all (an in-page
 //     anchor) HOLDS: nothing is written over it until the page itself changes.
 //     The write consumes the policy, and so do a hash that already matches and
 //     a refusal; a change that moves only settings (the query) still replaces.
@@ -75,7 +75,7 @@ import { setChartScale, useChartScale } from './common/chartScaleStore';
 import type { SearchFilter } from './search/searchTypes';
 import {
   applyPage, compareSetPage, initialPage, landHash, landRoute, REFUSAL_MESSAGE, routeOf, settleExplorer,
-  type Landing, type PageLanding, type PageState, type Settled,
+  type Landing, type MissingLink, type PageLanding, type PageState, type Settled,
 } from './routeLanding';
 
 /**
@@ -102,6 +102,12 @@ export interface AppRouter {
   /** The view currently on screen. */
   view: AppView;
   routeError: string | null;
+  /**
+   * What the last followed link asked for that this release does not have, for
+   * the home page to say; null for any other visit, and from the next
+   * navigation attempt on.
+   */
+  missingLink: MissingLink | null;
   /** The gene the cross-dataset report / compare was opened for. */
   reportGene: string | null;
   /** The pathway the cross-dataset pathway report was opened for. */
@@ -300,6 +306,8 @@ export function useAppRouter(
   const chartScale = useChartScale();
   const [page, setPageState] = useState<PageState>(boot.page);
   const [routeError, setRouteError] = useState(boot.routeError);
+  // Known on the first frame, like the page: the notice is there when home is.
+  const [missingLink, setMissingLink] = useState<MissingLink | null>(boot.landing?.kind === 'stay' ? boot.landing.missing : null);
   const {
     view, reportGene, reportPathway, geneStudySelection, pathwayStudySelection, trackerSelectedAcc,
     libraryDatasetId, libraryCategories, compareSetItems, searchQuery, searchFilter,
@@ -350,6 +358,7 @@ export function useAppRouter(
   const begin = useCallback((policy: WritePolicy) => {
     attempt.current = { id: attempt.current.id + 1, policy, heldAt: null };
     setRouteError(null);
+    setMissingLink(null);
     setRoutePending(false);
     return attempt.current.id;
   }, []);
@@ -368,6 +377,7 @@ export function useAppRouter(
         setRouteError(REFUSAL_MESSAGE[landing.refusal]);
         return;
       case 'stay':
+        setMissingLink(landing.missing);
         break;
       case 'page':
         setPage((state) => applyPage(state, landing.page));
@@ -558,7 +568,15 @@ export function useAppRouter(
   // retired or non-canonical spelling is corrected in place.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const onNavigate = () => land(landHash(window.location.hash), begin('replace'));
+    const onNavigate = (event: Event) => {
+      // One followed fragment fires popstate and then hashchange. When the first
+      // was landed and its address rewritten (a link that led nowhere), the
+      // second announces an address no longer there: landing the rewritten one
+      // would be a navigation nobody made, and would take the notice away.
+      const announced = (event as Partial<HashChangeEvent>).newURL;
+      if (announced && announced !== window.location.href) return;
+      land(landHash(window.location.hash), begin('replace'));
+    };
     window.addEventListener('hashchange', onNavigate);
     window.addEventListener('popstate', onNavigate);
     return () => {
@@ -601,7 +619,7 @@ export function useAppRouter(
   }, [targetHash, routePending, routeError, reconcile]);
 
   return {
-    view, routeError, reportGene, reportPathway, trackerSelectedAcc, libraryDatasetId, libraryCategories,
+    view, routeError, missingLink, reportGene, reportPathway, trackerSelectedAcc, libraryDatasetId, libraryCategories,
     compareSetItems, searchQuery, searchFilter,
     geneStudySelection, pathwayStudySelection, setGeneStudySelection, setPathwayStudySelection,
     goHome, enterTool, enterExplorer, searchGene, searchPathway, search, setSearchFilter,

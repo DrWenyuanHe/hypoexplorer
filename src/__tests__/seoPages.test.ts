@@ -8,6 +8,7 @@ import {
 } from '../../scripts/lib/seoPages.mjs';
 import { listDatasets } from '../data/datasets';
 import { AUTHOR_EMAIL, AUTHOR_NAME, DATA_REPO_URL, LAB_CONTACT, SITE_URL, SOURCE_REPO_URL } from '../data/siteInfo';
+import { PAGE_ACCENT_GRADIENT } from '../styles/constants';
 import type { Dataset, DatasetMeta } from '../types';
 import { getGuideDocuments } from '../../scripts/lib/seoGuides.mjs';
 import { studyRecord, type StudySource } from '../../scripts/lib/studyRecord.mjs';
@@ -220,11 +221,24 @@ describe('study provenance and safe rendering', () => {
     expect(Array.from(document.querySelectorAll('tbody td')).map((cell) => cell.textContent))
       .toEqual(['POMC neurons', '1,234', '4', '5', 'other', '—', '–', '–']);
     expect(document.querySelector('caption')?.textContent).toContain('A dash marks a track whose count for this comparison is not recorded');
+    // On a phone the rows are laid out as a grid, which can drop a table's own semantics.
+    expect(document.querySelectorAll('table[role="table"] > [role="rowgroup"] > tr[role="row"]')).toHaveLength(3);
+    expect(document.querySelectorAll('th:not([role="columnheader"]), td:not([role="cell"])')).toHaveLength(0);
     const malformed = parse(renderStudyPage(dataset, withSource(dataset, {}, { ...meta,
       groupN: { p0: '<img src=x onerror=alert(1)>' as unknown as number, p21: 5 },
     })));
     expect(malformed.querySelector('main img, img[onerror]')).toBeNull();
     expect(malformed.querySelector('tbody')?.textContent).toContain('<img src=x onerror=alert(1)>');
+  });
+
+  it('follows DESIGN.md: the brand strip, at most one primary action and no side stripes', () => {
+    const paths = [studyPath(datasets[0]), '/studies/', '/about/', ...supportDocuments.map((document) => document.path)];
+    for (const path of paths) {
+      const { body } = renderSeoRoute(path)!;
+      expect(body, path).toContain(PAGE_ACCENT_GRADIENT);
+      expect(body, path).not.toMatch(/border-(?:left|right):(?!0|1px)/);
+      expect(parse(body).querySelectorAll('.button:not(.secondary)').length, path).toBeLessThanOrEqual(1);
+    }
   });
 
   it('uses the supplied author identity and public contact on About, with truthful Person markup', () => {

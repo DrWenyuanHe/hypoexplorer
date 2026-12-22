@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { RunningScorePlot } from '../pathway-explorer/RunningScorePlot';
 import { UP_COLOR, DOWN_COLOR } from '../styles/constants';
@@ -50,5 +50,33 @@ describe('RunningScorePlot — the enrichment-score line', () => {
     expect(peak).toBeLessThan(-0.5);
     expect(Number(line.getAttribute('y1'))).toBeCloseTo(tickY(container, peak), 5);
     expect(line.getAttribute('stroke')).toBe(DOWN_COLOR);
+  });
+});
+
+describe('RunningScorePlot — what is printed on it', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('keeps the statistics off the curve, and prints no two axis values over each other', () => {
+    for (const [NES, genes] of [[1.8, ['G1', 'G2', 'G3']], [-1.8, ['G18', 'G19', 'G20']]] as const) {
+      const { container, unmount } = render(<RunningScorePlot pathway={pathway(NES, [...genes])} popData={popData} />);
+      const svg = container.querySelector('svg');
+      expect(container.textContent).toContain('NES = ');
+      expect(svg?.textContent).not.toContain('NES');
+      const ys = [...container.querySelectorAll('svg text')]
+        .filter((t) => /^-?\d+\.\d\d$/.test(t.textContent ?? '')).map((t) => Number(t.getAttribute('y'))).sort((a, b) => a - b);
+      expect(ys.length).toBeGreaterThanOrEqual(2);
+      for (let i = 1; i < ys.length; i += 1) expect(ys[i] - ys[i - 1]).toBeGreaterThanOrEqual(9);
+      unmount();
+    }
+  });
+
+  it('draws its words at 10px or more in a phone-wide panel', () => {
+    const panel = 300;
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(panel);
+    const { container } = render(<RunningScorePlot pathway={pathway(1.8, ['G1', 'G2', 'G3'])} popData={popData} />);
+    const drawn = panel / Number(container.querySelector('svg')?.getAttribute('viewBox')?.split(' ')[2]);
+    const sizes = [...container.querySelectorAll('svg text')].map((t) => Number(t.getAttribute('font-size')) * drawn);
+    expect(sizes.length).toBeGreaterThan(5);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(10);
   });
 });

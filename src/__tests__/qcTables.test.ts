@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { NSIG_FDR_THRESHOLD } from '../../scripts/lib/bundleWriter.mjs';
 import {
-  compositionTables, deTable, fgseaTable, qcKpis, qcVocabulary, reportTable, runTable, sizeTable,
+  compositionTables, deTable, fgseaTable, qcKpis, qcVocabulary, reportTable, runDetail, runTable, sizeTable,
   visibleQcSections,
 } from '../qc/qcTables';
 import type {
   QcComposition, QcDeSummaryRecord, QcRunStatusRecord, QcSection, QcTableSpec, QcVocabulary,
 } from '../qc/qcTables';
-import type { Dataset, DatasetMeta, QcGlobal, ResolvedContrast } from '../types';
+import { getActiveContrast, trackArmCounts } from '../data/contrasts';
+import type { Dataset, DatasetMeta, QcGlobal, RawTrack, ResolvedContrast } from '../types';
 
 function makeMeta(overrides: Partial<DatasetMeta> = {}): DatasetMeta {
   return {
@@ -39,8 +40,9 @@ describe('qcVocabulary', () => {
     const v = qcVocabulary(null, contrast);
     expect(v.baseLabel).toBe('Chow');
     expect(v.caseLabel).toBe('HFD');
-    expect(v.sampleGroups[0]).toBe(contrast.baseline);
-    expect(v.sampleGroups[1]).toBe(contrast.caseGroup);
+    // Case first, the order of the contrast's own title.
+    expect(v.sampleGroups[0]).toBe(contrast.caseGroup);
+    expect(v.sampleGroups[1]).toBe(contrast.baseline);
   });
 
   it('keeps the legacy arm keys/colors but neutral fallback labels', () => {
@@ -53,8 +55,8 @@ describe('qcVocabulary', () => {
       supportsPathways: true,
       hasDataset: false,
       sampleGroups: [
-        { key: 'normal', label: 'Baseline', color: '#3775BA' },
         { key: 'obese', label: 'Case', color: '#B64342' },
+        { key: 'normal', label: 'Baseline', color: '#3775BA' },
       ],
     });
   });
@@ -122,7 +124,7 @@ describe('sizeTable', () => {
       { _key: 'unknown', cluster: 'unknown', label: 'unknown', nNormal: null, nObese: null, is3v3: undefined, minCells: null },
     ]);
     expect(columnLabels(spec)).toEqual([
-      'Track', 'Label', 'n Baseline', 'n Case', 'Design', 'Min cells', 'Replicate samples',
+      'Track', 'Label', 'n Case', 'n Baseline', 'Design', 'Min cells', 'Replicate samples',
     ]);
 
     const design = spec.columns.find((column) => column.key === 'is3v3');
@@ -132,6 +134,79 @@ describe('sizeTable', () => {
     const samples = spec.columns.find((column) => column.key === 'samples');
     expect(samples?.sortable).toBe(false);
     expect(samples?.render).toBeUndefined();
+  });
+
+  // GSE135639 read "5 and 3" in the header and "8 and 9" in this table: the
+  // table quoted each track's pooled pair under every comparison's group names.
+  it('gives the sizes of the selected comparison, not the pooled pair', () => {
+    const group = (key: string) => ({ key, label: key, color: '#111111' });
+    const dataset = {
+      defaultTrack: 'whole',
+      groups: ['chow_p0', 'chow_p21', 'hfd_p0', 'hfd_p21'].map(group),
+      contrasts: [
+        { id: 'p21', baseline: 'chow_p21', case: 'hfd_p21', isDefault: true },
+        { id: 'chow_age', baseline: 'chow_p0', case: 'chow_p21' },
+      ],
+    } as unknown as Dataset;
+    const meta = makeMeta({
+      populations: ['whole'],
+      qcFlags: { whole: { nNormal: 8, nObese: 9, is3v3: false, minCells: 0 } },
+      groupN: { chow_p0: 3, chow_p21: 5, hfd_p0: 4, hfd_p21: 5 },
+    });
+    const sizes = (id?: string) => {
+      const contrast = getActiveContrast(dataset, id);
+      const [row] = sizeTable(meta, qcVocabulary(dataset, contrast), { dataset, contrast }).rows;
+      return [row.nObese, row.nNormal, row.is3v3];
+    };
+    expect(sizes()).toEqual([5, 5, false]);
+    expect(sizes('chow_age')).toEqual([5, 3, false]);
+  });
+});
+
+// `groupN` counts the default track only, and a track's own pair is two pooled
+// arms. Neither may be passed off as another track's size in a comparison.
+describe('trackArmCounts', () => {
+  const group = (key: string) => ({ key, label: key, color: '#111111' });
+  const dataset = {
+    defaultTrack: 'arc',
+    groups: ['veh', 'drug', 'sham'].map(group),
+    contrasts: [
+      { id: 'drug', baseline: 'veh', case: 'drug', isDefault: true },
+      { id: 'sham', baseline: 'sham', case: 'drug' },
+    ],
+  } as unknown as Dataset;
+  const meta = {
+    groupN: { veh: 4, drug: 5, sham: 6 },
+    qcFlags: { arc: { nNormal: 4, nObese: 5 }, opc: { nNormal: 3, nObese: 4 } },
+  } as unknown as DatasetMeta;
+  const byDrug = getActiveContrast(dataset, 'drug');
+  const bySham = getActiveContrast(dataset, 'sham');
+
+  it("reads groupN for the default track and the track's own pair for the others", () => {
+    expect(trackArmCounts(dataset, byDrug, meta, 'arc')).toEqual({ nBaseline: 4, nCase: 5 });
+    expect(trackArmCounts(dataset, byDrug, meta, 'opc')).toEqual({ nBaseline: 3, nCase: 4 });
+  });
+
+  it('leaves an arm nothing counts for this track unknown', () => {
+    expect(trackArmCounts(dataset, bySham, meta, 'arc')).toEqual({ nBaseline: 6, nCase: 5 });
+    expect(trackArmCounts(dataset, bySham, meta, 'opc')).toEqual({ nBaseline: null, nCase: 4 });
+  });
+
+  it('trusts no pair in a study whose default track shows the pair is pooled', () => {
+    const pooled = { ...meta, qcFlags: { ...meta.qcFlags, arc: { nNormal: 8, nObese: 9 } } } as DatasetMeta;
+    expect(trackArmCounts(dataset, byDrug, pooled, 'opc')).toEqual({ nBaseline: null, nCase: null });
+  });
+
+  it('counts a loaded track from its own kept samples', () => {
+    const track = {
+      meta: { groupSamples: { sham: ['s1', 's2'], drug: ['d1', 'd2', 'd3'] } },
+      qc: { samplesKept: ['s1', 's2', 'd1', 'd3'] },
+    } as unknown as RawTrack;
+    expect(trackArmCounts(dataset, bySham, meta, 'opc', track)).toEqual({ nBaseline: 2, nCase: 2 });
+  });
+
+  it('is the pooled pair for a study that carries nothing else', () => {
+    expect(trackArmCounts(dataset, byDrug, { qcFlags: meta.qcFlags }, 'opc')).toEqual({ nBaseline: 3, nCase: 4 });
   });
 });
 
@@ -259,7 +334,7 @@ describe('reportTable', () => {
 });
 
 describe('qcKpis', () => {
-  it('counts statuses and missing QA filenames with the original truthiness rules', () => {
+  it('counts statuses, and every population without a QA filename', () => {
     expect(qcKpis({
       runStatus: [
         { cluster: 'a', status: 'ok' },
@@ -270,17 +345,41 @@ describe('qcKpis', () => {
     }, makeMeta({
       populations: ['a', 'b'],
       qaReportFilenames: { a: '', b: 'b.pdf' },
-    }))).toMatchObject({ pops: 2, statusOk: 1, statusFail: 1, noQa: 1 });
+    }), [])).toMatchObject({ pops: 2, runs: 4, statusOk: 1, statusFail: 1, failedLeftOut: 0, noQa: 1 });
+  });
+
+  // Most bundles leave the filename map empty: the card said 0 above a table
+  // whose every row said "No QA report".
+  it('counts the same missing reports the reports table lists', () => {
+    const meta = makeMeta({ populations: ['a', 'b', 'c'], qaReportFilenames: {} });
+    const listed = reportTable(meta, legacyVocabulary).rows.filter((r) => !r.filename).length;
+    expect(listed).toBe(3);
+    expect(qcKpis({}, meta, []).noQa).toBe(listed);
+  });
+
+  // The atlas ran 63 clusters and kept 60: "60 ran OK, 3 failed" of 60 did not add up.
+  it('says when the failed runs are not among the tracks shown', () => {
+    const v = qcVocabulary({ trackNoun: 'population', supportsPathways: true } as Dataset, null);
+    const meta = makeMeta({ populations: ['a', 'b'] });
+    const detail = (runStatus: QcRunStatusRecord[]) => runDetail(qcKpis({ runStatus }, meta, []), v);
+    const ok = [{ cluster: 'a', status: 'ok' }, { cluster: 'b', status: 'ok' }];
+    expect(detail(ok)).toBe('0 failed (no DE/FGSEA)');
+    expect(detail([...ok, { cluster: 'x', status: 'error' }])).toBe('Of 3 populations run; 1 failed and is not in this study');
+    expect(detail([...ok, { cluster: 'x', status: 'error' }, { cluster: 'y', status: 'error' }]))
+      .toBe('Of 4 populations run; 2 failed and are not in this study');
+    expect(detail([ok[0], { cluster: 'b', status: 'error' }])).toBe('Of 2 populations run; 1 failed (no DE/FGSEA)');
+    expect(detail([])).toBe('No run status recorded');
   });
 
   it('uses the shared low-power rule', () => {
     const meta = makeMeta({
+      populations: ['dropped', 'balanced', 'unknown'],
       qcFlags: {
         dropped: { is3v3: false, nNormal: 2, nObese: 3 },
         balanced: { is3v3: false, nNormal: 7, nObese: 8 },
       },
     });
-    expect(qcKpis({}, meta).lowPower).toBe(1);
+    expect(qcKpis({}, meta, sizeTable(meta, legacyVocabulary).rows)).toMatchObject({ lowPower: 1, sizesUnknown: 1 });
   });
 });
 

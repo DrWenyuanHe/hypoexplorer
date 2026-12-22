@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { TopGenes } from '../library/StudyVolcano';
 import type { VolcanoView } from '../explorer/explorerSession';
+import { NEUTRAL_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import type { PopData, VolcanoPoint } from '../types';
 
 // The study record's top-gene panel: the lists, the gene search and the pass
@@ -77,6 +78,16 @@ describe('Study record top genes', () => {
     // Absent from the table is not "not significant": there is no statistic.
     expect(panel.getByText(/is not in this track's results/)).toBeTruthy();
     expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it('colours a fold change only when the gene passes FDR', () => {
+    const { panel } = renderPanel();
+    expect(within(panel.getByRole('button', { name: /^Nr6a1/ })).getByText('+2.30')).toHaveStyle({ color: UP_TEXT_COLOR });
+    expect(panel.getByText('↑')).toHaveStyle({ color: UP_TEXT_COLOR });
+    const input = panel.getByRole('searchbox', { name: 'Find a gene in this study' });
+    fireEvent.change(input, { target: { value: 'Gapdh' } });
+    fireEvent.submit(input.closest('form') as HTMLFormElement);
+    expect(panel.getByText(/0\.90/)).toHaveStyle({ color: NEUTRAL_TEXT_COLOR });
   });
 
   it('suggests symbols as the reader types', () => {

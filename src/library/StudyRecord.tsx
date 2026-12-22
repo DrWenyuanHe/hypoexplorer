@@ -23,7 +23,7 @@ import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { COLOR_WARNING_TEXT, FONT_HEADING, FONT_MONO } from '../styles/constants';
 import { CompareSetToggle } from '../compareset/CompareSetToggle';
 import type { CompareSetAddResult } from '../compareset/compareSetStore';
-import { categoryColor, Icon, type IconName } from './LibraryToolbar';
+import { Icon, type IconName } from './LibraryToolbar';
 import { isImeComposing } from '../utils/imeComposing';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 
@@ -32,6 +32,8 @@ type TabId = StudyRecordTab;
 
 interface StudyRecordProps {
   card: DatasetCard;
+  /** Why this record's counts are missing, when they are; shown under the facts. */
+  notice?: ReactNode;
   /** Where this record sits in the list behind it, for the step arrows. */
   position: { index: number; total: number } | null;
   onStep: (delta: -1 | 1) => void;
@@ -84,7 +86,7 @@ function SectionHeading({ children }: { children: ReactNode }) {
 }
 
 export function StudyRecord({
-  card, position, onStep, onBack, onOpen, onOpenTracker, inSet, setFull = false, onToggleCompare, volcanoWanted, onWantVolcano,
+  card, notice, position, onStep, onBack, onOpen, onOpenTracker, inSet, setFull = false, onToggleCompare, volcanoWanted, onWantVolcano,
   onUnwantVolcano, tab: heldTab, onTabChange,
 }: StudyRecordProps) {
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
@@ -153,8 +155,9 @@ export function StudyRecord({
     tabRefs[next].current?.focus();
   };
 
+  // Case first, as the comparison is titled and as the record's own pills say it.
   const n = card.nBaseline != null && card.nCase != null && card.baselineGroup && card.caseGroup
-    ? { text: `${card.nBaseline} vs ${card.nCase}`, title: `${card.nBaseline} ${card.baselineGroup.label} vs ${card.nCase} ${card.caseGroup.label}` }
+    ? { text: `${card.nCase} vs ${card.nBaseline}`, title: `${card.nCase} ${card.caseGroup.label} vs ${card.nBaseline} ${card.baselineGroup.label}` }
     : null;
   const disc = card.discoveries;
 
@@ -164,18 +167,12 @@ export function StudyRecord({
       {/* ── Header ──────────────────────────────────────────────────── */}
       <div className="study-record-header">
         <div className="study-record-identity">
-          <span aria-hidden="true" className="study-record-tile"
-            style={{ background: `color-mix(in srgb, ${categoryColor(d.category)} 16%, var(--bg-panel))`, color: categoryColor(d.category) }}>
-            {speciesInitials(d.organism)}
-          </span>
+          <span aria-hidden="true" className="study-record-tile">{speciesInitials(d.organism)}</span>
           <div style={{ minWidth: 0 }}>
             <h2 id={titleId} ref={titleRef} tabIndex={-1} className="study-record-title" style={{ fontFamily: FONT_HEADING }}>
               {d.name}
             </h2>
-            <div className="study-record-subtitle">
-              <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', background: categoryColor(d.category), flexShrink: 0 }} />
-              {d.category}
-            </div>
+            <div className="study-record-subtitle">{d.category}</div>
           </div>
         </div>
 
@@ -254,6 +251,8 @@ export function StudyRecord({
           </Fact>
         )}
       </div>
+
+      {notice}
 
       {/* ── Body: tabs | details ────────────────────────────────────── */}
       <div className="study-record-body">

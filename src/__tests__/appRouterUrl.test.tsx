@@ -440,12 +440,53 @@ describe('appRouter — booting from the URL', () => {
 });
 
 describe('appRouter — a URL is untrusted input', () => {
-  it('ignores an unknown dataset and cleans the stale hash away', async () => {
+  it('lands an unknown dataset on the hub, says what was missing, and cleans the stale hash away', async () => {
     window.history.replaceState(null, '', '/#/dataset/no_such_dataset');
     const { result, explorer } = renderRouter();
     expect(result.current.view).toBe('hub');
+    expect(result.current.missingLink).toEqual({ kind: 'study', id: 'no_such_dataset' });
     expect(explorer.calls).toEqual([]);
     await waitFor(() => expect(hash()).toBe(''));
+    // Cleaning the address is not the reader moving on.
+    expect(result.current.missingLink).toEqual({ kind: 'study', id: 'no_such_dataset' });
+  });
+
+  it('forgets what was missing once the reader moves on, and Back does not bring it up again', async () => {
+    window.history.replaceState(null, '', '/#/no-such-page');
+    const { result } = renderRouter();
+    expect(result.current.missingLink).toEqual({ kind: 'page' });
+    await waitFor(() => expect(hash()).toBe(''));
+
+    act(() => { result.current.openMethodology(); });
+    await waitFor(() => expect(hash()).toBe('#/methodology'));
+    expect(result.current.missingLink).toBeNull();
+
+    await act(async () => {
+      window.history.back();
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await waitFor(() => expect(result.current.view).toBe('hub'));
+    expect(hash()).toBe('');
+    expect(result.current.missingLink).toBeNull();
+  });
+
+  it('keeps the notice when the second event of the same link arrives after the address was cleaned', async () => {
+    window.history.replaceState(null, '', '/');
+    const { result } = renderRouter();
+    expect(result.current.missingLink).toBeNull();
+    const followed = `${window.location.origin}/#/dataset/no_such_dataset`;
+    await act(async () => {
+      window.history.replaceState(null, '', followed);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await waitFor(() => expect(hash()).toBe(''));
+    await act(async () => { window.dispatchEvent(new HashChangeEvent('hashchange', { newURL: followed })); });
+    expect(result.current.missingLink).toEqual({ kind: 'study', id: 'no_such_dataset' });
+  });
+
+  it.each(['/', '/#/', '/#/library', '/#some-anchor'])('reports nothing missing for %s', (url) => {
+    window.history.replaceState(null, '', url);
+    expect(renderRouter().result.current.missingLink).toBeNull();
   });
 
   it('drops a tab the dataset cannot answer, landing on the Gene Explorer', async () => {

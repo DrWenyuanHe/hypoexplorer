@@ -12,19 +12,24 @@
 // Each slice's popData comes from the SAME raw track transformed under a
 // different contrast (popCache keys on contrast id), so all tables are already
 // in memory — no extra loads happen here.
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { pToStar, fmtP, fmtSigned, starLegend } from '../utils/format';
-import { btnStyle, UP_TEXT_COLOR, DOWN_TEXT_COLOR, NEUTRAL_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { btnStyle, NEUTRAL_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
 import { SortableTh } from '../common/SortableTh';
 import { writeCsv } from '../utils/csv';
 import { withExportEvidence } from '../utils/lazyExport';
 import { useExportAction } from '../utils/exportAction';
+import { prefersCoarsePointer } from '../common/useCompactLayout';
+import { activateRow } from '../pathway-explorer/pathwayTable';
 import { ExportButton } from '../common/ExportButton';
 import { exportName, trackSubject } from '../utils/exportProvenance';
 import { geneExportProvenance } from './geneExport';
-import type { GeneDERecord, PopData, ResolvedContrast } from '../types';
-import { DEFAULT_FDR_CUTOFF, isFdrSignificant } from '../statistics/policy';
+import { keepFigures } from './chartLabels';
+import { noResultNote } from './noResult';
+import type { PopData, ResolvedContrast } from '../types';
+import { directionTextColor } from '../statistics/direction';
+import { DEFAULT_FDR_CUTOFF, effectDirection, isFdrSignificant, significanceTier } from '../statistics/policy';
 
 export interface ContrastSlice {
   contrast: ResolvedContrast;
@@ -45,10 +50,10 @@ const TH: CSSProperties = {
   verticalAlign: 'bottom',
 };
 
-function cellTitle(c: ResolvedContrast, de: GeneDERecord | undefined): string {
-  if (!de) return `${c.label}: not detected`;
-  const fdr = de.FDR == null ? '–' : fmtP(de.FDR);
-  return `${c.label}\nlog₂FC ${fmtSigned(de.logFC, 3)} · p = ${fmtP(de.PValue)} · FDR ${fdr}`;
+function exactStats({ contrast, popData }: ContrastSlice, gene: string): string {
+  const de = popData.deByGene[gene];
+  if (!de) return noResultNote(popData, gene, contrast);
+  return `log₂FC ${fmtSigned(de.logFC, 3)} · p = ${fmtP(de.PValue)} · FDR ${de.FDR == null ? '–' : fmtP(de.FDR)}`;
 }
 
 export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemove }: ContrastMatrixProps) {
@@ -57,6 +62,10 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
   const [sortBy, setSortBy] = useState<string>('gene');
   const { busy: exporting, done: exported, run: runExport } = useExportAction();
   const [sortDir, setSortDir] = useState(1);
+  // The row whose exact statistics are written out under it. A cell's hover
+  // text is out of reach for a finger and for the keyboard; the row is not.
+  const [openGene, setOpenGene] = useState<string | null>(null);
+  const toggleRow = (gene: string) => setOpenGene((open) => (open === gene ? null : gene));
   const toggleSort = (key: string) => {
     if (sortBy === key) setSortDir((d) => -d);
     else { setSortBy(key); setSortDir(key === 'gene' ? 1 : -1); }
@@ -67,7 +76,11 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
     return [...selectedGenes].sort((a, b) => {
       if (sortBy === 'gene') return sortDir * a.localeCompare(b);
       const t = bySlice.get(sortBy);
-      return sortDir * ((t?.[a]?.logFC ?? 0) - (t?.[b]?.logFC ?? 0));
+      const va = t?.[a]?.logFC, vb = t?.[b]?.logFC;
+      // A gene this comparison has no result for sorts last either way: it is
+      // not an effect of zero.
+      if (va == null || vb == null) return Number(va == null) - Number(vb == null);
+      return sortDir * (va - vb);
     });
   }, [selectedGenes, slices, sortBy, sortDir]);
 
@@ -115,13 +128,16 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px', borderBottom: '1px solid var(--border)' }}>
         <span style={{ fontSize: 11, color: 'var(--text-muted)', fontFamily: FONT_SANS }}>
           log₂ fold change of each selected gene in every comparison in this study.
-          Stars follow each comparison's own p-value; hover a cell for exact stats.
+          Stars follow each comparison's own p-value. {prefersCoarsePointer()
+            ? 'Tap a gene for its exact statistics.'
+            : 'Hover over a cell, or select a gene, for exact statistics.'}
         </span>
         <div style={{ marginLeft: 'auto', flexShrink: 0 }}>
           <ExportButton onClick={exportCSV} busy={exporting} done={exported} busyLabel="Preparing…" style={btnStyle}>Download CSV</ExportButton>
         </div>
       </div>
-      <div style={{ overflow: 'auto', maxHeight: '65vh' }}>
+      {/* The padding keeps a focused row clear of the sticky header. */}
+      <div style={{ overflow: 'auto', maxHeight: '65vh', scrollPaddingTop: 110 }}>
         <table style={{ borderCollapse: 'collapse', fontSize: 12, fontFamily: FONT_MONO, width: '100%' }}>
           <thead style={{ background: 'var(--bg-app)', position: 'sticky', top: 0, zIndex: 1 }}>
             {hasBands && (
@@ -174,7 +190,10 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
           </thead>
           <tbody>
             {genes.map((gene) => (
-              <tr key={gene} style={{ borderBottom: '1px solid var(--border)' }}>
+              <Fragment key={gene}>
+              <tr className="hover-row" tabIndex={0} aria-expanded={openGene === gene}
+                onClick={() => toggleRow(gene)} onKeyDown={(e) => activateRow(e, () => toggleRow(gene))}
+                style={{ borderBottom: '1px solid var(--border)', cursor: 'pointer' }}>
                 <td style={{ padding: '4px 10px', color: 'var(--text-mono)', fontWeight: 500 }}>{gene}</td>
                 {slices.map((s) => {
                   const de = s.popData.deByGene[gene];
@@ -182,16 +201,16 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
                   return (
                     <td
                       key={s.contrast.id}
-                      title={cellTitle(s.contrast, de)}
+                      title={`${s.contrast.label}\n${exactStats(s, gene)}`}
                       style={{
-                        padding: '4px 10px', textAlign: 'right', cursor: 'help',
+                        padding: '4px 10px', textAlign: 'right',
                         fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap',
                         background: s.contrast.id === activeContrastId ? 'var(--chip-bg)' : undefined,
                       }}
                     >
                       {de ? (
                         <>
-                          <span style={{ color: de.logFC > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR, fontWeight: isFdrSignificant(de.FDR) ? 700 : 400 }}>
+                          <span style={{ color: directionTextColor(effectDirection(de.logFC), significanceTier(de.FDR, de.PValue)), fontWeight: isFdrSignificant(de.FDR) ? 700 : 400 }}>
                             {fmtSigned(de.logFC, 2)}
                           </span>
                           <span style={{ fontFamily: FONT_SANS, fontSize: 10, color: star === 'ns' ? NEUTRAL_TEXT_COLOR : 'var(--text-primary)', marginLeft: 4 }}>
@@ -199,16 +218,30 @@ export function ContrastMatrix({ selectedGenes, slices, activeContrastId, onRemo
                           </span>
                         </>
                       ) : (
-                        <span style={{ color: 'var(--text-muted)' }}><span aria-hidden="true">–</span><span className="visually-hidden">not detected</span></span>
+                        <span style={{ color: 'var(--text-muted)' }}><span aria-hidden="true">–</span><span className="visually-hidden">{exactStats(s, gene)}</span></span>
                       )}
                     </td>
                   );
                 })}
                 <td style={{ padding: '4px 6px' }}>
-                  <button type="button" className="icon-x" onClick={() => onRemove(gene)} aria-label={`Remove ${gene}`}
+                  <button type="button" className="icon-x" onClick={(e) => { e.stopPropagation(); onRemove(gene); }} aria-label={`Remove ${gene}`}
                     style={{ fontSize: 12, color: NEUTRAL_TEXT_COLOR, padding: '0 4px' }}>×</button>
                 </td>
               </tr>
+              {openGene === gene && (
+                <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-app)' }}>
+                  <td colSpan={slices.length + 2} style={{ padding: '6px 10px' }}>
+                    <ul className="motion-reveal" style={{ listStyle: 'none', margin: 0, padding: 0, fontSize: 11.5, lineHeight: 1.6, fontFamily: FONT_SANS, color: 'var(--text-muted)' }}>
+                      {slices.map((s) => (
+                        <li key={s.contrast.id}>
+                          {s.contrast.label}: <span style={{ color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>{keepFigures(exactStats(s, gene))}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             ))}
           </tbody>
         </table>

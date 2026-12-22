@@ -36,11 +36,15 @@ function ownScroller(): Element | null {
   return null;
 }
 
+/** What the window scrolls. */
+function page(): Element {
+  return document.scrollingElement ?? document.documentElement;
+}
+
 /** The scroller shared by views without one of their own: the <main> pane when it scrolls, else the window. */
 function sharedScroller(): Element {
   const main = document.querySelector('.page-shell > main');
-  if (main && scrolls(main)) return main;
-  return document.scrollingElement ?? document.documentElement;
+  return main && scrolls(main) ? main : page();
 }
 
 /** The scroller a view uses: its own, else the shared one. */
@@ -69,9 +73,11 @@ function paneYieldsToPage(): boolean {
 /**
  * Offsets by history entry id, for Back and Forward. `own` records that the
  * offset belongs to the view's own scroll container, so a restore waits for
- * that container instead of scrolling the page while the view is loading.
+ * that container instead of scrolling the page while the view is loading. A
+ * narrow window scrolls the page around such a container too: `pageTop` is
+ * where that stood.
  */
-interface SavedOffset { top: number; own: boolean }
+interface SavedOffset { top: number; own: boolean; pageTop: number }
 const saved = new Map<string, SavedOffset>();
 let nextId = 1;
 const ENTRY = 'hxScrollEntry';
@@ -132,12 +138,19 @@ function restore(target: SavedOffset): void {
       else frame = requestAnimationFrame(step);
       return;
     }
-    const reachable = scroller.scrollHeight - scroller.clientHeight;
-    scroller.scrollTop = Math.min(target.top, Math.max(0, reachable));
-    if (reachable >= target.top || expired) { stop(); return; }
+    let reached = scrollTo(scroller, target.top);
+    if (target.own && scroller !== sharedScroller()) reached = scrollTo(page(), target.pageTop) && reached;
+    if (reached || expired) { stop(); return; }
     frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
+}
+
+/** Scrolls to `top`, or as near as the content allows yet. Whether it got there. */
+function scrollTo(scroller: Element, top: number): boolean {
+  const reachable = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+  scroller.scrollTop = Math.min(top, reachable);
+  return reachable >= top;
 }
 
 /**
@@ -168,7 +181,7 @@ export function useViewScroll(viewKey: string): void {
         if (entry === leaving) return;
         leaving = null;
         const own = ownScroller();
-        saved.set(entry, { top: (own ?? viewScroller()).scrollTop, own: own !== null });
+        saved.set(entry, { top: (own ?? viewScroller()).scrollTop, own: own !== null, pageTop: page().scrollTop });
       });
     };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
@@ -194,7 +207,7 @@ export function useViewScroll(viewKey: string): void {
     const scroller = viewScroller();
     if (traversal) {
       const target = saved.get(entry);
-      if (target && target.top > 0) restore(target);
+      if (target && (target.top > 0 || (target.own && target.pageTop > 0))) restore(target);
       else if (scroller.scrollTop > 0) scroller.scrollTop = 0;
       return;
     }
@@ -202,7 +215,7 @@ export function useViewScroll(viewKey: string): void {
     // offset is the one the scroll listener last recorded: by now the new
     // view's shorter first render may already have clamped the scroll.
     leaving = entry;
-    if (!saved.has(entry)) saved.set(entry, { top: scroller.scrollTop, own: false });
+    if (!saved.has(entry)) saved.set(entry, { top: scroller.scrollTop, own: false, pageTop: 0 });
     if (scroller.scrollTop > 0) scroller.scrollTop = 0;
     // A window that scrolled too (phones) starts at the top as well.
     if (scroller !== document.scrollingElement && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });

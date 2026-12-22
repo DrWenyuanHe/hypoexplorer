@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-styles",
-  "fingerprint": "e5814f5aa029e4b87ca127e1a068f1725c9b62400ead90924b919396aa0a6aaa",
+  "fingerprint": "45e795b783015b6993f962739f8917af6d8c1ab31121c478ac1d6716b9c0d66a",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: .portal-primary leaves the motion.css press and touch lists, the .report-dataset-* rules leave responsive.css, and DIRECTION_DOWN_COLOR leaves constants.ts (its only reader was the retired forest dot). From main: motion.css and responsive.css keep their focus-handoff, touch-target and layout rules unchanged by this merge.",
+  "explanation": "forcedColors.css is new: the one place that says what is selected and focused in a forced-colours mode, and which marks keep their colour. motion.css draws the ring of [data-focus-handoff], and responsive.css lets the library table scroll in its own pane at 900px and below.",
   "references": [
+    "src/styles/forcedColors.css",
     "src/styles/motion.css",
-    "src/styles/responsive.css",
-    "src/styles/constants.ts"
+    "src/styles/responsive.css"
   ]
 }

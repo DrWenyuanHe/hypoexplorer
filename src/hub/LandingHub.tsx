@@ -11,6 +11,7 @@ import { CompareSetButton } from '../compareset/CompareSetButton';
 import type { CompareSetItem } from '../compareset/compareSetStore';
 import type { DatasetCategory } from '../data/datasets';
 import type { Dataset } from '../types';
+import type { MissingLink } from '../routeLanding';
 
 // The landing hub is search-first: the logo, one search box for genes and
 // pathways, and two quiet entry rows: the library and the macaque single-nucleus
@@ -82,6 +83,8 @@ export function hubSections(
 interface LandingHubProps {
   onHome?: () => void;
   datasets?: Dataset[];
+  /** What the link that opened the hub asked for, when this release does not have it. */
+  missingLink?: MissingLink | null;
   onEnterTool: (tool: string) => void;
   /**
    * Submit the hub's search box to the unified results page: typed text as typed.
@@ -101,8 +104,28 @@ interface LandingHubProps {
   onCompareSet: (items: readonly CompareSetItem[]) => void;
 }
 
+/**
+ * One line above the logo for a reader whose link led nowhere: what was not
+ * found, and where to look instead. It sits in the space over the hero
+ * (.hub-missing), so the page is the same with it and without it.
+ */
+function MissingLinkNotice({ missing, onOpenLibrary }: { missing: MissingLink; onOpenLibrary: () => void }) {
+  return (
+    <div className="hub-missing" role="status">
+      <p>
+        {missing.kind === 'study' ? (
+          <>Study <span className="hub-missing-id" title={missing.id}>{missing.id}</span> was not found.</>
+        ) : 'That link does not lead to a page here.'}
+        {' '}Search below or browse the{' '}
+        <button type="button" className="text-action" onClick={onOpenLibrary}>dataset library</button>.
+      </p>
+    </div>
+  );
+}
+
 export function LandingHub({
   datasets = [],
+  missingLink = null,
   onEnterTool,
   onSearch,
   onOpenGene,
@@ -162,6 +185,7 @@ export function LandingHub({
       </header>
 
       <main className="hub-main">
+        {missingLink && <MissingLinkNotice missing={missingLink} onOpenLibrary={() => onOpenLibrary()} />}
         <div className="hub-hero">
           <h1 className="hub-mark">
             <img src={BRAND.logo} width={320} height={72} alt="HypoExplorer" />

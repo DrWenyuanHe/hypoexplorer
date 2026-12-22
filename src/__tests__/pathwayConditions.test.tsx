@@ -125,14 +125,14 @@ describe('factorial pathway visualizations', () => {
     expect(screen.queryByRole('button', { name: 'Mean HFD · P21' })).toBeNull();
   });
 
-  it('uses four means and each comparison’s own gene p-value, marking missing results as n/a', () => {
+  it('uses four means and each comparison’s own gene p-value, drawing no bracket for a missing result', () => {
     render(<DetailHarness />);
     fireEvent.click(screen.getByRole('button', { name: 'Leading-edge genes' }));
     const chart = JSON.parse(screen.getByTestId('chart-Pomc').textContent ?? '{}');
     expect(chart.groups).toEqual(cells);
     expect(chart.comparisons.map((comparison: ChartComparison) => comparison.star)).toEqual(['**', '*', 'ns', '**']);
     const missing = JSON.parse(screen.getByTestId('chart-Agrp').textContent ?? '{}').comparisons[3];
-    expect(missing).toMatchObject({ star: 'n/a', title: `${contrasts[3].label}: not detected` });
+    expect(missing).toMatchObject({ star: null, title: `${contrasts[3].label}: not tested` });
     for (const group of cells) expect(screen.getByRole('button', { name: `Mean ${group.label}` })).toBeTruthy();
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row')[1]).toHaveTextContent('10.0020.0030.0040.00');

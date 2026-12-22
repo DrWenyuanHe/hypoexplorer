@@ -19,12 +19,14 @@
 //
 // GRACEFUL DEGRADATION
 // --------------------
-// loadSearchVocabulary never rejects. Each source that fails simply contributes
+// loadSearchVocabulary never rejects. Each source that fails contributes
 // nothing: without names.js the box still matches symbols, without the gene
 // index it still matches every named gene, and without the pathway index it is a
 // gene search. Same never-reject contract as ../data/nomenclature.ts, and for the
 // same reason — the hub can start the load on first focus and use whatever
-// arrives.
+// arrives. The vocabulary names the sources it lacks (`missing`), so a search
+// says it could not load rather than that nothing matches, and the next caller
+// fetches those sources again.
 //
 // SUGGESTIONS DO NOT WAIT FOR THE SLOWEST SOURCE
 // ----------------------------------------------
@@ -49,6 +51,7 @@
 import { loadOptionalBundle } from '../data/bundleSource';
 import { loadGeneIndex, loadPathwayIndex } from '../data/crossDataset';
 import { lookupSynonyms, synonymKey } from './searchSynonyms';
+import { MIN_QUERY_LENGTH } from './searchTypes';
 import type {
   BestMatch,
   GeneEntry,
@@ -58,6 +61,7 @@ import type {
   PathwayHit,
   SearchResults,
   SearchVocabulary,
+  VocabularySource,
 } from './searchTypes';
 
 // ── Wire format. MUST match scripts/build_search_names.mts. ─────────────────
@@ -94,14 +98,15 @@ function decodeNames(payload: NamesPayload | null): GeneEntry[] {
       name: typeof name === 'string' ? name : '',
       otherNames: typeof otherNames === 'string' ? splitList(otherNames) : [],
       aliases: typeof aliases === 'string' ? splitList(aliases) : [],
-      datasets: typeof datasets === 'number' && datasets > 0 ? datasets : 0,
+      datasets: typeof datasets === 'number' && datasets > 0 ? datasets : null,
     });
   }
   return out;
 }
 
 /**
- * names.js entries, then every index symbol names.js lacks (with no names).
+ * names.js entries, then every index symbol names.js lacks (with no names, and
+ * no study count: the index stores the symbol, so a study may well measure it).
  * `pathways` is used as given (see normPathways), so every stage of one load
  * shares the same array and its prepared rows.
  */
@@ -112,15 +117,22 @@ function mergeVocabulary(named: readonly GeneEntry[], symbols: readonly string[]
     const symbol = raw.toUpperCase();
     if (!symbol || have.has(symbol)) continue;
     have.add(symbol);
-    genes.push({ symbol, name: '', otherNames: [], aliases: [], datasets: 0 });
+    genes.push({ symbol, name: '', otherNames: [], aliases: [], datasets: null });
   }
   return { genes, pathways };
 }
 
 const normPathways = (pathways: readonly string[]): string[] => [...new Set(pathways.map((p) => p.toUpperCase()))];
 
+/** Each source's answer once it has one; a failed source stays null and is fetched again by the next load. */
+interface VocabularyParts { named: GeneEntry[] | null; symbols: readonly string[] | null; pathways: string[] | null }
+let parts: VocabularyParts = { named: null, symbols: null, pathways: null };
+
+/** Healthy names files and indexes are never empty: an empty answer is a source that failed. */
+const orNull = <T extends { length: number }>(list: T): T | null => (list.length > 0 ? list : null);
+
 let vocabularyPromise: Promise<SearchVocabulary> | null = null;
-/** The memoized vocabulary once it has resolved, for synchronous first renders. */
+/** The last vocabulary a load resolved to, for synchronous first renders. */
 let loadedVocabulary: SearchVocabulary | null = null;
 /** The richest vocabulary published so far: a partial stage, then the full one. */
 let latestVocabulary: SearchVocabulary | null = null;
@@ -158,40 +170,49 @@ export function subscribeSearchVocabulary(listener: VocabularyListener): () => v
 }
 
 /**
- * The full search vocabulary. Never rejects; resolves to whatever its sources
- * yield. Partial stages reach subscribeSearchVocabulary listeners on the way.
+ * The search vocabulary. Never rejects; resolves to whatever its sources yield,
+ * naming in `missing` those that failed. Partial stages reach
+ * subscribeSearchVocabulary listeners on the way.
  *
  * Memoized on the PROMISE, so the hub box and the results page share one load.
- * An all-empty result is NOT memoized — every source failed, most likely a
- * network blip at first focus — so the next caller retries instead of pinning
- * the session to a search that finds nothing. (bundleSource already caches the
- * deterministic misses underneath, so a genuine absence re-resolves instantly.)
+ * A result that lacks a source is NOT memoized — most likely a network blip at
+ * first focus — so the next caller fetches that source again (and only that
+ * one) instead of pinning the session to a search that cannot find its share.
+ * (bundleSource already caches the deterministic misses underneath, so a genuine
+ * absence re-resolves instantly.)
  */
 export function loadSearchVocabulary(): Promise<SearchVocabulary> {
   if (!vocabularyPromise) {
-    let named: GeneEntry[] = [];
-    let symbols: readonly string[] = [];
-    let pathways: string[] = [];
+    const have = parts;
+    const merged = () => mergeVocabulary(have.named ?? [], have.symbols ?? [], have.pathways ?? []);
     let pending = 3;
     // A source that lands before the others publishes what has arrived so far.
     // The last one publishes nothing here: the full vocabulary follows at once.
-    const landed = () => {
-      if (--pending === 0 || (!named.length && !symbols.length && !pathways.length)) return;
-      try { publish(mergeVocabulary(named, symbols, pathways)); } catch { /* the full load still follows */ }
+    const landed = (arrived: boolean) => {
+      if (--pending === 0 || !arrived) return;
+      try { publish(merged()); } catch { /* the full load still follows */ }
+    };
+    const fetchPart = async <K extends keyof VocabularyParts>(key: K, load: () => Promise<VocabularyParts[K]>) => {
+      if (have[key]) { landed(false); return; }
+      have[key] = await load().catch(() => null) as VocabularyParts[K];
+      landed(have[key] !== null);
     };
     vocabularyPromise = Promise.all([
-      loadOptionalBundle<NamesPayload>(NAMES_URL, NAMES_GLOBAL).catch(() => null)
-        .then((v) => { named = decodeNames(v); landed(); }),
-      loadGeneIndex().catch(() => [] as string[])
-        .then((v) => { symbols = v ?? []; landed(); }),
-      loadPathwayIndex().catch(() => [] as string[])
-        .then((v) => { pathways = normPathways(v ?? []); landed(); }),
+      fetchPart('named', async () => orNull(decodeNames(await loadOptionalBundle<NamesPayload>(NAMES_URL, NAMES_GLOBAL)))),
+      fetchPart('symbols', async () => orNull((await loadGeneIndex()) ?? [])),
+      fetchPart('pathways', async () => orNull(normPathways((await loadPathwayIndex()) ?? []))),
     ])
-      .then(() => mergeVocabulary(named, symbols, pathways))
+      .then(merged)
       .catch(() => mergeVocabulary([], [], []))
-      .then((vocab) => {
-        if (!vocab.genes.length && !vocab.pathways.length) vocabularyPromise = null;
-        else { loadedVocabulary = vocab; publish(vocab); }
+      .then((full) => {
+        const missing: VocabularySource[] = [];
+        if (!have.named) missing.push('names');
+        if (!have.symbols) missing.push('genes');
+        if (!have.pathways) missing.push('pathways');
+        const vocab: SearchVocabulary = missing.length ? { ...full, missing } : full;
+        if (missing.length) vocabularyPromise = null;
+        loadedVocabulary = vocab;
+        publish(vocab);
         return vocab;
       });
   }
@@ -200,6 +221,7 @@ export function loadSearchVocabulary(): Promise<SearchVocabulary> {
 
 /** Test-only: drop the memoized load so a fixture can be swapped in. */
 export function _resetSearchVocabulary(): void {
+  parts = { named: null, symbols: null, pathways: null };
   vocabularyPromise = null;
   loadedVocabulary = null;
   latestVocabulary = null;
@@ -503,8 +525,6 @@ interface GeneCandidate {
   caseExact: 0 | 1;
 }
 
-const MIN_QUERY_LENGTH = 2;
-
 export interface SearchOptions {
   geneLimit?: number;
   pathwayLimit?: number;
@@ -573,7 +593,7 @@ function compareCandidates(genes: readonly GeneEntry[]) {
     const gb = genes[b.i];
     return a.order - b.order
       || a.caseExact - b.caseExact
-      || gb.datasets - ga.datasets
+      || (gb.datasets ?? 0) - (ga.datasets ?? 0)
       || ga.symbol.length - gb.symbol.length
       || (ga.symbol < gb.symbol ? -1 : ga.symbol > gb.symbol ? 1 : 0);
   };

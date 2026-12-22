@@ -89,7 +89,7 @@ describe('App — hero replicate counts are data-driven (no hardcoded 3)', () =>
         const chips = [...container.querySelectorAll('span')].map(s => (s.textContent || '').trim());
         expect(chips.some(t => /^2\s+Normal$/.test(t))).toBe(true);
         expect(chips.some(t => /^3\s+Obese$/.test(t))).toBe(true);
-        expect(screen.getAllByText(/n = 2 vs 3 · low power/).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/n = 3 vs 2 · low power/).length).toBeGreaterThan(0);
       });
     } finally {
       restore();

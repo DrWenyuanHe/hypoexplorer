@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-explorer",
-  "fingerprint": "ea53f6e8f1eb50946ab2ca62b9ec6440e5d23f949bd4b106119bd27a8c67749a",
+  "fingerprint": "46fb95345f7eb5674810ece759839bcce0f6b4ae69f112230bce8524939164cf",
   "outcome": "updated",
-  "explanation": "ExplorerShell passes the active track to DatasetVerificationContext so the verification badge can use a population-scoped author comparison for the selected track and contrast.",
+  "explanation": "CellNavigator is one Tab stop with arrow keys, Home and End (a vertical toolbar), and says when the population list failed to load. ExplorerShell has a <main> (the skip link's target), passes the metadata and pathway states to its tabs, and hands focus on from its Try again buttons. Position, session and link format are unchanged.",
   "references": [
+    "src/explorer/CellNavigator.tsx",
     "src/explorer/ExplorerShell.tsx"
   ]
 }

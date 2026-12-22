@@ -25,12 +25,16 @@ const BAD = encodeURIComponent('{"version":99}');
 describe('landHash', () => {
   it.each<[string, Landing]>([
     ['#some-anchor', { kind: 'ignore' }],
-    [`#/dataset/${MACAQUE.id}/compare?pops=e9,i23&junk=1`, { kind: 'ignore' }],
+    [`#/dataset/${MACAQUE.id}/compare?pops=e9,i23&junk=1`, { kind: 'stay', missing: { kind: 'page' } }],
+    // Written as a route, it was a link to a page; an anchor never was.
+    ['#/no-such-page', { kind: 'stay', missing: { kind: 'page' } }],
+    ['#/gene/POMC/a/b/c', { kind: 'stay', missing: { kind: 'page' } }],
     [`#/gene/POMC?analysis=${BAD}`, { kind: 'refuse', refusal: 'invalid-analysis' }],
     [`#/dataset/${MACAQUE.id}/compare?analysis=${BAD}`, { kind: 'refuse', refusal: 'invalid-analysis' }],
     [`#/dataset/${MACAQUE.id}/compare?pops=e9,i23&analysis=${BAD}`, { kind: 'refuse', refusal: 'invalid-analysis' }],
     [`#/dataset/${MACAQUE.id}/compare?genes=POMC&analysis=${BAD}`, { kind: 'refuse', refusal: 'invalid-analysis' }],
-    ['#/dataset/no_such_dataset', { kind: 'stay' }],
+    ['#/dataset/no_such_dataset', { kind: 'stay', missing: { kind: 'study', id: 'no_such_dataset' } }],
+    ['#/dataset/GSE%201/e9/pathway', { kind: 'stay', missing: { kind: 'study', id: 'GSE 1' } }],
     [withAnalysis('#/dataset/no_such_dataset'), { kind: 'refuse', refusal: 'dataset-unavailable' }],
     [withAnalysis(`#/dataset/${MACAQUE.id}`, { ...ANALYSIS, contrastId: 'no_such' }), { kind: 'refuse', refusal: 'contrast-unavailable' }],
   ])('lands %s', (hash, landing) => {
