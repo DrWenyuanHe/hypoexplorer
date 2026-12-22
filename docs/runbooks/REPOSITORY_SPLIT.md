@@ -20,16 +20,34 @@ and `pnpm run check:split` enforces it:
 - `data`: written by an analysis builder. Never edit it by hand; replace it with a rebuilt copy.
 - `contract`: edit it in hypoexplorer-analysis and copy it here with `contract:sync`.
 
+Its `analysis` lines name the folders and script families that moved. `check:split` fails on a file
+that comes back there, for example from the merge of an old branch: delete the file, or make it a
+contract file if both repositories need it.
+
+This repository is public and the other two are private, so whatever is copied here is published by
+the next push. The Public safety workflow runs only after a push. Before committing copied files,
+stage them and run `pnpm run check:public-safety --staged`, with `HYPOEXPLORER_PRIVATE_PATTERNS` set
+or a `.public-safety.local.json` in the checkout. Its last line counts the private rules; 0 means that
+only the generic rules ran. `pnpm run hooks:install`, once per clone, makes every commit run the check.
+
 ## Add or change a dataset
 
-1. In hypoexplorer-analysis: run the analysis, add the registry entry (`src/data/datasets.ts` and the
-   generated study lists are contract files), build the bundles and close the evidence there. Merge it.
+1. In hypoexplorer-analysis: run the analysis, add the registry entry (`src/data/datasets.ts`, the
+   generated study lists and `src/data/tracker/explorerAccessions.json` are contract files), build the
+   bundles and close the evidence there. Merge it.
 2. Here, on a branch: sync the contract, then copy the rebuilt data files (next two sections).
-3. In a checkout that holds the full bundles: `pnpm run build:query-index` and
+3. The tests of the registry and the quality badges pin their expected values here too, so they fail
+   after such a sync. Update the snapshot with
+   `pnpm exec vitest run src/__tests__/datasetsRegistry.test.ts -u` and the counts in the quality tests
+   by hand, and check that the diff shows the intended change and nothing else: arm labels and their
+   order, contrast direction, expression unit.
+4. Refresh the publication records the study pages use, `data/seo/studySources.json`
+   ([how](SEO.md#sources-and-attribution)), and review the diff.
+5. In a checkout that holds the full bundles: `pnpm run build:query-index` and
    `pnpm run build:expression-index`, then `pnpm run upload:bundles`
    ([delivery](../agent-context/delivery.md)). Upload before merging the branch: the browser smoke in
    CI reads the live data host.
-4. Merge, then deploy.
+6. Merge, then deploy.
 
 ## Bring rebuilt data files back
 
@@ -38,12 +56,13 @@ The builders write to the same paths in the analysis checkout. Copy only what ch
 | Files | Here |
 |---|---|
 | `public/datasets/<id>/meta.js`, `public/nomenclature/*.js`, `public/pop_meta.js`, `public/expression/neuroseq/`, `public/expression/oxt-reference/` | Commit them |
+| `src/search/hypomap/c25Children.json` (after a new mouse HypoMap pin) | Commit it |
 | The other files in `public/datasets/<id>/`, and `public/qc/` | Do not commit. They go to R2 with `upload:bundles` |
 | `public/tracker/catalog.js`, `public/expression/{gtex,hpa,allen-human}/` | Git-ignored. Copy them into the checkout that deploys |
 
 `public/nomenclature/` is derived from `data/nomenclature/nomenclature.tsv`, a contract file. Take both
-from the same analysis commit. Name that commit in the message, and run `pnpm run check:bundle-eol` and
-`pnpm test` before pushing.
+from the same analysis commit. Name that commit in the message. Run `pnpm run check:public-safety --staged`
+before committing (above), and `pnpm run check:bundle-eol` and `pnpm test` before pushing.
 
 ## Change a contract file
 
@@ -55,7 +74,10 @@ from the same analysis commit. Name that commit in the message, and run `pnpm ru
    pnpm run contract:check
    ```
 
-3. Commit the copied files and `scripts/split/contract-lock.json` together, with any app change they need.
+3. Stage the copied files and `scripts/split/contract-lock.json`, run
+   `pnpm run check:public-safety --staged`, and commit them together, with any app change they need. The
+   sync applies the same rules to each changed file and copies nothing when one fails, but only the
+   staged check covers the rest of the commit.
 
 The sync takes the tip of the analysis `origin/main` (`--commit` names an older commit on it) and
 refuses a commit that is not merged there or a file with uncommitted edits here. The lock holds that
@@ -63,8 +85,9 @@ commit and the SHA-256 of each file's git blob. CI runs `contract:check`, which 
 repository: it catches an edited file, not an edited lock. When reviewing a lock change, rerun the sync
 from the commit it names and expect no difference.
 
-To add a file to the contract or drop one, change its line in the manifest and rerun the sync. A file
-that only the app imports belongs to the explorer.
+To add a file to the contract or drop one, change its line in the manifest here and in
+`split/contract-files.txt` in hypoexplorer-analysis, and rerun the sync. A file that only the app imports
+belongs to the explorer.
 
 ## Checkouts that hold retained evidence
 

@@ -102,7 +102,7 @@ first, and `pnpm test` needs `pnpm run fetch:expression` as well.
 | `pnpm run test:context` | Tests for the agent-context tooling |
 | `pnpm run context:check` | Checks the agent-context maps, links and reviews against the sources ([maintenance](agent-context/README.md)) |
 | `pnpm run check:public-safety` | Checks every tracked file for credentials, personal information and missing third-party notices |
-| `pnpm run check:split` | Checks that every file has exactly one owner (explorer, data or contract) in `scripts/split/manifest.txt` and that no import crosses a repository boundary |
+| `pnpm run check:split` | Checks that every file has exactly one owner (explorer, data or contract) in `scripts/split/manifest.txt`, that no file returned to a folder that moved to hypoexplorer-analysis and that no import crosses a repository boundary |
 | `pnpm run contract:check` | Checks that the files shared with hypoexplorer-analysis match `scripts/split/contract-lock.json` ([how to change one](runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)) |
 | `pnpm run deadcode` | knip: unused files, dependencies and exports in `src/` (run `fetch:query` first on a fresh checkout) |
 | `pnpm run prepare:deploy` | Fetches whatever the production build ships but the repository does not carry (below) |
@@ -137,7 +137,8 @@ expression-index builders here need the full dataset bundles.
 
 ## Checks on pull requests
 
-Every pull request to `main` must pass these checks:
+These checks run on every pull request to `main`. The ruleset requires all of them except Public
+safety, so read that result before merging:
 
 | Check | Workflow | Runs |
 |---|---|---|

@@ -21,7 +21,7 @@ building them, so it checks the app against the published data, not the data
 itself. The exception is the HYPOMAP Visium atlas, whose extract is tracked: CI
 builds it with `pnpm run build:expression-visium`, which replays every value. The atlases are cached under `fetch:expression --identity`, a digest of
 each published manifest and validation record, and downloaded again when that
-changes. The [publication release procedure](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/docs/runbooks/PUBLICATION_RELEASE.md)
+changes. The [publication release procedure](../runbooks/PUBLICATION_RELEASE.md)
 documents citation, licensing, exact release identity and local archive packaging.
 `verify:release` rejects an app built from different source or data, even if its
 version is unchanged. `verify:deploy` compares that identity with `/release.json`

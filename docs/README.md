@@ -9,8 +9,8 @@ are frozen history, not current behaviour.
 - [Project guidance](PROJECT_GUIDANCE.md): provenance, architecture and validation commands.
 - [Developer guide](DEVELOPMENT.md): running, checking and changing the app.
 - [Domain vocabulary](../CONTEXT.md): shared concepts and code responsibilities.
-- [Dataset contract](DATASET_CONTRACT.md): rules for the public bundles and where their shapes are defined.
-- [Upstream analysis tables](REAL_DATA_SHAPES.md): what the R producers emit and the quirks the builders handle.
+- [Dataset contract](DATASET_CONTRACT.md): rules for the public bundles and where their shapes are defined. Its "Adding a dataset" steps are for hypoexplorer-analysis; here, follow [working across the repositories](runbooks/REPOSITORY_SPLIT.md).
+- [Upstream analysis tables](REAL_DATA_SHAPES.md): what the R producers emit and the quirks the builders handle. The producers and builders it names are in hypoexplorer-analysis.
 - [Agent context](agent-context/README.md): generated maps, task routes and review maintenance.
 
 ## Runbooks
@@ -22,7 +22,7 @@ are frozen history, not current behaviour.
 - [Expression survey](runbooks/EXPRESSION_SURVEY.md): per-sample expression view and its sources.
 - [Circadian validation](runbooks/CIRCADIAN_VALIDATION.md): rhythm statistics reference checks.
 - [Edge protection](runbooks/EDGE_PROTECTION.md): data host cache, WAF, rate limits and spend guard.
-- [Publication release](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/docs/runbooks/PUBLICATION_RELEASE.md): freezing a reviewable snapshot (as of the split; now in hypoexplorer-analysis).
+- [Publication release](runbooks/PUBLICATION_RELEASE.md): freezing a reviewable snapshot.
 - [Agent export](runbooks/AGENT_EXPORT.md): full-dataset export archive.
 - [Historical native runtime](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/docs/runbooks/HISTORICAL_NATIVE_RUNTIME.md): relocating sealed R replays (as of the split; now in hypoexplorer-analysis).
 

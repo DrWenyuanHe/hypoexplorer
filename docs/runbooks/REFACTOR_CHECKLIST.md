@@ -110,8 +110,10 @@ leave them byte-for-byte unchanged:
       (+ `qcVocabulary`); sortable-table chrome → `src/common/SortableTable.tsx`.
 - [ ] Writing bundle files → `writeDatasetBundles` in `scripts/lib/bundleWriter.mts`
       (builders never hand-spell filenames/global keys; manifests are assertion
-      inputs). The writer is a contract file, and its builders and the registry golden
-      are in hypoexplorer-analysis.
+      inputs). The writer is a contract file, and its builders are in
+      hypoexplorer-analysis. Registry golden: the `datasetsRegistry.test.ts` snapshot is
+      never regenerated to make a failure pass. Fix the entry in hypoexplorer-analysis
+      instead; only a contract sync that changes the registry on purpose updates it here.
 - [ ] Reading bundle files in a script → `scripts/lib/bundleReader.mts`:
       `readJsonp` / `readOptionalJsonp` (parse, never evaluate; expected global),
       `datasetBundlePaths` (locator-named files), `listDiskCorpus` (the one sweep

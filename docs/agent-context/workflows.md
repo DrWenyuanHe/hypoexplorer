@@ -7,16 +7,20 @@ repository. Read [working across the repositories](../runbooks/REPOSITORY_SPLIT.
 first: it gives the order from the analysis to the deploy, which rebuilt files are
 committed here, and how a contract change is made. The
 [dataset contract](../DATASET_CONTRACT.md), [real shapes](../REAL_DATA_SHAPES.md) and
-[dataset map](generated/datasets.md) describe what arrives.
+[dataset map](generated/datasets.md) describe what arrives. The builders, commands and
+"Adding a dataset" steps in the first two are for hypoexplorer-analysis; do not run them here.
 
 Inputs here are a merged analysis commit and its rebuilt files. `src/data/datasets.ts`,
-the generated study lists, the bundle writer and reader (`scripts/lib/bundleWriter.mts`,
-`scripts/lib/bundleReader.mts`) and the evidence ledgers are contract files: change them
-in hypoexplorer-analysis and run `pnpm run contract:sync`. Never hand-edit a file the
+the generated study lists, `src/data/tracker/explorerAccessions.json`, the bundle writer
+and reader (`scripts/lib/bundleWriter.mts`, `scripts/lib/bundleReader.mts`) and the
+evidence ledgers are contract files: change them in hypoexplorer-analysis and run
+`pnpm run contract:sync`. Never hand-edit a file the
 [manifest](../../scripts/split/manifest.txt) gives to `data`.
 
-Expected outputs are the synced contract, the committed data files (each study's
-`meta.js`, `public/nomenclature/`) and new query and expression indexes. In a checkout
+Expected outputs are the synced contract, the reviewed registry snapshot
+(`src/__tests__/datasetsRegistry.test.ts`), the committed data files (each study's
+`meta.js`, `public/nomenclature/`), the refreshed `data/seo/studySources.json` and new
+query and expression indexes. In a checkout
 that holds the full bundles, `pnpm run build:query-index` and
 `pnpm run build:expression-index` build the indexes. `pnpm run check:query-index`
 rebuilds the query index in memory (`buildQueryIndex`) and compares every file the writer
