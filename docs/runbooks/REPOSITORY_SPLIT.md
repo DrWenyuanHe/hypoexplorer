@@ -44,9 +44,11 @@ only the generic rules ran. `pnpm run hooks:install`, once per clone, makes ever
 4. Refresh the publication records the study pages use, `data/seo/studySources.json`
    ([how](SEO.md#sources-and-attribution)), and review the diff.
 5. In a checkout that holds the full bundles: `pnpm run build:query-index` and
-   `pnpm run build:expression-index`, then `pnpm run upload:bundles`
-   ([delivery](../agent-context/delivery.md)). Upload before merging the branch: the browser smoke in
-   CI reads the live data host.
+   `pnpm run build:expression-index`, then upload what changed: `pnpm run upload:bundles --only <id>`
+   for each dataset, then `--query-only`, then `--expression-only`, each with `--remote-dry-run` first
+   ([delivery](../agent-context/delivery.md)). Do not run it without one of these options: a full
+   upload also sends every other local bundle, and an outdated one would replace the live copy. Upload
+   before merging the branch: the browser smoke in CI reads the live data host.
 6. Merge, then deploy.
 
 ## Bring rebuilt data files back
@@ -57,7 +59,7 @@ The builders write to the same paths in the analysis checkout. Copy only what ch
 |---|---|
 | `public/datasets/<id>/meta.js`, `public/nomenclature/*.js`, `public/pop_meta.js`, `public/expression/neuroseq/`, `public/expression/oxt-reference/` | Commit them |
 | `src/search/hypomap/c25Children.json` (after a new mouse HypoMap pin) | Commit it |
-| The other files in `public/datasets/<id>/`, and `public/qc/` | Do not commit. They go to R2 with `upload:bundles` |
+| The other files in `public/datasets/<id>/`, and `public/qc/` | Do not commit. They go to R2: the datasets with `upload:bundles --only <id>`; the QC reports have no option of their own |
 | `public/tracker/catalog.js`, `public/expression/{gtex,hpa,allen-human}/` | Git-ignored. Copy them into the checkout that deploys |
 
 `public/nomenclature/` is derived from `data/nomenclature/nomenclature.tsv`, a contract file. Take both
@@ -94,5 +96,6 @@ belongs to the explorer.
 Some maintainer worktrees of this repository hold retained evidence that git does not track. Do not
 update or merge such a worktree past the split until its evidence has been copied onto a
 hypoexplorer-analysis checkout and checked there. The update deletes the scripts and ledgers that read
-the evidence. The `.gitignore` rules for those paths stay, so evidence left in a checkout is not
-committed here.
+the evidence. Git does not ignore most of it, and this repository is public: stage files by name, never
+with `git add -A`, and run `pnpm run check:split` before committing. It fails on a new or staged file in a
+folder that moved. It does not catch full bundles added under `public/datasets/`.

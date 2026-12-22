@@ -26,9 +26,9 @@
 # seed line must match files the explorer owns.
 #
 # check:split also fails on an import that the other side could not resolve: the explorer may import
-# its own files, the contract and the data files tracked here; the contract imports only itself; a seeded file imports only the
-# contract and other seeded files, so a change to it can be copied across. Files read through fs are
-# not checked.
+# its own files, the contract and the data files tracked here; the contract imports only itself; a
+# seeded file imports only the contract and other seeded files, so a change to it can be copied
+# across. Files read through fs are not checked.
 
 # ---- Root files and repository tooling: hypoexplorer keeps them; the other repos get their own.
 explorer *

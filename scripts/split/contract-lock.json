@@ -1,6 +1,6 @@
 {
   "repository": "DrWenyuanHe/hypoexplorer-analysis",
-  "commit": "5527f97d1b1fcc88e3f98929ca516a6d6e903df3",
+  "commit": "88684e012bcc55f866fb84db02cfeae84b420078",
   "files": {
     "data/author-validation/codex-2026-12-11/concordance-reviews.json": "abe1591ecefc6588382df4f7f0c669e903557ccd8f8fde8cd373ea4b3357bdc6",
     "data/author-validation/concordance-reviews.json": "1d0492fbbf77f163067e871d341b20eef083e22ccd43452d4a703184e6b2be98",
@@ -8,12 +8,12 @@
     "data/author-validation/validation-records.generated.json": "7c1949fe69be1f399552be82ca4ae8d8102a40d0a57dad81282bf16a26b4c30c",
     "data/author-validation/verification-review.json": "2cc3f21e56ecf3184743156ff107fe26fe77a11861a0b6c74d829b3bb0f996e0",
     "data/intake/september5-2026/studies.json": "7b9e99285e30cbca3cfdfc3e7c2b3fa4208a26fceb7b2887f33612d45f506d06",
-    "data/internal-qc/assessments.generated.json": "c5f1237da0b9c185d9d97be9e12cf56df74e77f7c429caa0cf45a945a353044b",
+    "data/internal-qc/assessments.generated.json": "61c6570bbc5bf4f769e3e48ac6789d29b5cc4ce30d4cda554e0e0d724ab80c57",
     "data/nomenclature/nomenclature.tsv": "e93dd96852f0ce87365ca44c3566b03d774fcf062a8a8be8f1fe37d444c8f5ee",
     "data/quality/closable-2026-12-08/pipeline-measurements.json": "8ca1a783972d58ec6d3cc216c04a31773369590d38c663ac1c6497c1aa251632",
     "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json": "5b0a393e4c6249a407983f9804804dadb9a7977b15ed922eefd535b3a50f176b",
-    "docs/DATASET_CONTRACT.md": "1895f98ab6ec09f726de769809bf8aac7ca2b1e42d70a08e02965e7810666ec4",
-    "docs/REAL_DATA_SHAPES.md": "f1f3bce8c99cba92a71d1addc31b524a3dd4b75ad44c27747109b684e436825e",
+    "docs/DATASET_CONTRACT.md": "2430a03bc3f9d488ba6c39f381700a6d01b09ada54b080da467e8ef9d72367ac",
+    "docs/REAL_DATA_SHAPES.md": "fae3ad5eeac41e541fa154861d191235a6f1314b57867a4b85cd79c34baa61ec",
     "hypomap-human-release.json": "f5e621f8687c591ecdb7992d1e0180c917bd4ed220618c68e964c66b3a1d0e1a",
     "hypomap-release.json": "dd2afe16896b6171f60a5eafea4de9bd49d4f3598836b0d5d4b28fa8ae29ec0a",
     "macaque-atlas-release.json": "2e0e269a7edcde955fe7682821d6d5bef1e8beb28812b0d92ede532dee45d358",

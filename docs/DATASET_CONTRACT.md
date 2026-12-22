@@ -15,9 +15,10 @@ repeated here:
 - Readers: `src/data/rawTrack.ts` (contrast and pathway resolution),
   `src/data/buildPopData.ts`, `src/data/contrasts.ts` and the sample-value
   seam in `src/utils/sampleValues.ts`.
-- Tests that pin these rules: `bundleWriter.test.ts`, `bundleSlim.test.ts`,
-  `rawTrack.test.ts`, `buildPopData.test.ts`, `sampleValues.test.ts` and
-  `datasetsRegistry.test.ts` under `src/__tests__/`.
+- Tests that pin these rules, under `src/__tests__/`: `bundleWriter.test.ts` in
+  hypoexplorer-analysis; `bundleSlim.test.ts`, `rawTrack.test.ts`,
+  `buildPopData.test.ts` and `sampleValues.test.ts` in hypoexplorer; and
+  `datasetsRegistry.test.ts` in both.
 
 For the upstream analysis tables the builders read, see
 [real data shapes](REAL_DATA_SHAPES.md).
@@ -161,6 +162,10 @@ night-only arm would fit a rhythm to half a cycle.
 requests.
 
 ## Adding a dataset
+
+The builders and commands in these steps are in hypoexplorer-analysis, except
+`build_query_index.mts`, which is in hypoexplorer. In hypoexplorer, follow
+`docs/runbooks/REPOSITORY_SPLIT.md` instead.
 
 1. Write a builder that calls `writeDatasetBundles`. Start from
    `scripts/build_normalized_bundles.mts` (multi-contrast, factorial, `groupN`)

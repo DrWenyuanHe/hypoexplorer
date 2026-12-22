@@ -312,8 +312,9 @@ creates the rule, disabled, when the rule is missing.
 
 ## Routine operation
 
-- **Publishing data:** `pnpm run upload:bundles --env-file .env.cfdeploy`
-  (purges automatically), then deploy the app.
+- **Publishing data:** upload only what changed
+  ([steps](REPOSITORY_SPLIT.md#add-or-change-a-dataset)); each upload purges
+  automatically. Then deploy the app.
 - **Changing a rule:** edit `scripts/lib/edgeRules.mts`, then run
   `pnpm run edge:apply --write-payloads` to re-render `cloudflare/*.json`. The
   unit test in `src/__tests__/edgeRules.test.ts` fails if they drift. Then run
