@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { datasetsByCategory, listDatasets } from '../../src/data/datasets';
 import {
-  AUTHOR_BIO, AUTHOR_EMAIL, AUTHOR_NAME, CONTRIBUTOR_NAMES, DATA_REPO_URL, LAB_CONTACT, SITE_NAME, SITE_URL,
+  AUTHOR_BIO, AUTHOR_EMAIL, AUTHOR_NAME, CONTRIBUTOR_NAMES, LAB_CONTACT, SITE_NAME, SITE_URL,
   SOURCE_REPO_URL,
 } from '../../src/data/siteInfo';
 import { datasetExternalLinks, datasetPmid, repositoryName } from '../../src/utils/datasetLinks';
@@ -21,6 +21,9 @@ import { BRAND, BRAND_HEAD } from '../../src/common/brand';
 import { PAGE_ACCENT_GRADIENT } from '../../src/styles/constants';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+
+/** The last commit with the analysis code; later versions are in the private hypoexplorer-analysis. */
+const ANALYSIS_HISTORY_URL = `${SOURCE_REPO_URL}/tree/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1`;
 
 interface StudyDetails {
   /** The study's publication record; a dataset with no snapshot or meta gets an empty one. */
@@ -94,7 +97,7 @@ ${BRAND_HEAD}
 <header class="site-header"><div class="header-inner"><a class="site-brand" href="${BRAND.home}" aria-label="${BRAND.label}"><img src="${BRAND.logo}" width="${BRAND.width}" height="${BRAND.height}" alt="HypoExplorer"></a>
 <nav aria-label="Main navigation"><a href="/">Home</a><a href="/studies/"${input.section === 'studies' ? ' aria-current="page"' : ''}>Studies</a><a href="/methods/"${input.section === 'methods' ? ' aria-current="page"' : ''}>Methods</a><a href="/about/"${input.section === 'about' ? ' aria-current="page"' : ''}>About</a></nav></div></header>
 <main id="main">${input.body}</main>
-<footer><p>${SITE_NAME} · Hypothalamus transcriptomics<br>Created by ${escapeHtml(AUTHOR_NAME)}.</p><div class="footer-links"><a href="/methods/">Methods</a><a href="/how-to-cite/">How to cite</a><a href="/about/">About &amp; contact</a><a href="/#/library">Dataset library</a><a href="${SOURCE_REPO_URL}">Source code on GitHub</a><a href="${DATA_REPO_URL}">Data repository on GitHub</a></div></footer>
+<footer><p>${SITE_NAME} · Hypothalamus transcriptomics<br>Created by ${escapeHtml(AUTHOR_NAME)}.</p><div class="footer-links"><a href="/methods/">Methods</a><a href="/how-to-cite/">How to cite</a><a href="/about/">About &amp; contact</a><a href="/#/library">Dataset library</a><a href="${SOURCE_REPO_URL}">Source code on GitHub</a></div></footer>
 </body></html>\n`;
 }
 
@@ -243,7 +246,7 @@ export function renderAboutPage(): string {
 <section class="panel"><div class="eyebrow">Author</div><h2 class="author-name">${escapeHtml(AUTHOR_NAME)}</h2><p>${escapeHtml(AUTHOR_BIO)}</p><p>Send questions, corrections or feedback to:</p><p class="contact"><a href="mailto:${escapeHtml(AUTHOR_EMAIL)}">${escapeHtml(AUTHOR_EMAIL)}</a></p></section>
 <section class="panel"><div class="eyebrow">Contributors</div><p>${CONTRIBUTOR_NAMES.map(escapeHtml).join(', ')}</p></section>
 <section class="panel" id="lab-contact"><div class="eyebrow">Lab</div><h2>${escapeHtml(LAB_CONTACT.name)}</h2><p>${escapeHtml(LAB_CONTACT.lead)}, ${escapeHtml(LAB_CONTACT.institution)}.</p><address class="contact">${escapeHtml(LAB_CONTACT.address)}<br><a href="${escapeHtml(LAB_CONTACT.phoneHref)}">${escapeHtml(LAB_CONTACT.phone)}</a></address></section>
-<section class="panel"><h2>Source code and data</h2><p>The <a href="${SOURCE_REPO_URL}">source code</a> and the <a href="${DATA_REPO_URL}">processed data releases</a> are public on GitHub. When reporting a problem, include the dataset accession, the comparison you were viewing and the steps needed to reproduce it.</p></section>
+<section class="panel"><h2>Source code and data</h2><p>The app's <a href="${SOURCE_REPO_URL}">source code</a> is public on GitHub. The code that analyzed the datasets is public up to 22 December 2026, in <a href="${ANALYSIS_HISTORY_URL}">that repository's history</a>; later versions are private. The processed data releases are private until the article describing ${SITE_NAME} is published.</p><p>When reporting a problem, include the dataset accession, the comparison you were viewing and the steps needed to reproduce it.</p></section>
 <section class="panel"><h2>Data sources and attribution</h2><p>The original researchers produced the study data and deposited them in public repositories. ${SITE_NAME} displays selected analyses, with source links and study-specific caveats.</p><p>When using a dataset in research, cite the original publication and repository record, and review the methods for the selected analysis.</p></section></div>` });
 }
 

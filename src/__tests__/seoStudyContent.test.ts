@@ -128,7 +128,8 @@ describe('study discovery content', () => {
         expect('evidencePaths' in note && note.evidencePaths.length > 0, id).toBe(true);
         if ('evidencePaths' in note) {
           for (const evidence of note.evidencePaths) {
-            // The GEO builder and its inputs are in hypoexplorer-analysis at these paths.
+            // The GEO builder is in hypoexplorer-analysis. Its inputs under geo_replication/datasets/ are
+            // tracked in neither repository; fetch:data restores their redistributable part.
             if (evidence === 'scripts/build_geo_datasets.mts' || evidence.startsWith('geo_replication/')) continue;
             expect(existsSync(resolve(evidence)), `${id}: ${evidence}`).toBe(true);
           }

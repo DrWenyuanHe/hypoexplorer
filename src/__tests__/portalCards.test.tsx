@@ -540,8 +540,8 @@ describe('BaselineSection', () => {
 
 // ── Human reference atlases ─────────────────────────────────────────────────
 //
-// The real loader over the generated GTEx, HPA and Allen products
-// (pnpm run build:expression-external) and the Visium ones
+// The real loader over the GTEx, HPA and Allen products (fetched with
+// pnpm run fetch:expression) and the Visium ones
 // (pnpm run build:expression-visium), read from public/ instead of fetched.
 
 function productFetch(fail?: (url: string) => boolean) {

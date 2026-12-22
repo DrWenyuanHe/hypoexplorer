@@ -7,7 +7,7 @@ import {
   generateSeoPages, renderAboutPage, renderSeoRoute, renderStudiesPage, renderStudyPage, studyPath,
 } from '../../scripts/lib/seoPages.mjs';
 import { listDatasets } from '../data/datasets';
-import { AUTHOR_EMAIL, AUTHOR_NAME, DATA_REPO_URL, LAB_CONTACT, SITE_URL, SOURCE_REPO_URL } from '../data/siteInfo';
+import { AUTHOR_EMAIL, AUTHOR_NAME, LAB_CONTACT, SITE_URL, SOURCE_REPO_URL } from '../data/siteInfo';
 import { PAGE_ACCENT_GRADIENT } from '../styles/constants';
 import type { Dataset, DatasetMeta } from '../types';
 import { getGuideDocuments } from '../../scripts/lib/seoGuides.mjs';
@@ -43,7 +43,8 @@ describe('crawlable study build', () => {
       expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('index,follow');
       expect(document.body.textContent).not.toMatch(/beta testing|; beta\]/i);
       expect(document.querySelector(`footer a[href="${SOURCE_REPO_URL}"]`)).not.toBeNull();
-      expect(document.querySelector(`footer a[href="${DATA_REPO_URL}"]`)).not.toBeNull();
+      // hypoexplorer-data is private until publication, so a link to it opens a 404 for readers.
+      expect(document.querySelector('a[href*="hypoexplorer-data"]')).toBeNull();
       expect(document.querySelector('header .site-brand')?.getAttribute('href')).toBe('/#/');
       expect(document.querySelector('header .site-brand img')?.getAttribute('src')).toBe('/brand/v1/hypoexplorer-logo.png');
       expect(document.querySelector('link[rel="icon"][type="image/png"]')?.getAttribute('href')).toBe('/brand/v1/favicon-32.png');
@@ -273,6 +274,16 @@ describe('study provenance and safe rendering', () => {
     expect(document.body.textContent).not.toMatch(/beta testing|; beta\]/i);
     const graph = JSON.parse(document.querySelector('script')!.textContent!)['@graph'];
     expect(graph.find((node: { '@type': string }) => node['@type'] === 'Person')).toMatchObject({ name: AUTHOR_NAME, email: AUTHOR_EMAIL });
+  });
+
+  it('says on About which code and data are public, and links only what a reader can open', () => {
+    const document = parse(renderAboutPage());
+    const panel = Array.from(document.querySelectorAll('section')).find((section) => section.querySelector('h2')?.textContent === 'Source code and data')!;
+    expect(panel.textContent).toContain('later versions are private');
+    expect(panel.textContent).toContain('data releases are private until the article');
+    expect(Array.from(panel.querySelectorAll('a'), (link) => link.getAttribute('href'))).toEqual([
+      SOURCE_REPO_URL, `${SOURCE_REPO_URL}/tree/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1`,
+    ]);
   });
 
   it('shows the lab contact on About, with address and phone but no company email', () => {
