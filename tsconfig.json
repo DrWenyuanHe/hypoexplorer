@@ -36,22 +36,8 @@
     "node_modules",
     "dist",
     "public",
-    "src/__tests__/analysisCorpusIntegrity.test.ts",
-    "src/__tests__/concordanceReviewEvidence.test.ts",
-    "src/__tests__/matrixShape.test.ts",
-    "src/__tests__/seoStudyContent.test.ts",
     "src/__tests__/agentExport.test.ts",
     "src/__tests__/existingExpression.test.ts",
-    "src/__tests__/expressionIndex.test.ts",
-    "src/__tests__/dedicatedReplicationEvidence.test.ts",
-    "src/__tests__/keyedSourceRelationship.test.ts",
-    "src/__tests__/qualityConsistency.test.ts",
-    "src/__tests__/replicationEvidence.test.ts",
-    "src/__tests__/reviewedReplicationMapping.test.ts",
-    "src/__tests__/reviewedTextEvidence.test.ts",
-    "src/__tests__/sealedEvidenceProjection.test.ts",
-    "src/__tests__/verificationAdvancement.test.ts",
-    "src/__tests__/countConservationEvidence.test.ts",
-    "src/__tests__/reviewedFgseaSpecies.test.ts"
+    "src/__tests__/expressionIndex.test.ts"
   ]
 }

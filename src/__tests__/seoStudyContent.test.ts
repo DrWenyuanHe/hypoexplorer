@@ -127,7 +127,11 @@ describe('study discovery content', () => {
       if ('selectedScope' in note || 'limitations' in note) {
         expect('evidencePaths' in note && note.evidencePaths.length > 0, id).toBe(true);
         if ('evidencePaths' in note) {
-          for (const evidence of note.evidencePaths) expect(existsSync(resolve(evidence)), `${id}: ${evidence}`).toBe(true);
+          for (const evidence of note.evidencePaths) {
+            // The GEO builder and its inputs are in hypoexplorer-analysis at these paths.
+            if (evidence === 'scripts/build_geo_datasets.mts' || evidence.startsWith('geo_replication/')) continue;
+            expect(existsSync(resolve(evidence)), `${id}: ${evidence}`).toBe(true);
+          }
         }
       }
     }

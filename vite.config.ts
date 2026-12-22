@@ -868,14 +868,11 @@ export default defineConfig(async ({ mode }): Promise<ViteUserConfig> => {
     ],
     sequence: mode === 'test' ? { sequencer: await nodeFirstSequencer() } : undefined,
     globals: true,
-    setupFiles: ['./src/__tests__/setup.ts', './src/__tests__/retainedCacheSetup.ts'],
-    // The two SHA-256-pinned evidence tests read bytes the R 4.6.0 regeneration
-    // replaced; src/__tests__/sealedEvidenceProjection.test.ts runs them under the
-    // supersession projection instead (data/quality/regeneration-r460-2026-09-25/README.md).
-    exclude: ['**/.gstack/**', 
-      // Public repository: these read retained evidence or pre-publication git history.
-      'src/__tests__/analysisCorpusIntegrity.test.ts', 'src/__tests__/concordanceReviewEvidence.test.ts', 'src/__tests__/matrixShape.test.ts', 'src/__tests__/seoStudyContent.test.ts', 'src/__tests__/agentExport.test.ts', 'src/__tests__/existingExpression.test.ts', 'src/__tests__/expressionIndex.test.ts', 'src/__tests__/dedicatedReplicationEvidence.test.ts', 'src/__tests__/keyedSourceRelationship.test.ts', 'src/__tests__/qualityConsistency.test.ts', 'src/__tests__/replicationEvidence.test.ts', 'src/__tests__/reviewedReplicationMapping.test.ts', 'src/__tests__/reviewedTextEvidence.test.ts', 'src/__tests__/sealedEvidenceProjection.test.ts', 'src/__tests__/verificationAdvancement.test.ts', 'src/__tests__/countConservationEvidence.test.ts', 'src/__tests__/reviewedFgseaSpecies.test.ts',
-      'src/__tests__/countConservationEvidence.test.ts', 'src/__tests__/reviewedFgseaSpecies.test.ts'],
+    setupFiles: ['./src/__tests__/setup.ts'],
+    exclude: ['**/.gstack/**',
+      // Maintainer checks: these read the full dataset bundles or the locally
+      // built expression index, which a fresh clone does not have.
+      'src/__tests__/agentExport.test.ts', 'src/__tests__/existingExpression.test.ts', 'src/__tests__/expressionIndex.test.ts'],
     // Raised from the 5 s default because code-splitting moved real work INTO
     // the timed window. recharts (the largest dependency in the app) used to be
     // evaluated when GeneExplorerTab imported BarSEMChart at module-load time,
