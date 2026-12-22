@@ -2,9 +2,11 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { portalHost } from '../common/portalHost';
-import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
+import {
+  fullHeight, placeAnchored, POPOVER_MARGIN, SUPPORTS_ANCHOR, useAnchoredDismiss, useAnchoredPopover, type AnchoredPlacement,
+} from '../common/anchoredPopover';
 import { usePresence } from '../common/motion';
-import { useHoverIntent } from '../common/hoverIntent';
+import { focusMovedOn, useHoverIntent } from '../common/hoverIntent';
 
 interface EffectPreviewProps {
   label: string;
@@ -28,10 +30,11 @@ interface EffectPreviewProps {
 // The content only mounts after hover, keyboard focus or a tap requests it.
 // Hover follows the app's one hover rhythm (src/common/hoverIntent.ts): a mouse
 // must rest on the trigger before the preview opens, and the preview stays for
-// a beat after the pointer leaves, so it can cross onto the panel.
+// a beat after the pointer leaves, so it can cross onto the panel. It follows
+// its trigger through a scroll and closes when the trigger leaves the screen.
 export function EffectPreview({ label, previewLabel, closeLabel, heading, subheading, children, content, caption, width = 360, contentMinHeight }: EffectPreviewProps) {
   const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState({ left: 8, top: 8 });
+  const [position, setPosition] = useState<AnchoredPlacement>({ left: POPOVER_MARGIN, top: POPOVER_MARGIN, width, maxHeight: 340 });
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const intent = useHoverIntent();
@@ -56,24 +59,22 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
   // leaves toward the trigger it dropped out of (motion.css .motion-pop).
   const { mounted, closing } = usePresence(open);
   useAnchoredPopover(mounted, trigger, panel);
+  useAnchoredDismiss(open, trigger, panel, close);
   useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
       if (SUPPORTS_ANCHOR) return;
       const rect = trigger.current?.getBoundingClientRect();
       if (!rect) return;
-      const panelWidth = panel.current?.offsetWidth || width;
-      const height = panel.current?.offsetHeight || 340;
-      const below = rect.bottom + 8;
-      setPosition({
-        left: Math.max(8, Math.min(rect.right - panelWidth, window.innerWidth - panelWidth - 8)),
-        top: Math.max(8, below + height <= window.innerHeight - 8 ? below : rect.top - height - 8),
-      });
+      setPosition(placeAnchored(
+        rect,
+        { width, height: (panel.current && fullHeight(panel.current)) || 340 },
+        { width: window.innerWidth, height: window.innerHeight },
+      ));
     };
     place();
     const observer = new ResizeObserver(place);
     if (panel.current) observer.observe(panel.current);
-    const dismiss = () => setOpen(false);
     // Cancelled, so the Escape that closes the preview leaves a dialog it sits in open.
     // Focus inside the panel goes back to the trigger, not to the page body.
     const onEscape = (event: KeyboardEvent) => {
@@ -81,24 +82,18 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
       event.preventDefault();
       cancelTimer();
       if (panel.current?.contains(document.activeElement)) trigger.current?.focus();
-      dismiss();
-    };
-    const onScroll = (event: Event) => { if (!(event.target instanceof Node) || !panel.current?.contains(event.target)) dismiss(); };
-    const outside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !trigger.current?.contains(event.target) && !panel.current?.contains(event.target)) dismiss();
+      close();
     };
     window.addEventListener('resize', place);
-    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('scroll', place, true);
     document.addEventListener('keydown', onEscape);
-    document.addEventListener('pointerdown', outside);
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('scroll', place, true);
       document.removeEventListener('keydown', onEscape);
-      document.removeEventListener('pointerdown', outside);
     };
-  }, [open, cancelTimer, width]);
+  }, [open, cancelTimer, close, width]);
 
   return <>
     <button ref={trigger} type="button" className="report-effect-trigger"
@@ -106,7 +101,7 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
       onPointerEnter={intent.onPointerEnter}
       onMouseEnter={() => intent.enter(() => setOpen(true))}
       onMouseLeave={hideSoon} onFocus={show}
-      onBlur={(event) => { if (!panel.current?.contains(event.relatedTarget)) hideSoon(); }}
+      onBlur={(event) => { if (focusMovedOn(event, panel.current)) hideSoon(); }}
       onClick={press}>
       {children}
     </button>
@@ -115,12 +110,10 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
         className="report-effect-preview motion-pop motion-pop--right hx-anchored hx-anchored--below-end" popover="manual"
         data-closing={closing || undefined} inert={closing || undefined}
         style={SUPPORTS_ANCHOR
-          ? { width: `min(${width}px, calc(100vw - 16px))` }
-          : { ...position, width: `min(${width}px, calc(100vw - 16px))` }}
+          ? { width: `min(${width}px, calc(100vw - ${2 * POPOVER_MARGIN}px))` }
+          : position}
         onMouseEnter={cancelTimer} onMouseLeave={hideSoon}
-        onFocus={cancelTimer} onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== trigger.current) hideSoon();
-        }}>
+        onFocus={cancelTimer} onBlur={(event) => { if (focusMovedOn(event, panel.current, trigger.current)) hideSoon(); }}>
         <div className="report-preview-heading">
           <div><strong>{heading}</strong><span>{subheading}</span></div>
           <button type="button" aria-label={closeLabel} onClick={() => { trigger.current?.focus(); setOpen(false); }}>×</button>

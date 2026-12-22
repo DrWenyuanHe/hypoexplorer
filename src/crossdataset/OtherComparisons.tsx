@@ -5,7 +5,8 @@
 //
 // The rows come from the query index when it carries them (read once for the
 // page), else from the study's own bundles when the reader opens its fold
-// (see data/geneContrasts). They are listed, never counted in the table's
+// (see data/geneContrasts), or once the index turns out not to answer for a
+// fold that is open already. They are listed, never counted in the table's
 // verdict: a study's headline comparison is the one it is counted by.
 
 import { useEffect, useMemo, useState } from 'react';
@@ -16,7 +17,9 @@ import { TierLabel } from '../statistics/TierLabel';
 import { QTerm } from '../statistics/ListingModeToggle';
 import { LOW_POWER_EXPLANATION } from '../utils/qcFlags';
 import { fmtFDR, fmtSigned } from '../utils/format';
+import { useEntryMemory } from '../common/entryMemory';
 import { LoadFailed } from '../common/LoadFailed';
+import { FoldCaret } from '../common/FoldCaret';
 import type { Dataset, DatasetGroup, ResolvedContrast, TrackRow } from '../types';
 
 type StudyRows =
@@ -25,6 +28,8 @@ type StudyRows =
   | { state: 'ready'; rows: ContrastRows[] };
 
 export interface OtherComparisonsProps {
+  /** The page the list is on ("gene:POMC"): the history entry remembers its open folds. */
+  page: string;
   gene: string;
   groups: readonly DatasetGroup[];
   /** The change in words, as the table above says it. */
@@ -38,7 +43,10 @@ function Comparison({ contrast }: { contrast: ResolvedContrast }) {
   return <><b className="report-de-first">{contrast.caseGroup.label}</b> vs {contrast.baseline.label}</>;
 }
 
-export function OtherComparisons({ gene, groups, phrase, openLink }: OtherComparisonsProps) {
+/** A study's fold in the entry's memory. */
+const studyKey = (id: string) => `study:${id}`;
+
+export function OtherComparisons({ page, gene, groups, phrase, openLink }: OtherComparisonsProps) {
   const studies = useMemo(
     () => groups.filter((g) => !g.error && g.tracks.length > 0 && otherContrasts(g.dataset).length > 0),
     [groups],
@@ -47,6 +55,7 @@ export function OtherComparisons({ gene, groups, phrase, openLink }: OtherCompar
   // read, null when it has none (every study then loads on request).
   const [indexed, setIndexed] = useState<Map<string, ContrastRows[]> | null | undefined>(undefined);
   const [loaded, setLoaded] = useState<Record<string, StudyRows>>({});
+  const [opened, setOpened] = useEntryMemory(page);
   useEffect(() => {
     let live = true;
     setIndexed(undefined);
@@ -58,20 +67,28 @@ export function OtherComparisons({ gene, groups, phrase, openLink }: OtherCompar
     return () => { live = false; };
   }, [gene, studies]);
 
-  if (studies.length === 0) return null;
-
   const rowsOf = (id: string): StudyRows | undefined => {
     const fromIndex = indexed?.get(id);
     return fromIndex ? { state: 'ready', rows: fromIndex } : loaded[id];
   };
-  const load = (group: DatasetGroup) => {
-    const id = group.dataset.id;
-    if (indexed === undefined || rowsOf(id)?.state === 'ready' || rowsOf(id)?.state === 'loading') return;
-    setLoaded((s) => ({ ...s, [id]: { state: 'loading' } }));
-    geneContrastsFromBundles(gene, group)
-      .then((rows) => setLoaded((s) => ({ ...s, [id]: { state: 'ready', rows } })))
-      .catch(() => setLoaded((s) => ({ ...s, [id]: { state: 'failed' } })));
-  };
+  // An open study the index does not answer for loads its rows from its own
+  // files, whether it was opened before the index settled, after it, or was
+  // found open on Back. A closed one downloads nothing.
+  useEffect(() => {
+    if (indexed === undefined) return;
+    for (const group of studies) {
+      const { id } = group.dataset;
+      if (!opened[studyKey(id)] || indexed?.has(id) || loaded[id]) continue;
+      setLoaded((s) => ({ ...s, [id]: { state: 'loading' } }));
+      geneContrastsFromBundles(gene, group)
+        .then((rows) => setLoaded((s) => ({ ...s, [id]: { state: 'ready', rows } })))
+        .catch(() => setLoaded((s) => ({ ...s, [id]: { state: 'failed' } })));
+    }
+  }, [gene, studies, indexed, opened, loaded]);
+  /** Forgets a failed load, so the study, being open, loads again. */
+  const retry = (id: string) => setLoaded(({ [id]: _failed, ...rest }) => rest);
+
+  if (studies.length === 0) return null;
 
   return (
     <div className="report-contrasts">
@@ -88,31 +105,36 @@ export function OtherComparisons({ gene, groups, phrase, openLink }: OtherCompar
         const ready = rows?.state === 'ready' ? rows.rows : null;
         const significant = ready?.reduce((n, c) => n + c.tracks.filter((t) => t.significant).length, 0);
         return (
-          <details key={dataset.id} className="report-contrasts-study"
-            onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) load(group); }}>
+          <details key={dataset.id} className="report-contrasts-study" open={opened[studyKey(dataset.id)] ?? false}
+            onToggle={(e) => {
+              const { open } = e.currentTarget;
+              setOpened(studyKey(dataset.id), open);
+              if (open && rows?.state === 'failed') retry(dataset.id);
+            }}>
             <summary>
-              <span className="report-contrasts-name">{dataset.name}</span>
-              <span className="report-contrasts-count">
-                {count} more {count === 1 ? 'comparison' : 'comparisons'}
-                {significant !== undefined && <> · {significant > 0 ? <><b>{significant}</b> significant</> : 'none significant'}</>}
-              </span>
-              <span className="report-de-source">
-                <i>{dataset.organism}</i> · {dataset.preparation}
-                {dataset.geo && <> · <span className="report-de-acc">{dataset.geo}</span></>}
+              <FoldCaret className="report-de-chevron" />
+              <span className="report-contrasts-head">
+                <span className="report-contrasts-name">{dataset.name}</span>
+                <span className="report-contrasts-count">
+                  {count} more {count === 1 ? 'comparison' : 'comparisons'}
+                  {significant !== undefined && <> · {significant > 0 ? <><b>{significant}</b> significant</> : 'none significant'}</>}
+                </span>
+                <span className="report-de-source">
+                  <i>{dataset.organism}</i> · {dataset.preparation}
+                  {dataset.geo && <> · <span className="report-de-acc">{dataset.geo}</span></>}
+                </span>
               </span>
             </summary>
-            {indexed === undefined || rows?.state === 'loading' ? (
+            {/* Without rows yet, an open study is waiting for the index or for its own files. */}
+            {!rows || rows.state === 'loading' ? (
               <p className="portal-note">Loading {gene} under {dataset.name}&apos;s other comparisons…</p>
-            ) : rows?.state === 'failed' ? (
+            ) : rows.state === 'failed' ? (
               <p className="portal-note">
-                <LoadFailed what={<>{dataset.name}&apos;s other comparisons</>} onRetry={() => {
-                  setLoaded((s) => { const next = { ...s }; delete next[dataset.id]; return next; });
-                  load(group);
-                }} />
+                <LoadFailed what={<>{dataset.name}&apos;s other comparisons</>} onRetry={() => retry(dataset.id)} />
               </p>
-            ) : ready ? (
-              <ContrastTable gene={gene} dataset={dataset} rows={ready} phrase={phrase} openLink={openLink} />
-            ) : null}
+            ) : (
+              <ContrastTable gene={gene} dataset={dataset} rows={rows.rows} phrase={phrase} openLink={openLink} />
+            )}
           </details>
         );
       })}
@@ -162,11 +184,11 @@ function ContrastTable({ gene, dataset, rows, phrase, openLink }: {
                   {track.lowPower && <span className="portal-lowpower" title={LOW_POWER_EXPLANATION}>low power</span>}
                   {track.storedAs && <span className="report-de-stored">as {track.storedAs}</span>}
                 </td>
-                <td>
+                <td className="report-de-effect">
                   <span className="report-de-phrase" style={{ color }}>{phrase(track, contrast)}</span>
                   <span className="report-de-fc"> log₂FC {fmtSigned(track.logFC, 2)}</span>
                 </td>
-                <td className="num mono">
+                <td className="report-de-q num mono">
                   <span className="report-de-qlabel"><QTerm focusable={false}>FDR</QTerm></span> {fmtFDR(track.fdr)}
                   {track.tier !== 'none' && <TierLabel tier={track.tier} className="report-de-tier" />}
                 </td>

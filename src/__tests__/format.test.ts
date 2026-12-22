@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pToStar, fmtP, fmtFDR, fmtSigned, fmtCutoff, truncate } from '../utils/format';
+import { pToStar, fmtP, fmtFDR, fmtSigned, fmtCutoff, truncate, getCellSubname } from '../utils/format';
 
 // These formatters are pure and threshold-driven; the value is in pinning the
 // boundary behaviour (every comparison is strict `<` / `>=`), since the display
@@ -120,5 +120,31 @@ describe('truncate', () => {
   it('clips to n-1 chars plus an ellipsis when over the limit', () => {
     expect(truncate('hello world', 5)).toBe('hell…');
     expect(truncate('hello!', 5)).toBe('hell…');
+  });
+});
+
+describe('getCellSubname — the words beside a track id', () => {
+  const labels = {
+    e9: 'e9 (POMC/TBX3)',
+    hypothalamus: 'Paraventricular nucleus (BacTRAP IP)',
+    pvn: 'Paraventricular nucleus (PVN)',
+    son: 'Supraoptic nucleus',
+    whole: 'Whole (spatial pseudobulk)',
+  };
+
+  it('gives the bracket of a label that only repeats the id', () => {
+    expect(getCellSubname('e9', labels)).toBe('POMC/TBX3');
+    expect(getCellSubname('whole', labels)).toBe('spatial pseudobulk');
+  });
+
+  it('gives any other label in full, so a method note never stands in for the tissue', () => {
+    expect(getCellSubname('hypothalamus', labels)).toBe('Paraventricular nucleus (BacTRAP IP)');
+    expect(getCellSubname('pvn', labels)).toBe('Paraventricular nucleus (PVN)');
+    expect(getCellSubname('son', labels)).toBe('Supraoptic nucleus');
+  });
+
+  it('falls back to the id without a label', () => {
+    expect(getCellSubname('i23', labels)).toBe('i23');
+    expect(getCellSubname('i23', null)).toBe('i23');
   });
 });

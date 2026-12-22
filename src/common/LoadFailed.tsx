@@ -5,8 +5,13 @@
 // a bare button). The reader now sees the same sentence and the same small
 // action wherever a load fails, and the action is offered only when a retry
 // can help: absent data is not a failure and gets no Try again.
+//
+// Pressing it usually takes the message away; keyboard focus then stays where
+// the message was (focusHandoff.tsx), and a retry that reports itself keeps the
+// button, and the focus on it, until it has settled.
 
 import type { ReactNode } from 'react';
+import { HandoffButton } from './focusHandoff';
 import { SwapLabel } from './SwapLabel';
 
 export interface LoadFailedProps {
@@ -31,10 +36,10 @@ export function LoadFailed({ what, onRetry, detail, variant = 'inline', classNam
     <Tag role="alert" className={['load-failed', `load-failed--${variant}`, 'motion-fade', className].filter(Boolean).join(' ')}>
       <span>Could not load {what}.{detail ? <> {detail}</> : null}</span>
       {onRetry && (
-        <button type="button" className="inline-action" onClick={onRetry} disabled={retrying} aria-label={retryLabel}>
+        <HandoffButton className="inline-action" onClick={retrying ? undefined : onRetry} aria-disabled={retrying || undefined} aria-label={retryLabel}>
           {/* Only a caller that reports its retry gets the second label; every other use is the plain words. */}
           {retrying === undefined ? 'Try again' : <SwapLabel on={!retrying} onLabel="Try again" offLabel="Retrying…" />}
-        </button>
+        </HandoffButton>
       )}
     </Tag>
   );

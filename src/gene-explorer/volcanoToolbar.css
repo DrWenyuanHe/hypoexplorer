@@ -114,12 +114,16 @@
 .gx-range { margin: 0; width: 96px; }
 .gx-range:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .gx-num { font-family: var(--font-mono); }
-/* A segment's phone-only short form ("p" for "p-value"); see the phone block. */
-.gx-seg .gx-phone-only { display: none; }
+/* A control's phone-only short form ("p" for "p-value"); see the phone block. */
+.gx-toolbar .gx-phone-only, .volcano-table-cutoffs { display: none; }
 /* The thresholds summary keeps one width through the commonest change (the
    other statistic at its default cutoff: "p < 0.01 · …" and "FDR < 0.32 · …"),
    so switching statistic does not resize the control. */
 .gx-threshold-summary { display: inline-block; min-width: 25ch; text-align: left; }
+/* The gene names stay in view when the volcano table or the summary table
+   scrolls sideways. */
+:is(.volcano-table, .summary-table) :is(th, td):first-child { position: sticky; left: 0; background: inherit; }
+:is(.volcano-table, .summary-table) thead tr { background: var(--bg-app); }
 /* The plot's frame never lets its canvas or axes spill sideways: they are
    sized to it, and until they are (the frame of a resize) the excess is cut
    instead of widening the page. */
@@ -191,12 +195,31 @@
   mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
 }
 .gx-selection--reserve .gx-selection-chips::-webkit-scrollbar { display: none; }
+/* Room for the fade past the last chip, so the newest one is never dimmed. */
+.gx-selection--reserve .gx-selection-chips::after { content: ""; flex: 0 0 20px; }
+/* The leading edge fades too once a row has slid: the chips slide to the newest
+   by themselves, and nothing else said that older ones had left on that side. */
+@property --gx-strip-lead { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes gx-strip-lead { to { --gx-strip-lead: 20px; } }
+@supports (animation-timeline: scroll()) {
+  .gx-selection--reserve .gx-selection-chips {
+    mask-image: linear-gradient(to right, transparent, #000 var(--gx-strip-lead), #000 calc(100% - 24px), transparent);
+    animation: gx-strip-lead linear both; animation-timeline: scroll(self inline); animation-range: 0 20px;
+  }
+}
 .gx-selection--reserve .gx-selection-chips > span { flex: none; box-sizing: border-box; height: 22px; }
 /* On a phone the controls take the 44px touch height, so the chips get a
    row of their own: still two fixed rows, so nothing below moves. */
 @media (max-width: 600px) {
   .gx-selection--reserve { height: auto; display: grid; grid-template-rows: 44px 26px; align-items: center; gap: 4px; }
-  .gx-selection--reserve .gx-selection-head { overflow-x: auto; scrollbar-width: none; }
+  /* The controls scroll sideways too, with the fade of .scroll-fade (motion.css)
+     as the sign of it, and the same room past the last one. */
+  .gx-selection--reserve .gx-selection-head {
+    overflow-x: auto; scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  }
+  .gx-selection--reserve .gx-selection-head::-webkit-scrollbar { display: none; }
+  .gx-selection--reserve .gx-selection-head::after { content: ""; flex: 0 0 14px; }
 }
 .gx-selection-empty { font-family: var(--font-sans); font-size: var(--fs-11); color: var(--text-muted); }
 /* A suggestion under the arrow keys: instant, like the row hover (DESIGN.md §7). */
@@ -221,21 +244,33 @@
 .gx-selection-count { display: inline-block; min-width: 17ch; }
 
 @media (max-width: 600px) {
-  /* Two lines on a phone: the gene lists (search, Gene list ▾, N pass ▾),
-     then the plot's own settings (view, statistic, thresholds). */
-  .gx-toolbar { gap: 6px; padding: 0; }
+  /* Two lines on a phone: search, Gene list ▾ and Export ▾, then the plot's
+     own settings (view, statistic, thresholds, N pass ▾). */
+  .gx-toolbar { gap: 6px 4px; padding: 0; }
+  /* Never narrower than a finger can tell apart: "p" alone is 6px of text. */
+  .gx-toolbar > .gx-seg > button { padding: 0 6px; min-width: 24px; }
+  .gx-toolbar-end > .gx-pop > .gx-btn { padding: 0 6px; }
   .gx-toolbar > .gx-picker { flex: 1 1 150px; max-width: none; margin-right: 0; }
   .gx-toolbar:has(> .gx-picker) > * { order: 2; }
   .gx-toolbar:has(> .gx-picker) > .gx-picker { order: 0; }
   /* The end unit dissolves here, so its two menus take their own places:
-     the passing genes beside the search, the thresholds on the settings line. */
+     Export beside the search, the thresholds and passing genes on the settings line. */
   .gx-toolbar:has(> .gx-picker) > .gx-toolbar-end { display: contents; }
   .gx-toolbar:has(> .gx-picker) > .gx-toolbar-end > .gx-pop { order: 2; }
   .gx-toolbar:has(> .gx-picker) > .gx-toolbar-end > .gx-pop:last-child { order: 1; margin-left: 0; }
-  .gx-toolbar:has(> .gx-picker)::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
-  .gx-seg .gx-phone-hide { display: none; }
-  .gx-seg .gx-phone-only { display: inline-flex; }
+  /* The break takes no height, and gives back the gap it adds. */
+  .gx-toolbar:has(> .gx-picker)::after { content: ""; order: 1; flex-basis: 100%; height: 0; margin-top: -6px; }
+  .gx-toolbar .gx-phone-hide { display: none; }
+  .gx-toolbar .gx-phone-only { display: inline-flex; }
+  /* The cutoffs the toolbar's "Thresholds" leaves unsaid: the plot's dashed
+     lines say them in Plot view, this line above the table in Table view. */
+  .volcano-table-cutoffs { display: inline; color: var(--text-muted); }
   .gx-range { width: 120px; }
-  /* The summary takes the width its figures need: the row is tight here. */
-  .gx-threshold-summary { min-width: 0; }
+  /* The volcano table is wider than a phone, so its frame scrolls both ways:
+     the header and the gene names then stay while the rest moves. */
+  .volcano-table-scroll { max-height: 80dvh; }
+}
+/* The narrowest phones: trimmed so the settings line holds a five-figure pass count. */
+@media (max-width: 340px) {
+  .gx-toolbar > .gx-seg > button, .gx-toolbar-end > .gx-pop > .gx-btn { padding: 0 4px; }
 }

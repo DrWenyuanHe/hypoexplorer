@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "module-dataset-tracker",
-  "fingerprint": "0b59fe97a28c0fdac5f363c6c18da48141755f6b9a9e8cc2a44bea2e3bf5492b",
+  "fingerprint": "835d80d2c8b3ca7e737de2b34a82d51f3c55e91b47a6f8f7ac4db924af50c730",
   "outcome": "updated",
-  "explanation": "The open dossier is reported to the router (setTrackerSelected), the body pane is marked data-view-scroller so Back restores it, the table header sticks, under 900px the page scrolls as one document, the Table/Board choice persists in localStorage, and load wording follows LoadFailed. Review data and its save path are unchanged.",
+  "explanation": "The tracker follows DESIGN.md: one orange mark, figures in mono, the page name last in the breadcrumb, no side stripes, round quality badges and AA status labels. Table cell rules are scoped to .tk-table, so study details wrap in the dialog; the region column is wider and the evidence note beside the badges is hidden under 1280px (it stays in the study details). Candidates, filters, order and counts are unchanged. Round two: totalN (trackerLogic.ts) returns a sample total only where the record's text states one plainly, and null (an en dash) for accession numbers, cell counts and one part's count; sorting puts null last. A study in the explorer counts as Added whatever its old review says. Rows are table rows opened by a button. The catalog and review files are unchanged.",
   "references": [
-    "src/dataset-tracker/DatasetTrackerView.tsx",
     "src/dataset-tracker/tracker.css",
-    "src/dataset-tracker/useTrackerData.ts"
+    "src/dataset-tracker/TrackerTable.tsx",
+    "src/dataset-tracker/TrackerSummary.tsx",
+    "src/dataset-tracker/trackerLogic.ts",
+    "src/dataset-tracker/TrackerDetail.tsx"
   ]
 }

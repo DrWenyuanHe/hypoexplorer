@@ -22,6 +22,8 @@ interface ErrorBoundaryProps {
 interface ErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
+  /** Part of the app did not download because the device was offline. */
+  offline: boolean;
   resetCount: number;
 }
 
@@ -49,13 +51,13 @@ function isChunkFailure(error: Error | null): boolean {
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
-    this.state = { hasError: false, error: null, resetCount: 0 };
+    this.state = { hasError: false, error: null, offline: false, resetCount: 0 };
   }
 
   static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     // Preserve resetCount — getDerivedStateFromError is a partial-state merge, so
     // a recurring crash keeps incrementing toward MAX_RESETS across resets.
-    return { hasError: true, error };
+    return { hasError: true, error, offline: isChunkFailure(error) && navigator.onLine === false };
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
@@ -68,29 +70,34 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   // Clear the error AND bump resetCount: the bump both remounts the subtree (via
   // the keyed Fragment in render) and bounds how many times we'll retry.
   reset = (): void =>
-    this.setState((s) => ({ hasError: false, error: null, resetCount: s.resetCount + 1 }));
+    this.setState((s) => ({ hasError: false, error: null, offline: false, resetCount: s.resetCount + 1 }));
 
   render() {
     if (this.state.hasError) {
-      const exhausted = this.state.resetCount >= MAX_RESETS;
+      const { offline } = this.state;
+      // A press made offline is not a crash coming back: the way on stays open.
+      const exhausted = !offline && this.state.resetCount >= MAX_RESETS;
       const page = this.props.scope === 'page';
       const { onHome } = this.props;
       const what = page ? 'page' : 'view';
       const chunk = isChunkFailure(this.state.error);
       // A download that failed is fixed by loading the page again, so that is
-      // the main action there; so it is once the retries are spent.
-      const offerReload = chunk || exhausted;
+      // the main action there; so it is once the retries are spent. Not offline:
+      // a reload would swap the app for the browser's own error page.
+      const offerReload = !offline && (chunk || exhausted);
       // A page inside a dialog (the hub's changelog) has no way home to offer.
       const orHome = onHome ? ', or return home' : '';
       const body = exhausted
         ? (page
           ? `This page failed ${MAX_RESETS} times. Reload the page${orHome}.`
           : `This view failed ${MAX_RESETS} times. Choose another track, or reload the page.`)
-        : chunk
-          ? `Could not load part of the app. It may have been updated since this ${what} was opened. Reload the page to get the current version.`
-          : page
-            ? `Could not display this page. Try again${orHome}.`
-            : 'Could not display this view. Try again, or choose another track.';
+        : offline
+          ? `Your device appears to be offline, so this ${what} could not finish loading. Try again when the connection is back${orHome}.`
+          : chunk
+            ? `Could not load part of the app. It may have been updated since this ${what} was opened. Reload the page to get the current version.`
+            : page
+              ? `Could not display this page. Try again${orHome}.`
+              : 'Could not display this view. Try again, or choose another track.';
       return (
         <div style={{
           flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',

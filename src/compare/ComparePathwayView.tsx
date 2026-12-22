@@ -1,5 +1,5 @@
 import { Fragment, memo, useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { writeWorkbook } from '../utils/workbook';
@@ -9,24 +9,35 @@ import { columnsSubject, exportName, exportProvenance, metadataSheet } from '../
 import { BarSEMChart } from '../gene-explorer/BarSEMChart';
 import { PopWarningBadge } from '../common/PopWarningBadge';
 import { DbPill } from '../common/DbPill';
+import { IdentityLabel } from '../common/IdentityLabel';
 import { ExportButton } from '../common/ExportButton';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 import { useTabList } from '../common/tabList';
 import { EmptyState } from '../common/EmptyState';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { DEFAULT_FDR_CUTOFF, isFdrSignificant } from '../statistics/policy';
-import { COLOR_WARNING_TEXT, UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { COLOR_WARNING_TEXT, FONT_MONO, FONT_SANS } from '../styles/constants';
 import { usePathwayTable } from '../pathway-explorer/pathwayTable';
 import { PathwayToolbar } from '../pathway-explorer/PathwayToolbar';
 import { usePathwayView, type PathwayView } from '../explorer/explorerSession';
 import { useUndo } from '../common/UndoNotice';
+import { ColumnName } from './ColumnName';
 import { POPULATION_NOUN, type ColumnNoun, type CompareColumn } from './compareColumns';
-import { cellDE, compareCell } from './compareCell';
+import { cellDE, compareCell, effectTextColor } from './compareCell';
 import {
   byMaxAbsNES, comparePathwayMatrix, leadingEdgeOverlap, leadingEdgeSheets, ownSpelling,
   pathwayMatrixRows, reportingColumns,
   type ComparePathwayMatrix, type LeadingEdgeGene, type PathwayColumnInput, type PathwayEntry, type UnifiedPathway,
 } from './comparePathways';
+import './compare.css';
+
+/** A pathway id broken where a reader would break it, at its underscores: GOBP_NEURON_DIFFERENTIATION. */
+function breakable(name: string): ReactNode {
+  return name.split('_').map((part, i, parts) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one fixed name, never reordered.
+    <Fragment key={i}>{part}{i < parts.length - 1 && <>_<wbr /></>}</Fragment>
+  ));
+}
 
 // Past this many held-out columns the note names the first few and counts the
 // rest: a Compare of sixty populations that failed is one line, not sixty.
@@ -70,6 +81,8 @@ type LeView = typeof LE_VIEWS[number];
 const LE_VIEW_LABELS: Record<LeView, string> = { overlap: 'Overlap', genes: 'Gene profiles' };
 /** How many leading-edge genes the Overlap table lists. */
 const OVERLAP_CAP = 100;
+
+const GENE_HEAD: CSSProperties = { padding: '3px 6px', color: 'var(--text-muted)', fontWeight: 500, verticalAlign: 'bottom' };
 
 /** The row a pathway's detail opens under, for the focus and the scroll to return to. */
 const ROW_ATTR = 'data-pathway-row';
@@ -282,18 +295,20 @@ export const ComparePathwayView = memo(function ComparePathwayView({
   // Size only: the button is a .btn (ExportButton's default), which owns its fill, hover and press.
   const btnStyle: CSSProperties = { fontSize: 11, padding: '2px 8px', border: '1px solid var(--border)', borderRadius: 3 };
 
-  const shortLabel = (col: CompareColumn) => col.shortLabel ?? col.label;
+  // Studies are named in a header row of their own, over their two figures; a
+  // population's id is short enough to share one with them ("e9 NES").
+  const grouped = columns.some((col) => col.accession || col.contrast);
 
   function renderPathwayDetail(p: UnifiedPathway) {
     const nDetected = reportingColumns(matrix, p);
     return (
-      <div className="motion-reveal" style={{ padding: '12px 16px', fontFamily: FONT_SANS }}>
+      <div className="motion-reveal compare-detail">
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <DbPill db={p.db} fontSize={9} padding="1px 5px" borderRadius={2} />
-              <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35 }}>{p.pathway}</span>
+              <DbPill db={p.db} fontSize={9} />
+              <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.35, minWidth: 0, overflowWrap: 'anywhere' }}>{breakable(p.pathway)}</span>
             </div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>
               Size: {p.size} genes · {nDetected} / {columns.length} {noun.plural} detected
@@ -309,14 +324,15 @@ export const ComparePathwayView = memo(function ComparePathwayView({
             download) over the view's table. The header used to sit in a grid
             that collapsed to one column for "Gene profiles", which carried the
             tabs the reader had just pressed down the page and to the left. The
-            charts, which need the full width, are a row of their own below. */}
+            charts, which need the full width, are a row of their own below.
+            Where the pane is too narrow for the two, compare.css makes them one. */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(420px, 480px) 1fr',
+          gridTemplateColumns: 'var(--compare-detail-columns, minmax(420px, 480px) minmax(0, 1fr))',
           gap: 20,
         }}>
           {/* Left: NES chart + stats */}
-          <div>
+          <div style={{ minWidth: 0 }}>
             <div style={{
               fontSize: 11, fontWeight: 600, color: 'var(--text-muted)',
               marginBottom: 6, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
@@ -338,47 +354,39 @@ export const ComparePathwayView = memo(function ComparePathwayView({
               if (!bars.length) return <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>No data for selected {noun.plural}.</div>;
 
               const maxNES = Math.max(...bars.map((b) => Math.abs(b.data.NES)), 0.5);
-              // The label gutter grows with the longest column label: a
-              // population id fits in 40px, a dataset accession does not.
-              const longest = Math.max(0, ...bars.map((b) => shortLabel(b.col).length));
-              const padL = Math.min(160, Math.max(40, 8 + 6.2 * longest));
-              const barH = 22, gap = 4, padR = 130;
-              const chartW = 400 + padL, chartH = bars.length * (barH + gap) + gap;
-              const centerX = padL + (chartW - padL - padR) / 2;
-              const scale = (chartW - padL - padR) / 2 / maxNES;
 
+              // Laid out as text and boxes, not drawn at a fixed width: a
+              // study's name wraps, and the bars take what the pane has left.
               return (
-                <svg width={chartW} height={chartH} style={{ display: 'block', fontFamily: FONT_MONO }} role="img" aria-label="Pathway NES comparison chart">
-                  <line x1={centerX} y1={0} x2={centerX} y2={chartH} stroke="var(--border-dark)" strokeWidth={0.5} />
-                  {bars.map((b, i) => {
-                    const y = gap + i * (barH + gap);
-                    const w = Math.abs(b.data.NES) * scale;
-                    const x = b.data.NES >= 0 ? centerX : centerX - w;
-                    const isSig = isFdrSignificant(b.data.padj);
-                    const barFill = isSig ? b.col.color : '#CBD5E0';
-                    const barOp = isSig ? 1 : 0.22;
+                <div className="compare-nes" data-grouped={grouped || undefined} role="img" aria-label="Pathway NES comparison chart">
+                  {bars.map((b) => {
+                    const { NES, padj } = b.data;
+                    const half = (Math.abs(NES) / maxNES) * 50;
+                    const isSig = isFdrSignificant(padj);
                     return (
-                      <g key={b.col.key}>
-                        <text x={padL - 4} y={y + barH / 2 + 4} fontSize={10} textAnchor="end"
-                          fill={b.col.color} fontWeight={isSig ? 600 : 400}
-                          opacity={isSig ? 1 : 0.75}>
-                          {shortLabel(b.col)}
-                        </text>
-                        <rect x={x} y={y} width={w} height={barH}
-                          fill={barFill} opacity={barOp} rx={2}
-                          stroke={isSig ? 'var(--text-primary)' : 'none'} strokeWidth={isSig ? 0.8 : 0}>
-                          <title>{b.col.label}: NES {fmtSigned(b.data.NES, 3)}, FDR {fmtFDR(b.data.padj)}{isSig ? ' (significant)' : ''}</title>
-                        </rect>
-                        <text x={b.data.NES >= 0 ? centerX + w + 5 : centerX + 5} y={y + barH / 2 + 4}
-                          fontSize={9} textAnchor="start"
-                          fill={isSig ? 'var(--text-primary)' : 'var(--text-muted)'}
-                          fontWeight={isSig ? 600 : 400}>
-                          {isSig ? '● ' : '○ '}{fmtSigned(b.data.NES, 2)} · FDR {fmtFDR(b.data.padj)}
-                        </text>
-                      </g>
+                      <Fragment key={b.col.key}>
+                        <IdentityLabel color={b.col.color} className="compare-nes-name"
+                          style={{ fontWeight: isSig ? 600 : 400, color: isSig ? 'var(--text-primary)' : 'var(--text-muted)' }}>
+                          {b.col.label}
+                        </IdentityLabel>
+                        <div className="compare-nes-track"
+                          title={`${b.col.label}: NES ${fmtSigned(NES, 3)}, FDR ${fmtFDR(padj)}${isSig ? ' (significant)' : ''}`}>
+                          <div className="compare-nes-bar" style={{
+                            left: `${NES >= 0 ? 50 : 50 - half}%`, width: `${half}%`,
+                            background: isSig ? b.col.color : '#CBD5E0', opacity: isSig ? 1 : 0.22,
+                            border: isSig ? '0.8px solid var(--text-primary)' : undefined,
+                          }} />
+                          <span className="compare-nes-value" style={{
+                            left: `calc(${NES >= 0 ? 50 + half : 50}% + 5px)`,
+                            color: isSig ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: isSig ? 600 : 400,
+                          }}>
+                            {isSig ? '● ' : '○ '}{fmtSigned(NES, 2)} · FDR {fmtFDR(padj)}
+                          </span>
+                        </div>
+                      </Fragment>
                     );
                   })}
-                </svg>
+                </div>
               );
             })()}
 
@@ -387,13 +395,13 @@ export const ComparePathwayView = memo(function ComparePathwayView({
               <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4 }}>
                 Per-{noun.singular} statistics
               </div>
-              <table style={{ fontSize: 10, fontFamily: FONT_MONO, borderCollapse: 'collapse', width: '100%' }}>
+              <table className="compare-stats">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <th style={{ padding: '2px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 500, textTransform: 'capitalize' }}>{noun.singular}</th>
-                    <th style={{ padding: '2px 6px', textAlign: 'right', color: 'var(--text-muted)', fontWeight: 500 }}>NES</th>
-                    <th style={{ padding: '2px 6px', textAlign: 'right', color: 'var(--text-muted)', fontWeight: 500 }}>p</th>
-                    <th style={{ padding: '2px 6px', textAlign: 'right', color: 'var(--text-muted)', fontWeight: 500 }}>FDR</th>
+                  <tr>
+                    <th style={{ textAlign: 'left', textTransform: 'capitalize' }}>{noun.singular}</th>
+                    <th style={{ textAlign: 'right' }}>NES</th>
+                    <th style={{ textAlign: 'right' }}>p</th>
+                    <th style={{ textAlign: 'right' }}>FDR</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -405,25 +413,24 @@ export const ComparePathwayView = memo(function ComparePathwayView({
                         <PopWarningBadge is3v3={false} nNormal={qc.nNormal} nObese={qc.nObese} samplesKept={qc.samplesKept} compact />
                       </span>
                     ) : null;
+                    const name = <IdentityLabel color={col.color} style={{ fontWeight: 500 }}>{col.label}{warn}</IdentityLabel>;
                     if (!d) return (
-                      <tr key={col.key} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '2px 6px', color: col.color, fontWeight: 500 }}>{col.label}{warn}</td>
-                        <td colSpan={3} style={{ padding: '2px 6px', textAlign: 'center', color: 'var(--text-muted)' }}>not detected</td>
+                      <tr key={col.key}>
+                        <td>{name}</td>
+                        <td colSpan={3} style={{ textAlign: 'center', color: 'var(--text-muted)' }}>not detected</td>
                       </tr>
                     );
                     const isSig = isFdrSignificant(d.padj);
                     return (
-                      <tr key={col.key} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '2px 6px', color: col.color, fontWeight: 500 }}>{col.label}{warn}</td>
-                        <td style={{ padding: '2px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
-                          color: d.NES > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR, fontWeight: 600 }}>
+                      <tr key={col.key}>
+                        <td>{name}</td>
+                        <td className="compare-num" style={{ color: effectTextColor(d.NES, d.padj), fontWeight: 600 }}>
                           {fmtSigned(d.NES, 3)}
                         </td>
-                        <td style={{ padding: '2px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                        <td className="compare-num">
                           {fmtP(d.pval)}
                         </td>
-                        <td style={{ padding: '2px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
-                          color: isSig ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: isSig ? 600 : 400 }}>
+                        <td className="compare-num" style={{ color: isSig ? 'var(--text-primary)' : 'var(--text-muted)', fontWeight: isSig ? 600 : 400 }}>
                           {fmtFDR(d.padj)}
                         </td>
                       </tr>
@@ -473,21 +480,23 @@ export const ComparePathwayView = memo(function ComparePathwayView({
 
             {leView === 'overlap' ? (
               <div key="overlap" className="motion-fade" {...leTabList.panelProps}>
-              <div style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid var(--border)' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10, fontFamily: FONT_MONO }}>
-                  <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)' }}>
-                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                      <th style={{ padding: '2px 4px', textAlign: 'left' }}>Gene</th>
-                      <th style={{ padding: '2px 4px', textAlign: 'center' }}>{noun.short}</th>
+              <div className="compare-genes-pane">
+                <table style={{ width: '100%', fontSize: 10, fontFamily: FONT_MONO }}>
+                  <thead>
+                    <tr>
+                      <th className="compare-pin" style={{ padding: '2px 4px', textAlign: 'left', verticalAlign: 'bottom' }}>Gene</th>
+                      <th style={{ padding: '2px 4px', textAlign: 'center', verticalAlign: 'bottom' }}>{noun.short}</th>
                       {columns.map((col) => (
-                        <th key={col.key} title={col.label} style={{ padding: '2px 4px', textAlign: 'center', color: col.color, fontSize: 9 }}>{shortLabel(col)}</th>
+                        <th key={col.key} style={{ padding: '2px 4px', textAlign: 'center', verticalAlign: 'bottom', fontSize: 10 }}>
+                          <IdentityLabel color={col.color} className="compare-pane-name">{col.label}</IdentityLabel>
+                        </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {leOverlap.slice(0, OVERLAP_CAP).map(({ gene, count, pops }) => (
-                      <tr key={gene} style={{ borderBottom: '1px solid var(--border)', background: count >= nDetected ? 'var(--row-selected)' : 'transparent' }}>
-                        <td style={{ padding: '2px 4px' }}>{gene}</td>
+                      <tr key={gene} data-shared={count >= nDetected || undefined}>
+                        <td className="compare-pin" style={{ padding: '2px 4px' }}>{gene}</td>
                         <td style={{ padding: '2px 4px', textAlign: 'center', fontWeight: 600 }}>{count}/{nDetected}</td>
                         {columns.map((col) => (
                           <td key={col.key} style={{ padding: '2px 4px', textAlign: 'center' }}>
@@ -530,7 +539,9 @@ export const ComparePathwayView = memo(function ComparePathwayView({
                           </span>
                         </div>
                         <div style={{ display: 'grid',
-                          gridTemplateColumns: `repeat(${inColumns.length}, minmax(220px,1fr))`,
+                          // As many to a row as the pane holds: one row of
+                          // twenty populations was twenty charts wide.
+                          gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))',
                           gap: 8 }}>
                           {inColumns.map((col) => {
                             const pd = popDataMap[col.key];
@@ -576,26 +587,33 @@ export const ComparePathwayView = memo(function ComparePathwayView({
         </div>
         {/* Bounded like the Overlap table it replaces, so switching views
             does not change the height of the row the two columns share. */}
-        <div style={{ border: '1px solid var(--border)', overflow: 'auto', maxHeight: 320 }}>
-          <table style={{ borderCollapse: 'collapse', fontSize: 10, fontFamily: FONT_MONO, whiteSpace: 'nowrap' }}>
-            <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)' }}>
-              <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                <th style={{ padding: '3px 6px', textAlign: 'left', color: 'var(--text-muted)', fontWeight: 500 }}>Gene</th>
-                <th style={{ padding: '3px 6px', textAlign: 'center', color: 'var(--text-muted)', fontWeight: 500 }}>{noun.short}</th>
+        <div className="compare-genes-pane">
+          <table style={{ fontSize: 10, fontFamily: FONT_MONO, whiteSpace: 'nowrap' }}>
+            <thead>
+              {/* Each column's name once, over its three figures. */}
+              <tr>
+                <th rowSpan={2} className="compare-pin" style={{ ...GENE_HEAD, textAlign: 'left' }}>Gene</th>
+                <th rowSpan={2} style={{ ...GENE_HEAD, textAlign: 'center' }}>{noun.short}</th>
+                {columns.map((col) => (
+                  <th key={col.key} colSpan={3} style={{ padding: '3px 6px', textAlign: 'center', verticalAlign: 'bottom', borderBottom: `2px solid ${col.color}` }}>
+                    <span className="compare-pane-name">{col.label}</span>
+                  </th>
+                ))}
+              </tr>
+              <tr>
                 {columns.map((col) => (
                   <Fragment key={col.key}>
-                    <th style={{ padding: '3px 6px', textAlign: 'right', color: col.color, fontWeight: 500 }}>{shortLabel(col)} log₂FC</th>
-                    <th style={{ padding: '3px 6px', textAlign: 'right', color: col.color, fontWeight: 500 }}>{shortLabel(col)} p</th>
-                    <th style={{ padding: '3px 6px', textAlign: 'right', color: col.color, fontWeight: 500 }}>{shortLabel(col)} FDR</th>
+                    {['log₂FC', 'p', 'FDR'].map((figure) => (
+                      <th key={figure} aria-label={`${col.label} ${figure}`} style={{ ...GENE_HEAD, textAlign: 'right' }}>{figure}</th>
+                    ))}
                   </Fragment>
                 ))}
               </tr>
             </thead>
             <tbody>
               {leOverlap.map(({ gene, count }) => (
-                <tr key={gene} style={{ borderBottom: '1px solid var(--border)',
-                  background: count >= nDetected ? 'var(--row-selected)' : 'transparent' }}>
-                  <td style={{ padding: '3px 6px' }}>{gene}</td>
+                <tr key={gene} data-shared={count >= nDetected || undefined}>
+                  <td className="compare-pin" style={{ padding: '3px 6px' }}>{gene}</td>
                   <td style={{ padding: '3px 6px', textAlign: 'center', fontWeight: 600 }}>{count}/{nDetected}</td>
                   {columns.map((col) => {
                     const de = cellDE(compareCell(col, popDataMap, gene));
@@ -603,7 +621,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
                     return (
                       <Fragment key={col.key}>
                         <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
-                          color: lfc != null ? (lfc > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : 'var(--text-muted)', fontWeight: lfc != null ? 600 : 400 }}>
+                          color: lfc != null ? effectTextColor(lfc, de?.FDR) : 'var(--text-muted)', fontWeight: lfc != null ? 600 : 400 }}>
                           {lfc != null ? fmtSigned(lfc, 3) : '–'}
                         </td>
                         <td style={{ padding: '3px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
@@ -687,7 +705,7 @@ export const ComparePathwayView = memo(function ComparePathwayView({
       />
 
       {/* Pathway comparison table — full-width with inline accordion row when selected */}
-      <div ref={tableScroll} style={{ flex: 1, overflow: 'auto' }}>
+      <div ref={tableScroll} className="compare-matrix-scroll" data-grouped={grouped || undefined}>
         {unifiedPathways.length === 0 ? (
           <EmptyState title={`None of the selected ${noun.plural} includes pathway enrichment.`} />
         ) : displayed.length === 0 ? (
@@ -696,22 +714,36 @@ export const ComparePathwayView = memo(function ComparePathwayView({
             action={<button type="button" className="inline-action" onClick={clearFilters}>Clear filters</button>}
           />
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11, fontFamily: FONT_MONO }}>
-            <thead style={{ position: 'sticky', top: 0, background: 'var(--bg-panel)', zIndex: 2 }}>
-              <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                <th style={{ padding: '4px 6px', textAlign: 'left', fontSize: 10, color: 'var(--text-muted)' }}>Pathway</th>
-                <th style={{ padding: '4px 4px', textAlign: 'center', fontSize: 10, color: 'var(--text-muted)' }}>DB</th>
-                {columns.map((col) => (
+          <table className="compare-matrix">
+            <thead>
+              <tr>
+                <th rowSpan={grouped ? 2 : 1} className="compare-pin" style={{ color: 'var(--text-muted)' }}>Pathway</th>
+                <th rowSpan={grouped ? 2 : 1} className="compare-db" style={{ color: 'var(--text-muted)' }}>DB</th>
+                {columns.map((col) => (grouped ? (
+                  <th key={col.key} colSpan={2} style={{ borderBottom: `2px solid ${col.color}` }}>
+                    <ColumnName col={col} />
+                  </th>
+                ) : (
                   <Fragment key={col.key}>
-                    <th title={col.label} style={{ padding: '4px 4px', textAlign: 'right', fontSize: 10, borderBottom: `2px solid ${col.color}`, whiteSpace: 'nowrap' }}>
-                      {shortLabel(col)} NES
+                    <th title={col.chartLabel} style={{ borderBottom: `2px solid ${col.color}` }}>
+                      {col.label} NES
                     </th>
-                    <th style={{ padding: '4px 4px', textAlign: 'right', fontSize: 10, borderBottom: `2px solid ${col.color}` }}>
+                    <th style={{ borderBottom: `2px solid ${col.color}` }}>
                       FDR
                     </th>
                   </Fragment>
-                ))}
+                )))}
               </tr>
+              {grouped && (
+                <tr>
+                  {columns.map((col) => (
+                    <Fragment key={col.key}>
+                      <th aria-label={`${col.label} NES`}>NES</th>
+                      <th aria-label={`${col.label} FDR`}>FDR</th>
+                    </Fragment>
+                  ))}
+                </tr>
+              )}
             </thead>
             <tbody>
               {displayed.map((p) => {
@@ -734,32 +766,29 @@ export const ComparePathwayView = memo(function ComparePathwayView({
                         selectFromRow(e.currentTarget, isSel ? null : p);
                       }}
                       style={{
-                        borderBottom: isSel ? 'none' : '1px solid var(--border)',
                         cursor: 'pointer',
                         background: isSel ? 'var(--chip-bg)' : undefined,
                       }}>
-                      <td style={{ padding: '3px 6px', maxWidth: 380, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                        title={p.pathway} data-open={isSel || undefined}>
+                      <td className="compare-pin" title={p.pathway} data-open={isSel || undefined}>
                         {/* Points right when folded, down when the detail is open below. */}
                         <span aria-hidden="true" className="motion-chevron motion-chevron--side"
                           style={{ fontSize: 9, color: 'var(--text-muted)', marginRight: 5 }}>▾</span>
-                        <span>{p.pathway}</span>
+                        <span>{breakable(p.pathway)}</span>
                       </td>
-                      <td style={{ padding: '3px 4px', textAlign: 'center' }}>
-                        <DbPill db={p.db} fontSize={9} padding="0 4px" borderRadius={2} />
+                      <td className="compare-db">
+                        <DbPill db={p.db} fontSize={9} />
                       </td>
                       {columns.map((col) => {
                         const d = p.pops[col.key];
                         return (
                           <Fragment key={col.key}>
-                            <td style={{
-                              padding: '3px 4px', textAlign: 'right', fontVariantNumeric: 'tabular-nums',
-                              color: d ? (d.NES > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : 'var(--text-muted)',
+                            <td className="compare-num" style={{
+                              color: d ? effectTextColor(d.NES, d.padj) : 'var(--text-muted)',
                               fontWeight: d && isFdrSignificant(d.padj) ? 600 : 400,
                             }}>
                               {d ? fmtSigned(d.NES, 3) : '–'}
                             </td>
-                            <td style={{ padding: '3px 4px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', color: 'var(--text-muted)' }}>
+                            <td className="compare-num" style={{ color: 'var(--text-muted)' }}>
                               {d ? fmtFDR(d.padj) : '–'}
                             </td>
                           </Fragment>

@@ -12,12 +12,13 @@ import {
 import { datasetExternalLinks, datasetPmid, repositoryName } from '../../src/utils/datasetLinks';
 import { upstreamDisplay, upstreamProcessingFor } from '../../src/data/upstreamProcessing';
 import type { Dataset, DatasetMeta } from '../../src/types';
-import { renderStudyContext, studySearchDescription, studySearchTitle } from './seoStudyContent.mjs';
+import { renderStudyContext, studyOrigin, studySearchDescription, studySearchTitle } from './seoStudyContent.mjs';
 import { getGuideDocuments } from './seoGuides.mjs';
 import { escapeHtml } from './html.mjs';
 import { studyRecord, type StudyRecord, type StudySources } from './studyRecord.mjs';
 import { datasetBundlePaths, readDatasetFromDisk } from './bundleReader.mjs';
 import { BRAND, BRAND_HEAD } from '../../src/common/brand';
+import { PAGE_ACCENT_GRADIENT } from '../../src/styles/constants';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -38,11 +39,16 @@ export function studyPath(dataset: Pick<Dataset, 'id'>): string {
   return `/studies/${dataset.id}/`;
 }
 
+// These pages load no app stylesheet, so the colours DESIGN.md quotes are repeated here.
+// The one primary button keeps ink text: white on Signal Orange is 2.4:1, and a printed
+// page drops the fill behind it. In a narrow box (a phone) each track's name takes its own
+// line and its three figures sit below it, under their headings.
 const CSS = `
-:root{color-scheme:light;--blue:#215d96;--ink:#27251e;--muted:#5d5a54;--line:#e3dfda;--paper:#fff;--wash:#faf8f5;--mono:'Geist Mono','IBM Plex Mono',ui-monospace,monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.65 var(--font-sans)}a{color:var(--blue);text-underline-offset:3px;overflow-wrap:anywhere}a:hover{text-decoration-thickness:2px}a:focus-visible{outline:3px solid #c66b0b;outline-offset:4px}p{margin:0 0 1rem}h1,h2,h3{line-height:1.2;font-weight:600;overflow-wrap:anywhere}h1{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.035em;max-width:28ch;margin:.6rem 0 1.2rem}h2{font-size:1.35rem;margin:0 0 1.1rem}h3{font-size:1.06rem;margin:0 0 .55rem}.skip{position:absolute;top:-100px;left:12px;background:white;padding:8px;z-index:2}.skip:focus{top:12px}.site-header{background:var(--paper);border-top:4px solid var(--blue);border-bottom:1px solid var(--line)}.header-inner,main,footer{max-width:1120px;margin:auto;padding-left:32px;padding-right:32px}.header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:1.35rem;letter-spacing:-.04em;font-weight:600;text-decoration:none;color:var(--ink)}.brand span{color:var(--blue)}nav{display:flex;gap:24px;flex-wrap:wrap}nav a{font-size:.9rem;font-weight:500;text-decoration:none}nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px}main{padding-top:30px;padding-bottom:44px}.breadcrumbs{font-size:.82rem;color:var(--muted);margin-bottom:28px}.breadcrumbs a{margin-right:7px}.eyebrow,.mono{font-family:var(--mono)}.eyebrow{text-transform:uppercase;font-size:.73rem;letter-spacing:.075em;color:var(--blue);margin-bottom:8px}.intro{max-width:78ch;color:var(--muted);font-size:1.03rem}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 30px}.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 17px;border:1px solid var(--blue);border-radius:5px;text-decoration:none;font-size:.9rem;font-weight:500;background:var(--blue);color:white}.button.secondary{background:white;color:var(--blue)}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.chip{font-size:.76rem;border:1px solid var(--line);padding:3px 9px;border-radius:4px;background:white;font-family:var(--mono)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:26px;margin-bottom:24px}.panel p:last-child{margin-bottom:0}.facts{margin:0}.facts div{padding:11px 0;border-bottom:1px solid var(--line)}.facts div:first-child{padding-top:0}.facts div:last-child{border:0;padding-bottom:0}.facts dt{font-size:.77rem;color:var(--muted);margin:0 0 3px}.facts dd{margin:0;font-size:.9rem;overflow-wrap:anywhere}.source-links{padding-left:20px;margin:12px 0 0}.source-links li{margin:7px 0}.muted,.small{color:var(--muted)}.small{font-size:.84rem}.note{padding:14px 16px;border-left:3px solid #d39b39;background:#fff9ed;font-size:.9rem;margin:14px 0}.comparison{padding:15px 0;border-top:1px solid var(--line)}.comparison:first-of-type{padding-top:0;border-top:0}.comparison p{font-size:.88rem;margin:6px 0}.comparison .direction{font-family:var(--mono);font-size:.85rem}.comparison .direction span{color:var(--muted)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.87rem}caption{text-align:left;color:var(--muted);font-size:.82rem;padding-bottom:12px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-weight:500;background:var(--wash)}td:first-child{max-width:22ch;overflow-wrap:anywhere}.category-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:24px 0 32px;font-size:.86rem}.catalog-section{scroll-margin-top:20px;margin-bottom:36px}.catalog-section>h2{padding-bottom:12px;border-bottom:2px solid var(--line)}.study-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.study-card{background:white;border:1px solid var(--line);border-radius:5px;padding:20px}.study-card h3 a{text-decoration:none}.study-card p{font-size:.84rem;margin:8px 0 0}.study-card .accession{font-size:.73rem;color:var(--blue);font-family:var(--mono);margin-bottom:8px}.study-card .paper{font-size:.83rem;color:var(--ink)}.related{margin-top:10px;padding-left:20px}.related li{margin:10px 0}.about{max-width:790px}.author-name{font-size:1.5rem}.contact{font-family:var(--mono);font-size:.9rem;font-style:normal}footer{border-top:1px solid var(--line);padding-top:24px;padding-bottom:32px;color:var(--muted);font-size:.81rem;display:flex;justify-content:space-between;gap:24px}footer p{margin:0}.footer-links{display:flex;gap:16px;flex-wrap:wrap}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.layout aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.layout aside .panel{margin:0}.study-list{grid-template-columns:1fr}}
+:root{color-scheme:light;--blue:#215d96;--ink:#27251e;--muted:#5d5a54;--line:#e3dfda;--paper:#fff;--wash:#faf8f5;--edge:#d4cfc8;--hover:#f4f1ed;--orange:#f28e2b;--mono:'Geist Mono','IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.65 var(--font-sans);overflow-wrap:break-word}a{color:var(--blue);text-underline-offset:3px;overflow-wrap:anywhere}a:hover{text-decoration-thickness:2px}a:focus-visible{outline:3px solid #c66b0b;outline-offset:4px}p{margin:0 0 1rem}h1,h2,h3{line-height:1.2;font-weight:600;overflow-wrap:anywhere}h1{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.035em;max-width:28ch;margin:.6rem 0 1.2rem}h2{font-size:1.35rem;margin:0 0 1.1rem}h3{font-size:1.06rem;margin:0 0 .55rem}.skip{position:absolute;top:-100px;left:12px;background:white;padding:8px;z-index:2}.skip:focus{top:12px}.site-header{background:var(--paper);border-bottom:1px solid var(--line)}.site-header::before{content:'';display:block;height:4px;background:${PAGE_ACCENT_GRADIENT}}.header-inner,main,footer{max-width:1120px;margin:auto;padding-left:32px;padding-right:32px}.header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:1.35rem;letter-spacing:-.04em;font-weight:600;text-decoration:none;color:var(--ink)}.brand span{color:var(--blue)}nav{display:flex;gap:24px;flex-wrap:wrap}nav a{font-size:.9rem;font-weight:500;text-decoration:none}nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:2px}main{padding-top:30px;padding-bottom:44px}.breadcrumbs{font-size:.82rem;color:var(--muted);margin-bottom:28px}.breadcrumbs a{margin-right:7px}.eyebrow,.mono{font-family:var(--mono)}.mono{font-size:.92em}.eyebrow{text-transform:uppercase;font-size:.73rem;letter-spacing:.075em;color:var(--blue);margin-bottom:8px}.intro{max-width:78ch;color:var(--muted);font-size:1.03rem}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 30px}.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 17px;border:1px solid var(--orange);border-radius:4px;text-decoration:none;font-size:.9rem;font-weight:500;background:var(--orange);color:var(--ink);box-shadow:0 2px 6px rgba(242,142,43,.3);transition:background-color 130ms}.button:hover{background:#e07a1e}.button.secondary{border-color:var(--edge);background:var(--paper);box-shadow:none}.button.secondary:hover{background:var(--hover)}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.chip{min-width:0;font-size:.76rem;border:1px solid var(--line);padding:3px 9px;border-radius:4px;background:white;font-family:var(--mono)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:26px;margin-bottom:24px}.panel p:last-child{margin-bottom:0}.facts{margin:0}.facts div{padding:11px 0;border-bottom:1px solid var(--line)}.facts div:first-child{padding-top:0}.facts div:last-child{border:0;padding-bottom:0}.facts dt{font-size:.77rem;color:var(--muted);margin:0 0 3px}.facts dd{margin:0;font-size:.9rem;overflow-wrap:anywhere}.source-links{padding-left:20px;margin:12px 0 0}.source-links li{margin:7px 0}.muted,.small{color:var(--muted)}.small{font-size:.84rem}.note{padding:14px 16px;border:1px solid var(--line);border-radius:4px;background:var(--wash);font-size:.9rem;margin:14px 0}.comparison{padding:15px 0;border-top:1px solid var(--line)}.comparison:first-of-type{padding-top:0;border-top:0}.comparison p{font-size:.88rem;margin:6px 0}.comparison .direction{font-family:var(--mono);font-size:.85rem}.comparison .direction span{color:var(--muted)}.table-wrap{overflow-x:auto;container-type:inline-size}table{width:100%;border-collapse:collapse;font-size:.87rem}caption{text-align:left;color:var(--muted);font-size:.82rem;padding-bottom:12px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-weight:500;background:var(--wash)}th{vertical-align:bottom}td:first-child{max-width:22ch}th:not(:first-child),td:not(:first-child){text-align:right}td:not(:first-child){font-family:var(--mono);font-variant-numeric:tabular-nums}.category-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:24px 0 32px;font-size:.86rem}.catalog-section{scroll-margin-top:20px;margin-bottom:36px}.catalog-section>h2{padding-bottom:12px;border-bottom:1px solid var(--line)}.study-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.study-card{background:white;border:1px solid var(--line);border-radius:5px;padding:20px}.study-card h3 a{text-decoration:none}.study-card p{font-size:.84rem;margin:8px 0 0}.study-card .accession{font-size:.73rem;color:var(--blue);font-family:var(--mono);margin-bottom:8px}.study-card .paper{font-size:.83rem;color:var(--ink)}.related{margin-top:10px;padding-left:20px}.related li{margin:10px 0}.about{max-width:790px}.author-name{font-size:1.5rem}.contact{font-family:var(--mono);font-size:.9rem;font-style:normal}footer{border-top:1px solid var(--line);padding-top:24px;padding-bottom:32px;color:var(--muted);font-size:.81rem;display:flex;justify-content:space-between;gap:24px}footer p{margin:0}.footer-links{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}.layout aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.layout aside .panel{margin:0}.study-list{grid-template-columns:1fr}}
 @media(max-width:520px){.header-inner,main,footer{padding-left:18px;padding-right:18px}.header-inner{padding-top:15px;padding-bottom:15px;align-items:flex-start;flex-direction:column;gap:10px}.header-inner nav{gap:24px}.layout aside{display:block}.layout aside .panel{margin-bottom:20px}.panel{padding:20px}.actions .button{flex:1 1 auto}footer{flex-direction:column;gap:12px}h1{font-size:2rem}}
+@supports(grid-template-columns:subgrid){@container (max-width:400px){table{display:grid;grid-template-columns:repeat(3,minmax(min-content,1fr))}caption,thead,tbody,tr,th:first-child,td:first-child{grid-column:1/-1}thead,tbody,tr{display:grid;grid-template-columns:subgrid}tr{border-bottom:1px solid var(--line)}thead tr{background:var(--wash)}th,td{border:0;padding:2px 4px 10px}th{align-self:end;font-size:.8rem}th:first-child,td:first-child{max-width:none;padding:10px 4px 0;overflow-wrap:anywhere}}}
 `;
 
 function breadcrumbs(items: Array<{ name: string; path: string }>): Record<string, unknown> {
@@ -106,9 +112,9 @@ function trackTable(dataset: Dataset, record: StudyRecord): string {
   const { defaultContrast, armLabels, tracks } = record;
   const unknown = tracks.some((track) => track.nBaseline == null || track.nCase == null);
   return `<section class="panel"><h2>Available ${escapeHtml(dataset.trackNoun === 'population' ? 'cell populations' : 'tracks')}</h2>
-<div class="table-wrap"><table><caption>Detected features and sample counts for ${escapeHtml(defaultContrast ? defaultContrast.label : 'the default comparison')}. Counts are specific to each track.${unknown ? ' A dash marks a track whose count for this comparison is not recorded.' : ''}</caption>
-<thead><tr><th scope="col">Track</th><th scope="col">Features</th><th scope="col">${escapeHtml(armLabels.baselineLabel)} n</th><th scope="col">${escapeHtml(armLabels.caseLabel)} n</th></tr></thead>
-<tbody>${tracks.map((track) => `<tr><td>${escapeHtml(track.label)}</td><td>${escapeHtml(track.features?.toLocaleString('en-US') ?? '—')}</td><td>${escapeHtml(track.nBaseline ?? '–')}</td><td>${escapeHtml(track.nCase ?? '–')}</td></tr>`).join('')}</tbody></table></div></section>`;
+<div class="table-wrap"><table role="table"><caption>Detected features and sample counts for ${escapeHtml(defaultContrast ? defaultContrast.label : 'the default comparison')}. Counts are specific to each track.${unknown ? ' A dash marks a track whose count for this comparison is not recorded.' : ''}</caption>
+<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Track</th><th role="columnheader" scope="col">Features</th><th role="columnheader" scope="col">${escapeHtml(armLabels.baselineLabel)} n</th><th role="columnheader" scope="col">${escapeHtml(armLabels.caseLabel)} n</th></tr></thead>
+<tbody role="rowgroup">${tracks.map((track) => `<tr role="row"><td role="cell">${escapeHtml(track.label)}</td><td role="cell">${escapeHtml(track.features?.toLocaleString('en-US') ?? '—')}</td><td role="cell">${escapeHtml(track.nBaseline ?? '–')}</td><td role="cell">${escapeHtml(track.nCase ?? '–')}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 
 export function renderStudyPage(dataset: Dataset, details: StudyDetails = {}, related: Dataset[] = []): string {
@@ -133,8 +139,12 @@ export function renderStudyPage(dataset: Dataset, details: StudyDetails = {}, re
       ...(source.paperJournal ? { isPartOf: { '@type': 'Periodical', name: source.paperJournal } } : {}),
       ...(source.paperIsPreprint ? { creativeWorkStatus: 'Preprint' } : {}) }
     : dataset.citation;
+  // A cultured line has no anatomical region; the Preparation row says it is a culture.
+  const origin = studyOrigin(dataset, record);
+  const sampled: Array<[string, string]> = !origin.cultured ? [['Anatomical region', origin.place]]
+    : origin.detail ? [['Cell model', origin.detail]] : [];
   const facts: Array<[string, string]> = [
-    ['Organism', dataset.organism], ['Anatomical region', dataset.region], ['Assay', dataset.modality],
+    ['Organism', dataset.organism], ...sampled, ['Assay', dataset.modality],
     ['Preparation', dataset.preparation], ['Research theme', dataset.category],
     ['Perturbation', dataset.perturbation], ['Expression unit', dataset.expressionUnit ?? 'CPM'],
   ];
@@ -147,7 +157,7 @@ export function renderStudyPage(dataset: Dataset, details: StudyDetails = {}, re
     description: `${description} ${dataset.citation}`, url: SITE_URL + path,
     isAccessibleForFree: true,
     identifier: identifiers.length ? identifiers : [dataset.id],
-    keywords: [dataset.organism, dataset.region, dataset.modality, dataset.category, ...identifiers],
+    keywords: [dataset.organism, origin.place, dataset.modality, dataset.category, ...identifiers],
     measurementTechnique: dataset.modality, variableMeasured: `${dataset.featureLabel} expression`,
     citation: sourceCitation,
     ...(sourceLink ? { isBasedOn: source.sourceTitle ? { '@type': 'CreativeWork', name: source.sourceTitle,
@@ -155,10 +165,10 @@ export function renderStudyPage(dataset: Dataset, details: StudyDetails = {}, re
     includedInDataCatalog: { '@type': 'DataCatalog', '@id': `${SITE_URL}/studies/#catalog`, name: `${SITE_NAME} studies`, url: `${SITE_URL}/studies/` },
   };
   return page({ title, description, path, section: 'studies', schema: [schema, breadcrumbs([{ name: 'Studies', path: '/studies/' }, { name: dataset.geo || dataset.name, path }])], body: `
-<div class="breadcrumbs"><a href="/">Home</a> / <a href="/studies/">Studies</a> / ${escapeHtml(dataset.geo || dataset.name)}</div>
+<div class="breadcrumbs"><a href="/">Home</a> / <a href="/studies/">Studies</a> / ${dataset.geo ? `<span class="mono">${escapeHtml(dataset.geo)}</span>` : escapeHtml(dataset.name)}</div>
 <div class="eyebrow">${escapeHtml(dataset.category)}</div>
 <h1>${escapeHtml(dataset.name)}</h1>
-<p class="intro">${escapeHtml(dataset.organism)} · ${escapeHtml(dataset.region)} · ${escapeHtml(dataset.modality)}</p>
+<p class="intro">${escapeHtml(dataset.organism)} · ${escapeHtml(origin.place)} · ${escapeHtml(dataset.modality)}</p>
 ${identifiers.length ? `<div class="chips" aria-label="Dataset accessions">${identifiers.map((identifier) => `<span class="chip">${escapeHtml(identifier)}</span>`).join('')}</div>` : ''}
 <div class="actions"><a class="button" href="/#/dataset/${dataset.id}">Explore this dataset</a><a class="button secondary" href="/#/library/${dataset.id}">View in dataset library</a></div>
 <div class="layout"><div>
@@ -170,7 +180,7 @@ ${source.paperRelationshipNote ? `<p class="note">${escapeHtml(source.paperRelat
 ${source.sourceTitle ? `<h3>Repository study title</h3><p>${escapeHtml(source.sourceTitle)}</p>` : ''}
 ${source.summary ? `<p>${escapeHtml(source.summary)}</p>` : ''}
 ${source.overallDesign ? `<h3>Source study design</h3><p>${escapeHtml(source.overallDesign)}</p>` : ''}
-<ul class="source-links">${links.map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.kind === 'doi' ? `DOI ${record.doi}` : link.kind === 'repository' ? `${repositoryName(dataset.geo)} ${link.label}` : link.label)}</a></li>`).join('')}${sourceLink && !links.some((link) => link.href === sourceLink) ? `<li><a href="${escapeHtml(sourceLink)}">Original repository record</a></li>` : ''}</ul>
+<ul class="source-links">${links.map((link) => `<li><a class="mono" href="${escapeHtml(link.href)}">${escapeHtml(link.kind === 'doi' ? `DOI ${record.doi}` : link.kind === 'repository' ? `${repositoryName(dataset.geo)} ${link.label}` : link.label)}</a></li>`).join('')}${sourceLink && !links.some((link) => link.href === sourceLink) ? `<li><a href="${escapeHtml(sourceLink)}">Original repository record</a></li>` : ''}</ul>
 <p class="small" style="margin-top:16px">The original study authors produced these data. ${SITE_NAME} displays selected data and analyses that may cover only part of the study.</p>
 <p class="small"><a href="/how-to-cite/">How to cite the dataset, publication and ${SITE_NAME}</a></p>
 </section>
@@ -186,7 +196,7 @@ ${dataset.timeSeries?.design ? `<h3>Time-course design</h3><p>${escapeHtml(datas
 ${trackTable(dataset, record)}
 <section class="panel"><h2>Expression and analysis results</h2><p>Open this dataset to inspect ${escapeHtml(dataset.featureLabel.toLowerCase())} expression and differential-expression results across the available ${escapeHtml(dataset.trackNoun === 'population' ? 'cell populations' : 'tracks')}.${dataset.supportsPathways ? ' Pathway enrichment is also available. The pathway databases differ by dataset.' : ''}</p><p class="small">Review the original source, analysis methods and quality-control checks before using a result in research.</p></section>
 </div><aside aria-label="Study details"><section class="panel"><h2>At a glance</h2><dl class="facts">${facts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}<div><dt>Experimental groups</dt><dd>${dataset.groups.map((group) => escapeHtml(group.label)).join('<br>')}</dd></div></dl></section>
-${related.length ? `<section class="panel"><h2>Related studies</h2><ul class="related">${related.map((entry) => `<li><a href="${studyPath(entry)}">${escapeHtml(entry.geo ? `${entry.geo}: ${entry.name}` : entry.name)}</a></li>`).join('')}</ul></section>` : ''}
+${related.length ? `<section class="panel"><h2>Related studies</h2><ul class="related">${related.map((entry) => `<li><a href="${studyPath(entry)}">${entry.geo ? `<span class="mono">${escapeHtml(entry.geo)}</span>: ` : ''}${escapeHtml(entry.name)}</a></li>`).join('')}</ul></section>` : ''}
 </aside></div>` });
 }
 
@@ -209,11 +219,11 @@ export function renderStudiesPage(datasets: Dataset[], details: Record<string, S
 <p>Read the <a href="/methods/">analysis methods and limitations</a> before comparing results.</p>
 <p class="small">Use your browser's find function to search this page for a GEO accession or paper. Open the dataset library to filter by species, anatomy and assay.</p>
 <div class="actions"><a class="button" href="/#/library">Open dataset library</a></div>
-<nav class="category-links" aria-label="Study themes">${groups.map(({ category, datasets: entries }) => `<a href="#${categoryId(category)}">${escapeHtml(category)} (${entries.length})</a>`).join('')}</nav>
-${groups.map(({ category, datasets: entries }) => `<section class="catalog-section" id="${categoryId(category)}"><h2>${escapeHtml(category)} <span class="small">${entries.length} ${entries.length === 1 ? 'study' : 'studies'}</span></h2><div class="study-list">${entries.map((dataset) => {
+<nav class="category-links" aria-label="Study themes">${groups.map(({ category, datasets: entries }) => `<a href="#${categoryId(category)}">${escapeHtml(category)} (<span class="mono">${entries.length}</span>)</a>`).join('')}</nav>
+${groups.map(({ category, datasets: entries }) => `<section class="catalog-section" id="${categoryId(category)}"><h2>${escapeHtml(category)} <span class="small"><span class="mono">${entries.length}</span> ${entries.length === 1 ? 'study' : 'studies'}</span></h2><div class="study-list">${entries.map((dataset) => {
     const publication = details[dataset.id]?.record?.publication;
     const verified = publication?.status === 'verified' ? publication : undefined;
-    return `<article class="study-card"><div class="accession">${escapeHtml(dataset.geo || details[dataset.id]?.accessions?.[0] || 'Primate atlas')}</div><h3><a href="${studyPath(dataset)}">${escapeHtml(dataset.name)}</a></h3><p>${escapeHtml(dataset.organism)} · ${escapeHtml(dataset.modality)} · ${escapeHtml(dataset.region)}</p><p>${escapeHtml(dataset.contrasts.map((contrast) => contrastLabel(dataset, contrast)).join('; '))}</p><p class="paper">${verified?.source.paperRelationship === 'methods' ? 'Related methods publication: ' : ''}${escapeHtml(verified?.title || dataset.citation)}</p>${datasetPmid(dataset) ? `<p class="mono small">PMID ${escapeHtml(datasetPmid(dataset))}</p>` : ''}</article>`;
+    return `<article class="study-card"><div class="accession">${escapeHtml(dataset.geo || details[dataset.id]?.accessions?.[0] || 'Primate atlas')}</div><h3><a href="${studyPath(dataset)}">${escapeHtml(dataset.name)}</a></h3><p>${escapeHtml(dataset.organism)} · ${escapeHtml(dataset.modality)} · ${escapeHtml(studyOrigin(dataset, details[dataset.id]?.record).place)}</p><p>${escapeHtml(dataset.contrasts.map((contrast) => contrastLabel(dataset, contrast)).join('; '))}</p><p class="paper">${verified?.source.paperRelationship === 'methods' ? 'Related methods publication: ' : ''}${escapeHtml(verified?.title || dataset.citation)}</p>${datasetPmid(dataset) ? `<p class="mono small">PMID ${escapeHtml(datasetPmid(dataset))}</p>` : ''}</article>`;
   }).join('')}</div></section>`).join('')}` });
 }
 
@@ -257,9 +267,9 @@ function readSourceContext() {
   };
 }
 
-function studyDetails(dataset: Dataset, context: ReturnType<typeof readSourceContext>, includeMeta = true): StudyDetails {
+function studyDetails(dataset: Dataset, context: ReturnType<typeof readSourceContext>): StudyDetails {
   return {
-    record: studyRecord(dataset, context.sources, includeMeta ? readMeta(dataset) : undefined),
+    record: studyRecord(dataset, context.sources, readMeta(dataset)),
     accessions: context.accessions[dataset.id]?.accessions,
   };
 }
@@ -300,7 +310,7 @@ export function renderSeoRoute(pathname: string): { body: string; contentType: s
   const datasets = listDatasets();
   const context = readSourceContext();
   if (path === '/studies') {
-    const details = Object.fromEntries(datasets.map((dataset) => [dataset.id, studyDetails(dataset, context, false)]));
+    const details = Object.fromEntries(datasets.map((dataset) => [dataset.id, studyDetails(dataset, context)]));
     return { body: renderStudiesPage(datasets, details), contentType: 'text/html; charset=utf-8' };
   }
   const dataset = datasets.find((entry) => studyPath(entry).slice(0, -1) === path);

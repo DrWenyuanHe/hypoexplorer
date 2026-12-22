@@ -23,7 +23,7 @@ import { useCallback, useMemo } from 'react';
 import { getActiveContrast, listContrasts } from '../data/contrasts';
 import { getDataset } from '../data/datasets';
 import { useExplorerStore, type ExplorerStore } from '../data/explorerStore';
-import { setChartScale, useChartScale } from '../common/chartScaleStore';
+import { showChartScale, useChartScale } from '../common/chartScaleStore';
 import { useCompareView, type CompareViewHold } from '../compare/useCompareView';
 import type { CompareSeed } from '../compare/compareView';
 import type { CompareViewState, ExplorerAnalysisState } from '../utils/analysisState';
@@ -83,7 +83,7 @@ export interface ExplorerScreen {
   tab: string;
   isCompare: boolean;
   /** What the store has loaded for the active dataset, without `ensureTrack`: loading is the explorer's call. */
-  store: Omit<ExplorerStore, 'ensureTrack'>;
+  store: Omit<ExplorerStore, 'ensureTrack' | 'ensureMeta'>;
   /** What the user selected and configured inside the dataset. */
   session: Pick<ExplorerSession<PathwayRecordWithDb>, 'genes' | 'volcano' | 'volcanoDisplay' | 'pathway' | 'cellSearch' | 'setCellSearch'>;
   /** Compare's view: the held link, the epoch that remounts CompareTab, and where it reports changes. */
@@ -96,7 +96,7 @@ export interface ExplorerScreen {
 export interface Explorer {
   nav: ExplorerNavigation;
   at: ExplorerAt;
-  /** Load the active track if it is not loaded yet (nothing in Compare, which loads its own columns). */
+  /** Load what the explorer shows and does not hold yet: the metadata, and the active track (Compare loads its own columns). */
   showActiveTrack: () => void;
   screen: ExplorerScreen;
 }
@@ -120,13 +120,13 @@ export function useExplorer(initialDataset: Dataset): Explorer {
   const landCompareView = compareView.land;
 
   // QC is lazy: only the QC tab wants it.
-  const { ensureTrack, ...store } = useExplorerStore({ dataset, activeTrackId: trackId, wantQC: activeTabOf(position) === 'qc' });
+  const { ensureTrack, ensureMeta, ...store } = useExplorerStore({ dataset, activeTrackId: trackId, wantQC: activeTabOf(position) === 'qc' });
 
   const navigate = useCallback((intent: NavigationIntent) => {
     const { reset, load } = applyIntent(intent);
     if (reset) resetFor(reset);
     if (intent.type === 'open' && intent.analysis) {
-      setChartScale(intent.analysis.chartScale ?? 'native');
+      showChartScale(intent.analysis.chartScale ?? 'native');
       restoreAnalysis(intent.analysis);
     }
     // A Compare link (or Back/Forward onto one) restarts Compare on its view.
@@ -152,12 +152,13 @@ export function useExplorer(initialDataset: Dataset): Explorer {
     [datasetId, trackId, tab, analysis, isCompare, compareLink],
   );
 
-  // Safe on every call: ensureTrack short-circuits on its cache and on the
-  // in-flight map, so a redundant call costs one Map lookup.
+  // Safe on every call: both short-circuit on what is held and what is in
+  // flight, so a redundant call costs a lookup.
   const showActiveTrack = useCallback(() => {
+    ensureMeta();
     if (trackId === COMPARE_TRACK) return;
     ensureTrack(trackId);
-  }, [trackId, ensureTrack]);
+  }, [trackId, ensureTrack, ensureMeta]);
 
   const { genes, volcano, volcanoDisplay, pathway, cellSearch, setCellSearch } = session;
   return {

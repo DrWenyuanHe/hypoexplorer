@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { EffectPreview } from './EffectPreview';
+import { dbLabel } from '../data/constants';
 import { useTrackColumn, type TrackColumnPolicy } from '../data/trackColumns';
 import { RunningScorePlot } from '../pathway-explorer/RunningScorePlot';
 import { fmtSigned } from '../utils/format';
@@ -42,7 +43,7 @@ export function PathwayEffectPreview({ children, ...props }: PreviewProps & { ch
   return <EffectPreview
     label={`Preview ${props.pathway} enrichment in ${props.dataset.name}, ${props.track.label}; NES ${fmtSigned(props.track.NES, 2)}`}
     previewLabel={`${props.pathway} enrichment preview`} closeLabel="Close enrichment preview"
-    heading={props.dataset.name} subheading={`${props.track.label} · ${props.track.db}`}
+    heading={props.dataset.name} subheading={`${props.track.label} · ${dbLabel(props.track.db)}`}
     width={540}
     contentMinHeight={180}
     content={<EnrichmentPreview {...props} />}>

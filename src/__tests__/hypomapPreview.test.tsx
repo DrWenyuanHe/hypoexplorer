@@ -105,6 +105,22 @@ describe('HypoMapPreview views', () => {
     expect(csvDownloadTable(downloadFile.mock.calls[1][1] as string)[0][3]).toBe('Mean when detected, ln(1 + counts per 10k)');
   });
 
+  it('gives every dataset a named row of its own, with its value, and says which have none', async () => {
+    const tablist = await renderReady();
+    fireEvent.click(within(tablist).getByRole('tab', { name: /By dataset/ }));
+    const chart = screen.getByRole('list', { name: '% detected' });
+    const rows = within(chart).getAllByRole('listitem');
+    expect(rows).toHaveLength(18);
+    expect(rows.slice(0, 3).map(row => [row.querySelector('.hm-chart-name')?.textContent, row.querySelector('.hm-chart-value')?.textContent]))
+      .toEqual([['Study 1', '20.00%'], ['Study 2', '10.00%'], ['Study 3', '—no value']]);
+    // Each value has a dot on its own row, in its dataset's colour; no value, no dot.
+    const dots = rows.map(row => row.querySelectorAll<HTMLElement>('.hm-chart-dot'));
+    expect(dots.map(dot => dot.length)).toEqual([1, 1, ...Array(16).fill(0)]);
+    expect(dots[0][0].style.left).toBe('20%');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Study 2' }));
+    expect(rows.map(row => row.hasAttribute('data-checked'))).toEqual([false, true, ...Array(16).fill(false)]);
+  });
+
   it('moves selection and focus with the arrow, Home and End keys', async () => {
     const tablist = await renderReady();
     const [cellTypes, spatial, datasets] = within(tablist).getAllByRole('tab');

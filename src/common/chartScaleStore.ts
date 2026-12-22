@@ -12,6 +12,12 @@
 // disagree about what "log2" meant. One pick, honoured by every chart that can
 // and reported by every chart that cannot (see resolveChartScale).
 //
+// Two values, usually the same: the SAVED scale, which only the Scale control
+// sets, and the one SHOWN. An address can name a scale (a shared analysis, Back
+// onto an explorer entry). It is shown, so the page looks as it was left, but it
+// is not saved over the reader's own choice, which the next address that names
+// none shows again.
+//
 // The default is 'native' — every dataset on the scale it was deposited in,
 // which is what the charts did before this existed. Defaulting to either
 // transform would silently restate 145 studies' axes on first load.
@@ -25,6 +31,7 @@ export const CHART_SCALE_STORAGE_KEY = 'hypoexplorer:chart-scale';
 type Listener = () => void;
 
 let scale: ChartScale = 'native';
+let saved: ChartScale = 'native';
 let loaded = false;
 const listeners = new Set<Listener>();
 
@@ -42,7 +49,7 @@ function ensureLoaded(): void {
     const raw = localStorage.getItem(CHART_SCALE_STORAGE_KEY);
     // A value this build no longer knows falls back to 'native' rather than
     // throwing — the stored string outlives the deploy that wrote it.
-    if (isChartScale(raw)) scale = raw;
+    if (isChartScale(raw)) scale = saved = raw;
   } catch {
     // Storage blocked, or unreadable: start on the deposited scale.
   }
@@ -67,10 +74,25 @@ export function getSnapshot(): ChartScale {
   return scale;
 }
 
-export function setChartScale(next: ChartScale): void {
+/** The reader's own choice, whatever an address is showing. */
+export function savedChartScale(): ChartScale {
+  ensureLoaded();
+  return saved;
+}
+
+/** Show a scale an address named, without saving it. */
+export function showChartScale(next: ChartScale): void {
   ensureLoaded();
   if (next === scale) return;
   scale = next;
+  emit();
+}
+
+/** The reader's choice: shown, and saved for the next visit. */
+export function setChartScale(next: ChartScale): void {
+  ensureLoaded();
+  if (next === scale && next === saved) return;
+  scale = saved = next;
   try {
     if (typeof localStorage !== 'undefined') localStorage.setItem(CHART_SCALE_STORAGE_KEY, next);
   } catch {
@@ -89,7 +111,7 @@ export function useChartScale(): ChartScale {
 // localStorage outlives a test file's individual tests, so forgetting the key
 // would let one test's pick leak into the next.
 export function _resetChartScaleStore(): void {
-  scale = 'native';
+  scale = saved = 'native';
   loaded = false;
   listeners.clear();
   try {

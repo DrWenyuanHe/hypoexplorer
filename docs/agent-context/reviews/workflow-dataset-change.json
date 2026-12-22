@@ -1,13 +1,18 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "7f11419083a22984f048fa0b580e437345636aba2b73bdf8c608551e634984f2",
+  "fingerprint": "a4ce0dd982a52d340cc9f380a511910d44c975902ce4abe134c6d8a4b08ae9b7",
   "outcome": "updated",
-  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). workflows.md now says the bundle writer refuses a log2(x + n) track whose group-mean differences do not follow its log2FC, so any builder that writes through writeDatasetBundles or writeTimeSeriesBundle is checked; a two-arm time series in such a unit must pass its DE rows as effects. build_normalized_bundles.mts and build_timeseries_bundles.mts copy the R values without a transform. The builder commands and the rest of the route are unchanged.",
+  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). workflows.md now says the bundle writer refuses a log2(x + n) track whose group-mean differences do not follow its log2FC, so any builder that writes through writeDatasetBundles or writeTimeSeriesBundle is checked; a two-arm time series in such a unit must pass its DE rows as effects. build_normalized_bundles.mts and build_timeseries_bundles.mts copy the R values without a transform. The builder commands and the rest of the route are unchanged. Design audit (2026-12-22): No step for adding or changing a dataset changes. trackArmCounts reads the existing groupN and qcFlags of a dataset's metadata, the library names the existing categories, and the registry, bundles and builders are untouched. scripts/place_visium_region_labels.mts changed only in its header comment, which now says the page chooses a label's place over the anchors. Round two adds display wording only: a study named for part of the hypothalamus, or a cell line, may need a line in REVIEWED_PLACE of studyWording.ts for its Region text, which no builder or export reads.",
   "references": [
     "docs/agent-context/workflows.md",
     "scripts/lib/bundleWriter.mts",
     "scripts/build_normalized_bundles.mts",
-    "scripts/build_timeseries_bundles.mts"
+    "scripts/build_timeseries_bundles.mts",
+    "src/data/contrasts.ts",
+    "src/library/DatasetLibrary.tsx",
+    "scripts/place_visium_region_labels.mts",
+    "src/common/studyWording.ts",
+    "src/data/reviewedTrackLabels.ts"
   ]
 }

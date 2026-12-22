@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { RefObject } from 'react';
+import type { MouseEvent, RefObject } from 'react';
+import { useStepFocus } from '../common/focusHandoff';
 import { SortableTh } from '../common/SortableTh';
 import { SwapLabel } from '../common/SwapLabel';
 import { useUndo } from '../common/UndoNotice';
 import './volcanoToolbar.css';
 import { useSortedRows } from '../common/useSortedRows';
 import { fmtFDR, fmtP, fmtSigned } from '../utils/format';
-import { btnStyle, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS, UP_TEXT_COLOR, NEUTRAL_TEXT_COLOR } from '../styles/constants';
+import { btnStyle, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { directionTextColor } from '../statistics/direction';
+import { effectDirection, significanceTier } from '../statistics/policy';
 import type { VolcanoPoint } from '../types';
 import { VOLCANO_SELECTED_BACKGROUND, VOLCANO_SELECTED_COLOR } from './volcanoColors';
 
@@ -34,6 +37,8 @@ interface VolcanoTableProps {
   metric: 'pval' | 'fdr';
   logFCThresh: number;
   sigThresh: number;
+  /** The cutoffs in words, for a phone, where the toolbar's button has no room for them. */
+  thresholdSummary: string;
   baselineLabel: string;
   caseLabel: string;
   onAddGene: (gene: string) => void;
@@ -43,7 +48,7 @@ interface VolcanoTableProps {
   memory?: RefObject<VolcanoTableQuery | null>;
 }
 
-export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logFCThresh, sigThresh, baselineLabel, caseLabel, onAddGene, onRemoveGene, memory }: VolcanoTableProps) {
+export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logFCThresh, sigThresh, thresholdSummary, baselineLabel, caseLabel, onAddGene, onRemoveGene, memory }: VolcanoTableProps) {
   const remembered = memory?.current ?? null;
   const [search, setSearch] = useState(remembered?.search ?? '');
   // "Selected genes" names nothing once the selection is empty.
@@ -78,6 +83,12 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new page is the trigger
   useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [safePage]);
 
+  const keepStepFocus = useStepFocus(safePage);
+  const turnTo = (event: MouseEvent<HTMLButtonElement>, to: number) => {
+    keepStepFocus(event);
+    setPage(to);
+  };
+
   // "Clear filters" acts at once and offers the search and filter back beside
   // the controls it emptied; typing or choosing a filter withdraws the offer.
   const { offer: offerUndo, dismiss: dismissUndo, notice: undoNotice } = useUndo();
@@ -97,7 +108,8 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
           style={{ fontFamily: FONT_SANS, width: 170 }} />
         <select className="gx-input" aria-label="Filter volcano genes" value={filter}
           onChange={(event) => { dismissUndo(); setFilter(event.target.value as Filter); }}
-          style={{ fontFamily: FONT_SANS, cursor: 'pointer' }}>
+          // As wide as its longest option, which names a group; never wider than a phone.
+          style={{ fontFamily: FONT_SANS, cursor: 'pointer', maxWidth: '100%', textOverflow: 'ellipsis' }}>
           <option value="all">All genes</option>
           <option value="passing">Passing thresholds</option>
           <option value="up">Up in {caseLabel}</option>
@@ -108,10 +120,12 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
           <option value="selected" disabled={noneSelected}>{noneSelected ? 'Selected genes (none selected)' : 'Selected genes'}</option>
         </select>
         <span style={{ color: 'var(--text-muted)' }}>log₂FC: {caseLabel} / {baselineLabel}</span>
+        <span className="gx-num volcano-table-cutoffs">{thresholdSummary}</span>
         {undoNotice}
       </div>
-      <div ref={scrollRef} style={{ overflow: 'auto', flex: 1, minHeight: 0, border: '1px solid var(--border)', borderRadius: 4 }}>
-        <table aria-label="Volcano gene results" style={{ width: '100%', borderCollapse: 'collapse', fontFamily: FONT_MONO, fontSize: 11 }}>
+      {/* The padding keeps a focused row clear of the sticky header (44px on a phone). */}
+      <div ref={scrollRef} className="volcano-table-scroll" style={{ overflow: 'auto', flex: 1, minHeight: 0, scrollPaddingTop: 48, border: '1px solid var(--border)', borderRadius: 4 }}>
+        <table aria-label="Volcano gene results" className="volcano-table" style={{ width: '100%', borderCollapse: 'collapse', fontFamily: FONT_MONO, fontSize: 11 }}>
           <thead style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--bg-app)' }}>
             <tr>
               {([['gene', 'Gene'], ['logfc', 'log₂FC'], ['pval', 'p'], ['fdr', 'FDR']] as const).map(([key, label]) => (
@@ -128,13 +142,16 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
             {pageRows.map((point) => {
               const selected = selectedGenes.has(point.gene);
               const passing = passingGenes.has(point.gene);
-              const color = passing ? (point.logfc > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR) : NEUTRAL_TEXT_COLOR;
+              // Red and blue are for an FDR result, whatever cutoff the plot is
+              // set to; the status column says in words which genes pass that.
+              const color = directionTextColor(effectDirection(point.logfc), significanceTier(point.fdr, point.pval));
               return (
                 <tr key={point.gene} style={{ background: selected ? VOLCANO_SELECTED_BACKGROUND : 'var(--bg-panel)', borderBottom: '1px solid var(--border)' }}>
                   <td style={{ padding: '5px 8px', fontWeight: 500 }}>{point.gene}</td>
-                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', color }}>{fmtSigned(point.logfc, 3)}</td>
-                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{fmtP(point.pval)}</td>
-                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{fmtFDR(point.fdr)}</td>
+                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color }}>{fmtSigned(point.logfc, 3)}</td>
+                  {/* One figure, one line: "2.6e-5" broke after its minus sign on a phone. */}
+                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtP(point.pval)}</td>
+                  <td style={{ padding: '5px 8px', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{fmtFDR(point.fdr)}</td>
                   <td style={{ padding: '5px 8px', color, whiteSpace: 'nowrap' }}>
                     {passing ? (point.logfc > 0 ? `↑ Up in ${caseLabel}` : `↓ Down in ${caseLabel}`) : 'Below thresholds'}
                   </td>
@@ -171,9 +188,9 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>
         <span aria-live="polite">{sorted.length ? `${start + 1}–${Math.min(start + PAGE_SIZE, sorted.length)} of ${sorted.length.toLocaleString()}` : '0'} genes</span>
-        <button className="btn" type="button" aria-label="Previous gene page" disabled={safePage === 1} onClick={() => setPage(safePage - 1)} style={{ ...btnStyle, marginLeft: 'auto' }}>Previous</button>
+        <button className="btn" type="button" aria-label="Previous gene page" disabled={safePage === 1} onClick={(e) => turnTo(e, safePage - 1)} style={{ ...btnStyle, marginLeft: 'auto' }}>Previous</button>
         <span>Page {safePage} of {pageCount}</span>
-        <button className="btn" type="button" aria-label="Next gene page" disabled={safePage === pageCount} onClick={() => setPage(safePage + 1)} style={btnStyle}>Next</button>
+        <button className="btn" type="button" aria-label="Next gene page" disabled={safePage === pageCount} onClick={(e) => turnTo(e, safePage + 1)} style={btnStyle}>Next</button>
       </div>
     </div>
   );

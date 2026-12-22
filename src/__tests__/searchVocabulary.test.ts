@@ -128,7 +128,7 @@ describe('searchAll — genes', () => {
       'REACTOME_INSULIN_RECEPTOR_SIGNALLING_CASCADE', 'GOBP_CELLULAR_RESPONSE_TO_INSULIN_STIMULUS',
       'GOBP_REGULATION_OF_INSULIN_SECRETION',
     ]));
-    // Title prefixes before word matches; KEGG before Reactome before GO BP.
+    // Title prefixes before word matches; KEGG before Reactome before GO:BP.
     expect(ids.slice(0, 4)).toEqual([
       'KEGG_INSULIN_SIGNALING_PATHWAY', 'REACTOME_INSULIN_RECEPTOR_SIGNALLING_CASCADE',
       'GOBP_INSULIN_SECRETION', 'GOBP_INSULIN_RECEPTOR_SIGNALING_PATHWAY',
@@ -208,7 +208,7 @@ describe('searchAll — pathways', () => {
 
   it('a pasted gs_name is the best match', () => {
     const r = searchAll(VOCAB, 'GOBP_INSULIN_SECRETION');
-    expect(r.best).toMatchObject({ kind: 'pathway', hit: { id: 'GOBP_INSULIN_SECRETION', dbLabel: 'GO BP', title: 'Insulin secretion' } });
+    expect(r.best).toMatchObject({ kind: 'pathway', hit: { id: 'GOBP_INSULIN_SECRETION', dbLabel: 'GO:BP', title: 'Insulin secretion' } });
     expect(searchAll(VOCAB, 'gobp insulin secretion').best?.kind).toBe('pathway');
   });
 
@@ -225,7 +225,7 @@ describe('searchAll — pathways', () => {
 
 describe('describePathway', () => {
   it('strips the collection prefix and sentence-cases the title', () => {
-    expect(describePathway('GOBP_INSULIN_SECRETION')).toEqual({ db: 'GO_BP', dbLabel: 'GO BP', title: 'Insulin secretion' });
+    expect(describePathway('GOBP_INSULIN_SECRETION')).toEqual({ db: 'GO_BP', dbLabel: 'GO:BP', title: 'Insulin secretion' });
     expect(describePathway('KEGG_INSULIN_SIGNALING_PATHWAY')).toEqual({ db: 'KEGG', dbLabel: 'KEGG', title: 'Insulin signaling pathway' });
     expect(describePathway('REACTOME_DNA_REPLICATION')).toEqual({ db: 'REACTOME', dbLabel: 'Reactome', title: 'DNA replication' });
   });
@@ -300,7 +300,9 @@ describe('loadSearchVocabulary', () => {
     expect(vocab.genes[1]).toEqual({
       symbol: 'OXT', name: 'oxytocin/neurophysin I prepropeptide', otherNames: ['oxytocin'], aliases: ['OT', 'Oxy'], datasets: 107,
     });
-    expect(vocab.genes[3]).toEqual({ symbol: 'POMC', name: '', otherNames: [], aliases: [], datasets: 0 });
+    // The index stores it, so a study may measure it: its count is unknown, not zero.
+    expect(vocab.genes[3]).toEqual({ symbol: 'POMC', name: '', otherNames: [], aliases: [], datasets: null });
+    expect(vocab.missing).toBeUndefined();
     expect(vocab.pathways).toEqual(['GOBP_INSULIN_SECRETION']);
     // Memoized: a second caller shares the first load.
     expect(await loadSearchVocabulary()).toBe(vocab);
@@ -365,9 +367,34 @@ describe('loadSearchVocabulary', () => {
     _setBundleTransport(serveNames(undefined));
     vi.mocked(loadGeneIndex).mockResolvedValue([]);
     vi.mocked(loadPathwayIndex).mockResolvedValue([]);
-    expect(await loadSearchVocabulary()).toEqual({ genes: [], pathways: [] });
+    expect(await loadSearchVocabulary()).toEqual({ genes: [], pathways: [], missing: ['names', 'genes', 'pathways'] });
     vi.mocked(loadGeneIndex).mockResolvedValue(['POMC']);
     expect((await loadSearchVocabulary()).genes.map((g) => g.symbol)).toEqual(['POMC']);
+  });
+
+  it('names the sources that failed, fetches only those again, and tells every listener', async () => {
+    _setBundleTransport(serveNames(NAMES_FIXTURE));
+    // Neither index rejects when the data origin is unreachable: each answers empty.
+    vi.mocked(loadGeneIndex).mockResolvedValue([]);
+    vi.mocked(loadPathwayIndex).mockResolvedValue([]);
+    const offline = await loadSearchVocabulary();
+    expect(offline.missing).toEqual(['genes', 'pathways']);
+    expect(peekSearchVocabulary()).toBe(offline);
+
+    const heard: SearchVocabulary[] = [];
+    subscribeSearchVocabulary((v) => heard.push(v));
+    vi.mocked(loadGeneIndex).mockResolvedValue(['HCRT', 'POMC']);
+    vi.mocked(loadPathwayIndex).mockResolvedValue(['GOBP_INSULIN_SECRETION']);
+    const online = await loadSearchVocabulary();
+    expect(online.missing).toBeUndefined();
+    expect(online.genes.map((g) => g.symbol)).toEqual(['HCRT', 'OXT', 'POMC']);
+    expect(heard[heard.length - 1]).toBe(online);
+    // No stage of the retry lost what the first load had.
+    expect(heard.every((v) => v.genes.length >= offline.genes.length)).toBe(true);
+    // Complete now, so it is kept.
+    const calls = vi.mocked(loadGeneIndex).mock.calls.length;
+    expect(await loadSearchVocabulary()).toBe(online);
+    expect(loadGeneIndex).toHaveBeenCalledTimes(calls);
   });
 });
 

@@ -54,7 +54,7 @@ test('production app boots with matching release metadata and a populated study 
   await expect(page.getByText('GSE225038', { exact: true }).first()).toBeVisible();
   // Registry entries render before the catalog arrives. A measured arm count
   // proves that the browser accepted the catalog identity for this app build.
-  await expect(page.getByTitle(/^[1-9]\d* Chow vs [1-9]\d* HFD$/)).toBeVisible();
+  await expect(page.getByTitle(/^[1-9]\d* HFD vs [1-9]\d* Chow$/)).toBeVisible();
   await expect(
     page.getByText(
       /Replicate and feature counts are unavailable|studies have no counts because the counts file is older/,

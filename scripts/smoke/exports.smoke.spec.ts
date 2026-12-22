@@ -180,8 +180,9 @@ test("Compare's data workbook holds each population's result and every sample", 
       .getByRole('row')
       .filter({ has: page.getByRole('cell', { name: new RegExp(`^${population} `) }) })
       .getByRole('cell');
-    // Columns: gene, population, log2FC, p, FDR, stars.
-    shown[population] = Number(await cells.nth(2).textContent());
+    // The row ends log2FC, p, FDR, stars; the gene's cell spans its populations'
+    // rows, so only the first of them has it.
+    shown[population] = Number((await cells.allTextContents()).at(-4));
   }
 
   await page.getByRole('button', { name: /^Download\b/ }).first().click();
@@ -357,10 +358,10 @@ test("a gene page's survey downloads the sources and region it shows", async ({ 
   await expect(expressed).toBeVisible({ timeout: DATA_TIMEOUT });
   await expressed.getByRole('button', { name: 'Every source group', exact: true }).click();
   const full = expressed.getByRole('region', { name: /^NeuroSeq sorted populations POMC in each cohort and sample/ });
-  const selected = full.getByRole('status').filter({ hasText: /source records selected$/ });
-  await expect(selected).toHaveText(/^[1-9]\d* source records selected$/, { timeout: DATA_TIMEOUT });
+  const selected = full.getByRole('status').filter({ hasText: /source records? selected$/ });
+  await expect(selected).toHaveText(/^[1-9]\d* source records? selected$/, { timeout: DATA_TIMEOUT });
   await full.getByRole('combobox', { name: 'Anatomical region' }).selectOption({ label: 'ARC' });
-  await expect(selected).toHaveText(/^[1-9]\d* source records selected$/);
+  await expect(selected).toHaveText(/^[1-9]\d* source records? selected$/);
   const records = Number(/\d+/.exec((await selected.textContent()) ?? '')?.[0]);
   const format = full.getByRole('combobox', { name: 'Download format' });
 

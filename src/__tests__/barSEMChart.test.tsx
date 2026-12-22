@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import type { ReactElement } from 'react';
 import { cloneElement } from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { BarSEMChart, preloadBarSEMChart } from '../gene-explorer/BarSEMChart';
 import { buildPopData } from '../data/buildPopData';
 import { getActiveContrast } from '../data/contrasts';
@@ -206,6 +206,143 @@ describe('BarSEMChart — all conditions', () => {
     const { container } = await renderChart(<BarSEMChart gene="POMC" popData={popData} />);
     const texts = [...container.querySelectorAll('text')].map((t) => t.textContent);
     expect(texts.some((t) => /Normal \(n=3\)/.test(t ?? ''))).toBe(true);
+  });
+});
+
+// ── No result, and where the brackets go ─────────────────────────────────────
+
+const chartText = (container: Element) => [...container.querySelectorAll('text')].map((t) => t.textContent);
+const brackets = (container: Element) => [...container.querySelectorAll('.bar-bracket')];
+
+describe('BarSEMChart — a gene without a result', () => {
+  beforeAll(async () => { await preloadBarSEMChart(); }, RECHARTS_PRELOAD_TIMEOUT_MS);
+
+  it('says an undetected gene was not detected, with no p-value and no bracket', async () => {
+    const { container } = await renderChart(<BarSEMChart gene="ABSENT" popData={makePopData()} />);
+    expect(container.textContent).toContain('not detected');
+    expect(container.textContent).not.toMatch(/P =/);
+    expect(chartText(container)).toContain('No detected expression');
+    expect(chartText(container)).not.toContain('ns');
+    expect(brackets(container)).toHaveLength(0);
+  });
+
+  it('keeps the bars of a gene that was measured but not tested, without a bracket', async () => {
+    const popData = makePopData({ cpm: { RARE: [1, 0, 2, 0] } });
+    const { container } = await renderChart(<BarSEMChart gene="RARE" popData={popData} />);
+    expect(container.textContent).toContain('not tested');
+    expect(container.textContent).not.toMatch(/P =/);
+    expect(chartText(container)).not.toContain('No detected expression');
+    expect(brackets(container)).toHaveLength(0);
+  });
+
+  it('still draws a measured zero as a result', async () => {
+    const popData = makePopData({ de: [{ gene: 'FLAT', logFC: 0, PValue: 1, FDR: 1 }], cpm: { FLAT: [0, 0, 0, 0] } });
+    const { container } = await renderChart(<BarSEMChart gene="FLAT" popData={popData} />);
+    expect(container.textContent).toMatch(/P = 1\.000/);
+    expect(brackets(container)).toHaveLength(1);
+  });
+
+  it('leaves out the bracket of a comparison without a result and counts it', async () => {
+    const comparisons = [{ ...COMPARISONS[0], star: null, title: 'At P0: not tested' }, COMPARISONS[1]];
+    const { container } = await renderChart(
+      <BarSEMChart gene="Timp1" popData={factorialPop()} groups={CELLS} comparisons={comparisons} />,
+    );
+    expect(brackets(container)).toHaveLength(1);
+    expect(container.textContent).toContain('1 of 2 comparisons not tested');
+  });
+});
+
+describe('BarSEMChart — brackets and exact statistics', () => {
+  beforeAll(async () => { await preloadBarSEMChart(); }, RECHARTS_PRELOAD_TIMEOUT_MS);
+
+  it('draws every bracket above the points it spans, and none over another', async () => {
+    const { container } = await renderChart(
+      <BarSEMChart gene="Timp1" popData={factorialPop()} groups={CELLS} comparisons={COMPARISONS} />,
+    );
+    const dots = [...container.querySelectorAll('.bar-dot-overlay circle')]
+      .map((c) => ({ x: Number(c.getAttribute('cx')), top: Number(c.getAttribute('cy')) - Number(c.getAttribute('r')) }));
+    expect(dots).toHaveLength(7);
+    const drawn = brackets(container).map((g) => {
+      const lines = [...g.querySelectorAll('line')];
+      const xs = lines.flatMap((l) => [Number(l.getAttribute('x1')), Number(l.getAttribute('x2'))]);
+      const ys = lines.flatMap((l) => [Number(l.getAttribute('y1')), Number(l.getAttribute('y2'))]);
+      return { left: Math.min(...xs), right: Math.max(...xs), line: Math.min(...ys), foot: Math.max(...ys) };
+    });
+    expect(drawn).toHaveLength(4);
+    drawn.forEach((b, i) => {
+      for (const d of dots) if (d.x > b.left && d.x < b.right) expect(b.foot).toBeLessThan(d.top);
+      expect(b.line).toBeGreaterThan(10); // room for its label inside the drawing
+      for (const o of drawn.slice(i + 1)) {
+        const apart = b.right <= o.left || o.right <= b.left || b.foot <= o.line - 10 || o.foot <= b.line - 10;
+        expect(apart).toBe(true);
+      }
+    });
+  });
+
+  it('says every comparison in the name of the drawing', async () => {
+    const { getByRole } = await renderChart(
+      <BarSEMChart gene="Timp1" popData={factorialPop()} groups={CELLS} comparisons={COMPARISONS} />,
+    );
+    const name = getByRole('img').getAttribute('aria-label')!;
+    for (const { title } of COMPARISONS) expect(name).toContain(title);
+  });
+
+  it('lists every comparison\'s statistics on a press, for touch and keyboard', async () => {
+    const { container, getByRole, queryByRole } = await renderChart(
+      <BarSEMChart gene="Timp1" popData={factorialPop()} groups={CELLS} comparisons={COMPARISONS} />,
+    );
+    expect(queryByRole('list')).toBeNull();
+    const button = getByRole('button', { name: /Statistics/ });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect([...getByRole('list').querySelectorAll('li')].map((li) => li.textContent)).toEqual(COMPARISONS.map((c) => c.title));
+    // The drawing itself answers a tap too.
+    fireEvent.click(container.querySelector('svg.recharts-surface')!);
+    expect(queryByRole('list')).toBeNull();
+  });
+});
+
+// ── The drawing in words, and its sample points ──────────────────────────────
+
+describe('BarSEMChart — what the drawing says and shows', () => {
+  beforeAll(async () => { await preloadBarSEMChart(); }, RECHARTS_PRELOAD_TIMEOUT_MS);
+
+  /** A bulk study with `n` samples in each group, the first group low. */
+  const cohort = (n: number) => {
+    const ids = Array.from({ length: 2 * n }, (_, i) => `S${i}`);
+    return makePopData({
+      sampleOrder: ids, groupSamples: { normal: ids.slice(0, n), obese: ids.slice(n) },
+      cpm: { POMC: ids.map((_, i) => (i < n ? 2 : 6) + (i % 2)) },
+      de: [{ gene: 'POMC', logFC: 1.6, PValue: 0.0123, FDR: 0.05 }],
+    });
+  };
+
+  it('is one image named by its groups, their means and the result', async () => {
+    const { getByRole } = await renderChart(<BarSEMChart gene="POMC" popData={cohort(2)} />);
+    const name = getByRole('img').getAttribute('aria-label')!;
+    expect(name).toBe('POMC: mean ± SEM in CPM; Normal 2.5 ± 0.5 (n=2); Obese 6.5 ± 0.5 (n=2); P = 0.012');
+  });
+
+  it('says that nothing was detected instead of reading out zeros', async () => {
+    const pop = makePopData({ cpm: {}, de: [] });
+    const { getByRole } = await renderChart(<BarSEMChart gene="POMC" popData={pop} />);
+    expect(getByRole('img').getAttribute('aria-label')).toBe('POMC: no detected expression');
+  });
+
+  it('draws the points of a large group small and faint, under the error bars', async () => {
+    const few = await renderChart(<BarSEMChart gene="POMC" popData={cohort(30)} />);
+    expect(few.container.querySelectorAll('.bar-dot-overlay circle[r="3.5"][stroke="white"]')).toHaveLength(60);
+    const many = await renderChart(<BarSEMChart gene="POMC" popData={cohort(31)} />);
+    // Their own layer, between the bars and the error bars, is ready a frame later.
+    await waitFor(() => expect(many.container.querySelectorAll('.bar-dot-overlay circle')).toHaveLength(62));
+    const dots = [...many.container.querySelectorAll('.bar-dot-overlay circle')];
+    expect(dots.every((dot) => dot.getAttribute('r') === '1.5' && !dot.hasAttribute('stroke'))).toBe(true);
+    // Later in the document is drawn on top.
+    const drawnOver = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const bars = many.container.querySelectorAll('.recharts-bar-rectangle');
+    expect(drawnOver(bars[bars.length - 1], dots[0])).toBe(true);
+    expect(drawnOver(dots[61], many.container.querySelector('.recharts-errorBars')!)).toBe(true);
   });
 });
 

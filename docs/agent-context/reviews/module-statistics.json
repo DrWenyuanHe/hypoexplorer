@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-statistics",
-  "fingerprint": "291430e7bc195bca20d9aa44d5326f56f3a2915c9d086dff7f5d735c76ef40f7",
+  "fingerprint": "efe39e494feed3512854b9bf482ed8a4e2cc742cdbdfcb1358132dbb75727250",
   "outcome": "updated",
-  "explanation": "ListingModeToggle takes main's disabledReason and this branch's help / helpLabel together. Inside the one HelpTip the order is the disabled reason, the view's own help, then SignificanceHelp; without help the label stays About FDR and p < 0.05.",
+  "explanation": "The FDR help says the values come from HypoExplorer's own reanalysis of each study and can differ from the published ones, as Methods does; it used to say the site computes none of its own. DEFAULT_FDR_CUTOFF, the listing modes and every test are unchanged.",
   "references": [
     "src/statistics/ListingModeToggle.tsx",
-    "src/statistics/listingMode.css"
+    "src/statistics/policy.ts",
+    "src/methodology/MethodologyView.tsx"
   ]
 }

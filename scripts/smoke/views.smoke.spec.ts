@@ -59,7 +59,7 @@ const TABS: Record<(typeof TAB_ORDER)[number], { label: string; ready: Ready }> 
     ready: (page) =>
       page
         .getByRole('region', { name: 'Pathway table' })
-        .getByRole('row', { name: /^(GO_BP|HALLMARK|KEGG|REACTOME) / })
+        .getByRole('row', { name: /^(GO:BP|Hallmark|KEGG|Reactome) / })
         .first(),
   },
   qc: {

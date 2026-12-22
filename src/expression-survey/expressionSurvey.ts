@@ -284,7 +284,7 @@ export interface SurveyPanel {
   /** The gene's cohorts (one row per probe), highest value first. */
   rows: RankRow[];
   axis: BarAxis;
-  /** "query → gene (probe or gene id)" for each query whose matched feature differs, or null. */
+  /** "query → gene (probe or gene id, where the source has one)" for each query whose matched feature differs, or null. */
   matched: string | null;
   unavailable: ExpressionGeneResult[];
   /** What to say when nothing is shown, or null. */
@@ -305,7 +305,9 @@ function matchedNote(results: readonly ExpressionGeneResult[]): string | null {
     .map((query) => {
       const hits = matched.filter((result) => result.query === query);
       const probes = hits.flatMap((result) => (result.probe ? [result.probe] : []));
-      return `${query} → ${hits[0].gene} (${probes.length ? `${probes.length === 1 ? 'probe' : `${probes.length} probes`} ${probes.join(', ')}` : hits[0].geneId})`;
+      const feature = probes.length ? `${probes.length === 1 ? 'probe' : `${probes.length} probes`} ${probes.join(', ')}` : hits[0].geneId;
+      // The dataset library's tables store a symbol and nothing else, so there is no id to name.
+      return `${query} → ${hits[0].gene}${feature ? ` (${feature})` : ''}`;
     })
     .join(' · ');
 }

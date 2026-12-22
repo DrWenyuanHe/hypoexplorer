@@ -342,7 +342,7 @@ describe('study selection URL form', () => {
 function Panel({ kind }: { kind: StudySelectionKind }) {
   const [value, onChange] = useState(DEFAULT_STUDY_SELECTION);
   const selection: StudySelectionState = useStudySelection({ kind, term: 'Pomc', value, onChange });
-  return <StudySelectionPanel selection={selection} />;
+  return <StudySelectionPanel page={`${kind}:Pomc`} selection={selection} />;
 }
 
 describe('StudySelectionPanel', () => {

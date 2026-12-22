@@ -6,6 +6,8 @@
 // names them, so the page is a link that can be shared, and opening someone
 // else's changes nothing in the reader's own set. Removing a column here
 // updates that route; App also drops it from the store so the two agree.
+// The genes being compared are the route's too (`?genes=`), so Back, a reload
+// and a copied link open on the same comparison.
 //
 // What this view must NOT do is combine its columns. Each column is its own
 // study, its own contrast and its own expression unit; the tables line them
@@ -13,7 +15,7 @@
 // of per-study verdicts, labelled as such. See the Methods & statistics page.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { PageShell } from '../common/PageShell';
 import { EmptyState } from '../common/EmptyState';
 import { Spinner } from '../common/Spinner';
@@ -23,7 +25,7 @@ import { CompareGenesView } from '../compare/CompareGenesView';
 import { ComparePathwayView, useComparePathwayView } from '../compare/ComparePathwayView';
 import { STUDY_NOUN } from '../compare/compareColumns';
 import { compareSummaryRows } from '../compare/compareSummary';
-import { useGeneSelection, useVolcanoView } from '../explorer/explorerSession';
+import { useGeneSelectionOver, useVolcanoView } from '../explorer/explorerSession';
 import { geneVocabulary, useBoundGeneSelection } from '../explorer/geneVocabulary';
 import { nomenclatureAuthorityForStoredDatasetSymbols } from '../data/nomenclature';
 import { useBundleBytes } from '../data/useBundleProgress';
@@ -35,7 +37,6 @@ import { withExportEvidence } from '../utils/lazyExport';
 import { columnsSubject, exportName, exportProvenance, metadataSheet } from '../utils/exportProvenance';
 import { writeWorkbook, type WorkbookRow } from '../utils/workbook';
 import { fmtBytes } from '../utils/format';
-import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import type { PopData } from '../types';
 import { compareSetKey, hasItem, insertItem, type CompareSetItem } from './compareSetStore';
 import { COMPARE_SET_EMPTY } from './CompareSetDrawer';
@@ -43,6 +44,7 @@ import { useUndo } from '../common/UndoNotice';
 import { useCompareSetColumns } from './useCompareSetColumns';
 import { columnLabel, columnsForStates, sameStudyGroups } from './compareSetColumns';
 import { pathwayPending } from '../compare/comparePathways';
+import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { CompareSetRail } from './CompareSetRail';
 import { CompareSetVolcanoPanel } from './CompareSetVolcanoPanel';
 import { useTabList } from '../common/tabList';
@@ -95,6 +97,9 @@ export interface CompareSetViewProps {
   items: readonly CompareSetItem[];
   /** A column removed. App keeps the route and the store in step. */
   onItemsChange: (items: readonly CompareSetItem[]) => void;
+  /** The genes being compared, upper-cased (see the vocabulary below). */
+  genes: string[];
+  onGenesChange: Dispatch<SetStateAction<string[]>>;
   onHome: () => void;
   onOpenDataset: (datasetId: string, trackId?: string) => void;
   onOpenLibrary: () => void;
@@ -106,7 +111,7 @@ const strip = {
   flexShrink: 0, padding: '8px 16px', borderBottom: '1px solid var(--border)', background: 'var(--bg-panel)',
 } as const;
 
-export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, onOpenLibrary, headerRight }: CompareSetViewProps) {
+export function CompareSetView({ items, onItemsChange, genes, onGenesChange, onHome, onOpenDataset, onOpenLibrary, headerRight }: CompareSetViewProps) {
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
   const { states, loadingCount, settled } = useCompareSetColumns(items);
   const columns = useMemo(() => columnsForStates(states), [states]);
@@ -115,7 +120,9 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
     for (const s of states) map[s.key] = s.popData;
     return map;
   }, [states]);
-  const bytes = useBundleBytes(loadingCount > 0);
+  // The studies' own files, the ones the rows in the list count.
+  const trackUrls = states.flatMap((s) => (s.trackUrl ? [s.trackUrl] : []));
+  const bytes = useBundleBytes(loadingCount > 0, trackUrls);
   // The Excel summary reads renamed symbols as the on-screen table does.
   const renames = useSymbolRenames();
 
@@ -131,7 +138,7 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
   // Hiding the volcano is a choice about the page, not about one study: it
   // stays hidden when another study is picked.
   const [volcanoCollapsed, setVolcanoCollapsed] = useState(saved.volcanoCollapsed ?? false);
-  const geneSelection = useGeneSelection();
+  const geneSelection = useGeneSelectionOver(genes, onGenesChange);
   // One volcano configuration for every study in the set: a cutoff chosen on
   // one study's volcano is the cutoff on the next — the explorer's own rule
   // that thresholds survive navigation, applied across columns.
@@ -260,10 +267,9 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
 
   const unitCaveat = (
     <>
-      Bars show baseline and case group means ± SEM in each study&apos;s expression unit.
-      Compare direction and effect size across studies. Absolute expression levels are not comparable.
-      Each column shows the contrast named in its header. Results are not pooled.{' '}
-      <span style={{ color: UP_TEXT_COLOR }}>Red = up in case</span> · <span style={{ color: DOWN_TEXT_COLOR }}>blue = down</span>.
+      Bars show group means ± SEM in each study&apos;s own unit. A bar&apos;s color marks its group, not a direction.
+      Compare direction and effect size across studies. Absolute expression levels are not comparable, and results are not pooled.
+      In the table, a red log₂FC is up in the case group and a blue one is down, at FDR &lt; {DEFAULT_FDR_CUTOFF}.
     </>
   );
 
@@ -276,6 +282,8 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
       mainStyle={{ display: 'flex', minHeight: 0, overflow: 'hidden' }}
       headerRight={headerRight}
     >
+      {/* The breadcrumb shows the page's name; this is it as a heading. */}
+      <h1 className="visually-hidden">{items.length ? `Compare set, ${crumb}` : 'Compare set'}</h1>
       {items.length === 0 ? (
         <EmptyState
           style={{ flex: 1 }}
@@ -342,14 +350,18 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
           )}
 
           {/* Content */}
-          {/* Keyed by the sub-tab, so its body fades in on each switch. */}
-          <div key={mode} className="compare-set-results motion-fade" {...modeTabs.panelProps} style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {/* Keyed by the sub-tab, so its body fades in on each switch.
+              Genes scrolls here, volcano and charts as one column: with the
+              volcano held in place above a scroller of their own, the charts
+              had a sliver of a laptop's screen. Pathways scrolls its matrix. */}
+          <div key={mode} className="compare-set-results motion-fade" {...modeTabs.panelProps}
+            style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: mode === 'genes' ? 'auto' : 'hidden' }}>
             {allFailed ? (
               <EmptyState
                 style={{ flex: 1 }}
                 title={`Could not load any of the ${states.length} ${states.length === 1 ? 'study' : 'studies'}.`}
                 hint={retriable.length > 0
-                  ? 'Without their data this view cannot show whether a gene is present in these studies. Each study’s note in the list says what went wrong.'
+                  ? 'Without their data this view cannot show whether a gene is present in these studies.'
                   : 'These studies or tracks are not in this version of HypoExplorer. Each study’s note in the list says which.'}
                 action={retriable.length > 0 && (
                   <button type="button" className="btn btn--primary" onClick={retryAll}>Try again</button>
@@ -379,6 +391,8 @@ export function CompareSetView({ items, onItemsChange, onHome, onOpenDataset, on
                 selectedGenes={selectedGenes}
                 onRemoveGene={removeGene}
                 showTally
+                layout="docked"
+                columnHeading="Study"
                 caveat={unitCaveat}
                 emptyState={{
                   title: 'Search for a gene above to compare it across these studies.',

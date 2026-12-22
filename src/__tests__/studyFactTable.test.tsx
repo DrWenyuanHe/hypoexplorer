@@ -141,7 +141,7 @@ describe('StudyFactTable — the Groups row', () => {
     );
     // Repeating the same two groups underneath the arms would say nothing new.
     expect(screen.queryByText('Groups')).toBeNull();
-    expect(row('Replicates')).toBe('4 Chowvs4 HFD');
+    expect(row('Replicates')).toBe('4 HFDvs4 Chow');
   });
 
   it('lists every group in Replicates when the record has no arms to name', () => {

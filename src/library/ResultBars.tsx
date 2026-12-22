@@ -32,10 +32,11 @@ import { SUPPORTS_ANCHOR, useAnchoredPopover } from '../common/anchoredPopover';
 import { useHoverIntent } from '../common/hoverIntent';
 import { LoadFailed } from '../common/LoadFailed';
 import { usePresence } from '../common/motion';
+import { DB_NAMES, dbLabel } from '../data/constants';
 import { loadCardDetail, type CardDetail, type DiscoverySummary } from '../data/queryIndex';
 import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { FONT_MONO, FONT_SANS, UP_COLOR, DOWN_COLOR, UP_TEXT_COLOR, DOWN_TEXT_COLOR, COLOR_WARNING_TEXT } from '../styles/constants';
-import type { Dataset } from '../types';
+import type { Dataset, DbName } from '../types';
 
 /** Announced on the document when any card opens a panel, so the others close. */
 const SOLO_EVENT = 'result-popover-open';
@@ -377,7 +378,7 @@ function ResultBar({ spec, scaleMax, expanded, anchorRef, onPointerEnter, onOpen
             position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', paddingLeft: 5,
             fontFamily: FONT_MONO, fontSize: 9, color: 'var(--text-muted)', whiteSpace: 'nowrap',
           }}>
-            none, FDR &lt; {String(DEFAULT_FDR_CUTOFF).replace(/^0/, '')}
+            none, FDR &lt; {DEFAULT_FDR_CUTOFF}
           </span>
         )}
         {!none && !unmeasured && (
@@ -564,15 +565,9 @@ function GenePanel({ dataset, d, trackNoun }: { dataset: Dataset; d: DiscoverySu
   </>;
 }
 
-/** Display names for the bundle's own database keys. */
-const DB_LABEL: Record<string, string> = {
-  GO_BP: 'GO:BP', GOBP: 'GO:BP', HALLMARK: 'Hallmark', KEGG: 'KEGG', REACTOME: 'Reactome',
-};
-const DB_ORDER = ['GO_BP', 'GOBP', 'HALLMARK', 'KEGG', 'REACTOME'];
-
 function PathPanel({ d }: { d: DiscoverySummary }) {
   const dbs = Object.entries(d.pathsByDb ?? {})
-    .sort((a, b) => DB_ORDER.indexOf(a[0]) - DB_ORDER.indexOf(b[0]));
+    .sort((a, b) => DB_NAMES.indexOf(a[0] as DbName) - DB_NAMES.indexOf(b[0] as DbName));
   // Bars scale to the largest single count so a database that disagrees with
   // the study's overall direction shows as an arm crossing the centre.
   const peak = Math.max(1, ...dbs.map(([, c]) => Math.max(c.up, c.down)));
@@ -593,7 +588,7 @@ function PathPanel({ d }: { d: DiscoverySummary }) {
           display: 'grid', gridTemplateColumns: '58px minmax(0, 1fr) 58px',
           alignItems: 'center', gap: 7, fontFamily: FONT_MONO, fontSize: 9.5,
         }}>
-          <span style={{ color: 'var(--text-mono)', whiteSpace: 'nowrap' }}>{DB_LABEL[key] ?? key}</span>
+          <span style={{ color: 'var(--text-mono)', whiteSpace: 'nowrap' }}>{dbLabel(key)}</span>
           <span style={{
             position: 'relative', height: 11, background: 'var(--bg-app)',
             border: '1px solid var(--border)', borderRadius: 2,

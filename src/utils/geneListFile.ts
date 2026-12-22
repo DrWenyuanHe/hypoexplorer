@@ -11,11 +11,15 @@
 //     through most of the lines — a plain one-per-line list has none, and then
 //     each line is split on whitespace, which is also what makes a pasted
 //     "POMC AGRP NPY" work;
+//   * rows of nothing but symbols are a list that wraps, and every name in it is
+//     taken; a column of numbers or of labels ("up", "down") makes it a table;
 //   * a table's gene column is the one whose header says so (Gene, Symbol,
 //     gene_name, …, see GENE_HEADER); without a recognisable header it is the
 //     column whose cells look most like symbols, so an export with logFC and
 //     p-value columns still reads its first column and not its numbers;
-//   * the header row, comment lines (#…), blank cells and R's NA are dropped.
+//   * the header row, comment lines (#…), blank cells and R's NA are dropped;
+//     any other text that was not read as a gene is handed back as `ignored`,
+//     so the reader is told what was left out.
 //
 // RESOLUTION IS THE DATASET'S JOB, NOT THE FILE'S
 // -----------------------------------------------
@@ -52,6 +56,14 @@ export interface ParsedGeneList {
   sheet?: string;
   /** The number of gene sets merged, for a GMT. */
   sets?: number;
+  /** Delimited text read as one list of names ("POMC, AGRP"), not as a table. */
+  list?: true;
+  /**
+   * Text in the list that was not read as a gene: a label column's words, a
+   * malformed name. Absent when there was none. Numbers beside a gene column
+   * and "no value" cells are data, not lost names, and are not listed.
+   */
+  ignored?: string[];
 }
 
 /** Files handed to xlsx rather than read as text. */
@@ -74,8 +86,22 @@ const SYMBOL = /^[A-Za-z0-9][A-Za-z0-9._:/()'@-]{0,60}$/;
 /** Cells that mean "no value" in the tools that write these files. */
 const NULL_CELL = /^(na|nan|null|none|n\/a)$/i;
 
+/** Words a table puts beside a gene to describe it: "POMC,up" is one gene and a direction. */
+const LABEL = /^(up|down|(up|down)[ _-]?reg(ulated)?|(in|de)creased?|higher|lower|high|low|gain|loss|yes|no|true|false|[yntf]|pos(itive)?|neg(ative)?|(non|not)?[ _-]?sig(nificant)?|ns|n\.s\.?)$/i;
+/** Ensembl gene ids. Studies here store symbols, so a symbol column is the better read where a table has both. */
+const ENSEMBL = /^ENS[A-Z]*G\d+/;
+
 function looksLikeSymbol(cell: string): boolean {
   return cell.length > 0 && !NUMERIC.test(cell) && !NULL_CELL.test(cell) && SYMBOL.test(cell);
+}
+
+/** The genes among `cells`, and the text among them that is not one. */
+function sortOut(cells: readonly string[], notGenes: readonly string[] = []): Pick<ParsedGeneList, 'genes' | 'ignored'> {
+  const genes = dedupe(cells.filter(looksLikeSymbol));
+  const ignored = dedupe([...cells.filter((c) => !looksLikeSymbol(c)), ...notGenes.filter((c) => !NUMERIC.test(c))])
+    // Bare punctuation (a bullet, a dash for an empty cell) is not an entry.
+    .filter((c) => /[A-Za-z0-9]/.test(c) && !NULL_CELL.test(c));
+  return ignored.length ? { genes, ignored } : { genes };
 }
 
 function cleanCell(raw: string): string {
@@ -85,11 +111,14 @@ function cleanCell(raw: string): string {
   return s;
 }
 
+/** Everything that separates names in a list, as opposed to the one delimiter of a table. */
+const ANY_SEPARATOR = /[\s,;|]+/;
+
 /** Split one line on a delimiter, honouring double-quoted fields. */
 function splitLine(line: string, delimiter: string | null): string[] {
-  // Whitespace-separated: a trailing comma or semicolon on a token is a stray
-  // separator in a list that otherwise has none ("GENE3," in a 20-line list).
-  if (delimiter === null) return line.split(/\s+/).map((t) => cleanCell(t.replace(/[,;]+$/, '')));
+  // Whitespace-separated: a comma or semicolon here is a stray separator in a
+  // list that otherwise has none ("GENE3," or "GENE3,GENE4" in a 20-line list).
+  if (delimiter === null) return line.split(ANY_SEPARATOR).map(cleanCell);
   const out: string[] = [];
   let cur = '';
   let quoted = false;
@@ -142,38 +171,56 @@ function dedupe(names: string[]): string[] {
  * ONE ROW is a list, not a table: "POMC, AGRP, NPY" pasted on a line has three
  * genes in it, not three columns of one gene each.
  */
-export function pickGeneColumn(rows: string[][]): { genes: string[]; column: string | null } {
+export function pickGeneColumn(rows: string[][]): Pick<ParsedGeneList, 'genes' | 'column' | 'ignored'> {
   const table = rows.filter((r) => r.some((c) => c.length > 0));
   if (!table.length) return { genes: [], column: null };
-  if (table.length === 1) {
-    return { genes: dedupe(table[0].filter(looksLikeSymbol)), column: null };
-  }
+  if (table.length === 1) return { ...sortOut(table[0]), column: null };
 
-  const width = Math.max(...table.map((r) => r.length));
   const first = table[0];
-
-  // A header row names the column outright.
-  const headerCol = first.findIndex((c) => GENE_HEADER.test(c));
-  if (headerCol >= 0) {
-    return {
-      genes: dedupe(table.slice(1).map((r) => r[headerCol] ?? '').filter(looksLikeSymbol)),
-      column: first[headerCol],
-    };
-  }
-
-  // No header: the column whose cells look most like symbols, judged on a
-  // sample. Ties go to the leftmost, which is where a gene column usually is.
-  let bestCol = 0;
-  let bestScore = -1;
+  // The column whose cells look most like symbols, judged on a sample. Ties go
+  // to the leftmost, which is where a gene column usually is.
   const sample = table.slice(0, 200);
-  for (let c = 0; c < width; c++) {
-    const score = sample.reduce((n, r) => n + (looksLikeSymbol(r[c] ?? '') ? 1 : 0), 0);
-    if (score > bestScore) { bestScore = score; bestCol = c; }
-  }
-  return {
-    genes: dedupe(table.map((r) => r[bestCol] ?? '').filter(looksLikeSymbol)),
-    column: null,
+  const best = (columns: number[], cells: string[][]) => {
+    const score = (c: number) => cells.reduce((n, r) => {
+      const cell = r[c] ?? '';
+      return n + (looksLikeSymbol(cell) ? (ENSEMBL.test(cell) ? 0.5 : 1) : 0);
+    }, 0);
+    return columns.reduce((a, b) => (score(b) > score(a) ? b : a));
   };
+
+  // A header row names the column outright; where it names two (gene_id beside
+  // gene_name), their cells decide.
+  const named = first.flatMap((c, i) => (GENE_HEADER.test(c) ? [i] : []));
+  if (named.length) {
+    const col = best(named, sample.slice(1));
+    return { ...sortOut(table.slice(1).map((r) => r[col] ?? '')), column: first[col] };
+  }
+  const col = best(Array.from({ length: Math.max(...table.map((r) => r.length)) }, (_, i) => i), sample);
+  return { ...sortOut(table.map((r) => r[col] ?? ''), table.flatMap((r) => r.filter((_, i) => i !== col))), column: null };
+}
+
+/**
+ * Whether rows of cells are one list that wraps over several lines ("POMC,
+ * AGRP" / "LEPR, SST") rather than a table with one gene column. It is a table
+ * as soon as one of its columns describes the genes instead of naming them:
+ * mostly numbers or prose, direction words, or a few values over and over.
+ *
+ * In doubt it is a list. A word wrongly taken for a gene is reported as not in
+ * the study; a gene wrongly taken for a label would be left out.
+ */
+function isWrappedList(rows: string[][]): boolean {
+  if (rows.length < 2) return true;
+  if (rows[0].some((c) => GENE_HEADER.test(c))) return false;
+  const width = Math.max(...rows.map((r) => r.length));
+  for (let c = 0; c < width; c++) {
+    const cells = rows.map((r) => r[c] ?? '').filter((cell) => cell.length > 0);
+    // The ragged end of a wrapped list is not a column.
+    if (cells.length * 2 <= rows.length) continue;
+    if (cells.filter(looksLikeSymbol).length * 2 <= cells.length) return false;
+    if (cells.slice(1).every((cell) => LABEL.test(cell))) return false;
+    if (c > 0 && cells.length > 2 && new Set(cells).size * 2 <= cells.length) return false;
+  }
+  return true;
 }
 
 function parseGmt(lines: string[]): ParsedGeneList {
@@ -184,9 +231,9 @@ function parseGmt(lines: string[]): ParsedGeneList {
     const fields = line.split('\t').map(cleanCell);
     if (fields.length < 3) continue;
     sets += 1;
-    for (const g of fields.slice(2)) if (looksLikeSymbol(g)) genes.push(g);
+    genes.push(...fields.slice(2));
   }
-  return { genes: dedupe(genes), format: 'gmt', column: null, sets };
+  return { ...sortOut(genes), format: 'gmt', column: null, sets };
 }
 
 /**
@@ -215,7 +262,7 @@ function parseJson(text: string): ParsedGeneList | null {
     }
     return '';
   });
-  return { genes: dedupe(names.filter(looksLikeSymbol)), format: 'json', column };
+  return { ...sortOut(names), format: 'json', column };
 }
 
 /**
@@ -246,20 +293,39 @@ export function parseGeneListText(text: string, filename = ''): ParsedGeneList {
 
   // ONE LINE is a list, whatever separates its names — "POMC, AGRP NPY" has
   // three genes in it — so every cell is split on whitespace as well.
+  const asList = delimiter ? { list: true as const } : {};
   if (rows.length === 1) {
-    const cells = rows[0].flatMap((c) => c.split(/\s+/)).map(cleanCell);
-    return { genes: dedupe(cells.filter(looksLikeSymbol)), format, column: null };
+    return { ...sortOut(rows[0].flatMap(splitListCell)), format, column: null, ...asList };
   }
 
-  // A whitespace-separated list that wraps ("POMC AGRP NPY" over several
-  // lines) is a list, not a two-column table with one column to keep: when no
-  // delimiter was found and every cell looks like a symbol, take them all.
-  // Delimited tables keep column selection — "POMC,up" is a gene and a label.
-  if (delimiter === null && rows.length > 1 && rows.some((r) => r.length > 1)) {
-    const cells = rows.flat().filter((c) => c.length > 0);
-    if (cells.every(looksLikeSymbol)) return { genes: dedupe(cells), format, column: null };
+  // A list that wraps over several lines is still a list, whatever its
+  // separator: every name in it counts. Tables keep column selection.
+  if (rows.some((r) => r.length > 1)) {
+    // A heading alone on the first line ("Genes") names the list under it.
+    const [heading, ...more] = rows[0].filter(Boolean);
+    const titled = more.length === 0 && GENE_HEADER.test(heading ?? '');
+    const listed = (titled ? rows.slice(1) : rows).map((r) => r.flatMap((c) => splitNames(c, delimiter)));
+    if (isWrappedList(listed)) {
+      return { ...sortOut(listed.flat()), format, column: titled ? heading : null, ...asList };
+    }
   }
   return { ...pickGeneColumn(rows), format };
+}
+
+const splitListCell = (cell: string) => cell.split(ANY_SEPARATOR).map(cleanCell);
+
+/**
+ * A cell holding several names, where a list mixes its separators ("POMC, AGRP;
+ * LEPR"). Prose is left whole, so a description is never read as gene names:
+ * a cell with the row's own delimiter in it was quoted, and names apart by a
+ * space alone each have to start like a symbol, with a capital or a digit.
+ */
+function splitNames(cell: string, delimiter: string | null): string[] {
+  if (delimiter && cell.includes(delimiter)) return [cell];
+  const names = splitListCell(cell).filter(Boolean);
+  if (names.length < 2 || !names.every(looksLikeSymbol)) return [cell];
+  const byPunctuation = cell.split(/[,;|]/).every((part) => !/\s/.test(part.trim()));
+  return byPunctuation || names.every((n) => /^[A-Z0-9]/.test(n)) ? names : [cell];
 }
 
 function readAsText(file: Blob): Promise<string> {
@@ -324,6 +390,7 @@ export function describeGeneListSource(parsed: ParsedGeneList): string {
     json: 'JSON',
   };
   const parts = [kind[parsed.format]];
+  if (parsed.list) return parsed.format === 'tsv' ? 'tab-separated list' : 'comma-separated list';
   if (parsed.sheet) parts.push(`sheet “${parsed.sheet}”`);
   if (parsed.column) parts.push(`column “${parsed.column}”`);
   else if (parsed.format === 'csv' || parsed.format === 'tsv' || parsed.format === 'excel') parts.push('no header recognised, column chosen by its contents');

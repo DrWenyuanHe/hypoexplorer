@@ -27,8 +27,10 @@ export interface SearchVocabularyOptions {
  * With `partial`, the richest stage that has arrived so far.
  *
  * A failure does not leave it null: loadSearchVocabulary never rejects and
- * resolves to whatever its sources yield, empty lists at worst. Callers render
- * the box either way; null just means no suggestions yet.
+ * resolves to whatever its sources yield, naming those that failed in
+ * `missing`. Those are fetched again when the browser comes back online, and by
+ * whoever calls loadSearchVocabulary (Try again, the next search); every mounted
+ * consumer then follows, whichever of them asked.
  */
 export function useSearchVocabulary(enabled = true, { partial = false }: SearchVocabularyOptions = {}): SearchVocabulary | null {
   // An already-loaded vocabulary is read synchronously, so a remount (each new
@@ -37,12 +39,20 @@ export function useSearchVocabulary(enabled = true, { partial = false }: SearchV
   useEffect(() => {
     if (!enabled) return undefined;
     let alive = true;
-    const unsubscribe = partial ? subscribeSearchVocabulary((v) => { if (alive) setVocabulary(v); }) : undefined;
+    // Without `partial`, only a finished load counts: that is the one peeked at without it.
+    const unsubscribe = subscribeSearchVocabulary((v) => { if (alive && (partial || v === peekSearchVocabulary())) setVocabulary(v); });
     // A stage may have landed between the first render and this effect.
     const seen = peekSearchVocabulary(partial);
     if (seen) setVocabulary(seen);
     loadSearchVocabulary().then((v) => { if (alive) setVocabulary(v); });
-    return () => { alive = false; unsubscribe?.(); };
+    return () => { alive = false; unsubscribe(); };
   }, [enabled, partial]);
+  const incomplete = Boolean(vocabulary?.missing?.length);
+  useEffect(() => {
+    if (!incomplete) return undefined;
+    const reload = () => { void loadSearchVocabulary(); };
+    window.addEventListener('online', reload);
+    return () => window.removeEventListener('online', reload);
+  }, [incomplete]);
   return vocabulary;
 }

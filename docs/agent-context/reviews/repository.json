@@ -1,13 +1,18 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "8173b0caddeb7fa9f40bafffe08b08e01d1fd9d980dc9d513742d3bf1f282a0e",
+  "fingerprint": "ed0a7a43a89240d7967e4e222e17d317a37fce688b4fdae48d07821bf28f342e",
   "outcome": "updated",
-  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). DATASET_CONTRACT.md states who applies the log2 and the writer's scale check; PROJECT_GUIDANCE.md and CIRCADIAN_VALIDATION.md point to the correction record beside the earlier unit-only one, whose own --check describes the replaced file and no longer passes against the current one; CHANGELOG.md gains the entry; .gitignore excludes the record's preserved/ folder. Commands, delivery order and access rules are unchanged.",
+  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). DATASET_CONTRACT.md states who applies the log2 and the writer's scale check; PROJECT_GUIDANCE.md and CIRCADIAN_VALIDATION.md point to the correction record beside the earlier unit-only one, whose own --check describes the replaced file and no longer passes against the current one; CHANGELOG.md gains the entry; .gitignore excludes the record's preserved/ folder. Commands, delivery order and access rules are unchanged. Design audit (2026-12-22): DESIGN.md records the colour-only-when-significant rule, names as ink beside a dot, the darker link colour, the skip link and forced-colours sheet, the case group first, and the public pages' brand strip and ink-on-orange buttons. CONTEXT.md describes the stay landing's missing link and trackArmCounts. REFACTOR_CHECKLIST.md points to IdentityLabel, DbPill as a dot plus ink, noResultNote and useSortedRows for SummaryTable. CHANGELOG.md has one Unreleased entry. Round two updates the same documents: the landing's followed and refuse rules, the kept chart scale, entry memory and print.css.",
   "references": [
     "docs/DATASET_CONTRACT.md",
     "docs/PROJECT_GUIDANCE.md",
     "docs/runbooks/CIRCADIAN_VALIDATION.md",
-    ".gitignore"
+    ".gitignore",
+    "DESIGN.md",
+    "CONTEXT.md",
+    "docs/runbooks/REFACTOR_CHECKLIST.md",
+    "CHANGELOG.md",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

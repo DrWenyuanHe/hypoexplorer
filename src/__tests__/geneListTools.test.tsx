@@ -126,6 +126,23 @@ describe('GeneExplorerTab — loading a gene list', () => {
     expect(selectedCount()).toBe('No genes selected');
   });
 
+  it('loads every gene of a list written over several comma lines', async () => {
+    await mount();
+    const dialog = openDialog();
+    pasteList(dialog, 'POMC, TBX3\nIP6K1, AARS');
+    fireEvent.click(within(dialog).getByRole('button', { name: /Add 4 genes to the selection/ }));
+    expect(selectedCount()).toBe('4 genes selected');
+  });
+
+  it('names the text it left out, so nothing is dropped in silence', async () => {
+    await mount();
+    const dialog = openDialog();
+    pasteList(dialog, 'POMC,up\nTBX3,down');
+    expect(within(dialog).getByText('2 genes')).toBeTruthy();
+    expect(within(dialog).getByText('2 entries left out: not read as gene names')).toBeTruthy();
+    expect(within(dialog).getByText('up, down')).toBeTruthy();
+  });
+
   it('says how to write the list in a line that stays, not in the placeholder', async () => {
     await mount();
     const dialog = openDialog();
@@ -215,7 +232,7 @@ describe('GeneExplorerTab — saving the selection', () => {
     expect(screen.getByRole('button', { name: 'Gene list' }).getAttribute('title')).not.toMatch(/\bsave\b/i);
   });
 
-  it('writes the selection as a text file under the track code', async () => {
+  it('writes the selection as a text file under the study and track', async () => {
     await mount();
     pasteList(openDialog(), 'TBX3 POMC');
     fireEvent.click(screen.getByRole('button', { name: /Add 2 genes to the selection/ }));
@@ -227,7 +244,7 @@ describe('GeneExplorerTab — saving the selection', () => {
     expect(screen.queryByRole('menu')).toBeNull();
     expect(downloadFile).toHaveBeenCalledTimes(1);
     const [name, href] = downloadFile.mock.calls[0] as [string, string];
-    expect(name).toBe('e9_gene_list.txt');
+    expect(name).toBe('macaque_snrna_e9_gene_list.txt');
     expect(decodeURIComponent(href.split(',')[1])).toBe('TBX3\nPOMC\n');
   });
 
@@ -264,7 +281,7 @@ describe('VolcanoPlot — saving the threshold-passing genes', () => {
     fireEvent.click(downloads.getByRole('menuitem', { name: /CSV/ }));
 
     const [name, href] = downloadFile.mock.calls[0] as [string, string];
-    expect(name).toBe('e9_threshold_genes.csv');
+    expect(name).toBe('macaque_snrna_e9_obese_vs_normal_threshold_genes.csv');
     expect(csvDownloadTable(href)).toEqual([
       ['Gene', 'Direction', 'log2FC', 'PValue', 'FDR'], ['POMC', 'up', '1.2', '0.001', '0.02'],
     ]);

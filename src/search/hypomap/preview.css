@@ -10,7 +10,7 @@
 .hm-card small, .hm-summary small { display: block; }
 .hm-card details { font-size: 12px; margin-block: 4px; }
 .hm-card summary { cursor: pointer; }
-.hm-map, .hm-chart { width: 100%; display: block; margin: 8px auto; }
+.hm-map { width: 100%; display: block; margin: 8px auto; }
 .hm-map { max-width: 490px; }
 .hm-map [role="button"] { cursor: pointer; }
 /* A region's outline eases when it is picked or reached by the keyboard. */
@@ -19,9 +19,20 @@
 .hm-map [role="button"]:hover :is(path, ellipse) { stroke: #102c43; stroke-width: 2; }
 .hm-map [role="button"][aria-pressed="true"] :is(path, ellipse), .hm-map [role="button"]:focus-visible :is(path, ellipse) { stroke: #102c43; stroke-width: 3; }
 .hm-map text { text-anchor: middle; font-size: 13px; font-weight: 650; fill: #142e45; paint-order: stroke; stroke: #f8fafb; stroke-width: 2.5px; pointer-events: none; }
-.hm-chart { max-width: 320px; }
-.hm-chart text { font-size: 9px; fill: var(--text-muted); }
-.hm-chart circle:focus { stroke: #172334; stroke-width: 3; }
+/* One row per dataset: its name, its dot on the shared scale, its value. The rows
+   touch, so the scale lines and the mean run through all of them. */
+.hm-chart { display: grid; grid-template-columns: max-content minmax(56px, 1fr) max-content; column-gap: clamp(8px, 2.5vw, 12px); margin: 10px 0; font-size: 12px; }
+.hm-chart ul, .hm-chart li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; margin: 0; padding: 0; list-style: none; }
+.hm-chart li { height: 22px; align-items: center; }
+.hm-chart li[data-checked] { background: var(--row-selected); }
+.hm-chart-track { position: relative; align-self: stretch; border-right: 1px solid #dbe2e8; background: linear-gradient(to right, #dbe2e8 1px, transparent 1px) 0 0 / 25% 100%; }
+.hm-chart-sem { position: absolute; inset-block: 0; background: #266997; opacity: 0.16; }
+.hm-chart-mean { position: absolute; inset-block: 0; width: 0; margin-left: -1px; border-left: 2px solid #18364e; }
+.hm-chart-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-shadow: 0 0 0 1px var(--bg-panel); }
+.hm-chart li[data-checked] .hm-chart-dot { box-shadow: 0 0 0 2.5px #c69a1e; }
+.hm-chart-value { font-family: var(--font-mono); font-size: 11px; text-align: right; }
+.hm-chart-axis { position: relative; grid-column: 2; height: 18px; font-size: 11px; color: var(--text-muted); }
+.hm-chart-axis > span { position: absolute; top: 3px; transform: translateX(-50%); }
 .hm-summary { display: grid; gap: 12px; margin-block: 12px; }
 .hm-donut { border-radius: 50%; width: 128px; height: 128px; padding: 11px; box-sizing: border-box; }
 .hm-donut > div { height: 100%; border-radius: 50%; background: var(--bg-panel); display: grid; place-content: center; text-align: center; }

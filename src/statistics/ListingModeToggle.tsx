@@ -16,14 +16,16 @@ import './listingMode.css';
 /**
  * What the FDR column holds, in one tooltip. Shared by every FDR column so the
  * explanation cannot drift between views. The interface says FDR throughout;
- * q and padj are named once here, as the labels a study's own tables may use.
+ * q and padj are named once here, as the labels other tables use. Every value
+ * is from the site's own pipeline (Methods, Differential expression), not from
+ * the paper, and the text says so: a reader compares it with the paper's.
  */
 export const Q_EXPLANATION =
-  'FDR (q or padj in a study\'s own tables) is the FDR-adjusted p-value: p-values after Benjamini–Hochberg correction within one comparison '
+  'FDR (called q or padj in some tables) is the FDR-adjusted p-value: p-values after Benjamini–Hochberg correction within one comparison '
   + '(across its genes, or across the gene sets of one pathway collection). It is the lowest '
   + 'false-discovery rate at which this result would count as a hit, so FDR < '
-  + `${DEFAULT_FDR_CUTOFF} keeps the expected share of false hits below ${+(DEFAULT_FDR_CUTOFF * 100).toFixed(2)}%. HypoExplorer shows the value `
-  + 'each study\'s own analysis produced; it computes none of its own.';
+  + `${DEFAULT_FDR_CUTOFF} keeps the expected share of false hits below ${+(DEFAULT_FDR_CUTOFF * 100).toFixed(2)}%. The values come from `
+  + 'HypoExplorer\'s own reanalysis of each study, so they can differ from the published ones. No FDR is computed across studies.';
 
 /**
  * An FDR label that explains itself. Where it may hold a control (a

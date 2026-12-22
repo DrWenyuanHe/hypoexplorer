@@ -136,8 +136,8 @@ describe('datasetPmid', () => {
 });
 
 describe('citationWithoutPmid', () => {
-  // The two shapes the corpus actually uses: PMID closed by ")" and PMID
-  // followed by "; GSE…".
+  // The shapes the corpus uses: PMID closed by ")", PMID followed by "; GSE…",
+  // and PMID opening the bracket.
   it('drops a PMID that closes the parenthetical', () => {
     expect(citationWithoutPmid('Klf4 deletion (GSE225038, PMID 38145289)'))
       .toBe('Klf4 deletion (GSE225038)');
@@ -146,6 +146,20 @@ describe('citationWithoutPmid', () => {
   it('drops a PMID that precedes the accession', () => {
     expect(citationWithoutPmid('PVN chow vs HFD (Yi et al., PMID 35784876; GSE198437)'))
       .toBe('PVN chow vs HFD (Yi et al.; GSE198437)');
+  });
+
+  // The commonest shape: the PMID opens the bracket, so the separator after it
+  // has to go too. It used to leave "(; GSE160467)" on 58 study records.
+  it('drops a PMID that opens the parenthetical, with the separator after it', () => {
+    expect(citationWithoutPmid('Not an in-vivo tissue estimate (PMID 33085921; GSE160467)'))
+      .toBe('Not an in-vivo tissue estimate (GSE160467)');
+    expect(citationWithoutPmid('Foo (PMID: 33085921, GSE1)')).toBe('Foo (GSE1)');
+  });
+
+  it('leaves no dangling separator in any registry citation', () => {
+    for (const dataset of listDatasets()) {
+      expect(citationWithoutPmid(dataset.citation), dataset.id).not.toMatch(/\(\s*[;,)]|[;,]\s*\)/);
+    }
   });
 
   it('leaves a citation with no PMID untouched', () => {

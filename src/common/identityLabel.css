@@ -1,0 +1,7 @@
+/* A coloured dot and an ink name (IdentityLabel.tsx). The dot sits on the first
+   line of a name that wraps, and a name may shrink and wrap inside a flex row. */
+.identity-label { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; max-width: 100%; }
+.identity-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; translate: 0 -1px; }
+.identity-name { min-width: 0; }
+/* The dot is the only mark of identity here, so it survives forced colours. */
+@media (forced-colors: active) { .identity-dot { forced-color-adjust: none; } }

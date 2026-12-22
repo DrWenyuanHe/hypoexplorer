@@ -3,6 +3,7 @@ import type { Dispatch, MouseEvent, ReactNode, SetStateAction } from 'react';
 import { queryGeneAcrossDatasets } from '../data/crossDataset';
 import type { DatasetCategory } from '../data/datasets';
 import { datasetHref, isPlainLeftClick, routeHref } from '../utils/appLinks';
+import { useChartScale } from '../common/chartScaleStore';
 import { openingAnalysis, type ExplorerFocus } from '../explorer/explorerSession';
 import { fmtP, fmtSigned } from '../utils/format';
 import { FONT_MONO } from '../styles/constants';
@@ -62,15 +63,17 @@ function AppLink({
   style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
+  const chartScale = useChartScale();
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (!isPlainLeftClick(e)) return;
     e.preventDefault();
     onOpen(datasetId, trackId, focus);
   };
   // The href says the same as the click, so a link opened in a new tab or
-  // copied lands on the same comparison with the same genes selected.
+  // copied lands on the same comparison with the same genes selected, and
+  // leaves the reader's chart scale alone.
   const href = trackId && focus
-    ? routeHref({ view: 'explorer', datasetId, trackId, analysis: openingAnalysis(focus) })
+    ? routeHref({ view: 'explorer', datasetId, trackId, analysis: openingAnalysis({ chartScale, ...focus }) })
     : datasetHref(datasetId, trackId);
   return (
     <a href={href} onClick={onClick} title={title}
@@ -92,7 +95,7 @@ function AppLink({
 function foldPhrase(track: TrackRow, contrast: ResolvedContrast | null): string {
   if (!track.logFC) return 'No change';
   const fold = 2 ** Math.abs(track.logFC);
-  const times = fold >= 10 ? fold.toFixed(0) : fold.toFixed(1);
+  const times = fold >= 10 ? Math.round(fold).toLocaleString('en-US') : fold.toFixed(1);
   return `${times}× ${track.logFC > 0 ? 'higher' : 'lower'} in ${contrast?.caseGroup.label ?? 'the case group'}`;
 }
 
@@ -126,9 +129,12 @@ function storedAsTitle(gene: string, storedAs: string, authority: string | null 
     : `This study stores the gene as ${storedAs}, the same gene under another symbol.`;
 }
 
-function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
+function GeneStudyTable({ page, gene, groups, narrowed, onOpenDataset, onRetry }: {
+  page: string;
   gene: string;
   groups: DatasetGroup[];
+  /** Whether the study filters leave studies out, so widening them could find the gene. */
+  narrowed: boolean;
   onOpenDataset?: OpenDataset;
   /** Runs the report's query again, for the studies whose data did not load. */
   onRetry?: () => void;
@@ -136,6 +142,7 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   const renamed = useMemo(() => renamedStudies(groups), [groups]);
   return (
     <StudyAreaTable<TrackRow, DatasetGroup>
+      page={page}
       groups={groups}
       keys={GENE_KEYS}
       kind="gene"
@@ -190,15 +197,17 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
       )}
       notMeasured={(
         <>
-          {gene} is not measured in the selected studies. Widen the study filters above, or check the symbol in{' '}
+          {narrowed
+            ? <>{gene} is not measured in the selected studies. Widen the study filters above, or check the symbol in{' '}</>
+            : <>{gene} is not measured in any of the {groups.length} studies. Check the symbol in{' '}</>}
           <a className="text-action" href="#/nomenclature">Gene nomenclature</a>.
         </>
       )}
       failedDetail={<>{gene} may be measured there.</>}
       missingIn={(where) => <>{gene} is not measured in {where}.</>}
-      axisNote={(bound) => (
+      axisNote={(bound, cutNote) => (
         <>
-          Bars share one ±{bound} log₂FC axis. Fold change = 2<sup>|log₂FC|</sup>. Select a change
+          Bars share one ±{bound} log₂FC axis.{cutNote} Fold change = 2<sup>|log₂FC|</sup>. Select a change
           to preview the samples behind it. Each estimate belongs to its own study and comparison;
           the table does not pool them.
         </>
@@ -208,17 +217,22 @@ function GeneStudyTable({ gene, groups, onOpenDataset, onRetry }: {
   );
 }
 
+/** The page's name in its history entry's memory (common/entryMemory.ts). */
+const reportPage = (gene: string) => `gene:${gene}`;
+
 /** The table, then each multi-comparison study's other comparisons. */
-function GeneStudyResults({ gene, groups, onOpenDataset, onRetry }: {
+function GeneStudyResults({ gene, groups, narrowed, onOpenDataset, onRetry }: {
   gene: string;
   groups: DatasetGroup[];
+  narrowed: boolean;
   onOpenDataset?: OpenDataset;
   onRetry?: () => void;
 }) {
+  const page = reportPage(gene);
   return (
     <>
-      <GeneStudyTable gene={gene} groups={groups} onOpenDataset={onOpenDataset} onRetry={onRetry} />
-      <OtherComparisons gene={gene} groups={groups} phrase={foldPhrase}
+      <GeneStudyTable page={page} gene={gene} groups={groups} narrowed={narrowed} onOpenDataset={onOpenDataset} onRetry={onRetry} />
+      <OtherComparisons page={page} gene={gene} groups={groups} phrase={foldPhrase}
         openLink={onOpenDataset && ((dataset, contrast, track) => (
           <AppLink datasetId={dataset.id} trackId={track.trackId} onOpen={onOpenDataset}
             focus={{ contrastId: contrast.id, genes: [track.storedAs ?? gene] }}
@@ -316,7 +330,7 @@ export function GeneReport({
         {/* Gene header + search */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 20 }}>
           <div>
-            <div style={{ fontFamily: FONT_MONO, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', lineHeight: 1 }}>{gene}</div>
+            <h1 style={{ margin: 0, fontFamily: FONT_MONO, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', lineHeight: 1 }}>{gene}</h1>
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{scopeLabel ? `Across the ${scopeLabel} studies` : 'Where it is expressed and how it changes across studies'}</div>
             <button type="button" className="text-action report-jump" onClick={jumpToTable}>Jump to differential expression <span aria-hidden="true">↓</span></button>
           </div>
@@ -336,13 +350,13 @@ export function GeneReport({
             pathways card below follows the same selection. */}
         <section className="portal-card report-de-card" data-section="differential-expression" aria-labelledby="report-de-title">
           <h2 id="report-de-title" ref={deHeading} tabIndex={-1} className="portal-card-title">Differential expression across studies</h2>
-          <StudySelectionPanel selection={selection} reset={studyReset} />
+          <StudySelectionPanel page={reportPage(gene)} selection={selection} reset={studyReset} />
 
           {/* A newer query over results already on screen keeps them, dimmed,
               rather than wiping the table to a spinner on every filter tick. */}
           {stale && result && !awaitingCounts && visibleGroups.length > 0 ? (
             <ReportResults stale result={result}>
-              <GeneStudyResults gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} onRetry={retry} />
+              <GeneStudyResults gene={gene} groups={visibleGroups} narrowed={narrowed} onOpenDataset={onOpenDataset} onRetry={retry} />
             </ReportResults>
           ) : loading || awaitingCounts ? (
             <ReportLoading
@@ -363,7 +377,7 @@ export function GeneReport({
               />
             ) : (
               <ReportResults stale={false} result={result}>
-                <GeneStudyResults gene={gene} groups={visibleGroups} onOpenDataset={onOpenDataset} onRetry={retry} />
+                <GeneStudyResults gene={gene} groups={visibleGroups} narrowed={narrowed} onOpenDataset={onOpenDataset} onRetry={retry} />
               </ReportResults>
             )
           ) : null}

@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "module-pwa",
-  "fingerprint": "0d3748ede93752a775109791d845ace2e9550321bf8ce7ecd9a5e515602086b6",
+  "fingerprint": "d811da94efc009fc585d6334f04c6264239038e02bf575df33dd6bdbd93d735c",
   "outcome": "updated",
-  "explanation": "New src/pwa/assetRecovery.ts: an inline boot script (vite.config.ts serialises it after <meta charset>) that repairs a browser which cached a failed same-origin /assets/ script, preload or stylesheet. It refetches the shell assets with cache: reload, reloads up to three times, then shows a message; a vite:preloadError only refreshes the named chunk. It must stay self-contained. The pwa summary in catalog.json now names it; delivery.md documents the behaviour and how readers recover.",
+  "explanation": "assetRecovery.ts reloads the page only for files index.html itself names. A file of a later view is refreshed past the HTTP cache without a reload, since a file that stays missing reloaded the app without end and an offline reload lost it. The three attempts, the message after them and the service worker are unchanged.",
   "references": [
     "src/pwa/assetRecovery.ts",
-    "vite.config.ts",
-    "docs/agent-context/delivery.md",
-    "docs/agent-context/catalog.json"
+    "src/ErrorBoundary.tsx",
+    "src/__tests__/assetRecovery.test.ts"
   ]
 }

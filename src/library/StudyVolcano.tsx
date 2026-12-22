@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { VolcanoPlot } from '../gene-explorer/VolcanoPlot';
 import { Spinner } from '../common/Spinner';
 import { LoadFailed } from '../common/LoadFailed';
+import { HandoffButton } from '../common/focusHandoff';
 import { useVolcanoView } from '../explorer/explorerSession';
 import { useCompareSetColumns } from '../compareset/useCompareSetColumns';
 import type { CompareSetItem } from '../compareset/compareSetStore';
@@ -24,9 +25,11 @@ import { resolveGeneCI } from '../compare/resolveGene';
 import { SaveGeneListMenu } from '../common/GeneListTools';
 import type { GeneListRow } from '../utils/geneListFile';
 import type { VolcanoView } from '../explorer/explorerSession';
+import { trackNameParts, trackSubject } from '../utils/exportProvenance';
 import { fmtCutoff, fmtFDR, fmtP } from '../utils/format';
-import { COLOR_WARNING_TEXT, DOWN_COLOR, FONT_MONO, UP_COLOR } from '../styles/constants';
-import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
+import { COLOR_WARNING_TEXT, FONT_MONO } from '../styles/constants';
+import { DEFAULT_FDR_CUTOFF, effectDirection, isFdrSignificant, significanceTier } from '../statistics/policy';
+import { directionTextColor } from '../statistics/direction';
 
 const SETTLE_MS = 350;
 const PLOT_HEIGHT = 460;
@@ -78,11 +81,12 @@ export function StudyVolcano({ card, onOpen, wanted, onWant, onUnwant }: StudyVo
   const removeGene = useCallback((g: string) => setGenes((cur) => cur.filter((x) => x !== g)), []);
   const addGenes = useCallback((gs: string[]) => setGenes((cur) => [...new Set([...cur, ...gs])]), []);
 
-  // Each arm with its n, baseline first: which side is "up" is the most common
-  // misreading of a volcano, so the heading states it before the axis does.
+  // Each arm with its n, case first as every comparison is titled: which side is
+  // "up" is the most common misreading of a volcano, so the heading states it
+  // before the axis does.
   const arm = (label: string, n: number | null) => (n == null ? label : `${label} (n = ${n})`);
   const arms = card.baselineGroup && card.caseGroup
-    ? `${arm(card.baselineGroup.label, card.nBaseline)} → ${arm(card.caseGroup.label, card.nCase)}`
+    ? `${arm(card.caseGroup.label, card.nCase)} vs ${arm(card.baselineGroup.label, card.nBaseline)}`
     : null;
   const caseLabel = card.caseGroup?.label ?? 'case';
   const many = card.trackCount != null && card.trackCount > 1;
@@ -102,16 +106,16 @@ export function StudyVolcano({ card, onOpen, wanted, onWant, onUnwant }: StudyVo
           </button>
         )}
         {wanted && onUnwant && (
-          <button type="button" className="inline-action study-volcano-hide" onClick={() => { setClicked(false); onUnwant(); }}>
+          <HandoffButton className="inline-action study-volcano-hide" onClick={() => { setClicked(false); onUnwant(); }}>
             Hide volcano
-          </button>
+          </HandoffButton>
         )}
       </div>
       {!wanted ? (
         <div className="study-volcano-offer">
-          <button type="button" className="study-volcano-show" onClick={() => { setClicked(true); onWant(); }}>
+          <HandoffButton className="study-volcano-show" onClick={() => { setClicked(true); onWant(); }}>
             Show volcano plot
-          </button>
+          </HandoffButton>
           <span>and the top genes up and down</span>
         </div>
       ) : (
@@ -123,7 +127,7 @@ export function StudyVolcano({ card, onOpen, wanted, onWant, onUnwant }: StudyVo
                 onAddGenes={addGenes} popData={state.popData} />
             </div>
             <TopGenes popData={state.popData} volcano={volcano} caseLabel={caseLabel}
-              fileStem={state.popData.meta?.code ?? d.id} selected={genes} onToggle={addGene} onSelect={selectGene} />
+              selected={genes} onToggle={addGene} onSelect={selectGene} />
           </div>
         ) : state?.status === 'failed' || state?.status === 'unknown-track' ? (
           <div className="study-volcano-empty">
@@ -159,8 +163,8 @@ type Lookup =
  * as a download. The lists follow the plot's own thresholds, so they hold
  * exactly the coloured points; a click rings that gene on the plot.
  */
-export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onToggle, onSelect }: {
-  popData: PopData; volcano: VolcanoView; caseLabel: string; fileStem: string;
+export function TopGenes({ popData, volcano, caseLabel, selected, onToggle, onSelect }: {
+  popData: PopData; volcano: VolcanoView; caseLabel: string;
   selected: string[]; onToggle: (gene: string) => void; onSelect: (gene: string) => void;
 }) {
   const points = popData.volcanoPts;
@@ -223,10 +227,14 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
 
   const stat = volcano.metric === 'pval' ? 'p' : 'FDR';
   const cutoff = `${stat} < ${fmtCutoff(10 ** -volcano.sigThresh)}${volcano.logFCThresh > 0 ? `, |log₂FC| > ${volcano.logFCThresh}` : ''}`;
-  const list = (title: string, arrow: string, color: string, all: VolcanoPoint[]) => (
+  // The words' colours follow the app's one rule (src/statistics/direction.ts):
+  // red or blue for an FDR result only, in the text tokens. A list's arrow is
+  // coloured when every gene under it is one (the plot can be set to pass more).
+  const listTier = (all: VolcanoPoint[]) => (all.length > 0 && all.every((p) => isFdrSignificant(p.fdr)) ? 'fdr' : 'none');
+  const list = (title: string, direction: 'up' | 'down', all: VolcanoPoint[]) => (
     <div className="study-top-genes-group">
       <div className="study-top-genes-head">
-        <span style={{ color }}>{arrow}</span> {title}
+        <span style={{ color: directionTextColor(direction, listTier(all)) }}>{direction === 'up' ? '↑' : '↓'}</span> {title}
         <span style={{ marginLeft: 'auto', fontFamily: FONT_MONO, color: 'var(--text-muted)' }}>{all.length.toLocaleString()}</span>
       </div>
       {all.length === 0 ? (
@@ -237,7 +245,7 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
           <button key={p.gene} type="button" aria-pressed={on} onClick={() => onToggle(p.gene)}
             className="study-top-gene" title={`${p.gene}: log₂FC ${p.logfc.toFixed(2)}, ${stat} ${volcano.metric === 'pval' ? fmtP(p.pval) : fmtFDR(p.fdr)}`}>
             <span className="study-top-gene-name">{p.gene}</span>
-            <span style={{ color, fontFamily: FONT_MONO }}>{p.logfc > 0 ? '+' : ''}{p.logfc.toFixed(2)}</span>
+            <span style={{ color: directionTextColor(direction, significanceTier(p.fdr, p.pval)), fontFamily: FONT_MONO }}>{p.logfc > 0 ? '+' : ''}{p.logfc.toFixed(2)}</span>
             <span style={{ fontFamily: FONT_MONO, color: 'var(--text-muted)' }}>
               {volcano.metric === 'pval' ? fmtP(p.pval) : fmtFDR(p.fdr)}
             </span>
@@ -263,7 +271,7 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
       </form>
 
       <div className="study-top-genes-foot">
-        <SaveGeneListMenu rows={rows} filenameParts={[fileStem, 'passing_genes']} label="Download"
+        <SaveGeneListMenu rows={rows} filenameParts={[...trackNameParts(trackSubject(popData)), 'passing_genes']} label="Download"
           title={rows.length === 0 ? `No genes pass ${cutoff}` : `Download the ${rows.length.toLocaleString()} genes passing ${cutoff}, with direction, log₂FC, p-value and FDR`}
           style={{ fontSize: 11.5, padding: '3px 8px' }} />
         <span>{rows.length.toLocaleString()} passing</span>
@@ -280,14 +288,14 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
             <>
               <span className="study-gene-result-line">
                 <strong style={{ fontFamily: FONT_MONO }}>{lookup.gene}</strong>
-                <span style={{ fontFamily: FONT_MONO, color: lookup.logFC > 0 ? UP_COLOR : DOWN_COLOR }}>
+                <span style={{ fontFamily: FONT_MONO, color: directionTextColor(effectDirection(lookup.logFC), significanceTier(lookup.fdr, lookup.pval)) }}>
                   {lookup.logFC > 0 ? '+' : ''}{lookup.logFC.toFixed(2)}
                 </span>
                 <span style={{ fontFamily: FONT_MONO, color: 'var(--text-muted)' }}>p {fmtP(lookup.pval)} · FDR {fmtFDR(lookup.fdr)}</span>
               </span>
               <span style={{ color: 'var(--text-muted)' }}>
                 {livePasses
-                  ? <><span style={{ color: livePasses === 'up' ? UP_COLOR : DOWN_COLOR }}>{livePasses === 'up' ? '↑ Up' : '↓ Down'}</span> in {caseLabel} at {cutoff}; marked on the plot as a diamond.</>
+                  ? <><span style={{ color: directionTextColor(livePasses, significanceTier(lookup.fdr, lookup.pval)) }}>{livePasses === 'up' ? '↑ Up' : '↓ Down'}</span> in {caseLabel} at {cutoff}; marked on the plot as a diamond.</>
                   : <>Tested, but does not pass {cutoff}; marked on the plot as a diamond.</>}
               </span>
             </>
@@ -298,8 +306,8 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
       <div className="study-top-genes-cols" aria-hidden="true">
         <span>Gene</span><span>log₂FC</span><span>{stat}</span>
       </div>
-      {list(`Up in ${caseLabel}`, '↑', UP_COLOR, upAll)}
-      {list(`Down in ${caseLabel}`, '↓', DOWN_COLOR, downAll)}
+      {list(`Up in ${caseLabel}`, 'up', upAll)}
+      {list(`Down in ${caseLabel}`, 'down', downAll)}
 
     </aside>
   );

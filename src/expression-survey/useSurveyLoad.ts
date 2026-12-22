@@ -1,13 +1,16 @@
 // The expression survey's load lifecycle. `useSurveyLoad` owns the value
 // requests for a survey: the shared concurrency queue, per-source errors and a
-// per-source retry. `useKeyedLoad` is the one cancelled-flag lifecycle for the
-// survey's other requests (catalog, validation reports, sample metadata), each
-// with its own retry, so retrying one request never re-fetches another.
+// per-source retry. `useSourceLists` loads the lists those sources come from.
+// `useKeyedLoad` is the one cancelled-flag lifecycle for the survey's other
+// requests (validation reports, sample metadata), each with its own retry, so
+// retrying one request never re-fetches another.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { loadExpressionGenes, loadExternalValidation } from './expressionData';
+import { loadExpressionGenes, loadExternalValidation, loadFamilySources } from './expressionData';
 import { EXTERNAL_PROVIDERS } from './externalReferenceFormat';
 import type { ExternalProvider, ExternalValidation } from './externalReferenceFormat';
 import type { ExpressionGeneResult, ExpressionSource } from './expressionTypes';
+import { SOURCE_FAMILIES } from './sourceJson';
+import type { SourceFamily } from './sourceJson';
 
 function message(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
@@ -42,8 +45,6 @@ export interface KeyedLoad<T> {
   /** The last loaded value; kept while a later key or retry loads, and after a failure. */
   value: T | undefined;
   error: string;
-  /** The kind of the last failure, or null: what a view tells the reader in place of `error`. */
-  failure: FailureKind | null;
   loading: boolean;
   retry: () => void;
 }
@@ -56,10 +57,9 @@ export interface KeyedLoad<T> {
  * A late result of a superseded key is dropped.
  */
 export function useKeyedLoad<T>(key: string | null, load: () => Promise<T>, failure: string): KeyedLoad<T> {
-  const [state, setState] = useState<{ value: T | undefined; error: string; failure: FailureKind | null; loading: boolean }>({
+  const [state, setState] = useState<{ value: T | undefined; error: string; loading: boolean }>({
     value: undefined,
     error: '',
-    failure: null,
     loading: key !== null,
   });
   const [attempt, setAttempt] = useState(0);
@@ -69,15 +69,15 @@ export function useKeyedLoad<T>(key: string | null, load: () => Promise<T>, fail
   useEffect(() => {
     if (key === null || (loaded.current?.key === key && loaded.current.attempt === attempt)) return;
     let cancelled = false;
-    setState((current) => ({ ...current, error: '', failure: null, loading: true }));
+    setState((current) => ({ ...current, error: '', loading: true }));
     latest.current.load().then(
       (value) => {
         if (cancelled) return;
         loaded.current = { key, attempt };
-        setState({ value, error: '', failure: null, loading: false });
+        setState({ value, error: '', loading: false });
       },
       (error: unknown) => {
-        if (!cancelled) setState((current) => ({ ...current, error: message(error, latest.current.failure), failure: failureKind(error), loading: false }));
+        if (!cancelled) setState((current) => ({ ...current, error: message(error, latest.current.failure), loading: false }));
       },
     );
     return () => { cancelled = true; };
@@ -118,18 +118,66 @@ export function useExternalValidation(active: boolean): { reports: ExternalRepor
   return { reports, retry };
 }
 
+export interface SourceLists {
+  /** The source records of each family whose list is in. */
+  lists: Partial<Record<SourceFamily, ExpressionSource[]>>;
+  /** Each family whose list could not be read, with the kind of failure. */
+  failures: Partial<Record<SourceFamily, FailureKind>>;
+  /** The families still being asked. */
+  pending: ReadonlySet<SourceFamily>;
+  /** Re-requests the lists that failed; the others keep theirs. */
+  retry: () => void;
+}
+
+/** Every family's source list, each requested, reported and retried on its own. */
+export function useSourceLists(): SourceLists {
+  const [answers, setAnswers] = useState<Partial<Record<SourceFamily, ExpressionSource[] | FailureKind>>>({});
+  const [attempt, setAttempt] = useState(0);
+  const current = useRef(answers);
+  current.current = answers;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` is the retry token; the lists in hand are read through a ref.
+  useEffect(() => {
+    let cancelled = false;
+    for (const family of SOURCE_FAMILIES) {
+      if (Array.isArray(current.current[family])) continue;
+      const answer = (value: ExpressionSource[] | FailureKind) => {
+        if (!cancelled) setAnswers((previous) => ({ ...previous, [family]: value }));
+      };
+      loadFamilySources(family).then(answer, (error: unknown) => answer(failureKind(error)));
+    }
+    return () => { cancelled = true; };
+  }, [attempt]);
+  const retry = useCallback(() => {
+    // A list asked for again is pending, not failed.
+    setAnswers((previous) => Object.fromEntries(Object.entries(previous).filter(([, value]) => Array.isArray(value))));
+    setAttempt((value) => value + 1);
+  }, []);
+  return useMemo(() => {
+    const lists: SourceLists['lists'] = {};
+    const failures: SourceLists['failures'] = {};
+    for (const family of SOURCE_FAMILIES) {
+      const value = answers[family];
+      if (Array.isArray(value)) lists[family] = value;
+      else if (value) failures[family] = value;
+    }
+    return { lists, failures, pending: new Set(SOURCE_FAMILIES.filter((family) => !answers[family])), retry };
+  }, [answers, retry]);
+}
+
 /** Why a load failed, as far as the reader needs to know: the file never came, or what came was not usable. */
 export type FailureKind = 'network' | 'data';
 
 /**
  * A failed request's kind. A `fetch` that never completes rejects with a
- * TypeError, and the loaders name an HTTP status in their message; anything
- * else is the app refusing what arrived (a hash, a count or a schema check).
+ * TypeError, the loaders name an HTTP status in their message, and a data
+ * bundle whose file did not come says "Failed to load …" (loadRequiredBundle in
+ * src/data/bundleSource.ts); anything else is the app refusing what arrived (a
+ * hash, a count or a schema check).
  */
 export function failureKind(error: unknown): FailureKind {
   if (error instanceof TypeError) return 'network';
   const text = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
-  return /\(\d{3}\)|\bHTTP \d{3}\b|\bstatus \d{3}\b|failed to fetch|network/i.test(text) ? 'network' : 'data';
+  return /\(\d{3}\)|\bHTTP \d{3}\b|\bstatus \d{3}\b|failed to (?:fetch|load)|network/i.test(text) ? 'network' : 'data';
 }
 
 /** The one sentence a reader is given for a failed load; the thrown text stays out of the page. */

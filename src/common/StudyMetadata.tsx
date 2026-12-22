@@ -26,7 +26,10 @@ import { citationWithoutPmid, datasetExternalLinks, repositoryName } from '../ut
 import { unitProvenance } from '../utils/sampleValues';
 import { isLowPower } from '../utils/qcFlags';
 import { contrastArmCounts, defaultArmCounts, getActiveContrast } from '../data/contrasts';
+import { reviewedGroups } from '../data/reviewedTrackLabels';
 import { studyPageHref } from '../data/siteInfo';
+import { IdentityLabel } from './IdentityLabel';
+import { armSizesText, groupSizeText, sampleOrigin } from './studyWording';
 import { upstreamDisplay, upstreamProcessingFor, upstreamSource, upstreamSummary } from '../data/upstreamProcessing';
 import type { Dataset, DatasetMeta, Group, ResolvedContrast } from '../types';
 
@@ -106,7 +109,15 @@ export function ArmVariesBadge({
 }
 
 /**
- * "3 Normal vs 3 Obese" — the canonical replicate display.
+ * "3 Obese vs 3 Normal" — the canonical replicate display.
+ *
+ * The case arm comes first, in both variants, because that is how a contrast is
+ * titled everywhere ("HFD vs Chow", `ResolvedContrast.label`). With the baseline
+ * first, "3 Chow vs 4 HFD" sat directly above "HFD vs Chow", and a reader who
+ * matched the two by position gave each group the other's count.
+ *
+ * Group names run long ("Heterozygous littermate controls, 12 weeks"), so a pill
+ * takes a line of its own and then wraps inside itself; it never leaves its box.
  *
  * Arms are named from the dataset's OWN groups, never from the `nNormal` /
  * `nObese` keys the bundles store them under: on a mouse study those keys mean
@@ -125,43 +136,46 @@ export function ArmPills({
   if (!baseline || !caseGroup) return null;
   if (variant === 'design') {
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: FONT_MONO }}>
-        <span style={{ width: 7, height: 7, borderRadius: '50%', background: baseline.color }} />
-        {baseline.label}
-        <span style={{ color: 'var(--text-muted)' }}>→</span>
-        <span style={{ width: 7, height: 7, borderRadius: '50%', background: caseGroup.color }} />
-        {caseGroup.label}
+      <span style={{
+        display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0 6px',
+        minWidth: 0, maxWidth: '100%', overflowWrap: 'anywhere', fontFamily: FONT_MONO,
+      }}>
+        <IdentityLabel color={caseGroup.color}>{caseGroup.label}</IdentityLabel>
+        <span style={{ color: 'var(--text-muted)' }}>vs</span>
+        <IdentityLabel color={baseline.color}>{baseline.label}</IdentityLabel>
       </span>
     );
   }
   const fs = size === 'sm' ? 10.5 : 12;
   const gap = size === 'lg' ? 6 : 5;
+  const dot = size === 'lg' ? 8 : 7;
+  const sizeText = groupSizeText([caseGroup, baseline]);
   const pill = (group: Group, n: number | null, title: string | undefined) => (
     <span title={title} style={{
-      display: 'inline-flex', alignItems: 'center', gap,
+      display: 'inline-flex', alignItems: 'flex-start', gap,
+      minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', overflowWrap: 'anywhere',
       padding: size === 'sm' ? '2px 8px' : '3px 10px',
       background: withAlpha(group.color, 0.09),
       border: `1px solid ${withAlpha(group.color, 0.22)}`,
       borderRadius: 12, fontSize: fs, fontFamily: FONT_MONO,
       color: 'var(--text-mono)',
-      ...(size === 'lg' ? {} : { whiteSpace: 'nowrap' as const }),
       cursor: title ? 'help' : undefined,
     }}>
       <span style={{
-        width: size === 'lg' ? 8 : 7, height: size === 'lg' ? 8 : 7,
-        borderRadius: '50%', background: group.color,
-        ...(size === 'lg' ? {} : { flexShrink: 0 }),
+        // Centred on the first line, which is the only line of a short name.
+        width: dot, height: dot, marginTop: `calc((1lh - ${dot}px) / 2)`,
+        borderRadius: '50%', background: group.color, flexShrink: 0,
       }} />
       {/* One text node, not `{n} {label}` — React would otherwise split "3 Normal"
           into two nodes, which a screen reader reads as two separate strings. */}
-      {`${n ?? '–'} ${group.label}`}
+      {sizeText(n, group)}
     </span>
   );
   const contents = (
     <>
-      {pill(baseline, nBaseline, baselineTitle)}
-      <span style={{ color: 'var(--text-muted)', fontSize: fs }}>vs</span>
       {pill(caseGroup, nCase, caseTitle)}
+      <span style={{ color: 'var(--text-muted)', fontSize: fs }}>vs</span>
+      {pill(baseline, nBaseline, baselineTitle)}
       {nVaries && (
         <ArmVariesBadge
           trackNoun={trackNoun}
@@ -172,11 +186,50 @@ export function ArmPills({
     </>
   );
   if (size === 'lg') {
-    return <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{contents}</div>;
+    return <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, minWidth: 0 }}>{contents}</div>;
   }
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
       {contents}
+    </span>
+  );
+}
+
+/**
+ * The same two arms on one quiet line, for a card and the record's fact strip:
+ * "6 Sham-HFD vs 7 Sham-Chow".
+ *
+ * The names are printed, not left to the dots and a hover title. Many studies are
+ * named baseline first ("chow vs HFD"), so a bare "6 vs 7" beside the name gave
+ * each group the other's count. Two names that do not fit beside each other take
+ * a line each; one too long even for that is cut short, after its count.
+ */
+export function ArmLine({ baseline, caseGroup, nBaseline, nCase, placeholder, after }: {
+  baseline: Group;
+  caseGroup: Group;
+  nBaseline: number | null;
+  nCase: number | null;
+  /** Holds a count's place while the counts are still loading. */
+  placeholder?: ReactNode;
+  after?: ReactNode;
+}) {
+  const sizeText = groupSizeText([caseGroup, baseline]);
+  const arm = (n: number | null, group: Group) => (
+    <IdentityLabel color={group.color}>
+      <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {n == null && placeholder ? <>{placeholder} {group.label}</> : sizeText(n, group)}
+      </span>
+    </IdentityLabel>
+  );
+  return (
+    <span
+      title={placeholder ? undefined : armSizesText(caseGroup, nCase, baseline, nBaseline)}
+      style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6, minWidth: 0, fontFamily: FONT_MONO, whiteSpace: 'nowrap' }}
+    >
+      {arm(nCase, caseGroup)}
+      <span style={{ color: 'var(--text-muted)' }}>vs</span>
+      {arm(nBaseline, baseline)}
+      {after}
     </span>
   );
 }
@@ -191,6 +244,7 @@ export function ArmPills({
  * two, a screen reader reads "8" and "Maternal chow" as unrelated strings.
  */
 function GroupList({ groups, counts }: { groups: Group[]; counts?: Record<string, number> }) {
+  const sizeText = groupSizeText(groups);
   return (
     <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 6 }}>
       {groups.map((g) => {
@@ -201,8 +255,8 @@ function GroupList({ groups, counts }: { groups: Group[]; counts?: Record<string
             fontSize: 11, fontFamily: FONT_MONO, color: 'var(--text-mono)',
             border: '1px solid var(--border)', background: 'var(--bg-app)',
           }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: g.color }} />
-            {n != null ? `${n} ${g.label}` : g.label}
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: g.color, flexShrink: 0 }} />
+            {n != null ? sizeText(n, g) : g.label}
           </span>
         );
       })}
@@ -372,6 +426,7 @@ export function StudyFactTable({
   // deposited matrix, so these are the source's choices, not a local realignment.
   const upstreamRecord = upstreamProcessingFor(dataset);
   const upstream = upstreamDisplay(upstreamRecord);
+  const origin = sampleOrigin(dataset, facts.trackLabel);
 
   return (
     <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -406,12 +461,12 @@ export function StudyFactTable({
               nVaries={facts.nVaries} trackNoun={trackNoun}
             />
           ) : (
-            <GroupList groups={dataset.groups} counts={groupCounts?.byGroup} />
+            <GroupList groups={reviewedGroups(dataset)} counts={groupCounts?.byGroup} />
           )}
         </Row>
         {extraGroups && (
           <Row field="Groups">
-            <GroupList groups={dataset.groups} counts={groupCounts?.byGroup} />
+            <GroupList groups={reviewedGroups(dataset)} counts={groupCounts?.byGroup} />
             {groupCounts?.track && (
               <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{' '}(n for {groupCounts.track})</span>
             )}
@@ -443,10 +498,8 @@ export function StudyFactTable({
       <Band title="Sample">
         <Row field="Organism"><span style={{ fontStyle: 'italic' }}>{dataset.organism}</span></Row>
         <Row field="Region">
-          {dataset.region}
-          {facts.trackLabel && facts.trackLabel !== dataset.region && (
-            <span style={{ color: 'var(--text-muted)' }}> · {facts.trackLabel}</span>
-          )}
+          {origin.place}
+          {origin.detail && <span style={{ color: 'var(--text-muted)' }}> · {origin.detail}</span>}
         </Row>
         <Row field="Modality">{dataset.modality}</Row>
         <Row field="Preparation">{dataset.preparation}</Row>

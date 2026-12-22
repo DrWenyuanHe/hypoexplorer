@@ -49,7 +49,7 @@ describe('DatasetInfoPanel — the contrast the explorer has selected', () => {
 
     // Arms: the selected contrast's cells, carrying the only pair of counts the
     // legacy bundle holds.
-    expect(row('Replicates')).toBe('8 Chow · P0vs9 HFD · P0');
+    expect(row('Replicates')).toBe('9 HFD · P0vs8 Chow · P0');
 
     // Groups: the SAME allocation, one row down. Before the record was shared,
     // these two rows were derived separately and could disagree.

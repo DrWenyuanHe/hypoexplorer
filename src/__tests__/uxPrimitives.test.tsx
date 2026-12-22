@@ -180,11 +180,50 @@ describe('useUndo focus', () => {
     fireEvent.click(clear);
     const undoButton = screen.getByRole('button', { name: 'Undo' });
     undoButton.focus();
-    // fireEvent commits the click's updates, as the browser does for a press;
-    // the focus hand-back waits a frame for the restored control.
     fireEvent.click(undoButton);
-    await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear all' }));
+  });
+
+  /** A list whose Remove takes its whole row away, as in the compare set; `renamed` rows come back under another name. */
+  function Rows({ renamed = false }: { renamed?: boolean }) {
+    const [rows, setRows] = useState(['Zimmerman 2017', 'Campbell 2017']);
+    const undo = useUndo();
+    return (
+      <section data-testid="studies">
+        <ul>
+          {rows.map((row) => (
+            <li key={row}>
+              <button type="button" onClick={() => {
+                const prev = rows;
+                setRows(rows.filter((r) => r !== row));
+                undo.offer(`Removed ${row}`, () => setRows(renamed ? prev.map((r) => `${r} again`) : prev));
+              }}>Remove {row}</button>
+            </li>
+          ))}
+        </ul>
+        {undo.notice}
+      </section>
+    );
+  }
+  const removeFirst = () => {
+    const remove = screen.getByRole('button', { name: 'Remove Zimmerman 2017' });
+    remove.focus();
+    fireEvent.click(remove);
+    screen.getByRole('button', { name: 'Undo' }).focus();
+  };
+
+  it('finds the restored control when the row round it came back with it', () => {
+    render(<Rows />);
+    removeFirst();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Zimmerman 2017' }));
+  });
+
+  it('stays in place when what came back has no such control', () => {
+    render(<Rows renamed />);
+    removeFirst();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(document.activeElement?.tagName).toBe('UL');
   });
 });
 
@@ -320,6 +359,16 @@ describe('SortableTable — rows and the empty state', () => {
     expect(second.style.background).toBe('rgb(255, 243, 243)');
   });
 
+  // The palette is for marks: as text, 49 of the atlas's 60 ids fell under 4.5:1.
+  it('shows a column colour as a dot beside ink text, never as the text colour', () => {
+    const coloured = [{ ...columns[0], color: () => 'rgb(200, 220, 90)' }, columns[1]];
+    render(<SortableTable rows={rows} columns={coloured} />);
+    const cell = screen.getByRole('cell', { name: 'e1' });
+    expect(cell.style.color).toBe('var(--text-primary)');
+    expect(cell.querySelector<HTMLElement>('.identity-dot')?.style.background).toBe('rgb(200, 220, 90)');
+    expect(screen.getByRole('cell', { name: '10' }).querySelector('.identity-dot')).toBeNull();
+  });
+
   it('says "No rows to show." by default, or what the caller passes as `empty`', () => {
     const { rerender } = render(<SortableTable rows={[]} columns={columns} />);
     expect(screen.getByText('No rows to show.')).toBeTruthy();
@@ -447,30 +496,33 @@ describe('ProsePage — "On this page"', () => {
     </ProsePage>
   );
 
-  it('marks the section being read with aria-current, from the observer', () => {
-    let report!: (entries: Array<{ isIntersecting: boolean; target: Element }>) => void;
-    vi.stubGlobal('IntersectionObserver', class {
-      constructor(callback: typeof report) { report = callback; }
-      observe() {}
-      disconnect() {}
-    });
+  it('marks the section being read with aria-current as the page scrolls', () => {
+    // jsdom lays nothing out: a 3000px page in a 900px window, its sections 700px and 1500px down.
+    const top: Record<string, number> = { 'prose-one': 700, 'prose-two': 1500 };
+    let scrolled = 0;
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { callback(0); return 0; });
+    const root = document.documentElement;
+    const spies = [
+      vi.spyOn(root, 'clientHeight', 'get').mockReturnValue(900),
+      vi.spyOn(root, 'scrollHeight', 'get').mockReturnValue(3000),
+      vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => scrolled),
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function rect(this: HTMLElement) {
+        return new DOMRect(0, (top[this.id] ?? 0) - scrolled, 0, 0);
+      }),
+    ];
+    const scrollTo = (y: number) => { scrolled = y; fireEvent.scroll(window); };
+    const marked = () => Array.from(document.querySelectorAll('.prose-contents [aria-current="location"]')).map((el) => el.textContent);
     try {
       render(page);
-      const nav = screen.getByRole('navigation', { name: 'On this page' });
-      expect(nav.querySelector('[aria-current]')).toBeNull();
-      act(() => report([{ isIntersecting: true, target: document.getElementById('prose-two')! }]));
-      expect(screen.getByRole('button', { name: 'Two' }).getAttribute('aria-current')).toBe('location');
-      // Both in the band: the first in reading order is the current one.
-      act(() => report([{ isIntersecting: true, target: document.getElementById('prose-one')! }]));
-      expect(screen.getByRole('button', { name: 'One' }).getAttribute('aria-current')).toBe('location');
-      expect(screen.getByRole('button', { name: 'Two' }).hasAttribute('aria-current')).toBe(false);
-      // Nothing in the band (between sections): the last answer stands.
-      act(() => report([
-        { isIntersecting: false, target: document.getElementById('prose-one')! },
-        { isIntersecting: false, target: document.getElementById('prose-two')! },
-      ]));
-      expect(screen.getByRole('button', { name: 'One' }).getAttribute('aria-current')).toBe('location');
-    } finally { vi.unstubAllGlobals(); }
+      expect(marked()).toEqual([]);
+      scrollTo(700);
+      expect(marked()).toEqual(['One']);
+      scrollTo(1500);
+      expect(marked()).toEqual(['Two']);
+      // Straight back to the top, above every section: the first stays marked, not the last one read.
+      scrollTo(0);
+      expect(marked()).toEqual(['One']);
+    } finally { spies.forEach((spy) => { spy.mockRestore(); }); vi.unstubAllGlobals(); }
   });
 
   it('glides to a section and hands it the focus', () => {

@@ -148,6 +148,17 @@ describe('workbook worker protocol', () => {
     const wb = XLSX.read(new Uint8Array(session.finish()));
     expect(XLSX.utils.sheet_to_json(wb.Sheets.RawValues, { header: 1 })).toEqual([['Gene', 'Value'], ['A', 1]]);
   });
+
+  it('opens every column wide enough for its heading', () => {
+    const heading = 'Night vs day, maternal HFD offspring amplitude';
+    const session = startWorkbook(XLSX, {
+      results: [['Gene', heading], ['A', 1]], rawHeader: ['Gene', heading], meta: [['Field', 'Value'], ['unit', 'log2(x)']], metaName: 'Metadata',
+    });
+    session.append([['A', 1]]);
+    const wb = XLSX.read(new Uint8Array(session.finish()), { cellStyles: true });
+    for (const name of ['Rhythmicity', 'RawValues']) expect(wb.Sheets[name]['!cols']?.[1].wch, name).toBeGreaterThanOrEqual(heading.length);
+    expect(wb.Sheets.Metadata['!cols']).toHaveLength(2);
+  });
 });
 
 describe('exportWorkbook', () => {

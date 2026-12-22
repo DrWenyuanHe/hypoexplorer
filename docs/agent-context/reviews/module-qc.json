@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-qc",
-  "fingerprint": "61f36274e16515870dc64942f4f6da8b527c7ae62b08cc4fc2677c5668289eb9",
+  "fingerprint": "2835f7b6e4a870856a327d15511325f9ebe67e88d2e66ee2bc28cc5bc4c0219d",
   "outcome": "updated",
-  "explanation": "QCTab shows a loading state for the qc-derived parts and LoadFailed on failure, driven by the store's qcStatus; its section rail is a motion-indicator with bold-stable labels and jumps through scrollToSection; an empty search names the query and offers Clear search; the tab is \"Quality control\" and qcVocabulary falls back to \"track\". Table contents and the low-power rule (isLowPower) are unchanged.",
+  "explanation": "sizeTable counts samples in the selected comparison through trackArmCounts and names the case group first; an unknown size is an en dash. qcKpis counts what the tables list, so the cards and tables agree (runs that failed and were left out, tracks without a QA report). The DE summary names the study's default comparison when another is selected, because its counts belong to that one. LoadFailed covers a failed metadata load too, headers and the section bar stay in view (qcTab.css). The low-power rule isLowPower is unchanged. Round two: the FGSEA section and the minimum cell count appear only for studies that have them, every design is written out, counts are whole with separators, and the top genes are plain ink because most are not significant. The checks and their thresholds are unchanged.",
   "references": [
-    "src/qc/QCTab.tsx",
     "src/qc/qcTables.ts",
-    "src/utils/qcFlags.ts"
+    "src/qc/QCTab.tsx",
+    "src/qc/qcTab.css",
+    "src/data/contrasts.ts"
   ]
 }

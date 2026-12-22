@@ -5,6 +5,7 @@ import { getAuthorValidation } from '../../src/data/authorValidation';
 import { datasetQuality, QUALITY_BADGES, QUALITY_STATUS } from '../../src/data/datasetQualityR460';
 import { SITE_NAME } from '../../src/data/siteInfo';
 import { CPM_TMM_UNIT } from '../../src/data/expressionUnits';
+import { sampleOrigin } from '../../src/common/studyWording';
 import type { Dataset } from '../../src/types';
 import { escapeHtml } from './html.mjs';
 import { studyRecord, type StudyRecord } from './studyRecord.mjs';
@@ -77,11 +78,25 @@ function defaultSampleSummary(dataset: Dataset, record: StudyRecord): string {
   return `The default track, ${track.label}, includes ${track.nBaseline} ${baselineLabel} samples and ${track.nCase} ${caseLabel} samples in this comparison. These are analysis sample counts. Check the source for biological replication and pooling.`;
 }
 
+/** Where the study's material comes from; the app's Region row reads the same helper. */
+export function studyOrigin(dataset: Dataset, record: StudyRecord | undefined) {
+  return sampleOrigin(dataset, record?.tracks.find((track) => track.id === dataset.defaultTrack)?.label);
+}
+
+function sourceSentence(dataset: Dataset, record: StudyRecord): string {
+  const { cultured, place, detail } = studyOrigin(dataset, record);
+  const source = cultured
+    ? `cultured ${dataset.organism} cells${detail ? ` (${detail})` : ''}`
+    // Only the first letter: a label's own abbreviation ("(MBH)") keeps its capitals.
+    : `${dataset.organism}, sampled from ${place[0].toLowerCase()}${place.slice(1)}`;
+  return `This dataset contains ${dataset.modality} data from ${source}. `;
+}
+
 /** Safe, no-JavaScript HTML to insert before the existing provenance section. */
 export function renderStudyContext(dataset: Dataset, record: StudyRecord = studyRecord(dataset, {})): string {
   const note = editorial[dataset.id];
   const { baselineLabel, caseLabel } = record.armLabels;
-  const scope = `This dataset contains ${dataset.modality} data from ${dataset.organism}, sampled from ${dataset.region.toLowerCase()}. `
+  const scope = sourceSentence(dataset, record)
     + (record.defaultContrast ? `The default comparison examines ${dataset.featureLabel.toLowerCase()} expression in ${caseLabel} relative to ${baselineLabel}.` : 'The available tracks and comparisons are listed below.');
   const samples = defaultSampleSummary(dataset, record);
   const trackCount = record.tracks.length;

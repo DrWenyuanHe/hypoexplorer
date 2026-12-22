@@ -105,6 +105,7 @@ export interface CompareSetRouteItem {
 
 /**
  * The deep link for a compare set: `#/compare-set/<ds>[:<track>],<ds>[:<track>]`.
+ * The genes being compared, when there are any, follow as `?genes=` (routeHref).
  *
  * Every id is percent-encoded BEFORE the separators go in. encodeURIComponent
  * escapes both ':' and ',' (to %3A and %2C), so neither separator can appear
@@ -259,9 +260,9 @@ export type AppRoute =
   | { view: 'report'; gene: string; scope: DatasetCategory[] | null; analysis?: StudyAnalysisState }
   | { view: 'pathway-report'; pathway: string; analysis?: StudyAnalysisState }
   // The compare set names its columns, never nothing: an empty list is not a
-  // route, so `parseCompareSetHash` returns null for it and the router lands
-  // on the library when a link's ids have all gone stale.
-  | { view: 'compare-set'; items: CompareSetRouteItem[] }
+  // route, so `parseCompareSetHash` returns null for it. `genes` are the ones
+  // being compared, left out when there are none.
+  | { view: 'compare-set'; items: CompareSetRouteItem[]; genes?: string[] }
   | { view: 'tracker'; acc: string | null }
   | { view: 'methodology' }
   | { view: 'verification' }
@@ -311,7 +312,8 @@ function parseScope(segment: string | undefined): DatasetCategory[] | null {
   return known.length ? known : null;
 }
 
-// ── Compare view state ──────────────────────────────────────────────────────
+// ── Lists in a comparison's query ───────────────────────────────────────────
+// Shared by the explorer's Compare (`pops`, `genes`) and the compare set (`genes`).
 
 /** The explorer's Compare track id, as it appears in a dataset path. Spelled
  *  here rather than imported from explorerPosition, which imports this module. */
@@ -327,6 +329,30 @@ function compareList(ids: readonly string[]): string {
 const COMPARE_POPS_LIMIT = 1000;
 const COMPARE_GENES_LIMIT = 100000;
 
+/** One list field: undefined when the query lacks it, null when it is malformed. */
+function queryList(query: string, params: URLSearchParams, key: string, limit: number): string[] | null | undefined {
+  // Read from the raw query so an id's own %2C stays inside it.
+  const value = query.split('&').find((part) => part.startsWith(`${key}=`))?.slice(key.length + 1);
+  // Present but not spelled plainly (an encoded key): reject, never drop it.
+  if (value === undefined) return params.has(key) ? null : undefined;
+  return parseCompareList(value.split(',').map(safeDecode), limit);
+}
+
+/** Whether the query holds only `allowed` keys, at least one, and none twice. */
+function onlyQueryKeys(params: URLSearchParams, allowed: readonly string[]): boolean {
+  const keys = [...params.keys()];
+  return keys.length > 0 && keys.every((key) => allowed.includes(key)) && new Set(keys).size === keys.length;
+}
+
+/** A compare set's query is its genes and nothing else. It fails closed, like Compare's below. */
+function parseCompareSetQuery(
+  route: Extract<AppRoute, { view: 'compare-set' }>, query: string, params: URLSearchParams,
+): AppRoute | null {
+  if (!onlyQueryKeys(params, ['genes'])) return null;
+  const genes = queryList(query, params, 'genes', COMPARE_GENES_LIMIT);
+  return genes ? { ...route, genes } : null;
+}
+
 /**
  * A Compare route's query: `pops`, `genes` and the usual `analysis`, each at
  * most once and nothing else. Fails closed like every saved state: a malformed
@@ -335,19 +361,9 @@ const COMPARE_GENES_LIMIT = 100000;
 function parseCompareQuery(
   route: Extract<AppRoute, { view: 'explorer' }>, query: string, params: URLSearchParams,
 ): AppRoute | null {
-  const keys = [...params.keys()];
-  const allowed = ['pops', 'genes', 'analysis'];
-  if (!keys.length || keys.some((key) => !allowed.includes(key)) || new Set(keys).size !== keys.length) return null;
-  // Lists are read from the raw query so an id's own %2C stays inside it.
-  const raw = (key: string) => query.split('&').find((part) => part.startsWith(`${key}=`))?.slice(key.length + 1);
-  const list = (key: string, limit: number): string[] | null | undefined => {
-    const value = raw(key);
-    // Present but not spelled plainly (an encoded key): reject, never drop it.
-    if (value === undefined) return params.has(key) ? null : undefined;
-    return parseCompareList(value.split(',').map(safeDecode), limit);
-  };
-  const pops = list('pops', COMPARE_POPS_LIMIT);
-  const genes = list('genes', COMPARE_GENES_LIMIT);
+  if (!onlyQueryKeys(params, ['pops', 'genes', 'analysis'])) return null;
+  const pops = queryList(query, params, 'pops', COMPARE_POPS_LIMIT);
+  const genes = queryList(query, params, 'genes', COMPARE_GENES_LIMIT);
   if (pops === null || genes === null) return null;
   let analysis: ExplorerAnalysisState | undefined;
   if (params.has('analysis')) {
@@ -393,7 +409,7 @@ export function routeHref(route: AppRoute): string {
     case 'report':
       return `#/gene/${geneSegment(route.gene)}${scopeSegment(route.scope)}`;
     case 'compare-set':
-      return compareSetHref(route.items);
+      return `${compareSetHref(route.items)}${route.genes?.length ? `?genes=${compareList(route.genes)}` : ''}`;
     case 'pathway-report':
       // Study scope lives in the versioned analysis payload when present.
       return `#/pathway/${encodeURIComponent(route.pathway)}`;
@@ -443,6 +459,7 @@ export function parseRoute(hash: string | undefined | null): AppRoute | null {
     const query = h.slice(queryAt + 1);
     const params = new URLSearchParams(query);
     if (route?.view === 'explorer' && route.trackId === COMPARE_SEGMENT) return parseCompareQuery(route, query, params);
+    if (route?.view === 'compare-set') return parseCompareSetQuery(route, query, params);
     // Not params.size: Safari/iOS before 17 lacks it, which would reject every link.
     if (!route || [...params.keys()].length !== 1 || !params.has('analysis')) return null;
     try {

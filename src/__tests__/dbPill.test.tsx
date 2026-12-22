@@ -4,50 +4,46 @@ import { DbPill } from '../common/DbPill';
 import { LP_DB_COLOR } from '../styles/constants';
 
 // DbPill replaced five hand-rolled pathway-database badges, four of which read
-// LP_DB_COLOR[db] with no fallback. An unrecognised db therefore rendered
-// `background: "undefined22"` and `color: undefined` — an invisible pill. These
-// pin the fallback so the bug cannot come back through the shared primitive.
+// LP_DB_COLOR[db] with no fallback, so an unrecognised db rendered from
+// `undefined`: an invisible badge. It then printed the name in the database's
+// hue on a wash of that hue, which no hue passes at 9 and 10px. These pin both:
+// the hue is the dot's alone, and every database has a dot.
 
-const pillOf = (el: HTMLElement) => el.querySelector('span') as HTMLSpanElement;
+const labelOf = (el: HTMLElement) => el.querySelector('span') as HTMLSpanElement;
+const dotOf = (el: HTMLElement) => el.querySelector('[aria-hidden="true"]') as HTMLSpanElement;
 
 describe('DbPill', () => {
-  it('colors a known database from LP_DB_COLOR, with a 0x22-alpha wash of the same hue', () => {
+  it('names a known database in ink, with a dot in its LP_DB_COLOR', () => {
     const { container } = render(<DbPill db="HALLMARK" />);
-    const span = pillOf(container);
-    expect(span.textContent).toBe('HALLMARK');
-    expect(span.style.color).toBe('rgb(176, 122, 161)');            // #B07AA1
-    expect(span.style.background).toBe('rgba(176, 122, 161, 0.133)'); // #B07AA122
+    expect(labelOf(container).textContent).toBe('Hallmark');
+    expect(labelOf(container).style.color).toBe('var(--text-mono)');
+    expect(dotOf(container).style.background).toBe('rgb(176, 122, 161)'); // #B07AA1
   });
 
-  it('falls back to a visible grey for an unrecognised database', () => {
+  it('writes the data key GO_BP as GO:BP, as the study record and the search do', () => {
+    expect(labelOf(render(<DbPill db="GO_BP" />).container).textContent).toBe('GO:BP');
+  });
+
+  it('gives an unrecognised database a visible grey dot', () => {
     const { container } = render(<DbPill db="WIKIPATHWAYS" />);
-    const span = pillOf(container);
-    // The regression: neither may serialise from `undefined`.
-    expect(span.style.color).toBe('rgb(136, 136, 136)');            // #888
-    expect(span.style.background).toBe('rgba(136, 136, 136, 0.133)'); // #88888822
-    expect(span.getAttribute('style')).not.toMatch(/undefined/);
+    expect(labelOf(container).textContent).toBe('WIKIPATHWAYS');
+    expect(dotOf(container).style.background).toBe('rgb(136, 136, 136)'); // #888888
   });
 
-  it('covers every LP_DB_COLOR key without falling back', () => {
+  it('prints no database name in its hue, and has a dot for every LP_DB_COLOR key', () => {
     for (const [db, color] of Object.entries(LP_DB_COLOR)) {
       const { container } = render(<DbPill db={db} />);
-      const span = pillOf(container);
-      expect(span.getAttribute('style')).not.toMatch(/undefined/);
-      // Not the fallback grey — each key resolves to its own hue.
-      expect(span.style.color).not.toBe('rgb(136, 136, 136)');
+      const inked = [...container.querySelectorAll<HTMLElement>('span')].map((el) => el.style.color).filter(Boolean);
+      expect(inked).toEqual(['var(--text-mono)']);
+      expect(dotOf(container).style.background).not.toBe('rgb(136, 136, 136)');
       expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/);
     }
   });
 
-  it('takes size and padding from props but never lets callers override the colors', () => {
-    const { container } = render(
-      <DbPill db="KEGG" fontSize={9} padding="0px 3px" borderRadius={2} style={{ display: 'block' }} />,
-    );
-    const span = pillOf(container);
-    expect(span.style.fontSize).toBe('9px');
-    expect(span.style.padding).toBe('0px 3px');
-    expect(span.style.borderRadius).toBe('2px');
-    expect(span.style.display).toBe('block');
-    expect(span.style.color).toBe('rgb(89, 161, 79)'); // #59A14F, not overridden
+  it('takes its size and display from the caller, and keeps the dot whatever the display', () => {
+    const { container } = render(<DbPill db="KEGG" fontSize={9} style={{ display: 'block' }} />);
+    expect(labelOf(container).style.fontSize).toBe('9px');
+    expect(labelOf(container).style.display).toBe('block');
+    expect(dotOf(container).style.background).toBe('rgb(89, 161, 79)'); // #59A14F
   });
 });

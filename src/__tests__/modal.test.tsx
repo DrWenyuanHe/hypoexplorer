@@ -25,6 +25,22 @@ describe('Modal — a native modal dialog', () => {
     showModal.mockRestore();
   });
 
+  it('offers showModal no control to focus, so opening does not focus a header button first', () => {
+    // showModal() focuses the first control it can. In a header of quality
+    // badges that opened a checklist over the dialog.
+    let reachable: number | undefined;
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) {
+      reachable = [...this.querySelectorAll('button')].filter((button) => !button.closest('[inert]')).length;
+      this.setAttribute('open', '');
+    });
+    render(<Modal onClose={() => {}} title="T" headerRight={<button type="button">Badge</button>}><p>Body</p></Modal>);
+    expect(reachable).toBe(0);
+    // Only for that call: everything in the dialog works once it is open.
+    expect(dialogOf().querySelector('[inert]')).toBeNull();
+    expect(document.activeElement).toBe(dialogOf());
+    showModal.mockRestore();
+  });
+
   it('moves focus to the dialog, or to the initial-focus control', () => {
     const { unmount } = render(<Modal onClose={() => {}} title="T"><button type="button">Inside</button></Modal>);
     expect(document.activeElement).toBe(dialogOf());

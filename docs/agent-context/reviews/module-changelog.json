@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "74c78bdc408a8e996dfdaf8c6cc03fa3937199d67fc10ca3697dfb5dad5e42a3",
+  "fingerprint": "f95f801150f5cc5a1925a749dcbc00812bcac3501ee21dc6f009f63645743ad8",
   "outcome": "updated",
-  "explanation": "Adds a 2026-12-22 entry, 'Sample values corrected for GSE135639 and GSE157077': what was wrong (log2 applied twice from 26 September 2026, with Pomc in GSE135639 P21 chow as the example), what did not change (log2FC, p, FDR, volcano, pathway results), the slight shift of heatmap colors, and a request to download affected exports again. CHANGELOG.md carries the matching developer entry.",
+  "explanation": "Adds a 2026-12-22 entry, 'Sample values corrected for GSE135639 and GSE157077': what was wrong (log2 applied twice from 26 September 2026, with Pomc in GSE135639 P21 chow as the example), what did not change (log2FC, p, FDR, volcano, pathway results), the slight shift of heatmap colors, and a request to download affected exports again. CHANGELOG.md carries the matching developer entry. Design audit (2026-12-22): One entry, \"Results that say what they mean\" (2026-12-22), tells readers what the design fixes changed: search and missing results, the meaning of red and blue, failed loads, readable names, tables on small screens, keyboard and high contrast, and that no data, statistic or exported value changed, except that a sorted nomenclature table lists rows without a value last. The entry is now dated 2026-12-22 and also covers round two: links and Back, loading, named groups, chart axes and file names, and printing. The release notes are a named, focusable region that scrolls from the keyboard.",
   "references": [
     "src/changelog/changelog.ts",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "src/changelog/ChangelogTab.tsx"
   ]
 }

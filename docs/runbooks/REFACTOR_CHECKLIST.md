@@ -55,9 +55,11 @@ leave them byte-for-byte unchanged:
       native `<dialog>` with `showModal()` — no hand-rolled dialog shells, no
       `role="dialog"`/`aria-modal` divs, no body `overflow: hidden` scroll lock.
       Popups portal through `portalHost` in `src/common/portalHost.ts`.
-- [ ] Pathway-DB badge → `DbPill` in `src/common/DbPill.tsx` (owns the unknown-DB
-      `?? '#888888'` guard — 6-digit, because the wash concatenates a 2-digit
-      alpha and `'#888' + '22'` is a 5-digit hex the browser drops).
+- [ ] Pathway-DB badge → `DbPill` in `src/common/DbPill.tsx` (a dot in the
+      database hue and the name in ink; a grey dot for an unknown database).
+- [ ] A population, study or group named with its colour → `IdentityLabel` in
+      `src/common/IdentityLabel.tsx` (dot plus ink text; the generated palettes
+      are for marks and fail contrast as text).
 - [ ] Contrast resolution → `getActiveContrast` / `listContrasts` / `requireContrast`
       in `src/data/contrasts.ts`; bundle URL/global-key locators →
       `src/data/bundleLocators.ts` (the manifest itself stays in `datasets.ts`).
@@ -69,11 +71,15 @@ leave them byte-for-byte unchanged:
       nominal caveat → `src/statistics/listingWords.ts`.
 - [ ] Direction-coloured result TEXT → `directionTextColor` in `src/statistics/direction.ts`
       (AA text tokens, coloured for the FDR tier only); chart fills are for marks.
+- [ ] A gene with no result row → "–" and `noResultNote` in
+      `src/gene-explorer/noResult.ts` ("not detected", or "not tested" when it
+      has sample values), never `?? 0` or `?? 1`; its chart comparison carries
+      `star: null`, which draws no bracket.
 - [ ] Export buttons (disabled-when-busy + spinner wiring) → `ExportButton` in
       `src/common/ExportButton.tsx`; labels stay per-site props.
 - [ ] Sortable table state/comparator (nulls last in BOTH directions) →
-      `useSortedRows` in `src/common/useSortedRows.ts` (SummaryTable and the
-      tracker's `filterAndSort` are deliberately separate).
+      `useSortedRows` in `src/common/useSortedRows.ts` (the tracker's
+      `filterAndSort` is deliberately separate).
 - [ ] Pathway DB-filter + pager chrome → `PathwayToolbar` in
       `src/pathway-explorer/PathwayToolbar.tsx` (paging state stays in
       `usePathwayTable`; the DB-filter updater is `usePathwayView`'s in

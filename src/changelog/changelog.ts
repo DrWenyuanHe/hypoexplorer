@@ -15,6 +15,24 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
+    date: '2026-12-22',
+    title: 'Results that say what they mean',
+    items: [
+      'Search no longer calls a gene "Not measured in any study" when only its study count is unknown: it looks the gene up. Pathway search treats spaces, hyphens and underscores alike, so "insulin secretion" finds its pathways.',
+      'A gene a population did not detect reads "not detected", with no fold change, p-value or bracket, instead of measured zeros. Quality control counts the samples of the selected comparison.',
+      'Red and blue mean FDR < 0.05 in the Pathway tab, Compare and the gene tables; other values are gray. The case group comes first wherever a comparison is named, as in "HFD vs Chow"; study names keep their own wording.',
+      'Links open what they say. On a pathway page, Open leads to the comparison of its row. Back and pasted links show a page as its address says, and Back returns to the list and the place you left. A compare set\'s link keeps its genes. A link to a missing study or page says so.',
+      'A file that fails to load says so and offers Try again, instead of looking like an empty result or loading forever. While a population loads, its name and the tabs stay usable. A missing app file no longer reloads the app over and over.',
+      'Library cards and search results name the groups they compare, and cell lines are called cell culture. The tracker shows a sample total only where the study\'s record states one; it used to read accession numbers and cell counts as samples.',
+      'Bar charts have round, even axis labels and a line at zero. A chart saved from Compare names its study and unit, exported volcano plots show their whole title and keep gene names apart, and saved gene lists are named after the study, track and comparison.',
+      'Names of populations and databases are dark text beside a dot in their color, and links, labels and placeholders are darker, so small text reads clearly.',
+      'Wide tables keep their column headers and row names in view, and the gene page, Compare, study records, Methods and the public study pages fit tablets and phones.',
+      'Printed in portrait, long tables keep every row, volcano plots are whole, and gene pages keep their bars and colors. Pages with many bar charts open much faster in Safari.',
+      'By keyboard, every page starts with a "Skip to main content" link, and the explorer\'s population list is one Tab stop moved through with the arrow keys. Windows high-contrast mode marks only what is selected.',
+      'None of these changes altered data, statistics or exported values. Downloaded bar charts place their brackets above the data points, pathway heatmaps give each sample its own label, and a sorted Gene nomenclature table, on screen and in Excel, lists rows without a value last.',
+    ],
+  },
+  {
     date: '2026-12-12',
     title: 'Mouse single-cell expression by cell type',
     items: [

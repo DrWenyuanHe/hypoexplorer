@@ -35,7 +35,9 @@ interface CompareSetVolcanoPanelProps {
   onCollapsedChange: (collapsed: boolean) => void;
 }
 
-const PLOT_HEIGHT = 380;
+// The plot gives up some of its height on a short window, so the charts under
+// it begin on screen; below 300px its labels would start to collide.
+const PLOT_HEIGHT = 'clamp(300px, 42dvh, 380px)';
 
 export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano, collapsed, onCollapsedChange }: CompareSetVolcanoPanelProps) {
   const { popData } = state;
@@ -101,7 +103,7 @@ export function CompareSetVolcanoPanel({ state, column, geneSelection, volcano, 
           ) : (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center', justifyContent: 'center', fontSize: 12, textAlign: 'center', padding: '0 24px' }}>
               {state.status === 'failed'
-                ? <LoadFailed what={column.label} detail={state.error} onRetry={state.retry ?? undefined} variant="block" />
+                ? <LoadFailed what={column.label} detail={state.error ?? undefined} onRetry={state.retry ?? undefined} variant="block" />
                 : <span style={{ color: COLOR_WARNING_TEXT }}>{column.label} names a track this study does not have.</span>}
             </div>
           )}
