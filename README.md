@@ -82,11 +82,14 @@ runs and what each folder holds.
 ## What is in this repository
 
 This is the source of hypoexplorer.com: the React and TypeScript app, the dataset
-registry, the bundle builders and analysis scripts, the static study pages, and
-the Cloudflare Worker and edge rules that serve the site. Raw study downloads,
-publisher supplements, KEGG-derived tables and the retained evidence ledgers stay
-with the maintainer. Commands that rebuild data or replay evidence need those
-inputs and do not run from a fresh clone.
+registry, the scripts that build and deliver the site, the static study pages, and
+the Cloudflare Worker and edge rules that serve it.
+
+The analysis code (R producers, bundle builders, evidence audits) moved to a private
+repository, hypoexplorer-analysis, on 2026-12-22; its history up to commit
+[`631f6bfe`](https://github.com/DrWenyuanHe/hypoexplorer/tree/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1)
+stays public here. Raw study downloads, publisher supplements, KEGG-derived tables
+and the retained evidence stay with the maintainer.
 
 ## Citing HypoExplorer
 

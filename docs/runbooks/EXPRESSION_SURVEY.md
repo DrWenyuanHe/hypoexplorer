@@ -66,11 +66,10 @@ excluded by the eligible reference filter.
 
 Values retain the authors' estimated mRNA molecules per cell, with no conversion
 to TPM or synthetic differential-expression contrast. Source gene IDs remain
-separate when symbols collide. The importer and its offline full-value check are
-`scripts/build_oxt_reference.mts`; source evidence lives under
-`data/expression/oxt-reference/`, and release-local products under
-`public/expression/oxt-reference/`. Run `pnpm run check:expression-reference`
-after changing these sources or the importer. The dedicated reader validates
+separate when symbols collide. The importer, its offline full-value check and the
+[source evidence](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/expression/oxt-reference/README.md)
+are in hypoexplorer-analysis; the release-local products are committed here under
+`public/expression/oxt-reference/`. The dedicated reader validates
 source/sample alignment and fetches only the requested gene shards. JSON exports
 include the original cell metadata alongside the measured values.
 
@@ -122,9 +121,7 @@ in the format of `src/expression-survey/externalReferenceFormat.ts`: a manifest,
 and one value request per feature (one per Allen probe), about 10–20 KB compressed.
 These directories are gitignored build artifacts (about 230 MB in 8,200 files for
 GTEx, HPA and Allen; 19.2 MB in 2,050 files for Visium).
-`pnpm run build:expression-external` regenerates the first three from the retained sources
-pinned in `data/expression/gtex/`, `data/expression/hpa/` and
-`data/expression/allen-human/`. Those sources are
+The first three are built in hypoexplorer-analysis from retained sources that are
 [not in this repository](../PROJECT_GUIDANCE.md#files-not-in-this-repository), so CI
 and a fresh checkout run `pnpm run fetch:expression`, which downloads the published
 products. The Visium extract is tracked, so `pnpm run build:expression-visium`
@@ -132,9 +129,9 @@ builds its products in a few seconds; CI runs it and `prepare:deploy` runs it wh
 the atlas is missing (see [HYPOMAP Visium by region](#hypomap-visium-by-region)). A missing or inconsistent provider is reported on the page,
 and other sources keep working. The builders verify each retained hash, replay every
 emitted value against its source, and check each provider's API against retained
-checkpoints. See the [GTEx runbook](../../data/expression/gtex/README.md), the
-[HPA runbook](../../data/expression/hpa/README.md), the
-[Allen runbook](../../data/expression/allen-human/README.md) and the
+checkpoints. See the [GTEx runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/expression/gtex/README.md), the
+[HPA runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/expression/hpa/README.md), the
+[Allen runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/expression/allen-human/README.md) and the
 [Visium runbook](../../data/expression/visium/README.md).
 
 ### HYPOMAP Visium by region
@@ -250,10 +247,10 @@ The animal row, "Animal hypothalamus", holds three tiles, with the single-cell l
     C25 cell types across the whole hypothalamus, cells pooled over the 18
     contributing datasets; each type's sub-line names the finer C66 clusters it
     holds (`c25Children.json`, counted from the pinned atlas by
-    `scripts/hypomap/c25_children.py`). Its panel is the HypoMap preview, which
+    `scripts/hypomap/c25_children.py` in hypoexplorer-analysis). Its panel is the HypoMap preview, which
     opens on By cell type (the shared ranked table and type × dataset matrix) and
     keeps its Spatial and By dataset views. A pooled value no dataset measured is
-    blank, never 0. Runbook: [data/hypomap/README.md](../../data/hypomap/README.md).
+    blank, never 0. Runbook: [data/hypomap/README.md](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/hypomap/README.md).
 
   - Macaque nuclei (Lei et al. 2024, the registered `macaque_snrna` dataset):
     `VITE_MACAQUE_ATLAS_EXPRESSION`, `src/search/macaqueAtlas/`. Its 60 registered
@@ -261,7 +258,7 @@ The animal row, "Animal hypothalamus", holds three tiles, with the single-cell l
     the three Obese animals as descriptive columns (no test), a dashed dot for an
     animal under the DE's 15 nuclei, and a link from each population to its
     obese-vs-normal analysis in the explorer, which holds the DE and pseudobulk CPM.
-    Built locally from `data/macaque-atlas/README.md`, not published.
+    Built locally ([runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/macaque-atlas/README.md)), not published.
 
   - Human HYPOMAP snRNA-seq (Tadross et al. 2025), in the human row:
     `VITE_HYPOMAP_HUMAN_EXPRESSION`, `src/search/hypomapHuman/`, pinned by
@@ -274,7 +271,7 @@ The animal row, "Animal hypothalamus", holds three tiles, with the single-cell l
     as a muted note, never as a dissection. Symbols match case-insensitively or
     by Ensembl ID; a missing symbol is retried once through its HGNC rename
     group, never a mouse or rat one. The builder, metrics and caveats are in
-    `data/hypomap/human/README.md`.
+    [its runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/hypomap/human/README.md).
 
 The human row, "Human hypothalamus", holds five tiles:
 
@@ -388,15 +385,12 @@ and [retained validation](../../data/expression/existing/validation.json).
 gene shards and validation report. It does not use the separate DE bundle origin.
 Fetches are lazy, cached for the session, release-versioned and retryable after
 failure; `src/expression-survey/sourceJson.ts` applies these rules, and a per-family
-file allow-list, to NeuroSeq, the OXT reference and the external atlases alike. Source files and acquisition/build checks live under
-`data/expression/neuroseq/` and the dedicated NeuroSeq builder in `scripts/`.
+file allow-list, to NeuroSeq, the OXT reference and the external atlases alike.
 
-Run `python scripts/build_neuroseq_expression.py --check` for an offline source-byte
-and full-matrix fidelity check. The default builder regenerates products from the
-retained archive; `--fetch` explicitly refreshes the public source. See
-[the acquisition runbook](../../data/expression/neuroseq/README.md) for the original
-response archive, hashes and catalog metadata. The source catalog retains original
-CRLF bytes through an explicit `.gitattributes` rule.
+The NeuroSeq builder, its source files and its full-matrix check are in
+hypoexplorer-analysis; the products are committed here. See
+[the acquisition runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/expression/neuroseq/README.md) for the original
+response archive, hashes and catalog metadata.
 
 Numerical fidelity compares every imported value to the retained public API response.
 Independent browser checkpoints are Lepr 27.94 TPM in POMC sample 383, Agrp 3034.68
@@ -404,8 +398,8 @@ TPM in NPY sample 100 and Pomc 22795.34 TPM in POMC sample 383. Agreement at the
 portal's published precision verifies this import; it does not validate the original
 biological experiment or establish agreement with unrelated normalization pipelines.
 
-Validation after a change includes the NeuroSeq builder's check mode, expression
-adapter and route tests, both TypeScript projects, and browser tests of search,
+Validation after a change includes the NeuroSeq builder's check mode (in
+hypoexplorer-analysis), expression adapter and route tests, both TypeScript projects, and browser tests of search,
 population/condition filters, missing genes, exports and desktop/mobile layouts.
 When revising the catalog, inspect the underlying sample groups and stored units.
 Update this document and maintained context alongside source changes.

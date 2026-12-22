@@ -15,15 +15,16 @@ are frozen history, not current behaviour.
 
 ## Runbooks
 
+- [Working across the repositories](runbooks/REPOSITORY_SPLIT.md): datasets, rebuilt data files and contract changes.
 - [Refactor checklist](runbooks/REFACTOR_CHECKLIST.md): change validation.
 - [Performance baseline](runbooks/PERF_BASELINE.md): optimized paths and where to measure.
 - [Search discovery](runbooks/SEO.md): public document generation and sources.
 - [Expression survey](runbooks/EXPRESSION_SURVEY.md): per-sample expression view and its sources.
 - [Circadian validation](runbooks/CIRCADIAN_VALIDATION.md): rhythm statistics reference checks.
 - [Edge protection](runbooks/EDGE_PROTECTION.md): data host cache, WAF, rate limits and spend guard.
-- [Publication release](runbooks/PUBLICATION_RELEASE.md): freezing a reviewable snapshot.
+- [Publication release](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/docs/runbooks/PUBLICATION_RELEASE.md): freezing a reviewable snapshot (as of the split; now in hypoexplorer-analysis).
 - [Agent export](runbooks/AGENT_EXPORT.md): full-dataset export archive.
-- [Historical native runtime](runbooks/HISTORICAL_NATIVE_RUNTIME.md): relocating sealed R replays.
+- [Historical native runtime](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/docs/runbooks/HISTORICAL_NATIVE_RUNTIME.md): relocating sealed R replays (as of the split; now in hypoexplorer-analysis).
 
 ## Records
 

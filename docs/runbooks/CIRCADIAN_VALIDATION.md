@@ -133,17 +133,15 @@ node node_modules/vitest/vitest.mjs run src/__tests__/jtkCanonical.test.ts src/_
 
 GSE157077's time-series values were corrected on 2026-12-22: from 2026-09-26 the
 bundle held `log2(x + 1)` applied twice, so amplitudes computed from it were
-wrong. The [correction record](../../data/quality/log2-scale-2026-12-22/README.md)
-names the replaced and corrected bytes; verify with:
-
-```powershell
-python -I data/quality/log2-scale-2026-12-22/verify.py
-```
+wrong. The [correction record](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/quality/log2-scale-2026-12-22/README.md)
+names the replaced and corrected bytes; its `verify.py` checks them in
+hypoexplorer-analysis.
 
 The earlier unit-only change is recorded under
 `data/quality/gse157077-timeseries-unit-2026-10-23/`. Its record describes the
 replaced file, so its own `verify.py --check` no longer passes against the current
-one; `scripts/lib/historicalEvidence.mts` checks it against the preserved bytes.
+one; `scripts/lib/historicalEvidence.mts` in hypoexplorer-analysis checks it against the
+preserved bytes.
 The September supersession manifest remains historical evidence.
 
 The retained MetaCycle reference is GPL >= 2 and remains in validation evidence

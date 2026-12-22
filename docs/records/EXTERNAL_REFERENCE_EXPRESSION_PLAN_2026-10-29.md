@@ -56,7 +56,7 @@ a response; "docs" means read in provider documentation only.
 
 The initial probe responses were not retained. Phase 0 reran the load-bearing
 requests and retained them under
-[`data/expression/external-reference/phase0-2026-10-29/`](../../data/expression/external-reference/phase0-2026-10-29/README.md).
+[`data/expression/external-reference/phase0-2026-10-29/`](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/expression/external-reference/phase0-2026-10-29/README.md).
 Where the two disagree, the Phase 0 figures below supersede this table.
 
 ## Phase 0 results
