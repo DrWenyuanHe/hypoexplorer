@@ -1,15 +1,13 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "73b09987f1a0a67b52bd5394603acfab95ac61ecaf74d732bbc9ec1d42292a66",
+  "fingerprint": "d9d5033d52f72196e5c965e62955fe116809dff4fb436b269ff23b4909e3d995",
   "outcome": "updated",
-  "explanation": "contrasts.ts gains trackArmCounts: a track's arm sizes in the selected comparison whether or not its bundle is loaded, null where neither groupN nor the pooled qcFlags pair counts that arm, so another track's number is never shown. explorerStore.ts exposes metaStatus, pathwayStatus and retryPathways, so a view can tell loading, failed and empty apart; the pathway sibling is fetched again alone. No loader, bundle or registry entry changed. Round two: DB_LABELS is the one display name of a pathway database, while DB_NAMES stays the data key in bundles, exports and links. reviewedTrackLabels.ts gives GSE262407 and GSE314184 distinct colors. The origin diagnosis is asked again when the connection changes, and useBundleBytes keeps its count when the list changes. explorerStore.ts asks again for metadata that failed when the reader arrives on the explorer (ensureMeta), once for each arrival. No bundle, registry entry or statistic changed.",
+  "explanation": "No file in src/data changed; the catalog entry drops its reference to the OXT/AVP intake README, which moved to hypoexplorer-analysis. Ownership did change. The registry, generated study lists, quality readers, wire formats and data-origin layout are contract files: edit them in hypoexplorer-analysis and copy them with contract:sync, or contract:check fails. buildPopData.ts, popCache.ts, queryCatalogIdentity.ts, releaseIdentity.ts and siteInfo.ts were returned to the explorer because no analysis code imports them. The loaders, query client and stores were already explorer files.",
   "references": [
-    "src/data/contrasts.ts",
-    "src/data/explorerStore.ts",
-    "src/data/constants.ts",
-    "src/data/reviewedTrackLabels.ts",
-    "src/data/useBundleProgress.ts",
-    "src/data/originHealth.ts"
+    "scripts/split/manifest.txt",
+    "scripts/split/contract-lock.json",
+    "src/data/datasets.ts",
+    "src/data/buildPopData.ts"
   ]
 }

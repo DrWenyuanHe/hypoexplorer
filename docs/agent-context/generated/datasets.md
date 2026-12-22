@@ -9,11 +9,10 @@ These are declared registry records and their authored study descriptions. Metad
 - [src/data/reviewedStudyMetadata.ts](<../../../src/data/reviewedStudyMetadata.ts>)
 - [docs/DATASET_CONTRACT.md](<../../DATASET_CONTRACT.md>)
 - [docs/REAL_DATA_SHAPES.md](<../../REAL_DATA_SHAPES.md>)
-- [data/author-validation/README.md](<../../../data/author-validation/README.md>)
 
 ## Data flow
 
-Analysis tables → bundleWriter → public dataset bundles → bundleSource → trackData → buildPopData → views and exports. Query-index and nomenclature builders derive additional search products. Pipeline QC, experimental design and author concordance remain separate assessments.
+In hypoexplorer-analysis: analysis tables → bundleWriter → public dataset bundles and nomenclature. Here: bundles → bundleSource → trackData → buildPopData → views and exports. The query-index builder derives additional search products. Pipeline QC, experimental design and author concordance remain separate assessments.
 
 ## Categories
 

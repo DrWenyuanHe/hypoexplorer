@@ -1,18 +1,13 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "544e80952ec7ac60cdfc5e1bf0bc075d4887ef0752aa40c15d6caa67754888e6",
+  "fingerprint": "f54d372e4e668649bd17edeba3e86642015f6b6699f0a0ebb0e667931a328500",
   "outcome": "updated",
-  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). workflows.md names the third bounded successor chain. historicalEvidence.mts accepts only the corrected bytes of the three bundles, serves the replaced ones from the record's preserved/ folder and re-verifies the unit-only successor behind the time series; historical_evidence.py does the same for the two track files that the sealed September 11 scientific check hashes. historicalEvidence.test.mts and test_log2_scale_successor.py cover acceptance, scope and tampering. The sealed records and their pins are unedited. Design audit (2026-12-22): Verification steps and evidence are unchanged. Quality control now counts samples in the selected comparison, says which comparison its gene counts belong to and makes its cards agree with its tables; the record's Verification tab left-aligns its row labels (AuthorValidation.tsx). No review, threshold or verdict changed. Round two shows quality tables only for studies that have their values and says \"not significant\" with plain ink; no check, verdict or evidence file changed. Less-text gene page (2026-12-22): expression.smoke.spec.ts finds the mouse HypoMap tile's cell list by its new accessible name ('Pomc: % of cells detected, then mean over all cells in ln(1 + counts per 10k), by cell type'), which now names both numbers' units, and still expects the Pomc.GLU-5 cell type first and the panel to open. The scientific verification guidance is unchanged.",
+  "explanation": "The audits, retained evidence and ledger builders are in hypoexplorer-analysis, so a review decision or ledger rebuild happens there and reaches this repository through contract:sync. The route now covers reading and showing the evidence: which readers and ledgers the app uses, that pipeline QC, experimental design and author concordance stay separate, and that missing evidence is never shown as a pass. Its runbook is CONTEXT.md, and its sources are CONTEXT.md, REPOSITORY_SPLIT.md and scripts/split/. The old procedure is linked at 631f6bfe. Worktrees that hold untracked retained evidence must not be updated past this change before the evidence is copied onto an analysis checkout.",
   "references": [
+    "CONTEXT.md",
     "docs/agent-context/workflows.md",
-    "scripts/lib/historicalEvidence.mts",
-    "scripts/historical_evidence.py",
-    "scripts/test_log2_scale_successor.py",
-    "src/qc/qcTables.ts",
-    "src/qc/QCTab.tsx",
-    "src/common/AuthorValidation.tsx",
-    "scripts/smoke/expression.smoke.spec.ts",
-    "src/search/portalCards.tsx"
+    "docs/runbooks/REPOSITORY_SPLIT.md",
+    "src/data/datasetQualityR460.ts"
   ]
 }

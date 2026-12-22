@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-verification",
-  "fingerprint": "891918e23e3942f25460ab9056b6608bf2152c6a0f3fd6da19bb1333b28f55f4",
+  "fingerprint": "7241157ac15ad117ad2216368a84102edff0f70b4f5a0ce8999042fab256e7a4",
   "outcome": "updated",
-  "explanation": "The accession links in the unresolved-findings list sit above their badges: on a touch screen a badge's tap target reaches 11px past its edge, and on a phone the badges wrap under the link, so a tap on the accession opened the badge instead of the study. The reference smoke spec taps that link on the phone. Before that: Verification disclosures use the shared disclosure summary with a turning motion-chevron instead of swapped marker glyphs.",
+  "explanation": "VerificationView.tsx is unchanged. The catalog no longer names data/author-validation/README.md as this area's guide, because it moved to hypoexplorer-analysis with the audits it describes. The verification route in workflows.md now covers what this repository owns, which is how the ledgers are read and shown, and links the guide's public copy at 631f6bfe for the procedure. The ledgers the view reads are contract files, so a changed status arrives only through contract:sync.",
   "references": [
     "src/verification/VerificationView.tsx",
-    "src/styles/responsive.css",
-    "scripts/smoke/reference.smoke.spec.ts"
+    "docs/agent-context/workflows.md",
+    "CONTEXT.md"
   ]
 }

@@ -3,10 +3,9 @@
   "directories": {
     "brand": "Approved logo masters, reusable exports and licensed companion typography",
     "src": "React explorer and shared TypeScript domain model",
-    "scripts": "Dataset builders, evidence checks and maintenance tools",
+    "scripts": "Index builders, site delivery, fetch, check and repository-split tools",
     "public": "Static assets and generated browser data bundles",
-    "data": "Analysis inputs, retained evidence and reviewed assessments",
-    "geo_replication": "Bulk-replication pipeline scripts and config; fetch:data restores the redistributable study data",
+    "data": "Evidence ledgers and reviewed records the app reads, and the Visium extract",
     "workers": "Scheduled R2 spend guard for the data origin",
     "services": "Loopback HypoMap co-detection service behind the gated co-expression card",
     "cloudflare": "Edge cache, WAF and rate-limit rule payloads for the data host",
@@ -16,8 +15,8 @@
     "__tests__": {
       "summary": "App, data-contract and regression tests",
       "references": [
-        "src/__tests__/datasetsRegistry.test.ts",
-        "src/__tests__/bundleWriter.test.ts"
+        "src/__tests__/datasets.test.ts",
+        "src/__tests__/setup.ts"
       ]
     },
     "acknowledgements": {
@@ -38,9 +37,9 @@
       "summary": "Time-series displays and rhythm statistics",
       "references": [
         "src/circadian/CircadianTab.tsx",
-      "src/circadian/multipleTesting.ts",
-      "src/circadian/jtkCycle.ts",
-      "docs/runbooks/CIRCADIAN_VALIDATION.md"
+        "src/circadian/multipleTesting.ts",
+        "src/circadian/jtkCycle.ts",
+        "docs/runbooks/CIRCADIAN_VALIDATION.md"
       ]
     },
     "common": {
@@ -86,10 +85,9 @@
         "src/data/bundleSource.ts",
         "src/data/trackData.ts",
         "src/data/buildPopData.ts",
-      "src/data/datasetQuality.ts",
-      "src/data/datasetQualityR460.ts",
-        "src/data/queryIndex.ts",
-        "data/intake/oxt-avp-2026-10-19/README.md"
+        "src/data/datasetQuality.ts",
+        "src/data/datasetQualityR460.ts",
+        "src/data/queryIndex.ts"
       ]
     },
     "dataset-tracker": {
@@ -119,8 +117,7 @@
         "docs/runbooks/EXPRESSION_SURVEY.md",
         "src/expression-survey/expressionIndex.ts",
         "data/expression/existing/README.md",
-        "src/expression-survey/referenceExpression.ts",
-        "data/expression/oxt-reference/README.md"
+        "src/expression-survey/referenceExpression.ts"
       ]
     },
     "gene-explorer": {
@@ -224,8 +221,7 @@
     "verification": {
       "summary": "Evidence status and scientific verification guidance",
       "references": [
-        "src/verification/VerificationView.tsx",
-        "data/author-validation/README.md"
+        "src/verification/VerificationView.tsx"
       ]
     }
   },
@@ -309,40 +305,39 @@
   },
   "relationships": [
     "Registry declarations identify studies; bundle loaders and transforms provide the selected track and contrast to views.",
-    "Analysis and evidence checks govern scientific data; context checks govern navigation and reviewed documentation freshness.",
+    "Studies are analyzed in the private hypoexplorer-analysis repository; its rebuilt data files are committed here and its contract files are copied with contract:sync, never edited here.",
+    "Context checks govern navigation and reviewed documentation freshness.",
     "The site Worker serves assets; R2 serves bundles behind edge cache and WAF rules, and a scheduled spend guard caps R2 reads."
   ],
   "workflows": {
     "dataset-change": {
-      "summary": "Add or change a public dataset",
-      "runbook": "docs/DATASET_CONTRACT.md",
+      "summary": "Bring in a new or changed dataset",
+      "runbook": "docs/runbooks/REPOSITORY_SPLIT.md",
       "modules": [
         "data",
         "types"
       ],
       "sources": [
         "scripts/",
+        "docs/runbooks/REPOSITORY_SPLIT.md",
         "docs/DATASET_CONTRACT.md",
         "docs/REAL_DATA_SHAPES.md",
         "docs/runbooks/EXPRESSION_SURVEY.md",
-        "data/expression/",
-        "data/intake/"
+        "data/expression/"
       ]
     },
     "verification": {
-      "summary": "Review QC and author evidence",
-      "runbook": "data/author-validation/README.md",
+      "summary": "Show QC and author evidence",
+      "runbook": "CONTEXT.md",
       "modules": [
         "verification",
         "qc",
         "data"
       ],
       "sources": [
-        "data/author-validation/",
-        "data/internal-qc/",
-        "data/quality/",
-        "data/intake/",
-        "scripts/"
+        "CONTEXT.md",
+        "docs/runbooks/REPOSITORY_SPLIT.md",
+        "scripts/split/"
       ]
     },
     "ui-change": {
@@ -392,7 +387,6 @@
         "docs/records/DATA_LOADING_AUDIT_2026-09-15.md",
         "docs/agent-context/delivery.md",
         "scripts/build_expression_index.mts",
-        "scripts/build_oxt_reference.mts",
         "scripts/build_query_index.mts",
         "scripts/lib/queryIndexCorpus.mts",
         "scripts/lib/indexProducts.mts",

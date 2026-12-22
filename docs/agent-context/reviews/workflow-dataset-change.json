@@ -1,20 +1,13 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "f3c07a165d475d620ed8cf078fff05fcfe624414d634574b1e1e97f305a2c5bf",
+  "fingerprint": "dd8d16f8a8813aa1fdb7788731aa64e530ba7c31c1c4126a53ebd2de7586f344",
   "outcome": "updated",
-  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). workflows.md now says the bundle writer refuses a log2(x + n) track whose group-mean differences do not follow its log2FC, so any builder that writes through writeDatasetBundles or writeTimeSeriesBundle is checked; a two-arm time series in such a unit must pass its DE rows as effects. build_normalized_bundles.mts and build_timeseries_bundles.mts copy the R values without a transform. The builder commands and the rest of the route are unchanged. Design audit (2026-12-22): No step for adding or changing a dataset changes. trackArmCounts reads the existing groupN and qcFlags of a dataset's metadata, the library names the existing categories, and the registry, bundles and builders are untouched. scripts/place_visium_region_labels.mts changed only in its header comment, which now says the page chooses a label's place over the anchors. Round two adds display wording only: a study named for part of the hypothalamus, or a cell line, may need a line in REVIEWED_PLACE of studyWording.ts for its Region text, which no builder or export reads. Less-text gene page (2026-12-22): EXPRESSION_SURVEY.md now says what a new expression source's tile shows: its unit at the top right (shortened only by a normalization note or abbreviation, the full unit its title) and its reading notes behind the tile's (?), with status lines in the open; the Visium tile labels its two units where drawn, and its placeholders are held only for a gene that will have sections. data/expression/visium/README.md places the region key behind the carousel's (?). The dataset intake steps are unchanged.",
+  "explanation": "A dataset is now added in two repositories, so this route starts at REPOSITORY_SPLIT.md: analyze, register and build in hypoexplorer-analysis, sync the contract here, copy the rebuilt meta.js and nomenclature files, rebuild the query and expression indexes from the full bundles, upload to R2 before merging (the browser smoke reads the live host), then deploy. The R 4.6.0 producer, intake, ledger and nomenclature steps were removed from the route because their programs moved. Its sources add the runbook and drop data/intake/, where only one contract file remains. The Visium atlas is still built here from its tracked extract.",
   "references": [
+    "docs/runbooks/REPOSITORY_SPLIT.md",
     "docs/agent-context/workflows.md",
-    "scripts/lib/bundleWriter.mts",
-    "scripts/build_normalized_bundles.mts",
-    "scripts/build_timeseries_bundles.mts",
-    "src/data/contrasts.ts",
-    "src/library/DatasetLibrary.tsx",
-    "scripts/place_visium_region_labels.mts",
-    "src/common/studyWording.ts",
-    "src/data/reviewedTrackLabels.ts",
-    "docs/runbooks/EXPRESSION_SURVEY.md",
-    "data/expression/visium/README.md"
+    "scripts/build_query_index.mts",
+    "scripts/split/contract.mts"
   ]
 }

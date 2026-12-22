@@ -1,24 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "505e6b9bb426f78694b6a124297f4c04225af48c0266008f1a01c3713f6217e8",
+  "fingerprint": "bbf147c876495390887d92eb6ae877046e5689c7c830c2196db30d91d98e3f22",
   "outcome": "updated",
-  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). bundleWriter.test.ts gains a 'log2 scale guard' suite for assertLog2ScaleMatchesEffects and its use by writeDatasetBundles and writeTimeSeriesBundle: values logged twice or never logged are refused, other units and tables without a clear effect are not judged. bundleReader.test.ts's fixture stated log2(CPM + 1) with values that did not follow its log2FC; the values now do. No other test changes. Design audit (2026-12-22): New tests pin what the 2026-12-22 design fixes decided: bracketLayout and chartLabels (brackets clear of points and each other, group names that fit), sampleLabels (distinct heatmap labels), keyboardFocus (skip link, one Tab stop in the population list, focus after Try again) and proseContents (the marked contents entry). Existing tests changed where behaviour did: the case group first, colour only where FDR passes, \"not detected\" / \"not tested\" and no bracket for a missing result, a link to a missing study landing with what was missing, and viewScroll restoring the page around a pane that scrolls inside it. Fixtures and scientific values are unchanged. Round two (2026-12-22) adds explorerHeader, followedLinks, sharedStyles, studyWording and useOriginDiagnosis tests, and cases for round axis labels, scale names in files, the kept chart scale, Back with a research area, the refused link with Try again, tracker totals and the printed frames; the figure test reads its SVG with a parser. Fixtures and scientific values are unchanged. Less-text gene page (2026-12-22): Tests for the less-text gene page. src/__tests__/tipText.ts opens a (?) by click, reads its panel through aria-controls and throws if it does not open or close. portalCards.test.tsx reads the moved captions through tipText, checks the units at each tile's top right (GTEx TPM, a study-library CPM whose full 'CPM (TMM-normalized)' is its title), the Visium carousel's captions, (?) and phone switch, the 'ARC · 7 donors' bars, the placeholder frames (drawn at first paint for a gene that will have sections with interactive maps on, none for a non-curated gene with them off, released when the index fails), the carousel kept for an empty map (with the sections button saying so), no frames on a mouse symbol's return once the maps lack its human gene, and the failed-map caption with Try again; its settled-readout waits no longer pass on the placeholder, and the GeneExpressionCards describes reset the section index. singleCellLanes.test.tsx expects the 'ln(1+CP10k)' unit and the list's new accessible name; visiumSections.test.tsx covers the sections button's hidden place until the index answers; geneReport.test.tsx covers the removed header subtitle and the axis note inside 'About this table'. Merged with main's design-audit tests: the Visium tile's counts carry thousands separators, and a cut bar's sentence is expected under the table only when a bar is cut.",
+  "explanation": "Split step 5: the tests of the builders, audits and evidence ledgers left with the analysis code, so the catalog now names datasets.test.ts and setup.ts instead of the registry snapshot test and bundleWriter.test.ts. authorValidationBuilderSourceGate.test.ts and the registry snapshot are deleted here because the code they load is gone. seoStudyContent.test.ts is back in the ordinary run: it had been excluded for reading GEO inputs that were never tracked, and now skips only the evidence paths that live in hypoexplorer-analysis. Three files stay excluded in vite.config.ts because they read the full bundles or the local expression index.",
   "references": [
-    "src/__tests__/bundleWriter.test.ts",
-    "src/__tests__/bundleReader.test.ts",
-    "scripts/lib/bundleWriter.mts",
-    "src/__tests__/bracketLayout.test.ts",
-    "src/__tests__/keyboardFocus.test.tsx",
-    "src/__tests__/uxMotionRegressions.test.tsx",
-    "src/__tests__/routeLanding.test.ts",
-    "src/__tests__/followedLinks.test.tsx",
-    "src/__tests__/studyWording.test.ts",
-    "src/__tests__/sharedStyles.test.ts",
-    "src/__tests__/tipText.ts",
-    "src/__tests__/portalCards.test.tsx",
-    "src/__tests__/singleCellLanes.test.tsx",
-    "src/__tests__/visiumSections.test.tsx",
-    "src/__tests__/geneReport.test.tsx"
+    "src/__tests__/datasets.test.ts",
+    "src/__tests__/setup.ts",
+    "src/__tests__/seoStudyContent.test.ts",
+    "vite.config.ts"
   ]
 }

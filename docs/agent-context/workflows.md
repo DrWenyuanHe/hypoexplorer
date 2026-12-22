@@ -2,190 +2,69 @@
 
 ## dataset-change
 
-Start with the [dataset contract](../DATASET_CONTRACT.md),
-[real shapes](../REAL_DATA_SHAPES.md) and [dataset map](generated/datasets.md).
-Inputs are the study identity, source files, sample design, contrasts and
-analysis outputs. Inspect `src/data/datasets.ts`, registered sidecars and the
-appropriate builder; shared writes use `scripts/lib/bundleWriter.mts` and script
-reads use `scripts/lib/bundleReader.mts` (`readJsonp` for published bytes,
-`listDiskCorpus` to sweep `public/datasets`, `readDatasetFromDisk` for what the
-explorer shows). A directory the registry does not name is reported, never read.
-A builder passes every track of a study to one `writeDatasetBundles` call, which
-writes the merged study files and derives QC counts (nSig is FDR<0.05). In a
-`log2(x + n)` unit the writer also refuses values whose group-mean differences do
-not follow the log2FC (`assertLog2ScaleMatchesEffects`). Sidecar
-intakes build through `buildIntakeStudies` in `scripts/lib/intakeStudies.mts`
-(staged publish, `--check`, `--only`), as the September 5 builder does.
-Expected outputs are registry metadata, bundles and their retained evidence.
-Use `pnpm exec tsx scripts/check_datasets.mts` for structural closure (`--all-tracks`
-for full track coverage) and `pnpm run check:query-index` for index freshness: it
-rebuilds the index in memory (`buildQueryIndex`) and compares every file the
-writer emits, card files included, byte for byte, through the shared index
-generation in `scripts/lib/indexProducts.mts`.
-Analysis runs use R 4.6.0 through the `scripts/regen-r460/` drivers and
-`scripts/lib/de_common.R`, which write a session record and provenance file per
-output and record the depositor's processing in
-`geo_replication/config/upstream_processing.tsv` (`pnpm run check:upstream`).
-A new accession's row takes the best repository record on disk. An existing row
-stays pinned to its committed `evidence_path` whatever retained copies are laid
-over the checkout, and review copies under `data/author-validation/` are never
-candidates. Pass `--rediscover=<accessions>` to choose a row's record again
-(`scripts/lib/upstreamEvidence.mts`).
-Choose the intake-specific checks in package.json. Rebuild nomenclature when
-the corpus changes. For the rat intake, the
-[dedicated runbook](../../data/intake/oxt-avp-2026-10-19/README.md) documents
-`pnpm run build:nomenclature --refresh-authority=RGD`, which refreshes rat
-classifications while preserving other retained authorities. A new dataset also changes the shared quality and author
-ledgers that dated verification reports pin. Those pins are replayed in the
-maintainer's checkout (its `check:verification-advancement`), which this
-repository does not carry; record the replay as pending in a GitHub issue (see
-[verification](#verification)). Context generation does not rebuild scientific data.
+Studies are analyzed and their bundles built in the private hypoexplorer-analysis
+repository. Read [working across the repositories](../runbooks/REPOSITORY_SPLIT.md)
+first: it gives the order from the analysis to the deploy, which rebuilt files are
+committed here, and how a contract change is made. The
+[dataset contract](../DATASET_CONTRACT.md), [real shapes](../REAL_DATA_SHAPES.md) and
+[dataset map](generated/datasets.md) describe what arrives.
+
+Inputs here are a merged analysis commit and its rebuilt files. `src/data/datasets.ts`,
+the generated study lists, the bundle writer and reader (`scripts/lib/bundleWriter.mts`,
+`scripts/lib/bundleReader.mts`) and the evidence ledgers are contract files: change them
+in hypoexplorer-analysis and run `pnpm run contract:sync`. Never hand-edit a file the
+[manifest](../../scripts/split/manifest.txt) gives to `data`.
+
+Expected outputs are the synced contract, the committed data files (each study's
+`meta.js`, `public/nomenclature/`) and new query and expression indexes. In a checkout
+that holds the full bundles, `pnpm run build:query-index` and
+`pnpm run build:expression-index` build the indexes. `pnpm run check:query-index`
+rebuilds the query index in memory (`buildQueryIndex`) and compares every file the writer
+emits, card files included, byte for byte, through the shared index generation in
+`scripts/lib/indexProducts.mts`. A bundle directory the registry does not name is
+reported, never read. Context generation does not rebuild scientific data.
 
 The registry's `expressionUnit` is authoritative for display: `buildPopData`,
-`loadTimeSeries` and the agent export (through `resolveExpressionUnit`) prefer it to the unit stamped in a bundle, and the bundle
-builders take the registry unit, so a unit relabel need not rebuild hash-pinned
-bundle bytes. Changing a field of a dataset registered before the R 4.6.0 swap
-needs a reviewed reason in `scripts/regen-r460/build_registry_edits.mts`
-(`--write`, then `--check`). Any `src/data/datasets.ts` edit also refreshes the
-fingerprints in the OXT/AVP audit (`pnpm exec tsx scripts/audit_oxt_avp_intake_r460.mts`)
-and the internal QC ledger (`pnpm exec tsx scripts/build_internal_qc_r460.mts`); a unit
-used by an expression-survey source needs `pnpm run build:expression-index`.
-The ledger builder refuses a rebuild that loses a pass or reports more unavailable
-inputs than the committed ledger. That is what happens on a checkout without the
-retained audit cache. Rebuild the ledgers on the original computer instead, and pass
-`--accept-downgrade` only for a reviewed scientific change.
-
-For GSE65663 and the reviewed OXT/AVP intake, use the
-[dedicated runbook](../../data/intake/oxt-avp-2026-10-19/README.md): the R4.6
-producer writes isolated analyses/config, the bundle builder reads current
-provenance, and `pnpm run check:oxt-avp` verifies public products and the
-source/model/output audit. GSE30733 remains held and is not an admitted manifest
-row. Preserve the declared pool units and deposited log-expression scale.
-The CircaDB circadian intake follows the same pattern with
-[its runbook](../../data/intake/circadb-2026-11-20/README.md) and
-`pnpm run check:circadb`; its studies register one exploratory night-vs-day
-contrast and keep rhythm tests on the full-course time-series sibling.
+`loadTimeSeries` and the agent export (through `resolveExpressionUnit`) prefer it to the
+unit stamped in a bundle, so a unit relabel need not rebuild hash-pinned bundle bytes. A
+unit used by an expression-survey source needs `pnpm run build:expression-index`.
 
 Expression-only sources follow the [survey runbook](../runbooks/EXPRESSION_SURVEY.md)
-instead of creating a contrast. GSE147092 uses
-`scripts/build_oxt_reference.mts` and the
-[retained source import](../../data/expression/oxt-reference/README.md).
-Run `pnpm run check:expression-reference` for its source hashes, sample/feature
-alignment and full-value replay. A source's descriptive cell-profile count is
-not an independent-animal count; reference eligibility remains source-specific.
-
-Reference atlases (GTEx V10, HPA 25, Allen Human Brain Atlas microarray,
-HYPOMAP human Visium by region) are expression-only too. They use `scripts/build_gtex_reference.mts`,
-`scripts/build_hpa_reference.mts` and `scripts/build_allen_human_reference.mts`,
-which share `scripts/lib/externalReference.mts` and the format in
-`src/expression-survey/externalReferenceFormat.ts`. Their retained sources are in
-[`data/expression/gtex/`](../../data/expression/gtex/README.md) (GCT under Git
-LFS), [`data/expression/hpa/`](../../data/expression/hpa/README.md) and
-[`data/expression/allen-human/`](../../data/expression/allen-human/README.md)
-(hypothalamic extracts of the six donor zips, expression under Git LFS). Their
-products under `public/expression/{gtex,hpa,allen-human}/` are gitignored build
-artifacts. Allen is probe-level: one result per probe, never collapsed.
-HYPOMAP Visium (`scripts/build_visium_reference.mts`) differs: its donor × region
-extract is tracked in [`data/expression/visium/`](../../data/expression/visium/README.md),
-so `pnpm run build:expression-visium` builds `public/expression/visium/` in any
-checkout (CI and `prepare:deploy` do), and `--fetch` re-extracts it from the pinned
-RDS with `scripts/extract_visium_reference.R`. Its groups are regions, not donors
+instead of creating a contrast. A source's descriptive cell-profile count is not an
+independent-animal count; reference eligibility remains source-specific. The builders of
+NeuroSeq, the GSE147092 OXT reference and the GTEx, HPA and Allen atlases are in
+hypoexplorer-analysis; the first two sources' products are committed here, and
+`pnpm run fetch:expression` or `pnpm run prepare:deploy` fetches the three atlases. Allen
+is probe-level: one result per probe, never collapsed. HYPOMAP Visium is built here
+(`scripts/build_visium_reference.mts`): its donor × region extract is tracked in
+[`data/expression/visium/`](../../data/expression/visium/README.md), so
+`pnpm run build:expression-visium` builds `public/expression/visium/` in any checkout (CI
+and `prepare:deploy` do), and `--fetch` re-extracts it from the pinned RDS with
+`scripts/extract_visium_reference.R`. Its groups are regions, not donors
 (`groupKind: 'region'`), so summaries use `regionalSummary`, never a donor spread.
-Run `pnpm run build:expression-external` after a source or builder change; it
-needs the retained source downloads, which this repository does not carry. A
-fresh checkout takes the deployed products with `pnpm run fetch:expression`, and
-`pnpm run prepare:deploy` fetches any atlas a deploy would otherwise drop.
-`--check` byte-compares the products. A
-release update goes through `--fetch --record`, never a hand edit of the manifest.
 
 ## verification
 
-Read the [author-verification guide](../../data/author-validation/README.md),
-the [domain vocabulary](../../CONTEXT.md) and the study's retained evidence.
-Inputs are source availability, reproducible inputs and the intended comparison.
-Keep pipeline QC, experimental design and author concordance separate.
-Inspect `src/data/datasetQualityR460.ts`, `pipelineQc.ts`,
-`authorConcordanceR460.ts` and the relevant audit/builder scripts; the pinned
-`datasetQuality.ts` and `authorConcordance.ts` serve sealed producers only. Use `check:author-validation` and the applicable dated intake/replay checks from
-package.json; they need retained inputs that `pnpm run fetch:data` restores only
-in part. The maintainer's checkout also runs `check:quality`, which is not here;
-`pnpm exec tsx scripts/build_quality_report_r460.mts --check` checks the quality
-report's freshness, given the same restored inputs.
-Commit regenerated author-validation records with any ledger edit:
-`src/__tests__/authorValidationFreshness.test.ts` fails in CI when
-`validation-records.generated.json` disagrees with its ledgers or their recorded hashes.
-Sealed design and source ledgers stay byte-identical. A new effect-definition review
-goes in a pass ledger listed in `src/data/concordanceReviews.ts` (for example
-`data/author-validation/codex-2026-12-11/concordance-reviews.json`), never in the sealed
-`concordance-reviews.json`. A later approved pipeline or
-design decision is applied by a successor reader in `scripts/build_internal_qc_r460.mts`
-that re-verifies its pins at each rebuild. See the
-[2026-12-04 pass](../../data/quality/codex-2026-12-04/README.md) and its decision files;
-declare new ledger inputs with `scripts/regen-r460/build_successor_inventory.mts --finalize`.
-Run `pnpm run check:bundle-eol` before an audit records any SHA-256 pin: pin
-writers hash the working file, and a stale copy whose line endings differ from
-the committed blob yields a pin that no clean checkout reproduces.
-Sealed producers run through `scripts/run_historical_check.py` (in the
-maintainer's repository, not here), or for the September 11 reports and
-scientific snapshot `scripts/run_sealed_report_check.py`.
-When a sealed pin cannot be reproduced after a dataset addition or in another
-checkout or shell, add a verified projection to the runner, as
-`data/internal-qc/hfd-intake-2026-09-12/HISTORICAL_COMPATIBILITY.md` describes
-(restored by `pnpm run fetch:data`, not tracked); never edit the pin or the producer. Outputs replaced by the R 4.6.0
-regeneration are served to sealed producers from git history through the
-[supersession manifest](../../data/quality/regeneration-r460-2026-09-25/README.md);
-a pinned producer that needs new behavior gets a successor file. A live cumulative report is regenerated
-through its producer instead; see the
-[verification-chain record](../../data/quality/verification-chain-2026-09-24/README.md).
-Expected outputs are traceable evidence records and accurately qualified status;
-a successful command alone does not establish scientific agreement.
-A single population of a multi-population dataset can carry its own author
-comparison: a spec in `data/author-validation/track-comparison-specs.json`, a
-review bound to the measured result in `track-comparability-reviews.json`, read by
-`scripts/lib/trackAuthorEvidence.mts`. The app applies it only when that track and
-contrast are selected (`assessTrackAuthorConcordance`); see the
-[guide](../../data/author-validation/README.md#population-scoped-author-comparisons).
+The evidence audits, their retained inputs and the ledger builders are in
+hypoexplorer-analysis. A review decision or a ledger rebuild is made there and arrives
+here through `pnpm run contract:sync`
+([working across the repositories](../runbooks/REPOSITORY_SPLIT.md)). The
+[author-verification guide](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/author-validation/README.md)
+and the [earlier version of this section](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/docs/agent-context/workflows.md#verification)
+show the procedure as it stood at the split.
 
-Current outputs can have a separately verified successor without rewriting the
-September supersession manifest. `scripts/lib/historicalEvidence.mts` checks the
-bounded GSE135007 serialization, GSE157077 time-series-unit and
-[log2-scale](../../data/quality/log2-scale-2026-12-22/README.md) (GSE157077 and
-GSE135639) chains before `isRecordedCurrentOutput` accepts their current bytes;
-`scripts/historical_evidence.py` serves the same tracks to sealed Python checks. Each chain retains its
-predecessor and explicit verification. The current bulk entry point is
-`scripts/regenerate_bulk_de_current.R`; its GSE135007 specialization requires a
-staging root and fits the exact reread canonical matrix. Read the maintainer's serialization runbook
-(`data/quality/gse135007-serialization-2026-10-23/README.md`, which neither this
-repository nor the public data release carries) before adopting a new product.
-The current September intake audit is
-`scripts/audit_september5_intake_current.mts`, checked by `pnpm run check:intake`;
-its earlier audit remains a historical record.
-
-`scripts/historical_native_runtime.py` relocates only its three allow-listed
-native replay invocations after verifying code, executable and package identity;
-follow the [native runtime runbook](../runbooks/HISTORICAL_NATIVE_RUNTIME.md). It and its
-tests (`scripts/test_historical_native_runtime.py`) are in the maintainer's
-repository, not here.
-Missing source files or retrieval receipts still fail closed; the source-
-relationship audit records unavailable paths explicitly instead of treating an
-early unavailable reader as a verified successor chain.
-
-The OXT/AVP intake's live evidence requires its current dedicated audit. This
-checks deposited inputs, probe-to-symbol preparation, model values, group effects
-and public DE/SE/pathway provenance; it does not reproduce raw-CEL normalization
-or establish author-result concordance. Its `current_provenance_checked` pathway
-status has no historical migration baseline. Follow the intake runbook's evidence
-closure order and preserve sealed historical producers and their baseline scope.
-
-The current QC input inventory keeps retained identity metadata separate from
-current file availability. `data/internal-qc/input-availability.generated.json`
-labels absent retained inputs `unavailable_not_verified`; preserving their old
-expected fingerprints grants no passing check. The
-[intake runbook](../../data/intake/oxt-avp-2026-10-19/README.md) records the fixed
-baseline and the rules for already sealed retirements and additions. Absent
-prior additions require both the previous declaration and fixed baseline
-identity; new missing successor inputs are rejected. Historical
-checks still require their original source files.
+What this repository owns is how the evidence is read and shown. Read the
+[domain vocabulary](../../CONTEXT.md) and keep pipeline QC, experimental design and author
+concordance separate. The app reads `src/data/datasetQualityR460.ts`, `pipelineQc.ts` and
+`authorConcordanceR460.ts`; the pinned `datasetQuality.ts` and `authorConcordance.ts` serve
+sealed producers only. All of them are contract files. The ledgers they read are
+`data/author-validation/validation-records.generated.json`, the review files beside it and
+`data/internal-qc/assessments.generated.json`.
+A single population of a multi-population dataset can carry its own author comparison. The
+app applies it only when that track and contrast are selected
+(`assessTrackAuthorConcordance`).
+Expected outputs are accurately qualified statuses: missing evidence is never shown as a
+pass, and a successful command alone does not establish scientific agreement.
 
 ## ui-change
 
@@ -314,7 +193,7 @@ assertion ([delivery](delivery.md#hypomap-atlas)). The shared modules in `src/se
 (detected = raw count ≥ 1; ln(1 + 10,000 × count / cell total); an absent feature is
 null, never 0), the verified release reader, the schema-3 wire reader, the shared
 table, dot matrix and CSV, and the panel frame; `scripts/hypomap/cell_atlas_wire.py`
-writes schema-3 releases for the human and macaque builders. Delivery to R2 is still
+in hypoexplorer-analysis writes schema-3 releases for the human and macaque builders. Delivery to R2 is still
 mouse-only: the edge admits only the releases in `PUBLISHED_ATLAS_RELEASES`
 (`src/data/dataOriginLayout.ts`, today the mouse release), and the human and
 macaque releases go up only with `upload:bundles --hypomap-human-only` or
@@ -325,10 +204,9 @@ panel is the atlas preview (By cell type, the default, then Spatial and By datas
 schema 2 that `atlas.ts` requires, each type with its C66 sub-lines from
 `src/search/hypomap/c25Children.json`), and `VITE_HYPOMAP_COEXPRESSION`, still off in
 hosted builds, replaces the co-expression placeholder. The preview reads the export pinned in
-`hypomap-release.json` (installed by `pnpm run fetch:hypomap`). `pnpm run build:hypomap`
-rebuilds that release and the service's comparison index from the CELLxGENE atlas
-pinned in `data/hypomap/provenance.json` (`scripts/hypomap/`, runbook
-`data/hypomap/README.md`). Co-expression needs
+`hypomap-release.json` (installed by `pnpm run fetch:hypomap`). `build:hypomap` in
+hypoexplorer-analysis rebuilds that release and the service's comparison index from the
+pinned CELLxGENE atlas ([runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/hypomap/README.md)). Co-expression needs
 the loopback service in `services/hypomap/`, reached only through the offline dev
 server's proxy and only via the client `src/search/hypomap/codetection.ts`, which
 fails closed when the service's export hash disagrees with the pin and keeps
@@ -524,7 +402,7 @@ a registered study when the query is its accession or name, and the dataset
 library; a suggestion never redirects by itself. Matching lives
 in `src/search/searchVocabulary.ts`: symbols, authority gene names and selected
 aliases from the generated `public/nomenclature/names.js`
-(`pnpm run build:search-names`, built from `data/nomenclature/nomenclature.tsv`),
+(`build:search-names` in hypoexplorer-analysis, from `data/nomenclature/nomenclature.tsv`),
 plus the curated common names in `searchSynonyms.ts`, so "oxytocin" resolves to
 OXT; pathway ids are matched word by word against readable titles. The
 names builder excludes unresolved `ambiguous` authority rows before grouping:
