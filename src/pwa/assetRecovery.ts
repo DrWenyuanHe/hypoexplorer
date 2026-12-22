@@ -9,14 +9,18 @@
  * 2026-12-11 deploy). The header fix stops new 404s being frozen. This repairs
  * the ones already frozen, and covers a 404 during any future rollout.
  *
- * When a same-origin /assets/ script, module preload or stylesheet fails to
- * load, it re-downloads the shell's /assets/ files with `cache: 'reload'`, which
- * skips the HTTP cache and stores the fresh response over the cached one, then
- * reloads the page. It tries three times over about half a minute, which also
- * outlasts a deploy rollout, then shows a message instead of reloading forever.
- * A failed lazy chunk (Vite's `vite:preloadError`) has the URL in its error
- * text; that file is refreshed the same way and the page is not reloaded, so the
- * view's error boundary and its Reload button stay in charge.
+ * When an /assets/ script, module preload or stylesheet that index.html itself
+ * names fails to load, it re-downloads the shell's /assets/ files with
+ * `cache: 'reload'`, which skips the HTTP cache and stores the fresh response
+ * over the cached one, then reloads the page. It tries three times over about
+ * half a minute, which also outlasts a deploy rollout, then shows a message
+ * instead of reloading forever.
+ * Any other /assets/ file belongs to a view that loads later. Vite adds a
+ * preload to the page for each of its files, and its `vite:preloadError` has the
+ * URL in its error text. That file is refreshed the same way and the page is not
+ * reloaded: offline a reload would replace the working app with the browser's
+ * error page, and a file that stays missing would reload it forever. The view's
+ * error boundary and its buttons stay in charge.
  *
  * vite.config.ts serialises this function with Function.prototype.toString and
  * inlines it at the top of index.html's <head>, so it runs before, and does not
@@ -73,6 +77,11 @@ export function installAssetRecovery(win: Window, reload: () => void = () => win
     return urls;
   };
 
+  // The files index.html names, listed when the parser is done and before any
+  // module script runs. Until then every file is one of them.
+  let shell: string[] | null = null;
+  win.document.addEventListener('readystatechange', () => { if (!shell) shell = shellAssets(); });
+
   const giveUp = () => {
     const show = () => {
       if (win.document.getElementById('asset-recovery-failed')) return;
@@ -118,14 +127,18 @@ export function installAssetRecovery(win: Window, reload: () => void = () => win
   // sees them for every element in the document.
   win.addEventListener('error', (event) => {
     const url = elementUrl(event.target);
-    if (url) recover(url);
+    if (!url) return;
+    if (!shell || shell.includes(url)) recover(url);
+    else void refresh([url]);
   }, true);
   // A module script's `load` fires once it and all its imports ran: the shell
-  // booted, so the attempt count starts afresh for the next failure. Captured on
-  // the document: the DOM leaves the window out of a `load` event's path.
+  // booted, so the attempt count starts afresh for the next failure. Not while a
+  // failure is being handled: the entry also runs beside a missing stylesheet,
+  // and clearing the count there would reload forever. Captured on the
+  // document: the DOM leaves the window out of a `load` event's path.
   win.document.addEventListener('load', (event) => {
     const target = event.target as Element | null;
-    if (target && target.tagName === 'SCRIPT' && elementUrl(target)) writeAttempts(null);
+    if (!recovering && target && target.tagName === 'SCRIPT' && elementUrl(target)) writeAttempts(null);
   }, true);
   win.addEventListener('vite:preloadError', (event) => {
     const message = String((event as Event & { payload?: { message?: unknown } }).payload?.message ?? '');

@@ -56,10 +56,14 @@ describe('App — dataset deep links', () => {
     expect(screen.queryByText(/Could not load/i)).toBeNull();
   });
 
-  it('ignores an unknown dataset and stays on the hub', async () => {
-    window.location.hash = '#/dataset/no_such_dataset';
+  it('lands an unknown dataset on the hub, which says it was not found', async () => {
+    // As a browser opening the link does, with no navigation event still queued:
+    // one (the reset after the last test) would land as a second visit.
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
+    window.history.replaceState(null, '', '/#/dataset/no_such_dataset');
     render(<App />);
     // The hub is identified by its search box, which no other view draws.
     expect(await screen.findByRole('search', { name: 'Search genes and pathways' })).toBeTruthy();
+    expect(screen.getByText(/was not found/).textContent).toBe('Study no_such_dataset was not found. Search below or browse the dataset library.');
   });
 });

@@ -1,6 +1,8 @@
-import type { ChangeEvent, ReactNode } from 'react';
-import { DB_NAMES } from '../data/constants';
+import type { ChangeEvent, MouseEvent, ReactNode } from 'react';
+import { useStepFocus } from '../common/focusHandoff';
+import { DB_NAMES, dbLabel } from '../data/constants';
 import { btnStyle, LP_DB_COLOR } from '../styles/constants';
+import { IdentityLabel } from '../common/IdentityLabel';
 import type { PathwayPageSize } from './pathwayTable';
 
 // The visual chrome that sits above the pathway-table seam: the database
@@ -42,8 +44,8 @@ export interface PathwayToolbarProps {
   setPage: (updater: number | ((prev: number) => number)) => void;
   totalPages: number;
   safePage: number;
-  /** How many rows survived the filters — `filtered.length`. */
-  total: number;
+  /** How many rows survived the filters — `filtered.length` — or null when the rows are not here to count. */
+  total: number | null;
   /** Per-view controls, between the DB toggles and the paging strip. */
   children?: ReactNode;
   /** Per-view buttons, after the row count — in both views, the ExportButton. */
@@ -55,6 +57,12 @@ export function PathwayToolbar({
   pageSize, setPageSize, setPage, totalPages, safePage, total,
   children, actions,
 }: PathwayToolbarProps) {
+  const keepStepFocus = useStepFocus(safePage);
+  const turn = (event: MouseEvent<HTMLButtonElement>, to: (page: number) => number) => {
+    keepStepFocus(event);
+    setPage(to);
+  };
+
   return (
     <div style={{
       flexShrink: 0, padding: '6px 12px', borderBottom: '1px solid var(--border)',
@@ -62,12 +70,13 @@ export function PathwayToolbar({
     }}>
       {/* DB toggles — rendered in DB_NAMES order, which is the order the tests
           (and users scanning the row) address them by. */}
-      <div style={{ display: 'flex', gap: 6 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0 6px' }}>
         {DB_NAMES.map((db) => (
           <label key={db} className="touch-row" style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 12, cursor: 'pointer', userSelect: 'none' }}>
             <input type="checkbox" checked={!!dbFilter[db]}
               onChange={(e) => onDatabaseToggle(db, e.target.checked)} />
-            <span style={{ color: LP_DB_COLOR[db], fontWeight: 500 }}>{db}</span>
+            {/* The dot is the database's colour in the table; the name is ink. */}
+            <IdentityLabel color={LP_DB_COLOR[db]} style={{ gap: 4, fontWeight: 500 }}>{dbLabel(db)}</IdentityLabel>
           </label>
         ))}
       </div>
@@ -100,20 +109,22 @@ export function PathwayToolbar({
             <span aria-hidden={!paged || undefined}
               style={{ display: 'inline-flex', gap: 6, alignItems: 'center', visibility: paged ? undefined : 'hidden' }}>
               <button type="button" className="btn pager-step" aria-label="Previous page" tabIndex={paged ? undefined : -1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={!paged || safePage === 1}
+                onClick={(e) => turn(e, (p) => Math.max(1, p - 1))} disabled={!paged || safePage === 1}
                 style={{ ...btnStyle, padding: '1px 6px' }}>‹</button>
               <span style={{ fontSize: 11, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
                 {paged ? safePage : 1} / {paged ? totalPages : 1}
               </span>
               <button type="button" className="btn pager-step" aria-label="Next page" tabIndex={paged ? undefined : -1}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={!paged || safePage === totalPages}
+                onClick={(e) => turn(e, (p) => Math.min(totalPages, p + 1))} disabled={!paged || safePage === totalPages}
                 style={{ ...btnStyle, padding: '1px 6px' }}>›</button>
             </span>
           );
         })()}
-        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-          ({total} total)
-        </span>
+        {/* Not known yet, the total is not stated but keeps its place, so the
+            row does not wrap, and push the table down, when it arrives. */}
+        {total == null
+          ? <span aria-hidden="true" style={{ fontSize: 11, width: '5.25em' }} />
+          : <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>({total.toLocaleString()} total)</span>}
         {actions}
       </div>
     </div>

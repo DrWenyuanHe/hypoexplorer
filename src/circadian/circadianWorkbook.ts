@@ -15,6 +15,7 @@
 // the bytes. The worker file only wires it to messages, so the code path the
 // tests exercise is the one the worker runs.
 
+import { tableWidths } from '../utils/columnWidths';
 import type { CsvCell } from '../utils/csv';
 
 type XLSXModule = typeof import('xlsx');
@@ -47,15 +48,23 @@ export interface WorkbookSession {
   finish(): ArrayBuffer;
 }
 
+/** Widths for a sheet whose first row is its header. */
+const headedWidths = ([header = [], ...rows]: CsvCell[][]) => tableWidths(header.map(String), rows);
+
 /** Begin a workbook: results and metadata now, raw-value rows as they arrive. */
 export function startWorkbook(XLSX: XLSXModule, start: WorkbookStart): WorkbookSession {
   const dense = { dense: true } as const;
   const resultSheet = XLSX.utils.aoa_to_sheet(start.results, dense);
   const rawSheet = XLSX.utils.aoa_to_sheet([start.rawHeader], dense);
   const metaSheet = XLSX.utils.aoa_to_sheet(start.meta, dense);
+  resultSheet['!cols'] = headedWidths(start.results);
+  metaSheet['!cols'] = headedWidths(start.meta);
   return {
     append(rows) {
-      if (rows.length) XLSX.utils.sheet_add_aoa(rawSheet, rows, { origin: -1 });
+      if (!rows.length) return;
+      // The first block says how wide the raw columns are.
+      rawSheet['!cols'] ??= tableWidths(start.rawHeader, rows);
+      XLSX.utils.sheet_add_aoa(rawSheet, rows, { origin: -1 });
     },
     finish() {
       const wb = XLSX.utils.book_new();

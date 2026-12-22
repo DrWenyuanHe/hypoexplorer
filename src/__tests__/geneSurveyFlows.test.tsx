@@ -1,17 +1,24 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GenePageSurvey } from '../expression-survey/GeneSurvey';
 import { PopulationCatalog, SurveySourcesValidation } from '../expression-survey/SurveyReference';
 import { EXISTING_EXPRESSION_SOURCES } from '../expression-survey/existingCatalog';
 import {
-  loadExpressionGenes, loadExpressionSources, loadExpressionValidation, loadExternalSourceErrors, loadExternalValidation,
+  loadExpressionGenes, loadExpressionValidation, loadExternalValidation, loadFamilySources,
 } from '../expression-survey/expressionData';
+import { SOURCE_FAMILIES } from '../expression-survey/sourceJson';
+import type { SourceFamily } from '../expression-survey/sourceJson';
 import type { ExpressionGeneResult, ExpressionSource } from '../types';
 import { downloadFile } from '../utils/exportAction';
 
 vi.mock('../expression-survey/expressionData', () => ({
-  loadExpressionSources: vi.fn(), loadExpressionGenes: vi.fn(), loadExpressionValidation: vi.fn(),
-  loadExternalSourceErrors: vi.fn(), loadExternalValidation: vi.fn(), loadExternalManifest: vi.fn(),
+  loadFamilySources: vi.fn(), loadExpressionGenes: vi.fn(), loadExpressionValidation: vi.fn(),
+  loadExternalValidation: vi.fn(), loadExternalManifest: vi.fn(),
+}));
+// The dataset library ships with the app; one of its sources is enough here.
+vi.mock('../expression-survey/existingCatalog', async (original) => ({
+  EXISTING_EXPRESSION_SOURCES: (await original<typeof import('../expression-survey/existingCatalog')>()).EXISTING_EXPRESSION_SOURCES.slice(0, 1),
 }));
 vi.mock('../utils/exportAction', async (original) => ({
   ...await original<typeof import('../utils/exportAction')>(), downloadFile: vi.fn(),
@@ -30,10 +37,17 @@ function result(query: string, sourceId = source.id): ExpressionGeneResult {
   ] };
 }
 
+/** Each family's list, holding its own of `sources`; a family in `answers` answers as told instead. */
+function serve(sources: ExpressionSource[], answers: Partial<Record<SourceFamily, () => Promise<ExpressionSource[]>>> = {}) {
+  const collection = (family: SourceFamily) => (family === 'neuroseq' ? 'neuroseq' : family === 'oxt-reference' ? 'reference' : family === 'hpa' ? 'external' : null);
+  vi.mocked(loadFamilySources).mockImplementation((family) =>
+    answers[family]?.() ?? Promise.resolve(sources.filter((entry) => entry.collection === collection(family))));
+}
+const refused = () => Promise.reject(new Error('NeuroSeq unavailable'));
+
 beforeEach(() => {
-  vi.mocked(loadExternalSourceErrors).mockResolvedValue({});
   vi.mocked(loadExternalValidation).mockRejectedValue(new Error('not under test'));
-  vi.mocked(loadExpressionSources).mockResolvedValue([source, existing]);
+  serve([source]);
   vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => result(gene, selected.id)));
 });
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
@@ -52,14 +66,14 @@ describe('expression survey user flows', () => {
       unit: 'estimated mRNA molecules per cell',
       replicateUnit: 'Individual cells, not independent animal replicates',
     };
-    vi.mocked(loadExpressionSources).mockResolvedValue([source, reference, existing]);
+    serve([source, reference]);
     vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => ({
       ...result(gene, selected.id), unit: selected.unit,
       groups: [{ key: 'M3', label: 'M3 cells', referenceEligible: false,
         samples: [{ id: 'cell-1', value: 11 }], mean: 11, n: 1, totalSamples: 1 }],
     })));
     render(<GenePageSurvey symbol="Oxt" />);
-    await screen.findByText('1 source records selected');
+    await screen.findByText('1 source record selected');
     fireEvent.change(screen.getByRole('combobox', { name: 'Source collection' }), { target: { value: 'reference' } });
     await screen.findByRole('img', { name: '11 estimated mRNA molecules per cell' });
     expect(loadExpressionGenes).toHaveBeenCalledWith(reference, ['Oxt']);
@@ -75,7 +89,7 @@ describe('expression survey user flows', () => {
       provider: { name: 'Human Protein Atlas', release: 'HPA version 25', license: 'CC BY 4.0',
         licenseUrl: 'https://www.proteinatlas.org/about/licence', attribution: 'Data from the Human Protein Atlas.' },
     };
-    vi.mocked(loadExpressionSources).mockResolvedValue([source, atlas, existing]);
+    serve([source, atlas]);
     vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => ({
       sourceId: selected.id, query: gene, status: 'available', gene: 'POMC', geneId: 'ENSG00000115138', unit: 'nCPM',
       groups: [
@@ -84,7 +98,7 @@ describe('expression survey user flows', () => {
       ],
     })));
     render(<GenePageSurvey symbol="Pomc" />);
-    await screen.findByText('1 source records selected');
+    await screen.findByText('1 source record selected');
     fireEvent.change(screen.getByRole('combobox', { name: 'Source collection' }), { target: { value: 'external' } });
     await screen.findByRole('img', { name: '27.4 nCPM' });
     const panel = screen.getByRole('img', { name: '27.4 nCPM' }).closest('section')!;
@@ -100,7 +114,7 @@ describe('expression survey user flows', () => {
       ...source, id: 'allen-array', collection: 'external', label: 'Human hypothalamus · Allen microarray',
       species: 'Homo sapiens', unit: 'log2 normalized intensity', featureLevel: 'probe',
     };
-    vi.mocked(loadExpressionSources).mockResolvedValue([source, array, existing]);
+    serve([source, array]);
     vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.flatMap((gene) =>
       [['A_23_P1', 9.5], ['CUST_2', 4.25]].map(([probe, value]) => ({
         sourceId: selected.id, query: gene, status: 'available' as const, gene: 'POMC', geneId: String(probe), probe: String(probe),
@@ -108,7 +122,7 @@ describe('expression survey user flows', () => {
           samples: [{ id: 'well', value: Number(value) }], mean: Number(value), n: 1, totalSamples: 1 }],
       }))));
     render(<GenePageSurvey symbol="Pomc" />);
-    await screen.findByText('1 source records selected');
+    await screen.findByText('1 source record selected');
     fireEvent.change(screen.getByRole('combobox', { name: 'Source collection' }), { target: { value: 'external' } });
     await screen.findByRole('img', { name: '9.5 log2 normalized intensity' });
     const panel = screen.getByRole('img', { name: '9.5 log2 normalized intensity' }).closest('section')!;
@@ -139,7 +153,7 @@ describe('expression survey user flows', () => {
 
   it('blocks an incomplete export when a selected source fails, and retries that source alone', async () => {
     let unavailable = true;
-    vi.mocked(loadExpressionSources).mockResolvedValue([source, { ...source, id: 'failed-source' }]);
+    serve([source, { ...source, id: 'failed-source' }]);
     vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => {
       if (selected.id === 'failed-source' && unavailable) throw new Error('Source unavailable');
       return genes.map((gene) => result(gene, selected.id));
@@ -159,8 +173,7 @@ describe('expression survey user flows', () => {
     // Retrying a source re-requests that source alone, not the catalog or the other sources.
     expect(loadExpressionGenes).toHaveBeenCalledTimes(3);
     expect(vi.mocked(loadExpressionGenes).mock.calls[2][0].id).toBe('failed-source');
-    expect(loadExpressionSources).toHaveBeenCalledTimes(1);
-    expect(loadExternalSourceErrors).toHaveBeenCalledTimes(1);
+    expect(loadFamilySources).toHaveBeenCalledTimes(SOURCE_FAMILIES.length);
   });
 
   it('exports only eligible selected cohorts and retains stable gene and cohort IDs', async () => {
@@ -183,7 +196,7 @@ describe('expression survey user flows', () => {
   });
 
   it("hands the dataset library to the tile's host, which releases the tile's source filter", async () => {
-    vi.mocked(loadExpressionSources).mockRejectedValue(new Error('NeuroSeq unavailable'));
+    serve([], { neuroseq: refused });
     const onUseLibrary = vi.fn();
     render(<GenePageSurvey symbol="Lepr" focus={{ include: (s) => s.id === 'gtex-only' }} onUseLibrary={onUseLibrary} />);
     await screen.findByText(/Could not load the NeuroSeq catalog/);
@@ -193,7 +206,7 @@ describe('expression survey user flows', () => {
   });
 
   it('releases the source filter itself when no host takes the dataset library', async () => {
-    vi.mocked(loadExpressionSources).mockRejectedValue(new Error('NeuroSeq unavailable'));
+    serve([], { neuroseq: refused });
     render(<GenePageSurvey symbol="Lepr" focus={{ include: (s) => s.id === 'gtex-only' }} />);
     await screen.findByText(/Could not load the NeuroSeq catalog/);
     expect(loadExpressionGenes).not.toHaveBeenCalled();
@@ -201,9 +214,80 @@ describe('expression survey user flows', () => {
     await waitFor(() => expect(loadExpressionGenes).toHaveBeenCalledWith(expect.objectContaining({ collection: 'existing' }), ['Lepr']));
   });
 
+  describe("a tile's panel and the source lists", () => {
+    const allen: ExpressionSource = { ...source, id: 'allen-array', collection: 'external', scope: 'tissue', label: 'Allen microarray' };
+    const panel = {
+      initialScope: {
+        mode: 'tissue', collection: 'neuroseq', region: 'all', includeSfo: false, selectedIds: null, tissueKind: 'external', referenceOnly: false,
+      },
+      focus: { include: (s: ExpressionSource) => s.id === allen.id, families: ['allen'] },
+    } satisfies Partial<ComponentProps<typeof GenePageSurvey>>;
+    const never = () => new Promise<ExpressionSource[]>(() => {});
+    const instruction = /Select a population/;
+
+    it("opens on its own list, whatever another source's list does", async () => {
+      serve([], { neuroseq: refused, 'oxt-reference': never, gtex: refused, allen: async () => [allen] });
+      render(<GenePageSurvey symbol="Lepr" {...panel} />);
+      await screen.findByRole('img', { name: `11 ${UNIT}` });
+      expect(screen.queryByText(/Could not load/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Loading source expression/)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Download CSV' })).toBeEnabled();
+    });
+
+    it('says it is loading, not what to select, until its list is in', async () => {
+      const gate = deferred<ExpressionSource[]>();
+      serve([source], { allen: () => gate.promise });
+      render(<GenePageSurvey symbol="Lepr" {...panel} />);
+      expect(await screen.findByText(/Loading source expression/)).toBeInTheDocument();
+      expect(screen.queryByText(instruction)).not.toBeInTheDocument();
+      expect(screen.queryByText(/0 (selected )?source records/)).not.toBeInTheDocument();
+      await act(async () => { gate.resolve([allen]); });
+      await screen.findByRole('img', { name: `11 ${UNIT}` });
+      expect(screen.getByText('1 source record selected')).toBeInTheDocument();
+    });
+
+    it('names its own list when that one fails, and keeps the keyboard place when it is asked for again', async () => {
+      const again = deferred<ExpressionSource[]>();
+      const answers = [refused, () => again.promise];
+      serve([source], { neuroseq: refused, allen: () => answers.shift()!() });
+      render(<GenePageSurvey symbol="Lepr" {...panel} />);
+      expect(await screen.findByText(/Could not load the reference atlas data \(ALLEN\)/)).toBeInTheDocument();
+      expect(screen.queryByText(/Could not load the NeuroSeq catalog/)).not.toBeInTheDocument();
+      // Nothing here can be selected, so nothing asks for it.
+      expect(screen.queryByText(instruction)).not.toBeInTheDocument();
+      const retry = screen.getByRole('button', { name: 'Try again' });
+      retry.focus();
+      fireEvent.click(retry);
+      await waitFor(() => expect(retry).not.toBeInTheDocument());
+      expect(document.activeElement).not.toBe(document.body);
+      expect(await screen.findByText(/Loading source expression/)).toBeInTheDocument();
+      await act(async () => { again.resolve([allen]); });
+      await screen.findByRole('img', { name: `11 ${UNIT}` });
+    });
+
+    it('asks for a population only when the reader cleared them all', async () => {
+      render(<GenePageSurvey symbol="Lepr" focus={{ families: ['neuroseq'] }} />);
+      await screen.findByRole('img', { name: `11 ${UNIT}` });
+      fireEvent.click(screen.getByText('Populations', { selector: 'summary' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+      // The panel is held to its source: it offers no other collection.
+      expect(screen.getByText('Select a population to begin.')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Select all populations' }));
+      expect(await screen.findByRole('img', { name: `11 ${UNIT}` })).toBeInTheDocument();
+    });
+  });
+
+  it('shows the populations of the lists that are in, and names the one that failed', async () => {
+    serve([source], { 'oxt-reference': refused });
+    render(<GenePageSurvey symbol="Lepr" />);
+    await screen.findByRole('img', { name: `11 ${UNIT}` });
+    expect(screen.getByText('Could not load the OXT cell reference.')).toBeInTheDocument();
+    expect(screen.queryByText(/NeuroSeq catalog/)).not.toBeInTheDocument();
+  });
+
   it('keeps the loaded panels on screen while a wider selection loads, and loads nothing when one is removed', async () => {
     const second: ExpressionSource = { ...source, id: 'neuro-second', populationLabel: 'Second population' };
-    vi.mocked(loadExpressionSources).mockResolvedValue([source, second, existing]);
+    serve([source, second]);
     render(<GenePageSurvey symbol="Lepr" />);
     await waitFor(() => expect(screen.getAllByRole('img', { name: `11 ${UNIT}` })).toHaveLength(2));
     expect(loadExpressionGenes).toHaveBeenCalledTimes(2);
@@ -243,7 +327,7 @@ describe('expression survey user flows', () => {
 
   it('lists the sources that hold nothing for the gene once, after the panels, instead of a panel each', async () => {
     const atlas: ExpressionSource = { ...source, id: 'atlas-a', collection: 'external', label: 'Atlas A', absentLabel: 'Not in this probe panel' };
-    vi.mocked(loadExpressionSources).mockResolvedValue([source, atlas, existing]);
+    serve([source, atlas]);
     vi.mocked(loadExpressionGenes).mockImplementation(async (selected, genes) => genes.map((gene) => (
       selected.id === source.id
         ? result(gene, selected.id)
@@ -304,13 +388,15 @@ describe('expression survey reference on Methods & statistics', () => {
   });
 
   it('reports a catalog failure with a retry and no survey-only action', async () => {
-    vi.mocked(loadExpressionSources).mockRejectedValue(new Error('NeuroSeq unavailable'));
+    serve([], { neuroseq: refused });
     render(<PopulationCatalog />);
     await screen.findByText(/Could not load the NeuroSeq catalog/);
     expect(screen.queryByText(/NeuroSeq unavailable/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Use dataset library' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(loadExpressionSources).toHaveBeenCalledTimes(2));
+    // Only the list that failed is asked for again.
+    await waitFor(() => expect(loadFamilySources).toHaveBeenCalledTimes(SOURCE_FAMILIES.length + 1));
+    expect(vi.mocked(loadFamilySources).mock.lastCall).toEqual(['neuroseq']);
   });
 
   it('shows the NeuroSeq agreement report and lists the existing study sources', async () => {

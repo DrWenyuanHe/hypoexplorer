@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  CHART_SCALES, classifyUnit, formatAxisTick, resolveChartScale,
+  CHART_SCALES, classifyUnit, formatAxisTick, resolveChartScale, scaleNamePart,
 } from '../utils/chartScale';
 import { listDatasets } from '../data/datasets';
 
@@ -131,6 +131,18 @@ describe('resolveChartScale — linear', () => {
   });
 });
 
+describe('scaleNamePart — the scale in a file name', () => {
+  it('is named only where it changed a drawn chart', () => {
+    expect(scaleNamePart(['CPM'], 'native')).toEqual([]);
+    expect(scaleNamePart(['CPM'], 'log2')).toEqual(['log2']);
+    expect(scaleNamePart(['log2(CPM + 1)'], 'log2')).toEqual([]);
+    // One chart of several is enough: the picture is another one.
+    expect(scaleNamePart(['log2(CPM + 1)', 'CPM'], 'log2')).toEqual(['log2']);
+    // A unit that cannot go back on a linear axis is drawn, and named, as deposited.
+    expect(scaleNamePart(['log2-normalized', undefined], 'linear')).toEqual([]);
+  });
+});
+
 describe('formatAxisTick', () => {
   it('keeps a log2 axis legible, where integer rounding printed 0 1 2 2 3', () => {
     expect(formatAxisTick(2.5)).toBe('2.5');
@@ -140,6 +152,9 @@ describe('formatAxisTick', () => {
 
   it('keeps the thousands shorthand a CPM axis needs', () => {
     expect(formatAxisTick(2400)).toBe('2.4k');
+    // A quarter step keeps its figure, and a round one carries no padding.
+    expect(formatAxisTick(1250)).toBe('1.25k');
+    expect(formatAxisTick(2000)).toBe('2k');
     expect(formatAxisTick(250)).toBe('250');
     expect(formatAxisTick(42)).toBe('42');
   });

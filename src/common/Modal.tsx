@@ -133,7 +133,18 @@ export function Modal({
       dialog.addEventListener('mousedown', onDown);
       dialog.addEventListener('mouseup', onUp);
     }
-    if (!dialog.open) dialog.showModal();
+    // showModal() moves focus itself, to the first control in the dialog, before
+    // the line below can choose. A control that opens something when focused (a
+    // quality badge in the header) then opened it over the dialog the reader
+    // asked for. Inert for that one call, the contents offer it nothing, and it
+    // focuses the dialog. (`autofocus` on the dialog should say the same, but
+    // Chromium 159 still goes to the first control.)
+    if (!dialog.open) {
+      const contents = [...dialog.children].filter((child) => !child.hasAttribute('inert'));
+      for (const child of contents) child.setAttribute('inert', '');
+      dialog.showModal();
+      for (const child of contents) child.removeAttribute('inert');
+    }
     if (guarded) settledAt = performance.now() + tokenMs('--dur-slow', ENTRANCE_MS);
     const initialFocus = initialFocusSelector ? dialog.querySelector<HTMLElement>(initialFocusSelector) : null;
     // Focusing a text field on a touch screen raises the keyboard over the

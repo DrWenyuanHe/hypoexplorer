@@ -3,8 +3,10 @@
 // carrying full group objects. Nothing here touches the DATASETS registry, so a
 // caller can resolve a contrast against any dataset object (fixtures included).
 
-import type { Contrast, Dataset, Group, QCFlags, ResolvedContrast } from '../types';
+import type { Contrast, Dataset, DatasetMeta, Group, QCFlags, RawTrack, ResolvedContrast } from '../types';
 import { groupSampleTooltip, partitionGroupSamples } from '../utils/sampleIds';
+import { groupSamplesOf } from './rawTrack';
+import { reviewedGroups } from './reviewedTrackLabels';
 
 // Resolve one manifest Contrast against a dataset into a ResolvedContrast whose
 // baseline/case are FULL group objects (not just keys). The case-group field is
@@ -29,7 +31,7 @@ function resolveContrast(
     return null;
   }
 
-  const groups = dataset?.groups ?? [];
+  const groups = dataset ? reviewedGroups(dataset) : [];
   const groupByKey = (key: string): Group =>
     groups.find((g) => g.key === key) || { key, label: key, color: '#888888' };
 
@@ -123,6 +125,52 @@ export function contrastArmCounts(
       ? groupSampleTooltip(popData?.groupSamples, popData?.qc?.samplesKept, caseGroup)
       : undefined,
   };
+}
+
+/**
+ * One track's arm sizes in the active contrast, whether or not its bundle is
+ * loaded: the Quality control table lists every track of a study, and the
+ * reader has opened only some of them.
+ *
+ * A loaded track goes through `contrastArmCounts` with exactly what the hero
+ * gives it, so the table and the hero cannot disagree about the track on
+ * screen. For the rest there is only the metadata, which holds two sources:
+ *
+ * - `groupN` counts every group, but of the DEFAULT track alone (bundleWriter).
+ *   GSE262407's OPC track keeps 3 and 4 where `groupN` says 4 and 5.
+ * - The track's own `qcFlags` pair is two POOLED arms. It counts the default
+ *   contrast's arms unless the default track shows otherwise, by a pair that
+ *   disagrees with its own `groupN` (GSE135639: 8 and 9 beside 5 and 5).
+ *
+ * So an arm neither source counts for this track is null, an en dash until the
+ * track is opened, and never another track's number. The public study pages
+ * read the default contrast by the same rule (scripts/lib/studyRecord.mts).
+ */
+export function trackArmCounts(
+  dataset: Dataset | null | undefined,
+  contrast: ResolvedContrast | null,
+  meta: Pick<DatasetMeta, 'groupN' | 'qcFlags'> | null | undefined,
+  trackId: string,
+  track?: RawTrack | null,
+): Pick<ContrastArmCounts, 'nBaseline' | 'nCase'> {
+  const popData = track ? { groupSamples: groupSamplesOf(track) ?? undefined, qc: track.qc } : null;
+  // Without `groupN` the pair is all there is, and with it the default track is
+  // the one it counts: both are the hero's own answer before the bundle lands.
+  if (popData || !meta?.groupN || !contrast || !dataset || trackId === dataset.defaultTrack) {
+    const { nBaseline, nCase } = contrastArmCounts(contrast, popData, meta, trackId);
+    return { nBaseline, nCase };
+  }
+  const pooledArms = getActiveContrast(dataset);
+  const counted = contrastArmCounts(pooledArms, null, meta, dataset.defaultTrack);
+  const pooled = meta.qcFlags?.[dataset.defaultTrack];
+  if (counted.nBaseline !== pooled?.nNormal || counted.nCase !== pooled?.nObese) return { nBaseline: null, nCase: null };
+  const pair = meta.qcFlags?.[trackId];
+  const countOf = (key: string): number | null => (
+    key === pooledArms?.baseline.key ? pair?.nNormal ?? null
+      : key === pooledArms?.caseGroup.key ? pair?.nObese ?? null
+        : null
+  );
+  return { nBaseline: countOf(contrast.baseline.key), nCase: countOf(contrast.caseGroup.key) };
 }
 
 /**

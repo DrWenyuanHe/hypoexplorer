@@ -36,6 +36,7 @@ const ROUTES: AppRoute[] = [
   { view: 'compare-set', items: [{ datasetId: 'macaque_snrna', trackId: 'i23' }, { datasetId: 'macaque_snrna', trackId: 'e9' }] },
   { view: 'compare-set', items: [{ datasetId: 'macaque_snrna', trackId: 'e9' }] },
   { view: 'compare-set', items: [{ datasetId: 'a,b', trackId: 'c:d' }, { datasetId: 'e:f' }] },
+  { view: 'compare-set', items: [{ datasetId: 'macaque_snrna', trackId: 'i23' }, { datasetId: 'e:f' }], genes: ['AGRP', 'NKX2-1', 'A,B'] },
   { view: 'pathway-report', pathway: 'HALLMARK_ADIPOGENESIS' },
   { view: 'pathway-report', pathway: 'Signaling by GPCR / second messengers' },
   { view: 'tracker', acc: null },
@@ -133,6 +134,16 @@ describe('appRoutes — reading untrusted hashes', () => {
       expect(isRetiredSearchLanding(h)).toBe(false);
     }
     expect(parseRoute('#/gene/in')).toEqual({ view: 'report', gene: 'in', scope: null });
+  });
+
+  it('reads a compare set\'s genes, and refuses a query it does not know', () => {
+    const items = [{ datasetId: 'macaque_snrna' }];
+    expect(routeHref({ view: 'compare-set', items, genes: ['AGRP', 'POMC'] })).toBe('#/compare-set/macaque_snrna?genes=AGRP,POMC');
+    // Without genes the link is what it always was.
+    expect(routeHref({ view: 'compare-set', items, genes: [] })).toBe('#/compare-set/macaque_snrna');
+    for (const query of ['', 'genes=', 'genes=POMC&genes=AGRP', 'pops=e9', 'genes=POMC&junk=1', 'gen%65s=POMC']) {
+      expect(parseRoute(`#/compare-set/macaque_snrna?${query}`), query).toBeNull();
+    }
   });
 
   it('keeps a compare-set link apart from the one-gene compare', () => {

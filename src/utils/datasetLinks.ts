@@ -78,14 +78,15 @@ export function parsePmid(text: string | undefined | null): string | null {
  * PMID and it is always the clickable one, instead of 24 cards carrying a dead
  * plain-text id.
  *
- * Every current mention is ", PMID <n>" closed by ";" or ")", but the pattern
- * below also absorbs a leading ";", a "PMID:" colon, and any parentheses left
- * empty by the strip, so a citation authored in a slightly different shape
- * degrades to a tidy string rather than "(, GSE123)".
+ * A mention either opens the bracket, "(PMID <n>; GSE…)", and takes the
+ * separator after it along, or follows something, "(Yi et al., PMID <n>; GSE…)",
+ * and takes the one before it. The patterns also absorb a "PMID:" colon and any
+ * parentheses left empty, so no shape is left as "(; GSE123)".
  */
 export function citationWithoutPmid(citation: string | undefined | null): string {
   if (!citation) return '';
   return citation
+    .replace(/\(\s*PMID:?\s*\d{5,9}\s*[;,]\s*/gi, '(')
     .replace(/[,;]?\s*\bPMID:?\s*\d{5,9}/gi, '')
     .replace(/\(\s*\)/g, '')
     .replace(/\s+([;,.)])/g, '$1')

@@ -24,7 +24,8 @@ import { exportName, exportProvenance, trackSubject } from '../utils/exportProve
 import { fmtP } from '../utils/format';
 import { zipStore, type ZipEntry } from '../utils/zip';
 import { FONT_MONO, FONT_SANS, NEUTRAL_TEXT_COLOR } from '../styles/constants';
-import type { ChartScale } from '../utils/chartScale';
+import { resolveChartScale, scaleNamePart, type ChartScale } from '../utils/chartScale';
+import { wrapInSlot } from '../gene-explorer/chartLabels';
 import type { PopData } from '../types';
 
 /** Mark an element (a download button, a remove link) to be left out of a snapshot. */
@@ -225,13 +226,18 @@ function until(done: () => boolean, timeoutMs: number): Promise<boolean> {
 export interface SvgCaption {
   /** First line, in the mono data face (the gene). */
   title: string;
-  /** Lines under the title (population, statistic): one line each, since a chart is too narrow to wrap them. */
+  /** Lines under the title (population, study, unit, statistic); one wider than the chart wraps. */
   subtitle?: string | readonly string[];
 }
 
 const LINE_HEIGHT = 16;
-const captionLines = (caption: SvgCaption): readonly string[] =>
-  caption.subtitle === undefined ? [] : typeof caption.subtitle === 'string' ? [caption.subtitle] : caption.subtitle;
+/** Air left and right of the caption. */
+const CAPTION_INSET = 8;
+const SUBTITLE_SIZE = 11;
+/** The lines under the title as drawn: a tile is narrower than most study names. */
+const captionLines = ({ subtitle = [] }: SvgCaption, chartWidth: number): string[] =>
+  (typeof subtitle === 'string' ? [subtitle] : subtitle)
+    .flatMap((line) => wrapInSlot(line, chartWidth - 2 * CAPTION_INSET, SUBTITLE_SIZE));
 
 /**
  * A standalone SVG document of the tile's chart with its caption above it, or
@@ -250,7 +256,7 @@ function chartSvg(
   const rect = src.getBoundingClientRect();
   const width = Number(src.getAttribute('width')) || rect.width || 300;
   const height = Number(src.getAttribute('height')) || rect.height || 220;
-  const subtitles = captionLines(caption);
+  const subtitles = captionLines(caption, width);
   const captionHeight = 8 + LINE_HEIGHT * (1 + subtitles.length);
 
   const clone = src.cloneNode(true) as SVGSVGElement;
@@ -284,7 +290,7 @@ function chartSvg(
 
   const text = (content: string, y: number, attrs: Record<string, string>) => {
     const el = document.createElementNS(SVG_NS, 'text');
-    el.setAttribute('x', '8');
+    el.setAttribute('x', String(CAPTION_INSET));
     el.setAttribute('y', String(y));
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
     el.textContent = content;
@@ -294,7 +300,7 @@ function chartSvg(
   // inherit a dark theme's light text.
   text(caption.title, 16, { 'font-family': FONT_MONO, 'font-size': '12', 'font-weight': '600', fill: '#1f1f1f' });
   subtitles.forEach((line, i) => {
-    text(line, 16 + LINE_HEIGHT * (i + 1), { 'font-family': sansStack(), 'font-size': '11', fill: NEUTRAL_TEXT_COLOR });
+    text(line, 16 + LINE_HEIGHT * (i + 1), { 'font-family': sansStack(), 'font-size': String(SUBTITLE_SIZE), fill: NEUTRAL_TEXT_COLOR });
   });
   root.appendChild(clone);
 
@@ -412,9 +418,15 @@ export function chartTileExport({ pd, gene, label, pValue, chartScale }: {
   pd: PopData; gene: string; label: string; pValue: number | null | undefined; chartScale: ChartScale;
 }): { filename: (ext: string) => string; caption: SvgCaption; provenance: () => unknown } {
   const subject = trackSubject(pd);
+  // The unit as plotted, as the caption on screen says it. A unit that cannot
+  // take the chosen scale is drawn, and named, as deposited.
+  const { unitLabel } = resolveChartScale(pd.expressionUnit, chartScale);
   return {
-    filename: (ext) => exportName(subject, [gene, 'bar_chart'], ext),
-    caption: { title: gene, subtitle: [label, `mean ± SEM · P = ${fmtP(pValue)}`] },
+    filename: (ext) => exportName(subject, [gene, 'bar_chart', ...scaleNamePart([pd.expressionUnit], chartScale)], ext),
+    caption: {
+      title: gene,
+      subtitle: [label, ...(pd.dataset?.name ? [pd.dataset.name] : []), unitLabel, `mean ± SEM · P = ${fmtP(pValue)}`],
+    },
     // A getter: tiles describe themselves on every render, but the snapshot
     // reads the QC ledger, which loads only when a file is saved
     // (withExportEvidence).

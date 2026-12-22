@@ -1,7 +1,7 @@
 // Shared primitives for the cross-dataset report pages (the gene page and the
-// pathway page): the filter chip and the report-query lifecycle. Their shared
-// cross-study table is ./StudyAreaTable. Which studies a report covers is
-// study selection's (studySelection.ts), not this file's.
+// pathway page): the filter chip, a fold's caret and the report-query
+// lifecycle. Their shared cross-study table is ./StudyAreaTable. Which studies
+// a report covers is study selection's (studySelection.ts), not this file's.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { restartAnimation } from '../common/motion';

@@ -24,9 +24,10 @@ export function PopWarningBadge({ is3v3, nNormal, nObese, samplesKept, compact =
   // Single-sourced via isLowPower so QC KPI, sidebar badge, and this badge agree.
   if (is3v3 || !isLowPower({ nNormal, nObese })) return null;
 
-  // The badge states the counts and names the condition; the one sentence that
+  // The badge states the counts, case first like the arm pills it sits beside
+  // (ArmPills), and names the condition; the one sentence that
   // explains it (qcFlags.ts) is the same wherever low power is marked.
-  const text = `⚠ n = ${nNormal} vs ${nObese} · low power`;
+  const text = `⚠ n = ${nObese} vs ${nNormal} · low power`;
   const kept = samplesKept?.length ? ` Samples kept: ${samplesKept.join(', ')}.` : '';
 
   return (

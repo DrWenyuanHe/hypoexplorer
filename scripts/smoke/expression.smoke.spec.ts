@@ -50,8 +50,8 @@ test('a gene page shows where the gene is expressed, and opens a source in full'
   const full = expressed.getByRole('region', {
     name: /^NeuroSeq sorted populations POMC in each cohort and sample/,
   });
-  const selected = full.getByRole('status').filter({ hasText: /source records selected$/ });
-  await expect(selected).toHaveText(/^[1-9]\d* source records selected$/, { timeout: DATA_TIMEOUT });
+  const selected = full.getByRole('status').filter({ hasText: /source records? selected$/ });
+  await expect(selected).toHaveText(/^[1-9]\d* source records? selected$/, { timeout: DATA_TIMEOUT });
   const all = await leadingCount(selected);
   await full.getByRole('combobox', { name: 'Anatomical region' }).selectOption({ label: 'ARC' });
   await expect.poll(() => leadingCount(selected)).toBeLessThan(all);

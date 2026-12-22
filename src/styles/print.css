@@ -1,0 +1,75 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: what paper undoes is set inline or by a more specific screen rule */
+/* On paper. A page of A4 or Letter is about 720px wide, so the app prints in
+   its narrow layout (responsive.css, below 900px), where the page itself holds
+   everything and the browser shrinks it to its widest table. These rules, in
+   one place for all views, undo what only makes sense in a window. */
+@media print {
+  /* ── Tables ── */
+  /* A long table scrolls in a frame of its own. Paper does not scroll: the
+     frame printed one window of rows and then blank pages. A frame capped
+     inline is found by its style; one capped in a stylesheet joins this list.
+     Across the page (landscape) the explorer keeps its one-window layout, where
+     rows let out of their frame ran over the pager below them. */
+  .tablewrap, .nm-table-frame, .pathway-table-scroll, .pathway-genes-frame, .volcano-table-scroll,
+  .compare-matrix-scroll, .compare-genes-pane, .compare-long-scroll, .compare-wide-scroll, .sortable-frame,
+  .library-results[data-layout="table"], [style*="max-height"]:has(> table) {
+    max-height: none !important; overflow: var(--frame-overflow, visible) !important;
+  }
+  @media (min-width: 901px) {
+    .explorer-shell, .page-shell--fill { --frame-overflow: hidden; }
+  }
+  /* A frame that hides what runs over is the box its headings hold against.
+     Nothing covers their top on paper, so none of them starts lower. */
+  .sortable-frame th { top: 0 !important; }
+  /* At least 1224px wide, more than a browser will shrink a page to: its last
+     columns were cut. */
+  .library-results > table.library-table { zoom: .85; }
+
+  /* The browser counts the pages first and lays the narrow layout out after
+     that, so what differs between the two prints as blank pages at the end, or
+     cuts the last rows off. The list beside a view (populations, or the studies
+     of a compare set) turns into a button: neither is printed. A pathway's name
+     gains places to break, and its row a line. */
+  @media (max-width: 900px) {
+    .responsive-sidebar, .mobile-sidebar-control { display: none !important; }
+  }
+  .pathway-name wbr { display: none; }
+
+  /* The header repeated on each page makes a comparison's table taller than the
+     boxes round it, which cut its last rows. */
+  [style*="overflow: hidden"]:has(.compare-wide-scroll, .compare-matrix-scroll) { overflow: visible !important; }
+
+  /* A browser leaves a button out of the header it repeats: the pages after the
+     first named only the columns that do not sort. As plain text it is there. */
+  thead th button { display: contents !important; }
+  thead th:has(> .sort-th) { padding: var(--th-pad, 4px 6px) !important; }
+  .sort-th-arrow { width: auto !important; }
+  .tracker-root .tk-table thead th { padding: 9px 10px !important; }
+
+  /* ── The volcano ── */
+  /* It is drawn at the size it has on screen, and paper cut it there. Its two
+     layers now scale together to the box they are in, axes included. */
+  .volcano-canvas { min-height: 0 !important; }
+  .volcano-canvas > :is(canvas, svg) { width: 100% !important; height: 100% !important; object-fit: contain; }
+  /* Across the page (landscape) the app keeps its one-window frame, which sizes
+     that box. In the narrow layout nothing does: the plot takes the page's
+     width, in its own proportions (--plot-ratio, VolcanoPlot.tsx), and leaves
+     room for the header above it. Not break-inside: avoid, which in the study
+     record moved the plot over the gene list below it. */
+  @media (max-width: 900px) {
+    .volcano-canvas {
+      flex: none !important; height: auto !important; max-height: 60vh; aspect-ratio: var(--plot-ratio, auto);
+    }
+    .study-volcano-plot { height: auto !important; }
+  }
+
+  /* ── Marks ── */
+  /* A browser leaves backgrounds off paper unless the reader finds the option,
+     and a bar, a dot, a swatch or a colour scale is a background here. These
+     are the marks forcedColors.css names, and the cells of the pathway grid with
+     their key; everything else stays white. */
+  :empty[style*="background"]:not(input, select, textarea), .library-num[style*="background"],
+  .portal-bar, .portal-bar-dot, .ex-bar, .progress-fill, .cp-fill, .cp-cell::before, .cp-swatch {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}

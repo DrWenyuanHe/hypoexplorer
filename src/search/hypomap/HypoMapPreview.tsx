@@ -98,6 +98,7 @@ function StudyDetails({ study }: { study: AtlasDataset }) {
   );
 }
 
+/** One metric across the datasets: a row each, in the order (and colours) of the list below, so no dot hides another. */
 function Chart({ rows, field, checked, onExport }: {
   rows: DatasetMetrics[];
   field: MetricField;
@@ -117,30 +118,33 @@ function Chart({ rows, field, checked, onExport }: {
   const title = field === 'detection' ? '% detected' : 'Mean expression when detected';
   const { values, mean, sem } = datasetSummary(rows, field);
   const max = field === 'detection' ? 100 : Math.max(1, Math.ceil(Math.max(...values, (mean ?? 0) + (sem ?? 0))));
-  const y = (n: number) => 190 - n / max * 170;
+  const at = (n: number) => `${100 * Math.min(1, Math.max(0, n / max))}%`;
   return (
     <section className="hm-card">
       <h5>{title}</h5>
       <small>{field === 'mean' ? EXPRESSION_UNIT : 'Percent of eligible cells'}</small>
-      <svg className="hm-chart" viewBox="0 0 235 215" aria-label={title}>
-        {[0, .25, .5, .75, 1].map(tick => (
-          <g key={tick}>
-            <line x1="42" x2="222" y1={y(tick * max)} y2={y(tick * max)} stroke="#dbe2e8" />
-            <text x="36" y={y(tick * max) + 4} textAnchor="end">{Number((tick * max).toFixed(2))}</text>
-          </g>
-        ))}
-        {mean !== null && <rect x="84" y={y(mean)} width="96" height={190 - y(mean)} fill="#dce9f3" />}
-        {mean !== null && sem !== null && <path d={`M116 ${y(mean + sem)}h32 M132 ${y(mean + sem)}V${y(mean - sem)} M116 ${y(mean - sem)}h32`} stroke="#18364e" strokeWidth="1.5" />}
-        {rows.map((row, i) => {
-          const n = row[field];
-          if (n === null) return null;
-          const label = `${row.label}: ${value(n, field === 'detection' ? '%' : '')}`;
-          return <circle key={row.id} cx="132" cy={y(n)} r="4.5" fill={colors[i]} stroke={checked.includes(row.id) ? '#c69a1e' : 'white'}
-            strokeWidth={checked.includes(row.id) ? 2.5 : 1} tabIndex={0} aria-label={label}><title>{label}</title></circle>;
-        })}
-        <text x="132" y="209" textAnchor="middle">Contributing datasets</text>
-      </svg>
-      <p>Dataset mean {value(mean)}{sem !== null && ` ± ${value(sem)} SEM`} · {values.length} with values</p>
+      <div className="hm-chart">
+        <ul aria-label={title}>
+          {rows.map((row, i) => {
+            const n = row[field];
+            return (
+              <li key={row.id} data-checked={checked.includes(row.id) || undefined}>
+                <span className="hm-chart-name">{row.label}</span>
+                <span className="hm-chart-track" aria-hidden="true">
+                  {mean !== null && sem !== null && <span className="hm-chart-sem" style={{ left: at(mean - sem), right: `calc(100% - ${at(mean + sem)})` }} />}
+                  {mean !== null && <span className="hm-chart-mean" style={{ left: at(mean) }} />}
+                  {n !== null && <span className="hm-chart-dot" style={{ left: at(n), background: colors[i] }} />}
+                </span>
+                <span className="hm-chart-value">{n === null ? <><span aria-hidden="true">—</span><span className="hm-sr-only">no value</span></> : value(n, field === 'detection' ? '%' : '')}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hm-chart-axis" aria-hidden="true">
+          {[0, .25, .5, .75, 1].map(tick => <span key={tick} style={{ left: `${100 * tick}%` }}>{Number((tick * max).toFixed(2))}</span>)}
+        </div>
+      </div>
+      <p>Dataset mean {value(mean)}{sem !== null && ` ± ${value(sem)} SEM`} (the line{sem !== null && ' and its band'}) · {values.length} with values</p>
       <ExportButton className="portal-secondary" busy={exportAction.busy} done={exportAction.done} busyLabel="Preparing…"
         disabled={!ids.length} onClick={() => exportAction.run(() => onExport(ids))} title={exportTitle}>
         Download CSV

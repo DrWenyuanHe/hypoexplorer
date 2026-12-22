@@ -78,6 +78,17 @@ export function classifyUnit(unit?: string | null): UnitScale {
   return { kind: 'linear', label };
 }
 
+/**
+ * The part of a file's name that says its scale: there only where the scale
+ * changed what is drawn, so the same chart saved at two scales is two files and
+ * one whose unit could not take it is not called by it. `units` are those of
+ * every chart in the file.
+ */
+export function scaleNamePart(units: readonly (string | null | undefined)[], requested: ChartScale): ChartScale[] {
+  const changed = units.some((unit) => resolveChartScale(unit, requested).unitLabel !== resolveChartScale(unit, 'native').unitLabel);
+  return changed ? [requested] : [];
+}
+
 export interface ScaleView {
   /** Unit label for the values AS PLOTTED, e.g. 'log2(CPM + 1)'. */
   unitLabel: string;
@@ -180,7 +191,8 @@ export function resolveChartScale(unit: string | null | undefined, requested: Ch
 export function formatAxisTick(value: number): string {
   if (!Number.isFinite(value)) return '';
   const magnitude = Math.abs(value);
-  if (magnitude >= 1000) return `${(value / 1000).toFixed(1)}k`;
+  // Two decimals, none of them padding: a tick at 1,250 says 1.25k, one at 2,000 says 2k.
+  if (magnitude >= 1000) return `${+(value / 1000).toFixed(2)}k`;
   if (magnitude >= 100) return `${Math.round(value)}`;
   // toPrecision then back through Number: 42 stays '42', 12.5 stays '12.5',
   // 0.8333… becomes '0.833' — no trailing zeros on a tick that does not need them.

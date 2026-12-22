@@ -42,7 +42,7 @@
 // used to be a row of hand-typed literals in App, a copy that could drift from
 // the defaults the slices actually open at.
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { DB_DEFAULT_FILTER } from '../data/constants';
 import type { PathwayPageSize } from '../pathway-explorer/pathwayTable';
 import type { ExplorerAnalysisState } from '../utils/analysisState';
@@ -154,10 +154,14 @@ export interface GeneSelection {
 /** `initial` seeds a restored selection (a Compare link's genes) on the first render. */
 export function useGeneSelection(initial?: readonly string[]): GeneSelection {
   const [genes, setGenes] = useState<string[]>(() => (initial ? [...initial] : []));
+  return useGeneSelectionOver(genes, setGenes);
+}
 
+/** The same operations over a list kept elsewhere: the compare set's genes are part of its address, so the router holds them. */
+export function useGeneSelectionOver(genes: string[], setGenes: Dispatch<SetStateAction<string[]>>): GeneSelection {
   const add = useCallback((gene: string) => {
     setGenes((prev) => (prev.includes(gene) ? prev : [...prev, gene]));
-  }, []);
+  }, [setGenes]);
 
   const addMany = useCallback((incoming: string[]) => {
     if (!incoming?.length) return;
@@ -167,13 +171,13 @@ export function useGeneSelection(initial?: readonly string[]): GeneSelection {
       for (const g of incoming) if (!seen.has(g)) { seen.add(g); out.push(g); }
       return out;
     });
-  }, []);
+  }, [setGenes]);
 
   const remove = useCallback((gene: string) => {
     setGenes((prev) => prev.filter((g) => g !== gene));
-  }, []);
+  }, [setGenes]);
 
-  const clear = useCallback(() => setGenes([]), []);
+  const clear = useCallback(() => setGenes([]), [setGenes]);
 
   // "Replace the selection" from a loaded list, and a restored analysis. It
   // used to be `clear(); addMany(list)` at three call sites — correct only
@@ -181,7 +185,7 @@ export function useGeneSelection(initial?: readonly string[]): GeneSelection {
   // updater now, and one name.
   const replace = useCallback((incoming: string[]) => {
     setGenes([...new Set(incoming ?? [])]);
-  }, []);
+  }, [setGenes]);
 
   return useMemo(
     () => ({ genes, add, addMany, remove, clear, replace }),
@@ -291,25 +295,33 @@ export const PATHWAY_FDR_DEFAULT = 1.0;
 export const PATHWAY_SORT_DEFAULT = 'nes';
 /** The default pathway search: none. */
 const PATHWAY_SEARCH_DEFAULT = '';
-/** Where a link from outside the explorer points inside a study: a comparison, and genes to select there. */
+/** Where a link from outside the explorer points inside a study: a comparison, genes to select there, a pathway to find. */
 export interface ExplorerFocus {
   contrastId: string | null;
   genes: readonly string[];
+  /** A pathway's stored id, typed into the pathway table's search (which reads `_` as a space). */
+  pathway?: string;
+  /**
+   * The reader's chart scale, passed on so opening a study does not change it:
+   * an analysis that names none is a link from before the scale existed, and
+   * is shown on the deposited one.
+   */
+  chartScale?: ChartScale;
 }
 
 /**
- * The analysis a link opens when it names only a comparison and genes (a gene
- * page's "Open →"): those two, and every other setting at its default, the way
- * a fresh visit to the study would show it. The chart scale is left out, so the
- * reader's own choice stands.
+ * The analysis a link opens when it names only a comparison and genes or a
+ * pathway (a gene or pathway page's "Open →"): those, and every other setting
+ * at its default, the way a fresh visit to the study would show it.
  */
-export function openingAnalysis({ contrastId, genes }: ExplorerFocus): ExplorerAnalysisState {
+export function openingAnalysis({ contrastId, genes, pathway = PATHWAY_SEARCH_DEFAULT, chartScale }: ExplorerFocus): ExplorerAnalysisState {
   return {
     version: 1,
     contrastId,
     genes: [...new Set(genes)],
+    ...(chartScale ? { chartScale } : {}),
     volcano: { ...VOLCANO_DEFAULT },
-    pathway: { search: PATHWAY_SEARCH_DEFAULT, dbFilter: { ...DB_DEFAULT_FILTER }, fdrThresh: PATHWAY_FDR_DEFAULT, sortKey: PATHWAY_SORT_DEFAULT },
+    pathway: { search: pathway, dbFilter: { ...DB_DEFAULT_FILTER }, fdrThresh: PATHWAY_FDR_DEFAULT, sortKey: PATHWAY_SORT_DEFAULT },
   };
 }
 

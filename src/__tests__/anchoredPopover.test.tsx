@@ -219,3 +219,77 @@ describe('useMenuPopover without them (jsdom, older browsers)', () => {
     expect(document.activeElement).toBe(trigger);
   });
 });
+
+describe('placeAnchored', () => {
+  const phone = { width: 375, height: 667 };
+  const at = (top: number, left = 34) => ({ top, bottom: top + 44, left, right: left + 198 });
+  const size = { width: 360, height: 390 };
+
+  it('goes below its trigger, or above it when only that side holds it', async () => {
+    const { placeAnchored } = await import('../common/anchoredPopover');
+    expect(placeAnchored(at(100), size, phone)).toMatchObject({ top: 150, left: 12, width: 351 });
+    expect(placeAnchored(at(560), size, phone)).toMatchObject({ top: 164 });
+  });
+
+  it('is capped to the larger side when neither holds it, and never covers the trigger', async () => {
+    const { placeAnchored } = await import('../common/anchoredPopover');
+    const low = placeAnchored(at(280), size, phone);
+    expect(low).toMatchObject({ top: 330, maxHeight: 325 });
+    const high = placeAnchored(at(330), size, phone);
+    expect(high.top + high.maxHeight).toBe(324);
+    expect(high.top).toBe(12);
+  });
+
+  it('sits beside its trigger in a window too short for either side', async () => {
+    const { placeAnchored } = await import('../common/anchoredPopover');
+    const place = placeAnchored(at(150, 600), size, { width: 900, height: 360 });
+    expect(place.left + place.width).toBe(594);
+    expect(place.top).toBe(12);
+    expect(place.maxHeight).toBe(336);
+  });
+});
+
+describe('useAnchoredDismiss', () => {
+  async function setup() {
+    const { useAnchoredDismiss } = await loadWithSupport();
+    let report!: (entries: Array<{ isIntersecting: boolean }>) => void;
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: typeof report) { report = callback; }
+      observe() {}
+      disconnect() {}
+    });
+    const close = vi.fn();
+    function Popup() {
+      const anchor = useRef<HTMLButtonElement>(null);
+      const panel = useRef<HTMLDivElement>(null);
+      useAnchoredDismiss(true, anchor, panel, close);
+      return <><button ref={anchor} type="button">Trigger</button><div ref={panel}>Panel</div><p>Elsewhere</p></>;
+    }
+    return { ...render(<Popup />), close, report: (on: boolean) => act(() => report([{ isIntersecting: on }])) };
+  }
+
+  it('closes when the trigger leaves the screen, not before it was on it', async () => {
+    const { close, report } = await setup();
+    report(false);
+    expect(close).not.toHaveBeenCalled();
+    report(true);
+    report(false);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('takes a finger that scrolls the page for a scroll, and a tap for a press elsewhere', async () => {
+    const { close, getByText } = await setup();
+    const touch = (type: string) => {
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { pointerType: 'touch', pointerId: 7 });
+      getByText('Elsewhere').dispatchEvent(event);
+    };
+    touch('pointerdown');
+    touch('pointercancel');
+    touch('pointerup');
+    expect(close).not.toHaveBeenCalled();
+    touch('pointerdown');
+    touch('pointerup');
+    expect(close).toHaveBeenCalledOnce();
+  });
+});

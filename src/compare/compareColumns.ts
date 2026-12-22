@@ -14,22 +14,27 @@ import type { DatasetMeta, PopData, TrackQC } from '../types';
 export interface CompareColumn {
   /** Unique per column, and the prefix its export columns carry. */
   key: string;
-  /** Header and table text. */
+  /** The column's one name: headers, tables, chart gutters. */
   label: string;
-  /** For tight spots — chart gutters, matrix headers. Defaults to `label`. */
-  shortLabel?: string;
   /** The bar chart's caption and the "no expression" tile. Defaults to `label`. */
   chartLabel?: string;
   color: string;
   /** A second line beneath the label: organism · contrast. */
   sublabel?: string;
+  /** The study's accession, printed small under its name. */
+  accession?: string;
+  /** The comparison this column shows ("HFD vs Chow"). Set where the columns
+   *  each have their own; left out where the page names one for them all. */
+  contrast?: string;
   qc: TrackQC | null;
   /**
    * Set when the column has NO popData for a reason that is not "no data".
    * The genes view renders the reason; it must never render "not detected",
-   * which is a claim about data nobody has read.
+   * which is a claim about data nobody has read. `message` is for the
+   * reader, never a loader's own text; `retry` loads the column again, where
+   * that can help.
    */
-  unavailable?: { status: 'loading' | 'failed' | 'unknown-track'; message: string };
+  unavailable?: { status: 'loading' | 'failed' | 'unknown-track'; message: string; retry?: () => void };
 }
 
 /** How a view names its columns in prose and headers. */
@@ -59,7 +64,6 @@ export function columnsForPops(
   return pops.map((id) => ({
     key: id,
     label: id,
-    shortLabel: id,
     chartLabel: trackLabel(meta, id),
     color: trackColor(meta, id),
     qc: popDataMap[id]?.qc ?? null,

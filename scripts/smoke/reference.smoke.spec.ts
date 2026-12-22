@@ -42,7 +42,7 @@ test('the dataset tracker narrows its candidates and opens one in the explorer',
   await expect.poll(async () => (await shownOf(shown))[0]).toBeLessThan(start);
   const addedCount = Number(/\d+/.exec((await added.textContent()) ?? '')?.[0]);
   expect((await shownOf(shown))[0]).toBeLessThanOrEqual(addedCount);
-  for (const status of await page.locator('tbody tr[role="button"] td:last-child').allTextContents())
+  for (const status of await page.locator('tbody tr.row td:last-child').allTextContents())
     expect(status).toMatch(/Added/);
 
   // A filter chip removes itself and widens the list again.
@@ -67,12 +67,12 @@ test('the dataset tracker narrows its candidates and opens one in the explorer',
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('tbody tr[role="button"]')).toHaveCount(0);
+  await expect(page.locator('tbody tr.row')).toHaveCount(0);
   await page.getByRole('group', { name: 'Layout' }).getByRole('button', { name: 'Table' }).click();
 
   // One candidate opens its record, and from there the study in the explorer.
   await search.fill(TRACKED);
-  const row = page.locator('tbody tr[role="button"]').filter({ hasText: TRACKED });
+  const row = page.locator('tbody tr.row').filter({ hasText: TRACKED });
   await expect(row).toHaveCount(1);
   // The accession cell holds a link to GEO; the modality cell opens the record.
   await row.getByRole('cell').nth(2).click();

@@ -135,12 +135,11 @@ describe('DatasetLibrary', () => {
     // Arm labels come from each dataset's own groups, never from the bundles'
     // nNormal/nObese keys — which on a mouse study mean Chow and HFD.
     //
-    // The counts moved to the card's corner when the result bars took the
-    // headline, so they read as "3v3" with the arms named in the title. The
-    // claim under test is unchanged; only where it is written moved.
-    expect((await screen.findAllByTitle('3 Normal vs 3 Obese')).length).toBeGreaterThan(0);
+    // The card prints the names beside the counts, case first; the title holds
+    // the same words for a name cut short.
+    expect((await screen.findAllByTitle('3 Obese vs 3 Normal')).length).toBeGreaterThan(0);
     // A mouse study names its own arms, and never inherits macaque's.
-    expect(screen.getAllByTitle(/^3 Chow vs /).length).toBeGreaterThan(0);
+    expect(screen.getAllByTitle(/ vs 3 Chow$/).length).toBeGreaterThan(0);
     unseed();
   });
 
@@ -294,6 +293,10 @@ describe('DatasetLibrary', () => {
     expect(within(record).getAllByText('Macaca fascicularis').length).toBeGreaterThan(0);
     expect(props.onOpenInExplorer).not.toHaveBeenCalled();
 
+    // One h1 for the view in both states; the open record's name is the h2 under it.
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Dataset library']);
+    expect(within(record).getByRole('heading', { level: 2, name: /Macaque hypothalamus/i })).toBeTruthy();
+
     fireEvent.click(within(record).getByRole('button', { name: /Open in explorer/i }));
     expect(props.onOpenInExplorer).toHaveBeenCalledWith('macaque_snrna');
     unseed();
@@ -321,7 +324,7 @@ describe('DatasetLibrary', () => {
     // behind it (or, in jsdom, never), and either way nothing is opened.
     const volcano = within(record).getByRole('region', { name: 'Volcano plot' });
     // Each arm is named with its n, baseline first, once the catalog lands.
-    expect(await within(volcano).findByText('Chow (n = 7) → HFD (n = 8)')).toBeTruthy();
+    expect(await within(volcano).findByText('HFD (n = 8) vs Chow (n = 7)')).toBeTruthy();
     // Opening a record downloads nothing: the plot waits to be asked for.
     expect(within(volcano).queryByText(/Loading the track/)).toBeNull();
     fireEvent.click(within(volcano).getByRole('button', { name: 'Show volcano plot' }));
@@ -410,9 +413,51 @@ describe('DatasetLibrary', () => {
     // that study", which would be false.
     const restore = failEveryBundleLoad();
     renderLibrary();
-    expect(await screen.findByText(/Replicate and feature counts are unavailable/i)).toBeTruthy();
+    expect(await screen.findByText(/Could not load the study counts/i)).toBeTruthy();
+    // A dropped connection is not a version mismatch, and must not be called one.
+    expect(screen.queryByText(/different data version/i)).toBeNull();
     expect(screen.getByText(countText(listDatasets().length, listDatasets().length))).toBeTruthy();
     restore();
+  });
+
+  it('reads the counts again on Try again, in the list and in an open record', async () => {
+    failEveryBundleLoad();
+    renderLibrary({ initialCategories: ATLAS, initialSelectedId: 'macaque_snrna' });
+    const record = within(await screen.findByRole('article', { name: /Macaque hypothalamus/i }));
+    // Said once: the open record carries the message, not the list behind it.
+    expect((await record.findByRole('alert')).textContent).toContain('Could not load the study counts.');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    // The connection is back: this time the script runs and sets its global.
+    let unseed = () => {};
+    _setBundleTransport(async (_url, globalKey) => {
+      unseed();
+      unseed = seedQueryManifest();
+      return { status: 'ok', value: (window as unknown as Record<string, unknown>)[globalKey] };
+    });
+    fireEvent.click(record.getByRole('button', { name: /Try again/ }));
+    await waitFor(() => expect(screen.queryByText(/Could not load the study counts/i)).toBeNull());
+    expect(screen.queryByText(/Replicate and feature counts are unavailable/i)).toBeNull();
+    unseed();
+  });
+
+  it('names each category in words: over its studies in category order, on each study otherwise', async () => {
+    const unseed = seedQueryManifest();
+    renderLibrary({ initialCategories: ATLAS_AND_DIET });
+    await countsSettled();
+    showTable();
+    const list = () => within(document.querySelector('.library-table') as HTMLElement);
+    expect(list().getAllByRole('rowheader').map((h) => h.textContent?.replace(/\s*\d+$/, '')))
+      .toEqual(['Primate atlas', 'Diet-induced obesity']);
+    // The heading already names it, so the rows do not repeat it.
+    expect(document.querySelectorAll('.library-study-category')).toHaveLength(0);
+
+    fireEvent.click(filterBar().getByRole('button', { name: /^Sort/ }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Study (A–Z)' }));
+    await waitFor(() => expect(list().queryAllByRole('rowheader')).toHaveLength(0));
+    const row = list().getByRole('button', { name: /^Macaque hypothalamus \(snRNA-seq\)$/ }).closest('tr') as HTMLElement;
+    expect(within(row).getByText('Primate atlas')).toBeTruthy();
+    unseed();
   });
 
   it('keeps the table\'s arm order and its N order aligned', async () => {
@@ -422,7 +467,7 @@ describe('DatasetLibrary', () => {
     // symmetric arms a reversal is invisible.
     const unseed = seedQueryManifest();
     renderLibrary({ initialCategories: ATLAS_AND_DIET });
-    await screen.findAllByTitle('3 Normal vs 3 Obese');
+    await screen.findAllByTitle('3 Obese vs 3 Normal');
     showTable();
 
     // Anchored: the row also carries an "Add … to compare set" toggle whose
@@ -430,9 +475,9 @@ describe('DatasetLibrary', () => {
     const row = screen.getByRole('button', { name: /^Mouse whole hypothalamus \(bulk RNA-seq\)$/ })
       .closest('tr') as HTMLElement;
     const cells = [...row.querySelectorAll('td')].map((c) => c.textContent?.trim());
-    // Baseline first in BOTH columns: Chow → HFD, and 7 (Chow) vs 8 (HFD).
-    expect(cells).toContain('Chow → HFD');
-    expect(cells.some((c) => c === '7 vs 8')).toBe(true);
+    // Case first in BOTH columns: HFD vs Chow, and 8 (HFD) vs 7 (Chow).
+    expect(cells).toContain('HFD vs Chow');
+    expect(cells.some((c) => c === '8 vs 7')).toBe(true);
     // The same two counts the card leads with. Before these columns existed the
     // Cards/Table toggle swapped the subject, not just the layout.
     expect(cells.some((c) => c === '491')).toBe(true);
@@ -445,7 +490,7 @@ describe('DatasetLibrary', () => {
     // rather than leave the cell looking like the index failed to load.
     const unseed = seedQueryManifest();
     renderLibrary({ initialCategories: ATLAS });
-    await screen.findAllByTitle('3 Normal vs 3 Obese');
+    await screen.findAllByTitle('3 Obese vs 3 Normal');
     showTable();
     const row = screen.getByRole('button', { name: /^Macaque hypothalamus \(snRNA-seq\)$/ })
       .closest('tr') as HTMLElement;
@@ -465,7 +510,7 @@ describe('DatasetLibrary', () => {
     // The row's onClick alone left the table view unusable without a pointer.
     const unseed = seedQueryManifest();
     const props = renderLibrary({ initialCategories: ATLAS });
-    await screen.findAllByTitle('3 Normal vs 3 Obese');
+    await screen.findAllByTitle('3 Obese vs 3 Normal');
     showTable();
 
     const rowButton = screen.getByRole('button', { name: /^Macaque hypothalamus \(snRNA-seq\)$/ });
@@ -589,7 +634,7 @@ describe('DatasetLibrary — while the counts are loading', () => {
     showTable();
     const row = screen.getByRole('button', { name: /^Macaque hypothalamus \(snRNA-seq\)$/ }).closest('tr') as HTMLElement;
     expect(row.querySelectorAll('.library-pending')).toHaveLength(0);
-    const genes = within(row).getAllByTitle('Counts are not available for this study in this data version')[0];
+    const genes = within(row).getAllByTitle('The study counts did not load')[0];
     expect(genes.textContent).toBe('–not available');
     restore();
   });

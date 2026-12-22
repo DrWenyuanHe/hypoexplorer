@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { portalHost } from './portalHost';
 import { SUPPORTS_ANCHOR, useAnchoredPopover } from './anchoredPopover';
-import { useHoverIntent } from './hoverIntent';
+import { focusMovedOn, useHoverIntent } from './hoverIntent';
 import { usePresence } from './motion';
 import type { AuthorValidationRecord } from '../data/authorValidation';
 import type { QualityAssessment } from '../data/qualityChecks';
@@ -24,6 +24,17 @@ export function QualityChecklist({ assessment }: { assessment: QualityAssessment
   </>;
 }
 
+// Where the pointer last pressed. A click can open a dialog whose badge lands
+// under the pointer; the browser then reports the badge as entered, though
+// nobody moved onto it. Until the pointer leaves that spot it is no hover.
+let press: { x: number; y: number } | null = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (event) => { press = { x: event.clientX, y: event.clientY }; }, true);
+}
+const isAtPress = (event: { clientX: number; clientY: number }) => (
+  press !== null && event.clientX === press.x && event.clientY === press.y
+);
+
 /** Portal avoids clipping in scrolling tables, cards and comparison columns. */
 /** `icon` keeps the same popover but shows only the status symbol, for dense
  *  one-line rows; the full label stays in the accessible name and the popover. */
@@ -39,8 +50,11 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
   const [position, setPosition] = useState({ top: 0, left: 0, maxHeight: 400 });
   const meta = QUALITY_STATUS[assessment.status];
   // A mouse sweeping along a row of badges opens none of them; only a rest
-  // does (src/common/hoverIntent.ts). Focus and taps open at once.
+  // does (src/common/hoverIntent.ts). Taps open at once, and so does focus that
+  // arrives from the keyboard. Focus the app moved here after a click does not:
+  // that click opened something else, and one click opens one thing.
   const intent = useHoverIntent();
+  const arrivedUnderPointer = useRef(false);
   const { cancel: cancelClose } = intent;
   const openNow = () => { document.dispatchEvent(new CustomEvent('quality-popover-open', { detail: id })); setOpen(true); };
   const show = () => { cancelClose(); openNow(); };
@@ -93,9 +107,19 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
       data-quality-badge={label.toLowerCase().replace(/ /g, '-')} data-quality-status={assessment.status}
       style={{ '--quality-color': meta.color } as React.CSSProperties}
       onPointerEnter={intent.onPointerEnter}
-      onMouseEnter={() => { suppressFocus.current = false; intent.enter(openNow); }} onMouseLeave={scheduleClose}
-      onFocus={() => { if (!suppressFocus.current) show(); }}
-      onBlur={(event) => { suppressFocus.current = false; if (!panel.current?.contains(event.relatedTarget as Node)) intent.leave(() => close()); }}
+      onMouseEnter={(event) => {
+        suppressFocus.current = false;
+        arrivedUnderPointer.current = isAtPress(event);
+        if (!arrivedUnderPointer.current) intent.enter(openNow);
+      }}
+      onMouseMove={(event) => {
+        if (!arrivedUnderPointer.current || isAtPress(event)) return;
+        arrivedUnderPointer.current = false;
+        intent.enter(openNow);
+      }}
+      onMouseLeave={() => { arrivedUnderPointer.current = false; scheduleClose(); }}
+      onFocus={(event) => { if (!suppressFocus.current && event.currentTarget.matches(':focus-visible')) show(); }}
+      onBlur={(event) => { suppressFocus.current = false; if (focusMovedOn(event, panel.current)) intent.leave(() => close()); }}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation(); }}
       onClick={(event) => { event.preventDefault(); event.stopPropagation(); cancelClose(); if (pinned) close(); else { setPinned(true); show(); } }}>
       <span aria-hidden="true">{meta.symbol}</span>{icon ? null : <>{label} {meta.suffix}</>}
@@ -107,7 +131,7 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
       onMouseEnter={show} onMouseLeave={scheduleClose}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation(); }}
-      onFocus={show} onBlur={(event) => { if (!panel.current?.contains(event.relatedTarget as Node) && event.relatedTarget !== trigger.current) close(); }}>
+      onFocus={show} onBlur={(event) => { if (focusMovedOn(event, panel.current, trigger.current)) close(); }}>
       <div className="quality-popover-heading"><strong>{label} {meta.suffix}</strong>
         <button type="button" className="icon-x" aria-label={`Close ${label} checks`} onClick={() => { close(true); trigger.current?.focus(); }}>×</button></div>
       {description && <p className="quality-scope">{description}</p>}

@@ -9,7 +9,7 @@
 // hoisting a single-caller style here would make this file look like a design
 // system it is not.
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { FONT_HEADING, FONT_MONO, FONT_SANS } from '../styles/constants';
 import { scrollToSection } from './scrollToSection';
@@ -101,48 +101,105 @@ function stickyHeaderHeight(): number {
 }
 
 // The app routes on the URL hash, so in-page links scroll with scrollIntoView
-// instead of writing #id into the location. The sticky site header would cover
-// the heading, so the target's scroll margin clears its current height. The
-// page glides there (scrollToSection), so the reader sees which way it went.
+// instead of writing #id into the location. The page glides there
+// (scrollToSection), so the reader sees which way it went.
 function jumpToSection(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
-  target.style.scrollMarginTop = `${Math.round(stickyHeaderHeight()) + 16}px`;
   scrollToSection(target);
   target.focus({ preventScroll: true });
 }
 
+/** Where the page stands, in pixels from the window's top. */
+export interface ReadingPosition {
+  /** Each section's top, in page order. */
+  tops: readonly number[];
+  /** The reading line's usual place: just under the site header. */
+  line: number;
+  windowHeight: number;
+  /** How far the page can still scroll down. */
+  remaining: number;
+  /** The section last picked in the contents, until the reader moves on from it. */
+  picked?: number | null;
+}
+
 /**
- * The section the reader is in: the first one crossing a band that starts
- * under the site header and ends part-way down the window. When no section
- * crosses the band the last answer stands. Null where there is no
- * IntersectionObserver.
+ * The section the reader is in: the last one whose top has passed the reading
+ * line, which sits under the site header. The page's last sections can be too
+ * short to scroll up to it, so once the last one that can has passed, the line
+ * slides down to the window's bottom edge over the scroll that is left, and
+ * each of the others gets its turn. At the very end a section picked in the
+ * contents wins, since the page stops at the same place for all of them. Null
+ * before the first section comes into the top of the window.
  */
-function useCurrentSection(sections: readonly ProseSectionEntry[]): string | null {
+export function sectionBeingRead({ tops, line, windowHeight, remaining, picked }: ReadingPosition): number | null {
+  if (remaining <= END_SLACK && picked != null && tops[picked] > line && tops[picked] < windowHeight) return picked;
+  // The scroll that is left once the last section able to reach the line has.
+  const reaching = tops.filter((top) => top - remaining <= line);
+  const tail = reaching.length > 0 ? remaining + line - reaching[reaching.length - 1] : windowHeight - line;
+  const slid = remaining <= END_SLACK ? 1 : Math.min(1, Math.max(0, 1 - remaining / tail));
+  const at = line + (windowHeight - line) * slid;
+  for (let i = tops.length - 1; i >= 0; i--) if (tops[i] <= at) return i;
+  return tops.length > 0 && tops[0] < windowHeight * 0.4 ? 0 : null;
+}
+
+/** A jump stops a section 24px under the header (8 of page scroll padding, 16 of its own margin); the line is just past that. */
+const LINE_BELOW_HEADER = 32;
+
+/** A page is at its end within this many pixels: scroll positions are fractional on some screens. */
+const END_SLACK = 2;
+
+/** The section being read, and `pick` for a section chosen in the contents. */
+function useCurrentSection(sections: readonly ProseSectionEntry[]): { current: string | null; pick: (id: string) => void } {
   const [current, setCurrent] = useState<string | null>(null);
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return undefined;
-    const inBand = new Set<string>();
-    const top = Math.round(stickyHeaderHeight()) + 24;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) inBand.add(entry.target.id);
-        else inBand.delete(entry.target.id);
-      }
-      const first = sections.find((s) => inBand.has(s.id));
-      if (first) setCurrent(first.id);
-    }, { rootMargin: `-${top}px 0px -60% 0px` });
-    for (const s of sections) {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
+  const picked = useRef<{ index: number; reached: boolean } | null>(null);
+  const read = useCallback(() => {
+    const els = sections.map((s) => document.getElementById(s.id));
+    if (els.some((el) => !el)) return;
+    const { clientHeight, scrollHeight } = document.documentElement;
+    const remaining = scrollHeight - clientHeight - window.scrollY;
+    // The pick holds from the page's end, where its jump stopped, until the
+    // reader scrolls away from there.
+    if (picked.current) {
+      if (remaining <= END_SLACK) picked.current.reached = true;
+      else if (picked.current.reached) picked.current = null;
     }
-    return () => observer.disconnect();
+    const index = sectionBeingRead({
+      tops: els.map((el) => el!.getBoundingClientRect().top),
+      line: stickyHeaderHeight() + LINE_BELOW_HEADER,
+      windowHeight: clientHeight,
+      remaining,
+      picked: picked.current?.index,
+    });
+    // Back above the first section it stays the one marked, however fast the page got there.
+    setCurrent((now) => (index !== null ? sections[index].id : now && sections[0].id));
   }, [sections]);
-  return current;
+  useEffect(() => {
+    let frame = 0;
+    const onMove = () => { frame ||= requestAnimationFrame(() => { frame = 0; read(); }); };
+    onMove();
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove);
+    // Sections that load late move the ones below them without a scroll.
+    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onMove);
+    resized?.observe(document.body);
+    return () => {
+      cancelAnimationFrame(frame);
+      resized?.disconnect();
+      window.removeEventListener('scroll', onMove);
+      window.removeEventListener('resize', onMove);
+    };
+  }, [read]);
+  const pick = useCallback((id: string) => {
+    picked.current = { index: sections.findIndex((s) => s.id === id), reached: false };
+    // Already at the end, the jump scrolls nothing and no scroll event follows.
+    read();
+  }, [sections, read]);
+  return { current, pick };
 }
 
 function ProseContents({ sections }: { sections: readonly ProseSectionEntry[] }) {
-  const current = useCurrentSection(sections);
+  const { current, pick } = useCurrentSection(sections);
   return (
     <nav aria-label="On this page" className="prose-contents">
       <div className="prose-contents__label" aria-hidden="true">On this page</div>
@@ -150,7 +207,7 @@ function ProseContents({ sections }: { sections: readonly ProseSectionEntry[] })
         {sections.map((s) => (
           <li key={s.id}>
             <button type="button" aria-current={s.id === current ? 'location' : undefined}
-              onClick={() => jumpToSection(s.id)}>{s.title}</button>
+              onClick={() => { jumpToSection(s.id); pick(s.id); }}>{s.title}</button>
           </li>
         ))}
       </ol>

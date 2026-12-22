@@ -1,0 +1,39 @@
+/* The shared sortable table's frame (src/common/SortableTable.tsx).
+
+   Its column headers stay in sight in one of two ways, because `position:
+   sticky` holds against the nearest scroller. A table that fits its width
+   (`data-fits`, measured) is only clipped, so the headers hold against
+   whatever scrolls the view: `--sortable-top` is what already covers the top
+   of that scroller. A wider table scrolls inside a frame of bounded height,
+   where the headers and the first column hold against the frame itself.
+   `--sortable-head` is the header row's own measured height. */
+.sortable-frame {
+  /* Positioned, so a cell's visually hidden words scroll with the table and
+     cannot widen the page from where they would otherwise sit. */
+  position: relative;
+  border: 1px solid var(--border);
+  overflow: auto; max-height: var(--sortable-max, 80dvh);
+  scroll-padding-top: var(--sortable-head, 24px);
+}
+.sortable-frame[data-fits] { overflow: visible; overflow-x: clip; max-height: none; }
+
+.sortable-frame th {
+  position: sticky; top: 0; z-index: 2; background: var(--bg-app);
+  /* A collapsed border stays behind when its cell sticks, so the rule under
+     the headers is drawn by the cells themselves. */
+  box-shadow: inset 0 -1px var(--border);
+}
+.sortable-frame[data-fits] th { top: var(--sortable-top, 0px); }
+.sortable-frame:not([data-fits]) :is(th, td):first-child { position: sticky; left: 0; }
+.sortable-frame:not([data-fits]) td:first-child { z-index: 1; background: inherit; box-shadow: inset -1px 0 var(--border); }
+.sortable-frame:not([data-fits]) th:first-child { z-index: 3; box-shadow: inset -1px -1px var(--border); }
+/* The pinned cell paints over its row's focus ring, so it draws its own part. */
+.sortable-frame:not([data-fits]) .sortable-row--action:focus-visible td:first-child {
+  box-shadow: inset 2px 0 var(--color-selected), inset 0 2px var(--color-selected), inset 0 -2px var(--color-selected);
+}
+
+/* A row reached with the keyboard stops below what is stuck above it. */
+.sortable-frame :is(.sortable-row, td button) { scroll-margin-top: var(--sortable-top, 0px); }
+.sortable-frame[data-fits] :is(.sortable-row, td button) {
+  scroll-margin-top: calc(var(--sortable-top, 0px) + var(--sortable-head, 24px));
+}

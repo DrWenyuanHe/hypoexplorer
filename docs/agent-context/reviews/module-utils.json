@@ -1,12 +1,15 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "06539da7198b0140fd4581aef5e1c04ac0e24e62cad2fa0bf6fc9c6f2948832d",
+  "fingerprint": "d7f77292be2fd72472efe8c6af49109beef22cedf92caad4da81b709ac85e47f",
   "outcome": "updated",
-  "explanation": "exportProvenance.ts takes the atlas identity from the table: AtlasSubject gains source (an AtlasSource with name, dataset, evidence, citation, DOI and licence), the atlas block records citation, doi, license and licenseUrl, and the source URL scope names the atlas. The hard-coded HypoMap dataset and evidence strings move to HYPOMAP_SOURCE in src/search/hypomap/atlas.ts, and AtlasExportKind adds the human and macaque cell-type kinds. AtlasSource.licenseUrl is now string | null, so an atlas whose licence page is not recorded (the macaque CNP0003785 terms) writes null in the export JSON and 'Unrecorded' in the sheet, as exportProvenance's missing-evidence rule says, instead of an empty string.",
+  "explanation": "geneListFile.ts reads every cell of a pasted list when all of them look like symbols, still picks one column from a table, and returns what it left out so the dialog can name it. File formats and symbol matching are unchanged. Round two: appLinks.ts reads and writes a compare set's genes; chartScale.ts names the scale in file names; columnWidths.ts sizes workbook columns from their headings; exportProvenance.ts names gene lists by study, track and comparison; a citation keeps no stray \"(;\". Cells, headings, column order and CSV bytes are unchanged.",
   "references": [
-    "src/utils/exportProvenance.ts",
-    "src/search/hypomap/atlas.ts",
-    "src/search/macaqueAtlas/atlas.ts"
+    "src/utils/geneListFile.ts",
+    "src/common/GeneListTools.tsx",
+    "src/utils/appLinks.ts",
+    "src/utils/chartScale.ts",
+    "src/utils/columnWidths.ts",
+    "src/utils/exportProvenance.ts"
   ]
 }

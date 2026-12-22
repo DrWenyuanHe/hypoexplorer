@@ -1,8 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
-import { TopGenes } from '../library/StudyVolcano';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
+import { useState, type ComponentProps } from 'react';
+import { StudyVolcano, TopGenes } from '../library/StudyVolcano';
+import { getDataset } from '../data/datasets';
 import type { VolcanoView } from '../explorer/explorerSession';
+import { NEUTRAL_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import type { PopData, VolcanoPoint } from '../types';
+
+const downloadFile = vi.hoisted(() => vi.fn());
+vi.mock('../utils/exportAction', async (importOriginal) => ({ ...(await importOriginal<object>()), downloadFile }));
 
 // The study record's top-gene panel: the lists, the gene search and the pass
 // list's download. The record's volcano needs a track bundle, which jsdom never
@@ -22,6 +28,7 @@ const POINTS: VolcanoPoint[] = [
 const popData = {
   volcanoPts: POINTS,
   geneNames: POINTS.map((p) => p.gene),
+  meta: { code: 'arcuate' }, groups: [], groupSamples: {},
   deByGene: Object.fromEntries(POINTS.map((p) => [p.gene, { gene: p.gene, logFC: p.logfc, PValue: p.pval, FDR: p.fdr }])),
 } as unknown as PopData;
 
@@ -35,7 +42,7 @@ function renderPanel() {
   const onSelect = vi.fn();
   const onToggle = vi.fn();
   render(
-    <TopGenes popData={popData} volcano={fdr05} caseLabel="Palmitate" fileStem="test"
+    <TopGenes popData={popData} volcano={fdr05} caseLabel="Palmitate"
       selected={[]} onToggle={onToggle} onSelect={onSelect} />,
   );
   return { panel: within(screen.getByRole('complementary', { name: 'Top genes' })), onSelect, onToggle };
@@ -51,6 +58,15 @@ describe('Study record top genes', () => {
     expect(panel.queryByRole('button', { name: /^Gapdh/ })).toBeNull();
     expect(panel.getByText('3 passing')).toBeTruthy();
     expect(panel.getByRole('button', { name: /^Download/ })).not.toBeDisabled();
+  });
+
+  it('names the download after the study, not only its track', async () => {
+    render(<TopGenes popData={{ ...popData, dataset: getDataset('mouse_arc_hfd_gse225038') } as PopData} volcano={fdr05}
+      caseLabel="Palmitate" selected={[]} onToggle={vi.fn()} onSelect={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Download/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /^CSV/ }));
+    await vi.waitFor(() => expect(downloadFile).toHaveBeenCalled());
+    expect(downloadFile.mock.calls[0][0]).toMatch(/^mouse_arc_hfd_gse225038_arcuate_.*passing_genes\.csv$/);
   });
 
   it('finds a gene case-insensitively and says whether it passes', () => {
@@ -79,10 +95,39 @@ describe('Study record top genes', () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
+  it('colours a fold change only when the gene passes FDR', () => {
+    const { panel } = renderPanel();
+    expect(within(panel.getByRole('button', { name: /^Nr6a1/ })).getByText('+2.30')).toHaveStyle({ color: UP_TEXT_COLOR });
+    expect(panel.getByText('↑')).toHaveStyle({ color: UP_TEXT_COLOR });
+    const input = panel.getByRole('searchbox', { name: 'Find a gene in this study' });
+    fireEvent.change(input, { target: { value: 'Gapdh' } });
+    fireEvent.submit(input.closest('form') as HTMLFormElement);
+    expect(panel.getByText(/0\.90/)).toHaveStyle({ color: NEUTRAL_TEXT_COLOR });
+  });
+
   it('suggests symbols as the reader types', () => {
     const { panel, onSelect } = renderPanel();
     fireEvent.change(panel.getByRole('searchbox', { name: 'Find a gene in this study' }), { target: { value: 'hs' } });
     fireEvent.click(panel.getByRole('button', { name: 'Hsph1' }));
     expect(onSelect).toHaveBeenCalledWith('Hsph1');
+  });
+});
+
+describe('Study record volcano', () => {
+  it('keeps the keyboard in its place when Show or Hide takes itself away', async () => {
+    const card = { dataset: getDataset('mouse_arc_hfd_gse225038') } as ComponentProps<typeof StudyVolcano>['card'];
+    function Record() {
+      const [wanted, setWanted] = useState(false);
+      return <StudyVolcano card={card} onOpen={vi.fn()} wanted={wanted} onWant={() => setWanted(true)} onUnwant={() => setWanted(false)} />;
+    }
+    render(<Record />);
+    const section = screen.getByRole('region', { name: 'Volcano plot' });
+    for (const name of ['Show volcano plot', 'Hide volcano']) {
+      const button = screen.getByRole('button', { name });
+      button.focus();
+      await act(async () => { fireEvent.click(button); });
+      expect(button.isConnected).toBe(false);
+      expect(section.contains(document.activeElement)).toBe(true);
+    }
   });
 });

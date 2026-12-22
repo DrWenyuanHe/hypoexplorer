@@ -2,7 +2,7 @@
 .quality-badge { display: inline-flex; gap: 5px; align-items: center; text-align: left; border: 1px solid color-mix(in srgb, var(--quality-color) 40%, var(--border)); border-radius: 999px; background: color-mix(in srgb, var(--quality-color) 9%, var(--bg-panel)); color: color-mix(in srgb, var(--quality-color) 75%, var(--text-primary)); padding: 4px 9px; font-family: inherit; font-size: 11px; line-height: 1.4; font-weight: 600; cursor: pointer; }
 .quality-badge-compact { font-size: 10px; padding: 3px 7px; }
 .dataset-quality-badges-icon { flex-wrap: nowrap; gap: 4px; align-items: center; }
-.quality-badge-icon { justify-content: center; width: 22px; height: 22px; padding: 0; border-radius: 6px; font-size: 12px; line-height: 1; }
+.quality-badge-icon { justify-content: center; width: 22px; height: 22px; padding: 0; font-size: 12px; line-height: 1; }
 .quality-badge:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 3px; }
 .quality-badge { transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); touch-action: manipulation; }
 .quality-badge:active { scale: var(--press-scale); transition-duration: var(--dur-press); }

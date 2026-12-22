@@ -17,7 +17,7 @@ import { ExportButton } from '../common/ExportButton';
 import { usePresence } from '../common/motion';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 import { SwapLabel } from '../common/SwapLabel';
-import { DATASET_CATEGORIES, type DatasetCategory } from '../data/datasetCategories';
+import type { DatasetCategory } from '../data/datasetCategories';
 import { DATASET_THEMES, type DatasetTheme } from '../data/datasetThemes';
 import { DATASET_PERTURBATIONS, DATASET_PREPARATIONS, DATASET_REGIONS } from '../data/datasetFacets';
 import type { DatasetCard } from '../data/datasetCatalog';
@@ -26,12 +26,6 @@ import {
   SORT_LABELS, facetCounts, hasFiltersBeyondCategory, minNCount, MIN_N_CHOICES,
   type FacetKey, type LibraryFilters, type LibrarySort,
 } from './libraryFilters';
-
-// Same fixed palette the landing hub cycles for its scope chips, indexed the
-// same way, so a category is the same colour on both surfaces.
-const CATEGORY_DOTS = ['#9C755F', '#4C78A8', '#59A14F', '#B07AA1', '#E45756'];
-export const categoryColor = (category: string) =>
-  CATEGORY_DOTS[Math.max(0, DATASET_CATEGORIES.indexOf(category as never)) % CATEGORY_DOTS.length];
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 
@@ -147,7 +141,6 @@ interface OptionRowProps {
   count: number | null;
   on: boolean;
   mixed?: boolean;
-  dot?: string;
   heading?: boolean;
   indented?: boolean;
   onToggle: () => void;
@@ -172,7 +165,7 @@ const isDeadEnd = (count: number | null, chosen: boolean) => count === 0 && !cho
 
 /** One tickable value. Its accessible name is the label then the count, so
  *  tests and screen readers can find a value by the prefix it starts with. */
-function OptionRow({ label, count, on, mixed, dot, heading, indented, onToggle }: OptionRowProps) {
+function OptionRow({ label, count, on, mixed, heading, indented, onToggle }: OptionRowProps) {
   const dead = isDeadEnd(count, on || !!mixed);
   return (
     <button type="button" aria-pressed={on} aria-disabled={dead || undefined} className="library-menu-row"
@@ -186,7 +179,6 @@ function OptionRow({ label, count, on, mixed, dot, heading, indented, onToggle }
         fontWeight: on || mixed || heading ? 600 : 400,
       }}>
       <CheckBox on={on} mixed={mixed} />
-      {dot && <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', flexShrink: 0, background: dot }} />}
       <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
       <MenuCount count={count} />
     </button>
@@ -268,7 +260,7 @@ function FacetOptions({ facet, all, filters, pending, onToggle, onToggleTheme, o
             const only = theme.categories[0];
             return (
               <OptionRow key={theme.id} label={only} count={countOf(only)}
-                on={chosen.length === 1} dot={categoryColor(only)}
+                on={chosen.length === 1}
                 onToggle={() => onToggle('category', only)} />
             );
           }
@@ -280,7 +272,7 @@ function FacetOptions({ facet, all, filters, pending, onToggle, onToggleTheme, o
                 onToggle={() => onToggleTheme(theme.categories)} />
               {theme.categories.map((category) => (
                 <OptionRow key={category} label={category} count={countOf(category)}
-                  on={selected.includes(category)} dot={categoryColor(category)} indented
+                  on={selected.includes(category)} indented
                   onToggle={() => onToggle('category', category)} />
               ))}
             </div>
@@ -492,10 +484,11 @@ export function LibraryToolbar({
     // into its slot (.motion-chip scales it in), which would shrink its rect.
     const left = chip.offsetLeft - row.offsetLeft;
     const right = left + chip.offsetWidth;
-    // The trailing 20px of the row is its fading edge (.scroll-fade).
+    // 20px at each end of the row is its fading edge (.scroll-fade, and
+    // .library-chips for the leading one): the chip is shown clear of both.
     const end = row.scrollLeft + row.clientWidth - 20;
-    if (right > end) row.scrollLeft = Math.min(left, right - (row.clientWidth - 20));
-    else if (left < row.scrollLeft) row.scrollLeft = left;
+    if (right > end) row.scrollLeft = Math.min(left - 20, right - (row.clientWidth - 20));
+    else if (left - 20 < row.scrollLeft) row.scrollLeft = left - 20;
   }, [activeKeys]);
 
   const optionProps = { all, filters, pending, onToggle: onToggleFacet, onToggleTheme, onMinN };
@@ -578,8 +571,8 @@ export function LibraryToolbar({
             </button>
           </div>
 
-          {/* The chips alone scroll sideways when they outgrow the row; the
-              trailing edge fades to say there is more (.scroll-fade). */}
+          {/* The chips alone scroll sideways when they outgrow the row; an
+              edge with more behind it fades (.scroll-fade, .library-chips). */}
           <div ref={chipRowRef} className="library-chips scroll-fade">
             {active.map((facet) => (
               <FilterChip key={facet.key} facet={facet} filters={filters} anchorRef={chipRefs[facet.key]}
@@ -640,7 +633,6 @@ export function LibraryToolbar({
               onPick={() => { setFilters((f) => ({ ...f, category: [] })); close(); }} />
             {views.map((t) => (
               <ViewRow key={t.id} label={t.title} count={themeSize[t.id]} on={theme?.id === t.id}
-                dot={t.categories.length === 1 ? categoryColor(t.categories[0]) : undefined}
                 onPick={() => { setFilters((f) => ({ ...f, category: [...t.categories] })); close(); }} />
             ))}
             {views.length === 0 && (
@@ -697,7 +689,7 @@ export function LibraryToolbar({
                         <Icon name={facet.icon} color="var(--text-muted)" />
                         <span style={{ flex: 1 }}>{facet.title}</span>
                         {selectedCount(filters, facet.key) > 0 && (
-                          <span style={{ ...menuCount, color: 'var(--color-selected)', fontWeight: 600 }}>
+                          <span style={{ ...menuCount, color: 'var(--text-primary)', fontWeight: 600 }}>
                             {selectedCount(filters, facet.key)}
                           </span>
                         )}
@@ -719,15 +711,13 @@ export function LibraryToolbar({
   );
 }
 
-function ViewRow({ label, count, on, dot, onPick }: {
-  label: string; count: number; on: boolean; dot?: string; onPick: () => void;
+function ViewRow({ label, count, on, onPick }: {
+  label: string; count: number; on: boolean; onPick: () => void;
 }): ReactNode {
   return (
     <button type="button" aria-pressed={on} onClick={onPick} className="library-menu-row"
       style={{ ...menuRow, fontWeight: on ? 600 : 400, color: on ? 'var(--text-primary)' : 'var(--text-mono)' }}>
-      {dot
-        ? <span aria-hidden="true" style={{ width: 7, height: 7, margin: '0 3px', borderRadius: '50%', flexShrink: 0, background: dot }} />
-        : <Icon name="view" color="var(--text-muted)" />}
+      <Icon name="view" color="var(--text-muted)" />
       <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
       <span style={menuCount}>{count}</span>
       <span style={{ width: 14, display: 'flex' }}>{on && <Icon name="check" color="var(--color-selected)" />}</span>

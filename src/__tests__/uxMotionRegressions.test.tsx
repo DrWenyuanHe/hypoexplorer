@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { act, render, screen, fireEvent, waitFor, within, cleanup } from '@testing-library/react';
 import { ComparePathwayView, useComparePathwayView } from '../compare/ComparePathwayView';
 import { chartSvgMarkup, untilChartsDrawn } from '../compare/compareFigureExport';
@@ -290,6 +290,57 @@ describe('useUndo — the offer holds while Undo has focus', () => {
   });
 });
 
+describe('useUndo — focus goes back once the offer has left', () => {
+  /** The offer stands in the Clear button's own slot until it has faded, as in the library. */
+  function Slot() {
+    const [query, setQuery] = useState('leptin');
+    const undo = useUndo();
+    return (
+      <>
+        <div>
+          {undo.notice ?? (query && (
+            <button type="button" onClick={() => { setQuery(''); undo.offer('Cleared filters', () => setQuery('leptin')); }}>Clear filters</button>
+          ))}
+        </div>
+        <button type="button">Sort</button>
+      </>
+    );
+  }
+  const clearThenUndo = () => {
+    const clear = screen.getByRole('button', { name: 'Clear filters' });
+    clear.focus();
+    fireEvent.click(clear);
+    const undoButton = screen.getByRole('button', { name: 'Undo' });
+    undoButton.focus();
+    fireEvent.click(undoButton);
+    // A browser blurs what turns inert; jsdom does not.
+    expect(undoButton.closest('[inert]')).not.toBeNull();
+    undoButton.blur();
+  };
+
+  it('waits for the offer to leave the slot the control returns to', async () => {
+    const restore = withMotion();
+    try {
+      render(<Slot />);
+      clearThenUndo();
+      expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear filters' })));
+    } finally { restore(); }
+  });
+
+  it('gives way to a reader who has moved on meanwhile', async () => {
+    const restore = withMotion();
+    try {
+      render(<Slot />);
+      clearThenUndo();
+      const sort = screen.getByRole('button', { name: 'Sort' });
+      sort.focus();
+      await screen.findByRole('button', { name: 'Clear filters' });
+      expect(document.activeElement).toBe(sort);
+    } finally { restore(); }
+  });
+});
+
 // ── Load a gene list: a restored paste draft is read at once ─────────────────
 
 describe('LoadGeneListDialog — reopened with a paste draft', () => {
@@ -393,8 +444,12 @@ describe('motion.css — shared rules', () => {
 
 // ── A view's own scroll container is remembered per history entry ────────────
 
-function ScrollHarness({ viewKey, own, overflowY = 'auto' }: { viewKey: string; own: boolean; overflowY?: 'auto' | 'visible' }) {
-  useViewScroll(viewKey);
+/** `push`: the address the router writes for this view, in the same commit and before the hook's own effect. */
+function ScrollHarness({ viewKey, own, overflowY = 'auto', covered, pending, push }: {
+  viewKey: string; own: boolean; overflowY?: 'auto' | 'visible'; covered?: boolean; pending?: boolean; push?: string;
+}) {
+  useEffect(() => { if (push) window.history.pushState({}, '', push); }, [push]);
+  useViewScroll(viewKey, { covered, pending });
   return own ? <div data-view-scroller="" data-testid="own" style={{ overflowY }} /> : <p>Another view</p>;
 }
 
@@ -418,9 +473,7 @@ describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => 
     await frame();
 
     // A move inside the app: the view changes, then the router pushes its entry.
-    rerender(<ScrollHarness viewKey="record" own={false} />);
-    window.history.pushState({}, '', '#/record');
-    rerender(<ScrollHarness viewKey="record" own={false} />);
+    rerender(<ScrollHarness viewKey="record" own={false} push="#/record" />);
 
     // Back: the library's entry is current again, and its view is still loading.
     window.history.replaceState({ hxScrollEntry: libraryEntry }, '', '#/library');
@@ -435,6 +488,282 @@ describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => 
     await frame();
     expect(screen.getByTestId('own').scrollTop).toBe(300);
     expect(document.documentElement.scrollTop).toBe(0);
+  });
+
+  it('remembers scrolling done after Back to the view left last', async () => {
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      return this === document.documentElement ? 5000 : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      return this === document.documentElement ? 800 : 0;
+    });
+    const scrollPage = async (top: number) => {
+      document.documentElement.scrollTop = top;
+      fireEvent.scroll(document);
+      await frame();
+      await frame();
+    };
+    const { rerender } = render(<ScrollHarness viewKey="gene" own={false} />);
+    const geneEntry = (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+    await scrollPage(400);
+
+    // Into a view that never scrolls (the explorer), and Back.
+    const open = () => {
+      rerender(<ScrollHarness viewKey="explorer" own={false} push="#/explorer" />);
+    };
+    const back = async () => {
+      window.history.replaceState({ hxScrollEntry: geneEntry }, '', '#/gene');
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      await frame();
+      await frame();
+    };
+    open();
+    await back();
+    expect(document.documentElement.scrollTop).toBe(400);
+
+    // Read on from there, open the same view again, Back again: the new place.
+    await scrollPage(1900);
+    open();
+    expect(document.documentElement.scrollTop).toBe(0);
+    await back();
+    expect(document.documentElement.scrollTop).toBe(1900);
+    document.documentElement.scrollTop = 0;
+  });
+
+  it('opens a refused link\'s message at its top, and returns to the row when it is stepped back from', async () => {
+    let height = 5000;
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      return this === document.documentElement ? height : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      return this === document.documentElement ? 800 : 0;
+    });
+    const { rerender } = render(<ScrollHarness viewKey="gene" own={false} />);
+    document.documentElement.scrollTop = 1400;
+    fireEvent.scroll(document);
+    await frame();
+    await frame();
+
+    // The message is short, so the page collapses to its top; no entry is made.
+    height = 800;
+    rerender(<ScrollHarness viewKey="gene" own={false} covered />);
+    expect(document.documentElement.scrollTop).toBe(0);
+    fireEvent.scroll(document);
+    await frame();
+    await frame();
+
+    height = 5000;
+    rerender(<ScrollHarness viewKey="gene" own={false} />);
+    await frame();
+    await frame();
+    expect(document.documentElement.scrollTop).toBe(1400);
+    document.documentElement.scrollTop = 0;
+  });
+
+  describe('where an entry\'s place comes from', () => {
+    const scrollPage = async (top: number) => {
+      document.documentElement.scrollTop = top;
+      fireEvent.scroll(document);
+      await frame();
+      await frame();
+    };
+    const entry = () => (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+    /** Back or Forward onto an entry: the browser changes the address first. */
+    const onto = (id: string) => window.history.replaceState({ hxScrollEntry: id }, '');
+    beforeEach(() => {
+      vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+        return this === document.documentElement ? 5000 : 0;
+      });
+      vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+        return this === document.documentElement ? 800 : 0;
+      });
+      document.documentElement.scrollTop = 0;
+    });
+    afterEach(() => { document.documentElement.scrollTop = 0; });
+
+    it('counts scrolling for the view on screen while an address is being checked', async () => {
+      const { rerender } = render(<ScrollHarness viewKey="gene" own={false} />);
+      const gene = entry();
+      await scrollPage(700);
+      // A followed population: its entry is there, its page is not yet.
+      window.history.pushState({}, '', '#/population');
+      rerender(<ScrollHarness viewKey="gene" own={false} pending />);
+      await scrollPage(900);
+      rerender(<ScrollHarness viewKey="explorer" own={false} />);
+      expect(document.documentElement.scrollTop).toBe(0);
+      const population = entry();
+      await scrollPage(300);
+
+      onto(gene);
+      rerender(<ScrollHarness viewKey="explorer" own={false} pending />);
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      await frame();
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(900);
+
+      // Forward onto the population, which is checked again: its own place, not the top.
+      onto(population);
+      rerender(<ScrollHarness viewKey="gene" own={false} pending />);
+      rerender(<ScrollHarness viewKey="explorer" own={false} />);
+      await frame();
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(300);
+    });
+
+    it('opens the page a refused address leads to in the end at its top', async () => {
+      const { rerender } = render(<ScrollHarness viewKey="explorer" own={false} />);
+      window.history.pushState({}, '', '#/population');
+      rerender(<ScrollHarness viewKey="explorer" own={false} pending />);
+      await scrollPage(250);
+      rerender(<ScrollHarness viewKey="explorer" own={false} covered />);
+      expect(document.documentElement.scrollTop).toBe(0);
+      rerender(<ScrollHarness viewKey="explorer" own={false} />);
+      await frame();
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(0);
+    });
+
+    it('keeps the place of the page left when a frame is drawn before the effects of the next one', async () => {
+      // Safari's order: the view changes and scrolls to its top, a frame runs, and only then the effects.
+      const frames: FrameRequestCallback[] = [];
+      const run = () => { for (const callback of frames.splice(0)) callback(performance.now()); };
+      function Early({ landed }: { landed: boolean }) {
+        useEffect(() => { if (landed) { document.dispatchEvent(new Event('scroll')); run(); } }, [landed]);
+        useViewScroll(landed ? 'explorer' : 'gene', { pending: !landed && window.location.hash === '#/population' });
+        return <p>A view</p>;
+      }
+      window.history.replaceState(null, '', '#/gene');
+      const { rerender } = render(<Early landed={false} />);
+      const gene = entry();
+      await scrollPage(1200);
+      window.history.pushState({}, '', '#/population');
+      rerender(<Early landed={false} />);
+      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
+      try {
+        rerender(<Early landed />);
+        expect(document.documentElement.scrollTop).toBe(0);
+        onto(gene);
+        rerender(<Early landed={false} />);
+        run();
+        expect(document.documentElement.scrollTop).toBe(1200);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it('returns to where the reader stood when Back changed only the scope of the page', async () => {
+      const { rerender } = render(<ScrollHarness viewKey="gene" own={false} />);
+      const gene = entry();
+      await scrollPage(300);
+      rerender(<ScrollHarness viewKey="gene" own={false} push="#/gene/scope" />);
+      await scrollPage(900);
+      onto(gene);
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      expect(document.documentElement.scrollTop).toBe(900);
+
+      rerender(<ScrollHarness viewKey="library" own={false} push="#/library" />);
+      onto(gene);
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      await frame();
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(900);
+    });
+
+    it('keeps the place of a page left again before it was tall enough to return to it', async () => {
+      let tall = 5000;
+      vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+        return this === document.documentElement ? tall : 0;
+      });
+      const { rerender } = render(<ScrollHarness viewKey="gene" own={false} />);
+      const gene = entry();
+      await scrollPage(2400);
+      rerender(<ScrollHarness viewKey="library" own={false} push="#/library" />);
+      const library = entry();
+      // Back, while the page has loaded no more than its first rows, and away again.
+      tall = 1000;
+      onto(gene);
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      await frame();
+      fireEvent.scroll(document);
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(200);
+      onto(library);
+      rerender(<ScrollHarness viewKey="library" own={false} />);
+      tall = 5000;
+      onto(gene);
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      await frame();
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(2400);
+    });
+
+    it('gives a second Back within the page its own place when the first had not returned to one yet', async () => {
+      let tall = 20000;
+      vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+        return this === document.documentElement ? tall : 0;
+      });
+      const { rerender } = render(<ScrollHarness viewKey="gene" own={false} />);
+      const scoped = entry();
+      await scrollPage(300);
+      rerender(<ScrollHarness viewKey="gene" own={false} push="#/gene" />);
+      const whole = entry();
+      await scrollPage(15000);
+      rerender(<ScrollHarness viewKey="library" own={false} push="#/library" />);
+      tall = 4000;
+      onto(whole);
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(3200); // as far as it goes, still waiting
+      onto(scoped);
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      await frame();
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(300);
+    });
+
+    it('returns to a page left without scrolling it since its scope changed', async () => {
+      const { rerender } = render(<ScrollHarness viewKey="gene" own={false} />);
+      await scrollPage(1800);
+      window.history.pushState({}, '', '#/gene/scope');
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      const scoped = entry();
+      document.documentElement.scrollTop = 0; // the next view is short
+      rerender(<ScrollHarness viewKey="library" own={false} push="#/library" />);
+
+      onto(scoped);
+      rerender(<ScrollHarness viewKey="gene" own={false} />);
+      await frame();
+      await frame();
+      expect(document.documentElement.scrollTop).toBe(1800);
+    });
+  });
+
+  it('restores the page around the pane too, where a narrow window scrolls both', async () => {
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
+      return this.hasAttribute('data-view-scroller') ? 2000 : this === document.documentElement ? 1100 : 0;
+    });
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      return this.hasAttribute('data-view-scroller') ? 500 : this === document.documentElement ? 800 : 0;
+    });
+
+    const { rerender } = render(<ScrollHarness viewKey="nomenclature" own />);
+    const entry = (window.history.state as { hxScrollEntry: string }).hxScrollEntry;
+    document.documentElement.scrollTop = 250;
+    const pane = screen.getByTestId('own');
+    pane.scrollTop = 900;
+    fireEvent.scroll(pane);
+    await frame();
+
+    rerender(<ScrollHarness viewKey="gene" own={false} push="#/gene/POMC" />);
+    document.documentElement.scrollTop = 0;
+
+    window.history.replaceState({ hxScrollEntry: entry }, '', '#/nomenclature');
+    rerender(<ScrollHarness viewKey="nomenclature" own />);
+    await frame();
+    await frame();
+    expect(screen.getByTestId('own').scrollTop).toBe(900);
+    expect(document.documentElement.scrollTop).toBe(250);
+    document.documentElement.scrollTop = 0;
   });
 
   it('restores to the page when the layout has handed scrolling to it since the offset was saved', async () => {
@@ -457,9 +786,7 @@ describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => 
     fireEvent.scroll(pane);
     await frame();
 
-    rerender(<ScrollHarness viewKey="detail" own={false} />);
-    window.history.pushState({}, '', '#/detail');
-    rerender(<ScrollHarness viewKey="detail" own={false} />);
+    rerender(<ScrollHarness viewKey="detail" own={false} push="#/detail" />);
 
     narrow = true;
     window.history.replaceState({ hxScrollEntry: trackerEntry }, '', '#/tracker');
@@ -494,9 +821,7 @@ describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => 
       fireEvent.scroll(pane);
       await frame();
 
-      rerender(<ScrollHarness viewKey="record" own={false} />);
-      window.history.pushState({}, '', '#/record');
-      rerender(<ScrollHarness viewKey="record" own={false} />);
+      rerender(<ScrollHarness viewKey="record" own={false} push="#/record" />);
 
       narrow = true;
       window.history.replaceState({ hxScrollEntry: libraryEntry }, '', '#/library');
@@ -522,10 +847,8 @@ describe('useViewScroll — a view\'s own scroller (data-view-scroller)', () => 
     fireEvent.scroll(document);
     await frame();
 
-    rerender(<ScrollHarness viewKey="detail" own={false} />);
+    rerender(<ScrollHarness viewKey="detail" own={false} push="#/detail" />);
     expect(document.documentElement.scrollTop).toBe(0); // a view opens at its top
-    window.history.pushState({}, '', '#/detail');
-    rerender(<ScrollHarness viewKey="detail" own={false} />);
 
     window.history.replaceState({ hxScrollEntry: trackerEntry }, '', '#/tracker');
     rerender(<ScrollHarness viewKey="tracker" own />);

@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-styles",
-  "fingerprint": "e5814f5aa029e4b87ca127e1a068f1725c9b62400ead90924b919396aa0a6aaa",
+  "fingerprint": "253ed0da9ab0a331c0c38491d4c3c20aa74a1f27187daf13fc7fd86e295ceb9a",
   "outcome": "updated",
-  "explanation": "Merges main (#134 to #141) into the pathway parity branch. From this branch: .portal-primary leaves the motion.css press and touch lists, the .report-dataset-* rules leave responsive.css, and DIRECTION_DOWN_COLOR leaves constants.ts (its only reader was the retired forest dot). From main: motion.css and responsive.css keep their focus-handoff, touch-target and layout rules unchanged by this merge.",
+  "explanation": "forcedColors.css is new: the one place that says what is selected and focused in a forced-colours mode, and which marks keep their colour. motion.css draws the ring of [data-focus-handoff], and responsive.css lets the library table scroll in its own pane at 900px and below. Round two adds print.css, the one place that undoes for paper what only makes sense in a window: capped table frames, the volcano's fixed size, buttons in repeated headings, and data marks that are backgrounds. forcedColors.css also keeps the volcano tooltip, heatmap names and search fields readable.",
   "references": [
+    "src/styles/forcedColors.css",
     "src/styles/motion.css",
     "src/styles/responsive.css",
-    "src/styles/constants.ts"
+    "src/styles/print.css"
   ]
 }

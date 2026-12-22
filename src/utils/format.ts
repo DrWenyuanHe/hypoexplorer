@@ -83,7 +83,10 @@ export function truncate(str: string, n: number): string {
   return str.length > n ? `${str.slice(0, n - 1)}…` : str;
 }
 
-// Extract the marker subname from a track label like "e9 (POMC/TBX3)" → "POMC/TBX3".
+// What to print beside a track's id. A label that repeats the id, like
+// "e9 (POMC/TBX3)", gives the marker name in its brackets. In any other label
+// the brackets only qualify the name ("Paraventricular nucleus (BacTRAP IP)"),
+// so the whole label is printed.
 // Pure: pass the active dataset's `labels` map (from the DatasetMeta the caller
 // was given). A missing map or unknown id degrades to the bare id — there is no
 // ambient-global fallback.
@@ -92,6 +95,6 @@ export function getCellSubname(
   labels: Readonly<Record<string, string>> | null | undefined,
 ): string {
   const label = labels?.[id] || id;
-  const match = label.match(/\(([^)]+)\)/);
-  return match ? match[1] : label;
+  const match = label.match(/^(.*?)\s*\(([^)]+)\)/);
+  return match && match[1].toLowerCase() === id.toLowerCase() ? match[2] : label;
 }

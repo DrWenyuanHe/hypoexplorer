@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "6e458f9c3d868d01fc6a29a65c184a4a75f8e4b40431bd7c3e48394d363a5148",
+  "fingerprint": "c97dbbc4ef688359d494252a1c7e40ea088a011ddb37ab19ae18f05ef175eb34",
   "outcome": "updated",
-  "explanation": "The gene page lists each selected multi-comparison study's other comparisons under the main table (OtherComparisons.tsx), one fold per study, from the query index's contrast-genes family or, without it, from the study's bundles when the fold opens. They are listed, never counted in the verdict. Every Open link (main table and these rows) now opens the row's own comparison with the gene selected, in its href and its click.",
+  "explanation": "The cross-study table shared by gene and pathway pages restacks up to 1100px so FDR and actions stay on screen, and study lines wrap; Other comparisons stacks on phones and shows its chevron; studies that failed to load are named three at a time with the rest folded; the category dot is gone. EffectPreview uses the shared anchored placement. Row order, tallies and values are unchanged. Round two: a pathway row's Open carries the row's comparison and pathway, lists and folds return with Back, a bar cut by the axis ends in an arrow that a note explains, an opened study loads from its own files when the comparison index fails, and an unknown gene or pathway gets advice that fits. Large folds have thousands separators.",
   "references": [
+    "src/crossdataset/StudyAreaTable.tsx",
     "src/crossdataset/OtherComparisons.tsx",
-    "src/crossdataset/GeneReport.tsx",
-    "src/data/geneContrasts.ts",
-    "src/crossdataset/forestReport.css"
+    "src/crossdataset/forestReport.css",
+    "src/crossdataset/EffectPreview.tsx",
+    "src/crossdataset/PathwayReport.tsx",
+    "src/crossdataset/GeneReport.tsx"
   ]
 }

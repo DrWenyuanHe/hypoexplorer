@@ -28,19 +28,22 @@ describe('normal-sized result text contrast', () => {
   });
 
   it('uses readable colors for positive and negative effects and nonsignificant labels', () => {
-    render(<SummaryTable selectedGenes={['UP', 'DOWN', 'FLAT']} onRemove={vi.fn()} popData={makePopData({
+    render(<SummaryTable selectedGenes={['UP', 'DOWN', 'FLAT', 'NOMINAL']} onRemove={vi.fn()} popData={makePopData({
       de: [
-        { gene: 'UP', logFC: 1, PValue: 0.2, FDR: 0.4 },
+        { gene: 'UP', logFC: 1, PValue: 0.001, FDR: 0.01 },
         { gene: 'DOWN', logFC: -1, PValue: 0.01, FDR: 0.02 },
         { gene: 'FLAT', logFC: 0, PValue: 1, FDR: 1 },
+        { gene: 'NOMINAL', logFC: 1, PValue: 0.2, FDR: 0.4 },
       ],
     })} />);
-    const rows = ['UP', 'DOWN', 'FLAT'].map((gene) => screen.getByText(gene).closest('tr')!);
+    const rows = ['UP', 'DOWN', 'FLAT', 'NOMINAL'].map((gene) => screen.getByText(gene).closest('tr')!);
     const cellColor = (row: HTMLElement) => within(row).getAllByRole('cell')[1].style.color;
     expect(cellColor(rows[0])).toBe('rgb(173, 52, 51)');
     expect(cellColor(rows[1])).toBe('rgb(49, 95, 141)');
     expect(cellColor(rows[2])).toBe('rgb(90, 86, 80)');
-    expect(within(rows[0]).getByText('ns').style.color).toBe('rgb(90, 86, 80)');
+    // Red and blue are earned by the FDR call (src/statistics/direction.ts).
+    expect(cellColor(rows[3])).toBe('rgb(90, 86, 80)');
+    expect(within(rows[3]).getByText('ns').style.color).toBe('rgb(90, 86, 80)');
     expect(within(rows[0]).getByRole('button', { name: 'Remove UP' }).style.color).toBe('rgb(90, 86, 80)');
   });
 });

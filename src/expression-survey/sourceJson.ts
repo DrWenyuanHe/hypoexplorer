@@ -8,10 +8,13 @@
 // failed request is forgotten, so the next caller retries it; a successful
 // one is shared by every later caller, including the search page's teaser.
 
-import { EXTERNAL_REFERENCE_ROOTS } from './externalReferenceFormat';
+import { EXTERNAL_PROVIDERS, EXTERNAL_REFERENCE_ROOTS } from './externalReferenceFormat';
 import type { ExternalProvider } from './externalReferenceFormat';
 
 export type SourceFamily = 'neuroseq' | 'oxt-reference' | ExternalProvider;
+
+/** Every family, in the order the survey lists its sources. */
+export const SOURCE_FAMILIES: readonly SourceFamily[] = ['neuroseq', 'oxt-reference', ...EXTERNAL_PROVIDERS];
 
 interface FamilyRule { root: string; files: RegExp; name: string }
 

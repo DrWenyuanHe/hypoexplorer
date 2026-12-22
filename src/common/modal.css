@@ -33,3 +33,12 @@ dialog.modal-panel::backdrop {
   overflow: hidden; overscroll-behavior: contain;
 }
 .modal-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+
+/* A short window (400% zoom, a small phone on its side): a header that wraps
+   takes the whole height and leaves the content none, with nothing to scroll.
+   There the dialog scrolls as one, its header with it. A modern phone on its
+   side (390px and more) still has room for both and keeps its header. */
+@media (max-height: 360px) {
+  dialog.modal-panel[open] { overflow-y: auto; }
+  dialog.modal-panel > .modal-body { flex: none; overflow: visible; }
+}

@@ -113,6 +113,24 @@ describe('factorial pathway visualizations', () => {
     expect(screen.getByText(`Ranked genes (${contrasts[0].label})`)).toBeTruthy();
   });
 
+  it('keeps each statistic on one line, and lets the bars give way instead', () => {
+    render(<DetailHarness />);
+    const table = screen.getByRole('region', { name: 'Pathway enrichment across comparisons' });
+    const [, , fdr, p] = [...within(table).getAllByRole('row')[1].children] as HTMLElement[];
+    for (const cell of [fdr, p]) expect(cell).toHaveStyle({ whiteSpace: 'nowrap' });
+    // One rule for every bar, so their lengths stay comparable.
+    const bars = within(table).getAllByRole('img').map((bar) => bar.getAttribute('style'));
+    expect(new Set(bars).size).toBe(1);
+  });
+
+  // Safari's keyboard reaches no scroll pane that holds nothing to focus.
+  it('lets the keyboard into the pane that has no control of its own', () => {
+    render(<DetailHarness />);
+    expect(screen.getByRole('region', { name: 'Heatmap and enrichment' })).toHaveAttribute('tabindex', '0');
+    fireEvent.click(screen.getByRole('button', { name: 'Leading-edge genes' }));
+    expect(screen.getByRole('region', { name: 'Leading-edge genes' })).not.toHaveAttribute('tabindex');
+  });
+
   it('narrows sample columns and chart groups when active-comparison mode is chosen', () => {
     render(<DetailHarness />);
     fireEvent.click(screen.getByRole('button', { name: 'Active comparison' }));
@@ -125,14 +143,14 @@ describe('factorial pathway visualizations', () => {
     expect(screen.queryByRole('button', { name: 'Mean HFD · P21' })).toBeNull();
   });
 
-  it('uses four means and each comparison’s own gene p-value, marking missing results as n/a', () => {
+  it('uses four means and each comparison’s own gene p-value, drawing no bracket for a missing result', () => {
     render(<DetailHarness />);
     fireEvent.click(screen.getByRole('button', { name: 'Leading-edge genes' }));
     const chart = JSON.parse(screen.getByTestId('chart-Pomc').textContent ?? '{}');
     expect(chart.groups).toEqual(cells);
     expect(chart.comparisons.map((comparison: ChartComparison) => comparison.star)).toEqual(['**', '*', 'ns', '**']);
     const missing = JSON.parse(screen.getByTestId('chart-Agrp').textContent ?? '{}').comparisons[3];
-    expect(missing).toMatchObject({ star: 'n/a', title: `${contrasts[3].label}: not detected` });
+    expect(missing).toMatchObject({ star: null, title: `${contrasts[3].label}: not tested` });
     for (const group of cells) expect(screen.getByRole('button', { name: `Mean ${group.label}` })).toBeTruthy();
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row')[1]).toHaveTextContent('10.0020.0030.0040.00');

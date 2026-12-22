@@ -64,6 +64,44 @@ describe('QCTab — de-macaque labels + section gating', () => {
     expect(headings).toContain('QA reports');
   });
 
+  it('a study with pathways but no stored summary has no empty FGSEA section, and every design is written out', () => {
+    const dataset = { ...bulkDataset, supportsPathways: true } as unknown as Dataset;
+    const tab = (qcData: Record<string, unknown>, flags = { nNormal: 199, nObese: 192, minCells: 0 }) => render(
+      <QCTab onSelectTrack={noop} qcData={qcData} meta={{ ...bulkMeta, qcFlags: { whole: flags } } as unknown as DatasetMeta}
+        dataset={dataset} contrast={getActiveContrast(dataset)} />
+    ).container;
+    const empty = tab(emptyQc);
+    expect(h3s(empty)).not.toContain('FGSEA summary');
+    expect([...empty.querySelectorAll('.qc-section-link')].map((b) => b.textContent)).not.toContain('FGSEA');
+    expect(ths(empty)).not.toContain('Min cells');
+    expect(empty.textContent).toContain('192 vs 199');
+
+    const stored = tab({ ...emptyQc, fgseaSummary: [{ cluster: 'whole', collection: 'GO_BP', padj: 0.01 }] });
+    expect(h3s(stored)).toContain('FGSEA summary');
+    expect(ths(stored)).toContain('GO:BP (0.05)');
+    // Under-powered designs keep their warning.
+    expect(tab(emptyQc, { nNormal: 2, nObese: 3, minCells: 0 }).textContent).toContain('⚠ n = 3 vs 2 · low power');
+  });
+
+  it('several comparisons: the DE summary names the default one its counts belong to', () => {
+    const factorial = {
+      ...bulkDataset,
+      groups: [...bulkDataset.groups, { key: 'fast', label: 'Fasted', color: '#59A14F' }],
+      contrasts: [
+        { id: 'hfd_vs_chow', label: 'HFD vs Chow', baseline: 'chow', case: 'hfd', isDefault: true },
+        { id: 'fast_vs_chow', label: 'Fasted vs Chow', baseline: 'chow', case: 'fast' },
+      ],
+    } as unknown as Dataset;
+    const text = (dataset: Dataset, contrastId?: string) => render(
+      <QCTab onSelectTrack={noop} qcData={emptyQc} meta={bulkMeta}
+        dataset={dataset} contrast={getActiveContrast(dataset, contrastId)} />
+    ).container.textContent;
+    expect(text(factorial, 'fast_vs_chow')).toContain("Counts are for HFD vs Chow, the study's default comparison, not Fasted vs Chow.");
+    expect(text(factorial)).toContain("Counts are for HFD vs Chow, the study's default comparison.");
+    // One comparison: nothing to mistake it for.
+    expect(text(bulkDataset)).not.toContain('Counts are for');
+  });
+
   it('no dataset prop (legacy/global fallback): NEUTRAL arm labels, macaque sections', () => {
     // The null-contrast arm labels come from the group-label seam
     // (sampleValues.groupLabels): neutral 'Baseline'/'Case', never the macaque

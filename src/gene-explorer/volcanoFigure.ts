@@ -13,10 +13,18 @@
 import { niceTicks } from '../utils/axes';
 import { fmtCutoff } from '../utils/format';
 import { DOWN_COLOR, FONT_MONO, UP_COLOR } from '../styles/constants';
+import { labelWidth, wrapInSlot } from './chartLabels';
 import { VOLCANO_SELECTED_COLOR } from './volcanoColors';
 import type { VolcanoPoint } from '../types';
 
-const SANS = 'Hanken Grotesk, Source Sans 3, Helvetica, Arial, sans-serif';
+// Quoted: a name with a digit for a word is not valid CSS bare, and one such
+// name makes the browser drop the whole list and set the figure in Times.
+const SANS = "'Hanken Grotesk', 'Source Sans 3', Helvetica, Arial, sans-serif";
+/**
+ * Text here is measured in the page's own face, but the file is usually read
+ * where that face is not installed, and Arial, bold above all, is wider.
+ */
+const FACE_SLACK = 1.15;
 const INK = '#1f2328';
 const MUTED = '#57606a';
 const AXIS = '#8c959f';
@@ -47,15 +55,64 @@ const esc = (text: string): string => text
 /** Numbers short enough for a file of thousands of points, exact enough for print. */
 const n = (v: number): string => (Math.round(v * 10) / 10).toString();
 
+interface Box { x0: number; y0: number; x1: number; y1: number }
+
+/** The area two boxes share; 0 when they are apart. */
+const overlap = (a: Box, b: Box): number =>
+  Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+
+/** Width of one figure character at the labels' 11px. */
+const MONO_CHAR = 6.6;
+/** Reach of a selected gene's diamond, its white edge included. */
+const DIAMOND = 7;
+
+interface PlacedLabel { x: number; y: number; anchor: 'start' | 'middle' | 'end' }
+
+/**
+ * Where each selected gene's name goes: beside its diamond, on the side with
+ * room, unless that covers another name, a diamond, `taken` or the plot's edge.
+ * Then the other side is tried, above, below and the four corners. In a crowd
+ * with no clear place the name goes where it covers the least.
+ */
+function placeLabels(marks: ReadonlyArray<{ x: number; y: number; text: string }>, plot: Box, taken: readonly Box[]): PlacedLabel[] {
+  const diamonds = marks.map((m): Box => ({ x0: m.x - DIAMOND, y0: m.y - DIAMOND, x1: m.x + DIAMOND, y1: m.y + DIAMOND }));
+  const placed: Box[] = [];
+  return marks.map(({ x, y, text }) => {
+    const width = text.length * MONO_CHAR;
+    const at = (dx: number, dy: number, anchor: PlacedLabel['anchor']) => {
+      const left = anchor === 'start' ? x + dx : anchor === 'end' ? x + dx - width : x - width / 2;
+      return { label: { x: x + dx, y: y + dy, anchor }, box: { x0: left, y0: y + dy - 9, x1: left + width, y1: y + dy + 2 } };
+    };
+    const right = at(9, 4, 'start'), left = at(-9, 4, 'end');
+    const options = [
+      ...(x < plot.x0 + (plot.x1 - plot.x0) * 0.75 ? [right, left] : [left, right]),
+      at(0, -10, 'middle'), at(0, 18, 'middle'),
+      at(7, -8, 'start'), at(7, 16, 'start'), at(-7, -8, 'end'), at(-7, 16, 'end'),
+    ];
+    const covers = ({ box }: (typeof options)[number]) => {
+      const area = width * 11;
+      const inside = overlap(box, { ...plot, y1: plot.y1 + DIAMOND });
+      return [...diamonds, ...placed, ...taken].reduce((sum, other) => sum + overlap(box, other), area - inside);
+    };
+    let best = options[0], least = covers(best);
+    for (const option of options.slice(1)) {
+      if (least < 0.5) break;
+      const cost = covers(option);
+      if (cost < least) { best = option; least = cost; }
+    }
+    placed.push(best.box);
+    return best.label;
+  });
+}
+
 /** The volcano as an SVG document. */
 export function volcanoFigureSvg(input: VolcanoFigureInput): string {
   const {
     points, metric, logFCThresh, sigThresh, selectedGenes, caseLabel, baselineLabel, title, subtitle,
     width = 760, height = 560,
   } = input;
-  const M = { top: subtitle ? 78 : 62, right: 24, bottom: 52, left: 62 };
+  const M = { top: 0, right: 24, bottom: 52, left: 62 };
   const chartW = width - M.left - M.right;
-  const chartH = height - M.top - M.bottom;
   const y = (pt: VolcanoPoint) => (metric === 'pval' ? pt.yPval : pt.yFdr);
 
   // The plot's own domain rule (VolcanoPlot): symmetric x floored at ±5, y to
@@ -68,42 +125,66 @@ export function volcanoFigureSvg(input: VolcanoFigureInput): string {
   }
   const bound = Math.max(Math.abs(lo), Math.abs(hi), 5) * 1.05;
   const yDom = (Math.max(yMax, sigThresh) || 1) * 1.08;
+
+  // What passes, counted before anything is drawn: the counts are in the key.
+  const selected = new Set(selectedGenes);
+  const passes = (pt: VolcanoPoint) => Math.abs(pt.logfc) > logFCThresh && y(pt) > sigThresh;
+  const marked = points.filter((pt) => selected.has(pt.gene));
+  const passing = points.filter(passes);
+  const upCount = passing.filter((pt) => pt.logfc > 0).length;
+  const downCount = passing.length - upCount;
+
+  // The text over the plot, each part on as many lines as it needs. The plot
+  // starts under it.
+  const sigName = metric === 'pval' ? 'p' : 'FDR';
+  const cutoff = `${sigName} < ${fmtCutoff(10 ** -sigThresh)}`;
+  const wrap = (text: string, fontSize: number) => wrapInSlot(text, chartW / FACE_SLACK, fontSize)
+    // A separator at the end of a line, or the start of the next, separates nothing.
+    .map((part) => part.replace(/^· | ·$/g, ''));
+  // The key, as the plot's own top line says it, or on two lines where the
+  // case group's name is long.
+  const count = (mark: string, text: string) => `<tspan fill="${mark}">●</tspan> <tspan fill="${INK}">${esc(text)}</tspan>`;
+  const counts = `${count(UP_COLOR, `${upCount.toLocaleString('en-US')} up in ${caseLabel}`)}   ${count(DOWN_COLOR, `${downCount.toLocaleString('en-US')} down`)}`;
+  const basis = `of ${points.length.toLocaleString('en-US')} genes · ${esc(cutoff)}`
+    + `${logFCThresh > 0 ? ` · |log₂FC| &gt; ${+logFCThresh.toFixed(2)}` : ''}`
+    + `${marked.length ? `   <tspan fill="${VOLCANO_SELECTED_COLOR}">◆ ${marked.length.toLocaleString('en-US')} selected</tspan>` : ''}`;
+  const key = `${counts}   ${basis}`;
+  const keyLines = labelWidth(key.replace(/<[^>]*>/g, ''), 12) * FACE_SLACK <= chartW ? [key] : [counts, basis];
+
+  const head: string[] = [];
+  let headY = 24;
+  const line = (attrs: string, content: string, next: number) => {
+    head.push(`<text x="${M.left}" y="${headY}" ${attrs}>${content}</text>`);
+    headY += next;
+  };
+  for (const text of wrap(title, 15)) line(`font-size="15" font-weight="600" fill="${INK}"`, esc(text), 18);
+  for (const text of subtitle ? wrap(subtitle, 11) : []) line(`font-size="11" fill="${MUTED}"`, esc(text), 14);
+  headY += subtitle ? 10 : 8;
+  for (const content of keyLines) line(`font-size="12" fill="${MUTED}"`, content, 16);
+  M.top = headY - 4;
+
+  const chartH = height - M.top - M.bottom;
   const sx = (v: number) => M.left + ((v + bound) / (2 * bound)) * chartW;
   const sy = (v: number) => M.top + (1 - v / yDom) * chartH;
-
-  const selected = new Set(selectedGenes);
   const grey: string[] = [];
   const up: string[] = [];
   const down: string[] = [];
-  const marked: VolcanoPoint[] = [];
-  let upCount = 0, downCount = 0;
   for (const pt of points) {
-    const passes = Math.abs(pt.logfc) > logFCThresh && y(pt) > sigThresh;
-    if (passes) { if (pt.logfc > 0) upCount++; else downCount++; }
-    if (selected.has(pt.gene)) { marked.push(pt); continue; }
-    const dot = `<circle cx="${n(sx(pt.logfc))}" cy="${n(sy(y(pt)))}" r="${passes ? 2.6 : 1.6}"/>`;
-    if (!passes) grey.push(dot);
+    if (selected.has(pt.gene)) continue;
+    const hit = passes(pt);
+    const dot = `<circle cx="${n(sx(pt.logfc))}" cy="${n(sy(y(pt)))}" r="${hit ? 2.6 : 1.6}"/>`;
+    if (!hit) grey.push(dot);
     else if (pt.logfc > 0) up.push(dot);
     else down.push(dot);
   }
 
-  const sigName = metric === 'pval' ? 'p' : 'FDR';
   const xTicks = niceTicks(-bound, bound, 8);
   const yTicks = niceTicks(0, yDom, 5);
   const out: string[] = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="${esc(SANS)}">`);
   out.push(`<title>${esc(title)}</title>`);
   out.push(`<rect width="${width}" height="${height}" fill="#ffffff"/>`);
-  out.push(`<text x="${M.left}" y="24" font-size="15" font-weight="600" fill="${INK}">${esc(title)}</text>`);
-  if (subtitle) out.push(`<text x="${M.left}" y="42" font-size="11" fill="${MUTED}">${esc(subtitle)}</text>`);
-  // The key line, as the plot's own top line says it.
-  const keyY = M.top - 12;
-  out.push(`<text x="${M.left}" y="${keyY}" font-size="12" fill="${MUTED}">`
-    + `<tspan fill="${UP_COLOR}">●</tspan> <tspan fill="${INK}">${upCount.toLocaleString('en-US')} up in ${esc(caseLabel)}</tspan>`
-    + `   <tspan fill="${DOWN_COLOR}">●</tspan> <tspan fill="${INK}">${downCount.toLocaleString('en-US')} down</tspan>`
-    + `   of ${points.length.toLocaleString('en-US')} genes · ${esc(sigName)} &lt; ${esc(fmtCutoff(10 ** -sigThresh))}`
-    + `${logFCThresh > 0 ? ` · |log₂FC| &gt; ${+logFCThresh.toFixed(2)}` : ''}`
-    + `${marked.length ? `   <tspan fill="${VOLCANO_SELECTED_COLOR}">◆ ${marked.length.toLocaleString('en-US')} selected</tspan>` : ''}</text>`);
+  out.push(...head);
 
   // Axes and ticks.
   const x0 = M.left, x1 = M.left + chartW, y0 = M.top, y1 = M.top + chartH;
@@ -137,17 +218,18 @@ export function volcanoFigureSvg(input: VolcanoFigureInput): string {
     out.push(`<path d="M${n(cx)} ${n(cy - 6)}L${n(cx + 6)} ${n(cy)}L${n(cx)} ${n(cy + 6)}L${n(cx - 6)} ${n(cy)}Z"/>`);
   }
   out.push('</g>');
-  // Labels for the selected genes, beside each diamond on the side with room.
+  // The significance line's own label holds its place; the genes' names keep off it.
+  const sigLabel = { x: x1, y: sy(sigThresh) - 4 };
+  const sigBox: Box = { x0: x1 - cutoff.length * MONO_CHAR, y0: sigLabel.y - 9, x1, y1: sigLabel.y + 2 };
   if (marked.length > 0 && marked.length <= FIGURE_LABEL_CAP) {
     out.push(`<g font-family="${esc(FONT_MONO)}" font-size="11" fill="${INK}" stroke="#ffffff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">`);
-    for (const pt of marked) {
-      const cx = sx(pt.logfc), cy = sy(y(pt));
-      const right = cx < M.left + chartW * 0.75;
-      out.push(`<text x="${n(cx + (right ? 9 : -9))}" y="${n(cy + 4)}" text-anchor="${right ? 'start' : 'end'}">${esc(pt.gene)}</text>`);
+    const names = placeLabels(marked.map((pt) => ({ x: sx(pt.logfc), y: sy(y(pt)), text: pt.gene })), { x0, y0, x1, y1 }, [sigBox]);
+    for (const [i, name] of names.entries()) {
+      out.push(`<text x="${n(name.x)}" y="${n(name.y)}" text-anchor="${name.anchor}">${esc(marked[i].gene)}</text>`);
     }
     out.push('</g>');
   }
-  out.push(`<text x="${x1}" y="${n(sy(sigThresh) - 4)}" text-anchor="end" font-family="${esc(FONT_MONO)}" font-size="10" fill="${MUTED}">${esc(sigName)} &lt; ${esc(fmtCutoff(10 ** -sigThresh))}</text>`);
+  out.push(`<text x="${sigLabel.x}" y="${n(sigLabel.y)}" text-anchor="end" font-family="${esc(FONT_MONO)}" font-size="10" fill="${MUTED}">${esc(cutoff)}</text>`);
   out.push('</svg>');
   return out.join('\n');
 }

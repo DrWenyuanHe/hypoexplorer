@@ -213,6 +213,8 @@ describe('result panel', () => {
       ['several probes', [probe('Pomc', 'A_1', 1), probe('Pomc', 'C_2', 2)], 'Pomc → POMC (2 probes A_1, C_2)'],
       ['one probe', [probe('Pomc', 'A_1', 1)], 'Pomc → POMC (probe A_1)'],
       ['a gene-level match names the gene id', [res('allen', 'Pomc', [group('d', 1)], { gene: 'POMC', geneId: 'ENSG1' })], 'Pomc → POMC (ENSG1)'],
+      // The dataset library's tables store a symbol and no gene id.
+      ['a match with no id to name', [res('allen', 'Pomc', [group('d', 1)], { gene: 'POMC', geneId: undefined })], 'Pomc → POMC'],
       ['several queries', [probe('Pomc', 'A_1', 1), res('allen', 'Npy', [group('d', 1)], { gene: 'NPY', geneId: 'ENSG2' })], 'Pomc → POMC (probe A_1) · Npy → NPY (ENSG2)'],
       ['an exact match says nothing', [res('allen', 'POMC', [group('d', 1)])], null],
       ['an unavailable result says nothing', [res('allen', 'Pomc', [], { gene: 'POMC', status: 'ambiguous' })], null],

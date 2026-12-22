@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { useState, type ComponentProps } from 'react';
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { CompareSetView } from '../compareset/CompareSetView';
 import {
@@ -9,6 +10,7 @@ import { getDataset } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { resolveTrackUrl } from '../data/bundleLocators';
 import { _resetNomenclature } from '../data/nomenclature';
+import { NEUTRAL_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
 import type { Dataset, DatasetMeta, RawTrack } from '../types';
 import { HX_MACAQUE_SNRNA_E9_FIXTURE, POP_META_FIXTURE } from './fixtures';
 
@@ -100,7 +102,15 @@ function gatedTransport(files: Record<string, unknown>, hold: (url: string) => b
   return { transport, release, pending };
 }
 
-function renderView(items: Array<{ datasetId: string; trackId: string }>, over: Partial<Parameters<typeof CompareSetView>[0]> = {}) {
+type ViewProps = ComponentProps<typeof CompareSetView>;
+
+/** The view with its genes held above it, as the router holds them. */
+function View({ genes: opened = [], ...props }: Omit<ViewProps, 'genes' | 'onGenesChange'> & { genes?: string[] }) {
+  const [genes, setGenes] = useState(opened);
+  return <CompareSetView {...props} genes={genes} onGenesChange={setGenes} />;
+}
+
+function renderView(items: Array<{ datasetId: string; trackId: string }>, over: Partial<ComponentProps<typeof View>> = {}) {
   const props = {
     items,
     onItemsChange: vi.fn(),
@@ -109,11 +119,11 @@ function renderView(items: Array<{ datasetId: string; trackId: string }>, over: 
     onOpenLibrary: vi.fn(),
     ...over,
   };
-  const view = render(<CompareSetView {...props} />);
+  const view = render(<View {...props} />);
   return {
     ...props,
     /** App re-renders with the shortened list once a column is removed. */
-    rerender: (next: Array<{ datasetId: string; trackId: string }>) => view.rerender(<CompareSetView {...props} items={next} />),
+    rerender: (next: Array<{ datasetId: string; trackId: string }>) => view.rerender(<View {...props} items={next} />),
   };
 }
 
@@ -146,7 +156,7 @@ describe('CompareSetView — columns', () => {
     // The macaque column is up; the mouse column is still on its way.
     const macaque = await screen.findByRole('group', { name: /^Macaque hypothalamus/ });
     await waitFor(() => expect(macaque).toHaveTextContent(/Obese vs Normal/));
-    expect(macaque).toHaveTextContent(/3 Normal vs 3 Obese/);
+    expect(macaque).toHaveTextContent(/3 Obese vs 3 Normal/);
     expect(chip(MOUSE.name)).toHaveTextContent(/Loading/);
 
     await act(async () => { gate.release(metaUrl(MOUSE)); });
@@ -156,7 +166,7 @@ describe('CompareSetView — columns', () => {
     const mouse = chip(MOUSE.name);
     await waitFor(() => expect(mouse).toHaveTextContent(/Ready/));
     expect(mouse).toHaveTextContent(MOUSE_CONTRAST);
-    expect(mouse).toHaveTextContent(new RegExp(`3 ${MOUSE_BASE?.label} vs 3 ${MOUSE_CASE?.label}`));
+    expect(mouse).toHaveTextContent(new RegExp(`3 ${MOUSE_CASE?.label} vs 3 ${MOUSE_BASE?.label}`));
   });
 
   it('reports a column it could not read as failed, never as "not detected"', async () => {
@@ -177,6 +187,28 @@ describe('CompareSetView — columns', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
     const absent = await screen.findByText(/Not in this matrix/);
     expect(absent.textContent).toContain(`${ARC.name} (failed to load)`);
+  });
+
+  it('says a study could not be loaded in plain words, with the file address in the console only', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    _setBundleTransport(mapTransport(FILES));
+    renderView([E9, { datasetId: ARC.id, trackId: ARC.defaultTrack }]);
+    await waitFor(() => expect(chip(ARC.name)).toHaveTextContent(/Could not load this study/));
+    selectGene('POMC');
+    selectGene('TBX3');
+
+    expect(document.body.textContent).not.toMatch(/Failed to load|\.js\b/);
+    // The first gene's tile offers the retry; the next one only says it again.
+    const tiles = [...document.querySelectorAll('[data-compare-gene]')];
+    expect(tiles).toHaveLength(2);
+    for (const tile of tiles) expect(tile).toHaveTextContent('Could not load this study.');
+    expect(within(tiles[0] as HTMLElement).getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(within(tiles[1] as HTMLElement).queryByRole('button', { name: 'Try again' })).toBeNull();
+    // Once for the failure, however often the page renders.
+    const reports = warn.mock.calls.filter(([text]) => String(text).startsWith('[compare set]'));
+    expect(reports).toHaveLength(1);
+    expect(reports[0][0]).toMatch(/Failed to load/);
+    warn.mockRestore();
   });
 
   it('keeps one status line per study from loading to ready, and offers Undo in the header row', async () => {
@@ -229,14 +261,14 @@ describe('CompareSetView — columns', () => {
 
   it('opens on the sub-tab and the picked study it was left on, for the same columns only', async () => {
     _setBundleTransport(mapTransport(FILES));
-    const first = render(<CompareSetView items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
+    const first = render(<View items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
     await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
     fireEvent.click(within(chip(MOUSE.name)).getByRole('button', { name: `Show volcano for ${MOUSE.name}` }));
     fireEvent.click(screen.getByRole('button', { name: 'Hide volcano' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
     // Opening a study in the explorer unmounts the page; Back mounts it again.
     first.unmount();
-    const second = render(<CompareSetView items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
+    const second = render(<View items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
     expect(screen.getByRole('tab', { name: 'Pathways' })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByRole('tab', { name: 'Genes' }));
     await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
@@ -311,6 +343,43 @@ describe('CompareSetView — genes', () => {
     expect(row).toHaveTextContent('sig 1/2');
     expect(row).toHaveTextContent('▲1');
     expect(row).toHaveTextContent('▼0');
+  });
+
+  it('names each column with its comparison, and says what its colors mean', async () => {
+    _setBundleTransport(mapTransport(FILES));
+    renderView([E9, WHOLE]);
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    selectGene('POMC');
+
+    const head = (name: string) => screen.getByRole('columnheader', { name: (text) => text.startsWith(name) });
+    expect(head(MOUSE.name)).toHaveTextContent(`${MOUSE.name} ${MOUSE.geo} · ${MOUSE_CONTRAST}`);
+    expect(head('Macaque hypothalamus')).toHaveTextContent('Obese vs Normal');
+    // Bars are drawn in group colors, so the note must not read them as direction.
+    expect(screen.getByText(/A bar's color marks its group, not a direction/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Red = up/);
+
+    // In the table a direction has its color only where the study's own FDR passes.
+    const row = summaryRow('POMC');
+    expect(within(row).getByText('+1.200')).toHaveStyle({ color: UP_TEXT_COLOR });
+    expect(within(row).getByText('-0.900')).toHaveStyle({ color: NEUTRAL_TEXT_COLOR });
+  });
+
+  it('keeps the column headers over the figures: same edge, same scrolling pane', async () => {
+    _setBundleTransport(mapTransport(FILES));
+    renderView([E9, WHOLE]);
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    selectGene('POMC');
+    const table = summaryRow('POMC').closest('table') as HTMLElement;
+    for (const label of ['log₂FC', 'p', 'FDR']) {
+      const heads = within(table).getAllByRole('columnheader', { name: label });
+      expect(heads).toHaveLength(2);
+      for (const head of heads) expect(head).toHaveStyle({ textAlign: 'right' });
+    }
+    // The header sticks to the pane it is in (compare.css), so the pane has to
+    // be the one that scrolls both ways, not one inside another.
+    const pane = table.parentElement as HTMLElement;
+    expect(pane).toHaveClass('compare-wide-scroll');
+    expect(pane.parentElement?.style.overflowY).toBe('');
   });
 
   it('shows an honest empty tile for a column that lacks the gene', async () => {
@@ -398,6 +467,21 @@ describe('CompareSetView — pathways', () => {
     expect(row).toHaveTextContent('+1.800');
     expect(row).toHaveTextContent('-1.200');
     expect(screen.queryByText(/Not in this matrix/)).toBeNull();
+    // Not significant (FDR 0.3): the sign says down, the color claims nothing.
+    expect(within(row).getByText('-1.200')).toHaveStyle({ color: NEUTRAL_TEXT_COLOR });
+  });
+
+  it('names the columns as the study list does, with the accession as a second line', async () => {
+    _setBundleTransport(mapTransport(FILES));
+    renderView([E9, WHOLE]);
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
+
+    expect(await screen.findByRole('columnheader', { name: `${MOUSE.name} NES` })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: `${MOUSE.name} FDR` })).toBeTruthy();
+    expect(screen.queryByRole('columnheader', { name: `${MOUSE.geo} NES` })).toBeNull();
+    expect(screen.getByRole('columnheader', { name: (text) => text.startsWith(`${MOUSE.name} ${MOUSE.geo}`) }))
+      .toHaveTextContent(MOUSE_CONTRAST);
   });
 });
 

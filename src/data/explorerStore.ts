@@ -31,7 +31,7 @@ import { resolveTrackGlobalKey, resolvePathwayGlobalKey, resolveTrackUrl } from 
 import { COMPARE_TRACK } from '../explorer/explorerPosition';
 import { loadDatasetMeta, loadDatasetQC } from './loadDatasetMeta';
 import { reviewedMetadata } from './reviewedTrackLabels';
-import { loadTrackData, type PathwayPolicy } from './trackData';
+import { loadTrackData, type LoadedTrack, type PathwayPolicy } from './trackData';
 import { readSiblingBlocks } from './rawTrack';
 import { useBundleProgress, type LoadProgress } from './useBundleProgress';
 import type { Dataset, DatasetMeta, PathwaySibling, QcGlobal, RawTrack } from '../types';
@@ -113,10 +113,27 @@ export interface ExplorerStoreInput {
 
 /** The QC blob's load state (see ExplorerStore.qcStatus). */
 export type QcStatus = 'idle' | 'loading' | 'ready' | 'failed';
+/** The metadata's load state (see ExplorerStore.metaStatus). */
+export type MetaStatus = 'loading' | 'ready' | 'failed';
+
+/**
+ * Where the active track's pathway table stands (see ExplorerStore.pathwayStatus).
+ * 'failed' may be asked for again and 'retrying' is that second try; 'unreadable'
+ * cannot be: the file arrived without a table in it.
+ */
+export type PathwayStatus = 'loading' | 'ready' | 'failed' | 'retrying' | 'unreadable';
 
 export interface ExplorerStore {
   /** The active dataset's metadata. Null while loading, or after a failure. */
   meta: DatasetMeta | null;
+  /** Which of the two a null `meta` is: still on its way, or failed (until it is asked for again). */
+  metaStatus: MetaStatus;
+  /**
+   * Ask for the metadata unless it is held or on its way. The store asks by
+   * itself when the dataset changes; this is for arriving on it after a
+   * failure. It is stable while the dataset is, and safe on every call.
+   */
+  ensureMeta: () => void;
   /** The active dataset's QC blob. Null until `wantQC` and the load resolves. */
   qc: QcGlobal | null;
   /**
@@ -145,6 +162,15 @@ export interface ExplorerStore {
    * spinners); see the note on the overlay in the implementation.
    */
   ensureTrack: (trackId: string, dsOverride?: Dataset, quiet?: boolean) => Promise<RawTrack | undefined>;
+  /**
+   * Where the active track's pathway table stands. It arrives after the track
+   * itself, in a file of its own, so a track on screen with no pathway rows may
+   * be waiting for them, may have failed to get them, or may truly have none
+   * ('ready'), and the view must not mistake one for another.
+   */
+  pathwayStatus: PathwayStatus;
+  /** Ask again for the active track's pathway table after 'failed'. */
+  retryPathways: () => void;
   /** The track id the global loading overlay is showing for, or null. */
   loadingTrack: string | null;
   /**
@@ -155,7 +181,7 @@ export interface ExplorerStore {
   loadingProgress: LoadProgress | null;
   /** The user-facing load-failure message for the error banner, or null. */
   loadError: string | null;
-  /** Re-attempt whatever is currently missing (meta, QC, the active track). */
+  /** Re-attempt whatever is currently missing (meta, QC, the active track and its pathways). */
   retry: () => void;
 }
 
@@ -175,6 +201,9 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
   });
   const [qcState, setQCState] = useState<KeyedResource<QcGlobal> | null>(null);
   const [trackCache, setTrackCache] = useState<Record<string, RawTrack>>(() => seedTrackCache(dataset));
+  // Each loaded track's pathway table, by cache key. A track with no entry was
+  // seeded with its table, or belongs to a store that omits pathways.
+  const [pathwayStates, setPathwayStates] = useState<Record<string, PathwayStatus>>({});
   // The overlay is keyed by (dataset, track), not bare track id: every dataset's
   // bulk track is called 'whole', so a bare-id guard cannot tell "still loading
   // this track" from "loading the SAME-NAMED track of a dataset the user left".
@@ -202,6 +231,12 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
   // "did not arrive" (and offer the retry) rather than draw an empty summary.
   const [qcFailedFor, setQcFailedFor] = useState<string | null>(null);
   const qcStatus: QcStatus = qc ? 'ready' : qcFailedFor === dataset.id ? 'failed' : wantQC ? 'loading' : 'idle';
+  // The same for the metadata, so a tab that cannot draw without it can say
+  // that it did not arrive instead of waiting for it forever.
+  const [metaFailedFor, setMetaFailedFor] = useState<string | null>(null);
+  const metaFailedForRef = useRef(metaFailedFor);
+  metaFailedForRef.current = metaFailedFor;
+  const metaStatus: MetaStatus = meta ? 'ready' : metaFailedFor === dataset.id ? 'failed' : 'loading';
   // The loaded labels, for a failure message that names the track as the
   // sidebar does. A ref, so `ensureTrack` keeps its identity when they arrive.
   const labelsRef = useRef(meta?.labels);
@@ -263,6 +298,8 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
 
   const fetchMeta = useCallback((ds: Dataset) => {
     metaFetchRef.current = ds.id;
+    setMetaFailedFor(null);
+    setResourceError(null);
     loadDatasetMeta(ds)
       .then((value) => {
         // Compared against the dataset the store is CURRENTLY loading for, never
@@ -277,6 +314,8 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
       // load whose success would have been discarded anyway.
       .catch(() => {
         if (metaFetchRef.current !== ds.id) return;
+        metaFetchRef.current = null; // `ensureMeta` may ask again
+        setMetaFailedFor(ds.id);
         setResourceError(`Could not load ${ds.name} metadata.`);
       });
   }, []);
@@ -298,19 +337,21 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
 
   // Dataset metadata: needed by every view, so it loads as soon as the dataset is
   // active. There is no clearing step — `meta` already reads as null for any
-  // dataset whose metadata this store does not hold.
-  useEffect(() => {
-    if (meta) return;                                 // already have this dataset's
-    if (metaFetchRef.current === dataset.id) return;  // already in flight for it
+  // dataset whose metadata this store does not hold. After a failure the next
+  // call asks once more, so arriving on the explorer calls it too: the file may
+  // have loaded since, for the check that let a refused link through (the
+  // router's Try again). It never changes on a failure, or it would ask forever.
+  const ensureMeta = useCallback(() => {
+    if (metaFetchRef.current === dataset.id) return;  // held, or already in flight for it
     const eager = readEagerMeta(dataset);
-    if (eager) {
-      // A metadata global already on the window (for example from route landing) needs no request.
-      metaFetchRef.current = dataset.id;
-      setMetaState({ datasetId: dataset.id, value: eager });
-      return;
-    }
-    fetchMeta(dataset);
-  }, [dataset, meta, fetchMeta]);
+    if (!eager) { fetchMeta(dataset); return; }
+    // A metadata global already on the window (for example from route landing) needs no request,
+    // and answers a request of the store's own that failed before it.
+    metaFetchRef.current = dataset.id;
+    setMetaState({ datasetId: dataset.id, value: eager });
+    if (metaFailedForRef.current === dataset.id) setResourceError(null);
+  }, [dataset, fetchMeta]);
+  useEffect(() => { ensureMeta(); }, [ensureMeta]);
 
   // Dataset QC: lazy, and only while something wants it (the QC tab open). A
   // previous dataset's blob can never render against the current dataset's
@@ -324,6 +365,20 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
   }, [wantQC, dataset, qc, fetchQC]);
 
   // ── Track loading ─────────────────────────────────────────────────────────
+
+  // FGSEA pathways ship in a sibling bundle and hydrate in the BACKGROUND, so
+  // first paint (gene tab) isn't blocked on that payload. pathwaysReady resolves
+  // the raw when there is something new to see; the cache's identity bump re-runs
+  // consumers' popData memos, which rebuild at whatever contrast is CURRENT (not
+  // the one active when the load began). Neither promise rejects. Rows and status
+  // are set together, so no render sees one without the other.
+  const settlePathways = useCallback((key: string, { pathwaysReady, pathwaysUnreadable }: LoadedTrack) => {
+    Promise.all([pathwaysReady, pathwaysUnreadable]).then(([hydrated, unread]) => {
+      if (hydrated) setTrackCache((prev) => ({ ...prev }));
+      const settled = !unread ? 'ready' : unread === 'retryable' ? 'failed' : 'unreadable';
+      setPathwayStates((prev) => ({ ...prev, [key]: settled }));
+    });
+  }, []);
 
   const ensureTrack = useCallback((
     trackId: string,
@@ -354,20 +409,18 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
       setTrackError(null);
     }
     const promise = loadTrackData(ds, trackId, { pathways })
-      .then(({ raw, pathwaysReady }) => {
+      .then((loaded) => {
+        const { raw } = loaded;
         // The raw track always lands in its namespaced cache slot (collision-free,
         // and harmless even if the user already navigated away). The SHARED
         // loading/error state, however, is only touched while this is still the
         // active track.
         setTrackCache((prev) => (prev[key] ? prev : { ...prev, [key]: raw }));
         if (!quiet && activeKeyRef.current === key) setLoadingState(null);
-        // FGSEA pathways ship in a sibling bundle and hydrate in the BACKGROUND,
-        // so first paint (gene tab) isn't blocked on that payload. pathwaysReady
-        // resolves the raw when there is something new to see; the identity bump
-        // re-runs consumers' popData memos, which rebuild at whatever contrast is
-        // CURRENT (not the one active when the load began). Resolves null — never
-        // rejects — when there is nothing to re-read.
-        pathwaysReady.then((hydrated) => { if (hydrated) setTrackCache((prev) => ({ ...prev })); });
+        if (pathways === 'include') {
+          setPathwayStates((prev) => ({ ...prev, [key]: 'loading' }));
+          settlePathways(key, loaded);
+        }
         return raw;
       })
       .catch(() => {
@@ -380,7 +433,17 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
       .finally(() => { inFlightRef.current.delete(key); });
     inFlightRef.current.set(key, promise);
     return promise;
-  }, [dataset, pathways]);
+  }, [dataset, pathways, settlePathways]);
+
+  const pathwayStatus: PathwayStatus = !trackCache[activeKey] ? 'loading' : pathwayStates[activeKey] ?? 'ready';
+  // The track itself is cached, so this asks for the pathway file alone.
+  const retryPathways = useCallback(() => {
+    if (pathwayStatus !== 'failed') return;
+    setPathwayStates((prev) => ({ ...prev, [activeKey]: 'retrying' }));
+    loadTrackData(dataset, activeTrackId, { pathways })
+      .then((loaded) => settlePathways(activeKey, loaded))
+      .catch(() => setPathwayStates((prev) => ({ ...prev, [activeKey]: 'failed' })));
+  }, [pathwayStatus, activeKey, dataset, activeTrackId, pathways, settlePathways]);
 
   const getTrack = useCallback(
     (trackId: string): RawTrack | undefined => trackCache[cacheKeyFor(dataset.id, trackId)],
@@ -396,10 +459,13 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
     if (!meta) fetchMeta(dataset);
     if (wantQC && !qc) fetchQC(dataset);
     if (activeTrackId !== COMPARE_TRACK) ensureTrack(activeTrackId);
-  }, [dataset, wantQC, meta, qc, activeTrackId, ensureTrack, fetchMeta, fetchQC]);
+    retryPathways();
+  }, [dataset, wantQC, meta, qc, activeTrackId, ensureTrack, fetchMeta, fetchQC, retryPathways]);
 
   return useMemo(
-    () => ({ meta, qc, qcStatus, getTrack, ensureTrack, loadingTrack, loadingProgress, loadError, retry }),
-    [meta, qc, qcStatus, getTrack, ensureTrack, loadingTrack, loadingProgress, loadError, retry],
+    () => ({
+      meta, metaStatus, ensureMeta, qc, qcStatus, getTrack, ensureTrack, pathwayStatus, retryPathways, loadingTrack, loadingProgress, loadError, retry,
+    }),
+    [meta, metaStatus, ensureMeta, qc, qcStatus, getTrack, ensureTrack, pathwayStatus, retryPathways, loadingTrack, loadingProgress, loadError, retry],
   );
 }

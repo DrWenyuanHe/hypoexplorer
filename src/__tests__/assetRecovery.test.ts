@@ -45,12 +45,17 @@ function fire(win: Window, type: 'error' | 'load', target: HTMLElement) {
   win.dispatchEvent(event);
 }
 
+/** The parser is done: what the page names now is the shell, and Vite adds the rest. */
+const parsed = () => document.dispatchEvent(new Event('readystatechange'));
+
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('installAssetRecovery', () => {
   let fetch: ReturnType<typeof vi.fn>;
   let reload: ReturnType<typeof vi.fn<() => void>>;
   let win: Window;
+
+  const listening = vi.spyOn(document, 'addEventListener');
 
   beforeEach(() => {
     document.head.innerHTML = '';
@@ -61,9 +66,12 @@ describe('installAssetRecovery', () => {
     win = fakeWindow(fetch);
     inlined(win, reload);
   });
-  // The document's load listeners outlive each fake window; all they do is
-  // clear the attempt count, which every test sets up afresh.
-  afterEach(() => sessionStorage.clear());
+  // The document outlives each fake window, so the listeners put on it go here.
+  afterEach(() => {
+    for (const args of listening.mock.calls) document.removeEventListener(...args);
+    listening.mockClear();
+    sessionStorage.clear();
+  });
 
   it('re-downloads the shell assets past the HTTP cache, then reloads, when the entry fails', async () => {
     const entry = element('script', '/assets/index-AAAAAAAA.js');
@@ -117,6 +125,41 @@ describe('installAssetRecovery', () => {
   it('forgets attempts older than five minutes', async () => {
     sessionStorage.setItem(KEY, JSON.stringify({ n: 3, t: Date.now() - 6 * 60 * 1000 }));
     fire(win, 'error', element('script', '/assets/index-AAAAAAAA.js'));
+    await flush();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the count while a failure is being handled: the entry runs beside a missing stylesheet', async () => {
+    const entry = element('script', '/assets/index-AAAAAAAA.js');
+    const sheet = element('link', '/assets/shell-CCCCCCCC.css');
+    parsed();
+    fire(win, 'error', sheet);
+    fire(win, 'load', entry);
+    await flush();
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(sessionStorage.getItem(KEY) ?? '{}').n).toBe(1);
+  });
+
+  it('never reloads for a file a lazy view added after the shell: it only refreshes that file', async () => {
+    element('script', '/assets/index-AAAAAAAA.js');
+    parsed();
+    for (const link of [
+      element('link', '/assets/MethodologyView-DDDDDDDD.js', 'modulepreload'), element('link', '/assets/QCTab-EEEEEEEE.css'),
+    ]) fire(win, 'error', link);
+    await flush();
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      `${ORIGIN}/assets/MethodologyView-DDDDDDDD.js`, `${ORIGIN}/assets/QCTab-EEEEEEEE.css`,
+    ]);
+    expect(fetch).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ cache: 'reload' }));
+    expect(reload).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('still repairs a shell file that fails after the page is parsed', async () => {
+    const entry = element('script', '/assets/index-AAAAAAAA.js');
+    parsed();
+    element('link', '/assets/MethodologyView-DDDDDDDD.js', 'modulepreload');
+    fire(win, 'error', entry);
     await flush();
     expect(reload).toHaveBeenCalledTimes(1);
   });

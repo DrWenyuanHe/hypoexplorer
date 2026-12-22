@@ -22,13 +22,6 @@ export function columnLabel(state: CompareSetColumnState): string {
   return isMultiTrack(state) ? `${ds.name} · ${trackLabel(state.meta, state.item.trackId)}` : ds.name;
 }
 
-/** A label for matrix headers and chart gutters: the accession, then the track. */
-export function columnShortLabel(state: CompareSetColumnState): string {
-  const ds = state.dataset;
-  const base = ds ? (ds.geo || ds.id) : state.item.datasetId;
-  return isMultiTrack(state) ? `${base}·${state.item.trackId}` : base;
-}
-
 const UNAVAILABLE_MESSAGE: Record<Exclude<CompareSetColumnState['status'], 'ready'>, string> = {
   loading: 'Loading…',
   failed: 'Could not load',
@@ -37,18 +30,26 @@ const UNAVAILABLE_MESSAGE: Record<Exclude<CompareSetColumnState['status'], 'read
 
 export function columnsForStates(states: readonly CompareSetColumnState[]): CompareColumn[] {
   return states.map((state, index) => {
+    // One name for the study wherever it appears: the list beside the page,
+    // the table headers and the pathway matrix. The accession is a second
+    // line, never a second name.
     const label = columnLabel(state);
     return {
       key: state.key,
       label,
-      shortLabel: columnShortLabel(state),
       chartLabel: label,
+      accession: state.dataset?.geo || undefined,
+      contrast: contrastLabel(state.contrast) || undefined,
       color: columnColorAt(index),
       sublabel: state.dataset ? `${state.dataset.organism} · ${contrastLabel(state.contrast)}` : undefined,
       qc: state.popData?.qc ?? null,
       unavailable: state.status === 'ready'
         ? undefined
-        : { status: state.status, message: state.error ?? UNAVAILABLE_MESSAGE[state.status] },
+        : {
+          status: state.status,
+          message: state.error ?? UNAVAILABLE_MESSAGE[state.status],
+          ...(state.status === 'failed' && state.retry ? { retry: state.retry } : {}),
+        },
     };
   });
 }

@@ -4,14 +4,18 @@
 // start from raw counts and produce CPM. A GEO series that never deposited
 // counts cannot go through them: there is no library size to divide by, and
 // relabelling FPKM as "CPM" to fit the pipeline would put a wrong unit on every
-// axis and every export in the app. This builder is that second route —
+// axis and every export in the app. This builder is that second route: it ships
 // log2(value + 1) on the submitters' own scale, reported under the registry's
-// unit, which names the deposited scale (log2(FPKM + 1), log2(normalized CPM + 1)).
+// unit, which names that scale (log2(FPKM + 1), log2(normalized CPM + 1)).
 //
 // One entry per dataset. Reads the committed DE table + samplesheet under
 // geo_replication/ and, since the R 4.6.0 regeneration (2026-09-25), the
-// symbol-level <id>_expression.tsv.gz the DE run wrote: the deposited linear
-// values with duplicate symbols summed BEFORE the fit (scripts/lib/regenTables.mts).
+// symbol-level <id>_expression.tsv.gz the DE run wrote. That file is ALREADY
+// log2(value + 1): the R producer sums duplicate symbols on the linear scale, then
+// takes the log it fits on (de_gse157077_r460.R, de_gse135639_r460.R). Its values
+// are stored here rounded to 4 decimals and never logged again; until 2026-12-22
+// this builder did log them a second time. The bundle writer now refuses a track
+// whose group means do not reproduce its log2FC (assertLog2ScaleMatchesEffects).
 // The DE tables are keyed by symbol and unique, so nothing is collapsed or
 // deduplicated here; a duplicate throws. Writes the four files the app loads:
 //   public/datasets/<id>/{meta.js, qc_global.js, track_<t>.js, track_<t>.pathways.js, pathways_index.js}
@@ -41,8 +45,8 @@ interface Entry {
   trackLabel: string;
   color: string;
   /**
-   * Symbol-level expression written by the DE run (processed/<file>): deposited
-   * linear values, sample columns named exactly as in the samplesheet.
+   * Symbol-level expression written by the DE run (processed/<file>): log2(value + 1)
+   * of the deposited values, sample columns named exactly as in the samplesheet.
    */
   expression: string;
   /**
@@ -205,8 +209,8 @@ function readPathways(dir: string, geoId: string) {
 
 function build(e: Entry) {
   const dataset = requireDataset(e.datasetId);
-  // The bundle states the registry's unit, which must name the transform applied
-  // here (log2 of the deposited value + 1), e.g. 'log2(FPKM + 1)'.
+  // The bundle states the registry's unit, which must name the scale the DE run
+  // wrote (log2 of the deposited value + 1), e.g. 'log2(FPKM + 1)'.
   if (!dataset.expressionUnit?.startsWith('log2(') || !dataset.expressionUnit.endsWith(' + 1)')) {
     throw new Error(`${e.geoId}: registry unit "${dataset.expressionUnit}" does not name log2(value + 1)`);
   }
@@ -263,11 +267,12 @@ function build(e: Entry) {
     }
   }
 
-  // ── expression: log2(value + 1) on the deposited scale ────────────────────
+  // ── expression: log2(value + 1), exactly as the DE run wrote it ───────────
   //
-  // The DE run already joined the per-arm matrices and summed duplicate
-  // symbols on the linear scale before fitting, so its <id>_expression.tsv.gz is
-  // exactly the matrix the DE rows describe.
+  // The DE run already joined the per-arm matrices, summed duplicate symbols on
+  // the linear scale and took log2(value + 1) before fitting, so its
+  // <id>_expression.tsv.gz is exactly the matrix the DE rows describe. Only
+  // round it: another log here would leave every value on the wrong scale.
   //
   // The samplesheet and the matrix must agree in BOTH directions: a library
   // that drops out of the samplesheet would otherwise vanish from the bars and
@@ -288,10 +293,10 @@ function build(e: Entry) {
       + 'both would silently change the arms the bundle reports.',
     );
   }
-  const linear = readSymbolMatrix(exprPath, order, `${e.geoId}: ${e.expression}`);
+  const log2Values = readSymbolMatrix(exprPath, order, `${e.geoId}: ${e.expression}`);
   const expr: Record<string, Array<number | null>> = {};
-  for (const [symbol, vals] of linear) {
-    expr[symbol] = vals.map((v) => +Math.log2(v + 1).toFixed(4));
+  for (const [symbol, vals] of log2Values) {
+    expr[symbol] = vals.map((v) => +v.toFixed(4));
   }
 
   // ── finalize: every DE symbol has values (rows are already unique), rank ──

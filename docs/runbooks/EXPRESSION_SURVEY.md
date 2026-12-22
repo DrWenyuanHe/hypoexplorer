@@ -20,21 +20,23 @@ tissue preparation, and the fed / reference filter. The gene page renders it
 through `GenePageSurvey` in its own chunk, loaded when the reader opens a tile. A
 tile holds the workspace to its source (`SurveyFocus`): the mode and collection are
 fixed and an `include` test narrows the sources, while region, populations and the
-fed / reference filter still apply. **All sources and filters** releases it, and so
-does **Use study library** after a NeuroSeq catalog failure: the library has none
-of a tile's own sources, so the panel reopens on the library with every source and
-filter.
+fed / reference filter still apply. **All sources and filters** releases it, and so does
+**Use dataset library** when the NeuroSeq tile's own list could not load: the library
+has none of that tile's sources, so the panel reopens on the library with every source
+and filter.
 
 The workspace keeps search and source filters in one panel. The population picker
 starts collapsed; export and result-display controls appear once there is a gene.
 Interpretation notes remain available in a disclosure below the results.
 
-Opening a tile's survey loads the source catalog and starts that source's
-expression-value requests. Up to four sources load concurrently; changing
+Opening a tile's survey requests every family's source list, each on its own
+(`useSourceLists`), and starts that source's expression-value requests as soon as its
+own list is in. The panel waits for, and reports, only the lists its sources come from
+(`SurveyFocus.families`). Up to four sources load concurrently; changing
 the query or leaving a survey cancels its queued work. Shared requests already in
 flight finish normally so later queries can reuse their cached values. A failed source
-offers its own retry, which re-requests that source alone; the catalog and the validation
-reports retry separately.
+offers its own retry, which re-requests that source alone; Try again on a failed source
+list asks only for the lists that failed, and the validation reports retry separately.
 
 ## Scope and interpretation
 
@@ -279,9 +281,9 @@ The human row, "Human hypothalamus", holds five tiles:
   from its per-spot counts (`visiumMaps.ts`).
 
 Each source keeps its own unit, its bars are scaled to its own highest value, and
-published values are printed as published. When the page's symbol differs from the
-human gene's (`Pomc` → `POMC`), the column names the match. A provider that cannot
-be read marks only its own source.
+published values are printed as published, with thousands separated by a comma. When the
+page's symbol differs from the human gene's (`Pomc` → `POMC`), the column names the
+match. A provider that cannot be read marks only its own source.
 
 ## NeuroSeq source
 

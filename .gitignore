@@ -146,6 +146,10 @@ card-redesigns.html
 geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/GSE205313_RAW.tar
 geo_replication/datasets/GSE205313_mmus_hypo_astrocyte_hfhs/raw/Mus_musculus.GRCm38.102.gtf.gz
 
+# Bundles replaced by the 2026-12-22 log2-scale correction (5 MB). The data release data-2026-12-13
+# ships the same bytes; verify.py --restore in that folder writes them again.
+data/quality/log2-scale-2026-12-22/preserved/
+
 # R 4.6.0 regeneration: raw-library-size CPM is written by the r460 drivers but not published
 # (the explorer shows TMM-normalized CPM). Copies are kept in the frozen staging archive.
 geo_replication/**/*_CPM_raw.tsv.gz

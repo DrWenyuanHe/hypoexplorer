@@ -6,11 +6,14 @@ import { useExportAction } from '../utils/exportAction';
 import { withExportEvidence } from '../utils/lazyExport';
 import { columnsSubject, exportName, exportProvenance } from '../utils/exportProvenance';
 import { useChartScale } from '../common/chartScaleStore';
+import { scaleNamePart } from '../utils/chartScale';
 import { useTrackColumns, type TrackColumnPolicy } from '../data/trackColumns';
+import { trackLabel } from '../data/datasetMeta';
 import { nomenclatureAuthorityForStoredDatasetSymbols } from '../data/nomenclature';
 import { GenePicker } from '../common/GenePicker';
 import { CellSelectorPopup } from '../common/CellSelectorPopup';
 import { Spinner } from '../common/Spinner';
+import { HandoffButton } from '../common/focusHandoff';
 import { useCompactLayout } from '../common/useCompactLayout';
 import { usePresence } from '../common/motion';
 import { FONT_SANS } from '../styles/constants';
@@ -325,7 +328,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
     if (tiles.length) {
       runExport(() => withExportEvidence(async () => {
         const saved = await saveChartTilesZip(tiles, format,
-          exportName(subject, ['bar_charts', format], 'zip'),
+          exportName(subject, ['bar_charts', format, ...scalePart()], 'zip'),
           exportProvenance('compare', subject, { figure: 'bar_charts', format, genes: selectedGenes.join(', '), chartScale }));
         if (!saved) setChartsNotDrawn(true);
         // "Downloaded" is for a file that was written.
@@ -336,8 +339,9 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
   // The gene blocks CompareGenesView rendered, found by their marker: the
   // figures are snapshots of what is on screen.
   const geneBlocks = () => [...(rootRef.current?.querySelectorAll<HTMLElement>(`[${GENE_BLOCK_ATTR}]`) ?? [])];
+  const scalePart = () => scaleNamePart(columns.map((col) => popDataMap[col.key]?.expressionUnit), chartScale);
   const chartsName = (gene?: string) =>
-    exportName(columnsSubject(columns, popDataMap), gene ? [gene, 'bar_charts'] : ['all_bar_charts'], 'png');
+    exportName(columnsSubject(columns, popDataMap), [...(gene ? [gene, 'bar_charts'] : ['all_bar_charts']), ...scalePart()], 'png');
   const exportAllCharts = () => {
     const blocks = geneBlocks().map((el) => ({ el, filename: chartsName(el.getAttribute(GENE_BLOCK_ATTR) ?? undefined) }));
     if (blocks.length) runExport(() => saveChartBlocksPng(blocks, chartsName()));
@@ -391,6 +395,12 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
       };
     })
     : [];
+  // The sub-tab's body fills the panel and scrolls inside it; stacked genes
+  // take their own height on the page.
+  const bodyBox: CSSProperties = compareMode === 'pathways' || !stacked
+    ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+    : { flexShrink: 0, display: 'flex', flexDirection: 'column' };
+
   const downloadSections = [
     {
       heading: 'Data',
@@ -501,13 +511,17 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
         </div>
       )}
 
+      {/* The failure lines and what is below them share a box: a retry takes its
+          own line away, and keyboard focus then goes to the box, so the next
+          Tab is on to the charts (focusHandoff.tsx). */}
+      <div style={bodyBox}>
       {/* A population that could not be read is said so, with a retry, while
           the populations that did load stay on screen below. */}
       {failedPops.length > MAX_FAILED_ROWS ? (
         <div role="alert" style={{ flexShrink: 0, padding: '6px 12px', background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)', fontSize: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <span>Could not load {failedPops.length} of {selectedPops.length} {nouns.plural}.{othersShown}</span>
-            <button type="button" onClick={() => { for (const c of failedPops) c.retry(); }} className="inline-action">Try all again</button>
+            <HandoffButton onClick={() => { for (const c of failedPops) c.retry(); }} className="inline-action">Try all again</HandoffButton>
           </div>
           <details style={{ marginTop: 4 }}>
             <summary className="disclosure-summary" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -517,8 +531,8 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
             <ul style={{ margin: '4px 0 0', padding: 0, listStyle: 'none', maxHeight: 160, overflowY: 'auto' }}>
               {failedPops.map((c) => (
                 <li key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0' }}>
-                  <span>{meta?.labels?.[c.trackId] ? `${c.trackId} (${meta.labels[c.trackId]})` : c.trackId}</span>
-                  <button type="button" onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} className="inline-action">Try again</button>
+                  <span>{trackLabel(meta, c.trackId)}</span>
+                  <HandoffButton onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} className="inline-action">Try again</HandoffButton>
                 </li>
               ))}
             </ul>
@@ -526,15 +540,13 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
         </div>
       ) : failedPops.map((c) => (
         <div key={c.key} role="alert" style={{ flexShrink: 0, padding: '6px 12px', background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
-          <span>Could not load {meta?.labels?.[c.trackId] ? `${c.trackId} (${meta.labels[c.trackId]})` : c.trackId}.{othersShown}</span>
-          <button type="button" onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} className="inline-action">Try again</button>
+          <span>Could not load {trackLabel(meta, c.trackId)}.{othersShown}</span>
+          <HandoffButton onClick={c.retry} aria-label={`Try loading ${c.trackId} again`} className="inline-action">Try again</HandoffButton>
         </div>
       ))}
 
       {/* The sub-tab's body fades in on each switch (motion.css .motion-fade). */}
-      <div key={compareMode} className="motion-fade" {...(pathwaysSupported ? modeTabs.panelProps : {})} style={compareMode === 'pathways' || !stacked
-        ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
-        : { flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
+      <div key={compareMode} className="motion-fade" {...(pathwaysSupported ? modeTabs.panelProps : {})} style={bodyBox}>
       {compareMode === 'pathways' ? (
         <ComparePathwayView inputs={shownPathwayInputs} pathwayView={pathwayView} columnNoun={columnNoun}
           downloadsBlocked={inlineBlockedReason
@@ -560,6 +572,7 @@ export function CompareTab({ meta, dataset, contrast, defaultPops, initialView, 
           emptyState={emptyState}
         />
       )}
+      </div>
       </div>
     </div>
   );

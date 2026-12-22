@@ -71,8 +71,33 @@ describe('gene effect expression preview', () => {
     expect(screen.queryByRole('region')).toBeNull();
     fireEvent.click(button);
     expect(screen.getByRole('region')).toBeVisible();
+    // Scrolling a little keeps it; it closes when its trigger leaves the
+    // screen (anchoredPopover.test.tsx) or on a press elsewhere.
     fireEvent.scroll(window);
+    expect(screen.getByRole('region')).toBeVisible();
+    fireEvent.pointerDown(document.body);
     expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  // Chromium takes focus from the trigger and gives it to nothing when plain text is pressed.
+  it('stays open when the press is on its own text, and closes when focus moves on', async () => {
+    render(<><GeneEffectPreview gene="igfbp2" dataset={dataset} track={track} contrast={contrast}><span>+0.30</span></GeneEffectPreview><button type="button">Elsewhere</button></>);
+    const button = screen.getByRole('button', { name: /^Preview/ });
+    act(() => button.focus());
+    fireEvent.click(button);
+    await screen.findByTestId('expression-chart');
+    vi.useFakeTimers();
+    act(() => button.blur());
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    act(() => screen.getByRole('button', { name: 'Close expression preview' }).focus());
+    act(() => (document.activeElement as HTMLElement).blur());
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    act(() => button.focus());
+    act(() => screen.getByRole('button', { name: 'Elsewhere' }).focus());
+    act(() => { vi.advanceTimersByTime(HOVER_CLOSE_MS); });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
   });
 
   // The app's one hover rhythm (src/common/hoverIntent.ts), not a timing of its own.

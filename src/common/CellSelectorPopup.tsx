@@ -181,9 +181,15 @@ export function CellSelectorPopup({
     if (expanded) return;
     const row = rowRef.current;
     if (!row) return;
+    const bar = row.parentElement;
     const measure = () => {
-      const width = row.clientWidth;
-      if (!width) { setFitCount(null); return; }
+      if (!bar?.clientWidth) { setFitCount(null); return; }
+      // The room the bar's controls leave, not the row's own width: that is
+      // nothing once no chip fits, which read as "no layout yet", drew every
+      // chip again and measured again, for as long as the page was open.
+      const width = (Array.from(bar.children) as HTMLElement[])
+        .filter((el) => el !== row && el.tagName !== 'DIALOG')
+        .reduce((left, el) => left - el.offsetWidth - BAR_GAP, bar.clientWidth);
       let n = 0;
       for (const chip of Array.from(row.children) as HTMLElement[]) {
         // +1: sub-pixel rounding must not drop a chip that does fit.
@@ -195,6 +201,7 @@ export function CellSelectorPopup({
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
     observer.observe(row);
+    if (bar) observer.observe(bar);
     return () => observer.disconnect();
   }, [expanded, selectedPops, collapsedChipCount]);
 
@@ -205,6 +212,9 @@ export function CellSelectorPopup({
   // On a narrow window the expanded chips drop to a line of their own and take
   // its whole width; the controls stay on the first line, where they were.
   const chipsBelow = expanded && compact;
+  // No chip fits a small phone, and there the controls themselves are wider
+  // than the line: they wrap rather than widening the page.
+  const controlsWrap = !expanded && compact && fitCount === 0;
 
   return (
     // Top-aligned on a wide window, where the expanded chips wrap beside the
@@ -213,8 +223,8 @@ export function CellSelectorPopup({
     // opens under the pointer. A narrow window centres each line instead (its
     // touch targets are taller than the chips).
     <div style={{
-      display: 'flex', alignItems: compact ? 'center' : 'flex-start', gap: 8,
-      flexWrap: chipsBelow ? 'wrap' : 'nowrap', minWidth: 0, width: '100%',
+      display: 'flex', alignItems: compact ? 'center' : 'flex-start', gap: BAR_GAP,
+      flexWrap: chipsBelow || controlsWrap ? 'wrap' : 'nowrap', minWidth: 0, width: '100%',
     }}>
       <button
         ref={triggerRef}
@@ -238,7 +248,7 @@ export function CellSelectorPopup({
       } : {
         // position: relative makes this the chips' offsetParent for measuring.
         position: 'relative', display: 'flex', flexWrap: 'nowrap', gap: 4, alignItems: 'center',
-        flex: '0 1 auto', minWidth: 0, overflow: 'hidden', minHeight: CONTROL_HEIGHT,
+        flex: controlsWrap ? '0 0 0' : '0 1 auto', minWidth: 0, overflow: 'hidden', minHeight: CONTROL_HEIGHT,
       }}>
         {rendered.map((id, i) => {
           const hidden = i >= shownCount;
@@ -260,6 +270,9 @@ export function CellSelectorPopup({
         })}
       </div>
 
+      {(moreShown || !isDefault) && (
+      // One item of the bar, so the two wrap together.
+      <span style={{ display: 'flex', alignItems: 'center', gap: BAR_GAP, flexShrink: 0, marginLeft: moreShown ? 'auto' : undefined }}>
       {moreShown && (
         <button type="button" aria-expanded={expanded} {...holdFocus}
           onClick={(e) => { pressed(e.currentTarget); setExpanded((v) => !v); }}
@@ -276,6 +289,8 @@ export function CellSelectorPopup({
           className="text-action" style={resetBtnStyle}>
           Reset
         </button>
+      )}
+      </span>
       )}
       {!open && presetUndo.notice}
 
@@ -358,7 +373,9 @@ export function CellSelectorPopup({
                           <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: '50%', background: trackColor(meta, id), flexShrink: 0 }} />
                           <span style={{
                             fontFamily: FONT_MONO, fontWeight: 600, minWidth: 36,
-                            color: on ? 'var(--color-selected)' : 'inherit',
+                            // Ink, on or off: the tick and the row's fill say
+                            // it is chosen, and orange type here was 2.2:1.
+                            color: 'var(--text-primary)',
                           }}>{id}</span>
                           {' '}
                           <span style={{
@@ -403,6 +420,8 @@ function ClosesModal({ fallback, children, ...props }: {
   return <button type="button" onClick={close} {...props}>{children}</button>;
 }
 
+/** Between the items of the chip line. */
+const BAR_GAP = 8;
 /** The height every control on the chip line shares, so the line has one baseline. */
 const CONTROL_HEIGHT = 28;
 const triggerStyle: CSSProperties = {
@@ -410,7 +429,7 @@ const triggerStyle: CSSProperties = {
 };
 const countPillStyle: CSSProperties = {
   fontFamily: FONT_MONO, fontSize: 11, fontWeight: 600,
-  padding: '1px 6px', background: '#FEF1E2', color: 'var(--color-selected)',
+  padding: '1px 6px', background: '#FEF1E2', color: 'var(--text-primary)',
   borderRadius: 3,
 };
 const chipStyle: CSSProperties = {
@@ -425,12 +444,12 @@ const chipSubnameStyle: CSSProperties = {
   color: 'var(--text-muted)', maxWidth: 110,
   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
 };
-// At the line's free end, folded or not: opening the list must not carry the
-// control away from the pointer that pressed it.
+// Its place is the line's free end (the auto margin around it), folded or not:
+// opening the list must not carry the control away from the pointer that pressed it.
 const moreBtnStyle: CSSProperties = {
   flexShrink: 0, fontSize: 11, padding: '2px 9px', whiteSpace: 'nowrap',
   color: 'var(--text-mono)', borderRadius: 999, fontWeight: 600,
-  marginLeft: 'auto', minHeight: CONTROL_HEIGHT,
+  minHeight: CONTROL_HEIGHT,
 };
 // A .text-action (motion.css): the link colour, an underline on hover, the shared focus ring.
 const resetBtnStyle: CSSProperties = {

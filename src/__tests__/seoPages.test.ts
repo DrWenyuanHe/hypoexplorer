@@ -8,6 +8,7 @@ import {
 } from '../../scripts/lib/seoPages.mjs';
 import { listDatasets } from '../data/datasets';
 import { AUTHOR_EMAIL, AUTHOR_NAME, DATA_REPO_URL, LAB_CONTACT, SITE_URL, SOURCE_REPO_URL } from '../data/siteInfo';
+import { PAGE_ACCENT_GRADIENT } from '../styles/constants';
 import type { Dataset, DatasetMeta } from '../types';
 import { getGuideDocuments } from '../../scripts/lib/seoGuides.mjs';
 import { studyRecord, type StudySource } from '../../scripts/lib/studyRecord.mjs';
@@ -157,6 +158,30 @@ describe('study provenance and safe rendering', () => {
     expect(fact?.querySelector('dd')?.textContent).toBe('STAR 2.5.1b · mm9 · Ensembl 67 · PORT 0.8.1 (as deposited)');
   });
 
+  it('names a cultured line as a cell model, with no anatomical region, on its page and in the directory', () => {
+    const page = parse(renderSeoRoute('/studies/mouse_gt17_mkrn3_gse160467/')!.body);
+    const facts = Array.from(page.querySelectorAll('.facts div'), (row) => row.textContent);
+    expect(facts).toContain('Cell modelGT1-7 hypothalamic neurons');
+    expect(facts.join('|')).not.toContain('Anatomical region');
+    expect(page.querySelector('.intro')!.textContent).toBe('Mus musculus · Cell culture · bulk RNA-seq');
+    // The dev route and the build read the same metadata, so a card agrees with its page.
+    const card = parse(renderSeoRoute('/studies/')!.body).querySelector('a[href="/studies/mouse_mbh_maternal_emulsifier_gse231769/"]')!.closest('article')!;
+    expect(card.textContent).toContain('Mediobasal hypothalamus');
+    expect(card.textContent).not.toContain('Whole hypothalamus');
+  });
+
+  it('says cultured cells and dissected parts are what they are, not "whole hypothalamus"', () => {
+    const scope = (dataset: Dataset) => parse(renderSeoRoute(studyPath(dataset))!.body).querySelector('.layout .panel p')!.textContent!;
+    const find = (accession: string) => datasets.find((entry) => entry.geo === accession)!;
+    expect(scope(find('GSE160467'))).toMatch(/^This dataset contains bulk RNA-seq data from cultured Mus musculus cells \(GT1-7 hypothalamic neurons\)\. /);
+    expect(scope(find('GSE102471'))).toContain('sampled from mediobasal hypothalamus (MBH). ');
+    for (const dataset of datasets.filter((entry) => entry.preparation === 'Cell culture')) {
+      expect(scope(dataset), dataset.id).not.toContain('sampled from');
+    }
+    // Ordinary studies read as before.
+    expect(scope(find('GSE225038'))).toContain('data from Mus musculus, sampled from arcuate nucleus. ');
+  });
+
   it('does not invent paper titles, license, creators or missing source identifiers', () => {
     const dataset = { ...datasets[0], geo: undefined, doi: '', pmid: '', citation: 'A repository study without a linked publication.' };
     const document = parse(renderStudyPage(dataset));
@@ -220,11 +245,24 @@ describe('study provenance and safe rendering', () => {
     expect(Array.from(document.querySelectorAll('tbody td')).map((cell) => cell.textContent))
       .toEqual(['POMC neurons', '1,234', '4', '5', 'other', '—', '–', '–']);
     expect(document.querySelector('caption')?.textContent).toContain('A dash marks a track whose count for this comparison is not recorded');
+    // On a phone the rows are laid out as a grid, which can drop a table's own semantics.
+    expect(document.querySelectorAll('table[role="table"] > [role="rowgroup"] > tr[role="row"]')).toHaveLength(3);
+    expect(document.querySelectorAll('th:not([role="columnheader"]), td:not([role="cell"])')).toHaveLength(0);
     const malformed = parse(renderStudyPage(dataset, withSource(dataset, {}, { ...meta,
       groupN: { p0: '<img src=x onerror=alert(1)>' as unknown as number, p21: 5 },
     })));
     expect(malformed.querySelector('main img, img[onerror]')).toBeNull();
     expect(malformed.querySelector('tbody')?.textContent).toContain('<img src=x onerror=alert(1)>');
+  });
+
+  it('follows DESIGN.md: the brand strip, at most one primary action and no side stripes', () => {
+    const paths = [studyPath(datasets[0]), '/studies/', '/about/', ...supportDocuments.map((document) => document.path)];
+    for (const path of paths) {
+      const { body } = renderSeoRoute(path)!;
+      expect(body, path).toContain(PAGE_ACCENT_GRADIENT);
+      expect(body, path).not.toMatch(/border-(?:left|right):(?!0|1px)/);
+      expect(parse(body).querySelectorAll('.button:not(.secondary)').length, path).toBeLessThanOrEqual(1);
+    }
   });
 
   it('uses the supplied author identity and public contact on About, with truthful Person markup', () => {

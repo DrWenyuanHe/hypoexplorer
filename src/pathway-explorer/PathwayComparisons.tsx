@@ -33,18 +33,21 @@ export function PathwayComparisons({ pathway, slices, activeContrastId }: {
                   {contrast.label}{contrast.id === activeContrastId ? ' (selected)' : ''}
                 </th>
                 {row ? <>
-                  <td style={{ padding: '4px 8px', minWidth: 180 }}>
+                  <td style={{ padding: '4px 8px' }}>
+                    {/* On a phone the bar gives way before the numbers do. Every
+                        row's figure is as wide, so the bars stay one length. */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <svg width={120} height={20} viewBox="0 0 120 20" role="img" aria-label={`${contrast.label}: NES ${fmtSigned(row.NES, 3)}`}>
-                        <line x1={60} y1={0} x2={60} y2={20} stroke="var(--border-dark)" />
+                      <svg height={20} viewBox="0 0 120 20" preserveAspectRatio="none" role="img" aria-label={`${contrast.label}: NES ${fmtSigned(row.NES, 3)}`}
+                        style={{ flex: '1 1 60px', width: 0, minWidth: 60, maxWidth: 120 }}>
+                        <line x1={60} y1={0} x2={60} y2={20} stroke="var(--border-dark)" vectorEffect="non-scaling-stroke" />
                         <rect x={row.NES < 0 ? 60 - Math.abs(row.NES) / limit * 58 : 60} y={3}
                           width={Math.abs(row.NES) / limit * 58} height={14} fill={row.NES < 0 ? DOWN_COLOR : UP_COLOR} />
                       </svg>
-                      <span style={{ fontFamily: FONT_MONO }}>{fmtSigned(row.NES, 3)}</span>
+                      <span style={{ fontFamily: FONT_MONO, flex: 'none', minWidth: '6ch', textAlign: 'right' }}>{fmtSigned(row.NES, 3)}</span>
                     </div>
                   </td>
-                  <td style={{ padding: '5px 8px', textAlign: 'right', fontFamily: FONT_MONO }}>{fmtFDR(row.padj)}</td>
-                  <td style={{ padding: '5px 8px', textAlign: 'right', fontFamily: FONT_MONO }}>{fmtP(row.pval)}</td>
+                  <td style={{ padding: '5px 8px', textAlign: 'right', fontFamily: FONT_MONO, whiteSpace: 'nowrap' }}>{fmtFDR(row.padj)}</td>
+                  <td style={{ padding: '5px 8px', textAlign: 'right', fontFamily: FONT_MONO, whiteSpace: 'nowrap' }}>{fmtP(row.pval)}</td>
                 </> : <td colSpan={3} style={{ padding: '5px 8px', color: 'var(--text-muted)' }}>Not available for this comparison</td>}
               </tr>
             ))}
