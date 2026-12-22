@@ -3,6 +3,8 @@
 // pathway sibling shape, the merged study-level meta/QC/pathway-index files, and
 // the QC counts derived from what it receives (nSig, arm counts, is3v3). All
 // names come from the same Dataset value and bundle locators that readers use.
+// It also refuses sample values that are not on the scale their unit names
+// (assertLog2ScaleMatchesEffects).
 //
 // Deliberate limitation: like the builders it replaces, this writer does not
 // delete stale files. An in-place rebuild after a default-track/pathway change
@@ -24,6 +26,7 @@ import {
   sameOriginDataset,
 } from '../../src/data/bundleLocators';
 import { getDataset } from '../../src/data/datasets';
+import { parseLog2WithOffset, resolveExpressionUnit } from '../../src/data/expressionUnits';
 import { NSIG_FDR_CUTOFF } from '../../src/statistics/policy';
 import type {
   CpmMatrix,
@@ -89,6 +92,64 @@ export const NSIG_FDR_THRESHOLD = NSIG_FDR_CUTOFF;
 /** `deSummary[].nSig` for one default-contrast table. */
 export function countFdrSignificant(de: readonly Pick<GeneDERecord, 'FDR'>[]): number {
   return de.filter((row) => typeof row.FDR === 'number' && Number.isFinite(row.FDR) && row.FDR < NSIG_FDR_THRESHOLD).length;
+}
+
+/** Genes below this |log2FC| say too little about the scale: their ratio is mostly rounding. */
+export const LOG2_SCALE_MIN_EFFECT = 0.5;
+/** Where the median (difference of group means) / log2FC must lie. */
+export const LOG2_SCALE_RANGE: readonly [number, number] = [0.9, 1.1];
+
+export interface Log2ScaleCheck {
+  /** Names the table in the error: dataset, track, contrast. */
+  label: string;
+  /** The unit the values are published in. Only 'log2(<base> + <offset>)' is checked. */
+  unit: string;
+  /** The contrast's DE rows. */
+  effects: readonly Pick<GeneDERecord, 'gene' | 'logFC'>[];
+  /** gene -> per-sample values. */
+  values: Readonly<Record<string, readonly (number | null)[]>>;
+  /** Column positions of each arm in those values. */
+  baseline: readonly number[];
+  case: readonly number[];
+}
+
+/**
+ * Refuse sample values that are not on the scale their unit names.
+ *
+ * In a 'log2(x + n)' unit, the difference between two arms' means IS the log2FC
+ * the fit reported (up to the covariates of an adjusted model). So over the
+ * genes with a clear effect the median ratio of the two must be about 1. Values
+ * logged twice, or never logged, give another number while every name, count and
+ * unit still looks right: GSE135639 and GSE157077 shipped from 2026-09-26 with
+ * log2 applied twice, and measured 0.27 to 0.45. Correct studies measure 0.96
+ * to 1.00. Returns the median, or null when the unit is another kind or no gene
+ * has a clear effect, in which case nothing can be concluded.
+ */
+export function assertLog2ScaleMatchesEffects(check: Log2ScaleCheck): number | null {
+  if (!parseLog2WithOffset(check.unit)) return null;
+  const mean = (row: readonly (number | null)[], columns: readonly number[]): number => {
+    const finite = columns.map((column) => row[column]).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+    return finite.reduce((sum, v) => sum + v, 0) / finite.length; // NaN for an arm with no value
+  };
+  const ratios: number[] = [];
+  for (const { gene, logFC } of check.effects) {
+    const row = check.values[gene];
+    if (!row || !Number.isFinite(logFC) || Math.abs(logFC) < LOG2_SCALE_MIN_EFFECT) continue;
+    const ratio = (mean(row, check.case) - mean(row, check.baseline)) / logFC;
+    if (Number.isFinite(ratio)) ratios.push(ratio);
+  }
+  if (!ratios.length) return null;
+  ratios.sort((a, b) => a - b);
+  const median = (ratios[(ratios.length - 1) >> 1] + ratios[ratios.length >> 1]) / 2;
+  const [low, high] = LOG2_SCALE_RANGE;
+  if (median < low || median > high) {
+    throw new Error(
+      `${check.label}: the stored values are not on the scale "${check.unit}" names. The difference of group means is `
+      + `${median.toFixed(3)} x the log2FC (median of ${ratios.length} genes with |log2FC| >= ${LOG2_SCALE_MIN_EFFECT}; `
+      + `expected ${low} to ${high}). Check whether log2 was applied twice, or not at all`,
+    );
+  }
+  return median;
 }
 
 /**
@@ -242,6 +303,27 @@ function assertTrackContract(dataset: Dataset, track: TrackBundlePayload): void 
   }
   if (Object.keys(track.pathwaysByContrast ?? {}).length > 0 && !track.pathways) {
     throw new Error(`${dataset.id}: pathwaysByContrast requires a default pathways block`);
+  }
+}
+
+/** Every contrast table of a track against the sample values it ships with. */
+function assertTrackScale(dataset: Dataset, track: TrackBundlePayload): void {
+  const order = track.meta.sampleOrder ?? [];
+  const columns = (key: string) => (track.meta.groupSamples?.[key] ?? [])
+    .map((id) => order.indexOf(id)).filter((column) => column >= 0);
+  const tables = [
+    { binding: track.defaultContrastBinding, effects: track.de },
+    ...(track.extraContrastBindings ?? []).map((binding) => ({ binding, effects: track.deByContrast?.[binding.id] ?? [] })),
+  ];
+  for (const { binding, effects } of tables) {
+    assertLog2ScaleMatchesEffects({
+      label: `${dataset.id}/${track.trackId}/${binding.id}`,
+      unit: resolveExpressionUnit(dataset, track),
+      effects,
+      values: track.cpm,
+      baseline: columns(binding.baseline),
+      case: columns(binding.case),
+    });
   }
 }
 
@@ -403,7 +485,10 @@ export function writeDatasetBundles(
   const files: string[] = [];
 
   assertStudyTracks(dataset, tracks);
-  for (const track of tracks) assertTrackContract(dataset, track);
+  for (const track of tracks) {
+    assertTrackContract(dataset, track);
+    assertTrackScale(dataset, track);
+  }
 
   const metaIdentity: BundleIdentity = {
     label: `${dataset.id} metadata`,
@@ -542,11 +627,20 @@ export function writeDatasetBundles(
   return { dir: dirname(metaFile), files };
 }
 
+export interface WriteTimeSeriesOptions extends WriteBundleOptions {
+  dry?: boolean;
+  /**
+   * The default contrast's DE rows, fitted on the libraries shipped here. Required
+   * for a two-arm series in a 'log2(x + n)' unit, which is checked against them.
+   */
+  effects?: Log2ScaleCheck['effects'];
+}
+
 export function writeTimeSeriesBundle(
   dataset: Dataset,
   trackId: string,
   bundle: TimeSeriesBundle,
-  opts: WriteBundleOptions & { dry?: boolean } = {},
+  opts: WriteTimeSeriesOptions = {},
 ): { file: string; bytes: number } {
   if (trackId !== dataset.defaultTrack) {
     throw new Error(
@@ -575,6 +669,21 @@ export function writeTimeSeriesBundle(
     }
   } else if (new Set(armKeys).size !== armKeys.length || !sameOrdered(armKeys, registryKeys)) {
     throw new Error(`${dataset.id}: time-series arm keys do not exactly match registry group keys`);
+  } else if (parseLog2WithOffset(bundle.meta.expressionUnit)) {
+    // A phaseGroups course has one arm and so no contrast of its own to check.
+    if (!opts.effects) {
+      throw new Error(`${dataset.id}: a time series in "${bundle.meta.expressionUnit}" needs the DE rows (effects) to check its scale`);
+    }
+    const contrast = registryDefaultContrast(dataset);
+    const columns = (arm: string) => bundle.meta.samples.flatMap((sample, column) => (sample.arm === arm ? [column] : []));
+    assertLog2ScaleMatchesEffects({
+      label: `${dataset.id}/${trackId} time series/${contrast.id}`,
+      unit: bundle.meta.expressionUnit,
+      effects: opts.effects,
+      values: bundle.values,
+      baseline: columns(contrast.baseline),
+      case: columns(contrast.case),
+    });
   }
   const locatedDataset = sameOriginDataset(dataset);
   const outRoot = resolve(opts.outRoot ?? DEFAULT_OUT_ROOT);

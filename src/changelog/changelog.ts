@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-22',
+    title: 'Sample values corrected for GSE135639 and GSE157077',
+    items: [
+      'Expression values for two studies, GSE135639 (POMC neurons, maternal high-fat diet) and GSE157077 (SCN, high-fat diet), had the log2 transform applied twice from 26 September 2026 until this correction. Every sample value, group mean and SEM shown or downloaded for them was wrong, for most genes too small: Pomc in GSE135639 P21 chow read 3.76 and is 12.56.',
+      'log2FC, p-values, FDR, volcano plots and pathway results were calculated separately and did not change. In pathway heatmaps, the colors of these two studies shift slightly.',
+      'If you used sample values, bar charts or exports from either study in that period, please download them again. The expression survey on gene pages was affected for its GSE135639 samples only.',
+    ],
+  },
+  {
     date: '2026-12-12',
     title: 'Mouse single-cell expression by cell type',
     items: [

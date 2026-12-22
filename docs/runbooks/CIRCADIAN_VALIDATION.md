@@ -131,15 +131,20 @@ the focused suite contains 136 tests:
 node node_modules/vitest/vitest.mjs run src/__tests__/jtkCanonical.test.ts src/__tests__/rhythmicity.test.ts src/__tests__/circadianTimeSeries.test.ts src/__tests__/rhythmScanIdentity.test.tsx src/__tests__/lombScargleFloor.test.ts --maxWorkers=2
 ```
 
-GSE157077's embedded unit was regenerated through the current time-series
-builder. All 527,184 expression entries, gene order and other metadata remain
-identical. The September supersession manifest remains historical evidence.
-The bounded successor, preserved prior bytes and read-only verifier are under
-`data/quality/gse157077-timeseries-unit-2026-10-23/`; verify with:
+GSE157077's time-series values were corrected on 2026-12-22: from 2026-09-26 the
+bundle held `log2(x + 1)` applied twice, so amplitudes computed from it were
+wrong. The [correction record](../../data/quality/log2-scale-2026-12-22/README.md)
+names the replaced and corrected bytes; verify with:
 
 ```powershell
-python data/quality/gse157077-timeseries-unit-2026-10-23/verify.py --check
+python -I data/quality/log2-scale-2026-12-22/verify.py
 ```
+
+The earlier unit-only change is recorded under
+`data/quality/gse157077-timeseries-unit-2026-10-23/`. Its record describes the
+replaced file, so its own `verify.py --check` no longer passes against the current
+one; `scripts/lib/historicalEvidence.mts` checks it against the preserved bytes.
+The September supersession manifest remains historical evidence.
 
 The retained MetaCycle reference is GPL >= 2 and remains in validation evidence
 with attribution/license. Application code implements the published mathematics
