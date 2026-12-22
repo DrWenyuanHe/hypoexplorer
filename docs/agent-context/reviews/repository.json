@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "a2b985139572f4086b4a657a2f3f25d5f054de1c6e80cfe14f613a0149dda3c9",
+  "fingerprint": "c0b4b957cc7db28c8b74546e947214c7b588d829c546c3377d9207bbcb6e489d",
   "outcome": "updated",
   "explanation": "DESIGN.md records the colour-only-when-significant rule, names as ink beside a dot, the darker link colour, the skip link and forced-colours sheet, the case group first, and the public pages' brand strip and ink-on-orange buttons. CONTEXT.md describes the stay landing's missing link and trackArmCounts. REFACTOR_CHECKLIST.md points to IdentityLabel, DbPill as a dot plus ink, noResultNote and useSortedRows for SummaryTable. CHANGELOG.md has one Unreleased entry.",
   "references": [

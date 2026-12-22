@@ -16,7 +16,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Names of populations and databases are dark text beside a dot in their color, and links, labels and placeholders are darker, so small text reads clearly.',
       'Wide tables keep their column headers and row names in view, and the gene page, Compare, study records, Methods and the public study pages fit tablets and phones.',
       'By keyboard, every page starts with a "Skip to main content" link, and the explorer\'s population list is one Tab stop moved through with the arrow keys. Windows high-contrast mode marks only what is selected.',
-      'No data, statistic or exported value changed. Downloaded bar charts place their brackets above the data points, and pathway heatmaps give each sample its own label.',
+      'No data, statistic or exported value changed. Downloaded bar charts place their brackets above the data points, pathway heatmaps give each sample its own label, and a sorted Gene nomenclature table, on screen and in Excel, lists rows without a value last.',
     ],
   },
   {

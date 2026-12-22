@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "9eb3d1edb2fbf6c536afaf4d9f101b6edb58f987a7afcc2900a05916d98ff28f",
+  "fingerprint": "08e24b0c7e483064c4b323dbeaa1c6fddafcd832b637a90e19224597a2775fd0",
   "outcome": "updated",
   "explanation": "workflows.md now covers HandoffButton for a button that removes itself, the shared placeAnchored / useAnchoredDismiss placement, panes and the page restored together on Back, the search vocabulary's missing sources and unknown study counts, and the phone toolbar's Thresholds button. The design fixes of 2026-12-21 follow it: the hash format, view inventory and exports are unchanged, and each fix was compared with a build of main at desktop, tablet and phone widths.",
   "references": [

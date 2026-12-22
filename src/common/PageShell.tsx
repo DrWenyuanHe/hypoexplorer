@@ -61,11 +61,18 @@ function useHeaderScrollPadding() {
     const el = header.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
     const root = document.documentElement;
-    const observer = new ResizeObserver(() => {
+    let frame = 0;
+    const write = () => {
       root.style.scrollPaddingTop = getComputedStyle(el).position === 'sticky' ? `${el.offsetHeight + 8}px` : '';
+    };
+    // A frame later, not in the observer's own turn: a style written on the root
+    // there makes Safari report a ResizeObserver loop as a page error.
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(write);
     });
     observer.observe(el);
-    return () => { observer.disconnect(); root.style.scrollPaddingTop = ''; };
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); root.style.scrollPaddingTop = ''; };
   }, []);
   return header;
 }
