@@ -13,7 +13,9 @@
 //
 // The check needs no access to hypoexplorer-analysis, so it cannot tell a lock edited by hand from a
 // synced one: review a lock change against the commit it names. The sync reads a local checkout of it, takes
-// the commit from its origin/main by default and refuses a commit that is not on origin/main.
+// the commit from its origin/main by default and refuses a commit that is not on origin/main. That
+// repository is private and this one is public, so the sync also refuses a changed file that fails
+// the public-safety rules (scripts/lib/publicSafety.mts), before it writes anything.
 // docs/runbooks/REPOSITORY_SPLIT.md describes when to run it.
 
 import { execFileSync } from 'node:child_process';
@@ -22,6 +24,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from '../lib/entryPoint.mjs';
+import { loadPrivateRules, scanFile, type SafetyConfig } from '../lib/publicSafety.mjs';
 import { parseManifest } from './manifest.mjs';
 
 export const MANIFEST = 'scripts/split/manifest.txt';
@@ -110,8 +113,26 @@ export function checkContract(root: string): string[] {
   return failures;
 }
 
-/** Copy the contract files from a commit of the analysis checkout `from` and rewrite the lock. */
-export function syncContract(root: string, from: string, rev = ANALYSIS_MAIN): { commit: string; changed: string[] } {
+/** The public-safety failures in one incoming file, by the rules `check:public-safety` applies here. */
+export function publicSafetyOf(root: string): { rules: number; failuresIn: (file: string, bytes: Buffer) => string[] } {
+  const config = JSON.parse(readFileSync(path.join(root, 'public-safety.json'), 'utf8')) as SafetyConfig;
+  const rules = loadPrivateRules(root);
+  return {
+    rules: rules.length,
+    failuresIn: (file, bytes) => scanFile(file, bytes, config, rules).filter((f) => f.level === 'fail').map((f) => `${file}: ${f.check}, ${f.detail}`),
+  };
+}
+
+/**
+ * Copy the contract files from a commit of the analysis checkout `from` and rewrite the lock.
+ * `failuresIn` names what keeps a changed file out of this public repository.
+ */
+export function syncContract(
+  root: string,
+  from: string,
+  rev = ANALYSIS_MAIN,
+  failuresIn: (file: string, bytes: Buffer) => string[] = () => [],
+): { commit: string; changed: string[] } {
   const paths = contractPaths(readFileSync(path.join(root, MANIFEST), 'utf8'));
   const commit = git(from, ['rev-parse', '--verify', '--end-of-options', `${rev}^{commit}`]).toString('utf8').trim();
   try {
@@ -130,6 +151,9 @@ export function syncContract(root: string, from: string, rev = ANALYSIS_MAIN): {
     .toString('utf8').split('\0').filter((line) => line && !/^.?D/.test(line)).map((line) => line.slice(3)));
   const unsaved = changed.filter((file) => edited.has(file));
   if (unsaved.length) throw new Error(`these files have uncommitted edits the sync would overwrite; commit or discard them:\n${unsaved.join('\n')}`);
+
+  const unsafe = paths.flatMap((file, i) => (changed.includes(file) ? failuresIn(file, incoming[i] as Buffer) : []));
+  if (unsafe.length) throw new Error(`nothing was copied; public-safety failures in the incoming files:\n${unsafe.join('\n')}\nRemove the text in hypoexplorer-analysis, or add a reviewed allowance to public-safety.json`);
 
   const files: Record<string, string> = {};
   paths.forEach((file, i) => {
@@ -161,8 +185,10 @@ function main(argv: string[]): number {
     console.error('usage: contract.mts --check | --from <hypoexplorer-analysis checkout> [--commit <rev>]');
     return 2;
   }
-  const { commit, changed } = syncContract(root, path.resolve(from), rev);
+  const safety = publicSafetyOf(root);
+  const { commit, changed } = syncContract(root, path.resolve(from), rev, safety.failuresIn);
   for (const file of changed) console.log(`updated ${file}`);
+  console.log(`public safety: ${changed.length} changed file(s) checked, ${safety.rules} private rule(s)`);
   console.log(`contract: ${changed.length} file(s) updated; locked to hypoexplorer-analysis ${commit}`);
   return 0;
 }

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import os from 'node:os';
 import path from 'node:path';
 import { after, beforeEach, test } from 'node:test';
-import { checkContract, contractPaths, LOCK, MANIFEST, syncContract } from './contract.mjs';
+import { checkContract, contractPaths, LOCK, MANIFEST, publicSafetyOf, syncContract } from './contract.mjs';
 
 // Two throwaway repositories, away from the user's git configuration: `analysis` authors the
 // contract, `explorer` vendors it with core.autocrlf on, as a Windows checkout has it.
@@ -108,4 +108,23 @@ test('a sync refuses to overwrite uncommitted edits and a file analysis does not
   git(explorer, 'checkout', '--', 'src/a.ts');
   write(explorer, MANIFEST, 'explorer **\ncontract src/gone.ts\n');
   assert.throws(() => syncContract(explorer, analysis), /not in hypoexplorer-analysis at [\s\S]*src\/gone\.ts/);
+});
+
+test('a sync copies nothing when a changed file fails the public-safety rules', () => {
+  write(explorer, 'public-safety.json', '{ "allowed": [], "requiredNotices": [] }\n');
+  process.env.HYPOEXPLORER_PRIVATE_PATTERNS = '[{ "label": "test identifier", "pattern": "do-not-publish" }]';
+  try {
+    const safety = publicSafetyOf(explorer);
+    assert.equal(safety.rules, 1);
+    write(analysis, 'src/a.ts', 'export const a = "do-not-publish";\n');
+    write(analysis, 'data/ledger.json', '{ }\n');
+    commit(analysis, 'private text');
+    publish(analysis);
+    const lock = read(explorer, LOCK);
+    assert.throws(() => syncContract(explorer, analysis, undefined, safety.failuresIn), /nothing was copied[\s\S]*src\/a\.ts: /);
+    assert.equal(read(explorer, 'data/ledger.json'), '{\r\n}\r\n');
+    assert.equal(read(explorer, LOCK), lock);
+  } finally {
+    delete process.env.HYPOEXPLORER_PRIVATE_PATTERNS;
+  }
 });

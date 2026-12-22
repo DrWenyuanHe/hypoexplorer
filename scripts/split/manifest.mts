@@ -113,6 +113,7 @@ export interface SplitReport {
   owners: Record<Owner, string[]>;
   unowned: string[];
   conflicts: { file: string; entries: Entry[] }[];
+  /** Entries that own no file, except analysis entries: those name what moved out. */
   unused: Entry[];
 }
 
@@ -132,7 +133,7 @@ export function checkFiles(files: readonly string[], entries: readonly Entry[]):
       for (const e of r.entries) used.add(e);
     }
   }
-  return { owners, unowned, conflicts, unused: entries.filter((e) => !used.has(e)) };
+  return { owners, unowned, conflicts, unused: entries.filter((e) => e.owner !== 'analysis' && !used.has(e)) };
 }
 
 export interface SeedReport {

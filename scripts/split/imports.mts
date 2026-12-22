@@ -1,7 +1,8 @@
 // Find the repository files each source file imports, and the imports that cross a split boundary.
 //
-// After the split each side can import only what it will still have: its own files and the contract,
-// and on the analysis side also the explorer files the manifest seeds into it.
+// Each side can import only what it has: its own files and the contract, here also the data files,
+// which stay tracked in this repository, and on the analysis side also the explorer files the
+// manifest seeds into it.
 // The scan is textual: static and side-effect imports, re-exports, dynamic import() and require()
 // with a relative specifier. It does not see files read through fs, which the split moves by owner.
 
@@ -9,7 +10,7 @@ import type { Owner } from './manifest.mjs';
 
 /** The owners each owner may import from. */
 export const MAY_IMPORT: Record<Owner, readonly Owner[]> = {
-  explorer: ['explorer', 'contract'],
+  explorer: ['explorer', 'contract', 'data'],
   analysis: ['analysis', 'contract'],
   contract: ['contract'],
   data: ['data'],

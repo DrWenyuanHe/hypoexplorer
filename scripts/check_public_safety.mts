@@ -14,18 +14,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkNotices, parsePrivateRules, scanFile, type Finding, type SafetyConfig } from './lib/publicSafety.mjs';
+import { checkNotices, loadPrivateRules, scanFile, type Finding, type SafetyConfig } from './lib/publicSafety.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const staged = process.argv.includes('--staged');
 const git = (args: string[]) => execFileSync('git', args, { cwd: ROOT, maxBuffer: 1024 * 1024 * 1024, windowsHide: true });
 
 const config: SafetyConfig = JSON.parse(readFileSync(path.join(ROOT, 'public-safety.json'), 'utf8'));
-const localRules = path.join(ROOT, '.public-safety.local.json');
-const privateRules = [
-  ...parsePrivateRules(existsSync(localRules) ? readFileSync(localRules, 'utf8') : undefined),
-  ...parsePrivateRules(process.env.HYPOEXPLORER_PRIVATE_PATTERNS),
-];
+const privateRules = loadPrivateRules(ROOT);
 
 // --staged: added, copied, modified or renamed paths, read from the index.
 const files = (staged

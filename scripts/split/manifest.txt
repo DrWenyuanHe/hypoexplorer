@@ -5,7 +5,8 @@
 #   contract   needed by both sides: authored in hypoexplorer-analysis at the same path, vendored
 #              here and pinned by scripts/split/contract-lock.json. Do not edit these files here
 #   data       written by hypoexplorer-analysis builders and tracked here
-#   analysis   lives in hypoexplorer-analysis; no file here should have this owner
+#   analysis   lives in hypoexplorer-analysis. These entries name the places that moved there; a file
+#              here that one of them owns fails the check
 #
 # How work moves between the repositories: docs/runbooks/REPOSITORY_SPLIT.md.
 #
@@ -17,14 +18,15 @@
 # prefix that name different owners for one file are a conflict.
 #
 # `pnpm run check:split` fails when a tracked or new unignored file has no owner, when a file has
-# conflicting owners, or when an entry owns no file. Keep it passing: give every new file an owner.
+# conflicting owners or the owner `analysis`, or when an entry of another owner owns no file. Keep it
+# passing: give every new file an owner.
 #
 # A `seed <pattern>` line names explorer files that the analysis repository also got its own copy of
 # when it was cut from this one; each repository now edits its copy. Seeds do not change ownership; a
 # seed line must match files the explorer owns.
 #
 # check:split also fails on an import that the other side could not resolve: the explorer may import
-# its own files and the contract; the contract imports only itself; a seeded file imports only the
+# its own files, the contract and the data files tracked here; the contract imports only itself; a seeded file imports only the
 # contract and other seeded files, so a change to it can be copied across. Files read through fs are
 # not checked.
 
@@ -61,12 +63,44 @@ data public/datasets/**
 data public/expression/**
 data public/nomenclature/**
 data public/pop_meta.js
+# It sits beside the module that imports it; scripts/hypomap/c25_children.py in hypoexplorer-analysis
+# writes it from the pinned HypoMap release.
+data src/search/hypomap/c25Children.json
 
 # ---- Scripts and data of the explorer: the deploy-time index builders, delivery, fetch and check
 # tooling, the static page sources, the Visium extract and the expression index validation. These two
 # patterns also own any new file; the contract entries below are exact paths, so they win.
 explorer scripts/**
 explorer data/**
+
+# ---- Moved to hypoexplorer-analysis on 2026-12-22. A file that comes back here, for example when an
+# old branch is merged, fails the check: delete it, or give it an exact line of another owner if this
+# repository needs it too. The list holds the folders and name families that moved whole; it does not
+# name every single script and test that moved from a folder that stays.
+analysis data/author-validation/**
+analysis data/expression/allen-human/**
+analysis data/expression/external-reference/**
+analysis data/expression/gtex/**
+analysis data/expression/hpa/**
+analysis data/expression/neuroseq/**
+analysis data/expression/oxt-reference/**
+analysis data/hypomap/**
+analysis data/intake/**
+analysis data/internal-qc/**
+analysis data/macaque-atlas/**
+analysis data/quality/**
+analysis data/raw/**
+analysis data/scripts/**
+analysis data/upstream-processing/**
+analysis geo_replication/**
+analysis scripts/audit_*
+analysis scripts/build_verification_*
+analysis scripts/validate_*
+analysis scripts/hypomap/**
+analysis scripts/macaque-atlas/**
+analysis scripts/regen-r460/**
+# The license of the OXT reference the app ships (public/expression/oxt-reference/).
+explorer data/expression/oxt-reference/LICENSE
 
 # Both repositories restore a pinned hypoexplorer-data release: the explorer for offline builds and
 # the upload guard, analysis for the inputs its producers and --check gates read. Each keeps its own pin.
@@ -130,6 +164,7 @@ contract src/data/reviewedPipelineMeasurements.ts
 contract src/data/reviewedStudyMetadata.ts
 contract src/data/reviewedTrackLabels.ts
 contract src/data/september5Studies.generated.json
+contract src/data/tracker/explorerAccessions.json
 contract src/data/tracker/reverseIndex.generated.js
 contract src/data/upstreamProcessing.generated.json
 contract src/data/upstreamProcessing.ts
