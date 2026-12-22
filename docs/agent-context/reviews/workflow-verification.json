@@ -1,10 +1,14 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "ce9a2636d8e286ee1b4ca8d6f7a439834ced498138588cb44b26cbbd26bdf026",
-  "outcome": "no-impact",
-  "explanation": "Verification steps and evidence are unchanged. Quality control now counts samples in the selected comparison, says which comparison its gene counts belong to and makes its cards agree with its tables; the record's Verification tab left-aligns its row labels (AuthorValidation.tsx). No review, threshold or verdict changed. Round two shows quality tables only for studies that have their values and says \"not significant\" with plain ink; no check, verdict or evidence file changed.",
+  "fingerprint": "89b51dd8cefb695c3a4f62b0e2135e4dee81333c7690666349f677d7074c0188",
+  "outcome": "updated",
+  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). workflows.md names the third bounded successor chain. historicalEvidence.mts accepts only the corrected bytes of the three bundles, serves the replaced ones from the record's preserved/ folder and re-verifies the unit-only successor behind the time series; historical_evidence.py does the same for the two track files that the sealed September 11 scientific check hashes. historicalEvidence.test.mts and test_log2_scale_successor.py cover acceptance, scope and tampering. The sealed records and their pins are unedited. Design audit (2026-12-22): Verification steps and evidence are unchanged. Quality control now counts samples in the selected comparison, says which comparison its gene counts belong to and makes its cards agree with its tables; the record's Verification tab left-aligns its row labels (AuthorValidation.tsx). No review, threshold or verdict changed. Round two shows quality tables only for studies that have their values and says \"not significant\" with plain ink; no check, verdict or evidence file changed.",
   "references": [
+    "docs/agent-context/workflows.md",
+    "scripts/lib/historicalEvidence.mts",
+    "scripts/historical_evidence.py",
+    "scripts/test_log2_scale_successor.py",
     "src/qc/qcTables.ts",
     "src/qc/QCTab.tsx",
     "src/common/AuthorValidation.tsx"

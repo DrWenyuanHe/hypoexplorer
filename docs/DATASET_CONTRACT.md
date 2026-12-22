@@ -73,7 +73,9 @@ Sample values:
   each contrast's DE is fitted on its own subset (rule C2 in `de_common.R`). Matrix
   data are stored on the scale the fit used, which is not always the deposited
   unit: a linear deposit such as GSE157077's FPKM is stored as `log2(x + 1)`
-  (`de_gse157077_r460.R`, `build_normalized_bundles.mts`).
+  by `de_gse157077_r460.R`, and `build_normalized_bundles.mts` copies it. In a
+  `log2(x + n)` unit the writer checks that the difference of group means follows
+  the log2FC (median ratio 0.9 to 1.1 over genes with |log2FC| of at least 0.5).
 
 Contrasts:
 

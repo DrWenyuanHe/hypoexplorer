@@ -11,7 +11,9 @@ reads use `scripts/lib/bundleReader.mts` (`readJsonp` for published bytes,
 `listDiskCorpus` to sweep `public/datasets`, `readDatasetFromDisk` for what the
 explorer shows). A directory the registry does not name is reported, never read.
 A builder passes every track of a study to one `writeDatasetBundles` call, which
-writes the merged study files and derives QC counts (nSig is FDR<0.05). Sidecar
+writes the merged study files and derives QC counts (nSig is FDR<0.05). In a
+`log2(x + n)` unit the writer also refuses values whose group-mean differences do
+not follow the log2FC (`assertLog2ScaleMatchesEffects`). Sidecar
 intakes build through `buildIntakeStudies` in `scripts/lib/intakeStudies.mts`
 (staged publish, `--check`, `--only`), as the September 5 builder does.
 Expected outputs are registry metadata, bundles and their retained evidence.
@@ -146,8 +148,10 @@ contrast are selected (`assessTrackAuthorConcordance`); see the
 
 Current outputs can have a separately verified successor without rewriting the
 September supersession manifest. `scripts/lib/historicalEvidence.mts` checks the
-bounded GSE135007 serialization and GSE157077 time-series-unit chains before
-`isRecordedCurrentOutput` accepts their current bytes. Each chain retains its
+bounded GSE135007 serialization, GSE157077 time-series-unit and
+[log2-scale](../../data/quality/log2-scale-2026-12-22/README.md) (GSE157077 and
+GSE135639) chains before `isRecordedCurrentOutput` accepts their current bytes;
+`scripts/historical_evidence.py` serves the same tracks to sealed Python checks. Each chain retains its
 predecessor and explicit verification. The current bulk entry point is
 `scripts/regenerate_bulk_de_current.R`; its GSE135007 specialization requires a
 staging root and fits the exact reread canonical matrix. Read the maintainer's serialization runbook

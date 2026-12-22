@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-22',
+    title: 'Sample values corrected for GSE135639 and GSE157077',
+    items: [
+      'Expression values for two studies, GSE135639 (POMC neurons, maternal high-fat diet) and GSE157077 (SCN, high-fat diet), had the log2 transform applied twice from 26 September 2026 until this correction. Every sample value, group mean and SEM shown or downloaded for them was wrong, for most genes too small: Pomc in GSE135639 P21 chow read 3.76 and is 12.56.',
+      'log2FC, p-values, FDR, volcano plots and pathway results were calculated separately and did not change. In pathway heatmaps, the colors of these two studies shift slightly.',
+      'If you used sample values, bar charts or exports from either study in that period, please download them again. The expression survey on gene pages was affected for its GSE135639 samples only.',
+    ],
+  },
+  {
+    date: '2026-12-22',
     title: 'Results that say what they mean',
     items: [
       'Search no longer calls a gene "Not measured in any study" when only its study count is unknown: it looks the gene up. Pathway search treats spaces, hyphens and underscores alike, so "insulin secretion" finds its pathways.',
@@ -20,7 +29,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Wide tables keep their column headers and row names in view, and the gene page, Compare, study records, Methods and the public study pages fit tablets and phones.',
       'Printed in portrait, long tables keep every row, volcano plots are whole, and gene pages keep their bars and colors. Pages with many bar charts open much faster in Safari.',
       'By keyboard, every page starts with a "Skip to main content" link, and the explorer\'s population list is one Tab stop moved through with the arrow keys. Windows high-contrast mode marks only what is selected.',
-      'No data, statistic or exported value changed. Downloaded bar charts place their brackets above the data points, pathway heatmaps give each sample its own label, and a sorted Gene nomenclature table, on screen and in Excel, lists rows without a value last.',
+      'None of these changes altered data, statistics or exported values. Downloaded bar charts place their brackets above the data points, pathway heatmaps give each sample its own label, and a sorted Gene nomenclature table, on screen and in Excel, lists rows without a value last.',
     ],
   },
   {

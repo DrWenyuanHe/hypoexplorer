@@ -1,16 +1,12 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "ce7d49e68e1e60273b0cff73d350d1b3ba715d8cb928efe5adefdb361bd91aff",
+  "fingerprint": "6bf215ce89fc3542e46cd6d2fecd8c6d6a1726ed8500df5b45ec06c5931735fd",
   "outcome": "updated",
-  "explanation": "Deploy guard for built reference atlases (the 2026-12-11 to 12-13 Visium regression: three deploys from one long-lived worktree shipped a public/expression/visium/ built on 2026-11-27, before the section images and the current regional values, so the gene page lost its Visium carousel and interactive maps). scripts/lib/deployInputs.mts now requires sections/index.json and every image it names for the atlases in SECTIONED_ATLAS_DIRS (visium), so prepare:deploy and verify:release refuse an atlas without them; prepare_deploy.mts byte-checks every built atlas with its builder's --check and rebuilds it when it differs; verify_deploy.mts checks that the live site serves the Visium section index. data/expression/visium/README.md now says prepare:deploy rebuilds the atlas when it is missing, incomplete or no longer byte-identical to what the tracked extract produces. The builder, its products and every value are unchanged. Merged with main (#173), whose review of this area read: data/hypomap/README.md records that hypomap-atlas-2026-12-04 was published on 2026-12-12 by steps 1 to 3 (edge rules, 404 objects in R2, verify:edge --hypomap for both app origins) and that step 4's commit turns the flag on. It now says a new tag works on a branch that changes the pin, uploads first, then runs edge:apply, verify:edge and deploy:cf back to back, because the rules admit one tag and the deployed tile cannot read in between. Its dev note now gives the real reason a localhost server cannot read R2 (the CORS policy), and its Methods text is marked as shown on the Methods page. The human and macaque go-live steps now say the smoke spec expects exactly the mouse cells-animal lane. No analysis input, builder or pinned value changed.",
+  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). New record data/quality/log2-scale-2026-12-22/ (README, verify.py, verification.json, successor.json): it pins the three replaced and corrected bundles, both builders and the earlier unit successor, proves each corrected value equals the DE run's expression file, each replaced value equals a second log2 of it, and every other field except the unit label is identical. preserved/ is git-ignored and rebuilt with --restore from data release data-2026-12-13. No analysis input, R script or DE table changed. The quality ledger (data/internal-qc/assessments.generated.json) still pins the two earlier track files, because its builder needs retained inputs this checkout does not have.",
   "references": [
-    "data/expression/visium/README.md",
-    "scripts/build_visium_reference.mts",
-    "scripts/deploy/prepare_deploy.mts",
-    "data/hypomap/README.md",
-    "data/hypomap/human/README.md",
-    "data/macaque-atlas/README.md",
-    "hypomap-release.json"
+    "data/quality/log2-scale-2026-12-22/README.md",
+    "data/quality/log2-scale-2026-12-22/verify.py",
+    "scripts/lib/historicalEvidence.mts"
   ]
 }
