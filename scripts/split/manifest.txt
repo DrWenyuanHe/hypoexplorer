@@ -76,6 +76,17 @@ seed scripts/lib/dataReleaseFiles.mts
 seed scripts/lib/publicDataRelease.mts
 seed scripts/lib/withheldBundleFields.mts
 
+# The tests of the dataset registry and of the rules behind the quality badges run in both
+# repositories. They test contract files, so a sync that changes a pinned value fails here until the
+# expected value is reviewed and updated.
+seed src/__tests__/__snapshots__/datasetsRegistry.test.ts.snap
+seed src/__tests__/authorConcordance.test.ts
+seed src/__tests__/datasetQualityR460.test.ts
+seed src/__tests__/datasetsRegistry.test.ts
+seed src/__tests__/pipelineQc.test.ts
+seed src/__tests__/reviewedPipelineLimitations.test.ts
+seed src/__tests__/reviewedPipelineMeasurements.test.ts
+
 # ---- Contract: files the analysis code imports or writes, with everything they import in turn.
 # The dataset contract docs belong with it.
 contract docs/DATASET_CONTRACT.md
