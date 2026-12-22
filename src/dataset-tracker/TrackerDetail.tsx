@@ -9,7 +9,9 @@ import {
 
 interface TrackerDetailProps {
   row: TrackerRow;
+  /** The stored review: what the dev server's status buttons and note edit. */
   entry: ReviewState;
+  /** The status the tracker lists it under (`statusOf`). */
   status: string;
   canEdit: boolean;
   onSetStatus: (acc: string, status: string) => void;
@@ -33,6 +35,11 @@ export function TrackerDetail({
   const r = row;
   const fm = feasMeta(r);
   const statusLabel = statusDef(status).label;
+  const stored = entry.status || 'new';
+  // A study added since its last review keeps that review. Its note then argues
+  // from a decision that no longer stands, so the heading says which one.
+  const superseded = stored !== status;
+  const noteLabel = superseded && entry.note ? `Earlier review note (${statusDef(stored).label})` : 'Review note';
   const validation = validationForTrackerRow(r);
   const replication = validation ? datasetQuality(validation).experimentalDesign.checks.find(check => check.id === 'independent_replication') : undefined;
   const unresolvedReplication = replication && ['review', 'not_assessed', 'fail'].includes(replication.status);
@@ -104,14 +111,19 @@ export function TrackerDetail({
                 <button
                   type="button"
                   key={s.key}
-                  className={status === s.key ? `on ${s.cls}` : ''}
+                  className={stored === s.key ? `on ${s.cls}` : ''}
                   onClick={() => onSetStatus(r.acc, s.key)}
                 >
                   {s.label}
                 </button>
               ))}
             </div>
-            <div className="sectlabel">Review note</div>
+            {superseded ? (
+              <div className="sub2" style={{ marginTop: 4, color: 'var(--text-muted)' }}>
+                In the explorer, so it is listed as {statusLabel}. These buttons change the stored review.
+              </div>
+            ) : null}
+            <div className="sectlabel">{noteLabel}</div>
             <textarea
               className="notearea"
               placeholder="Notes on this dataset…"
@@ -129,7 +141,7 @@ export function TrackerDetail({
           </>
         ) : entry.note ? (
           <>
-            <div className="sectlabel">Review note</div>
+            <div className="sectlabel">{noteLabel}</div>
             <div className="note-prose">{entry.note}</div>
           </>
         ) : null}

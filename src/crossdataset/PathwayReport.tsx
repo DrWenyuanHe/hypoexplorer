@@ -13,7 +13,10 @@
 import { useMemo } from 'react';
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { queryPathwayAcrossDatasets } from '../data/crossDataset';
-import { datasetHref } from '../utils/appLinks';
+import { routeHref } from '../utils/appLinks';
+import { openingAnalysis } from '../explorer/explorerSession';
+import { useChartScale } from '../common/chartScaleStore';
+import { FoldCaret } from '../common/FoldCaret';
 import { PathwayEffectPreview } from './PathwayEffectPreview';
 import './forestReport.css';
 import { fmtP, fmtSigned } from '../utils/format';
@@ -46,16 +49,23 @@ function enrichmentPhrase(track: PathwayTrackRow, contrast: ResolvedContrast | n
   return `${track.NES > 0 ? 'Up' : 'Down'} in ${contrast?.caseGroup.label ?? 'the case group'}`;
 }
 
-function PathwayStudyTable({ pathway, title, groups, onRetry }: {
+/** The page's name in its history entry's memory (common/entryMemory.ts). */
+const reportPage = (pathway: string) => `pathway:${pathway}`;
+
+function PathwayStudyTable({ pathway, title, groups, narrowed, onRetry }: {
   pathway: string;
   /** The readable title, for the notes. */
   title: string;
   groups: PathwayDatasetGroup[];
+  /** Whether the study filters leave studies out, so widening them could find the pathway. */
+  narrowed: boolean;
   /** Runs the report's query again, for the studies whose data did not load. */
   onRetry?: () => void;
 }) {
+  const chartScale = useChartScale();
   return (
     <StudyAreaTable<PathwayTrackRow, PathwayDatasetGroup>
+      page={reportPage(pathway)}
       groups={groups}
       keys={PATHWAY_KEYS}
       kind="pathway"
@@ -71,8 +81,12 @@ function PathwayStudyTable({ pathway, title, groups, onRetry }: {
           </span>
         </PathwayEffectPreview>
       )}
-      openLink={({ group: { dataset }, track }) => (
-        <a href={datasetHref(dataset.id, track.trackId, 'pathway')}
+      openLink={({ group: { dataset, contrast }, track }) => (
+        // The row's own comparison, with this pathway already searched for.
+        <a href={routeHref({
+          view: 'explorer', datasetId: dataset.id, trackId: track.trackId, tab: 'pathway',
+          analysis: openingAnalysis({ contrastId: contrast?.id ?? null, genes: [], pathway, chartScale }),
+        })}
           title={`Open ${dataset.name}, ${track.label || track.trackId}, in the pathway explorer`}>
           Open →
         </a>
@@ -96,8 +110,10 @@ function PathwayStudyTable({ pathway, title, groups, onRetry }: {
       )}
       notMeasured={(
         <>
-          No enrichment found for “{title}” in the selected studies. Widen the study filters above; the pathway
-          may also fall outside the gene-set size limits in every track.
+          {narrowed
+            ? <>No enrichment found for “{title}” in the selected studies. Widen the study filters above; the pathway may also</>
+            : <>No enrichment found for “{title}” in any of the {groups.length} studies with pathway results. The pathway may</>}
+          {' '}fall outside the gene-set size limits in every track.
         </>
       )}
       failedDetail={<>The pathway may be enriched there.</>}
@@ -172,7 +188,7 @@ export function PathwayReport({
           <div style={{ minWidth: 0 }}>
             {/* The readable title leads, with its collection; the stored id sits under it in mono, as on the results page. */}
             <div className="report-pathway-title">
-              {title}
+              <h1>{title}</h1>
               {described.dbLabel && <DbBadge db={described.db} label={described.dbLabel} />}
             </div>
             <div className="report-pathway-id">{pathway}</div>
@@ -189,13 +205,13 @@ export function PathwayReport({
         {/* How it changes. The study filters sit with the table they narrow. */}
         <section className="portal-card report-de-card" data-section="enrichment" aria-labelledby="report-enrichment-title">
           <h2 id="report-enrichment-title" className="portal-card-title">Enrichment across studies</h2>
-          <StudySelectionPanel selection={selection} reset={studyReset} />
+          <StudySelectionPanel page={reportPage(pathway)} selection={selection} reset={studyReset} />
 
           {/* A newer query over results already on screen keeps them, dimmed,
               rather than wiping the table to a spinner on every filter tick. */}
           {stale && result && !awaitingCounts && visibleGroups.length > 0 ? (
             <ReportResults stale result={result}>
-              <PathwayStudyTable pathway={pathway} title={title} groups={visibleGroups} onRetry={retry} />
+              <PathwayStudyTable pathway={pathway} title={title} groups={visibleGroups} narrowed={narrowed} onRetry={retry} />
             </ReportResults>
           ) : loading || awaitingCounts ? (
             <ReportLoading
@@ -216,13 +232,13 @@ export function PathwayReport({
               />
             ) : (
               <ReportResults stale={false} result={result}>
-                <PathwayStudyTable pathway={pathway} title={title} groups={visibleGroups} onRetry={retry} />
+                <PathwayStudyTable pathway={pathway} title={title} groups={visibleGroups} narrowed={narrowed} onRetry={retry} />
               </ReportResults>
             )
           ) : null}
 
           <details className="report-methods">
-            <summary>About enrichment scores</summary>
+            <summary className="disclosure-summary"><FoldCaret className="report-de-chevron" />About enrichment scores</summary>
             <p>NES is the fgsea normalized enrichment score. Within each track, genes are ranked by
               signed quasi-likelihood F from edgeR or moderated t from limma. Enrichment is computed
               against the MSigDB collections for each track. Each score belongs to its own study and comparison.</p>

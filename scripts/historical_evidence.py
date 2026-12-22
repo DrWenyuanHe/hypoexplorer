@@ -221,6 +221,15 @@ SUPERSESSION_SHA = '48b10701d44588a28c16a70645f727fb554e379f6583b4df74bfd1274a4f
 # canonical serialization and a separate-process model replay both pass.
 GSE135007_SERIALIZATION_SUCCESSOR = 'data/quality/gse135007-serialization-2026-10-23/successor.json'
 GSE135007_SERIALIZATION_SUCCESSOR_SHA = '473ac2a97966c6fa1b5a3ebe666ea319d14f832fa9cb391b1e246498a8c0aa00'
+# The 2026-12-22 correction of sample values stored with log2 applied twice. The
+# record also covers the GSE157077 time series, which no Python check reads.
+LOG2_SCALE_DIR = 'data/quality/log2-scale-2026-12-22'
+LOG2_SCALE_SUCCESSOR = f'{LOG2_SCALE_DIR}/successor.json'
+LOG2_SCALE_SUCCESSOR_SHA = 'e788ef9c80e05375182fe44744b5f5c05e73e8c3c50dbe40a3bafb337a8ecb4a'
+LOG2_SCALE_TRACKS = {
+    'public/datasets/mouse_pomc_maternal_hfd_gse135639/track_pomc.js',
+    'public/datasets/mouse_scn_hfd_gse157077/track_scn.js',
+}
 FULL_HISTORY = ('Superseded bytes are read from the pre-regeneration commit, which this clone cannot provide ({}). '
                 'Fetch full history first: git fetch --unshallow --tags origin '
                 '(a partial clone must be re-cloned without --filter).')
@@ -459,6 +468,30 @@ def read_gse135007_serialization_predecessor(root: Path, path: str, current: byt
     return prior
 
 
+def read_log2_scale_predecessor(root: Path, path: str, current: bytes, prior_sha: str, manifest_sha: str) -> bytes | None:
+    """The recorded R 4.6.0 bytes of a track corrected on 2026-12-22, once its successor record is verified."""
+    if path not in LOG2_SCALE_TRACKS:
+        return None
+    root = Path(root)
+    body = (root / LOG2_SCALE_SUCCESSOR).read_bytes()
+    assert _sha(body) == LOG2_SCALE_SUCCESSOR_SHA, 'Log2-scale successor manifest changed'
+    doc = json.loads(body)
+    assert doc['schemaVersion'] == 1 and doc['state'] == 'finalized' \
+        and doc['predecessorManifest'] == {'path': SUPERSESSION_MANIFEST, 'sha256': manifest_sha}, 'Log2-scale successor predecessor differs'
+    proof = json.loads((root / doc['verification']['path']).read_bytes())
+    for pin in [doc['verification'], proof['verifier'], *doc['producers']]:
+        assert _sha((root / pin['path']).read_bytes()) == pin['sha256'], f"Log2-scale dependency changed: {pin['path']}"
+    record = next(r for r in doc['records'] if r['path'] == path)
+    checked = next(r for r in proof['files'] if r['path'] == path)
+    assert proof['status'] == 'PASS' and checked['priorSha256'] == record['priorSha256'] == prior_sha \
+        and checked['newSha256'] == record['newSha256'] and checked['currentValuesEqualExpressionFile'] is True \
+        and checked['priorValuesEqualSecondLog'] is True and checked['allOtherFieldsIdentical'] is True, f'Log2-scale verification did not pass: {path}'
+    assert is_recorded_regeneration(current, record), f'Current bytes are not the log2-scale successor: {path}'
+    prior = gzip.decompress((root / f'{LOG2_SCALE_DIR}/preserved/{prior_sha}.gz').read_bytes())
+    assert _sha(prior) == prior_sha and len(prior) == record['priorBytes'], f'Log2-scale predecessor changed: {path}'
+    return prior
+
+
 class Supersession:
     """A verified supersession manifest and the pre-regeneration git objects it names."""
 
@@ -542,7 +575,8 @@ class Supersession:
         assert row['newSha256'], f'The R 4.6.0 regeneration removed {path}'
         current = (self.root / path).read_bytes() if current is None else current
         if not is_recorded_regeneration(current, row):
-            prior = read_gse135007_serialization_predecessor(self.root, path, current, row['newSha256'], self.manifest_sha)
+            prior = read_gse135007_serialization_predecessor(self.root, path, current, row['newSha256'], self.manifest_sha) \
+                or read_log2_scale_predecessor(self.root, path, current, row['newSha256'], self.manifest_sha)
             assert prior is not None, f'Current bytes are not the recorded R 4.6.0 regeneration: {path}'
             if pin == row['newSha256']:
                 return prior

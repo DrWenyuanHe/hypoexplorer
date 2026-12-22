@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-circadian",
-  "fingerprint": "afca25730f43f9cff575a4c0d46a55d3068e41cd7eda9c76d0bae03535c0adb7",
+  "fingerprint": "11f77a5c8382dbab4f36e730d5ba2102a8db7d0f6e130a394bd8d8f50b7a959b",
   "outcome": "updated",
-  "explanation": "UI only, no statistic touched: timeSeriesSource.ts gains courseCycleCount, and RhythmTrace spans the x axis over every cycle a course covers, so a free-running course that keeps absolute times past CT24 (CircaDB's CT18-CT64 series) stays on its axis with night shading per cycle. Double-plotting applies only to single-cycle courses; CircadianTab hides its toggle otherwise.",
+  "explanation": "The rhythm workbook opens with columns as wide as their headings (tableWidths in src/utils/columnWidths.ts). Its sheets, headings, cells and order are unchanged, and the tab stays behind its build flag.",
   "references": [
-    "src/circadian/RhythmTrace.tsx",
-    "src/circadian/timeSeriesSource.ts",
-    "src/circadian/CircadianTab.tsx"
+    "src/circadian/circadianWorkbook.ts",
+    "src/utils/columnWidths.ts"
   ]
 }

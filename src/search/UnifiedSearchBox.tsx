@@ -23,11 +23,15 @@
 // the vocabulary's partial stages, so named genes show as soon as the
 // same-origin names file lands, without waiting for the data origin's indexes.
 // A report's box loads as the hub's does: on the first reach, not on mount.
+//
+// A list of names that did not load is asked for again each time the field takes
+// focus, and until it lands the box says so instead of "No suggestions".
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
-import { geneMatchLabel, searchAll } from './searchVocabulary';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { FocusEvent, FormEvent, KeyboardEvent, MouseEvent, RefObject } from 'react';
+import { geneMatchLabel, loadSearchVocabulary, searchAll } from './searchVocabulary';
 import { useSearchVocabulary } from './useSearchVocabulary';
+import { MIN_QUERY_LENGTH } from './searchTypes';
 import type { GeneHit, PathwayHit } from './searchTypes';
 import { DbBadge } from './DbBadge';
 import { isImeComposing } from '../utils/imeComposing';
@@ -54,9 +58,49 @@ type Option =
   | { kind: 'gene'; key: string; value: string; hit: GeneHit }
   | { kind: 'pathway'; key: string; value: string; hit: PathwayHit };
 
-/** Whether a gene suggestion should say how it matched. A symbol match explains itself. */
-function showsMatchLabel(hit: GeneHit): boolean {
-  return hit.match !== 'symbol' && hit.match !== 'symbol-prefix';
+const words = (text: string): string[] => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
+/**
+ * Whether a gene suggestion should say how it matched. A symbol match explains
+ * itself, and so does a name that shows the typed words: saying "Name starts
+ * with …" beside it only took the width its last words need (IGFBP3, 4 and 5
+ * differ in the last one).
+ */
+function showsMatchLabel(hit: GeneHit, typed: string): boolean {
+  if (hit.match === 'symbol' || hit.match === 'symbol-prefix') return false;
+  if (hit.match !== 'name-prefix' && hit.match !== 'name-word') return true;
+  const shown = words(hit.entry.name);
+  return !words(typed).every((word) => shown.some((part) => part.startsWith(word)));
+}
+
+/** The list never gets shorter than this for want of room: three rows and a label. */
+const SUGGEST_MIN_ROOM = 132;
+/** Space kept between the list and the window's edge. */
+const SUGGEST_EDGE = 12;
+
+/**
+ * Caps the open list at the space between the field and the bottom of the
+ * window (what an on-screen keyboard leaves of it), as --suggest-room: the rest
+ * scrolls inside the list instead of running below the window.
+ */
+function useSuggestRoom(list: RefObject<HTMLElement | null>, open: boolean) {
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!open || !element) return;
+    const view = window.visualViewport;
+    const setRoom = () => {
+      const bottom = view ? view.offsetTop + view.height : window.innerHeight;
+      const room = bottom - element.getBoundingClientRect().top - SUGGEST_EDGE;
+      element.style.setProperty('--suggest-room', `${Math.max(SUGGEST_MIN_ROOM, Math.floor(room))}px`);
+    };
+    setRoom();
+    window.addEventListener('resize', setRoom);
+    view?.addEventListener('resize', setRoom);
+    return () => {
+      window.removeEventListener('resize', setRoom);
+      view?.removeEventListener('resize', setRoom);
+    };
+  }, [list, open]);
 }
 
 /** A symbol with the part the visitor already typed set apart, so the completion stands out. */
@@ -89,8 +133,11 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPi
   // The whole vocabulary, once every source has answered. Until then a term
   // with nothing to suggest may only be waiting for the pathway names, so the
   // box does not yet say there are no suggestions.
-  const complete = useSearchVocabulary(wanted) !== null;
+  const settled = useSearchVocabulary(wanted);
+  const complete = settled !== null;
+  const failed = Boolean(settled?.missing?.length);
   const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const listId = useId();
 
   // The results page re-renders the box with each new query; the field follows.
@@ -111,6 +158,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPi
     ];
   }, [results]);
   const showList = open && options.length > 0;
+  useSuggestRoom(list, showList);
   const optionId = (i: number) => `${listId}-${i}`;
   // A later stage of the vocabulary reorders the list under the highlight, so
   // the highlight goes back to the typed text rather than landing on another option.
@@ -122,13 +170,19 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPi
     document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
   }, [active, listId]);
   // With text typed and nothing to suggest, the surface still answers: it says
-  // the names are on their way, or that Enter searches the studies anyway. One
-  // row OUTSIDE the listbox, so the listbox holds only options and the field's
-  // aria-expanded stays false while there are none to move through.
+  // the term is too short to search, that the names are on their way or did not
+  // load, or that Enter searches the studies anyway. One row OUTSIDE the
+  // listbox, so the listbox holds only options and the field's aria-expanded
+  // stays false while there are none to move through.
   const typed = query.trim();
-  const statusText = open && typed && options.length === 0
-    ? (complete ? `No suggestions. Press Enter to search all studies for “${typed}”.` : 'Loading suggestions…')
-    : null;
+  const tooShort = typed.length < MIN_QUERY_LENGTH;
+  const status = () => {
+    if (tooShort) return `Type at least ${MIN_QUERY_LENGTH} characters to search.`;
+    if (!complete) return 'Loading suggestions…';
+    if (failed) return `Could not load all suggestions. Press Enter to search for “${typed}”.`;
+    return `No suggestions. Press Enter to search all studies for “${typed}”.`;
+  };
+  const statusText = open && typed && options.length === 0 ? status() : null;
 
   // "/" jumps to the search box from anywhere on the page, as on most search
   // engines, unless the visitor is already typing somewhere else. The hub
@@ -146,8 +200,10 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPi
 
   const submit = (term: string) => {
     const q = term.trim();
-    if (!q) {
+    // Too short to search: the field keeps the focus and the open surface says why.
+    if (q.length < MIN_QUERY_LENGTH) {
       input.current?.focus();
+      setOpen(true);
       return;
     }
     setOpen(false);
@@ -171,6 +227,13 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPi
     setActive(-1);
     setOpen(true);
     input.current?.focus();
+  };
+
+  const onFocus = (event: FocusEvent<HTMLInputElement>) => {
+    setWanted(true);
+    setOpen(true);
+    if (failed) void loadSearchVocabulary();
+    if (variant === 'report') event.currentTarget.select();
   };
 
   // A press on the surface outside the field would blur it and close the list
@@ -227,7 +290,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPi
         <>
           <span className="sym">{withTypedPrefix(option.hit.entry.symbol, query)}</span>
           {option.hit.entry.name && <span className="nm">{option.hit.entry.name}</span>}
-          {showsMatchLabel(option.hit) && <span className="why">{geneMatchLabel(option.hit)}</span>}
+          {showsMatchLabel(option.hit, query) && <span className="why">{geneMatchLabel(option.hit)}</span>}
         </>
       ) : (
         <>
@@ -259,7 +322,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPi
             spellCheck={false}
             value={query}
             onChange={(event) => { setQuery(event.target.value); setOpen(true); setActive(-1); }}
-            onFocus={(event) => { setWanted(true); setOpen(true); if (variant === 'report') event.currentTarget.select(); }}
+            onFocus={onFocus}
             // Clicking into a field that kept focus (after Escape or a search) reopens the list.
             onMouseDown={() => setOpen(true)}
             onBlur={() => setOpen(false)}
@@ -278,7 +341,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPi
             </svg>
           </button>
         </div>
-        <div id={listId} role="listbox" aria-label="Search suggestions" className="hub-search-suggest" hidden={!showList}>
+        <div ref={list} id={listId} role="listbox" aria-label="Search suggestions" className="hub-search-suggest" hidden={!showList}>
           {showList && results && (
             <>
               {results.genes.length > 0 && (
@@ -299,7 +362,7 @@ export function UnifiedSearchBox({ initialQuery = '', onSearch, onPickGene, onPi
           )}
         </div>
         {/* "Loading suggestions…" waits a beat: a warm vocabulary answers first. */}
-        {statusText && <div className={complete ? 'hub-search-status' : 'hub-search-status motion-delayed'} role="status">{statusText}</div>}
+        {statusText && <div className={complete || tooShort ? 'hub-search-status' : 'hub-search-status motion-delayed'} role="status">{statusText}</div>}
       </div>
     </form>
   );

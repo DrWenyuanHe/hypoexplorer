@@ -14,6 +14,101 @@ export const SUPPORTS_ANCHOR = typeof CSS !== 'undefined' && typeof CSS.supports
 
 type Anchor = RefObject<HTMLElement | null> | HTMLElement | null;
 
+/** The room a popup keeps to the window's edges, and to its trigger. */
+export const POPOVER_MARGIN = 12;
+const POPOVER_GAP = 6;
+/** Under this height a popup is no longer worth reading above or below its trigger. */
+const USEFUL_HEIGHT = 240;
+
+export interface AnchoredPlacement { top: number; left: number; width: number; maxHeight: number }
+
+/**
+ * Where a popup goes when the browser has no CSS anchor positioning: right
+ * edges aligned and pulled back into the window; below the trigger, else above
+ * it; capped to the larger of the two when neither holds it all; beside the
+ * trigger when both are too short to read in. These are anchoredPopover.css's
+ * rules, except that the stylesheet stays below where the two sides are about
+ * equal. `height` is the popup's full, uncapped height.
+ */
+export function placeAnchored(
+  anchor: Pick<DOMRect, 'top' | 'right' | 'bottom' | 'left'>,
+  size: { width: number; height: number },
+  viewport: { width: number; height: number },
+): AnchoredPlacement {
+  const width = Math.min(size.width, viewport.width - 2 * POPOVER_MARGIN);
+  const left = Math.max(POPOVER_MARGIN, Math.min(anchor.right - width, viewport.width - width - POPOVER_MARGIN));
+  const below = viewport.height - POPOVER_MARGIN - (anchor.bottom + POPOVER_GAP);
+  const above = anchor.top - POPOVER_GAP - POPOVER_MARGIN;
+  const under = { top: anchor.bottom + POPOVER_GAP, left, width, maxHeight: Math.max(0, below) };
+  const over = {
+    top: Math.max(POPOVER_MARGIN, anchor.top - POPOVER_GAP - Math.min(size.height, above)), left, width, maxHeight: Math.max(0, above),
+  };
+  if (size.height <= below) return under;
+  if (size.height <= above) return over;
+  const roomier = above > below ? over : under;
+  if (Math.max(above, below) >= USEFUL_HEIGHT) return roomier;
+  const maxHeight = viewport.height - 2 * POPOVER_MARGIN;
+  const height = Math.min(size.height, maxHeight);
+  const top = Math.max(POPOVER_MARGIN, Math.min(
+    (anchor.top + anchor.bottom - height) / 2, viewport.height - POPOVER_MARGIN - height,
+  ));
+  if (anchor.left - POPOVER_GAP - POPOVER_MARGIN >= width) return { top, left: anchor.left - POPOVER_GAP - width, width, maxHeight };
+  if (viewport.width - POPOVER_MARGIN - POPOVER_GAP - anchor.right >= width) return { top, left: anchor.right + POPOVER_GAP, width, maxHeight };
+  return roomier;
+}
+
+/** A popup's height with nothing scrolled away inside it, whatever cap it wears now. */
+export function fullHeight(el: HTMLElement): number {
+  return el.scrollHeight + el.offsetHeight - el.clientHeight;
+}
+
+/**
+ * Closes a popup the reader has finished with: by a press outside it and its
+ * trigger, or when the trigger leaves the screen, so a popup never points at
+ * nothing. Scrolling the page is neither. A finger that lands outside to
+ * scroll starts with the same pointerdown as a tap, so for touch the press
+ * counts only when it ends as one: the browser cancels the pointer when it
+ * turns into a scroll.
+ */
+export function useAnchoredDismiss(
+  open: boolean, anchor: RefObject<HTMLElement | null>, panel: RefObject<HTMLElement | null>, onDismiss: () => void,
+): void {
+  useEffect(() => {
+    if (!open) return;
+    let touch: number | null = null;
+    const outside = (e: Event) => e.target instanceof Node && !anchor.current?.contains(e.target) && !panel.current?.contains(e.target);
+    const onDown = (e: PointerEvent) => {
+      if (!outside(e)) return;
+      if (e.pointerType === 'touch') touch = e.pointerId;
+      else onDismiss();
+    };
+    const onUp = (e: PointerEvent) => {
+      if (touch !== e.pointerId) return;
+      touch = null;
+      onDismiss();
+    };
+    const onCancel = (e: PointerEvent) => { if (touch === e.pointerId) touch = null; };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onCancel);
+    // Seen first, then gone: a popup opened by focus can open while the
+    // browser is still bringing its trigger into view.
+    let seen = false;
+    const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((entries) => {
+      const showing = entries[entries.length - 1].isIntersecting;
+      if (seen && !showing) onDismiss();
+      seen ||= showing;
+    });
+    if (anchor.current) observer?.observe(anchor.current);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onCancel);
+      observer?.disconnect();
+    };
+  }, [open, anchor, panel, onDismiss]);
+}
+
 /**
  * Shows a popup in the top layer and tethers it to the element that opened it.
  *

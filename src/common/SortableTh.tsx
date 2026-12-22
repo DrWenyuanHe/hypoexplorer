@@ -38,15 +38,22 @@ interface SortableThProps {
  *
  * `style` passes through unchanged except for `padding`, which moves onto the
  * button so the whole cell stays clickable and the rendering is identical to
- * the <th> this replaced. `title` rides the button for the same reason — a
+ * the <th> this replaced. The cell still names it (`--th-pad`) for print.css,
+ * which prints the button as plain text. `title` rides the button for the same reason — a
  * tooltip anchored to the non-focusable cell is the same mouse-only trap.
  */
 export function SortableTh({ active, dir, onSort, style, title, scope, children }: SortableThProps) {
   const { padding, ...cell } = style ?? {};
+  // Over a column of figures the empty slot would hold the label off the edge
+  // the figures share, so it is drawn on the label's other side (motion.css).
+  // Beside a label that may wrap it would take its width from every line, so
+  // there it hangs in the cell's padding.
+  const layout = cell.textAlign !== 'right' ? ''
+    : cell.whiteSpace === 'nowrap' ? ' sort-th--end' : ' sort-th--end sort-th--hang';
   return (
-    <th scope={scope} aria-sort={active ? (dir === 1 ? 'ascending' : 'descending') : 'none'} style={cell}>
-      <button type="button" className="sort-th" onClick={onSort} title={title} style={{ padding }}>
-        {children}
+    <th scope={scope} aria-sort={active ? (dir === 1 ? 'ascending' : 'descending') : 'none'} style={{ ...cell, '--th-pad': padding } as CSSProperties}>
+      <button type="button" className={`sort-th${layout}`} onClick={onSort} title={title} style={{ padding }}>
+        <span>{children}</span>
         {/* Decoration only: `aria-sort` above is what reports the state, so the
             arrow stays out of the button's accessible name. Its slot is always
             there (empty when the column is not the sort key), so moving the

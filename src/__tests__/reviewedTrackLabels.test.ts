@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { reviewedMetadata, reviewedTrackLabel } from '../data/reviewedTrackLabels';
+import { hasReviewedTrackLabel, reviewedGroups, reviewedMetadata, reviewedTrackLabel } from '../data/reviewedTrackLabels';
 import { buildPopData } from '../data/buildPopData';
-import { getDataset } from '../data/datasets';
+import { DATASETS, getDataset } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { trackSubject } from '../utils/exportProvenance';
 import type { DatasetMeta, RawTrack } from '../types';
@@ -38,6 +38,31 @@ describe('reviewed litter display label', () => {
   });
 });
 
+describe('reviewed track colors', () => {
+  const colors = {
+    arcuate: '#3775BA', astrocytes: '#B64342', neuron: '#44996B', opc: '#9765AE',
+    oligodendrocytes: '#3775BA', tanycytes: '#B64342', ghrh: '#44996B',
+  };
+
+  it('gives each of the seven GSE262407 tracks its own color, the first four unchanged', () => {
+    // loadDatasetMeta transforms only the studies this names.
+    expect(hasReviewedTrackLabel('gse262407')).toBe(true);
+    const source = { labels: {}, colors: { ...colors } } as unknown as DatasetMeta;
+    const result = reviewedMetadata('gse262407', source);
+    expect(new Set(Object.values(result.colors)).size).toBe(7);
+    expect(result.colors).toMatchObject({ arcuate: '#3775BA', astrocytes: '#B64342', neuron: '#44996B', opc: '#9765AE' });
+    expect(source.colors).toEqual(colors);
+    expect(reviewedMetadata('gse262407', source)).toBe(result);
+  });
+
+  it('leaves another study and a rebuilt bundle with its own colors alone', () => {
+    const other = { labels: {}, colors } as unknown as DatasetMeta;
+    expect(reviewedMetadata('gse241918', other)).toBe(other);
+    const rebuilt = { labels: {}, colors: { ...colors, oligodendrocytes: '#111111', tanycytes: '#222222', ghrh: '#333333' } } as unknown as DatasetMeta;
+    expect(reviewedMetadata('gse262407', rebuilt)).toBe(rebuilt);
+  });
+});
+
 describe('reviewed labels beyond the dataset metadata', () => {
   it.each([
     ['mouse_arc_kcnb1_gse246918', 'arcuate', 'Arcuate nucleus (ARC)', 'Whole hypothalamus'],
@@ -50,5 +75,27 @@ describe('reviewed labels beyond the dataset metadata', () => {
     expect(popData.meta?.label).toBe(shown);
     expect(trackSubject(popData).trackLabel).toBe(shown);
     expect(raw.meta?.label).toBe(source);
+  });
+});
+
+describe('group colors', () => {
+  it('draws no two groups of a study in one color', () => {
+    for (const dataset of DATASETS) {
+      const groups = reviewedGroups(dataset);
+      expect(new Set(groups.map(group => group.color.toLowerCase())).size, dataset.id).toBe(groups.length);
+    }
+  });
+
+  it('gives only the repeated group its own color, in the comparison too, and leaves the registry as it is', () => {
+    const study = getDataset('gse314184')!;
+    const control = study.groups.find(group => group.key === 'control')!;
+    expect(study.groups.find(group => group.key === 'dam')!.color).toBe(control.color);
+    expect(reviewedGroups(study)).toEqual(study.groups.map(group => group.key === 'dam' ? { ...group, color: '#B8860B' } : group));
+    expect(reviewedGroups(study)).toBe(reviewedGroups(study));
+    const dams = study.contrasts.find(contrast => contrast.case === 'dam' || contrast.baseline === 'dam')!;
+    const drawn = getActiveContrast(study, dams.id)!;
+    expect([drawn.baseline, drawn.caseGroup].find(group => group.key === 'dam')!.color).toBe('#B8860B');
+    const other = getDataset('macaque_snrna')!;
+    expect(reviewedGroups(other)).toBe(other.groups);
   });
 });

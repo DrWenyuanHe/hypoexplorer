@@ -51,6 +51,28 @@ function renderHub(over: Partial<ReturnType<typeof handlers>> = {}) {
 
 const searchBox = (form: HTMLElement) => within(form).getByRole('combobox', { name: 'Search genes and pathways across all studies' });
 
+// ─── A link that led nowhere ─────────────────────────────────────────────────
+describe('hub notice for a missing link', () => {
+  const notice = () => document.querySelector('.hub-missing');
+
+  it('says nothing on a normal visit', () => {
+    renderHub();
+    expect(notice()).toBeNull();
+  });
+
+  it.each([
+    [{ kind: 'study', id: 'no_such' } as const, 'Study no_such was not found. Search below or browse the dataset library.'],
+    [{ kind: 'page' } as const, 'That link does not lead to a page here. Search below or browse the dataset library.'],
+  ])('names what was not found and offers the library (%o)', (missingLink, text) => {
+    const h = handlers();
+    render(<LandingHub datasets={listDatasets()} missingLink={missingLink} {...h} />);
+    expect(notice()).toHaveAttribute('role', 'status');
+    expect(notice()?.textContent).toBe(text);
+    fireEvent.click(within(notice() as HTMLElement).getByRole('button', { name: 'dataset library' }));
+    expect(h.onOpenLibrary).toHaveBeenCalledWith();
+  });
+});
+
 // ─── The search box ──────────────────────────────────────────────────────────
 describe('hub search box', () => {
   it('submits a typed term, as typed, to the unified results page', () => {
@@ -112,7 +134,8 @@ describe('hub routes', () => {
     const open = screen.getByRole('button', { name: /^Explore the macaque atlas/ });
     // The detail line is read off the registry entry, not written down.
     expect(open.textContent).toContain(atlas?.modality);
-    expect(open.textContent).toContain(atlas?.groups.map((g) => g.label).join(' vs '));
+    // The comparison as every other page names it, case first; not the groups in stored order.
+    expect(open.textContent).toContain('Obese vs Normal');
     fireEvent.click(open);
     expect(window.location.hash).toBe(datasetHref('macaque_snrna'));
     expect(window.location.hash).toBe('#/dataset/macaque_snrna');
@@ -124,6 +147,16 @@ describe('hub routes', () => {
     fireEvent.click(compare);
     expect(window.location.hash).toBe('#/dataset/macaque_snrna/compare');
     window.location.hash = '';
+  });
+
+  it('hands both atlas addresses to the app when it takes them', () => {
+    window.location.hash = '';
+    const onOpenLink = vi.fn();
+    render(<LandingHub datasets={listDatasets()} {...handlers()} onOpenLink={onOpenLink} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Explore the macaque atlas/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Compare cell populations' }));
+    expect(onOpenLink.mock.calls).toEqual([['#/dataset/macaque_snrna'], ['#/dataset/macaque_snrna/compare']]);
+    expect(window.location.hash).toBe('');
   });
 
   it('leaves the atlas card out when the registry has no such study', () => {

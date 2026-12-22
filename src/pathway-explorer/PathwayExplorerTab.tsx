@@ -1,10 +1,12 @@
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { Fragment, useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { fmtP, fmtFDR, fmtSigned, truncate } from '../utils/format';
+import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { writeWorkbook } from '../utils/workbook';
 import { useExportAction } from '../utils/exportAction';
 import { withExportEvidence } from '../utils/lazyExport';
-import { btnStyle, thStyle, FONT_MONO, FONT_SANS, UP_TEXT_COLOR, DOWN_TEXT_COLOR } from '../styles/constants';
+import { btnStyle, thStyle, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { directionTextColor } from '../statistics/direction';
+import { effectDirection, significanceTier } from '../statistics/policy';
 import './pathwayTable.css';
 import { PathwayDetailPanel } from './PathwayDetailPanel';
 import { pathwayDetailWorkbook, pathwayTableWorkbook } from './pathwayExport';
@@ -17,8 +19,12 @@ import { EmptyState } from '../common/EmptyState';
 import { SortableTh } from '../common/SortableTh';
 import { ExportButton } from '../common/ExportButton';
 import { DbPill } from '../common/DbPill';
+import { LoadFailed } from '../common/LoadFailed';
+import { Spinner } from '../common/Spinner';
+import { useCompactLayout } from '../common/useCompactLayout';
 import { useUndo } from '../common/UndoNotice';
 import type { PathwayRecordWithDb, PopData } from '../types';
+import type { PathwayStatus } from '../data/explorerStore';
 import type { PathwayView } from '../explorer/explorerSession';
 
 interface PathwayExplorerTabProps {
@@ -26,13 +32,48 @@ interface PathwayExplorerTabProps {
    *  value. Owned by App so it survives a tab switch. */
   pathway: PathwayView<PathwayRecordWithDb>;
   popData: PopData;
+  /** Where the track's pathway table stands: it arrives after the track, in its own file. */
+  pathwayStatus: PathwayStatus;
+  onRetryPathways: () => void;
   contrastSlices?: ContrastSlice[];
   onSendGenesToGeneExplorer?: (genes: string[]) => void;
+}
+
+/** "GOBP_INSULIN_SECRETION" with a place to break after each underscore, for the narrow table that wraps names. */
+const breakable = (name: string) => name.split('_').map((word, i) => (
+  // biome-ignore lint/suspicious/noArrayIndexKey: a word's place in the name is its identity
+  <Fragment key={i}>{i > 0 && <>_<wbr /></>}{word}</Fragment>
+));
+
+/**
+ * The table's place while there is not one row to filter. Three different
+ * things look like this, and only one of them is a result: the file is still on
+ * its way, it did not arrive, or the track has no enrichment results.
+ */
+function NoPathwayRows({ status, onRetry }: { status: PathwayStatus; onRetry: () => void }) {
+  const centred = { height: '100%', minHeight: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'var(--sp-4)' };
+  if (status === 'loading') {
+    // Held back a beat (.motion-delayed), so a cached file never flashes it.
+    return <div className="motion-delayed" style={centred}><Spinner label="Loading the pathway results…" /></div>;
+  }
+  if (status !== 'ready') {
+    return (
+      <div style={centred}>
+        <LoadFailed variant="block" what="the pathway results"
+          onRetry={status === 'unreadable' ? undefined : onRetry} retrying={status === 'retrying'} />
+      </div>
+    );
+  }
+  // Nothing to filter: blaming the filters would send the reader looking for a
+  // setting that is not there.
+  return <EmptyState style={{ height: '100%' }} title="No pathway enrichment results for this track." />;
 }
 
 export function PathwayExplorerTab({
   pathway,
   popData,
+  pathwayStatus,
+  onRetryPathways,
   contrastSlices,
   onSendGenesToGeneExplorer,
 }: PathwayExplorerTabProps) {
@@ -44,6 +85,7 @@ export function PathwayExplorerTab({
     sortKey: pathwaySortKey, setSortKey: setPathwaySortKey,
     resetFilters,
   } = pathway;
+  const compact = useCompactLayout();
   const { busy: exporting, done: exported, run: runExport } = useExportAction();
   // The detail export's button is rendered by PathwayDetailPanel, so the seam's
   // busy flag is handed down as a prop: the panel disables the button and shows
@@ -90,7 +132,9 @@ export function PathwayExplorerTab({
     [pathwayFDRThresh],
   );
   const compare = useMemo(() => PATHWAY_SORTS[pathwaySortKey] ?? null, [pathwaySortKey]);
-
+  const noRows = popData.allPathways.length === 0;
+  // No rows because none arrived (yet): there is no number to state.
+  const unread = noRows && pathwayStatus !== 'ready';
 
   const {
     filtered, displayed, setPage, pageSize, setPageSize, totalPages, safePage,
@@ -144,11 +188,15 @@ export function PathwayExplorerTab({
         setPage={setPage}
         totalPages={totalPages}
         safePage={safePage}
-        total={filtered.length}
+        total={unread ? null : filtered.length}
         actions={
           <ExportButton onClick={exportExcel} busy={exporting} done={exported} busyLabel="Preparing…" spinnerSize={11}
             disabled={filtered.length === 0}
-            title={filtered.length === 0
+            title={unread
+              ? 'The pathway results have not loaded'
+              : noRows
+              ? 'No pathway enrichment results to download'
+              : filtered.length === 0
               ? 'No pathways to download with these filters'
               : `Download the ${filtered.length.toLocaleString()} pathways these filters show as Excel`}
             style={btnStyle}>
@@ -175,8 +223,10 @@ export function PathwayExplorerTab({
           value={pathwaySearch}
           onChange={(e) => { dismissUndo(); setPathwaySearch(e.target.value); }}
           placeholder="Search pathways…"
+          // It gives way first: at 220px the row needs more than a 1280px
+          // window leaves beside the population list, and wrapped to two.
           style={{
-            width: 220, padding: '4px 8px', fontSize: 12,
+            flex: '1 1 160px', minWidth: 0, maxWidth: 220, padding: '4px 8px', fontSize: 12,
             border: '1px solid var(--border-dark)', borderRadius: 4,
             fontFamily: FONT_SANS,
           }}
@@ -197,11 +247,9 @@ export function PathwayExplorerTab({
       {/* Pathway table — always full width; detail opens in a modal */}
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
         {/* biome-ignore lint/a11y/useSemanticElements: div preserves existing flex/scroll layout; region role is intentional */}
-        <div ref={tableScroll} className="pathway-table-scroll" style={{ flex: 1, overflow: 'auto' }} role="region" aria-label="Pathway table">
-          {displayed.length === 0 && popData.allPathways.length === 0 ? (
-            // Nothing to filter: blaming the filters would send the reader
-            // looking for a setting that is not there.
-            <EmptyState style={{ height: '100%' }} title="No pathway enrichment results for this track." />
+        <div ref={tableScroll} className="pathway-table-scroll" role="region" aria-label="Pathway table">
+          {noRows ? (
+            <NoPathwayRows status={pathwayStatus} onRetry={onRetryPathways} />
           ) : displayed.length === 0 ? (
             <EmptyState
               style={{ height: '100%' }}
@@ -212,8 +260,8 @@ export function PathwayExplorerTab({
               }
             />
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-              <thead style={{ background: 'var(--bg-app)', position: 'sticky', top: 0, zIndex: 2 }}>
+            <table className="pathway-table">
+              <thead>
                 <tr>
                   {/* DB and Size do not sort — plain cells, with no button
                       offering a sort that does not exist. */}
@@ -237,17 +285,17 @@ export function PathwayExplorerTab({
                       aria-selected={isSel}
                       onClick={() => setSelectedPathway(isSel ? null : p)}
                       onKeyDown={(e) => activateRow(e, () => setSelectedPathway(isSel ? null : p))}
-                      style={{ cursor: 'pointer', borderBottom: '1px solid var(--border)' }}>
+                      style={{ cursor: 'pointer' }}>
                       <td style={{ padding: '3px 8px' }}>
-                        <DbPill db={p.db} style={{ display: 'inline-block' }} />
+                        <DbPill db={p.db} />
                       </td>
-                      <td style={{ padding: '3px 8px', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                        title={p.pathway}>
-                        {truncate(p.pathway, 48)}
+                      {/* The column cuts a name only where it has no more room; the row opens the whole of it. */}
+                      <td className="pathway-name" style={{ padding: '3px 8px' }} title={p.pathway}>
+                        {compact ? breakable(p.pathway) : p.pathway}
                       </td>
                       <td style={{
                         padding: '3px 8px', textAlign: 'right', fontFamily: FONT_MONO,
-                        fontWeight: 600, color: p.NES > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR,
+                        fontWeight: 600, color: directionTextColor(effectDirection(p.NES), significanceTier(p.padj, p.pval)),
                         fontVariantNumeric: 'tabular-nums',
                       }}>
                         {fmtSigned(p.NES, 3)}

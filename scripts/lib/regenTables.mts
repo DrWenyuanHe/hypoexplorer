@@ -16,7 +16,9 @@
 //   * Count datasets publish `<stem>_CPM_TMM.tsv.gz`: counts / (filtered library
 //     size x the DE fit's own TMM factor) x 1e6. The browser shows it as
 //     CPM_TMM_UNIT. Matrix-input datasets publish `<stem>_expression.tsv.gz` on
-//     the deposited scale, and keep their deposited unit.
+//     the scale the fit used: the deposited one for a log-scale deposit, and
+//     log2(x + 1) for a linear one. Either way a builder stores the values as
+//     written and never transforms them again.
 //
 // The symbols were produced by an R mirror of normalizeGene, so a published
 // symbol must be a fixed point of it; anything else throws.

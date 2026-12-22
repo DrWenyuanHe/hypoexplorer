@@ -6,7 +6,9 @@ import { pToStar, fmtP, fmtSigned } from '../utils/format';
 import { rawValueRows, groupMeanColumns } from '../utils/excelExport';
 import { writeWorkbook } from '../utils/workbook';
 import { useExportAction, downloadFile } from '../utils/exportAction';
-import { LP_TH, LP_TD, btnStyle, UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { LP_TH, LP_TD, btnStyle, FONT_MONO, FONT_SANS } from '../styles/constants';
+import { directionTextColor } from '../statistics/direction';
+import { effectDirection, significanceTier } from '../statistics/policy';
 import { exportName, metadataSheet, trackSubject } from '../utils/exportProvenance';
 import type { ExportKind } from '../utils/exportProvenance';
 import { VolcanoPlot, type VolcanoExportMenu } from './VolcanoPlot';
@@ -15,12 +17,14 @@ import { BarSEMChart, type ChartComparison } from './BarSEMChart';
 import { SummaryTable } from './SummaryTable';
 import { ContrastMatrix, type ContrastSlice } from './ContrastMatrix';
 import { exportGenesCSV, exportGenesExcel, geneExportProvenance } from './geneExport';
+import { noResultNote } from './noResult';
 import { snapshotOptions, untilChartsDrawn } from '../compare/compareFigureExport';
 import { Modal } from '../common/Modal';
 import { ExportButton } from '../common/ExportButton';
 import { MenuGroup, MenuItem } from '../common/ToolbarPopover';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { useChartScale } from '../common/chartScaleStore';
+import { scaleNamePart } from '../utils/chartScale';
 import { useChartMode } from '../common/chartModeStore';
 import { GenePickerSearch, GeneSelectionBar, SelectionSearchBox, useSelectionUndo } from '../common/GenePicker';
 import { DbPill } from '../common/DbPill';
@@ -33,6 +37,7 @@ import type { PathwayRecordWithDb, PopData } from '../types';
 import type { GeneSelection, VolcanoDisplay, VolcanoView } from '../explorer/explorerSession';
 import { geneVocabulary, useBoundGeneSelection, type BoundGeneSelection } from '../explorer/geneVocabulary';
 import { useSelectionIndicator } from '../common/selectionIndicator';
+import { prefersCoarsePointer } from '../common/useCompactLayout';
 import type { VolcanoTableQuery } from './VolcanoTable';
 
 /**
@@ -201,36 +206,6 @@ export function GeneExplorerTab({
   // draws every chart for the snapshot and returns to the cap afterwards.
   const [exportAllCharts, setExportAllCharts] = useState(false);
 
-  // Snapshot the bar-chart grid (rendered inside the charts pop-up) to PNG.
-  const exportChartsPNG = useCallback(() => {
-    if (!document.getElementById('bar-chart-grid')) return;
-    // html2canvas is fetched on first use (see utils/lazyExport). The busy state
-    // is already up, so the one-off chunk download is covered by the same
-    // spinner that covers the render itself.
-    runPNGExport(() => withHtml2Canvas(async (html2canvas) => {
-      flushSync(() => setExportAllCharts(true));
-      try {
-        const el = document.getElementById('bar-chart-grid');
-        if (!el) return;
-        // The chart chunk loads lazily: wait until every tile has drawn.
-        await untilChartsDrawn([...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement), 3000);
-        // Closing the charts pop-up during the wait cancels the download; it is
-        // not a failure to report.
-        if (!el.isConnected) return;
-        let canvas: HTMLCanvasElement;
-        try {
-          canvas = await html2canvas(el, snapshotOptions(2));
-        } catch (err) {
-          if (!el.isConnected) return;
-          throw err;
-        }
-        downloadFile(exportName(trackSubject(popData), ['bar_charts'], 'png'), canvas.toDataURL('image/png'));
-      } finally {
-        setExportAllCharts(false);
-      }
-    }));
-  }, [popData, runPNGExport]);
-
   const hasGenes = selectedGenes.length > 0;
 
   // Hundreds of charts freeze the tab, so the pop-up draws the first
@@ -281,21 +256,54 @@ export function GeneExplorerTab({
   const [chartMode, setChartMode] = useChartMode('contrast');
   const conditionsMode = hasConditionsMode && chartMode === 'conditions';
 
-  // One bracket per declared contrast, carrying that contrast's own star and a
-  // tooltip with its stats. A gene the contrast's table does not carry gets the
-  // bracket anyway, marked 'ns' and saying so — silently dropping it would read
-  // as "this comparison does not exist".
+  // Snapshot the bar-chart grid (rendered inside the charts pop-up) to PNG.
+  const exportChartsPNG = useCallback(() => {
+    if (!document.getElementById('bar-chart-grid')) return;
+    // html2canvas is fetched on first use (see utils/lazyExport). The busy state
+    // is already up, so the one-off chunk download is covered by the same
+    // spinner that covers the render itself.
+    runPNGExport(() => withHtml2Canvas(async (html2canvas) => {
+      flushSync(() => setExportAllCharts(true));
+      try {
+        const el = document.getElementById('bar-chart-grid');
+        if (!el) return;
+        // The chart chunk loads lazily: wait until every tile has drawn.
+        await untilChartsDrawn([...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement), 3000);
+        // Closing the charts pop-up during the wait cancels the download; it is
+        // not a failure to report.
+        if (!el.isConnected) return;
+        let canvas: HTMLCanvasElement;
+        try {
+          canvas = await html2canvas(el, snapshotOptions(2));
+        } catch (err) {
+          if (!el.isConnected) return;
+          throw err;
+        }
+        // Named by every comparison it draws, like the CSV and Excel beside it.
+        const contrasts = conditionsMode ? contrastSlices?.map((slice) => slice.contrast) : undefined;
+        downloadFile(exportName(trackSubject(popData, { contrasts }), ['bar_charts', ...scaleNamePart([popData.expressionUnit], chartScale)], 'png'),
+          canvas.toDataURL('image/png'));
+      } finally {
+        setExportAllCharts(false);
+      }
+    }));
+  }, [popData, conditionsMode, contrastSlices, runPNGExport, chartScale]);
+
+  // One bracket per declared contrast, carrying that contrast's own star and its
+  // stats. A gene the contrast's table does not carry has no star, so the chart
+  // draws no bracket for it: "ns" would report a test nobody ran. The chart
+  // says how many comparisons that is and lists them with the others' stats.
   const comparisonsFor = useCallback((gene: string): ChartComparison[] =>
     (contrastSlices ?? []).map((s) => {
       const de = s.popData.deByGene[gene];
       return {
         from: s.contrast.baseline.key,
         to: s.contrast.caseGroup.key,
-        star: pToStar(de?.PValue ?? 1),
+        star: de ? pToStar(de.PValue) : null,
         title: de
           ? `${s.contrast.label}: log₂FC ${fmtSigned(de.logFC, 3)} · p = ${fmtP(de.PValue)}`
             + ` · FDR ${de.FDR == null ? '–' : fmtP(de.FDR)}`
-          : `${s.contrast.label}: not detected`,
+          : `${s.contrast.label}: ${noResultNote(s.popData, gene, s.contrast)}`,
       };
     }), [contrastSlices]);
 
@@ -437,7 +445,7 @@ export function GeneExplorerTab({
           onAddGenes={addAllPassing}
           popData={popData}
           display={volcanoDisplay}
-          toolbarLead={<GenePickerSearch selection={selection} filenameParts={[popData.meta?.code]} onReplace={selectionUndo.replace} onAdd={addAllPassing} />}
+          toolbarLead={<GenePickerSearch selection={selection} filenameParts={[popData.dataset?.id, popData.meta?.code].filter(Boolean)} onReplace={selectionUndo.replace} onAdd={addAllPassing} />}
           tableMemory={volcanoTableMemory}
           exportMenu={volcanoExport}
           toolbarBelow={
@@ -536,12 +544,14 @@ export function GeneExplorerTab({
                 marginBottom: 8, maxWidth: '92ch',
               }}>
                 All conditions share one axis. Each bracket marks a comparison, with stars based on
-                its raw p-value. Hover over a bracket for that comparison's log₂FC, p and FDR.
+                its raw p-value. {prefersCoarsePointer()
+                  ? "Tap a chart for each comparison's log₂FC, p and FDR."
+                  : "Hover over a bracket for that comparison's log₂FC, p and FDR, or click the chart for all of them."}
               </div>
             )}
             {/* A four-condition tile needs the width its labels take; the
                 two-bar tile keeps the denser grid it has always had. */}
-            <div id="bar-chart-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${conditionsMode ? 340 : 260}px, 1fr))`, gap: 8 }}>
+            <div id="bar-chart-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${conditionsMode ? 340 : 260}px), 1fr))`, gap: 8 }}>
               {chartGenes.map((gene) => (
                 <BarSEMChart
                   key={gene}
@@ -658,13 +668,13 @@ export function GeneExplorerTab({
                 {modalGene} is not a leading-edge gene in any pathway for this population.
               </div>
             ) : (
-              <div style={{ flex: 1, overflowY: 'auto' }}
+              <div style={{ flex: 1, overflowY: 'auto', scrollPaddingTop: 32 }}
                 ref={(el) => { if (el && listScroll.current) el.scrollTop = listScroll.current; }}
                 onScroll={(e) => { listScroll.current = e.currentTarget.scrollTop; }}>
                 <table aria-label={`Pathways where ${modalGene} is a leading gene`} style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-panel)', position: 'sticky', top: 0, zIndex: 1, borderBottom: '1px solid var(--border-dark)' }}>
-                      <th style={{ ...LP_TH, padding: '6px 10px' }}>DB</th>
+                      <th style={{ ...LP_TH, padding: '6px 10px', textAlign: 'left' }}>DB</th>
                       <th style={{ ...LP_TH, padding: '6px 10px', textAlign: 'left' }}>Pathway</th>
                       <th style={{ ...LP_TH, padding: '6px 10px' }}>NES</th>
                       <th style={{ ...LP_TH, padding: '6px 10px' }}>FDR</th>
@@ -681,11 +691,11 @@ export function GeneExplorerTab({
                         onKeyDown={(e) => activateRow(e, () => setModalPathway(p))}
                         style={{ cursor: 'pointer', borderBottom: '1px solid var(--border)' }}
                       >
-                        <td style={{ ...LP_TD, padding: '6px 10px' }}>
-                          <DbPill db={p.db} padding="2px 6px" style={{ display: 'inline-block' }} />
+                        <td style={{ ...LP_TD, padding: '6px 10px', textAlign: 'left' }}>
+                          <DbPill db={p.db} />
                         </td>
                         <td style={{ ...LP_TD, padding: '6px 10px', textAlign: 'left' }}>{p.pathway}</td>
-                        <td style={{ ...LP_TD, padding: '6px 10px', color: p.NES > 0 ? UP_TEXT_COLOR : DOWN_TEXT_COLOR, fontWeight: 600 }}>
+                        <td style={{ ...LP_TD, padding: '6px 10px', color: directionTextColor(effectDirection(p.NES), significanceTier(p.padj, p.pval)), fontWeight: 600 }}>
                           {typeof p.NES === 'number' ? fmtSigned(p.NES, 3) : MISSING}
                         </td>
                         {/* A missing value is the en dash everywhere (fmtP's own

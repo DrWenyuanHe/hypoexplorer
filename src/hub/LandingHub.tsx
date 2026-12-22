@@ -11,6 +11,9 @@ import { CompareSetButton } from '../compareset/CompareSetButton';
 import type { CompareSetItem } from '../compareset/compareSetStore';
 import type { DatasetCategory } from '../data/datasets';
 import type { Dataset } from '../types';
+import type { MissingLink } from '../routeLanding';
+import { MissingLinkNotice } from '../common/MissingLinkNotice';
+import { contrastLabel, getActiveContrast } from '../data/contrasts';
 
 // The landing hub is search-first: the logo, one search box for genes and
 // pathways, and two quiet entry rows: the library and the macaque single-nucleus
@@ -82,6 +85,8 @@ export function hubSections(
 interface LandingHubProps {
   onHome?: () => void;
   datasets?: Dataset[];
+  /** What the link that opened the hub asked for, when this release does not have it. */
+  missingLink?: MissingLink | null;
   onEnterTool: (tool: string) => void;
   /**
    * Submit the hub's search box to the unified results page: typed text as typed.
@@ -96,6 +101,8 @@ interface LandingHubProps {
   onOpenMethodology: () => void;
   onOpenVerification?: () => void;
   onOpenNomenclature: () => void;
+  /** Go to an address of the app's own (the atlas row's two destinations). */
+  onOpenLink?: (href: string) => void;
   onChangelog: () => void;
   /** Open the compare-set view on the set's columns (the header indicator). */
   onCompareSet: (items: readonly CompareSetItem[]) => void;
@@ -103,6 +110,7 @@ interface LandingHubProps {
 
 export function LandingHub({
   datasets = [],
+  missingLink = null,
   onEnterTool,
   onSearch,
   onOpenGene,
@@ -112,6 +120,7 @@ export function LandingHub({
   onOpenMethodology,
   onOpenVerification,
   onOpenNomenclature,
+  onOpenLink = (href) => { window.location.hash = href; },
   onChangelog,
   onCompareSet,
 }: LandingHubProps) {
@@ -143,7 +152,8 @@ export function LandingHub({
   // stop. Absent from the registry → no row, rather than a dead link.
   const atlas = datasets.find((d) => d.id === HUB_ATLAS_ID);
   const atlasDetail = atlas
-    ? [atlas.modality, atlas.groups.map((g) => g.label).join(' vs ')].filter(Boolean).join(' · ')
+    // The comparison in its own words, case first, as every other page names it.
+    ? [atlas.modality, contrastLabel(getActiveContrast(atlas))].filter(Boolean).join(' · ')
     : '';
   const atlasNoun = atlas?.trackNoun ?? 'population';
 
@@ -162,6 +172,8 @@ export function LandingHub({
       </header>
 
       <main className="hub-main">
+        {/* Over the logo, in the space above the hero (.hub-missing): the page is the same with it and without it. */}
+        {missingLink && <MissingLinkNotice missing={missingLink} onOpenLibrary={() => onOpenLibrary()} />}
         <div className="hub-hero">
           <h1 className="hub-mark">
             <img src={BRAND.logo} width={320} height={72} alt="HypoExplorer" />
@@ -183,7 +195,7 @@ export function LandingHub({
                   type="button"
                   className="hub-entry-main"
                   title={`${atlas.name} · ${atlas.citation}`}
-                  onClick={() => { window.location.hash = datasetHref(atlas.id); }}
+                  onClick={() => onOpenLink(datasetHref(atlas.id))}
                 >
                   <strong>Explore the macaque atlas</strong>
                   <span className="hub-entry-detail">{atlasDetail}</span>
@@ -191,7 +203,7 @@ export function LandingHub({
                 <button
                   type="button"
                   className="hub-entry-sub"
-                  onClick={() => { window.location.hash = datasetHref(atlas.id, COMPARE_TRACK); }}
+                  onClick={() => onOpenLink(datasetHref(atlas.id, COMPARE_TRACK))}
                 >
                   Compare cell {atlasNoun}s <span aria-hidden="true">→</span>
                 </button>

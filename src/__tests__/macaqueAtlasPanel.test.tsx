@@ -114,7 +114,7 @@ describe('MacaquePanel', () => {
     const href = link.getAttribute('href') ?? '';
     expect(href).toBe(routeHref({
       view: 'explorer', datasetId: 'macaque_snrna', trackId: 'e9',
-      analysis: openingAnalysis({ contrastId: 'obese_vs_normal', genes: ['POMC'] }),
+      analysis: openingAnalysis({ contrastId: 'obese_vs_normal', genes: ['POMC'], chartScale: 'native' }),
     }));
     expect(href.startsWith('#/dataset/macaque_snrna/e9?analysis=')).toBe(true);
     expect(parseRoute(href)).toMatchObject({

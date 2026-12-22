@@ -88,6 +88,9 @@ describe('QTerm', () => {
     expect(q.title).toBe(Q_EXPLANATION);
     expect(Q_EXPLANATION).toMatch(/FDR-adjusted p-value/);
     expect(Q_EXPLANATION).toMatch(/Benjamini–Hochberg/);
+    // The values are the site's own (Methods), not the ones in the paper.
+    expect(Q_EXPLANATION).toMatch(/HypoExplorer's own reanalysis of each study/);
+    expect(Q_EXPLANATION).not.toMatch(/computes none|a study's own tables/);
     // Reachable by keyboard and touch through the shared (?), not a title alone.
     const help = screen.getByRole('button', { name: 'About FDR' });
     fireEvent.focus(help);

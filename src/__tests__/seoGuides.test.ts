@@ -53,6 +53,12 @@ describe('public research guides', () => {
     expect(text).not.toContain('HypoExplorer does not report them');
   });
 
+  it('names the export button the Gene Explorer shows', () => {
+    const text = parse(getGuideDocuments()[0].body).body.textContent!;
+    expect(text).toContain('Bar charts has a Download Excel button');
+    expect(text).not.toContain('Export Excel');
+  });
+
   it('uses current verification definitions without upgrading source-only checks', () => {
     const document = parse(getGuideDocuments()[0].body);
     const text = document.body.textContent!;

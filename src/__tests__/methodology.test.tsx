@@ -3,6 +3,7 @@ import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/re
 import App from '../App';
 import { preloadAppViews } from '../appViews';
 import { MethodologyView } from '../methodology/MethodologyView';
+import { ListingModeToggle } from '../statistics/ListingModeToggle';
 import { isExplorerTab } from '../explorer/explorerTabs';
 import { parseRoute, routeHref } from '../utils/appLinks';
 
@@ -32,6 +33,17 @@ describe('MethodologyView', () => {
       expect(screen.getByRole('region', { name: s.querySelector('h2')!.textContent! })).toBe(s);
     }
     expect(screen.getByText(/FDR \(or fgsea adjusted P\) is below 0\.05/)).toBeTruthy();
+  });
+
+  it('names the FDR control as its button does, and the macaque groups case first', () => {
+    const { container } = render(<MethodologyView onHome={vi.fn()} />);
+    const page = container.textContent!;
+    render(<ListingModeToggle />);
+    expect(screen.getByRole('button', { name: 'FDR < 0.05' })).toBeTruthy();
+    expect(page).toContain('Set List to FDR < 0.05 on any of these pages');
+    expect(page).not.toContain('FDR (q');
+    expect(page).toContain('(Macaca fascicularis, Obese vs Normal)');
+    expect(page).not.toMatch(/Normal (?:vs|with 3) Obese/);
   });
 
   it('defines the mouse single-cell atlas metrics the gene page shows', () => {

@@ -14,8 +14,9 @@
 // Explorer talk about exactly the same genes:
 //   - 'table': a symbol x sample table the DE run wrote, when it already covers
 //     every library of the series — the fit's own TMM CPM (<id>_CPM_TMM.tsv.gz;
-//     GSE248462's DE pools all 24 ARC libraries) or the deposited-scale
-//     <id>_expression.tsv.gz (GSE157077, shipped as log2(value + 1)).
+//     GSE248462's DE pools all 24 ARC libraries) or the <id>_expression.tsv.gz
+//     of a matrix deposit (GSE157077). Its values are shipped as written: the DE
+//     run already put them on the scale it fitted, log2(FPKM + 1) for GSE157077.
 //   - 'rawCounts': the raw feature-level counts, for a series whose DE contrast
 //     uses only some of its libraries (GSE252364: CT0 only). Features are summed
 //     per public symbol through <id>_feature_map.tsv.gz — the same pre-test
@@ -51,8 +52,8 @@ interface ParsedSample {
 }
 
 type SeriesSource =
-  /** A symbol x sample table written by the DE run, covering every shipped library. */
-  | { kind: 'table'; file: string; transform: 'none' | 'log2' }
+  /** A symbol x sample table written by the DE run, covering every shipped library, already in `expressionUnit`. */
+  | { kind: 'table'; file: string }
   /** Raw feature-level counts + the DE run's feature map → TMM CPM over the series. */
   | { kind: 'rawCounts'; file: string; delimiter: ',' | '\t'; featureMap: string };
 
@@ -117,7 +118,7 @@ const SERIES: SeriesSpec[] = [
     trackLabel: 'Arcuate nucleus (ARC)',
     // The DE fit pools all 24 ARC libraries (4 timepoints x 2 arms x 3), so its
     // TMM CPM covers the whole series.
-    source: { kind: 'table', file: 'GSE248462_mmus_arc_clock/processed/GSE248462_CPM_TMM.tsv.gz', transform: 'none' },
+    source: { kind: 'table', file: 'GSE248462_mmus_arc_clock/processed/GSE248462_CPM_TMM.tsv.gz' },
     deFile: 'GSE248462_mmus_arc_clock/processed/GSE248462_DE.tsv',
     expressionUnit: CPM_TMM_UNIT,
     cycleHours: 24,
@@ -142,8 +143,9 @@ const SERIES: SeriesSpec[] = [
     trackId: 'scn',
     trackLabel: 'Suprachiasmatic nucleus (SCN)',
     // The DE run joins the two per-arm FPKM matrices, sums duplicate symbols on
-    // the linear scale and names the libraries as the samplesheet does.
-    source: { kind: 'table', file: 'GSE157077_mmus_scn_hfd/processed/GSE157077_expression.tsv.gz', transform: 'log2' },
+    // the linear scale, writes log2(FPKM + 1) and names the libraries as the
+    // samplesheet does.
+    source: { kind: 'table', file: 'GSE157077_mmus_scn_hfd/processed/GSE157077_expression.tsv.gz' },
     deFile: 'GSE157077_mmus_scn_hfd/processed/GSE157077_DE.tsv',
     // FPKM, not counts. Shipped on the same log2 scale the DE table was fitted
     // on, so the Circadian tab's amplitudes and the Gene Explorer's bars are the
@@ -223,7 +225,7 @@ function tableValues(spec: SeriesSpec, source: Extract<SeriesSource, { kind: 'ta
     values.set(row[0], kept.map((k) => {
       const v = Number(row[k.col]);
       if (!Number.isFinite(v)) throw new Error(`${spec.datasetId}: non-numeric ${row[0]}/${k.id}`);
-      return source.transform === 'log2' ? Math.log2(v + 1) : v;
+      return v;
     }));
   }
   return { kept, skipped, values, note: null as string | null };
@@ -285,7 +287,8 @@ function build(spec: SeriesSpec): BuildResult {
     : rawCountValues(spec, spec.source);
 
   // Project onto the DE table's gene universe (symbol-keyed and unique).
-  const universe = readSymbolDe(resolve(DATASETS_DIR, spec.deFile), spec.deFile).map((d) => d.gene);
+  const deRows = readSymbolDe(resolve(DATASETS_DIR, spec.deFile), spec.deFile);
+  const universe = deRows.map((d) => d.gene);
   const missing = universe.filter((gene) => !bySymbol.has(gene));
   if (missing.length) {
     throw new Error(`${spec.datasetId}: ${missing.length} DE symbol(s) absent from the value source: ${missing.slice(0, 5).join(', ')}`);
@@ -321,6 +324,7 @@ function build(spec: SeriesSpec): BuildResult {
   const { file, bytes } = writeTimeSeriesBundle(dataset, spec.trackId, bundle, {
     outRoot: OUT_ROOT,
     dry: DRY,
+    effects: deRows,
   });
 
   log(`\n[${spec.datasetId}]`);

@@ -1,0 +1,14 @@
+/* The Quality control tab (QCTab.tsx) scrolls its own pane on a wide screen.
+   Under the shared 900px breakpoint the page scrolls instead, and the tab must
+   stop being a scroll container: as one it kept the section rail and the table
+   headers stuck to a pane that never moved, so both left with the page.
+   `--qc-rail` is the rail's measured height (41px, 57px with touch targets). */
+.qc-tab {
+  position: relative; height: 100%; overflow-y: auto; background: var(--bg-app);
+  --sortable-top: var(--qc-rail, 41px);
+  /* A table wider than the pane scrolls in a frame the pane can show whole. */
+  --sortable-max: max(240px, calc(100dvh - 300px));
+}
+@media (max-width: 900px) {
+  .qc-tab { height: auto; overflow: visible; --sortable-max: 80dvh; }
+}

@@ -13,6 +13,11 @@ describe('ChangelogTab', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('is a named Tab stop, so its notes can be scrolled from the keyboard in every browser', () => {
+    render(<ChangelogTab />);
+    expect(screen.getByRole('region', { name: 'Release notes' }).tabIndex).toBe(0);
+  });
+
   it('lists every release with its date, title and notes', () => {
     render(<ChangelogTab />);
     const entries = document.querySelectorAll('.changelog-entry');

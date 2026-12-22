@@ -23,12 +23,8 @@
   font-size: 12.5px; line-height: 1.5; text-align: left; color: var(--text-primary);
   background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: 6px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
+  /* Capped to the room beside its button (anchoredPopover.css), it scrolls inside. */
+  overflow-y: auto; overscroll-behavior: contain;
 }
 .help-tip-panel p { margin: 0; }
 .help-tip-panel p + p { margin-top: 8px; }
-/* A tip taller than the room it opens into scrolls inside itself (the Visium carousel's region key is the
-   tallest), as the quality popover does: with anchor positioning, 100% is the room below or, flipped, above. */
-.help-tip-panel { max-height: calc(100vh - 16px); overflow-y: auto; overscroll-behavior: contain; }
-@supports (position-area: block-end) {
-  .help-tip-panel.hx-anchored[popover] { max-height: max(240px, calc(100% - 18px)); }
-}

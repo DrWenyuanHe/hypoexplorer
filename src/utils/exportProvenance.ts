@@ -234,6 +234,18 @@ function contrastIds(track: TrackSubject): string[] {
 }
 
 /**
+ * What a filename says of one track: its dataset, its code and the contrasts.
+ * For a file that is named elsewhere (a gene list, `saveGeneList`); every other
+ * download takes its whole name from `exportName`.
+ */
+export function trackNameParts(track: TrackSubject): string[] {
+  return [
+    track.dataset?.id ?? 'unknown-dataset', track.trackId ?? 'unknown-track',
+    ...(track.contrasts === null ? [] : [contrastIds(track).join('+')]),
+  ];
+}
+
+/**
  * The filename for one export: the subject's identity (dataset, track,
  * contrast), then the view's own parts — its kind label, and qualifiers such
  * as a pathway name. Sanitized by the export-action seam's `exportFilename`.
@@ -246,13 +258,7 @@ function contrastIds(track: TrackSubject): string[] {
 export function exportName(subject: ExportSubject | AtlasSubject, parts: Array<string | undefined>, extension: string): string {
   // The atlas release tag is the identity a track's dataset, track and contrast give.
   if (subject.shape === 'atlas') return exportFilename([subject.release.tag, ...parts], extension);
-  if (subject.shape === 'track') {
-    return exportFilename([
-      subject.dataset?.id ?? 'unknown-dataset', subject.trackId ?? 'unknown-track',
-      ...(subject.contrasts === null ? [] : [contrastIds(subject).join('+')]),
-      ...parts,
-    ], extension);
-  }
+  if (subject.shape === 'track') return exportFilename([...trackNameParts(subject), ...parts], extension);
   const tracks = subject.columns.map((column) => column.track);
   return exportFilename([
     namedIds(tracks.map((track) => track.dataset?.id), 'unknown-dataset', 'datasets'),

@@ -1,7 +1,8 @@
 // The study filters both cross-dataset reports show: the category and quality
 // cards, the individual-study picker and the count line, inside the collapsed
 // "Study filters" disclosure. It renders a StudySelectionState (studySelection.ts)
-// and holds no state of its own; only the count wording differs by report kind.
+// and holds no state of its own but whether it is open, which the history entry
+// remembers (common/entryMemory.ts); only the count wording differs by report kind.
 //
 // Beside the disclosure's summary line is one fixed slot: "Reset" while the
 // selection is narrowed, and the Undo offer once it has been reset. Neither
@@ -11,6 +12,7 @@
 import { useEffect } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { DatasetCategory } from '../data/datasetCategories';
+import { useEntryMemory } from '../common/entryMemory';
 import { useUndo } from '../common/UndoNotice';
 import { QUALITY_BADGES } from '../data/datasetQualityR460';
 import { ICONS } from '../common/toolIcons';
@@ -119,16 +121,18 @@ function SuggestedStudies({ selection, reset }: { selection: StudySelectionState
 /**
  * The collapsed "Study filters" disclosure a report places beside the results
  * it narrows. `reset` is the report's own useStudyReset, when its empty states
- * offer the same reset; without one the panel keeps its own.
+ * offer the same reset; without one the panel keeps its own. `page` names the
+ * report it is on ("gene:POMC").
  */
-export function StudySelectionPanel({ selection, reset }: { selection: StudySelectionState; reset?: StudyReset }) {
+export function StudySelectionPanel({ page, selection, reset }: { page: string; selection: StudySelectionState; reset?: StudyReset }) {
   const { kind, cards, availableDatasets, selectedDatasets, awaitingCounts, isDefault, value: { filters, datasetIds }, setDatasetIds } = selection;
+  const [opened, setOpened] = useEntryMemory(page);
   const own = useStudyReset(selection);
   const studyReset = reset ?? own;
   const population = kind === 'pathway' ? 'pathway-capable studies' : 'studies';
   return (
     <div className="report-filters-wrap">
-    <details className="report-filters">
+    <details className="report-filters" open={opened.filters ?? false} onToggle={(e) => setOpened('filters', e.currentTarget.open)}>
       <summary>
         <span aria-hidden="true" className="report-filters-chevron motion-chevron motion-chevron--side">▾</span>
         Study filters <span className="report-filters-count">{awaitingCounts

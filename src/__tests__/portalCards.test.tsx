@@ -103,7 +103,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../search/searchVocabulary', () => ({
-  describePathway: (id: string) => ({ db: 'GO_BP', dbLabel: 'GO BP', title: id }),
+  describePathway: (id: string) => ({ db: 'GO_BP', dbLabel: 'GO:BP', title: id }),
 }));
 // The summaries are the real module over a mocked index: these tests prove
 // what the cards render from index rows, and that they never take the
@@ -339,11 +339,15 @@ describe('ConditionPathwaysSection', () => {
     expect([...legend.querySelectorAll('.cp-key')].map((k) => k.textContent)).toEqual(['NES above 0', 'NES below 0', 'not enriched']);
     expect(legend.textContent).toMatch(/Enrichment ratio \(×\): how many times more often the pathway is enriched in these\s+conditions than across all 39 tracks with a pathway analysis\./);
     // Four pathways fit: no "Show more".
-    expect(legend.querySelector('button.search-more')).toBeNull();
+    expect(cp.querySelector('button.search-more')).toBeNull();
 
     const how = cp.querySelector('details.cp-how') as HTMLDetailsElement;
     expect(how.open).toBe(false);
-    expect(how.querySelector('summary')?.textContent).toBe('How is this ranked?');
+    const summaryRow = how.querySelector('summary') as HTMLElement;
+    expect(summaryRow.textContent).toBe('How is this ranked?');
+    // The app's one caret, which turns as the section opens (motion.css).
+    expect(summaryRow).toHaveClass('disclosure-summary');
+    expect(summaryRow.querySelector('.motion-chevron--side')).toHaveAttribute('aria-hidden', 'true');
     const note = how.querySelector('.portal-note')?.textContent;
     expect(note).toMatch(/across all 39 tracks with a pathway analysis/);
     expect(note).toMatch(/It is not a significance test/);
@@ -361,6 +365,28 @@ describe('ConditionPathwaysSection', () => {
     expect(followed()).toEqual([0]);
   });
 
+  it('says how many of the conditions it read when it follows only the strongest', async () => {
+    // Fourteen conditions, more than the card follows; only PVN, SON and the mouse one are in the index.
+    const t = (trackId: string, fdr: number) =>
+      geneRow({ trackId, label: trackId, type: '', logFC: 1, pval: fdr / 10, fdr, se: 0.2, lowPower: false });
+    mocks.queryGeneViaIndex.mockResolvedValue({
+      gene: 'OXT', total: 14, loaded: 14,
+      groups: [
+        { dataset: MACAQUE, contrast: getActiveContrast(MACAQUE),
+          tracks: [t('PVN', 1e-6), t('SON', 1e-5), ...Array.from({ length: 11 }, (_, i) => t(`T${i}`, 0.01 + i / 1000))] },
+        { dataset: MOUSE, contrast: getActiveContrast(MOUSE), tracks: [t('whole', 1e-4)] },
+      ],
+    });
+    const many = (n: number) => Array.from({ length: n }, (_, i): TrackPathwayRow => [`GOBP_SET_${i}`, 1.5, 0.01, 50, 0, 5, 39]);
+    mocks.loadTrackPathways.mockImplementation((_d: Dataset[], _m: QueryManifest, i: number) => Promise.resolve(many(i === 0 ? 2411 : 1122)));
+    renderSection();
+    const { cp } = await matrix();
+    expect(verdict(cp)).toBe('In 3 of the 14 conditions where OXT changes, 2,411 pathways are enriched; 1,122 in two or more (FDR < 0.05)');
+    expect(within(cp).getByText(/Following the 12 conditions where OXT changes most significantly,\s+of 14\./)).toBeTruthy();
+    fireEvent.click(within(cp).getByRole('button', { name: 'Show 40 more' }));
+    expect(within(cp).getByText(/Showing the top 50 of 2,411\./)).toBeTruthy();
+  });
+
   it('shows ten pathways, then up to fifty on request', async () => {
     const many = Array.from({ length: 13 }, (_, i): TrackPathwayRow => [`GOBP_SET_${String(i).padStart(2, '0')}`, 1.5, 0.001 * (i + 1), 50, 0, 5, 39]);
     mocks.loadTrackPathways.mockImplementation((_d: Dataset[], _m: QueryManifest, i: number) => Promise.resolve(i === 0 ? many : null));
@@ -368,17 +394,19 @@ describe('ConditionPathwaysSection', () => {
     const { cp, rows } = await matrix();
     expect(verdict(cp)).toMatch(/13 pathways are enriched/);
     expect(rows).toHaveLength(10);
-    const legend = cp.querySelector('.cp-legend') as HTMLElement;
-    const more = within(legend).getByRole('button', { name: 'Show 3 more' });
+    const more = within(cp).getByRole('button', { name: 'Show 3 more' });
+    // Above the table it lengthens, so the rows it adds never push it from under the pointer.
+    const table = cp.querySelector('table.cp-matrix') as HTMLElement;
+    expect(more.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(more).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(more);
     expect(cp.querySelectorAll('table.cp-matrix tbody tr')).toHaveLength(13);
     // The expansion takes itself back: the same button, its label swapped in place.
-    expect(within(legend).queryByRole('button', { name: 'Show 3 more' })).toBeNull();
-    const fewer = within(legend).getByRole('button', { name: 'Show top 10' });
+    expect(within(cp).queryByRole('button', { name: 'Show 3 more' })).toBeNull();
+    const fewer = within(cp).getByRole('button', { name: 'Show top 10' });
     expect(fewer).toBe(more);
     expect(fewer).toHaveAttribute('aria-expanded', 'true');
-    expect(legend.querySelectorAll('button.search-more')).toHaveLength(1);
+    expect(cp.querySelectorAll('button.search-more')).toHaveLength(1);
     fireEvent.click(fewer);
     expect(cp.querySelectorAll('table.cp-matrix tbody tr')).toHaveLength(10);
   });
@@ -498,7 +526,7 @@ describe('BaselineSection', () => {
     const card = document.querySelector('[data-section="baseline-expression"]') as HTMLElement;
     expect(within(card).getByRole('status').textContent).toMatch(/Loading population expression/);
     expect(await within(card).findByText('PVH oxytocin')).toBeTruthy();
-    expect(within(card).getByText('9000')).toBeTruthy();
+    expect(within(card).getByText('9,000')).toBeTruthy();
     expect(within(card).getByText('SO AVP')).toBeTruthy();
     expect(within(card).getByText('AVP.QZ20.Ai_sup')).toBeTruthy();
     expect(within(card).getByTitle('SO AVP, source group AVP.QZ20.Ai_sup')).toBeTruthy();
@@ -574,7 +602,7 @@ describe('ReferenceAtlasSection', () => {
       .toEqual(['ARC · 7 donors', 'VMH · 7 donors', 'LTN · 6 donors']);
     expect(within(visium).getByText(/^CPM by region, top 3 of \d+$/)).toBeTruthy();
     expect(rows[0].querySelectorAll('.portal-bar-dot')).toHaveLength(7);
-    expect(within(rows[0] as HTMLElement).getByText('1208')).toBeTruthy();
+    expect(within(rows[0] as HTMLElement).getByText('1,208')).toBeTruthy();
     // How the values are made and read is behind the tile's (?); the credit and licence stay in the open.
     const values = tipText(visium, 'About the Visium region values');
     expect(values).toMatch(/summed per donor and region and converted to CPM by HypoExplorer; not\s+comparable with TPM or nCPM/);
@@ -602,10 +630,21 @@ describe('ReferenceAtlasSection', () => {
     // The alt names every region the section can label, main nuclei first.
     expect(images[0].getAttribute('alt')).toMatch(/^Regional clusters in Section 1 of 9, including MPOA, SCN, PVN, SON, LPOA, OT, .*Periventricular\.$/);
     expect(images[1].getAttribute('alt')).toMatch(/^POMC in Section 1 of 9 \(12,373 spots\)/);
-    // Beyond the main nuclei, the other clusters are labelled too where they fit.
-    const tags = [...dialog.querySelectorAll('.visium-sections-tag')].map((tag) => tag.textContent);
-    expect(tags).toContain('ARC');
-    expect(tags).toEqual(expect.arrayContaining(['LTN', 'OT', 'Fx/LH']));
+    // A label is checked against the image it is drawn on, so none is drawn before that has loaded.
+    const tags = () => [...dialog.querySelectorAll('.visium-sections-tag')].map((tag) => tag.textContent);
+    expect(tags()).toEqual([]);
+    const published = JSON.parse(readFileSync('public/expression/visium/sections/index.json', 'utf8'));
+    const { colour } = published.regions.colours.find((entry: { key: string }) => entry.key === 'ARC');
+    const { section } = published.regions.anchors.find((entry: { region: string }) => entry.region === 'ARC');
+    // The whole section is painted ARC, so ARC is the one label with a place on it.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({
+      drawImage() {},
+      getImageData: (_x: number, _y: number, width: number, height: number) => ({
+        data: new Uint8ClampedArray(width * height * 4).map((_, at) => (at % 4 === 3 ? 255 : Number.parseInt(colour.slice(1 + 2 * (at % 4), 3 + 2 * (at % 4)), 16))),
+      }),
+    }) as unknown as CanvasRenderingContext2D);
+    fireEvent.load(images[2 * (section - 1)]);
+    expect(tags()).toEqual(['ARC']);
     expect(dialog.querySelectorAll('.visium-sections-key li')).toHaveLength(23);
     expect(within(dialog).getByText(/log1p\(count \/ spot library × 10\^4\).*from 0 to 3/)).toBeTruthy();
     expect(within(dialog).getByText(/anterior to posterior/)).toBeTruthy();
@@ -638,10 +677,10 @@ describe('ReferenceAtlasSection', () => {
     expect(position.textContent).toBe(`${index.sections[start + 1].label} of 9`);
     fireEvent.keyDown(carousel.querySelector('.visium-carousel-track')!, { key: 'Home' });
     expect(position.textContent).toBe('Section 1 of 9');
-    expect((within(carousel).getByRole('button', { name: 'Previous section' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(carousel).getByRole('button', { name: 'Previous section' })).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(dots[8]);
     expect(position.textContent).toBe('Section 9 of 9');
-    expect((within(carousel).getByRole('button', { name: 'Next section' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(carousel).getByRole('button', { name: 'Next section' })).toHaveAttribute('aria-disabled', 'true');
     // The full grid stays one click away.
     expect(screen.getByRole('button', { name: 'POMC on all 9 sections' })).toBeTruthy();
   });
@@ -656,7 +695,7 @@ describe('ReferenceAtlasSection', () => {
     // Behind the (?): what the colour measures, the section order, and every region's colour, key and name.
     const index = JSON.parse(readFileSync('public/expression/visium/sections/index.json', 'utf8'));
     const tip = tipText(carousel, 'About the maps');
-    expect(tip).toContain(`POMC colour: ${index.value}, on a scale from 0 to 3`);
+    expect(tip).toContain(`POMC color: ${index.value}, on a scale from 0 to 3`);
     expect(tip).toContain(index.order);
     for (const entry of index.regions.colours as Array<{ key: string; name: string }>) expect(tip).toContain(entry.key);
     expect(tip).toContain('Arcuate');

@@ -3,9 +3,9 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { isTap, readoutPlace, resetSectionIndex, VisiumSectionsButton } from '../search/VisiumSections';
+import { isTap, readoutPlace, resetSectionIndex, VisiumCarousel, VisiumSectionsButton } from '../search/VisiumSections';
 import { type GeneMap, loadGeneMap, peekGeneMap } from '../search/visiumMaps';
-import { loadSectionIndex, placeLabels, type VisiumSectionIndex } from '../search/visiumSectionIndex';
+import { labelInk, loadSectionIndex, placeLabels, regionCells, type VisiumSectionIndex } from '../search/visiumSectionIndex';
 
 vi.mock('../search/visiumMaps', () => ({
   loadGeneMap: vi.fn(), peekGeneMap: vi.fn(), visiumMapsEnabled: () => true,
@@ -171,6 +171,47 @@ describe('VisiumSectionsButton', () => {
   });
 });
 
+describe('section images that do not load', () => {
+  const images = (root: ParentNode) => [...root.querySelectorAll('img')];
+  const frames = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('.visium-sections-placeholder')];
+
+  it('keep their frames in the dialog, are named once, and all load on Try again', async () => {
+    render(<VisiumSectionsButton gene="POMC" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'POMC on all 2 sections' }));
+    const dialog = await screen.findByRole('dialog');
+    const [regions, gene] = images(dialog);
+    const alt = gene.getAttribute('alt');
+    fireEvent.error(regions);
+    fireEvent.error(gene);
+    // No broken-image icon or raw alt text: the frame stays, at the image's proportions, and still says what it is of.
+    expect(images(dialog)).toHaveLength(2);
+    expect(frames(dialog)).toHaveLength(2);
+    expect(frames(dialog)[1].style.aspectRatio).toBe('20 / 12');
+    expect(within(dialog).getByRole('img', { name: `Image not loaded. ${alt}` })).toBe(frames(dialog)[1]);
+    const alert = within(dialog).getByRole('alert');
+    expect(alert).toHaveTextContent('Could not load some of the section images.');
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    retry.focus();
+    fireEvent.click(retry);
+    expect(within(dialog).queryByRole('alert')).toBeNull();
+    expect(images(dialog)).toHaveLength(4);
+    expect(images(dialog)[1].getAttribute('alt')).toBe(alt);
+    // The button left the page; the keyboard stays inside the dialog.
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+  });
+
+  it('are named once in the carousel too', async () => {
+    render(<VisiumCarousel gene="POMC" regions={['ARC']} />);
+    const carousel = await screen.findByRole('region', { name: 'POMC on the HYPOMAP Visium sections' });
+    for (const image of images(carousel)) fireEvent.error(image);
+    expect(images(carousel)).toHaveLength(0);
+    expect(within(carousel).getAllByRole('alert')).toHaveLength(1);
+    fireEvent.click(within(carousel).getByRole('button', { name: 'Try again' }));
+    expect(images(carousel)).toHaveLength(4);
+    expect(within(carousel).queryByRole('alert')).toBeNull();
+  });
+});
+
 describe('the spot readout', () => {
   it('reads a touch as a tap only when the finger lifts where it landed', () => {
     expect(isTap({ x: 100, y: 100 }, { x: 104, y: 97 })).toBe(true);
@@ -239,37 +280,116 @@ describe('the spot readout', () => {
   });
 });
 
-describe('placeLabels', () => {
-  const frame = { section: 1, width: 100, height: 100 };
-  // 10 display px per character, so a three-letter label is 30 px wide; labels are 10 px tall.
+describe('VisiumCarousel', () => {
+  it('keeps the focus on the step that reaches an end, and says it goes no further', async () => {
+    render(<VisiumCarousel gene="POMC" regions={['ARC']} />);
+    const next = await screen.findByRole('button', { name: 'Next section' });
+    const previous = screen.getByRole('button', { name: 'Previous section' });
+    const position = () => document.querySelector('.visium-carousel-position')?.textContent;
+    fireEvent.click(previous);
+    expect(position()).toBe('Section 1 of 2');
+    expect(previous).toHaveAttribute('aria-disabled', 'true');
+    next.focus();
+    fireEvent.click(next);
+    expect(position()).toBe('Section 2 of 2');
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).toHaveFocus();
+    // Pressed again there it stays, and the way back still works.
+    fireEvent.click(next);
+    expect(position()).toBe('Section 2 of 2');
+    fireEvent.click(previous);
+    expect(position()).toBe('Section 1 of 2');
+  });
+});
+
+describe('region labels', () => {
+  const RED: [number, number, number] = [204, 0, 0];
+  const BLUE: [number, number, number] = [0, 0, 204];
+  const colours = [
+    { key: 'ARC', name: 'Arcuate nucleus', colour: '#CC0000' },
+    { key: 'VMH', name: 'Ventromedial nucleus', colour: '#0000CC' },
+    { key: 'SCN', name: 'Suprachiasmatic nucleus', colour: '#F2B56B' },
+    // Drawn in one colour, as the release draws two of its regions.
+    { key: 'OT', name: 'Optic tract', colour: '#F1ECDF' },
+    { key: 'Fx', name: 'Fornix', colour: '#F1ECDF' },
+  ];
+  const frame = { section: 1, width: 300, height: 150 };
+  /** A white section image with these rectangles (x0, y0, x1, y1) filled. */
+  const draw = (...filled: Array<[number, number, number, number, [number, number, number]]>) => {
+    const pixels = new Uint8ClampedArray(frame.width * frame.height * 4).fill(255);
+    for (const [x0, y0, x1, y1, colour] of filled) {
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) pixels.set(colour, 4 * (y * frame.width + x));
+    }
+    return regionCells(pixels, frame.width, frame.height, colours);
+  };
+  // 10 display px per character, so a three-letter label is 30 px wide; labels are 12 px tall.
   const measure = (text: string) => text.length * 10;
-  const anchor = (region: string, points: Array<[number, number]>, section = 1) => ({ section, region, spots: 50, points });
+  const anchor = (region: string, points: Array<[number, number]>, spots = 50, section = 1) => ({ section, region, spots, points });
+  const place = (cells: ReturnType<typeof draw>, anchors: ReturnType<typeof anchor>[], scale = 1) =>
+    placeLabels(anchors, frame, scale, measure, cells, 12);
 
-  it('labels each region at its first candidate that fits, in the given order', () => {
-    const placed = placeLabels([
-      anchor('ARC', [[50, 50]]),
-      // Its first candidate overlaps ARC, so it takes the second.
-      anchor('VMH', [[52, 52], [50, 80]]),
-      // Another section's anchors are ignored.
-      anchor('PVN', [[20, 20]], 2),
-    ], frame, 1, measure, 10);
-    expect(placed).toEqual([{ region: 'ARC', x: 50, y: 50 }, { region: 'VMH', x: 50, y: 80 }]);
+  it('reads each region from its colour, allowing the lossy image a little, and calls everything else no region', () => {
+    const cells = draw([0, 0, 30, 30, RED], [30, 0, 60, 30, [4, 5, 200]], [60, 0, 90, 30, [120, 60, 60]]);
+    const at = (x: number, y: number) => cells.codes[Math.floor(y / 3) * cells.columns + Math.floor(x / 3)];
+    expect(at(10, 10)).toBe(cells.codeOf.get('ARC'));
+    expect(at(40, 10)).toBe(cells.codeOf.get('VMH'));
+    expect(at(70, 10)).toBe(at(200, 100));
+    expect(cells.codeOf.get('OT')).toBe(cells.codeOf.get('Fx'));
   });
 
-  it('leaves a region unlabelled when no candidate fits inside the image and clear of the others', () => {
-    const placed = placeLabels([
-      anchor('ARC', [[50, 50]]),
-      // Off the left edge, then on top of ARC.
-      anchor('SON', [[5, 50], [55, 50]]),
-    ], frame, 1, measure, 10);
-    expect(placed.map((label) => label.region)).toEqual(['ARC']);
+  it('moves a label off its neighbour onto its own region', () => {
+    // The anchor is a spot at ARC's right edge: centred there, half the label would lie on VMH.
+    const cells = draw([60, 60, 120, 90, RED], [120, 60, 200, 90, BLUE]);
+    const [label] = place(cells, [anchor('ARC', [[118, 75]])]);
+    expect(label.region).toBe('ARC');
+    expect(label.x + 15).toBeLessThanOrEqual(120);
+    // Still over its anchor's own column and row.
+    expect(label.x + 15).toBeGreaterThanOrEqual(118);
+    expect(Math.abs(label.y - 75)).toBeLessThanOrEqual(6);
   });
 
-  it('lays out at the size the image is drawn', () => {
-    const anchors = [anchor('ARC', [[30, 50]]), anchor('VMH', [[70, 50]])];
-    // Drawn at full size the two labels are 40 px apart and fit; at half size they are 20 px apart and collide.
-    expect(placeLabels(anchors, frame, 1, measure, 10)).toHaveLength(2);
-    expect(placeLabels(anchors, frame, 0.5, measure, 10)).toHaveLength(1);
-    expect(placeLabels(anchors, frame, 0, measure, 10)).toEqual([]);
+  it('leaves a region unlabelled where its label would cover mostly another region, or none', () => {
+    // A 6 px strip of ARC inside VMH, and one alone on the background.
+    expect(place(draw([0, 0, 300, 150, BLUE], [140, 60, 146, 90, RED]), [anchor('ARC', [[143, 75]])])).toEqual([]);
+    expect(place(draw([140, 60, 146, 90, RED]), [anchor('ARC', [[143, 75]])])).toEqual([]);
+  });
+
+  it('asks more of its own colour under a white label than under a dark one', () => {
+    // Two cells in five of the label's width: enough for dark text, too pale around it for white.
+    const strip = (colour: [number, number, number]) => draw([144, 60, 156, 90, colour]);
+    expect(place(strip([242, 181, 107]), [anchor('SCN', [[150, 75]])]).map((label) => label.region)).toEqual(['SCN']);
+    expect(place(strip(RED), [anchor('ARC', [[150, 75]])])).toEqual([]);
+  });
+
+  it('labels only the larger of two regions the image draws in one colour', () => {
+    const cells = draw([0, 0, 300, 150, [241, 236, 223]]);
+    const anchors = [anchor('OT', [[60, 75]], 40), anchor('Fx', [[200, 75]], 90)];
+    expect(place(cells, anchors).map((label) => label.region)).toEqual(['Fx']);
+    // Alone in the section, the smaller one has the colour to itself.
+    expect(place(cells, [anchors[0], anchor('Fx', [[200, 75]], 90, 2)]).map((label) => label.region)).toEqual(['OT']);
+  });
+
+  it('keeps labels inside the image and clear of each other at the size it is drawn', () => {
+    const cells = draw([0, 0, 150, 150, RED], [150, 0, 300, 150, BLUE]);
+    const anchors = [anchor('ARC', [[2, 2]]), anchor('VMH', [[298, 148]])];
+    const labels = place(cells, anchors);
+    expect(labels).toHaveLength(2);
+    for (const label of labels) {
+      expect(label.x - 15).toBeGreaterThanOrEqual(0);
+      expect(label.x + 15).toBeLessThanOrEqual(300);
+      expect(label.y - 6).toBeGreaterThanOrEqual(0);
+      expect(label.y + 6).toBeLessThanOrEqual(150);
+    }
+    // One region's label takes the only spot the other could use.
+    const crowded = [anchor('ARC', [[75, 75]]), anchor('ARC', [[75, 75]])];
+    expect(place(draw([60, 69, 93, 81, RED]), crowded)).toHaveLength(1);
+    expect(place(cells, anchors, 0)).toEqual([]);
+  });
+
+  it('inks a label for the most contrast with its colour', () => {
+    expect(labelInk('#FFFFFF')).toBe('dark');
+    expect(labelInk('#000000')).toBe('light');
+    // Mid purple: white has 4.4:1 on it, the ink 3.5:1.
+    expect(labelInk('#7A6FB0')).toBe('light');
   });
 });

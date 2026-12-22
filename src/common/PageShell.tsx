@@ -6,7 +6,7 @@
 // Navigation is callback-driven (onHome), matching App's state-driven routing —
 // the shell never writes location.hash.
 import type { CSSProperties, ReactNode } from 'react';
-import { Fragment } from 'react';
+import { Fragment, useLayoutEffect, useRef } from 'react';
 import { FONT_MONO, PAGE_ACCENT_GRADIENT } from '../styles/constants';
 import './siteChrome.css';
 import { BrandLink } from './BrandLink';
@@ -48,7 +48,37 @@ interface PageShellProps {
   headerRight?: ReactNode;
 }
 
+/**
+ * The header stays on top of a page that scrolls the window, so the window
+ * keeps that much clear when it brings a focused control into view: Shift+Tab
+ * up the page never lands on something the header covers. Measured, because the
+ * header wraps to two rows where its breadcrumb needs them, and does not stick
+ * at all on a phone.
+ */
+function useHeaderScrollPadding() {
+  const header = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = header.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const root = document.documentElement;
+    let frame = 0;
+    const write = () => {
+      root.style.scrollPaddingTop = getComputedStyle(el).position === 'sticky' ? `${el.offsetHeight + 8}px` : '';
+    };
+    // A frame later, not in the observer's own turn: a style written on the root
+    // there makes Safari report a ResizeObserver loop as a page error.
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(write);
+    });
+    observer.observe(el);
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); root.style.scrollPaddingTop = ''; };
+  }, []);
+  return header;
+}
+
 export function PageShell({ onHome, breadcrumbs, children, mainStyle, mainClassName, fill, headerRight }: PageShellProps) {
+  const header = useHeaderScrollPadding();
   return (
     <div className={fill ? 'page-shell page-shell--fill' : 'page-shell'} style={{
       ...(fill ? { overflow: 'hidden' } : {}),
@@ -56,7 +86,7 @@ export function PageShell({ onHome, breadcrumbs, children, mainStyle, mainClassN
     }}>
       <div style={{ height: 4, background: PAGE_ACCENT_GRADIENT }} />
 
-      <header className="site-header" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)' }}>
+      <header ref={header} className="site-header" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)' }}>
         <div className="site-header-row" style={{ minHeight: 46, display: 'flex', alignItems: 'center', gap: '8px 16px', padding: '8px var(--site-header-padding)' }}>
           <BrandLink onHome={onHome} />
           <nav className="site-header-breadcrumbs" aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: FONT_MONO, fontSize: 12, color: 'var(--text-muted)' }}>

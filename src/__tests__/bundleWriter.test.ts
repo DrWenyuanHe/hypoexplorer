@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  assertLog2ScaleMatchesEffects,
   countFdrSignificant,
   defaultContrastBinding,
   NSIG_FDR_THRESHOLD,
@@ -481,6 +482,95 @@ describe('bundleWriter writer-reader contract', () => {
     };
     expect(() => writeTimeSeriesBundle(ds, 'whole', seriesBundle(), { outRoot: tempRoot(), dry: true }))
       .toThrow(/output path collides/);
+  });
+});
+
+// GSE135639 and GSE157077 shipped with log2 applied twice to every sample value,
+// under names, counts and a unit that all looked right.
+describe('log2 scale guard', () => {
+  const UNIT = 'log2(FPKM + 1)';
+  const relog = (values: Record<string, number[]>) =>
+    Object.fromEntries(Object.entries(values).map(([gene, row]) => [gene, row.map((v) => Math.log2(v + 1))]));
+  // C1, C2 | K1, K2; log2FC +1, -2, +0.6 and one gene too flat to say anything.
+  const values = { UP: [9, 9.2, 10, 10.2], DOWN: [12, 12, 10, 10], MID: [5, 5, 5.6, 5.6], FLAT: [3, 3, 9, 9] };
+  const effects = [
+    { gene: 'UP', logFC: 1 }, { gene: 'DOWN', logFC: -2 }, { gene: 'MID', logFC: 0.6 },
+    { gene: 'FLAT', logFC: 0.1 }, { gene: 'NOT_STORED', logFC: 3 },
+  ];
+  const check = { label: 'study', unit: UNIT, effects, values, baseline: [0, 1], case: [2, 3] };
+
+  it('measures 1 on the right scale and refuses values logged twice or never', () => {
+    expect(assertLog2ScaleMatchesEffects(check)).toBeCloseTo(1, 10);
+    expect(() => assertLog2ScaleMatchesEffects({ ...check, values: relog(values) }))
+      .toThrow(/study: .*log2\(FPKM \+ 1\).*median of 3 genes.*applied twice/);
+    const linear = Object.fromEntries(Object.entries(values).map(([gene, row]) => [gene, row.map((v) => 2 ** v - 1)]));
+    expect(() => assertLog2ScaleMatchesEffects({ ...check, values: linear })).toThrow(/not on the scale/);
+    // Swapped arms give -1: also not what the fit reported.
+    expect(() => assertLog2ScaleMatchesEffects({ ...check, baseline: [2, 3], case: [0, 1] })).toThrow(/-1\.000 x/);
+  });
+
+  it('accepts 0.9 to 1.1, which leaves room for an adjusted model', () => {
+    const at = (ratio: number) => ({ ...check, effects: [{ gene: 'G', logFC: 1 }], values: { G: [0, 0, ratio, ratio] } });
+    for (const ratio of [0.9, 0.962, 1.1]) expect(assertLog2ScaleMatchesEffects(at(ratio))).toBeCloseTo(ratio, 10);
+    for (const ratio of [0.89, 1.11]) expect(() => assertLog2ScaleMatchesEffects(at(ratio))).toThrow(/expected 0\.9 to 1\.1/);
+  });
+
+  it('uses the median, skips missing values and says nothing without a clear effect', () => {
+    const withGaps = { A: [null, 4, 5, null], B: [4, 4, 5, 5], ODD: [4, 4, 40, 40], EMPTY_ARM: [null, null, 5, 5] };
+    const rows = Object.keys(withGaps).map((gene) => ({ gene, logFC: 1 }));
+    expect(assertLog2ScaleMatchesEffects({ ...check, effects: rows, values: withGaps })).toBe(1);
+    expect(assertLog2ScaleMatchesEffects({ ...check, effects: [{ gene: 'FLAT', logFC: 0.49 }] })).toBeNull();
+    for (const unit of ['CPM', 'CPM (TMM-normalized)', 'RMA log2 intensity']) {
+      expect(assertLog2ScaleMatchesEffects({ ...check, unit, values: relog(values) })).toBeNull();
+    }
+  });
+
+  function logPayload(cpm: Record<string, number[]>): TrackBundlePayload {
+    const track = payload();
+    return {
+      ...track,
+      meta: {
+        ...track.meta,
+        expressionUnit: UNIT,
+        sampleOrder: ['C1', 'K1', 'X1'],
+        groupSamples: { control: ['C1'], case: ['K1'], cell_a: ['X1'] },
+      },
+      cpm,
+    };
+  }
+
+  it('checks every contrast table before the study writer writes anything', () => {
+    const ds = { ...dataset('log_ds'), expressionUnit: UNIT };
+    // main: A +1, B -1. extra: A +2.
+    const right = { A: [8, 9, 10], B: [7, 6, 7] };
+    const out = tempRoot();
+    expect(() => writeDatasetBundles(ds, [logPayload(relog(right))], { outRoot: out }))
+      .toThrow(/log_ds\/whole\/main: .*not on the scale/);
+    expect(() => writeDatasetBundles(ds, [logPayload({ ...right, A: [8, 9, 8.5] })], { outRoot: out }))
+      .toThrow(/log_ds\/whole\/extra: .*not on the scale/);
+    expect(existsSync(localFile(out, ds.metaFile))).toBe(false);
+    expect(() => writeDatasetBundles(ds, [logPayload(right)], { outRoot: out })).not.toThrow();
+    // The registry unit is the one shown, so a bundle's own label cannot opt out.
+    const mislabelled = logPayload(relog(right));
+    mislabelled.meta.expressionUnit = 'CPM';
+    expect(() => writeDatasetBundles(ds, [mislabelled], { outRoot: tempRoot() })).toThrow(/not on the scale/);
+  });
+
+  it('checks a two-arm time series against the default contrast, and requires its DE rows', () => {
+    const ds = { ...seriesDataset(), expressionUnit: UNIT };
+    const series = seriesBundle();
+    series.meta.expressionUnit = UNIT;
+    series.meta.samples = [
+      { id: 'C1', arm: 'control', time: 0, replicate: 1 }, { id: 'K1', arm: 'case', time: 0, replicate: 1 },
+      { id: 'C2', arm: 'control', time: 6, replicate: 1 }, { id: 'K2', arm: 'case', time: 6, replicate: 1 },
+    ];
+    series.values = { A: [8, 9, 10, 11] };
+    const opts = { outRoot: tempRoot(), dry: true };
+    const rows = [{ gene: 'A', logFC: 1 }];
+    expect(() => writeTimeSeriesBundle(ds, 'whole', series, { ...opts, effects: rows })).not.toThrow();
+    expect(() => writeTimeSeriesBundle(ds, 'whole', series, opts)).toThrow(/needs the DE rows/);
+    expect(() => writeTimeSeriesBundle(ds, 'whole', { ...series, values: relog({ A: [8, 9, 10, 11] }) }, { ...opts, effects: rows }))
+      .toThrow(/series_ds\/whole time series\/main: .*not on the scale/);
   });
 });
 

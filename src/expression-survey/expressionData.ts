@@ -1,23 +1,18 @@
-import { EXISTING_EXPRESSION_SOURCES } from './existingCatalog';
 import { loadExistingExpression } from './existingExpression';
 import { expressionJson, loadNeuroseqExpression, loadNeuroseqManifest, neuroseqSources } from './neuroseqExpression';
 import type { ExpressionGeneResult, ExpressionSource } from './expressionTypes';
-import { loadExternalExpression, loadExternalSources } from './externalReference';
-import type { ExternalProvider } from './externalReferenceFormat';
+import { loadExternalExpression, loadExternalManifest } from './externalReference';
 import { loadReferenceExpression, loadReferenceManifest } from './referenceExpression';
+import type { SourceFamily } from './sourceJson';
 
-/** External providers that fail to load are left out here and reported by `loadExternalSources`. */
-export async function loadExpressionSources(): Promise<ExpressionSource[]> {
-  const [manifest, reference, external] = await Promise.all([loadNeuroseqManifest(), loadReferenceManifest(), loadExternalSources()]);
-  return [...neuroseqSources(manifest), ...reference.sources, ...EXISTING_EXPRESSION_SOURCES, ...external.sources];
+/** One family's source records. Each list loads and fails on its own, so a view of one source never waits for another's. */
+export async function loadFamilySources(family: SourceFamily): Promise<ExpressionSource[]> {
+  if (family === 'neuroseq') return neuroseqSources(await loadNeuroseqManifest());
+  if (family === 'oxt-reference') return (await loadReferenceManifest()).sources;
+  return (await loadExternalManifest(family)).sources;
 }
 
 export { loadExternalManifest, loadExternalValidation } from './externalReference';
-
-/** Providers whose generated products are missing or inconsistent, with the reason. */
-export async function loadExternalSourceErrors(): Promise<Partial<Record<ExternalProvider, string>>> {
-  return (await loadExternalSources()).errors;
-}
 
 export function loadExpressionGenes(source: ExpressionSource, genes: string[]): Promise<ExpressionGeneResult[]> {
   if (source.collection === 'neuroseq') return loadNeuroseqExpression(source.id, genes);

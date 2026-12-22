@@ -1,11 +1,15 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "1184343faaf236d387920b4983196b1b5769e743f68681b72bb7053981531f86",
+  "fingerprint": "fc6fe4ecb19467469d5a48cce690041144c4b0679f1f712609dfe619ba1532b1",
   "outcome": "updated",
-  "explanation": "GeneReport no longer prints the default subtitle 'Where it is expressed and how it changes across studies' under the gene's name. StudyAreaTable moves its note on reading the bars' axis from under the table into its 'About this table' (?), on gene and pathway pages. No statistic, listing or export changed.",
+  "explanation": "The cross-study table shared by gene and pathway pages restacks up to 1100px so FDR and actions stay on screen, and study lines wrap; Other comparisons stacks on phones and shows its chevron; studies that failed to load are named three at a time with the rest folded; the category dot is gone. EffectPreview uses the shared anchored placement. Row order, tallies and values are unchanged. Round two: a pathway row's Open carries the row's comparison and pathway, lists and folds return with Back, a bar cut by the axis ends in an arrow that a note explains, an opened study loads from its own files when the comparison index fails, and an unknown gene or pathway gets advice that fits. Large folds have thousands separators. Less-text gene page (2026-12-22): GeneReport no longer prints the default subtitle 'Where it is expressed and how it changes across studies' under the gene's name. StudyAreaTable moves its note on reading the bars' axis from under the table into its 'About this table' (?), on gene and pathway pages. No statistic, listing or export changed. The sentence that explains a bar cut by the axis stays under the table, like the low-power key, and is shown only when a bar is cut.",
   "references": [
-    "src/crossdataset/GeneReport.tsx",
-    "src/crossdataset/StudyAreaTable.tsx"
+    "src/crossdataset/StudyAreaTable.tsx",
+    "src/crossdataset/OtherComparisons.tsx",
+    "src/crossdataset/forestReport.css",
+    "src/crossdataset/EffectPreview.tsx",
+    "src/crossdataset/PathwayReport.tsx",
+    "src/crossdataset/GeneReport.tsx"
   ]
 }

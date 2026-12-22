@@ -4,7 +4,7 @@ import { CompareTab } from '../compare/CompareTab';
 import { getActiveContrast } from '../data/contrasts';
 import { _resetTrackCache } from '../data/loadTrack';
 import { _resetBundleCache, _setBundleTransport, type BundleOutcome } from '../data/bundleSource';
-import { MULTICONTRAST_DATASET_FIXTURE as DS, MULTICONTRAST_TRACK_FIXTURE as FIXTURE } from './fixtures';
+import { makePopData, MULTICONTRAST_DATASET_FIXTURE as DS, MULTICONTRAST_TRACK_FIXTURE as FIXTURE } from './fixtures';
 
 // The Compare tab's status rows and download menu. With the whole macaque
 // atlas selected the loading row used to list sixty ids on one line, sixty
@@ -176,5 +176,47 @@ describe('chartSvgMarkup — standalone SVG of one chart tile', () => {
     // The plot svg, not the icon in the ignored button.
     expect(markup).toContain('width="220"');
     expect(markup).not.toContain('width="12"');
+  });
+
+  it('wraps a caption line wider than the chart, and leaves room for it', async () => {
+    const { chartSvgMarkup } = await import('../compare/compareFigureExport');
+    const tile = document.createElement('div');
+    tile.innerHTML = '<svg class="recharts-surface" width="220" height="200"><rect width="10" height="40"/></svg>';
+    const study = 'Mouse arcuate nucleus, high-fat diet (Ritter and Grobe, single nuclei)';
+    const drawn = (subtitle: string[]) => {
+      const markup = chartSvgMarkup(tile, { title: 'POMC', subtitle }, {})!;
+      return {
+        lines: [...markup.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]),
+        height: Number(/height="(\d+)"/.exec(markup)?.[1]),
+      };
+    };
+    const short = drawn(['e9']);
+    const long = drawn(['e9', study]);
+    expect(short.lines).toEqual(['POMC', 'e9']);
+    // Every word of it, over more than one line, each line adding to the height.
+    expect(long.lines.length).toBeGreaterThan(3);
+    expect(long.lines.slice(2).join(' ')).toBe(study);
+    expect(long.height - short.height).toBe(16 * (long.lines.length - 2));
+  });
+});
+
+describe('chartTileExport — what a saved chart says it shows', () => {
+  it('names the study and the unit as plotted, and the scale in the file name once it changed the values', async () => {
+    const { chartTileExport } = await import('../compare/compareFigureExport');
+    const pd = makePopData({ dataset: DS, expressionUnit: 'CPM' });
+    const at = (chartScale: 'native' | 'linear' | 'log2', of = pd) => {
+      const { filename, caption } = chartTileExport({ pd: of, gene: 'POMC', label: 'whole', pValue: 0.042, chartScale });
+      return { file: filename('png'), subtitle: caption.subtitle };
+    };
+    expect(at('native').subtitle).toEqual(['whole', DS.name, 'CPM', 'mean ± SEM · P = 0.042']);
+    expect(at('log2').subtitle).toEqual(['whole', DS.name, 'log2(CPM + 1)', 'mean ± SEM · P = 0.042']);
+    expect(at('native').file).toMatch(/_POMC_bar_chart\.png$/);
+    expect(at('log2').file).toMatch(/_POMC_bar_chart_log2\.png$/);
+    // CPM is linear already: the same chart, under the same name.
+    expect(at('linear').file).toBe(at('native').file);
+    // A unit that cannot leave its log is drawn, and named, as deposited.
+    const opaque = makePopData({ dataset: DS, expressionUnit: 'log2-normalized' });
+    expect(at('linear', opaque).file).toBe(at('native').file);
+    expect(at('linear', opaque).subtitle).toEqual(at('native', opaque).subtitle);
   });
 });

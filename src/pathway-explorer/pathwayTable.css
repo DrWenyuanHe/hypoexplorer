@@ -5,3 +5,57 @@
 .pathway-row:nth-child(even) { background: var(--bg-app); }
 .pathway-row:hover, .pathway-row:focus-visible { background: var(--row-hover); }
 .pathway-row[aria-selected="true"] { background: var(--chip-bg); }
+
+/* The table and its scroller. The header holds against the scroller, so the
+   scroller is what scrolls at every width: below 900px, where the page itself
+   scrolls, it is given a height of its own. A row reached with the keyboard
+   stops below the header (the padding), not behind it. */
+.pathway-table-scroll { flex: 1; min-width: 0; overflow: auto; scroll-padding-top: 32px; }
+/* Separate, not collapsed: a collapsed border stays behind when its cell sticks. */
+.pathway-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+.pathway-table thead { position: sticky; top: 0; z-index: 2; }
+.pathway-table td { border-bottom: 1px solid var(--border); white-space: nowrap; }
+/* The name takes a fixed share of the width and is cut only where that ends;
+   without `max-width: 0` the longest name would set the width of the table. */
+.pathway-table td.pathway-name { width: 60%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 900px) {
+  .pathway-table-scroll { max-height: 80dvh; }
+}
+@media (max-width: 600px) {
+  /* Too narrow for every column: the figures scroll under the name, which
+     stays, and wraps rather than being cut, having no room to be read in. */
+  .pathway-table :is(th, td):nth-child(2) { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--border); }
+  .pathway-table td.pathway-name {
+    width: auto; min-width: 44vw; max-width: none; background: inherit; white-space: normal; overflow-wrap: anywhere;
+  }
+  /* The pinned cell paints over its row's focus ring, so it draws its own part. */
+  .pathway-row:focus-visible td.pathway-name { box-shadow: 1px 0 0 var(--border), inset 0 2px var(--color-selected), inset 0 -2px var(--color-selected); }
+}
+@media (max-width: 600px), (pointer: coarse) {
+  /* The header's sort buttons are 44px tall under a finger. */
+  .pathway-table-scroll { scroll-padding-top: 48px; }
+}
+
+/* The leading-edge gene summary, in the detail panel's scrolling body. Which
+   scroller its header holds against depends on whether it fits the width
+   (useTableFits in LeadingEdgeGenesView.tsx). */
+.pathway-genes-frame { border: 1px solid var(--border); overflow: auto; max-height: max(160px, min(80dvh, var(--genes-room, 60dvh))); scroll-padding-top: 24px; }
+.pathway-detail-body { scroll-padding-top: 24px; }
+/* Drawings that scroll and hold no control: the pane is the Tab stop. The
+   pinned gene names are painted over an outline drawn inside it, so the pane's
+   ring is a border, which holds its room at rest, and the heatmap's goes
+   around it. */
+.pathway-detail-body { border: 2px solid transparent; }
+.pathway-detail-body:focus-visible { outline: none; border-color: var(--color-selected); }
+.le-heatmap-scroll:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 0; }
+.pathway-genes-frame[data-fits] { overflow: visible; overflow-x: clip; max-height: none; }
+.pathway-genes { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10px; }
+.pathway-genes thead { position: sticky; top: 0; z-index: 2; }
+.pathway-genes th { background: var(--bg-panel); }
+.pathway-genes :is(th, td) { border-bottom: 1px solid var(--border); }
+.pathway-genes tr:last-child td { border-bottom: 0; }
+.pathway-genes-frame:not([data-fits]) :is(th, td):first-child {
+  position: sticky; left: 0; z-index: 1; background: var(--bg-panel); box-shadow: 1px 0 0 var(--border);
+}
+@media (max-width: 600px), (pointer: coarse) { .pathway-genes-frame, .pathway-detail-body { scroll-padding-top: 48px; } }

@@ -2,7 +2,7 @@
 // query index or from the study's own bundles, and the gene page's block that
 // lists them (crossdataset/OtherComparisons).
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { defineDataset } from '../data/datasets';
 import { geneRow } from '../data/crossDatasetRows';
 import { encodeContrastGeneRow, indexKey } from '../data/queryWire';
@@ -121,7 +121,7 @@ describe('OtherComparisons', () => {
     } as unknown as RawTrack);
     const open = vi.fn((_ds: Dataset, contrast: { id: string }) => <button type="button">Open {contrast.id}</button>);
     const { container } = render(
-      <OtherComparisons gene="PER1" groups={[GROUP]} phrase={(t) => `logFC ${t.logFC}`} openLink={open} />,
+      <OtherComparisons page="gene:PER1" gene="PER1" groups={[GROUP]} phrase={(t) => `logFC ${t.logFC}`} openLink={open} />,
     );
     expect(screen.getByText('Other comparisons in these studies')).toBeInTheDocument();
     // Nothing is downloaded until the study is opened.
@@ -138,9 +138,59 @@ describe('OtherComparisons', () => {
     expect(within(fold).getByText(/1/, { selector: 'b' })).toBeInTheDocument();
   });
 
+  /** The one study's fold, opened as a click opens it. */
+  const openFold = (container: HTMLElement) => {
+    const fold = container.querySelector('details') as HTMLDetailsElement;
+    fold.open = true;
+    fireEvent(fold, new Event('toggle'));
+    return fold;
+  };
+  const bundles = () => {
+    loadDatasetMeta.mockResolvedValue({ populations: ['a'], labels: { a: 'Arcuate' }, types: {} });
+    loadTrack.mockResolvedValue({
+      de: [], deByContrast: { fasting: [{ gene: 'Per1', logFC: -2, PValue: 0.0001, FDR: 0.001 }] },
+    } as unknown as RawTrack);
+  };
+
+  it("loads a study opened while the index was being read from its own files when the index fails", async () => {
+    bundles();
+    let fail = (_error: Error) => {};
+    openQueryIndex.mockReturnValue(new Promise((_resolve, reject) => { fail = reject; }));
+    const { container } = render(<OtherComparisons page="gene:PER1" gene="PER1" groups={[GROUP]} phrase={(t) => `logFC ${t.logFC}`} />);
+    const fold = openFold(container);
+    expect(within(fold).getByText(/^Loading PER1 under/)).toBeInTheDocument();
+    expect(loadTrack).not.toHaveBeenCalled();
+    fail(new Error('refused'));
+    await within(fold).findByText('Fasted');
+    expect(loadTrack).toHaveBeenCalledTimes(1);
+  });
+
+  it('downloads nothing for a study left closed when the index has no answer', async () => {
+    bundles();
+    openQueryIndex.mockResolvedValue(null);
+    const { container } = render(<OtherComparisons page="gene:PER1" gene="PER1" groups={[GROUP]} phrase={() => ''} />);
+    await act(async () => {});
+    expect((container.querySelector('details') as HTMLDetailsElement).open).toBe(false);
+    expect(loadTrack).not.toHaveBeenCalled();
+  });
+
+  it('finds an opened study open again on Back, with its rows', async () => {
+    bundles();
+    openQueryIndex.mockResolvedValue(null);
+    const props = { page: 'gene:PER1', gene: 'PER1', groups: [GROUP], phrase: () => 'changed' };
+    const first = render(<OtherComparisons {...props} />);
+    await act(async () => {});
+    await within(openFold(first.container)).findByText('Fasted');
+    first.unmount();
+    const back = render(<OtherComparisons {...props} />);
+    const fold = back.container.querySelector('details') as HTMLDetailsElement;
+    expect(fold.open).toBe(true);
+    expect(await within(fold).findByText('Fasted')).toBeInTheDocument();
+  });
+
   it('renders nothing when no selected study has another comparison', () => {
     const single = { ...GROUP, dataset: { ...STUDY, contrasts: [STUDY.contrasts[0]] } as Dataset };
-    const { container } = render(<OtherComparisons gene="PER1" groups={[single]} phrase={() => ''} />);
+    const { container } = render(<OtherComparisons page="gene:PER1" gene="PER1" groups={[single]} phrase={() => ''} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

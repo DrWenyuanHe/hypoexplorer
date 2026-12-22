@@ -91,6 +91,23 @@ describe('diagnoseDataOrigin', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
+  it('does not answer a failure from the other side of a lost or regained connection', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue(new Response(null));
+    globalThis.fetch = fetchSpy;
+    await expect(diagnoseDataOrigin()).resolves.toMatchObject({ status: 'origin-reachable' });
+
+    // Seconds later, well inside the memo's life, the network drops...
+    setOnline(false);
+    await expect(diagnoseDataOrigin()).resolves.toMatchObject({ status: 'offline' });
+    await expect(diagnoseDataOrigin()).resolves.toMatchObject({ status: 'offline' });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    // ...and comes back: "offline" is no longer the reason for anything.
+    setOnline(true);
+    await expect(diagnoseDataOrigin()).resolves.toMatchObject({ status: 'origin-reachable' });
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
   it('never rejects, even when fetch throws synchronously', async () => {
     globalThis.fetch = vi.fn().mockImplementation(() => {
       throw new Error('boom');

@@ -1,9 +1,10 @@
 import { useState, useRef, useMemo, useCallback, useEffect, useId, useLayoutEffect } from 'react';
-import type { KeyboardEvent, MouseEvent, RefObject, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent, RefObject, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { fmtCutoff, fmtP, fmtFDR } from '../utils/format';
 import { groupLabels } from '../utils/sampleValues';
 import { niceTicks } from '../utils/axes';
+import { labelWidth, wrapInSlot } from './chartLabels';
 import { EmptyState } from '../common/EmptyState';
 import { MenuGroup, MenuItem, ToolbarPopover } from '../common/ToolbarPopover';
 import { downloadFile, useExportAction, type RunExport } from '../utils/exportAction';
@@ -13,12 +14,12 @@ import type { PopData, VolcanoPoint } from '../types';
 import { useVolcanoDisplay } from '../explorer/explorerSession';
 import type { VolcanoDisplay, VolcanoView } from '../explorer/explorerSession';
 import { isImeComposing } from '../utils/imeComposing';
-import type { GeneListRow } from '../utils/geneListFile';
+import type { GeneListRow, GeneListSaveFormat } from '../utils/geneListFile';
 import { VolcanoTable, type VolcanoTableQuery } from './VolcanoTable';
 import { VOLCANO_SELECTED_BACKGROUND, VOLCANO_SELECTED_COLOR } from './volcanoColors';
 import './volcanoToolbar.css';
 import { useSelectionIndicator } from '../common/selectionIndicator';
-import { exportName, trackSubject } from '../utils/exportProvenance';
+import { exportName, trackNameParts, trackSubject } from '../utils/exportProvenance';
 import type { ExportSettings } from '../utils/exportProvenance';
 import { withExportEvidence } from '../utils/lazyExport';
 import { exportResultsTableCSV, exportResultsTableExcel } from './geneExport';
@@ -33,6 +34,8 @@ function readDpr(): number {
 // `legendH`), so a line that wraps on a phone pushes the plot down instead of
 // covering it.
 const VM = { top: 26, right: 20, bottom: 48, left: 58 };
+/** Line height of an x-axis title that needs more than one line. */
+const X_TITLE_LINE = 15;
 // Below this plot width the key line starts at the panel edge rather than the
 // y axis, and the click hint is dropped.
 const NARROW_PLOT = 600;
@@ -242,7 +245,19 @@ export function VolcanoPlot({
     obs.observe(el);
     return () => obs.disconnect();
   }, [view, hasPoints]);
-  const M = useMemo(() => ({ ...VM, top: Math.max(VM.top, legendH + 4) }), [legendH]);
+  const { baselineLabel: baseLabel, caseLabel } = groupLabels(popData.contrast);
+  // The x-axis names both groups in full. Where one line cannot hold them (a
+  // phone), the title takes a second one and the bottom margin grows with it.
+  const xTitle = useMemo(() => {
+    const groups = `(${caseLabel} / ${baseLabel})`;
+    const whole = `log₂ fold change ${groups}`;
+    // Centred on the plot, which sits right of the panel's middle.
+    const room = svgSize.w - VM.left + VM.right - 8;
+    return labelWidth(whole, 12) <= room ? [whole] : ['log₂ fold change', ...wrapInSlot(groups, room, 12)];
+  }, [caseLabel, baseLabel, svgSize.w]);
+  const M = useMemo(() => ({
+    ...VM, top: Math.max(VM.top, legendH + 4), bottom: VM.bottom + (xTitle.length - 1) * X_TITLE_LINE,
+  }), [legendH, xTitle.length]);
 
   // Watch for devicePixelRatio changes. A media query keyed to the current ratio
   // fires when it leaves that value (monitor switch / zoom); re-subscribe on each
@@ -339,7 +354,6 @@ export function VolcanoPlot({
   const passingGenes = useMemo(() => new Set([...upGenes, ...downGenes]), [upGenes, downGenes]);
   // Contrast direction labels (e.g. Obese/Normal, HFD/Chow) drive the axis +
   // up/down headings so non-macaque datasets aren't mislabelled.
-  const { baselineLabel: baseLabel, caseLabel } = groupLabels(popData?.contrast);
 
   // The pass list as file rows: up first, then down, each with the statistics
   // it was judged on. Read from the DE table rather than the volcano points so
@@ -351,6 +365,9 @@ export function VolcanoPlot({
     };
     return [...upGenes.map((g) => row(g, 'up')), ...downGenes.map((g) => row(g, 'down'))];
   }, [upGenes, downGenes, popData.deByGene]);
+
+  const savePassList = (format: GeneListSaveFormat) =>
+    saveGeneList([...trackNameParts(trackSubject(popData)), 'threshold_genes'], passRows, format);
 
   // The Export menu's figure: the plot redrawn at a fixed size (volcanoFigure).
   const figureSvg = useCallback(() => volcanoFigureSvg({
@@ -394,7 +411,7 @@ export function VolcanoPlot({
         {GENE_LIST_SAVE_FORMATS.map((f) => (
           <MenuItem key={f.format} hint={f.hint} disabled={passCount === 0}
             title={passCount === 0 ? 'No genes pass the current cutoffs' : undefined}
-            onSelect={() => { close(); runExport(() => saveGeneList([popData.meta?.code, 'threshold_genes'], passRows, f.format)); }}>
+            onSelect={() => { close(); runExport(() => savePassList(f.format)); }}>
             {f.label}
           </MenuItem>
         ))}
@@ -574,7 +591,13 @@ export function VolcanoPlot({
         {/* The cutoffs as one summary, in the figures the dashed lines carry;
             the inputs that set them open under it. */}
         <ToolbarPopover kind="dialog" popupLabel="Plot thresholds"
-          label={<span className="gx-num gx-threshold-summary">{thresholdSummary}</span>}
+          // On a phone the figures would push the settings onto a third line; the
+          // dashed lines and the table's own line carry them there, and the
+          // accessible name always does.
+          label={<>
+            <span className="gx-num gx-threshold-summary gx-phone-hide">{thresholdSummary}</span>
+            <span className="gx-phone-only">Thresholds</span>
+          </>}
           ariaLabel={`Thresholds: ${thresholdSummary}`}
           title="Change the significance and fold-change cutoffs">
           {() => (
@@ -619,7 +642,7 @@ export function VolcanoPlot({
               <MenuGroup heading="Download as">
                 {GENE_LIST_SAVE_FORMATS.map((f) => (
                   <MenuItem key={f.format} hint={f.hint}
-                    onSelect={() => { close(); runSavePass(() => saveGeneList([popData.meta?.code, 'threshold_genes'], passRows, f.format)); }}>
+                    onSelect={() => { close(); runSavePass(() => savePassList(f.format)); }}>
                     {f.label}
                   </MenuItem>
                 ))}
@@ -712,7 +735,10 @@ export function VolcanoPlot({
       {/* Canvas (point cloud) + SVG (axes, threshold, tooltip) stacked */}
       {/* The plot and the table fade in as either replaces the other (a
           display change replays the fade); a redraw in place does not. */}
-      <div className="volcano-canvas motion-fade" ref={containerRef} style={{ display: view === 'plot' ? 'block' : 'none', flex: 1, minHeight: 150, position: 'relative' }}>
+      {/* The drawing is sized to the screen; its proportions let the print sheet
+          (src/styles/print.css) fit it to the paper instead. */}
+      <div className="volcano-canvas motion-fade" ref={containerRef}
+        style={{ display: view === 'plot' ? 'block' : 'none', flex: 1, minHeight: 150, position: 'relative', '--plot-ratio': `${svgSize.w} / ${svgSize.h}` } as CSSProperties}>
         {totalCount === 0 ? (
           <EmptyState
             style={{ height: '100%' }}
@@ -754,7 +780,7 @@ export function VolcanoPlot({
         />
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users can select genes in the volcano table view */}
         <svg
-          width={svgSize.w} height={svgSize.h}
+          width={svgSize.w} height={svgSize.h} viewBox={`0 0 ${svgSize.w} ${svgSize.h}`}
           role="img"
           aria-label="Volcano plot of differential expression"
           aria-description="Selected genes are purple diamonds with white outlines; upregulated genes are red circles and downregulated genes are blue circles."
@@ -771,8 +797,10 @@ export function VolcanoPlot({
               <text x={toSvgX(t)} y={M.top + chartH + 15} textAnchor="middle" fontSize={11} fill="var(--text-muted)" fontFamily={FONT_MONO}>{t}</text>
             </g>
           ))}
-          <text x={M.left + chartW / 2} y={svgSize.h - 4} textAnchor="middle" fontSize={12} fill="var(--text-primary)">
-            log₂ fold change ({caseLabel} / {baseLabel})
+          <text textAnchor="middle" fontSize={12} fill="var(--text-primary)">
+            {xTitle.map((line, i) => (
+              <tspan key={line} x={M.left + chartW / 2} y={svgSize.h - 4 - (xTitle.length - 1 - i) * X_TITLE_LINE}>{line}</tspan>
+            ))}
           </text>
 
           {/* Y axis */}
@@ -852,7 +880,7 @@ export function VolcanoPlot({
         <div hidden={view !== 'table'} className="motion-fade"
           style={{ display: view === 'table' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
           <VolcanoTable points={popData.volcanoPts} passingGenes={passingGenes} selectedGenes={selectedSet}
-            metric={volcanoMetric} logFCThresh={volcanoLogFCThresh} sigThresh={volcanoSigThresh}
+            metric={volcanoMetric} logFCThresh={volcanoLogFCThresh} sigThresh={volcanoSigThresh} thresholdSummary={thresholdSummary}
             baselineLabel={baseLabel} caseLabel={caseLabel} onAddGene={onAddGene} onRemoveGene={onRemoveGene}
             memory={tableMemory} />
         </div>

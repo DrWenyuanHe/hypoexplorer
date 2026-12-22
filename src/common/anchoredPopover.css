@@ -7,32 +7,87 @@
 /* Where CSS anchor positioning is supported the stylesheet places the popup.
    Below the trigger first; flipped sideways or above when that overflows; and
    as a last resort centred across the viewport below or above the trigger,
-   which is what the JavaScript clamp does on a narrow phone.
+   which is what the JavaScript placement does on a narrow phone.
 
    Margins count toward whether a position fits, and flip with it. The block
    margin is the 6px gap to the trigger; the inline margin on the side the
    popup opens towards keeps 12px between it and the viewport edge, as the
-   JavaScript clamp does, without moving it off the trigger's aligned edge. */
+   JavaScript placement does, without moving it off the trigger's aligned edge.
+
+   Height: 100% is the room on that side of the trigger, so a popup taller than
+   the room is capped to it and scrolls inside, and is never off-screen or over
+   the row it explains. The floor decides the side: a side with less room than
+   the floor overflows and is passed over, and the floor is just under half the
+   window (less a trigger up to 84px tall), so the larger side always holds.
+   Chromium tries five fallbacks and ignores the rest, so the lists end there. */
 @position-try --hx-below-centered {
   position-area: block-end span-all;
   justify-self: center;
   margin: 6px 12px;
+  max-width: calc(100% - 24px);
 }
 @position-try --hx-above-centered {
   position-area: block-start span-all;
   justify-self: center;
   margin: 6px 12px;
+  max-width: calc(100% - 24px);
+}
+/* For a short window: beside the trigger at full height, or, with no width for
+   that, the larger of the two short sides whatever its height. */
+@position-try --hx-beside-start {
+  position-area: span-all inline-start;
+  align-self: anchor-center;
+  margin: 12px 6px 12px 12px;
+  max-height: calc(100% - 24px);
+}
+@position-try --hx-beside-end {
+  position-area: span-all inline-end;
+  align-self: anchor-center;
+  margin: 12px 12px 12px 6px;
+  max-height: calc(100% - 24px);
+}
+@position-try --hx-below-short {
+  position-area: block-end span-all;
+  justify-self: center;
+  margin: 6px 12px;
+  max-width: calc(100% - 24px);
+  max-height: max(var(--hx-half), calc(100% - 18px));
+}
+@position-try --hx-above-short {
+  position-area: block-start span-all;
+  justify-self: center;
+  margin: 6px 12px;
+  max-width: calc(100% - 24px);
+  max-height: max(var(--hx-half), calc(100% - 18px));
 }
 @supports (position-area: block-end) {
   .hx-anchored[popover] {
+    /* Fixed, or the room is measured to the end of a page that scrolls, not to
+       the window's edge (a toolbar menu is absolute as an in-place dropdown). */
+    position: fixed;
+    --hx-half: calc(50dvh - 60px);
+    /* Under 240px a panel is no longer worth reading above or below. */
+    --hx-least: 240px;
     margin-block: 6px;
+    max-height: max(var(--hx-least), var(--hx-half), calc(100% - 18px));
     position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --hx-below-centered, --hx-above-centered;
   }
   /* Left edge on the trigger's left edge, extending right. */
   .hx-anchored--below-start[popover] { position-area: block-end span-inline-end; margin-inline-end: 12px; }
   /* Right edge on the trigger's right edge, extending left. */
   .hx-anchored--below-end[popover] { position-area: block-end span-inline-start; margin-inline-start: 12px; }
+  @media (max-height: 600px) {
+    .hx-anchored[popover] {
+      position-try-fallbacks: flip-block, --hx-beside-start, --hx-beside-end, --hx-below-short, --hx-above-short;
+    }
+  }
   /* Toolbar menus (useMenuPopover): the 4px gap they had as in-place
-     dropdowns, and page text colour instead of the user agent's CanvasText. */
-  .hx-anchored--menu[popover] { margin-block: 4px; color: var(--text-primary); }
+     dropdowns, and page text colour instead of the user agent's CanvasText.
+     A few rows of a menu are still a menu, so it stays on its trigger's edge
+     in a short window too. */
+  .hx-anchored--menu[popover] {
+    --hx-least: 0px;
+    margin-block: 4px; color: var(--text-primary);
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --hx-below-centered, --hx-above-centered;
+  }
 }

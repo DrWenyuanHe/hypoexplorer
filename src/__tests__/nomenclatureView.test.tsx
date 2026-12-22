@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { _resetNomenclature } from '../data/nomenclature';
 import { _resetBundleCache, _setBundleTransport } from '../data/bundleSource';
 import { NomenclatureView } from '../nomenclature/NomenclatureView';
@@ -110,6 +110,9 @@ describe('NomenclatureView — data states', () => {
     // The wire row decodes through the shared code tables: MGI authority,
     // fully-qualified authority id, locus type by index.
     expect(screen.getByTitle('MGI:87853')).toBeTruthy();
+    // The pane scrolls on a wide page and the frame on a narrow one, so Back restores either's offset (viewScroll).
+    expect(document.querySelector('.nm-results')).toHaveAttribute('data-view-scroller');
+    expect(document.querySelector('.nm-table-frame')).toHaveAttribute('data-view-scroller');
   });
 
   it('restores the RGD prefix for rat authority IDs', async () => {
@@ -158,6 +161,25 @@ describe('NomenclatureView — landing order', () => {
     // then rank 2 (unrecognized) — NOT dataset count alone, which would put
     // the __no_feature artifact (58 datasets) first.
     expect(shownSymbols()).toEqual(['Agrp', 'Aars', '0610007C21Rik', 'Gm12345', '__no_feature']);
+  });
+});
+
+describe('NomenclatureView — sorting', () => {
+  it.each(['Current symbol', 'Gene name', 'Locus type'])('keeps rows with no %s last in both directions', async (label) => {
+    seedTable();
+    await mount();
+    const header = screen.getByRole('columnheader', { name: new RegExp(`^${label}`) });
+    const column = Array.from(header.parentElement!.children).indexOf(header);
+    const cells = () => Array.from(document.querySelectorAll('tbody tr')).map((tr) => tr.children[column].textContent);
+    const blank = (text: string | null) => !text || text === '—';
+    for (let press = 0; press < 2; press++) {
+      fireEvent.click(within(header).getByRole('button'));
+      await act(async () => {});
+      const shown = cells();
+      expect(shown.some(blank)).toBe(true);
+      expect(shown.findIndex(blank)).toBe(shown.filter((text) => !blank(text)).length);
+      expect(header).toHaveAttribute('aria-sort', press === 0 ? 'ascending' : 'descending');
+    }
   });
 });
 

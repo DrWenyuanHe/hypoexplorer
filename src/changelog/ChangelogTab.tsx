@@ -8,7 +8,10 @@ import './changelog.css';
  */
 export function ChangelogTab() {
   return (
-    <div className="changelog">
+    // The pane scrolls and holds no control, so it is a Tab stop itself: Safari,
+    // unlike Chrome, does not make a scroller one, and the keys could not reach it.
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region has to take focus to be scrolled from the keyboard
+    <section className="changelog" aria-label="Release notes" tabIndex={0}>
       <div className="changelog-inner">
         <p className="changelog-sub">
           Release notes. Features and dataset counts reflect each release date.
@@ -34,6 +37,6 @@ export function ChangelogTab() {
           </section>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

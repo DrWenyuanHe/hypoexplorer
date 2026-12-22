@@ -6,13 +6,40 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: '2026-12-13',
+    date: '2026-12-22',
     title: 'Less text on gene pages, larger Visium sections',
     items: [
       'On a gene page, "Where <gene> is expressed" now shows numbers without explanatory sentences under them. Most tiles show their unit at the top right (TPM, CPM, log2, nTPM, nCPM, or ln(1+CP10k) for a single-cell atlas\'s means); the HYPOMAP Visium tile names each of its two units where it is drawn. The (?) beside the unit says how to read the tile: the statistic, the top N of M and what is left out. The (?) beside the section heading says how the sources relate. Notices that a source could not be read, or that an atlas stores the gene under another name, are still shown on the tile.',
       'The HYPOMAP Visium sections span the whole tile, with the region bars under them: on a desktop each map is nearly twice as wide as before. On a phone a slide shows one map across the tile, and a switch in the carousel\'s head shows either the gene or the regions. What the color scale measures, the section order and every region\'s color and name are behind the carousel\'s (?). For a gene the Visium atlas holds, the tile keeps its place while it loads, so the page below it does not move; a gene outside its probe panel settles to a one-line note.',
       'The gene page drops the line "Where it is expressed and how it changes across studies" under the gene\'s name. The note on reading the table\'s bars is now inside the table\'s "About this table" (?), on gene and pathway pages.',
       'No data, statistic or exported value changed.',
+    ],
+  },
+  {
+    date: '2026-12-22',
+    title: 'Sample values corrected for GSE135639 and GSE157077',
+    items: [
+      'Expression values for two studies, GSE135639 (POMC neurons, maternal high-fat diet) and GSE157077 (SCN, high-fat diet), had the log2 transform applied twice from 26 September 2026 until this correction. Every sample value, group mean and SEM shown or downloaded for them was wrong, for most genes too small: Pomc in GSE135639 P21 chow read 3.76 and is 12.56.',
+      'log2FC, p-values, FDR, volcano plots and pathway results were calculated separately and did not change. In pathway heatmaps, the colors of these two studies shift slightly.',
+      'If you used sample values, bar charts or exports from either study in that period, please download them again. The expression survey on gene pages was affected for its GSE135639 samples only.',
+    ],
+  },
+  {
+    date: '2026-12-22',
+    title: 'Results that say what they mean',
+    items: [
+      'Search no longer calls a gene "Not measured in any study" when only its study count is unknown: it looks the gene up. Pathway search treats spaces, hyphens and underscores alike, so "insulin secretion" finds its pathways.',
+      'A gene a population did not detect reads "not detected", with no fold change, p-value or bracket, instead of measured zeros. Quality control counts the samples of the selected comparison.',
+      'Red and blue mean FDR < 0.05 in the Pathway tab, Compare and the gene tables; other values are gray. The case group comes first wherever a comparison is named, as in "HFD vs Chow"; study names keep their own wording.',
+      'Links open what they say. On a pathway page, Open leads to the comparison of its row. Back and pasted links show a page as its address says, and Back returns to the list and the place you left. A compare set\'s link keeps its genes. A link to a missing study or page says so.',
+      'A file that fails to load says so and offers Try again, instead of looking like an empty result or loading forever. While a population loads, its name and the tabs stay usable. A missing app file no longer reloads the app over and over.',
+      'Library cards and search results name the groups they compare, and cell lines are called cell culture. The tracker shows a sample total only where the study\'s record states one; it used to read accession numbers and cell counts as samples.',
+      'Bar charts have round, even axis labels and a line at zero. A chart saved from Compare names its study and unit, exported volcano plots show their whole title and keep gene names apart, and saved gene lists are named after the study, track and comparison.',
+      'Names of populations and databases are dark text beside a dot in their color, and links, labels and placeholders are darker, so small text reads clearly.',
+      'Wide tables keep their column headers and row names in view, and the gene page, Compare, study records, Methods and the public study pages fit tablets and phones.',
+      'Printed in portrait, long tables keep every row, volcano plots are whole, and gene pages keep their bars and colors. Pages with many bar charts open much faster in Safari.',
+      'By keyboard, every page starts with a "Skip to main content" link, and the explorer\'s population list is one Tab stop moved through with the arrow keys. Windows high-contrast mode marks only what is selected.',
+      'None of these changes altered data, statistics or exported values. Downloaded bar charts place their brackets above the data points, pathway heatmaps give each sample its own label, and a sorted Gene nomenclature table, on screen and in Excel, lists rows without a value last.',
     ],
   },
   {

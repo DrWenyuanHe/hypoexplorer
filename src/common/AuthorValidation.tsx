@@ -97,7 +97,7 @@ export function AuthorValidationNotInExplorerBadge({ label = 'Not in explorer' }
 }
 
 const labelStyle: CSSProperties = {
-  width: 150, padding: '4px 12px 4px 0', verticalAlign: 'top',
+  width: 150, padding: '4px 12px 4px 0', verticalAlign: 'top', textAlign: 'left',
   color: 'var(--text-muted)', fontSize: 11, fontWeight: 600,
 };
 

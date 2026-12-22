@@ -2,23 +2,23 @@
 //
 // Hover (after the shared mouse rest, src/common/hoverIntent.ts) or focus
 // shows the panel; a click pins it open (so touch screens can read it), and
-// Escape or a click elsewhere closes it. It leaves the way it arrived
+// Escape, a press elsewhere, or its button leaving the screen closes it;
+// scrolling a little does not. It leaves the way it arrived
 // (.motion-pop, held mounted by usePresence for the exit). The panel stays open
 // while the pointer moves onto it, so its text can be selected. It is drawn in
 // a portal and shown as a popover in the top layer, so a scrolling or clipping
 // parent never cuts it off. CSS anchor positioning places it where supported;
-// elsewhere it is placed with fixed top/left, clamped to the viewport.
+// elsewhere it is placed with fixed top/left by the same rules (placeAnchored).
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { portalHost } from './portalHost';
-import { SUPPORTS_ANCHOR, useAnchoredPopover } from './anchoredPopover';
+import {
+  fullHeight, placeAnchored, POPOVER_MARGIN, SUPPORTS_ANCHOR, useAnchoredDismiss, useAnchoredPopover, type AnchoredPlacement,
+} from './anchoredPopover';
 import { useHoverIntent } from './hoverIntent';
 import { usePresence } from './motion';
 import './helpTip.css';
-
-const GAP = 6;
-const MARGIN = 8;
 
 interface HelpTipProps {
   /** The button's accessible name, e.g. "About FDR and p < 0.05". */
@@ -34,7 +34,7 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
-  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [pos, setPos] = useState<AnchoredPlacement | null>(null);
   const intent = useHoverIntent();
   const { cancel: cancelIntent } = intent;
 
@@ -48,20 +48,16 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
   // Mounted through the exit, and kept in the top layer while it plays.
   const { mounted, closing } = usePresence(open);
   useAnchoredPopover(mounted, button, panel);
+  useAnchoredDismiss(open, button, panel, close);
 
   const place = useCallback(() => {
     const anchor = button.current;
     if (!anchor || SUPPORTS_ANCHOR) return;
-    const rect = anchor.getBoundingClientRect();
-    const w = Math.min(width, window.innerWidth - 2 * MARGIN);
-    // Right edge on the button's right edge, pulled back inside the viewport.
-    const left = Math.max(MARGIN, Math.min(rect.right - w, window.innerWidth - w - MARGIN));
-    const height = panel.current?.offsetHeight ?? 0;
-    const below = rect.bottom + GAP;
-    const top = below + height > window.innerHeight - MARGIN && rect.top - GAP - height >= MARGIN
-      ? rect.top - GAP - height
-      : below;
-    setPos({ top, left, width: w });
+    setPos(placeAnchored(
+      anchor.getBoundingClientRect(),
+      { width, height: panel.current ? fullHeight(panel.current) : 0 },
+      { width: window.innerWidth, height: window.innerHeight },
+    ));
   }, [width]);
 
   useLayoutEffect(() => {
@@ -83,20 +79,13 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
       e.stopPropagation();
       close();
     };
-    const onPointer = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (button.current?.contains(target) || panel.current?.contains(target)) return;
-      close();
-    };
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, true);
     document.addEventListener('keydown', onKey, true);
-    document.addEventListener('pointerdown', onPointer);
     return () => {
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
       document.removeEventListener('keydown', onKey, true);
-      document.removeEventListener('pointerdown', onPointer);
     };
   }, [open, place, close]);
 
@@ -139,11 +128,8 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
           onMouseEnter={show}
           onMouseLeave={hideSoon}
           style={SUPPORTS_ANCHOR
-            // The position-try fallbacks (anchoredPopover.css) keep 12px from each edge: a wider panel could not flip.
-            ? { width: `min(${width}px, calc(100vw - 24px))` }
-            : pos
-              ? { top: pos.top, left: pos.left, width: pos.width }
-              : { top: 0, left: 0, width, visibility: 'hidden' }}
+            ? { width: `min(${width}px, calc(100vw - ${2 * POPOVER_MARGIN}px))` }
+            : pos ?? { top: 0, left: 0, width, visibility: 'hidden' }}
         >
           {children}
         </div>,

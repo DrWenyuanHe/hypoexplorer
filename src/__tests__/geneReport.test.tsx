@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { getDataset } from '../data/datasets';
+import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { DATASETS, getDataset } from '../data/datasets';
 import { Q_EXPLANATION } from '../statistics/ListingModeToggle';
 import { getActiveContrast } from '../data/contrasts';
 import { routeHref } from '../utils/appLinks';
@@ -257,6 +257,7 @@ describe('GeneReport — differential expression table', () => {
     expect(precedes(head, deTables(card)[0])).toBe(true);
     const axis = help.querySelector('.report-de-axis') as Element;
     expect(axis).toHaveTextContent('Bars share one ±2 log₂FC axis. Fold change = 2|log₂FC|.');
+    expect(card.querySelector('[data-cut]')).toBeNull();
     expect(axis.querySelector('sup')).toHaveTextContent('|log₂FC|');
     expect(card.textContent).not.toMatch(/log₂FC axis/);
   });
@@ -324,6 +325,7 @@ describe('GeneReport — differential expression table', () => {
         tracks: [
           track('hypothalamus', { logFC: 4, fdr: 0.001 }),
           track('flat', { logFC: 0, fdr: 0.9 }),
+          track('huge', { logFC: 12, fdr: 0.001 }),
         ],
       }],
     };
@@ -331,8 +333,86 @@ describe('GeneReport — differential expression table', () => {
     const card = await findDeCard();
     expect(rowFor(card, 'hypothalamus population').querySelector('.report-de-phrase'))
       .toHaveTextContent(`16× higher in ${MOUSE_CONTRAST.caseGroup.label}`);
+    expect(rowFor(card, 'huge population').querySelector('.report-de-phrase')).toHaveTextContent('4,096× higher');
     fireEvent.click(moreButton(card) as HTMLButtonElement);
     expect(rowFor(card, 'flat population').querySelector('.report-de-phrase')).toHaveTextContent('No change');
+  });
+
+  it('marks a bar that runs past the shared axis, and says what the mark means only then', async () => {
+    const base = report();
+    REPORT_REF.current = {
+      ...base,
+      groups: [base.groups[0], {
+        ...base.groups[1],
+        tracks: [
+          track('higher', { logFC: 12.94, fdr: 0.001 }),
+          track('lower', { logFC: -8.75, fdr: 0.001 }),
+          track('edge', { logFC: 8, fdr: 0.001 }),
+        ],
+      }],
+    };
+    renderReport();
+    const card = await findDeCard();
+    const bar = (label: string) => rowFor(card, `${label} population`).querySelector('.report-de-bar-fill') as HTMLElement;
+    // Both fill half the track, so only the arrow says that they are not equal.
+    expect(bar('higher').style.width).toBe('50%');
+    expect(bar('higher')).toHaveAttribute('data-cut', 'up');
+    expect(bar('lower').style.width).toBe('50%');
+    expect(bar('lower')).toHaveAttribute('data-cut', 'down');
+    // A change of exactly the bound is drawn whole.
+    expect(bar('edge')).not.toHaveAttribute('data-cut');
+    // In the open, as the mark is on the rows; how to read the bars in general stays behind the (?).
+    const cutNote = /A bar with an arrow runs past the shared ±8 axis; the exact value is beside the bar\./;
+    expect(within(card).getByText(cutNote)).toHaveClass('portal-note');
+    // Without a cut bar nothing explains an arrow that no row shows.
+    cleanup();
+    REPORT_REF.current = base;
+    renderReport();
+    expect(within(await findDeCard()).queryByText(/bar with an arrow/)).toBeNull();
+  });
+
+  it('finds the table as it was left on Back: all tracks, the closed area and the filters', async () => {
+    window.history.replaceState({ hxScrollEntry: 'e1' }, '');
+    const first = renderReport();
+    let card = await findDeCard();
+    fireEvent.click(moreButton(card) as HTMLButtonElement);
+    fireEvent.click(within(areaTable(card, 'Diet-induced obesity').caption as HTMLElement).getByRole('button'));
+    const filters = card.querySelector('details.report-filters') as HTMLDetailsElement;
+    filters.open = true;
+    fireEvent(filters, new Event('toggle'));
+    // The scroll id the entry carries is kept beside it.
+    expect(window.history.state).toMatchObject({ hxScrollEntry: 'e1' });
+    first.unmount();
+
+    // The same history entry, as Back lands on it.
+    const back = renderReport();
+    card = await findDeCard();
+    expect(moreButton(card)).toHaveAttribute('aria-expanded', 'true');
+    expect(bodyRows(card)).toHaveLength(6);
+    expect(areaTable(card, 'Diet-induced obesity').tBodies[0]).toHaveAttribute('hidden');
+    expect(areaTable(card, 'Primate atlas').tBodies[0]).not.toHaveAttribute('hidden');
+    expect((card.querySelector('details.report-filters') as HTMLDetailsElement).open).toBe(true);
+    // Closing the list again is remembered too.
+    fireEvent.click(moreButton(card) as HTMLButtonElement);
+    back.unmount();
+    const again = renderReport();
+    expect(moreButton(await findDeCard())).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(moreButton(await findDeCard()) as HTMLButtonElement);
+    again.unmount();
+
+    // Another gene on the entry, and a new visit to the same one, start fresh.
+    const other = renderReport(undefined, undefined, { gene: 'AGRP' });
+    expect(moreButton(await findDeCard())).toHaveAttribute('aria-expanded', 'false');
+    other.unmount();
+    window.history.pushState(null, '');
+    renderReport();
+    expect(moreButton(await findDeCard())).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('names the page in one level-1 heading, the gene', async () => {
+    renderReport();
+    await findDeCard();
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['POMC']);
   });
 
   it('shows a dash for a comparison it cannot resolve', async () => {
@@ -592,9 +672,15 @@ describe('GeneReport — differential expression table', () => {
   });
 
   it('counts only datasets that measure the gene, and says so when none does', async () => {
-    REPORT_REF.current = { ...report(), groups: [{ ...report().groups[1], tracks: [] }] };
-    renderReport();
-    const card = await findDeCard();
+    REPORT_REF.current = { ...report(), groups: report().groups.map((g) => ({ ...g, tracks: [] })) };
+    const all = renderReport();
+    let card = await findDeCard();
+    // With every study in, widening the filters cannot help: the symbol is what is left to check.
+    expect(card.querySelector('.portal-note')).toHaveTextContent('POMC is not measured in any of the 2 studies. Check the symbol in Gene nomenclature.');
+    all.unmount();
+
+    renderReport(undefined, undefined, { selection: { ...DEFAULT_STUDY_SELECTION, datasetIds: [MACAQUE.id, MOUSE.id] } });
+    card = await findDeCard();
     // Not a dead end: the note says what to change and where to check the symbol.
     const note = card.querySelector('.portal-note') as HTMLElement;
     expect(note).toHaveTextContent('POMC is not measured in the selected studies. Widen the study filters above, or check the symbol in Gene nomenclature.');
@@ -613,6 +699,22 @@ describe('GeneReport — differential expression table', () => {
     // Trying again re-runs the report's query.
     expect(within(card).getByRole('button', { name: 'Try again' })).toBeTruthy();
     expect(card.querySelector('table')).not.toBeNull();
+  });
+
+  it('names three of many studies that failed to load, and folds the full list', async () => {
+    const [loaded, broken] = report().groups;
+    const many = DATASETS.filter((d) => d.id !== loaded.dataset.id).slice(0, 12)
+      .map((dataset) => ({ ...broken, dataset, tracks: [], error: true }));
+    const [a, b, c] = many.map((g) => g.dataset.name);
+    REPORT_REF.current = { ...report(), groups: [loaded, ...many] };
+    renderReport();
+    const card = await findDeCard();
+    expect(within(card).getByText(
+      `Could not load 12 selected studies (${a}, ${b}, ${c} and 9 more). POMC may be measured there.`,
+    )).toBeTruthy();
+    const fold = within(card).getByText(/Name all 12 studies/).closest('details') as HTMLDetailsElement;
+    expect(fold.open).toBe(false);
+    expect(Array.from(fold.querySelectorAll('li')).map((li) => li.textContent)).toEqual(many.map((g) => g.dataset.name));
   });
 
   // A study read in part keeps its rows, and the tracks it could not read
@@ -856,7 +958,7 @@ describe('GeneReport — table row actions', () => {
     // The row's own comparison, with the gene selected: the href says what the click does.
     const mouseFocus = { contrastId: getActiveContrast(MOUSE)?.id ?? null, genes: ['POMC'] };
     expect(mouse).toHaveAttribute('href', routeHref({
-      view: 'explorer', datasetId: 'mouse_hypo_hfd_gse220533', trackId: 'hypothalamus', analysis: openingAnalysis(mouseFocus),
+      view: 'explorer', datasetId: 'mouse_hypo_hfd_gse220533', trackId: 'hypothalamus', analysis: openingAnalysis({ ...mouseFocus, chartScale: 'native' }),
     }));
     fireEvent.click(mouse);
     expect(onOpenDataset).toHaveBeenLastCalledWith('mouse_hypo_hfd_gse220533', 'hypothalamus', mouseFocus);
@@ -865,7 +967,7 @@ describe('GeneReport — table row actions', () => {
     const i23 = within(rowFor(card, 'i23 population')).getByTitle(`Open ${MACAQUE.name}, i23 population, in the explorer with POMC selected`);
     const i23Focus = { contrastId: getActiveContrast(MACAQUE)?.id ?? null, genes: ['POMC'] };
     expect(i23).toHaveAttribute('href', routeHref({
-      view: 'explorer', datasetId: 'macaque_snrna', trackId: 'i23', analysis: openingAnalysis(i23Focus),
+      view: 'explorer', datasetId: 'macaque_snrna', trackId: 'i23', analysis: openingAnalysis({ ...i23Focus, chartScale: 'native' }),
     }));
     fireEvent.click(i23);
     expect(onOpenDataset).toHaveBeenLastCalledWith('macaque_snrna', 'i23', i23Focus);

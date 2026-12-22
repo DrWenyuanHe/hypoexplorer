@@ -142,10 +142,39 @@ export function nState(r: TrackerRow): { s: 'unknown' | 'excluded' | 'ok'; min: 
   return { s: r.nadeq.min < 3 ? 'excluded' : 'ok', min: r.nadeq.min };
 }
 
-export function firstN(n?: string | number): string {
-  // Thousands separators only: "6, 6 and 12" must read 6, not "6,".
-  const m = String(n || '').match(/\d+(?:,\d{3})*/);
-  return m ? m[0] : '–';
+/** What a catalog count may be of. Runs, cells, nuclei, sections, arrays and pools are not samples. */
+const COUNTED = 'samples|biosamples|gsms|libraries|animals|donors|individuals|mice|rats|monkeys|marmosets|birds|gilts';
+/** "~207 …", "n=48 …", "1,234 …": the count a text opens with, and what follows it. */
+const OPENING_COUNT = /^(~?)(?:n=)?(\d+(?:,\d{3})*)(?![\d,]|\.\d)([\s\S]*)$/i;
+/** " hypothalamus RNA samples …": describing words, then what is counted. "libraries/age" is a rate. */
+const SAMPLES_FOLLOW = new RegExp(
+  `^(?: (?!(?:across|from|in|of)\\b)(?=\\S*[a-z])\\S+)*? (?:${COUNTED})(?![\\w-]|/(?!samples))`, 'i');
+
+/**
+ * A study's total sample count, or null when the record gives no single one.
+ *
+ * The catalog's `n` is a sentence somebody wrote about the design. Most open
+ * with the total ("24 samples (12 male, 12 female)"); the rest give one group's
+ * size, a count of cells, or no count at all ("Not reported; see GSE148641").
+ * Only an opening total is read. Digits further in are as often an accession, a
+ * mouse's ID or an age, so nothing is guessed from the middle of the text.
+ */
+export function totalN(n?: string | number): { value: number; text: string } | null {
+  const [, about, digits, after] = OPENING_COUNT.exec(String(n ?? '').trim()) ?? [];
+  if (digits === undefined) return null;
+  const value = Number(digits.replace(/,/g, ''));
+  // Brackets explain the count, so they are set aside; the total has to be
+  // clear from the words up to the first stop.
+  const words = after.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, ' ()').replace(/\s+/g, ' ');
+  const phrase = words.split(/[,;:.]/)[0].trimEnd();
+  // One group's size, the first term of a sum, or the size of a part ("6 samples in hypothalamus subseries; 12 total in SuperSeries").
+  if (/\b(?:per|each|vs|versus)(?![a-z])|\+ ?\d|\bin (?:\S+ )?sub(?:series|set)\b/i.test(phrase)) return null;
+  const isTotal = phrase === ''
+    // "1 (one library per arm: …)": every record that writes this has more than one sample.
+    || (phrase === ' ()' && value > 1)
+    || /^ (?:total|sample)(?: \(\))?$/i.test(phrase)
+    || SAMPLES_FOLLOW.test(phrase);
+  return isTotal ? { value, text: `${about}${value.toLocaleString('en-US')}` } : null;
 }
 
 export const SPECIES_GROUPS = ['Human', 'Primate', 'Mouse', 'Rat', 'Livestock/bird', 'Other'];
@@ -189,7 +218,16 @@ export function linkChips(r: TrackerRow): Array<[string, string]> {
   return out;
 }
 
-export const statusOf = (reviews: Reviews, acc: string): string => reviews[acc]?.status || 'new';
+/** The status a reviewer stored: what the dev server's status controls edit. */
+export const storedStatus = (reviews: Reviews, acc: string): string => reviews[acc]?.status || 'new';
+
+/**
+ * The status shown, counted, filtered and sorted by. A study that is in the
+ * explorer has been added, whatever its last review says: the reviews are not
+ * rewritten at each intake.
+ */
+export const statusOf = (reviews: Reviews, r: TrackerRow): string =>
+  (r.integrated ? 'added' : storedStatus(reviews, r.acc));
 
 // The single source of truth for filtering + sorting the catalog rows, so the
 // table and board stay consistent. `f` is the filter state; `sort` is {key,dir}.
@@ -201,9 +239,8 @@ export function filterAndSort(
 ): TrackerRow[] {
   if (!rows) return [];
   const q = (f.q || '').trim().toLowerCase();
-  const sOf = (acc: string) => statusOf(reviews, acc);
   let out = rows.filter((r) => {
-    if (f.status !== 'all' && sOf(r.acc) !== f.status) return false;
+    if (f.status !== 'all' && statusOf(reviews, r) !== f.status) return false;
     if (f.feas !== 'all' && (r.feas?.tier ? r.feas.tier : 'not-surveyed') !== f.feas) return false;
     const ns = nState(r).s;
     if (f.nok === 'ok' && ns !== 'ok') return false;
@@ -253,16 +290,17 @@ export function filterAndSort(
     return true;
   });
   const dir = sort.dir;
-  const keyFns: Record<string, (r: TrackerRow) => string | number> = {
+  // A null key has no place in the order: it goes last whichever way the sort runs.
+  const keyFns: Record<string, (r: TrackerRow) => string | number | null> = {
     acc: (r) => r.acc.toLowerCase(),
     sp: (r) => speciesGroup(r.species),
     reg: (r) => r.region || '',
     mod: (r) => modGroup(r.modality),
-    n: (r) => parseInt(firstN(r.n).replace(/,/g, ''), 10) || 0,
+    n: (r) => totalN(r.n)?.value ?? null,
     feas: (r) => feasMeta(r).rank,
     nok: (r) => nState(r).min ?? -1,
     fit: (r) => (r.score ? r.score.fit ?? -1 : -1),
-    status: (r) => STATUS_KEYS.indexOf(sOf(r.acc)),
+    status: (r) => STATUS_KEYS.indexOf(statusOf(reviews, r)),
     validation: (r) => {
       const record = validationForTrackerRow(r);
       return record ? VERIFICATION_CLAIMS[getVerificationClaim(record.verification)].rank : 99;
@@ -272,6 +310,7 @@ export function filterAndSort(
   out = [...out].sort((a, b) => {
     const av = key(a),
       bv = key(b);
+    if (av === null || bv === null) return Number(av === null) - Number(bv === null);
     if (av < bv) return -1 * dir;
     if (av > bv) return 1 * dir;
     return 0;

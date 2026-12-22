@@ -153,6 +153,19 @@ describe('CellSelectorPopup — collapsed chip row', () => {
     expect(shownLabel(show)).toBe('Show 2 selected');
   });
 
+  // At 320px the controls leave the chips no room at all. The row's own width,
+  // then 0, was read as "no layout yet": every chip was drawn, the control was
+  // dropped, the row measured again, and the line flickered between the two.
+  it('keeps the control when the chips are left no room, and wraps it', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function width(this: HTMLElement) {
+      return this.dataset.testid === 'cell-chip-row' ? 0 : 296;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(182);
+    render(<CellSelectorPopup meta={POP_META_FIXTURE} selectedPops={ALL} onChange={() => {}} compact />);
+    expect(shownLabel(screen.getByRole('button', { name: 'Show all 7 selected populations' }))).toBe('Show 7 selected');
+    expect(screen.getByTestId('cell-chip-row').parentElement?.style.flexWrap).toBe('wrap');
+  });
+
   // Expanded on a phone the chips were squeezed into the 52px left beside the
   // controls, their × off screen. They take a full line of their own there.
   it('gives the expanded chips a full-width line under the compact layout', () => {
@@ -196,7 +209,8 @@ describe('CellSelectorPopup — collapsed chip row', () => {
     const notice = screen.getByRole('status');
     expect(within(notice).getByText('Restored the default selection')).toBeTruthy();
     fireEvent.click(within(notice).getByRole('button', { name: 'Undo' }));
-    expect(screen.getByText('7 selected')).toBeTruthy();
+    // Ink on the cream fill: the selection orange there was 2.2:1.
+    expect(screen.getByText('7 selected').style.color).toBe('var(--text-primary)');
   });
 });
 

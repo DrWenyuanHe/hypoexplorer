@@ -85,4 +85,29 @@ describe('ErrorBoundary', () => {
     expect(screen.getByRole('button', { name: 'Reload the page' }).className).toBe('btn btn--primary');
     expect(screen.getByRole('button', { name: 'Try again' }).className).toBe('btn');
   });
+
+  it('offline, a failed chunk says so and offers Try again, never a reload that would lose the app', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    try {
+      const flag = { throw: true };
+      render(
+        <ErrorBoundary scope="page" onHome={vi.fn()}>
+          <Boom flag={flag} message="Failed to fetch dynamically imported module: /assets/MethodologyView-abc.js" />
+        </ErrorBoundary>,
+      );
+      // Four tries, one more than the limit for a crash that keeps coming back.
+      for (let i = 0; i < 4; i++) {
+        expect(screen.getByRole('alert').textContent).toBe(
+          'Your device appears to be offline, so this page could not finish loading. Try again when the connection is back, or return home.',
+        );
+        expect(screen.queryByRole('button', { name: 'Reload the page' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Try again' }).className).toBe('btn btn--primary');
+        if (i === 3) { online.mockReturnValue(true); flag.throw = false; }
+        fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      }
+      expect(screen.getByText('child ok')).toBeTruthy();
+    } finally {
+      online.mockRestore();
+    }
+  });
 });

@@ -1,12 +1,20 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "c67d229cba69d24f9d7544b987916fa1c20e87c46fe23bc3080efde4ed0f4532",
+  "fingerprint": "724e7a46f87ab4da74c98db783ebb5efda0dabbc6583c08601d03803a9892056",
   "outcome": "updated",
-  "explanation": "HelpTip: an anchored panel is now at most 100vw - 24px wide, leaving the 12px the position-try fallbacks (anchoredPopover.css) need, so on a phone a tall panel flips above its button instead of running off the screen; helpTip.css caps the panel at the room it opens into (100vh - 16px, or the anchored containing block less 18px with a 240px floor, as the quality popover does) and scrolls it inside itself with overscroll contained. The tile heads of the gene page use HelpTip outside their h4 headings.",
+  "explanation": "New shared pieces: IdentityLabel (a dot in an identity colour beside ink text; DbPill now draws the same and lost its padding and radius props), SkipLink (first Tab stop of every view), focusHandoff (HandoffButton keeps focus near a Try again that removes itself) and sortableTable.css. HelpTip and EffectPreview share placeAnchored and useAnchoredDismiss and are capped to the side with room. Modal opens without letting showModal() focus a control inside, and a quality badge that lands under a still pointer or gets script focus stays shut. ArmPills lists the case group first and wraps long names. prose.tsx marks the contents entry by scroll position. viewScroll keeps the page offset around a pane that scrolls inside it. useSortedRows now serves SummaryTable too. PageShell writes the scroll padding of the window a frame after its header is measured, because writing it inside the ResizeObserver made Safari report a page error. Round two adds MissingLinkNotice (what a dead link named, on every page), entryMemory (lists and folds kept with a history entry), studyWording (one wording for sample origin and group sizes, with reviewed places by study id), OriginExplanation (why the data host did not answer), FoldCaret and useFrameWidth. chartScaleStore tells the saved scale, which only the Scale control sets, from the one an address shows. A press inside a popup no longer closes it (focusMovedOn). viewScroll keeps a view's place with the entry it settled on, also while an address is checked and after Go back from a refused link; a restore on its way is not taken for the reader's place, and Back within one page keeps where they stand. A dead link leaves the opened lists as they are, and what is opened during a check stays with its page (entryMemory).",
   "references": [
-    "src/common/HelpTip.tsx",
-    "src/common/helpTip.css",
-    "src/common/anchoredPopover.css"
+    "src/common/IdentityLabel.tsx",
+    "src/common/focusHandoff.tsx",
+    "src/common/anchoredPopover.ts",
+    "src/common/viewScroll.ts",
+    "src/common/Modal.tsx",
+    "src/common/PageShell.tsx",
+    "src/common/entryMemory.ts",
+    "src/common/studyWording.ts",
+    "src/common/chartScaleStore.ts",
+    "src/common/MissingLinkNotice.tsx",
+    "src/common/hoverIntent.ts"
   ]
 }

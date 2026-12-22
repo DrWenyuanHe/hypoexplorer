@@ -84,8 +84,8 @@ function payload(): TrackBundlePayload {
       label: 'Whole tissue',
       type: 'Tissue',
       nGenes: 2,
-      sampleOrder: ['C1', 'K1'],
-      groupSamples: { control: ['C1'], case: ['K1'], cell_a: ['K1'] },
+      sampleOrder: ['C1', 'K1', 'X1'],
+      groupSamples: { control: ['C1'], case: ['K1'], cell_a: ['X1'] },
       expressionUnit: 'log2(CPM + 1)',
     },
     qc: {
@@ -99,7 +99,7 @@ function payload(): TrackBundlePayload {
     deByContrast: {
       extra: [{ gene: 'A', logFC: 2, logCPM: 2, PValue: 0.0009, FDR: 0.004, rank_score: 2, rankPos: 1 }],
     },
-    cpm: { A: [1, 2], B: [3, 4] },
+    cpm: { A: [1, 2, 3], B: [4, 3, 4] }, // differences match logFC: the writer checks a log2 unit
     pathways: { GO_BP: [pathway('DEFAULT_PATH')] },
     pathwaysByContrast: { extra: { KEGG: [pathway('EXTRA_PATH')] } },
   };
@@ -233,7 +233,7 @@ describe('writer → reader round trip', () => {
     expect(track.label).toBe('Whole tissue');
     expect(track.expressionUnit).toBe('CPM'); // the registry wins over the bundle's log2 unit
     expect(track.lowPower).toBe(true); // 1 v 1
-    expect(track.groupSamples).toEqual({ control: ['C1'], case: ['K1'], cell_a: ['K1'] });
+    expect(track.groupSamples).toEqual({ control: ['C1'], case: ['K1'], cell_a: ['X1'] });
     expect(track.deFor('main').map((row) => [row.gene, row.logFC])).toEqual([['A', 1], ['B', -1]]);
     expect(track.deFor('extra').map((row) => [row.gene, row.logFC])).toEqual([['A', 2]]);
     expect(track.deFor('unregistered')).toEqual([]);

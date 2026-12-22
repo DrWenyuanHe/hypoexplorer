@@ -4,7 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { PathwayToolbar, type PathwayToolbarProps } from '../pathway-explorer/PathwayToolbar';
 import { ComparePathwayView } from '../compare/ComparePathwayView';
 import { buildPopData } from '../data/buildPopData';
-import { DB_NAMES, DB_DEFAULT_FILTER } from '../data/constants';
+import { DB_LABELS, DB_NAMES, DB_DEFAULT_FILTER } from '../data/constants';
 import { POP_E9_FIXTURE, MACAQUE_DATASET, MACAQUE_CONTRAST, readyPathwayInputs } from './fixtures';
 
 // The toolbar above the pathway-table seam. The single-track view's copy was
@@ -39,8 +39,9 @@ describe('PathwayToolbar — database toggles', () => {
     const { container } = renderToolbar();
     expect(dbBoxes(container)).toHaveLength(DB_NAMES.length);
     for (const db of DB_NAMES) {
-      expect(screen.getByRole('checkbox', { name: db })).toBeTruthy();
+      expect(screen.getByRole('checkbox', { name: DB_LABELS[db] })).toBeTruthy();
     }
+    expect(DB_NAMES.map((db) => DB_LABELS[db])).toEqual(['GO:BP', 'Hallmark', 'KEGG', 'Reactome']);
   });
 
   it('reflects the filter it is given rather than local state', () => {
@@ -134,6 +135,49 @@ describe('PathwayToolbar — pager', () => {
   it('renders the filtered row count', () => {
     renderToolbar({ total: 42 });
     expect(screen.getByText('(42 total)')).toBeTruthy();
+  });
+
+  it('groups the figures of a long count, and keeps its place while there is none to state', () => {
+    const { container, rerender, props } = renderToolbar({ total: 5147 });
+    expect(screen.getByText('(5,147 total)')).toBeTruthy();
+    const items = container.querySelectorAll('span').length;
+    rerender(<PathwayToolbar {...props} total={null} />);
+    expect(container.querySelectorAll('span')).toHaveLength(items);
+    expect(screen.queryByText(/total/)).toBeNull();
+  });
+
+  it('hands the keyboard to the other step when one reaches the end of the pages', () => {
+    function Pages() {
+      const [page, setPage] = useState(1);
+      return <PathwayToolbar dbFilter={{ ...DB_DEFAULT_FILTER }} onDatabaseToggle={() => {}} pageSize={25} setPageSize={() => {}}
+        setPage={setPage} totalPages={3} safePage={page} total={60} />;
+    }
+    render(<Pages />);
+    const next = screen.getByRole('button', { name: 'Next page' });
+    const previous = screen.getByRole('button', { name: 'Previous page' });
+    next.focus();
+    fireEvent.click(next);
+    expect(document.activeElement).toBe(next);
+    fireEvent.click(next);
+    expect(next).toBeDisabled();
+    expect(document.activeElement).toBe(previous);
+    fireEvent.click(previous);
+    fireEvent.click(previous);
+    expect(previous).toBeDisabled();
+    expect(document.activeElement).toBe(next);
+  });
+
+  it('takes no focus from elsewhere when a page is turned without it', () => {
+    function Pages() {
+      const [page, setPage] = useState(1);
+      return <><input aria-label="Other" /><PathwayToolbar dbFilter={{ ...DB_DEFAULT_FILTER }} onDatabaseToggle={() => {}} pageSize={25}
+        setPageSize={() => {}} setPage={setPage} totalPages={2} safePage={page} total={60} /></>;
+    }
+    render(<Pages />);
+    const other = screen.getByRole('textbox', { name: 'Other' });
+    other.focus();
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(document.activeElement).toBe(other);
   });
 });
 

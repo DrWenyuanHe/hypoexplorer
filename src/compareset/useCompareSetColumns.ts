@@ -20,7 +20,7 @@
 // READ is reported as such, never rendered as "not detected", and retained
 // columns never reload.
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { getDataset } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { useTrackColumns, type TrackColumn, type TrackColumnPolicy, type TrackColumnRequest, type TrackColumnStatus } from '../data/trackColumns';
@@ -40,6 +40,8 @@ export interface CompareSetColumnState {
   meta: DatasetMeta | null;
   contrast: ResolvedContrast | null;
   status: CompareSetColumnStatus;
+  /** Why it failed, when there is a reason to give the reader. A loader's own
+   *  text (a file address) is not one: it goes to the console. */
   error: string | null;
   raw: RawTrack | null;
   popData: PopData | null;
@@ -87,7 +89,7 @@ function columnState(item: CompareSetItem, column: TrackColumn): CompareSetColum
     meta: column.meta,
     contrast: column.contrast,
     status: column.status,
-    error: column.error,
+    error: null,
     raw: column.raw,
     popData: column.popData,
     pathwaysSettled: column.pathwaysSettled,
@@ -115,6 +117,17 @@ export function useCompareSetColumns(items: readonly CompareSetItem[]): CompareS
     return dataset ? [{ dataset, trackId: item.trackId, contrast: getActiveContrast(dataset) }] : [];
   }), [items]);
   const columns = useTrackColumns(requests, COMPARE_SET_POLICY);
+
+  // The page says a study could not be loaded; what the loader saw is for
+  // whoever opens the console. Once per failure, and again after a retry.
+  const reported = useRef<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    const failed = columns.filter((column) => column.status === 'failed');
+    for (const { key, error } of failed) {
+      if (!reported.current.has(key)) console.warn(`[compare set] ${key}: ${error}`);
+    }
+    reported.current = new Set(failed.map((column) => column.key));
+  }, [columns]);
 
   return useMemo(() => {
     // `columns` follows `requests`' order, which is `items`' order minus the

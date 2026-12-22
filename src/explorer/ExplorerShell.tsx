@@ -19,11 +19,11 @@ import type { CSSProperties, Dispatch, KeyboardEvent, SetStateAction } from 'rea
 import { trackColor } from '../data/datasetMeta';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
 import { popDataFor } from '../data/trackData';
-import { useOriginDiagnosis } from '../data/useOriginDiagnosis';
-import { CLOUDFLARE_STATUS_URL, explainOrigin, shouldLinkStatusPage } from '../data/originHealth';
+import { OriginExplanation } from '../common/OriginExplanation';
 import { listDatasets } from '../data/datasets';
 import { nomenclatureAuthorityForStoredDatasetSymbols } from '../data/nomenclature';
-import { contrastArmCounts } from '../data/contrasts';
+import { contrastArmCounts, contrastLabel, getActiveContrast, trackArmCounts } from '../data/contrasts';
+import { sampleOrigin } from '../common/studyWording';
 import { getCellSubname } from '../utils/format';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { PopWarningBadge } from '../common/PopWarningBadge';
@@ -33,6 +33,8 @@ import { Modal } from '../common/Modal';
 import { Spinner } from '../common/Spinner';
 import { Skeleton } from '../common/Skeleton';
 import { EmptyState } from '../common/EmptyState';
+import { HandoffButton } from '../common/focusHandoff';
+import { LoadFailed } from '../common/LoadFailed';
 import { BrandLink } from '../common/BrandLink';
 import { CellNavigator, trackNouns } from './CellNavigator';
 import { EXPLORER_TABS, explorerTabAvailable } from './explorerTabs';
@@ -102,7 +104,8 @@ export function ExplorerShell({
     store, session, compare: compareView,
   } = screen;
   const {
-    meta: datasetMeta, qc: datasetQC, qcStatus, getTrack, loadingTrack, loadingProgress, loadError, retry: retryLoad,
+    meta: datasetMeta, metaStatus, qc: datasetQC, qcStatus, getTrack, loadingTrack, loadingProgress, loadError, retry: retryLoad,
+    pathwayStatus, retryPathways,
   } = store;
   const { genes: geneSelection, volcano, volcanoDisplay, pathway, cellSearch, setCellSearch } = session;
   const isQC = !isCompare && activeTab === 'qc';
@@ -127,13 +130,6 @@ export function ExplorerShell({
     }
     return out;
   }, [datasetContrasts]);
-
-  // Data bundles come from a SEPARATE origin (the R2 custom domain). When that
-  // origin is unreachable the app renders perfectly while every dataset fails,
-  // which reads as "this site is broken" unless we say otherwise. Probe only
-  // while an error is actually on screen.
-  const originDiagnosis = useOriginDiagnosis(Boolean(loadError));
-  const originExplanation = explainOrigin(originDiagnosis);
 
   // Build popData for the current track. Pass dataset + contrast so buildPopData
   // can expose resolved groups / groupSamples / sampleOrder. `getTrack`'s
@@ -217,6 +213,10 @@ export function ExplorerShell({
     [dataset.id, activeTrackId],
   );
   const topbarInSet = compareSet.some((it) => it.datasetId === topbarItem.datasetId && it.trackId === topbarItem.trackId);
+  // The set holds a study and a track, always in the study's default
+  // comparison. With another one on screen the toggle says which it adds.
+  const defaultContrast = useMemo(() => getActiveContrast(dataset), [dataset]);
+  const onDefaultContrast = contrast?.id === defaultContrast?.id;
 
   const currentMeta = isCompare ? null : popData?.meta;
   const currentQC   = isCompare ? null : popData?.qc;
@@ -256,12 +256,22 @@ export function ExplorerShell({
   const caseGroup = contrast?.caseGroup;
 
   // Hero replicate counts follow the ACTIVE contrast's arms. The loaded track's
-  // groupSamples (∩ samplesKept) is authoritative for factorial cells, with
-  // groupN and the loaded/meta pooled counts as fallbacks. Compare explicitly
-  // suppresses loaded membership/QC here as a policy guard.
-  const { nBaseline, nCase, baselineTitle, caseTitle } = contrastArmCounts(
+  // groupSamples (∩ samplesKept) is authoritative for factorial cells. While
+  // the track downloads, an arm the metadata does not count for THIS track is a
+  // dash, never the default track's number (the same rule as the QC table).
+  // Compare draws no counts here. The tooltips name samples, so they need the
+  // loaded track.
+  const { nBaseline, nCase } = trackArmCounts(
+    dataset, contrast, datasetMeta, activeTrackId, isCompare ? null : getTrack(activeTrackId),
+  );
+  const { baselineTitle, caseTitle } = contrastArmCounts(
     contrast, isCompare ? null : popData, datasetMeta, activeTrackId,
   );
+  // The metadata counts genes for the default comparison only. Any other one
+  // tests its own list, so its count is the one the plot shows, once loaded.
+  const genesDetected = onDefaultContrast
+    ? currentMeta?.nGenes || datasetMeta?.nGenes?.[activeTrackId]
+    : popData?.de.length || undefined;
 
   const activeTrackColor = trackColor(datasetMeta, activeTrackId);
 
@@ -283,6 +293,11 @@ export function ExplorerShell({
   const qcFailedHere = isQC && qcStatus === 'failed';
   const heldBody = !liveBody && !trackFailed && lastBody.current?.datasetId === dataset.id ? lastBody.current : null;
   const body = liveBody ? { ...liveBody, held: false } : heldBody ? { ...heldBody, held: true } : null;
+  // What the loading veil covers is the track's own content. The track's name,
+  // its comparison and the tabs stay above it, readable and pressable, and
+  // Quality control does not draw from the track file, so it gets no veil.
+  const veiled = loadingTrack !== null && !isQC;
+  const aboveVeil: CSSProperties | undefined = veiled ? { position: 'relative', zIndex: 51 } : undefined;
 
   // The tab bar is one tablist: arrows move between tabs, Home/End to the ends,
   // and Enter or Space opens the focused one (manual activation, because
@@ -319,6 +334,7 @@ export function ExplorerShell({
                 size="header"
                 inSet={topbarInSet}
                 name={activeTrackId === dataset.defaultTrack ? dataset.name : `${dataset.name} ${activeTrackId}`}
+                comparison={onDefaultContrast ? undefined : contrastLabel(defaultContrast)}
                 onToggle={() => toggleItem(topbarItem)}
               />
             ) : (
@@ -346,31 +362,14 @@ export function ExplorerShell({
         <div role="alert" style={{ padding: '8px 16px', background: 'var(--danger-bg)', borderBottom: '1px solid var(--danger-border)', fontSize: 12, display: 'flex', gap: 8, alignItems: 'flex-start', flexShrink: 0 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <span style={{ color: 'var(--danger-text)' }}>{loadError}</span>
-            {/* Why it failed, once the probe has an answer. Kept on its own line
-                and in the muted tone: it is context for the error above, not a
-                second error. */}
-            {originExplanation && (
-              <div style={{ color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.5, maxWidth: '78ch' }}>
-                {originExplanation}
-                {shouldLinkStatusPage(originDiagnosis) && (
-                  <>
-                    {' '}
-                    <a href={CLOUDFLARE_STATUS_URL} target="_blank" rel="noreferrer noopener"
-                      style={{ color: 'var(--text-link, var(--danger-text))' }}>
-                      Provider status page
-                    </a>
-                    .
-                  </>
-                )}
-              </div>
-            )}
+            <OriginExplanation active />
           </div>
           {/* When the body already carries the retry (the selected track
               failed), the banner explains and the body acts: one button. */}
           {!trackFailed && !qcFailedHere && (
-            <button type="button" className="inline-action" onClick={retryLoad}>
+            <HandoffButton className="inline-action" onClick={retryLoad}>
               Try again
-            </button>
+            </HandoffButton>
           )}
         </div>
       )}
@@ -494,7 +493,7 @@ export function ExplorerShell({
             {([
               ['Organism', dataset.organism],
               ['Modality', dataset.modality],
-              ['Region', dataset.region],
+              ['Region', sampleOrigin(dataset, datasetFacts.trackLabel).place],
               ['Preparation', dataset.preparation],
             ] as const).filter(([, value]) => Boolean(value)).map(([term, value]) => (
               <div key={term} style={{ display: 'flex', gap: 5 }}>
@@ -514,6 +513,8 @@ export function ExplorerShell({
         <CellNavigator
           dataset={dataset}
           meta={datasetMeta}
+          failed={metaStatus === 'failed'}
+          onRetry={retryLoad}
           populations={populations}
           activeTrackId={activeTrackId}
           isCompare={isCompare}
@@ -524,12 +525,12 @@ export function ExplorerShell({
           onLeaveCompare={leaveCompare}
         />
 
-        {/* Main column */}
-        <div className="explorer-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, position: 'relative' }}>
+        {/* Main column, and the skip link's target */}
+        <main className="explorer-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, position: 'relative' }}>
           {/* Accent strip: the active track's colour. Compare has no single
               track, so it has no strip. */}
           {!isCompare && (
-            <div aria-hidden="true" style={{ height: 4, flexShrink: 0, background: activeTrackColor }} />
+            <div aria-hidden="true" style={{ height: 4, flexShrink: 0, background: activeTrackColor, ...aboveVeil }} />
           )}
 
           {/* Hero. Single-track mode carries the track, its arms, the contrast
@@ -538,15 +539,15 @@ export function ExplorerShell({
           <div className={isCompare ? 'explorer-hero explorer-hero--compare' : 'explorer-hero'} style={{
             flexShrink: 0, background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)',
             padding: isCompare ? '5px 20px' : '8px 20px', display: 'flex', alignItems: 'center',
-            gap: isCompare ? 12 : '8px 18px', flexWrap: 'wrap',
+            gap: isCompare ? 12 : '8px 18px', flexWrap: 'wrap', ...aboveVeil,
           }}>
             {isCompare ? (
-              <span style={{
-                fontSize: 11, fontWeight: 700, letterSpacing: '0.08em',
+              <h1 style={{
+                margin: 0, fontFamily: FONT_SANS, fontSize: 11, fontWeight: 700, letterSpacing: '0.08em',
                 textTransform: 'uppercase', color: 'var(--text-mono)',
               }}>
                 Compare {trackPlural}
-              </span>
+              </h1>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                 <span aria-hidden="true" style={{
@@ -556,12 +557,12 @@ export function ExplorerShell({
                   flexShrink: 0,
                 }} />
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '0 10px', flexWrap: 'wrap', minWidth: 0 }}>
-                  <div style={{
-                    fontFamily: FONT_MONO, fontSize: 20, fontWeight: 700,
+                  <h1 style={{
+                    margin: 0, fontFamily: FONT_MONO, fontSize: 20, fontWeight: 700,
                     lineHeight: 1.15, color: 'var(--text-primary)', letterSpacing: '-0.02em',
                   }}>
                     {activeTrackId}
-                  </div>
+                  </h1>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                     {[getCellSubname(activeTrackId, datasetMeta?.labels), datasetMeta?.types?.[activeTrackId]].filter(Boolean).join(' · ')}
                   </div>
@@ -636,7 +637,7 @@ export function ExplorerShell({
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                   <strong style={{ fontFamily: FONT_MONO, color: 'var(--text-primary)', fontWeight: 600, fontSize: 13 }}>
                     {/* "–" while the count is unknown: a 0 would claim an empty track. */}
-                    {(currentMeta?.nGenes || datasetMeta?.nGenes?.[activeTrackId])?.toLocaleString() ?? '–'}
+                    {genesDetected?.toLocaleString() ?? '–'}
                   </strong>
                   {' '}{dataset.featureLabel?.toLowerCase() || 'gene'}s detected
                 </div>
@@ -678,6 +679,8 @@ export function ExplorerShell({
                   <CompareTab key={compareView.epoch} meta={datasetMeta} dataset={dataset} contrast={contrast}
                     defaultPops={comparePops}
                     initialView={compareViewHere} seed={compareView.seed} onViewChange={reportCompareView} />
+                ) : metaStatus === 'failed' ? (
+                  <div style={{ padding: '12px 24px' }}><LoadFailed variant="block" what={`the ${trackPlural}`} onRetry={retryLoad} /></div>
                 ) : (
                   <div role="status" className="motion-delayed" style={{ padding: 24 }}><Spinner size={14} label={`Loading ${trackPlural}…`} /></div>
                 )}
@@ -691,7 +694,7 @@ export function ExplorerShell({
                   waits. */}
               <div className="explorer-tabs motion-indicator" ref={tabIndicator} role="tablist" aria-label="Explorer views" style={{
                 flexShrink: 0, background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)',
-                display: 'flex', padding: '0 16px',
+                display: 'flex', padding: '0 16px', ...aboveVeil,
               }}>
                 {/* Which tabs this dataset/track can answer is now one rule in
                     explorerTabs — shared with the router, so a `.../<tab>` deep
@@ -725,7 +728,7 @@ export function ExplorerShell({
                 {activeTab === 'qc' ? (
                   <ErrorBoundary key={`qc-${dataset.id}`}>
                     <QCTab onSelectTrack={selectTrack} qcData={datasetQC} qcStatus={qcStatus} onRetry={retryLoad}
-                      meta={datasetMeta} dataset={dataset} contrast={contrast} getTrack={getTrack} />
+                      meta={datasetMeta} metaStatus={metaStatus} dataset={dataset} contrast={contrast} getTrack={getTrack} />
                   </ErrorBoundary>
                 ) : !body ? (
                   trackFailed ? (
@@ -734,10 +737,10 @@ export function ExplorerShell({
                       title={`Could not load this ${trackNoun}.`}
                       hint={`The ${trackNoun}'s data did not arrive. The message above says why, when it is known.`}
                       action={(
-                        <button type="button" className="btn" onClick={retryLoad}
+                        <HandoffButton className="btn" onClick={retryLoad}
                           style={{ fontSize: 12, padding: '5px 14px' }}>
                           Try again
-                        </button>
+                        </HandoffButton>
                       )}
                     />
                   ) : (
@@ -779,6 +782,8 @@ export function ExplorerShell({
                     <PathwayExplorerTab
                       pathway={pathway}
                       popData={body.popData}
+                      pathwayStatus={pathwayStatus}
+                      onRetryPathways={retryPathways}
                       contrastSlices={body.contrastSlices}
                       onSendGenesToGeneExplorer={sendGenesToGeneExplorer}
                     />
@@ -789,15 +794,17 @@ export function ExplorerShell({
           )}
 
           {/* Loading overlay: covers the content only. The track list beside
-              it stays live, so a misclicked multi-megabyte track can be left
-              for another without waiting for it. */}
-          {loadingTrack && (
+              it, the hero and the tabs above it stay live, so a misclicked
+              multi-megabyte track can be left for another without waiting for
+              it. It sits here, not in the tab panel: a held body makes that
+              panel inert, which would silence the loading message. */}
+          {veiled && (
             <LoadingOverlay
               message={`Loading ${datasetMeta?.labels?.[loadingTrack] || loadingTrack}…`}
               progress={loadingProgress}
             />
           )}
-        </div>
+        </main>
       </div>
 
       {showChangelog && (

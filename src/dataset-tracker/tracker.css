@@ -13,6 +13,15 @@
   --t-mod: var(--color-normal);
   --t-heavy: #c98a1b;
   --t-block: #9aa3b2;
+  /* The hues above are for marks: dots, hairlines and tints. A word in a status
+     colour takes the darker ink below, 4.5:1 or better on the panel, on a
+     hovered row and on its own tint. */
+  --t-new-text: #565d69;
+  --t-reviewed-text: #315f8d;
+  --t-pipeline-text: #7d5410;
+  --t-added-text: #156b3b;
+  --t-rejected-text: #ad3433;
+  --t-integ-text: #0a6b63;
   --t-line: var(--border);
   --t-ink: var(--text-primary);
   --t-mut: var(--text-muted);
@@ -77,21 +86,25 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.tracker-root .tk-crumb b {
-  color: var(--t-ink);
+/* The view's heading, set as the last word of the trail. */
+.tracker-root .tk-crumb h1 {
+  margin: 0;
+  font: inherit;
   font-weight: 600;
+  letter-spacing: normal;
+  color: var(--t-ink);
 }
 .tracker-root .tk-mode {
   margin-left: auto;
   font-size: 11px;
   font-weight: 600;
   padding: 2px 9px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--t-line);
   color: var(--t-mut);
 }
 .tracker-root .tk-mode.edit {
-  color: var(--t-pipeline);
+  color: var(--t-pipeline-text);
   border-color: var(--t-pipeline);
   background: rgba(201, 138, 27, 0.1);
 }
@@ -104,6 +117,9 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* The sticky column headers (.tk-table) cover the pane's top edge: a row
+     focused from the keyboard stops below them, not under them. */
+  scroll-padding-top: 40px;
   padding: 16px 24px 80px;
 }
 .tracker-root .tk-wrap {
@@ -124,7 +140,7 @@
   gap: 6px;
   background: var(--bg-panel);
   border: 1px solid var(--t-line);
-  border-radius: 999px;
+  border-radius: var(--r-md);
   padding: 4px 11px;
   cursor: pointer;
   font: inherit;
@@ -141,13 +157,17 @@
   scale: var(--press-scale);
   transition-duration: var(--dur-press);
 }
+/* The active status is the view's one orange mark (DESIGN.md, One Voice).
+   Every other filter that is on shows it in neutrals: a darker edge, and the
+   Row Selected fill on a button that stays pressed. */
 .tracker-root .scard.on {
   border-color: var(--color-selected);
   box-shadow: inset 0 0 0 1px var(--color-selected);
 }
 .tracker-root .scard.integ-card.on {
-  border-color: var(--t-integ);
-  box-shadow: inset 0 0 0 1px var(--t-integ);
+  border-color: var(--border-dark);
+  box-shadow: none;
+  background: var(--row-selected);
 }
 .tracker-root .scard .dot {
   width: 8px;
@@ -155,8 +175,9 @@
   border-radius: 50%;
 }
 .tracker-root .scard .num {
-  font-weight: 650;
-  font-size: 13.5px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .tracker-root .scard .lab {
@@ -192,23 +213,27 @@
   border: 1px solid var(--t-line);
   color: var(--t-mut);
   padding: 4px 11px;
-  border-radius: 999px;
+  border-radius: var(--r-md);
   font-size: 12px;
+}
+.tracker-root .explorer-toggle .num {
+  font-family: var(--font-mono);
 }
 .tracker-root .tk-intro {
   margin: 8px 0 0;
   line-height: 1.5;
 }
 .tracker-root .explorer-toggle:hover {
-  border-color: var(--color-selected);
-  color: var(--color-selected);
+  border-color: var(--border-dark);
+  background: var(--row-hover);
+  color: var(--t-ink);
 }
 
 /* explorer reference panel */
 .tracker-root .explorer-ref {
   margin-top: 10px;
   border: 1px solid var(--t-line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--bg-panel);
   padding: 12px 14px;
 }
@@ -221,7 +246,7 @@
   font-weight: 600;
   background: var(--bg-app);
   border: 1px solid var(--t-line);
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   padding: 1px 5px;
   font-size: 12px;
 }
@@ -233,13 +258,13 @@
 .tracker-root .ercard {
   background: var(--bg-app);
   border: 1px solid var(--t-line);
-  border-left: 3px solid var(--t-integ);
-  border-radius: 9px;
+  border-radius: var(--r-lg);
   padding: 8px 10px;
 }
 .tracker-root .erid {
-  font-weight: 700;
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -248,10 +273,14 @@
 .tracker-root .eracc {
   font-weight: 600;
   font-size: 10.5px;
-  color: var(--t-integ);
+  color: var(--t-integ-text);
   border: 1px solid var(--t-integ);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 1px 7px;
+}
+/* The badges wrap, so a pill under the ID keeps off the line above it. */
+.tracker-root .ercard .dataset-quality-badges {
+  margin-top: 6px;
 }
 .tracker-root .ername {
   font-size: 12px;
@@ -262,6 +291,7 @@
   color: var(--t-mut);
 }
 .tracker-root .erkeys {
+  font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--t-mut2);
   margin-top: 3px;
@@ -274,9 +304,9 @@
   font-size: 11px;
   padding: 3px 9px;
   border: 1px solid var(--t-integ);
-  color: var(--t-integ);
+  color: var(--t-integ-text);
   background: transparent;
-  border-radius: 7px;
+  border-radius: var(--r-md);
 }
 .tracker-root .er-open:hover {
   background: rgba(13, 148, 136, 0.1);
@@ -298,14 +328,14 @@
   min-width: 200px;
   padding: 7px 11px;
   border: 1px solid var(--t-line);
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   background: var(--bg-panel);
   color: var(--t-ink);
 }
 .tracker-root .filterbar select {
   padding: 6px 9px;
   border: 1px solid var(--t-line);
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   background: var(--bg-panel);
   color: var(--t-ink);
 }
@@ -320,7 +350,7 @@
   min-width: 0;
 }
 .tracker-root .filterpair.active select {
-  border-color: var(--color-selected);
+  border-color: var(--t-mut);
 }
 .tracker-root .morebtn {
   transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
@@ -332,11 +362,15 @@
   border: 1px solid var(--t-line);
   color: var(--t-ink);
   padding: 6px 11px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
 }
-.tracker-root .morebtn:hover,
+.tracker-root .morebtn:hover {
+  border-color: var(--border-dark);
+  background: var(--row-hover);
+}
 .tracker-root .morebtn.on {
-  border-color: var(--color-selected);
+  border-color: var(--border-dark);
+  background: var(--row-selected);
 }
 .tracker-root .morebtn .chev {
   color: var(--t-mut);
@@ -348,11 +382,12 @@
 .tracker-root .morecount {
   min-width: 18px;
   padding: 0 5px;
-  border-radius: 9px;
-  background: var(--color-selected);
+  border-radius: var(--r-sm);
+  background: var(--text-mono);
   color: #fff;
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 18px;
   text-align: center;
 }
@@ -363,7 +398,7 @@
   margin-top: 10px;
   padding: 12px 14px;
   border: 1px solid var(--t-line);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   background: var(--bg-panel);
 }
 .tracker-root .morefilters .filterpair {
@@ -387,11 +422,14 @@
   align-items: center;
   gap: 6px;
   padding: 3px 6px 3px 10px;
-  border: 1px solid var(--color-selected);
-  border-radius: 999px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--r-md);
   background: var(--bg-panel);
   color: var(--t-ink);
   font-size: 12px;
+}
+.tracker-root .fchip:hover {
+  background: var(--row-hover);
 }
 .tracker-root .fchip-x {
   transition: color var(--dur-fast) var(--ease-standard);
@@ -400,7 +438,7 @@
   line-height: 1;
 }
 .tracker-root .fchip:hover .fchip-x {
-  color: var(--color-selected);
+  color: var(--t-ink);
 }
 /* "Clear filters" is the shared .inline-action (src/styles/motion.css), the
    same small action the library's filter row uses. */
@@ -416,7 +454,7 @@
   padding: 0;
   min-inline-size: auto;
   border: 1px solid var(--t-line);
-  border-radius: 7px;
+  border-radius: var(--r-md);
   overflow: hidden;
   background: var(--bg-panel);
 }
@@ -446,31 +484,21 @@
   color: var(--t-mut2);
 }
 .tracker-root .savestate.saving {
-  color: var(--t-pipeline);
+  color: var(--t-pipeline-text);
 }
 .tracker-root .savestate.saved {
-  color: var(--t-added);
+  color: var(--t-added-text);
 }
 .tracker-root .savestate.error {
-  color: var(--t-rejected);
+  color: var(--t-rejected-text);
 }
-.tracker-root .btn {
-  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
-              border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
-  background: var(--bg-app);
-  border: 1px solid var(--t-line);
-  color: var(--t-mut);
-  padding: 6px 11px;
-  border-radius: 8px;
-}
-.tracker-root .btn:hover {
-  border-color: var(--color-selected);
-  color: var(--color-selected);
-}
+/* No .btn rules here: the study details' one button ("Open in explorer") is the
+   shared .btn .btn--primary, and a rule on .tracker-root .btn would outrank it. */
 
 .tracker-root .shown {
   color: var(--t-mut);
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   margin-left: 4px;
 }
@@ -480,8 +508,8 @@
   text-align: left;
   background: rgba(201, 138, 27, 0.12);
   border: 1px solid var(--t-pipeline);
-  color: #8a5e12;
-  border-radius: 9px;
+  color: var(--t-pipeline-text);
+  border-radius: var(--r-lg);
   padding: 8px 12px;
   font-size: 12.5px;
   font-family: inherit;
@@ -497,21 +525,28 @@
 
 /* table */
 .tracker-root .tablewrap {
-  overflow-x: auto;
+  /* Wider than the window, the table scrolls sideways, and sticky headers only
+     hold in their nearest scroller: so this box takes the rows as well, at a
+     height that leaves the page around it in reach. */
+  overflow: auto;
+  max-height: 80dvh;
+  scroll-padding-top: 40px;
   /* Positioned, so visually hidden text in a cell (.tk-sr-only, absolutely
      placed) belongs to this scroller and cannot widen the page. */
   position: relative;
   border: 1px solid var(--t-line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--bg-panel);
 }
 /* Where the table fits without a sideways scroll, its frame only clips to the
    rounded corners and is not a scroll container: the column headers can then
    stick to the top of the page's own scroll pane (.tk-body) instead of
-   scrolling away with the first rows. */
-@media (min-width: 1112px) {
+   scrolling away with the first rows. The step is the table's own minimum
+   (960px) and the pane's padding, frame and scrollbar. */
+@media (min-width: 1026px) {
   .tracker-root .tablewrap {
     overflow: clip;
+    max-height: none;
   }
   /* Up against the pane's top edge: the pane's 16px top padding is inside
      the sticky area, and rows would otherwise show through it above the header. */
@@ -519,22 +554,29 @@
     top: -16px;
   }
 }
-.tracker-root table {
+/* Everything below is the candidate table's own. The study details dialog is
+   drawn inside .tracker-root too, so a rule on every `td` here reached its
+   tables and kept their long texts on one line. */
+.tracker-root .tk-table {
   width: 100%;
   border-collapse: collapse;
-}
-.tracker-root table.tk-table {
   table-layout: fixed;
-  min-width: 1060px;
+  min-width: 960px;
 }
 .tracker-root .tk-table col.c-acc { width: 150px; }
 .tracker-root .tk-table col.c-mod { width: 112px; }
 .tracker-root .tk-table col.c-n { width: 92px; }
 .tracker-root .tk-table col.c-feas { width: 128px; }
 .tracker-root .tk-table col.c-fit { width: 62px; }
-.tracker-root .tk-table col.c-ver { width: 300px; }
+/* The verification note gives way first, so Species · region keeps about 200px
+   or more wherever the table fits: below 1280px only the three badges stand
+   here (.evnote), and from there the note grows to its full 300px. */
+.tracker-root .tk-table col.c-ver { width: 120px; }
+@media (min-width: 1280px) {
+  .tracker-root .tk-table col.c-ver { width: clamp(220px, 100vw - 1060px, 300px); }
+}
 .tracker-root .tk-table col.c-status { width: 116px; }
-.tracker-root th {
+.tracker-root .tk-table th {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -565,20 +607,38 @@
 .tracker-root .thsort:hover {
   color: var(--t-ink);
 }
-.tracker-root td {
+.tracker-root .tk-table td {
+  height: 40px;
+  box-sizing: border-box;
   padding: 7px 10px;
   border-bottom: 1px solid var(--t-line);
   vertical-align: middle;
   font-size: 13px;
   white-space: nowrap;
 }
-.tracker-root .tk-table td {
-  height: 40px;
-  box-sizing: border-box;
-}
 .tracker-root .tk-table td.clip {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* The control that opens the record: the row's own press only stands in for it.
+   It fills its cell, so its focus ring keeps off the text. */
+.tracker-root .row-open {
+  display: block;
+  width: calc(100% + 20px);
+  margin: -7px -10px;
+  padding: 7px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tracker-root .row-open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-dark);
 }
 .tracker-root .tk-table .reg {
   color: var(--t-mut);
@@ -589,7 +649,12 @@
   gap: 6px;
   max-width: 100%;
 }
-.tracker-root .ncell {
+/* Figures and accessions are mono (DESIGN.md, Numbers Are Mono). */
+.tracker-root .tk-table td.acc,
+.tracker-root .tk-table td.ncell,
+.tracker-root .tk-table td.ctr {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 .tracker-root .nmin {
@@ -616,6 +681,13 @@
   color: var(--t-mut);
   font-size: 11.5px;
 }
+/* The note is the evidence label the study details open with; its badges and
+   their checklists stay. */
+@media (max-width: 1279px) {
+  .tracker-root .evnote {
+    display: none;
+  }
+}
 .tracker-root .tk-sr-only {
   position: absolute;
   width: 1px;
@@ -624,11 +696,14 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+.tracker-root tr.row {
+  cursor: pointer;
+}
 .tracker-root tr.row:hover td {
   background: var(--bg-app);
 }
 .tracker-root tr.row.sel td {
-  background: rgba(242, 142, 43, 0.1);
+  background: var(--row-selected);
 }
 .tracker-root tr.exrow td:nth-child(2) a,
 .tracker-root tr.exrow td.acc a {
@@ -636,7 +711,7 @@
   color: var(--t-mut2);
 }
 .tracker-root .acc a {
-  font-weight: 650;
+  font-weight: 600;
 }
 .tracker-root .sub2 {
   color: var(--t-mut2);
@@ -646,35 +721,36 @@
   display: inline-block;
   font-size: 11px;
   padding: 2px 8px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   border: 1px solid var(--t-line);
   white-space: nowrap;
 }
 .tracker-root .fz-drop {
-  color: var(--t-drop);
+  color: var(--t-added-text);
   border-color: var(--t-drop);
 }
 .tracker-root .fz-mod {
-  color: var(--t-mod);
+  color: var(--t-reviewed-text);
   border-color: var(--t-mod);
 }
 .tracker-root .fz-heavy {
-  color: var(--t-heavy);
+  color: var(--t-pipeline-text);
   border-color: var(--t-heavy);
 }
 .tracker-root .fz-block {
-  color: var(--t-block);
+  color: var(--t-new-text);
+  border-color: var(--t-block);
 }
 .tracker-root .fz-na {
   color: var(--t-mut2);
 }
 .tracker-root .nok {
-  color: var(--t-added);
-  font-weight: 650;
+  color: var(--t-added-text);
+  font-weight: 600;
 }
 .tracker-root .nbad {
-  color: var(--t-rejected);
-  font-weight: 650;
+  color: var(--t-rejected-text);
+  font-weight: 600;
 }
 .tracker-root .nunk {
   color: var(--t-mut2);
@@ -686,7 +762,7 @@
 /* status selector + badges */
 .tracker-root .statussel {
   border: 1px solid var(--t-line);
-  border-radius: 7px;
+  border-radius: var(--r-md);
   padding: 4px 8px;
   font-weight: 600;
   font-size: 12.5px;
@@ -694,52 +770,52 @@
   color: var(--t-ink);
 }
 .tracker-root .st-new {
-  color: var(--t-new);
+  color: var(--t-new-text);
 }
 .tracker-root .st-reviewed {
-  color: var(--t-reviewed);
+  color: var(--t-reviewed-text);
 }
 .tracker-root .st-pipeline {
-  color: var(--t-pipeline);
+  color: var(--t-pipeline-text);
 }
 .tracker-root .st-added {
-  color: var(--t-added);
+  color: var(--t-added-text);
 }
 .tracker-root .st-rejected {
-  color: var(--t-rejected);
+  color: var(--t-rejected-text);
 }
 .tracker-root .stbadge {
   display: inline-block;
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   padding: 2px 9px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
 }
 .tracker-root .stbadge.new {
   background: rgba(138, 147, 163, 0.15);
-  color: #69707d;
+  color: var(--t-new-text);
 }
 .tracker-root .stbadge.reviewed {
   background: rgba(76, 120, 168, 0.16);
-  color: var(--t-reviewed);
+  color: var(--t-reviewed-text);
 }
 .tracker-root .stbadge.pipeline {
   background: rgba(201, 138, 27, 0.16);
-  color: #a0701b;
+  color: var(--t-pipeline-text);
 }
 .tracker-root .stbadge.added {
   background: rgba(31, 157, 87, 0.15);
-  color: var(--t-added);
+  color: var(--t-added-text);
 }
 .tracker-root .stbadge.rejected {
-  background: rgba(228, 87, 86, 0.16);
-  color: var(--t-rejected);
+  background: rgba(228, 87, 86, 0.14);
+  color: var(--t-rejected-text);
 }
 .tracker-root .intbadge {
   display: inline-block;
   font-size: 10px;
   line-height: 1;
-  color: var(--t-integ);
+  color: var(--t-integ-text);
   white-space: nowrap;
   cursor: help;
 }
@@ -747,9 +823,10 @@
   font-size: 10.5px;
   font-weight: 600;
   line-height: 1.3;
-  color: #8a5e12;
+  font-family: var(--font-sans);
+  color: var(--t-pipeline-text);
   border: 1px solid var(--t-pipeline);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 0 6px;
 }
 
@@ -767,7 +844,7 @@
 .tracker-root .col {
   background: var(--bg-panel);
   border: 1px solid var(--t-line);
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   display: flex;
   flex-direction: column;
   min-height: 120px;
@@ -782,11 +859,12 @@
   position: sticky;
   top: 0;
   background: var(--bg-panel);
-  border-radius: 12px 12px 0 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
 }
 .tracker-root .col .colhead .cnt {
   margin-left: auto;
   color: var(--t-mut);
+  font-family: var(--font-mono);
   font-weight: 500;
   font-size: 12px;
 }
@@ -802,12 +880,12 @@
   transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard),
               border-color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
   border: 1px solid var(--t-line);
-  border-radius: 9px;
+  border-radius: var(--r-lg);
   padding: 8px 10px;
   background: var(--bg-app);
 }
 .tracker-root .card:hover {
-  border-color: var(--color-selected);
+  border-color: var(--border-dark);
 }
 .tracker-root .card-open {
   display: block;
@@ -821,8 +899,12 @@
   color: inherit;
 }
 .tracker-root .card .cacc {
-  font-weight: 650;
+  font-family: var(--font-mono);
+  font-weight: 600;
   font-size: 12.5px;
+}
+.tracker-root .card .cacc .intbadge {
+  margin-left: 6px;
 }
 .tracker-root .card .cmeta {
   color: var(--t-mut);
@@ -840,7 +922,7 @@
   font-size: 10.5px;
   padding: 2px 6px;
   border: 1px solid var(--t-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--bg-panel);
   color: var(--t-mut);
 }
@@ -883,13 +965,22 @@
 .tk-dossier .chip {
   font-size: 11.5px;
   padding: 3px 9px;
-  border-radius: 7px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
   background: var(--bg-panel);
   color: var(--text-primary);
 }
 .tk-dossier a.chip {
-  color: var(--color-selected);
+  color: var(--accent);
+}
+/* Every table in the study details, the author-comparison panel's included:
+   labels at the left, a hairline between rows. */
+.tk-dossier th {
+  text-align: left;
+}
+.tk-dossier th,
+.tk-dossier td {
+  border-bottom: 1px solid var(--border);
 }
 .tk-dossier .metatbl {
   width: 100%;
@@ -909,6 +1000,8 @@
   padding: 4px 0;
   vertical-align: top;
   color: var(--text-primary);
+  /* File names and accessions run long without a space. */
+  overflow-wrap: anywhere;
 }
 .tk-dossier .statusbtns {
   display: flex;
@@ -919,41 +1012,41 @@
 .tk-dossier .statusbtns button {
   border: 1px solid var(--border);
   background: var(--bg-panel);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   padding: 6px 11px;
   font-weight: 600;
   color: var(--text-primary);
 }
 .tk-dossier .statusbtns button.on.new {
-  background: #8a93a3;
-  border-color: #8a93a3;
+  background: var(--t-new-text);
+  border-color: var(--t-new-text);
   color: #fff;
 }
 .tk-dossier .statusbtns button.on.reviewed {
-  background: var(--color-normal);
-  border-color: var(--color-normal);
+  background: var(--t-reviewed-text);
+  border-color: var(--t-reviewed-text);
   color: #fff;
 }
 .tk-dossier .statusbtns button.on.pipeline {
-  background: #c98a1b;
-  border-color: #c98a1b;
+  background: var(--t-pipeline-text);
+  border-color: var(--t-pipeline-text);
   color: #fff;
 }
 .tk-dossier .statusbtns button.on.added {
-  background: #1f9d57;
-  border-color: #1f9d57;
+  background: var(--t-added-text);
+  border-color: var(--t-added-text);
   color: #fff;
 }
 .tk-dossier .statusbtns button.on.rejected {
-  background: var(--color-obese);
-  border-color: var(--color-obese);
+  background: var(--t-rejected-text);
+  border-color: var(--t-rejected-text);
   color: #fff;
 }
 .tk-dossier .notearea {
   width: 100%;
   min-height: 70px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   padding: 8px;
   font: inherit;
   resize: vertical;
@@ -965,28 +1058,28 @@
   color: var(--text-muted);
 }
 .tk-dossier .risk {
-  color: #a0701b;
+  color: var(--t-pipeline-text);
 }
 .tk-dossier .pill {
   display: inline-block;
   font-size: 11px;
   padding: 2px 8px;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
 }
 .tk-dossier .nok {
-  color: #1f9d57;
-  font-weight: 650;
+  color: var(--t-added-text);
+  font-weight: 600;
 }
 .tk-dossier .nbad {
-  color: var(--color-obese);
-  font-weight: 650;
+  color: var(--t-rejected-text);
+  font-weight: 600;
 }
 .tk-dossier .nunk {
   color: var(--text-muted);
 }
 .tk-dossier .intnote {
-  border-radius: 9px;
+  border-radius: var(--r-lg);
   padding: 9px 12px;
   font-size: 12.8px;
   margin-bottom: 12px;
@@ -999,13 +1092,13 @@
 }
 .tk-dossier .intnote.ok {
   background: rgba(13, 148, 136, 0.12);
-  border: 1px solid #0d9488;
-  color: #0a6b63;
+  border: 1px solid var(--t-integ);
+  color: var(--t-integ-text);
 }
 .tk-dossier .intnote.rel {
   background: rgba(201, 138, 27, 0.1);
-  border: 1px solid #c98a1b;
-  color: #8a5e12;
+  border: 1px solid var(--t-pipeline);
+  color: var(--t-pipeline-text);
 }
 .tk-dossier .intnote.none {
   background: var(--bg-app);
@@ -1025,9 +1118,9 @@
 }
 .tk-headbadge {
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   padding: 2px 9px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 
 /* ── Motion (src/styles/motion.css) ───────────────────────────────────────
@@ -1038,7 +1131,6 @@
 .tracker-root .morebtn:active,
 .tracker-root .fchip:active,
 .tracker-root .viewtoggle button:active,
-.tracker-root .btn:active,
 .tracker-root .card .cmove button:active {
   scale: var(--press-scale);
   transition-duration: var(--dur-press);
@@ -1049,14 +1141,19 @@
 .tracker-root select:focus-visible,
 .tracker-root input:focus-visible,
 .tracker-root a:focus-visible,
-.tracker-root tr[role="button"]:focus-visible,
 .tk-dossier button:focus-visible,
 .tk-dossier a:focus-visible,
 .tk-dossier textarea:focus-visible {
   outline: 2px solid var(--color-selected);
   outline-offset: 1px;
 }
-.tracker-root tr[role="button"]:focus-visible { outline-offset: -2px; }
+/* Inside a box that clips (a table cell, a truncated header label, the
+   segmented control) the ring is drawn within the control's own edge. */
+.tracker-root .row-open:focus-visible,
+.tracker-root .thsort:focus-visible,
+.tracker-root .viewtoggle button:focus-visible {
+  outline-offset: -2px;
+}
 
 /* ── Phones and narrow windows ────────────────────────────────────────────
    One scroller: the page. The desktop frame (a fixed-height root with a

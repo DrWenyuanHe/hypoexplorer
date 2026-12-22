@@ -92,6 +92,62 @@ describe('explorerStore — dataset metadata', () => {
     await waitFor(() => expect(result.current.meta).toEqual(META_A));
   });
 
+  it('says whether missing metadata is on its way or failed, and retry loads it', async () => {
+    _setBundleTransport(mapTransport({}).transport);
+    const { result } = renderHook(() =>
+      useExplorerStore({ dataset: DS_A, activeTrackId: 'whole', wantQC: false }));
+    expect(result.current.metaStatus).toBe('loading');
+    await waitFor(() => expect(result.current.metaStatus).toBe('failed'));
+
+    _setBundleTransport(mapTransport(FILES).transport);
+    act(() => { result.current.retry(); });
+    expect(result.current.metaStatus).toBe('loading');
+    await waitFor(() => expect(result.current.metaStatus).toBe('ready'));
+    expect(result.current.meta).toEqual(META_A);
+  });
+
+  it('asks for failed metadata again on arrival, once for each, and takes the banner down', async () => {
+    const failing = mapTransport({});
+    _setBundleTransport(failing.transport);
+    const { result } = renderHook(() =>
+      useExplorerStore({ dataset: DS_A, activeTrackId: 'whole', wantQC: false }));
+    const { ensureMeta } = result.current;
+    act(() => { ensureMeta(); });
+    await waitFor(() => expect(result.current.metaStatus).toBe('failed'));
+    const asked = failing.requests.length;
+    expect(result.current.loadError).toMatch(/metadata/);
+    // Nothing asks by itself, and the callback an effect depends on stays the same.
+    expect(result.current.ensureMeta).toBe(ensureMeta);
+
+    act(() => { ensureMeta(); ensureMeta(); });
+    await waitFor(() => expect(result.current.metaStatus).toBe('failed'));
+    expect(failing.requests).toHaveLength(asked * 2);
+
+    const answering = mapTransport(FILES);
+    _setBundleTransport(answering.transport);
+    act(() => { ensureMeta(); });
+    await waitFor(() => expect(result.current.metaStatus).toBe('ready'));
+    expect(result.current.meta).toEqual(META_A);
+    expect(result.current.loadError).toBeNull();
+    act(() => { ensureMeta(); });
+    expect(answering.requests).toHaveLength(1);
+  });
+
+  it('takes metadata the router loaded after its own request failed, and its banner down', async () => {
+    _setBundleTransport(mapTransport({}).transport);
+    const { result } = renderHook(() =>
+      useExplorerStore({ dataset: DS_A, activeTrackId: 'whole', wantQC: false }));
+    await waitFor(() => expect(result.current.loadError).toMatch(/metadata/));
+    (window as any)[DS_A.metaGlobalKey] = META_A;
+    try {
+      act(() => { result.current.ensureMeta(); });
+      expect(result.current.meta).toEqual(META_A);
+      expect(result.current.loadError).toBeNull();
+    } finally {
+      delete (window as any)[DS_A.metaGlobalKey];
+    }
+  });
+
   it('clears the outgoing metadata before the incoming dataset resolves', async () => {
     const { transport, releaseAll } = gatedTransport();
     _setBundleTransport(transport);
@@ -469,6 +525,80 @@ describe('explorerStore — ensureTrack', () => {
 // sibling shape is handled — and the one with no network step to notice a
 // mistake. A wrapper landing verbatim on raw.pathways would make every
 // contrast render `{default, byContrast}` as if it were a pathway database.
+describe('explorerStore — where the pathway table stands', () => {
+  // The table comes in a file of its own, after the track. The Pathway tab used
+  // to see only "no rows", and called a slow or failed file "no results".
+  const PATHWAY_URL = '/datasets/mouse_bulk_hfd/track_whole.pathways.js';
+  const TABLE = { GO_BP: [{ pathway: 'X', NES: 1, pval: 0.01, padj: 0.02, size: 5, leadingEdge: [] }] };
+  const open = () => renderHook(() => useExplorerStore({ dataset: DS_A, activeTrackId: 'whole', wantQC: false }));
+  /** A fresh raw each time: hydration writes onto it. */
+  const files = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
+    ...FILES, '/datasets/mouse_bulk_hfd/track_whole.js': { ...TRACK_A }, ...extra,
+  });
+
+  it('is loading until the file arrives, then ready with its rows in the same render', async () => {
+    let release!: (o: BundleOutcome) => void;
+    const served = files();
+    _setBundleTransport((url) => (url === PATHWAY_URL
+      ? new Promise<BundleOutcome>((resolve) => { release = resolve; })
+      : Promise.resolve<BundleOutcome>(url in served ? { status: 'ok', value: served[url] } : { status: 'load-failed' })));
+    const seen: string[] = [];
+    const { result } = renderHook(() => {
+      const store = useExplorerStore({ dataset: DS_A, activeTrackId: 'whole', wantQC: false });
+      seen.push(`${store.pathwayStatus}:${store.getTrack('whole')?.pathways ? 'rows' : 'none'}`);
+      return store;
+    });
+    expect(result.current.pathwayStatus).toBe('loading');
+    await act(async () => { await result.current.ensureTrack('whole'); });
+    expect(result.current.getTrack('whole')).toBeTruthy();
+    expect(result.current.pathwayStatus).toBe('loading');
+    await act(async () => { release({ status: 'ok', value: TABLE }); });
+    expect(result.current.pathwayStatus).toBe('ready');
+    expect(seen).not.toContain('ready:none');
+  });
+
+  it('is failed when the file does not arrive, and retryPathways reads it without reloading the track', async () => {
+    const served = files();
+    const { transport, requests } = mapTransport(served);
+    _setBundleTransport(transport);
+    const { result } = open();
+    await act(async () => { await result.current.ensureTrack('whole'); });
+    await waitFor(() => expect(result.current.pathwayStatus).toBe('failed'));
+    // The track itself is fine: no banner over it.
+    expect(result.current.loadError).toBeNull();
+
+    // Still unreachable: back to failed, and still retryable.
+    act(() => { result.current.retryPathways(); });
+    expect(result.current.pathwayStatus).toBe('retrying');
+    await waitFor(() => expect(result.current.pathwayStatus).toBe('failed'));
+
+    served[PATHWAY_URL] = TABLE;
+    act(() => { result.current.retryPathways(); });
+    await waitFor(() => expect(result.current.pathwayStatus).toBe('ready'));
+    expect(result.current.getTrack('whole')?.pathways).toEqual(TABLE);
+    expect(requests.filter((url) => url.endsWith('track_whole.js'))).toHaveLength(1);
+  });
+
+  it('is unreadable, not failed, when the file arrives without a table: asking again cannot help', async () => {
+    const served = files();
+    _setBundleTransport((url) => Promise.resolve<BundleOutcome>(url === PATHWAY_URL
+      ? { status: 'missing-global' }
+      : url in served ? { status: 'ok', value: served[url] } : { status: 'load-failed' }));
+    const { result } = open();
+    await act(async () => { await result.current.ensureTrack('whole'); });
+    await waitFor(() => expect(result.current.pathwayStatus).toBe('unreadable'));
+  });
+
+  it('is ready for a dataset that has no pathway tables: absent is not failed', async () => {
+    const { transport, requests } = mapTransport({ '/datasets/mouse_mirna/meta.js': META_B, '/datasets/mouse_mirna/track_whole.js': { ...TRACK_A } });
+    _setBundleTransport(transport);
+    const { result } = renderHook(() => useExplorerStore({ dataset: DS_B, activeTrackId: 'whole', wantQC: false }));
+    await act(async () => { await result.current.ensureTrack('whole'); });
+    await waitFor(() => expect(result.current.pathwayStatus).toBe('ready'));
+    expect(requests.some((url) => url.includes('pathways'))).toBe(false);
+  });
+});
+
 describe('explorerStore — eager pathway sibling seed', () => {
   const DEFAULT_PW = {
     GO_BP: [{ pathway: 'GOBP_EAGER_DEFAULT', pval: 0.01, padj: 0.02, NES: 2.0, size: 20, leadingEdge: ['FOS'] }],

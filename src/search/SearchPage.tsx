@@ -12,13 +12,19 @@
 // are keyed by the query), so a reader who searches again keeps the field and
 // its focus. A term that matches nothing is not a dead end: the page offers
 // the nearest gene symbols and, when the text names a study, that study's record.
+// A term the page could not look up, because a list of names did not load, is
+// not "no match": the page says what it could not load and offers Try again.
 //
 // Everything this page reads is cheap: the query index and one small shard per
 // row. The gene and pathway pages hold everything else. See ./searchSummaries.
 
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { useEntryMemory } from '../common/entryMemory';
+import { HandoffButton } from '../common/focusHandoff';
+import { LoadFailed } from '../common/LoadFailed';
 import { PageShell } from '../common/PageShell';
+import { contrastLabel } from '../data/contrasts';
 import { listDatasets } from '../data/datasets';
 import { NOMINAL_P_CUTOFF, type SignificanceTier } from '../statistics/policy';
 import { GENE_KEYS, PATHWAY_KEYS, listCrossStudy, type ListingKeys } from '../statistics/crossStudyListing';
@@ -29,13 +35,14 @@ import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
 import { tabKeyTarget } from '../utils/tabKeys';
 import { libraryHref } from '../utils/appLinks';
 import { DbBadge } from './DbBadge';
-import { searchAll } from './searchVocabulary';
+import { loadSearchVocabulary, searchAll } from './searchVocabulary';
 import { useSearchVocabulary } from './useSearchVocabulary';
 import { UnifiedSearchBox } from './UnifiedSearchBox';
 import { useLoad } from '../common/useLoad';
 import { loadGeneSummary, loadPathwaySummary, type GeneSummary, type PathwaySummary } from './searchSummaries';
-import type { GeneEntry, GeneHit, PathwayHit, SearchFilter, SearchResults } from './searchTypes';
-import type { Dataset, Direction, PathwayTrackRow, TrackRow } from '../types';
+import { MIN_QUERY_LENGTH } from './searchTypes';
+import type { GeneEntry, GeneHit, PathwayHit, SearchFilter, SearchResults, VocabularySource } from './searchTypes';
+import type { Dataset, Direction, PathwayTrackRow, ResolvedContrast, TrackRow } from '../types';
 import './search.css';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 
@@ -60,11 +67,33 @@ const EXAMPLES = ['insulin', 'oxytocin', 'POMC', 'leptin signaling'] as const;
 /** Rows per group in the 'All' breakdown before "Show all"; also the gene rows summarized at once. */
 const ALL_PREVIEW = 8;
 
-/** Matches ranked per group; a full group reads "100+" rather than claiming an exact count. */
+/** Matches ranked per group; a full group reads "100+" rather than claiming an exact count, and says where its list stops. */
 const RESULT_LIMIT = 100;
 
 function fmtCount(n: number): string {
   return n >= RESULT_LIMIT ? `${RESULT_LIMIT}+` : String(n);
+}
+
+const SOURCE_NAME: Record<VocabularySource, string> = {
+  names: 'the gene names', genes: 'the gene list', pathways: 'the pathway list',
+};
+
+/** "the gene names, the gene list and the pathway list". */
+function sourceNames(sources: readonly VocabularySource[]): string {
+  const names = sources.map((source) => SOURCE_NAME[source]);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+}
+
+/** "Could not load the pathway list. [Try again]", reloading the vocabulary's missing sources. */
+function SourcesFailed({ sources, variant }: { sources: readonly VocabularySource[]; variant?: 'inline' | 'block' }) {
+  const [retrying, setRetrying] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const retry = () => {
+    setRetrying(true);
+    void loadSearchVocabulary().then(() => { if (alive.current) setRetrying(false); });
+  };
+  return <LoadFailed variant={variant} what={sourceNames(sources)} onRetry={retry} retrying={retrying} />;
 }
 
 // ── Page ───────────────────────────────────────────────────────────────────
@@ -77,6 +106,12 @@ export function SearchPage({
   const results = useMemo(() => (vocab && q ? searchAll(vocab, q, { geneLimit: RESULT_LIMIT, pathwayLimit: RESULT_LIMIT }) : null), [vocab, q]);
   const nStudies = listDatasets().length;
   const search = (term: string) => onSearch(term, filter);
+  const missing = vocab?.missing;
+  // A new search asks again for the names that did not load for the last one.
+  const incomplete = useRef(false);
+  incomplete.current = Boolean(missing?.length);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs for each new query; whether names are missing is only read
+  useEffect(() => { if (incomplete.current) void loadSearchVocabulary(); }, [q]);
 
   return (
     <PageShell
@@ -108,6 +143,7 @@ export function SearchPage({
           key={q}
           results={results}
           genes={vocab?.genes ?? []}
+          missing={missing ?? []}
           query={q}
           filter={filter}
           onSearch={search}
@@ -158,8 +194,10 @@ function editDistance(a: string, b: string, limit: number): number {
 /**
  * The stored symbols nearest a term that matched nothing: within two edits (one
  * for a term of four characters or fewer, where two edits reach half the
- * genome), among the genes some study measures, nearest first. A term with a
- * space is a name or a phrase, not a mistyped symbol, and gets none.
+ * genome), among the genes known to be measured, nearest first. The index's bare
+ * symbols (Gm…, LOC…) are not offered: how many studies measure one is unknown,
+ * and they sit within an edit of each other. A term with a space is a name or a
+ * phrase, not a mistyped symbol, and gets none.
  */
 export function nearestSymbols(genes: readonly GeneEntry[], query: string, max = 6): string[] {
   const term = query.trim().toUpperCase();
@@ -167,7 +205,7 @@ export function nearestSymbols(genes: readonly GeneEntry[], query: string, max =
   const limit = term.length <= 4 ? 1 : 2;
   const near: Array<{ symbol: string; distance: number; datasets: number }> = [];
   for (const gene of genes) {
-    if (gene.datasets <= 0) continue;
+    if (!gene.datasets) continue;
     const distance = editDistance(term, gene.symbol, limit);
     if (distance <= limit) near.push({ symbol: gene.symbol, distance, datasets: gene.datasets });
   }
@@ -233,10 +271,12 @@ function NoResults({ query, genes, onSearch, onOpenGene }: {
   );
 }
 
-function Results({ results, genes: vocabularyGenes, query, filter, onSearch, onFilterChange, onOpenGene, onOpenPathway }: {
+function Results({ results, genes: vocabularyGenes, missing, query, filter, onSearch, onFilterChange, onOpenGene, onOpenPathway }: {
   results: SearchResults;
   /** Every gene of the vocabulary, for the nearest symbols when nothing matches. */
   genes: readonly GeneEntry[];
+  /** The vocabulary sources that did not load, so what they would add is unknown. */
+  missing: readonly VocabularySource[];
   query: string;
   filter: SearchFilter;
   onSearch: (term: string) => void;
@@ -249,22 +289,35 @@ function Results({ results, genes: vocabularyGenes, query, filter, onSearch, onF
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const { genes, pathways, best } = results;
   const counts: Record<SearchFilter, number> = { all: genes.length + pathways.length, gene: genes.length, pathway: pathways.length };
+  const pathwaysFailed = missing.includes('pathways');
+  const genesFailed = missing.filter((source) => source !== 'pathways');
+  // A list that did not load is counted by nothing: no number stands for it.
   const countLabel: Record<SearchFilter, string> = {
-    all: genes.length >= RESULT_LIMIT || pathways.length >= RESULT_LIMIT ? `${counts.all}+` : String(counts.all),
-    gene: fmtCount(genes.length),
-    pathway: fmtCount(pathways.length),
+    all: genes.length >= RESULT_LIMIT || pathways.length >= RESULT_LIMIT || missing.length > 0 ? `${counts.all}+` : String(counts.all),
+    gene: genesFailed.length > 0 && genes.length === 0 ? '' : fmtCount(genes.length),
+    pathway: pathwaysFailed ? '' : fmtCount(pathways.length),
   };
 
   // One character is below the search's minimum: it was never searched, so
   // "no match" (and "a shorter term finds more") would be untrue.
-  if (counts.all === 0 && query.trim().length < 2) {
+  if (counts.all === 0 && query.trim().length < MIN_QUERY_LENGTH) {
     return (
       <section className="search-none" aria-labelledby="search-none-title">
-        <h1 id="search-none-title" className="search-title">Enter at least 2 characters to search</h1>
+        <h1 id="search-none-title" className="search-title">Enter at least {MIN_QUERY_LENGTH} characters to search</h1>
         <p className="search-lede">
           Type a gene symbol (POMC), a gene name (oxytocin) or a pathway term (insulin secretion).
         </p>
         <Examples onSearch={onSearch} />
+      </section>
+    );
+  }
+
+  // Not every name was searched, so "no match" is not known to be true.
+  if (counts.all === 0 && missing.length > 0) {
+    return (
+      <section className="search-none" aria-labelledby="search-none-title">
+        <h1 id="search-none-title" className="search-title">Could not search for “{query}”</h1>
+        <SourcesFailed sources={missing} variant="block" />
       </section>
     );
   }
@@ -290,6 +343,7 @@ function Results({ results, genes: vocabularyGenes, query, filter, onSearch, onF
 
   const geneList = filter !== 'pathway' && (!geneMatch || otherGenes.length > 0) && (
     <GeneList
+      query={query}
       title={geneMatch ? 'Also matching' : 'Genes'}
       genes={otherGenes}
       preview={filter === 'all' ? ALL_PREVIEW : undefined}
@@ -298,16 +352,19 @@ function Results({ results, genes: vocabularyGenes, query, filter, onSearch, onF
       total={genes.length >= RESULT_LIMIT ? RESULT_LIMIT : otherGenes.length}
       onOpenGene={onOpenGene}
       showAllCount={genes.length}
+      failed={genesFailed.length > 0 ? <SourcesFailed sources={genesFailed} /> : undefined}
     />
   );
   const pathwayList = filter !== 'gene' && (!pathwayMatch || otherPathways.length > 0) && (
     <PathwayList
+      query={query}
       title={pathwayMatch ? 'Also matching' : 'Pathways'}
       pathways={otherPathways}
       preview={filter === 'all' ? ALL_PREVIEW : undefined}
       total={pathways.length >= RESULT_LIMIT ? RESULT_LIMIT : otherPathways.length}
       onOpenPathway={onOpenPathway}
       showAllCount={pathways.length}
+      failed={pathwaysFailed ? <SourcesFailed sources={['pathways']} /> : undefined}
     />
   );
 
@@ -336,13 +393,14 @@ function Results({ results, genes: vocabularyGenes, query, filter, onSearch, onF
         ))}
       </div>
 
-      {/* Keyed by tab, so a swap fades the new lists in. A group's "Show all" opens in place. */}
-      <div key={filter} id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={activeTab} className="search-panel motion-fade">
+      {/* Keyed by tab, so a swap fades the new lists in, and by whether every name loaded, so
+          rows whose summaries failed with them load again. A group's "Show all" opens in place. */}
+      <div key={missing.length > 0 ? `${filter} incomplete` : filter} id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={activeTab} className="search-panel motion-fade">
         {geneMatch && (
-          <GeneList title="Gene" className="search-list--match" featured genes={[geneMatch]} total={1} onOpenGene={onOpenGene} />
+          <GeneList query={query} title="Gene" className="search-list--match" featured genes={[geneMatch]} total={1} onOpenGene={onOpenGene} />
         )}
         {pathwayMatch && (
-          <PathwayList title="Pathway" className="search-list--match" featured pathways={[pathwayMatch]} total={1} onOpenPathway={onOpenPathway} />
+          <PathwayList query={query} title="Pathway" className="search-list--match" featured pathways={[pathwayMatch]} total={1} onOpenPathway={onOpenPathway} />
         )}
         {!best && (
           <p className="search-hint">Pick a gene or pathway below for its result in each study.</p>
@@ -361,24 +419,31 @@ function Results({ results, genes: vocabularyGenes, query, filter, onSearch, onF
  * A group's "Show all": the rows past the preview open in place, under the ones
  * already read, and focus moves to the first of them. Switching to the group's
  * tab instead kept the scroll offset of a page that had just changed under it.
+ * The history entry remembers it (common/entryMemory.ts): a reader who opens a
+ * gene from row 40 and comes Back finds the 40 rows there.
  */
-function useShowAll(count: number, preview?: number) {
-  const [all, setAll] = useState(false);
+function useShowAll(query: string, list: string, count: number, preview?: number) {
+  const [lists, setOpen] = useEntryMemory(`search:${query}`);
+  const all = lists[list] ?? false;
+  const pressed = useRef(false);
   const more = useRef<HTMLDivElement>(null);
   const limit = preview === undefined || all ? count : Math.min(preview, count);
   const opened = all && preview !== undefined && count > preview;
-  // The button that was pressed is gone: the first row it revealed takes the focus.
+  // The button that was pressed is gone: the first row it revealed takes the
+  // focus. A list found open again on Back was not pressed, and takes none.
   useLayoutEffect(() => {
-    if (opened) more.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    if (opened && pressed.current) more.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
   }, [opened]);
-  return { limit, opened, more, canShowAll: preview !== undefined && !all && count > preview, showAll: () => setAll(true) };
+  const showAll = () => { pressed.current = true; setOpen(list, true); };
+  return { limit, opened, more, canShowAll: preview !== undefined && !all && count > preview, showAll };
 }
 
 /**
  * One group of result rows: its heading and count, the first rows, and the
  * rest behind "Show all". The gene and pathway lists differ only in their rows.
  */
-function ResultList<T>({ title, className, featured, items, preview, total, noun, showAllCount = total, empty, row }: {
+function ResultList<T>({ query, title, className, featured, items, preview, total, noun, showAllCount = total, empty, failed, row }: {
+  query: string;
   title: string;
   className?: string;
   /** The direct match: one larger row, no count. */
@@ -391,19 +456,25 @@ function ResultList<T>({ title, className, featured, items, preview, total, noun
   noun: string;
   /** The breakdown's count, when this list shows only part of it. */
   showAllCount?: number;
+  /** What a list says when nothing matched. */
   empty: string;
+  /** What an empty list says instead when its names could not be loaded. */
+  failed?: ReactNode;
   row: (item: T, eager: boolean) => ReactNode;
 }) {
   const titleId = useId();
-  const { limit, opened, more, canShowAll, showAll } = useShowAll(items.length, preview);
+  const { limit, opened, more, canShowAll, showAll } = useShowAll(query, noun, items.length, preview);
   const head = opened && preview !== undefined ? preview : limit;
+  const capped = total >= RESULT_LIMIT;
+  // Nothing was counted in a list that did not load: no number stands for it, as on its tab.
+  const uncounted = total === 0 && failed !== undefined;
   return (
     <section className={className ? `search-list ${className}` : 'search-list'} aria-labelledby={titleId}>
       <h2 id={titleId} className="search-list-title">
-        {title}{!featured && <> <span className="search-list-count">{fmtCount(total)}</span></>}
+        {title}{!featured && !uncounted && <> <span className="search-list-count">{fmtCount(total)}</span></>}
       </h2>
       {total === 0 ? (
-        <p className="search-list-empty">{empty}</p>
+        <p className="search-list-empty">{failed ?? empty}</p>
       ) : (
         <ul>{items.slice(0, head).map((item, i) => row(item, i < ALL_PREVIEW))}</ul>
       )}
@@ -414,13 +485,22 @@ function ResultList<T>({ title, className, featured, items, preview, total, noun
         </div>
       )}
       {canShowAll && (
-        <button type="button" className="search-more" onClick={showAll}>Show all {fmtCount(showAllCount)} {noun}</button>
+        <button type="button" className="search-more" onClick={showAll}>
+          {capped ? `Show the top ${RESULT_LIMIT} ${noun}` : `Show all ${showAllCount} ${noun}`}
+        </button>
+      )}
+      {/* Where a capped list ends, it says that the matches do not. */}
+      {capped && !canShowAll && (
+        <p className="search-list-end">
+          Only the top {RESULT_LIMIT} {noun} are listed. A longer search term narrows them.
+        </p>
       )}
     </section>
   );
 }
 
-function GeneList({ title, className, featured = false, genes, preview, total, onOpenGene, showAllCount }: {
+function GeneList({ query, title, className, featured = false, genes, preview, total, onOpenGene, showAllCount, failed }: {
+  query: string;
   title: string;
   className?: string;
   featured?: boolean;
@@ -429,15 +509,17 @@ function GeneList({ title, className, featured = false, genes, preview, total, o
   total: number;
   onOpenGene: (symbol: string) => void;
   showAllCount?: number;
+  failed?: ReactNode;
 }) {
   return (
-    <ResultList title={title} className={className} featured={featured} items={genes} preview={preview} total={total}
-      noun="genes" showAllCount={showAllCount} empty="No gene matches this search."
+    <ResultList query={query} title={title} className={className} featured={featured} items={genes} preview={preview} total={total}
+      noun="genes" showAllCount={showAllCount} empty="No gene matches this search." failed={failed}
       row={(hit, eager) => <GeneRow key={hit.entry.symbol} hit={hit} featured={featured} eager={eager} onOpenGene={onOpenGene} />} />
   );
 }
 
-function PathwayList({ title, className, featured = false, pathways, preview, total, onOpenPathway, showAllCount }: {
+function PathwayList({ query, title, className, featured = false, pathways, preview, total, onOpenPathway, showAllCount, failed }: {
+  query: string;
   title: string;
   className?: string;
   featured?: boolean;
@@ -446,10 +528,11 @@ function PathwayList({ title, className, featured = false, pathways, preview, to
   total: number;
   onOpenPathway: (pathwayId: string) => void;
   showAllCount?: number;
+  failed?: ReactNode;
 }) {
   return (
-    <ResultList title={title} className={className} featured={featured} items={pathways} preview={preview} total={total}
-      noun="pathways" showAllCount={showAllCount} empty="No pathway matches this search."
+    <ResultList query={query} title={title} className={className} featured={featured} items={pathways} preview={preview} total={total}
+      noun="pathways" showAllCount={showAllCount} empty="No pathway matches this search." failed={failed}
       row={(hit, eager) => <PathwayRow key={hit.id} hit={hit} featured={featured} eager={eager} onOpenPathway={onOpenPathway} />} />
   );
 }
@@ -474,16 +557,21 @@ function useSeen<T extends Element>(eager: boolean) {
 }
 
 /**
+ * Rows whose summary has been shown. Back to a list renders these again at once,
+ * from memory: a long summary makes its row taller, so one left waiting above the
+ * reader would bring them back to another place.
+ */
+const summarized = new Set<string>();
+
+/**
  * One matching gene or pathway and, once the row is near the viewport, how it
  * changes across the studies: one index shard per row, the same rows its page
  * reads. The first rows load at once; the rest of a long breakdown waits until
  * scrolled to. The row opens the gene or pathway page.
  */
-function SummaryRow<S>({ name, wanted, eager, featured, rowClass, load, onOpen, label, meta, openLabel, summary: render }: {
+function SummaryRow<S>({ name, eager, featured, rowClass, load, onOpen, label, meta, openLabel, summary: render }: {
   /** The gene symbol or pathway id: the load's key and the retry's name. */
   name: string;
-  /** False when no study measures it: nothing to load. */
-  wanted: boolean;
   eager: boolean;
   featured: boolean;
   rowClass?: string;
@@ -491,33 +579,40 @@ function SummaryRow<S>({ name, wanted, eager, featured, rowClass, load, onOpen, 
   onOpen: () => void;
   /** The row's identity cells: the symbol and name, or the title and id. */
   label: ReactNode;
-  /** The meta cell; `settled` once the summary is shown (a study count, a collection badge). */
-  meta: (settled: boolean) => ReactNode;
+  /** The meta cell: a pathway's collection badge. */
+  meta?: ReactNode;
   openLabel: string;
   summary: (value: S) => ReactNode;
 }) {
-  const [ref, seen] = useSeen<HTMLLIElement>(eager);
-  const loaded = useLoad(wanted && seen ? name : null, () => requireSummary(load()));
+  const [ref, seen] = useSeen<HTMLLIElement>(eager || summarized.has(name));
+  const loaded = useLoad(seen ? name : null, () => requireSummary(load()));
   // Off screen the load is idle; the row is still waiting, not unavailable.
-  const pending = wanted && (!seen || loaded.state === 'loading');
+  const pending = !seen || loaded.state === 'loading';
   const value = loaded.state === 'loaded' ? loaded.value : null;
-  const phase = !wanted ? 'none' : pending ? 'loading' : value ? 'done' : 'failed';
+  const phase = pending ? 'loading' : value ? 'done' : 'failed';
+  const settled = value !== null;
+  useEffect(() => { if (settled) summarized.add(name); }, [settled, name]);
+  // Back online, a row that failed loads again by itself.
+  const retry = loaded.state === 'failed' ? loaded.retry : null;
+  useEffect(() => {
+    if (!retry) return;
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [retry]);
   const classes = ['search-row', rowClass, featured && 'search-row--featured'].filter(Boolean).join(' ');
   return (
     <li ref={ref} className={loaded.state === 'failed' ? 'search-row-wrap search-row-wrap--failed' : undefined}>
       <button type="button" className={classes} onClick={onOpen}>
         {label}
         <span className="search-row-meta">
-          {featured ? <span className="search-row-open">{openLabel}</span> : meta(value !== null)}
+          {featured ? <span className="search-row-open">{openLabel}</span> : meta}
         </span>
         {/* The summary's box is there from the first frame at its settled
             height (search.css), so the rows below do not move when the verdict
             lands; the verdict fades in where the waiting line was (the line
             itself waits a beat, so a cached shard never flashes it). */}
         <span className="search-row-summary" data-phase={phase} data-summary={value ? 'done' : pending ? 'loading' : 'none'}>
-          {!wanted ? (
-            <span className="search-row-note">Not measured in any study.</span>
-          ) : pending ? (
+          {pending ? (
             <span className="search-row-note motion-delayed">Loading results across studies…</span>
           ) : !value ? (
             <span className="search-row-note motion-fade">Could not load the cross-study summary.</span>
@@ -528,10 +623,10 @@ function SummaryRow<S>({ name, wanted, eager, featured, rowClass, load, onOpen, 
       </button>
       {/* A sibling, not inside the row: the row is itself a button. */}
       {loaded.state === 'failed' && (
-        <button type="button" className="inline-action search-row-retry" onClick={loaded.retry}
+        <HandoffButton className="inline-action search-row-retry" onClick={loaded.retry}
           aria-label={`Try again to load the ${name} summary`}>
           Try again
-        </button>
+        </HandoffButton>
       )}
     </li>
   );
@@ -543,11 +638,10 @@ function GeneRow({ hit, featured, eager, onOpenGene }: {
   eager: boolean;
   onOpenGene: (symbol: string) => void;
 }) {
-  const { symbol, name, datasets } = hit.entry;
+  const { symbol, name } = hit.entry;
   return (
     <SummaryRow<GeneSummary>
       name={symbol}
-      wanted={datasets > 0}
       eager={eager}
       featured={featured}
       load={() => loadGeneSummary(symbol)}
@@ -560,8 +654,6 @@ function GeneRow({ hit, featured, eager, onOpenGene }: {
           </span>
         </>
       )}
-      // Once the summary lands it names the studies itself.
-      meta={(settled) => (!settled && datasets > 0 ? plural(datasets, 'study', 'studies') : '')}
       openLabel="Open gene page →"
       summary={(summary) => <RowSummary groups={summary.groups} spec={GENE_SUMMARY} />}
     />
@@ -577,7 +669,6 @@ function PathwayRow({ hit, featured, eager, onOpenPathway }: {
   return (
     <SummaryRow<PathwaySummary>
       name={hit.id}
-      wanted
       eager={eager}
       featured={featured}
       rowClass="search-row--pathway"
@@ -590,7 +681,7 @@ function PathwayRow({ hit, featured, eager, onOpenPathway }: {
           <span className="search-row-id">{hit.id}</span>
         </span>
       )}
-      meta={() => <DbBadge db={hit.db} label={hit.dbLabel} />}
+      meta={<DbBadge db={hit.db} label={hit.dbLabel} />}
       openLabel="Open pathway page →"
       summary={(summary) => <RowSummary groups={summary.groups} spec={PATHWAY_SUMMARY} />}
     />
@@ -621,6 +712,8 @@ interface SummaryTrack {
 
 interface SummaryGroup<R> {
   dataset: Dataset;
+  /** The comparison the tracks were read under. */
+  contrast: ResolvedContrast | null;
   tracks: R[];
 }
 
@@ -662,6 +755,9 @@ function RowSummary<R extends SummaryTrack>({ groups, spec }: {
   }
   // The FDR survivors lead, then, in the p < 0.05 listing, the nominal tracks.
   const strongest = lead[0];
+  // The comparison says which group the sign belongs to: the study's name may
+  // give the two groups the other way round ("fed vs fasting").
+  const comparison = contrastLabel(strongest.group.contrast);
   const passes = strongest.track.tier === 'fdr';
   const studiesNominal = nominal?.datasets ?? 0;
   const nominalUp = nominal?.up ?? 0;
@@ -688,7 +784,7 @@ function RowSummary<R extends SummaryTrack>({ groups, spec }: {
       )}
       <span className="search-row-strongest">
         <span className="search-row-strongest-label">{passes ? 'Strongest' : 'Closest'}</span>
-        {strongest.group.dataset.name} · {strongest.track.label || strongest.track.trackId}
+        {strongest.group.dataset.name} · {strongest.track.label || strongest.track.trackId}{comparison && ` · ${comparison}`}
         {/* The sign carries the direction, so the colour is not its only cue. */}
         {' '}<span className="mono" style={{ color: directionTextColor(strongest.track.direction, strongest.track.tier) }}>{effectLabel} {fmtSigned(keys.effect(strongest.track), 2)}</span>
         {!passes && <>{' '}<span className="mono">p {fmtP(strongest.track.pval)}</span></>}

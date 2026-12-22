@@ -300,6 +300,10 @@ describe('failure wording', () => {
   it('tells a file that never arrived from one the app refused', () => {
     expect(failureKind(new TypeError('Failed to fetch'))).toBe('network');
     expect(failureKind(new Error('NeuroSeq expression did not load (503).'))).toBe('network');
+    // A data bundle whose file did not come (src/data/bundleSource.ts), and one that came without its contents.
+    expect(failureKind(new Error('Failed to load expression gene index'))).toBe('network');
+    expect(failureKind(new Error('Failed to load expression source index'))).toBe('network');
+    expect(failureKind(new Error('expression gene index not defined after loading /query/expression-index.js'))).toBe('data');
     expect(failureKind(new Error('Reference shard hash mismatch.'))).toBe('data');
     expect(failureKind('GTEx manifest is inconsistent')).toBe('data');
     expect(failureReason('network')).toBe('The file did not arrive.');

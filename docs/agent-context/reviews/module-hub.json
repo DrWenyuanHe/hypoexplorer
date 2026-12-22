@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-hub",
-  "fingerprint": "77a574fa41092058bf2ee7c97bccb86b4433a91636f71ac5fa62bdae12929a77",
+  "fingerprint": "4d3c09bafae6c195805f701d21780670efc5f08c52b008b4abdc7a7adfa80724",
   "outcome": "updated",
-  "explanation": "The hub loses its Expression survey tool card, entry row and nav button: Start here holds the dataset library alone and the entry rows are the library and the macaque atlas. A gene's survey is reached by searching the gene.",
+  "explanation": "LandingHub shows one line above the logo when the followed link named a study or page this release does not have (missingLink from the router). DataOriginStatus follows the browser's offline and online events, so the light changes within seconds both ways. Round two: the atlas row names its comparison with the case group first, and the notice of a dead link is the shared one.",
   "references": [
     "src/hub/LandingHub.tsx",
-    "src/App.tsx"
+    "src/hub/DataOriginStatus.tsx",
+    "src/common/MissingLinkNotice.tsx"
   ]
 }

@@ -13,7 +13,8 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { AuthorValidationPanel, AuthorValidationSummary } from '../common/AuthorValidation';
-import { StudyFactTable } from '../common/StudyMetadata';
+import { ArmLine, StudyFactTable } from '../common/StudyMetadata';
+import { sampleOrigin } from '../common/studyWording';
 import { ResultSummaryRows } from './ResultBars';
 import { StudyVolcano } from './StudyVolcano';
 import { listContrasts } from '../data/contrasts';
@@ -23,7 +24,7 @@ import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { COLOR_WARNING_TEXT, FONT_HEADING, FONT_MONO } from '../styles/constants';
 import { CompareSetToggle } from '../compareset/CompareSetToggle';
 import type { CompareSetAddResult } from '../compareset/compareSetStore';
-import { categoryColor, Icon, type IconName } from './LibraryToolbar';
+import { Icon, type IconName } from './LibraryToolbar';
 import { isImeComposing } from '../utils/imeComposing';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 
@@ -32,6 +33,8 @@ type TabId = StudyRecordTab;
 
 interface StudyRecordProps {
   card: DatasetCard;
+  /** Why this record's counts are missing, when they are; shown under the facts. */
+  notice?: ReactNode;
   /** Where this record sits in the list behind it, for the step arrows. */
   position: { index: number; total: number } | null;
   onStep: (delta: -1 | 1) => void;
@@ -72,7 +75,8 @@ const SR_ONLY = {
 
 function Fact({ icon, children, title }: { icon: IconName; children: ReactNode; title?: string }) {
   return (
-    <span className="study-record-fact" title={title}>
+    // May shrink to the strip's width, so a long group name is cut short on a phone.
+    <span className="study-record-fact" title={title} style={{ minWidth: 0, maxWidth: '100%' }}>
       <Icon name={icon} size={12} color="var(--text-muted)" />
       {children}
     </span>
@@ -84,7 +88,7 @@ function SectionHeading({ children }: { children: ReactNode }) {
 }
 
 export function StudyRecord({
-  card, position, onStep, onBack, onOpen, onOpenTracker, inSet, setFull = false, onToggleCompare, volcanoWanted, onWantVolcano,
+  card, notice, position, onStep, onBack, onOpen, onOpenTracker, inSet, setFull = false, onToggleCompare, volcanoWanted, onWantVolcano,
   onUnwantVolcano, tab: heldTab, onTabChange,
 }: StudyRecordProps) {
   const tabIndicator = useSelectionIndicator<HTMLDivElement>();
@@ -153,9 +157,6 @@ export function StudyRecord({
     tabRefs[next].current?.focus();
   };
 
-  const n = card.nBaseline != null && card.nCase != null && card.baselineGroup && card.caseGroup
-    ? { text: `${card.nBaseline} vs ${card.nCase}`, title: `${card.nBaseline} ${card.baselineGroup.label} vs ${card.nCase} ${card.caseGroup.label}` }
-    : null;
   const disc = card.discoveries;
 
   return (
@@ -164,18 +165,12 @@ export function StudyRecord({
       {/* ── Header ──────────────────────────────────────────────────── */}
       <div className="study-record-header">
         <div className="study-record-identity">
-          <span aria-hidden="true" className="study-record-tile"
-            style={{ background: `color-mix(in srgb, ${categoryColor(d.category)} 16%, var(--bg-panel))`, color: categoryColor(d.category) }}>
-            {speciesInitials(d.organism)}
-          </span>
+          <span aria-hidden="true" className="study-record-tile">{speciesInitials(d.organism)}</span>
           <div style={{ minWidth: 0 }}>
             <h2 id={titleId} ref={titleRef} tabIndex={-1} className="study-record-title" style={{ fontFamily: FONT_HEADING }}>
               {d.name}
             </h2>
-            <div className="study-record-subtitle">
-              <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', background: categoryColor(d.category), flexShrink: 0 }} />
-              {d.category}
-            </div>
+            <div className="study-record-subtitle">{d.category}</div>
           </div>
         </div>
 
@@ -227,17 +222,18 @@ export function StudyRecord({
       <div className="study-record-strip">
         {d.geo && <Fact icon="link"><span style={{ fontFamily: FONT_MONO }}>{d.geo}</span></Fact>}
         <Fact icon="category"><span style={{ fontStyle: 'italic' }}>{d.organism}</span></Fact>
-        <Fact icon="region">{d.region}</Fact>
-        {n && (
-          <Fact icon="power" title={n.title}>
-            <span style={{ fontFamily: FONT_MONO }}>{n.text}</span>
-            {card.nVaries && (
-              <span style={{ color: COLOR_WARNING_TEXT }} title={`Counts vary across this study's ${d.trackNoun || 'track'}s`}>
-                <span aria-hidden="true">*</span>
-                {/* The asterisk in words, for a reader who cannot hover it. */}
-                <span className="visually-hidden"> (counts vary across this study's {d.trackNoun || 'track'}s)</span>
-              </span>
-            )}
+        <Fact icon="region">{sampleOrigin(d, card.trackLabel).place}</Fact>
+        {/* Case first, as the comparison is titled and as the record's own pills say it. */}
+        {card.nBaseline != null && card.nCase != null && card.baselineGroup && card.caseGroup && (
+          <Fact icon="power">
+            <ArmLine baseline={card.baselineGroup} caseGroup={card.caseGroup} nBaseline={card.nBaseline} nCase={card.nCase}
+              after={card.nVaries && (
+                <span style={{ color: COLOR_WARNING_TEXT }} title={`Counts vary across this study's ${d.trackNoun || 'track'}s`}>
+                  <span aria-hidden="true">*</span>
+                  {/* The asterisk in words, for a reader who cannot hover it. */}
+                  <span className="visually-hidden"> (counts vary across this study's {d.trackNoun || 'track'}s)</span>
+                </span>
+              )} />
           </Fact>
         )}
         {disc && (
@@ -254,6 +250,8 @@ export function StudyRecord({
           </Fact>
         )}
       </div>
+
+      {notice}
 
       {/* ── Body: tabs | details ────────────────────────────────────── */}
       <div className="study-record-body">

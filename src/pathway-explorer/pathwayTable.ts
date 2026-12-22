@@ -85,10 +85,21 @@ export function samePathway(a: PathwayKeyed | null | undefined, b: PathwayKeyed 
   return a.db === b.db && a.pathway === b.pathway;
 }
 
+/**
+ * A pathway name as the search box compares it: case, and which of space,
+ * hyphen and underscore stands between two words, make no difference. The
+ * databases do not agree on it ("insulin_secretion", "T cell activation",
+ * "beta-alanine"), and a reader cannot know which one a name uses. Everything
+ * the plain text match found is still found: both sides are written alike.
+ */
+export function pathwaySearchText(name: string): string {
+  return name.toLowerCase().replace(/[\s_\p{Pd}]+/gu, ' ');
+}
+
 export interface PathwayTableInput<T extends PathwayKeyed> {
   /** Every candidate row, unfiltered. */
   rows: T[];
-  /** The search box's current text; matched case-insensitively on the name. */
+  /** The search box's current text; matched on the name through pathwaySearchText. */
   search: string;
   /** Enabled databases, by name (GO_BP, HALLMARK, …). */
   dbFilter: Record<string, boolean>;
@@ -156,10 +167,11 @@ export function usePathwayTable<T extends PathwayKeyed>({
   const setPageSize = onPageSizeChange ?? setOwnPageSize;
 
   // The database and search filters, which a selection's identity alone can be held to.
-  const passesFilters = useCallback((row: PathwayKeyed) => {
-    const q = search.trim().toLowerCase();
-    return !!dbFilter[row.db] && (!q || row.pathway.toLowerCase().includes(q));
-  }, [search, dbFilter]);
+  const query = pathwaySearchText(search).trim();
+  const passesFilters = useCallback(
+    (row: PathwayKeyed) => !!dbFilter[row.db] && (!query || pathwaySearchText(row.pathway).includes(query)),
+    [query, dbFilter],
+  );
 
   const filtered = useMemo(() => {
     const out = rows.filter((row) => passesFilters(row) && (!include || include(row)));

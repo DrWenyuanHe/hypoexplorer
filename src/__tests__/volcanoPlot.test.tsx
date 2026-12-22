@@ -81,6 +81,17 @@ describe('VolcanoPlot — table view', () => {
     expect(within(table).getByRole('columnheader', { name: 'FDR' })).toHaveAttribute('aria-sort', 'descending');
   });
 
+  it('colours a direction by the FDR call, and says in words what passes the plot cutoffs', () => {
+    renderVolcano(dataFor());
+    openTable();
+    const cells = (gene: string) => within(screen.getByRole('cell', { name: gene }).closest('tr')!).getAllByRole('cell');
+    // Pomc passes FDR; Agrp passes the plot's p cutoff only.
+    expect(cells('Pomc')[1].style.color).toBe('rgb(173, 52, 51)');
+    expect(cells('Agrp')[1].style.color).toBe('rgb(90, 86, 80)');
+    expect(cells('Agrp')[4]).toHaveTextContent(/^↓ Down in/);
+    expect(cells('Lepr')[4]).toHaveTextContent('Below thresholds');
+  });
+
   it('combines case-insensitive search with current threshold and direction filters', () => {
     renderVolcano(dataFor());
     openTable();
@@ -200,6 +211,30 @@ describe('VolcanoPlot — table view', () => {
     expect(screen.getByRole('button', { name: 'Next gene page' })).toBeDisabled();
   });
 
+  it('keeps the keyboard on the pager when a step reaches the last or first page', () => {
+    renderVolcano(dataFor(Array.from({ length: 60 }, (_, i) => point(`Gene${String(i + 1).padStart(3, '0')}`, i + 1, 0.01, 0.02))));
+    openTable();
+    const [previous, next] = ['Previous', 'Next'].map((step) => screen.getByRole('button', { name: `${step} gene page` }));
+    next.focus();
+    fireEvent.click(next);
+    expect(next).toBeDisabled();
+    expect(document.activeElement).toBe(previous);
+    fireEvent.click(previous);
+    expect(document.activeElement).toBe(next);
+    // A press that did not hold the focus moves none.
+    next.blur();
+    fireEvent.click(next);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('states the cutoffs above the table, for a phone whose toolbar leaves them out', () => {
+    renderVolcano(dataFor());
+    openTable();
+    const summary = document.querySelector('.volcano-table-cutoffs')?.textContent;
+    expect(summary).toMatch(/^p < /);
+    expect(screen.getByRole('button', { name: /^Thresholds/ }).getAttribute('aria-label') ?? '').toContain(summary);
+  });
+
   it('keeps the current page when a gene is selected from a later page', () => {
     const manyPoints = Array.from({ length: 60 }, (_, i) => point(`Gene${String(i + 1).padStart(3, '0')}`, i + 1, 0.01, 0.02));
     const popData = dataFor(manyPoints);
@@ -214,6 +249,16 @@ describe('VolcanoPlot — table view', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add Gene051' }));
     expect(screen.getByText('Page 2 of 2')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Gene051 selected' })).toBeDisabled();
+  });
+});
+
+describe('VolcanoPlot — on paper', () => {
+  it('can be scaled whole: the drawing has a viewBox and its frame the same proportions', () => {
+    renderVolcano(dataFor());
+    const plot = screen.getByRole('img', { name: /Volcano plot/ });
+    const size = [plot.getAttribute('width'), plot.getAttribute('height')];
+    expect(plot.getAttribute('viewBox')).toBe(`0 0 ${size.join(' ')}`);
+    expect(plot.closest<HTMLElement>('.volcano-canvas')!.style.getPropertyValue('--plot-ratio')).toBe(size.join(' / '));
   });
 });
 
@@ -372,6 +417,43 @@ describe('VolcanoPlot — the clicked point', () => {
     expect(tooltipBox()).not.toBeNull();
     view.rerender(<Host popData={dataFor([point('Pomc', 0, 0.002, 0.01)])} />);
     expect(tooltipBox()).toBeNull();
+  });
+});
+
+describe('VolcanoPlot — axis title', () => {
+  const longGroups = {
+    ...dataFor(),
+    contrast: {
+      id: 'c', label: 'c', supportsPathways: false,
+      baseline: { key: 'a', label: 'Naive control males', color: '#37b' },
+      caseGroup: { key: 'b', label: 'Naive alloparental males', color: '#b43' },
+    },
+  } as PopData;
+  const titleLines = () => [...document.querySelectorAll('svg text')]
+    .find((t) => /fold change/.test(t.textContent ?? ''))!.querySelectorAll('tspan');
+
+  it('takes a second line on a phone, inside the plot, instead of losing its ends', () => {
+    let resize: ((width: number) => void) | undefined;
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(private readonly notify: ResizeObserverCallback) {}
+      observe(target: Element) {
+        if (!target.classList.contains('volcano-canvas')) return;
+        resize = (width) => this.notify([{ contentRect: { width, height: 360 } } as ResizeObserverEntry], {} as ResizeObserver);
+      }
+      unobserve() {}
+      disconnect() {}
+    });
+    try {
+      renderVolcano(longGroups);
+      expect([...titleLines()].map((t) => t.textContent))
+        .toEqual(['log₂ fold change (Naive alloparental males / Naive control males)']);
+      act(() => resize?.(374));
+      expect([...titleLines()].map((t) => t.textContent))
+        .toEqual(['log₂ fold change', '(Naive alloparental males / Naive control males)']);
+      const ys = [...titleLines()].map((t) => Number(t.getAttribute('y')));
+      expect(ys[0]).toBeLessThan(ys[1]);
+      expect(ys[1]).toBeLessThan(360);
+    } finally { vi.unstubAllGlobals(); }
   });
 });
 

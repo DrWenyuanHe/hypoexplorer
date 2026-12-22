@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "c4d8772e07f303e4e7d153881e1ec931a6088d870b5afc2e046da00a83e91d5c",
+  "fingerprint": "6f9429d3f119757fa560da26ea64e261a4daaaec5e3d50d447b16fe89fba8ea0",
   "outcome": "updated",
-  "explanation": "data/expression/visium/README.md now says a region left unlabelled on a section is still named by the colour key behind the tile carousel's (?) and in the dialog, and that the carousel draws each map at half the tile (at least about 210 px) or, on a tile under 460 px, at the tile's full width. No analysis input, builder, pinned release or published value changed.",
+  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). New record data/quality/log2-scale-2026-12-22/ (README, verify.py, verification.json, successor.json): it pins the three replaced and corrected bundles, both builders and the earlier unit successor, proves each corrected value equals the DE run's expression file, each replaced value equals a second log2 of it, and every other field except the unit label is identical. preserved/ is git-ignored and rebuilt with --restore from data release data-2026-12-13. No analysis input, R script or DE table changed. The quality ledger (data/internal-qc/assessments.generated.json) still pins the two earlier track files, because its builder needs retained inputs this checkout does not have. Less-text gene page (2026-12-22): data/expression/visium/README.md now says a region left unlabelled on a section is still named by the colour key behind the tile carousel's (?) and in the dialog, and that the carousel draws each map at half the tile (at least about 210 px) or, on a tile under 460 px, at the tile's full width. No analysis input, builder, pinned release or published value changed.",
   "references": [
+    "data/quality/log2-scale-2026-12-22/README.md",
+    "data/quality/log2-scale-2026-12-22/verify.py",
+    "scripts/lib/historicalEvidence.mts",
     "data/expression/visium/README.md",
     "src/search/VisiumSections.tsx"
   ]

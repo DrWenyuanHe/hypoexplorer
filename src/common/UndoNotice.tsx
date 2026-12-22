@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { focusRegion } from './focusHandoff';
 import { usePresence } from './motion';
 
 /** How long the offer stays up. */
@@ -19,9 +20,10 @@ interface Offer { id: number; message: string; undo: () => void; origin: FocusOr
 /**
  * Where keyboard focus was when the action ran: usually the Clear button,
  * which the action itself removes or disables. Kept so Undo can hand focus
- * back to the restored control instead of dropping it on the page.
+ * back to the restored control instead of dropping it on the page. `around`
+ * is what enclosed it, nearest first: a row or an empty state can go with it.
  */
-interface FocusOrigin { el: HTMLElement; parent: HTMLElement | null; label: string; keyboard: boolean }
+interface FocusOrigin { el: HTMLElement; around: HTMLElement[]; label: string; keyboard: boolean }
 
 function focusOrigin(): FocusOrigin | null {
   if (typeof document === 'undefined') return null;
@@ -29,7 +31,9 @@ function focusOrigin(): FocusOrigin | null {
   if (!(el instanceof HTMLElement) || el === document.body) return null;
   let keyboard = false;
   try { keyboard = el.matches(':focus-visible'); } catch { /* engine without :focus-visible */ }
-  return { el, parent: el.parentElement, label: el.getAttribute('aria-label') ?? el.textContent ?? '', keyboard };
+  const around: HTMLElement[] = [];
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) around.push(p);
+  return { el, around, label: el.getAttribute('aria-label') ?? el.textContent ?? '', keyboard };
 }
 
 /** Focus was lost: nothing focused, or a control that is gone or disabled. */
@@ -38,16 +42,19 @@ function focusLost(): boolean {
   return !el || el === document.body || !el.isConnected || (el as HTMLButtonElement).disabled === true;
 }
 
-function restoreFocus(origin: FocusOrigin | null): void {
-  if (!origin || !focusLost()) return;
+function restoreFocus(origin: FocusOrigin): void {
+  // The reader has moved on already: focus stays where they put it.
+  if (!focusLost()) return;
   const usable = (el: HTMLElement) => el.isConnected && !(el as HTMLButtonElement).disabled;
   if (usable(origin.el)) { origin.el.focus(); return; }
-  // The control was rendered again: find its twin by its name where it was.
-  const twin = origin.parent?.isConnected
-    ? Array.from(origin.parent.querySelectorAll<HTMLElement>('button, input, [tabindex]'))
-      .find((el) => usable(el) && (el.getAttribute('aria-label') ?? el.textContent ?? '') === origin.label)
-    : undefined;
-  twin?.focus();
+  // The control was rendered again, perhaps with the row or panel round it:
+  // find its twin by its name in what is left of the place it stood in.
+  const place = origin.around.find((el) => el.isConnected);
+  if (!place) return;
+  const twin = Array.from(place.querySelectorAll<HTMLElement>('button, input, [tabindex]'))
+    .find((el) => usable(el) && (el.getAttribute('aria-label') ?? el.textContent ?? '') === origin.label);
+  if (twin) twin.focus();
+  else focusRegion(place, { preventScroll: true });
 }
 
 export interface UndoControls {
@@ -69,6 +76,15 @@ export function useUndo(): UndoControls {
   const last = useRef<Offer | null>(null);
   if (current) last.current = current;
   const { mounted, closing } = usePresence(current !== null);
+  // Focus goes back once the notice has left: until then it can hold the very
+  // slot the restored control returns to (the library's Clear filters).
+  const restoring = useRef<FocusOrigin | null>(null);
+  useEffect(() => {
+    const origin = restoring.current;
+    if (mounted || !origin) return;
+    restoring.current = null;
+    restoreFocus(origin);
+  }, [mounted]);
 
   const stopTimer = useCallback(() => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
@@ -79,6 +95,7 @@ export function useUndo(): UndoControls {
   }, [stopTimer]);
   const dismiss = useCallback(() => { stopTimer(); setCurrent(null); }, [stopTimer]);
   const offer = useCallback((message: string, undo: () => void) => {
+    restoring.current = null;
     setCurrent({ id: nextId.current++, message, undo, origin: focusOrigin() });
     startTimer();
   }, [startTimer]);
@@ -98,11 +115,9 @@ export function useUndo(): UndoControls {
       onHold={stopTimer}
       onRelease={() => { if (current) startTimer(); }}
       onUndo={() => {
-        const { undo, origin } = shown;
+        restoring.current = shown.origin;
         dismiss();
-        undo();
-        // After the restored controls have rendered.
-        requestAnimationFrame(() => restoreFocus(origin));
+        shown.undo();
       }}
     />
   ) : null;
