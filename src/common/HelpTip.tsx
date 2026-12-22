@@ -139,7 +139,8 @@ export function HelpTip({ label, width = 340, children }: HelpTipProps) {
           onMouseEnter={show}
           onMouseLeave={hideSoon}
           style={SUPPORTS_ANCHOR
-            ? { width: `min(${width}px, calc(100vw - ${2 * MARGIN}px))` }
+            // The position-try fallbacks (anchoredPopover.css) keep 12px from each edge: a wider panel could not flip.
+            ? { width: `min(${width}px, calc(100vw - 24px))` }
             : pos
               ? { top: pos.top, left: pos.left, width: pos.width }
               : { top: 0, left: 0, width, visibility: 'hidden' }}

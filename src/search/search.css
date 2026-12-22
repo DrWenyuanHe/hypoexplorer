@@ -64,7 +64,8 @@
 /* Where the gene is expressed: a mouse row and a human row of source tiles.
    A tile opens its source's full survey in a panel under its row. */
 .gene-expr { display: grid; gap: 18px; }
-.gene-expr-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+/* The section's heading and, beside it, the one (?) on how to read every tile. */
+.gene-expr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .gene-expr-head > .portal-card-title { margin: 0; }
 .gene-expr-row { min-width: 0; display: grid; align-content: start; gap: 10px; }
 .gene-expr-lane-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-family: var(--font-heading); font-size: var(--fs-13); font-weight: 600; color: var(--text-primary); }
@@ -75,19 +76,26 @@
 .gene-tile { transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard); }
 /* The regional Visium tile spans the row. */
 .gene-tile--wide { grid-column: 1 / -1; }
-/* Every tile's frame is drawn at once at about the height its readout settles
-   at (measured on POMC, AGRP, FOS and LEPR at 1440, 1024 and 390 px), so the
-   cards under the tiles do not move as each source lands. A readout that runs
-   longer still grows its row; one that is shorter leaves the frame as it is.
-   The wide Visium tile is held at the height it settles at with its section
-   carousel, measured on a drawn gene (GLP1R; a curated one such as POMC, with
-   no line under its slides, settles about 40px shorter) at 1440, 1024, 768
-   and 390 px. A gene with no regional values shows one line, and its tile lets
-   the frame go. */
-.gene-expr-row[data-species="mouse"] .gene-tile { min-height: 300px; }
-.gene-expr-row[data-section="reference-atlases"] .gene-tile { min-height: 276px; }
-.gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 508px; }
-.gene-expr-row[data-section="reference-atlases"] .gene-tile--wide:not(:has(.visium-tile-body, .portal-pending)) { min-height: 0; }
+/* Every tile's frame is drawn at once at the height its readout settles at, so
+   the cards under the tiles do not move as each source lands. Each value is the
+   tallest the row's tiles settle at across its widths (POMC, AGRP, FOS, LEPR,
+   GLP1R, OXT and AVP, measured at 320 to 1440 px; the Dataset library's heading
+   takes two lines on a tile under about 320 px, and the Allen tile is held at two
+   probes).
+   A readout that runs longer (LEPR's five Allen probes) still grows its row; one
+   that is shorter leaves the frame as it is. The phone bars (max-width 600px)
+   put each track on a line of its own, so 561-600 px is a step of its own; under
+   360 px the Allen and single-cell tiles' headings wrap, a step of its own too. */
+.gene-expr-row[data-species="mouse"] .gene-tile { min-height: 221px; }
+.gene-expr-row[data-section="reference-atlases"] .gene-tile { min-height: 197px; }
+/* The wide Visium tile holds no fixed height: its body is drawn at its settled size from the first paint (the
+   carousel's VisiumCarouselFrame, the readout's VisiumReadoutFrame and the buttons' places, .place-frame below),
+   and that size follows the tile's width. */
+.gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 0; }
+/* A placeholder held at the size of what replaces it (the tile's button before its source answers, the Visium
+   readout and sections button before the atlases and the index do): laid out, never seen. Only the wait shows. */
+.place-frame { visibility: hidden; }
+.place-frame .place-frame-wait { visibility: visible; color: var(--text-muted); }
 .gene-tile--open { border-color: var(--color-selected); box-shadow: 0 0 0 1px var(--color-selected); }
 .gene-tile-open .motion-chevron { margin-left: 2px; }
 .gene-tile-open { align-self: flex-start; min-height: 32px; padding: 4px 0; font: inherit; font-size: var(--fs-12); font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; }
@@ -110,66 +118,71 @@
 .gene-expr-close { width: 44px; height: 44px; font: inherit; font-size: 20px; line-height: 1; color: var(--text-muted); background: none; border: 0; border-radius: var(--r-lg); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
 .gene-expr-close:active { scale: var(--press-scale); transition-duration: var(--dur-press); }
 .gene-expr-close:hover { background: var(--row-hover); color: var(--text-primary); }
-.gene-expr-foot-note { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: var(--fs-12); }
 /* A row of three tiles fills the row instead of leaving a fourth place empty. */
 @media (min-width: 1101px) {
   .gene-expr-tiles[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* Wider tiles wrap less, so they settle shorter. */
-  .gene-expr-row[data-species="mouse"] .gene-expr-tiles[data-count="3"] .gene-tile { min-height: 264px; }
 }
 @media (max-width: 1100px) {
   .gene-expr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :where(.gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-2, 999); }
-  .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 246px; }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile { min-height: 240px; }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 180px; }
-  /* The Visium tile's two columns (from a 720px tile, a window of 840px) settle shorter than at full width. */
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 468px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 173px; }
 }
-/* Narrower, the Visium tile stacks its carousel over its bars (.visium-tile-body, below). */
-@media (min-width: 561px) and (max-width: 839px) {
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 768px; }
+@media (max-width: 600px) {
+  .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 275px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 227px; }
 }
 @media (max-width: 560px) {
   .gene-expr-tiles { grid-template-columns: minmax(0, 1fr); }
   :where(.gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-1, 999); }
   .gene-expr-drill { padding: 12px; }
-  .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 318px; }
-  .gene-expr-row[data-species="mouse"] .gene-tile[data-tile="neuroseq"] { min-height: 270px; }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="gtex"] { min-height: 158px; }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="allen"] { min-height: 258px; }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 234px; }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 806px; }
+  .gene-expr-row[data-species="mouse"] .gene-tile[data-tile="neuroseq"] { min-height: 243px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="gtex"] { min-height: 143px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="allen"] { min-height: 181px; }
+}
+@media (max-width: 359px) {
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="allen"] { min-height: 197px; }
 }
 /* A row's single-cell lane (portalCards.tsx CellLane): its atlases two across under the row's own
    tiles, each panel opening directly after its tile's row. A lane tile is held at the height its three
-   ranked rows settle at, measured with the mouse, macaque and human atlases installed: POMC, AGRP and
-   FOS settle alike (one line per row, the sub-line cut with an ellipsis). Two across that is 291px at
-   1440, 309px at 1024 and 327px at 768; a lane's only tile, at full width, 255px at 1440 and 1024 and
-   273px at 768; one across on a phone (390), 363px. A miss or an empty ranking is shorter and leaves
-   the frame as it is. */
+   ranked rows settle at: POMC, AGRP and FOS settle alike (one line per row, the sub-line cut with an
+   ellipsis). Measured on the mouse tile, alone and set two across: two across 249px from 768px up, 267px
+   at 640-700 and 337px at 561-600; a lane's only tile, at full width, 231px from 640px up and 303px on
+   a phone, as is every tile one across (560px and under), and 337px under 360px, where the tile's name
+   and method wrap. A miss or an empty ranking is shorter and leaves the frame as it is. */
 .gene-expr-lane { display: grid; gap: 8px; min-width: 0; }
 .gene-expr-lane-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: var(--fs-12); font-weight: 600; color: var(--text-mono); }
 .gene-expr-lane .gene-expr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .gene-expr-lane .gene-expr-tiles[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
-.gene-expr-row .gene-expr-lane .gene-tile { min-height: 291px; }
-.gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 255px; }
+.gene-expr-row .gene-expr-lane .gene-tile { min-height: 249px; }
+.gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 231px; }
 :where(.gene-expr-lane .gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-2, 999); }
-@media (max-width: 1100px) {
-  .gene-expr-row .gene-expr-lane .gene-tile { min-height: 309px; }
-}
 @media (min-width: 561px) and (max-width: 839px) {
-  .gene-expr-row .gene-expr-lane .gene-tile { min-height: 327px; }
-  .gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 273px; }
+  .gene-expr-row .gene-expr-lane .gene-tile { min-height: 267px; }
+}
+@media (max-width: 600px) {
+  .gene-expr-row .gene-expr-lane .gene-tile { min-height: 337px; }
+  .gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 303px; }
 }
 @media (max-width: 560px) {
   .gene-expr-lane .gene-expr-tiles { grid-template-columns: minmax(0, 1fr); }
   :where(.gene-expr-lane .gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-1, 999); }
   .gene-expr-row .gene-expr-lane .gene-tile,
-  .gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 363px; }
+  .gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 303px; }
+}
+@media (max-width: 359px) {
+  .gene-expr-row .gene-expr-lane .gene-tile,
+  .gene-expr-row .gene-expr-lane .gene-expr-tiles[data-count="1"] .gene-tile { min-height: 337px; }
 }
 .portal-source { min-width: 0; }
 .portal-source-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 8px; font-size: var(--fs-12); font-weight: 600; color: var(--text-mono); }
+/* A tile's head: its name and method, then at the right the unit its numbers are in and the (?) on reading them. */
+.portal-source-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+.portal-source-head > .portal-source-title { flex: 1; min-width: 0; margin: 0; }
+.portal-source-head > .help-tip { align-self: flex-start; }
+.portal-source-unit {
+  flex: none; max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-mono); font-size: var(--fs-11); color: var(--text-muted);
+}
 .portal-source .portal-note { font-size: var(--fs-12); }
 .portal-ref-value { margin: 0; font-size: var(--fs-13); color: var(--text-muted); }
 .portal-ref-value b { font-size: var(--fs-18); font-weight: 600; color: var(--text-primary); }
@@ -338,11 +351,13 @@
 
 /* The tile's carousel: one section's pair per slide (VisiumSections.tsx). The track is a native scroll-snap
    scroller, so a finger flicks it like any phone carousel; the buttons, dots and arrow keys step it. */
-.visium-carousel { position: relative; max-width: 640px; margin: 2px 0 14px; display: flex; flex-direction: column; gap: 8px; }
-.visium-carousel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--fs-12); color: var(--text-muted); }
+/* Across the tile's full width: a pair of maps per slide, each half the tile. */
+.visium-carousel { position: relative; margin: 2px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+/* One line: the colour scale and its (?), then the section in view. Its height is set, so the frame (below) matches it. */
+.visium-carousel-head { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: var(--fs-12); color: var(--text-muted); }
 .visium-carousel-head .visium-carousel-position { margin-left: auto; }
 .visium-carousel-fit { margin-inline: auto; }
-.visium-carousel-head .visium-sections-scale { width: 112px; flex: none; }
+.visium-carousel-legend { flex: none; width: 112px; display: grid; gap: 2px; line-height: 1.2; }
 .visium-carousel-track {
   list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 2px;
@@ -374,20 +389,52 @@
   transition: background-color var(--dur-base) var(--ease-out), scale var(--dur-base) var(--ease-out);
 }
 .visium-carousel-dots button[aria-current="true"]::before { background: var(--text-primary); scale: 1.25; }
-.visium-carousel-summary { min-height: 2.8em; }
-/* The tile around the carousel (portalCards.tsx VisiumAtlas). A tile wide enough sets the sections on the left
-   and their readout (bars, notes, credit, button) on the right, instead of leaving the right of the row empty
-   beside the sections; a narrower one stacks them in reading order. */
+/* The map switch, for a tile that shows one map at a time (below): hidden while the pair fits side by side. */
+.visium-carousel-layers { display: none; margin: 0; padding: 0; min-inline-size: auto; border: 0; }
+.visium-carousel-layer {
+  padding: 0 10px; font: inherit; font-size: var(--fs-12); font-weight: 600; color: var(--text-muted);
+  background: var(--bg-panel); border: 1px solid var(--border-dark); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+.visium-carousel-layer:first-of-type { border-radius: var(--r-lg) 0 0 var(--r-lg); }
+.visium-carousel-layer + .visium-carousel-layer { margin-left: -1px; border-radius: 0 var(--r-lg) var(--r-lg) 0; }
+.visium-carousel-layer[aria-pressed="true"] { color: var(--bg-panel); background: var(--text-primary); border-color: var(--text-primary); }
+.visium-carousel-layer:focus-visible { position: relative; outline: 2px solid var(--color-selected); outline-offset: 2px; }
+/* The carousel's place before its sections arrive: its boxes, unseen, with the frames' tint. */
+.visium-carousel--frame .visium-carousel-head, .visium-carousel--frame .visium-carousel-nav, .visium-carousel--frame figcaption { visibility: hidden; }
+/* The tile around the carousel (portalCards.tsx VisiumAtlas): the sections across the tile, then their readout.
+   A tile wide enough sets the region bars on the left and the button for every section on the right, the credit
+   under both; a narrower one stacks them in reading order. */
 .portal-source[data-atlas="visium"] { container: visium-tile / inline-size; }
 .visium-tile-aside { min-width: 0; }
-@container visium-tile (min-width: 720px) {
-  .visium-tile-body:has(> .visium-carousel) {
-    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); column-gap: 28px; align-items: start;
+.visium-tile-regions { min-width: 0; }
+.visium-tile-regions .portal-note { margin-top: 6px; }
+/* On a wide tile the readout under the sections is one row: the bars, then the sections button at the right, the
+   credit across both. Before the atlases land, VisiumReadoutFrame (portalCards.tsx) is laid out by the same rules. */
+@container visium-tile (min-width: 560px) {
+  .visium-tile-readout { display: grid; grid-template-columns: minmax(0, 560px) auto; justify-content: space-between; column-gap: 24px; align-items: start; }
+  .visium-tile-readout > .visium-sections-open { margin-top: 0; }
+  .visium-tile-readout > .portal-credit { grid-column: 1 / -1; }
+}
+/* Too narrow for the pair side by side at a useful size (a phone): one map at a time, at the tile's full width,
+   switched in the carousel's head; the section in view is still said aloud, and shown by the dots. */
+@container visium-tile (max-width: 459px) {
+  .visium-carousel-head { min-height: 44px; }
+  /* The head stays one line on the narrowest phone (320px) with a long symbol: the switch takes its room first
+     and the colour bar the rest (56–112px); past that the gene's name is cut with an ellipsis (its accessible
+     name keeps it whole). */
+  .visium-carousel-legend { flex: 1 1 0; width: auto; min-width: 56px; max-width: 112px; }
+  .visium-carousel-layers { display: inline-flex; flex: 0 1 auto; min-inline-size: 0; }
+  .visium-carousel-layer { min-height: 44px; padding: 0 8px; }
+  .visium-carousel-layer:first-of-type { min-width: 0; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* The (?)'s touch margin (responsive.css) grows up and down here, not over the switch 8px beside it. */
+  .visium-carousel-head .help-tip::after { inset: -12px -8px; }
+  .visium-carousel .visium-sections-pair { grid-template-columns: 1fr; }
+  .visium-carousel[data-layer="gene"] .visium-sections-map:first-child,
+  .visium-carousel[data-layer="regions"] .visium-sections-map:last-child { display: none; }
+  .visium-carousel-head .visium-carousel-position {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }
-  .visium-tile-body > .visium-carousel { max-width: 600px; margin: 0; }
-  /* The bars start level with the sections, under the carousel's scale line. */
-  .visium-tile-body:has(> .visium-carousel) > .visium-tile-aside { padding-top: 24px; }
-  .visium-tile-aside > .portal-bars--regions { max-width: none; }
 }
 /* A finger-sized circle wherever the pointer is a finger (the global 44px button height made it an oval). */
 @media (max-width: 600px), (pointer: coarse) {
@@ -434,6 +481,8 @@
 }
 .visium-sections-readout[hidden] { display: none; }
 .visium-sections-map figcaption { font-size: var(--fs-12); color: var(--text-muted); text-align: center; }
+/* A map that could not be read says so in its caption, with Try again, on the caption's own line. */
+.visium-sections-map figcaption .inline-action { padding-block: 0; margin-block: -1px; }
 .visium-sections-tag {
   position: absolute; transform: translate(-50%, -50%); pointer-events: none;
   font-size: 10px; font-weight: 700; line-height: 1; white-space: nowrap;
@@ -445,9 +494,10 @@
 .visium-sections-key li { display: inline-flex; align-items: center; gap: 4px; }
 .visium-sections-swatch { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.1); }
 .visium-sections-name { color: var(--text-muted); opacity: 0.8; }
-/* The carousel's key: abbreviations only (the name is each entry's title), small and tight under the slides. */
-.visium-sections-key--compact { gap: 2px 8px; font-size: var(--fs-11); }
-.visium-sections-key--compact .visium-sections-swatch { width: 8px; height: 8px; }
+/* The key behind the carousel's (?): two columns of colour, key and name. */
+.visium-sections-key--tip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; margin-top: 8px; font-size: var(--fs-11); line-height: 1.35; color: var(--text-primary); }
+.visium-sections-key.visium-sections-key--tip li { align-items: flex-start; }
+.visium-sections-key--tip .visium-sections-swatch { flex: none; margin-top: 2px; }
 @media (max-width: 900px) { .visium-sections-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
   .visium-sections { padding-inline: 12px; }

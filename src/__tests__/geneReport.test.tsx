@@ -253,13 +253,12 @@ describe('GeneReport — differential expression table', () => {
     const help = screen.getByRole('tooltip');
     expect(help).toHaveTextContent('Each change is POMC in the first group of the comparison (in bold), relative to the second.');
     expect(help.querySelector('b')).toHaveTextContent('first group');
-    // The header sits above the area tables, and the axis note below them.
+    // The header sits above the area tables. How to read the bars is in the same (?), not under the table.
     expect(precedes(head, deTables(card)[0])).toBe(true);
-    const notes = [...card.querySelectorAll('.portal-note')];
-    const axis = notes.find((n) => n.textContent?.includes('log₂FC axis')) as Element;
+    const axis = help.querySelector('.report-de-axis') as Element;
     expect(axis).toHaveTextContent('Bars share one ±2 log₂FC axis. Fold change = 2|log₂FC|.');
     expect(axis.querySelector('sup')).toHaveTextContent('|log₂FC|');
-    expect(precedes(deTables(card).at(-1) as Element, axis)).toBe(true);
+    expect(card.textContent).not.toMatch(/log₂FC axis/);
   });
 
   it('draws one table per research area with its own tally, ordered by significant count', async () => {
@@ -362,8 +361,16 @@ describe('GeneReport — differential expression table', () => {
     expect(precedes(more, deTables(card)[0])).toBe(true);
     expect(more).toHaveAccessibleName('Show all 6 measured tracks');
     expect(more).toHaveAttribute('aria-expanded', 'false');
-    const axisNote = () => [...card.querySelectorAll('.portal-note')].find((n) => n.textContent?.includes('log₂FC axis'))?.textContent;
+    // The axis note, behind the table's (?).
+    const axisNote = () => {
+      const about = within(card).getByRole('button', { name: 'About this table' });
+      fireEvent.click(about);
+      const text = document.getElementById(about.getAttribute('aria-controls') ?? '')?.querySelector('.report-de-axis')?.textContent;
+      fireEvent.click(about);
+      return text;
+    };
     const axisBefore = axisNote();
+    expect(axisBefore).toMatch(/±\d+ log₂FC axis/);
 
     fireEvent.click(more);
     // The full list REPLACES the significant-only lead: no row renders twice.

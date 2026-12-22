@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "cf61b63fd55b206b6519fedf307ba406d483b3c8736caf7c6d0d0c3b034790e4",
+  "fingerprint": "e0031e130233a3efc7ab5e5347fe4fd6fd0a315eea4062205e5da0d11001f78d",
   "outcome": "updated",
-  "explanation": "Deploy guard for built reference atlases (the 2026-12-11 to 12-13 Visium regression: three deploys from one long-lived worktree shipped a public/expression/visium/ built on 2026-11-27, before the section images and the current regional values, so the gene page lost its Visium carousel and interactive maps). scripts/lib/deployInputs.mts now requires sections/index.json and every image it names for the atlases in SECTIONED_ATLAS_DIRS (visium), so prepare:deploy and verify:release refuse an atlas without them; prepare_deploy.mts byte-checks every built atlas with its builder's --check and rebuilds it when it differs; verify_deploy.mts checks that the live site serves the Visium section index. deployGuards.test.ts writes a section index and images for sectioned atlases in its fixture and adds a case for a Visium atlas with no index, a missing image, an unreadable index and an index naming a path outside sections/, and checks that fetched atlases need none. No other test changes. Merged with main (#173), whose review of this area read: methodology.test.tsx adds a test that the Methods page's 'Mouse single-cell atlas (HypoMap)' region states the 384,925 cells from 18 datasets, the ln(1 + 10,000 × count / cell total) value and the ambient-RNA caveat.",
+  "explanation": "Tests for the less-text gene page. src/__tests__/tipText.ts opens a (?) by click, reads its panel through aria-controls and throws if it does not open or close. portalCards.test.tsx reads the moved captions through tipText, checks the units at each tile's top right (GTEx TPM, a study-library CPM whose full 'CPM (TMM-normalized)' is its title), the Visium carousel's captions, (?) and phone switch, the 'ARC · 7 donors' bars, the placeholder frames (drawn at first paint for a gene that will have sections with interactive maps on, none for a non-curated gene with them off, released when the index fails), the carousel kept for an empty map (with the sections button saying so), no frames on a mouse symbol's return once the maps lack its human gene, and the failed-map caption with Try again; its settled-readout waits no longer pass on the placeholder, and the GeneExpressionCards describes reset the section index. singleCellLanes.test.tsx expects the 'ln(1+CP10k)' unit and the list's new accessible name; visiumSections.test.tsx covers the sections button's hidden place until the index answers; geneReport.test.tsx covers the removed header subtitle and the axis note inside 'About this table'.",
   "references": [
-    "scripts/lib/deployInputs.mts",
-    "src/__tests__/methodology.test.tsx",
-    "src/methodology/MethodologyView.tsx"
+    "src/__tests__/tipText.ts",
+    "src/__tests__/portalCards.test.tsx",
+    "src/__tests__/singleCellLanes.test.tsx",
+    "src/__tests__/visiumSections.test.tsx",
+    "src/__tests__/geneReport.test.tsx"
   ]
 }

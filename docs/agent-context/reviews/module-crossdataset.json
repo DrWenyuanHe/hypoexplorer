@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "module-crossdataset",
-  "fingerprint": "6e458f9c3d868d01fc6a29a65c184a4a75f8e4b40431bd7c3e48394d363a5148",
+  "fingerprint": "1184343faaf236d387920b4983196b1b5769e743f68681b72bb7053981531f86",
   "outcome": "updated",
-  "explanation": "The gene page lists each selected multi-comparison study's other comparisons under the main table (OtherComparisons.tsx), one fold per study, from the query index's contrast-genes family or, without it, from the study's bundles when the fold opens. They are listed, never counted in the verdict. Every Open link (main table and these rows) now opens the row's own comparison with the gene selected, in its href and its click.",
+  "explanation": "GeneReport no longer prints the default subtitle 'Where it is expressed and how it changes across studies' under the gene's name. StudyAreaTable moves its note on reading the bars' axis from under the table into its 'About this table' (?), on gene and pathway pages. No statistic, listing or export changed.",
   "references": [
-    "src/crossdataset/OtherComparisons.tsx",
     "src/crossdataset/GeneReport.tsx",
-    "src/data/geneContrasts.ts",
-    "src/crossdataset/forestReport.css"
+    "src/crossdataset/StudyAreaTable.tsx"
   ]
 }

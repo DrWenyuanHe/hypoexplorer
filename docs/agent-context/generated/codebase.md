@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (313):
+Covered source files (314):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -334,6 +334,7 @@ Covered source files (313):
 - [src/__tests__/swHandover.test.ts](<../../../src/__tests__/swHandover.test.ts>)
 - [src/__tests__/symbolRenames.test.ts](<../../../src/__tests__/symbolRenames.test.ts>)
 - [src/__tests__/testIsolation.test.tsx](<../../../src/__tests__/testIsolation.test.tsx>)
+- [src/__tests__/tipText.ts](<../../../src/__tests__/tipText.ts>)
 - [src/__tests__/trackAuthorComparisons.test.tsx](<../../../src/__tests__/trackAuthorComparisons.test.tsx>)
 - [src/__tests__/trackColumns.test.tsx](<../../../src/__tests__/trackColumns.test.tsx>)
 - [src/__tests__/trackData.test.ts](<../../../src/__tests__/trackData.test.ts>)

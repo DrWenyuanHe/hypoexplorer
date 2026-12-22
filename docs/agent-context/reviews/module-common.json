@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "21fd23065e4a0a1ea0b75f60e9671db4df2a77a0d13d3fdc7eaff7e2f2d4ef55",
+  "fingerprint": "c67d229cba69d24f9d7544b987916fa1c20e87c46fe23bc3080efde4ed0f4532",
   "outcome": "updated",
-  "explanation": "DatasetQualityBadges, AuthorValidationSummary, AuthorValidationPanel and DatasetVerificationContext take an optional trackId. With a reviewed population comparison for the selected track and contrast, the author concordance badge uses it and the panel shows a 'Selected population' section with its comparability review and metrics before the dataset-level review.",
+  "explanation": "HelpTip: an anchored panel is now at most 100vw - 24px wide, leaving the 12px the position-try fallbacks (anchoredPopover.css) need, so on a phone a tall panel flips above its button instead of running off the screen; helpTip.css caps the panel at the room it opens into (100vh - 16px, or the anchored containing block less 18px with a 240px floor, as the quality popover does) and scrolls it inside itself with overscroll contained. The tile heads of the gene page use HelpTip outside their h4 headings.",
   "references": [
-    "src/common/QualityBadges.tsx",
-    "src/common/AuthorValidation.tsx",
-    "src/common/DatasetVerificationContext.tsx"
+    "src/common/HelpTip.tsx",
+    "src/common/helpTip.css",
+    "src/common/anchoredPopover.css"
   ]
 }

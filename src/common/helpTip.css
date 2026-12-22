@@ -26,3 +26,9 @@
 }
 .help-tip-panel p { margin: 0; }
 .help-tip-panel p + p { margin-top: 8px; }
+/* A tip taller than the room it opens into scrolls inside itself (the Visium carousel's region key is the
+   tallest), as the quality popover does: with anchor positioning, 100% is the room below or, flipped, above. */
+.help-tip-panel { max-height: calc(100vh - 16px); overflow-y: auto; overscroll-behavior: contain; }
+@supports (position-area: block-end) {
+  .help-tip-panel.hx-anchored[popover] { max-height: max(240px, calc(100% - 18px)); }
+}

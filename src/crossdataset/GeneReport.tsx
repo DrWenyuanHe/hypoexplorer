@@ -317,7 +317,8 @@ export function GeneReport({
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 20 }}>
           <div>
             <div style={{ fontFamily: FONT_MONO, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', lineHeight: 1 }}>{gene}</div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{scopeLabel ? `Across the ${scopeLabel} studies` : 'Where it is expressed and how it changes across studies'}</div>
+            {/* The page's sections name themselves; only a scope set from the hub is said here. */}
+            {scopeLabel && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>Across the {scopeLabel} studies</div>}
             <button type="button" className="text-action report-jump" onClick={jumpToTable}>Jump to differential expression <span aria-hidden="true">↓</span></button>
           </div>
           {/* The same box as the hub and the results page. It shows the gene the
