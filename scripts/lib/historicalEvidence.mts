@@ -258,6 +258,17 @@ export const GSE135007_SERIALIZATION_SUCCESSOR = 'data/quality/gse135007-seriali
 export const GSE135007_SERIALIZATION_SUCCESSOR_SHA256: string | null = '473ac2a97966c6fa1b5a3ebe666ea319d14f832fa9cb391b1e246498a8c0aa00';
 export const GSE157077_UNIT_SUCCESSOR = 'data/quality/gse157077-timeseries-unit-2026-10-23/successor.json';
 export const GSE157077_UNIT_SUCCESSOR_SHA256 = '2fe10aad8472df2a2e4f965a0173dd79326ecd1cbb460eefeb772bfabf1301f1';
+// The 2026-12-22 correction of sample values stored with log2 applied twice. It
+// covers exactly these files; the time series continues the unit successor above.
+const LOG2_SCALE_DIR = 'data/quality/log2-scale-2026-12-22';
+export const LOG2_SCALE_SUCCESSOR = `${LOG2_SCALE_DIR}/successor.json`;
+export const LOG2_SCALE_SUCCESSOR_SHA256 = 'e788ef9c80e05375182fe44744b5f5c05e73e8c3c50dbe40a3bafb337a8ecb4a';
+const GSE157077_SERIES = 'public/datasets/mouse_scn_hfd_gse157077/timeseries_scn.js';
+const LOG2_SCALE_FILES = new Map([
+  ['public/datasets/mouse_pomc_maternal_hfd_gse135639/track_pomc.js', 'mouse_pomc_maternal_hfd_gse135639'],
+  ['public/datasets/mouse_scn_hfd_gse157077/track_scn.js', 'mouse_scn_hfd_gse157077'],
+  [GSE157077_SERIES, 'mouse_scn_hfd_gse157077'],
+]);
 interface SerializedPredecessorRow { datasetId?: string | null; newSha256: string; newBytes: number }
 const serializationProductPath = (path: string): boolean => path.startsWith('geo_replication/datasets/GSE135007_discovery_20260905/')
   || path === 'public/datasets/gse135007/track_hypothalamus.js';
@@ -332,7 +343,7 @@ export function readSerializedPredecessor(root: string, path: string, row: Seria
 /** The fixed GSE157077 label correction changes no sample, gene, value or other metadata. */
 export function readTimeSeriesUnitPredecessor(root: string, path: string, row: SerializedPredecessorRow,
   current: Buffer, read: (path: string) => Buffer = readFileSync): Buffer {
-  assert.ok(row.datasetId === 'mouse_scn_hfd_gse157077' && path === 'public/datasets/mouse_scn_hfd_gse157077/timeseries_scn.js',
+  assert.ok(row.datasetId === 'mouse_scn_hfd_gse157077' && path === GSE157077_SERIES,
     'Path is outside the GSE157077 time-series unit successor');
   const body = read(resolve(root, GSE157077_UNIT_SUCCESSOR));
   assert.equal(hash(body), GSE157077_UNIT_SUCCESSOR_SHA256, 'GSE157077 unit successor manifest changed');
@@ -370,14 +381,75 @@ export function readTimeSeriesUnitPredecessor(root: string, path: string, row: S
   return prior;
 }
 
+/**
+ * Resolve a corrected GSE135639 or GSE157077 bundle back to its recorded R 4.6.0
+ * bytes. Only the sample values (and the tracks' old unit label) may differ. The
+ * time series was already replaced once, so its step continues through the unit
+ * successor, which is checked against the producer it pinned, kept in this record.
+ */
+export function readLog2ScalePredecessor(root: string, path: string, row: SerializedPredecessorRow,
+  current: Buffer, read: (path: string) => Buffer = readFileSync): Buffer {
+  assert.ok(row.datasetId && LOG2_SCALE_FILES.get(path) === row.datasetId, `Path is outside the log2-scale successor: ${path}`);
+  const body = read(resolve(root, LOG2_SCALE_SUCCESSOR));
+  assert.equal(hash(body), LOG2_SCALE_SUCCESSOR_SHA256, 'Log2-scale successor manifest changed');
+  const doc = JSON.parse(body.toString('utf8'));
+  assert.ok(doc.schemaVersion === 1 && doc.state === 'finalized'
+    && doc.predecessorManifest?.path === SUPERSESSION_MANIFEST && doc.predecessorManifest.sha256 === SUPERSESSION_SHA256
+    && doc.unitSuccessor?.path === GSE157077_UNIT_SUCCESSOR && doc.unitSuccessor.sha256 === GSE157077_UNIT_SUCCESSOR_SHA256
+    && Array.isArray(doc.records) && doc.records.length === LOG2_SCALE_FILES.size
+    && doc.records.every((item: any) => LOG2_SCALE_FILES.get(item.path) === item.datasetId)
+    && new Set(doc.records.map((item: any) => item.path)).size === LOG2_SCALE_FILES.size,
+  'Log2-scale successor identity, predecessor or scope changed');
+  const pinned = (reference: any, expectedPath: string): Buffer => {
+    assert.ok(reference?.path === expectedPath && /^[a-f0-9]{64}$/.test(reference.sha256), 'Invalid log2-scale dependency');
+    const bytes = read(resolve(root, expectedPath));
+    assert.equal(hash(bytes), reference.sha256, `Log2-scale dependency changed: ${expectedPath}`);
+    return bytes;
+  };
+  const preserved = (item: any, sha256: string): Buffer => {
+    assert.equal(item.archivePath, `${LOG2_SCALE_DIR}/preserved/${sha256}.gz`, 'Invalid log2-scale archive path');
+    const bytes = gunzipSync(read(resolve(root, item.archivePath)));
+    assert.equal(hash(bytes), sha256, `Preserved log2-scale bytes changed: ${path}`);
+    return bytes;
+  };
+  pinned(doc.producers?.[0], 'scripts/build_normalized_bundles.mts');
+  pinned(doc.producers?.[1], 'scripts/build_timeseries_bundles.mts');
+  const verification = JSON.parse(pinned(doc.verification, `${LOG2_SCALE_DIR}/verification.json`).toString('utf8'));
+  pinned(verification.verifier, `${LOG2_SCALE_DIR}/verify.py`);
+  const item = doc.records.find((entry: any) => entry.path === path);
+  const proof = verification.files?.find((entry: any) => entry.path === path);
+  assert.ok(verification.status === 'PASS' && proof?.priorSha256 === item.priorSha256 && proof.newSha256 === item.newSha256
+    && proof.currentValuesEqualExpressionFile === true && proof.priorValuesEqualSecondLog === true
+    && proof.allOtherFieldsIdentical === true && proof.valuesChecked === proof.genes * proof.samples && proof.valuesChecked > 0,
+  `Log2-scale successor has no passing value verification: ${path}`);
+  assert.ok(isRecordedRegeneration(current, { newSha256: item.newSha256, newBytes: item.newBytes }),
+    `Current bytes are not the recorded log2-scale successor: ${path}`);
+  const prior = preserved(item, item.priorSha256);
+  assert.equal(prior.length, item.priorBytes, `Preserved log2-scale bytes changed: ${path}`);
+  const rest = (bytes: Buffer) => {
+    const { cpm, values, meta, ...other } = JSON.parse(bytes.toString('utf8').split(/=(.*)/s)[1].replace(/;\s*$/, ''));
+    return { ...other, meta: { ...meta, expressionUnit: null }, genes: Object.keys(cpm ?? values) };
+  };
+  assert.deepEqual(rest(current), rest(prior), `Log2-scale successor changed more than the sample values: ${path}`);
+  if (path !== GSE157077_SERIES) {
+    assert.ok(item.priorSha256 === row.newSha256 && item.priorBytes === row.newBytes,
+      `Log2-scale successor does not start from the recorded regeneration: ${path}`);
+    return prior;
+  }
+  const producer = resolve(root, 'scripts/build_timeseries_bundles.mts');
+  assert.equal(doc.priorProducer?.path, 'scripts/build_timeseries_bundles.mts', 'Invalid log2-scale prior producer');
+  const priorProducer = preserved(doc.priorProducer, doc.priorProducer.sha256);
+  return readTimeSeriesUnitPredecessor(root, path, row, prior, (file) => (file === producer ? priorProducer : read(file)));
+}
+
 function readCurrentSuccessorPredecessor(root: string, path: string, row: SerializedPredecessorRow, current: Buffer,
   read: (path: string) => Buffer): Buffer {
-  return row.datasetId === 'mouse_scn_hfd_gse157077'
-    ? readTimeSeriesUnitPredecessor(root, path, row, current, read)
+  return LOG2_SCALE_FILES.has(path)
+    ? readLog2ScalePredecessor(root, path, row, current, read)
     : readSerializedPredecessor(root, path, row, current, read);
 }
 
-/** A current recorded regeneration, including the two bounded verified successors. */
+/** A current recorded regeneration, including the bounded verified successors. */
 export function isRecordedCurrentOutput(root: string, path: string, current: Buffer, row: SerializedPredecessorRow,
   read: (path: string) => Buffer = readFileSync): boolean {
   if (isRecordedRegeneration(current, row)) return true;

@@ -11,7 +11,7 @@ import { projectSuperseded, routeSealedChild } from '../run_sealed_ts_check.mjs'
 import { canonicalJson, diffRegistry, registrySha256, revertRegistryEdits, withoutAdditiveIntake, type RegistryEdits } from './registryEdits.mjs';
 import { SOURCE_RELATIONSHIP_R460, SOURCE_RELATIONSHIP_R460_READER, SOURCE_RELATIONSHIP_R460_SCRIPT, SOURCE_RELATIONSHIP_R460_VERSION,
   createSourceRelationshipR460Reader, evidencePin, sourceRelationshipAvailability } from './sourceRelationshipR460.mjs';
-import { ADDITIVE_INTAKE, checkLedgerTransition, GSE135007_SERIALIZATION_SUCCESSOR, GSE157077_UNIT_SUCCESSOR, readAdditiveIntake, readSealedHistoricalInput, readSerializedPredecessor, readSupersededInput, readSupersededLedger, readTimeSeriesUnitPredecessor, SUPERSESSION_DIR, SUPERSESSION_MANIFEST, SUPERSESSION_SHA256 } from './historicalEvidence.mjs';
+import { ADDITIVE_INTAKE, checkLedgerTransition, GSE135007_SERIALIZATION_SUCCESSOR, GSE157077_UNIT_SUCCESSOR, isRecordedCurrentOutput, LOG2_SCALE_SUCCESSOR, readAdditiveIntake, readLog2ScalePredecessor, readSealedHistoricalInput, readSerializedPredecessor, readSupersededInput, readSupersededLedger, readTimeSeriesUnitPredecessor, SUPERSESSION_DIR, SUPERSESSION_MANIFEST, SUPERSESSION_SHA256 } from './historicalEvidence.mjs';
 
 const root = process.cwd();
 const path = 'data/author-validation/manual-review.json';
@@ -589,17 +589,48 @@ test('the pinned GSE157077 unit-only successor preserves every value and rejects
   const path = 'public/datasets/mouse_scn_hfd_gse157077/timeseries_scn.js';
   const manifest = JSON.parse(readFileSync(resolve(root, SUPERSESSION_MANIFEST), 'utf8'));
   const row = manifest.records.find((entry: any) => entry.path === path);
-  const current = readFileSync(resolve(root, path));
-  const prior = readTimeSeriesUnitPredecessor(root, path, row, current);
+  // Its product and its producer were both replaced on 2026-12-22; that record keeps their bytes.
+  const later = JSON.parse(readFileSync(resolve(root, LOG2_SCALE_SUCCESSOR), 'utf8'));
+  const kept = (item: any) => gunzipSync(readFileSync(resolve(root, item.archivePath)));
+  const current = kept(later.records.find((entry: any) => entry.path === path));
+  const producer = resolve(root, later.priorProducer.path), priorProducer = kept(later.priorProducer);
+  const read = (file: string): Buffer => (file === producer ? priorProducer : readFileSync(file));
+  const prior = readTimeSeriesUnitPredecessor(root, path, row, current, read);
   assert.equal(sha(prior), row.newSha256);
   assert.equal(prior.length, row.newBytes);
-  assert.throws(() => readTimeSeriesUnitPredecessor(root, path, { ...row, datasetId: 'another' }, current), /outside the GSE157077/);
-  assert.throws(() => readTimeSeriesUnitPredecessor(root, path, row, Buffer.concat([current, Buffer.from('changed')])), /successor bytes changed/);
+  assert.throws(() => readTimeSeriesUnitPredecessor(root, path, { ...row, datasetId: 'another' }, current, read), /outside the GSE157077/);
+  assert.throws(() => readTimeSeriesUnitPredecessor(root, path, row, Buffer.concat([current, Buffer.from('changed')]), read), /successor bytes changed/);
   for (const name of [GSE157077_UNIT_SUCCESSOR, 'scripts/build_timeseries_bundles.mts',
     'data/quality/gse157077-timeseries-unit-2026-10-23/verification.json',
     'data/quality/gse157077-timeseries-unit-2026-10-23/verify.py']) {
     assert.throws(() => readTimeSeriesUnitPredecessor(root, path, row, current,
-      file => file === resolve(root, name) ? Buffer.from('changed') : readFileSync(file)));
+      file => file === resolve(root, name) ? Buffer.from('changed') : read(file)));
+  }
+});
+
+test('the log2-scale successor accepts the corrected bundles and still serves their earlier bytes', () => {
+  const manifest = JSON.parse(readFileSync(resolve(root, SUPERSESSION_MANIFEST), 'utf8'));
+  const successor = JSON.parse(readFileSync(resolve(root, LOG2_SCALE_SUCCESSOR), 'utf8'));
+  assert.equal(successor.records.length, 3);
+  for (const item of successor.records) {
+    const row = manifest.records.find((entry: any) => entry.path === item.path);
+    const current = readFileSync(resolve(root, item.path));
+    assert.equal(sha(current), item.newSha256);
+    const prior = readLog2ScalePredecessor(root, item.path, row, current);
+    assert.ok(sha(prior) === row.newSha256 && prior.length === row.newBytes);
+    assert.ok(isRecordedCurrentOutput(root, item.path, current, row));
+    assert.equal(sha(readSupersededInput(root, item.path, row.newSha256)), row.newSha256);
+    // Another file, study or value, and the double-logged bytes themselves.
+    assert.throws(() => readLog2ScalePredecessor(root, item.path, { ...row, datasetId: 'another' }, current), /outside the log2-scale/);
+    assert.throws(() => readLog2ScalePredecessor(root, 'public/datasets/gse135007/track_hypothalamus.js', row, current), /outside the log2-scale/);
+    assert.ok(!isRecordedCurrentOutput(root, item.path, Buffer.concat([current, Buffer.from(' ')]), row));
+    const replaced = gunzipSync(readFileSync(resolve(root, item.archivePath)));
+    assert.throws(() => readLog2ScalePredecessor(root, item.path, row, replaced), /not the recorded log2-scale successor/);
+    for (const name of [LOG2_SCALE_SUCCESSOR, successor.verification.path, 'data/quality/log2-scale-2026-12-22/verify.py',
+      ...successor.producers.map((entry: any) => entry.path), item.archivePath]) {
+      assert.throws(() => readLog2ScalePredecessor(root, item.path, row, current,
+        (file) => (file === resolve(root, name) ? Buffer.from('changed') : readFileSync(file))), undefined, name);
+    }
   }
 });
 

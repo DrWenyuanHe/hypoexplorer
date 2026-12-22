@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "state": "finalized",
+  "correctionId": "log2-scale-2026-12-22",
+  "predecessorManifest": {
+    "path": "data/quality/regeneration-r460-2026-09-25/supersession.json",
+    "sha256": "48b10701d44588a28c16a70645f727fb554e379f6583b4df74bfd1274a4ff93d"
+  },
+  "unitSuccessor": {
+    "path": "data/quality/gse157077-timeseries-unit-2026-10-23/successor.json",
+    "sha256": "2fe10aad8472df2a2e4f965a0173dd79326ecd1cbb460eefeb772bfabf1301f1"
+  },
+  "producers": [
+    {
+      "path": "scripts/build_normalized_bundles.mts",
+      "sha256": "102c74989fb81a4939a367a3264b6075ca5b295ebd9db15009e398ce8f604893"
+    },
+    {
+      "path": "scripts/build_timeseries_bundles.mts",
+      "sha256": "25d4eaf7342d532d0ee581a0132e913ff5e208d2b0638ec239b577173908834e"
+    }
+  ],
+  "priorProducer": {
+    "path": "scripts/build_timeseries_bundles.mts",
+    "sha256": "c1aa6eb0a2b51d0e830bf527f16335299bf82f3ad3fd670bd70f69d6ccc9ee8d",
+    "archivePath": "data/quality/log2-scale-2026-12-22/preserved/c1aa6eb0a2b51d0e830bf527f16335299bf82f3ad3fd670bd70f69d6ccc9ee8d.gz"
+  },
+  "verification": {
+    "path": "data/quality/log2-scale-2026-12-22/verification.json",
+    "sha256": "9c7fe15d501b8615f585f49d9561bc68e3312919b1b9309a28feef5adb30a1b8"
+  },
+  "records": [
+    {
+      "datasetId": "mouse_pomc_maternal_hfd_gse135639",
+      "path": "public/datasets/mouse_pomc_maternal_hfd_gse135639/track_pomc.js",
+      "priorSha256": "e683ece7c40df1b0dda5beb3139075778e2021b6f96f74cfcd8037678738cc7b",
+      "priorBytes": 8059252,
+      "newSha256": "39af82df4a4df0715ee9f1a6b48eb588e30724a9a18e55fca3a591985bcd50e4",
+      "newBytes": 8054239,
+      "archivePath": "data/quality/log2-scale-2026-12-22/preserved/e683ece7c40df1b0dda5beb3139075778e2021b6f96f74cfcd8037678738cc7b.gz"
+    },
+    {
+      "datasetId": "mouse_scn_hfd_gse157077",
+      "path": "public/datasets/mouse_scn_hfd_gse157077/track_scn.js",
+      "priorSha256": "5b3b2078aba4363f50ded3bd11e51baa42dff79ef521a8c9baeeda3c6b2bc6c5",
+      "priorBytes": 5246880,
+      "newSha256": "64e367d656e977e59a68c4c9dde3446dcef7197de30ce197173a434b9802acac",
+      "newBytes": 5247792,
+      "archivePath": "data/quality/log2-scale-2026-12-22/preserved/5b3b2078aba4363f50ded3bd11e51baa42dff79ef521a8c9baeeda3c6b2bc6c5.gz"
+    },
+    {
+      "datasetId": "mouse_scn_hfd_gse157077",
+      "path": "public/datasets/mouse_scn_hfd_gse157077/timeseries_scn.js",
+      "priorSha256": "342c68235d750bf58e21b06d79589d004ec5e635bd18e3ed329b3a6948fdae72",
+      "priorBytes": 3789027,
+      "newSha256": "e12383a4926c9a8a64d45352f8c35eea4712577a8c781f20df342117a89c5c9e",
+      "newBytes": 3789940,
+      "archivePath": "data/quality/log2-scale-2026-12-22/preserved/342c68235d750bf58e21b06d79589d004ec5e635bd18e3ed329b3a6948fdae72.gz"
+    }
+  ]
+}
