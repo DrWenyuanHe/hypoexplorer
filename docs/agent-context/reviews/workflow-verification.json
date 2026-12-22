@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "f54d372e4e668649bd17edeba3e86642015f6b6699f0a0ebb0e667931a328500",
+  "fingerprint": "b636db6d353ec521fccf7bee5f47d933618fd56ef2db89624f53d4e54b9c5217",
   "outcome": "updated",
-  "explanation": "The audits, retained evidence and ledger builders are in hypoexplorer-analysis, so a review decision or ledger rebuild happens there and reaches this repository through contract:sync. The route now covers reading and showing the evidence: which readers and ledgers the app uses, that pipeline QC, experimental design and author concordance stay separate, and that missing evidence is never shown as a pass. Its runbook is CONTEXT.md, and its sources are CONTEXT.md, REPOSITORY_SPLIT.md and scripts/split/. The old procedure is linked at 631f6bfe. Worktrees that hold untracked retained evidence must not be updated past this change before the evidence is copied onto an analysis checkout.",
+  "explanation": "The audits, retained evidence and ledger builders are in hypoexplorer-analysis, so a review decision or ledger rebuild happens there and reaches this repository through contract:sync. The route now covers reading and showing the evidence: which readers and ledgers the app uses, that pipeline QC, experimental design and author concordance stay separate, and that missing evidence is never shown as a pass. The tests of those rules run here as well, so a sync that changes a badge fails until its expected value is reviewed. Its runbook is CONTEXT.md, and its sources are CONTEXT.md, REPOSITORY_SPLIT.md and scripts/split/, where check:split now rejects evidence files that come back and contract:sync rejects files that fail the public-safety rules. The old procedure is linked at 631f6bfe. Worktrees that hold untracked retained evidence must not be updated past this change before the evidence is copied onto an analysis checkout.",
   "references": [
     "CONTEXT.md",
     "docs/agent-context/workflows.md",
     "docs/runbooks/REPOSITORY_SPLIT.md",
-    "src/data/datasetQualityR460.ts"
+    "src/data/datasetQualityR460.ts",
+    "src/__tests__/datasetQualityR460.test.ts"
   ]
 }

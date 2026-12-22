@@ -41,10 +41,10 @@ Source directories are ownership/navigation areas, not separately installed plug
 App, data-contract and regression tests.
 
 Start here:
-- [src/__tests__/datasets.test.ts](<../../../src/__tests__/datasets.test.ts>)
+- [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/setup.ts](<../../../src/__tests__/setup.ts>)
 
-Covered source files (279):
+Covered source files (285):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
 - [src/__tests__/anchoredPopover.test.tsx](<../../../src/__tests__/anchoredPopover.test.tsx>)
@@ -65,6 +65,7 @@ Covered source files (279):
 - [src/__tests__/assetRecovery.test.ts](<../../../src/__tests__/assetRecovery.test.ts>)
 - [src/__tests__/atlasCsv.test.ts](<../../../src/__tests__/atlasCsv.test.ts>)
 - [src/__tests__/authorComparability.test.tsx](<../../../src/__tests__/authorComparability.test.tsx>)
+- [src/__tests__/authorConcordance.test.ts](<../../../src/__tests__/authorConcordance.test.ts>)
 - [src/__tests__/authorConcordanceRoutes.test.ts](<../../../src/__tests__/authorConcordanceRoutes.test.ts>)
 - [src/__tests__/authorScopedComparisons.test.ts](<../../../src/__tests__/authorScopedComparisons.test.ts>)
 - [src/__tests__/authorValidationPanel.test.tsx](<../../../src/__tests__/authorValidationPanel.test.tsx>)
@@ -126,10 +127,12 @@ Covered source files (279):
 - [src/__tests__/datasetLibrary.test.tsx](<../../../src/__tests__/datasetLibrary.test.tsx>)
 - [src/__tests__/datasetLinks.test.ts](<../../../src/__tests__/datasetLinks.test.ts>)
 - [src/__tests__/datasetMeta.test.ts](<../../../src/__tests__/datasetMeta.test.ts>)
+- [src/__tests__/datasetQualityR460.test.ts](<../../../src/__tests__/datasetQualityR460.test.ts>)
 - [src/__tests__/datasetRecordContrast.test.tsx](<../../../src/__tests__/datasetRecordContrast.test.tsx>)
 - [src/__tests__/datasetThemes.test.ts](<../../../src/__tests__/datasetThemes.test.ts>)
 - [src/__tests__/datasetTracker.test.tsx](<../../../src/__tests__/datasetTracker.test.tsx>)
 - [src/__tests__/datasets.test.ts](<../../../src/__tests__/datasets.test.ts>)
+- [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/dbPill.test.tsx](<../../../src/__tests__/dbPill.test.tsx>)
 - [src/__tests__/deployGuards.test.ts](<../../../src/__tests__/deployGuards.test.ts>)
 - [src/__tests__/deployedDataVerification.test.ts](<../../../src/__tests__/deployedDataVerification.test.ts>)
@@ -225,6 +228,7 @@ Covered source files (279):
 - [src/__tests__/pathwaySpecificity.test.ts](<../../../src/__tests__/pathwaySpecificity.test.ts>)
 - [src/__tests__/pathwayTable.test.ts](<../../../src/__tests__/pathwayTable.test.ts>)
 - [src/__tests__/pathwayToolbar.test.tsx](<../../../src/__tests__/pathwayToolbar.test.tsx>)
+- [src/__tests__/pipelineQc.test.ts](<../../../src/__tests__/pipelineQc.test.ts>)
 - [src/__tests__/popGroups.test.ts](<../../../src/__tests__/popGroups.test.ts>)
 - [src/__tests__/portalCards.test.tsx](<../../../src/__tests__/portalCards.test.tsx>)
 - [src/__tests__/portalHost.test.tsx](<../../../src/__tests__/portalHost.test.tsx>)
@@ -258,6 +262,8 @@ Covered source files (279):
 - [src/__tests__/responsiveSidebar.test.tsx](<../../../src/__tests__/responsiveSidebar.test.tsx>)
 - [src/__tests__/resultBars.test.tsx](<../../../src/__tests__/resultBars.test.tsx>)
 - [src/__tests__/resultTextContrast.test.tsx](<../../../src/__tests__/resultTextContrast.test.tsx>)
+- [src/__tests__/reviewedPipelineLimitations.test.ts](<../../../src/__tests__/reviewedPipelineLimitations.test.ts>)
+- [src/__tests__/reviewedPipelineMeasurements.test.ts](<../../../src/__tests__/reviewedPipelineMeasurements.test.ts>)
 - [src/__tests__/reviewedStudyMetadata.test.ts](<../../../src/__tests__/reviewedStudyMetadata.test.ts>)
 - [src/__tests__/reviewedTrackLabels.test.ts](<../../../src/__tests__/reviewedTrackLabels.test.ts>)
 - [src/__tests__/rhythmCall.test.ts](<../../../src/__tests__/rhythmCall.test.ts>)

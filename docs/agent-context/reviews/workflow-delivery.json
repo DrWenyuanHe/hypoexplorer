@@ -1,14 +1,16 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "7adc1c2754ce68a84040cce3ff18e2a2676f3b9758c9a86a0806bbe606f567d3",
+  "fingerprint": "0d9f1b055a6a58a51bb05124c90c32ef5d6bc9e2cabacf0e4ef183ebcf143356",
   "outcome": "updated",
-  "explanation": "The deploy sequence, the upload guards and the edge rules are unchanged. delivery.md and DEVELOPMENT.md list the checks CI still runs (test:scripts, test:service, check:split and the new contract:check) and no longer describe the analysis suite or atlas-exporter steps. Builds of the OXT, NeuroSeq, GTEx, HPA, Allen, mouse, human and macaque atlases are marked as running in hypoexplorer-analysis; a rebuilt git-ignored atlas has to be copied into the deploying checkout, where prepare:deploy keeps a complete one. vite.config.ts changed only its test setup and exclusions, so the built site is the same apart from one Methods link.",
+  "explanation": "The deploy sequence, the upload guards and the edge rules are unchanged. delivery.md and DEVELOPMENT.md list the checks CI still runs (test:scripts, test:service, check:split and the new contract:check), no longer describe the analysis suite or atlas-exporter steps, and say that Public safety runs on every pull request but is not required. The publication release runbook is linked in this repository, where prepare:publication and verify:release are. Builds of the OXT, NeuroSeq, GTEx, HPA, Allen, mouse, human and macaque atlases are marked as running in hypoexplorer-analysis; a rebuilt git-ignored atlas has to be copied into the deploying checkout, where prepare:deploy keeps a complete one. vite.config.ts changed only its test setup and exclusions. The built site changes in text only: one Methods link, the About section on source code and data, the footers without the data repository link, and one release note.",
   "references": [
     "docs/agent-context/delivery.md",
     "docs/DEVELOPMENT.md",
+    "docs/runbooks/PUBLICATION_RELEASE.md",
     ".github/workflows/application.yml",
     "scripts/deploy/prepare_deploy.mts",
+    "scripts/lib/seoPages.mts",
     "vite.config.ts"
   ]
 }

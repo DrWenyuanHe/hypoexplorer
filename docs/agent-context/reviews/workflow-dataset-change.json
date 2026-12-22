@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "dd8d16f8a8813aa1fdb7788731aa64e530ba7c31c1c4126a53ebd2de7586f344",
+  "fingerprint": "cd7f40b913b2ec5fee829db0043b19fb3810bca6335c21711ffcd88031db904f",
   "outcome": "updated",
-  "explanation": "A dataset is now added in two repositories, so this route starts at REPOSITORY_SPLIT.md: analyze, register and build in hypoexplorer-analysis, sync the contract here, copy the rebuilt meta.js and nomenclature files, rebuild the query and expression indexes from the full bundles, upload to R2 before merging (the browser smoke reads the live host), then deploy. The R 4.6.0 producer, intake, ledger and nomenclature steps were removed from the route because their programs moved. Its sources add the runbook and drop data/intake/, where only one contract file remains. The Visium atlas is still built here from its tracked extract.",
+  "explanation": "A dataset is now added in two repositories, so this route starts at REPOSITORY_SPLIT.md: analyze, register and build in hypoexplorer-analysis, sync the contract here, copy the rebuilt meta.js and nomenclature files, review the registry snapshot that runs here too, refresh data/seo/studySources.json, rebuild the query and expression indexes from the full bundles, upload to R2 before merging (the browser smoke reads the live host), then deploy. Copied files are staged and checked with check:public-safety before the commit, because this repository is public and their source is private. The R 4.6.0 producer, intake, ledger and nomenclature steps were removed from the route because their programs moved, and the route says that the steps in DATASET_CONTRACT.md belong to hypoexplorer-analysis. Its sources add the runbook and drop data/intake/, where only one contract file remains. The Visium atlas is still built here from its tracked extract.",
   "references": [
     "docs/runbooks/REPOSITORY_SPLIT.md",
     "docs/agent-context/workflows.md",
+    "docs/runbooks/SEO.md",
     "scripts/build_query_index.mts",
     "scripts/split/contract.mts"
   ]

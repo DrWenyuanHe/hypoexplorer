@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "e2cd5d8017e7ac1ddf1b74b6e55780f7b89ce097dd8f10ad4b064580efab62f4",
+  "fingerprint": "cdd85ed04d683ebc6aeb4a614ff37cbb898825e1071fa0ee682ee99e20dc8cd5",
   "outcome": "updated",
-  "explanation": "UI work changes in one way: a contract file, such as src/types/index.ts, src/data/datasets.ts or src/statistics/policy.ts, can no longer be edited here, and contract:check in Lint and typecheck fails if it is. REFACTOR_CHECKLIST.md names that check in its data-safety list and sends registry and builder checks to hypoexplorer-analysis. Fifteen files that only the app and its scripts use, sampleValues.ts and datasetLinks.ts among them, are explorer files, so ordinary UI edits stay outside the lock. CONTEXT.md marks which seams are maintained there. The only visible change is the link to the macaque script on Methods & statistics.",
+  "explanation": "UI work changes in one way: a contract file, such as src/types/index.ts, src/data/datasets.ts or src/statistics/policy.ts, can no longer be edited here, and contract:check in Lint and typecheck fails if it is. REFACTOR_CHECKLIST.md names that check in its data-safety list, sends builder checks to hypoexplorer-analysis and keeps the rule that the registry snapshot, which runs in both repositories, is never regenerated to make a failure pass. Fifteen files that only the app and its scripts use, sampleValues.ts and datasetLinks.ts among them, are explorer files, so ordinary UI edits stay outside the lock. CONTEXT.md marks which seams are maintained there. The visible changes are the link to the macaque script on Methods & statistics, the About section on source code and data, and the removed link to the private data repository.",
   "references": [
     "docs/runbooks/REFACTOR_CHECKLIST.md",
     "CONTEXT.md",
     "scripts/split/manifest.txt",
+    "src/hub/LandingHub.tsx",
     "src/methodology/MethodologyView.tsx"
   ]
 }

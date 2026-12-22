@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "d9d5033d52f72196e5c965e62955fe116809dff4fb436b269ff23b4909e3d995",
+  "fingerprint": "fdfa063229554feccb9f9fda9969de07837753cd5a3bdb5f60af471dbf480de2",
   "outcome": "updated",
-  "explanation": "No file in src/data changed; the catalog entry drops its reference to the OXT/AVP intake README, which moved to hypoexplorer-analysis. Ownership did change. The registry, generated study lists, quality readers, wire formats and data-origin layout are contract files: edit them in hypoexplorer-analysis and copy them with contract:sync, or contract:check fails. buildPopData.ts, popCache.ts, queryCatalogIdentity.ts, releaseIdentity.ts and siteInfo.ts were returned to the explorer because no analysis code imports them. The loaders, query client and stores were already explorer files.",
+  "explanation": "The catalog entry drops its reference to the OXT/AVP intake README, which moved to hypoexplorer-analysis, and siteInfo.ts drops the address of hypoexplorer-data, which is private until publication; no other file in src/data changed. Ownership did change. The registry, generated study lists, quality readers, wire formats, data-origin layout and tracker/explorerAccessions.json, which the tracker builder in hypoexplorer-analysis also reads, are contract files: edit them there and copy them with contract:sync, or contract:check fails. buildPopData.ts, popCache.ts, queryCatalogIdentity.ts, releaseIdentity.ts and siteInfo.ts were returned to the explorer because no analysis code imports them. The loaders, query client and stores were already explorer files.",
   "references": [
     "scripts/split/manifest.txt",
     "scripts/split/contract-lock.json",
     "src/data/datasets.ts",
-    "src/data/buildPopData.ts"
+    "src/data/siteInfo.ts",
+    "src/data/tracker/explorerAccessions.json"
   ]
 }

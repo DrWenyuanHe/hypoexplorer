@@ -1,16 +1,19 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "f6fde39a4227e57a499466eaf2312d5d56d8e635ece653ed2be3c90960559c56",
+  "fingerprint": "a68bef63e4de634959292dea62078a7733ba2c0993472c8a38b87e1ff9f2069c",
   "outcome": "updated",
-  "explanation": "Split step 5 removes the analysis code and adapts the repository to it. package.json loses 27 commands whose programs moved and gains contract:check and contract:sync; application.yml loses the analysis-suite and two atlas-exporter steps, gains the contract check and keeps every required job name. scripts/split/manifest.txt has no analysis entries, and scripts/** and data/** fall back to the explorer. contract.mts compares 67 shared files with contract-lock.json (SHA-256 of git blobs, analysis commit 5527f97). PROJECT_GUIDANCE.md, DEVELOPMENT.md, README.md, CONTEXT.md, delivery.md and the runbooks say what moved, link removed files at 631f6bfe and point to the new REPOSITORY_SPLIT.md. The publication snapshot's and agent export's own READMEs no longer claim to include analysis code.",
+  "explanation": "Split step 5 removes the analysis code and adapts the repository to it. package.json loses 27 commands whose programs moved, gains contract:check and contract:sync, and runs every scripts/**/*.test.mts file by pattern, so a renamed test cannot drop out unnoticed. application.yml loses the analysis-suite and two atlas-exporter steps, gains the contract check and keeps every required job name; public-safety.yml no longer calls itself a required check, because the ruleset does not list it. In scripts/split/manifest.txt, scripts/** and data/** fall back to the explorer, and the analysis lines name the folders and script families that moved: check:split fails when a file returns there. contract.mts compares 68 shared files with contract-lock.json (SHA-256 of git blobs, analysis commit 5527f97), and its sync refuses a changed file that fails the public-safety rules. The docs and runbooks say what moved, link removed files at 631f6bfe and point to REPOSITORY_SPLIT.md, which also covers the safety check before a commit, the registry snapshot and the publication records. PUBLICATION_RELEASE.md stays here because its commands do. The About page and page footers no longer present the private data repository as public.",
   "references": [
     "package.json",
     ".github/workflows/application.yml",
+    ".github/workflows/public-safety.yml",
+    "scripts/split/check_manifest.mts",
     "scripts/split/contract.mts",
     "scripts/split/contract-lock.json",
     "scripts/split/manifest.txt",
     "docs/runbooks/REPOSITORY_SPLIT.md",
+    "docs/runbooks/PUBLICATION_RELEASE.md",
     "docs/PROJECT_GUIDANCE.md"
   ]
 }

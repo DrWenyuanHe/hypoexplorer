@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-hub",
-  "fingerprint": "4d3c09bafae6c195805f701d21780670efc5f08c52b008b4abdc7a7adfa80724",
+  "fingerprint": "05018953630c5169abbe0de2ca168d82f4077d096e2292aec49e1b9caa8b0fee",
   "outcome": "updated",
-  "explanation": "LandingHub shows one line above the logo when the followed link named a study or page this release does not have (missingLink from the router). DataOriginStatus follows the browser's offline and online events, so the light changes within seconds both ways. Round two: the atlas row names its comparison with the case group first, and the notice of a dead link is the shared one.",
+  "explanation": "LandingHub shows one line above the logo when the followed link named a study or page this release does not have (missingLink from the router). DataOriginStatus follows the browser's offline and online events, so the light changes within seconds both ways. Round two: the atlas row names its comparison with the case group first, and the notice of a dead link is the shared one. Split step 5: the footer no longer links the data repository, which is private until publication; the source code link stays.",
   "references": [
     "src/hub/LandingHub.tsx",
     "src/hub/DataOriginStatus.tsx",

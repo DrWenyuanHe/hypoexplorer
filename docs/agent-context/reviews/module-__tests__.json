@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "bbf147c876495390887d92eb6ae877046e5689c7c830c2196db30d91d98e3f22",
+  "fingerprint": "02ad9226ae474150acdcea6848ef4d44aa35a4c43308a80f32697092b728d2c3",
   "outcome": "updated",
-  "explanation": "Split step 5: the tests of the builders, audits and evidence ledgers left with the analysis code, so the catalog now names datasets.test.ts and setup.ts instead of the registry snapshot test and bundleWriter.test.ts. authorValidationBuilderSourceGate.test.ts and the registry snapshot are deleted here because the code they load is gone. seoStudyContent.test.ts is back in the ordinary run: it had been excluded for reading GEO inputs that were never tracked, and now skips only the evidence paths that live in hypoexplorer-analysis. Three files stay excluded in vite.config.ts because they read the full bundles or the local expression index.",
+  "explanation": "Split step 5: the tests of the builders, audits and retained evidence left with the analysis code. Six tests of contract files that the app ships stay and run in both repositories: datasetsRegistry.test.ts with its snapshot, datasetQualityR460, pipelineQc, authorConcordance, reviewedPipelineLimitations and reviewedPipelineMeasurements. Without them, swapped arm labels or a dropped badge rule arriving in a contract sync passed every check here. datasetQualityR460.test.ts loses one case, which read a ledger that is only in hypoexplorer-analysis. The catalog names datasetsRegistry.test.ts again and setup.ts instead of bundleWriter.test.ts. authorValidationBuilderSourceGate.test.ts is deleted because the builder it loads is gone. seoStudyContent.test.ts is back in the ordinary run; it skips the GEO builder, which is in hypoexplorer-analysis, and the GEO sample sheets, which neither repository tracks. seoPages.test.ts checks that no page links the private data repository and what About says is public. Three files stay excluded in vite.config.ts because they read the full bundles or the local expression index.",
   "references": [
-    "src/__tests__/datasets.test.ts",
-    "src/__tests__/setup.ts",
+    "src/__tests__/datasetsRegistry.test.ts",
+    "src/__tests__/datasetQualityR460.test.ts",
+    "src/__tests__/reviewedPipelineLimitations.test.ts",
+    "src/__tests__/seoPages.test.ts",
     "src/__tests__/seoStudyContent.test.ts",
     "vite.config.ts"
   ]
