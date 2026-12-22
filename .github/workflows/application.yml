@@ -64,6 +64,11 @@ jobs:
       # repository (scripts/split/manifest.txt).
       - name: Check the repository split manifest
         run: pnpm run check:split
+      # The files shared with hypoexplorer-analysis are byte-identical to the
+      # commit they were synced from (scripts/split/contract-lock.json). Needs
+      # no access to that repository.
+      - name: Check the vendored contract
+        run: pnpm run contract:check
 
   test:
     name: Unit tests
