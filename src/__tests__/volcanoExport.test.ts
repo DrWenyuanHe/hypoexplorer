@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The volcano toolbar's Export menu: the full results table it writes (every
 // gene, marked by the plot's cutoffs, filtering none) and the figure it draws
 // (the plot's own cutoffs and selection, on a fixed white page).
@@ -74,8 +75,9 @@ describe('volcanoFigureSvg', () => {
   });
 
   it('wraps a title and a key that are wider than the plot, and starts the plot below them', () => {
-    const textAt = (svg: string) => [...svg.matchAll(/<text x="62" y="(\d+)" font-size="(\d+)"[^>]*>(.*?)<\/text>/g)]
-      .map(([, y, size, content]) => ({ y: Number(y), size: Number(size), text: content.replace(/<[^>]*>/g, '') }));
+    // Read by an XML parser, as a program that opens the file does.
+    const textAt = (svg: string) => [...new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('text[x="62"][font-size]')]
+      .map((line) => ({ y: Number(line.getAttribute('y')), size: Number(line.getAttribute('font-size')), text: line.textContent ?? '' }));
     const plotTop = (svg: string) => Number(/<line x1="62" y1="([\d.]+)" x2="62"/.exec(svg)![1]);
     const short = figure();
     expect(textAt(short).map((t) => t.size)).toEqual([15, 11, 12]);
