@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { portalHost } from './portalHost';
 import { SUPPORTS_ANCHOR, useAnchoredPopover } from './anchoredPopover';
-import { useHoverIntent } from './hoverIntent';
+import { focusMovedOn, useHoverIntent } from './hoverIntent';
 import { usePresence } from './motion';
 import type { AuthorValidationRecord } from '../data/authorValidation';
 import type { QualityAssessment } from '../data/qualityChecks';
@@ -119,7 +119,7 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
       }}
       onMouseLeave={() => { arrivedUnderPointer.current = false; scheduleClose(); }}
       onFocus={(event) => { if (!suppressFocus.current && event.currentTarget.matches(':focus-visible')) show(); }}
-      onBlur={(event) => { suppressFocus.current = false; if (!panel.current?.contains(event.relatedTarget as Node)) intent.leave(() => close()); }}
+      onBlur={(event) => { suppressFocus.current = false; if (focusMovedOn(event, panel.current)) intent.leave(() => close()); }}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation(); }}
       onClick={(event) => { event.preventDefault(); event.stopPropagation(); cancelClose(); if (pinned) close(); else { setPinned(true); show(); } }}>
       <span aria-hidden="true">{meta.symbol}</span>{icon ? null : <>{label} {meta.suffix}</>}
@@ -131,7 +131,7 @@ export function QualityBadge({ label, assessment, compact = false, icon = false,
       onMouseEnter={show} onMouseLeave={scheduleClose}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') event.stopPropagation(); }}
-      onFocus={show} onBlur={(event) => { if (!panel.current?.contains(event.relatedTarget as Node) && event.relatedTarget !== trigger.current) close(); }}>
+      onFocus={show} onBlur={(event) => { if (focusMovedOn(event, panel.current, trigger.current)) close(); }}>
       <div className="quality-popover-heading"><strong>{label} {meta.suffix}</strong>
         <button type="button" className="icon-x" aria-label={`Close ${label} checks`} onClick={() => { close(true); trigger.current?.focus(); }}>×</button></div>
       {description && <p className="quality-scope">{description}</p>}

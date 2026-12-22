@@ -180,6 +180,18 @@ describe('explorer position: opening from outside the explorer', () => {
     expect(t.load).toBeNull();
   });
 
+  it('a named track or Compare stands for the default contrast, whatever was looked at before', () => {
+    const onKo = { ...initialPosition(FACTORIAL), contrastId: 'light_vs_dark_ko' };
+    const home = initialPosition(FACTORIAL).contrastId;
+    // A compare-set column, a library record and a pathway row all name the track.
+    const named = go(onKo, { type: 'open', datasetId: FACTORIAL.id, trackId: 'hypothalamus' });
+    expect(named.position.contrastId).toBe(home);
+    expect(named.reset).toBe('contrast');
+    expect(go(onKo, { type: 'open', datasetId: FACTORIAL.id, compare: true }).position.contrastId).toBe(home);
+    // Naming nothing inside the open dataset is "keep me where I am".
+    expect(go(onKo, { type: 'open', datasetId: FACTORIAL.id }).position.contrastId).toBe('light_vs_dark_ko');
+  });
+
   it('the open dataset while in Compare leaves Compare — a tracker link no longer strands it', () => {
     const inCompare = go(at(MACAQUE, 'i23'), { type: 'compare' }).position;
     const t = go(inCompare, { type: 'open', datasetId: MACAQUE.id });

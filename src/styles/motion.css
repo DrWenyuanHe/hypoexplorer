@@ -322,6 +322,10 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
   touch-action: manipulation;
   transition: color var(--dur-fast) var(--ease-standard);
 }
+/* Right-aligned: the label ends where the figures below it do, and the arrow's
+   slot is drawn before it. The order in the page stays label, then arrow.
+   Centered as a plain button is, for a touch screen's taller one. */
+.sort-th--end { display: inline-flex; flex-direction: row-reverse; align-items: center; }
 .sort-th:hover { color: var(--text-primary); }
 .sort-th:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; border-radius: 2px; }
 /* A region that receives focus from script when the control holding it goes
@@ -330,7 +334,12 @@ details[open] > summary .motion-chevron--side { rotate: 0deg; }
    inset ring for the keyboard so a clipping panel cannot hide it. */
 .focus-handoff:focus, [data-focus-handoff]:focus { outline: none; }
 .focus-handoff:focus-visible, [data-focus-handoff]:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
-.sort-th-arrow { display: inline-block; width: 1.3em; text-align: center; white-space: pre; }
+.sort-th-arrow { display: inline-block; flex: none; width: 1.3em; text-align: center; white-space: pre; }
+/* A label that may wrap: the arrow hangs after its last word, in the cell's
+   padding, so it takes no width from any line and stays beside the label it
+   belongs to (before the label it stood beside the column to the left). */
+.sort-th--hang { display: block; }
+.sort-th--hang .sort-th-arrow { width: 0; text-indent: -.3em; text-align: left; }
 
 /* Rows of the shared sortable table (src/common/SortableTable.tsx): striped
    here rather than inline, so a row that opens something can answer the

@@ -20,8 +20,11 @@
 
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { useEntryMemory } from '../common/entryMemory';
+import { HandoffButton } from '../common/focusHandoff';
 import { LoadFailed } from '../common/LoadFailed';
 import { PageShell } from '../common/PageShell';
+import { contrastLabel } from '../data/contrasts';
 import { listDatasets } from '../data/datasets';
 import { NOMINAL_P_CUTOFF, type SignificanceTier } from '../statistics/policy';
 import { GENE_KEYS, PATHWAY_KEYS, listCrossStudy, type ListingKeys } from '../statistics/crossStudyListing';
@@ -39,7 +42,7 @@ import { useLoad } from '../common/useLoad';
 import { loadGeneSummary, loadPathwaySummary, type GeneSummary, type PathwaySummary } from './searchSummaries';
 import { MIN_QUERY_LENGTH } from './searchTypes';
 import type { GeneEntry, GeneHit, PathwayHit, SearchFilter, SearchResults, VocabularySource } from './searchTypes';
-import type { Dataset, Direction, PathwayTrackRow, TrackRow } from '../types';
+import type { Dataset, Direction, PathwayTrackRow, ResolvedContrast, TrackRow } from '../types';
 import './search.css';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 
@@ -349,7 +352,7 @@ function Results({ results, genes: vocabularyGenes, missing, query, filter, onSe
       total={genes.length >= RESULT_LIMIT ? RESULT_LIMIT : otherGenes.length}
       onOpenGene={onOpenGene}
       showAllCount={genes.length}
-      empty={genesFailed.length > 0 ? <SourcesFailed sources={genesFailed} /> : undefined}
+      failed={genesFailed.length > 0 ? <SourcesFailed sources={genesFailed} /> : undefined}
     />
   );
   const pathwayList = filter !== 'gene' && (!pathwayMatch || otherPathways.length > 0) && (
@@ -361,7 +364,7 @@ function Results({ results, genes: vocabularyGenes, missing, query, filter, onSe
       total={pathways.length >= RESULT_LIMIT ? RESULT_LIMIT : otherPathways.length}
       onOpenPathway={onOpenPathway}
       showAllCount={pathways.length}
-      empty={pathwaysFailed ? <SourcesFailed sources={['pathways']} /> : undefined}
+      failed={pathwaysFailed ? <SourcesFailed sources={['pathways']} /> : undefined}
     />
   );
 
@@ -413,31 +416,15 @@ function Results({ results, genes: vocabularyGenes, missing, query, filter, onSe
 // ── Lists ──────────────────────────────────────────────────────────────────
 
 /**
- * The lists opened with "Show all" on one history entry, kept in its state: a
- * reader who opens a gene from row 40 and comes Back finds the 40 rows there, so
- * the page is as tall as they left it and the scroll offset can be restored
- * (common/viewScroll.ts). Only this entry's own query counts, and the entry's
- * other state is kept.
- */
-const OPEN_LISTS = 'hxSearchLists';
-
-function openLists(query: string): string[] {
-  const kept = (window.history.state as Record<string, unknown> | null)?.[OPEN_LISTS] as { query?: unknown; lists?: unknown } | undefined;
-  return kept?.query === query && Array.isArray(kept.lists) ? kept.lists.filter((list) => typeof list === 'string') : [];
-}
-
-function rememberOpenList(query: string, list: string): void {
-  const lists = [...new Set([...openLists(query), list])];
-  window.history.replaceState({ ...(window.history.state as Record<string, unknown> | null), [OPEN_LISTS]: { query, lists } }, '');
-}
-
-/**
  * A group's "Show all": the rows past the preview open in place, under the ones
  * already read, and focus moves to the first of them. Switching to the group's
  * tab instead kept the scroll offset of a page that had just changed under it.
+ * The history entry remembers it (common/entryMemory.ts): a reader who opens a
+ * gene from row 40 and comes Back finds the 40 rows there.
  */
 function useShowAll(query: string, list: string, count: number, preview?: number) {
-  const [all, setAll] = useState(() => preview !== undefined && openLists(query).includes(list));
+  const [lists, setOpen] = useEntryMemory(`search:${query}`);
+  const all = lists[list] ?? false;
   const pressed = useRef(false);
   const more = useRef<HTMLDivElement>(null);
   const limit = preview === undefined || all ? count : Math.min(preview, count);
@@ -447,7 +434,7 @@ function useShowAll(query: string, list: string, count: number, preview?: number
   useLayoutEffect(() => {
     if (opened && pressed.current) more.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
   }, [opened]);
-  const showAll = () => { pressed.current = true; rememberOpenList(query, list); setAll(true); };
+  const showAll = () => { pressed.current = true; setOpen(list, true); };
   return { limit, opened, more, canShowAll: preview !== undefined && !all && count > preview, showAll };
 }
 
@@ -455,7 +442,7 @@ function useShowAll(query: string, list: string, count: number, preview?: number
  * One group of result rows: its heading and count, the first rows, and the
  * rest behind "Show all". The gene and pathway lists differ only in their rows.
  */
-function ResultList<T>({ query, title, className, featured, items, preview, total, noun, showAllCount = total, empty, row }: {
+function ResultList<T>({ query, title, className, featured, items, preview, total, noun, showAllCount = total, empty, failed, row }: {
   query: string;
   title: string;
   className?: string;
@@ -469,21 +456,25 @@ function ResultList<T>({ query, title, className, featured, items, preview, tota
   noun: string;
   /** The breakdown's count, when this list shows only part of it. */
   showAllCount?: number;
-  /** What an empty list says: nothing matched, or the names could not be loaded. */
-  empty: ReactNode;
+  /** What a list says when nothing matched. */
+  empty: string;
+  /** What an empty list says instead when its names could not be loaded. */
+  failed?: ReactNode;
   row: (item: T, eager: boolean) => ReactNode;
 }) {
   const titleId = useId();
   const { limit, opened, more, canShowAll, showAll } = useShowAll(query, noun, items.length, preview);
   const head = opened && preview !== undefined ? preview : limit;
   const capped = total >= RESULT_LIMIT;
+  // Nothing was counted in a list that did not load: no number stands for it, as on its tab.
+  const uncounted = total === 0 && failed !== undefined;
   return (
     <section className={className ? `search-list ${className}` : 'search-list'} aria-labelledby={titleId}>
       <h2 id={titleId} className="search-list-title">
-        {title}{!featured && <> <span className="search-list-count">{fmtCount(total)}</span></>}
+        {title}{!featured && !uncounted && <> <span className="search-list-count">{fmtCount(total)}</span></>}
       </h2>
       {total === 0 ? (
-        <p className="search-list-empty">{empty}</p>
+        <p className="search-list-empty">{failed ?? empty}</p>
       ) : (
         <ul>{items.slice(0, head).map((item, i) => row(item, i < ALL_PREVIEW))}</ul>
       )}
@@ -508,7 +499,7 @@ function ResultList<T>({ query, title, className, featured, items, preview, tota
   );
 }
 
-function GeneList({ query, title, className, featured = false, genes, preview, total, onOpenGene, showAllCount, empty = 'No gene matches this search.' }: {
+function GeneList({ query, title, className, featured = false, genes, preview, total, onOpenGene, showAllCount, failed }: {
   query: string;
   title: string;
   className?: string;
@@ -518,16 +509,16 @@ function GeneList({ query, title, className, featured = false, genes, preview, t
   total: number;
   onOpenGene: (symbol: string) => void;
   showAllCount?: number;
-  empty?: ReactNode;
+  failed?: ReactNode;
 }) {
   return (
     <ResultList query={query} title={title} className={className} featured={featured} items={genes} preview={preview} total={total}
-      noun="genes" showAllCount={showAllCount} empty={empty}
+      noun="genes" showAllCount={showAllCount} empty="No gene matches this search." failed={failed}
       row={(hit, eager) => <GeneRow key={hit.entry.symbol} hit={hit} featured={featured} eager={eager} onOpenGene={onOpenGene} />} />
   );
 }
 
-function PathwayList({ query, title, className, featured = false, pathways, preview, total, onOpenPathway, showAllCount, empty = 'No pathway matches this search.' }: {
+function PathwayList({ query, title, className, featured = false, pathways, preview, total, onOpenPathway, showAllCount, failed }: {
   query: string;
   title: string;
   className?: string;
@@ -537,11 +528,11 @@ function PathwayList({ query, title, className, featured = false, pathways, prev
   total: number;
   onOpenPathway: (pathwayId: string) => void;
   showAllCount?: number;
-  empty?: ReactNode;
+  failed?: ReactNode;
 }) {
   return (
     <ResultList query={query} title={title} className={className} featured={featured} items={pathways} preview={preview} total={total}
-      noun="pathways" showAllCount={showAllCount} empty={empty}
+      noun="pathways" showAllCount={showAllCount} empty="No pathway matches this search." failed={failed}
       row={(hit, eager) => <PathwayRow key={hit.id} hit={hit} featured={featured} eager={eager} onOpenPathway={onOpenPathway} />} />
   );
 }
@@ -632,10 +623,10 @@ function SummaryRow<S>({ name, eager, featured, rowClass, load, onOpen, label, m
       </button>
       {/* A sibling, not inside the row: the row is itself a button. */}
       {loaded.state === 'failed' && (
-        <button type="button" className="inline-action search-row-retry" onClick={loaded.retry}
+        <HandoffButton className="inline-action search-row-retry" onClick={loaded.retry}
           aria-label={`Try again to load the ${name} summary`}>
           Try again
-        </button>
+        </HandoffButton>
       )}
     </li>
   );
@@ -721,6 +712,8 @@ interface SummaryTrack {
 
 interface SummaryGroup<R> {
   dataset: Dataset;
+  /** The comparison the tracks were read under. */
+  contrast: ResolvedContrast | null;
   tracks: R[];
 }
 
@@ -762,6 +755,9 @@ function RowSummary<R extends SummaryTrack>({ groups, spec }: {
   }
   // The FDR survivors lead, then, in the p < 0.05 listing, the nominal tracks.
   const strongest = lead[0];
+  // The comparison says which group the sign belongs to: the study's name may
+  // give the two groups the other way round ("fed vs fasting").
+  const comparison = contrastLabel(strongest.group.contrast);
   const passes = strongest.track.tier === 'fdr';
   const studiesNominal = nominal?.datasets ?? 0;
   const nominalUp = nominal?.up ?? 0;
@@ -788,7 +784,7 @@ function RowSummary<R extends SummaryTrack>({ groups, spec }: {
       )}
       <span className="search-row-strongest">
         <span className="search-row-strongest-label">{passes ? 'Strongest' : 'Closest'}</span>
-        {strongest.group.dataset.name} · {strongest.track.label || strongest.track.trackId}
+        {strongest.group.dataset.name} · {strongest.track.label || strongest.track.trackId}{comparison && ` · ${comparison}`}
         {/* The sign carries the direction, so the colour is not its only cue. */}
         {' '}<span className="mono" style={{ color: directionTextColor(strongest.track.direction, strongest.track.tier) }}>{effectLabel} {fmtSigned(keys.effect(strongest.track), 2)}</span>
         {!passes && <>{' '}<span className="mono">p {fmtP(strongest.track.pval)}</span></>}

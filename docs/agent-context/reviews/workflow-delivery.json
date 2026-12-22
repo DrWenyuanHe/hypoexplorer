@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "419de82a6aecaae53c9a463b76deb922c61d94a6a3d9a9a07f3535d91a3b5f93",
+  "fingerprint": "bcccea54065ab5cb687d6b71c10795d1739e814bb1aa60e4d8767b9ab0f9b302",
   "outcome": "updated",
-  "explanation": "Delivery steps are unchanged. delivery.md now says the Visium region anchors are where a label may start and that the page checks each label against the region image. scripts/lib/seoPages.mts gives the prerendered study pages the brand strip, the app's button styles, aligned mono figures and wrapping names that fit a 320px phone; their routes, titles, metadata and text are unchanged.",
+  "explanation": "Delivery steps are unchanged. delivery.md now says the Visium region anchors are where a label may start and that the page checks each label against the region image. scripts/lib/seoPages.mts gives the prerendered study pages the brand strip, the app's button styles, aligned mono figures and wrapping names that fit a 320px phone; their routes, titles, metadata and text are unchanged. Round two: the public study pages word sample origin through studyWording.ts, so a cell line is no longer \"sampled from\" a region; delivery.md says what a missing /assets/ file does now. Build and upload steps are unchanged.",
   "references": [
     "docs/agent-context/delivery.md",
     "scripts/lib/seoPages.mts",
-    "src/__tests__/seoPages.test.ts"
+    "src/__tests__/seoPages.test.ts",
+    "scripts/lib/seoStudyContent.mts",
+    "src/pwa/assetRecovery.ts"
   ]
 }

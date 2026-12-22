@@ -24,6 +24,7 @@ import { usePresence } from './motion';
 import { useAliasIndex } from '../data/useAliasIndex';
 import type { NomenclatureAuthority } from '../data/nomenclature';
 import { useExportAction } from '../utils/exportAction';
+import { plural } from '../utils/format';
 import {
   GENE_LIST_SAVE_FORMATS, describeGeneListSource, parseGeneListFile, parseGeneListText,
   resolveGeneList, saveGeneList,
@@ -122,7 +123,7 @@ export function SaveGeneListMenu({
         onClick={onTriggerClick}
         busy={busy} done={done} busyLabel="Preparing…" spinnerSize={10}
         disabled={empty}
-        title={title ?? (empty ? 'Nothing to download yet' : `Download these ${rows.length} genes as a file`)}
+        title={title ?? (empty ? 'Nothing to download yet' : `Download ${plural(rows.length, 'gene')} as a file`)}
         style={{ ...TOOL_BTN, ...style }}
         aria-haspopup="menu"
         aria-expanded={open}

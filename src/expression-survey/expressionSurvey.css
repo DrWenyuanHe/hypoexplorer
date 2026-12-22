@@ -757,7 +757,8 @@
 }
 .expression-survey .ex-catalog-filters {
   display: grid;
-  grid-template-columns: minmax(230px, 1fr) 220px 190px;
+  /* Shares of the column: the Methods text column is narrower than fixed menus left room for. */
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
   margin-top: 24px;
 }

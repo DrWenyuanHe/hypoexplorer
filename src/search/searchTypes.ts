@@ -69,7 +69,7 @@ export interface PathwayHit {
   /** The stored MSigDB gs_name, e.g. 'GOBP_INSULIN_SECRETION'. Routes use this. */
   id: string;
   db: PathwayDb;
-  /** Short collection label for a badge: 'GO BP', 'Hallmark', 'KEGG', 'Reactome'. */
+  /** Short collection label for a badge: 'GO:BP', 'Hallmark', 'KEGG', 'Reactome'. */
   dbLabel: string;
   /** Readable title: prefix stripped, underscores to spaces, sentence case. */
   title: string;

@@ -17,24 +17,34 @@
 //   landRoute(route) -> Landing   the registry's vote on one parsed route
 //   settleExplorer(route, dataset, populations | null) -> Settled
 //                                  the explorer decision once the dataset's populations are known
+//   followed(settled, scale) -> Settled
+//                                  the same, for an address the reader followed into an open app
 //   applyPage(state, page) -> PageState
 //                                  the one transition for a page landing, at boot and after
+//   routeOf(state, ...) -> hash, pageName(state, ...) -> the page's name
+//                                  the way out: the address and the tab title of where the app is
 //
 // Rules:
 //   * A URL IS UNTRUSTED INPUT. The codec (utils/appLinks.ts) says what a URL
 //     names; this module checks it against the registry.
 //   * A REFUSAL APPLIES NOTHING: no view, no explorer intent, no chart scale.
-//   * A LINK THAT LEADS NOWHERE LANDS ON THE HOME PAGE AND SAYS SO. A study the
-//     registry lacks, or a `#/…` address no view answers, still lands where it
-//     always did (home at boot, the current view after), and its landing names
-//     what was not found (`missing`), so the home page can tell the reader. The
-//     router holds it until the next navigation attempt. An in-page anchor
-//     (`#some-anchor`) names no page, so nothing was missed.
+//   * A LINK THAT LEADS NOWHERE SAYS SO. A study the registry lacks (an explorer
+//     link, a library record, every column of a compare set), or a `#/…` address
+//     no view answers, lands on the home page at boot and leaves the current
+//     view alone after, and its landing names what was not found (`missing`) for
+//     the page to say (common/MissingLinkNotice.tsx). A compare set that lost
+//     only some of its columns opens with the rest and names the others the same
+//     way. The router holds it until the next navigation attempt. An in-page
+//     anchor (`#some-anchor`) names no page, so nothing was missed.
 //   * A URL DESTINATION IS ABSOLUTE. An explorer route that names no track, or
-//     names one the dataset lacks, lands on the dataset's default track, so the
+//     names one the dataset lacks, lands on the dataset's default track, and one
+//     with no saved analysis on the study's own defaults (`followed`), so the
 //     same link lands in the same place whatever was open. "Keep the current
-//     track" belongs to the in-app `openInExplorer(id)` verb, which never reads
-//     a URL.
+//     track", and a session carried from study to study, belong to the in-app
+//     verbs, which never read a URL.
+//   * NOTHING OPENS UNDER A NAME THAT WAS NOT CHECKED. When a dataset's metadata
+//     does not load, only its default track, which the registry vouches for,
+//     opens; a link to any other population is refused and keeps its address.
 //   * THE CHART SCALE TRAVELS ONLY WITH A PAGE LANDING. An explorer analysis's
 //     scale is applied by the shell along with the rest of its analysis.
 
@@ -43,14 +53,16 @@ import { getDataset, type DatasetCategory } from './data/datasets';
 import type { Dataset } from './types';
 import { listContrasts } from './data/contrasts';
 import { COMPARE_TRACK, type NavigationIntent } from './explorer/explorerPosition';
+import { openingAnalysis } from './explorer/explorerSession';
 import { type AppRoute, type CompareSetRouteItem, parseRoute, routeHref } from './utils/appLinks';
-import { DEFAULT_EXPLORER_TAB } from './explorer/explorerTabs';
+import { DEFAULT_EXPLORER_TAB, EXPLORER_TABS } from './explorer/explorerTabs';
 import type { ExplorerAt } from './explorer/useExplorer';
 import { COMPARE_SET_MAX, compareSetKey, type CompareSetItem } from './compareset/compareSetStore';
 import { landCompareLink } from './compare/compareView';
 import type { ChartScale } from './utils/chartScale';
 import { DEFAULT_STUDY_SELECTION, selectionFromLink, selectionLink, type StudySelection } from './crossdataset/studySelectionLink';
 import type { SearchFilter } from './search/searchTypes';
+import { describePathway } from './search/searchVocabulary';
 
 /** Why a route was refused. Each one shows the error page and applies nothing. */
 export type RouteRefusal =
@@ -67,7 +79,9 @@ export const REFUSAL_MESSAGE: Readonly<Record<RouteRefusal, string>> = {
   'contrast-unavailable': 'The saved comparison is not available in this dataset. Its settings have not been applied.',
   'population-unavailable': 'The saved population is not available in this dataset. Its settings have not been applied.',
   'compare-unavailable': 'Compare is not available for this dataset. Its settings have not been applied.',
-  'population-unverifiable': 'The saved population could not be verified. Reload this link to retry; its settings have not been applied.',
+  // Said for a plain link too, which saved no settings: it names what was not
+  // done. The one refusal another try can lift, so its page offers one.
+  'population-unverifiable': 'The population in this link could not be checked, because the study information did not load. The link has not been applied.',
 };
 
 /** Everything the router holds about which page is showing, as one value. */
@@ -81,6 +95,8 @@ export interface PageState {
   libraryDatasetId: string | null;
   libraryCategories: DatasetCategory[] | null;
   compareSetItems: CompareSetItem[];
+  /** The genes the compare set shows, upper-cased as its selection keys them. */
+  compareSetGenes: string[];
   searchQuery: string;
   searchFilter: SearchFilter;
 }
@@ -93,10 +109,14 @@ export type PageLanding =
   | { view: 'library'; datasetId: string | null; categories: DatasetCategory[] | null }
   | { view: 'report'; gene: string; selection: StudySelection }
   | { view: 'pathway-report'; pathway: string; selection: StudySelection }
-  | { view: 'compare-set'; items: CompareSetItem[] };
+  | { view: 'compare-set'; items: CompareSetItem[]; genes?: string[] };
 
-/** What a link asked for that this release does not have. The id is untrusted text from the URL. */
-export type MissingLink = { kind: 'study'; id: string } | { kind: 'page' };
+/** What a link asked for that this release does not have. The ids are untrusted text from the URL. */
+export type MissingLink =
+  | { kind: 'study'; id: string }
+  | { kind: 'page' }
+  /** A compare set that opened without these studies. */
+  | { kind: 'columns'; ids: readonly string[] };
 
 type ExplorerRoute = Extract<AppRoute, { view: 'explorer' }>;
 type OpenIntent = Extract<NavigationIntent, { type: 'open' }>;
@@ -107,7 +127,8 @@ export type Landing =
   /** Names nothing this release has, and carries no analysis: stay, restore the address bar, and say what was missing. */
   | { kind: 'stay'; missing: MissingLink }
   | { kind: 'refuse'; refusal: RouteRefusal }
-  | { kind: 'page'; page: PageLanding; chartScale?: ChartScale }
+  /** `missing` when the page opened without something its link named. */
+  | { kind: 'page'; page: PageLanding; chartScale?: ChartScale; missing?: MissingLink }
   /** Always names a track or Compare: a URL destination is absolute. */
   | { kind: 'explorer'; intent: OpenIntent }
   /** A named track or Compare needs the dataset's populations; the driver loads them and calls `settleExplorer`. */
@@ -127,6 +148,7 @@ export function initialPage(initialView: AppView): PageState {
     libraryDatasetId: null,
     libraryCategories: null,
     compareSetItems: [],
+    compareSetGenes: [],
     searchQuery: '',
     searchFilter: 'all',
   };
@@ -155,7 +177,7 @@ export function applyPage(state: PageState, page: PageLanding): PageState {
     case 'pathway-report':
       return { ...state, view: 'pathway-report', reportPathway: page.pathway, pathwayStudySelection: page.selection };
     case 'compare-set':
-      return { ...state, view: 'compare-set', compareSetItems: page.items };
+      return { ...state, view: 'compare-set', compareSetItems: page.items, compareSetGenes: page.genes ?? [] };
   }
 }
 
@@ -205,6 +227,7 @@ export function routeOf(page: PageState, chartScale: ChartScale, explorerAt?: Ex
                 ? { datasetId: item.datasetId }
                 : { datasetId: item.datasetId, trackId: item.trackId };
             }),
+            genes: page.compareSetGenes,
           })
         // The view stays up, empty, while it offers the last column back
         // (Undo); its URL is the library's, since a comparison of nothing is
@@ -232,6 +255,57 @@ export function routeOf(page: PageState, chartScale: ChartScale, explorerAt?: Ex
   }
 }
 
+/**
+ * What the page on screen is called, its most telling part first; empty for
+ * home, which goes by the site's own name. App makes the tab's title of it
+ * (and so the entry in the browser's history and bookmarks), and a screen
+ * reader hears it on arriving. The order is the public pages'
+ * (scripts/lib/seoPages.mts): the subject, then what kind of page it is.
+ */
+export function pageName(page: PageState, explorerAt?: ExplorerAt): string[] {
+  switch (page.view) {
+    case 'hub':
+      return [];
+    case 'methodology':
+      return ['Methods & statistics'];
+    case 'verification':
+      return ['Data verification'];
+    case 'nomenclature':
+      return ['Gene nomenclature'];
+    case 'tracker':
+      return named(page.trackerSelectedAcc, 'Dataset tracker');
+    case 'search':
+      return named(page.searchQuery, 'Search');
+    case 'library':
+      return named(getDataset(page.libraryDatasetId ?? '')?.name, 'Dataset library');
+    // A report without its term is shown as the home page.
+    case 'report':
+      return page.reportGene ? [page.reportGene, 'Gene page'] : [];
+    case 'pathway-report': {
+      if (!page.reportPathway) return [];
+      const { title, dbLabel } = describePathway(page.reportPathway);
+      return [`${title} (${dbLabel})`, 'Pathway report'];
+    }
+    case 'compare-set': {
+      const n = new Set(page.compareSetItems.map((item) => item.datasetId)).size;
+      return [n ? `Compare set, ${n} ${n === 1 ? 'study' : 'studies'}` : 'Compare set'];
+    }
+    case 'explorer': {
+      const dataset = explorerAt && getDataset(explorerAt.datasetId);
+      if (!dataset) return ['Explorer'];
+      if (explorerAt.trackId === COMPARE_TRACK) return [`Compare ${dataset.trackNoun ?? 'track'}s`, dataset.name];
+      // The default track and tab go without saying, as in the address.
+      const tab = explorerAt.tab === DEFAULT_EXPLORER_TAB ? undefined : EXPLORER_TABS.find(([id]) => id === explorerAt.tab)?.[1];
+      return [...(explorerAt.trackId === dataset.defaultTrack ? [] : [explorerAt.trackId]), ...(tab ? [tab] : []), dataset.name];
+    }
+  }
+}
+
+/** A page about one thing leads with that thing. */
+function named(subject: string | null | undefined, page: string): string[] {
+  return subject ? [subject, page] : [page];
+}
+
 /** The library opened fresh: no record, no scope. */
 const PLAIN_LIBRARY: PageLanding = { view: 'library', datasetId: null, categories: null };
 
@@ -257,10 +331,30 @@ function resolveCompareSetItems(items: readonly CompareSetRouteItem[]): CompareS
   return out;
 }
 
-/** The compare-set page for these columns, or the library when none is usable. */
+/** The compare-set page for these columns, or the library when none is usable: the in-app verb's landing. */
 export function compareSetPage(items: readonly CompareSetRouteItem[]): PageLanding {
   const resolved = resolveCompareSetItems(items);
   return resolved.length ? { view: 'compare-set', items: resolved } : PLAIN_LIBRARY;
+}
+
+/**
+ * A compare-set LINK. A comparison that lost a column is not the one that was
+ * shared, so the studies this release lacks are named rather than skipped in
+ * silence; a link with none left leads nowhere. Its genes are keyed upper-cased
+ * (a set can span species that spell one gene POMC and Pomc).
+ */
+function landCompareSet({ items, genes }: Extract<AppRoute, { view: 'compare-set' }>): Landing {
+  const gone = [...new Set(items.map((item) => item.datasetId).filter((id) => !getDataset(id)))];
+  const resolved = resolveCompareSetItems(items);
+  if (!resolved.length) return { kind: 'stay', missing: { kind: 'study', id: gone[0] } };
+  return {
+    kind: 'page',
+    page: {
+      view: 'compare-set', items: resolved,
+      ...(genes?.length ? { genes: [...new Set(genes.map((gene) => gene.toUpperCase()))] } : {}),
+    },
+    ...(gone.length ? { missing: { kind: 'columns', ids: gone } } : {}),
+  };
 }
 
 /**
@@ -299,12 +393,14 @@ export function landRoute(route: AppRoute): Landing {
       return { kind: 'page', page: { view: 'search', query: route.query.trim(), filter: route.filter } };
     case 'library':
       // Browsing, so nothing is validated against the bundles: the library
-      // renders from the registry, and an unknown id opens with no record.
+      // renders from the registry. A record it lacks was the whole point of
+      // the link, so the link leads nowhere, like one into the explorer.
+      if (route.datasetId && !getDataset(route.datasetId)) return { kind: 'stay', missing: { kind: 'study', id: route.datasetId } };
       return {
         kind: 'page',
         page: {
           view: 'library',
-          datasetId: route.datasetId && getDataset(route.datasetId) ? route.datasetId : null,
+          datasetId: route.datasetId,
           categories: route.categories?.length ? route.categories : null,
         },
       };
@@ -321,7 +417,7 @@ export function landRoute(route: AppRoute): Landing {
         ...(route.analysis ? { chartScale: route.analysis.chartScale ?? 'native' } : {}),
       };
     case 'compare-set':
-      return { kind: 'page', page: compareSetPage(route.items) };
+      return landCompareSet(route);
     case 'explorer': {
       const dataset = getDataset(route.datasetId);
       if (!dataset) {
@@ -343,14 +439,17 @@ export function landRoute(route: AppRoute): Landing {
 /**
  * The explorer decision once the dataset's populations are known; `null`
  * means its metadata could not be loaded. A saved analysis refuses rather than
- * landing somewhere it did not name; a plain link degrades to the default track.
+ * landing somewhere it did not name; a plain link to a population the dataset
+ * lacks degrades to the default track. Unloaded metadata says nothing about
+ * the population, so then only the default track opens: another one shown in
+ * its place, and written over the link, would pass for the one asked for.
  */
 export function settleExplorer(route: ExplorerRoute, dataset: Dataset, populations: readonly string[] | null): Settled {
   const wantsCompare = route.trackId === COMPARE_TRACK;
   if (populations === null) {
-    return route.analysis
-      ? { kind: 'refuse', refusal: 'population-unverifiable' }
-      : { kind: 'explorer', intent: openTrack(route, dataset, dataset.defaultTrack) };
+    return route.trackId === dataset.defaultTrack
+      ? { kind: 'explorer', intent: openTrack(route, dataset, dataset.defaultTrack) }
+      : { kind: 'refuse', refusal: 'population-unverifiable' };
   }
   // Compare needs two populations to compare; anything else must be one of them.
   const known = wantsCompare ? populations.length >= 2 : populations.includes(route.trackId as string);
@@ -369,6 +468,20 @@ export function settleExplorer(route: ExplorerRoute, dataset: Dataset, populatio
     };
   }
   return { kind: 'explorer', intent: openTrack(route, dataset, route.trackId as string) };
+}
+
+/**
+ * A settled landing for an address followed into an open app: Back, Forward, a
+ * pasted link, an ordinary link on a page. An address without an analysis is
+ * what a page left at its defaults writes, so it opens on them (the default
+ * comparison, no genes, the opening statistic and cutoffs) and not on whatever
+ * was picked since. Filled in after the decision, so a plain link never gains
+ * the refusals kept for saved analyses. The chart scale stays the reader's: it
+ * is a saved preference for every chart, and a report link leaves it alone too.
+ */
+export function followed(landing: Settled, chartScale: ChartScale): Settled {
+  if (landing.kind !== 'explorer' || landing.intent.analysis) return landing;
+  return { ...landing, intent: { ...landing.intent, analysis: openingAnalysis({ contrastId: null, genes: [], chartScale }) } };
 }
 
 /**

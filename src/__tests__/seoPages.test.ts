@@ -158,6 +158,30 @@ describe('study provenance and safe rendering', () => {
     expect(fact?.querySelector('dd')?.textContent).toBe('STAR 2.5.1b · mm9 · Ensembl 67 · PORT 0.8.1 (as deposited)');
   });
 
+  it('names a cultured line as a cell model, with no anatomical region, on its page and in the directory', () => {
+    const page = parse(renderSeoRoute('/studies/mouse_gt17_mkrn3_gse160467/')!.body);
+    const facts = Array.from(page.querySelectorAll('.facts div'), (row) => row.textContent);
+    expect(facts).toContain('Cell modelGT1-7 hypothalamic neurons');
+    expect(facts.join('|')).not.toContain('Anatomical region');
+    expect(page.querySelector('.intro')!.textContent).toBe('Mus musculus · Cell culture · bulk RNA-seq');
+    // The dev route and the build read the same metadata, so a card agrees with its page.
+    const card = parse(renderSeoRoute('/studies/')!.body).querySelector('a[href="/studies/mouse_mbh_maternal_emulsifier_gse231769/"]')!.closest('article')!;
+    expect(card.textContent).toContain('Mediobasal hypothalamus');
+    expect(card.textContent).not.toContain('Whole hypothalamus');
+  });
+
+  it('says cultured cells and dissected parts are what they are, not "whole hypothalamus"', () => {
+    const scope = (dataset: Dataset) => parse(renderSeoRoute(studyPath(dataset))!.body).querySelector('.layout .panel p')!.textContent!;
+    const find = (accession: string) => datasets.find((entry) => entry.geo === accession)!;
+    expect(scope(find('GSE160467'))).toMatch(/^This dataset contains bulk RNA-seq data from cultured Mus musculus cells \(GT1-7 hypothalamic neurons\)\. /);
+    expect(scope(find('GSE102471'))).toContain('sampled from mediobasal hypothalamus (MBH). ');
+    for (const dataset of datasets.filter((entry) => entry.preparation === 'Cell culture')) {
+      expect(scope(dataset), dataset.id).not.toContain('sampled from');
+    }
+    // Ordinary studies read as before.
+    expect(scope(find('GSE225038'))).toContain('data from Mus musculus, sampled from arcuate nucleus. ');
+  });
+
   it('does not invent paper titles, license, creators or missing source identifiers', () => {
     const dataset = { ...datasets[0], geo: undefined, doi: '', pmid: '', citation: 'A repository study without a linked publication.' };
     const document = parse(renderStudyPage(dataset));

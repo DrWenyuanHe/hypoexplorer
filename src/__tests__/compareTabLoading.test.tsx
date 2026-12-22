@@ -5,6 +5,7 @@ import { getActiveContrast } from '../data/contrasts';
 import { _resetTrackCache } from '../data/loadTrack';
 import { _resetBundleCache, _setBundleTransport, type BundleOutcome } from '../data/bundleSource';
 import { MULTICONTRAST_DATASET_FIXTURE as DS, MULTICONTRAST_TRACK_FIXTURE as FIXTURE } from './fixtures';
+import type { DatasetMeta } from '../types';
 
 // Regression: Compare loaded its populations through the explorer store's
 // `quiet` path, whose catch swallowed a failed bundle and resolved undefined.
@@ -68,6 +69,30 @@ describe('CompareTab — a population that fails to load', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(screen.queryByText(/Loading /)).toBeNull();
     expect(requests.filter((url) => url.endsWith('/track_other_population.js'))).toHaveLength(2);
+  });
+
+  it('keeps keyboard focus beside the message when the retry it was on goes', async () => {
+    renderCompare();
+    const alert = await screen.findByRole('alert');
+    failing.clear();
+    const retry = within(alert).getByRole('button', { name: /Try loading/ });
+    retry.focus();
+    fireEvent.click(retry);
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    await waitFor(() => expect(document.activeElement).not.toBe(document.body));
+    // The box the message stood in, which starts with what follows it: the next
+    // Tab is on to the charts, not back to the search above.
+    const box = document.activeElement as HTMLElement;
+    expect(box.querySelector('[role="tabpanel"]')).not.toBeNull();
+    expect(box).not.toContainElement(screen.getByPlaceholderText(/Search gene/i));
+  });
+
+  it('names a failed population as the picker does, its label once', async () => {
+    const meta = { labels: { other_population: 'e2 (AgRP)' } } as unknown as DatasetMeta;
+    render(<CompareTab meta={meta} dataset={DS} contrast={getActiveContrast(DS)} defaultPops={['whole', 'other_population']} />);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/Could not load e2 \(AgRP\)\./);
+    expect(alert.textContent).not.toMatch(/other_population/);
   });
 
   it('does not re-request a failed population on its own', async () => {

@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-pathway-explorer",
-  "fingerprint": "1a9024091f4b55239974bd41abcb36eb68c9da563650c634ce6ae29ee50037c9",
+  "fingerprint": "b56c84eef337693f5822b6a19a4285509d712cc4e9f40044453c61ef7e4491d5",
   "outcome": "updated",
-  "explanation": "The Pathway tab shows loading, failed (with Try again) and empty as three states from the store's pathwayStatus. Search treats spaces, hyphens and underscores alike (pathwayTable.ts, shared with Compare). NES and gene fold changes are coloured only where FDR passes. sampleLabels.ts gives each heatmap column its own label by dropping what all sample ids share; gene names and headers stay pinned; the running-score box keeps off the curve. Workbook sheets are unchanged; a comparison without a result now passes a null star, so no bracket is drawn.",
+  "explanation": "The Pathway tab shows loading, failed (with Try again) and empty as three states from the store's pathwayStatus. Search treats spaces, hyphens and underscores alike (pathwayTable.ts, shared with Compare). NES and gene fold changes are coloured only where FDR passes. sampleLabels.ts gives each heatmap column its own label by dropping what all sample ids share; gene names and headers stay pinned; the running-score box keeps off the curve. Workbook sheets are unchanged; a comparison without a result now passes a null star, so no bracket is drawn. Round two: heatmap columns narrow to fit both groups, and the caption says which group is off to the right when they cannot; the rank axis shows one decimal above 1,000; the toolbar stays on one row at 1280px; database names are DB_LABELS. Leading edges, scores and exports are unchanged.",
   "references": [
     "src/pathway-explorer/pathwayTable.ts",
     "src/pathway-explorer/sampleLabels.ts",
     "src/pathway-explorer/RunningScorePlot.tsx",
-    "src/pathway-explorer/LeadingEdgeGenesView.tsx"
+    "src/pathway-explorer/LeadingEdgeGenesView.tsx",
+    "src/pathway-explorer/LeadingEdgeHeatmap.tsx",
+    "src/pathway-explorer/PathwayToolbar.tsx"
   ]
 }

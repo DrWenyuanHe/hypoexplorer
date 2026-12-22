@@ -24,6 +24,7 @@ import { ExportButton } from '../common/ExportButton';
 import { MenuGroup, MenuItem } from '../common/ToolbarPopover';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { useChartScale } from '../common/chartScaleStore';
+import { scaleNamePart } from '../utils/chartScale';
 import { useChartMode } from '../common/chartModeStore';
 import { GenePickerSearch, GeneSelectionBar, SelectionSearchBox, useSelectionUndo } from '../common/GenePicker';
 import { DbPill } from '../common/DbPill';
@@ -205,36 +206,6 @@ export function GeneExplorerTab({
   // draws every chart for the snapshot and returns to the cap afterwards.
   const [exportAllCharts, setExportAllCharts] = useState(false);
 
-  // Snapshot the bar-chart grid (rendered inside the charts pop-up) to PNG.
-  const exportChartsPNG = useCallback(() => {
-    if (!document.getElementById('bar-chart-grid')) return;
-    // html2canvas is fetched on first use (see utils/lazyExport). The busy state
-    // is already up, so the one-off chunk download is covered by the same
-    // spinner that covers the render itself.
-    runPNGExport(() => withHtml2Canvas(async (html2canvas) => {
-      flushSync(() => setExportAllCharts(true));
-      try {
-        const el = document.getElementById('bar-chart-grid');
-        if (!el) return;
-        // The chart chunk loads lazily: wait until every tile has drawn.
-        await untilChartsDrawn([...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement), 3000);
-        // Closing the charts pop-up during the wait cancels the download; it is
-        // not a failure to report.
-        if (!el.isConnected) return;
-        let canvas: HTMLCanvasElement;
-        try {
-          canvas = await html2canvas(el, snapshotOptions(2));
-        } catch (err) {
-          if (!el.isConnected) return;
-          throw err;
-        }
-        downloadFile(exportName(trackSubject(popData), ['bar_charts'], 'png'), canvas.toDataURL('image/png'));
-      } finally {
-        setExportAllCharts(false);
-      }
-    }));
-  }, [popData, runPNGExport]);
-
   const hasGenes = selectedGenes.length > 0;
 
   // Hundreds of charts freeze the tab, so the pop-up draws the first
@@ -284,6 +255,39 @@ export function GeneExplorerTab({
   // so an untouched download covers what it always has.
   const [chartMode, setChartMode] = useChartMode('contrast');
   const conditionsMode = hasConditionsMode && chartMode === 'conditions';
+
+  // Snapshot the bar-chart grid (rendered inside the charts pop-up) to PNG.
+  const exportChartsPNG = useCallback(() => {
+    if (!document.getElementById('bar-chart-grid')) return;
+    // html2canvas is fetched on first use (see utils/lazyExport). The busy state
+    // is already up, so the one-off chunk download is covered by the same
+    // spinner that covers the render itself.
+    runPNGExport(() => withHtml2Canvas(async (html2canvas) => {
+      flushSync(() => setExportAllCharts(true));
+      try {
+        const el = document.getElementById('bar-chart-grid');
+        if (!el) return;
+        // The chart chunk loads lazily: wait until every tile has drawn.
+        await untilChartsDrawn([...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement), 3000);
+        // Closing the charts pop-up during the wait cancels the download; it is
+        // not a failure to report.
+        if (!el.isConnected) return;
+        let canvas: HTMLCanvasElement;
+        try {
+          canvas = await html2canvas(el, snapshotOptions(2));
+        } catch (err) {
+          if (!el.isConnected) return;
+          throw err;
+        }
+        // Named by every comparison it draws, like the CSV and Excel beside it.
+        const contrasts = conditionsMode ? contrastSlices?.map((slice) => slice.contrast) : undefined;
+        downloadFile(exportName(trackSubject(popData, { contrasts }), ['bar_charts', ...scaleNamePart([popData.expressionUnit], chartScale)], 'png'),
+          canvas.toDataURL('image/png'));
+      } finally {
+        setExportAllCharts(false);
+      }
+    }));
+  }, [popData, conditionsMode, contrastSlices, runPNGExport, chartScale]);
 
   // One bracket per declared contrast, carrying that contrast's own star and its
   // stats. A gene the contrast's table does not carry has no star, so the chart
@@ -441,7 +445,7 @@ export function GeneExplorerTab({
           onAddGenes={addAllPassing}
           popData={popData}
           display={volcanoDisplay}
-          toolbarLead={<GenePickerSearch selection={selection} filenameParts={[popData.meta?.code]} onReplace={selectionUndo.replace} onAdd={addAllPassing} />}
+          toolbarLead={<GenePickerSearch selection={selection} filenameParts={[popData.dataset?.id, popData.meta?.code].filter(Boolean)} onReplace={selectionUndo.replace} onAdd={addAllPassing} />}
           tableMemory={volcanoTableMemory}
           exportMenu={volcanoExport}
           toolbarBelow={

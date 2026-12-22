@@ -128,7 +128,7 @@ describe('searchAll — genes', () => {
       'REACTOME_INSULIN_RECEPTOR_SIGNALLING_CASCADE', 'GOBP_CELLULAR_RESPONSE_TO_INSULIN_STIMULUS',
       'GOBP_REGULATION_OF_INSULIN_SECRETION',
     ]));
-    // Title prefixes before word matches; KEGG before Reactome before GO BP.
+    // Title prefixes before word matches; KEGG before Reactome before GO:BP.
     expect(ids.slice(0, 4)).toEqual([
       'KEGG_INSULIN_SIGNALING_PATHWAY', 'REACTOME_INSULIN_RECEPTOR_SIGNALLING_CASCADE',
       'GOBP_INSULIN_SECRETION', 'GOBP_INSULIN_RECEPTOR_SIGNALING_PATHWAY',
@@ -208,7 +208,7 @@ describe('searchAll — pathways', () => {
 
   it('a pasted gs_name is the best match', () => {
     const r = searchAll(VOCAB, 'GOBP_INSULIN_SECRETION');
-    expect(r.best).toMatchObject({ kind: 'pathway', hit: { id: 'GOBP_INSULIN_SECRETION', dbLabel: 'GO BP', title: 'Insulin secretion' } });
+    expect(r.best).toMatchObject({ kind: 'pathway', hit: { id: 'GOBP_INSULIN_SECRETION', dbLabel: 'GO:BP', title: 'Insulin secretion' } });
     expect(searchAll(VOCAB, 'gobp insulin secretion').best?.kind).toBe('pathway');
   });
 
@@ -225,7 +225,7 @@ describe('searchAll — pathways', () => {
 
 describe('describePathway', () => {
   it('strips the collection prefix and sentence-cases the title', () => {
-    expect(describePathway('GOBP_INSULIN_SECRETION')).toEqual({ db: 'GO_BP', dbLabel: 'GO BP', title: 'Insulin secretion' });
+    expect(describePathway('GOBP_INSULIN_SECRETION')).toEqual({ db: 'GO_BP', dbLabel: 'GO:BP', title: 'Insulin secretion' });
     expect(describePathway('KEGG_INSULIN_SIGNALING_PATHWAY')).toEqual({ db: 'KEGG', dbLabel: 'KEGG', title: 'Insulin signaling pathway' });
     expect(describePathway('REACTOME_DNA_REPLICATION')).toEqual({ db: 'REACTOME', dbLabel: 'Reactome', title: 'DNA replication' });
   });

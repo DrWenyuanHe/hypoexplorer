@@ -150,6 +150,47 @@ describe('VisiumSectionsButton', () => {
   });
 });
 
+describe('section images that do not load', () => {
+  const images = (root: ParentNode) => [...root.querySelectorAll('img')];
+  const frames = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('.visium-sections-placeholder')];
+
+  it('keep their frames in the dialog, are named once, and all load on Try again', async () => {
+    render(<VisiumSectionsButton gene="POMC" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'POMC on all 2 sections' }));
+    const dialog = await screen.findByRole('dialog');
+    const [regions, gene] = images(dialog);
+    const alt = gene.getAttribute('alt');
+    fireEvent.error(regions);
+    fireEvent.error(gene);
+    // No broken-image icon or raw alt text: the frame stays, at the image's proportions, and still says what it is of.
+    expect(images(dialog)).toHaveLength(2);
+    expect(frames(dialog)).toHaveLength(2);
+    expect(frames(dialog)[1].style.aspectRatio).toBe('20 / 12');
+    expect(within(dialog).getByRole('img', { name: `Image not loaded. ${alt}` })).toBe(frames(dialog)[1]);
+    const alert = within(dialog).getByRole('alert');
+    expect(alert).toHaveTextContent('Could not load some of the section images.');
+    const retry = within(alert).getByRole('button', { name: 'Try again' });
+    retry.focus();
+    fireEvent.click(retry);
+    expect(within(dialog).queryByRole('alert')).toBeNull();
+    expect(images(dialog)).toHaveLength(4);
+    expect(images(dialog)[1].getAttribute('alt')).toBe(alt);
+    // The button left the page; the keyboard stays inside the dialog.
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+  });
+
+  it('are named once in the carousel too', async () => {
+    render(<VisiumCarousel gene="POMC" regions={['ARC']} />);
+    const carousel = await screen.findByRole('region', { name: 'POMC on the HYPOMAP Visium sections' });
+    for (const image of images(carousel)) fireEvent.error(image);
+    expect(images(carousel)).toHaveLength(0);
+    expect(within(carousel).getAllByRole('alert')).toHaveLength(1);
+    fireEvent.click(within(carousel).getByRole('button', { name: 'Try again' }));
+    expect(images(carousel)).toHaveLength(4);
+    expect(within(carousel).queryByRole('alert')).toBeNull();
+  });
+});
+
 describe('the spot readout', () => {
   it('reads a touch as a tap only when the finger lifts where it landed', () => {
     expect(isTap({ x: 100, y: 100 }, { x: 104, y: 97 })).toBe(true);

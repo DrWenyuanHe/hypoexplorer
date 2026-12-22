@@ -109,6 +109,42 @@ describe('useBundleBytes', () => {
     expect(result.current).toBe(5000);
   });
 
+  it('counts only the files it is given, and keeps counting when the list is rebuilt', async () => {
+    const t = manualTransport();
+    _setBundleTransport(t.transport);
+    const { result, rerender } = renderHook(({ urls }) => useBundleBytes(true, urls), {
+      initialProps: { urls: ['/one.js', '/two.js'] },
+    });
+    void loadRequiredBundle('/one.js', 'G_ONE');
+    void loadRequiredBundle('/names.js', 'G_NAMES');
+    await t.send('/names.js', 5_000_000, null);
+    expect(result.current).toBe(0);
+    await t.send('/one.js', 400, null);
+    expect(result.current).toBe(400);
+    // The same files in a new array: a render, not a new burst.
+    rerender({ urls: ['/one.js', '/two.js'] });
+    expect(result.current).toBe(400);
+  });
+
+  it('keeps what the remaining files have downloaded when one leaves the list', async () => {
+    const t = manualTransport();
+    _setBundleTransport(t.transport);
+    const { result, rerender } = renderHook(({ active, urls }) => useBundleBytes(active, urls), {
+      initialProps: { active: true, urls: ['/one.js', '/two.js', '/three.js'] },
+    });
+    void loadRequiredBundle('/one.js', 'G_ONE');
+    void loadRequiredBundle('/two.js', 'G_TWO');
+    await t.send('/one.js', 400, null);
+    await t.send('/two.js', 70, null);
+    expect(result.current).toBe(470);
+    rerender({ active: true, urls: ['/one.js', '/three.js'] });
+    expect(result.current).toBe(400);
+    // The next burst starts from nothing.
+    rerender({ active: false, urls: ['/one.js', '/three.js'] });
+    rerender({ active: true, urls: ['/one.js', '/three.js'] });
+    expect(result.current).toBe(0);
+  });
+
   it('is zero while inactive', () => {
     const { result } = renderHook(() => useBundleBytes(false));
     expect(result.current).toBe(0);

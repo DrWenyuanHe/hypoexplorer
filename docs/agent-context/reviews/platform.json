@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "platform",
-  "fingerprint": "f6a38f551cd174e0f49c489b2c7d414b116b8daca7f5411517c2a26c3ea3307a",
+  "fingerprint": "2326994d1c49e0596537fbac1e525894b19d11d7f601c6d482e58eb3eb508dec",
   "outcome": "updated",
-  "explanation": "index.html sets --accent to #3e6592 for links and controls (marks keep #4C78A8), darkens the search placeholder, and gives the search box its focus ring and full-width suggestion names. App.tsx mounts SkipLink first in every view and passes the missing link to the hub; main.tsx loads forcedColors.css. routeLanding.ts names what a stay landing lacked, and appRouter.ts holds it until the next navigation attempt; the hash format is unchanged.",
+  "explanation": "index.html sets --accent to #3e6592 for links and controls (marks keep #4C78A8), darkens the search placeholder, and gives the search box its focus ring and full-width suggestion names. App.tsx mounts SkipLink first in every view and passes the missing link to the hub; main.tsx loads forcedColors.css. routeLanding.ts names what a stay landing lacked, and appRouter.ts holds it until the next navigation attempt; the hash format is unchanged. Round two: a followed address lands on the study's defaults, a population that could not be checked is refused with Try again (retryRoute) instead of opening the default one, each page sets its document title, and entries keep what the reader opened. index.html gives every control one focus ring and every field one readable hint. main.tsx loads print.css. Old hashes still land; ?genes= on a compare set is the only new part.",
   "references": [
     "index.html",
     "src/App.tsx",
     "src/appRouter.ts",
-    "src/routeLanding.ts"
+    "src/routeLanding.ts",
+    "src/ErrorBoundary.tsx",
+    "src/main.tsx"
   ]
 }

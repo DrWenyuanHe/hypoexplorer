@@ -9,12 +9,13 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import {
   ComposedChart, Bar, XAxis, YAxis, ErrorBar,
-  ResponsiveContainer, Cell, useXAxisTicks, useYAxisScale, ZIndexLayer, DefaultZIndexes,
+  ReferenceLine, ResponsiveContainer, Cell, useXAxisTicks, useYAxisScale, ZIndexLayer, DefaultZIndexes,
   type XAxisTickContentProps,
 } from 'recharts';
 import { mean, std } from '../utils/math';
 import { pToStar, fmtP } from '../utils/format';
 import { getGroupedValues, getValuesForGroups } from '../utils/sampleValues';
+import { niceTicks } from '../utils/axes';
 import { formatAxisTick, resolveChartScale } from '../utils/chartScale';
 import { useChartScale } from '../common/chartScaleStore';
 import { FONT_MONO, FONT_SANS, NEUTRAL_TEXT_COLOR } from '../styles/constants';
@@ -57,9 +58,35 @@ interface Bracket extends BracketSpan {
   title?: string;
 }
 
-/** Radius of a sample point, and how far its white edge reaches. */
-const DOT_RADIUS = 3.5;
-const DOT_REACH = DOT_RADIUS + 0.4;
+/** How the sample points of one chart are drawn. */
+interface DotStyle {
+  radius: number;
+  /** How far a point reaches from its centre, its edge included. */
+  reach: number;
+  /** Share of the bar's width the points are spread over. */
+  spread: number;
+  ink: { stroke?: string; strokeWidth?: number; opacity: number };
+  zIndex: number;
+}
+const DOTS: DotStyle = {
+  radius: 3.5, reach: 3.9, spread: 0.54, ink: { stroke: 'white', strokeWidth: 0.8, opacity: 0.9 },
+  // Recharts 3 paints its own series into z-index layers (bars at 300, error
+  // bars at 400), and a plain child renders in the default layer BENEATH them,
+  // so a dot inside a bar's height was hidden behind the bar. The scatter layer
+  // draws every dot on top.
+  zIndex: DefaultZIndexes.scatter,
+};
+/**
+ * In a group of hundreds, full-size points merge into one patch over the bar's
+ * top and its error bar. Small faint ones show where the samples crowd, and lie
+ * under the error bar, which stays readable.
+ */
+const CROWD_DOTS: DotStyle = {
+  radius: 1.5, reach: 1.5, spread: 0.8, ink: { opacity: 0.35 },
+  zIndex: (DefaultZIndexes.bar + DefaultZIndexes.line) / 2,
+};
+/** A group with more samples than this is a crowd. */
+const CROWD_SIZE = 30;
 
 interface DotOverlayProps {
   /** Bar means and their SEM, in bar order. */
@@ -68,6 +95,7 @@ interface DotOverlayProps {
   /** Pixel width of every bar (the Bar's barSize). */
   barSize: number;
   groupDots: GroupDots[];
+  dots: DotStyle;
   brackets: Bracket[];
   /** Written across the plot when there is nothing to draw. */
   emptyNote: string | null;
@@ -81,7 +109,7 @@ interface DotOverlayProps {
 // centred on its x tick (interval={0} gives every bar one, and ticks are indexed,
 // so duplicate group labels still resolve) and is barSize wide; heights come from
 // the y scale. The bars rise from 0, which the y domain always contains.
-function DotOverlay({ means, sems, barSize, groupDots, brackets, emptyNote }: DotOverlayProps) {
+function DotOverlay({ means, sems, barSize, groupDots, dots, brackets, emptyNote }: DotOverlayProps) {
   const ticks = useXAxisTicks();
   const yScale = useYAxisScale();
   if (!ticks?.length || !yScale) return null;
@@ -107,10 +135,10 @@ function DotOverlay({ means, sems, barSize, groupDots, brackets, emptyNote }: Do
     if (n === 2) return [-0.2, 0.2];
     if (n === 3) return [-0.27, 0, 0.27];
     // Even spacing for 4+ (unlikely but safe).
-    const step = 0.54 / (n - 1);
-    return Array.from({ length: n }, (_, i) => -0.27 + i * step);
+    const step = dots.spread / (n - 1);
+    return Array.from({ length: n }, (_, i) => -dots.spread / 2 + i * step);
   };
-  const elems: JSX.Element[] = [];
+  const points: JSX.Element[] = [];
 
   bars.forEach((bar, gi) => {
     const group = groupDots[gi];
@@ -119,17 +147,15 @@ function DotOverlay({ means, sems, barSize, groupDots, brackets, emptyNote }: Do
     const offs = offsetsFor(vals.length);
     vals.forEach((v, i) => {
       if (v == null) return;
-      elems.push(
+      points.push(
         <circle
           // biome-ignore lint/suspicious/noArrayIndexKey: scatter dot position within a fixed-order group is the identity
           key={`${color}-${gi}-${i}`}
           cx={bar.x + bar.width * (0.5 + offs[i])}
           cy={toY(v)}
-          r={DOT_RADIUS}
+          r={dots.radius}
           fill={color}
-          stroke="white"
-          strokeWidth={0.8}
-          opacity={0.9}
+          {...dots.ink}
         />,
       );
     });
@@ -143,14 +169,15 @@ function DotOverlay({ means, sems, barSize, groupDots, brackets, emptyNote }: Do
     top: Math.min(
       bar.y,
       sems[i] > 0 ? toY(means[i] + sems[i]) : bar.y,
-      ...(groupDots[i]?.vals ?? []).map((v) => toY(v) - DOT_REACH),
+      ...(groupDots[i]?.vals ?? []).map((v) => toY(v) - dots.reach),
     ),
   }));
+  const marks: JSX.Element[] = [];
   for (const { span, x1, x2, y } of placeBrackets(columns, brackets)) {
     // The asterisks hang near the top of their line box and "ns" stands on its
     // baseline, so each is set to sit the same 3px over the line.
     const stars = /^\*+$/.test(span.label);
-    elems.push(
+    marks.push(
       <g key={`bracket-${span.from}-${span.to}`} className="bar-bracket">
         {span.title && <title>{span.title}</title>}
         {/* The whole bracket answers the pointer, not only its hairlines. */}
@@ -169,14 +196,11 @@ function DotOverlay({ means, sems, barSize, groupDots, brackets, emptyNote }: Do
     );
   }
 
-  // Recharts 3 paints its own series into z-index layers (bars at 300, error
-  // bars at 400), and a plain child renders in the default layer BENEATH them,
-  // so a dot inside a bar's height was hidden behind the bar. Lifting the
-  // overlay into the scatter layer draws every dot (and bracket) on top.
   return (
-    <ZIndexLayer zIndex={DefaultZIndexes.scatter}>
-      <g className="bar-dot-overlay">{elems}</g>
-    </ZIndexLayer>
+    <>
+      <ZIndexLayer zIndex={dots.zIndex}><g className="bar-dot-overlay">{points}</g></ZIndexLayer>
+      <ZIndexLayer zIndex={DefaultZIndexes.scatter}><g>{marks}</g></ZIndexLayer>
+    </>
   );
 }
 
@@ -207,6 +231,9 @@ interface TickLayout {
 }
 
 const lineHeight = (fontSize: number) => Math.round(fontSize * 1.2);
+
+/** A mean or SEM in the chart's description: four figures say as much as the drawing does. */
+const fmtValue = (value: number) => `${Math.abs(value) >= 1000 ? Math.round(value) : +value.toPrecision(4)}`;
 
 // Each bar owns an equal share of the plot width; a label wraps to it, less a
 // little air so neighbouring labels never touch.
@@ -383,6 +410,8 @@ export default function BarSEMChartImpl({
   const colors = drawn.map((g) => g.color);
   const barSize = drawn.length > 2 ? 30 : 40;
   const groupDots: GroupDots[] = drawn.map((g) => ({ vals: g.values, color: darken(g.color) }));
+  // One style for the whole chart, so its groups can be compared.
+  const dots = drawn.some((g) => g.n > CROWD_SIZE) ? CROWD_DOTS : DOTS;
 
   // Bracket specs → bar indices. The default (no `comparisons`) is the historical
   // single bracket over the two arms, so every existing call site is untouched.
@@ -432,8 +461,18 @@ export default function BarSEMChartImpl({
   const highest = Math.max(0, ...stats.map((s) => s.m + s.sem), ...allVals);
   const domainRoom = PLOT_HEIGHT * (yMax - highest) / (yMax - yMin);
   const barPitch = (chartWidth - ticks.marginLeft - MARGIN.right - Y_AXIS_WIDTH) / drawn.length;
-  const marginTop = Math.max(MARGIN.top, Math.ceil(bracketHeadroom(drawn.length, barPitch, brackets) + DOT_REACH - domainRoom));
+  const marginTop = Math.max(MARGIN.top, Math.ceil(bracketHeadroom(drawn.length, barPitch, brackets) + dots.reach - domainRoom));
   const chartHeight = marginTop + PLOT_HEIGHT + MARGIN.bottom + xAxisHeight;
+
+  // The drawing in words. A screen reader meets the drawing as one image, so
+  // its name says all the drawing does: the groups with their means, the
+  // result, and in the all-conditions chart each comparison's.
+  const inWords = [
+    `${gene}: ${undetected ? 'no detected expression' : `mean ± SEM in ${scaleView.unitLabel}`}`,
+    ...(undetected ? [] : drawn.map((g, i) =>
+      `${g.label} ${g.n ? `${fmtValue(stats[i].m)}${g.n > 1 ? ` ± ${fmtValue(stats[i].sem)}` : ''}` : 'no values'} (n=${g.n})`)),
+    ...(undetected ? [] : multiCondition ? statLines : [de ? `P = ${fmtP(de.PValue)}` : 'not tested']),
+  ].join('; ');
 
   return (
     <div ref={tileRef}
@@ -472,6 +511,7 @@ export default function BarSEMChartImpl({
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a larger press target for the Statistics button above, which is the keyboard and screen reader path */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: as above */}
       <div onClick={statLines.length > 0 && !undetected ? toggleStats : undefined}>
+      <div role="img" aria-label={inWords}>
       <ResponsiveContainer width="100%" height={chartHeight}
         onResize={(width) => { if (width > 0) setChartWidth(width); }}>
         {/* No tooltip to walk with the arrow keys, so the drawing is not a tab
@@ -487,6 +527,12 @@ export default function BarSEMChartImpl({
           />
           <YAxis
             domain={[yMin, yMax]}
+            // Round, even steps: left to itself recharts labels the domain's own
+            // ends, which are the data's extremes padded. With "interval" set it
+            // draws them all, rather than measuring each label for a collision
+            // these never have; that measuring froze Safari's engine on a grid.
+            ticks={niceTicks(yMin, yMax, 3)}
+            interval={0}
             // No scale to read where nothing was measured.
             tick={undetected ? false : { fontSize: 10, fontFamily: FONT_SANS, fill: NATURE.ink }}
             axisLine={{ stroke: NATURE.ink, strokeWidth: 0.8 }}
@@ -494,6 +540,8 @@ export default function BarSEMChartImpl({
             tickFormatter={formatAxisTick}
             width={Y_AXIS_WIDTH}
           />
+          {/* Bars that can hang below zero need the level they hang from. */}
+          {yMin < 0 && <ReferenceLine y={0} stroke={NATURE.ink} strokeWidth={0.8} />}
           <Bar dataKey="mean" barSize={barSize}
             isAnimationActive={false}
             radius={0} stroke={NATURE.ink} strokeWidth={0.75}>
@@ -501,9 +549,10 @@ export default function BarSEMChartImpl({
             <ErrorBar dataKey="sem" isAnimationActive={false} width={6} strokeWidth={1.4} stroke={NATURE.ink} direction="y" />
           </Bar>
           <DotOverlay means={chartData.map((d) => d.mean)} sems={chartData.map((d) => d.sem)} barSize={barSize}
-            groupDots={groupDots} brackets={brackets} emptyNote={undetected ? 'No detected expression' : null} />
+            groupDots={groupDots} dots={dots} brackets={brackets} emptyNote={undetected ? 'No detected expression' : null} />
         </ComposedChart>
       </ResponsiveContainer>
+      </div>
       </div>
       {statsOpen && !undetected && (
         <ul id={statsId} data-html2canvas-ignore="true" className="motion-reveal"

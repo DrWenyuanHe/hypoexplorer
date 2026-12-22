@@ -8,6 +8,7 @@ import {
 } from '../explorer/explorerPosition';
 import { _resetDatasetMetaCache } from '../data/loadDatasetMeta';
 import { getDataset, getDefaultDataset } from '../data/datasets';
+import { addressOnScreen, useViewScroll } from '../common/viewScroll';
 
 // The URL used to be read-only: deep links resolved on load, but the app's own
 // navigation never touched the address bar, so all eight views and every dataset
@@ -207,6 +208,24 @@ describe('appRouter — navigation writes the URL', () => {
 });
 
 describe('appRouter — the URL is a history stack', () => {
+  it('tells the page of the new entry when a fragment that is no route is followed', () => {
+    // Else the next move inside the app is taken for Back, and its page opens where this one stood.
+    const { result } = renderHook(() => {
+      const router = useAppRouter('hub', spyExplorer());
+      useViewScroll(router.view);
+      return router;
+    });
+    act(() => { result.current.openMethodology(); });
+    expect(addressOnScreen()).toMatch(/#\/methodology$/);
+    act(() => {
+      window.history.pushState(null, '', '#some-anchor');
+      window.dispatchEvent(new HashChangeEvent('hashchange', { newURL: window.location.href }));
+    });
+    expect(hash()).toBe('#some-anchor');
+    expect(result.current.view).toBe('methodology');
+    expect(addressOnScreen()).toMatch(/#some-anchor$/);
+  });
+
   it('pushes each navigation so Back returns to the previous view', async () => {
     const { result } = renderRouter();
 
@@ -309,6 +328,23 @@ describe('appRouter — the URL is a history stack', () => {
   });
 });
 
+describe('appRouter — what a page remembers', () => {
+  it('carries the opened lists to the same page under another scope, and to no other visit', async () => {
+    const { result } = renderRouter();
+    act(() => { result.current.searchGene('POMC'); });
+    await waitFor(() => expect(hash()).toBe('#/gene/POMC'));
+    const hxOpened = { page: 'gene:POMC', opened: { filters: true } };
+    window.history.replaceState({ hxScrollEntry: 4, hxOpened }, '');
+    act(() => { result.current.setGeneStudySelection((selection) => ({ ...selection, categories: ['Aging'] })); });
+    await waitFor(() => expect(hash()).toBe('#/gene/POMC/Aging'));
+    // Its own entry, so its own place on the page.
+    expect(window.history.state).toEqual({ hxOpened });
+    act(() => { result.current.searchGene('LEPR'); });
+    await waitFor(() => expect(hash()).toBe('#/gene/LEPR'));
+    expect(window.history.state).toBeNull();
+  });
+});
+
 describe('appRouter — booting from the URL', () => {
   it.each([
     // Statistics merged into Methods & statistics; old links open it.
@@ -374,11 +410,46 @@ describe('appRouter — booting from the URL', () => {
     expect(window.history.length).toBe(before);
   });
 
-  it('lands a compare-set link whose columns are all stale in the library', async () => {
-    window.history.replaceState(null, '', '/#/compare-set/no_such_a,no_such_b:x');
+  it.each([
+    ['a compare set with no study left', '#/compare-set/no_such_a,no_such_b:x'],
+    ['a study record that is gone', '#/library/no_such_a'],
+  ])('lands %s at home, naming the study', async (_what, link) => {
+    window.history.replaceState(null, '', `/${link}`);
     const { result } = renderRouter();
-    expect(result.current.view).toBe('library');
-    await waitFor(() => expect(hash()).toBe('#/library'));
+    expect(result.current.view).toBe('hub');
+    expect(result.current.missingLink).toEqual({ kind: 'study', id: 'no_such_a' });
+    await waitFor(() => expect(hash()).toBe(''));
+  });
+
+  it('opens a compare set without the studies that are gone, naming them on the first frame', async () => {
+    window.history.replaceState(null, '', `/#/compare-set/${MOUSE.id},no_such`);
+    const { result } = renderRouter();
+    expect(result.current.view).toBe('compare-set');
+    expect(result.current.missingLink).toEqual({ kind: 'columns', ids: ['no_such'] });
+    await waitFor(() => expect(hash()).toBe(`#/compare-set/${MOUSE.id}`));
+    expect(result.current.missingLink).not.toBeNull();
+    act(() => result.current.goHome());
+    expect(result.current.missingLink).toBeNull();
+  });
+
+  it('keeps a compare set\'s genes in its address, replacing the entry and what it remembers', async () => {
+    window.history.replaceState(null, '', `/#/compare-set/${MOUSE.id}?genes=pomc`);
+    const { result } = renderRouter();
+    expect(result.current.compareSetGenes).toEqual(['POMC']);
+    await waitFor(() => expect(hash()).toBe(`#/compare-set/${MOUSE.id}?genes=POMC`));
+    window.history.replaceState({ hxScrollEntry: 'kept' }, '');
+    const entries = window.history.length;
+    act(() => result.current.setCompareSetGenes((genes) => [...genes, 'AGRP']));
+    await waitFor(() => expect(hash()).toBe(`#/compare-set/${MOUSE.id}?genes=POMC,AGRP`));
+    expect(window.history.length).toBe(entries);
+    expect(window.history.state).toEqual({ hxScrollEntry: 'kept' });
+    // Another set of studies opened from this one is still about these genes.
+    act(() => result.current.openCompareSet([{ datasetId: MOUSE.id }, { datasetId: MACAQUE.id }]));
+    expect(result.current.compareSetGenes).toEqual(['POMC', 'AGRP']);
+    // Opened from anywhere else it starts empty, as it did.
+    act(() => result.current.goHome());
+    act(() => result.current.openCompareSet([{ datasetId: MOUSE.id }]));
+    expect(result.current.compareSetGenes).toEqual([]);
   });
 
   it('follows a compare-set link pasted into the open tab', async () => {

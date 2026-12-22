@@ -208,14 +208,20 @@ describe('groupSampleTooltip — hero pill text', () => {
 
 describe('QCTab — the view survives a trip to a track and back', () => {
   it('restores the searches, column toggles and expanded sample lists for the same dataset', () => {
-    const first = renderTab();
+    // The FGSEA section, and its column toggle, need a stored summary.
+    const qcData = { ...emptyQc, fgseaSummary: [{ cluster: 'e9', collection: 'hallmark', padj: 0.01 }] };
+    const view = () => render(
+      <QCTab onSelectTrack={noop} qcData={qcData} meta={meta}
+        dataset={dataset} contrast={getActiveContrast(dataset)} getTrack={(id) => tracks[id]} />,
+    );
+    const first = view();
     fireEvent.click(screen.getByRole('button', { name: '5/6 kept' }));
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search the DE summary' }), { target: { value: 'e9' } });
     fireEvent.click(screen.getByRole('button', { name: /^Show FDR < 0.25 columns/ }));
     // A QC row click opens the track in the Gene Explorer, which unmounts this tab.
     first.unmount();
 
-    renderTab();
+    view();
     expect(screen.getByRole('button', { name: '5/6 kept' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('searchbox', { name: 'Search the DE summary' })).toHaveValue('e9');
     expect(screen.getByRole('button', { name: /^Hide FDR < 0.25 columns/ })).toHaveAttribute('aria-expanded', 'true');

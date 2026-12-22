@@ -13,7 +13,8 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { AuthorValidationPanel, AuthorValidationSummary } from '../common/AuthorValidation';
-import { StudyFactTable } from '../common/StudyMetadata';
+import { ArmLine, StudyFactTable } from '../common/StudyMetadata';
+import { sampleOrigin } from '../common/studyWording';
 import { ResultSummaryRows } from './ResultBars';
 import { StudyVolcano } from './StudyVolcano';
 import { listContrasts } from '../data/contrasts';
@@ -74,7 +75,8 @@ const SR_ONLY = {
 
 function Fact({ icon, children, title }: { icon: IconName; children: ReactNode; title?: string }) {
   return (
-    <span className="study-record-fact" title={title}>
+    // May shrink to the strip's width, so a long group name is cut short on a phone.
+    <span className="study-record-fact" title={title} style={{ minWidth: 0, maxWidth: '100%' }}>
       <Icon name={icon} size={12} color="var(--text-muted)" />
       {children}
     </span>
@@ -155,10 +157,6 @@ export function StudyRecord({
     tabRefs[next].current?.focus();
   };
 
-  // Case first, as the comparison is titled and as the record's own pills say it.
-  const n = card.nBaseline != null && card.nCase != null && card.baselineGroup && card.caseGroup
-    ? { text: `${card.nCase} vs ${card.nBaseline}`, title: `${card.nCase} ${card.caseGroup.label} vs ${card.nBaseline} ${card.baselineGroup.label}` }
-    : null;
   const disc = card.discoveries;
 
   return (
@@ -224,17 +222,18 @@ export function StudyRecord({
       <div className="study-record-strip">
         {d.geo && <Fact icon="link"><span style={{ fontFamily: FONT_MONO }}>{d.geo}</span></Fact>}
         <Fact icon="category"><span style={{ fontStyle: 'italic' }}>{d.organism}</span></Fact>
-        <Fact icon="region">{d.region}</Fact>
-        {n && (
-          <Fact icon="power" title={n.title}>
-            <span style={{ fontFamily: FONT_MONO }}>{n.text}</span>
-            {card.nVaries && (
-              <span style={{ color: COLOR_WARNING_TEXT }} title={`Counts vary across this study's ${d.trackNoun || 'track'}s`}>
-                <span aria-hidden="true">*</span>
-                {/* The asterisk in words, for a reader who cannot hover it. */}
-                <span className="visually-hidden"> (counts vary across this study's {d.trackNoun || 'track'}s)</span>
-              </span>
-            )}
+        <Fact icon="region">{sampleOrigin(d, card.trackLabel).place}</Fact>
+        {/* Case first, as the comparison is titled and as the record's own pills say it. */}
+        {card.nBaseline != null && card.nCase != null && card.baselineGroup && card.caseGroup && (
+          <Fact icon="power">
+            <ArmLine baseline={card.baselineGroup} caseGroup={card.caseGroup} nBaseline={card.nBaseline} nCase={card.nCase}
+              after={card.nVaries && (
+                <span style={{ color: COLOR_WARNING_TEXT }} title={`Counts vary across this study's ${d.trackNoun || 'track'}s`}>
+                  <span aria-hidden="true">*</span>
+                  {/* The asterisk in words, for a reader who cannot hover it. */}
+                  <span className="visually-hidden"> (counts vary across this study's {d.trackNoun || 'track'}s)</span>
+                </span>
+              )} />
           </Fact>
         )}
         {disc && (

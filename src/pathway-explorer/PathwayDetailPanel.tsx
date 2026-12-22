@@ -199,8 +199,12 @@ export function PathwayDetailPanel({
       </div>
 
       {/* Content: the two views cross-fade as one replaces the other. */}
+      {/* The charts hold no control, so the pane is itself a Tab stop: without
+          one Safari's keyboard could not scroll it. The genes view has its own. */}
+      {/* biome-ignore lint/a11y/useSemanticElements: div preserves the flex/scroll layout; region role is intentional */}
       <div ref={bodyRef} key={showGenes ? 'genes' : 'overview'} className="pathway-detail-body motion-fade"
-        style={{ flex: 1, overflowY: 'auto', padding: '0 10px 8px' }}>
+        role="region" aria-label={showGenes ? 'Leading-edge genes' : 'Heatmap and enrichment'} tabIndex={showGenes ? undefined : 0}
+        style={{ flex: 1, overflowY: 'auto', padding: '0 8px 6px' }}>
         {/* The top space scrolls with the content: as the scroller's own padding
             it would hold a stuck table header that far below the edge, with
             rows passing above it. */}

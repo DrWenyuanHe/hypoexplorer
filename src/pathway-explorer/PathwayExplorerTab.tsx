@@ -223,8 +223,10 @@ export function PathwayExplorerTab({
           value={pathwaySearch}
           onChange={(e) => { dismissUndo(); setPathwaySearch(e.target.value); }}
           placeholder="Search pathways…"
+          // It gives way first: at 220px the row needs more than a 1280px
+          // window leaves beside the population list, and wrapped to two.
           style={{
-            width: 220, padding: '4px 8px', fontSize: 12,
+            flex: '1 1 160px', minWidth: 0, maxWidth: 220, padding: '4px 8px', fontSize: 12,
             border: '1px solid var(--border-dark)', borderRadius: 4,
             fontFamily: FONT_SANS,
           }}

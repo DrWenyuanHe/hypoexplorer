@@ -3,6 +3,7 @@
    title and the rule goes, so the text has the dialog's whole width. */
 
 .changelog { flex: 1; overflow-y: auto; background: var(--bg-app); padding: 24px; font-family: var(--font-sans); }
+.changelog:focus-visible { outline: 2px solid var(--color-selected); outline-offset: -2px; }
 .changelog-inner { max-width: 660px; margin: 0 auto; }
 .changelog-sub { margin: 0 0 24px; font-size: 11px; color: var(--text-muted); }
 

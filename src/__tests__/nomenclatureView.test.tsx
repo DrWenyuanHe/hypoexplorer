@@ -110,7 +110,8 @@ describe('NomenclatureView — data states', () => {
     // The wire row decodes through the shared code tables: MGI authority,
     // fully-qualified authority id, locus type by index.
     expect(screen.getByTitle('MGI:87853')).toBeTruthy();
-    // On a narrow page this frame scrolls, so Back restores its offset (viewScroll).
+    // The pane scrolls on a wide page and the frame on a narrow one, so Back restores either's offset (viewScroll).
+    expect(document.querySelector('.nm-results')).toHaveAttribute('data-view-scroller');
     expect(document.querySelector('.nm-table-frame')).toHaveAttribute('data-view-scroller');
   });
 

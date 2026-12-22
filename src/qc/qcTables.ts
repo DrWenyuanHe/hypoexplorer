@@ -1,4 +1,5 @@
 import type { SortableColumn } from '../common/SortableTable';
+import { DB_LABELS } from '../data/constants';
 import { trackArmCounts } from '../data/contrasts';
 import { trackColor } from '../data/datasetMeta';
 import { reviewedTrackLabel } from '../data/reviewedTrackLabels';
@@ -76,7 +77,6 @@ export type QcSizeRow = {
   label: string;
   nNormal: number | null;
   nObese: number | null;
-  is3v3?: boolean;
   minCells: number | null;
 };
 
@@ -122,6 +122,14 @@ const QC_SECTIONS: QcSection[] = [
   { id: 'composition', label: 'Composition' },
   { id: 'reports', label: 'QA reports' },
 ];
+
+/**
+ * A right-aligned column of counts, written as the rest of the app writes them
+ * (22,463). The row keeps the bare number, which is what the column sorts by.
+ */
+function countColumn<Row extends Record<string, unknown>>(key: Extract<keyof Row, string>, label: string): SortableColumn<Row> {
+  return { key, label, align: 'right', render: (r) => (r[key] as number | null | undefined)?.toLocaleString() };
+}
 
 function clusterId(cluster: string | null | undefined): string {
   return typeof cluster === 'string' ? cluster : '';
@@ -198,9 +206,12 @@ export function runTable(
  * Every track's sample sizes in the ACTIVE comparison, by the rule the hero's
  * arm pills follow (`trackArmCounts`). `qcFlags` alone is one pooled pair per
  * track: read under a factorial study's selected comparison it put 8 and 9
- * beneath group names whose arms hold 5 and 3. The Design column is worked out
- * from the same two counts. `minCells` is the track's smallest sample across
- * every group; the note above the table says so where there are more than two.
+ * beneath group names whose arms hold 5 and 3. The Design column prints the
+ * same two counts and sorts by the smaller, so the weakest designs come first.
+ * `minCells` is the track's smallest sample across every group; the note above
+ * the table says so where there are more than two. The writer stores 0 for
+ * samples that are not made of cells, so a study with nothing above 0 has no
+ * such column.
  */
 export function sizeTable(
   meta: DatasetMeta | null | undefined,
@@ -221,10 +232,10 @@ export function sizeTable(
       label: labels[id] || id,
       nNormal: nBaseline,
       nObese: nCase,
-      is3v3: nBaseline == null || nCase == null ? undefined : nBaseline === 3 && nCase === 3,
       minCells: qcFlags[id]?.minCells ?? null,
     };
   });
+  const hasMinCells = rows.some((r) => (r.minCells ?? 0) > 0);
   return {
     rows,
     columns: [
@@ -232,9 +243,9 @@ export function sizeTable(
       { key: 'label', label: 'Label', align: 'left' },
       { key: 'nObese', label: `n ${v.caseLabel}`, align: 'right' },
       { key: 'nNormal', label: `n ${v.baseLabel}`, align: 'right' },
-      { key: 'is3v3', label: 'Design', align: 'left',
-        sortValue: (r) => r.is3v3 === true ? 0 : r.is3v3 === false ? 1 : 2 },
-      { key: 'minCells', label: 'Min cells', align: 'right' },
+      { key: 'design', label: 'Design', align: 'left',
+        sortValue: (r) => r.nObese == null || r.nNormal == null ? null : Math.min(r.nObese, r.nNormal) },
+      ...(hasMinCells ? [countColumn<QcSizeRow>('minCells', 'Min cells')] : []),
       { key: 'samples', label: 'Replicate samples', align: 'left', sortable: false },
     ],
   };
@@ -268,15 +279,15 @@ export function deTable(
   const baseColumns = ([
     { key: 'cluster', label: v.trackNounCap, align: 'left', color: (r: QcDeRow) => trackColor(meta, r.cluster) },
     { key: 'label', label: 'Label', align: 'left' },
-    deHas('nGenes') && { key: 'nGenes', label: 'Genes tested', align: 'right' },
-    deHas('nDEG_lfc025') && { key: 'nDEG_lfc025', label: 'DEG (FDR < 0.05, log₂FC ≥ 0.25)', align: 'right' },
-    deHas('nSig') && { key: 'nSig', label: `Sig. (FDR < ${NSIG_FDR_CUTOFF})`, align: 'right' },
-    deHas('nDEG_fragile') && { key: 'nDEG_fragile', label: 'Fragile LOO', align: 'right' },
+    deHas('nGenes') && countColumn<QcDeRow>('nGenes', 'Genes tested'),
+    deHas('nDEG_lfc025') && countColumn<QcDeRow>('nDEG_lfc025', 'DEG (FDR < 0.05, log₂FC ≥ 0.25)'),
+    deHas('nSig') && countColumn<QcDeRow>('nSig', `Sig. (FDR < ${NSIG_FDR_CUTOFF})`),
+    deHas('nDEG_fragile') && countColumn<QcDeRow>('nDEG_fragile', 'Fragile LOO'),
     deHas('top5_up') && { key: 'top5_up', label: 'Top 5 ↑', align: 'left', sortable: false },
     deHas('top5_down') && { key: 'top5_down', label: 'Top 5 ↓', align: 'left', sortable: false },
   ].filter(Boolean)) as SortableColumn<QcDeRow>[];
   const extraColumns: SortableColumn<QcDeRow>[] = deHas('nDEG_leiThresh')
-    ? [{ key: 'nDEG_leiThresh', label: 'DEG (Lei thresh)', align: 'right' }]
+    ? [countColumn<QcDeRow>('nDEG_leiThresh', 'DEG (Lei thresh)')]
     : [];
   return {
     rows: filterByQuery(allRows, opts.query),
@@ -290,7 +301,7 @@ export function fgseaTable(
   meta: DatasetMeta | null | undefined,
   v: QcVocabulary,
   opts: { query: string; showAll: boolean },
-): QcTableSpec<FgseaAggregateRow> {
+): QcTableSpec<FgseaAggregateRow> & { hasData: boolean } {
   const summary = (qc?.fgseaSummary ?? []) as LooseFgseaSummaryRecord[];
   const normalized: FgseaSummaryRecord[] = summary.map((r) => ({
     ...r,
@@ -301,18 +312,23 @@ export function fgseaTable(
   const baseColumns: SortableColumn<FgseaAggregateRow>[] = [
     { key: 'cluster', label: v.trackNounCap, align: 'left', color: (r) => trackColor(meta, r.cluster) },
     { key: 'label', label: 'Label', align: 'left' },
-    { key: 'hallmark_005', label: 'Hallmark (0.05)', align: 'right' },
-    { key: 'kegg_005', label: 'KEGG (0.05)', align: 'right' },
-    { key: 'gobp_005', label: 'GO_BP (0.05)', align: 'right' },
-    { key: 'reactome_005', label: 'Reactome (0.05)', align: 'right' },
+    countColumn('hallmark_005', `${DB_LABELS.HALLMARK} (0.05)`),
+    countColumn('kegg_005', `${DB_LABELS.KEGG} (0.05)`),
+    countColumn('gobp_005', `${DB_LABELS.GO_BP} (0.05)`),
+    countColumn('reactome_005', `${DB_LABELS.REACTOME} (0.05)`),
   ];
   const extraColumns: SortableColumn<FgseaAggregateRow>[] = [
-    { key: 'hallmark_025', label: 'Hallmark (0.25)', align: 'right' },
-    { key: 'kegg_025', label: 'KEGG (0.25)', align: 'right' },
-    { key: 'gobp_025', label: 'GO_BP (0.25)', align: 'right' },
-    { key: 'reactome_025', label: 'Reactome (0.25)', align: 'right' },
+    countColumn('hallmark_025', `${DB_LABELS.HALLMARK} (0.25)`),
+    countColumn('kegg_025', `${DB_LABELS.KEGG} (0.25)`),
+    countColumn('gobp_025', `${DB_LABELS.GO_BP} (0.25)`),
+    countColumn('reactome_025', `${DB_LABELS.REACTOME} (0.25)`),
   ];
-  return { rows, columns: opts.showAll ? [...baseColumns, ...extraColumns] : baseColumns };
+  return {
+    rows,
+    columns: opts.showAll ? [...baseColumns, ...extraColumns] : baseColumns,
+    // Before the search, so one that matches nothing keeps the section.
+    hasData: summary.length > 0,
+  };
 }
 
 export function compositionTables(
@@ -333,7 +349,8 @@ export function compositionTables(
       align: idx === 0 ? 'left' : 'right',
       render: idx === 0 ? undefined : (r) => {
         const value = r[k];
-        return typeof value === 'number' ? value.toFixed(mode === 'counts' ? 0 : 2) : value;
+        if (typeof value !== 'number') return value;
+        return mode === 'counts' ? value.toLocaleString(undefined, { maximumFractionDigits: 0 }) : value.toFixed(2);
       },
     }));
   }
@@ -349,6 +366,8 @@ export function compositionTables(
       color: idx === 0 ? (r) => trackColor(meta, typeof r.cluster === 'string' ? r.cluster : '') : undefined,
       render: idx === 0 ? undefined : (r) => {
         const value = r[k];
+        // The one count here. Named, not told by its value: a p of exactly 1 stays 1.0000.
+        if (k === 'n_samples' && typeof value === 'number') return value.toLocaleString();
         return typeof value === 'number'
           ? (Math.abs(value) < 0.001 ? value.toExponential(2) : value.toFixed(4))
           : value;
@@ -439,8 +458,13 @@ export function runDetail(kpis: QcKpis, v: QcVocabulary): string {
   return `Of ${kpis.runs} ${v.trackNounPlural} run; ${outcome}`;
 }
 
-export function visibleQcSections(v: QcVocabulary, hasComposition: boolean): QcSection[] {
+/**
+ * The sections with something to show. Only some studies carry an FGSEA summary
+ * or a cell composition; one that was never written for a study is left out,
+ * not drawn as an empty result.
+ */
+export function visibleQcSections(v: QcVocabulary, has: { fgsea: boolean; composition: boolean }): QcSection[] {
   return QC_SECTIONS.filter((section) =>
-    (section.id !== 'fgsea' || v.supportsPathways) &&
-    (section.id !== 'composition' || !v.hasDataset || hasComposition));
+    (section.id !== 'fgsea' || (v.supportsPathways && (!v.hasDataset || has.fgsea))) &&
+    (section.id !== 'composition' || !v.hasDataset || has.composition));
 }

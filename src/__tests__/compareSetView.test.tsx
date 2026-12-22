@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { useState, type ComponentProps } from 'react';
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { CompareSetView } from '../compareset/CompareSetView';
 import {
@@ -101,7 +102,15 @@ function gatedTransport(files: Record<string, unknown>, hold: (url: string) => b
   return { transport, release, pending };
 }
 
-function renderView(items: Array<{ datasetId: string; trackId: string }>, over: Partial<Parameters<typeof CompareSetView>[0]> = {}) {
+type ViewProps = ComponentProps<typeof CompareSetView>;
+
+/** The view with its genes held above it, as the router holds them. */
+function View({ genes: opened = [], ...props }: Omit<ViewProps, 'genes' | 'onGenesChange'> & { genes?: string[] }) {
+  const [genes, setGenes] = useState(opened);
+  return <CompareSetView {...props} genes={genes} onGenesChange={setGenes} />;
+}
+
+function renderView(items: Array<{ datasetId: string; trackId: string }>, over: Partial<ComponentProps<typeof View>> = {}) {
   const props = {
     items,
     onItemsChange: vi.fn(),
@@ -110,11 +119,11 @@ function renderView(items: Array<{ datasetId: string; trackId: string }>, over: 
     onOpenLibrary: vi.fn(),
     ...over,
   };
-  const view = render(<CompareSetView {...props} />);
+  const view = render(<View {...props} />);
   return {
     ...props,
     /** App re-renders with the shortened list once a column is removed. */
-    rerender: (next: Array<{ datasetId: string; trackId: string }>) => view.rerender(<CompareSetView {...props} items={next} />),
+    rerender: (next: Array<{ datasetId: string; trackId: string }>) => view.rerender(<View {...props} items={next} />),
   };
 }
 
@@ -252,14 +261,14 @@ describe('CompareSetView — columns', () => {
 
   it('opens on the sub-tab and the picked study it was left on, for the same columns only', async () => {
     _setBundleTransport(mapTransport(FILES));
-    const first = render(<CompareSetView items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
+    const first = render(<View items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
     await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
     fireEvent.click(within(chip(MOUSE.name)).getByRole('button', { name: `Show volcano for ${MOUSE.name}` }));
     fireEvent.click(screen.getByRole('button', { name: 'Hide volcano' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Pathways' }));
     // Opening a study in the explorer unmounts the page; Back mounts it again.
     first.unmount();
-    const second = render(<CompareSetView items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
+    const second = render(<View items={[E9, WHOLE]} onItemsChange={vi.fn()} onHome={vi.fn()} onOpenDataset={vi.fn()} onOpenLibrary={vi.fn()} />);
     expect(screen.getByRole('tab', { name: 'Pathways' })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByRole('tab', { name: 'Genes' }));
     await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
@@ -353,6 +362,24 @@ describe('CompareSetView — genes', () => {
     const row = summaryRow('POMC');
     expect(within(row).getByText('+1.200')).toHaveStyle({ color: UP_TEXT_COLOR });
     expect(within(row).getByText('-0.900')).toHaveStyle({ color: NEUTRAL_TEXT_COLOR });
+  });
+
+  it('keeps the column headers over the figures: same edge, same scrolling pane', async () => {
+    _setBundleTransport(mapTransport(FILES));
+    renderView([E9, WHOLE]);
+    await waitFor(() => expect(chip(MOUSE.name)).toHaveTextContent(/Ready/));
+    selectGene('POMC');
+    const table = summaryRow('POMC').closest('table') as HTMLElement;
+    for (const label of ['log₂FC', 'p', 'FDR']) {
+      const heads = within(table).getAllByRole('columnheader', { name: label });
+      expect(heads).toHaveLength(2);
+      for (const head of heads) expect(head).toHaveStyle({ textAlign: 'right' });
+    }
+    // The header sticks to the pane it is in (compare.css), so the pane has to
+    // be the one that scrolls both ways, not one inside another.
+    const pane = table.parentElement as HTMLElement;
+    expect(pane).toHaveClass('compare-wide-scroll');
+    expect(pane.parentElement?.style.overflowY).toBe('');
   });
 
   it('shows an honest empty tile for a column that lacks the gene', async () => {

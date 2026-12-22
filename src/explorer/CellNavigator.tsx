@@ -41,19 +41,21 @@ export function matchesCellQuery(
 
 /**
  * Bring the active row into the list's view. Only the list scrolls, never the
- * page around it. `center` puts the row mid-list (a list that has just
- * opened); otherwise the list moves just far enough to show it.
+ * page around it; in a window too short for that the dialog holding the list
+ * scrolls instead (common/modal.css). `center` puts the row mid-list (a list
+ * that has just opened); otherwise the list moves just far enough to show it.
  */
 function revealActiveRow(list: HTMLElement, center = false): void {
   const row = list.querySelector<HTMLElement>('[aria-current="page"]');
   if (!row) return;
+  const box = list.scrollHeight > list.clientHeight ? list : list.closest('dialog') ?? list;
   const r = row.getBoundingClientRect();
-  const c = list.getBoundingClientRect();
+  const c = box.getBoundingClientRect();
   if (c.height === 0) return;
   if (center) {
-    if (r.top < c.top || r.bottom > c.bottom) list.scrollTop += (r.top + r.height / 2) - (c.top + c.height / 2);
-  } else if (r.top < c.top) list.scrollTop -= c.top - r.top;
-  else if (r.bottom > c.bottom) list.scrollTop += r.bottom - c.bottom;
+    if (r.top < c.top || r.bottom > c.bottom) box.scrollTop += (r.top + r.height / 2) - (c.top + c.height / 2);
+  } else if (r.top < c.top) box.scrollTop -= c.top - r.top;
+  else if (r.bottom > c.bottom) box.scrollTop += r.bottom - c.bottom;
 }
 
 /**

@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "module-explorer",
-  "fingerprint": "46fb95345f7eb5674810ece759839bcce0f6b4ae69f112230bce8524939164cf",
+  "fingerprint": "ec9c83ff2a94f15ceffd5953428ed7b357f3ad26f6e43209dc2c71253b56d9a6",
   "outcome": "updated",
-  "explanation": "CellNavigator is one Tab stop with arrow keys, Home and End (a vertical toolbar), and says when the population list failed to load. ExplorerShell has a <main> (the skip link's target), passes the metadata and pathway states to its tabs, and hands focus on from its Try again buttons. Position, session and link format are unchanged.",
+  "explanation": "CellNavigator is one Tab stop with arrow keys, Home and End (a vertical toolbar), and says when the population list failed to load. ExplorerShell has a <main> (the skip link's target), passes the metadata and pathway states to its tabs, and hands focus on from its Try again buttons. Position, session and link format are unchanged. Round two: a followed address starts from the study's defaults instead of the last page's settings (explorerPosition, explorerSession), the header counts the genes of the comparison on screen, and a loading population leaves its name, counts and tabs usable. The population sheet opens at the current row in short windows too. showActiveTrack also asks for metadata that failed. The link format is unchanged.",
   "references": [
     "src/explorer/CellNavigator.tsx",
-    "src/explorer/ExplorerShell.tsx"
+    "src/explorer/ExplorerShell.tsx",
+    "src/explorer/explorerSession.ts",
+    "src/explorer/explorerPosition.ts",
+    "src/explorer/useExplorer.ts"
   ]
 }

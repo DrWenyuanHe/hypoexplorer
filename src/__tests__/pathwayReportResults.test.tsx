@@ -6,7 +6,8 @@ import { CompareSetButton } from '../compareset/CompareSetButton';
 import { _resetCompareSetStore, getSnapshot } from '../compareset/compareSetStore';
 import { datasetCategory, getDataset } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
-import { datasetHref } from '../utils/appLinks';
+import { openingAnalysis } from '../explorer/explorerSession';
+import { routeHref } from '../utils/appLinks';
 import { pathwayRow, type PathwayRowInput } from '../data/crossDatasetRows';
 import type { CrossDatasetPathwayReport, PathwayTrackRow } from '../types';
 
@@ -36,8 +37,14 @@ beforeEach(() => {
   query.mockResolvedValue(report([track('e9', true), track('i23'), track('e1'), track('e2'), track('e3')]));
 });
 
-function mount(onCompare = vi.fn()) {
-  return render(<PathwayReport pathway={pathway} selection={DEFAULT_STUDY_SELECTION} onSelectionChange={() => {}} onHome={() => {}} onSearch={() => {}} onSearchPathway={() => {}} headerRight={<CompareSetButton onCompare={onCompare} />} />);
+function mount(onCompare = vi.fn(), selection = DEFAULT_STUDY_SELECTION) {
+  return render(<PathwayReport pathway={pathway} selection={selection} onSelectionChange={() => {}} onHome={() => {}} onSearch={() => {}} onSearchPathway={() => {}} headerRight={<CompareSetButton onCompare={onCompare} />} />);
+}
+
+/** A row's Open: its own comparison, on the Pathway Explorer with this pathway searched for. */
+function openHref(dataset: typeof macaque, trackId: string): string {
+  return routeHref({ view: 'explorer', datasetId: dataset.id, trackId, tab: 'pathway',
+    analysis: openingAnalysis({ contrastId: getActiveContrast(dataset)!.id, genes: [], pathway, chartScale: 'native' }) });
 }
 
 /** The table rows of one research area, by population label. */
@@ -85,9 +92,9 @@ describe('the pathway page\'s cross-study table', () => {
     await screen.findByText('e9 population');
     const row = rowOf(container, 'e9 population');
     expect(within(row).getByRole('link', { name: `More information about ${macaque.name}` })).toHaveAttribute('href', `#/library/${macaque.id}`);
-    expect(within(row).getByTitle(`Open ${macaque.name}, e9 population, in the pathway explorer`)).toHaveAttribute('href', datasetHref(macaque.id, 'e9', 'pathway'));
+    expect(within(row).getByTitle(`Open ${macaque.name}, e9 population, in the pathway explorer`)).toHaveAttribute('href', openHref(macaque, 'e9'));
     const mouseRow = rowOf(container, `${mouse.defaultTrack} population`);
-    expect(within(mouseRow).getByRole('link', { name: 'Open →' })).toHaveAttribute('href', datasetHref(mouse.id, mouse.defaultTrack, 'pathway'));
+    expect(within(mouseRow).getByRole('link', { name: 'Open →' })).toHaveAttribute('href', openHref(mouse, mouse.defaultTrack));
     expect(screen.queryByRole('link', { name: /Verification evidence|GSE220533|PMID/ })).toBeNull();
     expect(container.querySelector('.report-de-areas')?.textContent).not.toMatch(/Pipeline QC|Experimental design|Author concordance/);
   });
@@ -104,6 +111,47 @@ describe('the pathway page\'s cross-study table', () => {
     expect(fewer).toBe(more);
     fireEvent.click(fewer);
     expect(populations(container, macaqueArea)).toEqual(['e9 population']);
+  });
+
+  it('finds the table as it was left on Back: every track, and an area it closed', async () => {
+    const first = mount();
+    await screen.findByText('e9 population');
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 6 measured tracks' }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${macaqueArea} 1 significant`) }));
+    first.unmount();
+    // The same history entry, as Back lands on it.
+    const { container } = mount();
+    await screen.findByText('e9 population');
+    expect(screen.getByRole('button', { name: 'Show only the 2 tracks at p < 0.05' })).toHaveAttribute('aria-expanded', 'true');
+    expect(populations(container, macaqueArea)).toHaveLength(5);
+    expect(container.querySelector(`[data-area="${macaqueArea}"] tbody`)).toHaveAttribute('hidden');
+  });
+
+  it('names the page in one level-1 heading: the readable title, without its collection', async () => {
+    mount();
+    await screen.findByText('e9 population');
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Adipogenesis']);
+  });
+
+  it('draws the scores note with the app\'s turning caret', async () => {
+    mount();
+    await screen.findByText('e9 population');
+    const summary = screen.getByText('About enrichment scores');
+    expect(summary.tagName).toBe('SUMMARY');
+    expect(summary).toHaveClass('disclosure-summary');
+    expect(summary.querySelector('.motion-chevron--side')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('suggests wider filters for a miss only while the filters leave studies out', async () => {
+    query.mockResolvedValue({ pathway, total: 2, loaded: 2, groups: [
+      { dataset: macaque, contrast: getActiveContrast(macaque), tracks: [] },
+      { dataset: mouse, contrast: getActiveContrast(mouse), tracks: [] },
+    ] } satisfies CrossDatasetPathwayReport);
+    const all = mount();
+    expect(await screen.findByText('No enrichment found for “Adipogenesis” in any of the 2 studies with pathway results. The pathway may fall outside the gene-set size limits in every track.')).toBeTruthy();
+    all.unmount();
+    mount(undefined, { ...DEFAULT_STUDY_SELECTION, datasetIds: [macaque.id, mouse.id] });
+    expect(await screen.findByText('No enrichment found for “Adipogenesis” in the selected studies. Widen the study filters above; the pathway may also fall outside the gene-set size limits in every track.')).toBeTruthy();
   });
 
   it('folds a research area from the gene page\'s caption', async () => {

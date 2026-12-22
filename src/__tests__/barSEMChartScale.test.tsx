@@ -72,8 +72,8 @@ function expectSignedGeometry(container: HTMLElement, values: number[]) {
     .map((text) => ({ value: Number(text.textContent), y: Number(text.getAttribute('y')) }))
     .sort((a, b) => a.value - b.value);
   const first = ticks[0], last = ticks[ticks.length - 1];
-  expect(first.value).toBeLessThanOrEqual(Math.min(...values));
-  expect(last.value).toBeGreaterThanOrEqual(Math.max(0, ...values));
+  // The labels are round steps inside the axis, whose own ends hold every value (below).
+  expect(first.value).toBeLessThan(last.value);
   const toY = (value: number) => first.y + (value - first.value) * (last.y - first.y) / (last.value - first.value);
   const dots = [...container.querySelectorAll('circle[r="3.5"]')].map((dot) => Number(dot.getAttribute('cy')));
   expect(dots).toHaveLength(values.length);
@@ -117,13 +117,13 @@ describe('BarSEMChart — the scale pick reaches the axis', () => {
   });
 
   it('logs a CPM dataset, and rescales the axis with it', async () => {
-    // POMC's fixture runs 10–30 CPM, so a linear axis tops out around 40 and a
-    // log2(x + 1) axis around 6.7. Reading the ticks proves the transform
+    // POMC's fixture runs 10–30 CPM, so a linear axis is labelled up to 40 and a
+    // log2(x + 1) axis up to 6. Reading the ticks proves the transform
     // reached the plotted geometry, not just the caption.
     const deposited = await chartAt('native', macaque());
     const linear = yTicks(deposited);
     expect(Math.min(...linear)).toBe(0);
-    expect(Math.max(...linear)).toBe(40.5);
+    expect(linear).toEqual([0, 10, 20, 30, 40]);
     expectSignedGeometry(deposited, [10, 12, 11, 25, 28, 30]);
     const logged = yTicks(await chartAt('log2', macaque()));
     expect(Math.max(...linear)).toBeGreaterThan(30);
@@ -164,6 +164,19 @@ describe('BarSEMChart — the scale pick reaches the axis', () => {
     expect(caption(container)).toBe(BASELINED_UNIT);
     expectSignedGeometry(container, values);
     expect(popData.cpm.POMC).toEqual(values);
+  });
+
+  it('labels zero and even steps, and rules a line at zero, where bars hang below it', async () => {
+    const container = await chartAt('native', baselined([-3, -2, -1, 0, 1, 0.4, 0.8, 1.2, 1.6, 2]));
+    const ticks = yTicks(container).sort((a, b) => a - b);
+    expect(ticks).toContain(0);
+    const steps = ticks.slice(1).map((tick, i) => tick - ticks[i]);
+    for (const step of steps) expect(step).toBeCloseTo(steps[0], 9);
+    const zero = [...container.querySelectorAll('.recharts-yAxis-tick-labels text')].find((text) => text.textContent === '0')!;
+    const line = container.querySelector('.recharts-reference-line line')!;
+    expect(Number(line.getAttribute('y1'))).toBeCloseTo(Number(zero.getAttribute('y')), 4);
+    // Bars that all stand on the axis need no second one.
+    expect((await chartAt('native', macaque())).querySelector('.recharts-reference-line')).toBeNull();
   });
 
   it.each(['native', 'log2'] as const)('keeps an all-negative baselined series visible on the %s scale', async (scale) => {

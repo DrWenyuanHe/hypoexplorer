@@ -19,7 +19,7 @@ const INSULIN: SearchResults = {
   query: 'insulin',
   genes: [gene('INS', 'insulin', 'name', 'insulin'), gene('INSR', 'insulin receptor', 'name-prefix', 'insulin receptor')],
   pathways: [
-    pathway('GOBP_INSULIN_SECRETION', 'Insulin secretion', 'GO_BP', 'GO BP'),
+    pathway('GOBP_INSULIN_SECRETION', 'Insulin secretion', 'GO_BP', 'GO:BP'),
     pathway('REACTOME_INSULIN_RECEPTOR_SIGNALLING_CASCADE', 'Insulin receptor signalling cascade', 'REACTOME', 'Reactome'),
   ],
   best: null,

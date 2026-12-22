@@ -68,7 +68,7 @@ export function PopulationCatalog() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Population, reporter, region or accession"
+            placeholder="Population, reporter or accession"
           />
         </label>
         <label className="ex-field">

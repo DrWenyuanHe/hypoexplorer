@@ -61,3 +61,17 @@ describe('SummaryTable, genes without a result', () => {
     expect(order()).toEqual(['UP', 'FLAT', 'DOWN', 'ABSENT']);
   });
 });
+
+// A study's group name and unit made each mean header one line of up to 70
+// characters, which pushed the case group's mean out of the table's frame.
+describe('SummaryTable, long group names', () => {
+  it('lets the mean headers wrap, and no others, and keeps the gene column in view', () => {
+    render(<SummaryTable selectedGenes={['POMC']} onRemove={vi.fn()} popData={makePopData()} />);
+    const headers = screen.getAllByRole('columnheader');
+    const nowrap = (name: RegExp) => headers.find((h) => name.test(h.textContent ?? ''))!.style.whiteSpace === 'nowrap';
+    expect([/^Gene/, /FC/, /^FDR/].map(nowrap)).toEqual([true, true, true]);
+    expect([/^Mean Normal/, /^Mean Obese/].map(nowrap)).toEqual([false, false]);
+    // The class that pins the first column (volcanoToolbar.css).
+    expect(screen.getByRole('table').classList.contains('summary-table')).toBe(true);
+  });
+});

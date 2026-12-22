@@ -80,6 +80,38 @@ describe('quality badge checklist interaction', () => {
     act(() => close.focus()); fireEvent.click(close);
     expect(screen.queryByRole('region')).toBeNull(); expect(badge).toHaveFocus();
   });
+  // Chromium takes focus from the badge and gives it to nothing when plain text is pressed.
+  it('stays open when the press is on its own text, and closes when focus moves on', () => {
+    vi.useFakeTimers();
+    render(<><QualityBadge label="Pipeline QC" assessment={assessment} /><button type="button">Elsewhere</button></>);
+    const badge = screen.getByRole('button', { name: /Pipeline QC not assessed/ });
+    act(() => badge.focus());
+    fireEvent.click(badge);
+    const panel = screen.getByRole('region', { name: 'Pipeline QC checks' });
+    fireEvent.pointerDown(within(panel).getByText('All inspected values are finite.'));
+    act(() => badge.blur());
+    act(() => vi.advanceTimersByTime(1000));
+    expect(badge).toHaveAttribute('aria-expanded', 'true');
+    // The same press after the close button had focus.
+    act(() => within(panel).getByRole('button', { name: 'Close Pipeline QC checks' }).focus());
+    act(() => (document.activeElement as HTMLElement).blur());
+    act(() => vi.advanceTimersByTime(1000));
+    expect(badge).toHaveAttribute('aria-expanded', 'true');
+    // Tab to another control still closes it, held open or not.
+    act(() => badge.focus());
+    act(() => screen.getByRole('button', { name: 'Elsewhere' }).focus());
+    act(() => vi.advanceTimersByTime(1000));
+    expect(badge).toHaveAttribute('aria-expanded', 'false');
+  });
+  it('closes on a press outside after a press on its own text', () => {
+    render(<QualityBadge label="Pipeline QC" assessment={assessment} />);
+    const badge = screen.getByRole('button', { name: /Pipeline QC not assessed/ });
+    act(() => badge.focus());
+    fireEvent.click(badge);
+    act(() => badge.blur());
+    fireEvent.pointerDown(document.body);
+    expect(badge).toHaveAttribute('aria-expanded', 'false');
+  });
   it('dismisses the checklist before allowing Escape to reach the enclosing dialog', () => {
     const closeDialog = vi.fn();
     render(<dialog open onKeyDown={(event) => { if (event.key === 'Escape') closeDialog(); }}><QualityBadge label="Pipeline QC" assessment={assessment} /></dialog>);

@@ -126,8 +126,14 @@ export type PathwayStatus = 'loading' | 'ready' | 'failed' | 'retrying' | 'unrea
 export interface ExplorerStore {
   /** The active dataset's metadata. Null while loading, or after a failure. */
   meta: DatasetMeta | null;
-  /** Which of the two a null `meta` is: still on its way, or failed (until `retry`). */
+  /** Which of the two a null `meta` is: still on its way, or failed (until it is asked for again). */
   metaStatus: MetaStatus;
+  /**
+   * Ask for the metadata unless it is held or on its way. The store asks by
+   * itself when the dataset changes; this is for arriving on it after a
+   * failure. It is stable while the dataset is, and safe on every call.
+   */
+  ensureMeta: () => void;
   /** The active dataset's QC blob. Null until `wantQC` and the load resolves. */
   qc: QcGlobal | null;
   /**
@@ -228,6 +234,8 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
   // The same for the metadata, so a tab that cannot draw without it can say
   // that it did not arrive instead of waiting for it forever.
   const [metaFailedFor, setMetaFailedFor] = useState<string | null>(null);
+  const metaFailedForRef = useRef(metaFailedFor);
+  metaFailedForRef.current = metaFailedFor;
   const metaStatus: MetaStatus = meta ? 'ready' : metaFailedFor === dataset.id ? 'failed' : 'loading';
   // The loaded labels, for a failure message that names the track as the
   // sidebar does. A ref, so `ensureTrack` keeps its identity when they arrive.
@@ -291,6 +299,7 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
   const fetchMeta = useCallback((ds: Dataset) => {
     metaFetchRef.current = ds.id;
     setMetaFailedFor(null);
+    setResourceError(null);
     loadDatasetMeta(ds)
       .then((value) => {
         // Compared against the dataset the store is CURRENTLY loading for, never
@@ -305,6 +314,7 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
       // load whose success would have been discarded anyway.
       .catch(() => {
         if (metaFetchRef.current !== ds.id) return;
+        metaFetchRef.current = null; // `ensureMeta` may ask again
         setMetaFailedFor(ds.id);
         setResourceError(`Could not load ${ds.name} metadata.`);
       });
@@ -327,19 +337,21 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
 
   // Dataset metadata: needed by every view, so it loads as soon as the dataset is
   // active. There is no clearing step — `meta` already reads as null for any
-  // dataset whose metadata this store does not hold.
-  useEffect(() => {
-    if (meta) return;                                 // already have this dataset's
-    if (metaFetchRef.current === dataset.id) return;  // already in flight for it
+  // dataset whose metadata this store does not hold. After a failure the next
+  // call asks once more, so arriving on the explorer calls it too: the file may
+  // have loaded since, for the check that let a refused link through (the
+  // router's Try again). It never changes on a failure, or it would ask forever.
+  const ensureMeta = useCallback(() => {
+    if (metaFetchRef.current === dataset.id) return;  // held, or already in flight for it
     const eager = readEagerMeta(dataset);
-    if (eager) {
-      // A metadata global already on the window (for example from route landing) needs no request.
-      metaFetchRef.current = dataset.id;
-      setMetaState({ datasetId: dataset.id, value: eager });
-      return;
-    }
-    fetchMeta(dataset);
-  }, [dataset, meta, fetchMeta]);
+    if (!eager) { fetchMeta(dataset); return; }
+    // A metadata global already on the window (for example from route landing) needs no request,
+    // and answers a request of the store's own that failed before it.
+    metaFetchRef.current = dataset.id;
+    setMetaState({ datasetId: dataset.id, value: eager });
+    if (metaFailedForRef.current === dataset.id) setResourceError(null);
+  }, [dataset, fetchMeta]);
+  useEffect(() => { ensureMeta(); }, [ensureMeta]);
 
   // Dataset QC: lazy, and only while something wants it (the QC tab open). A
   // previous dataset's blob can never render against the current dataset's
@@ -452,8 +464,8 @@ export function useExplorerStore({ dataset, activeTrackId, wantQC, pathways = 'i
 
   return useMemo(
     () => ({
-      meta, metaStatus, qc, qcStatus, getTrack, ensureTrack, pathwayStatus, retryPathways, loadingTrack, loadingProgress, loadError, retry,
+      meta, metaStatus, ensureMeta, qc, qcStatus, getTrack, ensureTrack, pathwayStatus, retryPathways, loadingTrack, loadingProgress, loadError, retry,
     }),
-    [meta, metaStatus, qc, qcStatus, getTrack, ensureTrack, pathwayStatus, retryPathways, loadingTrack, loadingProgress, loadError, retry],
+    [meta, metaStatus, ensureMeta, qc, qcStatus, getTrack, ensureTrack, pathwayStatus, retryPathways, loadingTrack, loadingProgress, loadError, retry],
   );
 }

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "54a21c8ee8052014965125d0d931a5e25eb4e753df44a2b713f3cda75a9c370e",
+  "fingerprint": "0d7c221d6c375350fd552eabdfdcf2d9363198af9dd72497992a89101b78120e",
   "outcome": "updated",
-  "explanation": "In the pathway-size table, \"kept\" and \"dropped\" are plain ink with \"dropped\" in bold, since red and blue mean direction elsewhere. The page's text and figures are unchanged.",
+  "explanation": "In the pathway-size table, \"kept\" and \"dropped\" are plain ink with \"dropped\" in bold, since red and blue mean direction elsewhere. The page's text and figures are unchanged. Round two: the page names the FDR switch as the button does and the case group first (Obese vs Normal). No figure or threshold changed.",
   "references": [
     "src/methodology/MethodologyView.tsx"
   ]

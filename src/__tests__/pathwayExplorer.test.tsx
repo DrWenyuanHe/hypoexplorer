@@ -30,7 +30,7 @@ describe('PathwayExplorerTab — filters', () => {
     render(<Harness />);
     expect(screen.getByText('(8 total)')).toBeTruthy();
     // HALLMARK contributes 2 pathways.
-    fireEvent.click(screen.getByRole('checkbox', { name: 'HALLMARK' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Hallmark' }));
     expect(screen.getByText('(6 total)')).toBeTruthy();
   });
 

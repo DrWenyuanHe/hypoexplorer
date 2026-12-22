@@ -49,7 +49,7 @@ function shown(page: PageState) {
     case 'library': return { view: page.view, datasetId: page.libraryDatasetId, categories: page.libraryCategories };
     case 'report': return { view: page.view, gene: page.reportGene, selection: page.geneStudySelection };
     case 'pathway-report': return { view: page.view, pathway: page.reportPathway, selection: page.pathwayStudySelection };
-    case 'compare-set': return { view: page.view, items: page.compareSetItems };
+    case 'compare-set': return { view: page.view, items: page.compareSetItems, genes: page.compareSetGenes };
     default: return { view: page.view };
   }
 }

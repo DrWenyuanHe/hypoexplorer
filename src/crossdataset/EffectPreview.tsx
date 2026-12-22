@@ -6,7 +6,7 @@ import {
   fullHeight, placeAnchored, POPOVER_MARGIN, SUPPORTS_ANCHOR, useAnchoredDismiss, useAnchoredPopover, type AnchoredPlacement,
 } from '../common/anchoredPopover';
 import { usePresence } from '../common/motion';
-import { useHoverIntent } from '../common/hoverIntent';
+import { focusMovedOn, useHoverIntent } from '../common/hoverIntent';
 
 interface EffectPreviewProps {
   label: string;
@@ -101,7 +101,7 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
       onPointerEnter={intent.onPointerEnter}
       onMouseEnter={() => intent.enter(() => setOpen(true))}
       onMouseLeave={hideSoon} onFocus={show}
-      onBlur={(event) => { if (!panel.current?.contains(event.relatedTarget)) hideSoon(); }}
+      onBlur={(event) => { if (focusMovedOn(event, panel.current)) hideSoon(); }}
       onClick={press}>
       {children}
     </button>
@@ -113,9 +113,7 @@ export function EffectPreview({ label, previewLabel, closeLabel, heading, subhea
           ? { width: `min(${width}px, calc(100vw - ${2 * POPOVER_MARGIN}px))` }
           : position}
         onMouseEnter={cancelTimer} onMouseLeave={hideSoon}
-        onFocus={cancelTimer} onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== trigger.current) hideSoon();
-        }}>
+        onFocus={cancelTimer} onBlur={(event) => { if (focusMovedOn(event, panel.current, trigger.current)) hideSoon(); }}>
         <div className="report-preview-heading">
           <div><strong>{heading}</strong><span>{subheading}</span></div>
           <button type="button" aria-label={closeLabel} onClick={() => { trigger.current?.focus(); setOpen(false); }}>×</button>

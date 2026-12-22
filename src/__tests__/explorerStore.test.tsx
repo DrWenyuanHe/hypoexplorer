@@ -106,6 +106,48 @@ describe('explorerStore — dataset metadata', () => {
     expect(result.current.meta).toEqual(META_A);
   });
 
+  it('asks for failed metadata again on arrival, once for each, and takes the banner down', async () => {
+    const failing = mapTransport({});
+    _setBundleTransport(failing.transport);
+    const { result } = renderHook(() =>
+      useExplorerStore({ dataset: DS_A, activeTrackId: 'whole', wantQC: false }));
+    const { ensureMeta } = result.current;
+    act(() => { ensureMeta(); });
+    await waitFor(() => expect(result.current.metaStatus).toBe('failed'));
+    const asked = failing.requests.length;
+    expect(result.current.loadError).toMatch(/metadata/);
+    // Nothing asks by itself, and the callback an effect depends on stays the same.
+    expect(result.current.ensureMeta).toBe(ensureMeta);
+
+    act(() => { ensureMeta(); ensureMeta(); });
+    await waitFor(() => expect(result.current.metaStatus).toBe('failed'));
+    expect(failing.requests).toHaveLength(asked * 2);
+
+    const answering = mapTransport(FILES);
+    _setBundleTransport(answering.transport);
+    act(() => { ensureMeta(); });
+    await waitFor(() => expect(result.current.metaStatus).toBe('ready'));
+    expect(result.current.meta).toEqual(META_A);
+    expect(result.current.loadError).toBeNull();
+    act(() => { ensureMeta(); });
+    expect(answering.requests).toHaveLength(1);
+  });
+
+  it('takes metadata the router loaded after its own request failed, and its banner down', async () => {
+    _setBundleTransport(mapTransport({}).transport);
+    const { result } = renderHook(() =>
+      useExplorerStore({ dataset: DS_A, activeTrackId: 'whole', wantQC: false }));
+    await waitFor(() => expect(result.current.loadError).toMatch(/metadata/));
+    (window as any)[DS_A.metaGlobalKey] = META_A;
+    try {
+      act(() => { result.current.ensureMeta(); });
+      expect(result.current.meta).toEqual(META_A);
+      expect(result.current.loadError).toBeNull();
+    } finally {
+      delete (window as any)[DS_A.metaGlobalKey];
+    }
+  });
+
   it('clears the outgoing metadata before the incoming dataset resolves', async () => {
     const { transport, releaseAll } = gatedTransport();
     _setBundleTransport(transport);

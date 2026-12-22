@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { VolcanoPlot } from '../gene-explorer/VolcanoPlot';
 import { Spinner } from '../common/Spinner';
 import { LoadFailed } from '../common/LoadFailed';
+import { HandoffButton } from '../common/focusHandoff';
 import { useVolcanoView } from '../explorer/explorerSession';
 import { useCompareSetColumns } from '../compareset/useCompareSetColumns';
 import type { CompareSetItem } from '../compareset/compareSetStore';
@@ -24,6 +25,7 @@ import { resolveGeneCI } from '../compare/resolveGene';
 import { SaveGeneListMenu } from '../common/GeneListTools';
 import type { GeneListRow } from '../utils/geneListFile';
 import type { VolcanoView } from '../explorer/explorerSession';
+import { trackNameParts, trackSubject } from '../utils/exportProvenance';
 import { fmtCutoff, fmtFDR, fmtP } from '../utils/format';
 import { COLOR_WARNING_TEXT, FONT_MONO } from '../styles/constants';
 import { DEFAULT_FDR_CUTOFF, effectDirection, isFdrSignificant, significanceTier } from '../statistics/policy';
@@ -104,16 +106,16 @@ export function StudyVolcano({ card, onOpen, wanted, onWant, onUnwant }: StudyVo
           </button>
         )}
         {wanted && onUnwant && (
-          <button type="button" className="inline-action study-volcano-hide" onClick={() => { setClicked(false); onUnwant(); }}>
+          <HandoffButton className="inline-action study-volcano-hide" onClick={() => { setClicked(false); onUnwant(); }}>
             Hide volcano
-          </button>
+          </HandoffButton>
         )}
       </div>
       {!wanted ? (
         <div className="study-volcano-offer">
-          <button type="button" className="study-volcano-show" onClick={() => { setClicked(true); onWant(); }}>
+          <HandoffButton className="study-volcano-show" onClick={() => { setClicked(true); onWant(); }}>
             Show volcano plot
-          </button>
+          </HandoffButton>
           <span>and the top genes up and down</span>
         </div>
       ) : (
@@ -125,7 +127,7 @@ export function StudyVolcano({ card, onOpen, wanted, onWant, onUnwant }: StudyVo
                 onAddGenes={addGenes} popData={state.popData} />
             </div>
             <TopGenes popData={state.popData} volcano={volcano} caseLabel={caseLabel}
-              fileStem={state.popData.meta?.code ?? d.id} selected={genes} onToggle={addGene} onSelect={selectGene} />
+              selected={genes} onToggle={addGene} onSelect={selectGene} />
           </div>
         ) : state?.status === 'failed' || state?.status === 'unknown-track' ? (
           <div className="study-volcano-empty">
@@ -161,8 +163,8 @@ type Lookup =
  * as a download. The lists follow the plot's own thresholds, so they hold
  * exactly the coloured points; a click rings that gene on the plot.
  */
-export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onToggle, onSelect }: {
-  popData: PopData; volcano: VolcanoView; caseLabel: string; fileStem: string;
+export function TopGenes({ popData, volcano, caseLabel, selected, onToggle, onSelect }: {
+  popData: PopData; volcano: VolcanoView; caseLabel: string;
   selected: string[]; onToggle: (gene: string) => void; onSelect: (gene: string) => void;
 }) {
   const points = popData.volcanoPts;
@@ -269,7 +271,7 @@ export function TopGenes({ popData, volcano, caseLabel, fileStem, selected, onTo
       </form>
 
       <div className="study-top-genes-foot">
-        <SaveGeneListMenu rows={rows} filenameParts={[fileStem, 'passing_genes']} label="Download"
+        <SaveGeneListMenu rows={rows} filenameParts={[...trackNameParts(trackSubject(popData)), 'passing_genes']} label="Download"
           title={rows.length === 0 ? `No genes pass ${cutoff}` : `Download the ${rows.length.toLocaleString()} genes passing ${cutoff}, with direction, log₂FC, p-value and FDR`}
           style={{ fontSize: 11.5, padding: '3px 8px' }} />
         <span>{rows.length.toLocaleString()} passing</span>

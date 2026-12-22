@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "c0b4b957cc7db28c8b74546e947214c7b588d829c546c3377d9207bbcb6e489d",
+  "fingerprint": "69024df75023d23e6abe2b4a7eeb4843fb1a9c7133d77a720b63fc414281e7d7",
   "outcome": "updated",
-  "explanation": "DESIGN.md records the colour-only-when-significant rule, names as ink beside a dot, the darker link colour, the skip link and forced-colours sheet, the case group first, and the public pages' brand strip and ink-on-orange buttons. CONTEXT.md describes the stay landing's missing link and trackArmCounts. REFACTOR_CHECKLIST.md points to IdentityLabel, DbPill as a dot plus ink, noResultNote and useSortedRows for SummaryTable. CHANGELOG.md has one Unreleased entry.",
+  "explanation": "DESIGN.md records the colour-only-when-significant rule, names as ink beside a dot, the darker link colour, the skip link and forced-colours sheet, the case group first, and the public pages' brand strip and ink-on-orange buttons. CONTEXT.md describes the stay landing's missing link and trackArmCounts. REFACTOR_CHECKLIST.md points to IdentityLabel, DbPill as a dot plus ink, noResultNote and useSortedRows for SummaryTable. CHANGELOG.md has one Unreleased entry. Round two updates the same documents: the landing's followed and refuse rules, the kept chart scale, entry memory and print.css.",
   "references": [
     "DESIGN.md",
     "CONTEXT.md",
     "docs/runbooks/REFACTOR_CHECKLIST.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

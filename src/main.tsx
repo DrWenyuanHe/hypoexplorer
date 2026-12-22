@@ -3,6 +3,7 @@ import App from './App';
 import './styles/responsive.css';
 import './styles/motion.css';
 import './styles/forcedColors.css';
+import './styles/print.css';
 import { registerUpdates } from './pwa/registerUpdates';
 import { startVersionWatch } from './pwa/versionWatch';
 

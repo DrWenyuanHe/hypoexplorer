@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "117bfd29a28f701bfcb913fd8ccb7438bae4e1220a6c7e996d58692bd02d7935",
+  "fingerprint": "041e57a3e4e7ee0a604d3d42934ca04d7aff5430772d19ad4b8470c0306daedd",
   "outcome": "updated",
-  "explanation": "A symbol absent from names.js has an unknown study count (null), so search loads its summary instead of saying it was not measured; the vocabulary names the sources that failed (missing) and fetches them again. Suggestions show full names and need two characters; long lists say where they stop and keep their place on Back. HypoMap's By dataset view has one named row per dataset, and placeLabels puts a Visium label only where its own region fills enough of it, read from the region image. Rankings, atlas values and downloads are unchanged.",
+  "explanation": "A symbol absent from names.js has an unknown study count (null), so search loads its summary instead of saying it was not measured; the vocabulary names the sources that failed (missing) and fetches them again. Suggestions show full names and need two characters; long lists say where they stop and keep their place on Back. HypoMap's By dataset view has one named row per dataset, and placeLabels puts a Visium label only where its own region fills enough of it, read from the region image. Rankings, atlas values and downloads are unchanged. Round two: a result names the comparison of its strongest change, a list that failed shows no count, Visium images that fail keep their frame and can be loaded again, and phone rows keep their height when a summary arrives. Rankings and values are unchanged.",
   "references": [
     "src/search/searchVocabulary.ts",
     "src/search/SearchPage.tsx",
     "src/search/visiumSectionIndex.ts",
-    "src/search/hypomap/HypoMapPreview.tsx"
+    "src/search/hypomap/HypoMapPreview.tsx",
+    "src/search/portalCards.tsx",
+    "src/search/search.css"
   ]
 }

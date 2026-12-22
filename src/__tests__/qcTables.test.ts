@@ -119,21 +119,33 @@ describe('sizeTable', () => {
       },
     }), legacyVocabulary);
     expect(spec.rows).toEqual([
-      { _key: 'full', cluster: 'full', label: 'full', nNormal: 3, nObese: 3, is3v3: true, minCells: 0 },
-      { _key: 'low', cluster: 'low', label: 'Low', nNormal: 2, nObese: 3, is3v3: false, minCells: null },
-      { _key: 'unknown', cluster: 'unknown', label: 'unknown', nNormal: null, nObese: null, is3v3: undefined, minCells: null },
+      { _key: 'full', cluster: 'full', label: 'full', nNormal: 3, nObese: 3, minCells: 0 },
+      { _key: 'low', cluster: 'low', label: 'Low', nNormal: 2, nObese: 3, minCells: null },
+      { _key: 'unknown', cluster: 'unknown', label: 'unknown', nNormal: null, nObese: null, minCells: null },
     ]);
     expect(columnLabels(spec)).toEqual([
-      'Track', 'Label', 'n Case', 'n Baseline', 'Design', 'Min cells', 'Replicate samples',
+      'Track', 'Label', 'n Case', 'n Baseline', 'Design', 'Replicate samples',
     ]);
 
-    const design = spec.columns.find((column) => column.key === 'is3v3');
-    expect(spec.rows.map((row) => design?.sortValue?.(row))).toEqual([0, 1, 2]);
+    // By the smaller arm, which is what the printed "3 vs 2" is read for; unknown sizes last.
+    const design = spec.columns.find((column) => column.key === 'design');
+    expect(spec.rows.map((row) => design?.sortValue?.(row))).toEqual([3, 2, null]);
     expect(design?.sortable).toBeUndefined();
     expect(design?.render).toBeUndefined();
     const samples = spec.columns.find((column) => column.key === 'samples');
     expect(samples?.sortable).toBe(false);
     expect(samples?.render).toBeUndefined();
+  });
+
+  // The bundle writer stores 0 for tissue, so a bulk study read "Min cells 0".
+  it('has a Min cells column only in a study whose samples are made of cells', () => {
+    const spec = (minCells: number) => sizeTable(makeMeta({
+      populations: ['a', 'b'],
+      qcFlags: { a: { nNormal: 4, nObese: 4, minCells }, b: { nNormal: 4, nObese: 4, minCells: 0 } },
+    }), legacyVocabulary);
+    expect(columnLabels(spec(0))).not.toContain('Min cells');
+    const column = spec(4141).columns.find((c) => c.key === 'minCells');
+    expect(spec(4141).rows.map((row) => column?.render?.(row))).toEqual(['4,141', '0']);
   });
 
   // GSE135639 read "5 and 3" in the header and "8 and 9" in this table: the
@@ -156,10 +168,10 @@ describe('sizeTable', () => {
     const sizes = (id?: string) => {
       const contrast = getActiveContrast(dataset, id);
       const [row] = sizeTable(meta, qcVocabulary(dataset, contrast), { dataset, contrast }).rows;
-      return [row.nObese, row.nNormal, row.is3v3];
+      return [row.nObese, row.nNormal];
     };
-    expect(sizes()).toEqual([5, 5, false]);
-    expect(sizes('chow_age')).toEqual([5, 3, false]);
+    expect(sizes()).toEqual([5, 5]);
+    expect(sizes('chow_age')).toEqual([5, 3]);
   });
 });
 
@@ -242,6 +254,15 @@ describe('deTable', () => {
     expect(deTable(qc, makeMeta(), legacyVocabulary, { query: 'second', showAll: false }).rows[0].cluster).toBe('BETA');
   });
 
+  it('writes its counts as the page header does, and still sorts them as numbers', () => {
+    const spec = deTable({
+      deSummary: [{ cluster: 'a', nGenes: 22463, nSig: 1069, n_DEG_FDR05_lfc025: 0, n_DEG_fragile_LOO: null }],
+    }, makeMeta(), legacyVocabulary, { query: '', showAll: true });
+    const cell = (key: string) => spec.columns.find((c) => c.key === key)?.render?.(spec.rows[0]);
+    expect(['nGenes', 'nSig', 'nDEG_lfc025'].map(cell)).toEqual(['22,463', '1,069', '0']);
+    expect(spec.rows[0].nGenes).toBe(22463);
+  });
+
   it('preserves the DE nullish label chain, including an empty-string label', () => {
     const spec = deTable({
       deSummary: [
@@ -275,8 +296,15 @@ describe('fgseaTable', () => {
     const all = fgseaTable(qc, makeMeta(), legacyVocabulary, { query: '', showAll: true });
     expect(all.columns).toHaveLength(10);
     expect(columnLabels(all).slice(-4)).toEqual([
-      'Hallmark (0.25)', 'KEGG (0.25)', 'GO_BP (0.25)', 'Reactome (0.25)',
+      'Hallmark (0.25)', 'KEGG (0.25)', 'GO:BP (0.25)', 'Reactome (0.25)',
     ]);
+  });
+
+  it('has data by what the study carries, not by what the search leaves', () => {
+    const fgseaSummary = [{ cluster: 'a', collection: 'hallmark', padj: 0.01 }];
+    const table = (qc: QcGlobal) => fgseaTable(qc, makeMeta(), legacyVocabulary, { query: 'zzz', showAll: false });
+    expect(table({ fgseaSummary })).toMatchObject({ rows: [], hasData: true });
+    expect(table({ fgseaSummary: [] }).hasData).toBe(false);
   });
 });
 
@@ -303,6 +331,16 @@ describe('compositionTables', () => {
     expect(columnLabels(result.daQuasi)).toEqual(['cluster', 'p value', 'effect size']);
     expect(result.daQuasi.columns[1].render?.(result.daQuasi.rows[0])).toBe('1.20e-4');
     expect(result.daQuasi.columns[2].render?.(result.daQuasi.rows[0])).toBe('1.2346');
+  });
+
+  it('prints cell and sample counts whole, and nothing else', () => {
+    const qc = { composition: {
+      countsWide: [{ cluster: 'a', s1: 8117 }],
+      daQuasiAll: [{ cluster: 'a', n_samples: 6, p_value: 1 }],
+    } };
+    const { wide, daQuasi } = compositionTables(qc, makeMeta(), 'counts');
+    expect(wide.columns[1].render?.(wide.rows[0])).toBe('8,117');
+    expect(daQuasi.columns.slice(1).map((c) => c.render?.(daQuasi.rows[0]))).toEqual(['6', '1.0000']);
   });
 
   it('keeps hasData mode-dependent while daQuasi data applies to either mode', () => {
@@ -386,11 +424,16 @@ describe('qcKpis', () => {
 describe('visibleQcSections', () => {
   it('returns four sections for bulk, six for legacy, and composition when dataset data exists', () => {
     const bulk = qcVocabulary({ trackNoun: 'track', supportsPathways: false } as Dataset, null);
-    const bulkSections: QcSection[] = visibleQcSections(bulk, false);
+    const none = { fgsea: false, composition: false };
+    const bulkSections: QcSection[] = visibleQcSections(bulk, none);
     expect(bulkSections.map((section) => section.id)).toEqual(['runs', 'sizes', 'de', 'reports']);
-    expect(visibleQcSections(legacyVocabulary, false)).toHaveLength(6);
-    expect(visibleQcSections(bulk, true).map((section) => section.id)).toEqual([
+    expect(visibleQcSections(legacyVocabulary, none)).toHaveLength(6);
+    expect(visibleQcSections(bulk, { ...none, composition: true }).map((section) => section.id)).toEqual([
       'runs', 'sizes', 'de', 'composition', 'reports',
     ]);
+    // Pathway support alone is not a summary: 161 of 162 studies store none.
+    const pathways = qcVocabulary({ trackNoun: 'track', supportsPathways: true } as Dataset, null);
+    expect(visibleQcSections(pathways, none).map((section) => section.id)).toEqual(['runs', 'sizes', 'de', 'reports']);
+    expect(visibleQcSections(pathways, { ...none, fgsea: true }).map((section) => section.id)).toContain('fgsea');
   });
 });

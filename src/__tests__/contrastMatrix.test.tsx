@@ -135,10 +135,9 @@ describe('ContrastMatrix — sorting', () => {
     // Default: by gene name, ascending.
     expect(rowOrder(container)).toEqual(['Sirt2', 'Timp1']);
 
-    // The header control is captured once: its text gains a sort arrow after
-    // the first click, so re-querying by the bare label would miss it. It is
-    // the <button> inside the cell, not the cell — see SortableTh.
-    const p21Header = screen.getByText('Maternal HFD vs chow at P21');
+    // The sort control is the <button> inside the cell, not the cell; its arrow
+    // is hidden from its name, so the name stays the bare label. See SortableTh.
+    const p21Header = screen.getByRole('button', { name: 'Maternal HFD vs chow at P21' });
     const p21Cell = p21Header.closest('th')!;
     expect(p21Cell.getAttribute('aria-sort')).toBe('none');
 
@@ -161,14 +160,14 @@ describe('ContrastMatrix — sorting', () => {
     // Adjusted table: Timp1 +0.12, Sirt2 -0.10 — descending puts Timp1 first,
     // and the P21 table would order them the same way, so assert the ARROW
     // moved columns rather than only the row order.
-    const adjHeader = screen.getByText('Maternal HFD vs chow at P0');
+    const adjHeader = screen.getByRole('button', { name: 'Maternal HFD vs chow at P0' });
     fireEvent.click(adjHeader);
     expect(rowOrder(container)).toEqual(['Timp1', 'Sirt2']);
     expect(adjHeader.textContent).toContain('↓');
-    expect(screen.getByText('Maternal HFD vs chow at P21').textContent).not.toContain('↓');
+    expect(screen.getByRole('button', { name: 'Maternal HFD vs chow at P21' }).textContent).not.toContain('↓');
     // aria-sort moves columns with the arrow — the state assistive tech reads.
     expect(adjHeader.closest('th')!.getAttribute('aria-sort')).toBe('descending');
-    expect(screen.getByText('Maternal HFD vs chow at P21').closest('th')!.getAttribute('aria-sort'))
+    expect(screen.getByRole('button', { name: 'Maternal HFD vs chow at P21' }).closest('th')!.getAttribute('aria-sort'))
       .toBe('none');
   });
 });

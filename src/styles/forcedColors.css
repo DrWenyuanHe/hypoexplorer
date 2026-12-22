@@ -43,16 +43,28 @@
   }
   /* Fields and rows that show focus with a shadow or a tint. */
   :is(input, select, textarea, tr):focus-visible { outline: 2px solid CanvasText; outline-offset: -1px; }
+  /* This pane's ring is a border, which holds its room at rest (pathwayTable.css). */
+  .pathway-detail-body { border-color: Canvas !important; }
+  .pathway-detail-body:focus-visible { border-color: CanvasText !important; }
   /* The pill round this field has the ring. */
   .hub-search-bar input:focus-visible { outline: none; }
 
   /* ── Marks ── */
   /* An empty element given its background inline is a dot, a swatch or a bar
-     in a group's, category's or direction's colour; likewise a legend's glyph. */
-  :empty[style*="background"], .gx-legend [aria-hidden="true"] { forced-color-adjust: none; }
+     in a group's, category's or direction's colour; likewise a legend's glyph.
+     So is a study's result bar, which is not empty: its down part holds its up
+     part. A field is empty too, and is no mark. */
+  :empty[style*="background"]:not(input, select, textarea), .library-num[style*="background"], .gx-legend [aria-hidden="true"] {
+    forced-color-adjust: none;
+  }
   /* The browser leaves SVG alone, so a chart's marks keep their colours; its
-     labels are text, and dark grey on a black theme is not. */
-  svg:not(.recharts-surface) text { fill: CanvasText !important; }
+     labels are text, and dark grey on a black theme is not. A figure inside a
+     label can carry a fill of its own. */
+  svg:not(.recharts-surface) :is(text, tspan) { fill: CanvasText !important; }
+  /* The panel a tooltip or a column of names is written on follows its text,
+     which would otherwise be white on white. Only the ground directly under
+     text: the same white elsewhere is a mark (a light phase, an open point). */
+  svg:not(.recharts-surface) rect[fill="var(--bg-panel)"]:has(+ :is(text, g)) { fill: Canvas !important; }
   /* The expression chart is exported with the colours it wears on screen
      (compareFigureExport.ts), so its labels keep theirs, on the white they are made for. */
   .recharts-surface { forced-color-adjust: none; background: #fff; }

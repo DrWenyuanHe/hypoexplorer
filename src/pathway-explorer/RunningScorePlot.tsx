@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
+import { useFrameWidth } from '../common/useFrameWidth';
 import { fmtP, fmtFDR, fmtSigned } from '../utils/format';
 import { UP_COLOR, DOWN_COLOR, FONT_MONO, FONT_SANS } from '../styles/constants';
 import type { GeneDERecord, PathwayRecordWithDb, PopData } from '../types';
@@ -16,20 +17,14 @@ const FULL_W = 560;
 /** The smallest the plot's words are drawn, in screen pixels, at any panel width. */
 const MIN_TEXT = 10;
 
-/** The width the plot has, in pixels; FULL_W until it is measured. */
-function usePlotWidth(drawn: boolean) {
-  const frame = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(FULL_W);
-  useLayoutEffect(() => {
-    const el = frame.current;
-    if (!drawn || !el) return undefined;
-    const measure = () => { if (el.clientWidth > 0) setWidth(el.clientWidth); };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [drawn]);
-  return { frame, width };
+/**
+ * A gene's rank on the axis: whole below a thousand ("0k" named no rank at
+ * all), then in tenths of a thousand. In whole thousands evenly spaced ticks
+ * read 1k, 2k, 4k, 5k and 6k, 11k, 17k, 22k.
+ */
+export function rankLabel(rank: number): string {
+  if (rank < 1000) return String(rank);
+  return `${Number((rank / 1000).toFixed(1))}k`;
 }
 
 export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
@@ -77,7 +72,8 @@ export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
     return { pts, minES, maxES, ticks };
   }, [leadingEdge, popData]);
 
-  const { frame, width } = usePlotWidth(pts.length > 0);
+  const frame = useFrameWidth(pts.length > 0);
+  const width = frame.width ?? FULL_W;
 
   if (!pts.length) return null;
 
@@ -125,7 +121,7 @@ export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
   const xLabel = fullXLabel.length * fontSize * 0.55 <= plotW ? fullXLabel : 'Ranked genes';
 
   return (
-    <div ref={frame} style={{ marginTop: 14 }}>
+    <div ref={frame.ref} style={{ marginTop: 14 }}>
       {/* Above the plot, not in it: inside, the box covered the end of the
           curve, which is where a pathway enriched at the bottom peaks. */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 14px', marginBottom: 4, fontSize: 11, fontFamily: FONT_MONO, color: 'var(--text-muted)' }}>
@@ -201,8 +197,7 @@ export function RunningScorePlot({ pathway, popData }: RunningScorePlotProps) {
             <g key={f}>
               <line x1={x} y1={plotY + plotH} x2={x} y2={plotY + plotH + 3} stroke="var(--border-dark)" strokeWidth={0.5} />
               <text x={x} y={plotY + plotH + 11} fontSize={fontSize} textAnchor="middle" fill="var(--text-muted)" fontFamily={FONT_MONO}>
-                {/* Below a thousand the rank itself: "0k" named no rank at all. */}
-                {rank < 1000 ? String(rank) : `${(rank / 1000).toFixed(0)}k`}
+                {rankLabel(rank)}
               </text>
             </g>
           );

@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useCallback, useEffect, useId, useLayoutEffect } from 'react';
-import type { KeyboardEvent, MouseEvent, RefObject, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent, RefObject, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { fmtCutoff, fmtP, fmtFDR } from '../utils/format';
 import { groupLabels } from '../utils/sampleValues';
@@ -14,12 +14,12 @@ import type { PopData, VolcanoPoint } from '../types';
 import { useVolcanoDisplay } from '../explorer/explorerSession';
 import type { VolcanoDisplay, VolcanoView } from '../explorer/explorerSession';
 import { isImeComposing } from '../utils/imeComposing';
-import type { GeneListRow } from '../utils/geneListFile';
+import type { GeneListRow, GeneListSaveFormat } from '../utils/geneListFile';
 import { VolcanoTable, type VolcanoTableQuery } from './VolcanoTable';
 import { VOLCANO_SELECTED_BACKGROUND, VOLCANO_SELECTED_COLOR } from './volcanoColors';
 import './volcanoToolbar.css';
 import { useSelectionIndicator } from '../common/selectionIndicator';
-import { exportName, trackSubject } from '../utils/exportProvenance';
+import { exportName, trackNameParts, trackSubject } from '../utils/exportProvenance';
 import type { ExportSettings } from '../utils/exportProvenance';
 import { withExportEvidence } from '../utils/lazyExport';
 import { exportResultsTableCSV, exportResultsTableExcel } from './geneExport';
@@ -366,6 +366,9 @@ export function VolcanoPlot({
     return [...upGenes.map((g) => row(g, 'up')), ...downGenes.map((g) => row(g, 'down'))];
   }, [upGenes, downGenes, popData.deByGene]);
 
+  const savePassList = (format: GeneListSaveFormat) =>
+    saveGeneList([...trackNameParts(trackSubject(popData)), 'threshold_genes'], passRows, format);
+
   // The Export menu's figure: the plot redrawn at a fixed size (volcanoFigure).
   const figureSvg = useCallback(() => volcanoFigureSvg({
     points: popData.volcanoPts, metric: volcanoMetric, logFCThresh: volcanoLogFCThresh, sigThresh: volcanoSigThresh,
@@ -408,7 +411,7 @@ export function VolcanoPlot({
         {GENE_LIST_SAVE_FORMATS.map((f) => (
           <MenuItem key={f.format} hint={f.hint} disabled={passCount === 0}
             title={passCount === 0 ? 'No genes pass the current cutoffs' : undefined}
-            onSelect={() => { close(); runExport(() => saveGeneList([popData.meta?.code, 'threshold_genes'], passRows, f.format)); }}>
+            onSelect={() => { close(); runExport(() => savePassList(f.format)); }}>
             {f.label}
           </MenuItem>
         ))}
@@ -588,8 +591,9 @@ export function VolcanoPlot({
         {/* The cutoffs as one summary, in the figures the dashed lines carry;
             the inputs that set them open under it. */}
         <ToolbarPopover kind="dialog" popupLabel="Plot thresholds"
-          // On a phone the figures would push the settings onto a third line;
-          // the dashed lines carry them there, and the accessible name always does.
+          // On a phone the figures would push the settings onto a third line; the
+          // dashed lines and the table's own line carry them there, and the
+          // accessible name always does.
           label={<>
             <span className="gx-num gx-threshold-summary gx-phone-hide">{thresholdSummary}</span>
             <span className="gx-phone-only">Thresholds</span>
@@ -638,7 +642,7 @@ export function VolcanoPlot({
               <MenuGroup heading="Download as">
                 {GENE_LIST_SAVE_FORMATS.map((f) => (
                   <MenuItem key={f.format} hint={f.hint}
-                    onSelect={() => { close(); runSavePass(() => saveGeneList([popData.meta?.code, 'threshold_genes'], passRows, f.format)); }}>
+                    onSelect={() => { close(); runSavePass(() => savePassList(f.format)); }}>
                     {f.label}
                   </MenuItem>
                 ))}
@@ -731,7 +735,10 @@ export function VolcanoPlot({
       {/* Canvas (point cloud) + SVG (axes, threshold, tooltip) stacked */}
       {/* The plot and the table fade in as either replaces the other (a
           display change replays the fade); a redraw in place does not. */}
-      <div className="volcano-canvas motion-fade" ref={containerRef} style={{ display: view === 'plot' ? 'block' : 'none', flex: 1, minHeight: 150, position: 'relative' }}>
+      {/* The drawing is sized to the screen; its proportions let the print sheet
+          (src/styles/print.css) fit it to the paper instead. */}
+      <div className="volcano-canvas motion-fade" ref={containerRef}
+        style={{ display: view === 'plot' ? 'block' : 'none', flex: 1, minHeight: 150, position: 'relative', '--plot-ratio': `${svgSize.w} / ${svgSize.h}` } as CSSProperties}>
         {totalCount === 0 ? (
           <EmptyState
             style={{ height: '100%' }}
@@ -773,7 +780,7 @@ export function VolcanoPlot({
         />
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard users can select genes in the volcano table view */}
         <svg
-          width={svgSize.w} height={svgSize.h}
+          width={svgSize.w} height={svgSize.h} viewBox={`0 0 ${svgSize.w} ${svgSize.h}`}
           role="img"
           aria-label="Volcano plot of differential expression"
           aria-description="Selected genes are purple diamonds with white outlines; upregulated genes are red circles and downregulated genes are blue circles."
@@ -873,7 +880,7 @@ export function VolcanoPlot({
         <div hidden={view !== 'table'} className="motion-fade"
           style={{ display: view === 'table' ? 'flex' : 'none', flexDirection: 'column', flex: 1, minHeight: 0 }}>
           <VolcanoTable points={popData.volcanoPts} passingGenes={passingGenes} selectedGenes={selectedSet}
-            metric={volcanoMetric} logFCThresh={volcanoLogFCThresh} sigThresh={volcanoSigThresh}
+            metric={volcanoMetric} logFCThresh={volcanoLogFCThresh} sigThresh={volcanoSigThresh} thresholdSummary={thresholdSummary}
             baselineLabel={baseLabel} caseLabel={caseLabel} onAddGene={onAddGene} onRemoveGene={onRemoveGene}
             memory={tableMemory} />
         </div>

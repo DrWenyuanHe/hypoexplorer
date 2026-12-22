@@ -72,7 +72,8 @@ export type NavigationIntent =
    * current one when the dataset is already open, else the dataset's default;
    * a missing tab is the Gene Explorer. `compare` opens Compare instead of a
    * track; `analysis` carries a saved analysis whose contrast the position
-   * adopts (the shell restores the rest). `compareView` is what a Compare link
+   * adopts (the shell restores the rest). Without one, a named track or Compare
+   * opens on the default contrast. `compareView` is what a Compare link
    * shows; the position ignores it and the shell restarts Compare with it.
    */
   | {
@@ -194,14 +195,18 @@ function open(position: ExplorerPosition, intent: Extract<NavigationIntent, { ty
   const sameDataset = dataset.id === position.datasetId;
   const home: TrackAndTab = sameDataset ? homeOf(position.focus) : { trackId: dataset.defaultTrack, tab: DEFAULT_EXPLORER_TAB };
 
-  // A saved analysis names its contrast; otherwise an open keeps the current
-  // contrast within the dataset and takes the default in a new one.
+  // A saved analysis names its contrast. Without one, only an open that names
+  // nothing inside the dataset already open keeps the contrast on screen. One
+  // that names a track or Compare is a destination of its own (a compare-set
+  // column, a library record, a followed link) and stands for the default
+  // contrast, whatever was looked at in this tab before.
+  const wantsCompare = intent.compare || intent.trackId === COMPARE_TRACK;
+  const staysPut = sameDataset && !wantsCompare && intent.trackId === undefined;
   const savedContrast = intent.analysis?.contrastId;
   const contrastId = savedContrast && listContrasts(dataset).some((contrast) => contrast.id === savedContrast)
     ? savedContrast
-    : sameDataset ? position.contrastId : getActiveContrast(dataset)?.id ?? null;
+    : staysPut ? position.contrastId : getActiveContrast(dataset)?.id ?? null;
 
-  const wantsCompare = intent.compare || intent.trackId === COMPARE_TRACK;
   let focus: ExplorerFocus;
   if (wantsCompare) {
     focus = position.focus.kind === 'compare' && sameDataset ? position.focus : { kind: 'compare', returnTo: home };

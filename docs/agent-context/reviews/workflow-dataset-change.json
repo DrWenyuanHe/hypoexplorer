@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "755d0a7947bb73afa9b30808f4fc6316a2abde91a85c008110d17909eec67726",
+  "fingerprint": "08f387ef84e7759da92abbc9f2bc9b108613b032141a50ec7a18012debcd74b9",
   "outcome": "no-impact",
-  "explanation": "No step for adding or changing a dataset changes. trackArmCounts reads the existing groupN and qcFlags of a dataset's metadata, the library names the existing categories, and the registry, bundles and builders are untouched. scripts/place_visium_region_labels.mts changed only in its header comment, which now says the page chooses a label's place over the anchors.",
+  "explanation": "No step for adding or changing a dataset changes. trackArmCounts reads the existing groupN and qcFlags of a dataset's metadata, the library names the existing categories, and the registry, bundles and builders are untouched. scripts/place_visium_region_labels.mts changed only in its header comment, which now says the page chooses a label's place over the anchors. Round two adds display wording only: a study named for part of the hypothalamus, or a cell line, may need a line in REVIEWED_PLACE of studyWording.ts for its Region text, which no builder or export reads.",
   "references": [
     "src/data/contrasts.ts",
     "src/library/DatasetLibrary.tsx",
-    "scripts/place_visium_region_labels.mts"
+    "scripts/place_visium_region_labels.mts",
+    "src/common/studyWording.ts",
+    "src/data/reviewedTrackLabels.ts"
   ]
 }

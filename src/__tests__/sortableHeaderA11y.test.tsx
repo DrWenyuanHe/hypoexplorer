@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import type { ReactElement } from 'react';
 import { render, fireEvent, waitFor, within } from '@testing-library/react';
+import { SortableTh } from '../common/SortableTh';
 import { SummaryTable } from '../gene-explorer/SummaryTable';
 import { ContrastMatrix } from '../gene-explorer/ContrastMatrix';
 import { LeadingEdgeGenesView } from '../pathway-explorer/LeadingEdgeGenesView';
@@ -423,4 +424,31 @@ describe.each(CASES)('$name — sortable column headers', (c) => {
       expect(rowOrder(root, c.rowCell)).toEqual([...c.columnOrder].reverse());
     }
   }, c.timeoutMs);
+});
+
+// The slot kept for the arrow used to stand after the label, which held every
+// right-aligned header 13 to 14px short of the figures below it. It is drawn on
+// the other side by class (motion.css); the page's own order does not change.
+describe('sortable headers over figures', () => {
+  const header = (style: Record<string, string>) => {
+    const { container } = render(
+      <table><thead><tr><SortableTh active dir={1} onSort={() => {}} style={style}><i>p</i> value</SortableTh></tr></thead></table>,
+    );
+    return container.querySelector('button')!;
+  };
+
+  it('puts the arrow before a right-aligned label, and after any other', () => {
+    expect(header({ textAlign: 'right', whiteSpace: 'nowrap' }).className).toBe('sort-th sort-th--end');
+    expect(header({ textAlign: 'left' }).className).toBe('sort-th');
+  });
+
+  it('takes no width from a right-aligned label that may wrap', () => {
+    expect(header({ textAlign: 'right' }).className).toBe('sort-th sort-th--end sort-th--hang');
+  });
+
+  it('keeps a label of several parts in one piece, with the arrow last in the page', () => {
+    const button = header({ textAlign: 'right' });
+    expect(button.children).toHaveLength(2);
+    expect(button.textContent).toBe('p value ↑');
+  });
 });

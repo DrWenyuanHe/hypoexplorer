@@ -51,7 +51,7 @@
   outline: none; transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 /* The hint is a sentence, so it is set in the text face; what is typed is a symbol. */
-.nm-search input::placeholder { font-family: var(--font-sans); color: var(--text-muted); opacity: 1; }
+.nm-search input::placeholder { font-family: var(--font-sans); }
 .nm-search input:focus-visible {
   border-color: var(--color-selected); box-shadow: 0 0 0 3px rgba(242, 142, 43, 0.15);
 }

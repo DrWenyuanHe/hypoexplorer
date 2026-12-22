@@ -1,6 +1,6 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
-import { RunningScorePlot } from '../pathway-explorer/RunningScorePlot';
+import { RunningScorePlot, rankLabel } from '../pathway-explorer/RunningScorePlot';
 import { UP_COLOR, DOWN_COLOR } from '../styles/constants';
 import type { GeneDERecord, PathwayRecordWithDb } from '../types';
 import { makePopData } from './fixtures';
@@ -50,6 +50,26 @@ describe('RunningScorePlot — the enrichment-score line', () => {
     expect(peak).toBeLessThan(-0.5);
     expect(Number(line.getAttribute('y1'))).toBeCloseTo(tickY(container, peak), 5);
     expect(line.getAttribute('stroke')).toBe(DOWN_COLOR);
+  });
+});
+
+// 1,573 genes were ranked 1, 394, 787, "1k" and "2k", at equal distances.
+describe('rankLabel', () => {
+  it('names the rank its tick stands at', () => {
+    expect([1, 394, 787, 1180, 1573].map(rankLabel)).toEqual(['1', '394', '787', '1.2k', '1.6k']);
+    expect([1, 1187, 2374, 3560, 4746].map(rankLabel)).toEqual(['1', '1.2k', '2.4k', '3.6k', '4.7k']);
+    // GSE225038 and GSE284408: equal gaps read as equal above ten thousand too.
+    expect([5616, 11232, 16847, 22463].map(rankLabel)).toEqual(['5.6k', '11.2k', '16.8k', '22.5k']);
+    expect([3538, 7076, 10613, 14151].map(rankLabel)).toEqual(['3.5k', '7.1k', '10.6k', '14.2k']);
+    expect([1000, 9999, 10000].map(rankLabel)).toEqual(['1k', '10k', '10k']);
+  });
+
+  it('is never more than 5% from the rank', () => {
+    for (let rank = 1; rank < 30000; rank += 1) {
+      const said = rankLabel(rank);
+      const value = said.endsWith('k') ? Number(said.slice(0, -1)) * 1000 : Number(said);
+      expect(Math.abs(value - rank) / rank).toBeLessThanOrEqual(0.05);
+    }
   });
 });
 

@@ -254,7 +254,7 @@ describe('ComparePathwayView (db, pathway) key fix (PR3)', () => {
     const rows = container.querySelectorAll('tbody tr');
     expect(rows.length).toBe(4);
     const dbBadges = [...rows].map(r => r.querySelector('td:nth-child(2)')?.textContent);
-    expect(dbBadges).toEqual(expect.arrayContaining(['GO_BP', 'HALLMARK', 'KEGG', 'REACTOME']));
+    expect(dbBadges).toEqual(expect.arrayContaining(['GO:BP', 'Hallmark', 'KEGG', 'Reactome']));
   });
 });
 

@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
+import { dbLabel } from '../data/constants';
 import { LP_DB_COLOR } from '../styles/constants';
 import { IdentityLabel } from './IdentityLabel';
 
 interface DbPillProps {
-  /** Pathway database name: GO_BP, HALLMARK, KEGG, REACTOME. */
+  /** Pathway database key: GO_BP, HALLMARK, KEGG, REACTOME. */
   db: string;
   fontSize?: number;
   /** Site-specific extras (display, fontFamily). Never the colors. */
@@ -20,7 +21,7 @@ interface DbPillProps {
 export function DbPill({ db, fontSize = 10, style }: DbPillProps) {
   return (
     <span style={{ fontSize, fontWeight: 500, color: 'var(--text-mono)', whiteSpace: 'nowrap', ...style }}>
-      <IdentityLabel color={LP_DB_COLOR[db] ?? '#888888'}>{db}</IdentityLabel>
+      <IdentityLabel color={LP_DB_COLOR[db] ?? '#888888'}>{dbLabel(db)}</IdentityLabel>
     </span>
   );
 }

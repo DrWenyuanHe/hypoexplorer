@@ -65,6 +65,52 @@ describe('volcanoFigureSvg', () => {
     expect(svg).not.toMatch(/>AGRP</);
   });
 
+  it('names its faces so that the whole list is valid CSS', () => {
+    // An unquoted "Source Sans 3" is not a font name (a word starts with a
+    // digit), and a browser then drops every face and sets the figure in Times.
+    const family = /font-family="([^"]*)"/.exec(figure())![1];
+    expect(family).toContain("'Source Sans 3'");
+    expect(family).toMatch(/sans-serif$/);
+  });
+
+  it('wraps a title and a key that are wider than the plot, and starts the plot below them', () => {
+    const textAt = (svg: string) => [...svg.matchAll(/<text x="62" y="(\d+)" font-size="(\d+)"[^>]*>(.*?)<\/text>/g)]
+      .map(([, y, size, content]) => ({ y: Number(y), size: Number(size), text: content.replace(/<[^>]*>/g, '') }));
+    const plotTop = (svg: string) => Number(/<line x1="62" y1="([\d.]+)" x2="62"/.exec(svg)![1]);
+    const short = figure();
+    expect(textAt(short).map((t) => t.size)).toEqual([15, 11, 12]);
+    const title = 'Hypothalamic-pituitary organoids · Whole organoid · Patient-derived organoids vs Healthy control organoids';
+    const long = figure({ title, caseLabel: 'Patient-derived organoids carrying the mutation' });
+    const lines = textAt(long);
+    expect(lines.map((t) => t.size)).toEqual([15, 15, 11, 12, 12]);
+    for (const { text, size } of lines) expect(text.length * size * 0.56).toBeLessThanOrEqual(674);
+    // No line starts or ends on the separator it was broken at.
+    for (const { text } of lines) expect(text).not.toMatch(/^· | ·$/);
+    // Every line is a line lower than the last, and the plot is below them all.
+    for (const [i, line] of lines.slice(1).entries()) expect(line.y - lines[i].y).toBeGreaterThanOrEqual(12);
+    expect(plotTop(long)).toBeGreaterThan(lines.at(-1)!.y);
+    expect(plotTop(short)).toBeGreaterThan(textAt(short).at(-1)!.y);
+    expect(long).toContain(`<title>${title}</title>`);
+  });
+
+  it('keeps the names of close neighbours apart and inside the plot', () => {
+    // Three genes at nearly one place, and one at the right edge.
+    const crowd = [point('Pomc', 1, 0.001, 0.01), point('Agrp', 1.15, 0.00098, 0.01), point('Npy', 0.9, 0.00102, 0.01), point('Trh', 5, 0.0005, 0.01)];
+    const svg = figure({ points: crowd, selectedGenes: crowd.map((p) => p.gene) });
+    const names = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" text-anchor="(start|middle|end)">(Pomc|Agrp|Npy|Trh)</g)].map(([, x, y, anchor, text]) => {
+      const width = text.length * 6.6;
+      const left = Number(x) - (anchor === 'end' ? width : anchor === 'middle' ? width / 2 : 0);
+      return { left, right: left + width, top: Number(y) - 9, bottom: Number(y) + 2 };
+    });
+    expect(names).toHaveLength(4);
+    names.forEach((a, i) => {
+      expect(a.right).toBeLessThanOrEqual(736);
+      for (const b of names.slice(i + 1)) {
+        expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+      }
+    });
+  });
+
   it('draws the fold-change lines only when a fold-change cutoff is set', () => {
     const lines = (svg: string) => (svg.match(/<line /g) ?? []).length;
     // Two vertical lines at ±logFCThresh, beside the significance line.

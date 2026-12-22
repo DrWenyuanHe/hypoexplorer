@@ -113,6 +113,24 @@ describe('factorial pathway visualizations', () => {
     expect(screen.getByText(`Ranked genes (${contrasts[0].label})`)).toBeTruthy();
   });
 
+  it('keeps each statistic on one line, and lets the bars give way instead', () => {
+    render(<DetailHarness />);
+    const table = screen.getByRole('region', { name: 'Pathway enrichment across comparisons' });
+    const [, , fdr, p] = [...within(table).getAllByRole('row')[1].children] as HTMLElement[];
+    for (const cell of [fdr, p]) expect(cell).toHaveStyle({ whiteSpace: 'nowrap' });
+    // One rule for every bar, so their lengths stay comparable.
+    const bars = within(table).getAllByRole('img').map((bar) => bar.getAttribute('style'));
+    expect(new Set(bars).size).toBe(1);
+  });
+
+  // Safari's keyboard reaches no scroll pane that holds nothing to focus.
+  it('lets the keyboard into the pane that has no control of its own', () => {
+    render(<DetailHarness />);
+    expect(screen.getByRole('region', { name: 'Heatmap and enrichment' })).toHaveAttribute('tabindex', '0');
+    fireEvent.click(screen.getByRole('button', { name: 'Leading-edge genes' }));
+    expect(screen.getByRole('region', { name: 'Leading-edge genes' })).not.toHaveAttribute('tabindex');
+  });
+
   it('narrows sample columns and chart groups when active-comparison mode is chosen', () => {
     render(<DetailHarness />);
     fireEvent.click(screen.getByRole('button', { name: 'Active comparison' }));

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './tracker.css';
 import { useTrackerData } from './useTrackerData';
-import { DEFAULT_TRACKER_FILTERS, STATUS_KEYS, filterAndSort, statusOf as statusOfReviews } from './trackerLogic';
+import { DEFAULT_TRACKER_FILTERS, STATUS_KEYS, filterAndSort, statusOf, storedStatus } from './trackerLogic';
 import type { TrackerFilterState, TrackerSort } from './trackerLogic';
+import type { TrackerRow } from '../types';
 import { TrackerSummary } from './TrackerSummary';
 import { NEUTRAL_TRACKER_FILTERS, TrackerActiveFilters, TrackerFilters } from './TrackerFilters';
 import { TrackerTable } from './TrackerTable';
@@ -141,7 +142,7 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
 
   const rows = catalog?.rows || [];
   const explorer = catalog?.explorer || [];
-  const sOf = (acc: string) => statusOfReviews(reviews, acc);
+  const shownStatus = (r: TrackerRow) => statusOf(reviews, r);
 
   const tags = useMemo(
     () => Array.from(new Set(rows.map((r) => r.searchTag || `pass${r.pass}`))).sort(),
@@ -153,7 +154,7 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
     for (const k of STATUS_KEYS) c[k] = 0;
     for (const r of rows) {
       c.all++;
-      c[statusOfReviews(reviews, r.acc)]++;
+      c[statusOf(reviews, r)]++;
       if (r.integrated) c.inExplorer++;
       if (r.related) c.related++;
     }
@@ -163,7 +164,7 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
   const drift = useMemo(
     () =>
       rows
-        .filter((r) => statusOfReviews(reviews, r.acc) === 'added' && !r.integrated)
+        .filter((r) => storedStatus(reviews, r.acc) === 'added' && !r.integrated)
         .map((r) => r.acc),
     [rows, reviews],
   );
@@ -180,9 +181,10 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
           <nav className="tk-crumb" aria-label="Breadcrumb">
             <button type="button" className="tk-crumb-home" onClick={onHome}>Home</button>
             <span>/</span>
-            {/* The current page closes the trail. How many candidates there are
-                is on the All chip and in the "shown" count, not a page. */}
-            <b>Dataset tracker</b>
+            {/* The current page closes the trail, and is the view's heading: no
+                larger title repeats it below. How many candidates there are is
+                on the All chip and in the "shown" count, not a page. */}
+            <h1>Dataset tracker</h1>
           </nav>
           {/* Only the dev server's editable mode is worth a badge: on the
               published site every page is read-only, so saying so tells nothing. */}
@@ -192,7 +194,7 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
 
       {/* The pane the list scrolls in on a desktop: named to the app's scroll
           memory, so Back returns to the row the reader left (common/viewScroll.ts). */}
-      <div className="tk-body" data-view-scroller="">
+      <main className="tk-body" data-view-scroller="">
         <div className="tk-wrap">
           {error ? (
             <div className="loading">
@@ -289,7 +291,8 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
               {view === 'table' ? (
                 <TrackerTable
                   rows={filtered}
-                  statusOf={sOf}
+                  statusOf={shownStatus}
+                  storedStatusOf={(r) => storedStatus(reviews, r.acc)}
                   sort={sort}
                   setSort={setSort}
                   selectedAcc={selectedAcc}
@@ -301,7 +304,7 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
               ) : (
                 <TrackerBoard
                   rows={filtered}
-                  statusOf={sOf}
+                  statusOf={shownStatus}
                   onSelect={setSelectedAcc}
                   canEdit={canEdit}
                   onSetStatus={setStatus}
@@ -310,13 +313,13 @@ export function DatasetTrackerView({ onHome, onOpenInExplorer, initialSelectedAc
             </>
           )}
         </div>
-      </div>
+      </main>
 
       {selectedRow && (
         <TrackerDetail
           row={selectedRow}
           entry={reviews[selectedRow.acc] || {}}
-          status={sOf(selectedRow.acc)}
+          status={shownStatus(selectedRow)}
           canEdit={canEdit}
           onSetStatus={setStatus}
           onSetNote={setNote}

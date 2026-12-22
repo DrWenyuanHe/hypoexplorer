@@ -1,12 +1,15 @@
 {
   "version": 1,
   "area": "module-expression-survey",
-  "fingerprint": "818f94d7cabead2f0e340c5a127e4bf061b1bb66edcc23843feb950e4d130cda",
+  "fingerprint": "e455419b877add12165ffbf3877b490a3b3931f1da074f22fc88a1bebce873ee",
   "outcome": "updated",
-  "explanation": "The matched-gene note prints an id only when there is one. On phones a ranked bar takes the full width under its name with its value on screen; the catalog and sources tables fit the column, print whole and become blocks on phones. Bars use --accent-down, so the darker link colour did not change them. Loaders and values are unchanged.",
+  "explanation": "The matched-gene note prints an id only when there is one. On phones a ranked bar takes the full width under its name with its value on screen; the catalog and sources tables fit the column, print whole and become blocks on phones. Bars use --accent-down, so the darker link colour did not change them. Loaders and values are unchanged. Round two: each source family's list loads, fails and is tried again on its own (useSourceLists), so one slow or refused list no longer empties the others, and a file that did not arrive is told apart from one that failed its check. Values, units and exports are unchanged.",
   "references": [
     "src/expression-survey/expressionSurvey.ts",
     "src/expression-survey/expressionSurvey.css",
-    "src/expression-survey/SurveyReference.tsx"
+    "src/expression-survey/SurveyReference.tsx",
+    "src/expression-survey/useSurveyLoad.ts",
+    "src/expression-survey/sourceJson.ts",
+    "src/expression-survey/GeneSurvey.tsx"
   ]
 }

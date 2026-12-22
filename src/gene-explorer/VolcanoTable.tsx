@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { RefObject } from 'react';
+import type { MouseEvent, RefObject } from 'react';
+import { useStepFocus } from '../common/focusHandoff';
 import { SortableTh } from '../common/SortableTh';
 import { SwapLabel } from '../common/SwapLabel';
 import { useUndo } from '../common/UndoNotice';
@@ -36,6 +37,8 @@ interface VolcanoTableProps {
   metric: 'pval' | 'fdr';
   logFCThresh: number;
   sigThresh: number;
+  /** The cutoffs in words, for a phone, where the toolbar's button has no room for them. */
+  thresholdSummary: string;
   baselineLabel: string;
   caseLabel: string;
   onAddGene: (gene: string) => void;
@@ -45,7 +48,7 @@ interface VolcanoTableProps {
   memory?: RefObject<VolcanoTableQuery | null>;
 }
 
-export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logFCThresh, sigThresh, baselineLabel, caseLabel, onAddGene, onRemoveGene, memory }: VolcanoTableProps) {
+export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logFCThresh, sigThresh, thresholdSummary, baselineLabel, caseLabel, onAddGene, onRemoveGene, memory }: VolcanoTableProps) {
   const remembered = memory?.current ?? null;
   const [search, setSearch] = useState(remembered?.search ?? '');
   // "Selected genes" names nothing once the selection is empty.
@@ -80,6 +83,12 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new page is the trigger
   useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [safePage]);
 
+  const keepStepFocus = useStepFocus(safePage);
+  const turnTo = (event: MouseEvent<HTMLButtonElement>, to: number) => {
+    keepStepFocus(event);
+    setPage(to);
+  };
+
   // "Clear filters" acts at once and offers the search and filter back beside
   // the controls it emptied; typing or choosing a filter withdraws the offer.
   const { offer: offerUndo, dismiss: dismissUndo, notice: undoNotice } = useUndo();
@@ -99,7 +108,8 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
           style={{ fontFamily: FONT_SANS, width: 170 }} />
         <select className="gx-input" aria-label="Filter volcano genes" value={filter}
           onChange={(event) => { dismissUndo(); setFilter(event.target.value as Filter); }}
-          style={{ fontFamily: FONT_SANS, cursor: 'pointer' }}>
+          // As wide as its longest option, which names a group; never wider than a phone.
+          style={{ fontFamily: FONT_SANS, cursor: 'pointer', maxWidth: '100%', textOverflow: 'ellipsis' }}>
           <option value="all">All genes</option>
           <option value="passing">Passing thresholds</option>
           <option value="up">Up in {caseLabel}</option>
@@ -110,6 +120,7 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
           <option value="selected" disabled={noneSelected}>{noneSelected ? 'Selected genes (none selected)' : 'Selected genes'}</option>
         </select>
         <span style={{ color: 'var(--text-muted)' }}>log₂FC: {caseLabel} / {baselineLabel}</span>
+        <span className="gx-num volcano-table-cutoffs">{thresholdSummary}</span>
         {undoNotice}
       </div>
       {/* The padding keeps a focused row clear of the sticky header (44px on a phone). */}
@@ -177,9 +188,9 @@ export function VolcanoTable({ points, passingGenes, selectedGenes, metric, logF
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, color: 'var(--text-muted)', flexShrink: 0 }}>
         <span aria-live="polite">{sorted.length ? `${start + 1}–${Math.min(start + PAGE_SIZE, sorted.length)} of ${sorted.length.toLocaleString()}` : '0'} genes</span>
-        <button className="btn" type="button" aria-label="Previous gene page" disabled={safePage === 1} onClick={() => setPage(safePage - 1)} style={{ ...btnStyle, marginLeft: 'auto' }}>Previous</button>
+        <button className="btn" type="button" aria-label="Previous gene page" disabled={safePage === 1} onClick={(e) => turnTo(e, safePage - 1)} style={{ ...btnStyle, marginLeft: 'auto' }}>Previous</button>
         <span>Page {safePage} of {pageCount}</span>
-        <button className="btn" type="button" aria-label="Next gene page" disabled={safePage === pageCount} onClick={() => setPage(safePage + 1)} style={btnStyle}>Next</button>
+        <button className="btn" type="button" aria-label="Next gene page" disabled={safePage === pageCount} onClick={(e) => turnTo(e, safePage + 1)} style={btnStyle}>Next</button>
       </div>
     </div>
   );

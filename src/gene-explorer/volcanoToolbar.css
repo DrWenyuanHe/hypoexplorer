@@ -115,14 +115,15 @@
 .gx-range:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .gx-num { font-family: var(--font-mono); }
 /* A control's phone-only short form ("p" for "p-value"); see the phone block. */
-.gx-toolbar .gx-phone-only { display: none; }
+.gx-toolbar .gx-phone-only, .volcano-table-cutoffs { display: none; }
 /* The thresholds summary keeps one width through the commonest change (the
    other statistic at its default cutoff: "p < 0.01 · …" and "FDR < 0.32 · …"),
    so switching statistic does not resize the control. */
 .gx-threshold-summary { display: inline-block; min-width: 25ch; text-align: left; }
-/* The gene names stay in view when the volcano table scrolls sideways. */
-.volcano-table th:first-child, .volcano-table td:first-child { position: sticky; left: 0; background: inherit; }
-.volcano-table thead tr { background: var(--bg-app); }
+/* The gene names stay in view when the volcano table or the summary table
+   scrolls sideways. */
+:is(.volcano-table, .summary-table) :is(th, td):first-child { position: sticky; left: 0; background: inherit; }
+:is(.volcano-table, .summary-table) thead tr { background: var(--bg-app); }
 /* The plot's frame never lets its canvas or axes spill sideways: they are
    sized to it, and until they are (the frame of a resize) the excess is cut
    instead of widening the page. */
@@ -246,7 +247,8 @@
   /* Two lines on a phone: search, Gene list ▾ and Export ▾, then the plot's
      own settings (view, statistic, thresholds, N pass ▾). */
   .gx-toolbar { gap: 6px 4px; padding: 0; }
-  .gx-toolbar > .gx-seg > button { padding: 0 6px; }
+  /* Never narrower than a finger can tell apart: "p" alone is 6px of text. */
+  .gx-toolbar > .gx-seg > button { padding: 0 6px; min-width: 24px; }
   .gx-toolbar-end > .gx-pop > .gx-btn { padding: 0 6px; }
   .gx-toolbar > .gx-picker { flex: 1 1 150px; max-width: none; margin-right: 0; }
   .gx-toolbar:has(> .gx-picker) > * { order: 2; }
@@ -260,6 +262,9 @@
   .gx-toolbar:has(> .gx-picker)::after { content: ""; order: 1; flex-basis: 100%; height: 0; margin-top: -6px; }
   .gx-toolbar .gx-phone-hide { display: none; }
   .gx-toolbar .gx-phone-only { display: inline-flex; }
+  /* The cutoffs the toolbar's "Thresholds" leaves unsaid: the plot's dashed
+     lines say them in Plot view, this line above the table in Table view. */
+  .volcano-table-cutoffs { display: inline; color: var(--text-muted); }
   .gx-range { width: 120px; }
   /* The volcano table is wider than a phone, so its frame scrolls both ways:
      the header and the gene names then stay while the rest moves. */

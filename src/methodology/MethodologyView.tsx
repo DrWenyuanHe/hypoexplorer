@@ -408,12 +408,12 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
             not corrected for the thousands of genes or pathways each study tested, nor for the many
             tracks searched, so a share of them are expected by chance. The significant counts and
             the pathway follow-up count only the FDR results. Set <Mono>List</Mono> to{' '}
-            <Mono>FDR (q &lt; {FDR})</Mono> on any of these pages to list the FDR results alone; the
+            <Mono>FDR &lt; {FDR}</Mono> on any of these pages to list the FDR results alone; the
             choice is remembered in this browser.
           </Callout>
           <Callout>
             <strong>The macaque atlas is one study.</strong> Its ~60 cell populations come from the same
-            6 animals, 3 Normal and 3 Obese. Separate tracks show cell-type-specific effects.
+            6 animals, 3 Obese and 3 Normal. Separate tracks show cell-type-specific effects.
             They are not 60 independent replications.
           </Callout>
           <H3>The compare set</H3>
@@ -495,14 +495,14 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
         {/* 6. Macaque pipeline */}
         <Section id="methods-macaque">
           <P>
-            The macaque dataset (<em>Macaca fascicularis</em>, Normal vs Obese) analyses each cell-type
+            The macaque dataset (<em>Macaca fascicularis</em>, Obese vs Normal) analyses each cell-type
             cluster independently, using the animal as the replicate.
           </P>
           <H3>Pseudobulk samples</H3>
           <P>
             Nuclei are summed into one pseudobulk count profile per animal and cluster. An animal
             contributes to a cluster only when it has at least 15 nuclei there, so group sizes vary by
-            cluster: most clusters compare 3 Normal with 3 Obese animals, and a few have 2 in one group.
+            cluster: most clusters compare 3 Obese with 3 Normal animals, and a few have 2 in one group.
           </P>
           <H3>Differential expression</H3>
           <P>

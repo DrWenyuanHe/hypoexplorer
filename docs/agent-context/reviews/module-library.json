@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-library",
-  "fingerprint": "157ecf739bab49c60e98d657aab73f52de829770a47f0d41046493bf065e0d6b",
+  "fingerprint": "9781e0cef4df42e4b6d6c473c07ca062c26468b441f6c0cc90c9ecce9ce03f7f",
   "outcome": "updated",
-  "explanation": "The table names each category above its studies in category order, and cards name it in any other order; the five shared dot colours and categoryColor are gone. Comparisons and counts put the case group first. A failed study-count load says so with Try again, in the list and in the record. Under 900px the table pane scrolls itself, so its headers stay. Sort order and the CSV's bytes are unchanged for all five sorts.",
+  "explanation": "The table names each category above its studies in category order, and cards name it in any other order; the five shared dot colours and categoryColor are gone. Comparisons and counts put the case group first. A failed study-count load says so with Try again, in the list and in the record. Under 900px the table pane scrolls itself, so its headers stay. Sort order and the CSV's bytes are unchanged for all five sorts. Round two: cards and records name the groups compared (ArmLine), and the Region row reads studyWording.ts. The region filter, search and CSV still use the registry's region.",
   "references": [
     "src/library/DatasetLibrary.tsx",
     "src/library/LibraryToolbar.tsx",
     "src/library/StudyRecord.tsx",
-    "src/library/StudyVolcano.tsx"
+    "src/library/StudyVolcano.tsx",
+    "src/common/studyWording.ts",
+    "src/common/StudyMetadata.tsx"
   ]
 }

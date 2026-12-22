@@ -525,8 +525,9 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
 
       {/* Results. One element scrolls the table: this pane on a wide page, the
           table's own frame on a narrow one (nomenclature.css), so the column
-          headers stay in both. */}
-      <div className="nm-results">
+          headers stay in both. Both are marked, so Back from a gene returns to
+          the row it was opened from at either width (viewScroll). */}
+      <div className="nm-results" data-view-scroller="">
         {loading ? (
           // Held back a beat, so a cached table never flashes the line.
           <div className="motion-delayed" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 60, color: 'var(--text-muted)', fontSize: 13, fontFamily: FONT_SANS }}>
@@ -568,7 +569,6 @@ export function NomenclatureView({ onHome, onSearchGene }: NomenclatureViewProps
                 ) : 'Status compares each stored symbol with its authority\'s current record. Choose a status to see what it means.'}
               </p>
             </div>
-            {/* Marked, so Back from a gene returns to the row it was opened from (viewScroll). */}
             <div className="nm-table-frame" data-view-scroller="">
             <table className="nm-table">
               <thead>

@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-gene-explorer",
-  "fingerprint": "9beb40a7a68a9c469135b3553b7f91b3d8a56a769165789aaad248d5de6ae7fb",
+  "fingerprint": "cf2bc7c32e7b049601b05096e23ee1a623d7d1906aa45507e39b71ce94874309",
   "outcome": "updated",
-  "explanation": "noResult.ts words a missing result as \"not detected\" or, where the gene has sample values, \"not tested\"; tables print an en dash and charts draw no p-value or bracket for it. bracketLayout.ts stacks brackets above the data and clear of each other, on screen and in downloads; chartLabels.ts fits group names and the axis title. Colour in the summary, comparison and volcano tables follows FDR. All-conditions charts list their statistics on tap or from a Statistics button that downloads leave out. Exported tables are unchanged.",
+  "explanation": "noResult.ts words a missing result as \"not detected\" or, where the gene has sample values, \"not tested\"; tables print an en dash and charts draw no p-value or bracket for it. bracketLayout.ts stacks brackets above the data and clear of each other, on screen and in downloads; chartLabels.ts fits group names and the axis title. Colour in the summary, comparison and volcano tables follows FDR. All-conditions charts list their statistics on tap or from a Statistics button that downloads leave out. Exported tables are unchanged. Round two: bar charts have round, even axis labels (niceTicks) and a zero line, groups above 30 samples draw faint points under the error bar, and a sentence reads each chart to a screen reader. The volcano figure wraps its title and key, names valid fonts and places gene names apart; gene lists are named by study, track and comparison. Drawn and exported values are unchanged.",
   "references": [
     "src/gene-explorer/noResult.ts",
     "src/gene-explorer/bracketLayout.ts",
     "src/gene-explorer/chartLabels.ts",
-    "src/gene-explorer/BarSEMChartImpl.tsx"
+    "src/gene-explorer/BarSEMChartImpl.tsx",
+    "src/gene-explorer/volcanoFigure.ts",
+    "src/gene-explorer/GeneExplorerTab.tsx"
   ]
 }

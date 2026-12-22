@@ -14,6 +14,8 @@
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { useEntryMemory } from '../common/entryMemory';
+import { FoldCaret } from '../common/FoldCaret';
 import { lazyView, ViewLoading } from '../common/lazyView';
 import { LoadFailed } from '../common/LoadFailed';
 import { usePresence } from '../common/motion';
@@ -45,6 +47,9 @@ import { storedSymbol, symbolKey } from './singlecell/releaseReader';
 import { cellSource, enabledCellSources, isCellSource } from './singlecell/sources';
 
 // ── Formatting ─────────────────────────────────────────────────────────────
+
+/** Thousands grouped, as every count and value of four digits or more is written. */
+const count = new Intl.NumberFormat('en-US');
 
 /** A summary loader's null (a read that failed, which its cache forgets) as a failure, so the card offers Try again. */
 function orFail<T>(value: T | null): T {
@@ -108,6 +113,9 @@ function cellFill(nes: number): { background: string } {
   return { background: nes > 0 ? `rgba(228, 87, 86, ${alpha.toFixed(2)})` : `rgba(76, 120, 168, ${alpha.toFixed(2)})` };
 }
 
+/** What the page's memory calls this list (common/entryMemory). */
+const ALL_PATHWAYS = 'condition-pathways';
+
 export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
   symbol: string;
   /** Follow only these studies' conditions; omitted, every indexed study. null while still being decided. */
@@ -117,7 +125,9 @@ export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
   // A study selection still being decided loads nothing yet (idle) and shows as loading.
   const key = studies === null ? null : `${symbol}\u0000${studies ? studies.map((d) => d.id).sort().join(',') : '*'}`;
   const load = useLoad(key, () => loadConditionPathways(symbol, studies ?? undefined));
-  const [expanded, setExpanded] = useState(false);
+  // Back finds the list as long as the reader left it. The page is the gene page's (GeneReport).
+  const [opened, setOpened] = useEntryMemory(`gene:${symbol}`);
+  const expanded = opened[ALL_PATHWAYS] ?? false;
   const data = load.state === 'loaded' ? load.value : null;
 
   // An index without the track-pathways family, or one that cannot answer for
@@ -148,6 +158,8 @@ export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
   const listed = Math.min(data.pathways.length, CONDITION_PATHWAYS_MAX);
   const shown = data.pathways.slice(0, expanded ? CONDITION_PATHWAYS_MAX : CONDITION_PATHWAYS_TOP);
   const recurring = data.pathways.filter((p) => p.hits.length > 1).length;
+  // The strongest conditions only (CONDITION_LIMIT): then every sentence says how many of how many.
+  const capped = data.conditionsTotal > data.conditions.length;
   // Columns: where the gene went down, then where it went up, each in followed (FDR) order.
   const indexed = data.conditions.map((c, index) => ({ c, index }));
   const groups = [
@@ -168,12 +180,14 @@ export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
           <div className="cp-top">
           <p className="portal-verdict">
             {data.read === 0 ? (
-              <>None of the conditions where {symbol} changes has a pathway analysis.</>
+              <>None of the {capped && `${data.conditions.length} followed `}conditions where {symbol} changes has a pathway analysis.</>
             ) : (
               <>
-                In the <b>{data.read}</b> {data.read === 1 ? 'condition' : 'conditions'} where {symbol} changes
-                with a pathway analysis, <b>{data.pathways.length}</b> {data.pathways.length === 1 ? 'pathway is' : 'pathways are'} enriched
-                {data.read > 1 && <>; <b>{recurring}</b> in two or more</>}
+                {capped
+                  ? <>In <b>{data.read}</b> of the <b>{data.conditionsTotal}</b> conditions where {symbol} changes</>
+                  : <>In the <b>{data.read}</b> {data.read === 1 ? 'condition' : 'conditions'} where {symbol} changes with a pathway analysis</>}
+                , <b>{count.format(data.pathways.length)}</b> {data.pathways.length === 1 ? 'pathway is' : 'pathways are'} enriched
+                {data.read > 1 && <>; <b>{count.format(recurring)}</b> in two or more</>}
                 <span className="portal-cutoff"> (FDR &lt; {DEFAULT_FDR_CUTOFF})</span>
               </>
             )}
@@ -181,12 +195,12 @@ export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
           {/* One control for both directions, above the table it lengthens: it stays under the
               pointer either way, and keeps its width as the label swaps. */}
           {listed > CONDITION_PATHWAYS_TOP && (
-            <button type="button" className="search-more" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+            <button type="button" className="search-more" aria-expanded={expanded} onClick={() => setOpened(ALL_PATHWAYS, !expanded)}>
               <SwapLabel on={expanded} onLabel={`Show top ${CONDITION_PATHWAYS_TOP}`} offLabel={`Show ${listed - CONDITION_PATHWAYS_TOP} more`} />
             </button>
           )}
           </div>
-          {data.conditionsTotal > data.conditions.length && (
+          {capped && (
             <p className="portal-note">
               Following the {data.conditions.length} conditions where {symbol} changes most significantly,
               of {data.conditionsTotal}.
@@ -283,11 +297,14 @@ export function ConditionPathwaysSection({ symbol, studies, onOpenPathway }: {
               </div>
               {data.pathways.length > shown.length && expanded && (
                 <p className="portal-note">
-                  Showing the top {shown.length} of {data.pathways.length}. Open a pathway for its result in every study.
+                  Showing the top {shown.length} of {count.format(data.pathways.length)}. Open a pathway for its result in every study.
                 </p>
               )}
               <details className="cp-how">
-                <summary>How is this ranked?</summary>
+                <summary className="disclosure-summary">
+                  <FoldCaret />
+                  How is this ranked?
+                </summary>
                 <p className="portal-note">
                   Ranked by how specific each pathway is to these conditions: how often it is enriched here against
                   how often it is enriched across all {data.corpusTracks} tracks with a pathway analysis (a one-sided
@@ -318,7 +335,7 @@ const REFERENCE_LEVELS_TOP = 3;
 const CLUSTERS_TOP = 3;
 
 function fmtTpm(tpm: number): string {
-  if (tpm >= 100) return tpm.toFixed(0);
+  if (tpm >= 100) return count.format(Math.round(tpm));
   if (tpm >= 10) return tpm.toFixed(1);
   return tpm.toFixed(2);
 }
@@ -412,8 +429,8 @@ function LevelBars({ levels, top, unit, gene }: { levels: ReferenceLevel[]; top:
           <span className="portal-bar-track" aria-hidden="true">
             <span className="portal-bar" style={{ width: `${max > 0 ? Math.max(1, (level.value / max) * 100) : 0}%` }} />
           </span>
-          {/* As published (HPA gives one decimal); padding would claim precision. */}
-          <span className="portal-bar-value">{String(level.value)}</span>
+          {/* As published (HPA gives one decimal), thousands grouped; padding would claim precision. */}
+          <span className="portal-bar-value">{level.value.toLocaleString('en-US', { maximumFractionDigits: 20 })}</span>
         </li>
       ))}
     </ul>
@@ -551,7 +568,6 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
 // their own rows and are never pooled; a lane is absent while no atlas of its
 // row is enabled.
 
-const count = new Intl.NumberFormat('en-US');
 const fixed = (value: number | null, digits: number) => (value === null ? '—' : value.toFixed(digits));
 const plurals = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -811,7 +827,7 @@ const VISIUM_TOP = 3;
 
 function fmtCpm(value: number): string {
   if (value === 0) return '0';
-  if (value >= 100) return value.toFixed(0);
+  if (value >= 100) return count.format(Math.round(value));
   if (value >= 10) return value.toFixed(1);
   return value >= 0.1 ? value.toFixed(2) : value.toPrecision(2);
 }
@@ -973,19 +989,20 @@ const POPULATIONS: SurveyScope = {
 const TISSUE: SurveyScope = { ...POPULATIONS, mode: 'tissue', tissueKind: 'all' };
 const REFERENCES: SurveyScope = { ...POPULATIONS, mode: 'tissue', tissueKind: 'external' };
 
-/** What each survey tile opens: a title, the survey scope, and the sources it is held to. */
+/** What each survey tile opens: a title, the survey scope, the sources it is held to and the lists that name them. */
 const DRILLS: Record<Exclude<SourceDrillId, CellAtlasId>, { title: string; scope: SurveyScope; focus: SurveyFocus }> = {
-  neuroseq: { title: 'NeuroSeq sorted populations', scope: POPULATIONS, focus: {} },
-  studies: { title: 'Dataset library populations', scope: { ...POPULATIONS, collection: 'existing' }, focus: {} },
-  tissue: { title: 'Animal tissue', scope: TISSUE, focus: { include: isNonHuman } },
-  gtex: { title: 'GTEx v10 hypothalamus', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.gtex) } },
-  allen: { title: 'Allen Human Brain Atlas', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.allen) } },
-  subregions: { title: 'Human Protein Atlas subregions', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.subregions) } },
-  visium: { title: 'HYPOMAP Visium regions', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.visium) } },
+  neuroseq: { title: 'NeuroSeq sorted populations', scope: POPULATIONS, focus: { families: ['neuroseq'] } },
+  studies: { title: 'Dataset library populations', scope: { ...POPULATIONS, collection: 'existing' }, focus: { families: [] } },
+  // The studies' own tissue, and the mouse and pig hypothalamus of the Human Protein Atlas.
+  tissue: { title: 'Animal tissue', scope: TISSUE, focus: { include: isNonHuman, families: ['hpa'] } },
+  gtex: { title: 'GTEx v10 hypothalamus', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.gtex), families: ['gtex'] } },
+  allen: { title: 'Allen Human Brain Atlas', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.allen), families: ['allen'] } },
+  subregions: { title: 'Human Protein Atlas subregions', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.subregions), families: ['hpa'] } },
+  visium: { title: 'HYPOMAP Visium regions', scope: REFERENCES, focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.visium), families: ['visium'] } },
   clusters: {
     title: 'Human Protein Atlas snRNA-seq clusters',
     scope: { ...POPULATIONS, collection: 'external' },
-    focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.clusters) },
+    focus: { include: onlySource(REFERENCE_ATLAS_SOURCES.clusters), families: ['hpa'] },
   },
 };
 

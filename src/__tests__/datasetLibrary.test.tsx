@@ -135,9 +135,8 @@ describe('DatasetLibrary', () => {
     // Arm labels come from each dataset's own groups, never from the bundles'
     // nNormal/nObese keys — which on a mouse study mean Chow and HFD.
     //
-    // The counts moved to the card's corner when the result bars took the
-    // headline, so they read as "3v3" with the arms named in the title. The
-    // claim under test is unchanged; only where it is written moved.
+    // The card prints the names beside the counts, case first; the title holds
+    // the same words for a name cut short.
     expect((await screen.findAllByTitle('3 Obese vs 3 Normal')).length).toBeGreaterThan(0);
     // A mouse study names its own arms, and never inherits macaque's.
     expect(screen.getAllByTitle(/ vs 3 Chow$/).length).toBeGreaterThan(0);
@@ -293,6 +292,10 @@ describe('DatasetLibrary', () => {
     const record = screen.getByRole('article', { name: /Macaque hypothalamus/i });
     expect(within(record).getAllByText('Macaca fascicularis').length).toBeGreaterThan(0);
     expect(props.onOpenInExplorer).not.toHaveBeenCalled();
+
+    // One h1 for the view in both states; the open record's name is the h2 under it.
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Dataset library']);
+    expect(within(record).getByRole('heading', { level: 2, name: /Macaque hypothalamus/i })).toBeTruthy();
 
     fireEvent.click(within(record).getByRole('button', { name: /Open in explorer/i }));
     expect(props.onOpenInExplorer).toHaveBeenCalledWith('macaque_snrna');

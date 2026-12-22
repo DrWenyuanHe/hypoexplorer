@@ -1,4 +1,5 @@
-import { openingAnalysis } from '../../explorer/explorerSession';
+import { useChartScale } from '../../common/chartScaleStore';
+import { openingAnalysis, type ExplorerFocus } from '../../explorer/explorerSession';
 import { routeHref } from '../../utils/appLinks';
 import { CellAtlasBody } from '../singlecell/CellAtlasBody';
 import { CellAtlasPanel } from '../singlecell/CellAtlasPanel';
@@ -25,11 +26,11 @@ const COHORT = `${count.format(MACAQUE_COHORT.nuclei)} nuclei from ${MACAQUE_COH
   + `the ${count.format(MACAQUE_COHORT.registeredNuclei)} in the ${MACAQUE_COHORT.populations} populations registered for the `
   + `${MACAQUE_DATASET_ID} dataset are shown, pooled over animals (${listed(MACAQUE_COHORT.unregistered)} are not registered).`;
 
-/** The population's obese-vs-normal analysis in the explorer, with the gene selected. */
-export function explorerHref(group: CellGroup, symbol: string): string {
+/** The population's obese-vs-normal analysis in the explorer, with the gene selected, on the reader's chart scale. */
+export function explorerHref(group: CellGroup, symbol: string, chartScale?: ExplorerFocus['chartScale']): string {
   return routeHref({
     view: 'explorer', datasetId: MACAQUE_DATASET_ID, trackId: group.key,
-    analysis: openingAnalysis({ contrastId: MACAQUE_CONTRAST_ID, genes: [symbol] }),
+    analysis: openingAnalysis({ contrastId: MACAQUE_CONTRAST_ID, genes: [symbol], chartScale }),
   });
 }
 
@@ -49,12 +50,13 @@ function Note({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) {
 }
 
 export function MacaquePanel({ symbol }: { symbol: string }) {
+  const chartScale = useChartScale();
   return (
     <CellAtlasPanel symbol={symbol} source={MACAQUE_ATLAS_CELLS} cohort={COHORT} load={loadMacaqueCells}>
       {ready => (
         <CellAtlasBody ready={ready} symbol={symbol} minUnitCells={MACAQUE_MIN_CELLS} note={<Note ready={ready} symbol={symbol} />}
           action={group => (
-            <a className="portal-link portal-link--quiet" href={explorerHref(group, ready.gene.symbol)}>
+            <a className="portal-link portal-link--quiet" href={explorerHref(group, ready.gene.symbol, chartScale)}>
               Open {group.code} in the explorer
             </a>
           )} />

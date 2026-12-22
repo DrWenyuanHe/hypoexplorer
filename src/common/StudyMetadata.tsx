@@ -26,8 +26,10 @@ import { citationWithoutPmid, datasetExternalLinks, repositoryName } from '../ut
 import { unitProvenance } from '../utils/sampleValues';
 import { isLowPower } from '../utils/qcFlags';
 import { contrastArmCounts, defaultArmCounts, getActiveContrast } from '../data/contrasts';
+import { reviewedGroups } from '../data/reviewedTrackLabels';
 import { studyPageHref } from '../data/siteInfo';
 import { IdentityLabel } from './IdentityLabel';
+import { armSizesText, groupSizeText, sampleOrigin } from './studyWording';
 import { upstreamDisplay, upstreamProcessingFor, upstreamSource, upstreamSummary } from '../data/upstreamProcessing';
 import type { Dataset, DatasetMeta, Group, ResolvedContrast } from '../types';
 
@@ -147,6 +149,7 @@ export function ArmPills({
   const fs = size === 'sm' ? 10.5 : 12;
   const gap = size === 'lg' ? 6 : 5;
   const dot = size === 'lg' ? 8 : 7;
+  const sizeText = groupSizeText([caseGroup, baseline]);
   const pill = (group: Group, n: number | null, title: string | undefined) => (
     <span title={title} style={{
       display: 'inline-flex', alignItems: 'flex-start', gap,
@@ -165,7 +168,7 @@ export function ArmPills({
       }} />
       {/* One text node, not `{n} {label}` — React would otherwise split "3 Normal"
           into two nodes, which a screen reader reads as two separate strings. */}
-      {`${n ?? '–'} ${group.label}`}
+      {sizeText(n, group)}
     </span>
   );
   const contents = (
@@ -193,6 +196,45 @@ export function ArmPills({
 }
 
 /**
+ * The same two arms on one quiet line, for a card and the record's fact strip:
+ * "6 Sham-HFD vs 7 Sham-Chow".
+ *
+ * The names are printed, not left to the dots and a hover title. Many studies are
+ * named baseline first ("chow vs HFD"), so a bare "6 vs 7" beside the name gave
+ * each group the other's count. Two names that do not fit beside each other take
+ * a line each; one too long even for that is cut short, after its count.
+ */
+export function ArmLine({ baseline, caseGroup, nBaseline, nCase, placeholder, after }: {
+  baseline: Group;
+  caseGroup: Group;
+  nBaseline: number | null;
+  nCase: number | null;
+  /** Holds a count's place while the counts are still loading. */
+  placeholder?: ReactNode;
+  after?: ReactNode;
+}) {
+  const sizeText = groupSizeText([caseGroup, baseline]);
+  const arm = (n: number | null, group: Group) => (
+    <IdentityLabel color={group.color}>
+      <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {n == null && placeholder ? <>{placeholder} {group.label}</> : sizeText(n, group)}
+      </span>
+    </IdentityLabel>
+  );
+  return (
+    <span
+      title={placeholder ? undefined : armSizesText(caseGroup, nCase, baseline, nBaseline)}
+      style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6, minWidth: 0, fontFamily: FONT_MONO, whiteSpace: 'nowrap' }}
+    >
+      {arm(nCase, caseGroup)}
+      <span style={{ color: 'var(--text-muted)' }}>vs</span>
+      {arm(nBaseline, baseline)}
+      {after}
+    </span>
+  );
+}
+
+/**
  * The design's groups as name chips, each carrying its replicate count where one
  * is known.
  *
@@ -202,6 +244,7 @@ export function ArmPills({
  * two, a screen reader reads "8" and "Maternal chow" as unrelated strings.
  */
 function GroupList({ groups, counts }: { groups: Group[]; counts?: Record<string, number> }) {
+  const sizeText = groupSizeText(groups);
   return (
     <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 6 }}>
       {groups.map((g) => {
@@ -213,7 +256,7 @@ function GroupList({ groups, counts }: { groups: Group[]; counts?: Record<string
             border: '1px solid var(--border)', background: 'var(--bg-app)',
           }}>
             <span style={{ width: 7, height: 7, borderRadius: '50%', background: g.color, flexShrink: 0 }} />
-            {n != null ? `${n} ${g.label}` : g.label}
+            {n != null ? sizeText(n, g) : g.label}
           </span>
         );
       })}
@@ -383,6 +426,7 @@ export function StudyFactTable({
   // deposited matrix, so these are the source's choices, not a local realignment.
   const upstreamRecord = upstreamProcessingFor(dataset);
   const upstream = upstreamDisplay(upstreamRecord);
+  const origin = sampleOrigin(dataset, facts.trackLabel);
 
   return (
     <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -417,12 +461,12 @@ export function StudyFactTable({
               nVaries={facts.nVaries} trackNoun={trackNoun}
             />
           ) : (
-            <GroupList groups={dataset.groups} counts={groupCounts?.byGroup} />
+            <GroupList groups={reviewedGroups(dataset)} counts={groupCounts?.byGroup} />
           )}
         </Row>
         {extraGroups && (
           <Row field="Groups">
-            <GroupList groups={dataset.groups} counts={groupCounts?.byGroup} />
+            <GroupList groups={reviewedGroups(dataset)} counts={groupCounts?.byGroup} />
             {groupCounts?.track && (
               <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{' '}(n for {groupCounts.track})</span>
             )}
@@ -454,10 +498,8 @@ export function StudyFactTable({
       <Band title="Sample">
         <Row field="Organism"><span style={{ fontStyle: 'italic' }}>{dataset.organism}</span></Row>
         <Row field="Region">
-          {dataset.region}
-          {facts.trackLabel && facts.trackLabel !== dataset.region && (
-            <span style={{ color: 'var(--text-muted)' }}> · {facts.trackLabel}</span>
-          )}
+          {origin.place}
+          {origin.detail && <span style={{ color: 'var(--text-muted)' }}> · {origin.detail}</span>}
         </Row>
         <Row field="Modality">{dataset.modality}</Row>
         <Row field="Preparation">{dataset.preparation}</Row>

@@ -187,6 +187,11 @@
                   opacity var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard);
     }
     .btn:hover { background: var(--row-hover); }
+    /* Focus (DESIGN.md §5): what a control wears that has no ring of its own, in
+       place of the browser's black one. No specificity, so any rule that names a
+       control still decides. Not [tabindex]: a heading or dialog that a script
+       focuses shows no ring. */
+    :where(a, button, summary, input[type="checkbox"], input[type="radio"]):focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
     .btn:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 1px; }
     .btn:disabled { opacity: 0.55; cursor: default; }
     .btn--primary {
@@ -208,6 +213,9 @@
       border-color: var(--color-selected);
       box-shadow: 0 0 0 3px rgba(242, 142, 43, 0.15);
     }
+
+    /* A field's hint, in one readable grey: left alone, Safari draws it at 2.35:1. */
+    ::placeholder { color: var(--text-muted); opacity: 1; }
 
     /* Native checkboxes, radios, sliders and progress bars take the ink neutral,
        not the browser's default blue, which reads as "down-regulated". Their
@@ -336,9 +344,9 @@
         96% { opacity: 1; }
       }
     }
-    .hub-origin.ok { color: #2F855A; }
+    .hub-origin.ok { color: #2F7D31; }
     .hub-origin.down { color: #C53030; }
-    .hub-origin.warn { color: #B7791F; }
+    .hub-origin.warn { color: #975A16; }
     .hub-origin.idle { color: var(--text-muted); }
 
     /* ── Report study filters ───────────────────────────────────────────────
@@ -414,7 +422,6 @@
     .hub-search-bar { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 6px 0 16px; }
     .hub-search-icon { flex: none; display: inline-flex; color: var(--text-muted); }
     .hub-search-bar input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; outline: none; font-family: inherit; font-size: 16px; color: var(--text-primary); }
-    .hub-search-bar input::placeholder { color: var(--text-muted); opacity: 1; }
     .hub-search-clear { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-right: -6px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-muted); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), scale var(--dur-fast) var(--ease-standard); }
     .hub-search-clear:hover { background: var(--row-hover); color: var(--text-primary); }
     .hub-search-clear:active { scale: var(--press-scale); transition-duration: var(--dur-press); }

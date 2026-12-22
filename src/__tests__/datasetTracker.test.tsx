@@ -6,7 +6,7 @@ import App from '../App';
 import { preloadAppViews } from '../appViews';
 import { buildRegistry, integrationFor, trimRecord } from '../../scripts/lib/trackerIntegration.mjs';
 import { loadReviews } from '../dataset-tracker/reviewStore';
-import { firstN, modelGroup } from '../dataset-tracker/trackerLogic';
+import { DEFAULT_TRACKER_FILTERS, filterAndSort, modelGroup, statusOf, totalN } from '../dataset-tracker/trackerLogic';
 import { TrackerTable } from '../dataset-tracker/TrackerTable';
 import { TrackerBoard } from '../dataset-tracker/TrackerBoard';
 import { TrackerDetail } from '../dataset-tracker/TrackerDetail';
@@ -86,12 +86,92 @@ describe('tracker integration matcher', () => {
   });
 });
 
-describe('firstN (table sample count)', () => {
-  it('keeps thousands separators but not a list comma', () => {
-    expect(firstN('6, 6 per group')).toBe('6');
-    expect(firstN('1,234 cells')).toBe('1,234');
-    expect(firstN(185)).toBe('185');
-    expect(firstN('')).toBe('–');
+// The texts below are the catalog's own.
+describe('totalN (table sample count)', () => {
+  it('reads the total a record opens with', () => {
+    const text = (n: string | number) => totalN(n)?.text;
+    expect(text(185)).toBe('185');
+    expect(text('1536 samples (single-nuclei level series), per GEO record')).toBe('1,536');
+    expect(text('~89 samples total (GSM5100485-GSM5100574, some IDs skipped)')).toBe('~89');
+    expect(text('257 donors; 64 female and 193 male')).toBe('257');
+    expect(text('n=48 total; balanced cells, per-cell n>=3.')).toBe('48');
+    expect(text('24 (12 control, 12 maternal-infection-exposed)')).toBe('24');
+    expect(text('44 hypothalamus libraries: 16 AM132-treated (anti-miR-132)')).toBe('44');
+    expect(text('9 animals total (3 pre-pubertal ~180 d, 3 in-pubertal)')).toBe('9');
+    // One group's size after the stop does not undo the total before it.
+    expect(text('12 samples; 6 per group (Recurrent Saline GSM4109509-514)')).toBe('12');
+    expect(text('2 samples total, n=1 per group')).toBe('2');
+  });
+
+  it('gives no figure where the record has no single total', () => {
+    for (const n of [
+      '', undefined,
+      // An accession, a mouse's ID and an age are not counts of samples.
+      'Not reported on this record; see GSE148641 (n=6)', 'SuperSeries: 5 samples', '6 months n=40; 14 months n=39 libraries',
+      // One group's size.
+      '15 per arm (HI n=15, MOD n=15; independent calves)', '4 libraries per arm (4 WT, 4 deletion)',
+      'n=12 independent libraries/age; two mice pooled/library', '6 / 6 / 6 / 6 (CON basal-24C)', '4 KO, 4 WT',
+      '3 WT vs 3 Rx-KO', '4 control vs4 succinic-acid hypothalamus samples', '5 control + 5 low-protein (10 male rats total)',
+      '1 (one animal/library per stage)', '5-6 per arm (23 samples / 4 arms)',
+      // Something else counted.
+      '241,096 cells total (126,840 newly generated)', '16 runs total (ERR16683564-ERR16683579) across 16 samples',
+      '9 Visium spatial transcriptomics sections from 7 donors',
+      // A part's size, with the whole further on (GSE92236).
+      '6 samples in hypothalamus subseries (GSE92235); 12 total in SuperSeries (6 hypothalamus + 6 islets)',
+    ]) expect(totalN(n), String(n)).toBeNull();
+  });
+
+  it('sorts a record without a total last, both ways', () => {
+    const rows = [['A', 'see GSE148641'], ['B', '6'], ['C', '1536 samples'], ['D', '15 per arm']]
+      .map(([acc, n]) => ({ acc, n }) as TrackerRow);
+    const order = (dir: number) => filterAndSort(rows, {}, { ...DEFAULT_TRACKER_FILTERS, nok: 'all' }, { key: 'n', dir }).map((r) => r.acc);
+    expect(order(1)).toEqual(['B', 'C', 'A', 'D']);
+    expect(order(-1)).toEqual(['C', 'B', 'A', 'D']);
+  });
+});
+
+describe('statusOf (a study in the explorer counts as Added)', () => {
+  const rows = [
+    { acc: 'UNREVIEWED', integrated: true }, { acc: 'TURNED_DOWN', integrated: true },
+    { acc: 'ADDED', integrated: false }, { acc: 'CANDIDATE', integrated: false },
+  ] as TrackerRow[];
+  const reviews = { TURNED_DOWN: { status: 'rejected' as const }, ADDED: { status: 'added' as const } };
+
+  it('goes by the explorer first and the stored review second', () => {
+    expect(rows.map((r) => statusOf(reviews, r))).toEqual(['added', 'added', 'added', 'new']);
+  });
+
+  it('filters and sorts by that status', () => {
+    const shown = (status: string) =>
+      filterAndSort(rows, reviews, { ...DEFAULT_TRACKER_FILTERS, nok: 'all', status }, { key: 'status', dir: 1 }).map((r) => r.acc);
+    expect(shown('added')).toEqual(['UNREVIEWED', 'TURNED_DOWN', 'ADDED']);
+    expect(shown('new')).toEqual(['CANDIDATE']);
+    expect(shown('rejected')).toEqual([]);
+    expect(shown('all')[0]).toBe('CANDIDATE');
+  });
+
+  it('lists the study as Added while the dev menu keeps the stored review', () => {
+    const table = (canEdit: boolean) => render(
+      <TrackerTable rows={[{ ...N_ROWS[0], integrated: true }]} statusOf={() => 'added'} storedStatusOf={() => 'rejected'}
+        sort={{ key: 'acc', dir: 1 }} setSort={noop} selectedAcc={null} onSelect={noop} canEdit={canEdit} onSetStatus={noop} />,
+    );
+    const published = table(false);
+    expect(published.container.querySelector('.stbadge')?.textContent).toBe('Added');
+    published.unmount();
+    table(true);
+    expect(screen.getByRole('combobox', { name: 'Status for GSE1' })).toHaveValue('rejected');
+  });
+
+  it('marks a review note the study has outlived', () => {
+    const dossier = (status: string) => render(
+      <TrackerDetail row={{ ...N_ROWS[0], integrated: true }} entry={{ status: 'rejected', note: 'No matrix.' }} status={status}
+        canEdit={false} onSetStatus={noop} onSetNote={noop} onOpenInExplorer={noop} onClose={noop} />,
+    );
+    const outlived = dossier('added');
+    expect(screen.getByText('Earlier review note (Rejected)')).toBeInTheDocument();
+    outlived.unmount();
+    dossier('rejected');
+    expect(screen.getByText('Review note')).toBeInTheDocument();
   });
 });
 
@@ -273,6 +353,26 @@ describe('tracker table and board: empty states and headers', () => {
   });
 });
 
+describe('tracker table: a row opens by its button', () => {
+  it('stays a row of cells, and hands focus to the button a press on it stands in for', () => {
+    const opened: string[] = [];
+    render(
+      <TrackerTable rows={N_ROWS} statusOf={() => 'new'} sort={{ key: 'acc', dir: 1 }} setSort={noop}
+        selectedAcc={null} onSelect={(acc) => opened.push(acc)} canEdit={false} onSetStatus={noop} />,
+    );
+    // Header and three records, each with its eight cells.
+    expect(screen.getAllByRole('row')).toHaveLength(4);
+    expect(screen.getAllByRole('cell')).toHaveLength(24);
+    const button = screen.getByRole('button', { name: 'GSE2, Mouse · Arcuate' });
+    fireEvent.click(button);
+    expect(opened).toEqual(['GSE2']);
+    // Anywhere else on the row does the same, and the dossier gives focus back here.
+    fireEvent.click(screen.getAllByRole('cell')[1]);
+    expect(opened).toEqual(['GSE2', 'GSE1']);
+    expect(screen.getByRole('button', { name: 'GSE1, Mouse · Arcuate' })).toHaveFocus();
+  });
+});
+
 describe('reviewStore', () => {
   it('loadReviews resolves to an object (baked fallback when no dev API)', async () => {
     const r = await loadReviews();
@@ -328,8 +428,10 @@ describe('Dataset Tracker view in App', () => {
     fireEvent.click(screen.getAllByText('Dataset tracker')[0]);
     await waitFor(() => expect(screen.getByText('GSE900001')).toBeInTheDocument());
     await waitFor(() => expect(window.location.hash).toBe('#/tracker'));
-    // The pane the list scrolls in is named to the app's scroll memory.
-    expect(container.querySelector('.tk-body')).toHaveAttribute('data-view-scroller');
+    // The pane the list scrolls in is named to the app's scroll memory, and is
+    // the view's main region, under its one heading.
+    expect(screen.getByRole('main')).toHaveAttribute('data-view-scroller');
+    expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Dataset tracker']);
 
     // Opening a candidate's dossier puts it in the address: the link can be
     // copied, and Back closes the dossier instead of leaving the tracker.

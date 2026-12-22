@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ArmPills, ArmVariesBadge } from '../common/StudyMetadata';
+import { ArmLine, ArmPills, ArmVariesBadge } from '../common/StudyMetadata';
 import type { Group } from '../types';
 
 const baseline: Group = { key: 'normal', label: 'Normal', color: '#3775BA' };
@@ -77,6 +77,23 @@ describe('ArmPills', () => {
     expect(baselinePill.textContent).toBe('– Normal');
     expect(baselinePill.childNodes.length).toBe(2);
     expect(baselinePill.childNodes[1].nodeType).toBe(Node.TEXT_NODE);
+  });
+
+  it('marks both counts when a group name opens with a digit', () => {
+    const { container } = render(
+      <ArmPills
+        baseline={{ ...baseline, label: '35 days old' }} caseGroup={{ ...caseGroup, label: '125 days old' }}
+        nBaseline={4} nCase={4}
+      />,
+    );
+    expect(pill(container, '125 days old')!.textContent).toBe('n=4 · 125 days old');
+    expect(pill(container, '35 days old')!.textContent).toBe('n=4 · 35 days old');
+  });
+
+  it('names both groups beside their counts on a card, case first', () => {
+    const { container } = render(<ArmLine baseline={baseline} caseGroup={caseGroup} nBaseline={7} nCase={6} />);
+    expect(container.textContent).toBe('6 Obesevs7 Normal');
+    expect(screen.getByTitle('6 Obese vs 7 Normal')).toBeTruthy();
   });
 
   it('renders the varies badge with the caller noun and default title', () => {

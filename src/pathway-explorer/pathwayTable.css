@@ -42,6 +42,13 @@
    (useTableFits in LeadingEdgeGenesView.tsx). */
 .pathway-genes-frame { border: 1px solid var(--border); overflow: auto; max-height: max(160px, min(80dvh, var(--genes-room, 60dvh))); scroll-padding-top: 24px; }
 .pathway-detail-body { scroll-padding-top: 24px; }
+/* Drawings that scroll and hold no control: the pane is the Tab stop. The
+   pinned gene names are painted over an outline drawn inside it, so the pane's
+   ring is a border, which holds its room at rest, and the heatmap's goes
+   around it. */
+.pathway-detail-body { border: 2px solid transparent; }
+.pathway-detail-body:focus-visible { outline: none; border-color: var(--color-selected); }
+.le-heatmap-scroll:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 0; }
 .pathway-genes-frame[data-fits] { overflow: visible; overflow-x: clip; max-height: none; }
 .pathway-genes { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10px; }
 .pathway-genes thead { position: sticky; top: 0; z-index: 2; }

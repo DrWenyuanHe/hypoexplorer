@@ -279,6 +279,14 @@ describe('BarSEMChart — brackets and exact statistics', () => {
     });
   });
 
+  it('says every comparison in the name of the drawing', async () => {
+    const { getByRole } = await renderChart(
+      <BarSEMChart gene="Timp1" popData={factorialPop()} groups={CELLS} comparisons={COMPARISONS} />,
+    );
+    const name = getByRole('img').getAttribute('aria-label')!;
+    for (const { title } of COMPARISONS) expect(name).toContain(title);
+  });
+
   it('lists every comparison\'s statistics on a press, for touch and keyboard', async () => {
     const { container, getByRole, queryByRole } = await renderChart(
       <BarSEMChart gene="Timp1" popData={factorialPop()} groups={CELLS} comparisons={COMPARISONS} />,
@@ -292,6 +300,49 @@ describe('BarSEMChart — brackets and exact statistics', () => {
     // The drawing itself answers a tap too.
     fireEvent.click(container.querySelector('svg.recharts-surface')!);
     expect(queryByRole('list')).toBeNull();
+  });
+});
+
+// ── The drawing in words, and its sample points ──────────────────────────────
+
+describe('BarSEMChart — what the drawing says and shows', () => {
+  beforeAll(async () => { await preloadBarSEMChart(); }, RECHARTS_PRELOAD_TIMEOUT_MS);
+
+  /** A bulk study with `n` samples in each group, the first group low. */
+  const cohort = (n: number) => {
+    const ids = Array.from({ length: 2 * n }, (_, i) => `S${i}`);
+    return makePopData({
+      sampleOrder: ids, groupSamples: { normal: ids.slice(0, n), obese: ids.slice(n) },
+      cpm: { POMC: ids.map((_, i) => (i < n ? 2 : 6) + (i % 2)) },
+      de: [{ gene: 'POMC', logFC: 1.6, PValue: 0.0123, FDR: 0.05 }],
+    });
+  };
+
+  it('is one image named by its groups, their means and the result', async () => {
+    const { getByRole } = await renderChart(<BarSEMChart gene="POMC" popData={cohort(2)} />);
+    const name = getByRole('img').getAttribute('aria-label')!;
+    expect(name).toBe('POMC: mean ± SEM in CPM; Normal 2.5 ± 0.5 (n=2); Obese 6.5 ± 0.5 (n=2); P = 0.012');
+  });
+
+  it('says that nothing was detected instead of reading out zeros', async () => {
+    const pop = makePopData({ cpm: {}, de: [] });
+    const { getByRole } = await renderChart(<BarSEMChart gene="POMC" popData={pop} />);
+    expect(getByRole('img').getAttribute('aria-label')).toBe('POMC: no detected expression');
+  });
+
+  it('draws the points of a large group small and faint, under the error bars', async () => {
+    const few = await renderChart(<BarSEMChart gene="POMC" popData={cohort(30)} />);
+    expect(few.container.querySelectorAll('.bar-dot-overlay circle[r="3.5"][stroke="white"]')).toHaveLength(60);
+    const many = await renderChart(<BarSEMChart gene="POMC" popData={cohort(31)} />);
+    // Their own layer, between the bars and the error bars, is ready a frame later.
+    await waitFor(() => expect(many.container.querySelectorAll('.bar-dot-overlay circle')).toHaveLength(62));
+    const dots = [...many.container.querySelectorAll('.bar-dot-overlay circle')];
+    expect(dots.every((dot) => dot.getAttribute('r') === '1.5' && !dot.hasAttribute('stroke'))).toBe(true);
+    // Later in the document is drawn on top.
+    const drawnOver = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const bars = many.container.querySelectorAll('.recharts-bar-rectangle');
+    expect(drawnOver(bars[bars.length - 1], dots[0])).toBe(true);
+    expect(drawnOver(dots[61], many.container.querySelector('.recharts-errorBars')!)).toBe(true);
   });
 });
 

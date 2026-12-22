@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useAppRouter } from './appRouter';
-import { landHash } from './routeLanding';
+import { landHash, type MissingLink } from './routeLanding';
 import { useViewScroll } from './common/viewScroll';
 import { getDefaultDataset, getDataset, listDatasets } from './data/datasets';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -21,9 +21,15 @@ import {
 } from './appViews';
 import { preloadWhenIdle } from './common/lazyView';
 import { ExportFailureFallback } from './common/ExportFailure';
-import { SkipLink } from './common/SkipLink';
+import { MissingLinkFallback } from './common/MissingLinkNotice';
+import { SkipLink, useViewArrival } from './common/SkipLink';
+import { SwapLabel } from './common/SwapLabel';
+import { OriginExplanation } from './common/OriginExplanation';
+import { SITE_NAME } from './data/siteInfo';
 
 const DEFAULT_DATASET = getDefaultDataset();
+/** index.html's own title, for the home page: the one search engines read. */
+const HOME_TITLE = typeof document === 'undefined' ? '' : document.title;
 
 /**
  * The study the explorer starts on. A link that opens a study names it, and
@@ -59,22 +65,60 @@ interface AppProps {
   initialView?: string;
 }
 
+/**
+ * A link that was refused, why, and the ways on. Where only the study's
+ * information failed to load, the main one is another try, which works from
+ * wherever the link was followed and keeps the page (and the button that was
+ * pressed) until there is an answer.
+ */
+function LinkRefused({ why, onRetry, onHome, onBack }: {
+  why: string; onRetry: (() => Promise<void>) | null; onHome: () => void; onBack: (() => void) | null;
+}) {
+  const [retrying, setRetrying] = useState(false);
+  const retry = async () => {
+    setRetrying(true);
+    await onRetry?.();
+    setRetrying(false);
+  };
+  return (
+    <main className="motion-fade" style={{ maxWidth: 640, margin: '64px auto', padding: 24, lineHeight: 1.6 }}>
+      <h1 className="type-heading" style={{ fontSize: 22, marginBottom: 12 }}>Analysis link unavailable</h1>
+      <div role="alert" style={{ marginBottom: 20 }}>
+        <p>{why}</p>
+        <OriginExplanation active={onRetry !== null} />
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {onRetry && (
+          <button type="button" className="btn btn--primary" onClick={retrying ? undefined : () => { void retry(); }} aria-disabled={retrying || undefined}>
+            <SwapLabel on={!retrying} onLabel="Try again" offLabel="Retrying…" />
+          </button>
+        )}
+        <button type="button" className={onRetry ? 'btn' : 'btn btn--primary'} onClick={onHome}>Return home</button>
+        {onBack && <button type="button" className="btn" onClick={onBack}>Go back</button>}
+      </div>
+    </main>
+  );
+}
+
 // The new-version prompt is mounted here, once, above the view switch, so every
 // route shows it (the full-page views and the route-error page included) and it
 // keeps its countdown across navigation instead of remounting with each view.
 // The skip link is here for the same reason: first in every view's Tab order.
+// So is the notice for a link that led nowhere, which any view can be under.
 export default function App(props: AppProps = {}) {
+  const [missing, setMissing] = useState<MissingLink | null>(null);
   return (
     <>
       <SkipLink />
       <UpdateModal />
       <ExportFailureFallback />
-      <AppViews {...props} />
+      <MissingLinkFallback missing={missing} />
+      <AppViews {...props} onMissingLink={setMissing} />
     </>
   );
 }
 
-function AppViews({ initialView = 'hub' }: AppProps) {
+function AppViews({ initialView = 'hub', onMissingLink }: AppProps & { onMissingLink: (missing: MissingLink | null) => void }) {
   // ── The explorer ────────────────────────────────────────────────────
   // Where it is, what the user configured in it, what it has loaded, and how
   // one navigation intent moves all three (explorer/useExplorer.ts). Held here,
@@ -100,20 +144,35 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // hands over one whole intent and never sets a position field itself, and
   // reads back `explorer.at` to put it in the URL.
   const {
-    view, routeError, missingLink, reportGene, reportPathway, trackerSelectedAcc,
+    view, routeError, retryRoute, leaveRefusal, missingLink, name, reportGene, reportPathway, trackerSelectedAcc,
     goHome, enterTool,
     searchGene: searchGeneFromHub,
     searchPathway: searchPathwayFromHub,
-    openTracker, openInExplorer, openMethodology, openVerification, openNomenclature,
+    openTracker, openInExplorer, openLink, openMethodology, openVerification, openNomenclature,
     openLibrary, setLibraryDataset, setLibraryCategories, setTrackerSelected, libraryDatasetId, libraryCategories,
-    compareSetItems, openCompareSet, setCompareSetItems,
+    compareSetItems, compareSetGenes, openCompareSet, setCompareSetItems, setCompareSetGenes,
     geneStudySelection, pathwayStudySelection, setGeneStudySelection, setPathwayStudySelection,
     searchQuery, searchFilter, search, setSearchFilter, supersede, routePending,
   } = useAppRouter(initialView, explorer.nav, explorer.at);
 
   // A view the reader opens starts at its top; Back and Forward return to
-  // where it was left. A tab or a filter inside a view keeps its scroll.
-  useViewScroll(`${view}|${reportGene ?? ''}|${reportPathway ?? ''}|${searchQuery ?? ''}|${libraryDatasetId ?? ''}`);
+  // where it was left, and so does Go back from a refused link. A tab or a
+  // filter inside a view keeps its scroll.
+  const viewKey = `${view}|${reportGene ?? ''}|${reportPathway ?? ''}|${searchQuery ?? ''}|${libraryDatasetId ?? ''}`;
+  useViewScroll(viewKey, { covered: routeError !== null, pending: routePending });
+
+  // The view's name, for the tab, the browser's history and bookmarks, and a
+  // screen reader arriving on it. Declared after the router: the title a
+  // history entry keeps is the one set while it is current, so the new address
+  // has to be written first.
+  const heading = routeError ? ['Analysis link unavailable'] : name;
+  const title = heading.length ? [...heading, SITE_NAME].join(' | ') : HOME_TITLE;
+  useEffect(() => { document.title = title; }, [title]);
+  useViewArrival(`${viewKey}|${routeError ?? ''}`, heading.join(', ') || 'Home');
+
+  // The home page has its own place for a link that led nowhere, over its logo.
+  const atHome = view === 'hub' || (view === 'report' && !reportGene) || (view === 'pathway-report' && !reportPathway);
+  useEffect(() => { onMissingLink(atHome ? null : missingLink); }, [atHome, missingLink, onMissingLink]);
 
   // The changelog opens in a dialog over the explorer, and it belongs to one
   // visit: leaving the explorer closes it, so entering again (a hub tool link,
@@ -238,18 +297,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // ── Full-page views outside the explorer shell ──
   // A refused link applies nothing, so the view it was followed from is still
   // set; the error page goes ahead of every view, or that view would hide it.
-  if (routeError) return (
-    <main className="motion-fade" style={{ maxWidth: 640, margin: '64px auto', padding: 24, lineHeight: 1.6 }}>
-      <h1 className="type-heading" style={{ fontSize: 22, marginBottom: 12 }}>Analysis link unavailable</h1>
-      <p role="alert" style={{ marginBottom: 20 }}>{routeError}</p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn--primary" onClick={goHome}>Return home</button>
-        {window.history.length > 1 && (
-          <button type="button" className="btn" onClick={() => window.history.back()}>Go back</button>
-        )}
-      </div>
-    </main>
-  );
+  if (routeError) return <LinkRefused why={routeError} onRetry={retryRoute} onHome={goHome} onBack={leaveRefusal} />;
 
   // Cross-dataset gene report (#/gene/<symbol>), opened from search results.
   const geneReport = (gene: string) => (
@@ -290,7 +338,6 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   // term-less report state is shown as the hub rather than the explorer shell.
   if (view === 'report' && reportGene) return geneReport(reportGene);
   if (view === 'pathway-report' && reportPathway) return pathwayReport(reportPathway);
-  const termlessReport = view === 'report' || view === 'pathway-report';
 
   // ── Unified search results (the hub box's destination) ──────────────
   // One page for every query: the search box stays mounted (and keeps focus)
@@ -360,6 +407,8 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         <CompareSetView
           items={compareSetItems}
           onItemsChange={changeCompareSetItems}
+          genes={compareSetGenes}
+          onGenesChange={setCompareSetGenes}
           onHome={goHome}
           onOpenDataset={openInExplorer}
           onOpenLibrary={openLibraryPlain}
@@ -398,7 +447,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
   }
 
   // ── Landing hub (default view) ──────────────────────────────────────
-  if (view === 'hub' || termlessReport) {
+  if (atHome) {
     return (
       <>
       <LandingHub
@@ -414,6 +463,7 @@ function AppViews({ initialView = 'hub' }: AppProps) {
         onOpenMethodology={openMethodology}
         onOpenVerification={openVerification}
         onOpenNomenclature={openNomenclature}
+        onOpenLink={openLink}
         // Release notes open over the hub, where the link was pressed: no
         // detour into the explorer (and its default study's download), and
         // closing them leaves the reader where they were.

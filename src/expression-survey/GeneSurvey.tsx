@@ -1,17 +1,19 @@
 // A gene survey: a gene across the survey's sources, each source in its own
 // unit and cohorts. The gene page shows it for its gene ("Where <gene> is
 // expressed" → every source and sample).
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ExportButton } from '../common/ExportButton';
+import { HandoffButton } from '../common/focusHandoff';
 import { LoadFailed } from '../common/LoadFailed';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 import { Spinner } from '../common/Spinner';
 import { useUndo } from '../common/UndoNotice';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
 import { useExportAction } from '../utils/exportAction';
+import { plural } from '../utils/format';
 import { EXISTING_EXPRESSION_SOURCES } from './existingCatalog';
-import { loadExpressionSources, loadExternalManifest, loadExternalSourceErrors } from './expressionData';
+import { loadExternalManifest } from './expressionData';
 import { loadNeuroseqManifest } from './neuroseqExpression';
 import { loadReferenceManifest } from './referenceExpression';
 import type { ExpressionGeneResult, ExpressionSource } from './expressionTypes';
@@ -31,8 +33,11 @@ import {
 } from './expressionSurvey';
 import type { Collection, ExportFormat, ExportManifests, SurveyMode, SurveyScope, TissueKind } from './expressionSurvey';
 import { ProviderCredit, SourceDetail, saveText } from './SourceDetail';
-import { failureKind, failureReason, useKeyedLoad, useSurveyLoad } from './useSurveyLoad';
-import type { FailureKind } from './useSurveyLoad';
+import { EXTERNAL_PROVIDERS } from './externalReferenceFormat';
+import { SOURCE_FAMILIES } from './sourceJson';
+import type { SourceFamily } from './sourceJson';
+import { failureReason, useSourceLists, useSurveyLoad } from './useSurveyLoad';
+import type { SourceLists } from './useSurveyLoad';
 import './expressionSurvey.css';
 
 function ExportControls({
@@ -276,76 +281,70 @@ function ResultPanel({
 
 // ── Source catalog ─────────────────────────────────────────────────────────
 
-/** The dataset-library sources ship with the app, so the survey works before (or without) the catalog. */
-const BUNDLED_SOURCES: ExpressionSource[] = [...EXISTING_EXPRESSION_SOURCES];
-
-export interface SurveyCatalog {
-  /** Every survey source; the bundled dataset-library sources until the catalog loads. */
+export interface SurveyCatalog extends Pick<SourceLists, 'failures' | 'pending' | 'retry'> {
+  /** The sources of every list that is in, and the dataset library's, which ship with the app. */
   sources: ExpressionSource[];
+  /** Some list is still being asked. */
   loading: boolean;
-  error: string;
-  /** The kind of the catalog's failure, for the sentence the reader is given. */
-  failure: FailureKind | null;
-  /** Reference-atlas providers whose products could not be read, with the reason. */
-  externalErrors: Partial<Record<string, string>>;
-  /** Re-requests the catalog and the atlas status, and nothing else. */
-  retry: () => void;
 }
 
-/** The survey's source catalog and the reference-atlas status, each with its own retry. */
+/** The survey's source catalog, one list per family: what one list does never holds up another's sources. */
 export function useSurveyCatalog(): SurveyCatalog {
-  // The failure texts are kept for tests and debugging; the notices word the failure for the reader.
-  const catalog = useKeyedLoad('catalog', loadExpressionSources, 'Source catalog could not be loaded.');
-  const atlasErrors = useKeyedLoad('atlas-errors', loadExternalSourceErrors, 'Reference atlas status could not be loaded.');
-  const { retry: retryCatalog } = catalog;
-  const { retry: retryAtlases } = atlasErrors;
-  const retry = useCallback(() => {
-    retryCatalog();
-    retryAtlases();
-  }, [retryCatalog, retryAtlases]);
-  return {
-    sources: catalog.value ?? BUNDLED_SOURCES,
-    loading: catalog.loading,
-    error: catalog.error,
-    failure: catalog.failure,
-    externalErrors: atlasErrors.value ?? {},
-    retry,
-  };
+  const { lists, failures, pending, retry } = useSourceLists();
+  const sources = useMemo(() => {
+    const of = (families: readonly SourceFamily[]) => families.flatMap((family) => lists[family] ?? []);
+    return [...of(['neuroseq', 'oxt-reference']), ...EXISTING_EXPRESSION_SOURCES, ...of(EXTERNAL_PROVIDERS)];
+  }, [lists]);
+  return { sources, loading: pending.size > 0, failures, pending, retry };
 }
 
-/** Catalog and atlas failures, each with a retry; the dataset library stays usable without the catalog. */
-export function CatalogNotices({ catalog, onUseLibrary }: { catalog: SurveyCatalog; onUseLibrary?: () => void }) {
-  const atlasFailures = Object.entries(catalog.externalErrors);
+/** The population lists as a failure names them; an atlas goes by its short name. */
+const POPULATION_LISTS = [['neuroseq', 'the NeuroSeq catalog'], ['oxt-reference', 'the OXT cell reference']] as const;
+
+/**
+ * The lists that could not be read, each kind with a retry; the dataset library stays usable without them.
+ * `families` keeps the notices to the lists a panel draws on; omitted, every failure shows.
+ */
+export function CatalogNotices({ catalog, families = SOURCE_FAMILIES, onUseLibrary }: {
+  catalog: SurveyCatalog;
+  families?: readonly SourceFamily[];
+  onUseLibrary?: () => void;
+}) {
+  const failed = families.filter((family) => catalog.failures[family]);
   // One sentence per kind of failure; the loaders' own text stays out of the page.
-  const atlasReasons = [...new Set(atlasFailures.map(([, error]) => failureReason(failureKind(error), 'these atlases')))];
+  const reasons = (of: readonly SourceFamily[], subject: string) =>
+    [...new Set(of.map((family) => failureReason(catalog.failures[family] ?? 'data', subject)))].join(' ');
+  const populations = POPULATION_LISTS.filter(([family]) => failed.includes(family));
+  const atlases = EXTERNAL_PROVIDERS.filter((provider) => failed.includes(provider));
   return (
     <>
-      {catalog.error && (
+      {populations.length > 0 && (
         <div className="ex-notice" role="alert">
-          <strong>Could not load the NeuroSeq catalog.</strong> {failureReason(catalog.failure ?? 'data', 'the catalog')}{' '}
+          <strong>Could not load {populations.map(([, name]) => name).join(' and ')}.</strong>{' '}
+          {reasons(populations.map(([family]) => family), 'the catalog')}{' '}
           Existing study sources remain available.{' '}
           <span className="ex-notice-actions">
-            <button type="button" className="inline-action" onClick={catalog.retry}>
+            <HandoffButton className="inline-action" onClick={catalog.retry}>
               Try again
-            </button>
+            </HandoffButton>
             {onUseLibrary && (
-              <button type="button" className="inline-action" onClick={onUseLibrary}>
+              <HandoffButton className="inline-action" onClick={onUseLibrary}>
                 Use dataset library
-              </button>
+              </HandoffButton>
             )}
           </span>
         </div>
       )}
-      {atlasFailures.length > 0 && (
+      {atlases.length > 0 && (
         <div className="ex-notice" role="alert">
           <strong>
-            Could not load the reference atlas data ({atlasFailures.map(([provider]) => provider.toUpperCase()).join(', ')}).
+            Could not load the reference atlas data ({atlases.map((provider) => provider.toUpperCase()).join(', ')}).
           </strong>{' '}
-          {atlasReasons.join(' ')} Other sources remain available.{' '}
+          {reasons(atlases, 'these atlases')} Other sources remain available.{' '}
           <span className="ex-notice-actions">
-            <button type="button" className="inline-action" onClick={catalog.retry}>
+            <HandoffButton className="inline-action" onClick={catalog.retry}>
               Try again
-            </button>
+            </HandoffButton>
           </span>
         </div>
       )}
@@ -387,6 +386,8 @@ export const SURVEY_STYLE = { '--ex-font-mono': FONT_MONO, fontFamily: FONT_SANS
  */
 export interface SurveyFocus {
   include?: (source: ExpressionSource) => boolean;
+  /** The source lists its sources come from: it waits for these and reports these only. Omitted, all of them. */
+  families?: readonly SourceFamily[];
 }
 
 /** A collection change starts its population choice and region afresh. */
@@ -440,8 +441,13 @@ function GeneSurvey({
     ),
     [selectedSources, currentLoad.settled, currentLoad.errors, currentLoad.results, gene],
   );
-  // Waiting on values, or on the catalog that names the NeuroSeq populations.
-  const waiting = (currentLoad.loading || (catalog.loading && collection === 'neuroseq' && mode === 'populations'));
+  // Nothing to survey, though the reader unticked nothing: the list that names
+  // the sources is still coming, or it failed (CatalogNotices).
+  const families = focus?.families ?? SOURCE_FAMILIES;
+  const listPending = families.some((family) => catalog.pending.has(family));
+  const unlisted = selectedSources.length === 0 && (mode === 'tissue' || selectedIds == null)
+    && (listPending || families.some((family) => catalog.failures[family]));
+  const waiting = currentLoad.loading || (unlisted && listPending);
   const noneMeasured = !waiting && coverage.measured.length === 0
     && coverage.unmeasuredCount > 0 && coverage.unmeasuredCount === selectedSources.length;
 
@@ -606,7 +612,8 @@ function GeneSurvey({
             <span>Fed / reference cohorts only</span>
           </label>
           <span className="ex-note" role="status">
-            {selectedSources.length} source records selected
+            {/* No count before there is a list to count; the space keeps the line. */}
+            {unlisted ? '\u00a0' : `${plural(selectedSources.length, 'source record')} selected`}
           </span>
         </div>
       </div>
@@ -617,7 +624,7 @@ function GeneSurvey({
               {mode === 'tissue' ? 'Tissue & broadly isolated neurons' : 'Population expression'}
             </div>
             <p className="ex-note">
-              {selectedSources.length} selected source records ·{' '}
+              {!unlisted && `${selectedSources.length} selected source records · `}
               {referenceOnly ? 'Explicitly eligible reference cohorts' : 'All reported states'}
             </p>
           </div>
@@ -701,15 +708,18 @@ function GeneSurvey({
               <Spinner size={18} /> Loading source expression…
             </div>
           ) : selectedSources.length === 0 ? (
-            <p className="ex-empty">
-              <span>Select a population or another source collection to begin.</span>
-              {mode !== 'tissue' && selectedIds != null && (
-                <>
-                  {' '}
-                  <button type="button" className="ex-text-button" onClick={() => update({ selectedIds: null })}>Select all populations</button>
-                </>
-              )}
-            </p>
+            // A panel whose own list failed offers nothing to select: the notice above says which list.
+            !(focused && unlisted) && (
+              <p className="ex-empty">
+                <span>{focused ? 'Select a population to begin.' : 'Select a population or another source collection to begin.'}</span>
+                {mode !== 'tissue' && selectedIds != null && (
+                  <>
+                    {' '}
+                    <button type="button" className="ex-text-button" onClick={() => update({ selectedIds: null })}>Select all populations</button>
+                  </>
+                )}
+              </p>
+            )
           ) : (
             <span className="ex-sr-only">Expression survey loaded for {gene}.</span>
           )}
@@ -779,7 +789,7 @@ export function GenePageSurvey({ symbol, initialScope, focus, onUseLibrary }: {
   };
   return (
     <div className="expression-survey expression-survey--embedded" style={SURVEY_STYLE}>
-      <CatalogNotices catalog={catalog} onUseLibrary={chooseLibrary} />
+      <CatalogNotices catalog={catalog} families={released ? undefined : focus?.families} onUseLibrary={chooseLibrary} />
       <GeneSurvey gene={symbol} catalog={catalog} scope={scope} onScopeChange={setScope} focus={released ? undefined : focus} />
     </div>
   );

@@ -56,6 +56,9 @@
 //     anchor) HOLDS: nothing is written over it until the page itself changes.
 //     The write consumes the policy, and so do a hash that already matches and
 //     a refusal; a change that moves only settings (the query) still replaces.
+//     A replace keeps the entry's own state: it is still the same visit, and the
+//     scroll offset and the opened lists are remembered there (viewScroll.ts,
+//     entryMemory.ts).
 //
 // What a route MEANS (the registry checks, refusals, the default track, the
 // page it opens) is decided in routeLanding.ts, the one reader for boot and
@@ -71,10 +74,11 @@ import type { CompareSetRouteItem } from './utils/appLinks';
 import { openingAnalysis, type ExplorerFocus } from './explorer/explorerSession';
 import type { CompareSetItem } from './compareset/compareSetStore';
 import type { StudySelection } from './crossdataset/studySelectionLink';
-import { setChartScale, useChartScale } from './common/chartScaleStore';
+import { getSnapshot as currentChartScale, savedChartScale, showChartScale, useChartScale } from './common/chartScaleStore';
+import { openedOnThisEntry, subjectOf } from './common/entryMemory';
 import type { SearchFilter } from './search/searchTypes';
 import {
-  applyPage, compareSetPage, initialPage, landHash, landRoute, REFUSAL_MESSAGE, routeOf, settleExplorer,
+  applyPage, compareSetPage, followed, initialPage, landHash, landRoute, pageName, REFUSAL_MESSAGE, routeOf, settleExplorer,
   type Landing, type MissingLink, type PageLanding, type PageState, type Settled,
 } from './routeLanding';
 
@@ -103,11 +107,25 @@ export interface AppRouter {
   view: AppView;
   routeError: string | null;
   /**
+   * Try a refused link again where the refusal was only that its study's
+   * information did not load; null for any other refusal. Resolves once the
+   * answer is in: the link has landed, or the refusal still stands.
+   */
+  retryRoute: (() => Promise<void>) | null;
+  /**
+   * Step back from a refusal, or null where there is nowhere to step back to.
+   * A click that was refused never left its page, so that page returns; a
+   * followed address has a history entry of its own.
+   */
+  leaveRefusal: (() => void) | null;
+  /**
    * What the last followed link asked for that this release does not have, for
-   * the home page to say; null for any other visit, and from the next
-   * navigation attempt on.
+   * the page to say; null for any other visit, and from the next navigation
+   * attempt on.
    */
   missingLink: MissingLink | null;
+  /** What the page on screen is called, its most telling part first; empty for home (see `pageName`). */
+  name: string[];
   /** The gene the cross-dataset report / compare was opened for. */
   reportGene: string | null;
   /** The pathway the cross-dataset pathway report was opened for. */
@@ -133,6 +151,8 @@ export interface AppRouter {
    * renders what it names without touching the reader's own set.
    */
   compareSetItems: CompareSetItem[];
+  /** The genes the compare set shows: part of its address, so Back, a reload and a copied link bring them back. */
+  compareSetGenes: string[];
   /** The unified search page's submitted query (trimmed); '' is its empty state. */
   searchQuery: string;
   /** The unified search page's All / Genes / Pathways breakdown. */
@@ -175,13 +195,18 @@ export interface AppRouter {
    * Open a dataset in the explorer. With no track it keeps the track already
    * open in that dataset (a report's dataset link). A named track is checked
    * against the dataset's metadata exactly as a followed `#/dataset/<id>/<track>`
-   * link is, so a track the dataset lacks lands on its default.
-   */
-  /**
-   * Open a study in the explorer, at a track. `focus` (a gene page's row) also
-   * opens a comparison and selects genes there.
+   * link is, so a track the dataset lacks lands on its default. `focus` (a gene
+   * page's row) also opens a comparison and selects genes there; without one a
+   * named track opens on the study's default comparison.
    */
   openInExplorer: (datasetId: string, trackId?: string, focus?: ExplorerFocus) => void;
+  /**
+   * Go to an address of the app's own, for a control whose destination is one
+   * (the home page's atlas row). It lands as the same link would, but it is a
+   * move inside the app: what is set up in the explorer carries over, where a
+   * link the reader follows opens on the study's defaults.
+   */
+  openLink: (href: string) => void;
   /** Open the Methods & statistics reference page (dataset-agnostic). */
   openMethodology: () => void;
   /** Open the evidence levels and data-verification workflow. */
@@ -213,11 +238,14 @@ export interface AppRouter {
   /**
    * Open the compare-set view on these columns. Unknown datasets are dropped
    * and a missing track is the dataset's default; fewer than one usable column
-   * lands in the library instead, which is where columns come from.
+   * lands in the library instead, which is where columns come from. Opened from
+   * a compare set, it keeps the genes being compared.
    */
   openCompareSet: (items: readonly CompareSetRouteItem[]) => void;
   /** The view reporting a column removed. An emptied set stays, empty, to offer the column back. */
   setCompareSetItems: (items: readonly CompareSetItem[]) => void;
+  /** The view reporting its gene selection. Genes are settings, so the address is replaced, not pushed. */
+  setCompareSetGenes: Dispatch<SetStateAction<string[]>>;
   /**
    * Retire whatever navigation attempt is in flight, for a user-originated
    * change the router does not make itself: the shell's track, tab and
@@ -248,6 +276,14 @@ interface Attempt {
   policy: WritePolicy;
   /** Under `hold`, the target hash at the time of the ignore; a different target releases it. */
   heldAt: string | null;
+}
+
+/** What was refused, kept with its attempt's terms so the reader can try it again or step back from it. */
+interface Refused {
+  /** The check whose metadata did not load; null for a refusal that no retry can lift. */
+  check: Extract<Landing, { kind: 'verify' }> | null;
+  policy: WritePolicy;
+  fromUrl: boolean;
 }
 
 /** True when two page states name the same page, so a view's report of one is no change. */
@@ -306,11 +342,14 @@ export function useAppRouter(
   const chartScale = useChartScale();
   const [page, setPageState] = useState<PageState>(boot.page);
   const [routeError, setRouteError] = useState(boot.routeError);
-  // Known on the first frame, like the page: the notice is there when home is.
-  const [missingLink, setMissingLink] = useState<MissingLink | null>(boot.landing?.kind === 'stay' ? boot.landing.missing : null);
+  // A refusal at boot is a followed address, which the defaults here describe.
+  const [refused, setRefused] = useState<Refused>({ check: null, policy: 'replace', fromUrl: true });
+  // Known on the first frame, like the page: the notice is there when the page is.
+  const [missingLink, setMissingLink] = useState<MissingLink | null>(() => (
+    boot.landing?.kind === 'stay' || boot.landing?.kind === 'page' ? boot.landing.missing ?? null : null));
   const {
     view, reportGene, reportPathway, geneStudySelection, pathwayStudySelection, trackerSelectedAcc,
-    libraryDatasetId, libraryCategories, compareSetItems, searchQuery, searchFilter,
+    libraryDatasetId, libraryCategories, compareSetItems, compareSetGenes, searchQuery, searchFilter,
   } = page;
 
   // The page as last set, read synchronously, so a view's report can be
@@ -370,9 +409,10 @@ export function useAppRouter(
     switch (landing.kind) {
       case 'ignore':
         // Not a route: leave the view, and the fragment, alone.
+        // The nudge writes nothing, but tells the page it has another entry.
         attempt.current.policy = 'hold';
         attempt.current.heldAt = targetHashRef.current;
-        return;
+        break;
       case 'refuse':
         setRouteError(REFUSAL_MESSAGE[landing.refusal]);
         return;
@@ -381,7 +421,8 @@ export function useAppRouter(
         break;
       case 'page':
         setPage((state) => applyPage(state, landing.page));
-        if (landing.chartScale) setChartScale(landing.chartScale);
+        if (landing.chartScale) showChartScale(landing.chartScale);
+        if (landing.missing) setMissingLink(landing.missing);
         break;
       case 'explorer':
         explorerRef.current.navigate(landing.intent);
@@ -394,25 +435,59 @@ export function useAppRouter(
   /**
    * Carry out a landing for one attempt, checking a named track first. The
    * check is the only asynchronous step, and its continuation runs only while
-   * its attempt is still the newest.
+   * its attempt is still the newest. `fromUrl` marks an address the reader
+   * followed, which opens on the study's defaults where it names no settings
+   * (`followed`) and in the reader's saved chart scale where it names none; a
+   * verb's landing leaves the session as it is.
    */
-  const land = useCallback((landing: Landing, id: number) => {
-    if (landing.kind !== 'verify') { settle(landing); return; }
+  const land = useCallback((landing: Landing, id: number, fromUrl = false) => {
+    const { policy } = attempt.current;
+    const deliver = (settled: Settled, check: Refused['check'] = null) => {
+      if (settled.kind === 'refuse') setRefused({ check, policy, fromUrl });
+      else if (fromUrl && settled.kind === 'page' && !settled.chartScale) showChartScale(savedChartScale());
+      settle(fromUrl ? followed(settled, savedChartScale()) : settled);
+    };
+    if (landing.kind !== 'verify') { deliver(landing); return; }
     const { route, dataset } = landing;
     setRoutePending(true);
     const finish = (populations: readonly string[] | null) => {
       if (id !== attempt.current.id) return;
-      settle(settleExplorer(route, dataset, populations));
+      deliver(settleExplorer(route, dataset, populations), populations === null ? landing : null);
       setRoutePending(false);
     };
     loadDatasetMeta(dataset).then((meta) => finish(meta.populations ?? []), () => finish(null));
   }, [settle]);
 
-  /** A verb's page: a user attempt, landed the same way a URL lands it. */
-  const go = useCallback((landing: PageLanding) => {
+  // Asked for again before anything on screen changes, so the refusal, and the
+  // button that was pressed, stay until there is an answer.
+  const { check } = refused;
+  const retry = useCallback(async () => {
+    if (!check) return;
+    const { id } = attempt.current;
+    try {
+      await loadDatasetMeta(check.dataset);
+    } catch {
+      return;
+    }
+    if (id === attempt.current.id) land(check, begin(refused.policy), refused.fromUrl);
+  }, [check, refused, begin, land]);
+
+  const leaveRefusal = useCallback(() => {
+    if (refused.policy === 'push') begin('push');
+    else window.history.back();
+  }, [refused, begin]);
+
+  /**
+   * A verb's page: a user attempt, landed the same way a URL lands it. It names
+   * no chart scale, so it shows the reader's own, not the one an explorer entry
+   * or a shared link was showing: a reload, or Back and Forward, would.
+   */
+  const open = useCallback((next: (state: PageState) => PageState) => {
     begin('push');
-    setPage((state) => applyPage(state, landing));
+    showChartScale(savedChartScale());
+    setPage(next);
   }, [begin, setPage]);
+  const go = useCallback((landing: PageLanding) => open((state) => applyPage(state, landing)), [open]);
 
   /**
    * A view reporting a change from inside itself. It starts an attempt only
@@ -445,19 +520,17 @@ export function useAppRouter(
   // search box passes the categories it is reading under. Only the categories
   // change: the individual studies and filters chosen on the report carry over.
   const searchGene = useCallback((gene: string, scope: DatasetCategory[] | null = null) => {
-    begin('push');
-    setPage((state) => ({
+    open((state) => ({
       ...state, view: 'report', reportGene: gene,
       geneStudySelection: { ...state.geneStudySelection, categories: scope?.length ? [...scope] : null },
     }));
-  }, [begin, setPage]);
+  }, [open]);
 
   // The pathway analog: a pathway search lands in the FGSEA cross-dataset
   // report. Pathway-capable datasets only. Its selection carries over.
   const searchPathway = useCallback((pathway: string) => {
-    begin('push');
-    setPage((state) => ({ ...state, view: 'pathway-report', reportPathway: pathway }));
-  }, [begin, setPage]);
+    open((state) => ({ ...state, view: 'pathway-report', reportPathway: pathway }));
+  }, [open]);
 
   // The unified search: one query, genes and pathways side by side. Trimmed
   // here as well as in the landing, so the state always equals what the URL
@@ -497,8 +570,11 @@ export function useAppRouter(
       setPage((state) => ({ ...state, view: 'explorer' }));
       return;
     }
-    land(landRoute({ view: 'explorer', datasetId, trackId, ...(focus ? { analysis: openingAnalysis(focus) } : {}) }), id);
+    const analysis = focus && openingAnalysis({ chartScale: currentChartScale(), ...focus });
+    land(landRoute({ view: 'explorer', datasetId, trackId, ...(analysis ? { analysis } : {}) }), id);
   }, [begin, land, setPage]);
+
+  const openLink = useCallback((href: string) => { land(landHash(href), begin('push')); }, [begin, land]);
 
   const openMethodology = useCallback(() => go({ view: 'methodology' }), [go]);
   const openVerification = useCallback(() => go({ view: 'verification' }), [go]);
@@ -529,7 +605,9 @@ export function useAppRouter(
   // the same way a link's are; fewer than one usable column is not a
   // comparison, so that lands in the library instead.
   const openCompareSet = useCallback((items: readonly CompareSetRouteItem[]) => {
-    go(compareSetPage(items));
+    const { view: from, compareSetGenes: genes } = pageRef.current;
+    const landing = compareSetPage(items);
+    go(landing.view === 'compare-set' && from === 'compare-set' ? { ...landing, genes } : landing);
   }, [go]);
 
   // The view reporting a column removed. An emptied set stays on screen,
@@ -537,6 +615,12 @@ export function useAppRouter(
   // library's URL (routeOf), so a reload or a copied link opens the library.
   const setCompareSetItems = useCallback((items: readonly CompareSetItem[]) => {
     report((state) => ({ ...state, compareSetItems: [...items] }));
+  }, [report]);
+
+  const setCompareSetGenes = useCallback((action: SetStateAction<string[]>) => {
+    report((state) => ({
+      ...state, compareSetGenes: typeof action === 'function' ? action(state.compareSetGenes) : action,
+    }));
   }, [report]);
 
   // ── Reading the URL ────────────────────────────────────────────────────────
@@ -547,14 +631,15 @@ export function useAppRouter(
   // exists. A refused link applies nothing, its chart scale included.
   // Mount only: re-applying the URL the app was OPENED at would fight every
   // later track and tab click the user makes. The boot attempt keeps its
-  // replace policy, and its refusal, so it does not go through `begin`.
+  // replace policy, and its refusal, so it does not go through `begin`. The
+  // session is at its defaults already, so nothing has to be put back to them.
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount only; see above
   useEffect(() => {
     const id = ++attempt.current.id;
     const landing = boot.landing;
     if (landing?.kind === 'verify') { land(landing, id); return; }
     if (landing?.kind === 'page') {
-      if (landing.chartScale) setChartScale(landing.chartScale);
+      if (landing.chartScale) showChartScale(landing.chartScale);
     } else if (landing && landing.kind !== 'refuse') {
       settle(landing);
     }
@@ -575,7 +660,7 @@ export function useAppRouter(
       // would be a navigation nobody made, and would take the notice away.
       const announced = (event as Partial<HashChangeEvent>).newURL;
       if (announced && announced !== window.location.href) return;
-      land(landHash(window.location.hash), begin('replace'));
+      land(landHash(window.location.hash), begin('replace'), true);
     };
     window.addEventListener('hashchange', onNavigate);
     window.addEventListener('popstate', onNavigate);
@@ -592,6 +677,7 @@ export function useAppRouter(
   const targetHash = useMemo(() => routeOf(page, chartScale, explorerAt), [page, chartScale, explorerAt]);
 
   targetHashRef.current = targetHash;
+  const name = useMemo(() => pageName(page, explorerAt), [page, explorerAt]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `reconcile` re-runs the write after a landing that left the page state as it was
   useEffect(() => {
@@ -614,17 +700,26 @@ export function useAppRouter(
     // an explicit path (passing '' or '#' would keep the current fragment).
     const url = targetHash || `${window.location.pathname}${window.location.search}`;
     const settingsOnly = window.location.hash.split('?')[0] === targetHash.split('?')[0];
-    if (policy === 'push' && !settingsOnly) window.history.pushState(null, '', url);
-    else window.history.replaceState(null, '', url);
+    if (policy === 'push' && !settingsOnly) {
+      // A new visit starts fresh. The same page under another scope (a gene
+      // page narrowed to a research area) is still open in front of the reader,
+      // so its entry starts with the lists and folds they opened on it.
+      const same = subjectOf(window.location.hash) === subjectOf(targetHash);
+      window.history.pushState(same ? openedOnThisEntry() : null, '', url);
+    }
+    // The same entry under a new address, so what it remembers stays with it.
+    else window.history.replaceState(window.history.state, '', url);
   }, [targetHash, routePending, routeError, reconcile]);
 
   return {
-    view, routeError, missingLink, reportGene, reportPathway, trackerSelectedAcc, libraryDatasetId, libraryCategories,
-    compareSetItems, searchQuery, searchFilter,
+    view, routeError, retryRoute: routeError && check ? retry : null,
+    leaveRefusal: routeError && (refused.policy === 'push' || window.history.length > 1) ? leaveRefusal : null,
+    missingLink, name, reportGene, reportPathway, trackerSelectedAcc, libraryDatasetId, libraryCategories,
+    compareSetItems, compareSetGenes, searchQuery, searchFilter,
     geneStudySelection, pathwayStudySelection, setGeneStudySelection, setPathwayStudySelection,
     goHome, enterTool, enterExplorer, searchGene, searchPathway, search, setSearchFilter,
-    openTracker, openInExplorer, openMethodology, openVerification, openNomenclature, openLibrary,
+    openTracker, openInExplorer, openLink, openMethodology, openVerification, openNomenclature, openLibrary,
     setLibraryDataset, setLibraryCategories, setTrackerSelected,
-    openCompareSet, setCompareSetItems, supersede, routePending,
+    openCompareSet, setCompareSetItems, setCompareSetGenes, supersede, routePending,
   };
 }

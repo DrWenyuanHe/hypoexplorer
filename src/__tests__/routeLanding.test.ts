@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyPage, initialPage, landHash, landRoute, REFUSAL_MESSAGE, settleExplorer, type Landing,
+  applyPage, followed, initialPage, landHash, landRoute, pageName, REFUSAL_MESSAGE, settleExplorer, type Landing, type PageState,
 } from '../routeLanding';
 import { getDataset, getDefaultDataset } from '../data/datasets';
+import { openingAnalysis } from '../explorer/explorerSession';
 import { DB_NAMES } from '../data/constants';
 import type { ExplorerAnalysisState } from '../utils/analysisState';
 
@@ -58,8 +59,12 @@ describe('landRoute — pages', () => {
     expect(landRoute(route)).toEqual({ kind: 'page', page });
   });
 
-  it('drops an unknown library record and an empty category list', () => {
+  it('names an unknown library record as missing, and drops an empty category list', () => {
     expect(landRoute({ view: 'library', datasetId: 'no_such', categories: [] }))
+      .toEqual({ kind: 'stay', missing: { kind: 'study', id: 'no_such' } });
+    // The retired Data Sources tab opens the study's record, so it leads the same way.
+    expect(landHash('#/dataset/no_such/e9/datasources')).toEqual({ kind: 'stay', missing: { kind: 'study', id: 'no_such' } });
+    expect(landRoute({ view: 'library', datasetId: null, categories: [] }))
       .toEqual({ kind: 'page', page: { view: 'library', datasetId: null, categories: null } });
     expect(landRoute({ view: 'library', datasetId: MOUSE.id, categories: ['Circadian'] }))
       .toEqual({ kind: 'page', page: { view: 'library', datasetId: MOUSE.id, categories: ['Circadian'] } });
@@ -76,11 +81,21 @@ describe('landRoute — pages', () => {
     expect(scaled).toMatchObject({ kind: 'page', chartScale: 'log2' });
   });
 
-  it('resolves compare-set columns, and lands an all-stale set in the library', () => {
-    expect(landRoute({ view: 'compare-set', items: [{ datasetId: MOUSE.id }, { datasetId: 'no_such' }, { datasetId: MOUSE.id }] }))
-      .toEqual({ kind: 'page', page: { view: 'compare-set', items: [{ datasetId: MOUSE.id, trackId: MOUSE.defaultTrack }] } });
+  it('resolves compare-set columns, naming the studies it had to leave out', () => {
+    const column = { datasetId: MOUSE.id, trackId: MOUSE.defaultTrack };
+    expect(landRoute({ view: 'compare-set', items: [{ datasetId: MOUSE.id }, { datasetId: MOUSE.id }] }))
+      .toEqual({ kind: 'page', page: { view: 'compare-set', items: [column] } });
+    expect(landRoute({ view: 'compare-set', items: [{ datasetId: 'gone_a' }, { datasetId: MOUSE.id }, { datasetId: 'gone_b' }, { datasetId: 'gone_a', trackId: 'x' }] }))
+      .toEqual({ kind: 'page', page: { view: 'compare-set', items: [column] }, missing: { kind: 'columns', ids: ['gone_a', 'gone_b'] } });
+    // None left: the link leads nowhere, like any other to a study that is gone.
     expect(landRoute({ view: 'compare-set', items: [{ datasetId: 'no_such' }] }))
-      .toEqual({ kind: 'page', page: { view: 'library', datasetId: null, categories: null } });
+      .toEqual({ kind: 'stay', missing: { kind: 'study', id: 'no_such' } });
+  });
+
+  it('keys a compare-set link\'s genes upper-cased, once each', () => {
+    expect(landHash(`#/compare-set/${MOUSE.id}?genes=Agrp,POMC,pomc`)).toEqual({
+      kind: 'page', page: { view: 'compare-set', items: [{ datasetId: MOUSE.id, trackId: MOUSE.defaultTrack }], genes: ['AGRP', 'POMC'] },
+    });
   });
 });
 
@@ -109,10 +124,20 @@ describe('settleExplorer', () => {
     });
   });
 
-  it('degrades an unknown track, or unverifiable metadata, to the default track without an analysis', () => {
-    for (const populations of [pops, null]) {
-      expect(settleExplorer(route('no_such'), MACAQUE, populations))
-        .toMatchObject({ kind: 'explorer', intent: { trackId: MACAQUE.defaultTrack } });
+  it('degrades an unknown track to the default track without an analysis', () => {
+    expect(settleExplorer(route('no_such'), MACAQUE, pops))
+      .toMatchObject({ kind: 'explorer', intent: { trackId: MACAQUE.defaultTrack } });
+  });
+
+  it('opens only the default track when the metadata did not load', () => {
+    // The registry vouches for that one; any other could not be checked, and
+    // another population in its place would pass for the one the link named.
+    for (const analysis of [undefined, ANALYSIS]) {
+      expect(settleExplorer(route(MACAQUE.defaultTrack, analysis), MACAQUE, null))
+        .toMatchObject({ kind: 'explorer', intent: { trackId: MACAQUE.defaultTrack, tab: 'pathway', analysis } });
+      for (const trackId of ['i23', 'no_such', 'compare']) {
+        expect(settleExplorer(route(trackId, analysis), MACAQUE, null)).toEqual({ kind: 'refuse', refusal: 'population-unverifiable' });
+      }
     }
   });
 
@@ -135,6 +160,52 @@ describe('settleExplorer', () => {
   it('lands Compare on a one-population dataset on its default track', () => {
     expect(settleExplorer({ view: 'explorer', datasetId: MOUSE.id, trackId: 'compare' }, MOUSE, ['whole']))
       .toMatchObject({ kind: 'explorer', intent: { compare: false, trackId: MOUSE.defaultTrack } });
+  });
+});
+
+describe('followed', () => {
+  const open = (analysis?: ExplorerAnalysisState) => landRoute({ view: 'explorer', datasetId: MOUSE.id, ...(analysis ? { analysis } : {}) }) as Extract<Landing, { kind: 'explorer' }>;
+
+  it('opens an address that names no settings on the study\'s defaults, in the reader\'s chart scale', () => {
+    expect(followed(open(), 'log2')).toMatchObject({
+      kind: 'explorer', intent: { datasetId: MOUSE.id, analysis: openingAnalysis({ contrastId: null, genes: [], chartScale: 'log2' }) },
+    });
+  });
+
+  it('leaves a saved analysis, a page and a refusal as they were decided', () => {
+    const saved = open(ANALYSIS);
+    expect(followed(saved, 'native')).toBe(saved);
+    for (const landing of [{ kind: 'page', page: { view: 'hub' } }, { kind: 'refuse', refusal: 'contrast-unavailable' }, { kind: 'ignore' }] as const) {
+      expect(followed(landing, 'native')).toBe(landing);
+    }
+  });
+});
+
+describe('pageName', () => {
+  const HOME = initialPage('hub');
+  const at = (over: object = {}) => ({ datasetId: MACAQUE.id, trackId: MACAQUE.defaultTrack, tab: 'gene', ...over });
+
+  it.each<[string, Partial<PageState>, string[]]>([
+    ['home', {}, []],
+    ['a gene page', { view: 'report', reportGene: 'AGRP' }, ['AGRP', 'Gene page']],
+    ['a pathway report', { view: 'pathway-report', reportPathway: 'HALLMARK_FATTY_ACID_METABOLISM' }, ['Fatty acid metabolism (Hallmark)', 'Pathway report']],
+    ['a search', { view: 'search', searchQuery: 'insulin' }, ['insulin', 'Search']],
+    ['the empty search', { view: 'search' }, ['Search']],
+    ['the library', { view: 'library' }, ['Dataset library']],
+    ['a study record', { view: 'library', libraryDatasetId: MOUSE.id }, [MOUSE.name, 'Dataset library']],
+    ['a tracker dossier', { view: 'tracker', trackerSelectedAcc: 'GSE1' }, ['GSE1', 'Dataset tracker']],
+    ['a compare set', { view: 'compare-set', compareSetItems: [{ datasetId: MOUSE.id, trackId: 'whole' }, { datasetId: MACAQUE.id, trackId: 'e9' }, { datasetId: MACAQUE.id, trackId: 'i23' }] }, ['Compare set, 2 studies']],
+    ['methods', { view: 'methodology' }, ['Methods & statistics']],
+  ])('names %s', (_what, over, name) => {
+    expect(pageName({ ...HOME, ...over })).toEqual(name);
+  });
+
+  it('names the explorer by what sets it apart: population, tab, study', () => {
+    const page = { ...HOME, view: 'explorer' as const };
+    expect(pageName(page, at())).toEqual([MACAQUE.name]);
+    expect(pageName(page, at({ trackId: 'i23' }))).toEqual(['i23', MACAQUE.name]);
+    expect(pageName(page, at({ trackId: 'i23', tab: 'pathway' }))).toEqual(['i23', 'Pathway Explorer', MACAQUE.name]);
+    expect(pageName(page, at({ trackId: 'compare' }))).toEqual(['Compare populations', MACAQUE.name]);
   });
 });
 

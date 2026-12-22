@@ -1,11 +1,15 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "aba71bbf3d2fc767e6cfbddfb687788297feb205e807f682db054d3f5b392471",
+  "fingerprint": "d7f77292be2fd72472efe8c6af49109beef22cedf92caad4da81b709ac85e47f",
   "outcome": "updated",
-  "explanation": "geneListFile.ts reads every cell of a pasted list when all of them look like symbols, still picks one column from a table, and returns what it left out so the dialog can name it. File formats and symbol matching are unchanged.",
+  "explanation": "geneListFile.ts reads every cell of a pasted list when all of them look like symbols, still picks one column from a table, and returns what it left out so the dialog can name it. File formats and symbol matching are unchanged. Round two: appLinks.ts reads and writes a compare set's genes; chartScale.ts names the scale in file names; columnWidths.ts sizes workbook columns from their headings; exportProvenance.ts names gene lists by study, track and comparison; a citation keeps no stray \"(;\". Cells, headings, column order and CSV bytes are unchanged.",
   "references": [
     "src/utils/geneListFile.ts",
-    "src/common/GeneListTools.tsx"
+    "src/common/GeneListTools.tsx",
+    "src/utils/appLinks.ts",
+    "src/utils/chartScale.ts",
+    "src/utils/columnWidths.ts",
+    "src/utils/exportProvenance.ts"
   ]
 }

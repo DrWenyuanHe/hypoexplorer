@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-qc",
-  "fingerprint": "2c47c710181df7f68ee356873f4679405f5b92bced7cdc0a0c5ec0f2e8a0d299",
+  "fingerprint": "2835f7b6e4a870856a327d15511325f9ebe67e88d2e66ee2bc28cc5bc4c0219d",
   "outcome": "updated",
-  "explanation": "sizeTable counts samples in the selected comparison through trackArmCounts and names the case group first; an unknown size is an en dash. qcKpis counts what the tables list, so the cards and tables agree (runs that failed and were left out, tracks without a QA report). The DE summary names the study's default comparison when another is selected, because its counts belong to that one. LoadFailed covers a failed metadata load too, headers and the section bar stay in view (qcTab.css). The low-power rule isLowPower is unchanged.",
+  "explanation": "sizeTable counts samples in the selected comparison through trackArmCounts and names the case group first; an unknown size is an en dash. qcKpis counts what the tables list, so the cards and tables agree (runs that failed and were left out, tracks without a QA report). The DE summary names the study's default comparison when another is selected, because its counts belong to that one. LoadFailed covers a failed metadata load too, headers and the section bar stay in view (qcTab.css). The low-power rule isLowPower is unchanged. Round two: the FGSEA section and the minimum cell count appear only for studies that have them, every design is written out, counts are whole with separators, and the top genes are plain ink because most are not significant. The checks and their thresholds are unchanged.",
   "references": [
     "src/qc/qcTables.ts",
     "src/qc/QCTab.tsx",

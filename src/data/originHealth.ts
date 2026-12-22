@@ -85,11 +85,15 @@ function now(): number {
   return Date.now();
 }
 
+function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
 async function probe(origin: string): Promise<OriginDiagnosis> {
   // Offline is checked first and separately: it is the one cause the browser
   // states outright, and "you are offline" is a far more useful sentence than
   // "our data origin is unreachable" when the visitor's wifi dropped.
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+  if (isOffline()) {
     return { status: 'offline', origin };
   }
   if (typeof fetch !== 'function') return { status: 'unknown', origin };
@@ -107,9 +111,7 @@ async function probe(origin: string): Promise<OriginDiagnosis> {
   } catch {
     // Re-check offline: a network can drop between the check above and here,
     // and "offline" outranks "unreachable" as an explanation.
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      return { status: 'offline', origin };
-    }
+    if (isOffline()) return { status: 'offline', origin };
     return { status: 'origin-unreachable', origin };
   }
 }
@@ -117,7 +119,9 @@ async function probe(origin: string): Promise<OriginDiagnosis> {
 /**
  * Diagnose the data origin. Memoized for TTL_MS and deduped while in flight, so
  * a burst of failing bundles (the cross-dataset query fans out over 118 tracks)
- * costs ONE probe rather than one per failure.
+ * costs ONE probe rather than one per failure. A memo from the other side of a
+ * lost or regained connection is not used: "offline" says nothing about a
+ * failure that happens online, and the reverse.
  *
  * Pass `fresh` to skip the memo (an in-flight probe is still shared).
  *
@@ -132,7 +136,8 @@ export function diagnoseDataOrigin(options: { fresh?: boolean } = {}): Promise<O
 
   // `fresh`: a reader's own "check again", which the burst memo must not answer.
   if (options.fresh && !inFlight) cached = null;
-  if (cached && now() - cached.at < TTL_MS) return Promise.resolve(cached.diagnosis);
+  const sameConnection = (cached?.diagnosis.status === 'offline') === isOffline();
+  if (cached && sameConnection && now() - cached.at < TTL_MS) return Promise.resolve(cached.diagnosis);
   if (inFlight) return inFlight;
 
   inFlight = probe(origin)

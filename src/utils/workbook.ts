@@ -11,6 +11,7 @@
 // Sheet order follows the input array; column order follows each row object's
 // key insertion order (XLSX.json_to_sheet derives columns from it) — so the row
 // builders in excelExport.ts stay the single authority on column layout.
+import { columnWidths } from './columnWidths';
 import { withXLSX } from './lazyExport';
 
 // Wider than excelExport's SheetRow: a cell may be null/undefined (a dropped
@@ -26,8 +27,11 @@ export interface WorkbookSheet {
 export function writeWorkbook(filename: string, sheets: readonly WorkbookSheet[]): Promise<boolean> {
   return withXLSX((XLSX) => {
     const wb = XLSX.utils.book_new();
-    for (const sheet of sheets) {
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([...sheet.rows]), sheet.name);
+    for (const { name, rows } of sheets) {
+      const sheet = XLSX.utils.json_to_sheet([...rows]);
+      const widths = columnWidths(rows);
+      if (widths.length) sheet['!cols'] = widths;
+      XLSX.utils.book_append_sheet(wb, sheet, name);
     }
     XLSX.writeFile(wb, filename);
   });

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState, type ComponentProps } from 'react';
 import { LoadFailed } from '../common/LoadFailed';
-import { SkipLink } from '../common/SkipLink';
+import { SkipLink, useViewArrival } from '../common/SkipLink';
 import { getDataset } from '../data/datasets';
 import { CellNavigator } from '../explorer/CellNavigator';
 import type { DatasetMeta } from '../types';
@@ -29,6 +29,55 @@ describe('SkipLink', () => {
     render(<><SkipLink /><header className="site-header" /><div data-testid="body">Tracker</div></>);
     fireEvent.click(screen.getByRole('link', { name: 'Skip to main content' }));
     expect(document.activeElement).toBe(screen.getByTestId('body'));
+  });
+});
+
+describe('arriving on a new view', () => {
+  function Views({ view, own = false }: { view: string; own?: boolean }) {
+    useViewArrival(view, `${view}, page`);
+    return <>
+      <SkipLink />
+      <button type="button">Kept</button>
+      <main key={view}><button type="button" ref={own ? (el) => el?.focus() : undefined}>In {view}</button></main>
+    </>;
+  }
+  const marker = () => document.getElementById('view-arrival') as HTMLElement;
+
+  it('puts lost focus just before the skip link, on the new view\'s name', () => {
+    const { rerender } = render(<Views view="Library" />);
+    expect(document.activeElement).toBe(document.body);
+    act(() => screen.getByRole('button', { name: 'In Library' }).focus());
+    rerender(<Views view="Search" />);
+    expect(document.activeElement).toBe(marker());
+    expect(marker().textContent).toBe('Search, page');
+    expect(marker().nextElementSibling).toBe(screen.getByRole('link', { name: 'Skip to main content' }));
+    // It speaks once; left there it would name this view on the next one.
+    act(() => screen.getByRole('button', { name: 'Kept' }).focus());
+    expect(marker().textContent).toBe('');
+  });
+
+  it('names each view of several moves in a row, with focus still where the last one put it', () => {
+    const { rerender } = render(<Views view="Library" />);
+    rerender(<Views view="Search" />);
+    const focused = vi.fn();
+    marker().addEventListener('focus', focused);
+    rerender(<Views view="Home" />);
+    expect(document.activeElement).toBe(marker());
+    expect(marker().textContent).toBe('Home, page');
+    expect(focused).toHaveBeenCalledTimes(1);
+    rerender(<Views view="Record" own />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'In Record' }));
+    expect(marker().textContent).toBe('');
+  });
+
+  it('leaves focus that is held, or that the view placed itself', () => {
+    const { rerender } = render(<Views view="Library" />);
+    act(() => screen.getByRole('button', { name: 'Kept' }).focus());
+    rerender(<Views view="Search" />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Kept' }));
+    act(() => screen.getByRole('button', { name: 'In Search' }).focus());
+    rerender(<Views view="Record" own />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'In Record' }));
   });
 });
 

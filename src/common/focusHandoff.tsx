@@ -5,7 +5,7 @@
 // nearest part of the page still standing around the control, which is where
 // whatever replaced it appears: the next Tab continues from there.
 
-import { useLayoutEffect, useRef, type ComponentProps, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type ComponentProps, type MouseEvent, type RefObject } from 'react';
 
 /**
  * Focus a region that is not a control. It takes focus for this visit only:
@@ -45,4 +45,22 @@ export function HandoffButton(props: ComponentProps<'button'>) {
   const ref = useRef<HTMLButtonElement>(null);
   useFocusHandoff(ref);
   return <button ref={ref} type="button" {...props} />;
+}
+
+/**
+ * A pager's step buttons. The one that reaches an end is disabled, which would
+ * drop the keyboard's focus on the page: the other step button, beside it,
+ * takes it. Call the result with the click before turning the page.
+ */
+export function useStepFocus(page: number): (event: MouseEvent<HTMLButtonElement>) => void {
+  const held = useRef<HTMLButtonElement | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new page is the trigger
+  useLayoutEffect(() => {
+    const step = held.current;
+    held.current = null;
+    if (step?.disabled) step.parentElement?.querySelector<HTMLButtonElement>('button:enabled')?.focus();
+  }, [page]);
+  return (event) => {
+    if (document.activeElement === event.currentTarget) held.current = event.currentTarget;
+  };
 }

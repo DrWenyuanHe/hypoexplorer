@@ -134,7 +134,8 @@ describe('hub routes', () => {
     const open = screen.getByRole('button', { name: /^Explore the macaque atlas/ });
     // The detail line is read off the registry entry, not written down.
     expect(open.textContent).toContain(atlas?.modality);
-    expect(open.textContent).toContain(atlas?.groups.map((g) => g.label).join(' vs '));
+    // The comparison as every other page names it, case first; not the groups in stored order.
+    expect(open.textContent).toContain('Obese vs Normal');
     fireEvent.click(open);
     expect(window.location.hash).toBe(datasetHref('macaque_snrna'));
     expect(window.location.hash).toBe('#/dataset/macaque_snrna');
@@ -146,6 +147,16 @@ describe('hub routes', () => {
     fireEvent.click(compare);
     expect(window.location.hash).toBe('#/dataset/macaque_snrna/compare');
     window.location.hash = '';
+  });
+
+  it('hands both atlas addresses to the app when it takes them', () => {
+    window.location.hash = '';
+    const onOpenLink = vi.fn();
+    render(<LandingHub datasets={listDatasets()} {...handlers()} onOpenLink={onOpenLink} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Explore the macaque atlas/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Compare cell populations' }));
+    expect(onOpenLink.mock.calls).toEqual([['#/dataset/macaque_snrna'], ['#/dataset/macaque_snrna/compare']]);
+    expect(window.location.hash).toBe('');
   });
 
   it('leaves the atlas card out when the registry has no such study', () => {

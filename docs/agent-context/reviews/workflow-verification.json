@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "085da92e5af5272d73edc9b8386b687d48a72f369875e50d41d6fa17d4387032",
+  "fingerprint": "ce9a2636d8e286ee1b4ca8d6f7a439834ced498138588cb44b26cbbd26bdf026",
   "outcome": "no-impact",
-  "explanation": "Verification steps and evidence are unchanged. Quality control now counts samples in the selected comparison, says which comparison its gene counts belong to and makes its cards agree with its tables; the record's Verification tab left-aligns its row labels (AuthorValidation.tsx). No review, threshold or verdict changed.",
+  "explanation": "Verification steps and evidence are unchanged. Quality control now counts samples in the selected comparison, says which comparison its gene counts belong to and makes its cards agree with its tables; the record's Verification tab left-aligns its row labels (AuthorValidation.tsx). No review, threshold or verdict changed. Round two shows quality tables only for studies that have their values and says \"not significant\" with plain ink; no check, verdict or evidence file changed.",
   "references": [
     "src/qc/qcTables.ts",
     "src/qc/QCTab.tsx",

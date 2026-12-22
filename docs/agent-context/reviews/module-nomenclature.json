@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-nomenclature",
-  "fingerprint": "8f1207417b1b4def1ef6a6b0df828be14ef605691bf1b21c7d75b8f33d5cb472",
+  "fingerprint": "02831da506c82161dfa4a86c5606d969e447041d6d69f67d31345f005d60ac7f",
   "outcome": "updated",
-  "explanation": "Sorting puts rows without a value last in both directions, on screen and in the sorted Excel file; default order, rows and columns are unchanged. At 900px and below the table frame scrolls with its header and symbol column pinned, and the filter rows fade where they continue.",
+  "explanation": "Sorting puts rows without a value last in both directions, on screen and in the sorted Excel file; default order, rows and columns are unchanged. At 900px and below the table frame scrolls with its header and symbol column pinned, and the filter rows fade where they continue. Round two: the results pane is marked for Back at both widths, so a reader returns to the row they left.",
   "references": [
     "src/nomenclature/NomenclatureView.tsx",
-    "src/nomenclature/nomenclature.css"
+    "src/nomenclature/nomenclature.css",
+    "src/common/viewScroll.ts"
   ]
 }

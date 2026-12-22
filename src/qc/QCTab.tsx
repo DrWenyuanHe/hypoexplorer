@@ -5,7 +5,7 @@ import { Spinner } from '../common/Spinner';
 import { SwapLabel } from '../common/SwapLabel';
 import { LoadFailed } from '../common/LoadFailed';
 import { scrollToSection } from '../common/scrollToSection';
-import { LOW_POWER_EXPLANATION } from '../utils/qcFlags';
+import { isLowPower, LOW_POWER_EXPLANATION } from '../utils/qcFlags';
 import type { MetaStatus, QcStatus } from '../data/explorerStore';
 import { useSelectionIndicator } from '../common/selectionIndicator';
 import '../gene-explorer/volcanoToolbar.css';
@@ -19,7 +19,7 @@ import { BUNDLE_BASE } from '../data/bundleBase';
 import {
   commonSamplePrefix, stripSamplePrefix, trackGroupSamples, trackSamplesKept, partitionGroupSamples,
 } from '../utils/sampleIds';
-import { UP_TEXT_COLOR, DOWN_TEXT_COLOR, FONT_MONO, FONT_SANS, btnStyle } from '../styles/constants';
+import { FONT_MONO, FONT_SANS, btnStyle } from '../styles/constants';
 import type { Dataset, DatasetMeta, QcGlobal, RawTrack, ResolvedContrast } from '../types';
 import {
   compositionTables, deTable, fgseaTable, qcKpis, qcVocabulary, reportTable, runDetail, runTable, sizeTable,
@@ -28,7 +28,7 @@ import {
 import { QC_VIEW_DEFAULT, qcViewStore } from './qcViewStore';
 import './qcTab.css';
 import type {
-  QcCompositionRow, QcDeRow, QcReportRow, QcRunRow, QcSizeRow,
+  QcCompositionRow, QcReportRow, QcRunRow, QcSizeRow,
 } from './qcTables';
 
 const SCROLL_SPY_SECTION_IDS = ['runs', 'sizes', 'de', 'fgsea', 'composition', 'reports'] as const;
@@ -395,11 +395,15 @@ export function QCTab({
   const sizeCols = withRenderers<QcSizeRow>(size.columns, {
     nObese: (r) => armSize(r.nObese),
     nNormal: (r) => armSize(r.nNormal),
-    is3v3: (r) => r.is3v3
-      ? <span style={{ color: '#2F7D31' }}>3 vs 3 ✓</span>
+    // Every design is written out, the case group first like the two columns
+    // before it; an under-powered one says so in its badge.
+    design: ({ nObese, nNormal }) => {
+      if (nObese == null || nNormal == null) return armSize(null);
+      if (!isLowPower({ nObese, nNormal })) return `${nObese} vs ${nNormal}`;
       // No (?) here: a press in this row opens the track, and the "Low power"
       // card above states the same sentence in view.
-      : <PopWarningBadge is3v3={false} explain={false} nNormal={r.nNormal as number | undefined} nObese={r.nObese as number | undefined} />,
+      return <PopWarningBadge explain={false} nNormal={nNormal} nObese={nObese} />;
+    },
     samples: (r) => (
       <SamplesCell
         track={getTrack?.(r.cluster)}
@@ -417,10 +421,6 @@ export function QCTab({
     () => deTable(qcData, meta, v, { query: deQuery, showAll: deShowAll, datasetId: dataset?.id }),
     [qcData, meta, v, deQuery, deShowAll, dataset?.id],
   );
-  const deCols = withRenderers<QcDeRow>(de.columns, {
-    top5_up: (r) => <span style={{ color: UP_TEXT_COLOR }}>{r.top5_up}</span>,
-    top5_down: (r) => <span style={{ color: DOWN_TEXT_COLOR }}>{r.top5_down}</span>,
-  });
 
   // ── FGSEA summary (aggregate per pop) ─────────────────────────────
   const fgsea = useMemo(
@@ -496,12 +496,12 @@ export function QCTab({
     ? detail
     : metaState === 'loading' ? 'Loading the study summary…' : 'The study summary did not load');
 
-  // A section renders only when its data exists / the dataset supports it.
-  const showComposition = !v.hasDataset || composition.hasData;
+  // A section, and its link in the rail, renders only when its data exists.
   const visibleSections = useMemo(
-    () => visibleQcSections(v, composition.hasData),
-    [v, composition.hasData],
+    () => visibleQcSections(v, { fgsea: fgsea.hasData, composition: composition.hasData }),
+    [v, fgsea.hasData, composition.hasData],
   );
+  const shows = (id: string) => visibleSections.some((section) => section.id === id);
 
   // Nothing to count yet: four zero cards and "No rows." would read as an
   // empty dataset rather than one still on its way.
@@ -549,7 +549,7 @@ export function QCTab({
         </div>
         {qcState === 'failed' && (
           <LoadFailed variant="block" what="the QC summary" onRetry={onRetry}
-            detail="Run status, the DE and FGSEA summaries and cell composition come from it; sample sizes and QA reports below do not." />
+            detail="Run status, the DE summary and any FGSEA summary or cell composition come from it; sample sizes and QA reports below do not." />
         )}
       </div>
 
@@ -587,7 +587,7 @@ export function QCTab({
         <div style={{ fontSize: 11, color: 'var(--text-muted)', margin: '0 0 8px' }}>
           Expand &quot;Replicate samples&quot; to see retained and QC-dropped sample IDs in each arm.
           IDs are available for {v.trackNounPlural} you have opened.
-          {(dataset?.contrasts.length ?? 0) > 1 && contrast && ` Sizes are for ${contrast.label}; Min cells covers every group.`}
+          {(dataset?.contrasts.length ?? 0) > 1 && contrast && ` Sizes are for ${contrast.label}${size.columns.some((c) => c.key === 'minCells') ? '; Min cells covers every group' : ''}.`}
           {kpis.sizesUnknown > 0 && ` A dash is a size known once you open that ${v.trackNoun}.`}
         </div>
         <SortableTable rows={size.rows} columns={sizeCols} onRowClick={(r) => jumpToPop(r.cluster)} empty={metaEmpty('the sample sizes')} />
@@ -614,12 +614,12 @@ export function QCTab({
             </span>
           )}
         </div>
-        <SortableTable rows={de.rows} columns={deCols} onRowClick={(r) => jumpToPop(r.cluster)}
+        <SortableTable rows={de.rows} columns={de.columns} onRowClick={(r) => jumpToPop(r.cluster)}
           empty={qcEmpty(deQuery, () => setDeQuery(''))} />
       </section>
 
-      {/* ── FGSEA (only when the dataset supports pathway enrichment) ─ */}
-      {v.supportsPathways && (
+      {/* ── FGSEA (hidden when the study's QC carries no summary) ─────── */}
+      {shows('fgsea') && (
       <section ref={(el) => { sectionRefs.current.fgsea = el; }} style={SECTION_STYLE}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
           <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>FGSEA summary</h3>
@@ -637,7 +637,7 @@ export function QCTab({
       )}
 
       {/* ── Composition (single-cell QC; hidden when there is no data) ─ */}
-      {showComposition && (
+      {shows('composition') && (
       <section ref={(el) => { sectionRefs.current.composition = el; }} style={SECTION_STYLE}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
           <h3 style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>Cell composition</h3>

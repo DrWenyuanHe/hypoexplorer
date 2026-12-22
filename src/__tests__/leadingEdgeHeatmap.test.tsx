@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { act, fireEvent, render } from '@testing-library/react';
 import { LeadingEdgeHeatmap } from '../pathway-explorer/LeadingEdgeHeatmap';
 import type { PopData, ResolvedContrast } from '../types';
 import { makePopData } from './fixtures';
@@ -77,6 +77,58 @@ describe('LeadingEdgeHeatmap — sample names', () => {
   it('says nothing about shortening when the ids are shown whole', () => {
     const { container } = render(<LeadingEdgeHeatmap leadingEdge={['Pomc']} popData={popData4()} />);
     expect(container.textContent).not.toContain('shortened');
+  });
+});
+
+// ── Fitting the frame ─────────────────────────────────────────────────────────
+// At a fixed 38px the first group of a larger study filled the frame alone.
+describe('LeadingEdgeHeatmap — in the width it has', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  const study = (perGroup: number, order?: string[]): PopData => {
+    const chow = Array.from({ length: perGroup }, (_, i) => `c${i + 1}`);
+    const hfd = Array.from({ length: perGroup }, (_, i) => `h${i + 1}`);
+    const sampleOrder = order ?? [...chow, ...hfd];
+    return { ...popData4(), sampleOrder, groupSamples: { chow, hfd }, cpm: { Pomc: sampleOrder.map((_, i) => i) } };
+  };
+  const draw = (popData: PopData, frame: number) => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(frame);
+    const { container } = render(<LeadingEdgeHeatmap leadingEdge={['Pomc']} popData={popData} />);
+    const bars = [...container.querySelectorAll('rect[height="8"]')].map((bar) => Number(bar.getAttribute('width')));
+    return { container, scroller: container.querySelector<HTMLElement>('.le-heatmap-scroll')!, column: bars[0], bars };
+  };
+
+  it('narrows the columns until both groups fit, and no wider than before when they do anyway', () => {
+    // 350px less the 10px margin and the 90px of gene names, over 12 samples.
+    const phone = draw(study(6), 350);
+    expect(phone.column).toBe(20);
+    expect(phone.bars).toHaveLength(12);
+    expect(10 + 12 * phone.column + 90).toBeLessThanOrEqual(350);
+    expect(phone.container.textContent).not.toContain('scroll right');
+    expect(phone.scroller).not.toHaveAttribute('tabindex');
+    expect(draw(study(2), 1200).column).toBe(38);
+  });
+
+  it('says which groups stand where when they cannot all fit, and lets the keyboard scroll', () => {
+    const { container, column, scroller } = draw(study(20), 350);
+    expect(column).toBe(12);
+    expect(container.textContent).toContain('Columns: 20 Chow, then 20 HFD; scroll right for the rest');
+    expect(scroller).toHaveAttribute('tabindex', '0');
+  });
+
+  it('claims no left and right for groups that alternate', () => {
+    const mixed = Array.from({ length: 20 }, (_, i) => [`c${i + 1}`, `h${i + 1}`]).flat();
+    expect(draw(study(20, mixed), 350).container.textContent).toContain('Columns: 20 Chow, 20 HFD; scroll right');
+  });
+
+  it('covers the names above the genes until the last column is reached', () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(580);
+    const { container, scroller } = draw(study(20), 350);
+    const strip = () => container.querySelector('svg[aria-hidden="true"] rect')?.getAttribute('y');
+    expect(strip()).toBe('0');
+    act(() => { scroller.scrollLeft = 230; fireEvent.scroll(scroller); });
+    expect(Number(strip())).toBeGreaterThan(0);
+    act(() => { scroller.scrollLeft = 100; fireEvent.scroll(scroller); });
+    expect(strip()).toBe('0');
   });
 });
 

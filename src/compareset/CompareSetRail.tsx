@@ -13,6 +13,7 @@ import { PopWarningBadge } from '../common/PopWarningBadge';
 import { COLOR_WARNING_TEXT, FONT_MONO } from '../styles/constants';
 import type { CompareColumn } from '../compare/compareColumns';
 import { DatasetVerificationLink } from '../common/DatasetVerificationContext';
+import { groupSizeText } from '../common/studyWording';
 import type { CompareSetItem } from './compareSetStore';
 import { isMultiTrack } from './compareSetColumns';
 import type { CompareSetColumnState } from './useCompareSetColumns';
@@ -54,6 +55,7 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
   const ds = state.dataset;
   const { trackId } = state.item;
   const counts = contrastArmCounts(state.contrast, state.popData, state.meta, trackId);
+  const sizeText = groupSizeText(state.contrast ? [state.contrast.caseGroup, state.contrast.baseline] : []);
   const lowPower = isLowPower(state.meta?.qcFlags?.[trackId]);
   const status = statusLine(state, progress);
 
@@ -123,9 +125,9 @@ function StudyRow({ state, column, selected, onSelect, onRemove, onOpenDataset }
         <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           {/* Case first, as the comparison above it is titled ("HFD vs Chow"). */}
           <span>
-            {counts.nCase ?? '–'} {state.contrast.caseGroup.label}
+            {sizeText(counts.nCase ?? null, state.contrast.caseGroup)}
             <span style={{ color: 'var(--text-muted)' }}> vs </span>
-            {counts.nBaseline ?? '–'} {state.contrast.baseline.label}
+            {sizeText(counts.nBaseline ?? null, state.contrast.baseline)}
           </span>
           {lowPower && (
             <PopWarningBadge nNormal={counts.nBaseline ?? undefined} nObese={counts.nCase ?? undefined}

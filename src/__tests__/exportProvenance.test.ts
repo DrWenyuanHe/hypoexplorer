@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
 import * as XLSX from 'xlsx';
 import {
-  columnsSubject, exportName, exportProvenance, provenanceRows,
+  columnsSubject, exportName, exportProvenance, provenanceRows, trackNameParts, trackSubject,
 } from '../utils/exportProvenance';
 import { leadingEdgeWorkbook, pathwayDetailWorkbook, pathwayTableWorkbook } from '../pathway-explorer/pathwayExport';
 import { compareGenesWorkbook } from '../compare/compareSummary';
@@ -72,6 +72,17 @@ function expectTrackIdentity(meta: Record<string, unknown>, kind: string, datase
   expect(meta['release.appVersion']).toBe(RELEASE_IDENTITY.appVersion);
   expect(meta['release.releaseId']).toBe(RELEASE_IDENTITY.releaseId);
 }
+
+describe('trackNameParts', () => {
+  it('tells the same track of two studies, and two comparisons of one, apart', () => {
+    const parts = (pop: PopData) => trackNameParts(trackSubject(pop));
+    expect(parts(gsePop(0))).toEqual([GSE135639.id, 'pomc', GSE135639_CONTRASTS[0].id]);
+    expect(parts(gsePop(1))).not.toEqual(parts(gsePop(0)));
+    expect(parts(macaquePop('pomc'))).not.toEqual(parts(gsePop(0)));
+    // The one name every other download has.
+    expect(exportName(trackSubject(gsePop(0)), ['genes'], 'csv')).toBe(`${parts(gsePop(0)).join('_')}_genes.csv`);
+  });
+});
 
 describe('pathway exports', () => {
   it('names the pathway table by dataset, track, contrast and kind, and records them in a Metadata sheet', () => {

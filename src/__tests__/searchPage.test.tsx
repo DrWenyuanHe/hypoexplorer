@@ -18,7 +18,7 @@ const MOUSE = getDataset('mouse_hypo_hfd_gse220533') as Dataset;
 const gene = (symbol: string, name: string, match: GeneHit['match'], matchedText = '', datasets: number | null = 12): GeneHit => ({
   entry: { symbol, name, otherNames: [], aliases: [], datasets }, match, matchedText, score: 1,
 });
-const pathway = (id: string, title: string): PathwayHit => ({ id, db: 'GO_BP', dbLabel: 'GO BP', title, score: 1 });
+const pathway = (id: string, title: string): PathwayHit => ({ id, db: 'GO_BP', dbLabel: 'GO:BP', title, score: 1 });
 
 const OXT = gene('OXT', 'oxytocin/neurophysin I prepropeptide', 'name', 'oxytocin');
 const OXTR = gene('OXTR', 'oxytocin receptor', 'name-prefix', 'oxytocin receptor', 30);
@@ -75,7 +75,7 @@ vi.mock('../search/useSearchVocabulary', () => ({ useSearchVocabulary: mocks.use
 vi.mock('../search/searchVocabulary', () => ({
   searchAll: mocks.searchAll,
   geneMatchLabel: (hit: GeneHit) => (hit.match === 'name' ? 'Gene name' : 'Name starts with'),
-  describePathway: (id: string) => ({ db: 'GO_BP', dbLabel: 'GO BP', title: id }),
+  describePathway: (id: string) => ({ db: 'GO_BP', dbLabel: 'GO:BP', title: id }),
   loadSearchVocabulary: mocks.loadSearchVocabulary,
 }));
 // The summaries are the real module over a mocked index: these tests prove
@@ -169,7 +169,7 @@ describe('SearchPage', () => {
     const strongest = row.querySelector('.search-row-strongest') as HTMLElement;
     expect(strongest.textContent).toContain('Strongest');
     expect(strongest.textContent).toContain(`${MACAQUE.name} · PVN neurons`);
-    expect(strongest.textContent).toMatch(/PVN neurons log₂FC \+1\.80 FDR 2\.0e-4$/);
+    expect(strongest.textContent).toMatch(/PVN neurons · Obese vs Normal log₂FC \+1\.80 FDR 2\.0e-4$/);
     expect(row.textContent).not.toMatch(/[▲▼]|Name starts with|Gene name/);
     expect(mocks.queryGeneViaIndex).toHaveBeenCalledWith('OXT', expect.any(Array));
     expect(mocks.queryGeneAcrossDatasets).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe('SearchPage', () => {
     expect(summaryOf(rows[0])).toBe(box);
     expect(box.querySelector('.search-row-settled')).toHaveClass('motion-fade');
     expect(summaryOf(rows[0]).textContent).toMatch(/Significant in 1 of 2 studies · 1 track up · 0 down/);
-    expect(rows[0].querySelector('.search-row-strongest')?.textContent).toMatch(/PVN neurons log₂FC \+1\.80 FDR /);
+    expect(rows[0].querySelector('.search-row-strongest')?.textContent).toMatch(/PVN neurons · Obese vs Normal log₂FC \+1\.80 FDR /);
     expect(rows[0].textContent).not.toMatch(/[▲▼]|Name starts with/);
     expect(mocks.queryGeneViaIndex).toHaveBeenCalledWith('OXTR', expect.any(Array));
     expect(mocks.queryGeneAcrossDatasets).not.toHaveBeenCalled();
@@ -270,7 +270,7 @@ describe('SearchPage', () => {
     window.history.replaceState({ hxScrollEntry: 7 }, '');
     renderPage('many');
     fireEvent.click(screen.getByRole('button', { name: 'Show all 12 genes' }));
-    expect(window.history.state).toMatchObject({ hxScrollEntry: 7 });
+    expect(window.history.state).toMatchObject({ hxScrollEntry: 7, hxOpened: { page: 'search:many', opened: { genes: true } } });
   });
 
   it('lists the genes without a lead row when no gene is a direct match, capped under All', () => {
@@ -359,7 +359,7 @@ describe('SearchPage', () => {
     expect(summaryOf(row).textContent).not.toMatch(/Significant in/);
     // Closest by p, uncoloured: whole hypothalamus at p 0.004 leads PVN at 0.02.
     const closest = row.querySelector('.search-row-strongest') as HTMLElement;
-    expect(closest.textContent).toMatch(/^Closest.*Whole hypothalamus log₂FC -0\.30 p 0\.004 FDR 0\.300$/);
+    expect(closest.textContent).toMatch(/^Closest.*Whole hypothalamus · HFD vs Chow log₂FC -0\.30 p 0\.004 FDR 0\.300$/);
   });
 
   it('counts the nominal tracks beside the FDR result without adding them to it', async () => {
@@ -372,7 +372,29 @@ describe('SearchPage', () => {
     const [row] = rowsOf(matchList() as HTMLElement);
     await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
     expect(summaryOf(row).textContent).toMatch(/Significant in 1 of 2 studies · 1 track up · 0 down · 1 more track at p < 0\.05 only/);
-    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Strongest.*PVN neurons log₂FC \+1\.80 FDR 2\.0e-4$/);
+    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Strongest.*PVN neurons · Obese vs Normal log₂FC \+1\.80 FDR 2\.0e-4$/);
+  });
+
+  it('names no comparison for a strongest track whose study has none it can resolve', async () => {
+    const report = geneReport();
+    report.groups = report.groups.map((g) => ({ ...g, contrast: null }));
+    mocks.queryGeneViaIndex.mockResolvedValue(report);
+    renderPage('oxytocin');
+    const [row] = rowsOf(matchList() as HTMLElement);
+    await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
+    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/· PVN neurons log₂FC \+1\.80 FDR 2\.0e-4$/);
+  });
+
+  it('keeps keyboard focus at the row when its Try again takes itself away', async () => {
+    mocks.queryGeneViaIndex.mockResolvedValue(null);
+    renderPage('oxytocin', 'gene');
+    const list = matchList() as HTMLElement;
+    const retry = await within(list).findByRole('button', { name: 'Try again to load the OXT summary' });
+    mocks.queryGeneViaIndex.mockResolvedValue(geneReport());
+    retry.focus();
+    fireEvent.click(retry);
+    await waitFor(() => expect(summaryOf(rowsOf(list)[0])).toHaveAttribute('data-summary', 'done'));
+    expect(within(list).getByRole('listitem')).toHaveFocus();
   });
 
   it('opens the pathway page from a pathway row, summarized like a gene row', async () => {
@@ -424,12 +446,12 @@ describe('SearchPage', () => {
     expect(row).toHaveClass('search-row--featured', 'search-row--pathway');
     expect(row.querySelector('.search-row-title')?.textContent).toBe('Oxytocin secretion');
     expect(row.querySelector('.search-row-id')?.textContent).toBe('GOBP_OXYTOCIN_SECRETION');
-    expect(row.textContent).toContain('GO BP');
+    expect(row.textContent).toContain('GO:BP');
     expect(row.textContent).toContain('Open pathway page →');
     await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
     expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Enriched in 1 of 1 studies · 1 track up · 1 down');
     // The strongest track is the lowest q: PVN, down.
-    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Strongest.*PVN NES -2\.10 FDR 0\.010$/);
+    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Strongest.*PVN · Obese vs Normal NES -2\.10 FDR 0\.010$/);
     expect(mocks.queryPathwayViaIndex).toHaveBeenCalledWith('GOBP_OXYTOCIN_SECRETION', expect.any(Array));
     expect(mocks.queryPathwayAcrossDatasets).not.toHaveBeenCalled();
     fireEvent.click(row);
@@ -466,7 +488,7 @@ describe('SearchPage', () => {
     expect(summaryOf(row).textContent).toMatch(
       /Not enriched after FDR in its 1 study · p < 0\.05 in 1 track of 1 study \(1 up · 0 down, uncorrected\)/,
     );
-    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Closest.*SON NES \+1\.90 p 0\.004 FDR 0\.300$/);
+    expect(row.querySelector('.search-row-strongest')?.textContent).toMatch(/^Closest.*SON · Obese vs Normal NES \+1\.90 p 0\.004 FDR 0\.300$/);
   });
 
   it('says where a pathway came closest when no track reaches even p < 0.05', async () => {
@@ -549,9 +571,23 @@ describe('SearchPage', () => {
     mocks.useSearchVocabulary.mockReturnValue({ genes: [], pathways: [], missing: ['pathways'] });
     renderPage('G0');
     expect(within(screen.getByRole('tablist')).getAllByRole('tab').map((t) => t.textContent)).toEqual(['All 12+', 'Genes 12', 'Pathways ']);
-    const pathways = screen.getByRole('region', { name: /^Pathways/ });
+    // Its heading counts nothing either, as its tab does.
+    const pathways = screen.getByRole('region', { name: 'Pathways' });
+    expect(pathways.querySelector('.search-list-count')).toBeNull();
     expect(pathways.textContent).not.toContain('No pathway matches');
     expect(within(pathways).getByRole('alert').textContent).toMatch(/^Could not load the pathway list\./);
+  });
+
+  it('gives the gene heading no count when the gene list did not load, and a true zero its 0', () => {
+    mocks.useSearchVocabulary.mockReturnValue({ genes: [], pathways: [], missing: ['genes'] });
+    mocks.searchAll.mockReturnValue({ query: 'insulin secretion', genes: [], pathways: [SECRETION], best: null });
+    const refused = renderPage('insulin secretion');
+    expect(screen.getByRole('region', { name: 'Genes' }).querySelector('.search-list-count')).toBeNull();
+    refused.view.unmount();
+    mocks.useSearchVocabulary.mockReturnValue(VOCAB);
+    renderPage('insulin secretion');
+    const genes = screen.getByRole('region', { name: 'Genes 0' });
+    expect(genes).toHaveTextContent('No gene matches this search.');
   });
 
   it('offers the nearest measured symbols for a mistyped one, and never opens one by itself', () => {

@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useFrameWidth } from '../common/useFrameWidth';
 import { displayUnit, groupLabels, sampleAxis, unitProvenance, valueAt } from '../utils/sampleValues';
 import type { SampleSlot } from '../utils/sampleValues';
 import { fmtFDR, fmtSigned } from '../utils/format';
@@ -6,6 +9,7 @@ import { directionTextColor } from '../statistics/direction';
 import { effectDirection, significanceTier } from '../statistics/policy';
 import { sampleLabels } from './sampleLabels';
 import type { Group, PopData } from '../types';
+import './pathwayTable.css';
 
 function zToColor(z: number): string {
   const t = Math.max(-1, Math.min(1, z / 2));
@@ -29,8 +33,63 @@ const CASE_COLOR = '#F0A500';
 
 /** A character's width in the monospace face, as a share of its size. */
 const MONO_ADVANCE = 0.6;
+/** A sample column's width: as wide as the frame has room for, between these. */
+const CELL_MAX = 38;
+const CELL_MIN = 12;
+
+/** "199 Low-fat diet, then 192 High-fat diet": the columns from left to right, for a view that cannot show them all. */
+function columnOrder(axis: readonly SampleSlot[]): string {
+  const runs: Array<{ label: string; n: number }> = [];
+  for (const { group } of axis) {
+    const label = group?.label ?? 'Unassigned';
+    const last = runs.at(-1);
+    if (last?.label === label) last.n += 1;
+    else runs.push({ label, n: 1 });
+  }
+  const text = (run: { label: string; n: number }) => `${run.n} ${run.label}`;
+  if (new Set(runs.map((run) => run.label)).size === runs.length) return runs.map(text).join(', then ');
+  // Groups that alternate have no left and right: only how many there are of each.
+  const totals = new Map<string, number>();
+  for (const run of runs) totals.set(run.label, (totals.get(run.label) ?? 0) + run.n);
+  return [...totals].map(([label, n]) => text({ label, n })).join(', ');
+}
+
+/**
+ * The gene names, held at the right edge of the scroller. The strip above them
+ * is clear at the scrolled end, where the last samples' names slant over it.
+ * Before that it is covered: those names belong to columns that are still
+ * hidden behind the genes. Its own component, so reaching the end redraws the
+ * names and not every cell.
+ */
+function PinnedGenes({ width, height, headerH, layoutKey, children }: {
+  width: number; height: number; headerH: number;
+  /** Changes with the frame or the cells, when the end may have moved without a scroll. */
+  layoutKey: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [atEnd, setAtEnd] = useState(true);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new layout is the trigger
+  useLayoutEffect(() => {
+    const scroller = ref.current?.closest<HTMLElement>('.le-heatmap-scroll');
+    if (!scroller) return undefined;
+    const measure = () => setAtEnd(scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1);
+    measure();
+    scroller.addEventListener('scroll', measure, { passive: true });
+    return () => scroller.removeEventListener('scroll', measure);
+  }, [layoutKey]);
+  const top = atEnd ? headerH : 0;
+  return (
+    <svg ref={ref} width={width} height={height} aria-hidden="true"
+      style={{ display: 'block', flex: 'none', position: 'sticky', right: 0, fontFamily: FONT_MONO }}>
+      <rect x={0} y={top} width={width} height={height - top} fill="var(--bg-panel)" />
+      {children}
+    </svg>
+  );
+}
 
 export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdgeHeatmapProps) {
+  const frame = useFrameWidth(Boolean(leadingEdge?.some((gene) => popData.deByGene[gene])));
   if (!leadingEdge?.length) {
     return <div style={{ color: 'var(--text-muted)', fontSize: 12, padding: 8 }}>No leading edge genes.</div>;
   }
@@ -99,7 +158,7 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
       : group.key === caseGroup?.key ? CASE_COLOR
       : '#cccccc');
 
-  const CELL_W = 38, CELL_H = 18;
+  const CELL_H = 18;
   const LEFT = 10, GENE_FONT = 10;
   const GENE_W = Math.max(90, Math.ceil(Math.max(...zData.map(({ gene }) => gene.length)) * GENE_FONT * MONO_ADVANCE) + 8);
   // Short names, no two alike, worked out over the whole track so a sample keeps
@@ -111,7 +170,12 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
   const HEADER_FONT = 9;
   const longestName = Math.max(0, ...SAMPLE_NAMES.map((name) => name.length)) * HEADER_FONT * MONO_ADVANCE;
   const GROUP_H = 8, GAP = 4, HEADER_H = Math.max(28, Math.ceil(longestName * Math.SQRT1_2) + 10);
+  // Narrower columns before a scroll: at a fixed width the first group alone
+  // filled the frame of a larger study, and nothing said a second one followed.
+  const CELL_W = frame.width == null ? CELL_MAX
+    : Math.max(CELL_MIN, Math.min(CELL_MAX, Math.floor((frame.width - LEFT - GENE_W) / N)));
   const cellsW = LEFT + CELL_W * N;
+  const overflows = frame.width != null && cellsW + GENE_W > frame.width;
   const totalH = HEADER_H + GROUP_H + GAP + zData.length * CELL_H + 4;
 
   return (
@@ -121,10 +185,13 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
         <span title={unitProvenance(popData)} style={{ cursor: 'help', borderBottom: '1px dotted currentColor' }}>
           {displayUnit(popData)}
         </span>, z-scored per gene{shortened && <span style={{ fontWeight: 400 }}>. Sample names are shortened; Download Excel has them in full</span>}
+        {overflows && <span style={{ fontWeight: 400 }}>. Columns: {columnOrder(axis)}; scroll right for the rest</span>}
       </div>
       {/* Two drawings side by side: the cells scroll, and the gene names stay
           at the right edge however many samples there are. */}
-      <div style={{ border: '1px solid var(--border)', overflowX: 'auto' }}>
+      <div ref={frame.ref} className="le-heatmap-scroll" style={{ border: '1px solid var(--border)', overflowX: 'auto' }}
+        // Only while it scrolls is it a Tab stop, so the arrow keys can move it.
+        {...(overflows ? { role: 'region', 'aria-label': 'Leading-edge heatmap', tabIndex: 0 } : {})}>
         <div style={{ display: 'flex', width: 'max-content' }}>
         <svg width={cellsW} height={totalH} style={{ display: 'block', flex: 'none', overflow: 'visible', fontFamily: FONT_MONO }} role="img" aria-label="Leading edge gene heatmap">
           {/* Column headers */}
@@ -179,10 +246,7 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
             );
           })}
         </svg>
-        {/* Clear above the group bar, where the last samples' names slant over it. */}
-        <svg width={GENE_W} height={totalH} aria-hidden="true"
-          style={{ display: 'block', flex: 'none', position: 'sticky', right: 0, fontFamily: FONT_MONO }}>
-          <rect x={0} y={HEADER_H} width={GENE_W} height={totalH - HEADER_H} fill="var(--bg-panel)" />
+        <PinnedGenes width={GENE_W} height={totalH} headerH={HEADER_H} layoutKey={`${frame.width}/${cellsW}/${GENE_W}`}>
           {zData.map(({ gene, de }, gi) => (
             <g key={gene}>
               <title>{`${gene} · log₂FC ${fmtSigned(de.logFC, 3)} · FDR ${fmtFDR(de.FDR)}`}</title>
@@ -195,7 +259,7 @@ export function LeadingEdgeHeatmap({ leadingEdge, popData, groups }: LeadingEdge
               >{gene}</text>
             </g>
           ))}
-        </svg>
+        </PinnedGenes>
         </div>
       </div>
       {/* Color scale legend */}

@@ -11,7 +11,7 @@
 // index, each caption line already in place), and only the gene's spots arrive
 // later, one canvas per animation frame, fading in over the frame's tint.
 
-import { type KeyboardEvent, type ReactNode, type RefObject, type SyntheticEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, type KeyboardEvent, type ReactNode, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LoadFailed } from '../common/LoadFailed';
 import { Modal } from '../common/Modal';
 import { SwapLabel } from '../common/SwapLabel';
@@ -336,16 +336,47 @@ function useSpotReadout(map: GeneMap | null, root: RefObject<HTMLElement | null>
 
 // ── The dialog ─────────────────────────────────────────────────────────────
 
-/** An image that fades in once decoded; one already in the cache shows at once. `onLoaded` is given the image once it can be read. */
+/**
+ * The images that did not load in one view (the tile's carousel, the dialog).
+ * One dropped connection fails up to eighteen of them, so the view says it once
+ * for all of them and its Try again asks for each one again.
+ */
+const FailedImages = createContext<{ failed: ReadonlySet<string>; fail: (url: string) => void }>({ failed: new Set(), fail: () => {} });
+
+function useFailedImages() {
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
+  const fail = useCallback((url: string) => setFailed((now) => new Set(now).add(url)), []);
+  const images = useMemo(() => ({ failed, fail }), [failed, fail]);
+  return {
+    images,
+    // No count in the words: an alert is read out again each time it changes.
+    message: failed.size > 0 && (
+      <LoadFailed variant="block" className="visium-sections-failed" what="some of the section images" onRetry={() => setFailed(new Set())} />
+    ),
+  };
+}
+
+/**
+ * An image that fades in once decoded; one already in the cache shows at once.
+ * One that did not load leaves its frame, tinted, at its size (FailedImages).
+ * `onLoaded` is given the image once it can be read.
+ */
 function SectionImage({ image, frame, alt, onLoaded }: {
   image: VisiumSectionIndex['regions']['images'][number]; frame: VisiumSectionFrame; alt: string; onLoaded?: (element: HTMLImageElement) => void;
 }) {
-  const shown = (event: SyntheticEvent<HTMLImageElement>) => { event.currentTarget.dataset.loaded = ''; };
+  const { failed, fail } = useContext(FailedImages);
+  const url = sectionImageUrl(image);
+  if (failed.has(url)) {
+    return (
+      <span className="visium-sections-placeholder" role="img" aria-label={`Image not loaded. ${alt}`}
+        style={{ aspectRatio: `${frame.width} / ${frame.height}` }} />
+    );
+  }
   const loaded = (element: HTMLImageElement) => { element.dataset.loaded = ''; onLoaded?.(element); };
   return (
-    <img src={sectionImageUrl(image)} width={frame.width} height={frame.height} loading="lazy" decoding="async" draggable={false} alt={alt}
+    <img src={url} width={frame.width} height={frame.height} loading="lazy" decoding="async" draggable={false} alt={alt}
       ref={(element) => { if (element?.complete && element.naturalWidth > 0) loaded(element); }}
-      onLoad={(event) => loaded(event.currentTarget)} onError={shown} />
+      onLoad={(event) => loaded(event.currentTarget)} onError={() => fail(url)} />
   );
 }
 
@@ -492,6 +523,7 @@ function Sections({ gene, index, geneFigure, status, summary, notes, credit, con
   containerRef?: RefObject<HTMLDivElement | null>;
   overlay?: ReactNode;
 }) {
+  const { images, message } = useFailedImages();
   return (
     <div className="visium-sections" ref={containerRef}>
       <div className="visium-sections-legend">
@@ -506,16 +538,20 @@ function Sections({ gene, index, geneFigure, status, summary, notes, credit, con
       {/* The region colors, read before the maps they color. */}
       <RegionKey index={index} />
       {status !== undefined && <div className="visium-sections-status">{status}</div>}
-      <ol className="visium-sections-grid">
-        {index.sections.map((frame) => (
-          <li key={frame.section}>
-            <span className="visium-sections-label">{frame.label}</span>
-            <SectionPair gene={gene} index={index} frame={frame} geneFigure={geneFigure} />
-            {/* The same words as the gene map's accessible name, for a reader who sees the map. */}
-            {summary && <p className="visium-sections-summary" aria-hidden="true">{summary(frame)}</p>}
-          </li>
-        ))}
-      </ol>
+      <FailedImages.Provider value={images}>
+        <ol className="visium-sections-grid">
+          {index.sections.map((frame) => (
+            <li key={frame.section}>
+              <span className="visium-sections-label">{frame.label}</span>
+              <SectionPair gene={gene} index={index} frame={frame} geneFigure={geneFigure} />
+              {/* The same words as the gene map's accessible name, for a reader who sees the map. */}
+              {summary && <p className="visium-sections-summary" aria-hidden="true">{summary(frame)}</p>}
+            </li>
+          ))}
+        </ol>
+      </FailedImages.Provider>
+      {/* Under the maps, so none of them moves, and held at the dialog's lower edge while they are in view (search.css). */}
+      {message}
       {notes.map((note) => <p key={note} className="portal-note">{note}</p>)}
       <p className="portal-note portal-credit">
         {credit.text} <a href={credit.licenseUrl} target="_blank" rel="noreferrer">{credit.license}</a>.
@@ -772,6 +808,7 @@ function Carousel({ gene, index, entry, regions }: {
   const ready = !entry && map.state === 'ready' ? map.map : null;
   useSpotReadout(ready, root, readout);
   const palette = useMemo(() => valuePalette(index.scale.stops), [index.scale.stops]);
+  const { images, message } = useFailedImages();
   const count = index.sections.length;
   // Read on the first render only: the parent keys the carousel by gene.
   const [start] = useState(() => startSection(index, regions));
@@ -870,21 +907,23 @@ function Carousel({ gene, index, entry, regions }: {
         </span>
         <span className="visium-carousel-position" aria-live="polite">{index.sections[active]?.label ?? ''} of {count}</span>
       </div>
-      {/* The track takes the keyboard focus and steps with the arrow keys, Home and End. */}
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling carousel track must be reachable by keyboard. */}
-      <ol className="visium-carousel-track" ref={track} tabIndex={0} onKeyDown={onKeyDown}
-        aria-label={`${count} sections; the arrow keys move between them`}>
-        {index.sections.map((frame, at) => (
-          // biome-ignore lint/a11y/useSemanticElements: the WAI-ARIA carousel pattern makes each slide a list item with role group.
-          <li key={frame.section} className="visium-carousel-slide" role="group" aria-roledescription="slide"
-            aria-label={`${frame.label} of ${count}`} aria-hidden={at === active ? undefined : true}>
-            {/* A section taller than the rest is drawn narrower, so every slide is about one height. */}
-            <div className="visium-carousel-fit" style={{ width: `${(100 * Math.min(1, SLIDE_ASPECT / (frame.height / frame.width))).toFixed(1)}%` }}>
-              <SectionPair gene={gene} index={index} frame={frame} geneFigure={geneFigure} />
-            </div>
-          </li>
-        ))}
-      </ol>
+      <FailedImages.Provider value={images}>
+        {/* The track takes the keyboard focus and steps with the arrow keys, Home and End. */}
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling carousel track must be reachable by keyboard. */}
+        <ol className="visium-carousel-track" ref={track} tabIndex={0} onKeyDown={onKeyDown}
+          aria-label={`${count} sections; the arrow keys move between them`}>
+          {index.sections.map((frame, at) => (
+            // biome-ignore lint/a11y/useSemanticElements: the WAI-ARIA carousel pattern makes each slide a list item with role group.
+            <li key={frame.section} className="visium-carousel-slide" role="group" aria-roledescription="slide"
+              aria-label={`${frame.label} of ${count}`} aria-hidden={at === active ? undefined : true}>
+              {/* A section taller than the rest is drawn narrower, so every slide is about one height. */}
+              <div className="visium-carousel-fit" style={{ width: `${(100 * Math.min(1, SLIDE_ASPECT / (frame.height / frame.width))).toFixed(1)}%` }}>
+                <SectionPair gene={gene} index={index} frame={frame} geneFigure={geneFigure} />
+              </div>
+            </li>
+          ))}
+        </ol>
+      </FailedImages.Provider>
       {/* At either end the step is aria-disabled, not disabled, which would drop the focus of
           whoever stepped there; go() stops at the ends. */}
       <div className="visium-carousel-nav">
@@ -898,6 +937,7 @@ function Carousel({ gene, index, entry, regions }: {
         </ol>
         <button type="button" className="visium-carousel-step" aria-label="Next section" aria-disabled={active === count - 1} onClick={() => go(from() + 1)}>›</button>
       </div>
+      {message}
       {!entry && map.state === 'failed' && <LoadFailed variant="block" what={`the ${gene} spot map`} onRetry={retry} />}
       {/* A drawn gene's line is there from the first frame, so the tile does not grow when its spots arrive. */}
       {!entry && map.state !== 'failed' && <p className="visium-sections-summary visium-carousel-summary" aria-hidden="true">{summaries?.[active] ?? ''}</p>}

@@ -1,11 +1,15 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "40fd2c2c971880a3e02549f9ee3de39b25bd91e49fe11c143ca3ff4312648f28",
+  "fingerprint": "73b09987f1a0a67b52bd5394603acfab95ac61ecaf74d732bbc9ec1d42292a66",
   "outcome": "updated",
-  "explanation": "contrasts.ts gains trackArmCounts: a track's arm sizes in the selected comparison whether or not its bundle is loaded, null where neither groupN nor the pooled qcFlags pair counts that arm, so another track's number is never shown. explorerStore.ts exposes metaStatus, pathwayStatus and retryPathways, so a view can tell loading, failed and empty apart; the pathway sibling is fetched again alone. No loader, bundle or registry entry changed.",
+  "explanation": "contrasts.ts gains trackArmCounts: a track's arm sizes in the selected comparison whether or not its bundle is loaded, null where neither groupN nor the pooled qcFlags pair counts that arm, so another track's number is never shown. explorerStore.ts exposes metaStatus, pathwayStatus and retryPathways, so a view can tell loading, failed and empty apart; the pathway sibling is fetched again alone. No loader, bundle or registry entry changed. Round two: DB_LABELS is the one display name of a pathway database, while DB_NAMES stays the data key in bundles, exports and links. reviewedTrackLabels.ts gives GSE262407 and GSE314184 distinct colors. The origin diagnosis is asked again when the connection changes, and useBundleBytes keeps its count when the list changes. explorerStore.ts asks again for metadata that failed when the reader arrives on the explorer (ensureMeta), once for each arrival. No bundle, registry entry or statistic changed.",
   "references": [
     "src/data/contrasts.ts",
-    "src/data/explorerStore.ts"
+    "src/data/explorerStore.ts",
+    "src/data/constants.ts",
+    "src/data/reviewedTrackLabels.ts",
+    "src/data/useBundleProgress.ts",
+    "src/data/originHealth.ts"
   ]
 }

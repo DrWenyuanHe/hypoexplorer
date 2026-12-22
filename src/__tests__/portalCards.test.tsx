@@ -102,7 +102,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../search/searchVocabulary', () => ({
-  describePathway: (id: string) => ({ db: 'GO_BP', dbLabel: 'GO BP', title: id }),
+  describePathway: (id: string) => ({ db: 'GO_BP', dbLabel: 'GO:BP', title: id }),
 }));
 // The summaries are the real module over a mocked index: these tests prove
 // what the cards render from index rows, and that they never take the
@@ -342,7 +342,11 @@ describe('ConditionPathwaysSection', () => {
 
     const how = cp.querySelector('details.cp-how') as HTMLDetailsElement;
     expect(how.open).toBe(false);
-    expect(how.querySelector('summary')?.textContent).toBe('How is this ranked?');
+    const summaryRow = how.querySelector('summary') as HTMLElement;
+    expect(summaryRow.textContent).toBe('How is this ranked?');
+    // The app's one caret, which turns as the section opens (motion.css).
+    expect(summaryRow).toHaveClass('disclosure-summary');
+    expect(summaryRow.querySelector('.motion-chevron--side')).toHaveAttribute('aria-hidden', 'true');
     const note = how.querySelector('.portal-note')?.textContent;
     expect(note).toMatch(/across all 39 tracks with a pathway analysis/);
     expect(note).toMatch(/It is not a significance test/);
@@ -358,6 +362,28 @@ describe('ConditionPathwaysSection', () => {
     expect(groups.map((g) => [g.dataset.group, g.colSpan])).toEqual([['up', 1]]);
     expect(heads.map((h) => h.querySelector('.cp-cond-fc')?.textContent)).toEqual(['+1.80']);
     expect(followed()).toEqual([0]);
+  });
+
+  it('says how many of the conditions it read when it follows only the strongest', async () => {
+    // Fourteen conditions, more than the card follows; only PVN, SON and the mouse one are in the index.
+    const t = (trackId: string, fdr: number) =>
+      geneRow({ trackId, label: trackId, type: '', logFC: 1, pval: fdr / 10, fdr, se: 0.2, lowPower: false });
+    mocks.queryGeneViaIndex.mockResolvedValue({
+      gene: 'OXT', total: 14, loaded: 14,
+      groups: [
+        { dataset: MACAQUE, contrast: getActiveContrast(MACAQUE),
+          tracks: [t('PVN', 1e-6), t('SON', 1e-5), ...Array.from({ length: 11 }, (_, i) => t(`T${i}`, 0.01 + i / 1000))] },
+        { dataset: MOUSE, contrast: getActiveContrast(MOUSE), tracks: [t('whole', 1e-4)] },
+      ],
+    });
+    const many = (n: number) => Array.from({ length: n }, (_, i): TrackPathwayRow => [`GOBP_SET_${i}`, 1.5, 0.01, 50, 0, 5, 39]);
+    mocks.loadTrackPathways.mockImplementation((_d: Dataset[], _m: QueryManifest, i: number) => Promise.resolve(many(i === 0 ? 2411 : 1122)));
+    renderSection();
+    const { cp } = await matrix();
+    expect(verdict(cp)).toBe('In 3 of the 14 conditions where OXT changes, 2,411 pathways are enriched; 1,122 in two or more (FDR < 0.05)');
+    expect(within(cp).getByText(/Following the 12 conditions where OXT changes most significantly,\s+of 14\./)).toBeTruthy();
+    fireEvent.click(within(cp).getByRole('button', { name: 'Show 40 more' }));
+    expect(within(cp).getByText(/Showing the top 50 of 2,411\./)).toBeTruthy();
   });
 
   it('shows ten pathways, then up to fifty on request', async () => {
@@ -499,7 +525,7 @@ describe('BaselineSection', () => {
     const card = document.querySelector('[data-section="baseline-expression"]') as HTMLElement;
     expect(within(card).getByRole('status').textContent).toMatch(/Loading population expression/);
     expect(await within(card).findByText('PVH oxytocin')).toBeTruthy();
-    expect(within(card).getByText('9000')).toBeTruthy();
+    expect(within(card).getByText('9,000')).toBeTruthy();
     expect(within(card).getByText('SO AVP')).toBeTruthy();
     expect(within(card).getByText('AVP.QZ20.Ai_sup')).toBeTruthy();
     expect(within(card).getByTitle('SO AVP, source group AVP.QZ20.Ai_sup')).toBeTruthy();
@@ -568,7 +594,7 @@ describe('ReferenceAtlasSection', () => {
       .toEqual(['ARC · 7', 'VMH · 7', 'LTN · 6']);
     expect(within(visium).getByText(/Top 3 of \d+ regions/)).toBeTruthy();
     expect(rows[0].querySelectorAll('.portal-bar-dot')).toHaveLength(7);
-    expect(within(rows[0] as HTMLElement).getByText('1208')).toBeTruthy();
+    expect(within(rows[0] as HTMLElement).getByText('1,208')).toBeTruthy();
     expect(within(visium).getByText(/unassigned spots are not ranked/)).toBeTruthy();
     expect(within(visium).getByText(/FFPE Visium probe-count CPM, not comparable with TPM or nCPM/)).toBeTruthy();
     expect(within(visium).getByText(/7 donors in all/)).toBeTruthy();

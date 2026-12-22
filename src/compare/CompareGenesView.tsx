@@ -20,6 +20,7 @@ import { EmptyState } from '../common/EmptyState';
 import { ChartScaleToggle } from '../common/ChartScaleToggle';
 import { ExportButton } from '../common/ExportButton';
 import { useChartScale } from '../common/chartScaleStore';
+import { scaleNamePart } from '../utils/chartScale';
 import { useExportAction } from '../utils/exportAction';
 import { usePresence } from '../common/motion';
 import { withExportEvidence } from '../utils/lazyExport';
@@ -122,9 +123,12 @@ const STICKY_FIRST = {
   background: 'var(--bg-panel)', boxShadow: '1px 0 0 var(--border)',
 };
 
+/** A column of figures, its header included: both end at the same edge. */
+const NUMERIC: CSSProperties = { textAlign: 'right' };
+
 // A figure is one word: "2.6e-5" would otherwise break after its hyphen.
 const WIDE_FIGURE: CSSProperties = {
-  padding: '3px 4px', textAlign: 'right', whiteSpace: 'nowrap', borderBottom: '1px solid var(--border)',
+  ...NUMERIC, padding: '3px 4px', whiteSpace: 'nowrap', borderBottom: '1px solid var(--border)',
 };
 
 // How many genes get a row of bar charts before the grid asks first. A
@@ -295,9 +299,12 @@ export const CompareGenesView = memo(function CompareGenesView({
           flexShrink: 0, borderTop: '1px solid var(--border)', padding: '4px 8px', background: 'var(--bg-panel)',
           // A long table is many short rows; opened on request, it may take
           // half the panel, scrolling under its own sticky header.
-          maxHeight: tableOpen ? (long ? 'min(420px, 50vh)' : 'min(200px, 30vh)') : undefined, overflowY: 'auto',
+          maxHeight: tableOpen ? (long ? 'min(420px, 50vh)' : 'min(200px, 30vh)') : undefined,
+          // The wide one scrolls both ways, so it has a pane of its own under
+          // the title row: its header holds only inside what scrolls.
+          ...(long ? { overflowY: 'auto' } : { display: 'flex', flexDirection: 'column' }),
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: tableOpen ? 4 : 0 }}>
+          <div style={{ flexShrink: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: tableOpen ? 4 : 0 }}>
             <button type="button" onClick={() => setTableOpen((v) => !v)} aria-expanded={tableOpen}
               title={tableOpen ? 'Hide the summary table to give the charts more room' : 'Show the summary table'}
               // .text-action: no fill of its own, an underline on hover, the shared focus ring.
@@ -318,7 +325,7 @@ export const CompareGenesView = memo(function CompareGenesView({
             {summaryActions}
           </div>
           {tableOpen && long && <div className="motion-reveal compare-long-scroll"><LongSummaryTable columns={columns} popDataMap={popDataMap} genes={selectedGenes} renames={renames} columnHeading={columnHeading} /></div>}
-          {tableOpen && !long && <div className="motion-reveal" style={{ overflowX: 'auto' }}>
+          {tableOpen && !long && <div className="motion-reveal compare-wide-scroll">
             <table style={{ width: '100%', minWidth: 'max-content', borderCollapse: 'separate', borderSpacing: 0, fontSize: 11, fontFamily: FONT_MONO }}>
               <thead>
                 <tr>
@@ -343,9 +350,9 @@ export const CompareGenesView = memo(function CompareGenesView({
                   {showTally && <th style={{ borderBottom: '1px solid var(--border)' }} />}
                   {columns.map((col) => (
                     <Fragment key={col.key}>
-                      <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>log₂FC</th>
-                      <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>p</th>
-                      <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>FDR</th>
+                      <th style={{ ...NUMERIC, padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>log₂FC</th>
+                      <th style={{ ...NUMERIC, padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>p</th>
+                      <th style={{ ...NUMERIC, padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>FDR</th>
                       <th style={{ padding: '2px 4px', borderBottom: '1px solid var(--border)' }}>Stars</th>
                     </Fragment>
                   ))}
@@ -409,8 +416,6 @@ export const CompareGenesView = memo(function CompareGenesView({
 });
 
 // ── Long summary table ──────────────────────────────────────────────────────
-
-const NUMERIC: CSSProperties = { textAlign: 'right' };
 
 /**
  * The summary read down: a block per gene, a row per population. The gene is
@@ -582,7 +587,7 @@ const ChartTile = memo(function ChartTile({ col, pd, gene, pValue, downloads, bl
               heading: `${gene} · ${col.key}`,
               items: [
                 { key: 'png', label: 'PNG image', description: 'This chart as shown, at 2× resolution.', onSelect: savePng, disabled: Boolean(blocked) },
-                { key: 'svg', label: 'SVG (vector)', description: 'Editable vector for figures; fonts and colors embedded.', onSelect: saveSvg, disabled: Boolean(blocked) },
+                { key: 'svg', label: 'SVG (vector)', description: 'Editable vector for figures; text stays text, colors embedded.', onSelect: saveSvg, disabled: Boolean(blocked) },
               ],
             }]}>
             <DownloadIcon size={13} />
@@ -617,13 +622,15 @@ function GeneRowPngButton({ gene, columns, popDataMap, blocked }: {
   blocked?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const chartScale = useChartScale();
   const { busy, done, run } = useExportAction();
   const save = () => {
     const block = ref.current?.closest<HTMLElement>(`[${GENE_BLOCK_ATTR}]`);
     // The row is a snapshot of the screen: refused while the screen is behind
     // the selection, whether or not the button was disabled in time.
     if (!block || blocked) return;
-    run(() => saveElementPng(block, exportName(columnsSubject(columns, popDataMap), [gene, 'bar_charts'], 'png')));
+    const scale = scaleNamePart(columns.map((col) => popDataMap[col.key]?.expressionUnit), chartScale);
+    run(() => saveElementPng(block, exportName(columnsSubject(columns, popDataMap), [gene, 'bar_charts', ...scale], 'png')));
   };
   return (
     <span ref={ref} {...{ [EXPORT_IGNORE_ATTR]: '' }} style={{ marginLeft: 'auto' }}>

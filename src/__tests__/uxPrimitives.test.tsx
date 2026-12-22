@@ -180,11 +180,50 @@ describe('useUndo focus', () => {
     fireEvent.click(clear);
     const undoButton = screen.getByRole('button', { name: 'Undo' });
     undoButton.focus();
-    // fireEvent commits the click's updates, as the browser does for a press;
-    // the focus hand-back waits a frame for the restored control.
     fireEvent.click(undoButton);
-    await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear all' }));
+  });
+
+  /** A list whose Remove takes its whole row away, as in the compare set; `renamed` rows come back under another name. */
+  function Rows({ renamed = false }: { renamed?: boolean }) {
+    const [rows, setRows] = useState(['Zimmerman 2017', 'Campbell 2017']);
+    const undo = useUndo();
+    return (
+      <section data-testid="studies">
+        <ul>
+          {rows.map((row) => (
+            <li key={row}>
+              <button type="button" onClick={() => {
+                const prev = rows;
+                setRows(rows.filter((r) => r !== row));
+                undo.offer(`Removed ${row}`, () => setRows(renamed ? prev.map((r) => `${r} again`) : prev));
+              }}>Remove {row}</button>
+            </li>
+          ))}
+        </ul>
+        {undo.notice}
+      </section>
+    );
+  }
+  const removeFirst = () => {
+    const remove = screen.getByRole('button', { name: 'Remove Zimmerman 2017' });
+    remove.focus();
+    fireEvent.click(remove);
+    screen.getByRole('button', { name: 'Undo' }).focus();
+  };
+
+  it('finds the restored control when the row round it came back with it', () => {
+    render(<Rows />);
+    removeFirst();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Zimmerman 2017' }));
+  });
+
+  it('stays in place when what came back has no such control', () => {
+    render(<Rows renamed />);
+    removeFirst();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(document.activeElement?.tagName).toBe('UL');
   });
 });
 

@@ -86,9 +86,13 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.tracker-root .tk-crumb b {
-  color: var(--t-ink);
+/* The view's heading, set as the last word of the trail. */
+.tracker-root .tk-crumb h1 {
+  margin: 0;
+  font: inherit;
   font-weight: 600;
+  letter-spacing: normal;
+  color: var(--t-ink);
 }
 .tracker-root .tk-mode {
   margin-left: auto;
@@ -273,6 +277,10 @@
   border: 1px solid var(--t-integ);
   border-radius: var(--r-md);
   padding: 1px 7px;
+}
+/* The badges wrap, so a pill under the ID keeps off the line above it. */
+.tracker-root .ercard .dataset-quality-badges {
+  margin-top: 6px;
 }
 .tracker-root .ername {
   font-size: 12px;
@@ -612,6 +620,26 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The control that opens the record: the row's own press only stands in for it.
+   It fills its cell, so its focus ring keeps off the text. */
+.tracker-root .row-open {
+  display: block;
+  width: calc(100% + 20px);
+  margin: -7px -10px;
+  padding: 7px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tracker-root .row-open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-dark);
+}
 .tracker-root .tk-table .reg {
   color: var(--t-mut);
 }
@@ -667,6 +695,9 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+.tracker-root tr.row {
+  cursor: pointer;
 }
 .tracker-root tr.row:hover td {
   background: var(--bg-app);
@@ -871,6 +902,9 @@
   font-family: var(--font-mono);
   font-weight: 600;
   font-size: 12.5px;
+}
+.tracker-root .card .cacc .intbadge {
+  margin-left: 6px;
 }
 .tracker-root .card .cmeta {
   color: var(--t-mut);
@@ -1107,16 +1141,15 @@
 .tracker-root select:focus-visible,
 .tracker-root input:focus-visible,
 .tracker-root a:focus-visible,
-.tracker-root tr[role="button"]:focus-visible,
 .tk-dossier button:focus-visible,
 .tk-dossier a:focus-visible,
 .tk-dossier textarea:focus-visible {
   outline: 2px solid var(--color-selected);
   outline-offset: 1px;
 }
-/* Inside a box that clips (the table's frame, a truncated header label, the
+/* Inside a box that clips (a table cell, a truncated header label, the
    segmented control) the ring is drawn within the control's own edge. */
-.tracker-root tr[role="button"]:focus-visible,
+.tracker-root .row-open:focus-visible,
 .tracker-root .thsort:focus-visible,
 .tracker-root .viewtoggle button:focus-visible {
   outline-offset: -2px;

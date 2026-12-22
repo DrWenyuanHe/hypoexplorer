@@ -96,13 +96,14 @@ made-up `/assets/` name to return an uncached 404.
 
 The shell also repairs a cached failure. `src/pwa/assetRecovery.ts`, inlined
 straight after `<meta charset>`, listens for a failed same-origin `/assets/`
-script, module preload or stylesheet. It downloads the shell's `/assets/` files
-again with `cache: 'reload'`, which replaces the cached 404, and reloads the
-page. It makes three attempts (0.5 s, 5 s and 20 s after a failure), then shows
-a message with a Reload button. For a failed lazy chunk (`vite:preloadError`),
-it only refreshes the named file, and the view's error boundary offers the reload.
-A browser that cached a 404 before this change recovers on its first visit to a
-build that carries the script. Before then, or without JavaScript, the reader
+script, module preload or stylesheet. When index.html itself names the file, it
+downloads the shell's `/assets/` files again with `cache: 'reload'`, which replaces the
+cached 404, and reloads the page. It makes three attempts (0.5 s, 5 s and 20 s after a
+failure), then shows a message with a Reload button. For any other `/assets/` file (a
+lazy view's chunk, preload or stylesheet, or a `vite:preloadError`), it only refreshes
+that file and never reloads the page; the view's error boundary offers the reload, or,
+offline, Try again. A browser that cached a 404 before this change recovers on its first
+visit to a build that carries the script. Before then, or without JavaScript, the reader
 can hard-reload (Ctrl+Shift+R, or Cmd+Shift+R on a Mac) or clear the site's
 cached data.
 

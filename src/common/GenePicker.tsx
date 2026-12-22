@@ -26,6 +26,7 @@ import { GeneSearchBox } from '../gene-explorer/GeneSearchBox';
 import { LoadGeneListDialog } from './GeneListTools';
 import { MenuGroup, MenuItem, ToolbarPopover } from './ToolbarPopover';
 import { useExportAction } from '../utils/exportAction';
+import { plural } from '../utils/format';
 import { GENE_LIST_SAVE_FORMATS, saveGeneList } from '../utils/geneListFile';
 import type { BoundGeneSelection, GeneChip } from '../explorer/geneVocabulary';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
@@ -171,7 +172,7 @@ export function GenePickerSearch({ selection, scopeLabel, filenameParts, onRepla
             <MenuGroup heading="Download as">
               {GENE_LIST_SAVE_FORMATS.map((f) => (
                 <MenuItem key={f.format} hint={f.hint} disabled={empty}
-                  title={empty ? 'Nothing to download yet' : `Download these ${saveRows.length} genes as a file`}
+                  title={empty ? 'Nothing to download yet' : `Download ${plural(saveRows.length, 'gene')} as a file`}
                   onSelect={() => { close(); run(() => saveGeneList([...filenameParts, 'gene_list'], saveRows, f.format)); }}>
                   {f.label}
                 </MenuItem>
@@ -326,10 +327,10 @@ export function GeneSelectionBar({ selection, children, notice, reserve = false 
                   </HelpTip>
                 </>
               )}
-              {/* .icon-x: the hover wash, press and focus ring every × shares. */}
+              {/* .icon-x: the colour, hover wash, press and focus ring every × shares. */}
               <button type="button" aria-label={`Remove ${chip.gene}`} data-chip-remove={chip.gene}
                 onClick={(e) => removeChip(chip.gene, document.activeElement === e.currentTarget)}
-                className="icon-x" style={{ padding: 0, fontSize: 14, color: 'var(--color-selected)' }}>
+                className="icon-x" style={{ padding: 0, fontSize: 14 }}>
                 ×
               </button>
             </span>

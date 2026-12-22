@@ -22,6 +22,7 @@ vi.mock('xlsx', () => ({
   writeFile,
 }));
 
+import { columnWidths } from '../utils/columnWidths';
 import { writeWorkbook } from '../utils/workbook';
 
 describe('writeWorkbook', () => {
@@ -47,6 +48,27 @@ describe('writeWorkbook', () => {
     expect(bookAppendSheet.mock.calls.map((c) => c[2])).toEqual(['Summary', 'RawValues']);
     expect(writeFile).toHaveBeenCalledTimes(1);
     expect(writeFile.mock.calls[0][1]).toBe('e9_genes_export.xlsx');
+  });
+
+  it('gives every column a width its heading and values fit in', async () => {
+    // The longest study and track in the registry: its last word is the only
+    // one that tells this column from the next.
+    const LONGEST = 'mouse_hypothalamic_cells_mogroside_gse275887:hypothalamic_cells_PValue';
+    const rows = [
+      { Gene: 'POMC', [LONGEST]: -0.4567891234567891, FDR: 0.04 },
+      // A key that first appears further down is still a column, after the others.
+      { Gene: 'POMC', FDR: null, Note: 'x'.repeat(300) },
+    ];
+    await writeWorkbook('widths.xlsx', [{ name: 'Summary', rows }]);
+    const sheet = bookAppendSheet.mock.calls[0][1] as { '!cols': Array<{ wch: number }> };
+    expect(sheet['!cols'].map((c) => c.wch)).toEqual([
+      9, // short: no narrower than a sheet's own default
+      LONGEST.length + 1,
+      9,
+      46, // a paragraph does not push the next column off the screen
+    ]);
+    // A long decimal does not widen its column: Excel shows what fits.
+    expect(columnWidths([{ q: 0.123456789012345 }])).toEqual([{ wch: 13 }]);
   });
 
   it('still appends a sheet when its rows are empty', async () => {

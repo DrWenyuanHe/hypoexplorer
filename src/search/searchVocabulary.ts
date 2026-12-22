@@ -49,6 +49,7 @@
 // itself is a handful of startsWith/includes calls per gene.
 
 import { loadOptionalBundle } from '../data/bundleSource';
+import { DB_LABELS } from '../data/constants';
 import { loadGeneIndex, loadPathwayIndex } from '../data/crossDataset';
 import { lookupSynonyms, synonymKey } from './searchSynonyms';
 import { MIN_QUERY_LENGTH } from './searchTypes';
@@ -448,13 +449,7 @@ const PATHWAY_PREFIXES: ReadonlyArray<[string, PathwayDb]> = [
   ['REACTOME_', 'REACTOME'],
 ];
 
-const DB_LABEL: Record<PathwayDb, string> = {
-  GO_BP: 'GO BP',
-  HALLMARK: 'Hallmark',
-  KEGG: 'KEGG',
-  REACTOME: 'Reactome',
-  OTHER: 'Other',
-};
+const DB_LABEL: Record<PathwayDb, string> = { ...DB_LABELS, OTHER: 'Other' };
 
 /** Tie-break order: the small curated collections before the large ones. */
 const DB_ORDER: Record<PathwayDb, number> = { HALLMARK: 0, KEGG: 1, REACTOME: 2, GO_BP: 3, OTHER: 4 };
@@ -487,7 +482,7 @@ function titleToken(token: string): string {
 /**
  * A stored gs_name as a reader would want to see it.
  * 'HALLMARK_TNFA_SIGNALING_VIA_NFKB' -> Hallmark, 'TNFA signaling via NFKB';
- * 'GOBP_INSULIN_SECRETION' -> GO BP, 'Insulin secretion'.
+ * 'GOBP_INSULIN_SECRETION' -> GO:BP, 'Insulin secretion'.
  */
 export function describePathway(id: string): { db: PathwayDb; dbLabel: string; title: string } {
   const upper = id.toUpperCase();
@@ -541,7 +536,7 @@ export interface SearchOptions {
  *
  * Pathways: exact id or title, then title prefix, then every query word
  * prefixing some title word in any order. Ties go Hallmark, KEGG, Reactome,
- * GO BP, then the shorter title.
+ * GO:BP, then the shorter title.
  *
  * Queries shorter than two characters return nothing.
  */

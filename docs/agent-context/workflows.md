@@ -355,8 +355,12 @@ do nothing right now is hidden (a one-track study has no navigator) or
 disabled with its reason in `title`. `btnStyle` is size only, so an element
 that uses it carries `.btn` for its fill, hover, press and disabled looks. The
 gene selection survives track switches and Compare (`RESET_MATRIX` in
-`src/explorer/explorerSession.ts`); a new view opens at its top and Back
-restores its scroll (`src/common/viewScroll.ts`). Motion uses only the tokens in `index.html` and the
+`src/explorer/explorerSession.ts`); a new view opens at its top and Back, or Go back
+from a refused link, restores its scroll (`src/common/viewScroll.ts`) and, on the gene, pathway and search pages, the
+lists and folds the reader opened (`useEntryMemory` in `src/common/entryMemory.ts`,
+keyed by page). A table that scrolls in its own frame, or a mark drawn as a
+background color, needs a line in `src/styles/print.css` to reach paper whole: print
+the view on A4 and Letter and count its rows. Motion uses only the tokens in `index.html` and the
 primitives in `src/styles/motion.css`: popovers and menus render through
 `usePresence` (`src/common/motion.ts`) with `.motion-pop` so they leave as well
 as arrive, the shared `Modal` plays its own exit, carets are one `▾` with
@@ -407,9 +411,10 @@ anything opens as written. The explorer starts on the study a link names
 (`bootDataset` in `src/App.tsx` reads the landing once, synchronously), so the
 first frame never shows the default atlas under another study's link, and
 until a study's metadata loads `CellNavigator` holds the layout the registry
-expects (`expectsSeveralTracks`: no rail for the one-track bulk shape). The
-explorer keeps its tab bar and the previous
-track's body under the delayed veil while a track loads; the pathway search,
+expects (`expectsSeveralTracks`: no rail for the one-track bulk shape). While a track
+loads, the explorer keeps the previous track's body under the delayed veil; the track's
+name, comparison, counts and the tab bar stay above it and usable, and Quality control,
+which does not read the track file, gets no veil; the pathway search,
 page size, each statistic's cutoff and the chart mode
 (`src/common/chartModeStore.ts`) survive a track switch. The expression survey
 keeps settled panels mounted while new sources load and gathers sources that
@@ -462,13 +467,14 @@ warning) at every width; with more than one dataset registered the name is the
 button that opens the library at that study. Region, preparation and the dataset
 verification record sit behind its "Study details & verification" toggle. The
 volcano toolbar is one row at rest (search and Gene list ▾, view, statistic,
-a thresholds summary that opens the cutoff inputs ("Thresholds" alone on
-phones, where the cutoffs stay as the plot's dashed lines), and an "N pass ▾" menu;
-`src/common/ToolbarPopover.tsx`); its counts and key are the plot's top line,
-and the view buttons appear beside the selection count. Nothing is folded on
+a thresholds summary that opens the cutoff inputs ("Thresholds" alone on phones, where
+the plot's dashed lines show the cutoffs and a line above the table states them), and an
+"N pass ▾" menu; `src/common/ToolbarPopover.tsx`); its counts and key are the plot's top
+line, and the view buttons appear beside the selection count. Nothing is folded on
 phones: the row wraps to two lines. Compare's link carries its view
 (`/compare[/pathways]?pops=…&genes=…`, parsed in `src/utils/appLinks.ts`), so a
-refresh, Back or a copied link reopens the same comparison; its summary table
+refresh, Back or a copied link reopens the same comparison; the compare set's link
+carries its genes the same way (`/compare-set/<studies>?genes=…`); its summary table
 reads down, one row per gene × population. Compare keeps its population chips to one line
 ("+N more" expands them), scrolls as one column under 900px or 700px tall, and
 offers long-format data (Excel with Compare, Values and Metadata sheets: one row
@@ -560,9 +566,9 @@ page as one featured row, followed by "Also matching": the others of its kind
 the query matched (POMCA and POMCB for POMC), eight under All and every one on
 its breakdown; the other kind's list follows. Every gene and pathway row reads
 an index-only summary (`loadGeneSummary` / `loadPathwaySummary`: significant or
-enriched studies, tracks up and down, the strongest change; never the per-track
-bundle fallback) and opens the gene or pathway page; rows do not explain why
-they matched. The first eight rows load at once; later rows of a long list load
+enriched studies, tracks up and down, the strongest change with its comparison; never
+the per-track bundle fallback) and opens the gene or pathway page; rows do not explain
+why they matched. The first eight rows load at once; later rows of a long list load
 when scrolled near.
 
 The gene page (`GeneReport`) holds the gene's detail; it no longer draws a
@@ -678,11 +684,12 @@ comparison, population and statistics; Info opens the existing library
 record for sources and verification, Open enters the dataset explorer at the
 row's population, and Compare toggles the row's own population in the shared
 set. Pathway Open links select the dataset's Pathway tab.
-Both pages share StudyAreaTable, forestReport.css and the EffectPreview interaction shell.
-StudyAreaTable names what the query could not read above the table: failed
-studies (`error`) and partial ones (`failedTracks`, rows kept), with Try again
-only where `retryable` is not false. "The rows below" is said only when there
-are rows; with none, each page's `missingIn` limits the miss to "the tracks
+Both pages share StudyAreaTable, forestReport.css and the EffectPreview interaction
+shell. A bar past the shared axis ends in an arrow (`data-cut`), and the note under the
+table explains it only when one is listed. StudyAreaTable names what the query could not
+read above the table: failed studies (`error`) and partial ones (`failedTracks`, rows
+kept), with Try again only where `retryable` is not false. "The rows below" is said only
+when there are rows; with none, each page's `missingIn` limits the miss to "the tracks
 that loaded" or "any selected study that loaded".
 For gene results, hover, keyboard focus or tap on a row's change opens the
 existing expression bar chart for that exact

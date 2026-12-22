@@ -289,10 +289,10 @@ describe('compare set — the explorer and the view', () => {
     expect(getSnapshot()).toEqual([]);
   });
 
-  it('lands a link whose columns have all gone stale in the library', async () => {
+  it('lands a link whose columns have all gone stale at home, naming the study', async () => {
     window.history.replaceState(null, '', '/#/compare-set/no_such_a,no_such_b');
     render(<App />);
-    expect(await screen.findByText(/of \d+ studies/)).toBeTruthy();
-    await waitFor(() => expect(window.location.hash).toBe('#/library'));
+    expect((await screen.findByText(/was not found/)).textContent).toMatch(/^Study no_such_a was not found/);
+    await waitFor(() => expect(window.location.hash).toBe(''));
   });
 });

@@ -14,7 +14,7 @@
 // preview, the Open link's tab and the help text) comes in as props; what
 // leads, the order and the counts come from statistics/crossStudyListing.
 
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { datasetCategory, DATASET_CATEGORIES } from '../data/datasets';
 import type { DatasetCategory } from '../data/datasets';
@@ -30,8 +30,10 @@ import { useListingMode, type ListingMode } from '../statistics/listingModeStore
 import { ListingModeToggle, QTerm } from '../statistics/ListingModeToggle';
 import { CompareSetToggle } from '../compareset/CompareSetToggle';
 import { toggleItem, useCompareSet } from '../compareset/compareSetStore';
+import { useEntryMemory } from '../common/entryMemory';
 import { LoadFailed } from '../common/LoadFailed';
 import { SwapLabel } from '../common/SwapLabel';
+import { FoldCaret } from '../common/FoldCaret';
 import type { Dataset, Direction, ResolvedContrast } from '../types';
 // The card, notes, verdict and screen-reader-only header styles live with the
 // search portal cards; a page opened directly by its link loads them from here.
@@ -72,6 +74,8 @@ export interface AreaTableCounts {
 }
 
 export interface StudyAreaTableProps<R extends AreaTableTrack, G extends AreaTableGroup<R>> {
+  /** The page the table is on ("gene:POMC"): the history entry remembers what was opened on it. */
+  page: string;
   groups: G[];
   keys: ListingKeys<R>;
   /** What a nominal result is not corrected for. */
@@ -96,8 +100,8 @@ export interface StudyAreaTableProps<R extends AreaTableTrack, G extends AreaTab
   failedDetail: ReactNode;
   /** Said when nothing could be found where the studies loaded: "the tracks that loaded" or "any selected study that loaded". */
   missingIn: (where: string) => ReactNode;
-  /** The note under the table, given the shared axis bound. */
-  axisNote: (bound: number) => ReactNode;
+  /** The note under the table, given the shared axis bound and, when a bar is cut at it, the sentence that says so. */
+  axisNote: (bound: number, cutNote: ReactNode) => ReactNode;
   /** Runs the report's query again, for the studies whose data did not load. */
   onRetry?: () => void;
 }
@@ -145,6 +149,9 @@ function Comparison({ contrast }: { contrast: ResolvedContrast | null }) {
   return <><b className="report-de-first">{contrast.caseGroup.label}</b> vs {contrast.baseline.label}</>;
 }
 
+/** Where the shared axis stops growing, so one extreme change does not flatten every other bar. */
+const AXIS_MAX = 8;
+
 /** How many study names a failure's sentence gives before the rest fold away under it. */
 const NAMED_STUDIES = 3;
 
@@ -181,7 +188,7 @@ function UnreadStudies({ what, studies, detail, onRetry, retryLabel }: {
 }
 
 export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGroup<R>>({
-  groups, keys, kind, verdictWord, directionWords, phrase, effectCell, populationMarks, openLink,
+  page, groups, keys, kind, verdictWord, directionWords, phrase, effectCell, populationMarks, openLink,
   help, notMeasured, failedDetail, missingIn, axisNote, onRetry,
 }: StudyAreaTableProps<R, G>) {
   const mode = useListingMode();
@@ -224,7 +231,9 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
   const studiesSignificant = datasets.fdr;
   const { up, down } = tracks;
   const areasSignificant = new Set(lead.filter((r) => r.track.tier === 'fdr').map((r) => datasetCategory(r.group.dataset.id))).size;
-  const [showAll, setShowAll] = useState(false);
+  // "Show all" and the folds are still there when Back returns to this page.
+  const [opened, setOpened] = useEntryMemory(page);
+  const showAll = opened.all ?? false;
   // With nothing to lead with, the measured tracks are the table.
   const showRest = showAll || lead.length === 0;
   const areas = useMemo(() => areaGroups(groups, keys, mode, showRest), [groups, keys, mode, showRest]);
@@ -245,15 +254,17 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
   const bound = useMemo(() => {
     let largest = 0;
     for (const g of groups) for (const t of g.tracks) largest = Math.max(largest, Math.abs(keys.effect(t)) || 0);
-    return Math.min(8, Math.max(1, Math.ceil(largest)));
+    return Math.min(AXIS_MAX, Math.max(1, Math.ceil(largest)));
   }, [groups, keys]);
+  const isCut = (track: R) => Math.abs(keys.effect(track)) > bound;
+  const anyCut = areas.some((a) => a.rows.some((r) => isCut(r.track)));
   const anyLowPower = areas.some((a) => a.rows.some((r) => r.track.lowPower));
   const compareSet = useCompareSet();
   // Each area folds. An area with a track the table leads with starts open; one
   // without (listed by "Show all") starts closed, unless nothing leads at all.
-  const [folded, setFolded] = useState<Partial<Record<DatasetCategory, boolean>>>({});
-  const isOpen = (area: AreaGroup<G, R>) => !(folded[area.category] ?? (area.significant + area.nominal === 0 && lead.length > 0));
-  const toggleArea = (area: AreaGroup<G, R>) => setFolded((f) => ({ ...f, [area.category]: isOpen(area) }));
+  const areaKey = (area: AreaGroup<G, R>) => `area:${area.category}`;
+  const isOpen = (area: AreaGroup<G, R>) => opened[areaKey(area)] ?? (area.significant + area.nominal > 0 || lead.length === 0);
+  const toggleArea = (area: AreaGroup<G, R>) => setOpened(areaKey(area), !isOpen(area));
   const areasId = useId();
 
   if (measured.length === 0) {
@@ -292,7 +303,7 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
         <div className="report-de-mode">
           {/* At the head of the table, so the rows it adds or removes are all below it and the control stays under the pointer. */}
           {lead.length > 0 && tracks.measured > lead.length && (
-            <button type="button" className="search-more" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
+            <button type="button" className="search-more" aria-expanded={showAll} onClick={() => setOpened('all', !showAll)}>
               <SwapLabel on={showAll} onLabel={`Show only the ${leadingTracks(mode, lead.length)}`} offLabel={`Show all ${tracks.measured} measured tracks`} />
             </button>
           )}
@@ -317,8 +328,7 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
               <caption>
                 <button type="button" className="report-de-caption" aria-expanded={open} aria-controls={bodyId}
                   onClick={() => toggleArea(area)}>
-                  <svg className="report-de-chevron motion-chevron motion-chevron--side" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                  <FoldCaret className="report-de-chevron" />
                   <span className="report-de-area-name">{area.category}</span>
                   <span className="report-de-area-count">
                     {area.significant > 0 ? <><b>{area.significant}</b> significant</> : area.nominal > 0 ? 'none significant' : `${area.rows.length} measured, none significant`}
@@ -388,7 +398,7 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
                       <td className="report-de-bar-cell" aria-hidden="true">
                         <span className="report-de-bar">
                           <span className="report-de-bar-zero" />
-                          <span className="report-de-bar-fill" style={{ left: `${effect > 0 ? 50 : 50 - half}%`, width: `${half}%`, background: color }} />
+                          <span className="report-de-bar-fill" data-cut={isCut(track) ? track.direction : undefined} style={{ left: `${effect > 0 ? 50 : 50 - half}%`, width: `${half}%`, background: color }} />
                         </span>
                       </td>
                       <td className="report-de-effect">
@@ -424,7 +434,7 @@ export function StudyAreaTable<R extends AreaTableTrack, G extends AreaTableGrou
           <span>{quietAreas.join(' · ')}</span>
         </div>
       )}
-      <p className="portal-note">{axisNote(bound)}</p>
+      <p className="portal-note">{axisNote(bound, anyCut && <> A bar with an arrow runs past it; the exact value is beside the bar.</>)}</p>
       {/* Said once in the open, for a reader who cannot hover the mark on a row. */}
       {anyLowPower && (
         <p className="portal-note"><span className="portal-lowpower report-de-lowpower-key">low power</span> {LOW_POWER_EXPLANATION}</p>

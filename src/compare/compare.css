@@ -114,6 +114,14 @@
   .compare-summary-dock { position: static; }
 }
 
+/* The wide summary scrolls both ways in this pane, under its title row, so the
+   study names and the column labels stay over the figures as the genes do
+   beside them. The pinned "Gene" cell (z-index 1) sits inside the head's own
+   layer. */
+.compare-wide-scroll { min-height: 0; overflow: auto; }
+.compare-wide-scroll thead { position: sticky; top: 0; z-index: 2; }
+.compare-wide-scroll thead tr { background: var(--bg-panel); }
+
 /* The long summary. The gene is named once for its block and stays beside the
    block's rows, under the header, for as long as any of them is in view. */
 .compare-long { width: 100%; border-collapse: separate; border-spacing: 0; font-family: var(--font-mono); font-size: 11px; }

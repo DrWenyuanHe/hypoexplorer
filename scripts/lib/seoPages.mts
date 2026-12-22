@@ -12,7 +12,7 @@ import {
 import { datasetExternalLinks, datasetPmid, repositoryName } from '../../src/utils/datasetLinks';
 import { upstreamDisplay, upstreamProcessingFor } from '../../src/data/upstreamProcessing';
 import type { Dataset, DatasetMeta } from '../../src/types';
-import { renderStudyContext, studySearchDescription, studySearchTitle } from './seoStudyContent.mjs';
+import { renderStudyContext, studyOrigin, studySearchDescription, studySearchTitle } from './seoStudyContent.mjs';
 import { getGuideDocuments } from './seoGuides.mjs';
 import { escapeHtml } from './html.mjs';
 import { studyRecord, type StudyRecord, type StudySources } from './studyRecord.mjs';
@@ -139,8 +139,12 @@ export function renderStudyPage(dataset: Dataset, details: StudyDetails = {}, re
       ...(source.paperJournal ? { isPartOf: { '@type': 'Periodical', name: source.paperJournal } } : {}),
       ...(source.paperIsPreprint ? { creativeWorkStatus: 'Preprint' } : {}) }
     : dataset.citation;
+  // A cultured line has no anatomical region; the Preparation row says it is a culture.
+  const origin = studyOrigin(dataset, record);
+  const sampled: Array<[string, string]> = !origin.cultured ? [['Anatomical region', origin.place]]
+    : origin.detail ? [['Cell model', origin.detail]] : [];
   const facts: Array<[string, string]> = [
-    ['Organism', dataset.organism], ['Anatomical region', dataset.region], ['Assay', dataset.modality],
+    ['Organism', dataset.organism], ...sampled, ['Assay', dataset.modality],
     ['Preparation', dataset.preparation], ['Research theme', dataset.category],
     ['Perturbation', dataset.perturbation], ['Expression unit', dataset.expressionUnit ?? 'CPM'],
   ];
@@ -153,7 +157,7 @@ export function renderStudyPage(dataset: Dataset, details: StudyDetails = {}, re
     description: `${description} ${dataset.citation}`, url: SITE_URL + path,
     isAccessibleForFree: true,
     identifier: identifiers.length ? identifiers : [dataset.id],
-    keywords: [dataset.organism, dataset.region, dataset.modality, dataset.category, ...identifiers],
+    keywords: [dataset.organism, origin.place, dataset.modality, dataset.category, ...identifiers],
     measurementTechnique: dataset.modality, variableMeasured: `${dataset.featureLabel} expression`,
     citation: sourceCitation,
     ...(sourceLink ? { isBasedOn: source.sourceTitle ? { '@type': 'CreativeWork', name: source.sourceTitle,
@@ -164,7 +168,7 @@ export function renderStudyPage(dataset: Dataset, details: StudyDetails = {}, re
 <div class="breadcrumbs"><a href="/">Home</a> / <a href="/studies/">Studies</a> / ${dataset.geo ? `<span class="mono">${escapeHtml(dataset.geo)}</span>` : escapeHtml(dataset.name)}</div>
 <div class="eyebrow">${escapeHtml(dataset.category)}</div>
 <h1>${escapeHtml(dataset.name)}</h1>
-<p class="intro">${escapeHtml(dataset.organism)} · ${escapeHtml(dataset.region)} · ${escapeHtml(dataset.modality)}</p>
+<p class="intro">${escapeHtml(dataset.organism)} · ${escapeHtml(origin.place)} · ${escapeHtml(dataset.modality)}</p>
 ${identifiers.length ? `<div class="chips" aria-label="Dataset accessions">${identifiers.map((identifier) => `<span class="chip">${escapeHtml(identifier)}</span>`).join('')}</div>` : ''}
 <div class="actions"><a class="button" href="/#/dataset/${dataset.id}">Explore this dataset</a><a class="button secondary" href="/#/library/${dataset.id}">View in dataset library</a></div>
 <div class="layout"><div>
@@ -219,7 +223,7 @@ export function renderStudiesPage(datasets: Dataset[], details: Record<string, S
 ${groups.map(({ category, datasets: entries }) => `<section class="catalog-section" id="${categoryId(category)}"><h2>${escapeHtml(category)} <span class="small"><span class="mono">${entries.length}</span> ${entries.length === 1 ? 'study' : 'studies'}</span></h2><div class="study-list">${entries.map((dataset) => {
     const publication = details[dataset.id]?.record?.publication;
     const verified = publication?.status === 'verified' ? publication : undefined;
-    return `<article class="study-card"><div class="accession">${escapeHtml(dataset.geo || details[dataset.id]?.accessions?.[0] || 'Primate atlas')}</div><h3><a href="${studyPath(dataset)}">${escapeHtml(dataset.name)}</a></h3><p>${escapeHtml(dataset.organism)} · ${escapeHtml(dataset.modality)} · ${escapeHtml(dataset.region)}</p><p>${escapeHtml(dataset.contrasts.map((contrast) => contrastLabel(dataset, contrast)).join('; '))}</p><p class="paper">${verified?.source.paperRelationship === 'methods' ? 'Related methods publication: ' : ''}${escapeHtml(verified?.title || dataset.citation)}</p>${datasetPmid(dataset) ? `<p class="mono small">PMID ${escapeHtml(datasetPmid(dataset))}</p>` : ''}</article>`;
+    return `<article class="study-card"><div class="accession">${escapeHtml(dataset.geo || details[dataset.id]?.accessions?.[0] || 'Primate atlas')}</div><h3><a href="${studyPath(dataset)}">${escapeHtml(dataset.name)}</a></h3><p>${escapeHtml(dataset.organism)} · ${escapeHtml(dataset.modality)} · ${escapeHtml(studyOrigin(dataset, details[dataset.id]?.record).place)}</p><p>${escapeHtml(dataset.contrasts.map((contrast) => contrastLabel(dataset, contrast)).join('; '))}</p><p class="paper">${verified?.source.paperRelationship === 'methods' ? 'Related methods publication: ' : ''}${escapeHtml(verified?.title || dataset.citation)}</p>${datasetPmid(dataset) ? `<p class="mono small">PMID ${escapeHtml(datasetPmid(dataset))}</p>` : ''}</article>`;
   }).join('')}</div></section>`).join('')}` });
 }
 
@@ -263,9 +267,9 @@ function readSourceContext() {
   };
 }
 
-function studyDetails(dataset: Dataset, context: ReturnType<typeof readSourceContext>, includeMeta = true): StudyDetails {
+function studyDetails(dataset: Dataset, context: ReturnType<typeof readSourceContext>): StudyDetails {
   return {
-    record: studyRecord(dataset, context.sources, includeMeta ? readMeta(dataset) : undefined),
+    record: studyRecord(dataset, context.sources, readMeta(dataset)),
     accessions: context.accessions[dataset.id]?.accessions,
   };
 }
@@ -306,7 +310,7 @@ export function renderSeoRoute(pathname: string): { body: string; contentType: s
   const datasets = listDatasets();
   const context = readSourceContext();
   if (path === '/studies') {
-    const details = Object.fromEntries(datasets.map((dataset) => [dataset.id, studyDetails(dataset, context, false)]));
+    const details = Object.fromEntries(datasets.map((dataset) => [dataset.id, studyDetails(dataset, context)]));
     return { body: renderStudiesPage(datasets, details), contentType: 'text/html; charset=utf-8' };
   }
   const dataset = datasets.find((entry) => studyPath(entry).slice(0, -1) === path);

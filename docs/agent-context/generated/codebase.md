@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/bundleWriter.test.ts](<../../../src/__tests__/bundleWriter.test.ts>)
 
-Covered source files (318):
+Covered source files (324):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisCorpusIntegrity.test.ts](<../../../src/__tests__/analysisCorpusIntegrity.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
@@ -154,10 +154,12 @@ Covered source files (318):
 - [src/__tests__/direction.test.ts](<../../../src/__tests__/direction.test.ts>)
 - [src/__tests__/edgePurge.test.ts](<../../../src/__tests__/edgePurge.test.ts>)
 - [src/__tests__/edgeRules.test.ts](<../../../src/__tests__/edgeRules.test.ts>)
+- [src/__tests__/entryMemory.test.tsx](<../../../src/__tests__/entryMemory.test.tsx>)
 - [src/__tests__/entryPoint.test.ts](<../../../src/__tests__/entryPoint.test.ts>)
 - [src/__tests__/errorBoundary.test.tsx](<../../../src/__tests__/errorBoundary.test.tsx>)
 - [src/__tests__/excelExport.test.ts](<../../../src/__tests__/excelExport.test.ts>)
 - [src/__tests__/existingExpression.test.ts](<../../../src/__tests__/existingExpression.test.ts>)
+- [src/__tests__/explorerHeader.test.tsx](<../../../src/__tests__/explorerHeader.test.tsx>)
 - [src/__tests__/explorerPosition.test.ts](<../../../src/__tests__/explorerPosition.test.ts>)
 - [src/__tests__/explorerSession.test.tsx](<../../../src/__tests__/explorerSession.test.tsx>)
 - [src/__tests__/explorerStore.test.tsx](<../../../src/__tests__/explorerStore.test.tsx>)
@@ -179,6 +181,7 @@ Covered source files (318):
 - [src/__tests__/fgseaSummary.test.ts](<../../../src/__tests__/fgseaSummary.test.ts>)
 - [src/__tests__/fixtures.ts](<../../../src/__tests__/fixtures.ts>)
 - [src/__tests__/fixtures/jtkCanonical.json](<../../../src/__tests__/fixtures/jtkCanonical.json>)
+- [src/__tests__/followedLinks.test.tsx](<../../../src/__tests__/followedLinks.test.tsx>)
 - [src/__tests__/forceRefresh.test.ts](<../../../src/__tests__/forceRefresh.test.ts>)
 - [src/__tests__/forestReport.test.tsx](<../../../src/__tests__/forestReport.test.tsx>)
 - [src/__tests__/format.test.ts](<../../../src/__tests__/format.test.ts>)
@@ -318,6 +321,7 @@ Covered source files (318):
 - [src/__tests__/seoStudyContent.test.ts](<../../../src/__tests__/seoStudyContent.test.ts>)
 - [src/__tests__/september5Intake.test.ts](<../../../src/__tests__/september5Intake.test.ts>)
 - [src/__tests__/setup.ts](<../../../src/__tests__/setup.ts>)
+- [src/__tests__/sharedStyles.test.ts](<../../../src/__tests__/sharedStyles.test.ts>)
 - [src/__tests__/singleCellLanes.test.tsx](<../../../src/__tests__/singleCellLanes.test.tsx>)
 - [src/__tests__/singleCellModel.test.ts](<../../../src/__tests__/singleCellModel.test.ts>)
 - [src/__tests__/singleCellViews.test.tsx](<../../../src/__tests__/singleCellViews.test.tsx>)
@@ -334,6 +338,7 @@ Covered source files (318):
 - [src/__tests__/studyRecordDisclosure.test.tsx](<../../../src/__tests__/studyRecordDisclosure.test.tsx>)
 - [src/__tests__/studySelection.test.tsx](<../../../src/__tests__/studySelection.test.tsx>)
 - [src/__tests__/studyTopGenes.test.tsx](<../../../src/__tests__/studyTopGenes.test.tsx>)
+- [src/__tests__/studyWording.test.ts](<../../../src/__tests__/studyWording.test.ts>)
 - [src/__tests__/summaryTableFormat.test.tsx](<../../../src/__tests__/summaryTableFormat.test.tsx>)
 - [src/__tests__/supersededProjection.ts](<../../../src/__tests__/supersededProjection.ts>)
 - [src/__tests__/swHandover.test.ts](<../../../src/__tests__/swHandover.test.ts>)
@@ -351,6 +356,7 @@ Covered source files (318):
 - [src/__tests__/useCompareView.test.tsx](<../../../src/__tests__/useCompareView.test.tsx>)
 - [src/__tests__/useExplorer.test.tsx](<../../../src/__tests__/useExplorer.test.tsx>)
 - [src/__tests__/useLoad.test.tsx](<../../../src/__tests__/useLoad.test.tsx>)
+- [src/__tests__/useOriginDiagnosis.test.tsx](<../../../src/__tests__/useOriginDiagnosis.test.tsx>)
 - [src/__tests__/uxMotionRegressions.test.tsx](<../../../src/__tests__/uxMotionRegressions.test.tsx>)
 - [src/__tests__/uxPrimitives.test.tsx](<../../../src/__tests__/uxPrimitives.test.tsx>)
 - [src/__tests__/verificationAdvancement.test.ts](<../../../src/__tests__/verificationAdvancement.test.ts>)
@@ -432,7 +438,7 @@ Start here:
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [brand/README.md](<../../../brand/README.md>)
 
-Covered source files (59):
+Covered source files (65):
 - [src/common/AuthorValidation.tsx](<../../../src/common/AuthorValidation.tsx>)
 - [src/common/BrandLink.tsx](<../../../src/common/BrandLink.tsx>)
 - [src/common/CellSelectorPopup.tsx](<../../../src/common/CellSelectorPopup.tsx>)
@@ -443,13 +449,16 @@ Covered source files (59):
 - [src/common/EmptyState.tsx](<../../../src/common/EmptyState.tsx>)
 - [src/common/ExportButton.tsx](<../../../src/common/ExportButton.tsx>)
 - [src/common/ExportFailure.tsx](<../../../src/common/ExportFailure.tsx>)
+- [src/common/FoldCaret.tsx](<../../../src/common/FoldCaret.tsx>)
 - [src/common/GeneListTools.tsx](<../../../src/common/GeneListTools.tsx>)
 - [src/common/GenePicker.tsx](<../../../src/common/GenePicker.tsx>)
 - [src/common/HelpTip.tsx](<../../../src/common/HelpTip.tsx>)
 - [src/common/IdentityLabel.tsx](<../../../src/common/IdentityLabel.tsx>)
 - [src/common/LoadFailed.tsx](<../../../src/common/LoadFailed.tsx>)
 - [src/common/LoadingOverlay.tsx](<../../../src/common/LoadingOverlay.tsx>)
+- [src/common/MissingLinkNotice.tsx](<../../../src/common/MissingLinkNotice.tsx>)
 - [src/common/Modal.tsx](<../../../src/common/Modal.tsx>)
+- [src/common/OriginExplanation.tsx](<../../../src/common/OriginExplanation.tsx>)
 - [src/common/PageShell.tsx](<../../../src/common/PageShell.tsx>)
 - [src/common/PopWarningBadge.tsx](<../../../src/common/PopWarningBadge.tsx>)
 - [src/common/ProgressBar.tsx](<../../../src/common/ProgressBar.tsx>)
@@ -471,6 +480,7 @@ Covered source files (59):
 - [src/common/brand.ts](<../../../src/common/brand.ts>)
 - [src/common/chartModeStore.ts](<../../../src/common/chartModeStore.ts>)
 - [src/common/chartScaleStore.ts](<../../../src/common/chartScaleStore.ts>)
+- [src/common/entryMemory.ts](<../../../src/common/entryMemory.ts>)
 - [src/common/focusHandoff.tsx](<../../../src/common/focusHandoff.tsx>)
 - [src/common/headerControl.css](<../../../src/common/headerControl.css>)
 - [src/common/helpTip.css](<../../../src/common/helpTip.css>)
@@ -486,9 +496,11 @@ Covered source files (59):
 - [src/common/selectionIndicator.ts](<../../../src/common/selectionIndicator.ts>)
 - [src/common/siteChrome.css](<../../../src/common/siteChrome.css>)
 - [src/common/sortableTable.css](<../../../src/common/sortableTable.css>)
+- [src/common/studyWording.ts](<../../../src/common/studyWording.ts>)
 - [src/common/tabList.ts](<../../../src/common/tabList.ts>)
 - [src/common/toolIcons.tsx](<../../../src/common/toolIcons.tsx>)
 - [src/common/useCompactLayout.ts](<../../../src/common/useCompactLayout.ts>)
+- [src/common/useFrameWidth.ts](<../../../src/common/useFrameWidth.ts>)
 - [src/common/useLoad.ts](<../../../src/common/useLoad.ts>)
 - [src/common/useSortedRows.ts](<../../../src/common/useSortedRows.ts>)
 - [src/common/viewScroll.ts](<../../../src/common/viewScroll.ts>)
@@ -932,10 +944,11 @@ Shared display constants.
 Start here:
 - [src/styles/constants.ts](<../../../src/styles/constants.ts>)
 
-Covered source files (4):
+Covered source files (5):
 - [src/styles/constants.ts](<../../../src/styles/constants.ts>)
 - [src/styles/forcedColors.css](<../../../src/styles/forcedColors.css>)
 - [src/styles/motion.css](<../../../src/styles/motion.css>)
+- [src/styles/print.css](<../../../src/styles/print.css>)
 - [src/styles/responsive.css](<../../../src/styles/responsive.css>)
 
 ## types
@@ -961,11 +974,12 @@ Start here:
 - [src/utils/sampleValues.ts](<../../../src/utils/sampleValues.ts>)
 - [src/utils/geneListFile.ts](<../../../src/utils/geneListFile.ts>)
 
-Covered source files (27):
+Covered source files (28):
 - [src/utils/analysisState.ts](<../../../src/utils/analysisState.ts>)
 - [src/utils/appLinks.ts](<../../../src/utils/appLinks.ts>)
 - [src/utils/axes.ts](<../../../src/utils/axes.ts>)
 - [src/utils/chartScale.ts](<../../../src/utils/chartScale.ts>)
+- [src/utils/columnWidths.ts](<../../../src/utils/columnWidths.ts>)
 - [src/utils/csv.ts](<../../../src/utils/csv.ts>)
 - [src/utils/datasetLinks.ts](<../../../src/utils/datasetLinks.ts>)
 - [src/utils/excelExport.ts](<../../../src/utils/excelExport.ts>)

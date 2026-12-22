@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { mean } from '../utils/math';
 import { pToStar, fmtP, fmtFDR } from '../utils/format';
 import { displayUnit, getGroupedValues, groupLabels, unitProvenance, type GroupValues } from '../utils/sampleValues';
@@ -15,6 +15,7 @@ import { noResultNote } from './noResult';
 import { requireContrast } from '../data/contrasts';
 import type { PopData } from '../types';
 import type { ExportSettings } from '../utils/exportProvenance';
+import './volcanoToolbar.css';
 
 type SortKey = 'gene' | 'logFC' | 'PValue' | 'FDR' | 'meanN' | 'meanO';
 
@@ -98,6 +99,21 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
   // while the workbook was still being written.
   const exportExcel = () => runExport(() => withExportEvidence(() => exportGenesExcel(rows.map((r) => r.gene), popData, exportScope)));
 
+  // A focused row stops below the sticky header, whose height follows how its
+  // names wrap.
+  const frame = useRef<HTMLDivElement>(null);
+  const hasGenes = selectedGenes.length > 0;
+  useLayoutEffect(() => {
+    const el = frame.current;
+    const head = el?.querySelector('thead');
+    if (!hasGenes || !el || !head) return undefined;
+    const measure = () => { el.style.scrollPaddingTop = `${head.offsetHeight + 4}px`; };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(head);
+    return () => observer.disconnect();
+  }, [hasGenes]);
+
   // A render helper CALLED as a function, not a nested <Th/> component: a
   // component declared in the body is a new type on every render, so React
   // tears the header down and rebuilds it each time — which would drop keyboard
@@ -105,11 +121,15 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
   // one sort per journey back through the table. Called, it returns the element
   // in place and the button survives the re-render.
   // biome-ignore lint/correctness/noComponentHookFactories: called as a function, never rendered as <Th/>; see above
-  const Th = ({ label, k, title }: { label: string; k: SortKey; title?: string }) => (
+  const Th = ({ label, k, title, wrap }: { label: string; k: SortKey; title?: string; wrap?: boolean }) => (
     <SortableTh active={sortKey === k} dir={sortDir} onSort={() => toggleSort(k)} title={title} style={{
       padding: '4px 8px', fontSize: 11, fontWeight: 600,
       color: sortKey === k ? 'var(--text-primary)' : 'var(--text-muted)',
-      whiteSpace: 'nowrap', userSelect: 'none', textAlign: k === 'gene' ? 'left' : 'right',
+      userSelect: 'none', textAlign: k === 'gene' ? 'left' : 'right', verticalAlign: 'bottom',
+      // A study's group name and unit can run to 70 characters: on one line they
+      // pushed the case group's mean out of the table's frame. They wrap from 24;
+      // a shorter one keeps its line.
+      ...(wrap ? { minWidth: `calc(${Math.min(label.length, 24)}ch + 16px)` } : { whiteSpace: 'nowrap' }),
       borderBottom: '1px solid var(--border)',
     }}>
       {label}
@@ -140,24 +160,23 @@ export function SummaryTable({ selectedGenes, onRemove, popData, scrollMaxHeight
           </ExportButton>
         </div>
       </div>
-      {/* The padding keeps a focused row clear of the sticky header (44px on a phone). */}
-      <div style={{ overflowX: 'auto', maxHeight: scrollMaxHeight, overflowY: 'auto', scrollPaddingTop: 48 }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontFamily: FONT_MONO }}>
-          <thead style={{ background: 'var(--bg-app)', position: 'sticky', top: 0 }}>
+      <div ref={frame} style={{ overflowX: 'auto', maxHeight: scrollMaxHeight, overflowY: 'auto' }}>
+        <table className="summary-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontFamily: FONT_MONO }}>
+          <thead style={{ background: 'var(--bg-app)', position: 'sticky', top: 0, zIndex: 1 }}>
             <tr>
               {Th({ label: 'Gene', k: 'gene' })}
               {Th({ label: 'log₂FC', k: 'logFC' })}
               {Th({ label: 'p', k: 'PValue' })}
               {Th({ label: 'FDR', k: 'FDR' })}
-              <th style={{ padding: '4px 8px', fontSize: 11, color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}>Stars</th>
-              {Th({ label: `Mean ${baselineLabel} ${unitLabel}`, k: 'meanN', title: unitTitle })}
-              {Th({ label: `Mean ${caseLabel} ${unitLabel}`, k: 'meanO', title: unitTitle })}
+              <th style={{ padding: '4px 8px', fontSize: 11, color: 'var(--text-muted)', verticalAlign: 'bottom', borderBottom: '1px solid var(--border)' }}>Stars</th>
+              {Th({ label: `Mean ${baselineLabel} ${unitLabel}`, k: 'meanN', title: unitTitle, wrap: true })}
+              {Th({ label: `Mean ${caseLabel} ${unitLabel}`, k: 'meanO', title: unitTitle, wrap: true })}
               <th style={{ padding: '4px 8px', fontSize: 11, color: 'var(--text-muted)', borderBottom: '1px solid var(--border)' }}></th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.gene} style={{ borderBottom: '1px solid var(--border)' }}>
+              <tr key={r.gene} style={{ background: 'var(--bg-panel)', borderBottom: '1px solid var(--border)' }}>
                 <td style={{ padding: '3px 8px', color: 'var(--text-mono)', fontWeight: 500 }}>
                   <span>{r.gene}</span>
                   {r.note && <span style={{ marginLeft: 8, fontSize: 11, fontFamily: FONT_SANS, fontWeight: 400, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{r.note}</span>}

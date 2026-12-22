@@ -15,9 +15,13 @@ const dotOf = (el: HTMLElement) => el.querySelector('[aria-hidden="true"]') as H
 describe('DbPill', () => {
   it('names a known database in ink, with a dot in its LP_DB_COLOR', () => {
     const { container } = render(<DbPill db="HALLMARK" />);
-    expect(labelOf(container).textContent).toBe('HALLMARK');
+    expect(labelOf(container).textContent).toBe('Hallmark');
     expect(labelOf(container).style.color).toBe('var(--text-mono)');
     expect(dotOf(container).style.background).toBe('rgb(176, 122, 161)'); // #B07AA1
+  });
+
+  it('writes the data key GO_BP as GO:BP, as the study record and the search do', () => {
+    expect(labelOf(render(<DbPill db="GO_BP" />).container).textContent).toBe('GO:BP');
   });
 
   it('gives an unrecognised database a visible grey dot', () => {

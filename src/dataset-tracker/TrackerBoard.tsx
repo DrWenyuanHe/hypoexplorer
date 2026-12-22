@@ -7,7 +7,7 @@ import { AuthorEvidenceLabel, AuthorValidationBadge, AuthorValidationNotInExplor
 
 interface TrackerBoardProps {
   rows: TrackerRow[];
-  statusOf: (acc: string) => string;
+  statusOf: (row: TrackerRow) => string;
   onSelect: (acc: string) => void;
   canEdit: boolean;
   onSetStatus: (acc: string, status: string) => void;
@@ -19,7 +19,7 @@ export function TrackerBoard({ rows, statusOf, onSelect, canEdit, onSetStatus }:
   return (
     <div className="board">
       {STATUSES.map((col) => {
-        const items = rows.filter((r) => statusOf(r.acc) === col.key);
+        const items = rows.filter((r) => statusOf(r) === col.key);
         const idx = STATUS_KEYS.indexOf(col.key);
         return (
           <div className="col" key={col.key}>
@@ -52,12 +52,14 @@ export function TrackerBoard({ rows, statusOf, onSelect, canEdit, onSetStatus }:
                         {nStateSuffix(r)}
                       </div>
                     </button>
-                      <div style={{ marginTop: 6, padding: '0 10px 10px' }}>
+                      <div style={{ marginTop: 6 }}>
                         {validationForTrackerRow(r)
                           ? <><AuthorValidationBadge record={validationForTrackerRow(r)!} compact /><AuthorEvidenceLabel record={validationForTrackerRow(r)!} /></>
                           : <AuthorValidationNotInExplorerBadge />}
                       </div>
-                    {canEdit && (
+                    {/* A study in the explorer is Added whatever its review says,
+                        so a move would leave its card where it is. */}
+                    {canEdit && !r.integrated && (
                       <div className="cmove">
                         {idx > 0 && (
                           <button

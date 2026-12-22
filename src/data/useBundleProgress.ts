@@ -4,15 +4,16 @@
 //   useBundleProgress(url)      — ONE bundle. The explorer overlay, which is
 //                                 waiting on exactly one track bundle and wants
 //                                 a percentage of it.
-//   useBundleBytes(active)      — the SUM over a burst. The cross-dataset
+//   useBundleBytes(active, urls?) — the SUM over a burst. The cross-dataset
 //                                 reports, which fire dozens of loads and can
-//                                 only report "N of M files, X MB so far".
+//                                 only report "N of M files, X MB so far", and
+//                                 the compare set, which counts its own files.
 //
 // Both are thin on purpose. The interesting decisions (what counts as a total,
 // when a load starts and finishes) belong to the seam that owns the transport;
 // see bundleSource's `emitProgress`.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { expectedBundleBytes, subscribeBundleProgress } from './bundleSource';
 
 /** Bytes of a single load, as a component renders them. */
@@ -50,7 +51,12 @@ export function useBundleProgress(url: string | null): LoadProgress | null {
 }
 
 /**
- * Total bytes across every bundle load while `active`.
+ * Total bytes across every bundle load while `active`, or, with `urls`, across
+ * those files only: a caller that says "N of M studies, X MB so far" must not
+ * count the nomenclature tables that happen to download beside them. The list
+ * is compared by its contents, so passing a new array each render is fine. A
+ * list that changes mid-burst (a study removed from the compare set) keeps what
+ * its remaining files have downloaded.
  *
  * Counts finished loads plus the in-flight bytes of the rest, so the figure
  * rises continuously through a burst rather than stepping once per completed
@@ -68,22 +74,28 @@ export function useBundleProgress(url: string | null): LoadProgress | null {
  * that choice is bounded and in the honest direction: a straggler from a
  * superseded query can be counted too, and it was genuinely downloaded.
  */
-export function useBundleBytes(active: boolean): number {
+export function useBundleBytes(active: boolean, urls?: readonly string[]): number {
   const [bytes, setBytes] = useState(0);
+  const only = urls?.join('\n');
+  // Per-URL, not a running sum: every tick restates that URL's TOTAL so far,
+  // so accumulating ticks directly would count the same bytes once per chunk.
+  // Every file of the burst is noted, listed or not, so a new list is summed at once.
+  const seen = useRef(new Map<string, number>());
 
   useEffect(() => {
-    if (!active) { setBytes(0); return; }
-    setBytes(0);
-    // Per-URL, not a running sum: every tick restates that URL's TOTAL so far,
-    // so accumulating ticks directly would count the same bytes once per chunk.
-    const seen = new Map<string, number>();
-    return subscribeBundleProgress((event) => {
-      seen.set(event.url, event.loaded);
+    if (!active) { seen.current.clear(); setBytes(0); return; }
+    const counted = only === undefined ? null : new Set(only.split('\n'));
+    const total = () => {
       let sum = 0;
-      for (const value of seen.values()) sum += value;
+      for (const [url, loaded] of seen.current) if (!counted || counted.has(url)) sum += loaded;
       setBytes(sum);
+    };
+    total();
+    return subscribeBundleProgress((event) => {
+      seen.current.set(event.url, event.loaded);
+      total();
     });
-  }, [active]);
+  }, [active, only]);
 
   return bytes;
 }

@@ -26,7 +26,8 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { PageShell } from '../common/PageShell';
 import { AuthorValidationBadge, AuthorEvidenceLabel, authorEvidenceText } from '../common/AuthorValidation';
-import { ArmPills } from '../common/StudyMetadata';
+import { ArmLine, ArmPills } from '../common/StudyMetadata';
+import { armSizesText, sampleOrigin } from '../common/studyWording';
 import { ResultBars, ResultBarsPending, ResultScaleLegend, discoveryScaleMax } from './ResultBars';
 import { loadDatasetCatalog, registryCards, type CatalogState, type DatasetCard } from '../data/datasetCatalog';
 import { peekGlobalBundle } from '../data/bundleSource';
@@ -525,6 +526,9 @@ export function DatasetLibrary({
       mainStyle={{ display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}
       headerRight={<CompareSetButton onCompare={onCompareSet} />}
     >
+      {/* The view's one h1, for a reader who moves by headings: the page names
+          itself in the breadcrumb, and an open record's name is the h2 under it. */}
+      <h1 className="visually-hidden" style={{ margin: 0 }}>Dataset library</h1>
       <div hidden={selected != null} style={{ flex: 1, display: selected ? 'none' : 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
        {/* The fade sits one level in: an animation restarts when its subtree
            comes back from display:none, so returning from a record fades the
@@ -684,7 +688,7 @@ function ListPending() {
 /** A number the counts catalog has not delivered yet: a quiet block the size
  *  of the settled value, shown only if the wait outlasts the first beat. Never
  *  a dash (which says "not available") and never a zero (which is a finding). */
-function PendingValue({ width }: { width: number }) {
+function PendingValue({ width }: { width: number | string }) {
   return (
     <span className="motion-delayed" aria-hidden="true" style={{ display: 'inline-block' }}>
       <span className="library-pending" style={{ width }} />
@@ -711,37 +715,25 @@ function VariesMark({ noun }: { noun: string }) {
 // ── Card ──────────────────────────────────────────────────────────
 
 /**
- * The design's N, demoted.
+ * The design's N, demoted: one quiet line under the study's own.
  *
  * It used to be the card's emphasised row. Counted across the corpus it earns
- * the corner and not much more: the two largest studies here (23 vs 22, 18 vs
+ * a line and not much more: the two largest studies here (23 vs 22, 18 vs
  * 18) return one and two significant genes while a 3 vs 4 translatome returns
- * 491, so N is context for the result bars rather than a stand-in for them. The
- * two arm dots keep the colours doing the labelling, so "3 vs 4" reads without
- * the words.
+ * 491, so N is context for the result bars rather than a stand-in for them.
+ *
+ * It then sat in the corner as "6 vs 7" between two dots, and the study's name
+ * beside it did the labelling: wrongly for the many studies named baseline first
+ * ("chow vs HFD"). The groups are named with their counts, case first, as every
+ * comparison is titled.
  */
-function ArmCorner({ card }: { card: DatasetCard }) {
+function ArmCounts({ card, pending }: { card: DatasetCard; pending: boolean }) {
   const { baselineGroup, caseGroup, nBaseline, nCase } = card;
-  if (!baselineGroup || !caseGroup || nBaseline == null || nCase == null) return null;
-  const dot = (color: string) => (
-    <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: '50%', background: color, flex: '0 0 auto' }} />
-  );
+  if (!baselineGroup || !caseGroup) return null;
   return (
-    <span
-      className="library-num"
-      title={`${nCase} ${caseGroup.label} vs ${nBaseline} ${baselineGroup.label}`}
-      style={{
-        display: 'inline-flex', alignItems: 'center', gap: 3, cursor: 'help',
-        fontFamily: FONT_MONO, fontVariantNumeric: 'tabular-nums', fontSize: 10,
-        color: 'var(--text-mono)', whiteSpace: 'nowrap',
-      }}
-    >
-      {/* Case first, as every comparison is titled ("HFD vs Chow"). */}
-      {dot(caseGroup.color)}{nCase}
-      <span style={{ color: 'var(--text-muted)', padding: '0 1px' }}>vs</span>
-      {nBaseline}{dot(baselineGroup.color)}
-      {card.nVaries && <VariesMark noun={card.dataset.trackNoun || 'track'} />}
-    </span>
+    <ArmLine baseline={baselineGroup} caseGroup={caseGroup} nBaseline={nBaseline} nCase={nCase}
+      placeholder={pending ? <PendingValue width="1ch" /> : undefined}
+      after={card.nVaries && <VariesMark noun={card.dataset.trackNoun || 'track'} />} />
   );
 }
 
@@ -821,25 +813,30 @@ const StudyCard = memo(function StudyCard({ card, selected, inSet, setFull, pend
           }}>
             {d.name}
           </span>
-          <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, flex: '0 0 auto', paddingTop: 2 }}>
-            {d.geo && (
-              <span style={{
-                fontFamily: FONT_MONO, fontVariantNumeric: 'tabular-nums', fontSize: 10.5,
-                color: 'var(--text-muted)', whiteSpace: 'nowrap',
-              }}>{d.geo}</span>
-            )}
-            <ArmCorner card={card} />
-          </span>
+          {d.geo && (
+            <span style={{
+              flex: '0 0 auto', paddingTop: 2, fontFamily: FONT_MONO, fontVariantNumeric: 'tabular-nums', fontSize: 10.5,
+              color: 'var(--text-muted)', whiteSpace: 'nowrap',
+            }}>{d.geo}</span>
+          )}
         </span>
 
         <span style={{
+          display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0,
           fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap',
-          overflow: 'hidden', textOverflow: 'ellipsis',
         }}>
-          <span style={{ fontStyle: 'italic' }}>{d.organism}</span>
-          <span style={{ padding: '0 5px', opacity: 0.55 }} aria-hidden="true">·</span>
-          {d.region}
-          {showCategory && <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.category}</span>}
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <span style={{ fontStyle: 'italic' }}>{d.organism}</span>
+            <span style={{ padding: '0 5px', opacity: 0.55 }} aria-hidden="true">·</span>
+            {sampleOrigin(d, card.trackLabel).place}
+            {showCategory && <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.category}</span>}
+          </span>
+          {/* Without counts the arms are named below, where the bars would be. */}
+          {(card.discoveries || pending) && (
+            <span style={{ fontSize: 10.5, color: 'var(--text-mono)', minWidth: 0 }}>
+              <ArmCounts card={card} pending={pending} />
+            </span>
+          )}
         </span>
       </button>
 
@@ -971,6 +968,7 @@ const LibraryRow = memo(function LibraryRow({ card, selected: on, inSet, setFull
   const d = card.dataset;
   const noun = d.trackNoun || 'track';
   const measured = card.nBaseline != null && card.nCase != null;
+  const { place } = sampleOrigin(d, card.trackLabel);
   return (
     <tr onClick={() => onSelect(d.id)} aria-selected={on} className={on ? 'is-selected' : undefined}>
       {/* The row's onClick is a mouse convenience; the real control is
@@ -984,7 +982,7 @@ const LibraryRow = memo(function LibraryRow({ card, selected: on, inSet, setFull
         </button>
         {showCategory && <span className="library-study-category clip">{d.category}</span>}
       </td>
-      <td style={{ color: 'var(--text-muted)' }}><span className="clip-2" title={d.region}>{d.region}</span></td>
+      <td style={{ color: 'var(--text-muted)' }}><span className="clip-2" title={place}>{place}</span></td>
       {/* Case first, here and in the N column beside it, as comparisons are
           titled everywhere. The two must turn together: "HFD vs Chow" against
           an N of "7 vs 8" (baseline first) claimed HFD=7, and on the symmetric
@@ -998,7 +996,7 @@ const LibraryRow = memo(function LibraryRow({ card, selected: on, inSet, setFull
       </td>
       <td className="num"
         title={card.baselineGroup && card.caseGroup && measured
-          ? `${card.nCase} ${card.caseGroup.label} vs ${card.nBaseline} ${card.baselineGroup.label}`
+          ? armSizesText(card.caseGroup, card.nCase, card.baselineGroup, card.nBaseline)
           : undefined}>
         {measured
           ? <span className="library-num">{`${card.nCase} vs ${card.nBaseline}`}</span>

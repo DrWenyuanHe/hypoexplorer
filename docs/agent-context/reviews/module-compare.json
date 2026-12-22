@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-compare",
-  "fingerprint": "dd55544e6a47b27d5035591538a7b0d8f5fe53f502702f6ab420102a6866f22d",
+  "fingerprint": "9e47fa073d71394327e182a11c75010061ce62dc056a1682bf0e4e8043b5990d",
   "outcome": "updated",
-  "explanation": "effectTextColor (compareCell.ts) colours log2FC and NES by the FDR rule of statistics/direction.ts. ColumnName names a column with its dot, name and comparison. The pathway table pins its first column, and an opened pathway is pinned to the visible width with an HTML bar list in place of the SVG chart; numbers never wrap (compare.css). compareCell's measured / not detected / no value outcomes and every exported value are unchanged.",
+  "explanation": "effectTextColor (compareCell.ts) colours log2FC and NES by the FDR rule of statistics/direction.ts. ColumnName names a column with its dot, name and comparison. The pathway table pins its first column, and an opened pathway is pinned to the visible width with an HTML bar list in place of the SVG chart; numbers never wrap (compare.css). compareCell's measured / not detected / no value outcomes and every exported value are unchanged. Round two: a chart saved on its own names its study and unit, and a scale that changed the drawn values joins every chart, figure and ZIP name (scaleNamePart). A failed population is named once. Values and sheets are unchanged.",
   "references": [
     "src/compare/compareCell.ts",
     "src/compare/ColumnName.tsx",
     "src/compare/ComparePathwayView.tsx",
-    "src/compare/compare.css"
+    "src/compare/compare.css",
+    "src/compare/compareFigureExport.ts",
+    "src/compare/CompareTab.tsx"
   ]
 }

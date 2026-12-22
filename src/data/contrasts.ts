@@ -6,6 +6,7 @@
 import type { Contrast, Dataset, DatasetMeta, Group, QCFlags, RawTrack, ResolvedContrast } from '../types';
 import { groupSampleTooltip, partitionGroupSamples } from '../utils/sampleIds';
 import { groupSamplesOf } from './rawTrack';
+import { reviewedGroups } from './reviewedTrackLabels';
 
 // Resolve one manifest Contrast against a dataset into a ResolvedContrast whose
 // baseline/case are FULL group objects (not just keys). The case-group field is
@@ -30,7 +31,7 @@ function resolveContrast(
     return null;
   }
 
-  const groups = dataset?.groups ?? [];
+  const groups = dataset ? reviewedGroups(dataset) : [];
   const groupByKey = (key: string): Group =>
     groups.find((g) => g.key === key) || { key, label: key, color: '#888888' };
 

@@ -358,10 +358,10 @@ test("a gene page's survey downloads the sources and region it shows", async ({ 
   await expect(expressed).toBeVisible({ timeout: DATA_TIMEOUT });
   await expressed.getByRole('button', { name: 'Every source group', exact: true }).click();
   const full = expressed.getByRole('region', { name: /^NeuroSeq sorted populations POMC in each cohort and sample/ });
-  const selected = full.getByRole('status').filter({ hasText: /source records selected$/ });
-  await expect(selected).toHaveText(/^[1-9]\d* source records selected$/, { timeout: DATA_TIMEOUT });
+  const selected = full.getByRole('status').filter({ hasText: /source records? selected$/ });
+  await expect(selected).toHaveText(/^[1-9]\d* source records? selected$/, { timeout: DATA_TIMEOUT });
   await full.getByRole('combobox', { name: 'Anatomical region' }).selectOption({ label: 'ARC' });
-  await expect(selected).toHaveText(/^[1-9]\d* source records selected$/);
+  await expect(selected).toHaveText(/^[1-9]\d* source records? selected$/);
   const records = Number(/\d+/.exec((await selected.textContent()) ?? '')?.[0]);
   const format = full.getByRole('combobox', { name: 'Download format' });
 

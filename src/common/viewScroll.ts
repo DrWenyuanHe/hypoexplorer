@@ -79,8 +79,16 @@ function paneYieldsToPage(): boolean {
  */
 interface SavedOffset { top: number; own: boolean; pageTop: number }
 const saved = new Map<string, SavedOffset>();
+
+/** Where the view on screen stands. */
+function offsetNow(): SavedOffset {
+  const own = ownScroller();
+  return { top: (own ?? sharedScroller()).scrollTop, own: own !== null, pageTop: page().scrollTop };
+}
+
 let nextId = 1;
-const ENTRY = 'hxScrollEntry';
+/** The name of the entry's id in its history state. */
+export const ENTRY = 'hxScrollEntry';
 
 /** This history entry's id, given to it the first time it is seen. */
 function entryId(): string {
@@ -153,18 +161,54 @@ function scrollTo(scroller: Element, top: number): boolean {
   return reachable >= top;
 }
 
+/** What stands for a view while it is covered. */
+const COVERED = 'covered';
+
+/**
+ * The view on screen once it had settled, with its entry and address (the
+ * router writes them in an effect after the render). A view change that finds
+ * another entry already current came from Back, Forward or the address bar; one
+ * that finds the same entry is a move inside the app, whose entry the router
+ * has yet to push.
+ */
+let settled: { shown: string; entry: string; address: string } | null = null;
+
+/** Whether an address is still being checked, so the current entry may not be the one on screen. */
+let checking = false;
+
+/** The entry of the view on screen, when an address being checked has already taken its place as the current one. */
+export function entryBehind(): string | null {
+  if (!checking || !settled) return null;
+  const current = (window.history.state as Record<string, unknown> | null)?.[ENTRY];
+  return settled.entry === current ? null : settled.entry;
+}
+
+/** The address of the view on screen, which the current one is not while it is being checked. */
+export function addressOnScreen(): string | null {
+  return settled?.address ?? null;
+}
+
 /**
  * `viewKey` names the view and the thing it shows (a report's gene, a
  * study record), not its settings: switching a tab or a filter inside a view
  * keeps its scroll.
+ *
+ * `covered`: a refused link's message stands in the view's place. It opens at
+ * its top, and where the refused click made no entry of its own, stepping back
+ * returns the view to where it was: the reader never left it.
+ *
+ * `pending`: an address is still being checked. Its entry is the current one
+ * already, but the view on screen is still the one before it, so scrolling it
+ * and leaving it count for that view's entry.
  */
-export function useViewScroll(viewKey: string): void {
+export function useViewScroll(
+  viewKey: string,
+  { covered = false, pending = false }: { covered?: boolean; pending?: boolean } = {},
+): void {
+  const shown = covered ? COVERED : viewKey;
   const previous = useRef<string | null>(null);
-  // The entry once the current view had settled (the router writes it in an
-  // effect after the render). A view change that finds another entry already
-  // current came from Back, Forward or the address bar; one that finds the
-  // same entry is a move inside the app, whose entry the router has yet to push.
-  const settledEntry = useRef<string | null>(null);
+  // The view under the message, and the entry they share.
+  const under = useRef<{ view: string; entry: string } | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -177,11 +221,13 @@ export function useViewScroll(viewKey: string): void {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        const entry = entryId();
-        if (entry === leaving) return;
+        // A restore on its way scrolls as far as the page reaches yet, which is
+        // not where the reader left it.
+        if (stopRestore) return;
+        const entry = checking ? settled?.entry : entryId();
+        if (entry === undefined || entry === leaving) return;
         leaving = null;
-        const own = ownScroller();
-        saved.set(entry, { top: (own ?? viewScroller()).scrollTop, own: own !== null, pageTop: page().scrollTop });
+        saved.set(entry, offsetNow());
       });
     };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
@@ -189,23 +235,49 @@ export function useViewScroll(viewKey: string): void {
       document.removeEventListener('scroll', onScroll, true);
       if (frame) cancelAnimationFrame(frame);
       stopRestore?.();
+      settled = null;
+      checking = false;
     };
   }, []);
 
   // After the router's URL write (its effect is declared before this one).
-  useEffect(() => { settledEntry.current = entryId(); });
+  useEffect(() => {
+    if (pending) return;
+    const entry = entryId();
+    // Still the entry the last view was left on: the new one took it over (a
+    // followed address), so what was saved there is not its place.
+    if (entry === leaving && !under.current) { leaving = null; saved.delete(entry); }
+    // An entry starts where it opens, which for the same page under another
+    // scope is where the reader stands, Back to that scope included. They may
+    // leave it without scrolling. A second Back before the first had returned to
+    // its place finds them nowhere yet, so that entry's own place it is.
+    const sameView = settled !== null && settled.entry !== entry && settled.shown === shown;
+    const own = saved.get(entry);
+    if (own && sameView && stopRestore) restore(own);
+    else if (!own || sameView) saved.set(entry, offsetNow());
+    settled = { shown, entry, address: window.location.href };
+  });
+
+  // Before the browser can draw a frame of the new view: Safari draws one ahead of
+  // the effect above, and its scroll to the top is not the last view's place.
+  useLayoutEffect(() => { checking = pending; });
 
   useLayoutEffect(() => {
     if (typeof window === 'undefined') return;
     const last = previous.current;
-    previous.current = viewKey;
-    if (last === null || last === viewKey) return;
+    previous.current = shown;
+    if (last === null || last === shown) return;
     // A restore still waiting for the previous view must not scroll this one.
     stopRestore?.();
     const entry = entryId();
-    const traversal = settledEntry.current !== null && entry !== settledEntry.current;
+    const traversal = settled !== null && entry !== settled.entry;
+    const uncovered = under.current?.view === shown && under.current.entry === entry;
+    under.current = shown === COVERED && !traversal ? { view: last, entry } : null;
     const scroller = viewScroller();
-    if (traversal) {
+    if (traversal || uncovered) {
+      // Back (or Forward) onto the entry left last: it is the current one
+      // again, so scrolling it counts from here on.
+      leaving = null;
       const target = saved.get(entry);
       if (target && (target.top > 0 || (target.own && target.pageTop > 0))) restore(target);
       else if (scroller.scrollTop > 0) scroller.scrollTop = 0;
@@ -219,5 +291,5 @@ export function useViewScroll(viewKey: string): void {
     if (scroller.scrollTop > 0) scroller.scrollTop = 0;
     // A window that scrolled too (phones) starts at the top as well.
     if (scroller !== document.scrollingElement && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [viewKey]);
+  }, [shown]);
 }
