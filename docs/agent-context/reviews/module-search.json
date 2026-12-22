@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "91875b6c9a86ef1b1242d9bdb6009b6ce14322ca75b9bf4d949d8c33417360d5",
+  "fingerprint": "117bfd29a28f701bfcb913fd8ccb7438bae4e1220a6c7e996d58692bd02d7935",
   "outcome": "updated",
   "explanation": "A symbol absent from names.js has an unknown study count (null), so search loads its summary instead of saying it was not measured; the vocabulary names the sources that failed (missing) and fetches them again. Suggestions show full names and need two characters; long lists say where they stop and keep their place on Back. HypoMap's By dataset view has one named row per dataset, and placeLabels puts a Visium label only where its own region fills enough of it, read from the region image. Rankings, atlas values and downloads are unchanged.",
   "references": [

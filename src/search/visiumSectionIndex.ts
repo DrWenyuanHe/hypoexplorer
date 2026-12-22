@@ -138,15 +138,25 @@ export function regionCells(
   const columns = Math.floor(width / CELL);
   const rows = Math.floor(height / CELL);
   const codes = new Uint8Array(columns * rows).fill(NO_REGION);
+  // This runs while the gene page loads, over some 34,000 cells a section:
+  // squared distances, and a colour is looked up once.
+  const codeOfColour = new Map<number, number>();
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
       const at = 4 * ((row * CELL + 1) * width + column * CELL + 1);
-      let nearest = COLOUR_TOLERANCE;
-      for (let code = 0; code < palette.length; code++) {
-        const [r, g, b] = palette[code];
-        const distance = Math.hypot(pixels[at] - r, pixels[at + 1] - g, pixels[at + 2] - b);
-        if (distance < nearest) { nearest = distance; codes[row * columns + column] = code; }
+      const colour = pixels[at] * 65536 + pixels[at + 1] * 256 + pixels[at + 2];
+      let found = codeOfColour.get(colour);
+      if (found === undefined) {
+        found = NO_REGION;
+        let nearest = COLOUR_TOLERANCE ** 2;
+        for (let code = 0; code < palette.length; code++) {
+          const [r, g, b] = palette[code];
+          const distance = (pixels[at] - r) ** 2 + (pixels[at + 1] - g) ** 2 + (pixels[at + 2] - b) ** 2;
+          if (distance < nearest) { nearest = distance; found = code; }
+        }
+        codeOfColour.set(colour, found);
       }
+      codes[row * columns + column] = found;
     }
   }
   return {
