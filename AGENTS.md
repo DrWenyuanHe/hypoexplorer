@@ -18,10 +18,9 @@ HypoExplorer: 166 registered datasets in 11 categories; 26 source areas, 11 appl
 Directories:
 - `brand/`: Approved logo masters, reusable exports and licensed companion typography.
 - `src/`: React explorer and shared TypeScript domain model.
-- `scripts/`: Dataset builders, evidence checks and maintenance tools.
+- `scripts/`: Index builders, site delivery, fetch, check and repository-split tools.
 - `public/`: Static assets and generated browser data bundles.
-- `data/`: Analysis inputs, retained evidence and reviewed assessments.
-- `geo_replication/`: Bulk-replication pipeline scripts and config; fetch:data restores the redistributable study data.
+- `data/`: Evidence ledgers and reviewed records the app reads, and the Visium extract.
 - `workers/`: Scheduled R2 spend guard for the data origin.
 - `services/`: Loopback HypoMap co-detection service behind the gated co-expression card.
 - `cloudflare/`: Edge cache, WAF and rate-limit rule payloads for the data host.
@@ -56,12 +55,13 @@ Source areas:
 - `verification`: Evidence status and scientific verification guidance.
 
 - Registry declarations identify studies; bundle loaders and transforms provide the selected track and contrast to views.
-- Analysis and evidence checks govern scientific data; context checks govern navigation and reviewed documentation freshness.
+- Studies are analyzed in the private hypoexplorer-analysis repository; its rebuilt data files are committed here and its contract files are copied with contract:sync, never edited here.
+- Context checks govern navigation and reviewed documentation freshness.
 - The site Worker serves assets; R2 serves bundles behind edge cache and WAF rules, and a scheduled spend guard caps R2 reads.
 
 Task routing:
-- [Add or change a public dataset](docs/agent-context/workflows.md#dataset-change).
-- [Review QC and author evidence](docs/agent-context/workflows.md#verification).
+- [Bring in a new or changed dataset](docs/agent-context/workflows.md#dataset-change).
+- [Show QC and author evidence](docs/agent-context/workflows.md#verification).
 - [Change navigation, views or exports](docs/agent-context/workflows.md#ui-change).
 - [Build and verify site delivery](docs/agent-context/workflows.md#delivery).
 

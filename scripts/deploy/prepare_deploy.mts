@@ -25,8 +25,8 @@
 //   built before a source change never ships. (From 2026-12-11 to 12-12 three
 //   deploys shipped a Visium atlas built on 2026-11-27: older regional values and
 //   no section images, so the gene page lost its carousel and maps.) A complete
-//   fetched atlas is kept, so a rebuilt one (build:expression-external) deploys
-//   as built.
+//   fetched atlas is kept, so one rebuilt in hypoexplorer-analysis
+//   (build:expression-external) and copied here deploys as built.
 //
 // Exits non-zero, having changed nothing it could not verify, if any input is
 // still missing afterwards.

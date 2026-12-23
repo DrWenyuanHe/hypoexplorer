@@ -1,18 +1,14 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "00bdfb0ac782c3a870bd9cfffca8e31966a0478cc0054682d58d7d0414afd34f",
+  "fingerprint": "cdd85ed04d683ebc6aeb4a614ff37cbb898825e1071fa0ee682ee99e20dc8cd5",
   "outcome": "updated",
-  "explanation": "workflows.md now covers HandoffButton for a button that removes itself, the shared placeAnchored / useAnchoredDismiss placement, panes and the page restored together on Back, the search vocabulary's missing sources and unknown study counts, and the phone toolbar's Thresholds button. The design fixes of 2026-12-22 follow it: the hash format, view inventory and exports are unchanged, and each fix was compared with a build of main at desktop, tablet and phone widths. Round two adds entry memory, the followed-link rule and print.css to workflows.md, and compares its build with main and with round one: exports cell by cell, the numbers on screen, and before and after pictures. Less-text gene page (2026-12-22): workflows.md's gene-page paragraph now describes the tile heads: most tiles print their unit at the top right and keep their reading notes behind a (?) beside the heading (SourceTitle), outside the h4 so the tile's section keeps the source's name; the Visium tile labels its two units where drawn, the section's (?) sits beside its h2, status stays visible, and the table's axis note is in 'About this table'. Nothing under a tile moves as data lands: the Visium tile has no fixed height, and VisiumCarouselFrame, VisiumReadoutFrame and hidden .place-frame placeholders for the sections button and the Every … button hold each part's settled size, the carousel's and the button's only for a gene that will have sections (visiumSectionsExpected); a map that turns out empty or unreadable keeps the carousel, captioned 'No <GENE> spots' or 'Map not loaded · Try again'.",
+  "explanation": "UI work changes in one way: a contract file, such as src/types/index.ts, src/data/datasets.ts or src/statistics/policy.ts, can no longer be edited here, and contract:check in Lint and typecheck fails if it is. REFACTOR_CHECKLIST.md names that check in its data-safety list, sends builder checks to hypoexplorer-analysis and keeps the rule that the registry snapshot, which runs in both repositories, is never regenerated to make a failure pass. Fifteen files that only the app and its scripts use, sampleValues.ts and datasetLinks.ts among them, are explorer files, so ordinary UI edits stay outside the lock. CONTEXT.md marks which seams are maintained there. The visible changes are the link to the macaque script on Methods & statistics, the About section on source code and data, and the removed link to the private data repository.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "DESIGN.md",
-    "src/common/focusHandoff.tsx",
-    "src/common/viewScroll.ts",
-    "src/common/entryMemory.ts",
-    "src/styles/print.css",
-    "src/search/portalCards.tsx",
-    "src/search/VisiumSections.tsx",
-    "src/common/HelpTip.tsx"
+    "docs/runbooks/REFACTOR_CHECKLIST.md",
+    "CONTEXT.md",
+    "scripts/split/manifest.txt",
+    "src/hub/LandingHub.tsx",
+    "src/methodology/MethodologyView.tsx"
   ]
 }

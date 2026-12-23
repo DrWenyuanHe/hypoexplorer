@@ -58,13 +58,14 @@ await createPublicationArchive(output, 'app', dist, filesUnder(dist).map((file) 
 writeFileSync(join(output, 'README.md'), `# HypoExplorer publication snapshot\n\n` +
   `Version: ${release.appVersion}\nRelease: ${release.releaseId}\nSource commit: ${release.codeCommit}\n` +
   `Uncommitted source changes included: ${release.sourceDirty}\n\n` +
-  `source.tar.gz contains the allow-listed application/analysis source snapshot.\n` +
+  `source.tar.gz contains the allow-listed source of the app, its scripts and the reviewed records it reads.\n` +
   `browser-data.tar.gz retains the exact browsable results and current immutable indexes.\n` +
   `app.tar.gz contains the verified built site; its data origin is recorded in release.json.\n` +
   `data-files.json pins every bundled data file. SHA256SUMS pins this package.\n\n` +
   `To rebuild the app, extract source.tar.gz and browser-data.tar.gz into one folder,\n` +
   `run npm ci --include=dev --ignore-scripts, then npx vite build. The source manifest\n` +
-  `is verified without Git. Full scientific prebuild needs the historical repository.\n\n` +
+  `is verified without Git. The analysis code is not included; it is in the\n` +
+  `source repository's history up to commit 631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1.\n\n` +
   `This is a local deposit candidate, not a DOI registration. Source raw reads, original\n` +
   `downloaded articles and the full historical scientific evidence corpus are not included.\n` +
   `Use the repository and study-accession records for those inputs and retained methods.\n` +

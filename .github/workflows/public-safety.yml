@@ -2,8 +2,8 @@ name: Public safety
 
 # Everything in this repository is public. This check blocks credentials, the
 # owner's writing, personal information and missing third-party notices
-# (scripts/lib/publicSafety.mts). Keep the job name stable: it is a required
-# check on main.
+# (scripts/lib/publicSafety.mts). It is not a required check in main's ruleset, so
+# a failure here does not block a merge: read it before merging.
 
 on:
   pull_request:

@@ -1,21 +1,19 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "66e77faaf38ab6c4d2f32d6e373284aebcb11b7f30ebaec07d55913a1ac3f284",
+  "fingerprint": "7ad679b4247db5f637b8277b96e4c639bfdccbe34b8b34cd5aab6d1ad9600381",
   "outcome": "updated",
-  "explanation": "Correction of the GSE135639 and GSE157077 sample values (log2 applied twice since the 2026-09-25/26 regeneration, because the R outputs became log2(x + 1) while both builders still applied it). DATASET_CONTRACT.md states who applies the log2 and the writer's scale check; PROJECT_GUIDANCE.md and CIRCADIAN_VALIDATION.md point to the correction record beside the earlier unit-only one, whose own --check describes the replaced file and no longer passes against the current one; CHANGELOG.md gains the entry; .gitignore excludes the record's preserved/ folder. Commands, delivery order and access rules are unchanged. Design audit (2026-12-22): DESIGN.md records the colour-only-when-significant rule, names as ink beside a dot, the darker link colour, the skip link and forced-colours sheet, the case group first, and the public pages' brand strip and ink-on-orange buttons. CONTEXT.md describes the stay landing's missing link and trackArmCounts. REFACTOR_CHECKLIST.md points to IdentityLabel, DbPill as a dot plus ink, noResultNote and useSortedRows for SummaryTable. CHANGELOG.md has one Unreleased entry. Round two updates the same documents: the landing's followed and refuse rules, the kept chart scale, entry memory and print.css. Less-text gene page (2026-12-22): CHANGELOG.md records the less-text gene page (2026-12-22). On a gene page, 'Where <gene> is expressed' drops its captions: each tile's head (SourceTitle in src/search/portalCards.tsx) shows its unit at the top right and a HelpTip (?) with the reading notes, outside the h4; the section's (?) sits beside its h2, and data-status lines (an unread source, a stored-as symbol, the human gene a mouse symbol matched) stay visible. The HYPOMAP Visium carousel spans the tile, each map half the tile wide (one map per slide with a gene / Regions switch on a tile under 460px); its colour scale, section order and region key are behind its (?), each gene map is captioned '<GENE> · ln(1+CP10k)', and the region bars read 'ARC · 7 donors'. Nothing under a tile moves as data lands: the Visium tile has no fixed height, and VisiumCarouselFrame, VisiumReadoutFrame and hidden .place-frame placeholders for the sections button and the Every … button hold each part's settled size, the carousel's and the button's only for a gene that will have sections (visiumSectionsExpected); a map that turns out empty or unreadable keeps the carousel, captioned 'No <GENE> spots' or 'Map not loaded · Try again'. docs/runbooks/EXPRESSION_SURVEY.md and docs/agent-context/workflows.md describe the tile heads, the units and the placeholders; data/expression/visium/README.md where the region key now is; scripts/smoke/expression.smoke.spec.ts finds the HypoMap cell list by its new accessible name.",
+  "explanation": "Split step 5 removes the analysis code and adapts the repository to it. package.json loses 27 commands whose programs moved, gains contract:check and contract:sync, and runs every scripts/**/*.test.mts file by pattern, so a renamed test cannot drop out unnoticed. application.yml loses the analysis-suite and two atlas-exporter steps, gains the contract check and keeps every required job name; public-safety.yml no longer calls itself a required check, because the ruleset does not list it. In scripts/split/manifest.txt, scripts/** and data/** fall back to the explorer, and the analysis lines name the folders and script families that moved: check:split fails when a file returns there. contract.mts compares 68 shared files with contract-lock.json (SHA-256 of git blobs, analysis commit 88684e01), and its sync refuses a changed file that fails the public-safety rules. The docs and runbooks say what moved, link removed files at 631f6bfe and point to REPOSITORY_SPLIT.md, which also covers the safety check before a commit, the registry snapshot and the publication records. PUBLICATION_RELEASE.md stays here because its commands do. The About page and page footers no longer present the private data repository as public. The runbook also says that git does not ignore leftover evidence, so files are staged by name and check:split runs before a commit.",
   "references": [
-    "docs/DATASET_CONTRACT.md",
-    "docs/PROJECT_GUIDANCE.md",
-    "docs/runbooks/CIRCADIAN_VALIDATION.md",
-    ".gitignore",
-    "DESIGN.md",
-    "CONTEXT.md",
-    "docs/runbooks/REFACTOR_CHECKLIST.md",
-    "CHANGELOG.md",
-    "docs/runbooks/EXPRESSION_SURVEY.md",
-    "docs/agent-context/workflows.md",
-    "data/expression/visium/README.md",
-    "scripts/smoke/expression.smoke.spec.ts"
+    "package.json",
+    ".github/workflows/application.yml",
+    ".github/workflows/public-safety.yml",
+    "scripts/split/check_manifest.mts",
+    "scripts/split/contract.mts",
+    "scripts/split/contract-lock.json",
+    "scripts/split/manifest.txt",
+    "docs/runbooks/REPOSITORY_SPLIT.md",
+    "docs/runbooks/PUBLICATION_RELEASE.md",
+    "docs/PROJECT_GUIDANCE.md"
   ]
 }

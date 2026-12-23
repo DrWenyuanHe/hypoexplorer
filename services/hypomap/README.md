@@ -1,8 +1,8 @@
 # HypoMap co-detection service
 
-`pnpm run build:hypomap` writes the comparison index next to the browser export it
-matches (`data/hypomap/build/<tag>/comparison-index/`; see
-[the atlas runbook](../../data/hypomap/README.md)). The service requires Python 3.11+
+`build:hypomap` in the hypoexplorer-analysis repository writes the comparison index
+next to the browser export it matches (`data/hypomap/build/<tag>/comparison-index/`; see
+[the atlas runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/hypomap/README.md)). The service requires Python 3.11+
 and NumPy. Keep the index on the service host.
 
 ```sh

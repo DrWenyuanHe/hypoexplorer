@@ -1,4 +1,4 @@
-// Reads the generated GTEx, HPA and Allen products (pnpm run build:expression-external) and the Visium ones (build:expression-visium).
+// Reads the GTEx, HPA and Allen products (fetched with pnpm run fetch:expression, built in hypoexplorer-analysis) and the Visium ones (pnpm run build:expression-visium).
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {

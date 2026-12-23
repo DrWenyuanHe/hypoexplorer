@@ -330,10 +330,9 @@ These rules come from the explorer's methods and statistics guides
 
 Values come from the explorer's published bundles, which round effect sizes to
 about 4–5 significant digits and probabilities to about 6. Check a value within
-rounding distance of a threshold against the full-precision tables, which are
-in the source repository (\`data/raw/results/\` for the macaque atlas,
-\`geo_replication/\` for the other studies), with the producer scripts and
-session records. Current analyses: R 4.6.0, edgeR 4.10.1, limma 3.68.4,
+rounding distance of a threshold against the full-precision tables
+(\`data/raw/results/\` for the macaque atlas, \`geo_replication/\` for the other
+studies), which the maintainer keeps with their session records. Current analyses: R 4.6.0, edgeR 4.10.1, limma 3.68.4,
 fgsea 1.38.0, msigdbr 26.1.0 (MSigDB 2026.1.Hs). Some later intakes keep their
 own recorded provenance; see each study page.
 

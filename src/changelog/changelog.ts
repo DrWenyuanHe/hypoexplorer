@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-22',
+    title: 'What is public on GitHub',
+    items: [
+      'The About page now says which parts are public. The app\'s source code is on GitHub. The code that analyzed the datasets is public up to 22 December 2026, in that repository\'s history; later versions are private. The processed data releases are private until the article describing HypoExplorer is published.',
+      'The "Data repository on GitHub" link is gone from the home page and the page footers. It opened a repository that readers cannot see yet.',
+      'No data, statistic or exported value changed.',
+    ],
+  },
+  {
+    date: '2026-12-22',
     title: 'Less text on gene pages, larger Visium sections',
     items: [
       'On a gene page, "Where <gene> is expressed" now shows numbers without explanatory sentences under them. Most tiles show their unit at the top right (TPM, CPM, log2, nTPM, nCPM, or ln(1+CP10k) for a single-cell atlas\'s means); the HYPOMAP Visium tile names each of its two units where it is drawn. The (?) beside the unit says how to read the tile: the statistic, the top N of M and what is left out. The (?) beside the section heading says how the sources relate. Notices that a source could not be read, or that an atlas stores the gene under another name, are still shown on the tile.',

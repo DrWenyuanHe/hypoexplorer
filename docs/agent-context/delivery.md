@@ -2,22 +2,20 @@
 
 The [package scripts](../../package.json) define the canonical command chains.
 `pnpm run build` is `vite build` alone: this repository has no prebuild hook, and
-the scientific checks (`check:*`) are separate commands, most of which need
-retained inputs that are not here. The build needs the gitignored query catalog in
+the scientific checks run in hypoexplorer-analysis
+([working across the repositories](../runbooks/REPOSITORY_SPLIT.md)). The build needs the gitignored query catalog in
 `public/query/` (`pnpm run fetch:query` or `pnpm run prepare:deploy`).
 `pnpm run deploy:dist` builds and writes brotli/gzip sidecars for an Apache
 upload; the Cloudflare deploy does not use it (see below).
 The app CI workflow runs type checks, lint, `deadcode` (knip), `context:check`, tests and the
 built-site Chromium smoke (views, tabs, links, exports and the volcano canvas, with
-one retry). Beside the Vitest suite it runs `test:scripts`
-(the `scripts/lib` tests that need no retained evidence), `test:analysis` (the analysis-owned tests
-under their own `vitest.analysis.config.ts`, retained-evidence tests left out), `test:service` (the
-HypoMap co-detection service against its golden wire contract), `test:hypomap-build` (the mouse and
-human HYPOMAP builders, the C66-children producer and the shared schema-3 writer on synthetic inputs)
-and `test:macaque-atlas-build` (the macaque atlas exporter on synthetic aggregates). It also runs `check:split`, which fails unless every file has exactly one owner in the
-[repository split manifest](../../scripts/split/manifest.txt) and no import crosses from one
-side of the planned split to the other except through the shared contract or a file the manifest
-seeds into the analysis repository (root configuration and the `fetch:data` tooling). It fetches the
+one retry). Beside the Vitest suite it runs `test:scripts` (the shared script helpers,
+the split manifest and the contract lock) and `test:service` (the HypoMap co-detection
+service against its golden wire contract). It also runs `check:split`, which fails unless
+every file has exactly one owner in the
+[repository split manifest](../../scripts/split/manifest.txt) and no import crosses to
+hypoexplorer-analysis except through the shared contract, and `contract:check`, which
+fails when a contract file differs from `scripts/split/contract-lock.json`. It fetches the
 query catalog and the reference atlases from the live origins instead of
 building them, so it checks the app against the published data, not the data
 itself. The exception is the HYPOMAP Visium atlas, whose extract is tracked: CI
@@ -134,15 +132,12 @@ publish their local pointers last. Vite pins the expression manifest's build ID.
 
 Expression-only NeuroSeq and GSE147092 OXT reference products under
 `public/expression/` remain site assets. They do not enter the R2 expression index
-or receive a synthetic registered contrast. The OXT source import and offline
-full-value replay are `pnpm run build:expression-reference` and
-`pnpm run check:expression-reference`, a separate check that the build does not run.
+or receive a synthetic registered contrast. Both are built and replayed in
+hypoexplorer-analysis and committed here.
 The GTEx, HPA and Allen reference-atlas products under
 `public/expression/{gtex,hpa,allen-human}/` are site assets too, but they are
-gitignored and generated. `pnpm run build:expression-external` writes about
-230 MB in 8,198 JSON files and replays every value; it needs retained source
-downloads (the GTEx GCT and the Allen expression extracts among them) that are not
-in this repository. Without them,
+gitignored: about 230 MB in 8,198 JSON files, built in hypoexplorer-analysis from the
+retained source downloads. Here,
 `pnpm run fetch:expression` (and `prepare:deploy`, for any atlas that is missing)
 copies the deployed products from hypoexplorer.com. A deploy uploads
 these files as Workers static assets; nothing goes to R2. They are most of
@@ -163,12 +158,8 @@ Measured on 2026-11-27 with all four atlases, an off-origin `pnpm run build` wro
 11,198 with them; the largest was `nomenclature/table.js` at 17.5 MB, under the 25 MiB
 per-file limit. The `.br`/`.gz` sidecars
 stay out of the upload (`public/.assetsignore`) and do not count.
-The separate `check:oxt-avp` check covers the admitted GSE65663 dataset's
-bundles and current intake audit. Reproduce its R4.6 analysis through the
-[intake runbook](../../data/intake/oxt-avp-2026-10-19/README.md) when inputs or
-producer code change; the application build does not run a statistical refit.
-`check:circadb` does the same for the four CircaDB circadian studies
-([runbook](../../data/intake/circadb-2026-11-20/README.md)).
+The application build runs no statistical refit. Each intake's bundles and audit are
+checked in hypoexplorer-analysis (`check:oxt-avp`, `check:circadb` and the others).
 
 The [incremental publisher](../../scripts/lib/r2Incremental.mts) compares a fresh
 R2 inventory with the actual stored-byte MD5, size and HTTP metadata. Unchanged
@@ -299,8 +290,8 @@ sub-lines come from the tracked `src/search/hypomap/c25Children.json`, so they n
 no hosted file.
 Hosted builds are off-origin, so the atlas lives in R2. `pnpm run fetch:hypomap`
 installs it in the ignored `public/hypomap/<tag>/`, from the release asset or from a
-local archive path. `pnpm run build:hypomap` produces that archive from the pinned
-CELLxGENE atlas and compares it with the pins ([runbook](../../data/hypomap/README.md)). A full `upload:bundles`
+local archive path. `build:hypomap` in hypoexplorer-analysis produces that archive from the pinned
+CELLxGENE atlas and compares it with the pins ([runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/hypomap/README.md)). A full `upload:bundles`
 would also publish it when that directory exists, but it re-sends every dataset tree
 too, so the atlas goes up only with `--hypomap-only`, which publishes only the atlas
 and skips the dataset, query and QC trees and their checks. The uploader reads only
@@ -371,7 +362,7 @@ hosted origins is checked by `verify:edge --hypomap`, not by the smoke.
 To publish an atlas tag, in order, each step only with the maintainer's approval:
 
 1. Install the pinned release with `pnpm run fetch:hypomap <archive>` from the
-   local archive `build:hypomap` produced (or with no argument, once the release
+   local archive `build:hypomap` produced in hypoexplorer-analysis (or with no argument, once the release
    asset named in `hypomap-release.json` is attached; R2 delivery does not need it).
    For `hypomap-atlas-2026-12-04` it prints `Verified 404 atlas files`.
 2. `pnpm run edge:apply`. The dry run should show updates to
@@ -465,8 +456,8 @@ record the new anchors with `--record` and rebuild with `pnpm run build:expressi
 
 Built locally, not published; `VITE_HYPOMAP_HUMAN_EXPRESSION` stays off in hosted
 builds. `hypomap-human-release.json` pins the tag, the archive and manifest SHA-256 that
-`pnpm run build:hypomap-human --atlas <human h5ad>` reproduces from the CELLxGENE H5AD
-pinned in `data/hypomap/human/provenance.json` (runbook `data/hypomap/human/README.md`).
+`build:hypomap-human --atlas <human h5ad>` in hypoexplorer-analysis reproduces from the pinned
+CELLxGENE H5AD ([runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/hypomap/human/README.md)).
 `pnpm run fetch:hypomap-human <archive>` installs it into `public/hypomap/<tag>/` for
 `dev:offline`, where the flag may be `1`. The release would be served under
 `hypomap/<tag>/` beside the mouse one, but nothing admits it yet: it is not in
@@ -487,7 +478,7 @@ full upload.
 
 Built locally, not published; `VITE_MACAQUE_ATLAS_EXPRESSION` stays off.
 `macaque-atlas-release.json` pins the release (tag, archive and both SHA-256), and
-[the runbook](../../data/macaque-atlas/README.md) rebuilds it from the six
+[the runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/macaque-atlas/README.md) rebuilds it from the six
 maintainer-held per-animal objects, passed only as `HX_MACAQUE_RDS_DIR`. When the
 flag is on, [atlas.ts](../../src/search/macaqueAtlas/atlas.ts) reads the schema-3
 files from `${VITE_BUNDLE_BASE_URL}/macaque-atlas/<tag>/` through the shared release

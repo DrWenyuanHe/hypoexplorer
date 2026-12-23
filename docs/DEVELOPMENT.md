@@ -56,8 +56,6 @@ pnpm run dev:offline    # http://localhost:5173, reading public/ only
   `build:query-index` and `build:expression-index` over the restored bundles.
 - `fetch:data` lists the restored files in `.git/info/exclude` and keeps the
   release's verified `files.tsv` at `git rev-parse --git-path fetch-data/files.tsv`.
-  The corpus-integrity test (`analysisCorpusIntegrity.test.ts`) uses it to count
-  a released file as committed when its bytes are the released bytes.
 - `dev:offline` (`scripts/dev/dev_offline.mjs`) starts Vite in `offline` mode with
   `VITE_BUNDLE_BASE_URL` forced empty, even if your shell sets it, so every bundle
   and index is read same-origin from `public/`. It refuses to start until
@@ -97,14 +95,15 @@ first, and `pnpm test` needs `pnpm run fetch:expression` as well.
 | `pnpm run build` * | Production build in `dist/`, plus the static study and guide pages. It runs `vite build` only; the scientific checks are separate commands |
 | `pnpm run verify:release` | Checks the built release metadata, bootstrap script, guide pages, citation version, reference atlases and tracker catalog (run `prepare:deploy` and `build` first) |
 | `pnpm test` * | Vitest unit and component tests |
-| `pnpm run test:analysis` | The analysis-owned tests under the Vitest configuration they take into hypoexplorer-analysis (`vitest.analysis.config.ts`); set `HYPOEXPLORER_RETAINED_CACHE=absent` to leave out the retained-evidence tests, as CI does |
+| `pnpm run test:scripts` | Node tests for the shared script helpers, the split manifest and the contract lock |
 | `pnpm run test:smoke` | Playwright smoke tests on the built site: every view and explorer tab, search to study, shared links and history, saved exports, the volcano canvas (run `build` first; install Chromium with `pnpm exec playwright install chromium`) |
 | `pnpm run lint` | Biome lint |
 | `pnpm run typecheck` | TypeScript for the app, the scripts and the spend-guard Worker |
 | `pnpm run test:context` | Tests for the agent-context tooling |
 | `pnpm run context:check` | Checks the agent-context maps, links and reviews against the sources ([maintenance](agent-context/README.md)) |
 | `pnpm run check:public-safety` | Checks every tracked file for credentials, personal information and missing third-party notices |
-| `pnpm run check:split` | Checks that every file has exactly one owner (explorer, analysis, data or contract) in the repository split manifest, `scripts/split/manifest.txt`, that each `seed` line names explorer files the analysis repository also gets a copy of, and that no import crosses a boundary the split would break. `--list cut` prints the paths the analysis cut keeps |
+| `pnpm run check:split` | Checks that every file has exactly one owner (explorer, data or contract) in `scripts/split/manifest.txt`, that no file returned to a folder that moved to hypoexplorer-analysis and that no import crosses a repository boundary |
+| `pnpm run contract:check` | Checks that the files shared with hypoexplorer-analysis match `scripts/split/contract-lock.json` ([how to change one](runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)) |
 | `pnpm run deadcode` | knip: unused files, dependencies and exports in `src/` (run `fetch:query` first on a fresh checkout) |
 | `pnpm run prepare:deploy` | Fetches whatever the production build ships but the repository does not carry (below) |
 
@@ -131,18 +130,19 @@ credentials, and runs:
 Uploading dataset bundles to R2 (`pnpm run upload:bundles`) is a separate step;
 see the [delivery runbook](agent-context/delivery.md).
 
-Commands that rebuild bundles, replay evidence or compare against the authors'
-results (most `build:*` and `check:*` data commands) need raw inputs that are not
-in this repository. Links from the docs into `data/` describe that evidence and may
-name files that are not here.
+The code that builds the dataset bundles, replays evidence or compares against the
+authors' results is in the private hypoexplorer-analysis repository; see
+[working across the repositories](runbooks/REPOSITORY_SPLIT.md). The index and
+expression-index builders here need the full dataset bundles.
 
 ## Checks on pull requests
 
-Every pull request to `main` must pass these checks:
+These checks run on every pull request to `main`. The ruleset requires all of them except Public
+safety, so read that result before merging:
 
 | Check | Workflow | Runs |
 |---|---|---|
-| Lint and typecheck | `application.yml` | `lint`, `typecheck`, `deadcode`, `test:context`, `test:analysis`, `context:check`, `check:split` |
+| Lint and typecheck | `application.yml` | `lint`, `typecheck`, `deadcode`, `test:context`, `test:scripts`, `test:service`, `context:check`, `check:split`, `contract:check` |
 | Unit tests | `application.yml` | `pnpm test` with the fetched catalogs and atlases |
 | Build and browser smoke | `application.yml` | `prepare:deploy`, `build`, `verify:release`, `test:smoke` against R2 (one retry; a test that needed it is reported as flaky) |
 | Public safety | `public-safety.yml` | `check:public-safety` over every tracked file |
@@ -161,9 +161,8 @@ Every pull request to `main` must pass these checks:
 | `src/verification/`, `src/qc/` | Evidence badges, verification records and QC tables |
 | `src/nomenclature/`, `src/search/` | Symbol authority reference and unified search |
 | `src/data/` | The dataset registry, bundle loading and the query index client |
-| `scripts/` | Bundle builders, static page generation, deploy and verification tools |
+| `scripts/` | Index builders, static page generation, deploy, fetch and verification tools |
 | `workers/`, `cloudflare/` | The R2 spend guard and the edge cache and WAF rules |
-| `geo_replication/` | GEO reanalysis configuration and pipeline scripts |
 | `brand/` | Logo masters, exports and the Manrope font (OFL) |
 
 ## Further reading

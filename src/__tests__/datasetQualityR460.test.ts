@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { assessAuthorConcordance } from '../data/authorConcordance';
 import { assessCurrentAuthorConcordance } from '../data/authorConcordanceR460';
@@ -9,6 +8,8 @@ import { datasetQuality, qualitySearchText } from '../data/datasetQualityR460';
 // The R 4.6.0 regeneration changed every comparison the sealed concordance-reviews.json bound.
 // The sealed datasetQuality.ts still reads only that ledger; its successor applies the active
 // re-reviews (data/quality/regeneration-r460-2026-09-25/README.md).
+// The copy of this file in hypoexplorer-analysis also compares the result with the combined quality
+// ledger, data/quality/assessments.generated.json, which is only there.
 const SUCCESSOR_LEDGER = 'data/author-validation/regeneration-r460-2026-09-25/concordance-reviews-r460.json';
 const RESTORED = ['chicken_hypo_development_gse104255', 'mouse_arc_corticosterone_gse128148',
   'mouse_arc_hfd_gse284408', 'mouse_hypo_thrb_k146q_gse167105'];
@@ -77,15 +78,5 @@ describe('current quality decisions after the R 4.6.0 regeneration', () => {
     const effects = current.checks.find((check) => check.id === 'author_effects');
     expect(effects?.status).toBe('pass');
     expect(effects?.evidence?.[0]).toBe(PASS_LEDGER_2026_12_11);
-  });
-
-  it('matches the combined quality ledger built by scripts/build_quality_report_r460.mts', () => {
-    const report = JSON.parse(readFileSync('data/quality/assessments.generated.json', 'utf8'));
-    const passes = report.records.filter((row: { authorConcordance: { status: string } }) => row.authorConcordance.status === 'pass');
-    expect(passes).toHaveLength(36);
-    for (const id of [...RESTORED, ...DIRECT_PASSES, ...REVIEWED_2026_12_11]) {
-      expect(report.records.find((row: { datasetId: string }) => row.datasetId === id).authorConcordance)
-        .toEqual(datasetQuality(requireAuthorValidation(id)).authorConcordance);
-    }
   });
 });

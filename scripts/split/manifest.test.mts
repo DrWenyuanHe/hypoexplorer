@@ -33,6 +33,16 @@ test('equal-rank entries with different owners conflict; unused entries are repo
   assert.deepEqual(report.unused.map((e) => e.pattern), ['nothing/**']);
 });
 
+test('an analysis entry may own no file, and it owns a moved file that comes back', () => {
+  const { entries } = parseManifest('explorer data/**\nanalysis data/quality/**\ncontract data/quality/a.json\n');
+  const slim = checkFiles(['data/x.tsv', 'data/quality/a.json'], entries);
+  assert.deepEqual(slim.unused, []);
+  assert.deepEqual(slim.owners.analysis, []);
+  assert.deepEqual(slim.owners.contract, ['data/quality/a.json']);
+  const back = checkFiles(['data/x.tsv', 'data/quality/a.json', 'data/quality/b/README.md'], entries);
+  assert.deepEqual(back.owners.analysis, ['data/quality/b/README.md']);
+});
+
 test('malformed lines are errors', () => {
   const { errors } = parseManifest('owner\nnobody src/**\nexplorer ../x\nexplorer a\nexplorer a # dup\n');
   assert.deepEqual(errors.map((e) => e.line), [1, 2, 3, 5]);
@@ -51,17 +61,17 @@ test('imports resolve to repository files, including .mjs specifiers of .mts sou
   assert.deepEqual(importsOf('src/a.ts', text, files).sort(), ['data/d.json', 'scripts/lib/c.mts', 'src/b.tsx', 'src/e/index.ts']);
 });
 
-test('each side may import itself and the contract; the contract imports only itself', () => {
-  const owner: Record<string, Owner> = { 'a.ts': 'explorer', 'b.ts': 'analysis', 'c.ts': 'contract' };
+test('each side may import itself and the contract, the explorer also data; the contract imports only itself', () => {
+  const owner: Record<string, Owner> = { 'a.ts': 'explorer', 'b.ts': 'analysis', 'c.ts': 'contract', 'd.json': 'data' };
   const found = crossings(
     [
-      ['a.ts', ['c.ts', 'b.ts']],
+      ['a.ts', ['c.ts', 'b.ts', 'd.json']],
       ['b.ts', ['c.ts', 'a.ts']],
-      ['c.ts', ['a.ts']],
+      ['c.ts', ['a.ts', 'd.json']],
     ],
     (f) => owner[f] ?? null,
   );
-  assert.deepEqual(found.map((c) => `${c.from}>${c.to}`), ['a.ts>b.ts', 'b.ts>a.ts', 'c.ts>a.ts']);
+  assert.deepEqual(found.map((c) => `${c.from}>${c.to}`), ['a.ts>b.ts', 'b.ts>a.ts', 'c.ts>a.ts', 'c.ts>d.json']);
 });
 
 test('seed lines copy explorer files into analysis without changing their owner', () => {

@@ -18,9 +18,7 @@
       "!!geo_replication",
       "!!.agents",
       "!!.claude",
-      "!!.worktrees",
-      "!scripts/lib/mmus_ens2sym.json",
-      "!scripts/lib/MRK_ENSEMBL.rpt"
+      "!!.worktrees"
     ]
   },
   "formatter": {
@@ -42,10 +40,6 @@
     }
   },
   "overrides": [
-    {
-      "includes": ["scripts/audit_september5_intake.mts"],
-      "linter": { "rules": { "suspicious": { "useIterableCallbackReturn": "warn" } } }
-    },
     {
       "includes": ["src/data/authorConcordance.ts"],
       "linter": { "rules": { "suspicious": { "noNonNullAssertedOptionalChain": "warn" } } }

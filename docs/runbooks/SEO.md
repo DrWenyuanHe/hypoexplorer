@@ -22,7 +22,8 @@ preparation, expression scale and evidence status. `studyEditorial.json` supplie
 title overrides. Titles retain accessions and full scientific terms; a character
 target never cuts a word or drops a material distinction.
 The homepage includes readable HTML and navigation before React starts. Page
-footers link the source code and data repositories on GitHub.
+footers link the source code on GitHub. The About page says which parts of the code and data are
+public; hypoexplorer-data is private until publication, so no page links it.
 
 ## Sources and attribution
 
@@ -51,8 +52,8 @@ pnpm exec tsx scripts/dev/refresh_seo_sources.mts --check
 ```
 
 Series titles come first from the GEO family SOFT files that `fetch:data` restores under
-`geo_replication/datasets/`. Where those live in another checkout (the analysis repository after
-the planned split), add `--inputs <checkout>`; recorded metadata paths stay relative to it.
+`geo_replication/datasets/`. Where those live in another checkout (for example
+hypoexplorer-analysis), add `--inputs <checkout>`; recorded metadata paths stay relative to it.
 
 The first command fills missing titles from official GEO or EMBL-EBI records,
 then fetches registered PMIDs or a single unambiguous source-linked PMID. It
@@ -63,7 +64,7 @@ metadata when those optional files are absent. Review the resulting changes. Dat
 accessions identify the data; DOI and PMID identify the source publication.
 `isBasedOn` links reanalysis pages to the original repository. Wenyuan He is
 identified as the application author, separately from the original researchers.
-The public author details and repository links are shared in `src/data/siteInfo.ts`.
+The public author details and the repository link are shared in `src/data/siteInfo.ts`.
 Publication authors, journal, year and verified preprint status appear on study
 pages and in the cited ScholarlyArticle schema. PubMed collective authors are
 Organizations, not Persons. Dataset creator, license and download URLs are not

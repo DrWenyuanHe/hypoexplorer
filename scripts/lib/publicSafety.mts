@@ -2,8 +2,9 @@
 //
 // Every commit here is public the moment it is pushed, so these run on each
 // commit (pre-commit hook, scripts/install_safety_hook.mjs), in CI
-// (.github/workflows/public-safety.yml) and in the maintainer's exporter. A
-// `fail` blocks; a `warn` is reported for review.
+// (.github/workflows/public-safety.yml), on the files a contract sync brings in
+// (scripts/split/contract.mts) and in the maintainer's exporter. A `fail`
+// blocks; a `warn` is reported for review.
 //
 // Two tiers. The rules below are generic and safe to publish. Rules that would
 // themselves disclose something (a personal address, an account ID) are never
@@ -13,6 +14,9 @@
 //
 // A legitimate match is accepted only through public-safety.json: one file, one
 // rule label, and the reason, so every exception is reviewable in the open.
+
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 
 export type Level = 'fail' | 'warn';
 export type Finding = { level: Level; check: string; file: string; detail: string };
@@ -64,6 +68,15 @@ export function parsePrivateRules(json: string | undefined): Rule[] {
   if (!json?.trim()) return [];
   const rows = JSON.parse(json) as { label: string; pattern: string; flags?: string }[];
   return rows.map(({ label, pattern, flags }) => [label, new RegExp(pattern, flags)]);
+}
+
+/** The private rules a checkout has: its gitignored local file and the environment variable. */
+export function loadPrivateRules(root: string): Rule[] {
+  const local = path.join(root, '.public-safety.local.json');
+  return [
+    ...parsePrivateRules(existsSync(local) ? readFileSync(local, 'utf8') : undefined),
+    ...parsePrivateRules(process.env.HYPOEXPLORER_PRIVATE_PATTERNS),
+  ];
 }
 
 // The rule definitions and the allowance list necessarily name the terms they

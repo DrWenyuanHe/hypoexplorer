@@ -25,12 +25,11 @@ sample-value and workbook helpers.
    `pnpm run build:expression-index`. They read the full dataset bundles under
    `public/datasets/`, which this repository does not carry; the public data
    release (`pnpm run fetch:data`) has KEGG and the macaque per-animal CPM removed
-   and is not a publication source. Retained historical checks require the Git
-   history and the documented analysis environments. See the
+   and is not a publication source. See the
    [delivery contract](../agent-context/delivery.md).
-3. Run `pnpm run build`. It runs `vite build` only: run the scientific checks
-   (`check:*`) that apply separately. The app CI build and browser tests do not
-   replace them.
+3. Run `pnpm run build`. It runs `vite build` only. The scientific checks run in
+   hypoexplorer-analysis, at the commit `scripts/split/contract-lock.json` names;
+   the app CI build and browser tests do not replace them.
 4. Run `pnpm run verify:release` and `pnpm run test:smoke`. The verification compares
    the built source/data fingerprint with the current checkout and checks public
    citation documents. Editing source after building intentionally fails it.
@@ -59,7 +58,9 @@ and `pnpm run prepare:publication .tmp/release-dist`.
 
 The packager writes `.tmp/publication-release/<releaseId>/` and refuses to overwrite
 an existing snapshot. It contains source, built-app and browser-data archives,
-every data file's SHA-256, a package `SHA256SUMS`, citation and reuse files. It uses
+without the analysis code, which is in this repository's history up to
+[`631f6bfe`](https://github.com/DrWenyuanHe/hypoexplorer/tree/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1).
+It also holds every data file's SHA-256, a package `SHA256SUMS`, citation and reuse files. It uses
 the system `tar` command. It excludes secrets, tool worktrees, downloaded original
 articles and raw reads. It preserves browsable results, not a full raw-read
 reproduction environment. The repository and original accession records retain
@@ -71,6 +72,11 @@ package in a repository offering immutable versions (such as Zenodo) only after
 approval. Record the returned DOI and archive URL in `CITATION.cff` and the public
 citation guide; never invent or borrow a DOI. A local package is not a public
 archive. Keep old deposited versions accessible when updating the site.
+
+When hypoexplorer-data or hypoexplorer-analysis becomes public, correct the
+"Source code and data" section of the About page (`scripts/lib/seoPages.mts`), which
+says that they are private, and link them again from the footers there and in
+`src/hub/LandingHub.tsx`.
 
 The [MIT license](../../LICENSE) covers original code. [REUSE.md](../../REUSE.md) applies
 CC BY 4.0 to original contributions to derived outputs and explicitly preserves

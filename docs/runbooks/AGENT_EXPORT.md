@@ -20,8 +20,8 @@ this repository.
 - **Writes** `dist-export/hypoexplorer-data-v<version>.zip` and its `.sha256`
   (git-ignored). It never writes under `public/` and does not touch the bundle
   pipeline, the query index or the R2 data host.
-- Values carry the bundles' rounding. The archive README points to the
-  full-precision tables in `data/raw/results/` and `geo_replication/`.
+- Values carry the bundles' rounding. The archive README says that the maintainer
+  keeps the full-precision tables (`data/raw/results/`, `geo_replication/`).
 
 The archive and the column contracts live in
 [`scripts/build_agent_export.mts`](../../scripts/build_agent_export.mts) and

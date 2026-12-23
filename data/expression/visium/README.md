@@ -239,7 +239,7 @@ On 2026-11-29 the build under R 4.6.0 (Seurat 6.0.0, SeuratObject 5.4.0,
 Matrix 1.7.5, RANN 2.6.3) passed every check above, and a rebuild from the same
 export reproduced both pinned hashes. In the browser, POMC drawn from the maps
 matched its precomputed section images to within WebP compression. Publishing it
-is an operator step ([delivery](../../docs/agent-context/delivery.md#visium-section-maps)).
+is an operator step ([delivery](../../../docs/agent-context/delivery.md#visium-section-maps)).
 
 ## Interpretation limits
 

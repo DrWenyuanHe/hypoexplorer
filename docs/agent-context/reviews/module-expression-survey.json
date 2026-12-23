@@ -1,15 +1,13 @@
 {
   "version": 1,
   "area": "module-expression-survey",
-  "fingerprint": "e455419b877add12165ffbf3877b490a3b3931f1da074f22fc88a1bebce873ee",
+  "fingerprint": "e34954f2d7005039ee527f0a5850cb54fb229fea1fb1d87f0c9ac8567f03a7cb",
   "outcome": "updated",
-  "explanation": "The matched-gene note prints an id only when there is one. On phones a ranked bar takes the full width under its name with its value on screen; the catalog and sources tables fit the column, print whole and become blocks on phones. Bars use --accent-down, so the darker link colour did not change them. Loaders and values are unchanged. Round two: each source family's list loads, fails and is tried again on its own (useSourceLists), so one slow or refused list no longer empties the others, and a file that did not arrive is told apart from one that failed its check. Values, units and exports are unchanged.",
+  "explanation": "No survey source changed. The catalog drops the OXT reference's import README, which moved with its builder to hypoexplorer-analysis; EXPRESSION_SURVEY.md now says that the NeuroSeq, OXT, GTEx, HPA and Allen builders run there, that the first two sources' products are committed here and that the other three are fetched. existingCatalog.ts and existingExpressionValues.ts are explorer files now. expressionIndexFormat.ts, expressionTypes.ts and externalReferenceFormat.ts stay in the contract because contract or analysis files import them.",
   "references": [
-    "src/expression-survey/expressionSurvey.ts",
-    "src/expression-survey/expressionSurvey.css",
-    "src/expression-survey/SurveyReference.tsx",
-    "src/expression-survey/useSurveyLoad.ts",
-    "src/expression-survey/sourceJson.ts",
-    "src/expression-survey/GeneSurvey.tsx"
+    "docs/runbooks/EXPRESSION_SURVEY.md",
+    "scripts/split/manifest.txt",
+    "src/expression-survey/existingCatalog.ts",
+    "src/expression-survey/externalReferenceFormat.ts"
   ]
 }

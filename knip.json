@@ -9,9 +9,9 @@
     "src/**/*.{js,jsx,ts,tsx}",
     "!src/**/*.test.{js,jsx,ts,tsx}"
   ],
-  "ignoreBinaries": ["Rscript", "gitleaks"],
-  "ignoreUnresolved": ["^(\\.\\./)+data/internal-qc/"],
+  "ignoreBinaries": ["gitleaks"],
   "ignoreIssues": {
-    "src/data/datasetQuality.ts": ["exports"]
+    "src/data/datasetQuality.ts": ["exports"],
+    "src/data/bundleLocators.ts": ["exports"]
   }
 }

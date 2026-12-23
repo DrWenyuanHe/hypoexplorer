@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "0d7c221d6c375350fd552eabdfdcf2d9363198af9dd72497992a89101b78120e",
+  "fingerprint": "c65761f6a7137c836cf67f6b2b856f5b0444c8664db8676a66a79f54d67ddb9c",
   "outcome": "updated",
-  "explanation": "In the pathway-size table, \"kept\" and \"dropped\" are plain ink with \"dropped\" in bold, since red and blue mean direction elsewhere. The page's text and figures are unchanged. Round two: the page names the FDR switch as the button does and the case group first (Obese vs Normal). No figure or threshold changed.",
+  "explanation": "The macaque pipeline section named data/raw/scripts/run_atlas_r460.R as a path in this repository. That script moved to hypoexplorer-analysis, so the page now links its public copy at commit 631f6bfe, the last one that holds it, through SOURCE_REPO_URL. The wording of the section, the pipeline parameters and every number on the page are unchanged. If the macaque pipeline is rerun with a changed script, this link must move to a public copy of the new one or be removed.",
   "references": [
-    "src/methodology/MethodologyView.tsx"
+    "src/methodology/MethodologyView.tsx",
+    "src/data/siteInfo.ts"
   ]
 }

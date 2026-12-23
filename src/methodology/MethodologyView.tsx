@@ -32,6 +32,11 @@ import { DEFAULT_FDR_CUTOFF, NOMINAL_P_CUTOFF } from '../statistics/policy';
 import { METRIC_DEFAULT_SIG_THRESH } from '../explorer/explorerSession';
 import { STAR_THRESHOLDS } from '../utils/format';
 import { DATASETS } from '../data/datasets';
+import { SOURCE_REPO_URL } from '../data/siteInfo';
+
+// The macaque pipeline script. The analysis code left the public tree after this
+// commit, so the link is pinned to it.
+const ATLAS_SCRIPT_URL = `${SOURCE_REPO_URL}/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/raw/scripts/run_atlas_r460.R`;
 
 // The significance-star scheme, read from the table pToStar itself uses.
 const STAR_ROWS: Array<{ star: string; cond: string }> = [
@@ -517,7 +522,8 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
             Genes are ranked by <Mono>sign(logFC) × F</Mono>, with a seeded jitter of at most 10
             <sup>−7</sup> to break ties, and the random seed is reset before each collection. MSigDB sets
             are mapped to <em>Macaca mulatta</em> orthologs, the closest species msigdbr offers for the
-            cynomolgus source animals (see <Mono>data/raw/scripts/run_atlas_r460.R</Mono>).
+            cynomolgus source animals (see{' '}
+            <a href={ATLAS_SCRIPT_URL} target="_blank" rel="noopener noreferrer"><Mono>run_atlas_r460.R</Mono></a>).
           </P>
         </Section>
 

@@ -1,11 +1,14 @@
-# Repository split manifest: the repo that owns each file after the three-way split.
+# Repository split manifest: the owner of each file since the three-way split.
 #
 # Owners:
-#   explorer   stays in hypoexplorer (the React app, its build, site delivery, edge)
-#   analysis   moves to hypoexplorer-analysis at the same path (producers, pipelines, evidence)
-#   data       ships in hypoexplorer-data releases (builder outputs and small reference tables)
-#   contract   imported by both sides: authored in analysis at the same path, shipped to the
-#              explorer as contract.tgz in each data release
+#   explorer   edited here (the React app, its build, site delivery, edge)
+#   contract   needed by both sides: authored in hypoexplorer-analysis at the same path, vendored
+#              here and pinned by scripts/split/contract-lock.json. Do not edit these files here
+#   data       written by hypoexplorer-analysis builders and tracked here
+#   analysis   lives in hypoexplorer-analysis. These entries name the places that moved there; a file
+#              here that one of them owns fails the check
+#
+# How work moves between the repositories: docs/runbooks/REPOSITORY_SPLIT.md.
 #
 # One entry per line: <owner> <pattern>. A pattern is a path relative to the repository root;
 # `*` matches within one path segment, `**` across segments and `?` one character.
@@ -15,19 +18,17 @@
 # prefix that name different owners for one file are a conflict.
 #
 # `pnpm run check:split` fails when a tracked or new unignored file has no owner, when a file has
-# conflicting owners, or when an entry owns no file. Keep it passing: give every new file an owner.
+# conflicting owners or the owner `analysis`, or when an entry of another owner owns no file. Keep it
+# passing: give every new file an owner.
 #
-# A `seed <pattern>` line names explorer files that the analysis repository also needs its own copy
-# of: the cut keeps them at the same path with their history, and from then on each repository edits
-# its copy. Seeds do not change ownership; a seed line must match files the explorer owns.
+# A `seed <pattern>` line names explorer files that the analysis repository also got its own copy of
+# when it was cut from this one; each repository now edits its copy. Seeds do not change ownership; a
+# seed line must match files the explorer owns.
 #
-# check:split also fails on an import that crosses a boundary the split would break: explorer and
-# analysis may import their own files and the contract; the contract imports only itself. Analysis
-# may also import seeded files, and a seeded file's imports must resolve on the analysis side. Files
-# read through fs are not checked.
-#
-# `pnpm run check:split --list cut` prints every path the analysis cut keeps (analysis, contract and
-# seeded files), ready for `git filter-repo --paths-from-file`.
+# check:split also fails on an import that the other side could not resolve: the explorer may import
+# its own files, the contract and the data files tracked here; the contract imports only itself; a
+# seeded file imports only the contract and other seeded files, so a change to it can be copied
+# across. Files read through fs are not checked.
 
 # ---- Root files and repository tooling: hypoexplorer keeps them; the other repos get their own.
 explorer *
@@ -37,9 +38,8 @@ explorer .impeccable/**
 explorer .vscode/**
 explorer patches/**
 
-# The analysis repository starts from copies of the root configuration it needs to install, type-check
-# and run its producers. Without its own .gitignore, `git ls-files --exclude-standard` in
-# build_upstream_processing.mts sees ignored downloads as candidates for new or rediscovered rows.
+# The analysis repository started from copies of the root configuration it needs to install,
+# type-check and run its producers.
 seed .gitignore
 seed .gitattributes
 seed package.json
@@ -48,9 +48,6 @@ seed pnpm-workspace.yaml
 seed patches/**
 seed tsconfig.json
 seed tsconfig.node.json
-
-# The analysis tests' own Vitest configuration: vite.config.ts stays with the explorer.
-analysis vitest.analysis.config.ts
 
 # ---- The explorer app, its assets and site delivery.
 explorer src/**
@@ -61,26 +58,49 @@ explorer cloudflare/**
 explorer services/**
 explorer docs/**
 
-# ---- Builder outputs the explorer will fetch from a data release instead of tracking.
+# ---- Builder outputs: written by the analysis builders, reviewed and committed here.
 data public/datasets/**
 data public/expression/**
 data public/nomenclature/**
 data public/pop_meta.js
+# It sits beside the module that imports it; scripts/hypomap/c25_children.py in hypoexplorer-analysis
+# writes it from the pinned HypoMap release.
+data src/search/hypomap/c25Children.json
 
-# ---- Analysis: producers, pipelines and the evidence that pins their paths.
-analysis scripts/**
+# ---- Scripts and data of the explorer: the deploy-time index builders, delivery, fetch and check
+# tooling, the static page sources, the Visium extract and the expression index validation. These two
+# patterns also own any new file; the contract entries below are exact paths, so they win.
+explorer scripts/**
+explorer data/**
+
+# ---- Moved to hypoexplorer-analysis on 2026-12-22. A file that comes back here, for example when an
+# old branch is merged, fails the check: delete it, or give it an exact line of another owner if this
+# repository needs it too. The list holds the folders and name families that moved whole; it does not
+# name every single script and test that moved from a folder that stays.
+analysis data/author-validation/**
+analysis data/expression/allen-human/**
+analysis data/expression/external-reference/**
+analysis data/expression/gtex/**
+analysis data/expression/hpa/**
+analysis data/expression/neuroseq/**
+analysis data/expression/oxt-reference/**
+analysis data/hypomap/**
+analysis data/intake/**
+analysis data/internal-qc/**
+analysis data/macaque-atlas/**
+analysis data/quality/**
+analysis data/raw/**
+analysis data/scripts/**
+analysis data/upstream-processing/**
 analysis geo_replication/**
-analysis data/**
-
-# Delivery tooling stays with the explorer.
-explorer scripts/deploy/**
-explorer scripts/fetch/**
-explorer scripts/smoke/**
-explorer scripts/dev/**
-explorer scripts/agent-context/**
-explorer scripts/split/**
-explorer data/seo/**
-explorer data/performance/**
+analysis scripts/audit_*
+analysis scripts/build_verification_*
+analysis scripts/validate_*
+analysis scripts/hypomap/**
+analysis scripts/macaque-atlas/**
+analysis scripts/regen-r460/**
+# The license of the OXT reference the app ships (public/expression/oxt-reference/).
+explorer data/expression/oxt-reference/LICENSE
 
 # Both repositories restore a pinned hypoexplorer-data release: the explorer for offline builds and
 # the upload guard, analysis for the inputs its producers and --check gates read. Each keeps its own pin.
@@ -90,82 +110,32 @@ seed scripts/lib/dataReleaseFiles.mts
 seed scripts/lib/publicDataRelease.mts
 seed scripts/lib/withheldBundleFields.mts
 
-# The HYPOMAP Visium atlas is built at deploy time from its tracked, pinned sources, and the
-# expression index writes its validation beside its own evidence. The other data/expression
-# subtrees record the sources of the analysis reference builders and move with them.
-explorer data/expression/visium/**
-explorer data/expression/existing/**
-explorer scripts/export_visium_spots.R
-explorer scripts/extract_visium_reference.R
-explorer scripts/render_visium_sections.R
+# The tests of the dataset registry and of the rules behind the quality badges run in both
+# repositories. They test contract files, so a sync that changes a pinned value fails here until the
+# expected value is reviewed and updated.
+seed src/__tests__/__snapshots__/datasetsRegistry.test.ts.snap
+seed src/__tests__/authorConcordance.test.ts
+seed src/__tests__/datasetQualityR460.test.ts
+seed src/__tests__/datasetsRegistry.test.ts
+seed src/__tests__/pipelineQc.test.ts
+seed src/__tests__/reviewedPipelineLimitations.test.ts
+seed src/__tests__/reviewedPipelineMeasurements.test.ts
 
-# Public-safety check: every public repo runs one; hypoexplorer keeps the originals.
-explorer scripts/check_public_safety.mts
-explorer scripts/install_safety_hook.mjs
-explorer scripts/lib/publicSafety.mts
-
-# Deploy-time index builders: prepare:deploy, upload:bundles and CI run these over fetched bundles.
-explorer scripts/build_query_index.mts
-explorer scripts/build_expression_index.mts
-explorer scripts/build_visium_reference.mts
-explorer scripts/build_visium_maps.mts
-explorer scripts/place_visium_region_labels.mts
-explorer scripts/lib/entryPoint.mts
-explorer scripts/lib/indexProducts.mts
-explorer scripts/lib/queryIndexCorpus.mts
-
-# The agent export packages published bundles for a Zenodo deposit, like the publication archive.
-explorer scripts/build_agent_export.mts
-explorer scripts/lib/agentExport.mts
-explorer scripts/lib/zipWriter.mts
-
-# scripts/lib files that vite.config.ts or delivery scripts import, and analysis does not.
-explorer scripts/lib/buildOrigin.mts
-explorer scripts/lib/cloudflareApi.mts
-explorer scripts/lib/deployInputs.mts
-explorer scripts/lib/deployedDataVerification.mts
-explorer scripts/lib/edgePurge.mts
-explorer scripts/lib/dataReleaseFiles.mts
-explorer scripts/lib/edgeRules.mts
-explorer scripts/lib/expressionIndexBuildIdentity.mts
-explorer scripts/lib/hashedAssetHeaders.mts
-explorer scripts/lib/hashedAssetHeaders.test.mts
-explorer scripts/lib/html.mts
-explorer scripts/lib/hypomapAtlas.mts
-explorer scripts/lib/publicDataRelease.mts
-explorer scripts/lib/withheldBundleFields.mts
-explorer scripts/lib/publicationArchive.mts
-explorer scripts/lib/queryCatalogBuild.mts
-explorer scripts/lib/queryGeneration.mts
-explorer scripts/lib/r2Incremental.mts
-explorer scripts/lib/r2PutRetry.mts
-explorer scripts/lib/r2RemoteInventory.mts
-explorer scripts/lib/releaseBuild.mts
-explorer scripts/lib/seoGuides.mts
-explorer scripts/lib/seoPages.mts
-explorer scripts/lib/seoStudyContent.mts
-explorer scripts/lib/uploadPublication.mts
-
-# Docs that describe analysis work move with it; the dataset contract docs move with the contract.
-analysis docs/runbooks/HISTORICAL_NATIVE_RUNTIME.md
-analysis docs/runbooks/PUBLICATION_RELEASE.md
+# ---- Contract: files the analysis code imports or writes, with everything they import in turn.
+# The dataset contract docs belong with it.
 contract docs/DATASET_CONTRACT.md
 contract docs/REAL_DATA_SHAPES.md
 
-# ---- Contract: app files that analysis imports, with everything they import in turn.
-# The HypoMap and Visium map release pins name data-origin layout that the contract encodes.
+# The atlas and Visium map release pins name data-origin layout that the contract encodes.
 contract hypomap-release.json
 contract visium-maps-release.json
 contract hypomap-human-release.json
 contract macaque-atlas-release.json
-contract src/acknowledgements/references.ts
-contract src/common/brand.ts
 contract src/data/authorComparability.ts
 contract src/data/authorConcordance.ts
 contract src/data/authorConcordanceR460.ts
 contract src/data/authorValidation.ts
 contract src/data/authorVerification.ts
-contract src/data/buildPopData.ts
 contract src/data/bundleBase.ts
 contract src/data/bundleLocators.ts
 contract src/data/concordanceReviews.ts
@@ -186,45 +156,34 @@ contract src/data/internalQc.ts
 contract src/data/nomenclatureWire.ts
 contract src/data/oxtAvpStudies.generated.json
 contract src/data/pipelineQc.ts
-contract src/data/popCache.ts
 contract src/data/qualityChecks.ts
-contract src/data/queryCatalogIdentity.ts
 contract src/data/queryWire.ts
 contract src/data/rawTrack.ts
-contract src/data/releaseIdentity.ts
 contract src/data/reviewedPipelineLimitations.ts
 contract src/data/reviewedPipelineMeasurements.ts
 contract src/data/reviewedStudyMetadata.ts
 contract src/data/reviewedTrackLabels.ts
 contract src/data/september5Studies.generated.json
-contract src/data/siteInfo.ts
+contract src/data/tracker/explorerAccessions.json
 contract src/data/tracker/reverseIndex.generated.js
 contract src/data/upstreamProcessing.generated.json
 contract src/data/upstreamProcessing.ts
-contract src/expression-survey/existingCatalog.ts
-contract src/expression-survey/existingExpressionValues.ts
 contract src/expression-survey/expressionIndexFormat.ts
 contract src/expression-survey/expressionTypes.ts
 contract src/expression-survey/externalReferenceFormat.ts
 contract src/search/visiumMapFormat.ts
 contract src/statistics/policy.ts
 contract src/types/index.ts
-contract src/utils/datasetLinks.ts
 contract src/utils/qcFlags.ts
 contract src/utils/sampleIds.ts
-contract src/utils/sampleValues.ts
 contract src/utils/seRecovery.ts
 # Bundle, tarball, tracker and reference-format helpers that both sides import.
-contract scripts/lib/bundleEol.mts
-contract scripts/lib/bundleEol.test.mts
 contract scripts/lib/bundleReader.mts
 contract scripts/lib/bundleSlim.mts
 contract scripts/lib/bundleWriter.mts
 contract scripts/lib/externalReference.mts
-contract scripts/lib/studyRecord.mts
 contract scripts/lib/tarball.mts
 contract scripts/lib/trackerIntegration.mts
-contract scripts/lib/visiumMaps.mts
 # Evidence ledgers the app or its tests import.
 contract data/author-validation/concordance-reviews.json
 contract data/author-validation/verification-review.json
@@ -237,51 +196,3 @@ contract data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitatio
 contract data/quality/closable-2026-12-08/pipeline-measurements.json
 # The committed gene nomenclature table: build_nomenclature.mts writes it, and the agent export ships it.
 contract data/nomenclature/nomenclature.tsv
-
-# ---- Tests that read evidence, import analysis-only scripts or need the retained cache.
-# The retained-cache gate is a separate Vitest setup file, so the explorer's setup.ts need not load it.
-analysis src/__tests__/retainedAuditCache.ts
-analysis src/__tests__/retainedCacheSetup.ts
-analysis src/__tests__/registryUnits.test.ts
-analysis src/__tests__/supersededProjection.ts
-analysis src/__tests__/analysisCorpusIntegrity.test.ts
-analysis src/__tests__/authorConcordance.test.ts
-analysis src/__tests__/authorPathwayValidation.test.ts
-analysis src/__tests__/authorRound2.test.ts
-analysis src/__tests__/authorSourceRecovery.test.ts
-analysis src/__tests__/authorValidation.test.ts
-analysis src/__tests__/authorValidationAudit.test.ts
-analysis src/__tests__/authorValidationFollowups.test.ts
-analysis src/__tests__/authorValidationFreshness.test.ts
-analysis src/__tests__/bundleWriter.test.ts
-analysis src/__tests__/concordanceReviewEvidence.test.ts
-analysis src/__tests__/countConservationEvidence.test.ts
-analysis src/__tests__/currentIntakePathwayEvidence.test.ts
-analysis src/__tests__/datasetQualityR460.test.ts
-analysis src/__tests__/datasetsRegistry.test.ts
-analysis src/__tests__/deTable.test.ts
-analysis src/__tests__/dedicatedReplicationEvidence.test.ts
-analysis src/__tests__/fgseaGitBytes.test.ts
-analysis src/__tests__/fgseaMigration.test.ts
-analysis src/__tests__/fgseaProvenance.test.ts
-analysis src/__tests__/geneSymbol.test.ts
-analysis src/__tests__/intakeStudies.test.ts
-analysis src/__tests__/internalQc.test.ts
-analysis src/__tests__/internalQcTracks.test.ts
-analysis src/__tests__/keyedSourceRelationship.test.ts
-analysis src/__tests__/macaqueQc.test.ts
-analysis src/__tests__/matrixShape.test.ts
-analysis src/__tests__/pathwayBundleRefresh.test.ts
-analysis src/__tests__/pipelineQc.test.ts
-analysis src/__tests__/qualityConsistency.test.ts
-analysis src/__tests__/replicationEvidence.test.ts
-analysis src/__tests__/retainedAuditCache.test.ts
-analysis src/__tests__/reviewedFgseaSpecies.test.ts
-analysis src/__tests__/reviewedPipelineLimitations.test.ts
-analysis src/__tests__/reviewedPipelineMeasurements.test.ts
-analysis src/__tests__/reviewedReplicationMapping.test.ts
-analysis src/__tests__/reviewedTextEvidence.test.ts
-analysis src/__tests__/sealedEvidenceProjection.test.ts
-analysis src/__tests__/september5Intake.test.ts
-analysis src/__tests__/upstreamProcessing.test.ts
-analysis src/__tests__/verificationAdvancement.test.ts

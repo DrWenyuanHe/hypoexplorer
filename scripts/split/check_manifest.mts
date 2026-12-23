@@ -7,7 +7,8 @@
 //   pnpm run check:split --list cut    # every path the analysis cut keeps: analysis, contract, seed
 //
 // Fails when a file has no owner, when two equally specific entries give a file different owners,
-// when an entry owns no file (a stale or mistyped line), when a seed line matches no file or a file
+// when a file belongs to hypoexplorer-analysis (it moved there and came back), when an entry of
+// another owner owns no file (a stale or mistyped line), when a seed line matches no file or a file
 // the explorer does not own, or when a file imports one that its side will not have after the split
 // (MAY_IMPORT and seeds in imports.mts). Rules: scripts/split/manifest.txt.
 
@@ -59,6 +60,9 @@ const failures: string[] = [
   ...report.unowned.map((f) => `unowned ${f}: add an entry to ${MANIFEST}`),
   ...report.conflicts.map(
     (c) => `conflict ${c.file}: ${c.entries.map((e) => `${e.owner} ${e.pattern} (line ${e.line})`).join(' vs ')}`,
+  ),
+  ...report.owners.analysis.map(
+    (f) => `moved ${f}: it belongs in hypoexplorer-analysis; delete it here, or give it an exact entry in ${MANIFEST} if this repository needs it too`,
   ),
   ...report.unused.map((e) => `${MANIFEST}:${e.line}: "${e.owner} ${e.pattern}" owns no file; remove or fix it`),
   ...seedReport.unused.map((s) => `${MANIFEST}:${s.line}: "seed ${s.pattern}" seeds no file; remove or fix it`),

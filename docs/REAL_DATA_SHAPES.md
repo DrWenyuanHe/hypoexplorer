@@ -1,9 +1,10 @@
 # Upstream analysis tables
 
 This page describes the analysis tables that the bundle builders read, and the
-conventions those tables follow. The bundle format itself is in the
-[dataset contract](DATASET_CONTRACT.md). The rules live in code, so this page
-names the owner of each rule rather than restating it:
+conventions those tables follow. The producers, the builders and the `scripts/`
+and `data/quality/` paths it names are in hypoexplorer-analysis. The bundle
+format itself is in the [dataset contract](DATASET_CONTRACT.md). The rules live
+in code, so this page names the owner of each rule rather than restating it:
 
 - R producers and their shared rules: `scripts/lib/de_common.R`. The current
   producers are the jobs in `scripts/regenerate_bulk_de_current.R`;
