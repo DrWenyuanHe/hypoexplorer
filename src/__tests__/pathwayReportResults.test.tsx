@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { PathwayReport } from '../crossdataset/PathwayReport';
 import { DEFAULT_STUDY_SELECTION } from '../crossdataset/studySelectionLink';
 import { CompareSetButton } from '../compareset/CompareSetButton';
@@ -194,7 +194,8 @@ describe('the pathway page\'s cross-study table', () => {
     await screen.findByText('e9 population');
     expect(screen.getByText('e1 population')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
-    expect(screen.queryByText('e1 population')).toBeNull();
+    // On a busy machine the click can land before the new table has subscribed to the listing mode.
+    await waitFor(() => expect(screen.queryByText('e1 population')).toBeNull());
     expect(container.textContent).not.toMatch(/p < 0\.05 only/);
     fireEvent.click(screen.getByRole('button', { name: /^Show all 6 measured tracks/ }));
     expect(populations(container, macaqueArea)[0]).toBe('e9 population');

@@ -5,7 +5,7 @@
 <h1 align="center">HypoExplorer</h1>
 
 <p align="center">
-  Where a gene is expressed in the hypothalamus, and how it changes across 162 public studies.
+  Where a gene is expressed in the hypothalamus, and how it changes across 166 public studies.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 </p>
 
 HypoExplorer is a browser app for differential expression and pathway enrichment in
-public hypothalamus transcriptomics. It covers 162 studies in 11 themes and 12
+public hypothalamus transcriptomics. It covers 166 studies in 11 themes and 12
 species, from a 60-population macaque snRNA-seq atlas to bulk RNA-seq and
 microarray studies of diet, fasting, aging, hormones, circadian time and disease.
 Every number belongs to one study and one comparison. The cross-study views

@@ -577,7 +577,7 @@ describe('GeneReport — differential expression table', () => {
     const card = await findDeCard();
     expect(trackLabels(areaTable(card, 'Primate atlas'))).toEqual(['e9 population', 'e2 population']);
     fireEvent.click(within(card).getByRole('button', { name: 'FDR < 0.05' }));
-    expect(trackLabels(areaTable(card, 'Primate atlas'))).toEqual(['e9 population']);
+    await waitFor(() => expect(trackLabels(areaTable(card, 'Primate atlas'))).toEqual(['e9 population']));
     expect(captionOf(areaTable(card, 'Primate atlas'))).toEqual({ name: 'Primate atlas', count: '1 significant', dirs: '0 up · 1 down' });
     expect(card.querySelector('.portal-verdict')?.textContent).not.toMatch(/p < 0\.05/);
     const more = moreButton(card) as HTMLButtonElement;
