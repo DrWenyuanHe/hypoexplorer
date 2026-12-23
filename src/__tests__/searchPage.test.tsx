@@ -340,7 +340,7 @@ describe('SearchPage', () => {
     await waitFor(() => expect(summaryOf(row)).toHaveAttribute('data-summary', 'done'));
     expect(summaryOf(row).textContent).toContain('(lowest p 0.060, FDR 0.900)');
     fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
-    expect(summaryOf(row).textContent).toContain('(lowest FDR 0.500)');
+    await waitFor(() => expect(summaryOf(row).textContent).toContain('(lowest FDR 0.500)'));
   });
 
   it('shows a gene that reaches p < 0.05 but not FDR as nominal, never as significant', async () => {
@@ -474,7 +474,7 @@ describe('SearchPage', () => {
       .toBe('Enriched in 1 of 1 studies · 1 track up · 1 down · 2 more tracks at p < 0.05 only');
     // One toggle, on the results heading row: the FDR listing drops the nominal count.
     fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
-    expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Enriched in 1 of 1 studies · 1 track up · 1 down');
+    await waitFor(() => expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Enriched in 1 of 1 studies · 1 track up · 1 down'));
   });
 
   it('shows a pathway that reaches p < 0.05 but not FDR as nominal, never as enriched', async () => {
@@ -530,7 +530,7 @@ describe('SearchPage', () => {
     expect(summaryOf(row).textContent).toMatch(/at p < 0\.05 only/);
     // One toggle, on the results heading row.
     fireEvent.click(screen.getByRole('button', { name: 'FDR < 0.05' }));
-    expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Significant in 1 of 2 studies · 1 track up · 0 down');
+    await waitFor(() => expect(row.querySelector('.search-row-verdict')?.textContent).toBe('Significant in 1 of 2 studies · 1 track up · 0 down'));
     expect(summaryOf(row).textContent).not.toMatch(/p < 0\.05/);
   });
 

@@ -1,15 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "02ad9226ae474150acdcea6848ef4d44aa35a4c43308a80f32697092b728d2c3",
-  "outcome": "updated",
-  "explanation": "Split step 5: the tests of the builders, audits and retained evidence left with the analysis code. Six tests of contract files that the app ships stay and run in both repositories: datasetsRegistry.test.ts with its snapshot, datasetQualityR460, pipelineQc, authorConcordance, reviewedPipelineLimitations and reviewedPipelineMeasurements. Without them, swapped arm labels or a dropped badge rule arriving in a contract sync passed every check here. datasetQualityR460.test.ts loses one case, which read a ledger that is only in hypoexplorer-analysis. The catalog names datasetsRegistry.test.ts again and setup.ts instead of bundleWriter.test.ts. authorValidationBuilderSourceGate.test.ts is deleted because the builder it loads is gone. seoStudyContent.test.ts is back in the ordinary run; it skips the GEO builder, which is in hypoexplorer-analysis, and the GEO sample sheets, which neither repository tracks. seoPages.test.ts checks that no page links the private data repository and what About says is public. Three files stay excluded in vite.config.ts because they read the full bundles or the local expression index.",
+  "fingerprint": "39fc8a5a463a30785d7da9b63c38a9fd9656a1808804d3fce0fdecb3550aad00",
+  "outcome": "no-impact",
+  "explanation": "Five tests that click the FDR < 0.05 listing toggle now wait for the first change it causes: one in pathwayReportResults.test.tsx, one in geneReport.test.tsx and three in searchPage.test.tsx. The first failed once in Linux CI because the click landed between a commit and its passive effects, before the new table had subscribed to listingModeStore; the row then went a few milliseconds after the assertion. What each test expects is unchanged, and no test was added, removed or renamed, so the catalog and the maps stay as they are.",
   "references": [
-    "src/__tests__/datasetsRegistry.test.ts",
-    "src/__tests__/datasetQualityR460.test.ts",
-    "src/__tests__/reviewedPipelineLimitations.test.ts",
-    "src/__tests__/seoPages.test.ts",
-    "src/__tests__/seoStudyContent.test.ts",
-    "vite.config.ts"
+    "src/__tests__/pathwayReportResults.test.tsx",
+    "src/__tests__/geneReport.test.tsx",
+    "src/__tests__/searchPage.test.tsx",
+    "src/statistics/listingModeStore.ts"
   ]
 }
