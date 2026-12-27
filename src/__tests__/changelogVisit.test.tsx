@@ -10,7 +10,7 @@ import { preloadAppViews } from '../appViews';
 
 beforeAll(() => preloadAppViews());
 
-const changelogShown = () => screen.queryByText(/Release notes\. Features and dataset counts/i) !== null;
+const changelogShown = () => screen.queryByText(/What changed in HypoExplorer, newest first/i) !== null;
 const activeTab = () => document.querySelector('.tab-btn--active')?.textContent;
 
 /** Follow a link in the open tab, as the address bar or a pasted link does. */

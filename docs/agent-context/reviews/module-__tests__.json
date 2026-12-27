@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "39fc8a5a463a30785d7da9b63c38a9fd9656a1808804d3fce0fdecb3550aad00",
+  "fingerprint": "5a5c4409fc5332822111a9719cf6cb7666c1f19d9071f27fbb82785d49bbbb47",
   "outcome": "no-impact",
-  "explanation": "Five tests that click the FDR < 0.05 listing toggle now wait for the first change it causes: one in pathwayReportResults.test.tsx, one in geneReport.test.tsx and three in searchPage.test.tsx. The first failed once in Linux CI because the click landed between a commit and its passive effects, before the new table had subscribed to listingModeStore; the row then went a few milliseconds after the assertion. What each test expects is unchanged, and no test was added, removed or renamed, so the catalog and the maps stay as they are.",
+  "explanation": "Five tests that click the FDR < 0.05 listing toggle now wait for the first change it causes: one in pathwayReportResults.test.tsx, one in geneReport.test.tsx and three in searchPage.test.tsx. The first failed once in Linux CI because the click landed between a commit and its passive effects, before the new table had subscribed to listingModeStore; the row then went a few milliseconds after the assertion. What each test expects is unchanged, and no test was added, removed or renamed, so the catalog and the maps stay as they are. Plain-language changelog (2026-12-26): changelogTab.test.tsx now covers the new subtitle, the link to CHANGELOG.md, the dates in words read in UTC and the newest-first order; changelogVisit.test.tsx finds the changelog by its new subtitle.",
   "references": [
     "src/__tests__/pathwayReportResults.test.tsx",
     "src/__tests__/geneReport.test.tsx",

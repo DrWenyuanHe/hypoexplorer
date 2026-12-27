@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "bc2fdd72805720b6433ef0957107b546c46aae7f9b0a21317a7eb38ec9964220",
+  "fingerprint": "0f6b5bb31c1381e5f936fc7769a92acbb76a083758b4f6f0478988e3e5a0b370",
   "outcome": "updated",
-  "explanation": "README.md said 162 studies in two places; the registry, the generated maps and the site say 166, and the README now does too. Themes (11) and species (12) were already right. No command, workflow, configuration or instruction changes.",
+  "explanation": "README.md said 162 studies in two places; the registry, the generated maps and the site say 166, and the README now does too. Themes (11) and species (12) were already right. No command, workflow, configuration or instruction changes. Plain-language changelog (2026-12-26): CHANGELOG.md records the rewrite of the in-app changelog and that the dialog links this file; no command, configuration or data contract changes.",
   "references": [
     "README.md",
     "AGENTS.md",
