@@ -8,7 +8,8 @@ describe('ChangelogTab', () => {
     render(<ChangelogTab />);
     // The dialog is titled "Changelog"; a second "Changelog" heading inside it said the same thing twice.
     expect(screen.queryByRole('heading', { name: 'Changelog' })).toBeNull();
-    expect(screen.getByText(/Release notes\. Features and dataset counts reflect each release date\./)).toBeInTheDocument();
+    expect(screen.getByText(/What changed in HypoExplorer, newest first\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Technical changelog on GitHub' })).toHaveAttribute('href', 'https://github.com/DrWenyuanHe/hypoexplorer/blob/main/CHANGELOG.md');
     // It has no "← Back" of its own: the dialog's × closes it.
     expect(screen.queryByRole('button')).toBeNull();
   });
@@ -23,10 +24,21 @@ describe('ChangelogTab', () => {
     const entries = document.querySelectorAll('.changelog-entry');
     expect(entries).toHaveLength(CHANGELOG.length);
     const first = entries[0];
-    expect(first.querySelector('.changelog-date')?.textContent).toBe(CHANGELOG[0].date);
+    expect(first.querySelector('.changelog-date')).toHaveAttribute('datetime', CHANGELOG[0].date);
     expect(first.querySelector('.changelog-title')?.textContent).toBe(CHANGELOG[0].title);
     expect(first.querySelectorAll('li')).toHaveLength(CHANGELOG[0].items.length);
     // Only the newest release is marked.
     expect(document.querySelectorAll('.changelog-dot[data-latest]')).toHaveLength(1);
+  });
+
+  it('writes each date in words, on the day the entry names', () => {
+    render(<ChangelogTab />);
+    // The oldest entry: a date read in local time would show April 7 west of UTC.
+    expect([...document.querySelectorAll('.changelog-date')].at(-1)?.textContent).toBe('Apr 8, 2026');
+  });
+
+  it('lists the entries newest first', () => {
+    const dates = CHANGELOG.map((entry) => entry.date);
+    expect(dates).toEqual([...dates].sort().reverse());
   });
 });
