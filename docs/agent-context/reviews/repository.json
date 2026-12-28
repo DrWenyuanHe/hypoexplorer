@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "0f6b5bb31c1381e5f936fc7769a92acbb76a083758b4f6f0478988e3e5a0b370",
+  "fingerprint": "b88df278fb57169447c04a9bf147508544804e7377d7fea88d4ea0eb963cff26",
   "outcome": "updated",
-  "explanation": "README.md said 162 studies in two places; the registry, the generated maps and the site say 166, and the README now does too. Themes (11) and species (12) were already right. No command, workflow, configuration or instruction changes. Plain-language changelog (2026-12-26): CHANGELOG.md records the rewrite of the in-app changelog and that the dialog links this file; no command, configuration or data contract changes.",
+  "explanation": "README.md said 162 studies in two places; the registry, the generated maps and the site say 166, and the README now does too. Themes (11) and species (12) were already right. No command, workflow, configuration or instruction changes. Plain-language changelog (2026-12-26): CHANGELOG.md records the rewrite of the in-app changelog and that the dialog links this file; no command, configuration or data contract changes. Corrected data release (2026-12-28): data-release.json pins data-2026-12-28, which is data-2026-12-13 with the three corrected GSE135639 and GSE157077 bundles; CHANGELOG.md records it. No command, workflow or configuration changes.",
   "references": [
     "README.md",
     "AGENTS.md",
