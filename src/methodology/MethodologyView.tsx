@@ -487,8 +487,9 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
           </P>
           <P>
             Cell types are HypoMap&apos;s 25 C25 clusters across the whole hypothalamus, each with its C7
-            class and the finer C66 clusters it holds; the tile lists the three most detected types with
-            at least 100 cells. For highly expressed transcripts, % detected can include ambient RNA
+            class and the finer C66 clusters it holds. All groups with eligible cells contribute to the
+            ranking. Read each detection percentage alongside its cell counts, especially for small
+            groups. For highly expressed transcripts, % detected can include ambient RNA
             (Pomc is detected in about a quarter of GABA-7, GABA-6 and GABA-4 cells), so mean over all
             cells, which stays near 0 where only stray counts occur (Pomc: 1.97 in GLU-5, at most 0.27
             elsewhere), is the steadier rank; the panel ranks by either. HypoExplorer holds no QC or

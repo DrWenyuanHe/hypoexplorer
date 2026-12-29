@@ -4,17 +4,16 @@ import { type CellSource, isPinnedRelease } from '../singlecell/model';
 
 /**
  * Per-nucleus expression in the macaque hypothalamus (Lei et al. 2024, the registered
- * macaque_snrna dataset) in the gene page's animal single-cell lane. Off unless the
+ * macaque_snrna dataset), the Macaque tile of the gene page's species row. Off unless the
  * build sets VITE_MACAQUE_ATLAS_EXPRESSION=1 and macaque-atlas-release.json pins a
  * built release. The client (./atlas) and the panel (./MacaquePanel) load in their own
  * chunks, on first use.
  */
 export const MACAQUE_ATLAS_CELLS: CellSource = {
   id: 'macaque-atlas',
-  row: 'animal',
+  species: 'Macaque',
   name: 'Macaque atlas',
-  method: 'macaque single-nucleus · Lei et al. 2024',
-  tileLabel: 'Every population and animal',
+  method: 'single nuclei',
   drillTitle: 'Macaque hypothalamus nuclei (Lei et al. 2024)',
   credit: 'Lei et al. 2024, Cell Metab (CNP0003785) · aggregated per population by HypoExplorer',
   enabled: () => import.meta.env.VITE_MACAQUE_ATLAS_EXPRESSION === '1' && isPinnedRelease(pin),

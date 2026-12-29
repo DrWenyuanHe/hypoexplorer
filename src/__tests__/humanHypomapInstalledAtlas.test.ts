@@ -129,14 +129,14 @@ describe.skipIf(!installed)(`installed HYPOMAP snRNA-seq release ${pin.tag}`, ()
     const fgfbp1 = await ready('FGFBP1');
     expect(fgfbp1.groups.every(group => group.pooled.positive === 0)).toBe(true);
     expect(teaserGroups(fgfbp1.groups)).toEqual([]);
-    // OLIG3: one C4 cluster with at least 100 nuclei has any count.
+    // OLIG3: only one C4 cluster has any count.
     const olig3 = teaserGroups((await ready('OLIG3')).groups);
     expect(olig3.map(counts)).toEqual([['C4-140', 2, 131]]);
   });
 
   it('says a symbol it holds only under another HGNC name is not found under that symbol', async () => {
     // The release's search index has no aliases, and these names are in no HGNC group of the
-    // corpus rename table (mocked empty here), so the lane cannot claim the gene is absent.
+    // corpus rename table (mocked empty here), so the tile cannot claim the gene is absent.
     for (const symbol of ['IFT54', 'IL36R', 'ZBTB35']) {
       const miss = await loadHumanCells(symbol);
       expect(miss).toEqual({ state: 'missing', withoutAliases: true });

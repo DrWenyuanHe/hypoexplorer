@@ -72,8 +72,10 @@ describe('HumanPanel', () => {
     expect(lead.querySelector('.sc-detail')).toBeNull();
     // 455 of 620: Tadross 5 of 20 (25%), Siletti 450 of 600 (75%).
     expect([...lead.querySelectorAll('td')].map(cell => cell.textContent).slice(0, 5))
-      .toEqual(['Neuron', '73.39%', '455of 620', '25.00%n = 20', '75.00%']);
-    expect(screen.getByRole('img', { name: /POMC % detected by cell type and contributing donor/ })).toBeTruthy();
+      .toEqual(['Neuron', '73.39%', '455 of 620', '25.00% 5 of 20', '75.00% 450 of 600']);
+    const matrix = screen.getByRole('img', { name: /POMC % detected by cell type and contributing donor/ });
+    expect(matrix.textContent).toContain('50.00% detected (5 of 10 nuclei)');
+    expect(matrix.querySelector('circle[data-few]')).toBeNull();
     expect(screen.queryByText(/stores Pomc as/)).toBeNull();
   });
 

@@ -4,15 +4,20 @@ import { MACAQUE_ATLAS_CELLS } from '../macaqueAtlas/source';
 import type { CellAtlasId, CellSource } from './model';
 
 /**
- * The single-cell atlases the gene page can show, in lane order: each row's lane
- * (portalCards.tsx) lists its enabled sources in this order. A descriptor is the only
- * place an atlas joins the page; its client and panel load on first use.
+ * The single-cell atlases the app can show, one per species, in the order the gene page's
+ * species row (portalCards.tsx) and the search page (speciesWhere.tsx) list them. A
+ * descriptor is the only place an atlas joins; its client and panel load on first use.
  */
-const CELL_SOURCES: readonly CellSource[] = [HYPOMAP_MOUSE_CELLS, MACAQUE_ATLAS_CELLS, HYPOMAP_HUMAN_CELLS];
+const CELL_SOURCES: readonly CellSource[] = [HYPOMAP_MOUSE_CELLS, HYPOMAP_HUMAN_CELLS, MACAQUE_ATLAS_CELLS];
 
-/** The row's atlases whose build flag is on and whose pin names a built release, read at call time. */
-export function enabledCellSources(row: CellSource['row']): CellSource[] {
-  return CELL_SOURCES.filter(source => source.row === row && source.enabled());
+/** The atlases whose build flag is on and whose pin names a built release, read at call time. */
+export function enabledCellSources(): CellSource[] {
+  return CELL_SOURCES.filter(source => source.enabled());
+}
+
+/** The atlases this build leaves out. */
+export function disabledCellSources(): CellSource[] {
+  return CELL_SOURCES.filter(source => !source.enabled());
 }
 
 export function isCellSource(id: string): id is CellAtlasId {

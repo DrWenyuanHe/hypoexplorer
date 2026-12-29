@@ -5,6 +5,7 @@ import {
   unsupportedReason,
 } from './codetection';
 import { downloadAtlasTable } from '../singlecell/atlasTable';
+import { formatDetection as percent } from '../singlecell/model';
 import { useLoad } from '../../common/useLoad';
 import { LoadFailed } from '../../common/LoadFailed';
 import { ExportButton } from '../../common/ExportButton';
@@ -16,7 +17,6 @@ import './coexpression.css';
 
 const format = new Intl.NumberFormat('en-US');
 const colors = ['#225d88', '#618bb1', '#bc753d', '#e1e8ef'];
-const percent = (n: number | null) => n === null ? '—' : `${n.toFixed(2)}%`;
 
 function UnsupportedList({ rows, query, partner }: { rows: DatasetOutcome[]; query: Gene; partner: Gene }) {
   return (

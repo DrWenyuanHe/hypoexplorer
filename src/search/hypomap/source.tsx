@@ -3,16 +3,15 @@ import pin from '../../../hypomap-release.json';
 import { type CellSource, isPinnedRelease } from '../singlecell/model';
 
 /**
- * The mouse HypoMap atlas in the gene page's animal single-cell lane. Off unless the
+ * The mouse HypoMap atlas, the Mouse tile of the gene page's species row. Off unless the
  * build sets VITE_HYPOMAP_EXPRESSION=1 and hypomap-release.json pins a built release.
  * The client and the panel load in their own chunks, on first use.
  */
 export const HYPOMAP_MOUSE_CELLS: CellSource = {
   id: 'hypomap-mouse',
-  row: 'animal',
+  species: 'Mouse',
   name: 'HypoMap',
-  method: 'mouse single-cell',
-  tileLabel: 'Every cell type and study',
+  method: 'single cells',
   drillTitle: 'HypoMap mouse single-cell atlas',
   credit: 'Steuernagel et al. 2022, Nat Metab · CELLxGENE Discover, CC BY 4.0 · aggregated by HypoExplorer',
   enabled: () => import.meta.env.VITE_HYPOMAP_EXPRESSION === '1' && isPinnedRelease(pin),

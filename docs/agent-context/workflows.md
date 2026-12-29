@@ -180,18 +180,28 @@ so the tab is absent and a `/circadian` link degrades to the Gene Explorer; on i
 `.env.development` and `.env.offline`. Its unit tests render the tab directly; the
 browser smoke checks that a hosted build leaves it out.
 
-Single-cell atlases join the gene page as lanes: under each row of "Where <gene> is
-expressed", `CellLane` in `portalCards.tsx` sets one tile per enabled atlas from the
-registry `src/search/singlecell/sources.ts` (mouse HypoMap and macaque nuclei in the
-animal row, human HYPOMAP snRNA-seq in the human row; never pooled across rows). A
+Single-cell atlases lead "Where <gene> is expressed" as one tile per species:
+`SpeciesRow` in `portalCards.tsx` sets a tile per enabled atlas from the registry
+`src/search/singlecell/sources.ts` (Mouse HypoMap, Human HYPOMAP snRNA-seq, Macaque
+nuclei). The tile and search result show the leading cell type and region with
+their measured counts and rates. All groups with eligible observations enter the
+ranking, and measured zeros, missing features and empty groups stay distinct
+(`src/search/singlecell/where.ts`). Each tile lists up to three cell types
+and opens the atlas's viewer. Values are never pooled or ranked across species. The
+human region comes from HYPOMAP Visium; a build with an atlas but without the human one
+keeps a Human tile of those regions alone. The search page's gene match shows the same
+answers as one line per species (`GeneWhereLines` in `src/search/speciesWhere.tsx`),
+loaded from the gene page's chunk because a chunk of its own would pass the header-rule
+cap ([delivery](delivery.md)); its "Open viewer" hands the species to the gene page in
+memory (`singlecell/viewerRequest.ts`), so it is not part of the URL. A
 descriptor (`src/search/<atlas>/source.tsx`) is an atlas's only integration point: it
 is enabled only when its build flag (`VITE_HYPOMAP_EXPRESSION`,
 `VITE_MACAQUE_ATLAS_EXPRESSION`, `VITE_HYPOMAP_HUMAN_EXPRESSION`) is `1` and its pin
 (`hypomap-release.json`, `macaque-atlas-release.json`, `hypomap-human-release.json`)
 carries a 64-hex `manifestSha256`. `.env.production` turns on only the mouse flag
-(since 2026-12-12), so hosted builds draw the animal lane with the HypoMap tile and
+(since 2026-12-12), so hosted builds draw the Mouse tile and the Human region tile and
 request no `/macaque-atlas` or human-tag files. The browser smoke
-(`scripts/smoke/expression.smoke.spec.ts`) asserts exactly that lane and the POMC
+(`scripts/smoke/expression.smoke.spec.ts`) asserts exactly those two tiles and the POMC
 tile's first cell type, so the commit that flips another flag also updates that
 assertion ([delivery](delivery.md#hypomap-atlas)). The shared modules in `src/search/singlecell/` hold the one metric contract
 (detected = raw count ≥ 1; ln(1 + 10,000 × count / cell total); an absent feature is
@@ -462,8 +472,9 @@ forest plot. Its cross-study table is `src/crossdataset/StudyAreaTable.tsx`,
 which the pathway page (`PathwayReport`) shares: the same card, header line,
 research-area folds, row cells and actions, with the effect (log2FC or NES), its
 words ("4.1× lower in Stat3 KO", "Up in Stat3 KO"), the preview and the Open
-tab passed in. First, where the gene is expressed (`src/search/portalCards.tsx`): an
-animal row (NeuroSeq, the study library, tissue & bulk, then the single-cell lane) and a
+tab passed in. First, where the gene is expressed (`src/search/portalCards.tsx`): a
+species row (one single-cell tile per species), an animal row (NeuroSeq, the study library,
+tissue & bulk) and a
 human row (the HYPOMAP Visium sections and region values across it, then GTEx, per-probe
 Allen and the HPA subregions and snRNA clusters). The human tiles read the reference-atlas
 products through `loadReferenceAtlases`, each atlas in its own unit. Most tiles print their

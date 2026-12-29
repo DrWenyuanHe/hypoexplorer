@@ -4,7 +4,7 @@
 // rule come from src/data/dataOriginLayout.ts; this module only fetches.
 //
 // Used by prepare_deploy.mts (does the checkout hold the generation the origin
-// serves?), fetch_query_catalog.mts (copy the origin's generation into public/)
+// serves?), fetch_query_catalog.mts (copy the origin's generation into the build's query root)
 // and upload_bundles_r2.mts (which generation is about to be published?).
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';

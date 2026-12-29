@@ -1,0 +1,172 @@
+// Where a gene is expressed, in words, one species at a time: the facts each tile
+// of the gene page's species row leads with (portalCards.tsx), and the lines under
+// a gene match on the search page. Both read the same atlases through the same
+// rules (./singlecell/where), so the two pages cannot disagree.
+//
+// Species are listed side by side and never compared: each atlas counts its own
+// cells, so its percentages say nothing about another species.
+
+import { Fragment, type ReactNode } from 'react';
+import { LoadFailed } from '../common/LoadFailed';
+import { useLoad } from '../common/useLoad';
+import { loadReferenceAtlases } from './searchSummaries';
+import { AtlasFailed } from './singlecell/AtlasFailed';
+import { atlasFailure, localPreview } from './singlecell/atlasFailure';
+import { type CellAtlasMiss, type CellAtlasResult, type CellSource, missText } from './singlecell/model';
+import { symbolKey } from './singlecell/releaseReader';
+import { disabledCellSources, enabledCellSources } from './singlecell/sources';
+import { requestViewer } from './singlecell/viewerRequest';
+import { type Answer, cellTypeAnswer, humanRegionAnswer, humanRegionWhere, regionAnswer, type Where } from './singlecell/where';
+
+/** One atlas's answer for one gene; `ready` false holds the read back. */
+export function useCellAtlas(source: CellSource, symbol: string, ready = true) {
+  return useLoad<CellAtlasResult>(ready ? `${source.id}\u0000${symbolKey(symbol)}` : null, () => source.load(symbol));
+}
+
+export type HumanRegions =
+  | { state: 'loading' }
+  | { state: 'failed'; retry: () => void }
+  /** Visium holds no values for the gene, or the symbol matches several of its genes. */
+  | { state: 'missing'; text: string }
+  | { state: 'ready'; answer: Answer; ranked: Where['ranked'] };
+
+/** The human regions of the gene in HYPOMAP Visium, from the load the human reference atlases share. */
+export function useHumanRegions(symbol: string): HumanRegions {
+  const load = useLoad(symbol, async () => {
+    const visium = (await loadReferenceAtlases(symbol))?.visium;
+    if (!visium || visium.status === 'unavailable') throw new Error('Not loaded');
+    return visium;
+  });
+  if (load.state === 'failed') return { state: 'failed', retry: load.retry };
+  if (load.state !== 'loaded') return { state: 'loading' };
+  const visium = load.value;
+  if (visium.status !== 'available') {
+    return { state: 'missing', text: visium.status === 'ambiguous' ? 'More than one match in HYPOMAP Visium' : 'Not measured in HYPOMAP Visium' };
+  }
+  const where = humanRegionWhere(visium.rows[0]?.regions ?? []);
+  const answer = humanRegionAnswer(where);
+  // Values read for a human gene spelled otherwise say so, as the human row below does.
+  const other = symbolKey(visium.gene) === symbolKey(symbol) ? null : `for human ${visium.gene}`;
+  return { state: 'ready', answer: { ...answer, rest: [answer.rest, other].filter(Boolean).join(', ') || null }, ranked: where.ranked };
+}
+
+/** Said of a gene an atlas does not hold: the atlas is silent, which is not the same as no expression. */
+export function missAnswer(miss: CellAtlasMiss, symbol: string, name: string): Answer {
+  return miss.state === 'ambiguous'
+    ? { lead: 'More than one match.', rest: missText(miss, symbol, name) }
+    : { lead: 'Not in this atlas.', rest: `${missText(miss, symbol, name)} It may still be expressed in this species.` };
+}
+
+/** 'Cell type: Glutamatergic neurons GLU-5' as a labeled pair; the two rows line up. */
+export function WhereFacts({ rows }: { rows: readonly (readonly [label: string, value: Answer | ReactNode])[] }) {
+  return (
+    <dl className="where-facts">
+      {rows.map(([label, value]) => (
+        <Fragment key={label}>
+          <dt>{label}</dt>
+          <dd>{isAnswer(value) ? <><b>{value.lead}</b>{value.rest && <span className="where-rest"> {value.rest}</span>}</> : value}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
+function isAnswer(value: Answer | ReactNode): value is Answer {
+  return typeof value === 'object' && value !== null && 'lead' in value;
+}
+
+// ── The search page's lines ────────────────────────────────────────────────
+
+/** One species' line: what it says, and the button that opens its viewer on the gene page. */
+function Line({ species, children, open, label }: { species: string; children: ReactNode; open?: () => void; label?: string }) {
+  return (
+    <li className="search-where-line">
+      <span className="search-where-species">{species}</span>
+      <span className="search-where-answer">{children}</span>
+      {open && <button type="button" className="search-where-open" onClick={open} aria-label={label}>Open viewer →</button>}
+    </li>
+  );
+}
+
+const Waiting = () => <span className="search-row-note motion-delayed">Loading…</span>;
+
+function join(...answers: (Answer | null)[]): ReactNode {
+  return answers.filter((answer): answer is Answer => answer !== null).map((answer, i) => (
+    <Fragment key={`${answer.lead}:${answer.rest}`}>{i > 0 && <span aria-hidden="true"> · </span>}<b>{answer.lead}</b>{answer.rest && <span className="where-rest"> {answer.rest}</span>}</Fragment>
+  ));
+}
+
+function AtlasLine({ source, symbol, onOpenGene, human }: {
+  source: CellSource;
+  symbol: string;
+  onOpenGene: (symbol: string) => void;
+  human?: HumanRegions;
+}) {
+  const load = useCellAtlas(source, symbol);
+  const region = human?.state === 'ready' ? human.answer : null;
+  const open = () => { requestViewer(symbol, source.id); onOpenGene(symbol); };
+  const label = `Open the ${source.species.toLowerCase()} single-cell viewer for ${symbol}`;
+  if (load.state === 'failed') {
+    // A viewer that would fail the same way is not offered.
+    return <Line species={source.species} open={atlasFailure(load.error).retry ? open : undefined} label={label}><AtlasFailed what={`the ${source.species.toLowerCase()} atlas`} load={load} /></Line>;
+  }
+  if (load.state !== 'loaded') return <Line species={source.species}><Waiting /></Line>;
+  const result = load.value;
+  if (result.state !== 'ready') {
+    return <Line species={source.species}>{join(missAnswer(result, symbol, source.name), region)}</Line>;
+  }
+  return (
+    <Line species={source.species} open={open} label={label}>
+      {join(cellTypeAnswer(result, symbol), human ? region : regionAnswer(result))}
+      {human?.state === 'failed' && <> <LoadFailed what="the human regions" onRetry={human.retry} /></>}
+    </Line>
+  );
+}
+
+function HumanRegionLine({ human }: { human: HumanRegions }) {
+  return (
+    <Line species="Human">
+      {human.state === 'loading' ? <Waiting />
+        : human.state === 'failed' ? <LoadFailed what="the human regions" onRetry={human.retry} />
+          : human.state === 'missing' ? <span className="where-rest">{human.text}.</span>
+            : join(human.answer)}
+    </Line>
+  );
+}
+
+/**
+ * Which viewers a local preview was built without, so their absence is not mistaken for a gene
+ * that no atlas holds. The hosted site says nothing about an atlas it does not carry.
+ */
+export function ViewersOffNote() {
+  const off = localPreview() ? disabledCellSources().map((source) => source.species.toLowerCase()) : [];
+  if (!off.length) return null;
+  const names = off.length > 1 ? `${off.slice(0, -1).join(', ')} and ${off[off.length - 1]}` : off[0];
+  return <p className="portal-note" data-note="viewers-off">This local preview is built without the {names} single-cell {off.length > 1 ? 'viewers' : 'viewer'}.</p>;
+}
+
+/** Where a matched gene is expressed, under its row on the search page. Absent in a hosted build without a single-cell atlas. */
+export function GeneWhereLines({ symbol, onOpenGene }: { symbol: string; onOpenGene: (symbol: string) => void }) {
+  const sources = enabledCellSources();
+  return sources.length ? <Lines symbol={symbol} sources={sources} onOpenGene={onOpenGene} /> : <ViewersOffNote />;
+}
+
+function Lines({ symbol, sources, onOpenGene }: { symbol: string; sources: readonly CellSource[]; onOpenGene: (symbol: string) => void }) {
+  const human = useHumanRegions(symbol);
+  const atlas = (source: CellSource) => (
+    <AtlasLine key={source.id} source={source} symbol={symbol} onOpenGene={onOpenGene} human={source.species === 'Human' ? human : undefined} />
+  );
+  const mouse = sources.filter((source) => source.species === 'Mouse');
+  const others = sources.filter((source) => source.species !== 'Mouse');
+  return (
+    <section className="search-where" aria-label={`Where ${symbol} is expressed`}>
+      <h3 className="search-where-title">Where it is expressed in the hypothalamus</h3>
+      <ul>
+        {mouse.map(atlas)}
+        {!others.some((source) => source.species === 'Human') && <HumanRegionLine human={human} />}
+        {others.map(atlas)}
+      </ul>
+      <ViewersOffNote />
+    </section>
+  );
+}

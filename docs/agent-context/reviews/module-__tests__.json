@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "5a5c4409fc5332822111a9719cf6cb7666c1f19d9071f27fbb82785d49bbbb47",
-  "outcome": "no-impact",
-  "explanation": "Five tests that click the FDR < 0.05 listing toggle now wait for the first change it causes: one in pathwayReportResults.test.tsx, one in geneReport.test.tsx and three in searchPage.test.tsx. The first failed once in Linux CI because the click landed between a commit and its passive effects, before the new table had subscribed to listingModeStore; the row then went a few milliseconds after the assertion. What each test expects is unchanged, and no test was added, removed or renamed, so the catalog and the maps stay as they are. Plain-language changelog (2026-12-26): changelogTab.test.tsx now covers the new subtitle, the link to CHANGELOG.md, the dates in words read in UTC and the newest-first order; changelogVisit.test.tsx finds the changelog by its new subtitle.",
+  "fingerprint": "523161dd0423ed8283a880d712e66aadcc82706a182a164ba215f11bd757f54a",
+  "outcome": "updated",
+  "explanation": "Viewer fixtures cover tiny and zero detection rates, missing observations and the counts behind each displayed percentage. Atlas routing tests distinguish online loopback, hosted, unpublished and offline URLs and check the published file allowlist.",
   "references": [
-    "src/__tests__/pathwayReportResults.test.tsx",
-    "src/__tests__/geneReport.test.tsx",
-    "src/__tests__/searchPage.test.tsx",
-    "src/statistics/listingModeStore.ts"
+    "src/__tests__/singleCellModel.test.ts",
+    "src/__tests__/singleCellViews.test.tsx",
+    "src/__tests__/atlasProxy.test.ts",
+    "src/__tests__/singleCellWhere.test.ts"
   ]
 }

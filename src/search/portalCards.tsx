@@ -1,11 +1,11 @@
-// The gene and pathway cards shared by the search page and the gene page:
-// a gene's expression in sorted mouse hypothalamic populations, the study
-// library's populations and tissue, its values in the human reference atlases
-// (GTEx, HPA, Allen), each opening its full survey, the pathways
-// enriched in the conditions where it changes, and, where the build carries
-// them, the single-cell atlases by cell type (one lane per row, one tile per
-// atlas registered in ./singlecell/sources) and HypoMap co-expression. A card
-// whose data this build lacks is left out, not held open as "coming soon".
+// The gene page's cards: first, where the build carries single-cell atlases,
+// where the gene is expressed in each species (one tile per atlas registered in
+// ./singlecell/sources, each opening its viewer); then its expression in sorted
+// mouse hypothalamic populations, the study library's populations and tissue,
+// and its values in the human reference atlases (GTEx, HPA, Allen), each opening
+// its full survey; then the pathways enriched in the conditions where it changes
+// and HypoMap co-expression. A card whose data this build lacks is left out, not
+// held open as "coming soon".
 //
 // Everything here reads cheap sources only: the query index (plus one small
 // track-pathways file per followed condition), the same-origin NeuroSeq files,
@@ -27,7 +27,7 @@ import { barGeometry, type SurveyScope } from '../expression-survey/expressionSu
 import { directionTextColor } from '../statistics/direction';
 import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
 import { DOWN_TEXT_COLOR, UP_TEXT_COLOR } from '../styles/constants';
-import { fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
+import { fmtCpm, fmtFDR, fmtP, fmtSigned, plural } from '../utils/format';
 import { DbBadge } from './DbBadge';
 import {
   prefetchVisiumSections, scrollContainer, useVisiumSectionsExpected, VisiumCarousel, VisiumCarouselFrame, VisiumSectionsButton, VisiumSectionsButtonFrame,
@@ -43,11 +43,15 @@ import type { Dataset, ExpressionSource } from '../types';
 import './search.css';
 import { Coexpression } from './hypomap/Coexpression';
 import {
-  CELL_EXPRESSION_UNIT, type CellAtlasId, type CellAtlasReady, type CellSource, detectedGroups, measuredGroups, MIN_TEASER_CELLS, missText,
-  teaserGroups,
+  CELL_EXPRESSION_UNIT, type CellAtlasId, type CellAtlasReady, type CellGroup, type CellSource, detectedGroups, formatCellMean, formatDetection, teaserGroups,
 } from './singlecell/model';
-import { storedSymbol, symbolKey } from './singlecell/releaseReader';
+import { AtlasFailed } from './singlecell/AtlasFailed';
+import { atlasFailure } from './singlecell/atlasFailure';
+import { storedSymbol } from './singlecell/releaseReader';
 import { cellSource, enabledCellSources, isCellSource } from './singlecell/sources';
+import { forgetViewerRequest, requestedViewer } from './singlecell/viewerRequest';
+import { cellTypeAnswer, classWords, humanRegionWords, regionAnswer } from './singlecell/where';
+import { type HumanRegions, missAnswer, useCellAtlas, useHumanRegions, ViewersOffNote, WhereFacts } from './speciesWhere';
 
 // ── Formatting ─────────────────────────────────────────────────────────────
 
@@ -382,7 +386,7 @@ export function shortUnit(unit: string): string {
 
 /** The sources a tile can open: a survey source, or a single-cell atlas (its own panel). */
 export type SourceDrillId = 'neuroseq' | 'studies' | 'tissue' | 'gtex' | 'allen' | 'subregions' | 'clusters' | 'visium' | CellAtlasId;
-/** The tiles of each row, in the order they are set; the single-cell lanes order their own (./singlecell/sources). */
+/** The tiles of each row, in the order they are set; the species row orders its own (./singlecell/sources). */
 const MOUSE_DRILLS: readonly SourceDrillId[] = ['neuroseq', 'studies', 'tissue'];
 /** In tile order. The wide Visium tile is a row of its own above the other four, at place -1. */
 const HUMAN_DRILLS: readonly SourceDrillId[] = ['visium', 'gtex', 'allen', 'subregions', 'clusters'];
@@ -418,10 +422,12 @@ function useTileSource(state: TileSourceState): void {
   useLayoutEffect(() => { report(state); }, [report, state]);
 }
 
-function Tile({ id, label, nav, wide, order, children }: {
+function Tile({ id, label, nav, wide, order, viewer, children }: {
   id: SourceDrillId;
   label?: string;
   nav?: TileOpen;
+  /** The tile opens a single-cell viewer (`label` names it): a button of its own, at the tile's foot. */
+  viewer?: boolean;
   /** Spans the whole row (the regional Visium tile). */
   wide?: boolean;
   /** The tile's place in its row, so an open survey can be set directly after its row (search.css). */
@@ -438,12 +444,13 @@ function Tile({ id, label, nav, wide, order, children }: {
       {nav?.onOpen && label && source === 'has' && (
         <button
           type="button"
-          className="gene-tile-open motion-fade"
+          className={viewer ? 'gene-tile-open portal-secondary gene-tile-viewer motion-fade' : 'gene-tile-open motion-fade'}
           aria-expanded={open}
           aria-controls={open ? nav.panelId : undefined}
           onClick={() => nav.onOpen?.(id)}
         >
-          {label} <span className="motion-chevron" aria-hidden="true">▾</span>
+          {viewer ? <SwapLabel on={open} onLabel={`Close the ${label}`} offLabel={`Open the ${label}`} /> : label}{' '}
+          <span className="motion-chevron" aria-hidden="true">▾</span>
         </button>
       )}
       {/* The wide tile's button keeps its place while the source answers, so the tile does not grow when it
@@ -606,95 +613,81 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
   );
 }
 
-// ── Single-cell atlases, by cell type ─────────────────────────────────────
+// ── Where it is expressed, by species ─────────────────────────────────────
 //
-// One lane per row (animal, human), one tile per enabled atlas descriptor
-// (./singlecell/sources): each tile lists the atlas's top cell types by the
-// share of cells with at least one count, pooled over its units (datasets,
-// donors, animals), on a fixed 0–100% axis. Animal and human atlases stay in
-// their own rows and are never pooled; a lane is absent while no atlas of its
-// row is enabled.
+// The section's first row: one tile per species, headed by the species, that says
+// which cell type and region have the highest measured values (./singlecell/where),
+// lists the top cell types by the share of cells with at least one count, pooled
+// over the atlas's units (datasets, donors, animals), on a fixed 0–100% axis, and
+// opens the atlas's viewer. Species are never pooled or compared. The row is
+// absent while no atlas is enabled; without the human atlas the Human tile still
+// answers by region, from the Visium values the human row reads anyway.
 
-const fixed = (value: number | null, digits: number) => (value === null ? '—' : value.toFixed(digits));
-const plurals = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-/** An atlas's top cell types: % detected as the bar, then mean over all cells. */
-function CellBars({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) {
+/** An atlas's top cell types by % detected; the means are in each row's title and in the viewer. */
+function CellBars({ ready, top }: { ready: CellAtlasReady; top: readonly CellGroup[] }) {
   const { words } = ready;
-  const stored = storedSymbol(ready.gene, symbol);
-  const storedLine = stored && <>This atlas stores {symbol} as {stored}. </>;
-  const top = teaserGroups(ready.groups);
-  if (!top.length) {
-    // Either no group is large enough to rank, or every group that is has no count at all.
-    const measured = measuredGroups(ready.groups).length;
-    const groups = measured === 1 ? `the one ${ready.level} ${words.group}` : `any of the ${count.format(measured)} ${ready.level} ${words.group}s`;
-    return (
-      <p className="portal-note motion-fade">
-        {storedLine}
-        {measured
-          ? <>{symbol} has no count in {groups} with {MIN_TEASER_CELLS} or more {words.cells} measuring it.</>
-          : <>No {words.group} has {MIN_TEASER_CELLS} or more {words.cells} measuring {symbol}.</>}
-      </p>
-    );
-  }
+  // Types of one class are not told apart by it, and the fact above the bars has named it.
+  const mixed = new Set(top.map((group) => group.parent)).size > 1;
   return (
-    <div className="motion-fade">
-      <ul className="portal-bars portal-bars--cells"
-        aria-label={`${ready.gene.symbol}: % of ${words.cells} detected, then mean over all ${words.cells} in ${CELL_EXPRESSION_UNIT}, by ${words.group}`}>
-        {top.map((group) => {
-          const { pooled } = group;
-          const context = group.detail ?? group.parent;
-          const sub = context ? `${group.code} · ${context}` : group.code;
-          const title = `${group.code} ${group.name}${context ? ` · ${context}` : ''} · ${count.format(pooled.positive ?? 0)} of `
-            + `${count.format(pooled.eligible)} ${words.cells} · mean when detected ${fixed(pooled.mean, 2)}, `
-            + `mean over all ${words.cells} ${fixed(pooled.meanAll, 2)} ${CELL_EXPRESSION_UNIT}`;
-          return (
-            <li key={group.key} title={title}>
+    <ul className="portal-bars portal-bars--cells" aria-label={`${ready.gene.symbol}: % of ${words.cells} detected, by ${words.group}`}>
+      {top.map((group) => {
+        const { pooled } = group;
+        const context = group.detail ?? group.parent;
+        const title = `${group.code} ${group.name}${context ? ` · ${context}` : ''} · ${count.format(pooled.positive ?? 0)} of `
+          + `${count.format(pooled.eligible)} ${words.cells} · mean when detected ${formatCellMean(pooled.mean)}, `
+          + `mean over all ${words.cells} ${formatCellMean(pooled.meanAll)} ${CELL_EXPRESSION_UNIT}`;
+        return (
+          <li key={group.key} title={title}>
+            <span>
               <span className="portal-bar-label">
-                {group.name}
-                <small className="portal-card-sub portal-bar-sub">{sub}</small>
+                {group.name}{mixed && <> <small className="portal-card-sub">{classWords(group.parent)}</small></>}
               </span>
-              <span className="portal-bar-track" aria-hidden="true">
-                <span className="portal-bar" style={{ width: `${pooled.detection ?? 0}%` }} />
-              </span>
-              <span className="portal-bar-value">{fixed(pooled.detection, 1)}% · {fixed(pooled.meanAll, 2)}</span>
-            </li>
-          );
-        })}
-      </ul>
-      {stored && <p className="portal-note">This atlas stores {symbol} as {stored}.</p>}
-    </div>
+              <small className="portal-card-sub portal-bar-sub">
+                {count.format(pooled.positive ?? 0)}/{count.format(pooled.eligible)} {words.cells}
+              </small>
+            </span>
+            <span className="portal-bar-track" aria-hidden="true">
+              <span className="portal-bar" style={{ width: `${pooled.detection ?? 0}%` }} />
+            </span>
+            <span className="portal-bar-value">{formatDetection(pooled.detection)}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-/**
- * The tile head's unit for a cell-type row's second number, the mean over all cells; the first prints its own %.
- * Short, so the head stays one line on a 360px phone; the full unit is its title.
- */
-const CELL_UNIT_SHORT = 'ln(1+CP10k)';
-
-/** How to read an atlas tile, behind its (?): the two numbers, and what the ranking pools. */
-function CellHelp({ ready, symbol }: { ready: CellAtlasReady | null; symbol: string }) {
+/** How to read a species tile, behind its (?). */
+function CellHelp({ ready, symbol, source, shown }: { ready: CellAtlasReady | null; symbol: string; source: CellSource; shown: number }) {
   const cells = ready?.words.cells ?? 'cells or nuclei';
-  const top = ready ? teaserGroups(ready.groups) : [];
   return (
     <>
       <p>
-        The bar and first number: % of {cells} with at least one count, on a fixed 0–100% scale. The second: the mean
-        over all {cells}, {CELL_EXPRESSION_UNIT}.
+        Bars: % of {cells} with at least one count, on a fixed 0–100% scale. A very abundant gene can leave stray counts in
+        cells that do not express it; the viewer also gives the mean, which is steadier.
       </p>
-      {ready && top.length > 0 && (
+      {ready && shown > 0 && (
         <p>
-          Pooled over {plurals(ready.units.length, ready.words.unit)}; top {top.length} of {detectedGroups(ready.groups).length}{' '}
-          {ready.level} {ready.words.group}s with ≥{MIN_TEASER_CELLS} {cells} where {symbol} is detected.
+          Pooled over {plural(ready.units.length, ready.words.unit)}. Showing the top {shown} of{' '}
+          {detectedGroups(ready.groups).length} {ready.level} {ready.words.group}s where {symbol} is detected.
         </p>
       )}
+      {source.species === 'Mouse' && <p>Region: among the cells HypoMap gives a region; about half have none.</p>}
+      {source.species === 'Human' && <p>Region: pooled CPM in HYPOMAP Visium, a separate tissue dataset shown below.</p>}
     </>
   );
 }
 
-/** One atlas's tile body. It loads when the lane nears the viewport, so a page that never scrolls there reads nothing. */
-function CellTeaser({ source, symbol }: { source: CellSource; symbol: string }) {
+/** The human region fact, whichever way its own load went; it does not wait for the single-cell atlas. */
+function humanRegionFact(regions: HumanRegions) {
+  if (regions.state === 'loading') return <span className="where-rest motion-delayed">Loading…</span>;
+  if (regions.state === 'failed') return <LoadFailed what="the regions" onRetry={regions.retry} />;
+  if (regions.state === 'missing') return <span className="where-rest">{regions.text}</span>;
+  return regions.answer;
+}
+
+/** One species' tile body. It loads when the tile nears the viewport, so a page that never scrolls there reads nothing. */
+function SpeciesAtlas({ source, symbol, regions }: { source: CellSource; symbol: string; regions?: HumanRegions }) {
   const ref = useRef<HTMLElement>(null);
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
   useEffect(() => {
@@ -708,50 +701,114 @@ function CellTeaser({ source, symbol }: { source: CellSource; symbol: string }) 
     observer.observe(element);
     return () => observer.disconnect();
   }, [near]);
-  const load = useLoad(near ? `${source.id}\u0000${symbolKey(symbol)}` : null, () => source.load(symbol));
+  const load = useCellAtlas(source, symbol, near);
   const result = load.state === 'loaded' ? load.value : null;
-  // A read that failed may still open: the panel reads the atlas itself.
-  useTileSource(load.state === 'failed' ? 'has' : !result ? 'pending' : result.state === 'ready' ? 'has' : 'lacks');
+  const ready = result?.state === 'ready' ? result : null;
+  // A read that failed may still open, as the viewer reads the atlas itself, unless it would fail the same way.
+  useTileSource(load.state === 'failed' ? (atlasFailure(load.error).retry ? 'has' : 'lacks') : !result ? 'pending' : ready ? 'has' : 'lacks');
   const titleId = `cells-${source.id}-title`;
+  const stored = ready && storedSymbol(ready.gene, symbol);
+  const region = regions ? humanRegionFact(regions) : ready && (regionAnswer(ready)
+    ?? (ready.regions ? null : <span className="where-rest">Not recorded in this atlas</span>));
+  const top = ready ? teaserGroups(ready.groups) : [];
+  const miss = result && result.state !== 'ready' ? missAnswer(result, symbol, source.name) : null;
   return (
     <section ref={ref} className="portal-source" data-section={`cells-${source.id}`} aria-labelledby={titleId}>
-      <SourceTitle id={titleId} name={source.name} method={source.method} unit={CELL_UNIT_SHORT}
-        unitTitle={`% of cells or nuclei detected · mean over all, ${CELL_EXPRESSION_UNIT}`}
-        help={<CellHelp ready={result?.state === 'ready' ? result : null} symbol={symbol} />} />
+      <SourceTitle id={titleId} name={source.species} method={`${source.name} · ${source.method}`}
+        helpLabel={`About the ${source.species.toLowerCase()} values`}
+        help={<CellHelp ready={ready} symbol={symbol} source={source} shown={top.length} />} />
       {load.state === 'failed' ? (
-        <LoadFailed what={`the ${source.name} cell types`} onRetry={load.retry} />
-      ) : !result ? (
+        <>
+          <AtlasFailed what={`the ${source.name} cell types`} load={load} />
+          {regions && <WhereFacts rows={[['Region', region]]} />}
+        </>
+      ) : miss ? (
+        <div className="motion-fade">
+          <p className="portal-note"><b>{miss.lead}</b> {miss.rest}</p>
+          {regions && <WhereFacts rows={[['Region', region]]} />}
+        </div>
+      ) : !ready ? (
         <p className="portal-note portal-pending motion-delayed" aria-hidden="true">Loading…</p>
-      ) : result.state !== 'ready' ? (
-        <p className="portal-note motion-fade">{missText(result, symbol, source.name)}</p>
       ) : (
-        <CellBars ready={result} symbol={symbol} />
+        <div className="motion-fade">
+          <WhereFacts rows={[['Cell type', cellTypeAnswer(ready, symbol)], ...(region ? [['Region', region] as const] : [])]} />
+          {top.length > 0 && (
+            <>
+              <p className="where-scale">% of {ready.words.cells} detected</p>
+              <CellBars ready={ready} top={top} />
+            </>
+          )}
+          {stored && <p className="portal-note">This atlas stores {symbol} as {stored}.</p>}
+        </div>
       )}
       <p className="portal-note portal-credit">{source.credit}</p>
     </section>
   );
 }
 
-/** A row's single-cell lane: its enabled atlases, one tile each, and the open atlas's panel after them. */
-function CellLane({ row, symbol, nav, drill }: { row: CellSource['row']; symbol: string; nav?: TileOpen; drill?: ReactNode }) {
-  const sources = enabledCellSources(row);
-  if (!sources.length) return null;
+/** The Human tile of a build without the human single-cell atlas: the regions alone, and the way to their maps below. */
+function HumanRegionTile({ symbol, regions, order, onShow }: { symbol: string; regions: HumanRegions; order: number; onShow: () => void }) {
+  const ranked = regions.state === 'ready' ? regions.ranked.filter((region) => region.value > 0).slice(0, VISIUM_TOP) : [];
+  const max = ranked[0]?.value ?? 0;
   return (
-    <section className="gene-expr-lane" data-lane={`cells-${row}`} aria-label={row === 'animal' ? 'Animal single-cell atlases' : 'Human single-cell atlases'}>
-      {/* A label, not a heading: the region is named by aria-label, and its tiles keep the row's
-          h4 level, so the outline reads row (h3) > tiles and open panel (h4). */}
-      <p className="gene-expr-lane-sub">Single-cell atlases, by cell type</p>
-      <div className="gene-expr-tiles" data-count={sources.length}>
-        {sources.map((source, i) => (
-          <Tile key={source.id} id={source.id} label={source.tileLabel} nav={nav} order={i}>
-            <CellTeaser source={source} symbol={symbol} />
+    <div className="gene-tile" data-tile="human-regions" style={{ order: order * 10 }}>
+      <section className="portal-source" data-section="human-regions" aria-labelledby="human-regions-title">
+        <SourceTitle id="human-regions-title" name="Human" method="HYPOMAP Visium · tissue sections" helpLabel="About the human values"
+          help={<p>Pooled CPM of each region of the sections, scaled to the highest. A 55 µm spot mixes several cells, so these are tissue values, not cell types.</p>} />
+        <WhereFacts rows={[['Region', humanRegionFact(regions)]]} />
+        {ranked.length > 0 && (
+          <div className="motion-fade">
+            <p className="where-scale">CPM by region</p>
+            <ul className="portal-bars portal-bars--cells" aria-label={`Regions with the highest pooled ${symbol}, CPM`}>
+              {ranked.map((region) => (
+                <li key={region.key}>
+                  <span className="portal-bar-label">{humanRegionWords(region.key)}</span>
+                  <span className="portal-bar-track" aria-hidden="true"><span className="portal-bar" style={{ width: `${(region.value / max) * 100}%` }} /></span>
+                  <span className="portal-bar-value">{fmtCpm(region.value)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="portal-note portal-credit">Tadross et al. 2025, Nature · CC BY 4.0 · aggregated by HypoExplorer</p>
+      </section>
+      {regions.state !== 'missing' && (
+        <button type="button" className="portal-secondary gene-tile-viewer" onClick={onShow}>See the human tissue maps ↓</button>
+      )}
+    </div>
+  );
+}
+
+/** The species row: a tile per species, and the open atlas's viewer directly after its tile's row. */
+function SpeciesRow({ symbol, nav, drill, onShowRegions }: { symbol: string; nav: TileOpen; drill?: ReactNode; onShowRegions: () => void }) {
+  const regions = useHumanRegions(symbol);
+  const tiles = speciesTiles();
+  return (
+    <section className="gene-expr-row" data-section="species" aria-labelledby="gene-expr-species-title">
+      <h3 id="gene-expr-species-title" className="gene-expr-lane-title">
+        By species <span className="portal-card-sub">Compare cell types within a species. The percentages of two atlases are not on one scale.</span>
+      </h3>
+      <div className="gene-expr-tiles" data-count={tiles.length}>
+        {tiles.map((source, i) => (source === 'human-regions' ? (
+          <HumanRegionTile key={source} symbol={symbol} regions={regions} order={i} onShow={onShowRegions} />
+        ) : (
+          <Tile key={source.id} id={source.id} label={`${source.species.toLowerCase()} viewer`} nav={nav} order={i} viewer>
+            <SpeciesAtlas source={source} symbol={symbol} regions={source.species === 'Human' ? regions : undefined} />
           </Tile>
-        ))}
-        {/* Inside the lane's grid, so the panel opens directly after its tile's row. */}
+        )))}
         {drill}
       </div>
     </section>
   );
+}
+
+/** The species row's tiles, in order: the enabled atlases, with the human regions standing in for an atlas this build lacks. */
+function speciesTiles(): readonly (CellSource | 'human-regions')[] {
+  const sources = enabledCellSources();
+  if (!sources.length || sources.some((source) => source.species === 'Human')) return sources;
+  const after = sources.findIndex((source) => source.species !== 'Mouse');
+  const at = after < 0 ? sources.length : after;
+  return [...sources.slice(0, at), 'human-regions', ...sources.slice(at)];
 }
 
 // ── Human reference atlases ────────────────────────────────────────────────
@@ -904,13 +961,6 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
 
 const VISIUM_TOP = 3;
 
-function fmtCpm(value: number): string {
-  if (value === 0) return '0';
-  if (value >= 100) return count.format(Math.round(value));
-  if (value >= 10) return value.toFixed(1);
-  return value >= 0.1 ? value.toFixed(2) : value.toPrecision(2);
-}
-
 /** One region: a bar at its pooled value, and a dot at each donor's own value on the same scale. */
 function RegionBar({ region, max }: { region: ReferenceRegion; max: number }) {
   const at = (value: number) => `${max > 0 ? (value / max) * 100 : 0}%`;
@@ -1035,15 +1085,13 @@ function matchedGene(atlases: ReferenceAtlases | null, symbol: string): string |
  * HYPOMAP Visium by region across the row. One
  * load serves every atlas; a provider that fails leaves only its own tile empty.
  */
-export function ReferenceAtlasSection({ symbol, nav, drill, drillId, cells }: {
+export function ReferenceAtlasSection({ symbol, nav, drill, drillId }: {
   symbol: string;
   nav?: TileOpen;
   /** The open human source's survey, set in the tile grid directly after its row. */
   drill?: ReactNode;
   /** Which tile's survey `drill` is (kept while it closes), so the Visium survey follows its tile in the DOM too. */
   drillId?: SourceDrillId;
-  /** The human single-cell lane, after the reference atlases (it loads apart from them). */
-  cells?: ReactNode;
 }) {
   // Visium's row is first on screen, so its survey sits right after it in the
   // DOM as well: the next Tab from its opener lands in the survey, not in GTEx.
@@ -1086,8 +1134,6 @@ export function ReferenceAtlasSection({ symbol, nav, drill, drillId, cells }: {
           </AtlasRetry.Provider>
         </>
       )}
-      {/* Outside both branches, so a Retry of the reference atlases keeps the lane (and an open atlas panel) mounted. */}
-      {cells}
     </section>
   );
 }
@@ -1155,7 +1201,7 @@ function SourceDrill({ id, drill, symbol, surveySymbol, panelId, after, closing,
     scrollToSection(ref.current, { block: 'nearest' });
   }, []);
   const cell = isCellSource(id) ? cellSource(id) : null;
-  // An atlas panel opens inside its lane, among h4 tiles under the row's h3, so its title is an h4.
+  // An atlas panel opens inside the species row, among h4 tiles under the row's h3, so its title is an h4.
   const Title = cell ? 'h4' : 'h3';
   const focused = Boolean(drill.focus) && !wide;
   // The row ends at a different tile in each layout: one, two or four tiles across.
@@ -1197,8 +1243,8 @@ function SourceDrill({ id, drill, symbol, surveySymbol, panelId, after, closing,
 }
 
 /**
- * Where the gene is expressed, as one section: an animal row and a human row of
- * sources, each tile in its own unit. A tile opens that source's full survey
+ * Where the gene is expressed, as one section: a species row that answers in words,
+ * then an animal row and a human row of sources, each tile in its own unit. A tile opens that source's full survey
  * (every cohort, sample and export) under its row.
  */
 export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
@@ -1210,7 +1256,12 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
    */
   surveySymbol?: string;
 }) {
-  const [open, setOpen] = useState<SourceDrillId | null>(null);
+  // A viewer asked for on the search page is open from the start.
+  const [open, setOpen] = useState<SourceDrillId | null>(() => {
+    const asked = requestedViewer(symbol);
+    return asked && cellSource(asked).enabled() ? asked : null;
+  });
+  useEffect(forgetViewerRequest, []);
   // The panel last opened stays on screen while it plays its exit.
   const [last, setLast] = useState(open);
   if (open && open !== last) setLast(open);
@@ -1252,18 +1303,24 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
   };
   const nav: TileOpen = { open, onOpen: toggle, panelId };
   const drill = (id: SourceDrillId) => (isCellSource(id) ? { title: cellSource(id).drillTitle } : DRILLS[id]);
-  // Each tile grid holds its own open panel: the animal and human rows, and each row's single-cell lane.
-  type Lane = 'animal' | 'human' | 'cells-animal' | 'cells-human';
-  const laneOf = (id: SourceDrillId): Lane => (isCellSource(id) ? `cells-${cellSource(id).row}` : MOUSE_DRILLS.includes(id) ? 'animal' : 'human');
-  const panel = (where: Lane) => {
-    if (!current || laneOf(current) !== where) return null;
+  // Each tile grid holds its own open panel: the species, animal and human rows.
+  type Row = 'species' | 'animal' | 'human';
+  const rowOf = (id: SourceDrillId): Row => (isCellSource(id) ? 'species' : MOUSE_DRILLS.includes(id) ? 'animal' : 'human');
+  const panel = (where: Row) => {
+    if (!current || rowOf(current) !== where) return null;
     // A tile's place in its grid; the human grid starts with the wide Visium row at -1.
     const after = isCellSource(current)
-      ? enabledCellSources(cellSource(current).row).findIndex((source) => source.id === current)
+      ? speciesTiles().findIndex((tile) => tile !== 'human-regions' && tile.id === current)
       : where === 'animal' ? MOUSE_DRILLS.indexOf(current) : HUMAN_DRILLS.indexOf(current) - 1;
     return <SourceDrill key={current} id={current} drill={drill(current)} symbol={symbol} surveySymbol={surveySymbol} panelId={panelId} after={after} closing={presence.closing} onClose={close} />;
   };
-  const anyCells = enabledCellSources('animal').length + enabledCellSources('human').length > 0;
+  const anyCells = enabledCellSources().length > 0;
+  // The Human tile's way to the maps: the Visium tile of the human row, with focus on its first control.
+  const showRegions = () => {
+    const tile = sectionRef.current?.querySelector<HTMLElement>('[data-tile="visium"]') ?? null;
+    scrollToSection(tile);
+    tile?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  };
   return (
     <section ref={sectionRef} className="portal-card gene-expr" data-cards="expression" aria-labelledby="gene-expr-title">
       <div className="gene-expr-head">
@@ -1274,13 +1331,15 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
             Each source keeps its own published unit, shown at the top right of its tile (on the Visium tile, under
             each map and under its bars), and its bars are scaled to its own highest value. Choose Every … under a tile for every cohort, sample and export.
           </p>
-          {anyCells && <p>Single-cell tiles draw the share of cells or nuclei with at least one count on a fixed 0–100% scale.</p>}
+          {anyCells && <p>The species tiles draw the share of cells or nuclei with at least one count, on a fixed 0–100% scale.</p>}
           <p>
             The human atlases are postmortem adult tissue. Animal and human values are shown apart and never pooled; a
             mouse symbol is matched to the human gene of the same symbol.
           </p>
         </HelpTip>
       </div>
+      {anyCells && <SpeciesRow symbol={symbol} nav={nav} drill={panel('species')} onShowRegions={showRegions} />}
+      <ViewersOffNote />
       <section className="gene-expr-row" data-species="mouse" aria-labelledby="gene-expr-mouse-title">
         <h3 id="gene-expr-mouse-title" className="gene-expr-lane-title">Animal hypothalamus</h3>
         {/* The row is as many tiles wide as it has tiles, so no empty fourth place. */}
@@ -1291,11 +1350,8 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
           {/* Inside the tile grid, so the survey opens directly after its tile's row (under the tile itself on a phone). */}
           {panel('animal')}
         </div>
-        {/* Without an atlas build there is no lane: a "coming soon" card would take room and do nothing. */}
-        <CellLane row="animal" symbol={symbol} nav={nav} drill={panel('cells-animal')} />
       </section>
-      <ReferenceAtlasSection symbol={symbol} nav={nav} drill={panel('human')} drillId={current ?? undefined}
-        cells={<CellLane row="human" symbol={symbol} nav={nav} drill={panel('cells-human')} />} />
+      <ReferenceAtlasSection symbol={symbol} nav={nav} drill={panel('human')} drillId={current ?? undefined} />
     </section>
   );
 }

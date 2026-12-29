@@ -11,7 +11,7 @@ import { createReleaseReader, storedSymbol, symbolKey } from '../singlecell/rele
 
 /**
  * The human HYPOMAP snRNA-seq atlas (Tadross et al. 2025, CELLxGENE Discover dataset
- * version af06d70d-…) as the gene page's human single-cell lane reads it: the schema-3
+ * version af06d70d-…) as the gene page's species row reads it: the schema-3
  * release scripts/hypomap/export_human_atlas.py writes, pinned by hypomap-human-release.json.
  *
  * The release holds detected nuclei and log sums per donor (the replicate unit) and per
@@ -203,7 +203,7 @@ async function loadRenamed(symbol: string): Promise<CellWireGene | null> {
 /**
  * The gene's C4 cell types (C3 and C2 one switch away), or the miss the export reports. A
  * miss the rename retry does not answer keeps the export's own wording: the 2026-12-11
- * search index holds no aliases, so the lane says the symbol was not found rather than
+ * search index holds no aliases, so the tile says the symbol was not found rather than
  * that the gene is absent.
  */
 export async function loadHumanCells(symbol: string): Promise<CellAtlasResult> {

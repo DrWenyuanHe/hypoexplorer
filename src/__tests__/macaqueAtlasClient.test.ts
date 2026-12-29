@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildSymbolRenames, type SymbolRenames } from '../data/symbolRenames';
-import { cellMetrics, MIN_TEASER_CELLS, rankCellGroups, teaserGroups, unitGroupMetrics } from '../search/singlecell/model';
+import { cellMetrics, rankCellGroups, teaserGroups, unitGroupMetrics } from '../search/singlecell/model';
 import { type CellAtlasSpec, cellAtlasFiles, cellMemoryTransport } from './cellAtlasFixture';
 
 // The macaque atlas client over a schema-3 fixture with the real cohort's shape: six
@@ -133,7 +133,7 @@ describe('loadMacaqueCells', () => {
     const atlas = await ready();
     expect(rankCellGroups(atlas.groups).slice(0, 4).map(g => g.key)).toEqual(['e9', 'TanyB', 'i23', 'e36']);
     expect(teaserGroups(atlas.groups).map(g => g.key)).toEqual(['e9', 'TanyB', 'i23']);
-    expect(atlas.groups.every(g => g.pooled.eligible >= MIN_TEASER_CELLS)).toBe(true);
+    expect(atlas.groups.every(g => g.pooled.eligible > 0)).toBe(true);
   });
 
   it('keeps the animal under the 15-nucleus floor, for the panel to flag', async () => {

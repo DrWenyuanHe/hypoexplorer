@@ -246,8 +246,8 @@ describe('HYPOMAP_HUMAN_CELLS', () => {
     serve();
     const result: CellAtlasResult = await HYPOMAP_HUMAN_CELLS.load('Pomc');
     expect(result.state === 'ready' && result.groups[1].code).toBe('C4-373');
-    expect([HYPOMAP_HUMAN_CELLS.id, HYPOMAP_HUMAN_CELLS.row, HYPOMAP_HUMAN_CELLS.name])
-      .toEqual(['hypomap-human', 'human', 'HYPOMAP snRNA-seq']);
+    expect([HYPOMAP_HUMAN_CELLS.id, HYPOMAP_HUMAN_CELLS.species, HYPOMAP_HUMAN_CELLS.name])
+      .toEqual(['hypomap-human', 'Human', 'HYPOMAP snRNA-seq']);
   });
 });
 

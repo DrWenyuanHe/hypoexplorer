@@ -15,8 +15,9 @@
 // A term the page could not look up, because a list of names did not load, is
 // not "no match": the page says what it could not load and offers Try again.
 //
-// Everything this page reads is cheap: the query index and one small shard per
-// row. The gene and pathway pages hold everything else. See ./searchSummaries.
+// Everything a list row reads is cheap: the query index and one small shard. A
+// gene match also says where the gene is expressed in each species (./speciesWhere),
+// from the same atlas files its gene page opens with. See ./searchSummaries.
 
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
@@ -399,6 +400,7 @@ function Results({ results, genes: vocabularyGenes, missing, query, filter, onSe
         {geneMatch && (
           <GeneList query={query} title="Gene" className="search-list--match" featured genes={[geneMatch]} total={1} onOpenGene={onOpenGene} />
         )}
+        {geneMatch && <GeneWhere key={geneMatch.entry.symbol} symbol={geneMatch.entry.symbol} onOpenGene={onOpenGene} />}
         {pathwayMatch && (
           <PathwayList query={query} title="Pathway" className="search-list--match" featured pathways={[pathwayMatch]} total={1} onOpenPathway={onOpenPathway} />
         )}
@@ -411,6 +413,20 @@ function Results({ results, genes: vocabularyGenes, missing, query, filter, onSe
       </div>
     </>
   );
+}
+
+/**
+ * Where the matched gene is expressed, by species (./speciesWhere). Its code comes in the gene
+ * page's own file, which this page warms anyway (App.tsx), so it adds none: the host caps how
+ * many files a build may serve (docs/agent-context/delivery.md). Without that file the match
+ * keeps its row, and the row still opens the gene page.
+ */
+function GeneWhere({ symbol, onOpenGene }: { symbol: string; onOpenGene: (symbol: string) => void }) {
+  const load = useLoad('species-lines', () => import('../crossdataset/GeneReport').then((module) => module.GeneWhereLines));
+  if (load.state === 'failed') return null;
+  if (load.state !== 'loaded') return <div className="search-where" data-waiting="" />;
+  const Lines = load.value;
+  return <Lines symbol={symbol} onOpenGene={onOpenGene} />;
 }
 
 // ── Lists ──────────────────────────────────────────────────────────────────

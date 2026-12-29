@@ -14,7 +14,7 @@
 //
 // - Query catalog: the deployed app must pin the catalog the data origin serves.
 //   A missing local catalog is fetched from the origin. A local catalog that
-//   differs from the origin's (one built by build:query-index or data:offline,
+//   differs from the origin's (one built by build:query-index in a full checkout,
 //   or one fetched before the last upload) stops the deploy: upload it first, or
 //   pass --refresh-query to take the origin's.
 // - Tracker catalog: fetched from the app host when missing.
@@ -39,6 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { ATLAS_DIRS, atlasProblems, BUILT_ATLASES, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
 import { buildDataOrigin } from '../lib/buildOrigin.mjs';
 import { diskOrigin, httpOrigin, readQueryGeneration } from '../lib/queryGeneration.mjs';
+import { queryRoot } from '../lib/queryRoot.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PUBLIC = path.join(ROOT, 'public');
@@ -47,12 +48,13 @@ const app = (process.env.HYPOEXPLORER_APP_ORIGIN || 'https://hypoexplorer.com').
 // The origin `vite build` compiles in, resolved by Vite (scripts/lib/buildOrigin.mts).
 const bundleBase = buildDataOrigin(ROOT);
 
-const local = (relative: string) => path.join(PUBLIC, relative);
+const catalogRoot = queryRoot(ROOT, bundleBase);
+const local = (relative: string) => path.join(relative.startsWith('query/') ? catalogRoot : PUBLIC, relative);
 const readLocal = (relative: string) => existsSync(local(relative)) ? readFileSync(local(relative), 'utf8') : null;
 function writeLocal(relative: string, text: string): void {
   mkdirSync(path.dirname(local(relative)), { recursive: true });
   writeFileSync(local(relative), text);
-  console.log(`  wrote public/${relative} (${text.length.toLocaleString()} bytes)`);
+  console.log(`  wrote ${path.relative(ROOT, local(relative))} (${text.length.toLocaleString()} bytes)`);
 }
 async function fetchText(url: string): Promise<string> {
   const response = await fetch(url, { headers: { 'cache-control': 'no-cache' } });
@@ -77,16 +79,18 @@ if (!bundleBase) {
     return text !== null && text.replace(/\r\n/g, '\n') !== pointer.text.replace(/\r\n/g, '\n');
   }).map((pointer) => pointer.key);
   if (differing.length && !refreshQuery) {
+    const paths = differing.map(key => path.relative(ROOT, local(key))).join(' and ');
     failures.push(
-      `public/${differing.join(' and public/')} ${differing.length === 1 ? 'differs' : 'differ'} from ${bundleBase}. The deployed app would pin an index `
-      + 'the data origin does not serve. Publish the local index first (pnpm run upload:bundles), or take the '
-      + "origin's with pnpm run prepare:deploy --refresh-query (or pnpm run fetch:query).",
+      `${paths} ${differing.length === 1 ? 'differs' : 'differ'} from ${bundleBase}. The deployed app would pin an index `
+      + 'the data origin does not serve. '
+      + (catalogRoot === PUBLIC ? 'Publish the local index first (pnpm run upload:bundles), or ' : 'Please ')
+      + "take the origin's with pnpm run prepare:deploy --refresh-query (or pnpm run fetch:query).",
     );
   } else {
     if (present.length < pointers.length || differing.length) {
       for (const pointer of pointers) writeLocal(pointer.key, pointer.text);
     } else {
-      console.log('  public/query matches the data origin');
+      console.log(`  ${path.relative(ROOT, catalogRoot)}/query matches the data origin`);
     }
     if (!readLocal(remote.expressionManifest.key)) writeLocal(remote.expressionManifest.key, remote.expressionManifest.text);
   }

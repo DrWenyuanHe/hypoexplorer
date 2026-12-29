@@ -6,7 +6,7 @@ import { parseRoute, routeHref } from '../utils/appLinks';
 import { type CellAtlasSpec, cellAtlasFiles, cellMemoryTransport } from './cellAtlasFixture';
 import { csvDownloadTable } from './csvDownload';
 
-// The macaque panel under the animal lane, over a schema-3 fixture with the real cohort's
+// The macaque viewer under the species row, over a schema-3 fixture with the real cohort's
 // shape (six animals, 60 populations holding 343,111 of 346,100 nuclei): the cohort line,
 // the ranking, the Normal and Obese columns, the dashed dot of an animal under 15 nuclei,
 // the link from each population to its obese-vs-normal analysis in the explorer, the CSV's
@@ -96,14 +96,14 @@ describe('MacaquePanel', () => {
     expect(rows.slice(0, 4).map(row => within(row).getByRole('rowheader').firstChild?.textContent))
       .toEqual(['POMC/TBX3', 'Tanycyte B', 'AGRP/MCTP2', 'CARTPT/GHR']);
     const e9 = within(rows[0]).getAllByRole('cell').map(cell => cell.textContent);
-    expect(e9.slice(0, 6)).toEqual(['Glutamatergic', '64.94%', '6,400of 9,855', '65.07%', '64.72%', '3.00']);
+    expect(e9.slice(0, 6)).toEqual(['Glutamatergic', '64.94%', '6,400 of 9,855', '65.07% 4,100 of 6,301', '64.72% 2,300 of 3,554', '3.00']);
     expect(table.textContent).not.toMatch(/CPM/);
     expect(screen.getByText(/This is the gene page's only macaque expression readout/)).toBeTruthy();
     expect(screen.getByText('Lei et al. 2024, Cell Metab (CNP0003785) · aggregated per population by HypoExplorer')).toBeTruthy();
     // The line's count is what the table pools: every population's eligible nuclei.
     fireEvent.click(screen.getByRole('button', { name: 'Show all 60 populations' }));
     const pooledNuclei = within(table).getAllByRole('row').slice(1)
-      .map(row => Number(within(row).getAllByRole('cell')[2].textContent?.replace(/^[\d,]+of /, '').replace(/,/g, '')));
+      .map(row => Number(within(row).getAllByRole('cell')[2].textContent?.replace(/^[\d,]+ of /, '').replace(/,/g, '')));
     expect(pooledNuclei).toHaveLength(60);
     expect(pooledNuclei.reduce((sum, n) => sum + n, 0)).toBe(343_111);
   });

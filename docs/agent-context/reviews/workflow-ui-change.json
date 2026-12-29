@@ -1,14 +1,14 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "cdd85ed04d683ebc6aeb4a614ff37cbb898825e1071fa0ee682ee99e20dc8cd5",
+  "fingerprint": "55317d91d8f5ab8c1bf59e1e48d61e8a8dccbdd5e6d895def783a81984145367",
   "outcome": "updated",
-  "explanation": "UI work changes in one way: a contract file, such as src/types/index.ts, src/data/datasets.ts or src/statistics/policy.ts, can no longer be edited here, and contract:check in Lint and typecheck fails if it is. REFACTOR_CHECKLIST.md names that check in its data-safety list, sends builder checks to hypoexplorer-analysis and keeps the rule that the registry snapshot, which runs in both repositories, is never regenerated to make a failure pass. Fifteen files that only the app and its scripts use, sampleValues.ts and datasetLinks.ts among them, are explorer files, so ordinary UI edits stay outside the lock. CONTEXT.md marks which seams are maintained there. The visible changes are the link to the macaque script on Methods & statistics, the About section on source code and data, and the removed link to the private data repository.",
+  "explanation": "The per-species search answers and viewer tiles use measured values in each source’s units. No minimum group size controls the ranking. Small nonzero values remain visible, measured zero and unavailable data are distinct, and cohort inclusion in the original macaque statistical analysis is unaffected.",
   "references": [
-    "docs/runbooks/REFACTOR_CHECKLIST.md",
-    "CONTEXT.md",
-    "scripts/split/manifest.txt",
-    "src/hub/LandingHub.tsx",
-    "src/methodology/MethodologyView.tsx"
+    "docs/agent-context/workflows.md",
+    "docs/runbooks/EXPRESSION_SURVEY.md",
+    "src/search/singlecell/model.ts",
+    "src/methodology/MethodologyView.tsx",
+    "scripts/smoke/expression.smoke.spec.ts"
   ]
 }

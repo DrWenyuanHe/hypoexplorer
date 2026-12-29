@@ -12,8 +12,8 @@ import type { AtlasExportKind, AtlasSource } from '../../utils/exportProvenance'
  *   mean over all cells = logSum / eligible;
  * - a feature a unit lacks is null, never 0.
  *
- * Each atlas client turns its own release into a `CellAtlasReady`; the lane
- * (src/search/portalCards.tsx), the shared table and matrix (CellAtlasBody.tsx) and
+ * Each atlas client turns its own release into a `CellAtlasReady`; the species row
+ * (src/search/portalCards.tsx), the words it leads with (where.ts), the shared table and matrix (CellAtlasBody.tsx) and
  * the CSV (atlasTable.ts) read only these shapes.
  */
 
@@ -22,8 +22,6 @@ export type CellAtlasId = 'hypomap-mouse' | 'hypomap-human' | 'macaque-atlas';
 
 /** The unit of the stored per-cell log-normalized value the means are taken over. */
 export const CELL_EXPRESSION_UNIT = 'ln(1 + counts per 10k)';
-/** A tile ranks only groups with at least this many pooled cells (or nuclei). */
-export const MIN_TEASER_CELLS = 100;
 /** Groups a tile lists. */
 export const TEASER_TOP = 3;
 /** Rows the panel's table shows before "Show all". */
@@ -123,6 +121,8 @@ export interface CellAtlasReady {
   units: readonly CellUnit[];
   /** In the atlas's own order. */
   groups: readonly CellGroup[];
+  /** The regions the atlas assigns its cells to, pooled over every cell type; absent when it records none. */
+  regions?: readonly { name: string; pooled: CellMetrics }[];
   release: { tag: string; manifestSha256: string };
   cohort: string;
   source: AtlasSource;
@@ -154,12 +154,26 @@ export function rankCellGroups(groups: readonly CellGroup[], field: RankField = 
     .map(({ group }) => group);
 }
 
-/** Groups with at least MIN_TEASER_CELLS pooled cells (or nuclei) measuring the feature. */
-export function measuredGroups(groups: readonly CellGroup[]): CellGroup[] {
-  return groups.filter(g => g.pooled.positive !== null && g.pooled.eligible >= MIN_TEASER_CELLS);
+/** Preserve small nonzero fractions and distinguish them from exact zero or full detection. */
+export function formatDetection(value: number | null): string {
+  if (value === null) return '—';
+  const distance = Math.min(value, 100 - value);
+  const digits = distance > 0 ? Math.max(2, 1 - Math.floor(Math.log10(distance))) : 2;
+  return `${value.toFixed(digits)}%`;
 }
 
-/** The groups a tile may list: measured by at least MIN_TEASER_CELLS cells, at least one of them with a count. */
+/** Keep the same precision for means, including very small values. */
+export function formatCellMean(value: number | null): string {
+  if (value === null) return '—';
+  return value > 0 && value < 0.01 ? value.toPrecision(2) : value.toFixed(2);
+}
+
+/** Groups with a measured feature and at least one eligible cell or nucleus. */
+export function measuredGroups(groups: readonly CellGroup[]): CellGroup[] {
+  return groups.filter(g => g.pooled.detection !== null);
+}
+
+/** The measured groups with at least one cell or nucleus carrying a count. */
 export function detectedGroups(groups: readonly CellGroup[]): CellGroup[] {
   return measuredGroups(groups).filter(g => (g.pooled.positive ?? 0) > 0);
 }
@@ -211,12 +225,10 @@ export function isPinnedRelease(pin: { manifestSha256: string }): boolean {
 
 export interface CellSource {
   id: CellAtlasId;
-  /** The gene page row it belongs to; animal and human atlases are never pooled. */
-  row: 'animal' | 'human';
+  /** The species its tile is headed by; atlases of different species are never pooled. */
+  species: 'Mouse' | 'Human' | 'Macaque';
   name: string;
   method: string;
-  /** The tile's "Every …" button. */
-  tileLabel: string;
   /** The open panel's heading. */
   drillTitle: string;
   /** The credit line under the tile and the panel. */

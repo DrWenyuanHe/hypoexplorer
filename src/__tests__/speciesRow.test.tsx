@@ -1,0 +1,452 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { HYPOMAP_SOURCE } from '../search/hypomap/atlas';
+import type { CellAtlasReady, CellAtlasResult, CellGroup, CellSource } from '../search/singlecell/model';
+import { cellMetrics } from '../search/singlecell/model';
+import { tipText } from './tipText';
+
+// The gene page's species row and the search page's species lines, with the three atlas
+// descriptors replaced by fakes whose flags, loads and panels each test sets: which tiles
+// appear, what each says, where a viewer opens, and that nothing is read while no atlas is
+// enabled. The words themselves are tested in singleCellWhere.test.ts. The real descriptors
+// are checked at the end, against the build flags and the pins.
+
+const fake = vi.hoisted(() => {
+  const on: Record<string, boolean> = {};
+  const loads: Record<string, Mock<(symbol: string) => Promise<unknown>>> = {};
+  const make = (id: string, species: string, name: string, panel: (symbol: string) => unknown) => {
+    on[id] = false;
+    loads[id] = vi.fn<(symbol: string) => Promise<unknown>>();
+    return {
+      id, species, name, method: 'fixture cells', drillTitle: `${name} panel`, credit: `${name} credit`,
+      enabled: () => on[id],
+      load: (symbol: string) => loads[id](symbol),
+      Panel: ({ symbol }: { symbol: string }) => panel(symbol),
+    };
+  };
+  return { on, loads, make };
+});
+
+vi.mock('../search/hypomap/source', async () => {
+  const { createElement } = await import('react');
+  return { HYPOMAP_MOUSE_CELLS: fake.make('hypomap-mouse', 'Mouse', 'HypoMap', s => createElement('p', null, `Mouse panel for ${s}`)) };
+});
+vi.mock('../search/macaqueAtlas/source', async () => {
+  const { createElement } = await import('react');
+  return { MACAQUE_ATLAS_CELLS: fake.make('macaque-atlas', 'Macaque', 'Macaque hypothalamus', s => createElement('p', null, `Macaque panel for ${s}`)) };
+});
+vi.mock('../search/hypomapHuman/source', async () => {
+  const { createElement } = await import('react');
+  return { HYPOMAP_HUMAN_CELLS: fake.make('hypomap-human', 'Human', 'HYPOMAP snRNA-seq', s => createElement('p', null, `Human panel for ${s}`)) };
+});
+
+// The other tiles' loaders never settle: these tests are about the species row.
+const summaries = vi.hoisted(() => ({
+  loadBaselineTeaser: vi.fn(),
+  loadFamilyTeaser: vi.fn(),
+  loadReferenceAtlases: vi.fn(),
+}));
+vi.mock('../search/searchSummaries', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../search/searchSummaries')>(),
+  ...summaries,
+}));
+
+const { GeneExpressionCards } = await import('../search/portalCards');
+const { GeneWhereLines } = await import('../search/speciesWhere');
+const { cellSource, enabledCellSources, isCellSource } = await import('../search/singlecell/sources');
+const { forgetViewerRequest } = await import('../search/singlecell/viewerRequest');
+const { AtlasReadError } = await import('../search/singlecell/atlasFailure');
+
+const pending = () => new Promise<never>(() => {});
+
+function group(i: number, eligible: number, positive: number | null, logSum: number | null, change: Partial<CellGroup> = {}): CellGroup {
+  const pooled = cellMetrics(eligible, positive, logSum);
+  return {
+    key: `C25-${i}`, code: `C25-${i}`, name: `Type ${i}`, parent: `C7-${i}: Class ${i}`, detail: null, note: null, pooled, byUnit: [pooled],
+    ...change,
+  };
+}
+
+function ready(groups: CellGroup[], change: Partial<CellAtlasReady> = {}): CellAtlasReady {
+  return {
+    state: 'ready', atlas: 'hypomap-mouse', gene: { id: 'ENSMUSG1', symbol: 'Pomc' }, level: 'C25',
+    words: { group: 'cell type', parent: 'class', unit: 'dataset', unitId: 'Accession', cells: 'cells' },
+    units: [{ id: 'd1', label: 'Study 1', group: null, color: '#000' }, { id: 'd2', label: 'Study 2', group: null, color: '#111' }],
+    groups, release: { tag: 'fixture', manifestSha256: 'ab'.repeat(32) }, cohort: 'fixture', source: HYPOMAP_SOURCE,
+    exportKind: 'hypomap_cell_types', ...change,
+  };
+}
+
+const GROUPS = [
+  group(1, 1000, 557, 1970, { detail: 'Pomc.GLU-5 · Tac2.GLU-5' }),
+  group(2, 99, 55, 99),
+  group(3, 500, 100, 50, { parent: 'C7-2: GABA' }),
+  group(4, 200, 0, 0),
+  group(5, 300, null, null),
+  group(6, 400, 4, 4),
+];
+
+function enable(...ids: string[]) {
+  for (const id of Object.keys(fake.on)) fake.on[id] = ids.includes(id);
+}
+
+function cards(symbol = 'Pomc') {
+  render(<GeneExpressionCards symbol={symbol} />);
+  const section = screen.getByRole('region', { name: `Where ${symbol} is expressed` });
+  return {
+    section,
+    row: section.querySelector('[data-section="species"]') as HTMLElement,
+  };
+}
+
+const tile = (row: HTMLElement, id: string) => row.querySelector(`[data-tile="${id}"]`) as HTMLElement;
+/** A tile's labeled facts, as read: { 'Cell type': 'Class 1 Type 1 (includes …)' }. */
+const facts = (el: HTMLElement) => Object.fromEntries([...el.querySelectorAll('.where-facts dt')]
+  .map(dt => [dt.textContent, dt.nextElementSibling?.textContent?.replace(/\u00a0/g, ' ')]));
+
+/** The reference atlases with Visium alone answering: regions as [key, pooled CPM]. */
+function visium(...regions: [string, number][]) {
+  const row = { levels: [], spread: null, regions: regions.map(([key, value]) => ({ key, label: key, value, donors: [], unassigned: key === 'Unassigned', spots: 1 })) };
+  return { visium: { status: 'available', source: {}, gene: 'POMC', rows: [row] }, gtex: null, allen: null, subregions: null, clusters: null };
+}
+const visiumOf = (gene: string, ...regions: [string, number][]) => ({ ...visium(), visium: { ...visium(...regions).visium, gene } });
+
+beforeEach(() => {
+  enable();
+  forgetViewerRequest();
+  for (const load of Object.values(fake.loads)) load.mockReset();
+  summaries.loadBaselineTeaser.mockImplementation(pending);
+  summaries.loadFamilyTeaser.mockImplementation(pending);
+  summaries.loadReferenceAtlases.mockImplementation(pending);
+  vi.stubGlobal('fetch', vi.fn(pending));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe('the single-cell registry', () => {
+  it('lists the enabled atlases by species, in tile order, and knows every atlas id', () => {
+    enable('hypomap-mouse', 'macaque-atlas', 'hypomap-human');
+    expect(enabledCellSources().map(source => source.species)).toEqual(['Mouse', 'Human', 'Macaque']);
+    enable('macaque-atlas');
+    expect(enabledCellSources().map(source => source.id)).toEqual(['macaque-atlas']);
+    expect(['hypomap-mouse', 'hypomap-human', 'macaque-atlas', 'gtex', 'single-cell'].map(isCellSource)).toEqual([true, true, true, false, false]);
+    expect(cellSource('macaque-atlas').name).toBe('Macaque hypothalamus');
+    expect(() => cellSource('nope' as never)).toThrow('Unknown single-cell atlas: nope');
+  });
+});
+
+describe('the species row', () => {
+  it('is absent, and reads no atlas, while none is enabled', () => {
+    const { section, row } = cards();
+    expect(row).toBeNull();
+    expect(tipText(section, 'About these sources')).not.toMatch(/species tiles/);
+    for (const load of Object.values(fake.loads)) expect(load).not.toHaveBeenCalled();
+  });
+
+  it('leads the section with one tile per species, each saying where the gene is before listing its cell types', async () => {
+    enable('hypomap-mouse', 'macaque-atlas', 'hypomap-human');
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, {
+      regions: [{ name: 'Arcuate hypothalamic nucleus', pooled: cellMetrics(1000, 295, 650) }, { name: 'Zona incerta', pooled: cellMetrics(1000, 50, 60) }],
+    }));
+    fake.loads['hypomap-human'].mockResolvedValue(ready(GROUPS, { atlas: 'hypomap-human' }));
+    fake.loads['macaque-atlas'].mockResolvedValue(ready(GROUPS, { atlas: 'macaque-atlas' }));
+    summaries.loadReferenceAtlases.mockResolvedValue(visium(['Unassigned', 9000], ['PVN', 1208.2], ['LH 2', 70]));
+    const { section, row } = cards();
+    // First in the section, before the animal and human rows.
+    expect(section.querySelector('.gene-expr-row')).toBe(row);
+    expect(within(row).getByRole('heading', { level: 3 }).textContent).toMatch(/^By species/);
+    expect(within(row).getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
+      'Mouse HypoMap · fixture cells', 'Human HYPOMAP snRNA-seq · fixture cells', 'Macaque Macaque hypothalamus · fixture cells',
+    ]);
+    const mouse = tile(row, 'hypomap-mouse');
+    const list = await within(mouse).findByRole('list', { name: 'Pomc: % of cells detected, by cell type' });
+    expect(facts(mouse)).toEqual({ 'Cell type': 'Class 1 Type 1 (includes Pomc.GLU-5) · 557/1,000 cells (55.70%)', Region: 'Arcuate hypothalamic nucleus 295/1,000 cells (29.50%)' });
+    const rows = [...list.querySelectorAll('li')];
+    // Type 2 qualifies with 99 cells. Missing and all-zero groups stay out of the positive ranking.
+    expect(rows.map(item => item.querySelector('.portal-bar-label')?.textContent)).toEqual(['Type 1 Class 1', 'Type 2 Class 2', 'Type 3 GABAergic neurons']);
+    expect(rows.map(item => item.querySelector('.portal-bar-value')?.textContent)).toEqual(['55.70%', '55.56%', '20.00%']);
+    expect(rows.map(item => item.querySelector('.portal-bar-sub')?.textContent)).toEqual(['557/1,000 cells', '55/99 cells', '100/500 cells']);
+    // A fixed 0–100% axis, not scaled to the top row.
+    expect((rows[0].querySelector('.portal-bar') as HTMLElement).style.width).toBe('55.7%');
+    expect(rows[0].getAttribute('title')).toBe(
+      'C25-1 Type 1 · Pomc.GLU-5 · Tac2.GLU-5 · 557 of 1,000 cells · mean when detected 3.54, mean over all cells 1.97 ln(1 + counts per 10k)');
+    const help = tipText(mouse, 'About the mouse values');
+    expect(help).toContain('% of cells with at least one count, on a fixed 0–100% scale.');
+    expect(help).toContain('Pooled over 2 datasets. Showing the top 3 of 4 C25 cell types where Pomc is detected.');
+    expect(within(mouse).getByText('HypoMap credit')).toBeTruthy();
+    // The human region comes from Visium, unassigned spots aside; the macaque atlas has none, and says so.
+    await waitFor(() => expect(facts(tile(row, 'hypomap-human')).Region).toBe('Paraventricular nucleus (PVN) 1,208 CPM'));
+    expect(facts(tile(row, 'macaque-atlas')).Region).toBe('Not recorded in this atlas');
+    // No number is set beside another species' without this.
+    expect(row.textContent).toContain('The percentages of two atlases are not on one scale.');
+  });
+
+  it('opens an atlas\'s own viewer directly after its tile\'s row, and closes it from the same button', async () => {
+    enable('hypomap-mouse', 'macaque-atlas', 'hypomap-human');
+    for (const load of Object.values(fake.loads)) load.mockResolvedValue(ready(GROUPS));
+    const { row } = cards('POMC');
+    const open = await within(tile(row, 'macaque-atlas')).findByRole('button', { name: /Open the macaque viewer/ });
+    fireEvent.click(open);
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    expect(open).toHaveAccessibleName(/Close the macaque viewer/);
+    const drill = row.querySelector('.gene-expr-tiles > [data-drill="macaque-atlas"]') as HTMLElement;
+    expect(open.getAttribute('aria-controls')).toBe(drill.id);
+    // Among the h4 tiles of the row's h3, the panel's title is an h4 too.
+    expect(drill.querySelector('h3')).toBeNull();
+    expect(drill.querySelector('h4')?.textContent)
+      .toBe('Macaque hypothalamus panel POMC by cell type: % of cells or nuclei detected and mean when detected, ln(1 + counts per 10k)');
+    expect(within(drill).getByText('Macaque panel for POMC')).toBeTruthy();
+    // An atlas panel is the atlas alone: no "All sources and filters".
+    expect(within(drill).queryByRole('button', { name: /All sources/ })).toBeNull();
+    // Third tile: after it one across, after the second row two across, after the one row three across.
+    expect(['1', '2', '4'].map(across => drill.style.getPropertyValue(`--drill-order-${across}`))).toEqual(['25', '35', '35']);
+    fireEvent.click(open);
+    await waitFor(() => expect(row.querySelector('[data-drill]')).toBeNull());
+  });
+
+  it('answers for human by region where the build has no human atlas, and leads to the maps', async () => {
+    enable('hypomap-mouse');
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS));
+    summaries.loadReferenceAtlases.mockResolvedValue(visiumOf('TRH', ['LH 2', 310], ['PVN', 529.3], ['VMH', 0], ['ARC', 0], ['ME', 0]));
+    const { section, row } = cards('TRH');
+    expect(within(row).getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
+      'Mouse HypoMap · fixture cells', 'Human HYPOMAP Visium · tissue sections',
+    ]);
+    const human = tile(row, 'human-regions');
+    const list = await within(human).findByRole('list', { name: 'Regions with the highest pooled TRH, CPM' });
+    expect(facts(human)).toEqual({ Region: 'Paraventricular nucleus (PVN) 529 CPM' });
+    // Highest first, and a region without a count is not listed.
+    expect([...list.querySelectorAll('li')].map(item => item.textContent)).toEqual(['paraventricular nucleus (PVN)529', 'lateral hypothalamus (LH 2)310']);
+    fireEvent.click(within(human).getByRole('button', { name: /See the human tissue maps/ }));
+    expect(section.querySelector('[data-tile="visium"]')?.contains(document.activeElement)).toBe(true);
+  });
+
+  it('keeps apart a gene the atlas lacks, one no nucleus detects, and one with low detection', async () => {
+    enable('hypomap-mouse', 'macaque-atlas', 'hypomap-human');
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready([group(1, 1000, 2, 2), group(2, 1000, 1, 1), group(3, 1000, 0, 0)]));
+    fake.loads['hypomap-human'].mockResolvedValue(ready([group(1, 8097, 0, 0), group(2, 21951, 0, 0), group(4, 50, 0, 0)], {
+      atlas: 'hypomap-human', words: { group: 'cell type', parent: 'class', unit: 'donor', unitId: 'Donor ID', cells: 'nuclei' },
+    }));
+    fake.loads['macaque-atlas'].mockResolvedValue({ state: 'missing' } satisfies CellAtlasResult);
+    summaries.loadReferenceAtlases.mockResolvedValue({ visium: { status: 'not-retained', source: {} } });
+    const { row } = cards('HOTAIR');
+    const [mouse, human, macaque] = ['hypomap-mouse', 'hypomap-human', 'macaque-atlas'].map(id => tile(row, id));
+    await waitFor(() => expect(facts(mouse)).toEqual({ 'Cell type': 'Class 1 Type 1 · 2/1,000 cells (0.20%)', Region: 'Not recorded in this atlas' }));
+    await waitFor(() => expect(facts(human)).toEqual({
+      'Cell type': '0/30,098 nuclei (0.00%) across 3 cell types', Region: 'Not measured in HYPOMAP Visium',
+    }));
+    expect(within(mouse).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(human).queryByRole('list')).toBeNull();
+    for (const el of [mouse, human]) {
+      expect(within(el).getByRole('button', { name: /Open the/ })).toBeTruthy();
+    }
+    // An atlas without the gene is silent about it, which is said, and has nothing to open.
+    expect(await within(macaque).findByText(/Not in this atlas\./)).toBeTruthy();
+    expect(macaque.textContent).toContain('HOTAIR is not in the Macaque hypothalamus gene list. It may still be expressed in this species.');
+    expect(within(macaque).queryByRole('button', { name: /viewer/ })).toBeNull();
+  });
+
+  it('offers Try again after a failed read, and the viewer still opens', async () => {
+    enable('macaque-atlas', 'hypomap-human');
+    fake.loads['macaque-atlas'].mockRejectedValueOnce(new Error('offline')).mockResolvedValue(ready(GROUPS, { atlas: 'macaque-atlas' }));
+    fake.loads['hypomap-human'].mockRejectedValue(new Error('offline'));
+    summaries.loadReferenceAtlases.mockResolvedValue(visium(['ARC', 1208], ['VMH', 73], ['ME', 1]));
+    const { row } = cards();
+    const macaque = tile(row, 'macaque-atlas');
+    const alert = await within(macaque).findByRole('alert');
+    expect(alert.textContent).toContain('Could not load the Macaque hypothalamus cell types.');
+    expect(within(macaque).getByRole('button', { name: /Open the macaque viewer/ })).toBeTruthy();
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await within(macaque).findByText('55.70%')).toBeTruthy();
+    expect(fake.loads['macaque-atlas']).toHaveBeenCalledTimes(2);
+    // The human region has a load of its own: it answers although the atlas did not.
+    await waitFor(() => expect(facts(tile(row, 'hypomap-human'))).toEqual({ Region: 'Arcuate nucleus (ARC) 1,208 CPM' }));
+  });
+
+  it('names the stored symbol when the atlas holds the gene under another name, and only then', async () => {
+    enable('hypomap-human', 'macaque-atlas', 'hypomap-mouse');
+    // A rename retry answered (D11): the page searched IFT54, the human atlas stores TRAF3IP1.
+    fake.loads['hypomap-human'].mockResolvedValue(ready(GROUPS, { atlas: 'hypomap-human', gene: { id: 'ENSG00000204104', symbol: 'TRAF3IP1' } }));
+    // A case-only difference is the same symbol, and so is the gene's own feature id.
+    fake.loads['macaque-atlas'].mockResolvedValue(ready(GROUPS, { atlas: 'macaque-atlas', gene: { id: 'ift54', symbol: 'ift54' } }));
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, { gene: { id: 'IFT54', symbol: 'Other' } }));
+    const { row } = cards('IFT54');
+    expect(await within(tile(row, 'hypomap-human')).findByText('This atlas stores IFT54 as TRAF3IP1.')).toBeTruthy();
+    for (const id of ['macaque-atlas', 'hypomap-mouse']) {
+      await within(tile(row, id)).findByRole('list');
+      expect(tile(row, id).textContent).not.toContain('This atlas stores');
+    }
+  });
+
+  it('reads an atlas only once its tile nears the viewport', async () => {
+    const observers: { callback: IntersectionObserverCallback; options?: IntersectionObserverInit; disconnected: boolean }[] = [];
+    vi.stubGlobal('IntersectionObserver', class {
+      entry: (typeof observers)[number];
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        this.entry = { callback, options, disconnected: false };
+        observers.push(this.entry);
+      }
+      observe() {}
+      disconnect() { this.entry.disconnected = true; }
+    });
+    enable('hypomap-mouse');
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS));
+    // The gene page scrolls inside <main> (PageShell fill, overflow-y auto): the observer's root.
+    const { container } = render(<main style={{ overflowY: 'auto' }}><GeneExpressionCards symbol="Pomc" /></main>);
+    const scroller = container.querySelector('main') as HTMLElement;
+    expect(fake.loads['hypomap-mouse']).not.toHaveBeenCalled();
+    expect(scroller.querySelector('[data-section="cells-hypomap-mouse"] .portal-pending')).toBeTruthy();
+    const [observer] = observers;
+    expect(observer.options?.root).toBe(scroller);
+    expect(observer.options?.rootMargin).toBe('400px 0px');
+    observer.callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+    expect(await within(scroller).findByText('55.70%')).toBeTruthy();
+    expect(fake.loads['hypomap-mouse']).toHaveBeenCalledTimes(1);
+    expect(observer.disconnected).toBe(true);
+  });
+});
+
+describe('a local preview', () => {
+  // jsdom serves these pages from localhost, as a preview does.
+  const off = () => document.querySelector('[data-note="viewers-off"]')?.textContent;
+
+  it('names the viewers it was built without, on both pages', () => {
+    for (const load of Object.values(fake.loads)) load.mockResolvedValue(ready(GROUPS));
+    enable('hypomap-mouse');
+    const { unmount } = render(<GeneExpressionCards symbol="POMC" />);
+    expect(off()).toBe('This local preview is built without the human and macaque single-cell viewers.');
+    unmount();
+    enable();
+    const search = render(<GeneWhereLines symbol="POMC" onOpenGene={() => {}} />);
+    expect(off()).toBe('This local preview is built without the mouse, human and macaque single-cell viewers.');
+    search.unmount();
+    enable('hypomap-mouse', 'hypomap-human', 'macaque-atlas');
+    render(<GeneExpressionCards symbol="POMC" />);
+    expect(off()).toBeUndefined();
+  });
+
+  it('says a refused atlas will not load here, and offers neither Try again nor the viewer', async () => {
+    enable('hypomap-mouse');
+    fake.loads['hypomap-mouse'].mockRejectedValue(new AtlasReadError('refused', 'refused'));
+    const { row } = cards('POMC');
+    const mouse = tile(row, 'hypomap-mouse');
+    expect((await within(mouse).findByRole('alert')).textContent).toBe('Could not load the HypoMap cell types. '
+      + `The data host does not share the atlas files with ${window.location.host}, so this viewer does not work in this preview.`);
+    expect(within(mouse).queryByRole('button', { name: /Try again|viewer/ })).toBeNull();
+    cleanup();
+    render(<GeneWhereLines symbol="POMC" onOpenGene={() => {}} />);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^Could not load the mouse atlas\. The data host does not share/);
+    expect(screen.queryByRole('button', { name: /Try again|viewer/ })).toBeNull();
+  });
+});
+
+describe('the human regions fact', () => {
+  const region = async (visiumResult: object) => {
+    enable('hypomap-mouse');
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS));
+    summaries.loadReferenceAtlases.mockResolvedValue({ visium: visiumResult });
+    const { row } = cards('CGA');
+    await waitFor(() => expect(tile(row, 'human-regions').querySelector('dd')?.textContent).not.toMatch(/Loading/));
+    return tile(row, 'human-regions');
+  };
+
+  it('does not call a symbol with several matches unmeasured', async () => {
+    expect(facts(await region({ status: 'ambiguous', source: {}, candidates: ['CGA1', 'CGA2'] }))).toEqual({ Region: 'More than one match in HYPOMAP Visium' });
+  });
+
+  it('says which human gene it read when that is spelled otherwise', async () => {
+    expect(facts(await region(visiumOf('CGA2', ['ARC', 90], ['VMH', 2], ['ME', 1]).visium))).toEqual({ Region: 'Arcuate nucleus (ARC) 90.0 CPM, for human CGA2' });
+  });
+
+  it('offers Try again when the regions did not load', async () => {
+    const human = await region({ status: 'unavailable' });
+    expect(within(human).getByRole('alert').textContent).toContain('Could not load the regions.');
+  });
+});
+
+describe('the search page\'s species lines', () => {
+  const lines = () => [...document.querySelectorAll('.search-where-line')].map(line => line.textContent?.replace(/\u00a0/g, ' '));
+
+  it('says where the gene is in each species, from the same atlases', async () => {
+    enable('hypomap-mouse', 'macaque-atlas', 'hypomap-human');
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, { regions: [{ name: 'Arcuate hypothalamic nucleus', pooled: cellMetrics(1000, 295, 650) }] }));
+    fake.loads['hypomap-human'].mockResolvedValue(ready(GROUPS, { atlas: 'hypomap-human' }));
+    fake.loads['macaque-atlas'].mockResolvedValue({ state: 'missing' } satisfies CellAtlasResult);
+    summaries.loadReferenceAtlases.mockResolvedValue(visium(['ARC', 1208], ['VMH', 73], ['ME', 1]));
+    render(<GeneWhereLines symbol="POMC" onOpenGene={() => {}} />);
+    await waitFor(() => expect(lines()).toEqual([
+      'MouseClass 1 Type 1 (includes Pomc.GLU-5) · 557/1,000 cells (55.70%) · Arcuate hypothalamic nucleus 295/1,000 cells (29.50%)Open viewer →',
+      'HumanClass 1 Type 1 (includes Pomc.GLU-5) · 557/1,000 cells (55.70%) · Arcuate nucleus (ARC) 1,208 CPMOpen viewer →',
+      'MacaqueNot in this atlas. POMC is not in the Macaque hypothalamus gene list. It may still be expressed in this species.',
+    ]));
+  });
+
+  it('opens the gene page with that species\' viewer open, once', async () => {
+    enable('hypomap-mouse', 'hypomap-human');
+    for (const load of Object.values(fake.loads)) load.mockResolvedValue(ready(GROUPS));
+    const onOpenGene = vi.fn();
+    const search = render(<GeneWhereLines symbol="POMC" onOpenGene={onOpenGene} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Open the human single-cell viewer for POMC' }));
+    expect(onOpenGene).toHaveBeenCalledWith('POMC');
+    search.unmount();
+    const first = render(<GeneExpressionCards symbol="POMC" />);
+    expect(screen.getByText('Human panel for POMC')).toBeTruthy();
+    first.unmount();
+    // The next visit opens the page as usual.
+    render(<GeneExpressionCards symbol="POMC" />);
+    expect(screen.queryByText('Human panel for POMC')).toBeNull();
+  });
+
+  it('answers for human by region without the human atlas, and is absent without any', async () => {
+    enable('hypomap-mouse');
+    fake.loads['hypomap-mouse'].mockRejectedValue(new Error('offline'));
+    summaries.loadReferenceAtlases.mockResolvedValue(visiumOf('TRH', ['PVN', 529.3], ['LH 2', 310], ['VMH', 1], ['ARC', 1], ['ME', 1]));
+    const { unmount } = render(<GeneWhereLines symbol="TRH" onOpenGene={() => {}} />);
+    await waitFor(() => expect(lines()[1]).toBe('HumanParaventricular nucleus (PVN) 529 CPM'));
+    expect(screen.getByRole('alert').textContent).toContain('Could not load the mouse atlas.');
+    unmount();
+    enable();
+    render(<GeneWhereLines symbol="TRH" onOpenGene={() => {}} />);
+    expect(lines()).toEqual([]);
+  });
+});
+
+describe('the atlas descriptors', () => {
+  type Module = Record<string, CellSource>;
+
+  it('enables the mouse atlas only with its build flag, its pin naming a built release', async () => {
+    const { HYPOMAP_MOUSE_CELLS: mouse } = await vi.importActual<Module>('../search/hypomap/source');
+    vi.stubEnv('VITE_HYPOMAP_EXPRESSION', '');
+    expect(mouse.enabled()).toBe(false);
+    vi.stubEnv('VITE_HYPOMAP_EXPRESSION', '1');
+    expect(mouse.enabled()).toBe(true);
+    expect([mouse.id, mouse.species, mouse.name]).toEqual(['hypomap-mouse', 'Mouse', 'HypoMap']);
+    expect(mouse.credit).toBe('Steuernagel et al. 2022, Nat Metab · CELLxGENE Discover, CC BY 4.0 · aggregated by HypoExplorer');
+  });
+
+  it('enables the human atlas only with its build flag, its pin naming a built release', async () => {
+    const { HYPOMAP_HUMAN_CELLS: human } = await vi.importActual<Module>('../search/hypomapHuman/source');
+    vi.stubEnv('VITE_HYPOMAP_HUMAN_EXPRESSION', '');
+    expect(human.enabled()).toBe(false);
+    vi.stubEnv('VITE_HYPOMAP_HUMAN_EXPRESSION', '1');
+    expect(human.enabled()).toBe(true);
+    expect([human.id, human.species, human.name]).toEqual(['hypomap-human', 'Human', 'HYPOMAP snRNA-seq']);
+  });
+
+  it('enables the macaque atlas only with its build flag, its pin naming a built release', async () => {
+    const { MACAQUE_ATLAS_CELLS: macaque } = await vi.importActual<Module>('../search/macaqueAtlas/source');
+    vi.stubEnv('VITE_MACAQUE_ATLAS_EXPRESSION', '');
+    expect(macaque.enabled()).toBe(false);
+    vi.stubEnv('VITE_MACAQUE_ATLAS_EXPRESSION', '1');
+    expect(macaque.enabled()).toBe(true);
+    expect([macaque.id, macaque.species]).toEqual(['macaque-atlas', 'Macaque']);
+    // The load reaches ./atlas's release reader, which asks for the pinned manifest; none is served here.
+    const fetch = vi.fn(async () => new Response(null, { status: 404 }));
+    vi.stubGlobal('fetch', fetch);
+    await expect(macaque.load('POMC')).rejects.toThrow('Atlas file returned HTTP 404');
+    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/macaque-atlas\/macaque-atlas-[\d-]+\/manifest\.json$/));
+  });
+});

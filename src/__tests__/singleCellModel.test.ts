@@ -4,7 +4,7 @@ import { cellGroupTable, downloadAtlasTable } from '../search/singlecell/atlasTa
 import { type CellWireGene, cellWireLoader, wireGroups, wireUnitMetrics } from '../search/singlecell/cellWire';
 import {
   type CellAtlasReady, type CellGroup, type CellMetrics, candidateList, cellMetrics, detectedGroups, isPinnedRelease, measuredGroups, missText,
-  poolCells, rankCellGroups, teaserGroups, unitGroupMetrics,
+  formatCellMean, formatDetection, poolCells, rankCellGroups, teaserGroups, unitGroupMetrics,
 } from '../search/singlecell/model';
 import { createReleaseReader, resolveSymbol, type SearchIndex, storedSymbol, symbolKey } from '../search/singlecell/releaseReader';
 import { type CellAtlasSpec, cellAtlasFiles, cellMemoryTransport } from './cellAtlasFixture';
@@ -49,19 +49,25 @@ describe('the metric contract', () => {
     expect(rankCellGroups(groups, 'meanAll').map(g => g.key)).toEqual(['d', 'a', 'c', 'b']);
   });
 
-  it('lists in a tile only groups with at least 100 measuring cells, top 3', () => {
+  it('preserves small measured values and distinguishes them from zero, complete detection and missing values', () => {
+    expect([null, 0, 0.0002, 3.2786885, 99.9998, 100].map(formatDetection))
+      .toEqual(['—', '0.00%', '0.00020%', '3.28%', '99.99980%', '100.00%']);
+    expect([null, 0, 0.0002, 1.234].map(formatCellMean)).toEqual(['—', '0.00', '0.00020', '1.23']);
+  });
+
+  it('ranks every measured group for a tile, showing the three highest percentages', () => {
     const groups = [
       group('few', metrics(99, 90)), group('a', metrics(100, 10)), group('b', metrics(200, 60)),
-      group('absent', metrics(500, null)), group('c', metrics(1000, 200)), group('d', metrics(400, 20)),
+      group('absent', metrics(500, null)), group('c', metrics(1000, 200)), group('d', metrics(400, 20)), group('empty', metrics(0, 0)),
     ];
-    expect(teaserGroups(groups).map(g => g.key)).toEqual(['b', 'c', 'a']);
-    expect(measuredGroups(groups).map(g => g.key)).toEqual(['a', 'b', 'c', 'd']);
+    expect(teaserGroups(groups).map(g => g.key)).toEqual(['few', 'b', 'c']);
+    expect(measuredGroups(groups).map(g => g.key)).toEqual(['few', 'a', 'b', 'c', 'd']);
   });
 
   it('never lists a group with no count, so a gene detected nowhere lists nothing', () => {
-    const none = [group('a', metrics(8097, 0)), group('b', metrics(21951, 0)), group('c', metrics(1841, 0)), group('few', metrics(50, 5))];
+    const none = [group('a', metrics(8097, 0)), group('b', metrics(21951, 0)), group('c', metrics(1841, 0)), group('few', metrics(50, 0))];
     expect(teaserGroups(none)).toEqual([]);
-    expect(measuredGroups(none)).toHaveLength(3);
+    expect(measuredGroups(none)).toHaveLength(4);
     expect(detectedGroups(none)).toEqual([]);
     // A sparse gene lists only the groups that detect it, and the tile's count is theirs.
     const sparse = [group('a', metrics(8097, 0)), group('b', metrics(131, 2)), group('c', metrics(1841, 0))];

@@ -33,6 +33,7 @@ import { manifestFreshness, REBUILD_HINT } from '../../src/data/indexFreshness';
 import { MANIFEST_GLOBAL } from '../../src/data/queryWire';
 import { parseJsonp } from '../lib/bundleReader.mjs';
 import { readReleaseBuild } from '../lib/releaseBuild.mjs';
+import { queryRoot } from '../lib/queryRoot.mjs';
 import { ATLAS_DIRS, SECTION_INDEX, SECTIONED_ATLAS_DIRS, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
 import { buildDataOrigin } from '../lib/buildOrigin.mjs';
 import { verifyServedReleaseData } from '../lib/deployedDataVerification.mjs';
@@ -42,7 +43,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(
   readFileSync(path.resolve(__dirname, '../..', 'package.json'), 'utf8'),
 ) as { version: string };
-const EXPECTED_RELEASE = readReleaseBuild(path.resolve(__dirname, '../..'));
+const ROOT = path.resolve(__dirname, '../..');
+const LOCAL_BUNDLE_BASE = buildDataOrigin(ROOT);
+const EXPECTED_RELEASE = readReleaseBuild(ROOT, queryRoot(ROOT, LOCAL_BUNDLE_BASE));
 const BUNDLE_VERSION = releaseBundleVersion(EXPECTED_RELEASE.releaseId, pkg.version);
 
 const ORIGIN = (process.argv[2] ?? 'https://hypoexplorer.com').replace(/\/+$/, '');
@@ -70,7 +73,6 @@ const ORIGIN = (process.argv[2] ?? 'https://hypoexplorer.com').replace(/\/+$/, '
 // it cannot drift from the build. A gate that reads a DIFFERENT env file than
 // the build it is verifying is worse than no gate: it goes green against an
 // origin no visitor uses, or red against one the build never used.
-const LOCAL_BUNDLE_BASE = buildDataOrigin(path.resolve(__dirname, '../..'));
 
 // A large track bundle: the file class the whole compression story exists for.
 // Small files compress so similarly under every algorithm that they cannot

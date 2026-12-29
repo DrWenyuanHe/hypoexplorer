@@ -1031,12 +1031,11 @@ describe('GeneReport — expression and context cards', () => {
     });
     expect(within(baseline).getByText('813')).toBeTruthy();
     expect(summaries.loadBaselineTeaser).toHaveBeenCalledWith('POMC');
-    expect(cards.querySelector('[data-lane]')).toBeNull();
+    expect(cards.querySelector('[data-section="species"]')).toBeNull();
     // The atlases resolve to nothing here, so the human column says so once
     // instead of drawing an empty block per atlas.
     const human = cards.querySelector('[data-section="reference-atlases"]') as HTMLElement;
     expect(await within(human).findByText('Could not load the reference atlases.')).toBeTruthy();
-    expect(human.querySelector('[data-section="single-cell-human"]')).toBeNull();
     expect(summaries.loadReferenceAtlases).toHaveBeenCalledWith('POMC');
     // Expression cards, then the DE section with its study filters inside it.
     const filters = container.querySelector('details.report-filters') as HTMLElement;
