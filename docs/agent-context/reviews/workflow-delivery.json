@@ -1,16 +1,12 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "9308ebb4fe1ef8c1ef9adeca79a893e794502d2c24d6dbb8155cb0a95ed86305",
+  "fingerprint": "32694cd45d906108336ef62d678371798eab22e2ddcbcfb5627cca5fc8e53a0c",
   "outcome": "updated",
-  "explanation": "Fetch, preflight, the build and verification use the same hosted metadata location in a checkout with offline data. The release still validates both index identities. Vite skips scratch exports and sibling worktrees while watching for edits. It proxies pinned mouse and Visium paths on loopback. Smoke tests exercise that route without injecting CORS headers.",
+  "explanation": "delivery.md states what the hosted smoke expects of the species row, and what a human or macaque go-live changes in it (hypomap-human in place of human-regions, macaque-atlas as a third tile), and that the reader reports missing files, refused reads and network errors. The build still emits 91 hashed assets and 99 header rules, because the search page's species lines load from the gene page's chunk. Release pins, upload guards, edge rules, the CORS policy, the local pass-through and the hosted flags are unchanged.",
   "references": [
     "docs/agent-context/delivery.md",
-    "docs/DEVELOPMENT.md",
-    "vite.config.ts",
-    "scripts/lib/queryRoot.mts",
-    "scripts/lib/atlasProxy.mts",
-    "scripts/deploy/prepare_deploy.mts",
-    "scripts/deploy/verify_release.mts"
+    "scripts/smoke/expression.smoke.spec.ts",
+    "src/crossdataset/GeneReport.tsx"
   ]
 }

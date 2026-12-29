@@ -377,7 +377,7 @@
       "resultAvailability": "not_located",
       "comparisonOutcome": "not_tested",
       "reason": "Table 1, the archived DE notebook display and its CSV all report the same count. The searched publication assets, GEO deposits and author archives yielded no original gene-level HFD-versus-chow results. The public counts and code allow reconstruction of the input feature set. There are zero paired author and registered effects on which to assess concordance.",
-      "nextStep": "Obtain the authors' original run-0010 HY DESeq2 results for HFD relative to chow, including Ensembl IDs, log2 fold changes, raw and adjusted P values, and missing values. Confirm the count cutoff and account for the cage randomization, excluded HFD library and joint three-diet fit when interpreting a comparison.",
+      "nextStep": "Obtain the authors' original run-0010 HY DESeq2 results for HFD relative to chow, including Ensembl IDs, log2 fold changes, raw and adjusted P values, and missing values. Confirm the count cutoff and account for the cage randomization and the joint three-diet fit when interpreting a comparison. The registered fit has used the authors' chow and HFD libraries since 2026-12-29.",
       "fullyVerifiedContrasts": []
     },
     "mouse_hypo_astro_trap_gse214683": {

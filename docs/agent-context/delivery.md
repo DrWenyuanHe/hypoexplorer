@@ -54,9 +54,11 @@ file sizes first, so it stays a few seconds. The expression-index builder refuse
 to pin such an input rather than record a checksum no other checkout reproduces.
 
 The site is an assets Worker configured in [wrangler.jsonc](../../wrangler.jsonc).
-`pnpm run deploy:cf` runs `prepare:deploy`, `build`, `verify:release`,
+`pnpm run deploy:cf` runs `check:version`, `prepare:deploy`, `build`, `verify:release`,
 `wrangler deploy` and `verify:deploy`; `deploy:cf:dry` stops at
-`wrangler deploy --dry-run`. [prepare_deploy.mts](../../scripts/deploy/prepare_deploy.mts)
+`wrangler deploy --dry-run`. [app_version.mts](../../scripts/deploy/app_version.mts)
+stops a deploy whose version was not raised since the last one
+([how to raise it](../DEVELOPMENT.md#deploying)). [prepare_deploy.mts](../../scripts/deploy/prepare_deploy.mts)
 fetches the gitignored inputs the build ships (query catalog, tracker catalog,
 reference atlases) when they are missing, builds the Visium atlas from its tracked
 extract instead of fetching it, keeps complete local atlases, and stops
@@ -68,7 +70,12 @@ and `verify:deploy` take the data origin the build compiles in from
 `buildDataOrigin` ([buildOrigin.mts](../../scripts/lib/buildOrigin.mts)), which
 asks Vite's own `loadEnv`; the tracked `.env.production` sets the R2 origin and
 outranks `.env.local`, so only `.env.production.local` or the environment changes
-it. Keep the
+it. The verifier checks the selected catalog and immutable expression manifest
+against the deployed bytes. When hosted data is in use and the checkout has
+reduced or missing sample tracks, the expected SHA-256 values for the two
+sampled tracks come from the committed `inputs` in
+`data/internal-qc/assessments.generated.json`. Missing hashes fail verification.
+Keep the
 assets-only site on native Cloudflare delivery. Cloudflare compresses at the
 edge and ignores the sidecars, so `public/.htaccess`, `scripts/deploy/precompress_dist.mts`
 and `deploy:dist` are kept only as an Apache rollback; `public/_headers` is the
@@ -115,7 +122,7 @@ The R2 custom domain `data.hypoexplorer.com` serves bundles directly; no Worker
 sits in front of it (the earlier data gate Worker was retired in 2026-10). R2
 egress is free, so the cost to bound is Class B reads on edge-cache misses.
 [Edge protection](../runbooks/EDGE_PROTECTION.md) documents the data host's edge cache
-and WAF rules, the cache purge after an upload, and the scheduled spend guard
+and WAF rules, the fixed addresses that make cache purges unnecessary, and the scheduled spend guard
 Worker that blocks the data host when month-to-date Class B reads reach
 8,000,000 (the free allowance is 10 million per month).
 
@@ -213,12 +220,20 @@ origin for `prepare:deploy`, `fetch:query` and the uploader. The uploader
 publishes only keys the edge admits (`.js` and `.pdf` under the bundle trees)
 and reports any other file there instead of uploading it.
 
+A stored file other than a pointer never changes: the uploader refuses, before any
+write, an upload that would change one. A corrected study is stored at
+`datasets/<id>/<revision>/`, where the revision is a hash of its files listed in
+[bundleRevisions.json](../../src/data/bundleRevisions.json) and written by
+`pnpm run revise:bundles <id>`. The app ([bundleRevisions.ts](../../src/data/bundleRevisions.ts),
+used by `bundleSource.ts` and the QC report dialog) and the uploader read that one table, so no
+upload needs a cache purge ([how to publish a correction](../runbooks/EDGE_PROTECTION.md#freshness-fixed-addresses-and-pointers)).
+
 The uploader stores `public, max-age=300` on `/query/tracks.js` and
 `/query/expression-manifest.js`, the only mutable objects, and year-long
 immutable caching on everything else. When enabled, the service worker also
 limits mutable pointers to 300 seconds. App version 0.14.2 changes their browser URLs to escape
 previously cached responses. The edge lifetime of the pointers follows the edge
-cache rules and the post-upload purge described in
+cache rules described in
 [edge protection](../runbooks/EDGE_PROTECTION.md).
 `public/query/` is generated and ignored. Off-origin builds remove dataset,
 query and QC trees from site assets; the tracker catalog stays origin-relative.
@@ -382,7 +397,7 @@ To publish an atlas tag, in order, each step only with the maintainer's approval
    and run `pnpm exec wrangler r2 bucket cors set hypoexplorer-datasets --file <file>`.
 4. `pnpm run upload:bundles --hypomap-only --remote-dry-run --env-file .env.local`,
    then the same command without `--remote-dry-run` for the authorized upload. It
-   purges `hypomap/<tag>/`. Never publish the atlas through a full upload. The
+   needs no purge: the tag is part of the address. Never publish the atlas through a full upload. The
    uploader refuses any argument it does not know before doing any work, so a
    mistyped `--<id>-only` stops the run instead of becoming a full upload.
 5. `pnpm run verify:edge --hypomap`, once for each app origin.
@@ -446,8 +461,7 @@ atlas (above). To publish a maps tag, in order:
    `pnpm run edge:apply --apply` and `pnpm run verify:edge`.
 3. The CORS policy above, if the bucket does not have it yet.
 4. `pnpm run upload:bundles --visium-only --remote-dry-run --env-file .env.local`,
-   then the same command without `--remote-dry-run` for the authorized upload. It
-   purges `visium/<tag>/`.
+   then the same command without `--remote-dry-run` for the authorized upload.
 5. `pnpm run verify:edge --visium`, once for each app origin.
 6. Only then decide whether a hosted build turns on `VITE_VISIUM_MAPS`.
 

@@ -157,12 +157,13 @@ export function rankCellGroups(groups: readonly CellGroup[], field: RankField = 
 /** Preserve small nonzero fractions and distinguish them from exact zero or full detection. */
 export function formatDetection(value: number | null): string {
   if (value === null) return '—';
-  const distance = Math.min(value, 100 - value);
-  const digits = distance > 0 ? Math.max(2, 1 - Math.floor(Math.log10(distance))) : 2;
+  if (value > 0 && value < 0.01) return `${value.toPrecision(2)}%`;
+  const gap = 100 - value;
+  const digits = gap > 0 ? Math.max(2, 1 - Math.floor(Math.log10(gap))) : 2;
   return `${value.toFixed(digits)}%`;
 }
 
-/** Keep the same precision for means, including very small values. */
+/** Keep two significant digits for means too small for two decimal places. */
 export function formatCellMean(value: number | null): string {
   if (value === null) return '—';
   return value > 0 && value < 0.01 ? value.toPrecision(2) : value.toFixed(2);
@@ -173,7 +174,7 @@ export function measuredGroups(groups: readonly CellGroup[]): CellGroup[] {
   return groups.filter(g => g.pooled.detection !== null);
 }
 
-/** The measured groups with at least one cell or nucleus carrying a count. */
+/** Groups with a count in at least one cell or nucleus. */
 export function detectedGroups(groups: readonly CellGroup[]): CellGroup[] {
   return measuredGroups(groups).filter(g => (g.pooled.positive ?? 0) > 0);
 }

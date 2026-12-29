@@ -86,10 +86,12 @@ function RankedTable({ ready, rows, field, action }: {
                   )}
                 </td>
                 {byGroup.map(({ group: name, metrics }) => (
-                  <td key={name} className="sc-num sc-mono">
+                  <td key={name} className="sc-num sc-mono"
+                    title={metrics.positive === null || metrics.eligible === 0 ? undefined
+                      : `${name}: ${count.format(metrics.positive)} of ${count.format(metrics.eligible)} ${words.cells} detected`}>
                     {formatDetection(metrics.detection)}
                     {metrics.positive !== null && metrics.eligible > 0 && (
-                      <small className="sc-of"> {count.format(metrics.positive)} of {count.format(metrics.eligible)}</small>
+                      <span className="sc-of sc-count"> {count.format(metrics.positive)}/{count.format(metrics.eligible)}</span>
                     )}
                   </td>
                 ))}
@@ -114,7 +116,7 @@ const RIGHT = 72;
 /** A row label longer than this is cut, with the whole name in its tooltip. */
 const LABEL_CHARS = 40;
 /** Dot area, not radius, is proportional to % detected, so a dot twice the area means twice the share. */
-const radius = (detection: number) => Math.max(1.5, MAX_RADIUS * Math.sqrt(detection / 100));
+const radius = (detection: number) => MAX_RADIUS * Math.sqrt(detection / 100);
 const ZERO = '#b8b2aa';
 const cut = (name: string) => (name.length > LABEL_CHARS ? `${name.slice(0, LABEL_CHARS - 1)}…` : name);
 
@@ -152,15 +154,21 @@ function DotMatrix({ ready, rows, minUnitCells }: { ready: CellAtlasReady; rows:
             </text>
             {group.byUnit.map((cell, i) => {
               const unit = units[i];
-              if (!unit || cell.eligible === 0 || cell.positive === null || cell.detection === null) return null;
+              if (!unit || cell.eligible === 0 || cell.detection === null || cell.positive === null) return null;
               const few = minUnitCells !== undefined && cell.eligible < minUnitCells;
               const title = `${unit.label} · ${group.name}: ${formatDetection(cell.detection)} detected (${count.format(cell.positive)} of ${count.format(cell.eligible)} ${words.cells})`
                 + (few ? ` · fewer than ${minUnitCells} ${words.cells}` : '');
               const dash = few ? '2 1.5' : undefined;
-              return cell.detection === 0
-                ? <circle key={unit.id} cx={x(i)} cy={y(row)} r="2.5" fill="none" stroke={ZERO} strokeDasharray={dash} data-few={few || undefined}><title>{title}</title></circle>
-                : <circle key={unit.id} cx={x(i)} cy={y(row)} r={radius(cell.detection)} fill={unit.color} fillOpacity={few ? 0.3 : 0.85}
-                    stroke={few ? unit.color : undefined} strokeDasharray={dash} data-few={few || undefined}><title>{title}</title></circle>;
+              if (cell.detection === 0) {
+                return <circle key={unit.id} cx={x(i)} cy={y(row)} r="2.5" fill="none" stroke={ZERO} strokeDasharray={dash}
+                  pointerEvents="all" data-few={few || undefined}><title>{title}</title></circle>;
+              }
+              // An invisible stroke keeps the tooltip reachable even for a subpixel dot.
+              // The macaque DE marker uses its own visible dashed outline.
+              const r = radius(cell.detection);
+              return <circle key={unit.id} cx={x(i)} cy={y(row)} r={r} fill={unit.color} fillOpacity={few ? 0.3 : 0.85}
+                stroke={few ? unit.color : 'transparent'} strokeWidth={few ? undefined : 2 * (MAX_RADIUS - r)}
+                pointerEvents="all" strokeDasharray={dash} data-few={few || undefined}><title>{title}</title></circle>;
             })}
           </g>
         ))}
@@ -191,7 +199,7 @@ function MatrixLegend({ words, minUnitCells }: { words: CellWords; minUnitCells?
           fewer than {minUnitCells} {words.cells}
         </span>
       )}
-      <span>Blank = {words.unit} has no {words.cells} of this {words.group}</span>
+      <span>Blank = no eligible {words.cells} or no measurement in this {words.unit}</span>
     </div>
   );
 }

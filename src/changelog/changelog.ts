@@ -6,6 +6,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-29',
+    title: 'GSE236077 recalculated without a mislabeled sample',
+    items: [
+      'One of the six high-fat diet samples in GSE236077 (mouse hypothalamus, chow vs HFD) was not hypothalamus. Its gene expression matches the hippocampus samples of the same study. The GEO record marks it as failing quality control, and the authors did not use it in their own analysis.',
+      'We removed that sample and calculated the study again with 6 chow and 5 HFD mice. Fold changes, p-values, FDR, pathway results and sample charts all changed.',
+      'As before, no gene in this study reaches FDR < 0.05. Some fold changes moved a lot. For example, Slc17a7 went from +5.48 to +0.09, and Avp from +0.16 (p = 0.82) to +0.43 (p = 0.019).',
+      'If you saved results, charts or exports from this study, please download them again.',
+      'No other study changed. The public data release (data-2026-12-28) still holds the earlier version of this study.',
+    ],
+  },
+  {
+    date: '2026-12-28',
+    title: 'Version 0.16.0, and a version number that keeps up',
+    items: [
+      'The version number shown on the site now changes with every update. It stayed at v0.15.0 from September 26, 2026, although the site was updated many times.',
+      'Many different builds were called v0.15.0. If a file you saved lists a release ID, that ID tells you exactly which build it came from.',
+      'No data, statistics or exported values changed in this update.',
+    ],
+  },
+  {
     date: '2026-12-22',
     title: 'Sample values corrected in GSE135639 and GSE157077',
     items: [
@@ -13,7 +33,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'The log2 transform had been applied twice, which made the values too small for most genes. For example, Pomc in the P21 chow group of GSE135639 was shown as 3.76. The correct value is 12.56.',
       'If you used sample values, bar charts or exports from either study in that period, please download them again.',
       'The group comparisons (fold changes, p-values and FDR), volcano plots and pathway results were calculated separately and did not change. Colors in the pathway heatmaps of these two studies shift slightly.',
-      'The Circadian tab of GSE157077 was affected too: rhythm amplitudes were far too small, and some rhythm p-values and FDR changed slightly.',
+      'The Circadian tab was affected too, until it was withdrawn on November 28. For GSE157077 it showed rhythm amplitudes that were far too small, and some rhythm p-values and FDR were slightly off. If you saved rhythm results from that study, please do not use them.',
       'In the expression survey on gene pages, only the GSE135639 samples were affected.',
     ],
   },

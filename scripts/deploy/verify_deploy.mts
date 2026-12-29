@@ -27,7 +27,8 @@ import zlib from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parsePointer, POINTERS } from '../../src/data/dataOriginLayout';
+import { REVISED_DIRECTORIES, storedKey } from '../../src/data/bundleRevisions';
+import { POINTERS } from '../../src/data/dataOriginLayout';
 import { listDatasets } from '../../src/data/datasets';
 import { manifestFreshness, REBUILD_HINT } from '../../src/data/indexFreshness';
 import { MANIFEST_GLOBAL } from '../../src/data/queryWire';
@@ -36,6 +37,7 @@ import { readReleaseBuild } from '../lib/releaseBuild.mjs';
 import { queryRoot } from '../lib/queryRoot.mjs';
 import { ATLAS_DIRS, SECTION_INDEX, SECTIONED_ATLAS_DIRS, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
 import { buildDataOrigin } from '../lib/buildOrigin.mjs';
+import { verifyServedRevisions } from '../lib/bundleRevisions.mjs';
 import { verifyServedReleaseData } from '../lib/deployedDataVerification.mjs';
 import { releaseBundleVersion } from '../../src/data/releaseIdentity';
 
@@ -77,7 +79,7 @@ const ORIGIN = (process.argv[2] ?? 'https://hypoexplorer.com').replace(/\/+$/, '
 // A large track bundle: the file class the whole compression story exists for.
 // Small files compress so similarly under every algorithm that they cannot
 // distinguish a brotli-11 sidecar from a proxy's on-the-fly brotli.
-const PROBE_BUNDLE = '/datasets/macaque_snrna/track_Ast1.js';
+const PROBE_FILE = 'datasets/macaque_snrna/track_Ast1.js';
 
 interface Probe {
   status: number;
@@ -203,6 +205,10 @@ const STAMP: DeployedStamp = await (async () => {
 // pre-stamp deploy is still probed somewhere sensible while the stamp check
 // itself fails and says why.
 const DATA_ORIGIN = (STAMP.bundleBase ?? LOCAL_BUNDLE_BASE) || ORIGIN;
+// Only the data host stores revised files under a new address; a same-origin build ships public/ as it is.
+const REVISED = DATA_ORIGIN === ORIGIN ? {} : REVISED_DIRECTORIES;
+const REVISIONS = Object.fromEntries(Object.entries(REVISED).map(([directory, { revision }]) => [directory, revision]));
+const PROBE_BUNDLE = `/${storedKey(PROBE_FILE, REVISIONS)}`;
 
 const results: { ok: boolean; name: string; detail: string }[] = [];
 const check = (ok: boolean, name: string, detail: string) => {
@@ -313,7 +319,7 @@ check(
 // Guarded by an identity-size match first: if the deployed bundle is not the
 // same bytes as the local one, the local compression is not a valid yardstick,
 // so the check degrades to the weak form rather than reporting a false failure.
-const probeSource = path.resolve(__dirname, '../..', 'public', PROBE_BUNDLE.replace(/^\//, ''));
+const probeSource = path.resolve(__dirname, '../..', 'public', PROBE_FILE);
 let localBr: number | null = null;
 let sameContent = false;
 try {
@@ -744,20 +750,9 @@ check(
     ]);
     const problems = [...fresh.problems];
 
-    let buildNote = '';
-    try {
-      const localBuildId = parsePointer('tracks', readFileSync(path.resolve(__dirname, '../..', 'public', POINTERS.tracks.key), 'utf8')).buildId;
-      if (manifest.buildId !== localBuildId) {
-        problems.push(
-          `deployed buildId "${manifest.buildId ?? '(none)'}" != local "${localBuildId}" — the deployed index `
-          + 'is not the one this checkout built (stale-data replays pass every structural need; only the '
-          + 'content-derived id catches them)',
-        );
-      } else {
-        buildNote = `, buildId ${localBuildId} matches local`;
-      }
-    } catch {
-      buildNote = ` (no readable local public/${POINTERS.tracks.key} — buildId comparison skipped)`;
+    const localBuildId = EXPECTED_RELEASE.dataBuildId;
+    if (!localBuildId || manifest.buildId !== localBuildId) {
+      problems.push(`deployed buildId "${manifest.buildId ?? '(none)'}" differs from the release buildId "${localBuildId ?? '(none)'}"`);
     }
 
     const shown = problems.slice(0, 3).join('; ');
@@ -766,7 +761,7 @@ check(
       problems.length === 0,
       CHECK_NAME,
       problems.length === 0
-        ? `${manifest.tracks.length} tracks indexed for ${listDatasets().length} registered datasets${buildNote}`
+        ? `${manifest.tracks.length} tracks indexed for ${listDatasets().length} registered datasets, buildId ${localBuildId} matches the release`
         : `${problems.length} problem(s): ${shown}${more} — ${REBUILD_HINT} `
           + '(NOTE: freshness is judged against THIS checkout\'s registry; from a checkout behind '
           + 'production, fix the checkout, not the deployment.)',
@@ -779,10 +774,11 @@ check(
 // Release labels are claims. Verify the actual objects at the browser's cache
 // keys too. This is an exact pointer check plus two track samples, not a remote
 // checksum of every shard/track in the full corpus.
-for (const result of await verifyServedReleaseData(path.resolve(__dirname, '../..'), {
-  dataOrigin: DATA_ORIGIN, bundleVersion: BUNDLE_VERSION,
-  querySha256: EXPECTED_RELEASE.dataBuildSha256, expressionBuildId: EXPECTED_RELEASE.expressionBuildId,
+for (const result of await verifyServedReleaseData(ROOT, {
+  dataOrigin: DATA_ORIGIN, localBundleBase: LOCAL_BUNDLE_BASE, bundleVersion: BUNDLE_VERSION,
+  querySha256: EXPECTED_RELEASE.dataBuildSha256, expressionBuildId: EXPECTED_RELEASE.expressionBuildId, revisions: REVISIONS,
 }, fetchBytes)) check(result.ok, result.name, result.detail);
+for (const result of await verifyServedRevisions(ROOT, DATA_ORIGIN, REVISED, fetchBytes)) check(result.ok, result.name, result.detail);
 
 // ── Site assets that are not in the repository ───────────────────────────────
 // The reference atlases and the tracker catalog are gitignored and reach dist/

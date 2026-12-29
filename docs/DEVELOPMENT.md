@@ -68,7 +68,8 @@ pnpm run dev:offline    # http://localhost:5173, reading public/ only
 - `dev:offline` (`scripts/dev/dev_offline.mjs`) starts Vite in `offline` mode with
   `VITE_BUNDLE_BASE_URL` forced empty, even if your shell sets it, so every bundle
   and index is read same-origin from `public/`. It refuses to start until
-  `data:offline` has run.
+  `data:offline` has run. Vite also forces local data paths when started directly
+  with `--mode offline`, including when the shell specifies a hosted origin.
 - With the offline release installed, `pnpm run fetch:query` saves the hosted query
   metadata under `.tmp/online-query/` by origin. Normal development and hosted builds
   use that snapshot. Offline mode keeps its own pointers and shards in `public/query/`.
@@ -118,12 +119,21 @@ first, and `pnpm test` needs `pnpm run fetch:expression` as well.
 | `pnpm run check:split` | Checks that every file has exactly one owner (explorer, data or contract) in `scripts/split/manifest.txt`, that no file returned to a folder that moved to hypoexplorer-analysis and that no import crosses a repository boundary |
 | `pnpm run contract:check` | Checks that the files shared with hypoexplorer-analysis match `scripts/split/contract-lock.json` ([how to change one](runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)) |
 | `pnpm run deadcode` | knip: unused files, dependencies and exports in `src/` (run `fetch:query` first on a fresh checkout) |
+| `pnpm run check:version` | Checks that the version was raised since the last deploy and is the same in `package.json`, `VERSION`, `CITATION.cff` and `CHANGELOG.md` |
 | `pnpm run prepare:deploy` | Fetches whatever the production build ships but the repository does not carry (below) |
 
 ## Deploying
 
-Deploys are manual. `pnpm run deploy:cf` needs `.env.cfdeploy` with the Cloudflare
-credentials, and runs:
+Deploys are manual. Every deploy gets a new version, because the version badge
+is how a visitor sees that the site changed. In the pull request, raise `version` in
+`package.json` and `CITATION.cff`, raise `VERSION` (it has a fourth number), and move the
+entries under "Unreleased" in `CHANGELOG.md` below a new `## [x.y.z.0] - date` heading.
+Raise the last number for fixes and the middle one for new features.
+
+`pnpm run deploy:cf` needs `.env.cfdeploy` with the Cloudflare credentials. It first runs
+`check:version` (`scripts/deploy/app_version.mts`), which stops when the four files
+disagree, when `CHANGELOG.md` still lists unreleased changes, or when hypoexplorer.com
+already runs the same version from another commit. Then it runs:
 
 1. `prepare:deploy` (`scripts/deploy/prepare_deploy.mts`). It fetches the inputs a
    production build ships but this repository does not carry: the query catalog
@@ -139,7 +149,7 @@ credentials, and runs:
    catalog, because deploying without them removes them from the live site.
 4. `wrangler deploy`, then `verify:deploy` against https://hypoexplorer.com.
 
-`pnpm run deploy:cf:dry` runs steps 1 to 3 and `wrangler deploy --dry-run`.
+`pnpm run deploy:cf:dry` runs `check:version`, steps 1 to 3 and `wrangler deploy --dry-run`.
 Uploading dataset bundles to R2 (`pnpm run upload:bundles`) is a separate step;
 see the [delivery runbook](agent-context/delivery.md).
 

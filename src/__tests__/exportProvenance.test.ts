@@ -10,6 +10,7 @@ import { exportGenesExcel } from '../gene-explorer/geneExport';
 import { DATASETS } from '../data/datasets';
 import { listContrasts } from '../data/contrasts';
 import { RELEASE_IDENTITY } from '../data/releaseIdentity';
+import { BUNDLE_REVISIONS } from '../data/bundleRevisions';
 import { csvDownloadTable } from './csvDownload';
 import { makePopData, MACAQUE_DATASET } from './fixtures';
 import type { WorkbookSheet } from '../utils/workbook';
@@ -63,6 +64,17 @@ function fields(sheet: WorkbookSheet | undefined): Record<string, unknown> {
 }
 
 const lastSheet = (sheets: WorkbookSheet[]) => sheets[sheets.length - 1];
+
+describe('the source address of an export', () => {
+  it('names the stored revision of a corrected study, and the plain address of any other', () => {
+    const [directory, revision] = Object.entries(BUNDLE_REVISIONS)[0];
+    const from = (id: string) => trackSubject(makePopData({
+      dataset: { ...dataset(id), bundleBaseUrl: 'https://data.example.test' }, meta: { code: 'pomc' },
+    })).bundleUrl;
+    expect(from(directory.replace('datasets/', ''))).toBe(`https://data.example.test/${directory}/${revision}/track_pomc.js`);
+    expect(from(GSE135639.id)).toBe(`https://data.example.test/datasets/${GSE135639.id}/track_pomc.js`);
+  });
+});
 
 /** The four claims every registered-track Metadata sheet must make. */
 function expectTrackIdentity(meta: Record<string, unknown>, kind: string, datasetId: string, contrastId: string, prefix = '') {

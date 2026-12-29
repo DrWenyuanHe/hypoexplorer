@@ -1,0 +1,12 @@
+{
+  "datasets/mouse_hypo_hfd_gse236077": {
+    "revision": "8c7b6a1d74ead5c9",
+    "files": [
+      "meta.js",
+      "pathways_index.js",
+      "qc_global.js",
+      "track_hypothalamus.js",
+      "track_hypothalamus.pathways.js"
+    ]
+  }
+}

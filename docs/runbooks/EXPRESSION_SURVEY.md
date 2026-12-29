@@ -242,6 +242,11 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
   - A gene the atlas lacks reads "Not in this atlas", and that it may still be
     expressed in the species. A failed read says why when the reason is known, and offers
     "Try again" unless the page is a local preview where every try would fail.
+  - The viewer includes measured zeros, marks missing values with a dash and gives
+    the counts behind each group's percentage. In the matrix, dot area scales with
+    detection percentage down to the smallest positive value, and a larger transparent
+    target keeps each tooltip accessible by pointer.
+
   When the atlas holds the
   gene under another name (a HypoMap alias, a primate atlas's alias or HGNC
   rename), the tile says which symbol it read, and the panel's CSV records it. A
@@ -279,9 +284,10 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
     `VITE_HYPOMAP_HUMAN_EXPRESSION`, `src/search/hypomapHuman/`, pinned by
     `hypomap-human-release.json` (built locally, not published). The 433,369
     nuclei of 11 donors (8 Tadross, 3 Siletti et al. 2023) are pooled over donors.
-    The tile ranks all 452 C4 clusters. The panel switches to C3 and C2,
-    which are exact roll-ups of the C4 counts, and shows counts and percentages
-    per Dataset. A cluster's region is the authors' cluster-level assignment, shown
+    All 452 C4 clusters can rank on the tile. The panel switches to C3 and C2,
+    which are exact roll-ups of the C4 counts, and shows detected / eligible
+    counts and percentages for each dataset. Each donor's dot shows the counts
+    on hover. A cluster's region is the authors' cluster-level assignment, shown
     as a muted note, never as a dissection. Symbols match case-insensitively or
     by Ensembl ID; a missing symbol is retried once through its HGNC rename
     group, never a mouse or rat one. The builder, metrics and caveats are in

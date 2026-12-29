@@ -1,16 +1,18 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "5d4e22b8975a1dcf11dcbc547d3cbf5ce2badb7f3af0473a1507ab57b97aa832",
+  "fingerprint": "bd7fbe1301c46ef9f13117d6d3578156792c986b01ff5437af1130a4315a6862",
   "outcome": "updated",
-  "explanation": "Species tiles and gene matches report cell and regional observations without interpreting frequency. Visium reports pooled CPM. Small groups enter the rankings. The full table distinguishes measured zero from missing data, including donor groups. HypoMap and Visium use the Vite route for online loopback reads. Local installations remain available offline.",
+  "explanation": "Where a gene is expressed, by species: the gene page's section starts with one tile per species (SpeciesRow in portalCards.tsx: Mouse HypoMap, Human HYPOMAP snRNA-seq, Macaque nuclei) in place of the two single-cell lanes. A tile names the cell type and region with the highest measured value and its detected and eligible counts, by the rules of singlecell/where.ts, then lists up to three cell types and opens the atlas's viewer; the means are in the row's tooltip and the viewer. A build without the human atlas keeps a Human tile of the Visium regions. The search page's gene match gives the same answers as one line per species (speciesWhere.tsx), whose Open viewer hands the species to the gene page in memory (viewerRequest.ts). Values are never pooled or ranked across species. A failed atlas read carries its reason (atlasFailure.ts: refused, silent or absent), AtlasFailed.tsx words it, and a page on a local address names the viewers its build leaves out. The metric contract, the viewers' tables and matrix, the local pass-through, checksums, pins and CSV downloads are as in release 0.16.1.",
   "references": [
     "src/search/portalCards.tsx",
-    "src/search/singlecell/model.ts",
-    "src/search/singlecell/CellAtlasBody.tsx",
-    "src/search/atlasUrl.ts",
-    "docs/runbooks/EXPRESSION_SURVEY.md",
+    "src/search/speciesWhere.tsx",
     "src/search/singlecell/where.ts",
-    "src/search/speciesWhere.tsx"
+    "src/search/singlecell/viewerRequest.ts",
+    "src/search/singlecell/sources.ts",
+    "src/search/singlecell/atlasFailure.ts",
+    "src/search/singlecell/releaseReader.ts",
+    "src/search/SearchPage.tsx",
+    "src/search/search.css"
   ]
 }

@@ -32,6 +32,7 @@
 .sc-types .sc-num { text-align: right; white-space: nowrap; }
 .sc-types .sc-action { white-space: nowrap; }
 .sc-of { font-size: 11px; color: var(--text-muted); }
+.sc-count { display: block; }
 .sc-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 150px; }
 .sc-bar { flex: 1 1 80px; height: 8px; border-radius: 2px; background: #e1e8ed; overflow: hidden; }
 .sc-bar > i { display: block; height: 100%; background: #266997; }

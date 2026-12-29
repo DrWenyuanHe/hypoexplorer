@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "99824a844e210adb756008e770b53dae4171055c9d17a023df042c95e07c5325",
+  "fingerprint": "47b0f9fe8b718d8c2e0389f39daa6740b4b54804e96630fc0098dbd8e8b0e2e7",
   "outcome": "updated",
-  "explanation": "The developer guide covers switching a restored checkout between hosted and offline data. Online catalog refreshes use an origin-specific directory when local offline bundles are present. Browser tests now exercise the same pinned file route as Vite preview.",
+  "explanation": "The browser smoke for a gene page expects two species tiles in a hosted build (Mouse from HypoMap and Human from Visium regions), their answers for POMC and the mouse viewer opening, in place of one single-cell lane. EXPRESSION_SURVEY.md describes the species row and the rules for its words. No script, build step, flag or configuration changed.",
   "references": [
-    "docs/DEVELOPMENT.md",
-    "docs/agent-context/delivery.md",
-    "scripts/lib/queryRoot.mts",
-    "scripts/smoke/preview.mts"
+    "scripts/smoke/expression.smoke.spec.ts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

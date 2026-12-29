@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "55317d91d8f5ab8c1bf59e1e48d61e8a8dccbdd5e6d895def783a81984145367",
+  "fingerprint": "37fef54683cd47dfd6291eff90ad6fff8bd83c948e951af432458b504d205a8f",
   "outcome": "updated",
-  "explanation": "The per-species search answers and viewer tiles use measured values in each source’s units. No minimum group size controls the ranking. Small nonzero values remain visible, measured zero and unavailable data are distinct, and cohort inclusion in the original macaque statistical analysis is unaffected.",
+  "explanation": "workflows.md describes the species row and the search page's species lines: where the words come from, that values are never pooled or ranked across species, the Human regions tile of a build without the human atlas, and the in-memory viewer request, which is not part of the URL. Routing, exports and the explorer tabs are unchanged.",
   "references": [
     "docs/agent-context/workflows.md",
-    "docs/runbooks/EXPRESSION_SURVEY.md",
-    "src/search/singlecell/model.ts",
-    "src/methodology/MethodologyView.tsx",
-    "scripts/smoke/expression.smoke.spec.ts"
+    "src/search/portalCards.tsx",
+    "src/search/singlecell/where.ts",
+    "src/search/speciesWhere.tsx"
   ]
 }

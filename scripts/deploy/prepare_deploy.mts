@@ -37,7 +37,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ATLAS_DIRS, atlasProblems, BUILT_ATLASES, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
+import { REVISED_DIRECTORIES } from '../../src/data/bundleRevisions';
 import { buildDataOrigin } from '../lib/buildOrigin.mjs';
+import { verifyServedRevisions } from '../lib/bundleRevisions.mjs';
 import { diskOrigin, httpOrigin, readQueryGeneration } from '../lib/queryGeneration.mjs';
 import { queryRoot } from '../lib/queryRoot.mjs';
 
@@ -84,7 +86,8 @@ if (!bundleBase) {
       `${paths} ${differing.length === 1 ? 'differs' : 'differ'} from ${bundleBase}. The deployed app would pin an index `
       + 'the data origin does not serve. '
       + (catalogRoot === PUBLIC ? 'Publish the local index first (pnpm run upload:bundles), or ' : 'Please ')
-      + "take the origin's with pnpm run prepare:deploy --refresh-query (or pnpm run fetch:query).",
+      + "take the origin's with pnpm run prepare:deploy --refresh-query (or pnpm run fetch:query). "
+      + 'If the index was uploaded in the last five minutes, first wait and run this again: the edge may still serve the one before it.',
     );
   } else {
     if (present.length < pointers.length || differing.length) {
@@ -93,6 +96,21 @@ if (!bundleBase) {
       console.log(`  ${path.relative(ROOT, catalogRoot)}/query matches the data origin`);
     }
     if (!readLocal(remote.expressionManifest.key)) writeLocal(remote.expressionManifest.key, remote.expressionManifest.text);
+  }
+}
+
+// ── Revised study files ──────────────────────────────────────────────────────
+// The app asks only for the revisions in src/data/bundleRevisions.json, so a study
+// whose revision was committed but not uploaded would not load at all.
+if (bundleBase && Object.keys(REVISED_DIRECTORIES).length) {
+  console.log('Revised study files');
+  for (const { ok, name, detail } of await verifyServedRevisions(ROOT, bundleBase, REVISED_DIRECTORIES, async (url) => {
+    const response = await fetch(url);
+    return { status: response.status, body: Buffer.from(await response.arrayBuffer()) };
+  })) {
+    if (ok) console.log(`  ${name} (${detail})`);
+    else failures.push(`${name}: not true. ${detail}. Upload it first (pnpm run upload:bundles --only <dataset id>). `
+      + 'If it is uploaded, run this again in five minutes: the edge keeps a "not found" answer for a while.');
   }
 }
 

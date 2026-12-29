@@ -115,8 +115,8 @@ function Chart({ rows, field, checked, onExport }: {
     ? `${metric} for the ${checked.length} ticked ${checked.length === 1 ? 'dataset' : 'datasets'}`
     : `${metric} for every dataset with a value (${withValues.length}); tick datasets to download only those`;
   const title = field === 'detection' ? '% detected' : 'Mean expression when detected';
-  const { values, mean, sem } = datasetSummary(rows, field);
   const format = field === 'detection' ? formatDetection : formatCellMean;
+  const { values, mean, sem } = datasetSummary(rows, field);
   const max = field === 'detection' ? 100 : Math.max(1, Math.ceil(Math.max(...values, (mean ?? 0) + (sem ?? 0))));
   const at = (n: number) => `${100 * Math.min(1, Math.max(0, n / max))}%`;
   return (

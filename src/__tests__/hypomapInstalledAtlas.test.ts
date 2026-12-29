@@ -27,7 +27,7 @@ async function ready(symbol: string): Promise<ReadyAtlas> {
   return result;
 }
 
-/** All measured C25 types, most detected first. */
+/** A gene's measured C25 types, most detected first. */
 async function ranked(symbol: string): Promise<CellGroup[]> {
   return rankCellGroups(measuredGroups(toCellAtlas(await ready(symbol)).groups));
 }
@@ -94,6 +94,11 @@ describe.skipIf(!installed)(`the installed HypoMap release ${release.tag}`, () =
       ['C25-6', 'GLU-6', 539, 2_411],
     ]);
     expect(next.map(group => Number(group.pooled.detection?.toFixed(2)))).toEqual([22.45, 22.36]);
+  }, SLOW);
+
+  it('includes the 61 cells of GLU-9 in the Asic3 ranking', async () => {
+    const [first] = teaserGroups(toCellAtlas(await ready('Asic3')).groups);
+    expect([first.name, first.pooled.positive, first.pooled.eligible]).toEqual(['GLU-9', 2, 61]);
   }, SLOW);
 
   it('tops Agrp in GABA-4 and Avp and Oxt in GLU-6', async () => {

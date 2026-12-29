@@ -96,7 +96,7 @@ describe('MacaquePanel', () => {
     expect(rows.slice(0, 4).map(row => within(row).getByRole('rowheader').firstChild?.textContent))
       .toEqual(['POMC/TBX3', 'Tanycyte B', 'AGRP/MCTP2', 'CARTPT/GHR']);
     const e9 = within(rows[0]).getAllByRole('cell').map(cell => cell.textContent);
-    expect(e9.slice(0, 6)).toEqual(['Glutamatergic', '64.94%', '6,400 of 9,855', '65.07% 4,100 of 6,301', '64.72% 2,300 of 3,554', '3.00']);
+    expect(e9.slice(0, 6)).toEqual(['Glutamatergic', '64.94%', '6,400 of 9,855', '65.07% 4,100/6,301', '64.72% 2,300/3,554', '3.00']);
     expect(table.textContent).not.toMatch(/CPM/);
     expect(screen.getByText(/This is the gene page's only macaque expression readout/)).toBeTruthy();
     expect(screen.getByText('Lei et al. 2024, Cell Metab (CNP0003785) · aggregated per population by HypoExplorer')).toBeTruthy();

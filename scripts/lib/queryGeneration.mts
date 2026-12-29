@@ -5,7 +5,7 @@
 //
 // Used by prepare_deploy.mts (does the checkout hold the generation the origin
 // serves?), fetch_query_catalog.mts (copy the origin's generation into the build's query root)
-// and upload_bundles_r2.mts (which generation is about to be published?).
+// and upload_bundles_r2.mts (which generation is about to be published, and is it served yet?).
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -45,6 +45,24 @@ export function httpOrigin(base: string, options: { headers?: Record<string, str
       return response.text();
     },
   };
+}
+
+/**
+ * Read these objects until the origin returns exactly the given texts, and return
+ * the keys that never did. The edge serves a pointer for up to five minutes after
+ * it changed, and a deploy prepared in that time would bind to the earlier index.
+ */
+export async function waitUntilServed(origin: OriginReader, files: ReadonlyMap<string, string>, options: {
+  attempts: number; intervalMs: number; sleep?: (ms: number) => Promise<unknown>;
+}): Promise<string[]> {
+  const sleep = options.sleep ?? ((ms: number) => new Promise((resolve) => { setTimeout(resolve, ms); }));
+  let waiting = [...files.keys()];
+  for (let attempt = 0; waiting.length && attempt < options.attempts; attempt++) {
+    if (attempt) await sleep(options.intervalMs);
+    const served = await Promise.all(waiting.map((key) => origin.read(key).catch(() => null)));
+    waiting = waiting.filter((key, index) => served[index] !== files.get(key));
+  }
+  return waiting;
 }
 
 export interface QueryGenerationRead {

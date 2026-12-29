@@ -128,7 +128,7 @@ describe('loadMacaqueCells', () => {
     expect(obese.metrics.detection).toBeCloseTo(64.72, 2);
   });
 
-  it('ranks e9 first and keeps the populations a tile may list above the floor', async () => {
+  it('ranks e9 first and lists the top three populations in the tile', async () => {
     serve();
     const atlas = await ready();
     expect(rankCellGroups(atlas.groups).slice(0, 4).map(g => g.key)).toEqual(['e9', 'TanyB', 'i23', 'e36']);
