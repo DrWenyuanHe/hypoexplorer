@@ -1,6 +1,6 @@
 {
   "name": "e9-explorer",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "scripts": {
@@ -20,12 +20,13 @@
     "precompress": "tsx scripts/deploy/precompress_dist.mts",
     "deploy:dist": "pnpm run build && pnpm run precompress",
     "verify:deploy": "tsx scripts/deploy/verify_deploy.mts",
+    "check:version": "tsx scripts/deploy/app_version.mts",
     "verify:release": "tsx scripts/deploy/verify_release.mts",
     "prepare:publication": "tsx scripts/deploy/prepare_publication_release.mts",
     "build:agent-export": "node --max-old-space-size=6144 ./node_modules/tsx/dist/cli.mjs scripts/build_agent_export.mts",
     "prepare:deploy": "tsx scripts/deploy/prepare_deploy.mts",
-    "deploy:cf": "pnpm run prepare:deploy && pnpm run build && pnpm run verify:release && wrangler deploy --env-file .env.cfdeploy && pnpm run verify:deploy",
-    "deploy:cf:dry": "pnpm run prepare:deploy && pnpm run build && pnpm run verify:release && wrangler deploy --dry-run",
+    "deploy:cf": "pnpm run check:version && pnpm run prepare:deploy && pnpm run build && pnpm run verify:release && wrangler deploy --env-file .env.cfdeploy && pnpm run verify:deploy",
+    "deploy:cf:dry": "pnpm run check:version && pnpm run prepare:deploy && pnpm run build && pnpm run verify:release && wrangler deploy --dry-run",
     "optimize:bundles": "tsx scripts/deploy/optimize_bundles.mts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit && pnpm run typecheck:guard",
     "typecheck:app": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
