@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expressionManifestKey, isBuildId, POINTERS } from '../../src/data/dataOriginLayout';
+import { type BundleRevisions, storedUrl } from '../../src/data/bundleRevisions';
 import { queryRoot } from './queryRoot.mjs';
 import { sha256 } from './releaseBuild.mjs';
 
@@ -16,7 +17,7 @@ export const REPRESENTATIVE_TRACKS = [
 
 export async function verifyServedReleaseData(
   root: string,
-  options: { dataOrigin: string; localBundleBase: string; bundleVersion: string; querySha256: string | null; expressionBuildId: string | null },
+  options: { dataOrigin: string; localBundleBase: string; bundleVersion: string; querySha256: string | null; expressionBuildId: string | null; revisions: BundleRevisions },
   fetchBytes: FetchBytes,
 ): Promise<ServedDataCheck[]> {
   const results: ServedDataCheck[] = [];
@@ -58,7 +59,7 @@ export async function verifyServedReleaseData(
       if ('pinnedHash' in target && (!target.pinnedHash || target.pinnedHash !== expected)) {
         throw new Error('Local query pointer does not match the release identity');
       }
-      const url = `${options.dataOrigin.replace(/\/+$/, '')}${target.path}${target.suffix}`;
+      const url = storedUrl(`${options.dataOrigin.replace(/\/+$/, '')}${target.path}${target.suffix}`, options.revisions);
       const remote = await fetchBytes(url);
       const actual = sha256(remote.body);
       const ok = remote.status === 200 && actual === expected;

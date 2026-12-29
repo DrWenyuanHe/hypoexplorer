@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "b170fcd44f7dabbb7b9407cf610d370d5bdf3031b1051cb2aa5321f54368dd8f",
-  "outcome": "no-impact",
-  "explanation": "The contract lock moved to the analysis commit that refits GSE236077 with eleven libraries. The sync brought four evidence files, and the rebuilt meta.js was copied with it. Both follow the documented order, so the guide needs no change.",
+  "fingerprint": "33ae1057ef87c6f3c47e25030189f86d2775be0ec5262bc291df99721015dd1e",
+  "outcome": "updated",
+  "explanation": "Adding a dataset works as before. A change that replaces files the data host already has now needs revise:bundles and a commit of the revision table before the upload, and the repository runbook has that step. The uploader stops if it is skipped.",
   "references": [
     "docs/runbooks/REPOSITORY_SPLIT.md",
-    "scripts/split/contract-lock.json",
-    "public/datasets/mouse_hypo_hfd_gse236077/meta.js"
+    "docs/runbooks/EDGE_PROTECTION.md",
+    "scripts/deploy/revise_bundles.mts",
+    "src/data/bundleRevisions.json"
   ]
 }

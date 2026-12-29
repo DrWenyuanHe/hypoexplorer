@@ -1,15 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "584b43404dc0c802f02f8807c402ff2c83f67848a66c68369b36b8f89cacec5b",
+  "fingerprint": "36201ce87ae21144d44548daa2d3d8dbddfed0bee7cda064ada7a08686238f4c",
   "outcome": "updated",
-  "explanation": "Viewer fixtures cover small and zero detection rates, proportional dots, missing observations and exact counts. Proxy and verifier tests distinguish local installations, hosted data, full checkouts and reduced samples. Missing or mismatched digests fail verification. Repeated fractional rates give exactly zero standard error.",
+  "explanation": "New tests cover the stored address of a corrected study (bundleRevisions.test.ts), the refusal to change a stored file (r2Incremental.test.ts) the address the app requests while progress events keep the plain one (bundleProgress.test.ts), the address an export records (exportProvenance.test.ts) and the wait for a new pointer (queryGeneration.test.ts). The other suites are unchanged apart from fixtures that now pass the revision table.",
   "references": [
-    "src/__tests__/singleCellModel.test.ts",
-    "src/__tests__/singleCellViews.test.tsx",
-    "src/__tests__/atlasProxy.test.ts",
-    "src/__tests__/singleCellLanes.test.tsx",
-    "src/__tests__/deployedDataVerification.test.ts",
-    "src/__tests__/hypomapAtlasClient.test.ts"
+    "src/__tests__/bundleRevisions.test.ts",
+    "src/__tests__/r2Incremental.test.ts",
+    "src/__tests__/bundleProgress.test.ts",
+    "src/__tests__/deployedDataVerification.test.ts"
   ]
 }

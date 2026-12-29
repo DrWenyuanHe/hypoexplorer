@@ -7,6 +7,8 @@
 //   `${bundleBaseUrl}/datasets/<id>/<file>`  (loadDatasetMeta.ts, loadTrack.ts)
 // so a local file  public/datasets/<id>/<file>  must land at R2 key
 //   datasets/<id>/<file>     ← key is relative to public/, NOT public/datasets/.
+// A corrected study is the exception on both sides: datasets/<id>/<revision>/<file>
+// (src/data/bundleRevisions.ts).
 //
 // Auth: Wrangler resolves/refreshes API or OAuth credentials; the current token
 // is captured only in memory for the official metadata-list API. R2 read/write
@@ -21,11 +23,13 @@
 //   pnpm run upload:bundles --query-only         # new query index build + tracks.js pointer
 //   pnpm run upload:bundles --env-file .env.cfdeploy # explicit Wrangler env
 //   pnpm run upload:bundles --only macaque_snrna # one dataset subtree
+//   pnpm run upload:bundles --only qc            # the QC report PDFs
 //   pnpm run upload:bundles --skip-index-check   # skip the index/corpus verify
 //   R2_BUCKET=other-bucket pnpm run upload:bundles   # override bucket name
 //   R2_CONCURRENCY=4 pnpm run upload:bundles     # parallel uploads (default 8)
 //   R2_PUT_ATTEMPTS=5 pnpm run upload:bundles    # tries per object PUT (default 3)
-//   pnpm run upload:bundles --no-purge           # skip the post-upload edge purge (see below)
+//   pnpm run upload:bundles --replace-in-place   # overwrite stored files, then purge the edge (see below)
+//   pnpm run upload:bundles --replace-in-place --no-purge   # the same, purging by other means
 //   pnpm run upload:bundles --allow-reduced-bundles  # publish bundles that look like the public release
 //   pnpm run upload:bundles --hypomap-only       # the pinned HypoMap atlas alone
 //   pnpm run upload:bundles --hypomap-human-only # the pinned human HYPOMAP atlas alone, once published
@@ -68,14 +72,17 @@
 // that dataset. --allow-reduced-bundles overrides that, for a deliberate reduced
 // publication or a reviewed false positive.
 //
-// Edge purge: the data host's cache rule ignores the query string, so ?v= no
-// longer separates releases at the edge. After a real upload the publisher
-// purges every changed dataset directory, query build, the QC pool and the
-// pointers by prefix (the whole host past 100 prefixes), using
-// CLOUDFLARE_EDGE_TOKEN (Cache Purge permission; read from the environment,
-// --env-file or .env.local). A real upload refuses to start without that token
-// unless --no-purge is given, and exits non-zero if the purge fails. Neither
-// --dry-run nor --remote-dry-run ever purges. docs/runbooks/EDGE_PROTECTION.md.
+// Edge cache: every stored file but the two pointers is cached for a year, and the
+// data host's cache rule ignores the query string, so ?v= does not separate
+// releases at the edge. An upload therefore never changes a stored file: corrected
+// study files go to a new address (src/data/bundleRevisions.ts, written by
+// `pnpm run revise:bundles`), and the run stops before any write if a stored file
+// other than a pointer would change. No purge is needed. --replace-in-place lifts
+// that rule and then purges the changed keys by prefix (the whole host past 100
+// prefixes), using CLOUDFLARE_EDGE_TOKEN (Cache Purge permission; read from the
+// environment, --env-file or .env.local); it refuses to start without the token
+// unless --no-purge is given, and exits non-zero if the purge fails.
+// docs/runbooks/EDGE_PROTECTION.md.
 //
 // Bundles are loaded as classic scripts (JSONP-style globals), so cross-origin
 // serving needs no CORS config on the bucket — that is the reason the convention
@@ -104,7 +111,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -113,15 +120,18 @@ import {
   ATLAS_RELEASE_IDS, ATLAS_RELEASES, BUNDLE_TREES, generationPrefixes, trackGenerationPrefix, inGeneration, isPointerKey, POINTER_NAMES, POINTERS,
   uploadDecision, VISIUM_KEY_PREFIX,
 } from '../../src/data/dataOriginLayout';
-import { acquireR2LocalLock, prepareR2Object, synchronizeR2Objects, type R2PreparedObject } from '../lib/r2Incremental.mjs';
+import { acquireR2LocalLock, ImmutableOverwriteError, prepareR2Object, synchronizeR2Objects, type R2PreparedObject } from '../lib/r2Incremental.mjs';
 import { createR2InventoryReader } from '../lib/r2RemoteInventory.mjs';
 import { createCloudflareClient, resolveEdgeCredentials } from '../lib/cloudflareApi.mjs';
 import { manualPurgeInstructions, purgeEdgeCache, purgeRequestForKeys } from '../lib/edgePurge.mjs';
+import { BUNDLE_REVISIONS, storedKey } from '../../src/data/bundleRevisions';
+import { revisedDirectory, REVISIONS_FILE, staleRevisions } from '../lib/bundleRevisions.mjs';
 import { reducedBundleFindings } from '../lib/publicDataRelease.mjs';
+import { DATA_HOST } from '../lib/edgeRules.mjs';
 import { AtlasUploadError, atlasUploads, type AtlasUpload } from '../lib/hypomapAtlas.mjs';
 import { unknownUploadArgument } from '../lib/uploadPublication.mjs';
 import { installedVisiumMaps } from '../lib/visiumMaps.mjs';
-import { diskOrigin, generationOf, readQueryGeneration } from '../lib/queryGeneration.mjs';
+import { diskOrigin, generationOf, httpOrigin, readQueryGeneration, waitUntilServed } from '../lib/queryGeneration.mjs';
 import { BundleReadError, listDiskCorpus, readOptionalJsonp } from '../lib/bundleReader.mjs';
 import { MANIFEST_FILE, MANIFEST_GLOBAL } from '../../src/data/queryWire';
 import { PutNotAttemptedError, putAttemptsFromEnv, putRetryDelayMs, retryingPut, wranglerFailureDetail } from '../lib/r2PutRetry.mjs';
@@ -144,17 +154,15 @@ const PUT_ATTEMPTS = putAttemptsFromEnv(process.env.R2_PUT_ATTEMPTS);
 // hex of the release ID, else the app version> (bundleSource.ts), while immutable
 // query shards carry no ?v= because their path already names the build. The edge
 // policy MUST stay immutable, or every PoP revalidates on a one-day clock URLs the
-// opt-in service worker treats as permanent. Safe ONLY as long as changed bundle
-// bytes reach clients under a new release identity; uploading changed bundles
-// under the same one is a stale-data bug.
+// opt-in service worker treats as permanent. Safe ONLY as long as a stored file
+// never changes, which the overwrite refusal below enforces.
 
 // The one exception: query/tracks.js is the mutable POINTER naming the current
 // index build. Its content changes on every index rebuild under the same key,
 // and a pinned stale pointer parks clients on the (safe but slow) full-download
 // fallback — the build-id check in queryIndex.ts rejects shards from a build
-// the pointer does not name. Five minutes bounds that window at the edge; a new
-// ?v= refreshes the browser copy, and the post-upload purge refreshes the edge
-// copy (the data host's cache key ignores ?v=).
+// the pointer does not name. Five minutes bounds that window at the edge, and a new
+// ?v= refreshes the browser copy.
 
 
 // Every public/ subtree the app fetches from bundleBaseUrl.
@@ -183,9 +191,13 @@ if (unknownArgument !== null) {
 }
 const dryRun = argv.includes('--dry-run');
 const remoteDryRun = argv.includes('--remote-dry-run');
-// Skip the post-upload edge purge. Only for a publisher that purges by other
-// means: the data host's cache key ignores ?v=, so unpurged keys keep serving
-// their previous bytes from the edge (docs/runbooks/EDGE_PROTECTION.md).
+// Overwrite stored files under the address they have. The exception, not the way
+// to publish a correction: every cache keeps the old bytes until it is purged
+// (docs/runbooks/EDGE_PROTECTION.md). For the same content stored differently,
+// such as another brotli encoder or new HTTP metadata.
+const replaceInPlace = argv.includes('--replace-in-place');
+// With --replace-in-place: skip the edge purge that follows, for a publisher that
+// purges by other means.
 const noPurge = argv.includes('--no-purge');
 const expressionOnly = argv.includes('--expression-only');
 // Publishes the local query build (query/<build id>/ and query/tracks.js) and
@@ -223,6 +235,7 @@ if (onlyIdx >= 0) {
   }
   only = val;
 }
+const onlyPrefix = only && (only === 'qc' ? 'qc/' : `datasets/${only}/`);
 if (only && expressionOnly) throw new Error('--only and --expression-only cannot be combined.');
 if (queryOnly && (only || expressionOnly)) throw new Error('--query-only cannot be combined with --only or --expression-only.');
 if (atlasOnly && (only || expressionOnly || queryOnly)) throw new Error(`--${atlasOnly}-only cannot be combined with --only, --expression-only or --query-only.`);
@@ -328,6 +341,7 @@ async function* walk(dir: string): AsyncGenerator<string> {
   }
 }
 
+/** The file's plain key: its path under public/. storedKey() gives the object key it is uploaded to. */
 const toKey = (absFile: string): string => path.relative(PUBLIC_ROOT, absFile).split(path.sep).join('/');
 
 // Credential values that must never reach the log, from the Wrangler env and the
@@ -402,9 +416,9 @@ for (const dir of releaseOnly ? [] : UPLOAD_DIRS) {
   let n = 0;
   for await (const f of walk(abs)) {
     const key = toKey(f);
-    // --only filters the dataset subtree; the query index and the QC PDF pool
-    // are global, so both are excluded when a single dataset is targeted.
-    if (only && !key.startsWith(`datasets/${only}/`)) continue;
+    // --only takes one dataset subtree, or the QC PDF pool; the query index is
+    // global and never part of it.
+    if (onlyPrefix && !key.startsWith(onlyPrefix)) continue;
     if (expressionOnly && !(generation && inGeneration(key, generation))) continue;
     if (queryOnly && !inTrackGeneration(key)) continue;
     // Dotfiles are leftover server config (public/datasets/.htaccess, an Apache
@@ -474,6 +488,10 @@ files.sort((a, b) => {
 
 const summary = Object.entries(perDir).map(([d, n]) => `${n} in public/${d}/`).join(', ');
 console.log(`Found ${files.length} files (${summary})${only ? ` (filtered: ${only})` : ''} → bucket "${BUCKET}"`);
+if (only && !files.length) {
+  console.error(`\nERROR: --only ${only}: public/${onlyPrefix} holds no file to upload.`);
+  process.exit(1);
+}
 // Before any index check: those pass on the public release too, because its
 // query indexes are rebuilt from the same reduced bundles.
 // The atlas and --visium-only uploads publish no dataset bundles, so the reduced-release check has nothing to protect.
@@ -570,27 +588,36 @@ if (!only && !releaseOnly && !queryOnly && !skipIndexCheck) {
   const check = spawnSync(process.execPath, [require.resolve('tsx/cli'), 'scripts/build_expression_index.mts', '--check'], { stdio: 'inherit' });
   if (check.status !== 0) throw new Error('Refusing to publish: the expression index does not match its source bundles. Run npm run build:expression-index.');
 }
-if (only) {
+if (only && only !== 'qc') {
   console.warn('\nNOTE: --only uploads dataset bundles WITHOUT the query index. If this upload changes');
   console.warn('any values (a reprocess with new logFC/p), the deployed index keeps serving the OLD');
-  console.warn('numbers from immutable shard URLs until it is rebuilt and fully re-uploaded:');
-  console.warn('  npx tsx scripts/build_query_index.mts && npm run upload:bundles');
+  console.warn('numbers from immutable shard URLs until it is rebuilt and uploaded too:');
+  console.warn('  pnpm run build:query-index && pnpm run upload:bundles --query-only');
+}
+
+// A listed directory is stored under the hash of its files, so the table must describe these files.
+const stale = staleRevisions(PUBLIC_ROOT, BUNDLE_REVISIONS, new Set(files.map((file) => revisedDirectory(toKey(file)) ?? '')));
+if (stale.length) {
+  console.error(`\nERROR: ${REVISIONS_FILE} does not describe the local files of ${stale.join(', ')}.`);
+  console.error(`If the local files are the corrected ones:  pnpm run revise:bundles ${stale.map((directory) => directory.replace('datasets/', '')).join(' ')}`);
+  process.exit(1);
 }
 
 if (dryRun) {
-  for (const f of files.slice(0, 20)) console.log(`  ${toKey(f)}`);
+  for (const f of files.slice(0, 20)) console.log(`  ${storedKey(toKey(f))}`);
   if (files.length > 20) console.log(`  … and ${files.length - 20} more`);
   console.log('(dry run — nothing uploaded)');
   process.exit(0);
 }
 
-// Resolve the purge credential BEFORE any PUT: an upload that cannot purge would
-// leave the edge serving the previous bytes under the new release's URLs.
+// Only an upload that overwrites stored files needs a purge. Every other upload
+// writes new addresses and the two pointers, which expire on their own within
+// POINTER_MAX_AGE_SECONDS. Resolve the credential BEFORE any PUT.
 const edge = resolveEdgeCredentials({ envFile });
-const edgeClient = !remoteDryRun && !noPurge && edge.token ? createCloudflareClient(edge.token) : null;
-if (!remoteDryRun && !noPurge && !edgeClient) {
+const edgeClient = replaceInPlace && !remoteDryRun && !noPurge && edge.token ? createCloudflareClient(edge.token) : null;
+if (replaceInPlace && !remoteDryRun && !noPurge && !edgeClient) {
   console.error('\nERROR: CLOUDFLARE_EDGE_TOKEN is not set (environment, --env-file or .env.local).');
-  console.error('A real upload must purge the changed keys from the edge cache afterwards: the data host');
+  console.error('--replace-in-place must purge the changed keys from the edge cache afterwards: the data host');
   console.error('ignores ?v= in its cache key. Create the token described in docs/runbooks/EDGE_PROTECTION.md');
   console.error('(Zone > Cache Purge > Purge), or pass --no-purge and purge the data host yourself.');
   process.exit(2);
@@ -599,7 +626,7 @@ if (!remoteDryRun && !noPurge && !edgeClient) {
 // unchanged key costs one cache refill, missing a changed one serves stale data.
 const attemptedKeys: string[] = [];
 async function purgeAfterUpload(): Promise<void> {
-  if (remoteDryRun || !attemptedKeys.length) return;
+  if (!replaceInPlace || remoteDryRun || !attemptedKeys.length) return;
   const request = purgeRequestForKeys(attemptedKeys);
   if (!request) return;
   if (noPurge) {
@@ -637,7 +664,7 @@ try {
 } catch { throw new Error('Wrangler did not return a supported API/OAuth token.'); }
 const releasePrefixes = [...atlasPrefixes, ...(visiumFiles.length ? [VISIUM_KEY_PREFIX] : [])];
 const list = createR2InventoryReader({ account, bucket: BUCKET, token, prefixes: releaseOnly ? releasePrefixes
-  : expressionOnly ? queryPrefixes : queryOnly ? trackPrefixes : only ? [`datasets/${only}/`]
+  : expressionOnly ? queryPrefixes : queryOnly ? trackPrefixes : onlyPrefix ? [onlyPrefix]
   : [...UPLOAD_DIRS.filter((dir) => dir !== 'query').map((dir) => `${dir}/`), ...queryPrefixes, ...releasePrefixes] });
 const releaseLock = await acquireR2LocalLock(path.join(os.tmpdir(), 'hypoexplorer-r2-locks'), account, BUCKET);
 try {
@@ -648,7 +675,7 @@ try {
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, files.length) }, async () => {
     while (cursor < files.length) {
       const file = files[cursor++];
-      prepared.push(await prepareR2Object(file, toKey(file), cache));
+      prepared.push(await prepareR2Object(file, storedKey(toKey(file)), cache));
       if (prepared.length % 100 === 0 || prepared.length === files.length) console.log(`  prepared ${prepared.length}/${files.length}`);
     }
   }));
@@ -657,7 +684,7 @@ try {
   let result: Awaited<ReturnType<typeof synchronizeR2Objects>>;
   try {
     result = await synchronizeR2Objects(prepared, {
-      concurrency: CONCURRENCY, dryRun: remoteDryRun,
+      concurrency: CONCURRENCY, dryRun: remoteDryRun, refuseOverwrite: !replaceInPlace,
       list,
       put: (object) => {
         // Record the key before its first try, so the purge also covers an
@@ -688,4 +715,33 @@ try {
   }
   if (notAttempted.length) console.error(`  ✗ ${notAttempted.length} more objects not attempted: 8 objects in a row failed every try, which points to a permanent fault (credentials, permissions, network) rather than a transient one.`);
   if (result.failures.length) process.exitCode = 1;
+  const pointers = new Map(result.uploaded.filter(isPointerKey).map((key) => [key, readFileSync(path.join(PUBLIC_ROOT, key), 'utf8')]));
+  if (pointers.size && !process.env.R2_BUCKET) {
+    console.log(`Waiting until https://${DATA_HOST} serves the new ${[...pointers.keys()].join(' and ')} (up to five minutes)…`);
+    const late = await waitUntilServed(httpOrigin(`https://${DATA_HOST}`), pointers, { attempts: 37, intervalMs: 10_000 });
+    if (late.length) {
+      console.error(`  ✗ ${late.join(' and ')}: uploaded, but the data host still serves another version after six minutes. Do not deploy until it serves this one.`);
+      process.exitCode = 1;
+    } else console.log('  served; the app can be deployed now.');
+  }
+} catch (error) {
+  if (!(error instanceof ImmutableOverwriteError)) throw error;
+  const named = [...new Set(error.keys.map(revisedDirectory).filter((directory) => directory !== null))];
+  // A listed directory passed the staleness check above, so its address already names this content.
+  const directories = named.filter((directory) => !BUNDLE_REVISIONS[directory]);
+  const sameContent = named.filter((directory) => BUNDLE_REVISIONS[directory]);
+  console.error(`\nERROR: nothing was uploaded. ${error.message}`);
+  for (const key of error.keys.slice(0, 10)) console.error(`  ✗ ${key}`);
+  if (error.keys.length > 10) console.error(`  … and ${error.keys.length - 10} more`);
+  if (directories.length) {
+    console.error('If these are corrected files, give them a new address, commit the table, then upload again:');
+    console.error(`  pnpm run revise:bundles ${directories.map((directory) => directory.replace('datasets/', '')).join(' ')}`);
+  }
+  if (sameContent.length) {
+    console.error(`${sameContent.join(', ')}: the content is the same and only its storage differs (brotli encoder or HTTP metadata).`);
+    console.error('That needs no upload. To store it again anyway, use --replace-in-place.');
+  }
+  console.error('If the stored files are the newer ones, take those instead of uploading.');
+  console.error('--replace-in-place overwrites stored files, and then has to purge the edge cache.');
+  process.exitCode = 1;
 } finally { await releaseLock(); }

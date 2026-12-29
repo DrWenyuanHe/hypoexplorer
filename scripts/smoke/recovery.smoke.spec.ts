@@ -18,7 +18,7 @@ function watchForCrashes(page: Page) {
 test('a study whose track does not arrive says so, and loads on Try again', async ({ page }) => {
   test.slow();
   const expectNoCrash = watchForCrashes(page);
-  const release = await refuseUntilReleased(page, new RegExp(`/datasets/${BULK_STUDY}/track_`));
+  const release = await refuseUntilReleased(page, new RegExp(`/datasets/${BULK_STUDY}/(?:[a-f0-9]{16}/)?track_`));
   await page.goto(`/#/dataset/${BULK_STUDY}`, { waitUntil: 'domcontentloaded' });
 
   const explorer = page.getByRole('tabpanel', { name: 'Gene Explorer' });
@@ -46,7 +46,7 @@ test('a Compare population that does not arrive is named, and loads on Try again
     page.getByRole('button', { name: new RegExp(`^Download POMC chart for ${population} `) });
   const release = await refuseUntilReleased(
     page,
-    new RegExp(`/datasets/${COMPARE_STUDY}/track_${lost}\\.`),
+    new RegExp(`/datasets/${COMPARE_STUDY}/(?:[a-f0-9]{16}/)?track_${lost}\\.`),
   );
   await page.goto(
     `/#/dataset/${COMPARE_STUDY}/compare?pops=${COMPARE_POPULATIONS.join(',')}&genes=POMC`,

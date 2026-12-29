@@ -59,6 +59,7 @@
     "dev:offline": "node scripts/dev/dev_offline.mjs",
     "check:public-safety": "tsx scripts/check_public_safety.mts",
     "check:split": "tsx scripts/split/check_manifest.mts",
+    "revise:bundles": "tsx scripts/deploy/revise_bundles.mts",
     "contract:check": "tsx scripts/split/contract.mts --check",
     "contract:sync": "tsx scripts/split/contract.mts",
     "hooks:install": "node scripts/install_safety_hook.mjs"

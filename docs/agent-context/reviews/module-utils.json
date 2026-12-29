@@ -1,15 +1,12 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "d7f77292be2fd72472efe8c6af49109beef22cedf92caad4da81b709ac85e47f",
+  "fingerprint": "e7d7b5f07b3e97f1be78e3482cbee53e32edf515e23d2c04acc2d6ae23896c6e",
   "outcome": "updated",
-  "explanation": "geneListFile.ts reads every cell of a pasted list when all of them look like symbols, still picks one column from a table, and returns what it left out so the dialog can name it. File formats and symbol matching are unchanged. Round two: appLinks.ts reads and writes a compare set's genes; chartScale.ts names the scale in file names; columnWidths.ts sizes workbook columns from their headings; exportProvenance.ts names gene lists by study, track and comparison; a citation keeps no stray \"(;\". Cells, headings, column order and CSV bytes are unchanged.",
+  "explanation": "exportProvenance.ts records the stored address of a bundle, so an export of a corrected study names the file it was made from and not the earlier version at the plain address. Every other field, the filenames and the other exports are unchanged.",
   "references": [
-    "src/utils/geneListFile.ts",
-    "src/common/GeneListTools.tsx",
-    "src/utils/appLinks.ts",
-    "src/utils/chartScale.ts",
-    "src/utils/columnWidths.ts",
-    "src/utils/exportProvenance.ts"
+    "src/utils/exportProvenance.ts",
+    "src/data/bundleRevisions.ts",
+    "src/__tests__/exportProvenance.test.ts"
   ]
 }

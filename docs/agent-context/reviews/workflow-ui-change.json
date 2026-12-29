@@ -1,15 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "ecbe2b079e34d6757e37c20c9db2b9c510c4d367fb05e69c8a3f6732caab22d4",
-  "outcome": "updated",
-  "explanation": "The single-cell lanes show measured counts and percentages. All measured group sizes participate, small positive values remain visible, and the matrix has proportional dot areas with a separate hover target. A constant series of fractional rates displays zero standard error. The upstream macaque differential expression analysis is unchanged.",
+  "fingerprint": "1f952ba4d27586e9c2f022fe7deb13d8211b714a131d8e9f1cf5fc5e2089cbe3",
+  "outcome": "no-impact",
+  "explanation": "QCTab.tsx only changes where the PDF of a QA report is fetched from, and the smoke test accepts the longer address of a corrected study. No view, navigation, export or text on screen changes, so the guidance for interface work stays as it is.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "docs/runbooks/EXPRESSION_SURVEY.md",
-    "src/search/singlecell/model.ts",
-    "src/search/singlecell/CellAtlasBody.tsx",
-    "src/methodology/MethodologyView.tsx",
-    "scripts/smoke/expression.smoke.spec.ts"
+    "src/qc/QCTab.tsx",
+    "scripts/smoke/recovery.smoke.spec.ts",
+    "docs/agent-context/workflows.md"
   ]
 }

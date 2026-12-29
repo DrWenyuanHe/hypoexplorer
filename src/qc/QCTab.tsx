@@ -16,6 +16,7 @@ import { PopWarningBadge } from '../common/PopWarningBadge';
 import { SortableTable } from '../common/SortableTable';
 import type { SortableColumn } from '../common/SortableTable';
 import { BUNDLE_BASE } from '../data/bundleBase';
+import { storedUrl } from '../data/bundleRevisions';
 import {
   commonSamplePrefix, stripSamplePrefix, trackGroupSamples, trackSamplesKept, partitionGroupSamples,
 } from '../utils/sampleIds';
@@ -166,6 +167,7 @@ function QAReportModal({ filename, label, baseUrl, onClose }: {
   // The PDF can take a moment; the panel says it is coming (after the usual
   // beat, so a cached report never flashes a spinner) until the frame loads.
   const [loaded, setLoaded] = useState(false);
+  const url = storedUrl(`${baseUrl}/qc/${filename}`);
   return (
     <Modal
       ariaLabel={`QA report for ${label}`}
@@ -177,7 +179,7 @@ function QAReportModal({ filename, label, baseUrl, onClose }: {
         // target="_blank": cross-origin (R2) the browser ignores `download` and
         // navigates instead — without a new tab that navigation would replace
         // the app. Same-origin the download attribute still wins.
-        <a href={`${baseUrl}/qc/${filename}`} download target="_blank" rel="noopener" className="btn"
+        <a href={url} download target="_blank" rel="noopener" className="btn"
           style={{ fontSize: 12, textDecoration: 'none', padding: '4px 10px' }}>
           Download PDF
         </a>
@@ -194,7 +196,7 @@ function QAReportModal({ filename, label, baseUrl, onClose }: {
         )}
         <iframe
           title={`QA report: ${label}`}
-          src={`${baseUrl}/qc/${filename}`}
+          src={url}
           onLoad={() => setLoaded(true)}
           style={{ flex: 1, width: '100%', border: 'none', position: 'relative' }}
         />

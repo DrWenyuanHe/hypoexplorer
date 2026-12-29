@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "17f45a70714fc6cb7a55ad09619b50716a814cdc6d4c055f0b10a16f193ba230",
+  "fingerprint": "a30264fc39f7d34ac070a110d8d81e35d13c95a867e058e1ab71c1ec5009f34b",
   "outcome": "no-impact",
-  "explanation": "The synced ledger, validation records and pipeline limitations describe GSE236077 with eleven libraries. Its statuses and the counts across all studies are the same as before, and no evidence reader or verification rule changed.",
+  "explanation": "The GSE236077 records come from hypoexplorer-analysis and are the same as in the previous commit of this branch. The rest of the change is about where the data host stores files. No evidence state, reader or rule changes.",
   "references": [
     "data/internal-qc/assessments.generated.json",
-    "data/author-validation/verification-review.json",
-    "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json",
-    "scripts/split/contract-lock.json"
+    "docs/runbooks/REPOSITORY_SPLIT.md",
+    "CONTEXT.md"
   ]
 }

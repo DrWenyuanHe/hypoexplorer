@@ -27,6 +27,7 @@ import zlib from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REVISED_DIRECTORIES, storedKey } from '../../src/data/bundleRevisions';
 import { POINTERS } from '../../src/data/dataOriginLayout';
 import { listDatasets } from '../../src/data/datasets';
 import { manifestFreshness, REBUILD_HINT } from '../../src/data/indexFreshness';
@@ -36,6 +37,7 @@ import { readReleaseBuild } from '../lib/releaseBuild.mjs';
 import { queryRoot } from '../lib/queryRoot.mjs';
 import { ATLAS_DIRS, SECTION_INDEX, SECTIONED_ATLAS_DIRS, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
 import { buildDataOrigin } from '../lib/buildOrigin.mjs';
+import { verifyServedRevisions } from '../lib/bundleRevisions.mjs';
 import { verifyServedReleaseData } from '../lib/deployedDataVerification.mjs';
 import { releaseBundleVersion } from '../../src/data/releaseIdentity';
 
@@ -77,7 +79,7 @@ const ORIGIN = (process.argv[2] ?? 'https://hypoexplorer.com').replace(/\/+$/, '
 // A large track bundle: the file class the whole compression story exists for.
 // Small files compress so similarly under every algorithm that they cannot
 // distinguish a brotli-11 sidecar from a proxy's on-the-fly brotli.
-const PROBE_BUNDLE = '/datasets/macaque_snrna/track_Ast1.js';
+const PROBE_FILE = 'datasets/macaque_snrna/track_Ast1.js';
 
 interface Probe {
   status: number;
@@ -203,6 +205,10 @@ const STAMP: DeployedStamp = await (async () => {
 // pre-stamp deploy is still probed somewhere sensible while the stamp check
 // itself fails and says why.
 const DATA_ORIGIN = (STAMP.bundleBase ?? LOCAL_BUNDLE_BASE) || ORIGIN;
+// Only the data host stores revised files under a new address; a same-origin build ships public/ as it is.
+const REVISED = DATA_ORIGIN === ORIGIN ? {} : REVISED_DIRECTORIES;
+const REVISIONS = Object.fromEntries(Object.entries(REVISED).map(([directory, { revision }]) => [directory, revision]));
+const PROBE_BUNDLE = `/${storedKey(PROBE_FILE, REVISIONS)}`;
 
 const results: { ok: boolean; name: string; detail: string }[] = [];
 const check = (ok: boolean, name: string, detail: string) => {
@@ -313,7 +319,7 @@ check(
 // Guarded by an identity-size match first: if the deployed bundle is not the
 // same bytes as the local one, the local compression is not a valid yardstick,
 // so the check degrades to the weak form rather than reporting a false failure.
-const probeSource = path.resolve(__dirname, '../..', 'public', PROBE_BUNDLE.replace(/^\//, ''));
+const probeSource = path.resolve(__dirname, '../..', 'public', PROBE_FILE);
 let localBr: number | null = null;
 let sameContent = false;
 try {
@@ -770,8 +776,9 @@ check(
 // checksum of every shard/track in the full corpus.
 for (const result of await verifyServedReleaseData(ROOT, {
   dataOrigin: DATA_ORIGIN, localBundleBase: LOCAL_BUNDLE_BASE, bundleVersion: BUNDLE_VERSION,
-  querySha256: EXPECTED_RELEASE.dataBuildSha256, expressionBuildId: EXPECTED_RELEASE.expressionBuildId,
+  querySha256: EXPECTED_RELEASE.dataBuildSha256, expressionBuildId: EXPECTED_RELEASE.expressionBuildId, revisions: REVISIONS,
 }, fetchBytes)) check(result.ok, result.name, result.detail);
+for (const result of await verifyServedRevisions(ROOT, DATA_ORIGIN, REVISED, fetchBytes)) check(result.ok, result.name, result.detail);
 
 // ── Site assets that are not in the repository ───────────────────────────────
 // The reference atlases and the tracker catalog are gitignored and reach dist/

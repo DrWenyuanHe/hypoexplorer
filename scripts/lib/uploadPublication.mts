@@ -6,7 +6,7 @@ import { ATLAS_RELEASE_IDS } from '../../src/data/dataOriginLayout';
  * through to a full upload.
  */
 export const UPLOAD_FLAGS: readonly string[] = [
-  '--dry-run', '--remote-dry-run', '--no-purge', '--expression-only', '--query-only', '--allow-reduced-bundles',
+  '--dry-run', '--remote-dry-run', '--replace-in-place', '--no-purge', '--expression-only', '--query-only', '--allow-reduced-bundles',
   '--visium-only', '--skip-index-check', ...ATLAS_RELEASE_IDS.map((id) => `--${id}-only`),
 ];
 /** The flags that take the next argument as their value. */

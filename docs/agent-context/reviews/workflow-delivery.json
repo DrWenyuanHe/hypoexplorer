@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "0dfb5e8b7b1e62d2c68e1741a13c1cc9d427abc9d8d37ef4c40161d3f42461e9",
-  "outcome": "no-impact",
-  "explanation": "Only the version number in package.json changed for release 0.16.2. The delivery guide already covers this correction: upload one study with --only, then the query and expression indexes, then merge and deploy. No script, cache rule or check changed.",
+  "fingerprint": "2794ed72b9b03f19d00c456de10e1afa0995b9ac2b6b569ac66f390d69fcc55c",
+  "outcome": "updated",
+  "explanation": "A stored file other than the two pointers no longer changes. The uploader refuses such an upload before any write, so a normal upload needs neither a cache purge nor the edge token; --replace-in-place keeps the old behavior. After an index upload it waits until the data host serves the new pointer. prepare:deploy and verify:deploy fetch every file of a revised study and recompute its revision. The delivery guide and the edge runbook describe this.",
   "references": [
     "docs/agent-context/delivery.md",
-    "docs/runbooks/REPOSITORY_SPLIT.md",
-    "package.json"
+    "docs/runbooks/EDGE_PROTECTION.md",
+    "scripts/deploy/upload_bundles_r2.mts",
+    "scripts/lib/bundleRevisions.mts",
+    "scripts/lib/r2Incremental.mts"
   ]
 }

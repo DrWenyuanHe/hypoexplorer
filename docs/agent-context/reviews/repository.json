@@ -1,15 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "f2ed431bcadea1b5b307ace4a7a685c8b141b1da6761c02b6bfd304c82dca8cc",
+  "fingerprint": "cfcce542ca92f7819bfdbf574664f418bd24a358b8e8e775c0d80c151b1dfad1",
   "outcome": "updated",
-  "explanation": "Release 0.16.2 raises the version in the four version files and records the GSE236077 correction in the changelog. The study now has eleven libraries, six chow and five HFD. Its meta.js and four contract files come from hypoexplorer-analysis. No command, folder or entry point changes, so the maps stay as they are.",
+  "explanation": "Release 0.16.2 records the GSE236077 correction and the fixed addresses of data files. CONTEXT.md names the new bundle-revisions seam, package.json adds revise:bundles, and the delivery catalog lists the new files. Folders, entry points and the startup map are unchanged.",
   "references": [
     "CHANGELOG.md",
+    "CONTEXT.md",
     "package.json",
-    "VERSION",
-    "CITATION.cff",
-    "public/datasets/mouse_hypo_hfd_gse236077/meta.js",
-    "scripts/split/contract-lock.json"
+    "docs/agent-context/catalog.json",
+    "docs/runbooks/EDGE_PROTECTION.md"
   ]
 }

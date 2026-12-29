@@ -3,7 +3,7 @@
 `data.hypoexplorer.com` is the R2 custom domain for bucket `hypoexplorer-datasets`
 (zone `hypoexplorer.com`, zone ID `2646afd72ee9db3111c4a475c4d43a58`, account
 `2991a2961440d6e0618f39bc2a0a423b`, Cloudflare Free plan). This runbook replaces
-the retired data gate Worker with zone rules, a purge step in the uploader and a
+the retired data gate Worker with zone rules, an uploader that never changes a stored file and a
 cron-only spend guard. Nothing in the repository applies these changes by itself;
 every live step below is an operator action.
 
@@ -37,7 +37,7 @@ and says nothing about whether the cache rule works. Verified on 2026-11-23:
 | `hypoexplorer_data_paths` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json) | Allows `/datasets/`, `/query/` and `/qc/` paths ending in `.js` or `.pdf`, the files of each published single-cell atlas release under `/<tree>/<tag>/` (today only the mouse HypoMap tag under `/hypomap/`) and the pinned Visium section map files under `/visium/<tag>/`. Blocks every other path, paths containing `..` or `//`, and paths longer than 256 bytes. |
 | `hypoexplorer_data_shutoff` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_shutoff.json) | Blocks every request to the data host. Created **disabled**. Only the spend guard toggles it. |
 | `hypoexplorer_data_burst` | rate limiting rule, [payload](../../cloudflare/http_ratelimit/hypoexplorer_data_burst.json) | Counts `/datasets/`, `/query/`, `/qc/`, each published atlas's `/<tree>/<tag>/` (today `/hypomap/<tag>/`) and `/visium/<tag>/` requests. More than 400 in 10 seconds from one IP at one Cloudflare location blocks that IP for 10 seconds. |
-| Upload purge | [uploader](../../scripts/deploy/upload_bundles_r2.mts) | After a real upload, purges the changed keys from the edge cache. |
+| Fixed addresses | [uploader](../../scripts/deploy/upload_bundles_r2.mts) | Refuses to change a stored file other than a pointer, so no upload needs a cache purge. |
 | Spend guard | [Worker](../../workers/spend-guard/src/index.ts) | Every 10 minutes, enables the shutoff rule when month-to-date Class B operations on the bucket reach 8,000,000, and disables it again when they are below that (on the first run of each UTC month). |
 
 Blocked requests are answered by the WAF with Cloudflare's 403 page before the
@@ -83,7 +83,7 @@ A new maps tag likewise needs `pnpm run edge:apply --apply` first; the
 [delivery runbook](../agent-context/delivery.md#visium-section-maps) gives the
 order.
 
-### Freshness: pointers and the purge
+### Freshness: fixed addresses and pointers
 
 The uploader stores `Cache-Control: public, max-age=300` on `query/tracks.js` and
 `query/expression-manifest.js`, and `public, max-age=31536000, immutable` on
@@ -96,27 +96,54 @@ setting when the origin's is lower, unless a cache rule says otherwise
 The cache rule's `browser_ttl: respect_origin` is that override.
 
 Because the cache key ignores `?v=`, an object rewritten under the same key keeps
-being served from the edge until it is purged. For immutable bundles that can
-last up to a year. `pnpm run upload:bundles` therefore purges after every real
-upload, by prefix: one prefix per changed dataset directory, per query build
-directory and per expression generation, `qc/` for any PDF, and each changed
-pointer exactly. If more than 100 prefixes are needed, it purges the whole
-hostname instead. Keys whose PUT failed or was interrupted are purged too.
+being served from the edge until it is purged, for up to a year. So a stored file
+never changes, and a normal upload needs no purge and no edge token:
 
-- A real upload refuses to start without `CLOUDFLARE_EDGE_TOKEN`. It exits
-  non-zero if the purge fails, and prints the manual commands.
-- `--dry-run` and `--remote-dry-run` never purge.
-- `--no-purge` skips the purge and prints the manual steps. Use it only when you
-  purge by other means.
+- Query builds, expression generations, atlases and section maps have their build
+  id or tag in the path already.
+- A corrected study, or a changed set of QC PDFs, is stored under a new address:
+  `datasets/<id>/<revision>/<file>` or `qc/<revision>/<file>`. The revision is a
+  hash of the directory's files.
+  [bundleRevisions.json](../../src/data/bundleRevisions.json) lists it, and the app
+  and the uploader both read that table. A study that is not listed is at its plain
+  address, `datasets/<id>/<file>`. Files in `public/` never move.
+- The two pointers change in place and are refreshed within five minutes.
+
+**To publish a correction,** in the checkout that holds the new files:
+
+1. `pnpm run revise:bundles <id>` (or `qc`), and commit the table.
+2. `pnpm run upload:bundles --only <id>` (or `--only qc`). No visitor sees these files yet.
+3. `pnpm run upload:bundles --query-only`, then merge and deploy without delay. The
+   upload ends once the data host serves the new pointer, at most five minutes later:
+   a deploy prepared before that would bind to the earlier index. The live site follows the query pointer at once: until the deploy, gene search shows
+   the corrected numbers and the study's own page the earlier ones.
+
+`prepare:deploy` and `verify:deploy` fetch every listed file at its new address and
+recompute the revision from what is served.
+
+`upload:bundles` stops before any write if a stored file would change, and names the
+studies to revise. It also stops if a listed study's local files are not the version
+in the table. The previous version stays at its old address, so the study page still
+loads in a tab opened before the deploy, with the earlier numbers. After a rollback of
+the app, also upload the query index that belongs to it, or the two disagree again.
+
+`--replace-in-place` overwrites stored files. Use it only when the content is the
+same and its storage differs, for example another brotli encoder or new HTTP
+metadata. It then purges by prefix: one per changed directory, or the whole hostname
+past 100. Keys whose PUT failed or was interrupted are purged too.
+
+- It refuses to start without `CLOUDFLARE_EDGE_TOKEN`. It exits non-zero if the
+  purge fails, and prints the manual commands.
+- With `--no-purge` it skips the purge and prints the manual steps. Use it only when
+  you purge by other means.
 - Free plan purge limits: all purge types are available, 5 requests per minute,
   and at most 100 prefixes per request
   ([purge limits](https://developers.cloudflare.com/cache/how-to/purge-cache/),
   [prefix semantics](https://developers.cloudflare.com/cache/how-to/purge-cache/purge_by_prefix/)).
 
-**Order of a data release:** upload the data (which purges) **before** deploying
-an app shell whose `?v=` names that release. If the app goes first, a browser can
-fetch the new URL while the edge still holds the old bytes, and then keep those
-bytes for a year under the immutable header. A purge cannot reach browser caches.
+**Order of a data release:** upload the data **before** deploying the app that names
+it. If the app goes first, the corrected study does not load until the upload ends, and
+the edge can keep a "not found" answer for some minutes after that.
 
 ### CORS
 
@@ -204,7 +231,7 @@ returns 403 with the three permissions above. `edge:apply` and `upload:bundles`
 read this variable from the environment, from `--env-file`, or from
 `.env.local`. They never export it, so the R2 token in `.env.local` cannot
 shadow Wrangler's OAuth login. An upload host that never applies rules needs
-only Cache Purge.
+the token only for `--replace-in-place`, with Cache Purge alone.
 
 **Guard token** (`CF_GUARD_TOKEN`; a Worker secret only, kept in no file):
 
@@ -313,8 +340,9 @@ creates the rule, disabled, when the rule is missing.
 ## Routine operation
 
 - **Publishing data:** upload only what changed
-  ([steps](REPOSITORY_SPLIT.md#add-or-change-a-dataset)); each upload purges
-  automatically. Then deploy the app.
+  ([steps](REPOSITORY_SPLIT.md#add-or-change-a-dataset)). Corrected files get a new
+  address, so nothing is purged ([how](#freshness-fixed-addresses-and-pointers)).
+  Then deploy the app.
 - **Changing a rule:** edit `scripts/lib/edgeRules.mts`, then run
   `pnpm run edge:apply --write-payloads` to re-render `cloudflare/*.json`. The
   unit test in `src/__tests__/edgeRules.test.ts` fails if they drift. Then run

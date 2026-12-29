@@ -44,11 +44,15 @@ only the generic rules ran. `pnpm run hooks:install`, once per clone, makes ever
 4. Refresh the publication records the study pages use, `data/seo/studySources.json`
    ([how](SEO.md#sources-and-attribution)), and review the diff.
 5. In a checkout that holds the full bundles: `pnpm run build:query-index` and
-   `pnpm run build:expression-index`, then upload what changed: `pnpm run upload:bundles --only <id>`
+   `pnpm run build:expression-index`. If the change replaces files the data host already has, run
+   `pnpm run revise:bundles <id>` and commit `src/data/bundleRevisions.json`: corrected files get a new
+   address, so no cache has to be purged
+   ([why](EDGE_PROTECTION.md#freshness-fixed-addresses-and-pointers)). Then upload what changed: `pnpm run upload:bundles --only <id>`
    for each dataset, then `--query-only`, then `--expression-only`, each with `--remote-dry-run` first
    ([delivery](../agent-context/delivery.md)). Do not run it without one of these options: a full
-   upload also sends every other local bundle, and an outdated one would replace the live copy. Upload
-   before merging the branch: the browser smoke in CI reads the live data host.
+   upload also covers every other local bundle, and a single outdated one makes it stop. Upload
+   before merging the branch: the browser smoke in CI reads the live data host. Leave `--query-only` for
+   last: the live site follows the new index at once, so merge and deploy soon after it.
 6. Merge, then deploy.
 
 ## Bring rebuilt data files back
@@ -59,7 +63,7 @@ The builders write to the same paths in the analysis checkout. Copy only what ch
 |---|---|
 | `public/datasets/<id>/meta.js`, `public/nomenclature/*.js`, `public/pop_meta.js`, `public/expression/neuroseq/`, `public/expression/oxt-reference/` | Commit them |
 | `src/search/hypomap/c25Children.json` (after a new mouse HypoMap pin) | Commit it |
-| The other files in `public/datasets/<id>/`, and `public/qc/` | Do not commit. They go to R2: the datasets with `upload:bundles --only <id>`; the QC reports have no option of their own |
+| The other files in `public/datasets/<id>/`, and `public/qc/` | Do not commit. They go to R2: the datasets with `upload:bundles --only <id>`, the QC reports with `--only qc` |
 | `public/tracker/catalog.js`, `public/expression/{gtex,hpa,allen-human}/` | Git-ignored. Copy them into the checkout that deploys |
 
 `public/nomenclature/` is derived from `data/nomenclature/nomenclature.tsv`, a contract file. Take both

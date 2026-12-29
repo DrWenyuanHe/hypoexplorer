@@ -23,7 +23,7 @@ function fixture() {
     writeFileSync(file, bytes);
   }
   const urls: string[] = [];
-  const options = { dataOrigin: 'https://data.example.test', localBundleBase: 'https://data.example.test', bundleVersion: 'f'.repeat(32), expressionBuildId,
+  const options = { dataOrigin: 'https://data.example.test', localBundleBase: 'https://data.example.test', bundleVersion: 'f'.repeat(32), expressionBuildId, revisions: {} as Record<string, string>,
     querySha256: sha256(files.get('/query/tracks.js')!) };
   const fetchBytes = async (url: string) => {
     urls.push(url);

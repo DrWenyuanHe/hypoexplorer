@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  diskOrigin, generationFiles, generationOf, httpOrigin, readQueryGeneration, type OriginReader,
+  diskOrigin, generationFiles, generationOf, httpOrigin, readQueryGeneration, waitUntilServed, type OriginReader,
 } from '../../scripts/lib/queryGeneration.mjs';
 import { expressionIndexGlobal } from '../expression-survey/expressionIndexFormat';
 
@@ -99,5 +99,32 @@ describe('httpOrigin', () => {
     await expect(overHttp(origin()).reader.read('query/none.js')).resolves.toBeNull();
     await expect(readQueryGeneration(overHttp(origin(), { 'query/tracks.js': 503 }).reader))
       .rejects.toThrow('https://data.example.test/query/tracks.js: HTTP 503');
+  });
+});
+
+describe('waitUntilServed', () => {
+  const files = new Map([['query/tracks.js', 'new'], ['query/expression-manifest.js', 'same']]);
+  const served = (answers: Array<string | Error>): OriginReader => ({
+    label: 'test',
+    read: async (key) => {
+      if (key !== 'query/tracks.js') return 'same';
+      const answer = answers.length > 1 ? answers.shift()! : answers[0];
+      if (answer instanceof Error) throw answer;
+      return answer;
+    },
+  });
+
+  it('returns at once when the origin already serves them, and otherwise waits out the cached copy and a failed read', async () => {
+    const sleep = vi.fn(async () => undefined);
+    expect(await waitUntilServed(served(['new']), files, { attempts: 5, intervalMs: 10, sleep })).toEqual([]);
+    expect(sleep).not.toHaveBeenCalled();
+    expect(await waitUntilServed(served(['old', new Error('HTTP 503'), 'new']), files, { attempts: 5, intervalMs: 10, sleep })).toEqual([]);
+    expect(sleep).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up after the last attempt and names what is still old', async () => {
+    const sleep = vi.fn(async () => undefined);
+    expect(await waitUntilServed(served(['old']), files, { attempts: 3, intervalMs: 10, sleep })).toEqual(['query/tracks.js']);
+    expect(sleep).toHaveBeenCalledTimes(2);
   });
 });
