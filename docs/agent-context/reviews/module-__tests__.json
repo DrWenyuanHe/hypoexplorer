@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "36201ce87ae21144d44548daa2d3d8dbddfed0bee7cda064ada7a08686238f4c",
+  "fingerprint": "2383310964120437bf1a68730f82f5c8f2e0a35da5e316e32f034ad5a6bbc010",
   "outcome": "updated",
-  "explanation": "New tests cover the stored address of a corrected study (bundleRevisions.test.ts), the refusal to change a stored file (r2Incremental.test.ts) the address the app requests while progress events keep the plain one (bundleProgress.test.ts), the address an export records (exportProvenance.test.ts) and the wait for a new pointer (queryGeneration.test.ts). The other suites are unchanged apart from fixtures that now pass the revision table.",
+  "explanation": "New tests cover the stored address of a corrected study and the files a revision must hold (bundleRevisions.test.ts), the refusal to change a stored file (r2Incremental.test.ts) the address the app requests while progress events keep the plain one (bundleProgress.test.ts), the address an export records (exportProvenance.test.ts) and the wait for a new pointer (queryGeneration.test.ts). The other suites are unchanged apart from fixtures that now pass the revision table.",
   "references": [
     "src/__tests__/bundleRevisions.test.ts",
     "src/__tests__/r2Incremental.test.ts",

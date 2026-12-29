@@ -136,7 +136,8 @@ import { BundleReadError, listDiskCorpus, readOptionalJsonp } from '../lib/bundl
 import { MANIFEST_FILE, MANIFEST_GLOBAL } from '../../src/data/queryWire';
 import { PutNotAttemptedError, putAttemptsFromEnv, putRetryDelayMs, retryingPut, wranglerFailureDetail } from '../lib/r2PutRetry.mjs';
 
-const BUCKET = process.env.R2_BUCKET ?? 'hypoexplorer-datasets';
+const PRODUCTION_BUCKET = 'hypoexplorer-datasets';
+const BUCKET = process.env.R2_BUCKET ?? PRODUCTION_BUCKET;
 const PUBLIC_ROOT = path.resolve('public'); // keys are computed relative to here
 const CONCURRENCY = Number(process.env.R2_CONCURRENCY ?? 8);
 if (!Number.isInteger(CONCURRENCY) || CONCURRENCY < 1) {
@@ -596,10 +597,16 @@ if (only && only !== 'qc') {
 }
 
 // A listed directory is stored under the hash of its files, so the table must describe these files.
-const stale = staleRevisions(PUBLIC_ROOT, BUNDLE_REVISIONS, new Set(files.map((file) => revisedDirectory(toKey(file)) ?? '')));
+// An index is built from every study, so its upload answers for all the listed ones.
+const carried = new Set(files.map((file) => revisedDirectory(toKey(file)) ?? ''));
+if (files.some((file) => toKey(file).startsWith('query/'))) {
+  for (const directory of Object.keys(BUNDLE_REVISIONS)) if (directory !== 'qc') carried.add(directory);
+}
+const stale = staleRevisions(PUBLIC_ROOT, BUNDLE_REVISIONS, carried);
 if (stale.length) {
   console.error(`\nERROR: ${REVISIONS_FILE} does not describe the local files of ${stale.join(', ')}.`);
   console.error(`If the local files are the corrected ones:  pnpm run revise:bundles ${stale.map((directory) => directory.replace('datasets/', '')).join(' ')}`);
+  console.error('If they are not, get the corrected files first. An index built from these would show the earlier results.');
   process.exit(1);
 }
 
@@ -715,14 +722,15 @@ try {
   }
   if (notAttempted.length) console.error(`  ✗ ${notAttempted.length} more objects not attempted: 8 objects in a row failed every try, which points to a permanent fault (credentials, permissions, network) rather than a transient one.`);
   if (result.failures.length) process.exitCode = 1;
-  const pointers = new Map(result.uploaded.filter(isPointerKey).map((key) => [key, readFileSync(path.join(PUBLIC_ROOT, key), 'utf8')]));
-  if (pointers.size && !process.env.R2_BUCKET) {
-    console.log(`Waiting until https://${DATA_HOST} serves the new ${[...pointers.keys()].join(' and ')} (up to five minutes)…`);
+  // Also for a pointer that was already stored: an earlier run may have ended before the edge served it.
+  const pointers = new Map(prepared.map(({ key }) => key).filter(isPointerKey).map((key) => [key, readFileSync(path.join(PUBLIC_ROOT, key), 'utf8')]));
+  if (pointers.size && !remoteDryRun && !result.failures.length && BUCKET === PRODUCTION_BUCKET) {
+    console.log(`Checking that https://${DATA_HOST} serves this ${[...pointers.keys()].join(' and ')} (up to five minutes after a change)…`);
     const late = await waitUntilServed(httpOrigin(`https://${DATA_HOST}`), pointers, { attempts: 37, intervalMs: 10_000 });
     if (late.length) {
-      console.error(`  ✗ ${late.join(' and ')}: uploaded, but the data host still serves another version after six minutes. Do not deploy until it serves this one.`);
+      console.error(`  ✗ ${late.join(' and ')}: stored, but the data host still serves another version after six minutes. Do not deploy until it serves this one.`);
       process.exitCode = 1;
-    } else console.log('  served; the app can be deployed now.');
+    } else console.log('  served.');
   }
 } catch (error) {
   if (!(error instanceof ImmutableOverwriteError)) throw error;

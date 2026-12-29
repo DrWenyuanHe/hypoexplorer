@@ -4,6 +4,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { type BundleRevisions, type RevisedDirectories, storedKey } from '../../src/data/bundleRevisions';
 import { uploadDecision } from '../../src/data/dataOriginLayout';
+import { listDatasets } from '../../src/data/datasets';
+import type { Dataset, DatasetMeta } from '../../src/types';
+import { datasetBundlePaths, readJsonp } from './bundleReader.mjs';
 import { sha256 } from './releaseBuild.mjs';
 
 export const REVISIONS_FILE = 'src/data/bundleRevisions.json';
@@ -29,6 +32,27 @@ export function describeDirectory(publicRoot: string, directory: string): { revi
     revision: revisionOf(keys.map((key) => [key, sha256(readFileSync(path.join(publicRoot, key)))])),
     files: keys.map((key) => key.slice(directory.length + 1)),
   };
+}
+
+/**
+ * The files of a directory that the app asks for and public/ lacks. A revision has
+ * to hold all of them, because the app never falls back to the plain address.
+ */
+export function missingFiles(publicRoot: string, directory: string): string[] {
+  const locate = (dataset: Dataset) => datasetBundlePaths(dataset, { publicRoot });
+  const readMeta = (dataset: Dataset) => readJsonp<DatasetMeta>(locate(dataset).meta.file, dataset.metaGlobalKey);
+  let files: string[];
+  if (directory === 'qc') {
+    files = listDatasets().flatMap((dataset) => Object.values(readMeta(dataset).qaReportFilenames ?? {})).map((name) => path.join(publicRoot, 'qc', name));
+  } else {
+    const dataset = listDatasets().find(({ id }) => `datasets/${id}` === directory);
+    if (!dataset) throw new Error(`${directory} is not a registered study.`);
+    const paths = locate(dataset);
+    const tracks = existsSync(paths.meta.file) ? readMeta(dataset).populations : [];
+    files = [paths.meta, paths.qc, paths.pathwayIndex, ...tracks.flatMap((id) => [paths.track(id), paths.pathways(id)]),
+      ...(dataset.timeSeries?.tracks ?? []).map(paths.timeSeries)].map(({ file }) => file);
+  }
+  return [...new Set(files)].filter((file) => !existsSync(file)).map((file) => path.relative(publicRoot, file).split(path.sep).join('/'));
 }
 
 /** Listed directories, among those an upload carries, whose local files are not the version the table names. */

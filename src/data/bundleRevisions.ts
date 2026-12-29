@@ -21,7 +21,7 @@ export const REVISED_DIRECTORIES: RevisedDirectories = listed;
 
 /** Directory key to its revision. */
 export type BundleRevisions = Readonly<Record<string, string>>;
-export const BUNDLE_REVISIONS: BundleRevisions = Object.fromEntries(Object.entries(listed).map(([directory, { revision }]) => [directory, revision]));
+export const BUNDLE_REVISIONS: BundleRevisions = Object.fromEntries(Object.entries(REVISED_DIRECTORIES).map(([directory, { revision }]) => [directory, revision]));
 
 /** The object key that holds a file of public/, given its plain key (`datasets/<id>/<file>` or `qc/<file>`). */
 export function storedKey(key: string, table: BundleRevisions = BUNDLE_REVISIONS): string {

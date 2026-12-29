@@ -48,11 +48,11 @@ only the generic rules ran. `pnpm run hooks:install`, once per clone, makes ever
    `pnpm run revise:bundles <id>` and commit `src/data/bundleRevisions.json`: corrected files get a new
    address, so no cache has to be purged
    ([why](EDGE_PROTECTION.md#freshness-fixed-addresses-and-pointers)). Then upload what changed: `pnpm run upload:bundles --only <id>`
-   for each dataset, then `--query-only`, then `--expression-only`, each with `--remote-dry-run` first
+   for each dataset, then `--expression-only`, and `--query-only` last, each with `--remote-dry-run` first
    ([delivery](../agent-context/delivery.md)). Do not run it without one of these options: a full
    upload also covers every other local bundle, and a single outdated one makes it stop. Upload
-   before merging the branch: the browser smoke in CI reads the live data host. Leave `--query-only` for
-   last: the live site follows the new index at once, so merge and deploy soon after it.
+   before merging the branch: the browser smoke in CI reads the live data host. The live site
+   follows a new index at once, so merge and deploy soon after.
 6. Merge, then deploy.
 
 ## Bring rebuilt data files back

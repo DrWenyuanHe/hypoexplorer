@@ -9,7 +9,7 @@
 // `pnpm run upload:bundles --only <dataset id>` (or `--only qc`).
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { describeDirectory, REVISIONS_FILE } from '../lib/bundleRevisions.mjs';
+import { describeDirectory, missingFiles, REVISIONS_FILE } from '../lib/bundleRevisions.mjs';
 
 const targets = process.argv.slice(2);
 if (!targets.length || targets.some((target) => !/^[a-z0-9_]+$/i.test(target))) {
@@ -22,6 +22,12 @@ for (const target of targets) {
   const entry = describeDirectory(path.resolve('public'), directory);
   if (!entry) {
     console.error(`public/${directory}/ holds no file to publish.`);
+    process.exit(1);
+  }
+  const missing = missingFiles(path.resolve('public'), directory);
+  if (missing.length) {
+    console.error(`${directory}: ${missing.length} file(s) the app needs are not in public/: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', …' : ''}`);
+    console.error('The new address has to hold the whole directory. Nothing was written.');
     process.exit(1);
   }
   const previous = table[directory]?.revision;

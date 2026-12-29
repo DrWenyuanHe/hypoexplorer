@@ -1,8 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { describeDirectory, revisedDirectory, staleRevisions, verifyServedRevisions } from '../../scripts/lib/bundleRevisions.mjs';
+import { describeDirectory, missingFiles, revisedDirectory, staleRevisions, verifyServedRevisions } from '../../scripts/lib/bundleRevisions.mjs';
 import { BUNDLE_REVISIONS, REVISED_DIRECTORIES, storedKey, storedUrl } from '../data/bundleRevisions';
 import { originObject } from '../data/dataOriginLayout';
 import { listDatasets } from '../data/datasets';
@@ -74,6 +74,26 @@ describe('describeDirectory and staleRevisions', () => {
   it('names the directory to revise from a plain or a stored key', () => {
     expect(['datasets/a/meta.js', `datasets/a/${REV}/meta.js`, 'qc/x.pdf', 'query/tracks.js'].map(revisedDirectory))
       .toEqual(['datasets/a', 'datasets/a', 'qc', null]);
+  });
+});
+
+describe('missingFiles', () => {
+  const study = 'datasets/mouse_hypo_hfd_gse236077';
+  const meta = { [`${study}/meta.js`]: readFileSync(`public/${study}/meta.js`, 'utf8') };
+  const others = ['qc_global.js', 'pathways_index.js', 'track_hypothalamus.js', 'track_hypothalamus.pathways.js'].map((file) => `${study}/${file}`);
+
+  it('names every file of a study that the app would ask for and public/ lacks', () => {
+    expect(missingFiles(tree(meta), study)).toEqual(others);
+    expect(missingFiles(tree({ ...meta, ...Object.fromEntries(others.map((key) => [key, ''])) }), study)).toEqual([]);
+    expect(missingFiles(tree({}), study)).toContain(`${study}/meta.js`);
+    expect(() => missingFiles(tree({}), 'datasets/no_such_study')).toThrow('not a registered study');
+  });
+
+  it('matches the committed table', () => {
+    for (const [directory, { files }] of Object.entries(REVISED_DIRECTORIES).filter(([key]) => key !== 'qc')) {
+      const root = tree({ [`${directory}/meta.js`]: readFileSync(`public/${directory}/meta.js`, 'utf8') });
+      expect([`${directory}/meta.js`, ...missingFiles(root, directory)].sort()).toEqual(files.map((file) => `${directory}/${file}`).sort());
+    }
   });
 });
 

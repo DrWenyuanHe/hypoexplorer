@@ -111,19 +111,22 @@ never changes, and a normal upload needs no purge and no edge token:
 
 **To publish a correction,** in the checkout that holds the new files:
 
-1. `pnpm run revise:bundles <id>` (or `qc`), and commit the table.
-2. `pnpm run upload:bundles --only <id>` (or `--only qc`). No visitor sees these files yet.
-3. `pnpm run upload:bundles --query-only`, then merge and deploy without delay. The
-   upload ends once the data host serves the new pointer, at most five minutes later:
-   a deploy prepared before that would bind to the earlier index. The live site follows the query pointer at once: until the deploy, gene search shows
-   the corrected numbers and the study's own page the earlier ones.
+1. `pnpm run build:query-index` and `pnpm run build:expression-index` (not for `qc`).
+2. `pnpm run revise:bundles <id>` (or `qc`), and commit the table. It refuses a
+   directory that lacks a file the app needs.
+3. `pnpm run upload:bundles --only <id>` (or `--only qc`). No visitor sees these files yet.
+4. `pnpm run upload:bundles --expression-only`, then `--query-only`, then merge and
+   deploy without delay. The live site follows both pointers at once: until the deploy,
+   gene search shows the corrected numbers and the study's own page the earlier ones.
+   Each upload ends once the data host serves its pointer, at most five minutes later;
+   a deploy prepared before that would bind to the earlier index.
 
 `prepare:deploy` and `verify:deploy` fetch every listed file at its new address and
 recompute the revision from what is served.
 
 `upload:bundles` stops before any write if a stored file would change, and names the
 studies to revise. It also stops if a listed study's local files are not the version
-in the table. The previous version stays at its old address, so the study page still
+in the table, also for an index, which is built from every study. The previous version stays at its old address, so the study page still
 loads in a tab opened before the deploy, with the earlier numbers. After a rollback of
 the app, also upload the query index that belongs to it, or the two disagree again.
 

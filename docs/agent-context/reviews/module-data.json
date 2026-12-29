@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "e7e2d4ae047ec70b383cf62de65309ccd14a07d201cca7f552cec8f8f50a594c",
+  "fingerprint": "96252decc752426bb319d34e99eb536bd9870ee9cfdb16e507dcbcd87a706a8b",
   "outcome": "updated",
-  "explanation": "bundleRevisions.ts and its table bundleRevisions.json are new explorer files. The table maps a study to the hash of its current files, and bundleSource.ts requests that address from the data host; local and same-origin files keep their plain path. GSE236077 is the first entry. The registry, wire formats and the data-origin layout are unchanged contract files.",
+  "explanation": "bundleRevisions.ts and its table bundleRevisions.json are new explorer files. The table maps a study to the hash of its current files, and bundleSource.ts requests that address from the data host; local and same-origin files keep their plain path. GSE236077 is the first entry. scripts/lib/bundleRevisions.mts writes the table and names the files a revision must hold. The registry, wire formats and the data-origin layout are unchanged contract files.",
   "references": [
     "src/data/bundleRevisions.ts",
     "src/data/bundleRevisions.json",
