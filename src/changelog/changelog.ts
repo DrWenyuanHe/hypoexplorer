@@ -6,6 +6,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-29',
+    title: 'GSE236077 recalculated without a mislabeled sample',
+    items: [
+      'One of the six high-fat diet samples in GSE236077 (mouse hypothalamus, chow vs HFD) was not hypothalamus. Its gene expression matches the hippocampus samples of the same study. The GEO record marks it as failing quality control, and the authors did not use it in their own analysis.',
+      'We removed that sample and calculated the study again with 6 chow and 5 HFD mice. Fold changes, p-values, FDR, pathway results and sample charts all changed.',
+      'As before, no gene in this study reaches FDR < 0.05. Some fold changes moved a lot. For example, Slc17a7 went from +5.48 to +0.09, and Avp from +0.16 (p = 0.82) to +0.43 (p = 0.019).',
+      'If you saved results, charts or exports from this study, please download them again.',
+      'No other study changed. The public data release (data-2026-12-28) still holds the earlier version of this study.',
+    ],
+  },
+  {
     date: '2026-12-28',
     title: 'Version 0.16.0, and a version number that keeps up',
     items: [

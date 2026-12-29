@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "679a5d479f347e12e84e00a692628d3b5c457a911dd0774c58b25e81372f033c",
-  "outcome": "no-impact",
-  "explanation": "Catalog selection preserves offline pointers and shards. Deployment verification uses the original QC input digests for missing or reduced samples of hosted tracks. The change leaves dataset intake, scientific records and the expression wire format unchanged.",
+  "fingerprint": "33ae1057ef87c6f3c47e25030189f86d2775be0ec5262bc291df99721015dd1e",
+  "outcome": "updated",
+  "explanation": "Adding a dataset works as before. A change that replaces files the data host already has now needs revise:bundles and a commit of the revision table before the upload, and the repository runbook has that step. The uploader stops if it is skipped.",
   "references": [
-    "scripts/lib/deployedDataVerification.mts",
-    "scripts/lib/queryRoot.mts",
-    "docs/agent-context/delivery.md",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "docs/runbooks/REPOSITORY_SPLIT.md",
+    "docs/runbooks/EDGE_PROTECTION.md",
+    "scripts/deploy/revise_bundles.mts",
+    "src/data/bundleRevisions.json"
   ]
 }

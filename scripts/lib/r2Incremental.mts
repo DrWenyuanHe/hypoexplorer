@@ -83,6 +83,11 @@ export function remoteMatches(local: R2PreparedObject, remote?: R2RemoteObject):
     && local.metadataSha256 === metadataHash(remote.httpMetadata);
 }
 
+/** A year-long cached key that already holds other bytes. Caches would keep the old ones, so only a pointer may change in place. */
+export class ImmutableOverwriteError extends Error {
+  constructor(readonly keys: readonly string[]) { super(`${keys.length} stored file(s) would change under an address that caches keep for a year.`); }
+}
+
 function sameRemote(a?: R2RemoteObject, b?: R2RemoteObject): boolean {
   if (!a || !b) return a === b;
   return a.key === b.key && a.etag === b.etag && a.size === b.size
@@ -93,6 +98,8 @@ function sameRemote(a?: R2RemoteObject, b?: R2RemoteObject): boolean {
 export async function synchronizeR2Objects(objects: readonly R2PreparedObject[], options: {
   concurrency: number;
   dryRun?: boolean;
+  /** Throw ImmutableOverwriteError, before any write, when a changed key other than a pointer already exists. */
+  refuseOverwrite?: boolean;
   list: () => Promise<Map<string, R2RemoteObject>>;
   put: (object: R2PreparedObject) => Promise<void>;
   onSettled?: (object: R2PreparedObject, error?: unknown) => void;
@@ -114,6 +121,8 @@ export async function synchronizeR2Objects(objects: readonly R2PreparedObject[],
     const remote = initial.get(object.key);
     return remote && !/^[a-f0-9]{32}$/i.test(remote.etag);
   }).map((object) => object.key);
+  const overwritten = changed.filter((object) => !isPointerKey(object.key) && initial.has(object.key)).map((object) => object.key);
+  if (options.refuseOverwrite && overwritten.length) throw new ImmutableOverwriteError(overwritten);
   const result = { uploaded: [] as string[], unchanged, planned, unverifiable,
     failures: [] as Array<{ object: R2PreparedObject; error: unknown }>, skippedPointers: [] as string[] };
   if (options.dryRun || !changed.length) return result;

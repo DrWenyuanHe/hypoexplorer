@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/setup.ts](<../../../src/__tests__/setup.ts>)
 
-Covered source files (286):
+Covered source files (287):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
 - [src/__tests__/anchoredPopover.test.tsx](<../../../src/__tests__/anchoredPopover.test.tsx>)
@@ -86,6 +86,7 @@ Covered source files (286):
 - [src/__tests__/bundleProgress.test.ts](<../../../src/__tests__/bundleProgress.test.ts>)
 - [src/__tests__/bundleReader.test.ts](<../../../src/__tests__/bundleReader.test.ts>)
 - [src/__tests__/bundleReaderParity.test.ts](<../../../src/__tests__/bundleReaderParity.test.ts>)
+- [src/__tests__/bundleRevisions.test.ts](<../../../src/__tests__/bundleRevisions.test.ts>)
 - [src/__tests__/bundleSlim.test.ts](<../../../src/__tests__/bundleSlim.test.ts>)
 - [src/__tests__/bundleSource.test.ts](<../../../src/__tests__/bundleSource.test.ts>)
 - [src/__tests__/cellAtlasFixture.ts](<../../../src/__tests__/cellAtlasFixture.ts>)
@@ -550,7 +551,7 @@ Start here:
 - [src/data/datasetQualityR460.ts](<../../../src/data/datasetQualityR460.ts>)
 - [src/data/queryIndex.ts](<../../../src/data/queryIndex.ts>)
 
-Covered source files (62):
+Covered source files (64):
 - [src/data/authorComparability.ts](<../../../src/data/authorComparability.ts>)
 - [src/data/authorConcordance.ts](<../../../src/data/authorConcordance.ts>)
 - [src/data/authorConcordanceR460.ts](<../../../src/data/authorConcordanceR460.ts>)
@@ -559,6 +560,8 @@ Covered source files (62):
 - [src/data/buildPopData.ts](<../../../src/data/buildPopData.ts>)
 - [src/data/bundleBase.ts](<../../../src/data/bundleBase.ts>)
 - [src/data/bundleLocators.ts](<../../../src/data/bundleLocators.ts>)
+- [src/data/bundleRevisions.json](<../../../src/data/bundleRevisions.json>)
+- [src/data/bundleRevisions.ts](<../../../src/data/bundleRevisions.ts>)
 - [src/data/bundleSource.ts](<../../../src/data/bundleSource.ts>)
 - [src/data/circadbStudies.generated.json](<../../../src/data/circadbStudies.generated.json>)
 - [src/data/concordanceReviews.ts](<../../../src/data/concordanceReviews.ts>)

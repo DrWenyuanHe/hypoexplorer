@@ -36,6 +36,7 @@
 //
 // The snapshot never upgrades an absence into a claim: missing evidence is
 // recorded as missing ("Unrecorded" in the sheet, null in the JSON).
+import { storedUrl } from '../data/bundleRevisions';
 import { RELEASE_IDENTITY } from '../data/releaseIdentity';
 import { exportEvidence } from './lazyExport';
 import { resolveTimeSeriesUrl, resolveTrackUrl } from '../data/bundleLocators';
@@ -167,7 +168,8 @@ export function trackSubject(
     expressionUnit: popData.expressionUnit,
     normalization: unitProvenance(popData),
     groups: groups.map((group) => ({ key: group.key, label: group.label, samples: popData.groupSamples[group.key] ?? [] })),
-    bundleUrl: dataset && trackId ? resolveTrackUrl(dataset, trackId) : null,
+    // The address the file was loaded from: a corrected study's plain address keeps its old results.
+    bundleUrl: dataset && trackId ? storedUrl(resolveTrackUrl(dataset, trackId)) : null,
   };
 }
 
@@ -187,7 +189,7 @@ export function timeSeriesSubject(dataset: Dataset, bundle: TimeSeriesBundle): T
       key: arm.key, label: arm.label,
       samples: meta.samples.filter((sample) => sample.arm === arm.key).map((sample) => sample.id),
     })),
-    bundleUrl: resolveTimeSeriesUrl(dataset, meta.trackId),
+    bundleUrl: storedUrl(resolveTimeSeriesUrl(dataset, meta.trackId)),
   };
 }
 

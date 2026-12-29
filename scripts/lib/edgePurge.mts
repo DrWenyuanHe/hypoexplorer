@@ -2,7 +2,8 @@
 // the query string (cloudflare/http_request_cache_settings/), so `?v=` no longer
 // separates releases at the edge: an object rewritten under the same key keeps
 // being served from cache, for up to a year on immutable bundles, until it is
-// purged. Every upload that changes objects must therefore purge them.
+// purged. The uploader therefore never changes a stored file (src/data/bundleRevisions.ts);
+// only `upload:bundles --replace-in-place` does, and it purges what it changed.
 //
 // Free plan (verified 2026-10-01): every purge type is available, 5 requests per
 // minute (bucket of 25), at most 100 prefixes per request, prefixes are given

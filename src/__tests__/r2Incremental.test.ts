@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import zlib from 'node:zlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  acquireR2LocalLock, metadataHash, prepareR2Object, remoteMatches,
+  acquireR2LocalLock, ImmutableOverwriteError, metadataHash, prepareR2Object, remoteMatches,
   synchronizeR2Objects, type R2PreparedObject, type R2RemoteObject,
 } from '../../scripts/lib/r2Incremental.mjs';
 import { createR2InventoryReader } from '../../scripts/lib/r2RemoteInventory.mjs';
@@ -59,6 +59,23 @@ describe('verified incremental R2 publication', () => {
     expect(origin.list).toHaveBeenCalledTimes(4);
     expect((await synchronizeR2Objects([old, shard, tracks, expression], origin)).uploaded).toEqual([]);
     expect(origin.put).toHaveBeenCalledTimes(3);
+  });
+
+  it('refuses, before any write, to change a stored file that caches keep, but still replaces pointers', async () => {
+    const directory = await workspace();
+    const stored = await fixture('datasets/example/track.js', directory);
+    const corrected = await fixture('datasets/example/track.js', directory, 'var fixture = {"value":2};');
+    const moved = await fixture('datasets/example/0123456789abcdef/track.js', directory, 'var fixture = {"value":2};');
+    const oldPointer = await fixture('query/tracks.js', directory);
+    const pointer = await fixture('query/tracks.js', directory, 'var fixture = {"value":2};');
+    const origin = fakeOrigin([stored, oldPointer]);
+    const refusal = await synchronizeR2Objects([corrected, pointer], { ...origin, refuseOverwrite: true }).catch((error: unknown) => error);
+    expect(refusal).toBeInstanceOf(ImmutableOverwriteError);
+    expect((refusal as ImmutableOverwriteError).keys).toEqual([corrected.key]);
+    await expect(synchronizeR2Objects([corrected], { ...origin, refuseOverwrite: true, dryRun: true })).rejects.toBeInstanceOf(ImmutableOverwriteError);
+    expect(origin.put).not.toHaveBeenCalled();
+    expect((await synchronizeR2Objects([moved, pointer], { ...origin, refuseOverwrite: true })).uploaded).toEqual([moved.key, pointer.key]);
+    expect(origin.state.get(stored.key)).toEqual(remote(stored));
   });
 
   it('treats every HTTP metadata change as a write, including unexpected disposition and cache expiry', async () => {

@@ -14,6 +14,7 @@ import {
   type BundleOutcome,
   type BundleTransport,
 } from '../data/bundleSource';
+import { BUNDLE_REVISIONS } from '../data/bundleRevisions';
 
 // The loading bar's data supply, tested at the seam that produces it: the event
 // stream every bundle load emits, and the streaming transport that fills it with
@@ -143,6 +144,18 @@ describe('bundleSource — streaming transport', () => {
       requested.push(fetchStub.mock.calls[0][0]);
     }
     expect(requested).toEqual([`${path}?v=${'a'.repeat(32)}`, `${path}?v=${'b'.repeat(32)}`]);
+  });
+
+  it('requests a corrected study from the data host at its revision, and reports it under its plain address', async () => {
+    vi.stubGlobal('fetch', undefined);
+    const injected = stubBlobExecution('HX_STREAM_TEST', { tag: 'corrected' });
+    const { events, stop } = collect();
+    const [directory, revision] = Object.entries(BUNDLE_REVISIONS)[0];
+    const url = `https://data.example.test/${directory}/meta.js`;
+    await loadRequiredBundle(url, 'HX_STREAM_TEST');
+    stop();
+    expect(new URL(injected[0].src).pathname).toBe(`/${directory}/${revision}/meta.js`);
+    expect(new Set(events.map((event) => event.url))).toEqual(new Set([url]));
   });
 
   it('uses the release cache key for mutable data on script fallback too', async () => {

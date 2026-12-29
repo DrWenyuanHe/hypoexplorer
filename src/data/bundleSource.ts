@@ -39,6 +39,7 @@
 // an HTTP status, and reports a non-2xx as 'load-failed' without re-requesting.)
 
 import { BUNDLE_BASE_IS_CORS_ENABLED } from './bundleBase';
+import { storedUrl } from './bundleRevisions';
 import { RELEASE_IDENTITY, releaseBundleVersion } from './releaseIdentity';
 
 /**
@@ -164,12 +165,13 @@ export function peekGlobalBundle<T>(globalKey: string): T | undefined {
 // ── Transports ──────────────────────────────────────────────────────────────
 
 /**
- * Cache-bust mutable filenames across app deploys. Query shards already carry
- * their data build ID in the path, so keep that cache key across UI releases.
+ * The address to request: the study's current revision on the data host
+ * (bundleRevisions.ts), with a cache-bust for the browser across app deploys.
+ * Query shards already carry their data build ID in the path, so keep that cache
+ * key across UI releases.
  *
- * Kept as a `?v=` query on an otherwise unchanged path: the service worker's
- * runtime caching matches on pathname, so altering the path shape here would
- * silently bypass the /datasets/ and /query/ cache rules in vite.config.ts.
+ * The service worker's runtime caching matches on the /datasets/ and /query/ path
+ * segments (vite.config.ts), which a revision keeps.
  * BOTH transports go through this, so the streaming path and the <script>
  * fallback address the same service-worker cache entry — which is what keeps a
  * fallback after a failed fetch from being a guaranteed second download.
@@ -185,7 +187,7 @@ function versioned(url: string): string {
   // cache must not return an older track under the new export release identity.
   const v = releaseBundleVersion(RELEASE_IDENTITY.releaseId,
     typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev');
-  return `${url}?v=${v}`;
+  return `${storedUrl(url)}?v=${v}`;
 }
 
 /** Run a classic script from `src`; true if it loaded, false if it errored. */
