@@ -1,14 +1,15 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "aea0b4e1e7848566f3cc575e6de05a41e57cca46a07b4f224b816879e3fc7ac8",
+  "fingerprint": "1e308561cf9bf95a78a3aa65654167b90dece3f9a561513b67cbb755f934b13c",
   "outcome": "updated",
-  "explanation": "The gene page shows leading groups with percentages, detected and eligible counts and means. All eligible groups can rank. Matrix dot areas follow detection without a minimum size, and missing values stay distinct from zero. Mouse and Visium use a local Vite route on loopback for online reads.",
+  "explanation": "The gene page shows leading groups with percentages, detected and eligible counts and means. Equal dataset rates preserve zero SEM and small percentages use significant digits. All eligible groups can rank. Matrix dot areas follow detection without a minimum size, and missing values stay distinct from zero. Mouse and Visium use a local Vite route on loopback for online reads.",
   "references": [
     "src/search/portalCards.tsx",
     "src/search/singlecell/model.ts",
     "src/search/singlecell/CellAtlasBody.tsx",
     "src/search/atlasUrl.ts",
+    "src/search/hypomap/atlas.ts",
     "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

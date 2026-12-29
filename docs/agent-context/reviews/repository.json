@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "2c99e718970ae234c868e08397077b80ff6cc8381c71784e2af8e844acbf0742",
+  "fingerprint": "aa819a50c618b5702b8ae18536a62cf6f1409b6d4c6079df5d1886446cdd73f8",
   "outcome": "updated",
-  "explanation": "Release 0.16.1 records the viewer and local development fixes in the changelog and all version files. The developer guide covers refreshing the online snapshot alongside an offline installation. Browser checks exercise the preview server's pinned asset routes.",
+  "explanation": "Release 0.16.1 records the viewer and local development fixes in the changelog and all version files. The developer guide covers hosted snapshots and direct offline Vite startup with an inherited origin. Browser checks exercise the preview server's pinned asset routes.",
   "references": [
     "CHANGELOG.md",
     "package.json",

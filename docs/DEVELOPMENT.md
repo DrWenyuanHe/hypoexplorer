@@ -68,7 +68,8 @@ pnpm run dev:offline    # http://localhost:5173, reading public/ only
 - `dev:offline` (`scripts/dev/dev_offline.mjs`) starts Vite in `offline` mode with
   `VITE_BUNDLE_BASE_URL` forced empty, even if your shell sets it, so every bundle
   and index is read same-origin from `public/`. It refuses to start until
-  `data:offline` has run.
+  `data:offline` has run. Vite also forces local data paths when started directly
+  with `--mode offline`, including when the shell specifies a hosted origin.
 - With the offline release installed, `pnpm run fetch:query` saves the hosted query
   metadata under `.tmp/online-query/` by origin. Normal development and hosted builds
   use that snapshot. Offline mode keeps its own pointers and shards in `public/query/`.

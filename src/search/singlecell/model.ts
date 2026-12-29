@@ -155,8 +155,9 @@ export function rankCellGroups(groups: readonly CellGroup[], field: RankField = 
 /** Preserve small nonzero fractions and distinguish them from exact zero or full detection. */
 export function formatDetection(value: number | null): string {
   if (value === null) return '—';
-  const distance = Math.min(value, 100 - value);
-  const digits = distance > 0 ? Math.max(2, 1 - Math.floor(Math.log10(distance))) : 2;
+  if (value > 0 && value < 0.01) return `${value.toPrecision(2)}%`;
+  const gap = 100 - value;
+  const digits = gap > 0 ? Math.max(2, 1 - Math.floor(Math.log10(gap))) : 2;
   return `${value.toFixed(digits)}%`;
 }
 

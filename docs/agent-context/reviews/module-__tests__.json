@@ -1,14 +1,15 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "4f64024fd4a6293edeaa829b6b3ecf1ad14f2cd44bba9562c35c8a93bb2db5af",
+  "fingerprint": "584b43404dc0c802f02f8807c402ff2c83f67848a66c68369b36b8f89cacec5b",
   "outcome": "updated",
-  "explanation": "Viewer fixtures cover small and zero detection rates, proportional dots, missing observations and exact counts. Proxy and verifier tests distinguish local installations, hosted data, full checkouts and reduced samples. Missing or mismatched digests fail verification.",
+  "explanation": "Viewer fixtures cover small and zero detection rates, proportional dots, missing observations and exact counts. Proxy and verifier tests distinguish local installations, hosted data, full checkouts and reduced samples. Missing or mismatched digests fail verification. Repeated fractional rates give exactly zero standard error.",
   "references": [
     "src/__tests__/singleCellModel.test.ts",
     "src/__tests__/singleCellViews.test.tsx",
     "src/__tests__/atlasProxy.test.ts",
     "src/__tests__/singleCellLanes.test.tsx",
-    "src/__tests__/deployedDataVerification.test.ts"
+    "src/__tests__/deployedDataVerification.test.ts",
+    "src/__tests__/hypomapAtlasClient.test.ts"
   ]
 }

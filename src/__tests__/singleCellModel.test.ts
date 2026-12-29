@@ -53,6 +53,7 @@ describe('the metric contract', () => {
   it('keeps near-zero, near-complete, exact and missing values distinct', () => {
     expect([null, 0, 0.00025, 10.25, 99.99975, 100].map(formatDetection))
       .toEqual(['—', '0.00%', '0.00025%', '10.25%', '99.99975%', '100.00%']);
+    expect(formatDetection(1e-101)).toBe('1.0e-101%');
     expect([null, 0, 0.000025, 0.9].map(formatCellMean)).toEqual(['—', '0.00', '0.000025', '0.90']);
   });
 

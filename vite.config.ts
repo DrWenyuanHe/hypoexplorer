@@ -20,6 +20,12 @@ import { bundleBaseFrom } from './src/data/bundleBase';
 import { installAssetRecovery } from './src/pwa/assetRecovery';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+// Keep the runtime, HTML preloads, asset retention and release stamp in sync
+// even when Vite is started directly with an inherited data origin.
+function modeBundleBase(mode: string, configured: string | undefined) {
+  return mode === 'offline' || mode === 'test' ? '' : bundleBaseFrom(configured);
+}
+
 function queryCatalogDefinitions(mode: string, catalogRoot: string): Record<string, string> {
   // Tests supply their own observed and expected fixture catalog independently.
   if (mode === 'test') return { __QUERY_CATALOG_BUILD_ID__: JSON.stringify('test') };
@@ -112,7 +118,7 @@ function cacheBustPublicScripts(): Plugin {
       // The same normalisation as BUNDLE_BASE (bundleBaseFrom): the paths below
       // are absolute, so "https://host/" would produce "https://host//datasets/..."
       // and 404 on every eager bundle.
-      bundleBase = bundleBaseFrom(config.env.VITE_BUNDLE_BASE_URL as string | undefined);
+      bundleBase = modeBundleBase(config.mode, config.env.VITE_BUNDLE_BASE_URL as string | undefined);
     },
     transformIndexHtml(html: string) {
       // Guard the OTHER direction too. The loop below asserts every listed path
@@ -193,7 +199,7 @@ function dropOffOriginData(): Plugin {
     name: 'drop-off-origin-data',
     apply: 'build',
     configResolved(config) {
-      bundleBase = bundleBaseFrom(config.env.VITE_BUNDLE_BASE_URL as string | undefined);
+      bundleBase = modeBundleBase(config.mode, config.env.VITE_BUNDLE_BASE_URL as string | undefined);
       outDir = config.build.outDir;
       if (!bundleBase) {
         console.warn(
@@ -260,7 +266,7 @@ function emitVersionManifest(release: ReleaseIdentity | null): Plugin {
     configResolved(config) {
       // bundleBaseFrom, as BUNDLE_BASE uses it, so the stamp says what the
       // loaders actually prepend (and what verify:deploy's buildDataOrigin expects).
-      bundleBase = bundleBaseFrom(config.env.VITE_BUNDLE_BASE_URL as string | undefined);
+      bundleBase = modeBundleBase(config.mode, config.env.VITE_BUNDLE_BASE_URL as string | undefined);
     },
     generateBundle() {
       this.emitFile({
@@ -464,7 +470,7 @@ async function nodeFirstSequencer() {
 
 export default defineConfig(async ({ mode }): Promise<ViteUserConfig> => {
   const env = loadEnv(mode, __dirname, 'VITE_');
-  const base = mode === 'test' ? '' : bundleBaseFrom(env.VITE_BUNDLE_BASE_URL);
+  const base = modeBundleBase(mode, env.VITE_BUNDLE_BASE_URL);
   const catalogRoot = queryRoot(__dirname, base);
   if (base && !existsSync(resolve(catalogRoot, POINTERS.tracks.key))) {
     throw new Error(`Missing online query catalog for ${base}. Run pnpm run fetch:query with VITE_BUNDLE_BASE_URL=${base}.`);
@@ -789,7 +795,7 @@ export default defineConfig(async ({ mode }): Promise<ViteUserConfig> => {
     // datasetsRegistry golden. Runtime pins (test.env, setup-file deletes)
     // lose that race, so replace the expression at TRANSFORM time instead —
     // under `define`, bundleBase.ts never reads the environment in test mode.
-    ...(mode === 'test' ? { 'import.meta.env.VITE_BUNDLE_BASE_URL': '""' } : {}),
+    ...(mode === 'test' || mode === 'offline' ? { 'import.meta.env.VITE_BUNDLE_BASE_URL': '""' } : {}),
   },
   optimizeDeps: {
     include: ['react', 'react-dom', 'recharts', 'xlsx', 'html2canvas'],
@@ -801,7 +807,7 @@ export default defineConfig(async ({ mode }): Promise<ViteUserConfig> => {
     watch: { ignored: ['**/.tmp/**', '**/.claude/worktrees/**'] },
     // Vite preview inherits this proxy. Ordinary paths, including offline installations, stay local.
     proxy: {
-      ...publishedAtlasProxy(mode === 'offline' ? '' : base),
+      ...publishedAtlasProxy(base),
       ...(mode === 'offline' && process.env.VITE_HYPOMAP_COEXPRESSION === '1' ? {
         '/hypomap-preview-api/': {
           target: `http://127.0.0.1:${process.env.HYPOMAP_COMPARISON_PORT ?? '8765'}`,
