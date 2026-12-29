@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "32694cd45d906108336ef62d678371798eab22e2ddcbcfb5627cca5fc8e53a0c",
+  "fingerprint": "b2a13578479e92dd175ea4c2b87969fc98c11ac5cec01c5603a8c608439ae25a",
   "outcome": "updated",
-  "explanation": "delivery.md states what the hosted smoke expects of the species row, and what a human or macaque go-live changes in it (hypomap-human in place of human-regions, macaque-atlas as a third tile), and that the reader reports missing files, refused reads and network errors. The build still emits 91 hashed assets and 99 header rules, because the search page's species lines load from the gene page's chunk. Release pins, upload guards, edge rules, the CORS policy, the local pass-through and the hosted flags are unchanged.",
+  "explanation": "delivery.md states what the hosted smoke expects of the species row, and what a human or macaque go-live changes in it (hypomap-human in place of human-regions, macaque-atlas as a third tile), and that the reader reports missing files, refused reads and network errors. The build still emits 91 hashed assets and 99 header rules, because the search page's species lines load from the gene page's chunk. Release pins, upload guards, edge rules, the CORS policy, the local pass-through and the hosted flags are unchanged. The version is 0.17.0, so check:version passes before a deploy.",
   "references": [
     "docs/agent-context/delivery.md",
     "scripts/smoke/expression.smoke.spec.ts",

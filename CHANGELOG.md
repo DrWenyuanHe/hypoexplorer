@@ -6,6 +6,13 @@ Format: [version] - YYYY-MM-DD
 
 ## Unreleased
 
+## [0.17.0.0] - 2026-12-29
+
+- **Where a gene is expressed, by species.** "Where <gene> is expressed" starts with one tile per species (`SpeciesRow` in `src/search/portalCards.tsx`), in place of the single-cell lanes. The mouse tile names the cell type and the region with the highest share of cells detected, with the detected and measured counts, then lists up to three cell types and opens the viewer ("Open the mouse viewer", formerly "Every cell type and study"). A build without the human single-cell atlas, as on the hosted site, has a Human tile of the HYPOMAP Visium regions in CPM. The rules and words are in `src/search/singlecell/where.ts`; species are never pooled or ranked against each other. All 104,423 genes of the three atlases give the same values, order and top three as in 0.16.2.
+- **The same answers in search.** A gene match lists one line per species (`src/search/speciesWhere.tsx`), and "Open viewer" goes to the gene page with that viewer open (`viewerRequest.ts`). A first visit to the search page for POMC downloads about 2.8 MB more, in 19 more requests, because it reads the mouse atlas and the Visium regions. The lines load from the gene page's chunk, so the build still has 99 header rules.
+- **Why an atlas did not load.** A failed read carries its reason (`atlasFailure.ts`): the host refused, nothing answered, or the file is missing. "Try again" shows only where a retry can help. A local preview names the viewers it was built without.
+- The human and macaque single-cell viewers stay off on the hosted site.
+
 ## [0.16.2.0] - 2026-12-29
 
 - **GSE236077 recalculated without a mislabeled sample.** The high-fat diet group of "Mouse hypothalamus — chow vs HFD (brain atlas; bulk RNA-seq)" held one library that is not hypothalamus (GEO GSM7517859, count column GSM7517883). Its expression matches the hippocampus libraries of the same study (Slc17a7 at 1,132 CPM against 4 to 7 CPM in the other eleven), the GEO record marks it `qc: fail`, and the authors left it out of their own model. The study is now 6 chow against 5 HFD mice. The number of genes goes from 21,906 to 22,166. No gene reaches FDR < 0.05, before or after; 2,100 genes have p < 0.05 (1,102 before). Pathways at FDR < 0.05: Hallmark 20 (14 before), KEGG 14 (26), GO Biological Process 275 (486), Reactome 263 (354). Avp log₂FC is +0.43, p = 0.019 (+0.16, p = 0.82 before) and Oxt +0.58, p = 0.0094 (+0.30, p = 0.65 before). The bundles, the search index and the expression index were rebuilt; no other study changed. The public data release data-2026-12-28 still holds the earlier version of this study.
