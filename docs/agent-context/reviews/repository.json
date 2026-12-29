@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "cfcce542ca92f7819bfdbf574664f418bd24a358b8e8e775c0d80c151b1dfad1",
+  "fingerprint": "70cc6a4b578d9c2d2a0465d4fd79fb54fb2419684a3bcb51241b0b30f355e393",
   "outcome": "updated",
-  "explanation": "Release 0.16.2 records the GSE236077 correction and the fixed addresses of data files. CONTEXT.md names the new bundle-revisions seam, package.json adds revise:bundles, and the delivery catalog lists the new files. Folders, entry points and the startup map are unchanged.",
+  "explanation": "Release 0.16.2 records the GSE236077 correction and the fixed addresses of data files. CONTEXT.md names the new bundle-revisions seam, package.json adds revise:bundles, the delivery catalog lists the new files, and both runbooks give the same upload order. Folders, entry points and the startup map are unchanged.",
   "references": [
     "CHANGELOG.md",
     "CONTEXT.md",

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "a30264fc39f7d34ac070a110d8d81e35d13c95a867e058e1ab71c1ec5009f34b",
+  "fingerprint": "32baa9bb056028b5f3d4e4e22e3ac2c6b85fca20ceaf1144da83fd6896d15def",
   "outcome": "no-impact",
   "explanation": "The GSE236077 records come from hypoexplorer-analysis and are the same as in the previous commit of this branch. The rest of the change is about where the data host stores files. No evidence state, reader or rule changes.",
   "references": [

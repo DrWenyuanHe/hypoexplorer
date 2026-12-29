@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "33ae1057ef87c6f3c47e25030189f86d2775be0ec5262bc291df99721015dd1e",
+  "fingerprint": "8b75390761c9e5ef27b94bf05f05addda8b349a9e0f74e756de79672d88a585c",
   "outcome": "updated",
-  "explanation": "Adding a dataset works as before. A change that replaces files the data host already has now needs revise:bundles and a commit of the revision table before the upload, and the repository runbook has that step. The uploader stops if it is skipped.",
+  "explanation": "Adding a dataset works as before. A change that replaces files the data host already has now needs revise:bundles and a commit of the revision table before the upload, and the repository runbook has that step. revise:bundles refuses a study with missing files, the uploader stops if the step is skipped or an index comes from other study files, and the indexes go up last.",
   "references": [
     "docs/runbooks/REPOSITORY_SPLIT.md",
     "docs/runbooks/EDGE_PROTECTION.md",

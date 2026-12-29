@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "2794ed72b9b03f19d00c456de10e1afa0995b9ac2b6b569ac66f390d69fcc55c",
+  "fingerprint": "696a4174d7befd4f8de475a09a20eae20d0be3e1961e4977e825badaac4b011d",
   "outcome": "updated",
-  "explanation": "A stored file other than the two pointers no longer changes. The uploader refuses such an upload before any write, so a normal upload needs neither a cache purge nor the edge token; --replace-in-place keeps the old behavior. After an index upload it waits until the data host serves the new pointer. prepare:deploy and verify:deploy fetch every file of a revised study and recompute its revision. The delivery guide and the edge runbook describe this.",
+  "explanation": "A stored file other than the two pointers no longer changes. The uploader refuses such an upload before any write, so a normal upload needs neither a cache purge nor the edge token; --replace-in-place keeps the old behavior. Every index upload, also a repeated one, ends with a check that the data host serves the pointer, and stops first if the local files of a revised study are not the listed version. prepare:deploy and verify:deploy fetch every file of a revised study and recompute its revision. The delivery guide and the edge runbook describe this.",
   "references": [
     "docs/agent-context/delivery.md",
     "docs/runbooks/EDGE_PROTECTION.md",
