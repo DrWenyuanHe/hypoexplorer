@@ -1,4 +1,4 @@
-// The version visitors see (the badge in the header) is typed by hand in package.json, and nothing used to
+// The version visitors see (the version badge) is typed by hand in package.json, and nothing used to
 // ask for it: every deploy from 26 September to 26 December 2026 said v0.15.0. `deploy:cf` runs this first.
 //
 // It stops when the four places that state the version disagree, when CHANGELOG.md still lists changes as

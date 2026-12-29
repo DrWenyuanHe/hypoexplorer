@@ -9,7 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: '2026-12-28',
     title: 'Version 0.16.0, and a version number that keeps up',
     items: [
-      'The version number at the top of the page now changes with every update. It stayed at v0.15.0 from September 26, 2026, although the site was updated many times.',
+      'The version number shown on the site now changes with every update. It stayed at v0.15.0 from September 26, 2026, although the site was updated many times.',
       'Many different builds were called v0.15.0. If a file you saved lists a release ID, that ID tells you exactly which build it came from.',
       'No data, statistics or exported values changed in this update.',
     ],

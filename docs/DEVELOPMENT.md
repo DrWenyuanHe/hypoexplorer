@@ -113,7 +113,7 @@ first, and `pnpm test` needs `pnpm run fetch:expression` as well.
 
 ## Deploying
 
-Deploys are manual. Every deploy gets a new version, because the badge in the header
+Deploys are manual. Every deploy gets a new version, because the version badge
 is how a visitor sees that the site changed. In the pull request, raise `version` in
 `package.json` and `CITATION.cff`, raise `VERSION` (it has a fourth number), and move the
 entries under "Unreleased" in `CHANGELOG.md` below a new `## [x.y.z.0] - date` heading.
