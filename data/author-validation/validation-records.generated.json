@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T22:25:44.120Z",
+  "generatedAt": "2026-12-29T17:16:21.547Z",
   "scope": {
     "registryDatasets": 166,
     "inScopeDatasets": 165,
@@ -8,8 +8,8 @@
     "unit": "dataset x registered contrast"
   },
   "inputSha256": {
-    "data/author-validation/verification-review.json": "2cc3f21e56ecf3184743156ff107fe26fe77a11861a0b6c74d829b3bb0f996e0",
-    "data/author-validation/manual-review.json": "9f4295bc8c197655835f3545d8d2fbe80acd4cd5dde650b0a48e4bcc21304786",
+    "data/author-validation/verification-review.json": "193d8598b1d918c3685c09323613618425826646842f863a626e0e002611af2d",
+    "data/author-validation/manual-review.json": "e40ddb62879adec0606a4d7dce70ecc0f436a64c18b7004bfb01e6e5c3b9469e",
     "data/author-validation/comparability-review.json": "5dcc3c46d006b7fd79fc22446046ee34867887844c763a18d895cd622a577a1c",
     "data/author-validation/additional-comparison-specs.json": "747cd4a9aa9e4b40c6625191e0b4f3707e7b08da9cf1c8fa68cb450e334c89b8",
     "data/author-validation/direct-comparisons.generated.json": "1968f00f7c699c0c29cec66ee4caf6d68245e6054aeebcaf520b58b76a5c8360"
@@ -1429,7 +1429,7 @@
         "resultAvailability": "not_located",
         "comparisonOutcome": "not_tested",
         "reason": "Table 1, the archived DE notebook display and its CSV all report the same count. The searched publication assets, GEO deposits and author archives yielded no original gene-level HFD-versus-chow results. The public counts and code allow reconstruction of the input feature set. There are zero paired author and registered effects on which to assess concordance.",
-        "nextStep": "Obtain the authors' original run-0010 HY DESeq2 results for HFD relative to chow, including Ensembl IDs, log2 fold changes, raw and adjusted P values, and missing values. Confirm the count cutoff and account for the cage randomization, excluded HFD library and joint three-diet fit when interpreting a comparison.",
+        "nextStep": "Obtain the authors' original run-0010 HY DESeq2 results for HFD relative to chow, including Ensembl IDs, log2 fold changes, raw and adjusted P values, and missing values. Confirm the count cutoff and account for the cage randomization and the joint three-diet fit when interpreting a comparison. The registered fit has used the authors' chow and HFD libraries since 2026-12-29.",
         "fullyVerifiedContrasts": [],
         "evidenceLevel": "source_only",
         "comparability": {
@@ -1483,17 +1483,17 @@
         "contrastCount": 1,
         "totals": {
           "previousRows": 3312,
-          "currentRows": 5038,
-          "addedRows": 1911,
-          "removedRows": 185,
-          "sharedRows": 3127,
+          "currentRows": 5044,
+          "addedRows": 1919,
+          "removedRows": 187,
+          "sharedRows": 3125,
           "nonFiniteRowsBefore": 0,
           "nonFiniteRowsAfter": 0,
-          "nesDirectionChanges": 344,
+          "nesDirectionChanges": 627,
           "fdrCallsBefore": 499,
-          "fdrCallsAfter": 880,
-          "fdrCallsGained": 530,
-          "fdrCallsLost": 149
+          "fdrCallsAfter": 572,
+          "fdrCallsGained": 350,
+          "fdrCallsLost": 277
         },
         "provenanceFiles": [
           "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_FGSEA_provenance.tsv"
@@ -1501,11 +1501,11 @@
       },
       "contrastCount": 1,
       "summary": "The authors report two 16-hour hypothalamic HFD discoveries without naming the genes",
-      "note": "All 57,010 Ensembl IDs and all 185 count columns agree in order between GEO and the specimen-named author matrix. The 12 registered columns resolve to six chow and six HFD hypothalamus libraries. The author DESeq2 model fitted diet jointly across six chow, five HFD and five fasted libraries. Both analyses estimate log2 expression change for HFD relative to chow. Table 1 gives two discoveries. The archived notebook applies adjusted P < 0.05 and exports the same count. The registered edgeR-QL table has zero of 21,906 published symbols below that cutoff. Gene-level effect and inference concordance remain unassessed.",
+      "note": "All 57,010 Ensembl IDs and all 185 count columns agree in order between GEO and the specimen-named author matrix. The registered count matrix holds six chow and six HFD hypothalamus-labelled libraries. Since 2026-12-29 the registered fit uses six chow and five HFD, the same chow and HFD libraries as the author model. The author DESeq2 model fitted diet jointly across six chow, five HFD and five fasted libraries. Both analyses estimate log2 expression change for HFD relative to chow. Table 1 gives two discoveries. The archived notebook applies adjusted P < 0.05 and exports the same count. The registered edgeR-QL table has zero of 22,166 published symbols below that cutoff. Gene-level effect and inference concordance remain unassessed.",
       "reviewFlags": [
-        "The 16-hour study randomized three cages per diet, with two mice per cage. Both fits use diet without a cage term. The registered two-arm fit also retains S0010_13_HFD_HY (GSM7517859, count-column label GSM7517883), which the authors excluded after all-region PCA.",
+        "The 16-hour study randomized three cages per diet, with two mice per cage. Both fits use diet without a cage term. S0010_13_HFD_HY (GSM7517859, count-column label GSM7517883), which the authors excluded after all-region PCA, was in the registered two-arm fit until 2026-12-29. Its expression matches the hippocampus libraries of the study.",
         "The archived DESeq2 code keeps genes with at least 10 reads summed across its 16 libraries. The paper's Methods describe discarding genes with 10 or fewer. The two rules differ for 402 Ensembl IDs.",
-        "The retained GEO count file matches the committed input SHA-256 in data/internal-qc/assessments.generated.json. That record and the registered provenance also give the derived matrix hash. The derived gzip was absent from this checkout. All 12 selected column totals match the registered normalization table.",
+        "The retained GEO count file matches the committed input SHA-256 in data/internal-qc/assessments.generated.json. That record and the registered provenance also give the derived matrix hash. The derived gzip was absent from this checkout. All 11 selected column totals match the registered normalization table.",
         "The saved author results identify neither discovery and supply no per-gene effects, P values or adjusted P values."
       ],
       "database": "GEO",

@@ -6,6 +6,10 @@ Format: [version] - YYYY-MM-DD
 
 ## Unreleased
 
+## [0.16.2.0] - 2026-12-29
+
+- **GSE236077 recalculated without a mislabeled sample.** The high-fat diet group of "Mouse hypothalamus — chow vs HFD (brain atlas; bulk RNA-seq)" held one library that is not hypothalamus (GEO GSM7517859, count column GSM7517883). Its expression matches the hippocampus libraries of the same study (Slc17a7 at 1,132 CPM against 4 to 7 CPM in the other eleven), the GEO record marks it `qc: fail`, and the authors left it out of their own model. The study is now 6 chow against 5 HFD mice. The number of genes goes from 21,906 to 22,166. No gene reaches FDR < 0.05, before or after; 2,100 genes have p < 0.05 (1,102 before). Pathways at FDR < 0.05: Hallmark 20 (14 before), KEGG 14 (26), GO Biological Process 275 (486), Reactome 263 (354). Avp log₂FC is +0.43, p = 0.019 (+0.16, p = 0.82 before) and Oxt +0.58, p = 0.0094 (+0.30, p = 0.65 before). The bundles, the search index and the expression index were rebuilt; no other study changed. The public data release data-2026-12-28 still holds the earlier version of this study.
+
 ## [0.16.1.0] - 2026-12-29
 
 - **Single-cell expression.** Gene pages show how many cells or nuclei had a count and how many were measured. Small groups can rank alongside larger ones. The table distinguishes a missing measurement from a measured zero, and dot areas follow the detection percentage even for rare signals.

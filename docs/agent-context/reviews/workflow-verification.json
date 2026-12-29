@@ -1,14 +1,13 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "6b2366a20aa08e1a1c485f4a398b8760e060c6162ff705dc8e9162e2e5f2ebdb",
-  "outcome": "updated",
-  "explanation": "The audits, retained evidence and ledger builders are in hypoexplorer-analysis, so a review decision or ledger rebuild happens there and reaches this repository through contract:sync. The route now covers reading and showing the evidence: which readers and ledgers the app uses, that pipeline QC, experimental design and author concordance stay separate, and that missing evidence is never shown as a pass. The tests of those rules run here as well, so a sync that changes a badge fails until its expected value is reviewed. Its runbook is CONTEXT.md, and its sources are CONTEXT.md, REPOSITORY_SPLIT.md and scripts/split/, where check:split now rejects evidence files that come back and contract:sync rejects files that fail the public-safety rules. The old procedure is linked at 631f6bfe. Worktrees that hold untracked retained evidence must not be updated past this change before the evidence is copied onto an analysis checkout. The synced ledger assessments.generated.json has two new track hashes, for the corrected log2 bundles of GSE135639 and GSE157077; no assessment changed.",
+  "fingerprint": "17f45a70714fc6cb7a55ad09619b50716a814cdc6d4c055f0b10a16f193ba230",
+  "outcome": "no-impact",
+  "explanation": "The synced ledger, validation records and pipeline limitations describe GSE236077 with eleven libraries. Its statuses and the counts across all studies are the same as before, and no evidence reader or verification rule changed.",
   "references": [
-    "CONTEXT.md",
-    "docs/agent-context/workflows.md",
-    "docs/runbooks/REPOSITORY_SPLIT.md",
-    "src/data/datasetQualityR460.ts",
-    "src/__tests__/datasetQualityR460.test.ts"
+    "data/internal-qc/assessments.generated.json",
+    "data/author-validation/verification-review.json",
+    "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json",
+    "scripts/split/contract-lock.json"
   ]
 }

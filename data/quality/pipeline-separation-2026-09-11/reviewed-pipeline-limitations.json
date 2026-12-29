@@ -119,34 +119,24 @@
           "id": "independent_replication",
           "label": "Independent biological replication",
           "status": "review",
-          "note": "Primary-source replication review remains unresolved. The complete author Zenodo archive resolves the misleading GSM-looking local aliases to twelve actual hypothalamic profiles. Its 57,010-gene by 185-library count body exactly matches the deposited GEO matrix, and unique author names join whole original GEO descriptions. Current aliases GSM7517823-7517828 map to hypothalamic GSM7517799-GSM7517804; GSM7517883-GSM7517888 map to GSM7517859-GSM7517864. The alias-named PFC records remain preserved as the original mistaken interpretation, not the tissue identity of the selected count columns. Actual HY metadata preserves animals 1-6 and 13-18 in cages 34-36 and 40-42, two animals per cage. Primary study 1 randomized three cages per diet; the current model has no cage adjustment. HY GSM7517859, retained as local GSM7517883, additionally has the deposited qc: fail PCA flag. Source identity is resolved, but cage-level dependency and the selected flagged profile require model/filtering review. The separately housed twenty-four-hour fasting study is excluded. Scientific input bytes, aliases, selection and model are unchanged.",
+          "note": "Eleven libraries from eleven mice: six chow and five HFD. The authors randomized three cages per diet with two mice per cage, and the model has no cage adjustment, so dependence between cage mates still needs review. The local GSM-looking names are count-column aliases: GSM7517823-GSM7517828 are GEO GSM7517799-GSM7517804 (chow, mice 1-6, cages 34-36) and GSM7517884-GSM7517888 are GEO GSM7517860-GSM7517864 (HFD, mice 14-18, cages 40-42). The sixth HFD library, GEO GSM7517859 (local alias GSM7517883, mouse 13, cage 40), was removed on 2026-12-29. Its expression matches the hippocampus libraries of the same study and not the hypothalamus ones, the deposit flags it qc: fail PCA, and the authors left it out of their own model. The separately housed twenty-four-hour fasting study is not included. Reviewed decision 2026-12-29 (gse236077-refit-v1).",
           "evidence": [
             "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-            "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
-            "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
+            "data/quality/gse236077-sample-2026-12-29/replication-decision.json",
+            "scripts/lib/reviewedDecisions20261204.mts",
+            "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
+            "data/quality/gse236077-sample-2026-12-29/successor.json",
+            "data/quality/gse236077-sample-2026-12-29/verification.json",
             "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/GSE236077_family.soft.gz",
             "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/PMC10771486.xml",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region_mapping.py",
-            "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_counts.csv.gz",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_code.py",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_metadata.py",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.download.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip.download.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz.download.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml.download.json",
-            "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE236077.json"
+            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip"
           ]
         },
         {
           "id": "model_validity",
           "label": "Model design and input scale",
           "status": "pass",
-          "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+          "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
           "evidence": [
             "geo_replication/config/datasets.tsv",
             "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
@@ -159,7 +149,7 @@
         "label": "Reviewed source and model limitations",
         "status": "review",
         "required": true,
-        "note": "default track/hfd_vs_chow: The exact recovered source crosswalk places the 12 selected animals in six named cages, two animals per cage; three cages were randomized to each diet. The current group-only model lacks cage structure. In addition, actual HY GSM7517859, retained under local alias GSM7517883, has the deposited qc: fail PCA flag. Both source-model handling and retention of the flagged input require review; source aliases and counts stay unchanged.",
+        "note": "default track/hfd_vs_chow: The eleven selected animals come from six named cages, two per cage except cage 40, which keeps one. Three cages were randomized to each diet, and the group-only model has no cage term. A cage-level refit of the same eleven libraries agrees with the published log2 fold changes (Pearson 0.999, same sign for 97.5% of the 21,906 genes in both tables) and has no gene at FDR < 0.05. Those two figures join pairs.tsv.gz to the current DE table; summary.tsv compares the same refit with the earlier twelve-library table (Pearson 0.516). The twelfth library, labelled HY in the deposit (GSM7517859, local alias GSM7517883), has the deposited qc: fail PCA flag. It was removed on 2026-12-29 because its expression matches the hippocampus libraries of the same study. Assignment by cage still requires review.",
         "evidence": [
           "data/internal-qc/assessments.generated.json",
           "data/internal-qc/replication-2026-09-05/replication-evidence.json",
@@ -180,7 +170,12 @@
           "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz.download.json",
           "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml",
           "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml.download.json",
-          "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE236077.json"
+          "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE236077.json",
+          "data/quality/gse236077-sample-2026-12-29/successor.json",
+          "data/quality/gse236077-sample-2026-12-29/verification.json",
+          "data/internal-qc/codex-2026-12-04/GSE236077/pairs.tsv.gz",
+          "data/internal-qc/codex-2026-12-04/GSE236077/summary.tsv",
+          "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_DE.tsv"
         ]
       }
     },
@@ -194,34 +189,24 @@
           "id": "independent_replication",
           "label": "Independent biological replication",
           "status": "review",
-          "note": "Primary-source replication review remains unresolved. The complete author Zenodo archive resolves the misleading GSM-looking local aliases to twelve actual hypothalamic profiles. Its 57,010-gene by 185-library count body exactly matches the deposited GEO matrix, and unique author names join whole original GEO descriptions. Current aliases GSM7517823-7517828 map to hypothalamic GSM7517799-GSM7517804; GSM7517883-GSM7517888 map to GSM7517859-GSM7517864. The alias-named PFC records remain preserved as the original mistaken interpretation, not the tissue identity of the selected count columns. Actual HY metadata preserves animals 1-6 and 13-18 in cages 34-36 and 40-42, two animals per cage. Primary study 1 randomized three cages per diet; the current model has no cage adjustment. HY GSM7517859, retained as local GSM7517883, additionally has the deposited qc: fail PCA flag. Source identity is resolved, but cage-level dependency and the selected flagged profile require model/filtering review. The separately housed twenty-four-hour fasting study is excluded. Scientific input bytes, aliases, selection and model are unchanged.",
+          "note": "Eleven libraries from eleven mice: six chow and five HFD. The authors randomized three cages per diet with two mice per cage, and the model has no cage adjustment, so dependence between cage mates still needs review. The local GSM-looking names are count-column aliases: GSM7517823-GSM7517828 are GEO GSM7517799-GSM7517804 (chow, mice 1-6, cages 34-36) and GSM7517884-GSM7517888 are GEO GSM7517860-GSM7517864 (HFD, mice 14-18, cages 40-42). The sixth HFD library, GEO GSM7517859 (local alias GSM7517883, mouse 13, cage 40), was removed on 2026-12-29. Its expression matches the hippocampus libraries of the same study and not the hypothalamus ones, the deposit flags it qc: fail PCA, and the authors left it out of their own model. The separately housed twenty-four-hour fasting study is not included. Reviewed decision 2026-12-29 (gse236077-refit-v1).",
           "evidence": [
             "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-            "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
-            "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
+            "data/quality/gse236077-sample-2026-12-29/replication-decision.json",
+            "scripts/lib/reviewedDecisions20261204.mts",
+            "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
+            "data/quality/gse236077-sample-2026-12-29/successor.json",
+            "data/quality/gse236077-sample-2026-12-29/verification.json",
             "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/GSE236077_family.soft.gz",
             "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/PMC10771486.xml",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region_mapping.py",
-            "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_counts.csv.gz",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_code.py",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_metadata.py",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.download.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip.download.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz.download.json",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml",
-            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml.download.json",
-            "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE236077.json"
+            "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip"
           ]
         },
         {
           "id": "model_validity",
           "label": "Model design and input scale",
           "status": "pass",
-          "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+          "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
           "evidence": [
             "geo_replication/config/datasets.tsv",
             "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
@@ -234,7 +219,7 @@
         "label": "Reviewed source and model limitations",
         "status": "review",
         "required": true,
-        "note": "default track/hfd_vs_chow: The exact recovered source crosswalk places the 12 selected animals in six named cages, two animals per cage; three cages were randomized to each diet. The current group-only model lacks cage structure. In addition, actual HY GSM7517859, retained under local alias GSM7517883, has the deposited qc: fail PCA flag. Both source-model handling and retention of the flagged input require review; source aliases and counts stay unchanged.",
+        "note": "default track/hfd_vs_chow: The eleven selected animals come from six named cages, two per cage except cage 40, which keeps one. Three cages were randomized to each diet, and the group-only model has no cage term. A cage-level refit of the same eleven libraries agrees with the published log2 fold changes (Pearson 0.999, same sign for 97.5% of the 21,906 genes in both tables) and has no gene at FDR < 0.05. Those two figures join pairs.tsv.gz to the current DE table; summary.tsv compares the same refit with the earlier twelve-library table (Pearson 0.516). The twelfth library, labelled HY in the deposit (GSM7517859, local alias GSM7517883), has the deposited qc: fail PCA flag. It was removed on 2026-12-29 because its expression matches the hippocampus libraries of the same study. Assignment by cage still requires review.",
         "evidence": [
           "data/internal-qc/assessments.generated.json",
           "data/internal-qc/replication-2026-09-05/replication-evidence.json",
@@ -255,7 +240,12 @@
           "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz.download.json",
           "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml",
           "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml.download.json",
-          "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE236077.json"
+          "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE236077.json",
+          "data/quality/gse236077-sample-2026-12-29/successor.json",
+          "data/quality/gse236077-sample-2026-12-29/verification.json",
+          "data/internal-qc/codex-2026-12-04/GSE236077/pairs.tsv.gz",
+          "data/internal-qc/codex-2026-12-04/GSE236077/summary.tsv",
+          "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_DE.tsv"
         ]
       }
     },

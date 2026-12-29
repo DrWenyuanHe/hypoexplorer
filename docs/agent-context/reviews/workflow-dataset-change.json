@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "679a5d479f347e12e84e00a692628d3b5c457a911dd0774c58b25e81372f033c",
+  "fingerprint": "b170fcd44f7dabbb7b9407cf610d370d5bdf3031b1051cb2aa5321f54368dd8f",
   "outcome": "no-impact",
-  "explanation": "Catalog selection preserves offline pointers and shards. Deployment verification uses the original QC input digests for missing or reduced samples of hosted tracks. The change leaves dataset intake, scientific records and the expression wire format unchanged.",
+  "explanation": "The contract lock moved to the analysis commit that refits GSE236077 with eleven libraries. The sync brought four evidence files, and the rebuilt meta.js was copied with it. Both follow the documented order, so the guide needs no change.",
   "references": [
-    "scripts/lib/deployedDataVerification.mts",
-    "scripts/lib/queryRoot.mts",
-    "docs/agent-context/delivery.md",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "docs/runbooks/REPOSITORY_SPLIT.md",
+    "scripts/split/contract-lock.json",
+    "public/datasets/mouse_hypo_hfd_gse236077/meta.js"
   ]
 }

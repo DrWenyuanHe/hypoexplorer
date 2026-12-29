@@ -54,7 +54,7 @@
     "data/author-validation/continued-sources/GSE285906/s42003-026-10441-3_reference.pdf": "82e0f011233627125e6df61a71e653606d6b793a47c95b0948577d4a47899e7d",
     "data/author-validation/continued-sources/round4-2026-09-05/GSE167105/PMC8410017.xml": "e24a1a26ba9ae81805154ead30048c9f9dd7060d6f9b7808339594ce56f591dc",
     "data/author-validation/continued-sources/ten-dataset-followup-2026-09-04/GSE98519/PMC5570277.xml": "f9acc3d94b6d65974265609ad759782a95355fa30ca3c967f77b8db12a9ae684",
-    "data/author-validation/mechanical-audit.generated.json": "a13bd8706e5343481bb2a0ac2f7652c19e2d12f2f077a661bfe1c24ccbc2facc",
+    "data/author-validation/mechanical-audit.generated.json": "c85a1ba4b788a61583eaf8c5cb2ae62ba18b26dbfd7725ad5fc05f67caa3fee3",
     "data/intake/circadb-2026-11-20/analyses.json": "3ac2e026511344575cd50ac19176cc599c8bb0b38970d79cc01dc5e31f3b45bd",
     "data/intake/circadb-2026-11-20/audit.generated.json": "339219930a0dcb65e9a938e6f6e5c61175caff07145c33bf98bdc41f8e80acf9",
     "data/intake/circadb-2026-11-20/sources/fetch_circadb_assay.py": "242db50ef9c256ef9328105ebf97d366816fb1e989c74ea87bd2afc3bdc464c0",
@@ -84,7 +84,7 @@
     "data/internal-qc/advancement-r460-2026-09-25/hfd/107324-independent.json": "052fc5906f6ef7ce655d788eeb9a785f0392e6a049b4b4d53da5a53805e8a7f0",
     "data/internal-qc/advancement-r460-2026-09-25/macaque/atlas-evidence.json": "33503ff2031c24d2bc02d6e3907b4342174b0189790ab8fe88bad2459abb2fc7",
     "data/internal-qc/advancement-r460-2026-09-25/macaque/pseudobulk-refit.json": "8db8cd8bac4260e1483ecbeaf49a33c314d3d04a1349ec0d2ead8523c972fcc5",
-    "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json": "6e600d469199190e5435663a0dabf383d89476c71c6e453ec98f40524a92e643",
+    "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json": "d1a5db05925eb02056301741452d82f452630bf565ee7b0c51300c86a7d08b44",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/E-MTAB-12340-6d3df92d402941be9c56203733bd32eac3a3bfbf1cd842cdf000a0496830927d.json": "e43c9950ff36b1f23aff528f1a6b35c2d05a55f1c58110f21ce74ea692baa10e",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/E-MTAB-15488_opa1_vs_flox-8f3a28fed7dc10ebd5210581d5836c07e730fbc9b7b195b9a4c7cbb3c8f0d3ae.json": "cf3a257c9f54c90ec5d163d480c10d0c24579bdac5ab4fe83bc1b7378ab65b1e",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/E-MTAB-15488-5165416036b47db252d1e9e8f0c4e9170d58e35b6c06b4d4606fef1e348b5853.json": "21b585297b61c8bc3be06a1d46d85476560f03babd12e56cedecfc1ab92c7624",
@@ -174,6 +174,7 @@
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE235479-423039e68479c57d0bd0b6c9c26d1f981c04b574c8df15999a255925899b1c76.json": "ff3f7312a9fa8a06a94b23043ca9cce6aee162ac4ada5c91f59ccabb205bfa85",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE235792-da21fe63320d2e5617ad48d281d5511486219ab0f8c9bf6d32c823e003de520f.json": "3945c98f80f33555386f32941b7ad4f99d537ec6a4d844c876a9cd35ee1e4d93",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE236077-6dca8bfc135c10a4c282ec964e3cffcb6ceeea32254ffbde5513a26157590ea2.json": "97259345950d6e1b948199573d02c189c77945806d773bce160fff856acd7e05",
+    "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE236077-821ba9acae709f865e35545203bf0ea6987cb76ee79c69646eb091b86ef9e5b0.json": "64068737a5b8a5d241852f19464bed4b209a25465051518e4171508703e4235a",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE240365-5872807ec6b1b0f64b89ba90b6263b63e70f1bf9573e6cda4dfd634f6b32401b.json": "c4d6510d5cd38c7217a58d241cc3a25951b3d2d0056bfd883422ed0af11f0e32",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE240484-fb44ec960d6f2c5e3556dcdaf5bd64d73334f5074ae9e747a631775085a4203e.json": "0a6c304944559e7e5ce61fc69cceb03b3ee1b45d9f1e5e08ebb6cb0a49d52d82",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE242187-01f1419ab5fb215d78e8a37cc15010eaa0a105fe83507006f3fe350146ecdbcb.json": "121605f0b6e807c23b59c18f4af3a4ad025376642da71768689f5359462c1500",
@@ -389,7 +390,7 @@
     "data/internal-qc/conservation-round2-2026-09-11/evidence.json": "58122ccf01fcc9d5d290a90ac3bac563e9d32b9c3396b8e022986fd02507ce0c",
     "data/internal-qc/conservation-round2-2026-09-11/produce.py": "1d24825e16bd59a09ee8e2e46fde532ef3106ae2a90576cb626245aa8d9bcd98",
     "data/internal-qc/hfd-intake-2026-09-12/107324-source-independent.json": "5df2f8432ba89994ede3e1a98945c3e8d9626ef49267f8633ff28afa68c0a585",
-    "data/internal-qc/input-availability.generated.json": "713af2de31fcb613bafac0ac32c8af0bb2e5a9472db5ca896a339a93d63b263c",
+    "data/internal-qc/input-availability.generated.json": "05b204da12f30c8fa6e4e3cc77c3ef2a85aec9eb36456509b4a37a64454133e8",
     "data/internal-qc/intake-numeric-2026-09-11/evidence.json": "d5231e0a8a60bfa25846805afe002da11221d1697e8befb8186baf825c94b30e",
     "data/internal-qc/intake-numeric-2026-09-11/intakeNumericEvidence.mts": "46cf493a9bbe95ee01879ed0a7a3a016cf951b0cb9a91f720ae44dd731d9d133",
     "data/internal-qc/intake-numeric-2026-09-11/pinned/E-MTAB-15488_opa1_vs_flox-969dac481821a63c43bfcdcd35c8aefc3895f8a803c57baee830007d5edae719.json": "699319b95e3bee2ef9a371e3e55bf201d14ac0b43fcd4c3f66b46e4cfea1e574",
@@ -1440,6 +1441,9 @@
     "data/quality/codex-2026-12-04/verdicts/mouse_hypo_cox10_gse224780.json": "0d2757e3d656957428af2ec540f9f0a43a4e1174895b4ed9d3d64ff57e4a9f0a",
     "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse294478.json": "caec91232e60dade1350efececa8f020b50b755e517f27f6c6b67cf96a6136e7",
     "data/quality/codex-2026-12-04/verdicts/mouse_hypo_fasting_gse87544.json": "1deb5addfcbc43caf6f05181614e0fb4b41f17c0dbd0644e934707fd246a988a",
+    "data/quality/gse236077-sample-2026-12-29/replication-decision.json": "c30b3128d08db1d118a17715c4d7a0ead85986c12b9ae2c0c3fa3fdcf3125c5e",
+    "data/quality/gse236077-sample-2026-12-29/successor.json": "6bc23918b767a9698821b631dfa5dccc38568cff1a7447891c6b6b27c977c930",
+    "data/quality/gse236077-sample-2026-12-29/verification.json": "e5dd3fa1103e5c17f617fd1d069fad5cfb20ddafaf6025782fd1c88e3d763918",
     "data/quality/hfd-intake-2026-09-12/preserved-inputs/493ce7c5098eeb870204c6b143fe49b185f6ef491f68a91345eb7d479f0e3a84.gz": "49dd9c831f20455f5beabb29d157bcf3d1f1588595431566d5657a77caf1d5e2",
     "data/quality/hfd-intake-2026-09-12/preserved-inputs/manifest.json": "cac07cc7d9b70dcbf42018ba8f1e3a67e71c2705e7d71c87e61a2d93c6cf0f13",
     "data/quality/regeneration-r460-2026-09-25/r460-inputs.json": "d4ec01ede49596a1ec4f639b33a72de396cafcb79b2156499b3565cf3779b433",
@@ -3243,11 +3247,11 @@
     "geo_replication/datasets/GSE235792_mmus_hypothalamus_diabetes/raw/source/GSM7509662_LBG_HBW_M_HTH_2.txt.gz": "97b55356b4a649e820c76eb701fd83505d71c0c97f91e00a2d2895cd22254914",
     "geo_replication/datasets/GSE235792_mmus_hypothalamus_diabetes/raw/source/GSM7509663_LBG_HBW_M_HTH_3.txt.gz": "526779c6bca4fa502c6888c33bc37d389f65840e3595b96dfc54c60b6d5f1e85",
     "geo_replication/datasets/GSE235792_mmus_hypothalamus_diabetes/raw/source/GSM7509664_LBG_HBW_M_HTH_4.txt.gz": "beb9f885fa7f83056aac3d80e7f7c87e8314dc8eeb243d3ffb87fd3d0c4fa139",
-    "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv": "d6a6078798ad0223d0fed0cf0660b6ef156b1a999b33ee225aabcf1f5f6df944",
-    "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_cpm_normalization.tsv": "e882b6d4c3f4526ffe718d5b678d978760697a5310fe0d81f3db3e292ba08142",
-    "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_DE.tsv": "280a4e87dfb542b06634100ca3c670849b529eb6616dd740c94b254f1d61bb55",
+    "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv": "e7fa6f68ef10e9ceda37bc5dcb12b69c6ce3038019f64476e642efa73e750854",
+    "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_cpm_normalization.tsv": "fe82c0b80ccff664de5dfb3bbf89cff0fc3c75674d1b0dd1cf03eed0a03f9f41",
+    "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_DE.tsv": "24331fb38d31a6803ab72a6bb0583590c0a6426f1289e303908d29ddd7d99539",
     "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_feature_map.tsv.gz": "667891eca90e4903aad5b933b10242d2273edaa58ab109ddd58872dc180b4f63",
-    "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_provenance.tsv": "4f4dd23b9e6ae550ee470bd6011bdb9a2b9dc8decc8907c3f381bcdd84e2723f",
+    "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_provenance.tsv": "41c991285ae9dd4936008d2c6915c21ddeae393515fc4d597a470a1789ca3d93",
     "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_counts.csv.gz": "ebe151da6eb8890120ca85fbf63acbfd00802eb627348ebbb66c1375ac2c5153",
     "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_hypothalamus_counts.csv.gz": "c062cbf4fcdcf36299924de32048eb8b16ae1c3a25fdd8ca586c3c805381e179",
     "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/metadata/GSE240365_samplesheet.tsv": "f077a4f0fd37238ff4f03c78f238af72cfca8e54e599faa9e174b6ff19fe0b7e",
@@ -4533,7 +4537,7 @@
     "public/datasets/mouse_hypo_heat_stress_gse128660/track_hypothalamus.js": "305362f940bf4ad9dad07fbc47970cdc1ff0d3d640f61f4fe79b2cc78e04fefa",
     "public/datasets/mouse_hypo_hfd_emtab6929/track_hypothalamus.js": "560b975e2469693e20fe0bb4c08ee8a3c2f8f146228db90296e38baba58f9d23",
     "public/datasets/mouse_hypo_hfd_gse220533/track_whole.js": "e23700138293d55092c6de6b6648a83f17018b2472861d38343b48b9a57b3310",
-    "public/datasets/mouse_hypo_hfd_gse236077/track_hypothalamus.js": "40f8240543642ea99c0da80b2c528209bc94d54b62219ee7ed30a1ef5d0718cd",
+    "public/datasets/mouse_hypo_hfd_gse236077/track_hypothalamus.js": "d458221358bc455bbeecd064513d9ec544143d1d7fd4789fc61c4779596a34bd",
     "public/datasets/mouse_hypo_hfd_tc_gse305719/track_hypothalamus.js": "fb9c764d5750f7f009f433eb088e66183c23e16288f8a1949fa483c80ec996d1",
     "public/datasets/mouse_hypo_hfhs_gse235479/track_hypothalamus.js": "da0619ceb3231168aa857a06d8d781af5ed90ab92c4c20295fb33076c13b06d6",
     "public/datasets/mouse_hypo_hibernation_gse295250/track_hypothalamus.js": "b334914059bad249d6dc83b93b6c599126b766190b8c9a28e94063d014de7d60",
@@ -4642,7 +4646,7 @@
     "scripts/audit_source_relationship_r460.mts": "39540171b60d929843e055cc500c7202fe01e6255a5f979feb3640b52cef2d64",
     "scripts/build_circadb_bundles_r460.mts": "5ba3da9c602cacfb69692efa7b45975ada79c2ccfab73591b91d8ab288d77d63",
     "scripts/build_hfd_bundles_r460.mts": "cf15bf407aeedb5d2de84051ba47a25f4fc41bafe458091d8a37c857f1ee69bf",
-    "scripts/build_internal_qc_r460.mts": "df5f92f7cc0a31ab255c7af491d092f5f6b7743d4deb7f8a60e73abef370aa11",
+    "scripts/build_internal_qc_r460.mts": "23a90d3df9d57e6396188ba15817c2bb87a0486bba1310632b67a293809e34ec",
     "scripts/build_oxt_avp_bundles_r460.mts": "dc2a24c7012b60ba0559cba1d74e2ccc81bd332fac6cfeaed1eff6e8f5b08288",
     "scripts/de_gse135639.R": "5e56bc9a612525b72516324038e328c97cefa03c9efaefdf3f5f6599f2b1476b",
     "scripts/de_gse157077.R": "4a4fa45d8c55f84a4303582a40ef804874c30e9be1f37be24012ddb54519beff",
@@ -4653,6 +4657,7 @@
     "scripts/lib/de_common.R": "5ce2d13450762feaa931d0a6a2ad5523e30f7d9f06e30842ec7cce71299bef94",
     "scripts/lib/fgseaProvenance.mts": "6a78b63f6048a2120c4ab822b6ef991fc4bdab9f33735480b5c223144f4c7c0d",
     "scripts/lib/geneSymbol.mts": "3ff6f33ae818d79f017006dadff37e05fcdb22c01c86b00fdbd8b8a237b73d21",
+    "scripts/lib/gse236077Refit.mts": "bbac665399629c45772ff983721457e097795ff685147c56b1519f0eb94aa5b4",
     "scripts/lib/hfdIntakeEvidence.mts": "4fcf6ab14aa9b6492517981462f2985f49af801016dd9dd5e3df3c817be3b551",
     "scripts/lib/hfdReplayValidation.mts": "13e190717c85cef4acedf471b77f54aaa870b749be6addad2c7d8736e2d3632b",
     "scripts/lib/hfdReplayValidationR460.mts": "1c97c40f5aabaf614ecf97639902f199969f376a03901035cd91b3afd09b0156",
@@ -4664,7 +4669,7 @@
     "scripts/lib/oxtAvpIntakeEvidence.mts": "73bccbddf315c0c7faeec0b13a656686a0dbefbbfbb84ed3d87053affc189c4b",
     "scripts/lib/qcInputAvailability.mts": "2dc42f1c452a5bfb0faa4fb295b9a682a2ec47e1f3f60cd9e6822616177abddd",
     "scripts/lib/replicationEvidence.mts": "9ac0d34ab10d8dc79cd9fcf9a013077c300f545399ec5684c4bceaaeb2c62877",
-    "scripts/lib/reviewedDecisions20261204.mts": "5463455205e787d9725e6fd4acdab5d9bddf8fb04ed8224e508b354bf6dad911",
+    "scripts/lib/reviewedDecisions20261204.mts": "9fe0e74769e06a8fcbd2a800a660529e7e6aaa23b20227da90ac5e3adb21e70b",
     "scripts/lib/sourceComparisonScope.mts": "bb9fa220ccea7d4d05cb39d595fdd21794f66e0dab332c08040827d3a0bc4466",
     "scripts/lib/sourceRelationshipR460.mts": "e7a6f3196524e2be399f1b70b8cdf3cc0e495afd7aae352b3ccefb2faffd96fa",
     "scripts/migrate_macaque_bundles.mts": "f98b0467cca7c0b731b242d462e5201af7b9295e8a63a1327fb29dcd63f29ff8",
@@ -7469,7 +7474,7 @@
             "id": "source_integrity",
             "label": "Source file integrity",
             "status": "pass",
-            "note": "Authenticated official originals reconstruct every 741,130 parsed cell (57,010 complete rows, 13 columns). Complete registered rows and columns are reconstructed from the original selected source fields. Extra study tissues, ages, conditions and annotations outside this registered table are listed separately; no current input column is omitted. The author archive resolves all 185 original regional columns by complete matrix identity and unique GEO description joins. Local GSM-looking aliases remain unchanged; the authoritative HY GSMs, cages and author QC flags are retained in region-column-proof.json. Source integrity does not establish conservation or biological replication.",
+            "note": "Authenticated official originals reconstruct every 741,130 parsed cell (57,010 complete rows, 13 columns). Complete registered rows and columns are reconstructed from the original selected source fields. Extra study tissues, ages, conditions and annotations outside this registered table are listed separately; no current input column is omitted. The author archive resolves all 185 original regional columns by complete matrix identity and unique GEO description joins. Local GSM-looking aliases remain unchanged; the authoritative HY GSMs, cages and author QC flags are retained in region-column-proof.json. Source integrity does not establish conservation or biological replication. Since 2026-12-29 the analysis uses eleven of these twelve columns; the matrix itself is unchanged.",
             "evidence": [
               "data/internal-qc/source-authenticity-2026-09-05/round5/evidence.json",
               "data/internal-qc/source-authenticity-2026-09-05/round5/reconstruct_inputs.py",
@@ -7503,14 +7508,16 @@
               "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml.download.json",
               "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
               "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/complete-reconstructed-input.tsv.gz"
+              "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/complete-reconstructed-input.tsv.gz",
+              "data/quality/gse236077-sample-2026-12-29/successor.json",
+              "scripts/lib/gse236077Refit.mts"
             ]
           },
           {
             "id": "sample_assignment",
             "label": "Sample and group assignments",
             "status": "pass",
-            "note": "6 baseline and 6 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "note": "6 baseline and 5 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
             "evidence": [
               "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
               "public/datasets/mouse_hypo_hfd_gse236077/track_hypothalamus.js",
@@ -7521,34 +7528,24 @@
             "id": "independent_replication",
             "label": "Independent biological replication",
             "status": "review",
-            "note": "Primary-source replication review remains unresolved. The complete author Zenodo archive resolves the misleading GSM-looking local aliases to twelve actual hypothalamic profiles. Its 57,010-gene by 185-library count body exactly matches the deposited GEO matrix, and unique author names join whole original GEO descriptions. Current aliases GSM7517823-7517828 map to hypothalamic GSM7517799-GSM7517804; GSM7517883-GSM7517888 map to GSM7517859-GSM7517864. The alias-named PFC records remain preserved as the original mistaken interpretation, not the tissue identity of the selected count columns. Actual HY metadata preserves animals 1-6 and 13-18 in cages 34-36 and 40-42, two animals per cage. Primary study 1 randomized three cages per diet; the current model has no cage adjustment. HY GSM7517859, retained as local GSM7517883, additionally has the deposited qc: fail PCA flag. Source identity is resolved, but cage-level dependency and the selected flagged profile require model/filtering review. The separately housed twenty-four-hour fasting study is excluded. Scientific input bytes, aliases, selection and model are unchanged.",
+            "note": "Eleven libraries from eleven mice: six chow and five HFD. The authors randomized three cages per diet with two mice per cage, and the model has no cage adjustment, so dependence between cage mates still needs review. The local GSM-looking names are count-column aliases: GSM7517823-GSM7517828 are GEO GSM7517799-GSM7517804 (chow, mice 1-6, cages 34-36) and GSM7517884-GSM7517888 are GEO GSM7517860-GSM7517864 (HFD, mice 14-18, cages 40-42). The sixth HFD library, GEO GSM7517859 (local alias GSM7517883, mouse 13, cage 40), was removed on 2026-12-29. Its expression matches the hippocampus libraries of the same study and not the hypothalamus ones, the deposit flags it qc: fail PCA, and the authors left it out of their own model. The separately housed twenty-four-hour fasting study is not included. Reviewed decision 2026-12-29 (gse236077-refit-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-              "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
-              "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
+              "data/quality/gse236077-sample-2026-12-29/replication-decision.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
+              "data/quality/gse236077-sample-2026-12-29/successor.json",
+              "data/quality/gse236077-sample-2026-12-29/verification.json",
               "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/GSE236077_family.soft.gz",
               "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/PMC10771486.xml",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/region_mapping.py",
-              "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_counts.csv.gz",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_code.py",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_metadata.py",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.json",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.download.json",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip.download.json",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz.download.json",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml",
-              "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml.download.json",
-              "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE236077.json"
+              "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip"
             ]
           },
           {
             "id": "matrix_values",
             "label": "Input matrix values",
             "status": "pass",
-            "note": "57,010 rows across 12 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+            "note": "57,010 rows across 11 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
             "evidence": [
               "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_hypothalamus_counts.csv.gz"
             ]
@@ -7567,7 +7564,7 @@
             "label": "Count conservation",
             "required": true,
             "status": "pass",
-            "note": "All 57,010 genes in each of the 12 selected hypothalamus columns are conserved exactly. The complete 185-library author/GEO matrix identity and unique original metadata joins fix the regional columns. Local GSM-looking aliases remain unchanged. Shared cages and author sample-QC flags remain separate review limitations.",
+            "note": "All 57,010 genes in each of the 12 selected hypothalamus columns are conserved exactly. The complete 185-library author/GEO matrix identity and unique original metadata joins fix the regional columns. Local GSM-looking aliases remain unchanged. Shared cages and author sample-QC flags remain separate review limitations. Since 2026-12-29 the analysis uses eleven of these twelve columns; the matrix itself is unchanged.",
             "evidence": [
               "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_hypothalamus_counts.csv.gz",
               "data/internal-qc/conservation-round2-2026-09-11/evidence.json",
@@ -7603,18 +7600,20 @@
               "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_counts.csv.gz",
               "geo_replication/config/datasets.tsv",
               "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
-              "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv"
+              "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv",
+              "data/quality/gse236077-sample-2026-12-29/successor.json",
+              "scripts/lib/gse236077Refit.mts"
             ]
           },
           {
             "id": "normalization",
             "label": "Normalization and transformation",
             "status": "pass",
-            "note": "All 12 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 21,906 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+            "note": "All 11 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 22,166 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
             "evidence": [
               "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_hypothalamus_counts.csv.gz",
               "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
-              "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE236077-6dca8bfc135c10a4c282ec964e3cffcb6ceeea32254ffbde5513a26157590ea2.json",
+              "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE236077-821ba9acae709f865e35545203bf0ea6987cb76ee79c69646eb091b86ef9e5b0.json",
               "scripts/audit_internal_normalization_r460.R",
               "scripts/lib/de_common.R"
             ]
@@ -7623,7 +7622,7 @@
             "id": "model_validity",
             "label": "Model design and input scale",
             "status": "pass",
-            "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
             "evidence": [
               "geo_replication/config/datasets.tsv",
               "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
@@ -7634,7 +7633,7 @@
             "id": "output_integrity",
             "label": "Result integrity and statistical values",
             "status": "pass",
-            "note": "All 21,906 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "note": "All 22,166 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
             "evidence": [
               "public/datasets/mouse_hypo_hfd_gse236077/track_hypothalamus.js",
               "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_DE.tsv"
@@ -7652,7 +7651,7 @@
               "id": "source_integrity",
               "label": "Source file integrity",
               "status": "pass",
-              "note": "Authenticated official originals reconstruct every 741,130 parsed cell (57,010 complete rows, 13 columns). Complete registered rows and columns are reconstructed from the original selected source fields. Extra study tissues, ages, conditions and annotations outside this registered table are listed separately; no current input column is omitted. The author archive resolves all 185 original regional columns by complete matrix identity and unique GEO description joins. Local GSM-looking aliases remain unchanged; the authoritative HY GSMs, cages and author QC flags are retained in region-column-proof.json. Source integrity does not establish conservation or biological replication.",
+              "note": "Authenticated official originals reconstruct every 741,130 parsed cell (57,010 complete rows, 13 columns). Complete registered rows and columns are reconstructed from the original selected source fields. Extra study tissues, ages, conditions and annotations outside this registered table are listed separately; no current input column is omitted. The author archive resolves all 185 original regional columns by complete matrix identity and unique GEO description joins. Local GSM-looking aliases remain unchanged; the authoritative HY GSMs, cages and author QC flags are retained in region-column-proof.json. Source integrity does not establish conservation or biological replication. Since 2026-12-29 the analysis uses eleven of these twelve columns; the matrix itself is unchanged.",
               "evidence": [
                 "data/internal-qc/source-authenticity-2026-09-05/round5/evidence.json",
                 "data/internal-qc/source-authenticity-2026-09-05/round5/reconstruct_inputs.py",
@@ -7686,14 +7685,16 @@
                 "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml.download.json",
                 "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
                 "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/complete-reconstructed-input.tsv.gz"
+                "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/complete-reconstructed-input.tsv.gz",
+                "data/quality/gse236077-sample-2026-12-29/successor.json",
+                "scripts/lib/gse236077Refit.mts"
               ]
             },
             {
               "id": "sample_assignment",
               "label": "Sample and group assignments",
               "status": "pass",
-              "note": "6 baseline and 6 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+              "note": "6 baseline and 5 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
               "evidence": [
                 "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
                 "public/datasets/mouse_hypo_hfd_gse236077/track_hypothalamus.js",
@@ -7704,34 +7705,24 @@
               "id": "independent_replication",
               "label": "Independent biological replication",
               "status": "review",
-              "note": "Primary-source replication review remains unresolved. The complete author Zenodo archive resolves the misleading GSM-looking local aliases to twelve actual hypothalamic profiles. Its 57,010-gene by 185-library count body exactly matches the deposited GEO matrix, and unique author names join whole original GEO descriptions. Current aliases GSM7517823-7517828 map to hypothalamic GSM7517799-GSM7517804; GSM7517883-GSM7517888 map to GSM7517859-GSM7517864. The alias-named PFC records remain preserved as the original mistaken interpretation, not the tissue identity of the selected count columns. Actual HY metadata preserves animals 1-6 and 13-18 in cages 34-36 and 40-42, two animals per cage. Primary study 1 randomized three cages per diet; the current model has no cage adjustment. HY GSM7517859, retained as local GSM7517883, additionally has the deposited qc: fail PCA flag. Source identity is resolved, but cage-level dependency and the selected flagged profile require model/filtering review. The separately housed twenty-four-hour fasting study is excluded. Scientific input bytes, aliases, selection and model are unchanged.",
+              "note": "Eleven libraries from eleven mice: six chow and five HFD. The authors randomized three cages per diet with two mice per cage, and the model has no cage adjustment, so dependence between cage mates still needs review. The local GSM-looking names are count-column aliases: GSM7517823-GSM7517828 are GEO GSM7517799-GSM7517804 (chow, mice 1-6, cages 34-36) and GSM7517884-GSM7517888 are GEO GSM7517860-GSM7517864 (HFD, mice 14-18, cages 40-42). The sixth HFD library, GEO GSM7517859 (local alias GSM7517883, mouse 13, cage 40), was removed on 2026-12-29. Its expression matches the hippocampus libraries of the same study and not the hypothalamus ones, the deposit flags it qc: fail PCA, and the authors left it out of their own model. The separately housed twenty-four-hour fasting study is not included. Reviewed decision 2026-12-29 (gse236077-refit-v1).",
               "evidence": [
                 "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-                "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
-                "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
+                "data/quality/gse236077-sample-2026-12-29/replication-decision.json",
+                "scripts/lib/reviewedDecisions20261204.mts",
+                "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
+                "data/quality/gse236077-sample-2026-12-29/successor.json",
+                "data/quality/gse236077-sample-2026-12-29/verification.json",
                 "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/GSE236077_family.soft.gz",
                 "data/internal-qc/replication-2026-09-05/round5-e/sources/GSE236077/PMC10771486.xml",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/replays/GSE236077/region-column-proof.json",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/region_mapping.py",
-                "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_counts.csv.gz",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_code.py",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/fetch_region_metadata.py",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.json",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/zenodo-10116113.download.json",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip.download.json",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/GSE236077_family.soft.gz.download.json",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml",
-                "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/PMC10771486.xml.download.json",
-                "data/internal-qc/replication-2026-09-05/round5-e/mappings/GSE236077.json"
+                "data/internal-qc/source-authenticity-2026-09-05/round5/region-code/dmb-zenodo_0.9.2.zip"
               ]
             },
             {
               "id": "matrix_values",
               "label": "Input matrix values",
               "status": "pass",
-              "note": "57,010 rows across 12 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+              "note": "57,010 rows across 11 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
               "evidence": [
                 "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_hypothalamus_counts.csv.gz"
               ]
@@ -7750,7 +7741,7 @@
               "label": "Count conservation",
               "required": true,
               "status": "pass",
-              "note": "All 57,010 genes in each of the 12 selected hypothalamus columns are conserved exactly. The complete 185-library author/GEO matrix identity and unique original metadata joins fix the regional columns. Local GSM-looking aliases remain unchanged. Shared cages and author sample-QC flags remain separate review limitations.",
+              "note": "All 57,010 genes in each of the 12 selected hypothalamus columns are conserved exactly. The complete 185-library author/GEO matrix identity and unique original metadata joins fix the regional columns. Local GSM-looking aliases remain unchanged. Shared cages and author sample-QC flags remain separate review limitations. Since 2026-12-29 the analysis uses eleven of these twelve columns; the matrix itself is unchanged.",
               "evidence": [
                 "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_hypothalamus_counts.csv.gz",
                 "data/internal-qc/conservation-round2-2026-09-11/evidence.json",
@@ -7786,18 +7777,20 @@
                 "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_counts.csv.gz",
                 "geo_replication/config/datasets.tsv",
                 "data/internal-qc/source-authenticity-2026-09-05/audit_source_authenticity.py",
-                "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv"
+                "data/internal-qc/source-authenticity-2026-09-05/configuration-snapshots/ebcde6f7a39e06c13a6c728c742f003dc9d88bc67a47ad4a6e0cc9902155788a.tsv",
+                "data/quality/gse236077-sample-2026-12-29/successor.json",
+                "scripts/lib/gse236077Refit.mts"
               ]
             },
             {
               "id": "normalization",
               "label": "Normalization and transformation",
               "status": "pass",
-              "note": "All 12 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 21,906 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+              "note": "All 11 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 22,166 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
               "evidence": [
                 "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_hypothalamus_counts.csv.gz",
                 "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
-                "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE236077-6dca8bfc135c10a4c282ec964e3cffcb6ceeea32254ffbde5513a26157590ea2.json",
+                "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE236077-821ba9acae709f865e35545203bf0ea6987cb76ee79c69646eb091b86ef9e5b0.json",
                 "scripts/audit_internal_normalization_r460.R",
                 "scripts/lib/de_common.R"
               ]
@@ -7806,7 +7799,7 @@
               "id": "model_validity",
               "label": "Model design and input scale",
               "status": "pass",
-              "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 10 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+              "note": "edgeR-QL matches the configured counts input. Recomputed group design rank is 2/2, with 9 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
               "evidence": [
                 "geo_replication/config/datasets.tsv",
                 "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/metadata/GSE236077_samplesheet.tsv",
@@ -7817,7 +7810,7 @@
               "id": "output_integrity",
               "label": "Result integrity and statistical values",
               "status": "pass",
-              "note": "All 21,906 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+              "note": "All 22,166 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
               "evidence": [
                 "public/datasets/mouse_hypo_hfd_gse236077/track_hypothalamus.js",
                 "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/processed/GSE236077_DE.tsv"

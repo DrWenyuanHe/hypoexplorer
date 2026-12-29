@@ -1,16 +1,15 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "aa819a50c618b5702b8ae18536a62cf6f1409b6d4c6079df5d1886446cdd73f8",
+  "fingerprint": "f2ed431bcadea1b5b307ace4a7a685c8b141b1da6761c02b6bfd304c82dca8cc",
   "outcome": "updated",
-  "explanation": "Release 0.16.1 records the viewer and local development fixes in the changelog and all version files. The developer guide covers hosted snapshots and direct offline Vite startup with an inherited origin. Browser checks exercise the preview server's pinned asset routes.",
+  "explanation": "Release 0.16.2 raises the version in the four version files and records the GSE236077 correction in the changelog. The study now has eleven libraries, six chow and five HFD. Its meta.js and four contract files come from hypoexplorer-analysis. No command, folder or entry point changes, so the maps stay as they are.",
   "references": [
     "CHANGELOG.md",
     "package.json",
     "VERSION",
     "CITATION.cff",
-    "docs/DEVELOPMENT.md",
-    "docs/agent-context/delivery.md",
-    "scripts/lib/queryRoot.mts"
+    "public/datasets/mouse_hypo_hfd_gse236077/meta.js",
+    "scripts/split/contract-lock.json"
   ]
 }
