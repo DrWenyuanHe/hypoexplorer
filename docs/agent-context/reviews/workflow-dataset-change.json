@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "12a822828443476e7cbe6ae001228ffc14f4ad6e0b96bfcb3c24385479d7f85a",
+  "fingerprint": "a4f01eaedefb0c1365ec88cf9d609b64c98b9a031120093a0a580d5f7da341b7",
   "outcome": "updated",
   "explanation": "A dataset is now added in two repositories, so this route starts at REPOSITORY_SPLIT.md: analyze, register and build in hypoexplorer-analysis, sync the contract here, copy the rebuilt meta.js and nomenclature files, review the registry snapshot that runs here too, refresh data/seo/studySources.json, rebuild the query and expression indexes from the full bundles, upload to R2 before merging (the browser smoke reads the live host), then deploy. Copied files are staged and checked with check:public-safety before the commit, because this repository is public and their source is private. The R 4.6.0 producer, intake, ledger and nomenclature steps were removed from the route because their programs moved, and the route says that the steps in DATASET_CONTRACT.md belong to hypoexplorer-analysis. Its sources add the runbook and drop data/intake/, where only one contract file remains. The Visium atlas is still built here from its tracked extract. The upload step names one option per changed part (--only <id>, --query-only, --expression-only), each after a remote dry run, because a full upload would also send outdated local bundles. DATASET_CONTRACT.md and REAL_DATA_SHAPES.md now say themselves which repository each step belongs to. Version 0.16.0 (2026-12-28): only the version and deploy scripts in package.json changed; no dataset step is affected.",
   "references": [
