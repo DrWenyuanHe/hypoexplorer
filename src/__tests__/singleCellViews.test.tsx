@@ -63,18 +63,31 @@ describe('CellAtlasBody', () => {
     expect(second.querySelector('.sc-detail')?.textContent).toBe('Arcuate POMC neurons');
     expect(second.querySelector('.sc-note')?.textContent).toBe('Annotated by the authors');
     expect([...second.querySelectorAll('td')].map(cell => cell.textContent)).toEqual([
-      'Neuron', '16.00%', '80of 500', '10.00%', '20.00%', '1.25', '0.20',
+      'Neuron', '16.00%', '80 of 500', '10.00% 20/200', '20.00% 60/300', '1.25', '0.20',
     ]);
-    // Population 4: monkey 1 lacks the feature, so only monkey 2's 50 nuclei count; fewer than 100 is marked.
+    // Population 4: monkey 1 lacks the feature, so only monkey 2's 50 nuclei count.
     const fourth = within(table).getAllByRole('row')[3];
-    expect(fourth.querySelector('.sc-few')?.textContent).toBe('n < 100');
-    // A unit group's share under 100 nuclei shows its count, and every group cell names both counts in its tooltip.
+    expect(fourth.querySelector('.sc-few')).toBeNull();
     const fourthCells = [...fourth.querySelectorAll('td')];
-    expect(fourthCells.map(cell => cell.textContent).slice(1, 5)).toEqual(['10.00%', '5of 50', '—', '10.00%n = 50']);
+    expect(fourthCells.map(cell => cell.textContent).slice(1, 5)).toEqual(['10.00%', '5 of 50', '—', '10.00% 5/50']);
+    expect(fourthCells[3].getAttribute('title')).toBeNull();
     expect(fourthCells[4].getAttribute('title')).toBe('Obese: 5 of 50 nuclei detected');
-    // Population 1's groups hold 200 and 300 nuclei: no count beside the share.
-    expect([...second.querySelectorAll('td')].slice(3, 5).map(cell => cell.querySelector('[data-few]'))).toEqual([null, null]);
     expect(second.querySelectorAll('td')[3].getAttribute('title')).toBe('Normal: 20 of 200 nuclei detected');
+  });
+
+  it('distinguishes sparse counts, measured zeros, and unavailable groups in the table and matrix', () => {
+    render(<CellAtlasBody ready={atlas([
+      group(1, [[400000, 1, 1], [1, null, null]]),
+      group(2, [[1, 0, 0], [0, 0, 0]]),
+      group(3, [[1, null, null], [1, null, null]]),
+    ])} />);
+    const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+    expect(rows.map(row => [...row.querySelectorAll('td')].slice(1).map(cell => cell.textContent))).toEqual([
+      ['0.00025%', '1 of 400,000', '0.00025% 1/400,000', '—', '1.00', '0.0000025'],
+      ['0.00%', '0 of 1', '0.00% 0/1', '—', '—', '0.00'],
+      ['—', '—', '—', '—', '—', '—'],
+    ]);
+    expect(screen.getByRole('img').textContent).toContain('0.00025% detected (1 of 400,000 nuclei)');
   });
 
   it('reranks by mean over all nuclei', () => {
@@ -85,6 +98,24 @@ describe('CellAtlasBody', () => {
     // Population 4's 50 nuclei average 0.40, above population 2's 0.32 and population 1's 0.20.
     expect(within(table).getAllByRole('rowheader').map(cell => cell.firstChild?.textContent))
       .toEqual(['Population 4', 'Population 2', 'Population 1', 'Population 3']);
+  });
+
+  it('scales sparse dot areas by detection and keeps the full hover target', () => {
+    render(<CellAtlasBody ready={atlas([group(1, [[400000, 1, 1], [400000, 4, 4]])])} />);
+    const matrix = screen.getByRole('img');
+    const dots = [...matrix.querySelectorAll('circle > title')].map(title => title.parentElement!);
+    expect(dots.map(dot => dot.textContent)).toEqual([
+      'Monkey 1 · Population 1: 0.00025% detected (1 of 400,000 nuclei)',
+      'Monkey 2 · Population 1: 0.0010% detected (4 of 400,000 nuclei)',
+    ]);
+    const radii = dots.map(dot => Number(dot.getAttribute('r')));
+    expect(radii[0]).toBeGreaterThan(0);
+    expect((radii[1] / radii[0]) ** 2).toBeCloseTo(4);
+    for (const [i, dot] of dots.entries()) {
+      expect(dot.getAttribute('stroke')).toBe('transparent');
+      expect(dot.getAttribute('pointer-events')).toBe('all');
+      expect(radii[i] + Number(dot.getAttribute('stroke-width')) / 2).toBeCloseTo(8);
+    }
   });
 
   it('draws one dot per unit and group, a ring for none detected, a blank for no nuclei and a dashed dot for few', () => {

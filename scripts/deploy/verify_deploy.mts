@@ -27,12 +27,13 @@ import zlib from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parsePointer, POINTERS } from '../../src/data/dataOriginLayout';
+import { POINTERS } from '../../src/data/dataOriginLayout';
 import { listDatasets } from '../../src/data/datasets';
 import { manifestFreshness, REBUILD_HINT } from '../../src/data/indexFreshness';
 import { MANIFEST_GLOBAL } from '../../src/data/queryWire';
 import { parseJsonp } from '../lib/bundleReader.mjs';
 import { readReleaseBuild } from '../lib/releaseBuild.mjs';
+import { queryRoot } from '../lib/queryRoot.mjs';
 import { ATLAS_DIRS, SECTION_INDEX, SECTIONED_ATLAS_DIRS, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
 import { buildDataOrigin } from '../lib/buildOrigin.mjs';
 import { verifyServedReleaseData } from '../lib/deployedDataVerification.mjs';
@@ -42,7 +43,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(
   readFileSync(path.resolve(__dirname, '../..', 'package.json'), 'utf8'),
 ) as { version: string };
-const EXPECTED_RELEASE = readReleaseBuild(path.resolve(__dirname, '../..'));
+const ROOT = path.resolve(__dirname, '../..');
+const LOCAL_BUNDLE_BASE = buildDataOrigin(ROOT);
+const EXPECTED_RELEASE = readReleaseBuild(ROOT, queryRoot(ROOT, LOCAL_BUNDLE_BASE));
 const BUNDLE_VERSION = releaseBundleVersion(EXPECTED_RELEASE.releaseId, pkg.version);
 
 const ORIGIN = (process.argv[2] ?? 'https://hypoexplorer.com').replace(/\/+$/, '');
@@ -70,7 +73,6 @@ const ORIGIN = (process.argv[2] ?? 'https://hypoexplorer.com').replace(/\/+$/, '
 // it cannot drift from the build. A gate that reads a DIFFERENT env file than
 // the build it is verifying is worse than no gate: it goes green against an
 // origin no visitor uses, or red against one the build never used.
-const LOCAL_BUNDLE_BASE = buildDataOrigin(path.resolve(__dirname, '../..'));
 
 // A large track bundle: the file class the whole compression story exists for.
 // Small files compress so similarly under every algorithm that they cannot
@@ -742,20 +744,9 @@ check(
     ]);
     const problems = [...fresh.problems];
 
-    let buildNote = '';
-    try {
-      const localBuildId = parsePointer('tracks', readFileSync(path.resolve(__dirname, '../..', 'public', POINTERS.tracks.key), 'utf8')).buildId;
-      if (manifest.buildId !== localBuildId) {
-        problems.push(
-          `deployed buildId "${manifest.buildId ?? '(none)'}" != local "${localBuildId}" — the deployed index `
-          + 'is not the one this checkout built (stale-data replays pass every structural need; only the '
-          + 'content-derived id catches them)',
-        );
-      } else {
-        buildNote = `, buildId ${localBuildId} matches local`;
-      }
-    } catch {
-      buildNote = ` (no readable local public/${POINTERS.tracks.key} — buildId comparison skipped)`;
+    const localBuildId = EXPECTED_RELEASE.dataBuildId;
+    if (!localBuildId || manifest.buildId !== localBuildId) {
+      problems.push(`deployed buildId "${manifest.buildId ?? '(none)'}" differs from the release buildId "${localBuildId ?? '(none)'}"`);
     }
 
     const shown = problems.slice(0, 3).join('; ');
@@ -764,7 +755,7 @@ check(
       problems.length === 0,
       CHECK_NAME,
       problems.length === 0
-        ? `${manifest.tracks.length} tracks indexed for ${listDatasets().length} registered datasets${buildNote}`
+        ? `${manifest.tracks.length} tracks indexed for ${listDatasets().length} registered datasets, buildId ${localBuildId} matches the release`
         : `${problems.length} problem(s): ${shown}${more} — ${REBUILD_HINT} `
           + '(NOTE: freshness is judged against THIS checkout\'s registry; from a checkout behind '
           + 'production, fix the checkout, not the deployment.)',
@@ -777,8 +768,8 @@ check(
 // Release labels are claims. Verify the actual objects at the browser's cache
 // keys too. This is an exact pointer check plus two track samples, not a remote
 // checksum of every shard/track in the full corpus.
-for (const result of await verifyServedReleaseData(path.resolve(__dirname, '../..'), {
-  dataOrigin: DATA_ORIGIN, bundleVersion: BUNDLE_VERSION,
+for (const result of await verifyServedReleaseData(ROOT, {
+  dataOrigin: DATA_ORIGIN, localBundleBase: LOCAL_BUNDLE_BASE, bundleVersion: BUNDLE_VERSION,
   querySha256: EXPECTED_RELEASE.dataBuildSha256, expressionBuildId: EXPECTED_RELEASE.expressionBuildId,
 }, fetchBytes)) check(result.ok, result.name, result.detail);
 

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "c65761f6a7137c836cf67f6b2b856f5b0444c8664db8676a66a79f54d67ddb9c",
+  "fingerprint": "7b08ea36d1b9a03b7f15e9306f176bdc5fbdfea738fb7813cf676c56b7b3bd62",
   "outcome": "updated",
-  "explanation": "The macaque pipeline section named data/raw/scripts/run_atlas_r460.R as a path in this repository. That script moved to hypoexplorer-analysis, so the page now links its public copy at commit 631f6bfe, the last one that holds it, through SOURCE_REPO_URL. The wording of the section, the pipeline parameters and every number on the page are unchanged. If the macaque pipeline is rerun with a changed script, this link must move to a public copy of the new one or be removed.",
+  "explanation": "The HypoMap methods now describe ranking every group with eligible observations and reading counts alongside percentages. The separate macaque pseudobulk criteria and differential expression procedure are unchanged.",
   "references": [
     "src/methodology/MethodologyView.tsx",
-    "src/data/siteInfo.ts"
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

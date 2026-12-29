@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { expressionManifestKey, isBuildId, POINTERS } from '../../src/data/dataOriginLayout';
+import { queryRoot } from './queryRoot.mjs';
 import { sha256 } from './releaseBuild.mjs';
 
 export interface ServedDataCheck { ok: boolean; name: string; detail: string }
@@ -15,10 +16,13 @@ export const REPRESENTATIVE_TRACKS = [
 
 export async function verifyServedReleaseData(
   root: string,
-  options: { dataOrigin: string; bundleVersion: string; querySha256: string | null; expressionBuildId: string | null },
+  options: { dataOrigin: string; localBundleBase: string; bundleVersion: string; querySha256: string | null; expressionBuildId: string | null },
   fetchBytes: FetchBytes,
 ): Promise<ServedDataCheck[]> {
   const results: ServedDataCheck[] = [];
+  const publicDir = resolve(root, 'public');
+  const catalogDir = queryRoot(root, options.localBundleBase);
+  let qcInputs: Record<string, unknown> | undefined;
   const version = `?v=${encodeURIComponent(options.bundleVersion)}`;
   const expressionBuildId = isBuildId('expression', options.expressionBuildId) ? options.expressionBuildId : null;
   const targets = [
@@ -28,15 +32,29 @@ export async function verifyServedReleaseData(
       path: `/${expressionManifestKey(expressionBuildId)}`, suffix: '',
       name: 'deployed pinned expression manifest matches local bytes',
     }] : []),
-    ...REPRESENTATIVE_TRACKS.map((path) => ({ path, suffix: version, name: `sampled track matches local SHA-256: ${path}` })),
+    ...REPRESENTATIVE_TRACKS.map((path) => ({ path, suffix: version, name: `sampled track matches expected SHA-256: ${path}` })),
   ];
   if (!expressionBuildId) {
     results.push({ ok: false, name: 'deployed pinned expression manifest matches local bytes', detail: 'No valid local expression build identity' });
   }
   for (const target of targets) {
     try {
-      const local = readFileSync(resolve(root, `public${target.path}`));
-      const expected = sha256(local);
+      const query = target.path.startsWith('/query/');
+      const file = join(query ? catalogDir : publicDir, target.path);
+      // A hosted build can coexist with reduced offline tracks or no local tracks.
+      // The committed QC inputs record the full track digests independently of the host.
+      const useLedger = !query && options.localBundleBase && (catalogDir !== publicDir || !existsSync(file));
+      let expected: string;
+      if (useLedger) {
+        qcInputs ??= JSON.parse(readFileSync(resolve(root, 'data/internal-qc/assessments.generated.json'), 'utf8')).inputs;
+        const digest = qcInputs?.[`public${target.path}`];
+        if (typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest)) {
+          throw new Error(`Missing or invalid QC input SHA-256 for public${target.path}`);
+        }
+        expected = digest;
+      } else {
+        expected = sha256(readFileSync(file));
+      }
       if ('pinnedHash' in target && (!target.pinnedHash || target.pinnedHash !== expected)) {
         throw new Error('Local query pointer does not match the release identity');
       }
@@ -45,7 +63,7 @@ export async function verifyServedReleaseData(
       const actual = sha256(remote.body);
       const ok = remote.status === 200 && actual === expected;
       results.push({ ok, name: target.name, detail: ok
-        ? `${url}: ${local.length} bytes, SHA-256 ${expected}`
+        ? `${url}: ${remote.body.length} bytes, SHA-256 ${expected}${useLedger ? ' (QC ledger)' : ''}`
         : `${url}: HTTP ${remote.status}, SHA-256 ${actual}; expected ${expected}` });
     } catch (error) {
       results.push({ ok: false, name: target.name, detail: String(error) });

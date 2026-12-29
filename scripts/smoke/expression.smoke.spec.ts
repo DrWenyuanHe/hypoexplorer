@@ -31,8 +31,8 @@ test('a gene page shows where the gene is expressed, and opens a source in full'
   // The tile reads the atlas from the data origin and ranks the POMC cell type first.
   await lane.scrollIntoViewIfNeeded();
   await expect(
-    lane.getByRole('list', { name: /^Pomc: % of cells detected, then mean over all cells/ }).getByRole('listitem').first(),
-  ).toContainText('Pomc.GLU-5', { timeout: DATA_TIMEOUT });
+    lane.getByRole('list', { name: /^Pomc: % detected, mean over all cells/ }).getByRole('listitem').first(),
+  ).toContainText(/Pomc\.GLU-5.*55\.71%.*4,791\/8,600 cells/s, { timeout: DATA_TIMEOUT });
   // Its panel opens under the lane with the atlas's views by cell type.
   await lane.getByRole('button', { name: /^Every cell type and study/ }).click();
   await expect(expressed.getByRole('heading', { name: 'Detection by cell type', exact: true })).toBeVisible({

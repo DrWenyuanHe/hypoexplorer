@@ -54,7 +54,7 @@ export function sourceFingerprint(root: string, files: string[]): string {
   return hash.digest('hex');
 }
 
-export function readReleaseBuild(root: string): ReleaseIdentity {
+export function readReleaseBuild(root: string, queryRoot = resolve(root, 'public')): ReleaseIdentity {
   // A deposited source archive has no .git directory. Its source manifest is
   // verified against extracted bytes, never trusted as a shortcut around hashing.
   const archived = !existsSync(resolve(root, '.git')) && existsSync(resolve(root, 'release-source.json'))
@@ -66,7 +66,7 @@ export function readReleaseBuild(root: string): ReleaseIdentity {
   if (archived) assert.equal(sourceSha256, archived.release.sourceSha256, 'Archived source fingerprint does not match');
   const tracked = archived ? null : new Set(git(root, ['ls-files', '-z']).split('\0'));
   const changed = archived ? [] : git(root, ['diff', '--name-only', 'HEAD', '-z']).split('\0');
-  const queryPath = resolve(root, 'public', POINTERS.tracks.key);
+  const queryPath = resolve(queryRoot, POINTERS.tracks.key);
   const query = readQueryCatalogBuild(queryPath);
   const identity = {
     schemaVersion: 1 as const,
@@ -76,7 +76,7 @@ export function readReleaseBuild(root: string): ReleaseIdentity {
     sourceDirty: archived ? archived.release.sourceDirty as boolean : changed.some(isReleaseSource) || files.some((path) => !tracked!.has(path)),
     dataBuildId: query.buildId,
     dataBuildSha256: sha256(readFileSync(queryPath)),
-    expressionBuildId: readExpressionIndexBuild(resolve(root, 'public')),
+    expressionBuildId: readExpressionIndexBuild(queryRoot),
     // Analysis environment, not a claim that every study used every method.
     analysisVersions: 'R 4.6.0; edgeR 4.10.1; limma 3.68.4; fgsea 1.38.0',
     geneSetVersions: 'msigdbr 26.1.0; MSigDB 2026.1.Hs; study-specific collections in pathway provenance',

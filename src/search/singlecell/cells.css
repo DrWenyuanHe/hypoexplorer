@@ -24,8 +24,6 @@
 .sc-unit { display: block; font-weight: 400; font-size: 11px; }
 .sc-types tbody th { font-weight: 600; white-space: nowrap; }
 .sc-cluster { margin-left: 6px; font-weight: 400; font-size: 11px; color: var(--text-muted); }
-.sc-few { margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--text-muted); }
-.sc-types .sc-few { display: inline; }
 /* A group's detail (mouse C66 children) and note (human cluster-assigned region) sit under its name. */
 .sc-detail, .sc-note { display: block; min-width: 14em; max-width: 30em; white-space: normal; font-size: 11px; font-weight: 400; }
 .sc-detail { color: var(--text-mono); }
@@ -33,7 +31,8 @@
 .sc-types tbody tr:hover { background: var(--row-hover); }
 .sc-types .sc-num { text-align: right; white-space: nowrap; }
 .sc-types .sc-action { white-space: nowrap; }
-.sc-of { margin-left: 4px; font-size: 11px; color: var(--text-muted); }
+.sc-of { font-size: 11px; color: var(--text-muted); }
+.sc-count { display: block; }
 .sc-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 150px; }
 .sc-bar { flex: 1 1 80px; height: 8px; border-radius: 2px; background: #e1e8ed; overflow: hidden; }
 .sc-bar > i { display: block; height: 100%; background: #266997; }

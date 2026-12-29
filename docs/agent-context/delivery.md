@@ -4,7 +4,13 @@ The [package scripts](../../package.json) define the canonical command chains.
 `pnpm run build` is `vite build` alone: this repository has no prebuild hook, and
 the scientific checks run in hypoexplorer-analysis
 ([working across the repositories](../runbooks/REPOSITORY_SPLIT.md)). The build needs the gitignored query catalog in
-`public/query/` (`pnpm run fetch:query` or `pnpm run prepare:deploy`).
+`public/query/` (`pnpm run fetch:query` or `pnpm run prepare:deploy`). When either
+offline release marker is present, [queryRoot](../../scripts/lib/queryRoot.mts)
+keeps hosted snapshots by origin under `.tmp/online-query/`. Fetch, preflight,
+the Vite definitions and release checks use the same location. Same-origin builds
+and offline development always use `public/query/` with its local shards.
+The Vite watcher skips `.tmp/` and nested `.claude/worktrees/` trees to bound
+startup work. Restart the server after refreshing the hosted snapshot.
 `pnpm run deploy:dist` builds and writes brotli/gzip sidecars for an Apache
 upload; the Cloudflare deploy does not use it (see below).
 The app CI workflow runs type checks, lint, `deadcode` (knip), `context:check`, tests and the
@@ -64,7 +70,12 @@ and `verify:deploy` take the data origin the build compiles in from
 `buildDataOrigin` ([buildOrigin.mts](../../scripts/lib/buildOrigin.mts)), which
 asks Vite's own `loadEnv`; the tracked `.env.production` sets the R2 origin and
 outranks `.env.local`, so only `.env.production.local` or the environment changes
-it. Keep the
+it. The verifier checks the selected catalog and immutable expression manifest
+against the deployed bytes. When hosted data is in use and the checkout has
+reduced or missing sample tracks, the expected SHA-256 values for the two
+sampled tracks come from the committed `inputs` in
+`data/internal-qc/assessments.generated.json`. Missing hashes fail verification.
+Keep the
 assets-only site on native Cloudflare delivery. Cloudflare compresses at the
 edge and ignores the sidecars, so `public/.htaccess`, `scripts/deploy/precompress_dist.mts`
 and `deploy:dist` are kept only as an Apache rollback; `public/_headers` is the
@@ -353,13 +364,15 @@ by the steps below: the edge path and burst rules name the tag, its 404 objects
 (141.5 MB) are in R2, `verify:edge --hypomap` passed for both app origins, and
 `.env.production` sets `VITE_HYPOMAP_EXPRESSION=1`.
 
-The browser smoke serves the build from `http://127.0.0.1:4179`, which the bucket's
-CORS policy does not name, so the app's fetched releases would be refused there.
-Every smoke test's browser context therefore fetches the data origin's `hypomap/`,
-`macaque-atlas/` and `visium/` paths from the test runner and gives the page the
-same bytes with that origin allowed ([support.ts](../../scripts/smoke/support.ts);
-specs import `test` from it). The smoke still reads the live release; CORS for the
-hosted origins is checked by `verify:edge --hypomap`, not by the smoke.
+Loopback pages in online development, Vite preview and browser smoke tests use
+`/__published/` for pinned mouse HypoMap and Visium files. The [Vite proxy](../../scripts/lib/atlasProxy.mts)
+accepts only GET and HEAD for published release paths and strips credentials.
+Smoke preview reads the data origin from the built `version.json`. Tests use the
+same browser requests as a local preview. The hosted app still requests files
+directly from the data origin. `verify:edge --hypomap` checks hosted CORS.
+
+Offline requests stay on the local server. Unpublished human and macaque releases
+also use local files on loopback and require their respective flags and installations.
 
 To publish an atlas tag, in order, each step only with the maintainer's approval:
 

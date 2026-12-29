@@ -7,6 +7,7 @@ import {
 import { CellTypes } from './CellTypes';
 import { cellTypeTable, HYPOMAP_DATASET_COLORS as colors } from './cellAtlas';
 import { type AtlasTable, downloadAtlasTable } from '../singlecell/atlasTable';
+import { formatCellMean, formatDetection } from '../singlecell/model';
 import { useLoad } from '../../common/useLoad';
 import { LoadFailed } from '../../common/LoadFailed';
 import { ExportButton } from '../../common/ExportButton';
@@ -30,18 +31,16 @@ const viewExports: Partial<Record<(typeof views)[number]['id'], { title: string;
   cellTypes: { title: 'Expression by cell type: pooled and per-dataset cells, % detected and both means', table: cellTypeTable },
 };
 
-function value(n: number | null, suffix = '') {
-  return n === null ? '—' : n.toFixed(2) + suffix;
-}
-
 function Summary({ row }: { row: Metrics }) {
   return (
     <div className="hm-summary">
       <div className="hm-donut" style={{ background: `conic-gradient(#266997 ${row.detection ?? 0}%, #e1e8ed 0)` }}>
-        <div><strong>{row.positive === null || !row.eligible ? '—' : count.format(row.positive)}</strong><small>of {count.format(row.eligible)} cells</small></div>
+        <div>{row.positive === null || !row.eligible ? <strong>—</strong> : (
+          <><strong>{count.format(row.positive)}</strong><small>of {count.format(row.eligible)} cells</small></>
+        )}</div>
       </div>
       <div>
-        <strong>{value(row.detection, '%')}</strong> detected
+        <strong>{formatDetection(row.detection)}</strong> detected
         <details className="hm-formula">
           <summary className="disclosure-summary"><span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Detection formula</summary>
           <div className="hm-equation" role="math" aria-label="Detected cells divided by eligible cells, times 100 percent">
@@ -51,7 +50,7 @@ function Summary({ row }: { row: Metrics }) {
         </details>
       </div>
       <div>
-        <strong>{value(row.mean)}</strong> mean when detected
+        <strong>{formatCellMean(row.mean)}</strong> mean when detected
         <small>{EXPRESSION_UNIT}</small>
         <details className="hm-formula">
           <summary className="disclosure-summary"><span className="motion-chevron motion-chevron--side" aria-hidden="true">▾</span>Expression formula</summary>
@@ -64,7 +63,7 @@ function Summary({ row }: { row: Metrics }) {
         </details>
       </div>
       <div>
-        <strong>{value(row.meanAll)}</strong> mean over all cells
+        <strong>{formatCellMean(row.meanAll)}</strong> mean over all cells
         <small>{EXPRESSION_UNIT}; undetected cells count as 0</small>
       </div>
     </div>
@@ -116,6 +115,7 @@ function Chart({ rows, field, checked, onExport }: {
     ? `${metric} for the ${checked.length} ticked ${checked.length === 1 ? 'dataset' : 'datasets'}`
     : `${metric} for every dataset with a value (${withValues.length}); tick datasets to download only those`;
   const title = field === 'detection' ? '% detected' : 'Mean expression when detected';
+  const format = field === 'detection' ? formatDetection : formatCellMean;
   const { values, mean, sem } = datasetSummary(rows, field);
   const max = field === 'detection' ? 100 : Math.max(1, Math.ceil(Math.max(...values, (mean ?? 0) + (sem ?? 0))));
   const at = (n: number) => `${100 * Math.min(1, Math.max(0, n / max))}%`;
@@ -135,7 +135,12 @@ function Chart({ rows, field, checked, onExport }: {
                   {mean !== null && <span className="hm-chart-mean" style={{ left: at(mean) }} />}
                   {n !== null && <span className="hm-chart-dot" style={{ left: at(n), background: colors[i] }} />}
                 </span>
-                <span className="hm-chart-value">{n === null ? <><span aria-hidden="true">—</span><span className="hm-sr-only">no value</span></> : value(n, field === 'detection' ? '%' : '')}</span>
+                <span className="hm-chart-value">
+                  {n === null ? <><span aria-hidden="true">—</span><span className="hm-sr-only">no value</span></> : format(n)}
+                  {field === 'detection' && n !== null && row.positive !== null && (
+                    <small> {count.format(row.positive)} of {count.format(row.eligible)}</small>
+                  )}
+                </span>
               </li>
             );
           })}
@@ -144,7 +149,7 @@ function Chart({ rows, field, checked, onExport }: {
           {[0, .25, .5, .75, 1].map(tick => <span key={tick} style={{ left: `${100 * tick}%` }}>{Number((tick * max).toFixed(2))}</span>)}
         </div>
       </div>
-      <p>Dataset mean {value(mean)}{sem !== null && ` ± ${value(sem)} SEM`} (the line{sem !== null && ' and its band'}) · {values.length} with values</p>
+      <p>Dataset mean {format(mean)}{sem !== null && ` ± ${format(sem)} SEM`} (the line{sem !== null && ' and its band'}) · {values.length} with values</p>
       <ExportButton className="portal-secondary" busy={exportAction.busy} done={exportAction.done} busyLabel="Preparing…"
         disabled={!ids.length} onClick={() => exportAction.run(() => onExport(ids))} title={exportTitle}>
         Download CSV
@@ -214,7 +219,7 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
             {!!offPlane.length && <details className="hm-other-regions"><summary><span aria-hidden="true" className="hm-other-regions-chevron motion-chevron motion-chevron--side">▾</span><span>Regions off this plane</span><span className="hm-region-count">{offPlane.length}</span></summary>
               <div className="hm-controls">{offPlane.map(name => (
                 <button key={name} type="button" className="portal-secondary" aria-pressed={region === name} onClick={() => setRegion(region === name ? WHOLE : name)}>
-                  {name} · {value(summaries[name].detection, '%')}
+                  {name} · {formatDetection(summaries[name].detection)}
                 </button>
               ))}</div>
             </details>}

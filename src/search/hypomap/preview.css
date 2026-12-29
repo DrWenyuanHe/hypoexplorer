@@ -23,7 +23,7 @@
    touch, so the scale lines and the mean run through all of them. */
 .hm-chart { display: grid; grid-template-columns: max-content minmax(56px, 1fr) max-content; column-gap: clamp(8px, 2.5vw, 12px); margin: 10px 0; font-size: 12px; }
 .hm-chart ul, .hm-chart li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; margin: 0; padding: 0; list-style: none; }
-.hm-chart li { height: 22px; align-items: center; }
+.hm-chart li { min-height: 32px; align-items: center; }
 .hm-chart li[data-checked] { background: var(--row-selected); }
 .hm-chart-track { position: relative; align-self: stretch; border-right: 1px solid #dbe2e8; background: linear-gradient(to right, #dbe2e8 1px, transparent 1px) 0 0 / 25% 100%; }
 .hm-chart-sem { position: absolute; inset-block: 0; background: #266997; opacity: 0.16; }
@@ -31,6 +31,7 @@
 .hm-chart-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-shadow: 0 0 0 1px var(--bg-panel); }
 .hm-chart li[data-checked] .hm-chart-dot { box-shadow: 0 0 0 2.5px #c69a1e; }
 .hm-chart-value { font-family: var(--font-mono); font-size: 11px; text-align: right; }
+.hm-chart-value small { font-size: inherit; color: var(--text-muted); }
 .hm-chart-axis { position: relative; grid-column: 2; height: 18px; font-size: 11px; color: var(--text-muted); }
 .hm-chart-axis > span { position: absolute; top: 3px; transform: translateX(-50%); }
 .hm-summary { display: grid; gap: 12px; margin-block: 12px; }

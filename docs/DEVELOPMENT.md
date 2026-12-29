@@ -16,8 +16,9 @@ pnpm dev
 ```
 
 - `fetch:query` downloads the query and tracker catalogs the app is built against.
-  The dev server and the build need them: `vite` and `vite build` stop without
-  `public/query/tracks.js`.
+  Run it again after installing offline data or when the published indexes change,
+  then restart Vite or rebuild the preview. For a custom data origin, set
+  `VITE_BUNDLE_BASE_URL` in the shell running the fetch as well.
 - `fetch:expression` downloads the GTEx, HPA and Allen reference atlases (about
   230 MB) for the Expression survey. Without them, those three collections show as
   unavailable. The unit tests need them.
@@ -30,6 +31,11 @@ from `https://data.hypoexplorer.com` (Cloudflare R2 behind the edge cache).
 there. To use another origin, set `VITE_BUNDLE_BASE_URL` in
 `.env.development.local` or `.env.production.local`. Vite reads those after the
 committed files.
+
+Online development enables mouse HypoMap and Visium maps. Open the app on
+`localhost` or `127.0.0.1` so Vite can fetch those files from the data host.
+For a production-style local preview, run `pnpm run build` and then
+`pnpm exec vite preview`. Rebuild after changes to the code or hosted catalog.
 
 The app loads all data on demand. `index.html` loads only the JavaScript bundle;
 the hub fetches the default dataset's metadata, and the explorer loads a track the
@@ -63,6 +69,10 @@ pnpm run dev:offline    # http://localhost:5173, reading public/ only
   `VITE_BUNDLE_BASE_URL` forced empty, even if your shell sets it, so every bundle
   and index is read same-origin from `public/`. It refuses to start until
   `data:offline` has run.
+- With the offline release installed, `pnpm run fetch:query` saves the hosted query
+  metadata under `.tmp/online-query/` by origin. Normal development and hosted builds
+  use that snapshot. Offline mode keeps its own pointers and shards in `public/query/`.
+  You can switch between `pnpm dev` and `pnpm run dev:offline` without rebuilding.
 - **KEGG is not included.** Each pathway bundle keeps an empty KEGG collection, so
   the app shows GO Biological Process, Hallmark and Reactome results and no KEGG
   results. `public/datasets/KEGG_NOT_INCLUDED.md` explains why;
@@ -128,7 +138,7 @@ already runs the same version from another commit. Then it runs:
    production build ships but this repository does not carry: the query catalog
    from the data origin, the tracker catalog from hypoexplorer.com, and any GTEx,
    HPA or Allen atlas under `public/expression/` that is missing or incomplete.
-   Complete local atlases are kept. If the local `public/query/` pointers differ
+   Complete local atlases are kept. If the build's selected query pointers differ
    from the data origin's, it stops: the deployed app would pin an index R2 does
    not serve. Upload the index first, or pass `--refresh-query` to take the origin's.
 2. `build`. The brotli/gzip sidecars from `precompress` are only for an Apache

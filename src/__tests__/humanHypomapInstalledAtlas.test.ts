@@ -129,7 +129,7 @@ describe.skipIf(!installed)(`installed HYPOMAP snRNA-seq release ${pin.tag}`, ()
     const fgfbp1 = await ready('FGFBP1');
     expect(fgfbp1.groups.every(group => group.pooled.positive === 0)).toBe(true);
     expect(teaserGroups(fgfbp1.groups)).toEqual([]);
-    // OLIG3: one C4 cluster with at least 100 nuclei has any count.
+    // OLIG3: one C4 cluster has any count.
     const olig3 = teaserGroups((await ready('OLIG3')).groups);
     expect(olig3.map(counts)).toEqual([['C4-140', 2, 131]]);
   });

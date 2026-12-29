@@ -3,7 +3,8 @@ import { HYPOMAP_SOURCE } from '../search/hypomap/atlas';
 import { cellGroupTable, downloadAtlasTable } from '../search/singlecell/atlasTable';
 import { type CellWireGene, cellWireLoader, wireGroups, wireUnitMetrics } from '../search/singlecell/cellWire';
 import {
-  type CellAtlasReady, type CellGroup, type CellMetrics, candidateList, cellMetrics, detectedGroups, isPinnedRelease, measuredGroups, missText,
+  type CellAtlasReady, type CellGroup, type CellMetrics, candidateList, cellMetrics, detectedGroups,
+  formatCellMean, formatDetection, isPinnedRelease, measuredGroups, missText,
   poolCells, rankCellGroups, teaserGroups, unitGroupMetrics,
 } from '../search/singlecell/model';
 import { createReleaseReader, resolveSymbol, type SearchIndex, storedSymbol, symbolKey } from '../search/singlecell/releaseReader';
@@ -49,17 +50,24 @@ describe('the metric contract', () => {
     expect(rankCellGroups(groups, 'meanAll').map(g => g.key)).toEqual(['d', 'a', 'c', 'b']);
   });
 
-  it('lists in a tile only groups with at least 100 measuring cells, top 3', () => {
+  it('keeps near-zero, near-complete, exact and missing values distinct', () => {
+    expect([null, 0, 0.00025, 10.25, 99.99975, 100].map(formatDetection))
+      .toEqual(['—', '0.00%', '0.00025%', '10.25%', '99.99975%', '100.00%']);
+    expect([null, 0, 0.000025, 0.9].map(formatCellMean)).toEqual(['—', '0.00', '0.000025', '0.90']);
+  });
+
+  it('ranks all measured groups for the tile, even one eligible cell', () => {
     const groups = [
       group('few', metrics(99, 90)), group('a', metrics(100, 10)), group('b', metrics(200, 60)),
       group('absent', metrics(500, null)), group('c', metrics(1000, 200)), group('d', metrics(400, 20)),
+      group('empty', metrics(0, 0)), group('one', metrics(1, 1)),
     ];
-    expect(teaserGroups(groups).map(g => g.key)).toEqual(['b', 'c', 'a']);
-    expect(measuredGroups(groups).map(g => g.key)).toEqual(['a', 'b', 'c', 'd']);
+    expect(teaserGroups(groups).map(g => g.key)).toEqual(['one', 'few', 'b']);
+    expect(measuredGroups(groups).map(g => g.key)).toEqual(['few', 'a', 'b', 'c', 'd', 'one']);
   });
 
   it('never lists a group with no count, so a gene detected nowhere lists nothing', () => {
-    const none = [group('a', metrics(8097, 0)), group('b', metrics(21951, 0)), group('c', metrics(1841, 0)), group('few', metrics(50, 5))];
+    const none = [group('a', metrics(8097, 0)), group('b', metrics(21951, 0)), group('c', metrics(50, 0))];
     expect(teaserGroups(none)).toEqual([]);
     expect(measuredGroups(none)).toHaveLength(3);
     expect(detectedGroups(none)).toEqual([]);

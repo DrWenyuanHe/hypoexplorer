@@ -12,7 +12,7 @@
 // once per session; a failed load is forgotten so a retry fetches again.
 
 import release from '../../visium-maps-release.json';
-import { BUNDLE_BASE } from '../data/bundleBase';
+import { atlasUrl } from './atlasUrl';
 import {
   decodeGene, decodeGeometry, decodeShard, GEOMETRY_FILE, type GeneCounts, MANIFEST_FILE, type MapGeometry, SHARD_COUNT,
   SHARD_HASHES_FILE, shardFile, shardOf, spotValue,
@@ -47,7 +47,7 @@ export interface GeneMap {
 export type MapTransport = (file: string) => Promise<Uint8Array<ArrayBuffer>>;
 
 const fetchTransport: MapTransport = async (file) => {
-  const response = await fetch(`${BUNDLE_BASE}/visium/${release.tag}/${file}`);
+  const response = await fetch(atlasUrl(`visium/${release.tag}/${file}`));
   if (!response.ok) throw new Error(`Visium map file returned HTTP ${response.status}`);
   return new Uint8Array(await response.arrayBuffer());
 };

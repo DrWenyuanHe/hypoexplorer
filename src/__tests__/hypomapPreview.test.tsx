@@ -112,7 +112,7 @@ describe('HypoMapPreview views', () => {
     const rows = within(chart).getAllByRole('listitem');
     expect(rows).toHaveLength(18);
     expect(rows.slice(0, 3).map(row => [row.querySelector('.hm-chart-name')?.textContent, row.querySelector('.hm-chart-value')?.textContent]))
-      .toEqual([['Study 1', '20.00%'], ['Study 2', '10.00%'], ['Study 3', '—no value']]);
+      .toEqual([['Study 1', '20.00% 20 of 100'], ['Study 2', '10.00% 5 of 50'], ['Study 3', '—no value']]);
     // Each value has a dot on its own row, in its dataset's colour; no value, no dot.
     const dots = rows.map(row => row.querySelectorAll<HTMLElement>('.hm-chart-dot'));
     expect(dots.map(dot => dot.length)).toEqual([1, 1, ...Array(16).fill(0)]);
@@ -172,8 +172,8 @@ describe('HypoMapPreview cell types', () => {
       Array.from((row as HTMLTableRowElement).cells, cell => cell.textContent));
     // Both types pool under 100 cells; GLU-2 is a real HypoMap label, so its C66 children sit under its name.
     expect(rows).toEqual([
-      ['GABA-1C25-9n < 100', 'GABA', '31.67%', '19of 60', '2.00', '0.63'],
-      [`GLU-2C25-2n < 100${c25Detail('C25-2: GLU-2')}`, 'GLU', '6.67%', '6of 90', '1.00', '0.07'],
+      ['GABA-1C25-9', 'GABA', '31.67%', '19 of 60', '2.00', '0.63'],
+      [`GLU-2C25-2${c25Detail('C25-2: GLU-2')}`, 'GLU', '6.67%', '6 of 90', '1.00', '0.07'],
     ]);
     expect(within(table).getAllByRole('columnheader').map(header => header.textContent)).toEqual([
       'Cell type', 'Class', '% detected', 'Detected cells', 'Mean when detectedln(1 + counts per 10k)', 'Mean over all cellsln(1 + counts per 10k)',

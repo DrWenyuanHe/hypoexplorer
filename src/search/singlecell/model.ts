@@ -22,8 +22,6 @@ export type CellAtlasId = 'hypomap-mouse' | 'hypomap-human' | 'macaque-atlas';
 
 /** The unit of the stored per-cell log-normalized value the means are taken over. */
 export const CELL_EXPRESSION_UNIT = 'ln(1 + counts per 10k)';
-/** A tile ranks only groups with at least this many pooled cells (or nuclei). */
-export const MIN_TEASER_CELLS = 100;
 /** Groups a tile lists. */
 export const TEASER_TOP = 3;
 /** Rows the panel's table shows before "Show all". */
@@ -154,12 +152,26 @@ export function rankCellGroups(groups: readonly CellGroup[], field: RankField = 
     .map(({ group }) => group);
 }
 
-/** Groups with at least MIN_TEASER_CELLS pooled cells (or nuclei) measuring the feature. */
-export function measuredGroups(groups: readonly CellGroup[]): CellGroup[] {
-  return groups.filter(g => g.pooled.positive !== null && g.pooled.eligible >= MIN_TEASER_CELLS);
+/** Preserve small nonzero fractions and distinguish them from exact zero or full detection. */
+export function formatDetection(value: number | null): string {
+  if (value === null) return '—';
+  const distance = Math.min(value, 100 - value);
+  const digits = distance > 0 ? Math.max(2, 1 - Math.floor(Math.log10(distance))) : 2;
+  return `${value.toFixed(digits)}%`;
 }
 
-/** The groups a tile may list: measured by at least MIN_TEASER_CELLS cells, at least one of them with a count. */
+/** Keep two significant digits for means too small for two decimal places. */
+export function formatCellMean(value: number | null): string {
+  if (value === null) return '—';
+  return value > 0 && value < 0.01 ? value.toPrecision(2) : value.toFixed(2);
+}
+
+/** Groups with a measured feature and at least one eligible cell or nucleus. */
+export function measuredGroups(groups: readonly CellGroup[]): CellGroup[] {
+  return groups.filter(g => g.pooled.detection !== null);
+}
+
+/** Groups with a count in at least one cell or nucleus. */
 export function detectedGroups(groups: readonly CellGroup[]): CellGroup[] {
   return measuredGroups(groups).filter(g => (g.pooled.positive ?? 0) > 0);
 }

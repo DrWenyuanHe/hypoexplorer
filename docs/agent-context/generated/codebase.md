@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/setup.ts](<../../../src/__tests__/setup.ts>)
 
-Covered source files (285):
+Covered source files (286):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
 - [src/__tests__/anchoredPopover.test.tsx](<../../../src/__tests__/anchoredPopover.test.tsx>)
@@ -64,6 +64,7 @@ Covered source files (285):
 - [src/__tests__/armStatsStrip.test.tsx](<../../../src/__tests__/armStatsStrip.test.tsx>)
 - [src/__tests__/assetRecovery.test.ts](<../../../src/__tests__/assetRecovery.test.ts>)
 - [src/__tests__/atlasCsv.test.ts](<../../../src/__tests__/atlasCsv.test.ts>)
+- [src/__tests__/atlasProxy.test.ts](<../../../src/__tests__/atlasProxy.test.ts>)
 - [src/__tests__/authorComparability.test.tsx](<../../../src/__tests__/authorComparability.test.tsx>)
 - [src/__tests__/authorConcordance.test.ts](<../../../src/__tests__/authorConcordance.test.ts>)
 - [src/__tests__/authorConcordanceRoutes.test.ts](<../../../src/__tests__/authorConcordanceRoutes.test.ts>)
@@ -834,11 +835,12 @@ Start here:
 - [src/search/hypomap/atlas.ts](<../../../src/search/hypomap/atlas.ts>)
 - [src/search/singlecell/sources.ts](<../../../src/search/singlecell/sources.ts>)
 
-Covered source files (40):
+Covered source files (41):
 - [src/search/DbBadge.tsx](<../../../src/search/DbBadge.tsx>)
 - [src/search/SearchPage.tsx](<../../../src/search/SearchPage.tsx>)
 - [src/search/UnifiedSearchBox.tsx](<../../../src/search/UnifiedSearchBox.tsx>)
 - [src/search/VisiumSections.tsx](<../../../src/search/VisiumSections.tsx>)
+- [src/search/atlasUrl.ts](<../../../src/search/atlasUrl.ts>)
 - [src/search/hypomap/AtlasMap.tsx](<../../../src/search/hypomap/AtlasMap.tsx>)
 - [src/search/hypomap/CellTypes.tsx](<../../../src/search/hypomap/CellTypes.tsx>)
 - [src/search/hypomap/Coexpression.tsx](<../../../src/search/hypomap/Coexpression.tsx>)
