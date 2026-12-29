@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "fc6320efb559222ac9661c10c4a15240dbe60868b08f742170df1eb5ed8f8a15",
+  "fingerprint": "5550a8c8c45d32fb1151061610db92b6c5f1992efd1c53f62f170a8bcad1f8f3",
   "outcome": "updated",
-  "explanation": "DEVELOPMENT.md adds that restored files from before data-2026-12-29 include a GSE236077 sample that is not hypothalamus, next to the same kind of note on data-2026-12-28. The site already serves the corrected study at its own address, so no upload or deploy step changes.",
+  "explanation": "DEVELOPMENT.md adds that restored files from before data-2026-12-29 include a GSE236077 sample that is not hypothalamus, and that a checkout with the matrices needs fetch:data and the two index builds, because data:offline skips the matrices. The commands themselves are unchanged. The site already serves the corrected study at its own address, so no upload or deploy step changes.",
   "references": [
     "docs/DEVELOPMENT.md",
     "data-release.json",
+    "package.json",
     "src/data/bundleRevisions.json"
   ]
 }

@@ -6,7 +6,7 @@ Format: [version] - YYYY-MM-DD
 
 ## Unreleased
 
-- **Data release with the corrected GSE236077 (2026-12-29).** `data-release.json` pins data-2026-12-29. It is data-2026-12-28 with the 17 files of GSE236077 replaced by the results of 6 chow against 5 HFD mice: four browser bundles, twelve tables and sample sheets in `geo-results`, and the CPM matrix in `geo-matrices`. Every other file is identical. Run `pnpm run fetch:data` again in a checkout restored from an earlier release: pulling the pin does not update its files. No data on the site changed; it has shown the corrected study since 0.16.2.
+- **Data release with the corrected GSE236077 (2026-12-29).** `data-release.json` pins data-2026-12-29. It is data-2026-12-28 with the 17 files of GSE236077 replaced by the results of 6 chow against 5 HFD mice: four browser bundles, twelve tables and sample sheets in `geo-results`, and the CPM matrix in `geo-matrices`. Every other file is identical. Pulling the pin does not update files restored earlier. For the offline app, run `pnpm run data:offline` again: it also rebuilds the search indexes, which otherwise keep the old results of this study. If you restored the matrices, run `pnpm run fetch:data` instead, because `data:offline` skips them; for the offline app, then also run `pnpm run build:query-index` and `pnpm run build:expression-index`. No data on the site changed; it has shown the corrected study since 0.16.2.
 
 ## [0.16.2.0] - 2026-12-29
 
