@@ -1,51 +1,51 @@
 {
   "schemaVersion": 1,
-  "tag": "data-2026-12-28",
+  "tag": "data-2026-12-29",
   "repository": "https://github.com/DrWenyuanHe/hypoexplorer-data",
-  "createdAt": "2026-12-28T21:30:00.000Z",
+  "createdAt": "2026-12-29T23:00:00.000Z",
   "files": {
     "name": "files.tsv",
-    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-28/files.tsv",
-    "sha256": "6c80141d82c73395f1f8d67f970030dbab3052ba65590f90f02fc07cb1748c91"
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-29/files.tsv",
+    "sha256": "551a669bdbaf0bf7a74d20169f2511c43abb0f2abf8cf4791365b4344ffeeeab"
   },
   "scrubbed": {
     "name": "scrubbed.json",
-    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-28/scrubbed.json",
-    "sha256": "8b76b65d6ae2ab187084eb44e2b93a61c019a1ef6bf7cc6a27ff8d3726cb73b1"
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-29/scrubbed.json",
+    "sha256": "e7af34f74ab86fa0b8f0105f3f14f234cc49f08b8dceabe77b7659b17b61f6a1"
   },
   "parts": [
     {
       "name": "bundles",
       "file": "bundles.tar.gz",
-      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-28/bundles.tar.gz",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-29/bundles.tar.gz",
       "compression": "gzip",
       "optional": false,
       "files": 868,
-      "unpackedBytes": 1279012776,
-      "bytes": 448110465,
-      "sha256": "64c15179e28b7f396e25fa123f2d305e53497c3761f74ff4ec10aa528520b50b"
+      "unpackedBytes": 1278812518,
+      "bytes": 448049531,
+      "sha256": "5a26166aab66354c2369b75c38f75b67dd59b2fee8be8d9189045cc3991f777e"
     },
     {
       "name": "geo-matrices",
       "file": "geo-matrices.tar",
-      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-06/geo-matrices.tar",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-29/geo-matrices.tar",
       "compression": "none",
       "optional": true,
       "files": 396,
-      "unpackedBytes": 442302236,
-      "bytes": 442605056,
-      "sha256": "73f1995b93298d069fbcf5f10ed69e151a5154cd546789fe50c9609346f653e2"
+      "unpackedBytes": 442099535,
+      "bytes": 442402304,
+      "sha256": "67bbb70013576562d408773231cf3aa3909c74a0563cf80a04df359b6bf22ab0"
     },
     {
       "name": "geo-results",
       "file": "geo-results.tar.gz",
-      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-11-06/geo-results.tar.gz",
+      "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-29/geo-results.tar.gz",
       "compression": "gzip",
       "optional": false,
       "files": 2937,
-      "unpackedBytes": 572101263,
-      "bytes": 220782800,
-      "sha256": "2f549889a9776a9af3bc8131ccf8964972688835f97c85f382839ca88e498018"
+      "unpackedBytes": 572082696,
+      "bytes": 220789488,
+      "sha256": "4c4e147e091c86eb767155237c1687cc8b0b043303a4de26f962d7811b4b5882"
     },
     {
       "name": "macaque-results",
@@ -139,7 +139,7 @@
   "contract": {
     "name": "contract",
     "file": "contract.tgz",
-    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-28/contract.tgz",
+    "url": "https://github.com/DrWenyuanHe/hypoexplorer-data/releases/download/data-2026-12-29/contract.tgz",
     "compression": "gzip",
     "files": 81,
     "unpackedBytes": 29612590,
