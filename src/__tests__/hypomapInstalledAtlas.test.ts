@@ -7,7 +7,7 @@ import release from '../../hypomap-release.json';
 import { _resetAtlasCache, _setAtlasTransport, loadAtlasGene, type ReadyAtlas, WHOLE } from '../search/hypomap/atlas';
 import children from '../search/hypomap/c25Children.json';
 import { loadMouseCells, toCellAtlas } from '../search/hypomap/cellAtlas';
-import { type CellGroup, MIN_TEASER_CELLS, rankCellGroups, teaserGroups } from '../search/singlecell/model';
+import { type CellGroup, measuredGroups, rankCellGroups, teaserGroups } from '../search/singlecell/model';
 
 // The real pinned mouse release, when `pnpm run fetch:hypomap <archive>` has installed it under
 // public/hypomap/<tag>/ (gitignored). The client reads it through its transport seam with node's
@@ -26,10 +26,9 @@ async function ready(symbol: string): Promise<ReadyAtlas> {
   return result;
 }
 
-/** A gene's C25 types with at least MIN_TEASER_CELLS measuring cells, most detected first. */
+/** A gene's measured C25 types, most detected first. */
 async function ranked(symbol: string): Promise<CellGroup[]> {
-  const groups = toCellAtlas(await ready(symbol)).groups.filter(group => group.pooled.positive !== null && group.pooled.eligible >= MIN_TEASER_CELLS);
-  return rankCellGroups(groups);
+  return rankCellGroups(measuredGroups(toCellAtlas(await ready(symbol)).groups));
 }
 
 describe.skipIf(!installed)(`the installed HypoMap release ${release.tag}`, () => {
@@ -87,6 +86,11 @@ describe.skipIf(!installed)(`the installed HypoMap release ${release.tag}`, () =
       ['C25-6', 'GLU-6', 539, 2_411],
     ]);
     expect(next.map(group => Number(group.pooled.detection?.toFixed(2)))).toEqual([22.45, 22.36]);
+  }, SLOW);
+
+  it('includes the 61 cells of GLU-9 in the Asic3 ranking', async () => {
+    const [first] = teaserGroups(toCellAtlas(await ready('Asic3')).groups);
+    expect([first.name, first.pooled.positive, first.pooled.eligible]).toEqual(['GLU-9', 2, 61]);
   }, SLOW);
 
   it('tops Agrp in GABA-4 and Avp and Oxt in GLU-6', async () => {

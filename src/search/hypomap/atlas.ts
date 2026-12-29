@@ -184,6 +184,11 @@ function studyOf(id: string, card: StudyCard): AtlasDataset {
 /** The unweighted mean of the datasets' values for one metric, with its standard error. */
 export function datasetSummary(rows: readonly DatasetMetrics[], field: MetricField) {
   const values = rows.flatMap(row => row[field] === null ? [] : [row[field]]);
+  // Repeated addition can move the mean of identical rates by one floating-point
+  // step, making the reported SEM look nonzero even though there is no variation.
+  if (values.length > 1 && values.every(value => value === values[0])) {
+    return { values, mean: values[0], sem: 0 };
+  }
   const mean = values.length ? values.reduce((sum, n) => sum + n, 0) / values.length : null;
   const sem = mean !== null && values.length > 1
     ? Math.sqrt(values.reduce((sum, n) => sum + (n - mean) ** 2, 0) / (values.length * (values.length - 1))) : null;

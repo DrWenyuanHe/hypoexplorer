@@ -1,6 +1,6 @@
 // Download the published query catalog that `vite build` and `vite` bind to.
 //
-// vite.config.ts reads public/query/tracks.js and public/query/expression-manifest.js
+// vite.config.ts reads query/tracks.js and query/expression-manifest.js
 // (plus the immutable expression/<buildId>/manifest.js it points at) to stamp the
 // catalog and expression-index build identities into the app. Those files are
 // generated from public/datasets by build:query-index and build:expression-index,
@@ -20,6 +20,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generationFiles, httpOrigin, readQueryGeneration } from '../lib/queryGeneration.mjs';
+import { queryRoot } from '../lib/queryRoot.mjs';
 import { bundleBaseFrom } from '../../src/data/bundleBase';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -27,12 +28,13 @@ const base = bundleBaseFrom(process.env.VITE_BUNDLE_BASE_URL || 'https://data.hy
 
 // Read and validate the whole generation before writing any of it, so a
 // malformed or half-published origin leaves public/query untouched.
-const generation = await readQueryGeneration(httpOrigin(base));
+const generation = await readQueryGeneration(httpOrigin(base, { headers: { 'cache-control': 'no-cache' } }));
+const destination = queryRoot(ROOT, base);
 for (const { key, text } of generationFiles(generation)) {
-  const target = path.join(ROOT, 'public', ...key.split('/'));
+  const target = path.join(destination, key);
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, text);
-  console.log(`wrote public/${key} (${text.length.toLocaleString()} bytes)`);
+  console.log(`wrote ${path.relative(ROOT, target)} (${text.length.toLocaleString()} bytes)`);
 }
 
 // The Dataset Tracker's catalog is generated from survey notes this repository

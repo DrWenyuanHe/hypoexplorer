@@ -9,9 +9,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve, sep } from 'node:path';
 import { generateSeoPages, renderSeoRoute } from './scripts/lib/seoPages.mjs';
 import { readQueryCatalogBuild } from './scripts/lib/queryCatalogBuild.mjs';
-import { readExpressionIndexBuild } from './scripts/lib/expressionIndexBuildIdentity.mjs';
+import { queryRoot } from './scripts/lib/queryRoot.mjs';
 import { readReleaseBuild } from './scripts/lib/releaseBuild.mjs';
 import { expandHashedAssetRules, listHashedAssets } from './scripts/lib/hashedAssetHeaders.mjs';
+import { publishedAtlasProxy } from './scripts/lib/atlasProxy.mjs';
 import type { ReleaseIdentity } from './src/data/releaseIdentity';
 import { isPointerRequest, POINTER_MAX_AGE_SECONDS, POINTERS } from './src/data/dataOriginLayout';
 import { BRAND, BRAND_HEAD } from './src/common/brand';
@@ -19,10 +20,16 @@ import { bundleBaseFrom } from './src/data/bundleBase';
 import { installAssetRecovery } from './src/pwa/assetRecovery';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-function queryCatalogDefinitions(mode: string): Record<string, string> {
+// Keep the runtime, HTML preloads, asset retention and release stamp in sync
+// even when Vite is started directly with an inherited data origin.
+function modeBundleBase(mode: string, configured: string | undefined) {
+  return mode === 'offline' || mode === 'test' ? '' : bundleBaseFrom(configured);
+}
+
+function queryCatalogDefinitions(mode: string, catalogRoot: string): Record<string, string> {
   // Tests supply their own observed and expected fixture catalog independently.
   if (mode === 'test') return { __QUERY_CATALOG_BUILD_ID__: JSON.stringify('test') };
-  const catalog = readQueryCatalogBuild(resolve(__dirname, 'public', POINTERS.tracks.key));
+  const catalog = readQueryCatalogBuild(resolve(catalogRoot, POINTERS.tracks.key));
   return {
     __QUERY_CATALOG_BUILD_ID__: JSON.stringify(catalog.buildId),
     __QUERY_CATALOG_CONTENT__: JSON.stringify(catalog.content),
@@ -111,7 +118,7 @@ function cacheBustPublicScripts(): Plugin {
       // The same normalisation as BUNDLE_BASE (bundleBaseFrom): the paths below
       // are absolute, so "https://host/" would produce "https://host//datasets/..."
       // and 404 on every eager bundle.
-      bundleBase = bundleBaseFrom(config.env.VITE_BUNDLE_BASE_URL as string | undefined);
+      bundleBase = modeBundleBase(config.mode, config.env.VITE_BUNDLE_BASE_URL as string | undefined);
     },
     transformIndexHtml(html: string) {
       // Guard the OTHER direction too. The loop below asserts every listed path
@@ -192,7 +199,7 @@ function dropOffOriginData(): Plugin {
     name: 'drop-off-origin-data',
     apply: 'build',
     configResolved(config) {
-      bundleBase = bundleBaseFrom(config.env.VITE_BUNDLE_BASE_URL as string | undefined);
+      bundleBase = modeBundleBase(config.mode, config.env.VITE_BUNDLE_BASE_URL as string | undefined);
       outDir = config.build.outDir;
       if (!bundleBase) {
         console.warn(
@@ -259,7 +266,7 @@ function emitVersionManifest(release: ReleaseIdentity | null): Plugin {
     configResolved(config) {
       // bundleBaseFrom, as BUNDLE_BASE uses it, so the stamp says what the
       // loaders actually prepend (and what verify:deploy's buildDataOrigin expects).
-      bundleBase = bundleBaseFrom(config.env.VITE_BUNDLE_BASE_URL as string | undefined);
+      bundleBase = modeBundleBase(config.mode, config.env.VITE_BUNDLE_BASE_URL as string | undefined);
     },
     generateBundle() {
       this.emitFile({
@@ -462,10 +469,16 @@ async function nodeFirstSequencer() {
 }
 
 export default defineConfig(async ({ mode }): Promise<ViteUserConfig> => {
-  const release = mode === 'test' ? null : readReleaseBuild(__dirname);
+  const env = loadEnv(mode, __dirname, 'VITE_');
+  const base = modeBundleBase(mode, env.VITE_BUNDLE_BASE_URL);
+  const catalogRoot = queryRoot(__dirname, base);
+  if (base && !existsSync(resolve(catalogRoot, POINTERS.tracks.key))) {
+    throw new Error(`Missing online query catalog for ${base}. Run pnpm run fetch:query with VITE_BUNDLE_BASE_URL=${base}.`);
+  }
+  const release = mode === 'test' ? null : readReleaseBuild(__dirname, catalogRoot);
   // Service worker: OFF by default since the Cloudflare cutover. See the note
   // above VitePWA() below; VITE_SERVICE_WORKER=1 restores the full worker.
-  const serviceWorker = loadEnv(mode, __dirname, 'VITE_').VITE_SERVICE_WORKER === '1';
+  const serviceWorker = env.VITE_SERVICE_WORKER === '1';
   return ({
   // Keep dependency prebundles local when worktrees share installed packages.
   cacheDir: '.tmp/vite',
@@ -771,10 +784,8 @@ export default defineConfig(async ({ mode }): Promise<ViteUserConfig> => {
     __APP_VERSION__: JSON.stringify(APP_VERSION),
     ...(release ? { __RELEASE_IDENTITY__: JSON.stringify(release) } : {}),
     __BUNDLE_SIZES__: JSON.stringify(measureBundleSizes()),
-    ...queryCatalogDefinitions(mode),
-    ...(mode === 'test' ? {} : {
-      __EXPRESSION_INDEX_BUILD_ID__: JSON.stringify(readExpressionIndexBuild(resolve(__dirname, 'public'))),
-    }),
+    ...queryCatalogDefinitions(mode, catalogRoot),
+    ...(release ? { __EXPRESSION_INDEX_BUILD_ID__: JSON.stringify(release.expressionBuildId) } : {}),
     // Tests must resolve the same dataset registry on every machine. The test
     // envDir above keeps .env.local out of Vite's OWN env loading, but an
     // AMBIENT process-level VITE_BUNDLE_BASE_URL still reaches import.meta.env
@@ -784,21 +795,26 @@ export default defineConfig(async ({ mode }): Promise<ViteUserConfig> => {
     // datasetsRegistry golden. Runtime pins (test.env, setup-file deletes)
     // lose that race, so replace the expression at TRANSFORM time instead —
     // under `define`, bundleBase.ts never reads the environment in test mode.
-    ...(mode === 'test' ? { 'import.meta.env.VITE_BUNDLE_BASE_URL': '""' } : {}),
+    ...(mode === 'test' || mode === 'offline' ? { 'import.meta.env.VITE_BUNDLE_BASE_URL': '""' } : {}),
   },
   optimizeDeps: {
     include: ['react', 'react-dom', 'recharts', 'xlsx', 'html2canvas'],
   },
   server: {
     fs: { allow: ['.'] },
-    ...(mode === 'offline' && process.env.VITE_HYPOMAP_COEXPRESSION === '1' ? {
-      proxy: {
+    // Scratch exports and nested checkouts can dwarf the app on Windows. Keep
+    // watching public/ itself for changes to installed offline data.
+    watch: { ignored: ['**/.tmp/**', '**/.claude/worktrees/**'] },
+    // Vite preview inherits this proxy. Ordinary paths, including offline installations, stay local.
+    proxy: {
+      ...publishedAtlasProxy(base),
+      ...(mode === 'offline' && process.env.VITE_HYPOMAP_COEXPRESSION === '1' ? {
         '/hypomap-preview-api/': {
           target: `http://127.0.0.1:${process.env.HYPOMAP_COMPARISON_PORT ?? '8765'}`,
           rewrite: (url: string) => url.replace('/hypomap-preview-api/', '/api/'),
         },
-      },
-    } : {}),
+      } : {}),
+    },
     // Launchers (the desktop preview, autoPort) pick a free port and pass it
     // as PORT; honour it strictly so the dev server never drifts onto a port
     // another project already holds on the other IP stack.

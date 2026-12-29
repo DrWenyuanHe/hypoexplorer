@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { REPRESENTATIVE_TRACKS, verifyServedReleaseData } from '../../scripts/lib/deployedDataVerification.mjs';
+import { KEGG_NOTE, PUBLIC_RELEASE_MARKER } from '../../scripts/lib/publicDataRelease.mjs';
+import { queryRoot } from '../../scripts/lib/queryRoot.mjs';
 import { sha256 } from '../../scripts/lib/releaseBuild.mjs';
 
 const roots: string[] = [];
@@ -21,14 +23,20 @@ function fixture() {
     writeFileSync(file, bytes);
   }
   const urls: string[] = [];
-  const options = { dataOrigin: 'https://data.example.test', bundleVersion: 'f'.repeat(32), expressionBuildId,
+  const options = { dataOrigin: 'https://data.example.test', localBundleBase: 'https://data.example.test', bundleVersion: 'f'.repeat(32), expressionBuildId,
     querySha256: sha256(files.get('/query/tracks.js')!) };
   const fetchBytes = async (url: string) => {
     urls.push(url);
     const body = files.get(new URL(url).pathname);
     return { status: body ? 200 : 404, body: body ?? Buffer.from('Missing') };
   };
-  return { root, files, paths, urls, options, fetchBytes };
+  const inputs: Record<string, string> = Object.fromEntries(REPRESENTATIVE_TRACKS.map(path => [`public${path}`, sha256(files.get(path)!)]));
+  const writeLedger = () => {
+    const file = join(root, 'data/internal-qc/assessments.generated.json');
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify({ inputs }));
+  };
+  return { root, files, paths, urls, options, fetchBytes, inputs, writeLedger };
 }
 
 describe('deployed release data byte verification', () => {
@@ -60,5 +68,57 @@ describe('deployed release data byte verification', () => {
     expect(results[0].detail).toContain('Local query pointer');
     expect(results[2]).toMatchObject({ ok: false });
     expect(results[2].detail).toContain('HTTP 404');
+  });
+
+  it.each([PUBLIC_RELEASE_MARKER, KEGG_NOTE])('checks the hosted snapshot and full QC hashes alongside %s', async marker => {
+    const f = fixture();
+    f.writeLedger();
+    writeFileSync(join(f.root, 'public', marker), '');
+    const online = queryRoot(f.root, f.options.localBundleBase);
+    for (const [path, bytes] of f.files) {
+      if (path.startsWith('/query/')) {
+        const file = join(online, path);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, bytes);
+      }
+      writeFileSync(join(f.root, 'public', path), 'offline');
+    }
+    const results = await verifyServedReleaseData(f.root, f.options, f.fetchBytes);
+    expect(results.every(result => result.ok)).toBe(true);
+    f.files.set(REPRESENTATIVE_TRACKS[0], Buffer.from('offline'));
+    const mismatch = await verifyServedReleaseData(f.root, f.options, f.fetchBytes);
+    expect(mismatch[3].ok).toBe(false);
+  });
+
+  it('uses the QC ledger only for absent hosted samples, retaining full local comparisons', async () => {
+    const f = fixture();
+    f.writeLedger();
+    rmSync(join(f.root, 'public', REPRESENTATIVE_TRACKS[0]));
+    writeFileSync(join(f.root, 'public', REPRESENTATIVE_TRACKS[1]), 'other full track');
+    const results = await verifyServedReleaseData(f.root, f.options, f.fetchBytes);
+    expect(results[3].ok).toBe(true);
+    expect(results[4].ok).toBe(false);
+  });
+
+  it.each([undefined, 'abc', '0'.repeat(64)])('rejects a missing, malformed or mismatching sample hash (%s)', async digest => {
+    const f = fixture();
+    const path = REPRESENTATIVE_TRACKS[0];
+    rmSync(join(f.root, 'public', path));
+    if (digest === undefined) delete f.inputs[`public${path}`];
+    else f.inputs[`public${path}`] = digest;
+    f.writeLedger();
+    const results = await verifyServedReleaseData(f.root, f.options, f.fetchBytes);
+    expect(results[3].ok).toBe(false);
+    expect(results[3].detail).toContain(digest?.length === 64 ? 'expected' : 'Missing or invalid QC input');
+  });
+
+  it('requires same-origin builds to have the actual local bytes even with a QC ledger', async () => {
+    const f = fixture();
+    f.options.localBundleBase = '';
+    f.writeLedger();
+    writeFileSync(join(f.root, 'public', PUBLIC_RELEASE_MARKER), '');
+    rmSync(join(f.root, 'public', REPRESENTATIVE_TRACKS[0]));
+    const results = await verifyServedReleaseData(f.root, f.options, f.fetchBytes);
+    expect(results.map(result => result.ok)).toEqual([true, true, true, false, true]);
   });
 });

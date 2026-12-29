@@ -6,6 +6,11 @@ Format: [version] - YYYY-MM-DD
 
 ## Unreleased
 
+## [0.16.1.0] - 2026-12-29
+
+- **Single-cell expression.** Gene pages show how many cells or nuclei had a count and how many were measured. Small groups can rank alongside larger ones. The table distinguishes a missing measurement from a measured zero, and dot areas follow the detection percentage even for rare signals.
+- **Local development.** Online and offline modes keep separate query catalogs so switching modes preserves the library's replicate and feature counts. Local development and preview can load the published mouse HypoMap and interactive Visium maps.
+
 ## [0.16.0.0] - 2026-12-28
 
 Everything merged since 0.15.0.0. The site was deployed many times in between, and each of those builds still reported 0.15.0; the entries carry their dates, and `release.json` names the commit of a build.

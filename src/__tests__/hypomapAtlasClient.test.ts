@@ -190,6 +190,8 @@ describe('dataset summary and tables', () => {
     expect(datasetSummary(rows, 'detection')).toEqual({ values: [20, 0], mean: 10, sem: 10 });
     expect(datasetSummary(rows, 'mean')).toEqual({ values: [2], mean: 2, sem: null });
     expect(datasetSummary([], 'mean')).toEqual({ values: [], mean: null, sem: null });
+    const identical = Array.from({ length: 3 }, () => ({ ...rows[0], detection: 0.1 }));
+    expect(datasetSummary(identical, 'detection')).toEqual({ values: [0.1, 0.1, 0.1], mean: 0.1, sem: 0 });
   });
 
   it('builds the spatial table from every scope, recording the release it was read from', async () => {

@@ -1,16 +1,17 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "d64b00b0cffe5f556e18e11e528df1370f5c54214d86cfadae45839318bc88f6",
+  "fingerprint": "4fcc5fbc5420f9b483525efa5fce3f80a874027ab3960fd75f7dee628bf649aa",
   "outcome": "updated",
-  "explanation": "The deploy sequence, the upload guards and the edge rules are unchanged. delivery.md and DEVELOPMENT.md list the checks CI still runs (test:scripts, test:service, check:split and the new contract:check), no longer describe the analysis suite or atlas-exporter steps, and say that Public safety runs on every pull request but is not required. The publication release runbook is linked in this repository, where prepare:publication and verify:release are. Builds of the OXT, NeuroSeq, GTEx, HPA, Allen, mouse, human and macaque atlases are marked as running in hypoexplorer-analysis; a rebuilt git-ignored atlas has to be copied into the deploying checkout, where prepare:deploy keeps a complete one. vite.config.ts changed only its test setup and exclusions. The built site changes in text only: one Methods link, the About section on source code and data, the footers without the data repository link, and one release note. EDGE_PROTECTION.md no longer shows a full upload as the routine way to publish data; it links the steps that send only what changed. Corrected data release (2026-12-28): DEVELOPMENT.md says to run data:offline again when data-release.json changes, because restored files are not updated by a pull and dev:offline does not check them. Version check (2026-12-28): deploy:cf and deploy:cf:dry start with check:version (scripts/deploy/app_version.mts), which stops when the four version files disagree, when CHANGELOG.md lists unreleased changes, or when hypoexplorer.com already runs the version from another commit; an unreachable site only warns. DEVELOPMENT.md and delivery.md describe it and how to raise the version. The steps after it are unchanged.",
+  "explanation": "The build and deployment checks agree on the selected catalog and immutable expression manifest. In restored or app-only checkouts the committed QC digests verify full hosted samples. Offline mode forces a local data origin across the HTML, runtime and release stamp. Vite limits file watching and forwards pinned mouse and Visium paths for local browsers. Smoke checks use that route without CORS overrides.",
   "references": [
     "docs/agent-context/delivery.md",
     "docs/DEVELOPMENT.md",
-    "docs/runbooks/PUBLICATION_RELEASE.md",
-    ".github/workflows/application.yml",
+    "vite.config.ts",
+    "scripts/lib/queryRoot.mts",
+    "scripts/lib/atlasProxy.mts",
     "scripts/deploy/prepare_deploy.mts",
-    "scripts/lib/seoPages.mts",
-    "vite.config.ts"
+    "scripts/deploy/verify_deploy.mts",
+    "scripts/lib/deployedDataVerification.mts"
   ]
 }

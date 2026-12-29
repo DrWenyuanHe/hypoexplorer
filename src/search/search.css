@@ -192,10 +192,10 @@
 .portal-ref-value b { font-size: var(--fs-18); font-weight: 600; color: var(--text-primary); }
 /* The label takes the free width: a cohort line cut at a third of the tile said too little. The bar keeps a readable run. */
 .portal-source .portal-bars li { grid-template-columns: minmax(0, 1fr) minmax(48px, 0.45fr) 3.5em; }
-/* A cell-type row prints % detected and the mean over all cells ('55.7% · 1.97'), so its value column
-   fits its text on one line. It follows the rule above, which has the same specificity. */
+/* Keep the percentage and mean together, with detected / eligible counts below. */
 .portal-source .portal-bars--cells li { grid-template-columns: minmax(0, 1fr) minmax(40px, 0.35fr) auto; }
 .portal-source .portal-bars--cells .portal-bar-value { white-space: nowrap; }
+.portal-cell-count { display: block; font-size: var(--fs-11); color: var(--text-muted); }
 /* A label's second line (the source group, or the study and cohort): cut with an ellipsis, in full in its title. */
 .portal-bar-sub { display: block; overflow: hidden; text-overflow: ellipsis; }
 /* HYPOMAP Visium by region: a bar at each region's donor mean, a dot per donor on the same scale. */

@@ -1,4 +1,5 @@
 import { EXPRESSION_UNIT, type Metrics } from './atlas';
+import { formatCellMean, formatDetection } from '../singlecell/model';
 
 export const regions = {
   PVN: 'Paraventricular hypothalamic nucleus',
@@ -39,9 +40,9 @@ export function AtlasMap({ summaries, region, onSelect }: {
           const row = summaries[name];
           const mean = row?.mean;
           const fill = mean == null ? (row?.detection === 0 ? undetected : unavailable) : color(max ? mean / max : 0);
-          const expression = mean != null ? `Mean when detected ${mean.toFixed(2)}`
+          const expression = mean != null ? `Mean when detected ${formatCellMean(mean)}`
             : row?.detection === 0 ? 'No detected cells' : 'Data unavailable';
-          const detail = row?.detection != null ? `${expression} · ${row.detection.toFixed(2)}% detected` : expression;
+          const detail = row?.detection != null ? `${expression} · ${formatDetection(row.detection)} detected` : expression;
           return (
             // biome-ignore lint/a11y/useSemanticElements: an SVG region cannot be an HTML <button>; role, tabIndex and Enter/Space handling supply the same behavior.
             <g key={key} role="button" tabIndex={0} aria-label={`${key} · ${name}`} aria-pressed={region === name} aria-description={detail}
@@ -70,7 +71,7 @@ export function AtlasMap({ summaries, region, onSelect }: {
         {max > 0 ? (
           <>
             <div className="hm-map-ramp" style={{ background: `linear-gradient(90deg, ${color(0)}, ${color(1)})` }} />
-            <div className="hm-map-ticks"><span>0</span><span>{max.toFixed(2)}</span></div>
+            <div className="hm-map-ticks"><span>0</span><span>{formatCellMean(max)}</span></div>
             <small>Scale ends at the highest mean shown for this gene.</small>
           </>
         ) : <small>No positive means on this plane.</small>}

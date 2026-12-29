@@ -1,4 +1,4 @@
-import { BUNDLE_BASE } from '../../data/bundleBase';
+import { atlasUrl } from '../atlasUrl';
 import { type CellAtlasMiss, isPinnedRelease } from './model';
 
 /**
@@ -7,7 +7,7 @@ import { type CellAtlasMiss, isPinnedRelease } from './model';
  *
  * A release is a manifest (pinned by its SHA-256), gzip JSON files the manifest lists
  * with their own SHA-256, a search index and gene shards `genes-NNNN.json.gz`. The
- * reader fetches a file from `${BUNDLE_BASE}/<tree>/<tag>/`, verifies the manifest
+ * reader resolves `<tree>/<tag>/<file>` through atlasUrl, verifies the manifest
  * against the pin and a gzip-encoded file against the manifest (a host that applied
  * Content-Encoding hands fetch the decoded bytes, which the installer verified before
  * publishing), decodes it and keeps one value per file. A failed read is forgotten,
@@ -109,10 +109,10 @@ async function sha256(bytes: Uint8Array<ArrayBuffer>) {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-/** The reader of the release `pin` names under `<BUNDLE_BASE>/<tree>/`. The pin is read at each read, never copied. */
+/** The reader of the release `pin` names under `tree`. The pin is read at each read, never copied. */
 export function createReleaseReader({ tree, pin }: { tree: string; pin: ReleasePin }): ReleaseReader {
   const fetchTransport: ReleaseTransport = async file => {
-    const response = await fetch(`${BUNDLE_BASE}/${tree}/${pin.tag}/${file}`);
+    const response = await fetch(atlasUrl(`${tree}/${pin.tag}/${file}`));
     if (!response.ok) throw new Error(`Atlas file returned HTTP ${response.status}`);
     return new Uint8Array(await response.arrayBuffer());
   };

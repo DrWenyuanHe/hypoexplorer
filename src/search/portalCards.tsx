@@ -43,8 +43,8 @@ import type { Dataset, ExpressionSource } from '../types';
 import './search.css';
 import { Coexpression } from './hypomap/Coexpression';
 import {
-  CELL_EXPRESSION_UNIT, type CellAtlasId, type CellAtlasReady, type CellSource, detectedGroups, measuredGroups, MIN_TEASER_CELLS, missText,
-  teaserGroups,
+  CELL_EXPRESSION_UNIT, type CellAtlasId, type CellAtlasReady, type CellSource, detectedGroups, formatCellMean,
+  formatDetection, measuredGroups, missText, teaserGroups,
 } from './singlecell/model';
 import { storedSymbol, symbolKey } from './singlecell/releaseReader';
 import { cellSource, enabledCellSources, isCellSource } from './singlecell/sources';
@@ -615,39 +615,38 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
 // their own rows and are never pooled; a lane is absent while no atlas of its
 // row is enabled.
 
-const fixed = (value: number | null, digits: number) => (value === null ? '—' : value.toFixed(digits));
 const plurals = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/** An atlas's top cell types: % detected as the bar, then mean over all cells. */
+/** An atlas's top cell types, showing the counts behind each percentage and the mean over all cells. */
 function CellBars({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) {
   const { words } = ready;
   const stored = storedSymbol(ready.gene, symbol);
   const storedLine = stored && <>This atlas stores {symbol} as {stored}. </>;
   const top = teaserGroups(ready.groups);
   if (!top.length) {
-    // Either no group is large enough to rank, or every group that is has no count at all.
-    const measured = measuredGroups(ready.groups).length;
-    const groups = measured === 1 ? `the one ${ready.level} ${words.group}` : `any of the ${count.format(measured)} ${ready.level} ${words.group}s`;
+    const measured = measuredGroups(ready.groups);
+    const eligible = measured.reduce((sum, g) => sum + g.pooled.eligible, 0);
     return (
       <p className="portal-note motion-fade">
         {storedLine}
-        {measured
-          ? <>{symbol} has no count in {groups} with {MIN_TEASER_CELLS} or more {words.cells} measuring it.</>
-          : <>No {words.group} has {MIN_TEASER_CELLS} or more {words.cells} measuring {symbol}.</>}
+        {eligible
+          ? <>{symbol} detected in 0/{count.format(eligible)} {words.cells} ({formatDetection(0)}) across {plurals(measured.length, `${ready.level} ${words.group}`)}.</>
+          : <>No eligible {words.cells} measured {symbol}.</>}
       </p>
     );
   }
   return (
     <div className="motion-fade">
       <ul className="portal-bars portal-bars--cells"
-        aria-label={`${ready.gene.symbol}: % of ${words.cells} detected, then mean over all ${words.cells} in ${CELL_EXPRESSION_UNIT}, by ${words.group}`}>
+        aria-label={`${ready.gene.symbol}: % detected, mean over all ${words.cells} in ${CELL_EXPRESSION_UNIT}, and detected / eligible ${words.cells} by ${words.group}`}>
         {top.map((group) => {
           const { pooled } = group;
           const context = group.detail ?? group.parent;
           const sub = context ? `${group.code} · ${context}` : group.code;
-          const title = `${group.code} ${group.name}${context ? ` · ${context}` : ''} · ${count.format(pooled.positive ?? 0)} of `
-            + `${count.format(pooled.eligible)} ${words.cells} · mean when detected ${fixed(pooled.mean, 2)}, `
-            + `mean over all ${words.cells} ${fixed(pooled.meanAll, 2)} ${CELL_EXPRESSION_UNIT}`;
+          const positive = pooled.positive === null ? '—' : count.format(pooled.positive);
+          const eligible = count.format(pooled.eligible);
+          const title = `${group.code} ${group.name}${context ? ` · ${context}` : ''} · ${positive} of ${eligible} ${words.cells} `
+            + `· mean when detected ${formatCellMean(pooled.mean)}, mean over all ${words.cells} ${formatCellMean(pooled.meanAll)} ${CELL_EXPRESSION_UNIT}`;
           return (
             <li key={group.key} title={title}>
               <span className="portal-bar-label">
@@ -657,7 +656,10 @@ function CellBars({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) 
               <span className="portal-bar-track" aria-hidden="true">
                 <span className="portal-bar" style={{ width: `${pooled.detection ?? 0}%` }} />
               </span>
-              <span className="portal-bar-value">{fixed(pooled.detection, 1)}% · {fixed(pooled.meanAll, 2)}</span>
+              <span className="portal-bar-value">
+                {formatDetection(pooled.detection)} · {formatCellMean(pooled.meanAll)}
+                <small className="portal-cell-count"> {positive}/{eligible} {words.cells}</small>
+              </span>
             </li>
           );
         })}
@@ -673,20 +675,20 @@ function CellBars({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) 
  */
 const CELL_UNIT_SHORT = 'ln(1+CP10k)';
 
-/** How to read an atlas tile, behind its (?): the two numbers, and what the ranking pools. */
+/** How to read an atlas tile, behind its (?). */
 function CellHelp({ ready, symbol }: { ready: CellAtlasReady | null; symbol: string }) {
   const cells = ready?.words.cells ?? 'cells or nuclei';
   const top = ready ? teaserGroups(ready.groups) : [];
   return (
     <>
       <p>
-        The bar and first number: % of {cells} with at least one count, on a fixed 0–100% scale. The second: the mean
-        over all {cells}, {CELL_EXPRESSION_UNIT}.
+        The bar shows the % of {cells} with at least one count on a fixed 0–100% scale. Beside it is the mean
+        over all {cells} in {CELL_EXPRESSION_UNIT}. The counts below show detected / eligible {cells}.
       </p>
       {ready && top.length > 0 && (
         <p>
-          Pooled over {plurals(ready.units.length, ready.words.unit)}; top {top.length} of {detectedGroups(ready.groups).length}{' '}
-          {ready.level} {ready.words.group}s with ≥{MIN_TEASER_CELLS} {cells} where {symbol} is detected.
+          Pooled over {plurals(ready.units.length, ready.words.unit)}. Showing the top {top.length} of{' '}
+          {plurals(detectedGroups(ready.groups).length, `${ready.level} ${ready.words.group}`)} where {symbol} is detected.
         </p>
       )}
     </>

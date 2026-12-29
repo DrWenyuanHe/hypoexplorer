@@ -183,7 +183,10 @@ browser smoke checks that a hosted build leaves it out.
 Single-cell atlases join the gene page as lanes: under each row of "Where <gene> is
 expressed", `CellLane` in `portalCards.tsx` sets one tile per enabled atlas from the
 registry `src/search/singlecell/sources.ts` (mouse HypoMap and macaque nuclei in the
-animal row, human HYPOMAP snRNA-seq in the human row; never pooled across rows). A
+animal row, human HYPOMAP snRNA-seq in the human row; never pooled across rows).
+Tiles show the detected and eligible counts, percentage and mean for the leading
+groups. The viewer includes all measured groups, even if one cell was eligible.
+It distinguishes measured zero from a missing feature or an empty group. A
 descriptor (`src/search/<atlas>/source.tsx`) is an atlas's only integration point: it
 is enabled only when its build flag (`VITE_HYPOMAP_EXPRESSION`,
 `VITE_MACAQUE_ATLAS_EXPRESSION`, `VITE_HYPOMAP_HUMAN_EXPRESSION`) is `1` and its pin

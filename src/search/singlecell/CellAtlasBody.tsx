@@ -4,8 +4,8 @@ import { SwapLabel } from '../../common/SwapLabel';
 import { useExportAction } from '../../utils/exportAction';
 import { cellGroupTable, downloadAtlasTable } from './atlasTable';
 import {
-  CELL_EXPRESSION_UNIT, type CellAtlasReady, type CellGroup, type CellWords, MIN_TEASER_CELLS, type RankField, rankCellGroups,
-  TABLE_ROWS, unitGroupMetrics,
+  CELL_EXPRESSION_UNIT, type CellAtlasReady, type CellGroup, type CellWords, formatCellMean, formatDetection,
+  type RankField, rankCellGroups, TABLE_ROWS, unitGroupMetrics,
 } from './model';
 import './cells.css';
 
@@ -17,8 +17,6 @@ import './cells.css';
  */
 
 const count = new Intl.NumberFormat('en-US');
-const percent = (n: number | null) => (n === null ? '—' : `${n.toFixed(2)}%`);
-const decimal = (n: number | null) => (n === null ? '—' : n.toFixed(2));
 const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 export interface CellAtlasBodyProps {
@@ -39,7 +37,7 @@ function Bar({ value }: { value: number | null }) {
   return (
     <span className="sc-bar-cell">
       <span className="sc-bar" aria-hidden="true"><i style={{ width: `${value ?? 0}%` }} /></span>
-      <span className="sc-mono">{percent(value)}</span>
+      <span className="sc-mono">{formatDetection(value)}</span>
     </span>
   );
 }
@@ -77,33 +75,28 @@ function RankedTable({ ready, rows, field, action }: {
               <tr key={group.key}>
                 <th scope="row">
                   {group.name}<span className="sc-cluster sc-mono">{group.code}</span>
-                  {pooled.eligible < MIN_TEASER_CELLS && (
-                    <small className="sc-few" title={`Fewer than ${MIN_TEASER_CELLS} ${words.cells} measured; tiles leave it out`}>
-                      n &lt; {MIN_TEASER_CELLS}
-                    </small>
-                  )}
                   {group.detail && <span className="sc-detail">{group.detail}</span>}
                   {group.note && <span className="sc-note">{group.note}</span>}
                 </th>
                 <td className="sc-class">{group.parent ?? '—'}</td>
                 <td><Bar value={pooled.detection} /></td>
                 <td className="sc-num sc-mono">
-                  {pooled.positive === null ? '—' : count.format(pooled.positive)}
-                  <span className="sc-of">of {count.format(pooled.eligible)}</span>
+                  {pooled.positive === null || pooled.eligible === 0 ? '—' : (
+                    <>{count.format(pooled.positive)} <span className="sc-of">of {count.format(pooled.eligible)}</span></>
+                  )}
                 </td>
                 {byGroup.map(({ group: name, metrics }) => (
-                  // A group's share can rest on a handful of cells (human POMC C4-375 holds one Tadross nucleus), so the
-                  // cell shows its count below the floor the row marker uses, and the tooltip always gives both counts.
                   <td key={name} className="sc-num sc-mono"
-                    title={`${name}: ${count.format(metrics.positive ?? 0)} of ${count.format(metrics.eligible)} ${words.cells} detected`}>
-                    {percent(metrics.detection)}
-                    {metrics.eligible > 0 && metrics.eligible < MIN_TEASER_CELLS && (
-                      <span className="sc-of" data-few="">n = {count.format(metrics.eligible)}</span>
+                    title={metrics.positive === null || metrics.eligible === 0 ? undefined
+                      : `${name}: ${count.format(metrics.positive)} of ${count.format(metrics.eligible)} ${words.cells} detected`}>
+                    {formatDetection(metrics.detection)}
+                    {metrics.positive !== null && metrics.eligible > 0 && (
+                      <span className="sc-of sc-count"> {count.format(metrics.positive)}/{count.format(metrics.eligible)}</span>
                     )}
                   </td>
                 ))}
-                <td className="sc-num sc-mono">{decimal(pooled.mean)}</td>
-                <td className="sc-num sc-mono">{decimal(pooled.meanAll)}</td>
+                <td className="sc-num sc-mono">{formatCellMean(pooled.mean)}</td>
+                <td className="sc-num sc-mono">{formatCellMean(pooled.meanAll)}</td>
                 {action && <td className="sc-action">{action(group)}</td>}
               </tr>
             );
@@ -123,7 +116,7 @@ const RIGHT = 72;
 /** A row label longer than this is cut, with the whole name in its tooltip. */
 const LABEL_CHARS = 40;
 /** Dot area, not radius, is proportional to % detected, so a dot twice the area means twice the share. */
-const radius = (detection: number) => Math.max(1.5, MAX_RADIUS * Math.sqrt(detection / 100));
+const radius = (detection: number) => MAX_RADIUS * Math.sqrt(detection / 100);
 const ZERO = '#b8b2aa';
 const cut = (name: string) => (name.length > LABEL_CHARS ? `${name.slice(0, LABEL_CHARS - 1)}…` : name);
 
@@ -161,15 +154,21 @@ function DotMatrix({ ready, rows, minUnitCells }: { ready: CellAtlasReady; rows:
             </text>
             {group.byUnit.map((cell, i) => {
               const unit = units[i];
-              if (!unit || cell.eligible === 0 || cell.detection === null) return null;
+              if (!unit || cell.eligible === 0 || cell.detection === null || cell.positive === null) return null;
               const few = minUnitCells !== undefined && cell.eligible < minUnitCells;
-              const title = `${unit.label} · ${group.name}: ${percent(cell.detection)} detected (${count.format(cell.positive ?? 0)} of ${count.format(cell.eligible)} ${words.cells})`
+              const title = `${unit.label} · ${group.name}: ${formatDetection(cell.detection)} detected (${count.format(cell.positive)} of ${count.format(cell.eligible)} ${words.cells})`
                 + (few ? ` · fewer than ${minUnitCells} ${words.cells}` : '');
               const dash = few ? '2 1.5' : undefined;
-              return cell.detection === 0
-                ? <circle key={unit.id} cx={x(i)} cy={y(row)} r="2.5" fill="none" stroke={ZERO} strokeDasharray={dash} data-few={few || undefined}><title>{title}</title></circle>
-                : <circle key={unit.id} cx={x(i)} cy={y(row)} r={radius(cell.detection)} fill={unit.color} fillOpacity={few ? 0.3 : 0.85}
-                    stroke={few ? unit.color : undefined} strokeDasharray={dash} data-few={few || undefined}><title>{title}</title></circle>;
+              if (cell.detection === 0) {
+                return <circle key={unit.id} cx={x(i)} cy={y(row)} r="2.5" fill="none" stroke={ZERO} strokeDasharray={dash}
+                  pointerEvents="all" data-few={few || undefined}><title>{title}</title></circle>;
+              }
+              // An invisible stroke keeps the tooltip reachable even for a subpixel dot.
+              // The macaque DE marker uses its own visible dashed outline.
+              const r = radius(cell.detection);
+              return <circle key={unit.id} cx={x(i)} cy={y(row)} r={r} fill={unit.color} fillOpacity={few ? 0.3 : 0.85}
+                stroke={few ? unit.color : 'transparent'} strokeWidth={few ? undefined : 2 * (MAX_RADIUS - r)}
+                pointerEvents="all" strokeDasharray={dash} data-few={few || undefined}><title>{title}</title></circle>;
             })}
           </g>
         ))}
@@ -200,7 +199,7 @@ function MatrixLegend({ words, minUnitCells }: { words: CellWords; minUnitCells?
           fewer than {minUnitCells} {words.cells}
         </span>
       )}
-      <span>Blank = {words.unit} has no {words.cells} of this {words.group}</span>
+      <span>Blank = no eligible {words.cells} or no measurement in this {words.unit}</span>
     </div>
   );
 }

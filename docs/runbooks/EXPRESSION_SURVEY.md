@@ -227,10 +227,17 @@ The animal row, "Animal hypothalamus", holds three tiles, with the single-cell l
   (`CellLane` in `src/search/portalCards.tsx`), one tile per atlas registered in
   `src/search/singlecell/sources.ts`. A tile lists the atlas's top three cell
   types by % of cells (or nuclei) with at least one count, pooled over the
-  atlas's units (datasets, donors or animals), on a fixed 0–100% scale, with the
-  mean over all cells beside it, in ln(1 + counts per 10k). A cell type needs 100
-  or more pooled cells, and at least one with a count, to be listed; a gene no
-  such cell type detects lists none and the tile says so. When the atlas holds the
+  atlas's units (datasets, donors or animals), on a fixed 0–100% scale. The tile
+  shows detected / eligible counts and the mean over all cells in ln(1 + counts
+  per 10k). Every cell type with a count can rank, regardless of size. If all
+  measured groups have zero counts, the tile shows 0 and the total eligible
+  count. Groups without a measurement contribute nothing to the denominator.
+  The panel includes measured zeros, marks missing values with a dash and gives
+  the counts behind each group's percentage. Small percentages and means use
+  extra precision to keep them distinct from zero. In the matrix, dot area
+  scales with detection percentage down to the smallest positive value.
+  A larger transparent target keeps each tooltip accessible by pointer.
+  When the atlas holds the
   gene under another name (a HypoMap alias, a primate atlas's alias or HGNC
   rename), the tile says which symbol it read, and the panel's CSV records it. A
   release whose search index holds no aliases (the human 2026-12-11 one) words a
@@ -264,10 +271,10 @@ The animal row, "Animal hypothalamus", holds three tiles, with the single-cell l
     `VITE_HYPOMAP_HUMAN_EXPRESSION`, `src/search/hypomapHuman/`, pinned by
     `hypomap-human-release.json` (built locally, not published). The 433,369
     nuclei of 11 donors (8 Tadross, 3 Siletti et al. 2023) are pooled over donors.
-    The tile ranks the C4 clusters with at least 100 nuclei (421 of 452); the
-    panel switches to C3 and C2, which are exact roll-ups of the C4 counts, adds
-    % detected per Dataset and flags a donor with fewer than 15 nuclei of a
-    cluster. A cluster's region is the authors' cluster-level assignment, shown
+    All 452 C4 clusters can rank on the tile. The panel switches to C3 and C2,
+    which are exact roll-ups of the C4 counts, and shows detected / eligible
+    counts and percentages for each dataset. Each donor's dot shows the counts
+    on hover. A cluster's region is the authors' cluster-level assignment, shown
     as a muted note, never as a dissection. Symbols match case-insensitively or
     by Ensembl ID; a missing symbol is retried once through its HGNC rename
     group, never a mouse or rat one. The builder, metrics and caveats are in

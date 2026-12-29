@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { readReleaseBuild } from '../lib/releaseBuild.mjs';
+import { queryRoot } from '../lib/queryRoot.mjs';
 import { allAtlasProblems, TRACKER_CATALOG } from '../lib/deployInputs.mjs';
 import { hashedAssetHeaderProblems, listHashedAssets } from '../lib/hashedAssetHeaders.mjs';
 
@@ -9,7 +10,7 @@ const root = process.cwd();
 const dist = resolve(root, process.argv[2] ?? 'dist');
 const read = (path: string) => readFileSync(resolve(dist, path), 'utf8');
 const release = JSON.parse(read('release.json'));
-const expected = readReleaseBuild(root);
+const expected = readReleaseBuild(root, queryRoot(root, release.bundleBase));
 for (const [key, value] of Object.entries(expected)) {
   assert.deepEqual(release[key], value, `Release metadata mismatch: ${key}; rebuild before publishing`);
 }
