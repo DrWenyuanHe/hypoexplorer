@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "b88df278fb57169447c04a9bf147508544804e7377d7fea88d4ea0eb963cff26",
+  "fingerprint": "df95a69898cbe611d90e3b98ed60c3a87ee2e3747a505f6e42600b5a8857d86c",
   "outcome": "updated",
-  "explanation": "README.md said 162 studies in two places; the registry, the generated maps and the site say 166, and the README now does too. Themes (11) and species (12) were already right. No command, workflow, configuration or instruction changes. Plain-language changelog (2026-12-26): CHANGELOG.md records the rewrite of the in-app changelog and that the dialog links this file; no command, configuration or data contract changes. Corrected data release (2026-12-28): data-release.json pins data-2026-12-28, which is data-2026-12-13 with the three corrected GSE135639 and GSE157077 bundles; CHANGELOG.md records it. No command, workflow or configuration changes.",
+  "explanation": "README.md said 162 studies in two places; the registry, the generated maps and the site say 166, and the README now does too. Themes (11) and species (12) were already right. No command, workflow, configuration or instruction changes. Plain-language changelog (2026-12-26): CHANGELOG.md records the rewrite of the in-app changelog and that the dialog links this file; no command, configuration or data contract changes. Corrected data release (2026-12-28): data-release.json pins data-2026-12-28, which is data-2026-12-13 with the three corrected GSE135639 and GSE157077 bundles; CHANGELOG.md records it. No command, workflow or configuration changes. Version 0.16.0 (2026-12-28): package.json, VERSION, CITATION.cff and CHANGELOG.md state 0.16.0, the unreleased entries moved under it, and package.json gains check:version, which deploy:cf and deploy:cf:dry run first.",
   "references": [
     "README.md",
     "AGENTS.md",

@@ -48,9 +48,11 @@ file sizes first, so it stays a few seconds. The expression-index builder refuse
 to pin such an input rather than record a checksum no other checkout reproduces.
 
 The site is an assets Worker configured in [wrangler.jsonc](../../wrangler.jsonc).
-`pnpm run deploy:cf` runs `prepare:deploy`, `build`, `verify:release`,
+`pnpm run deploy:cf` runs `check:version`, `prepare:deploy`, `build`, `verify:release`,
 `wrangler deploy` and `verify:deploy`; `deploy:cf:dry` stops at
-`wrangler deploy --dry-run`. [prepare_deploy.mts](../../scripts/deploy/prepare_deploy.mts)
+`wrangler deploy --dry-run`. [app_version.mts](../../scripts/deploy/app_version.mts)
+stops a deploy whose version was not raised since the last one
+([how to raise it](../DEVELOPMENT.md#deploying)). [prepare_deploy.mts](../../scripts/deploy/prepare_deploy.mts)
 fetches the gitignored inputs the build ships (query catalog, tracker catalog,
 reference atlases) when they are missing, builds the Visium atlas from its tracked
 extract instead of fetching it, keeps complete local atlases, and stops
