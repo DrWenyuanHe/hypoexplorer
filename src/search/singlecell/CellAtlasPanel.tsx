@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
-import { LoadFailed } from '../../common/LoadFailed';
 import { useLoad } from '../../common/useLoad';
+import { AtlasFailed } from './AtlasFailed';
 import { CellAtlasBody } from './CellAtlasBody';
 import { type CellAtlasReady, type CellAtlasResult, type CellSource, missText } from './model';
 import { symbolKey } from './releaseReader';
 import './cells.css';
 
 /**
- * The frame of an atlas's panel under its lane: the cohort line, the gene's load with
+ * The frame of an atlas's viewer under the species row: the cohort line, the gene's load with
  * its loading, failed (Try again) and miss states, the body (CellAtlasBody unless the
  * atlas renders its own around it) and the credit line.
  */
@@ -24,7 +24,7 @@ export function CellAtlasPanel({ symbol, source, cohort, load, children }: {
     <div className="sc-panel">
       <p className="portal-note">{cohort}</p>
       {result.state === 'loading' && <p role="status" className="motion-delayed">Loading {source.name} cell types…</p>}
-      {result.state === 'failed' && <LoadFailed variant="block" what={`the ${source.name} cell types`} onRetry={result.retry} />}
+      {result.state === 'failed' && <AtlasFailed variant="block" what={`the ${source.name} cell types`} load={result} />}
       {value && (value.state === 'ready'
         ? <div className="motion-fade">{children ? children(value) : <CellAtlasBody ready={value} symbol={symbol} />}</div>
         : <p className="motion-fade">{missText(value, symbol, source.name)}</p>)}

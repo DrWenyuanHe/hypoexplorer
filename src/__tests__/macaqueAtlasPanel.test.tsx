@@ -6,7 +6,7 @@ import { parseRoute, routeHref } from '../utils/appLinks';
 import { type CellAtlasSpec, cellAtlasFiles, cellMemoryTransport } from './cellAtlasFixture';
 import { csvDownloadTable } from './csvDownload';
 
-// The macaque panel under the animal lane, over a schema-3 fixture with the real cohort's
+// The macaque viewer under the species row, over a schema-3 fixture with the real cohort's
 // shape (six animals, 60 populations holding 343,111 of 346,100 nuclei): the cohort line,
 // the ranking, the Normal and Obese columns, the dashed dot of an animal under 15 nuclei,
 // the link from each population to its obese-vs-normal analysis in the explorer, the CSV's

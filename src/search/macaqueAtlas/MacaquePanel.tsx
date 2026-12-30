@@ -9,7 +9,7 @@ import { loadMacaqueCells, MACAQUE_COHORT, MACAQUE_CONTRAST_ID, MACAQUE_DATASET_
 import { MACAQUE_ATLAS_CELLS } from './source';
 
 /**
- * The macaque atlas panel under the animal lane: the shared table and dot matrix over the
+ * The macaque atlas viewer under the species row: the shared table and dot matrix over the
  * registered populations, with the animals' Normal and Obese % detected as columns, a
  * dashed dot for an animal under the DE's 15-nucleus floor, and a link from each
  * population to its obese-vs-normal analysis in the explorer, the gene selected.

@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export type Load<T> =
   | { state: 'idle' }
   | { state: 'loading' }
-  | { state: 'failed'; retry: () => void }
+  /** `error` is what the load rejected with, for a view that can say why. */
+  | { state: 'failed'; error: unknown; retry: () => void }
   /** `retry` reloads a partial answer (a source that failed inside a loaded result). */
   | { state: 'loaded'; value: T; retry: () => void };
 
-type Settled<T> = { key: string; attempt: number; ok: true; value: T } | { key: string; attempt: number; ok: false };
+type Settled<T> = { key: string; attempt: number; ok: true; value: T } | { key: string; attempt: number; ok: false; error: unknown };
 
 /**
  * A view's one keyed load-and-retry lifecycle, shared by the search and gene-page cards
@@ -28,7 +29,7 @@ export function useLoad<T>(key: string | null, load: (signal: AbortSignal) => Pr
     const controller = new AbortController();
     latest.current(controller.signal).then(
       value => { if (!controller.signal.aborted) setSettled({ key, attempt, ok: true, value }); },
-      () => { if (!controller.signal.aborted) setSettled({ key, attempt, ok: false }); },
+      (error: unknown) => { if (!controller.signal.aborted) setSettled({ key, attempt, ok: false, error }); },
     );
     return () => controller.abort();
   }, [key, attempt]);
@@ -36,5 +37,5 @@ export function useLoad<T>(key: string | null, load: (signal: AbortSignal) => Pr
   const retry = useCallback(() => setAttempt(n => n + 1), []);
   if (key === null) return { state: 'idle' };
   if (!settled || settled.key !== key || settled.attempt !== attempt) return { state: 'loading' };
-  return settled.ok ? { state: 'loaded', value: settled.value, retry } : { state: 'failed', retry };
+  return settled.ok ? { state: 'loaded', value: settled.value, retry } : { state: 'failed', error: settled.error, retry };
 }

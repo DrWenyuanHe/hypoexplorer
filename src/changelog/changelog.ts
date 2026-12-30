@@ -7,6 +7,18 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-12-29',
+    title: 'Gene pages start with where the gene is expressed',
+    items: [
+      'Gene pages now start with where the gene is expressed. The mouse tile names the cell type and the brain region where the gene was detected in the largest share of cells. The human tile names the tissue region with the highest expression.',
+      'When you search for a gene, the results page shows the same answer. "Open viewer" takes you straight to the mouse single-cell viewer.',
+      'The button that was called "Every cell type and study" is now "Open the mouse viewer".',
+      'The mouse tile shows in how many cells the gene was detected, out of how many measured, so you can see when the leading cell type rests on only a few cells.',
+      'If the gene was not detected in any cell, the mouse tile shows 0 out of all cells measured. If an atlas has no gene by that name, the page tells you. If an atlas cannot be loaded, the page says why when it knows the reason.',
+      'No data, statistics or exported values changed.',
+    ],
+  },
+  {
+    date: '2026-12-29',
     title: 'GSE236077 recalculated without a mislabeled sample',
     items: [
       'One of the six high-fat diet samples in GSE236077 (mouse hypothalamus, chow vs HFD) was not hypothalamus. Its gene expression matches the hippocampus samples of the same study. The GEO record marks it as failing quality control, and the authors did not use it in their own analysis.',

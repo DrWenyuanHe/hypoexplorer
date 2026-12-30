@@ -75,6 +75,22 @@ describe('CellAtlasBody', () => {
     expect(second.querySelectorAll('td')[3].getAttribute('title')).toBe('Normal: 20 of 200 nuclei detected');
   });
 
+  it('distinguishes very small counts and means from zero, full detection and unavailable values', () => {
+    render(<CellAtlasBody ready={atlas([
+      group(1, [[100_000, 1, 1], [0, 0, 0]]),
+      group(2, [[100_000, 99_999, 100_000], [0, 0, 0]]),
+      group(3, [[1, 1, 1], [0, 0, 0]]),
+      group(4, [[1, null, null], [0, null, null]]),
+    ])} />);
+    const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1);
+    const cells = rows.map(row => within(row).getAllByRole('cell').slice(1).map(cell => cell.textContent));
+    expect(cells.map(row => row.slice(0, 2))).toEqual([
+      ['100.00%', '1 of 1'], ['99.9990%', '99,999 of 100,000'], ['0.0010%', '1 of 100,000'], ['—', '—'],
+    ]);
+    expect(cells[2].at(-1)).toBe('0.000010');
+    expect(screen.getByRole('img').textContent).toContain('0.0010% detected (1 of 100,000 nuclei)');
+  });
+
   it('distinguishes sparse counts, measured zeros, and unavailable groups in the table and matrix', () => {
     render(<CellAtlasBody ready={atlas([
       group(1, [[400000, 1, 1], [1, null, null]]),

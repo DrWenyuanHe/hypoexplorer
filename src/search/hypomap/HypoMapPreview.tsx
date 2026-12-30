@@ -6,10 +6,10 @@ import {
 } from './atlas';
 import { CellTypes } from './CellTypes';
 import { cellTypeTable, HYPOMAP_DATASET_COLORS as colors } from './cellAtlas';
+import { AtlasFailed } from '../singlecell/AtlasFailed';
 import { type AtlasTable, downloadAtlasTable } from '../singlecell/atlasTable';
 import { formatCellMean, formatDetection } from '../singlecell/model';
 import { useLoad } from '../../common/useLoad';
-import { LoadFailed } from '../../common/LoadFailed';
 import { ExportButton } from '../../common/ExportButton';
 import { useSelectionIndicator } from '../../common/selectionIndicator';
 import { useUndo } from '../../common/UndoNotice';
@@ -18,7 +18,7 @@ import { tabKeyTarget } from '../../utils/tabKeys';
 import './preview.css';
 
 const count = new Intl.NumberFormat('en-US');
-/** By cell type first: the gene page's lane tile ranks cell types, and its button opens this view. */
+/** By cell type first: the gene page's Mouse tile ranks cell types, and its button opens this view. */
 const views = [
   { id: 'cellTypes', label: 'By cell type', hint: 'Rank populations' },
   { id: 'spatial', label: 'Spatial', hint: 'Explore regions' },
@@ -289,7 +289,7 @@ export function HypoMapPreview({ symbol }: { symbol: string }) {
     <section className="hm-preview" id="hypomap-preview" aria-label="Mouse single-cell expression in HypoMap">
       <p className="portal-note">Among cells included in HypoMap · {count.format(COHORT.cells)} cells from {COHORT.datasets} contributing datasets.</p>
       {load.state === 'loading' && <p role="status" className="motion-delayed">Loading HypoMap expression…</p>}
-      {load.state === 'failed' && <LoadFailed variant="block" what="the HypoMap expression" onRetry={load.retry} />}
+      {load.state === 'failed' && <AtlasFailed variant="block" what="the HypoMap expression" load={load} />}
       {result && (result.state === 'ready' ? <AtlasViews data={result} /> : <p>{missMessage(result, symbol)}</p>)}
       <p className="portal-note portal-credit">
         Steuernagel et al. 2022, Nat Metab (<a className="site-reference-link" href={`https://doi.org/${HYPOMAP_SOURCE.doi}`} target="_blank" rel="noreferrer">doi:{HYPOMAP_SOURCE.doi}</a>).

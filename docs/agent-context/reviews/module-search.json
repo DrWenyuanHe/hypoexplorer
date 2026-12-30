@@ -1,15 +1,18 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "1e308561cf9bf95a78a3aa65654167b90dece3f9a561513b67cbb755f934b13c",
+  "fingerprint": "3e5ff878e16ed09266af227b3b41c90d7ae3a454cfe3736000e7c004a19ac41d",
   "outcome": "updated",
-  "explanation": "The gene page shows leading groups with percentages, detected and eligible counts and means. Equal dataset rates preserve zero SEM and small percentages use significant digits. All eligible groups can rank. Matrix dot areas follow detection without a minimum size, and missing values stay distinct from zero. Mouse and Visium use a local Vite route on loopback for online reads.",
+  "explanation": "Where a gene is expressed, by species: the gene page's section starts with one tile per species (SpeciesRow in portalCards.tsx: Mouse HypoMap, Human HYPOMAP snRNA-seq, Macaque nuclei) in place of the two single-cell lanes. A tile names the cell type and region with the highest measured value and its detected and eligible counts, by the rules of singlecell/where.ts, then lists up to three cell types and opens the atlas's viewer; the means are in the row's tooltip and the viewer. A build without the human atlas keeps a Human tile of the Visium regions. The search page's gene match gives the same answers as one line per species (speciesWhere.tsx), whose Open viewer hands the species to the gene page in memory (viewerRequest.ts). The row and the search lines state what the answers name for the species shown (answerNote), and speciesEntries gives both pages one list of species. When another name led to a gene, the tile and the search line say whose numbers they show and that MGI or HGNC lists the searched symbol as another name of it (storedNote). A symbol an atlas or Visium does not list is said to be missing as a name, not as a gene (missAnswer, missText). The lines end with their sources. The way to the human tissue maps shows only while the regions are ready or loading and moves focus to a title, which opens nothing. The row and the search section hold their settled heights from the first paint; a tile without the gene gives its height up, and the search page holds the section's place only in a build with an atlas. Values are never pooled or ranked across species. A failed atlas read carries its reason (atlasFailure.ts: refused, silent or absent), AtlasFailed.tsx words it, and a page on a local address names the viewers its build leaves out. The metric contract, the viewers' tables and matrix, the local pass-through, checksums, pins and CSV downloads are as in release 0.16.1.",
   "references": [
     "src/search/portalCards.tsx",
-    "src/search/singlecell/model.ts",
-    "src/search/singlecell/CellAtlasBody.tsx",
-    "src/search/atlasUrl.ts",
-    "src/search/hypomap/atlas.ts",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "src/search/speciesWhere.tsx",
+    "src/search/singlecell/where.ts",
+    "src/search/singlecell/viewerRequest.ts",
+    "src/search/singlecell/sources.ts",
+    "src/search/singlecell/atlasFailure.ts",
+    "src/search/singlecell/releaseReader.ts",
+    "src/search/SearchPage.tsx",
+    "src/search/search.css"
   ]
 }

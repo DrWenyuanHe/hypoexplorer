@@ -8,6 +8,7 @@ import { _resetAtlasCache, _setAtlasTransport, loadAtlasGene, type ReadyAtlas, W
 import children from '../search/hypomap/c25Children.json';
 import { loadMouseCells, toCellAtlas } from '../search/hypomap/cellAtlas';
 import { type CellGroup, measuredGroups, rankCellGroups, teaserGroups } from '../search/singlecell/model';
+import { cellTypeAnswer, regionAnswer } from '../search/singlecell/where';
 
 // The real pinned mouse release, when `pnpm run fetch:hypomap <archive>` has installed it under
 // public/hypomap/<tag>/ (gitignored). The client reads it through its transport seam with node's
@@ -58,6 +59,7 @@ describe.skipIf(!installed)(`the installed HypoMap release ${release.tag}`, () =
   it("lists GLU-5, GABA-7 and GABA-6 in Pomc's tile, GLU-5 with its C66 children and both means", async () => {
     const cells = await loadMouseCells('Pomc');
     if (cells.state !== 'ready') throw new Error('Pomc did not load');
+    expect(regionAnswer(cells)).toEqual({ lead: ARC, rest: '11,098/37,667 cells (29.46%)' });
     const teaser = teaserGroups(cells.groups);
     expect(teaser.map(group => [group.code, group.name, group.parent, group.pooled.positive, group.pooled.eligible])).toEqual([
       ['C25-5', 'GLU-5', 'GLU', 4_791, 8_600],
@@ -77,6 +79,12 @@ describe.skipIf(!installed)(`the installed HypoMap release ${release.tag}`, () =
     // Every other type's mean over all cells is far below GLU-5's: % detected there includes ambient RNA.
     const others = cells.groups.filter(group => group.code !== 'C25-5').map(group => group.pooled.meanAll ?? 0);
     expect(Math.max(...others)).toBeLessThanOrEqual(0.273);
+  }, SLOW);
+
+  it('includes the 61-cell GLU-9 type in the ASIC3 summary', async () => {
+    const atlas = toCellAtlas(await ready('ASIC3'));
+    expect(teaserGroups(atlas.groups)[0].name).toBe('GLU-9');
+    expect(cellTypeAnswer(atlas, 'ASIC3').rest).toContain('2/61 cells (3.28%)');
   }, SLOW);
 
   it('ranks GABA-4 and GLU-6 next by Pomc detection', async () => {

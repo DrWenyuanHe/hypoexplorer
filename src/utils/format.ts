@@ -66,6 +66,14 @@ export function fmtCutoff(p: number): string {
   return p.toExponential(1);
 }
 
+/** A pooled CPM: whole and grouped from 100, two decimals under 10, two figures under 0.1. */
+export function fmtCpm(value: number): string {
+  if (value === 0) return '0';
+  if (value >= 100) return Math.round(value).toLocaleString('en-US');
+  if (value >= 10) return value.toFixed(1);
+  return value >= 0.1 ? value.toFixed(2) : value.toPrecision(2);
+}
+
 // Download sizes, for the loading bars. Binary units (MiB semantics, MB label)
 // to match what the bundle files actually measure, and ONE decimal above a
 // megabyte — a byte-exact readout on a figure that changes several times a

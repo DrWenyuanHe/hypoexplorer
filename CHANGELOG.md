@@ -6,6 +6,12 @@ Format: [version] - YYYY-MM-DD
 
 ## Unreleased
 
+## [0.17.0.0] - 2026-12-29
+
+- **Where a gene is expressed, by species.** "Where <gene> is expressed" starts with one tile per species (`SpeciesRow` in `src/search/portalCards.tsx`), in place of the single-cell lanes. The mouse tile names the cell type and the region with the highest share of cells detected, with the detected and measured counts, then lists up to three cell types and opens the viewer ("Open the mouse viewer", formerly "Every cell type and study"). A build without the human single-cell atlas, as on the hosted site, has a Human tile of the HYPOMAP Visium regions in CPM. The rules and words are in `src/search/singlecell/where.ts`; species are never pooled or ranked against each other. All 104,423 genes of the three atlases give the same values, order and top three as in 0.16.2.
+- **The same answers in search.** A gene match lists one line per species (`src/search/speciesWhere.tsx`), and "Open viewer" goes to the gene page with that viewer open (`viewerRequest.ts`). A first visit to the search page for POMC downloads about 2.8 MB more, in 19 more requests, because it reads the mouse atlas and the Visium regions. The lines load from the gene page's chunk, so the build still has 99 header rules.
+- **Why an atlas did not load.** A failed read carries its reason (`atlasFailure.ts`): the host refused, nothing answered, or the file is missing. "Try again" shows only where a retry can help. A local preview names the viewers it was built without.
+- The human and macaque single-cell viewers stay off on the hosted site.
 - **Data release with the corrected GSE236077 (2026-12-29).** `data-release.json` pins data-2026-12-29. It is data-2026-12-28 with the 17 files of GSE236077 replaced by the results of 6 chow against 5 HFD mice: four browser bundles, twelve tables and sample sheets in `geo-results`, and the CPM matrix in `geo-matrices`. Every other file is identical. Pulling the pin does not update files restored earlier. For the offline app, run `pnpm run data:offline` again: it also rebuilds the search indexes, which otherwise keep the old results of this study. If you restored the matrices, run `pnpm run fetch:data` instead, because `data:offline` skips them; for the offline app, then also run `pnpm run build:query-index` and `pnpm run build:expression-index`. No data on the site changed; it has shown the corrected study since 0.16.2.
 
 ## [0.16.2.0] - 2026-12-29

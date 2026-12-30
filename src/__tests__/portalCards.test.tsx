@@ -1067,8 +1067,8 @@ describe('GeneExpressionCards', () => {
     const section = screen.getByRole('region', { name: 'Where OXT is expressed' });
     const mouse = within(section).getByRole('region', { name: 'Animal hypothalamus' });
     expect(await within(mouse).findByText('PVH oxytocin')).toBeTruthy();
-    // Without an atlas build there is no single-cell lane at all, not a "coming soon" one.
-    expect(mouse.querySelector('[data-lane]')).toBeNull();
+    // Without an atlas build there is no species row at all, not a "coming soon" one.
+    expect(document.querySelector('[data-section="species"]')).toBeNull();
     // The study library: each population's highest cohort, its study and cohort named, in the shared unit.
     const studies = mouse.querySelector('[data-section="study-populations"]') as HTMLElement;
     expect(await within(studies).findByText('Hypothalamic OXT')).toBeTruthy();

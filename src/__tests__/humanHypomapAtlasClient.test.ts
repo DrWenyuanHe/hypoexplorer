@@ -178,7 +178,7 @@ describe('loadHumanCells', () => {
     expect(loadSymbolRenames).toHaveBeenCalledTimes(1);
     if (miss.state === 'ready') return;
     expect(missText(miss, 'TAC2', 'HYPOMAP snRNA-seq'))
-      .toBe('TAC2 is not found under this symbol in HYPOMAP snRNA-seq, whose gene list holds no aliases.');
+      .toBe('HYPOMAP snRNA-seq lists no gene named TAC2, and its gene list holds no aliases.');
   });
 
   it('reads a renamed symbol under the member the export stores and names it', async () => {
@@ -246,8 +246,8 @@ describe('HYPOMAP_HUMAN_CELLS', () => {
     serve();
     const result: CellAtlasResult = await HYPOMAP_HUMAN_CELLS.load('Pomc');
     expect(result.state === 'ready' && result.groups[1].code).toBe('C4-373');
-    expect([HYPOMAP_HUMAN_CELLS.id, HYPOMAP_HUMAN_CELLS.row, HYPOMAP_HUMAN_CELLS.name])
-      .toEqual(['hypomap-human', 'human', 'HYPOMAP snRNA-seq']);
+    expect([HYPOMAP_HUMAN_CELLS.id, HYPOMAP_HUMAN_CELLS.species, HYPOMAP_HUMAN_CELLS.name])
+      .toEqual(['hypomap-human', 'Human', 'HYPOMAP snRNA-seq']);
   });
 });
 

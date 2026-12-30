@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "6c9c6c0478e04a4aee445d707e40b923844982be1b51842cf7470f791d07bf7c",
+  "fingerprint": "f3612b1dd1365facb0008d87ac08d32c5fcbf35b707120219e34f22e9109191b",
   "outcome": "updated",
-  "explanation": "The 2026-12-29 entry on GSE236077 said that the data release still held the earlier version of the study. It now says that data releases have the corrected study from data-2026-12-29 on. CHANGELOG.md has a new entry on the pin of that release. No other entry changes.",
+  "explanation": "Version 0.17.0 (2026-12-29): a new entry says that gene pages start with where the gene is expressed, by species, that search shows the same answer, that the button to the mouse viewer has a new name, and what the page says for zero counts, an atlas with no gene by the searched name and an atlas that does not load. CHANGELOG.md carries the developer entry, and the entry on the data release moves from Unreleased to 0.17.0. The 2026-12-29 entry on GSE236077 said that the data release still held the earlier version of the study. It now says that data releases have the corrected study from data-2026-12-29 on. CHANGELOG.md has a new entry on the pin of that release.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

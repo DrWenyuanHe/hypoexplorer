@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "module-utils",
-  "fingerprint": "e7d7b5f07b3e97f1be78e3482cbee53e32edf515e23d2c04acc2d6ae23896c6e",
+  "fingerprint": "cd438dadda22d63e0059baf4729a7f4a00c603ed04b95ef48977f22c8d28ab67",
   "outcome": "updated",
-  "explanation": "exportProvenance.ts records the stored address of a bundle, so an export of a corrected study names the file it was made from and not the earlier version at the plain address. Every other field, the filenames and the other exports are unchanged.",
+  "explanation": "fmtCpm moved from portalCards.tsx to utils/format.ts so the species answers and the tiles print pooled CPM in one form. Its rounding is unchanged, and no other helper changed.",
   "references": [
-    "src/utils/exportProvenance.ts",
-    "src/data/bundleRevisions.ts",
-    "src/__tests__/exportProvenance.test.ts"
+    "src/utils/format.ts",
+    "src/search/singlecell/where.ts"
   ]
 }

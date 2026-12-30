@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type CellAtlasSpec, cellAtlasFiles, cellMemoryTransport } from './cellAtlasFixture';
 
-// The real macaque descriptor the animal lane registers (src/search/macaqueAtlas/source.tsx):
+// The real macaque descriptor the species row registers (src/search/macaqueAtlas/source.tsx):
 // on only with VITE_MACAQUE_ATLAS_EXPRESSION=1 and a pin naming a built release, and its
 // load and Panel reach the client and the panel through their lazy imports. The pin is
 // mocked so a small schema-3 fixture with the real cohort's counts can stand in for it.
@@ -53,8 +53,8 @@ afterEach(() => {
 });
 
 describe('the macaque atlas descriptor', () => {
-  it('is the animal lane\'s macaque atlas', () => {
-    expect([macaque.id, macaque.row, macaque.name, macaque.tileLabel]).toEqual(['macaque-atlas', 'animal', 'Macaque atlas', 'Every population and animal']);
+  it('is the species row\'s macaque atlas', () => {
+    expect([macaque.id, macaque.species, macaque.name]).toEqual(['macaque-atlas', 'Macaque', 'Macaque atlas']);
     expect(macaque.credit).toBe('Lei et al. 2024, Cell Metab (CNP0003785) · aggregated per population by HypoExplorer');
   });
 

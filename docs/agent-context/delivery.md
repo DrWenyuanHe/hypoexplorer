@@ -91,10 +91,10 @@ in every tab, even after the edge served 200. `public/_headers` now holds a
 with one rule per emitted file ([hashedAssetHeaders.mts](../../scripts/lib/hashedAssetHeaders.mts)).
 An unknown `/assets/` URL then gets a 404 with no caching headers.
 Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets, and 98 (90
-assets) once the gene page's single-cell lanes added their lazy chunks, which
+assets) once the gene page's single-cell atlases added their lazy chunks, which
 are emitted even with the atlas flags off. Two rules are left, so a change that
 adds hashed files must first merge chunks or move to the fallback below. A
-`codeSplitting` group over the lane modules was tried and rejected: under this
+`codeSplitting` group over the atlas modules was tried and rejected: under this
 config it also captured the modules they import, giving a 270 KB chunk that the
 gene page imported statically. The build fails past the cap. The fallback then is a Worker script (`main`, with the
 default `run_worker_first: false`), which runs only when no asset matches and
@@ -381,6 +381,8 @@ directly from the data origin. `verify:edge --hypomap` checks hosted CORS.
 
 Offline requests stay on the local server. Unpublished human and macaque releases
 also use local files on loopback and require their respective flags and installations.
+The [reader](../../src/search/singlecell/releaseReader.ts) reports missing files,
+refused reads and network errors. Local previews identify disabled viewers.
 
 To publish an atlas tag, in order, each step only with the maintainer's approval:
 
@@ -403,12 +405,11 @@ To publish an atlas tag, in order, each step only with the maintainer's approval
    `pnpm run deploy:cf`, with a hosted smoke check that the POMC gene page shows the
    HypoMap tile. In the same commit, update
    [expression.smoke.spec.ts](../../scripts/smoke/expression.smoke.spec.ts). Done
-   for the mouse atlas on 2026-12-12: the spec now expects exactly one
-   `cells-animal` lane whose HypoMap tile ranks `Pomc.GLU-5` first. A lane is drawn
-   as soon as a flag is on and its pin names a built release, before any data
-   loads, so a human go-live must expect the `cells-human` lane (two lanes), and a
-   macaque go-live must add an assertion for its tile in the animal lane, since
-   nothing in the spec fails on its own when that tile appears.
+   for the mouse atlas on 2026-12-12: the spec expects exactly two species tiles,
+   `hypomap-mouse` (which ranks GLU-5 first for POMC) and `human-regions`. A tile is
+   drawn as soon as a flag is on and its pin names a built release, before any data
+   loads, so a human go-live must expect `hypomap-human` in place of `human-regions`,
+   and a macaque go-live a third tile, `macaque-atlas`.
 
 A new tag repeats steps 1, 2, 4 and 5 on a branch that changes the pin, because the
 path rule names the tag and is written from the pin. The rule admits one tag, so

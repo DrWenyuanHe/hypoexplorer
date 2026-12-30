@@ -1,4 +1,5 @@
 import { atlasUrl } from '../atlasUrl';
+import { AtlasReadError } from './atlasFailure';
 import { type CellAtlasMiss, isPinnedRelease } from './model';
 
 /**
@@ -109,13 +110,36 @@ async function sha256(bytes: Uint8Array<ArrayBuffer>) {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+let asking: Promise<boolean> | null = null;
+/**
+ * Whether the host answers at all. The browser hides a refused read as if nothing had answered;
+ * a no-cors request, whose answer the page cannot read, still tells the two apart. Reads that
+ * fail together share one question.
+ */
+function hostAnswers(url: string): Promise<boolean> {
+  asking ??= fetch(url, { method: 'HEAD', mode: 'no-cors' }).then(() => true, () => false).finally(() => { asking = null; });
+  return asking;
+}
+
+async function fetchFile(url: string): Promise<Uint8Array<ArrayBuffer>> {
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    throw await hostAnswers(url) ? new AtlasReadError('refused', 'The data host refused the atlas file')
+      : new AtlasReadError('silent', error instanceof Error ? error.message : 'The data host did not answer');
+  }
+  // A preview server answers an unknown path with the app's own page, not a 404.
+  if ([403, 404].includes(response.status) || response.headers.get('content-type')?.includes('text/html')) {
+    throw new AtlasReadError('absent', `Atlas file returned HTTP ${response.status}`);
+  }
+  if (!response.ok) throw new Error(`Atlas file returned HTTP ${response.status}`);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 /** The reader of the release `pin` names under `tree`. The pin is read at each read, never copied. */
 export function createReleaseReader({ tree, pin }: { tree: string; pin: ReleasePin }): ReleaseReader {
-  const fetchTransport: ReleaseTransport = async file => {
-    const response = await fetch(atlasUrl(`${tree}/${pin.tag}/${file}`));
-    if (!response.ok) throw new Error(`Atlas file returned HTTP ${response.status}`);
-    return new Uint8Array(await response.arrayBuffer());
-  };
+  const fetchTransport: ReleaseTransport = file => fetchFile(atlasUrl(`${tree}/${pin.tag}/${file}`));
   let transport = fetchTransport;
   const files = new Map<string, Promise<unknown>>();
   const caches = new Set<Map<string, Promise<unknown>>>();

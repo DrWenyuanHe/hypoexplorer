@@ -196,14 +196,14 @@ statistic, the top N of M, what is left out) behind a (?) beside it
 two units, so it labels each where it is drawn: ln(1+CP10k) under each gene map,
 CPM under the region bars. The section's own (?), beside its heading, says how the
 sources relate: each keeps its unit and its own scale, **Every …** holds every
-cohort and export, the single-cell scale, and the human atlases' postmortem
+cohort and export, the unit and scale of each species tile shown, and the human atlases' postmortem
 tissue, never pooled with animal data. Status stays in the open: an unread source,
 a symbol an atlas stores under another name, the human gene a mouse symbol matched,
 and the single-cell atlases' and HYPOMAP Visium's credit and licence. How many of a
 study-library or tissue tile's sources use another unit (and so are not drawn) is
 behind its (?): nearly every gene has some, so it is a note on reading, not a status.
 
-The animal row, "Animal hypothalamus", holds three tiles, with the single-cell lane under them:
+The animal row, "Animal hypothalamus", holds three tiles, under the species row described last:
 
 - NeuroSeq (`loadBaselineTeaser`): each population read through the survey's own
   NeuroSeq reader, the top three of the 15 source groups by the survey's group
@@ -223,31 +223,56 @@ The animal row, "Animal hypothalamus", holds three tiles, with the single-cell l
   source that cannot be read is counted as unread, never as a source that lacks
   the gene: when none can be read the tile says it could not be loaded and a
   later visit retries, and a partial read is stated and not cached.
-- Single-cell atlases, by cell type: a lane of its own under each row's tiles
-  (`CellLane` in `src/search/portalCards.tsx`), one tile per atlas registered in
-  `src/search/singlecell/sources.ts`. A tile lists the atlas's top three cell
-  types by % of cells (or nuclei) with at least one count, pooled over the
-  atlas's units (datasets, donors or animals), on a fixed 0–100% scale. The tile
-  shows detected / eligible counts and the mean over all cells in ln(1 + counts
-  per 10k). Every cell type with a count can rank, regardless of size. If all
-  measured groups have zero counts, the tile shows 0 and the total eligible
-  count. Groups without a measurement contribute nothing to the denominator.
-  The panel includes measured zeros, marks missing values with a dash and gives
-  the counts behind each group's percentage. Small percentages and means use
-  extra precision to keep them distinct from zero. In the matrix, dot area
-  scales with detection percentage down to the smallest positive value.
-  A larger transparent target keeps each tooltip accessible by pointer.
-  When the atlas holds the
-  gene under another name (a HypoMap alias, a primate atlas's alias or HGNC
-  rename), the tile says which symbol it read, and the panel's CSV records it. A
-  release whose search index holds no aliases (the human 2026-12-11 one) words a
-  miss as not found under that symbol, not as absent from the gene list. Each atlas has one build flag and one pin,
-  and its tile shows only when the flag is `1` and the pin names a built release;
+- Single-cell atlases, "By species": the section's first row
+  (`SpeciesRow` in `src/search/portalCards.tsx`), one tile per atlas registered in
+  `src/search/singlecell/sources.ts`, headed by its species. Both the tile and
+  the search result use `src/search/singlecell/where.ts` to show the cell
+  type with the highest detection percentage. They give the number of cells
+  or nuclei with at least one count, the number measured and the percentage.
+  The tile also shows up to three types with counts on a fixed 0–100% scale.
+  The tooltip and viewer give the means in ln(1 + counts per 10k).
+  - Each atlas pools over its own datasets, donors or animals. All groups with
+    a measured value are ranked, regardless of size. Ties follow atlas order.
+  - The mouse region with the highest detection percentage is shown separately
+    with its own counts. Human Visium regions are ranked by pooled CPM,
+    excluding unassigned spots.
+  - If every measured value is zero, the summary reports zero across the
+    measured groups. An absent feature or an empty denominator has no value.
+    Low positive values retain enough digits to distinguish them from zero.
+  - A symbol the atlas does not list reads "No gene by this name": the text names the
+    symbol and says that the species' gene may have another one or may not be in the
+    atlas. HypoMap lists no TP53 or TAC3 and holds Trp53 and Tac2. HYPOMAP Visium's
+    regions say the same, since HCRT is not in its probe set while TAC2 is there as TAC3.
+    Such a tile gives up its reserved height. A failed read says why when the reason
+    is known, and offers "Try again" unless the page is a local preview where every
+    try would fail.
+  - The viewer includes measured zeros, marks missing values with a dash and gives
+    the counts behind each group's percentage. In the matrix, dot area scales with
+    detection percentage down to the smallest positive value, and a larger transparent
+    target keeps each tooltip accessible by pointer.
+
+  When the atlas holds the gene under another name (a HypoMap alias, a primate atlas's
+  alias or HGNC rename), the tile and the search line say whose numbers they show and
+  which authority lists the searched symbol as another name of that gene (`storedNote`
+  in `src/search/speciesWhere.tsx`), and the panel's CSV records it. HypoMap's aliases are
+  the synonyms and withdrawn symbols of MGI's marker report of 2026-07-20. They can lead
+  to another gene although the atlas holds the searched one under its own symbol: TP63 is
+  a synonym of Tcp1, and Trp63 is there too. The text does not say that HypoMap has no
+  gene by the searched name, because 173 genes are named in HypoMap itself by a symbol
+  that MGI has since replaced (0610010K14Rik, now Bacc1). A release whose search index
+  holds no aliases (the human 2026-12-11 one) says so in a miss. Each atlas has one build
+  flag and one pin, and its tile shows only when the flag is `1` and the pin names a built release;
   an atlas is on in a hosted build only once its release is published (the mouse
-  HypoMap since 2026-12-12; the human and macaque atlases are off). Animal and
-  human atlases stay in their own rows and are never pooled. The tile opens the
-  atlas's own panel (a ranked table, a cell type × unit dot matrix and a CSV)
-  under the lane.
+  HypoMap since 2026-12-12; the human and macaque atlases are off). The
+  species sit side by side but are never pooled or ranked against each other. The row and
+  the search lines say what the answers name for the species shown (`answerNote` in
+  `src/search/speciesWhere.tsx`: the highest % detected, or the highest CPM for human
+  regions), and the row says which scales cannot be compared. The search lines end with
+  the sources, worded as the tiles' credits. The human region is
+  HYPOMAP Visium's pooled CPM; the macaque atlas records no region and its tile says so.
+  A build with an atlas on but the human one off shows a Human tile of the Visium regions
+  alone. The tile opens the atlas's own viewer (a ranked table, a cell type × unit dot
+  matrix and a CSV) under the row.
 
   - Mouse HypoMap (Steuernagel et al. 2022): `VITE_HYPOMAP_EXPRESSION`,
     `src/search/hypomap/`, pinned by `hypomap-release.json`. The tile ranks its 25

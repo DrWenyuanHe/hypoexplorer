@@ -1,8 +1,9 @@
-import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 
 import { SearchPage, matchingStudies, nearestSymbols } from '../search/SearchPage';
 import { resetSearchSummaries } from '../search/searchSummaries';
+import { enabledCellSources } from '../search/singlecell/sources';
 import { getDataset, listDatasets } from '../data/datasets';
 import { getActiveContrast } from '../data/contrasts';
 import { geneRow, pathwayRow } from '../data/crossDatasetRows';
@@ -670,5 +671,22 @@ describe('matchingStudies', () => {
     expect(matchingStudies(all, String(study.geo).toLowerCase()).map((d) => d.id)).toContain(study.id);
     expect(matchingStudies(all, study.id.toUpperCase()).map((d) => d.id)).toEqual([study.id]);
     expect(matchingStudies(all, 'zzzz')).toEqual([]);
+  });
+});
+
+describe('the place of the species lines', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  const FLAGS = ['VITE_HYPOMAP_EXPRESSION', 'VITE_HYPOMAP_HUMAN_EXPRESSION', 'VITE_MACAQUE_ATLAS_EXPRESSION'];
+
+  it.each([...FLAGS, 'none'])('is held while their code loads only in a build with an atlas (%s)', (on) => {
+    for (const flag of FLAGS) vi.stubEnv(flag, flag === on ? '1' : '');
+    // The page reads the flags itself; the atlases it stands in for must agree.
+    const held = on === 'none' ? 0 : 1;
+    expect(enabledCellSources()).toHaveLength(held);
+    renderPage('oxytocin');
+    // The first paint, before the lines' code can have arrived.
+    expect(matchList()).toBeTruthy();
+    expect(document.querySelectorAll('.search-where')).toHaveLength(held);
   });
 });

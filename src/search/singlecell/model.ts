@@ -12,8 +12,8 @@ import type { AtlasExportKind, AtlasSource } from '../../utils/exportProvenance'
  *   mean over all cells = logSum / eligible;
  * - a feature a unit lacks is null, never 0.
  *
- * Each atlas client turns its own release into a `CellAtlasReady`; the lane
- * (src/search/portalCards.tsx), the shared table and matrix (CellAtlasBody.tsx) and
+ * Each atlas client turns its own release into a `CellAtlasReady`; the species row
+ * (src/search/portalCards.tsx), the words it leads with (where.ts), the shared table and matrix (CellAtlasBody.tsx) and
  * the CSV (atlasTable.ts) read only these shapes.
  */
 
@@ -121,6 +121,8 @@ export interface CellAtlasReady {
   units: readonly CellUnit[];
   /** In the atlas's own order. */
   groups: readonly CellGroup[];
+  /** The regions the atlas assigns its cells to, pooled over every cell type; absent when it records none. */
+  regions?: readonly { name: string; pooled: CellMetrics }[];
   release: { tag: string; manifestSha256: string };
   cohort: string;
   source: AtlasSource;
@@ -209,10 +211,8 @@ export function missText(miss: CellAtlasMiss, symbol: string, atlasName: string)
   if (miss.state === 'ambiguous') {
     return `${symbol} matches more than one ${atlasName} gene: ${candidateList(miss.candidates)}. Search one of them.`;
   }
-  // Without aliases in the release, a miss says only that no feature is stored under this symbol.
-  return miss.withoutAliases
-    ? `${symbol} is not found under this symbol in ${atlasName}, whose gene list holds no aliases.`
-    : `${symbol} is not in the ${atlasName} gene list.`;
+  // A miss is of the symbol, not of the gene: HypoMap lists no TP53 and holds Trp53.
+  return `${atlasName} lists no gene named ${symbol}${miss.withoutAliases ? ', and its gene list holds no aliases' : ''}.`;
 }
 
 /** A pin whose release has been built and checked: its manifest SHA-256 is set. */
@@ -224,12 +224,10 @@ export function isPinnedRelease(pin: { manifestSha256: string }): boolean {
 
 export interface CellSource {
   id: CellAtlasId;
-  /** The gene page row it belongs to; animal and human atlases are never pooled. */
-  row: 'animal' | 'human';
+  /** The species its tile is headed by; atlases of different species are never pooled. */
+  species: 'Mouse' | 'Human' | 'Macaque';
   name: string;
   method: string;
-  /** The tile's "Every …" button. */
-  tileLabel: string;
   /** The open panel's heading. */
   drillTitle: string;
   /** The credit line under the tile and the panel. */

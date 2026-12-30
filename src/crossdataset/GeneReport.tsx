@@ -45,6 +45,9 @@ import type {
 // draws one study's volcano. This one spans the corpus; that one goes deep on a
 // single dataset, and the dataset library is the way in to it.
 
+// The search page's species lines travel in this page's file (SearchPage.tsx, GeneWhere).
+export { GeneWhereLines } from '../search/speciesWhere';
+
 /** Callback used by every in-app dataset/track link in the report; `focus` opens a comparison with genes selected. */
 type OpenDataset = (datasetId: string, trackId?: string, focus?: ExplorerFocus) => void;
 

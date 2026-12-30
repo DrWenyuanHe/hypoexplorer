@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "1f952ba4d27586e9c2f022fe7deb13d8211b714a131d8e9f1cf5fc5e2089cbe3",
-  "outcome": "no-impact",
-  "explanation": "QCTab.tsx only changes where the PDF of a QA report is fetched from, and the smoke test accepts the longer address of a corrected study. No view, navigation, export or text on screen changes, so the guidance for interface work stays as it is.",
+  "fingerprint": "048c1e0412d1a325654909e2610955e11c0131cc3acb49f4aced7ec7d3fc4e16",
+  "outcome": "updated",
+  "explanation": "workflows.md describes the species row and the search page's species lines: where the words come from, that values are never pooled or ranked across species, the Human regions tile of a build without the human atlas, the sources in the search lines and whose numbers they are when another name led to the gene, and the in-memory viewer request, which is not part of the URL. Routing, exports and the explorer tabs are unchanged.",
   "references": [
-    "src/qc/QCTab.tsx",
-    "scripts/smoke/recovery.smoke.spec.ts",
-    "docs/agent-context/workflows.md"
+    "docs/agent-context/workflows.md",
+    "src/search/portalCards.tsx",
+    "src/search/singlecell/where.ts",
+    "src/search/speciesWhere.tsx"
   ]
 }

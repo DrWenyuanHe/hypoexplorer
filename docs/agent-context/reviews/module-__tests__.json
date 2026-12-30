@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "2383310964120437bf1a68730f82f5c8f2e0a35da5e316e32f034ad5a6bbc010",
+  "fingerprint": "93258ad011f29e24ec3a379b6b43b4a79384b8de20216e200899da7b6326fc9e",
   "outcome": "updated",
-  "explanation": "New tests cover the stored address of a corrected study and the files a revision must hold (bundleRevisions.test.ts), the refusal to change a stored file (r2Incremental.test.ts) the address the app requests while progress events keep the plain one (bundleProgress.test.ts), the address an export records (exportProvenance.test.ts) and the wait for a new pointer (queryGeneration.test.ts). The other suites are unchanged apart from fixtures that now pass the revision table.",
+  "explanation": "speciesRow.test.tsx replaces singleCellLanes.test.tsx: tile order, the highest type and region with their counts, zero, missing and failed states, the human regions tile, the viewer opening after its tile's row, a requested viewer opening once, and the search page's species lines, with whose numbers an alias shows, a name no atlas lists, the sources, the explanations for the tiles shown, and where the button to the human maps leads. searchPage.test.tsx holds the page's own check for an atlas to the atlas list. singleCellWhere.test.ts covers the ranking and its words, including ties, small groups, measured zeros and unassigned spots. atlasFailure.test.ts covers why a read failed, where a file is read from and what the page says, on a local preview and on the hosted site. The other edits follow the renamed descriptor fields.",
   "references": [
-    "src/__tests__/bundleRevisions.test.ts",
-    "src/__tests__/r2Incremental.test.ts",
-    "src/__tests__/bundleProgress.test.ts",
-    "src/__tests__/deployedDataVerification.test.ts"
+    "src/__tests__/speciesRow.test.tsx",
+    "src/__tests__/singleCellWhere.test.ts",
+    "src/__tests__/atlasFailure.test.ts",
+    "src/__tests__/hypomapCellAtlas.test.ts"
   ]
 }

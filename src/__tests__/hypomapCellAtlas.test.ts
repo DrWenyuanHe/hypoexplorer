@@ -3,7 +3,7 @@ import children from '../search/hypomap/c25Children.json';
 import { cellMetrics } from '../search/singlecell/model';
 import { atlasFiles, fixtureDatasets, memoryTransport } from './hypomapFixture';
 
-// The mouse HypoMap atlas in the shared cell-atlas shape the single-cell lane reads:
+// The mouse HypoMap atlas in the shared cell-atlas shape the species row reads:
 // its C25 cell types pooled over the contributing datasets, each dataset a unit. The
 // export is not checked in; an 18-dataset fixture, three of them holding the cell types,
 // is served through the atlas client's in-memory transport.
@@ -73,6 +73,9 @@ describe('loadMouseCells', () => {
       const { pooled } = cells.groups[i];
       expect(pooled).toEqual(type.pooled);
     }
+    // Every region HypoMap names, with its pooled cells; the unassigned cells are no region.
+    expect(cells.regions).toEqual(atlas.namedRegions.map(name => ({ name, pooled: atlas.pooled[name] })));
+    expect(cells.regions?.length).toBeGreaterThan(0);
   });
 
   it('passes a miss through', async () => {

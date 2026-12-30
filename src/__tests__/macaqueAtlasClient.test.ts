@@ -133,6 +133,7 @@ describe('loadMacaqueCells', () => {
     const atlas = await ready();
     expect(rankCellGroups(atlas.groups).slice(0, 4).map(g => g.key)).toEqual(['e9', 'TanyB', 'i23', 'e36']);
     expect(teaserGroups(atlas.groups).map(g => g.key)).toEqual(['e9', 'TanyB', 'i23']);
+    expect(atlas.groups.every(g => g.pooled.eligible > 0)).toBe(true);
   });
 
   it('keeps the animal under the 15-nucleus floor, for the panel to flag', async () => {

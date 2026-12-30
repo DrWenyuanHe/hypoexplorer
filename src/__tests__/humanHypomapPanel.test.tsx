@@ -114,8 +114,8 @@ describe('HumanPanel', () => {
     expect(metadata.dataset).toContain('not a registered HypoExplorer dataset');
   });
 
-  it('says a symbol HYPOMAP does not hold is not found under it, the release having no aliases', async () => {
+  it('says HYPOMAP lists no gene by a name it does not hold, the release having no aliases', async () => {
     render(<HumanPanel symbol="TAC2" />);
-    expect(await screen.findByText('TAC2 is not found under this symbol in HYPOMAP snRNA-seq, whose gene list holds no aliases.')).toBeTruthy();
+    expect(await screen.findByText('HYPOMAP snRNA-seq lists no gene named TAC2, and its gene list holds no aliases.')).toBeTruthy();
   });
 });

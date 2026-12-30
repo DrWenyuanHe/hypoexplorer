@@ -5,12 +5,12 @@ import { HYPOMAP_SOURCE, loadAtlasGene, type ReadyAtlas, WHOLE } from './atlas';
 import children from './c25Children.json';
 
 /**
- * The HypoMap atlas as the gene page's single-cell lane reads it: its C25 cell types
+ * The HypoMap atlas as the gene page's species row reads it: its C25 cell types
  * across the whole hypothalamus, each pooled over the contributing datasets, in the
  * shared cell-atlas shape (src/search/singlecell/model.ts).
  */
 
-/** One colour per contributing dataset, in export order (By dataset, the dot matrix and the lane). */
+/** One colour per contributing dataset, in export order (By dataset and the dot matrix). */
 export const HYPOMAP_DATASET_COLORS = ['#376592', '#a6632c', '#338071', '#96577f', '#577a32', '#785ca5', '#a94953', '#24758b', '#7d663a', '#58768c', '#5c6fc6', '#aa5835', '#3c8262', '#8e5272', '#777442', '#315f83', '#6578a2', '#a35c53'];
 
 const MOUSE_WORDS: CellWords = { group: 'cell type', parent: 'class', unit: 'dataset', unitId: 'Accession', cells: 'cells' };
@@ -51,6 +51,7 @@ export function toCellAtlas(atlas: ReadyAtlas): CellAtlasReady {
         pooled: poolCells(byUnit), byUnit,
       };
     }),
+    regions: atlas.namedRegions.map(name => ({ name, pooled: atlas.pooled[name] })),
     release: { tag: release.tag, manifestSha256: release.manifestSha256 },
     cohort: atlas.metadata.cohort,
     source: HYPOMAP_SOURCE,

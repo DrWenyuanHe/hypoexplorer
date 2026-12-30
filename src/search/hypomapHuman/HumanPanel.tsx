@@ -5,7 +5,7 @@ import { loadHumanCells, storedAs } from './atlas';
 import { HYPOMAP_HUMAN_CELLS } from './source';
 
 /**
- * The HYPOMAP snRNA-seq panel under the human lane: every C4 cluster ranked by % detected
+ * The HYPOMAP snRNA-seq viewer under the species row: every C4 cluster ranked by % detected
  * (C3 and C2 one switch away), the cluster × donor dot matrix and the CSV.
  */
 
