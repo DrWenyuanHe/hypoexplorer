@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import {
   addGene,
   DATA_TIMEOUT,
+  dialogOpened,
   expectHealthy,
   openPathwayTable,
   pathwayTotal,
@@ -52,6 +53,7 @@ async function openSummary(page: Page) {
     .filter({ has: page.getByRole('cell', { name: 'Pomc', exact: true }) })
     .getByRole('cell');
   await expect(cells.first()).toBeVisible();
+  await dialogOpened(summary);
   // Columns: gene, logFC, P value, FDR.
   const [, logFC, , fdr] = await cells.allTextContents();
   return { summary, shown: { logFC, fdr } };
@@ -141,6 +143,7 @@ test('the pathway detail workbook holds the open pathway and its leading edge', 
   const detail = page.getByRole('dialog', { name: `Pathway detail: ${pathway}` });
   const add = detail.getByRole('button', { name: /^\+ Add [1-9]\d* → Gene Explorer$/ });
   const leadingEdge = Number(/\d+/.exec((await add.textContent()) ?? '')?.[0]);
+  await dialogOpened(detail);
 
   const { name, bytes } = await download(
     page,

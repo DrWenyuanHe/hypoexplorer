@@ -13,7 +13,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'We removed that sample and calculated the study again with 6 chow and 5 HFD mice. Fold changes, p-values, FDR, pathway results and sample charts all changed.',
       'As before, no gene in this study reaches FDR < 0.05. Some fold changes moved a lot. For example, Slc17a7 went from +5.48 to +0.09, and Avp from +0.16 (p = 0.82) to +0.43 (p = 0.019).',
       'If you saved results, charts or exports from this study, please download them again.',
-      'No other study changed. The public data release (data-2026-12-28) still holds the earlier version of this study.',
+      'No other study changed. The data releases have the corrected study from data-2026-12-29 on. Older ones hold the earlier version.',
     ],
   },
   {

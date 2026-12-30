@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import {
   DATA_TIMEOUT,
+  dialogOpened,
   expectHealthy,
   expectNoSidewaysOverflow,
   selectedGene,
@@ -67,6 +68,7 @@ test('studies picked in the library open side by side, each with the gene search
   await page.getByRole('button', { name: 'Compare set, 2 studies', exact: true }).click();
   const drawer = page.getByRole('dialog', { name: 'Compare set' });
   await expect(drawer.getByRole('listitem')).toHaveCount(2);
+  await dialogOpened(drawer);
   await drawer.getByRole('button', { name: /^Compare 2\b/ }).click();
   await expect(page).toHaveURL(new RegExp(`#/compare-set/${BULK_STUDY},${SECOND_BULK_STUDY}$`));
 

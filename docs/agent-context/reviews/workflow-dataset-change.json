@@ -1,13 +1,14 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "8b75390761c9e5ef27b94bf05f05addda8b349a9e0f74e756de79672d88a585c",
+  "fingerprint": "ddaa30f8a73e3c3a3345c0d4f986b0fd2eb2612e277094641fffc9a77e60fe71",
   "outcome": "updated",
-  "explanation": "Adding a dataset works as before. A change that replaces files the data host already has now needs revise:bundles and a commit of the revision table before the upload, and the repository runbook has that step. revise:bundles refuses a study with missing files, the uploader stops if the step is skipped or an index comes from other study files, and the indexes go up last.",
+  "explanation": "Adding a dataset works as before. A change that replaces files the data host already has now needs revise:bundles and a commit of the revision table before the upload, and the repository runbook has that step. revise:bundles refuses a study with missing files, the uploader stops if the step is skipped or an index comes from other study files, and the indexes go up last. The smoke tests of the dialogs only wait longer before a click; no step of adding a dataset changes.",
   "references": [
     "docs/runbooks/REPOSITORY_SPLIT.md",
     "docs/runbooks/EDGE_PROTECTION.md",
     "scripts/deploy/revise_bundles.mts",
-    "src/data/bundleRevisions.json"
+    "src/data/bundleRevisions.json",
+    "scripts/smoke/support.ts"
   ]
 }
