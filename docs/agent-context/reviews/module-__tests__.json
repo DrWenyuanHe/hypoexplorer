@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "da0475bfd3989d53fdcf48e39aa7d9757eb56ad4bd10819cf03d5127b875e41b",
+  "fingerprint": "e968a54e6a1b9f9f76cd08beffd014de8c6cd7c127d7d403dcc584ac0b524dd6",
   "outcome": "updated",
-  "explanation": "speciesRow.test.tsx replaces singleCellLanes.test.tsx: tile order, the highest type and region with their counts, zero, missing and failed states, the human regions tile, the viewer opening after its tile's row, a requested viewer opening once, and the search page's species lines. singleCellWhere.test.ts covers the ranking and its words, including ties, small groups, measured zeros and unassigned spots. atlasFailure.test.ts covers why a read failed, where a file is read from and what the page says, on a local preview and on the hosted site. The other edits follow the renamed descriptor fields.",
+  "explanation": "speciesRow.test.tsx replaces singleCellLanes.test.tsx: tile order, the highest type and region with their counts, zero, missing and failed states, the human regions tile, the viewer opening after its tile's row, a requested viewer opening once, and the search page's species lines, with the stored gene of an alias, the sources, the explanations for the tiles shown, and where the button to the human maps leads. singleCellWhere.test.ts covers the ranking and its words, including ties, small groups, measured zeros and unassigned spots. atlasFailure.test.ts covers why a read failed, where a file is read from and what the page says, on a local preview and on the hosted site. The other edits follow the renamed descriptor fields.",
   "references": [
     "src/__tests__/speciesRow.test.tsx",
     "src/__tests__/singleCellWhere.test.ts",

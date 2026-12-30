@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "cd8ed6c5af8542a55ab340685ab12796dc9d792c3b0055196a06dfbc58f8b2ab",
+  "fingerprint": "6e37c8c22ed720174a6022304f6b17fd0fec488c2d255449c290e15e153f4755",
   "outcome": "updated",
-  "explanation": "The browser smoke for a gene page expects two species tiles in a hosted build (Mouse from HypoMap and Human from Visium regions), their answers for POMC and the mouse viewer opening, in place of one single-cell lane. EXPRESSION_SURVEY.md describes the species row and the rules for its words. No script, build step, flag or configuration changed. Release 0.17.0 is stated in package.json, VERSION, CITATION.cff and CHANGELOG.md.",
+  "explanation": "The browser smoke for a gene page expects two species tiles in a hosted build (Mouse from HypoMap and Human from Visium regions), their answers for POMC and the mouse viewer opening, in place of one single-cell lane. EXPRESSION_SURVEY.md describes the species row, the rules for its words, the note on what the answers name and the sources under the search lines. No script, build step, flag or configuration changed. Release 0.17.0 is stated in package.json, VERSION, CITATION.cff and CHANGELOG.md.",
   "references": [
     "scripts/smoke/expression.smoke.spec.ts",
     "docs/runbooks/EXPRESSION_SURVEY.md",

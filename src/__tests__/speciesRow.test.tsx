@@ -157,7 +157,9 @@ describe('the species row', () => {
     const { section, row } = cards();
     // First in the section, before the animal and human rows.
     expect(section.querySelector('.gene-expr-row')).toBe(row);
-    expect(within(row).getByRole('heading', { level: 3 }).textContent).toMatch(/^By species/);
+    expect(within(row).getByRole('heading', { level: 3 }).textContent).toBe('By species The mouse, human and macaque tiles name the cell type and region '
+      + 'with the highest % detected; human regions are ranked by CPM. The percentages of two atlases are not on one scale.');
+    expect(tipText(section, 'About these sources')).toMatch(/Mouse, Human and Macaque: % of cells or nuclei with at least one count, on a fixed 0–100% scale\.(?! Human)/);
     expect(within(row).getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
       'Mouse HypoMap · fixture cells', 'Human HYPOMAP snRNA-seq · fixture cells', 'Macaque Macaque hypothalamus · fixture cells',
     ]);
@@ -180,8 +182,6 @@ describe('the species row', () => {
     // The human region comes from Visium, unassigned spots aside; the macaque atlas has none, and says so.
     await waitFor(() => expect(facts(tile(row, 'hypomap-human')).Region).toBe('Paraventricular nucleus (PVN) 1,208 CPM'));
     expect(facts(tile(row, 'macaque-atlas')).Region).toBe('Not recorded in this atlas');
-    // No number is set beside another species' without this.
-    expect(row.textContent).toContain('The percentages of two atlases are not on one scale.');
   });
 
   it('opens an atlas\'s own viewer directly after its tile\'s row, and closes it from the same button', async () => {
@@ -215,13 +215,41 @@ describe('the species row', () => {
     expect(within(row).getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
       'Mouse HypoMap · fixture cells', 'Human HYPOMAP Visium · tissue sections',
     ]);
+    // The texts say what these two tiles draw: percentages for one, CPM for the other.
+    expect(within(row).getByRole('heading', { level: 3 }).textContent).toBe('By species The mouse tile names the cell type and region with the '
+      + 'highest % detected, the human tile the region with the highest CPM. Percentages and CPM cannot be compared.');
+    expect(tipText(section, 'About these sources')).toContain('In the species tiles the unit is above the bars. Mouse: % of cells or nuclei with at '
+      + 'least one count, on a fixed 0–100% scale. Human: pooled CPM by region, scaled to the highest region.');
     const human = tile(row, 'human-regions');
     const list = await within(human).findByRole('list', { name: 'Regions with the highest pooled TRH, CPM' });
     expect(facts(human)).toEqual({ Region: 'Paraventricular nucleus (PVN) 529 CPM' });
     // Highest first, and a region without a count is not listed.
     expect([...list.querySelectorAll('li')].map(item => item.textContent)).toEqual(['paraventricular nucleus (PVN)529', 'lateral hypothalamus (LH 2)310']);
     fireEvent.click(within(human).getByRole('button', { name: /See the human tissue maps/ }));
-    expect(section.querySelector('[data-tile="visium"]')?.contains(document.activeElement)).toBe(true);
+    // On the tile's title: its first control is the (?), whose panel would open over the maps.
+    expect(document.activeElement).toBe(section.querySelector('[data-tile="visium"] h4'));
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('offers the maps only where they are or may come, and leads to Try again where the human row failed', async () => {
+    enable('hypomap-mouse');
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS));
+    summaries.loadReferenceAtlases.mockResolvedValue(null);
+    const { section, row } = cards('TRH');
+    const human = tile(row, 'human-regions');
+    const maps = () => within(human).queryByRole('button', { name: /See the human tissue maps/ });
+    expect(maps()).toBeTruthy();
+    const alert = await within(human).findByRole('alert');
+    expect(maps()).toBeNull();
+    // The regions load again, but the row below has not been tried again and has no Visium tile.
+    await waitFor(() => expect(section.querySelector('[data-section="reference-atlases"] [role="alert"]')).toBeTruthy());
+    expect(section.querySelector('[data-tile="visium"]')).toBeNull();
+    summaries.loadReferenceAtlases.mockResolvedValue(visiumOf('TRH', ['PVN', 529.3], ['VMH', 0]));
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await within(human).findByRole('list');
+    fireEvent.click(maps() as HTMLElement);
+    expect(document.activeElement?.textContent).toBe('Human hypothalamus');
+    expect(within(section.querySelector('[data-section="reference-atlases"]') as HTMLElement).getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
   it('keeps apart a gene the atlas lacks, one no nucleus detects, and one with low detection', async () => {
@@ -368,6 +396,7 @@ describe('the human regions fact', () => {
 });
 
 describe('the search page\'s species lines', () => {
+  const notes = () => [...document.querySelectorAll('.search-where-note')].map(note => note.textContent);
   const lines = () => [...document.querySelectorAll('.search-where-line')].map(line => line.textContent?.replace(/\u00a0/g, ' '));
 
   it('says where the gene is in each species, from the same atlases', async () => {
@@ -382,6 +411,25 @@ describe('the search page\'s species lines', () => {
       'HumanClass 1 Type 1 (includes Pomc.GLU-5) · 557/1,000 cells (55.70%) · Arcuate nucleus (ARC) 1,208 CPMOpen viewer →',
       'MacaqueNot in this atlas. POMC is not in the Macaque hypothalamus gene list. It may still be expressed in this species.',
     ]));
+    expect(notes()).toEqual([
+      'The mouse, human and macaque lines name the cell type and region with the highest % detected; human regions are ranked by CPM.',
+      'Mouse: HypoMap · HypoMap credit. Human: HYPOMAP snRNA-seq · HYPOMAP snRNA-seq credit. Macaque: Macaque hypothalamus · Macaque hypothalamus credit. '
+        + 'Human regions: HYPOMAP Visium · Tadross et al. 2025, Nature · CC BY 4.0 · aggregated by HypoExplorer.',
+    ]);
+  });
+
+  it('names the stored gene when an alias led to another one, and only then', async () => {
+    enable('hypomap-mouse', 'macaque-atlas');
+    // HypoMap's index lists TP63 as an alias of Tcp1, so these are Tcp1's numbers.
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, { gene: { id: 'ENSMUSG00000068039', symbol: 'Tcp1' } }));
+    fake.loads['macaque-atlas'].mockResolvedValue(ready([group(1, 10, 0, 0)], { atlas: 'macaque-atlas', gene: { id: 'tp63', symbol: 'tp63' } }));
+    summaries.loadReferenceAtlases.mockResolvedValue(visiumOf('TP63', ['ARC', 8]));
+    render(<GeneWhereLines symbol="TP63" onOpenGene={() => {}} />);
+    await waitFor(() => expect(lines()).toEqual([
+      'MouseClass 1 Type 1 · 557/1,000 cells (55.70%)HypoMap stores TP63 as Tcp1.Open viewer →',
+      'HumanArcuate nucleus (ARC) 8.00 CPM',
+      'Macaque0/10 cells (0.00%) across 1 cell typeOpen viewer →',
+    ]));
   });
 
   it('opens the gene page with that species\' viewer open, once', async () => {
@@ -389,7 +437,7 @@ describe('the search page\'s species lines', () => {
     for (const load of Object.values(fake.loads)) load.mockResolvedValue(ready(GROUPS));
     const onOpenGene = vi.fn();
     const search = render(<GeneWhereLines symbol="POMC" onOpenGene={onOpenGene} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Open the human single-cell viewer for POMC' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open viewer for POMC in the human atlas' }));
     expect(onOpenGene).toHaveBeenCalledWith('POMC');
     search.unmount();
     const first = render(<GeneExpressionCards symbol="POMC" />);
@@ -406,6 +454,10 @@ describe('the search page\'s species lines', () => {
     summaries.loadReferenceAtlases.mockResolvedValue(visiumOf('TRH', ['PVN', 529.3], ['LH 2', 310], ['VMH', 1], ['ARC', 1], ['ME', 1]));
     const { unmount } = render(<GeneWhereLines symbol="TRH" onOpenGene={() => {}} />);
     await waitFor(() => expect(lines()[1]).toBe('HumanParaventricular nucleus (PVN) 529 CPM'));
+    expect(notes()).toEqual([
+      'The mouse line names the cell type and region with the highest % detected, the human line the region with the highest CPM.',
+      'Mouse: HypoMap · HypoMap credit. Human regions: HYPOMAP Visium · Tadross et al. 2025, Nature · CC BY 4.0 · aggregated by HypoExplorer.',
+    ]);
     expect(screen.getByRole('alert').textContent).toContain('Could not load the mouse atlas.');
     unmount();
     enable();

@@ -196,7 +196,7 @@ statistic, the top N of M, what is left out) behind a (?) beside it
 two units, so it labels each where it is drawn: ln(1+CP10k) under each gene map,
 CPM under the region bars. The section's own (?), beside its heading, says how the
 sources relate: each keeps its unit and its own scale, **Every …** holds every
-cohort and export, the single-cell scale, and the human atlases' postmortem
+cohort and export, the unit and scale of each species tile shown, and the human atlases' postmortem
 tissue, never pooled with animal data. Status stays in the open: an unread source,
 a symbol an atlas stores under another name, the human gene a mouse symbol matched,
 and the single-cell atlases' and HYPOMAP Visium's credit and licence. How many of a
@@ -247,16 +247,19 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
     detection percentage down to the smallest positive value, and a larger transparent
     target keeps each tooltip accessible by pointer.
 
-  When the atlas holds the
-  gene under another name (a HypoMap alias, a primate atlas's alias or HGNC
-  rename), the tile says which symbol it read, and the panel's CSV records it. A
+  When the atlas holds the gene under another name (a HypoMap alias, a primate atlas's
+  alias or HGNC rename), the tile and the search line say which symbol they read, since
+  an alias can lead to another gene's values, and the panel's CSV records it. A
   release whose search index holds no aliases (the human 2026-12-11 one) words a
   miss as not found under that symbol, not as absent from the gene list. Each atlas has one build flag and one pin,
   and its tile shows only when the flag is `1` and the pin names a built release;
   an atlas is on in a hosted build only once its release is published (the mouse
   HypoMap since 2026-12-12; the human and macaque atlases are off). The
-  species sit side by side but are never pooled or ranked against each other, and the
-  row says that two atlases' percentages are not on one scale. The human region is
+  species sit side by side but are never pooled or ranked against each other. The row and
+  the search lines say what the answers name for the species shown (`answerNote` in
+  `src/search/speciesWhere.tsx`: the highest % detected, or the highest CPM for human
+  regions), and the row says which scales cannot be compared. The search lines end with
+  the sources, worded as the tiles' credits. The human region is
   HYPOMAP Visium's pooled CPM; the macaque atlas records no region and its tile says so.
   A build with an atlas on but the human one off shows a Human tile of the Visium regions
   alone. The tile opens the atlas's own viewer (a ranked table, a cell type × unit dot

@@ -190,7 +190,8 @@ ranking, and measured zeros, missing features and empty groups stay distinct
 and opens the atlas's viewer. Values are never pooled or ranked across species. The
 human region comes from HYPOMAP Visium; a build with an atlas but without the human one
 keeps a Human tile of those regions alone. The search page's gene match shows the same
-answers as one line per species (`GeneWhereLines` in `src/search/speciesWhere.tsx`),
+answers as one line per species (`GeneWhereLines` in `src/search/speciesWhere.tsx`), with
+the sources under them and the stored symbol where an alias led to another gene,
 loaded from the gene page's chunk because a chunk of its own would pass the header-rule
 cap ([delivery](delivery.md)); its "Open viewer" hands the species to the gene page in
 memory (`singlecell/viewerRequest.ts`), so it is not part of the URL. A

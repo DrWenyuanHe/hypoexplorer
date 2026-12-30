@@ -249,6 +249,8 @@
 .search-row--featured .search-row-summary { font-size: var(--fs-14); }
 /* The species row (portalCards.tsx SpeciesRow): the section's answer, one tile per species, three, two or one
    across. A third tile alone in its row of two spans it. */
+/* The human row's titles take focus from "See the human tissue maps". */
+#portal-visium-title:focus-visible, #portal-ref-title:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .gene-expr-row[data-section="species"] .portal-source-title { font-family: var(--font-heading); font-size: var(--fs-16); color: var(--text-primary); }
 .gene-expr-row[data-section="species"] .portal-source-title .portal-card-sub { font-family: var(--font-sans); }
 /* What the tile says in words: labeled facts, the labels in one column so the species read across. */
@@ -262,38 +264,73 @@
 /* The way into the viewer: a button of its own, not the quiet link the other tiles end with. */
 .gene-tile-viewer { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 36px; font-size: var(--fs-13); color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-dark); padding: 7px 12px; }
 .gene-tile-viewer:hover { background: var(--row-hover); text-decoration: none; }
-/* Held from the first paint at the height a tile settles at, so the rows below do not move as an atlas lands
-   (POMC, OXT, LEPR and ACTB, measured at 340 to 1440 px). A gene with less to say leaves the frame as it is. */
-.gene-expr-row[data-section="species"] .gene-tile { min-height: 340px; }
-.gene-expr-row[data-section="species"] .gene-expr-tiles:not([data-count="3"]) .gene-tile { min-height: 302px; }
+/* Held from the first paint at the height a tile settles at, so the rows below do not move as an atlas lands:
+   the tallest of 30 genes in each band of widths (POMC, ACTB, SST, GFAP, FOS and others). A gene with less to say leaves
+   the frame as it is. The band sets one value and one rule reads it, so no rule can outrank another. */
+.gene-expr-row[data-section="species"] { --species-tile: 371px; --species-touch: 0px; }
+.gene-expr-row[data-section="species"] .gene-tile { min-height: calc(var(--species-tile) + var(--species-touch)); }
 .gene-expr-tiles[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1101px) {
   .gene-expr-tiles[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gene-expr-row[data-section="species"] .gene-expr-tiles[data-count="3"] { --species-tile: 408px; }
 }
 @media (max-width: 1100px) {
-  .gene-expr-row[data-section="species"] .gene-tile { min-height: 322px; }
-  .gene-expr-row[data-section="species"] .gene-tile:nth-child(3) { grid-column: 1 / -1; min-height: 265px; }
+  .gene-expr-row[data-section="species"] .gene-tile:nth-child(3) { grid-column: 1 / -1; --species-tile: 313px; }
 }
-/* Two across would leave each tile too narrow for its words until 768px. */
+@media (max-width: 1099px) { .gene-expr-row[data-section="species"] { --species-tile: 388px; } }
+@media (max-width: 899px) { .gene-expr-row[data-section="species"] { --species-tile: 406px; } }
+/* Two across would leave each tile too narrow for its words until 768px. One across, the human regions keep a height
+   of their own. */
 @media (max-width: 767px) {
+  .gene-expr-row[data-section="species"] { --species-tile: 351px; }
   .gene-expr-row[data-section="species"] .gene-expr-tiles { grid-template-columns: minmax(0, 1fr); }
   .gene-expr-row[data-section="species"] .gene-expr-drill { order: var(--drill-order-1, 999); }
-  .gene-expr-row[data-section="species"] .gene-expr-tiles .gene-tile { min-height: 283px; }
+  .gene-expr-row[data-section="species"] .gene-tile:nth-child(3) { --species-tile: inherit; }
+  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 242px; }
 }
-@media (max-width: 560px) {
-  .gene-expr-row[data-section="species"] .gene-expr-tiles .gene-tile { min-height: 322px; }
-  .gene-expr-row[data-section="species"] .gene-expr-tiles .gene-tile[data-tile="human-regions"] { min-height: 277px; }
+@media (max-width: 600px) {
+  .gene-expr-row[data-section="species"] { --species-tile: 379px; }
+  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 287px; }
 }
+@media (max-width: 479px) {
+  .gene-expr-row[data-section="species"] { --species-tile: 414px; }
+  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 305px; }
+}
+@media (max-width: 389px) {
+  .gene-expr-row[data-section="species"] { --species-tile: 433px; }
+  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 340px; }
+}
+@media (max-width: 374px) {
+  .gene-expr-row[data-section="species"] { --species-tile: 488px; }
+  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 358px; }
+}
+@media (max-width: 339px) {
+  .gene-expr-row[data-section="species"] { --species-tile: 525px; }
+  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 395px; }
+}
+/* The viewer button is 8px taller under a finger; the widths up to 600px were measured with it. */
+@media (min-width: 601px) and (pointer: coarse) { .gene-expr-row[data-section="species"] { --species-touch: 8px; } }
 
 /* Where the matched gene is expressed, under its row: one line per species, each with its way into the viewer. */
 .search-where { padding: 4px 8px 12px; border-bottom: 1px solid var(--border); }
-.search-where[data-waiting] { min-height: 107px; }
-.search-where-title { margin: 0 0 6px; font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
+/* Held at its settled height while its code and then its atlases load, so the matches below stay put (16 genes, measured
+   at 320 to 1920 px). */
+.search-where { min-height: 180px; }
+@media (max-width: 766px) { .search-where { min-height: 219px; } }
+@media (max-width: 679px) { .search-where { min-height: 256px; } }
+@media (max-width: 600px) { .search-where { min-height: 300px; } }
+@media (max-width: 429px) { .search-where { min-height: 355px; } }
+@media (max-width: 339px) { .search-where { min-height: 372px; } }
+@media (min-width: 601px) and (pointer: coarse) { .search-where { padding-bottom: 6px; } }
+.search-where-title { margin: 0; font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
+.search-where-note { margin: 2px 0 6px; font-size: var(--fs-12); line-height: 1.5; color: var(--text-muted); }
+.search-where-credit { margin: 6px 0 0; font-size: var(--fs-11); }
 .search-where ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .search-where-line { display: grid; grid-template-columns: calc(8 * var(--fs-13)) minmax(0, 1fr) auto; align-items: baseline; gap: 2px 16px; min-height: 32px; font-size: var(--fs-14); line-height: 1.5; }
 .search-where-species { font-weight: 600; color: var(--text-primary); }
 .search-where-answer { min-width: 0; color: var(--text-primary); overflow-wrap: anywhere; }
 .search-where-answer b { font-weight: 600; }
+.search-where-stored { display: block; font-size: var(--fs-12); }
 .search-where-open { min-height: 32px; padding: 0 2px; font: inherit; font-size: var(--fs-13); font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; }
 .search-where-open:hover { text-decoration: underline; text-underline-offset: 3px; }
 .search-where-open:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
@@ -365,7 +402,6 @@
   .search-row-sym { grid-column: 1; }
   .search-row-main { grid-column: 1 / -1; grid-row: 2; }
   .search-row-summary { grid-column: 1 / -1; }
-  .search-where[data-waiting] { min-height: 176px; }
   .search-where-line { grid-template-columns: minmax(0, 1fr) auto; }
   .search-where-answer { grid-column: 1 / -1; grid-row: 2; padding-bottom: 6px; }
   .search-row--pathway .search-row-main { grid-row: auto; grid-column: 1; }
@@ -481,6 +517,7 @@
 /* A finger-sized circle wherever the pointer is a finger (the global 44px button height made it an oval). */
 @media (max-width: 600px), (pointer: coarse) {
   .visium-carousel-step { width: 44px; height: 44px; font-size: 22px; }
+  .gene-tile-viewer, .search-where-open { min-height: 44px; }
 }
 /* On a phone the sections take the tile's side padding too, so each map is as wide as the screen allows. */
 @media (max-width: 600px) {

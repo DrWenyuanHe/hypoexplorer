@@ -48,10 +48,12 @@ import {
 import { AtlasFailed } from './singlecell/AtlasFailed';
 import { atlasFailure } from './singlecell/atlasFailure';
 import { storedSymbol } from './singlecell/releaseReader';
-import { cellSource, enabledCellSources, isCellSource } from './singlecell/sources';
+import { cellSource, isCellSource } from './singlecell/sources';
 import { forgetViewerRequest, requestedViewer } from './singlecell/viewerRequest';
 import { cellTypeAnswer, classWords, humanRegionWords, regionAnswer } from './singlecell/where';
-import { type HumanRegions, missAnswer, useCellAtlas, useHumanRegions, ViewersOffNote, WhereFacts } from './speciesWhere';
+import {
+  answerNote, atlasesOf, HUMAN_REGIONS, type HumanRegions, listWords, missAnswer, speciesEntries, useCellAtlas, useHumanRegions, ViewersOffNote, WhereFacts,
+} from './speciesWhere';
 
 // ── Formatting ─────────────────────────────────────────────────────────────
 
@@ -353,7 +355,7 @@ function fmtTpm(tpm: number): string {
  * Both sit beside the heading, not in it: the heading names the tile's section,
  * and that name stays the source's.
  */
-function SourceTitle({ id, name, method, unit, unitTitle, help, helpLabel }: {
+function SourceTitle({ id, name, method, unit, unitTitle, help, helpLabel, focusable }: {
   id: string;
   name: string;
   method: string;
@@ -363,10 +365,12 @@ function SourceTitle({ id, name, method, unit, unitTitle, help, helpLabel }: {
   /** How to read the tile: shown behind the (?), from the first paint. */
   help?: ReactNode;
   helpLabel?: string;
+  /** Another part of the page moves focus here. */
+  focusable?: boolean;
 }) {
   return (
     <div className="portal-source-head">
-      <h4 id={id} className="portal-source-title">
+      <h4 id={id} className="portal-source-title" tabIndex={focusable ? -1 : undefined}>
         {name} <span className="portal-card-sub">{method}</span>
       </h4>
       {unit && <span className="portal-source-unit" title={unitTitle ?? unit}>{unit}</span>}
@@ -753,7 +757,7 @@ function HumanRegionTile({ symbol, regions, order, onShow }: { symbol: string; r
   return (
     <div className="gene-tile" data-tile="human-regions" style={{ order: order * 10 }}>
       <section className="portal-source" data-section="human-regions" aria-labelledby="human-regions-title">
-        <SourceTitle id="human-regions-title" name="Human" method="HYPOMAP Visium · tissue sections" helpLabel="About the human values"
+        <SourceTitle id="human-regions-title" name="Human" method={`${HUMAN_REGIONS.name} · tissue sections`} helpLabel="About the human values"
           help={<p>Pooled CPM of each region of the sections, scaled to the highest. A 55 µm spot mixes several cells, so these are tissue values, not cell types.</p>} />
         <WhereFacts rows={[['Region', humanRegionFact(regions)]]} />
         {ranked.length > 0 && (
@@ -770,9 +774,10 @@ function HumanRegionTile({ symbol, regions, order, onShow }: { symbol: string; r
             </ul>
           </div>
         )}
-        <p className="portal-note portal-credit">Tadross et al. 2025, Nature · CC BY 4.0 · aggregated by HypoExplorer</p>
+        <p className="portal-note portal-credit">{HUMAN_REGIONS.credit}</p>
       </section>
-      {regions.state !== 'missing' && (
+      {/* Only where the maps are, or may still come: after a failed read there is nothing to show. */}
+      {(regions.state === 'ready' || regions.state === 'loading') && (
         <button type="button" className="portal-secondary gene-tile-viewer" onClick={onShow}>See the human tissue maps ↓</button>
       )}
     </div>
@@ -782,11 +787,13 @@ function HumanRegionTile({ symbol, regions, order, onShow }: { symbol: string; r
 /** The species row: a tile per species, and the open atlas's viewer directly after its tile's row. */
 function SpeciesRow({ symbol, nav, drill, onShowRegions }: { symbol: string; nav: TileOpen; drill?: ReactNode; onShowRegions: () => void }) {
   const regions = useHumanRegions(symbol);
-  const tiles = speciesTiles();
+  const tiles = speciesEntries();
+  const scales = atlasesOf(tiles).length > 1 ? 'The percentages of two atlases are not on one scale.'
+    : tiles.length > 1 ? 'Percentages and CPM cannot be compared.' : '';
   return (
     <section className="gene-expr-row" data-section="species" aria-labelledby="gene-expr-species-title">
       <h3 id="gene-expr-species-title" className="gene-expr-lane-title">
-        By species <span className="portal-card-sub">Compare cell types within a species. The percentages of two atlases are not on one scale.</span>
+        By species <span className="portal-card-sub">{answerNote(tiles, 'tile')} {scales}</span>
       </h3>
       <div className="gene-expr-tiles" data-count={tiles.length}>
         {tiles.map((source, i) => (source === 'human-regions' ? (
@@ -800,15 +807,6 @@ function SpeciesRow({ symbol, nav, drill, onShowRegions }: { symbol: string; nav
       </div>
     </section>
   );
-}
-
-/** The species row's tiles, in order: the enabled atlases, with the human regions standing in for an atlas this build lacks. */
-function speciesTiles(): readonly (CellSource | 'human-regions')[] {
-  const sources = enabledCellSources();
-  if (!sources.length || sources.some((source) => source.species === 'Human')) return sources;
-  const after = sources.findIndex((source) => source.species !== 'Mouse');
-  const at = after < 0 ? sources.length : after;
-  return [...sources.slice(0, at), 'human-regions', ...sources.slice(at)];
 }
 
 // ── Human reference atlases ────────────────────────────────────────────────
@@ -1029,7 +1027,7 @@ function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: 
   const sections = useVisiumSectionsExpected(gene);
   return (
     <section className="portal-source" data-atlas="visium" aria-labelledby="portal-visium-title">
-      <SourceTitle id="portal-visium-title" name="HYPOMAP Visium" method="spatial, by region" helpLabel="About the Visium region values"
+      <SourceTitle id="portal-visium-title" name="HYPOMAP Visium" method="spatial, by region" focusable helpLabel="About the Visium region values"
         help={(
           <>
             <p>
@@ -1103,7 +1101,7 @@ export function ReferenceAtlasSection({ symbol, nav, drill, drillId }: {
   const human = matchedGene(atlases, symbol);
   return (
     <section className="gene-expr-row" data-section="reference-atlases" aria-labelledby="portal-ref-title">
-      <h3 id="portal-ref-title" className="gene-expr-lane-title">Human hypothalamus</h3>
+      <h3 id="portal-ref-title" className="gene-expr-lane-title" tabIndex={-1}>Human hypothalamus</h3>
       {load.state === 'failed' ? (
         <>
           <LoadFailed variant="block" what="the reference atlases" onRetry={load.retry} />
@@ -1306,20 +1304,23 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
   // Each tile grid holds its own open panel: the species, animal and human rows.
   type Row = 'species' | 'animal' | 'human';
   const rowOf = (id: SourceDrillId): Row => (isCellSource(id) ? 'species' : MOUSE_DRILLS.includes(id) ? 'animal' : 'human');
+  const tiles = speciesEntries();
   const panel = (where: Row) => {
     if (!current || rowOf(current) !== where) return null;
     // A tile's place in its grid; the human grid starts with the wide Visium row at -1.
     const after = isCellSource(current)
-      ? speciesTiles().findIndex((tile) => tile !== 'human-regions' && tile.id === current)
+      ? tiles.findIndex((tile) => tile !== 'human-regions' && tile.id === current)
       : where === 'animal' ? MOUSE_DRILLS.indexOf(current) : HUMAN_DRILLS.indexOf(current) - 1;
     return <SourceDrill key={current} id={current} drill={drill(current)} symbol={symbol} surveySymbol={surveySymbol} panelId={panelId} after={after} closing={presence.closing} onClose={close} />;
   };
-  const anyCells = enabledCellSources().length > 0;
-  // The Human tile's way to the maps: the Visium tile of the human row, with focus on its first control.
+  // The Human tile's way to the maps: the Visium tile of the human row or, where that row failed, the row with
+  // its Try again. Focus goes to a title, which opens nothing: the tile's first control is its (?), whose panel
+  // would cover the maps.
   const showRegions = () => {
-    const tile = sectionRef.current?.querySelector<HTMLElement>('[data-tile="visium"]') ?? null;
-    scrollToSection(tile);
-    tile?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    const row = sectionRef.current?.querySelector<HTMLElement>('[data-section="reference-atlases"]') ?? null;
+    const tile = row?.querySelector<HTMLElement>('[data-tile="visium"]');
+    scrollToSection(tile ?? row);
+    row?.querySelector<HTMLElement>(tile ? '#portal-visium-title' : '#portal-ref-title')?.focus({ preventScroll: true });
   };
   return (
     <section ref={sectionRef} className="portal-card gene-expr" data-cards="expression" aria-labelledby="gene-expr-title">
@@ -1331,14 +1332,19 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
             Each source keeps its own published unit, shown at the top right of its tile (on the Visium tile, under
             each map and under its bars), and its bars are scaled to its own highest value. Choose Every … under a tile for every cohort, sample and export.
           </p>
-          {anyCells && <p>The species tiles draw the share of cells or nuclei with at least one count, on a fixed 0–100% scale.</p>}
+          {tiles.length > 0 && (
+            <p>
+              In the species tiles the unit is above the bars. {listWords(atlasesOf(tiles).map((source) => source.species))}: % of cells or nuclei
+              with at least one count, on a fixed 0–100% scale.{tiles.includes('human-regions') && ' Human: pooled CPM by region, scaled to the highest region.'}
+            </p>
+          )}
           <p>
             The human atlases are postmortem adult tissue. Animal and human values are shown apart and never pooled; a
             mouse symbol is matched to the human gene of the same symbol.
           </p>
         </HelpTip>
       </div>
-      {anyCells && <SpeciesRow symbol={symbol} nav={nav} drill={panel('species')} onShowRegions={showRegions} />}
+      {tiles.length > 0 && <SpeciesRow symbol={symbol} nav={nav} drill={panel('species')} onShowRegions={showRegions} />}
       <ViewersOffNote />
       <section className="gene-expr-row" data-species="mouse" aria-labelledby="gene-expr-mouse-title">
         <h3 id="gene-expr-mouse-title" className="gene-expr-lane-title">Animal hypothalamus</h3>

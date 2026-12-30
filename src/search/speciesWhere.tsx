@@ -13,10 +13,41 @@ import { loadReferenceAtlases } from './searchSummaries';
 import { AtlasFailed } from './singlecell/AtlasFailed';
 import { atlasFailure, localPreview } from './singlecell/atlasFailure';
 import { type CellAtlasMiss, type CellAtlasResult, type CellSource, missText } from './singlecell/model';
-import { symbolKey } from './singlecell/releaseReader';
+import { storedSymbol, symbolKey } from './singlecell/releaseReader';
 import { disabledCellSources, enabledCellSources } from './singlecell/sources';
 import { requestViewer } from './singlecell/viewerRequest';
 import { type Answer, cellTypeAnswer, humanRegionAnswer, humanRegionWhere, regionAnswer, type Where } from './singlecell/where';
+
+/** The human regions' source, worded as the atlases' descriptors word theirs. */
+export const HUMAN_REGIONS = { name: 'HYPOMAP Visium', credit: 'Tadross et al. 2025, Nature · CC BY 4.0 · aggregated by HypoExplorer' } as const;
+
+/** What stands for a species on both pages: its atlas, or the human regions in a build without the human atlas. */
+export type SpeciesEntry = CellSource | 'human-regions';
+
+/** The species this build shows, in order. None without a single-cell atlas. */
+export function speciesEntries(): readonly SpeciesEntry[] {
+  const sources = enabledCellSources();
+  if (!sources.length || sources.some((source) => source.species === 'Human')) return sources;
+  const after = sources.findIndex((source) => source.species !== 'Mouse');
+  const at = after < 0 ? sources.length : after;
+  return [...sources.slice(0, at), 'human-regions', ...sources.slice(at)];
+}
+
+export const atlasesOf = (entries: readonly SpeciesEntry[]) => entries.filter((entry): entry is CellSource => entry !== 'human-regions');
+
+/** ['mouse', 'human', 'macaque'] → 'mouse, human and macaque'. */
+export function listWords(words: readonly string[]): string {
+  return words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0] ?? '';
+}
+
+/** What the answers name, for the species shown: the highest measured value, whatever the size of the group. */
+export function answerNote(entries: readonly SpeciesEntry[], noun: 'tile' | 'line'): string {
+  const species = atlasesOf(entries).map((source) => source.species.toLowerCase());
+  const many = species.length > 1;
+  const human = entries.includes('human-regions') ? `, the human ${noun} the region with the highest CPM`
+    : species.includes('human') ? '; human regions are ranked by CPM' : '';
+  return `The ${listWords(species)} ${noun}${many ? 's name' : ' names'} the cell type and region with the highest % detected${human}.`;
+}
 
 /** One atlas's answer for one gene; `ready` false holds the read back. */
 export function useCellAtlas(source: CellSource, symbol: string, ready = true) {
@@ -83,7 +114,7 @@ function Line({ species, children, open, label }: { species: string; children: R
     <li className="search-where-line">
       <span className="search-where-species">{species}</span>
       <span className="search-where-answer">{children}</span>
-      {open && <button type="button" className="search-where-open" onClick={open} aria-label={label}>Open viewer →</button>}
+      {open && <button type="button" className="search-where-open" onClick={open} aria-label={label}>Open viewer <span aria-hidden="true">→</span></button>}
     </li>
   );
 }
@@ -105,7 +136,8 @@ function AtlasLine({ source, symbol, onOpenGene, human }: {
   const load = useCellAtlas(source, symbol);
   const region = human?.state === 'ready' ? human.answer : null;
   const open = () => { requestViewer(symbol, source.id); onOpenGene(symbol); };
-  const label = `Open the ${source.species.toLowerCase()} single-cell viewer for ${symbol}`;
+  // The name starts with the words on the button, for a reader who speaks them.
+  const label = `Open viewer for ${symbol} in the ${source.species.toLowerCase()} atlas`;
   if (load.state === 'failed') {
     // A viewer that would fail the same way is not offered.
     return <Line species={source.species} open={atlasFailure(load.error).retry ? open : undefined} label={label}><AtlasFailed what={`the ${source.species.toLowerCase()} atlas`} load={load} /></Line>;
@@ -115,9 +147,12 @@ function AtlasLine({ source, symbol, onOpenGene, human }: {
   if (result.state !== 'ready') {
     return <Line species={source.species}>{join(missAnswer(result, symbol, source.name), region)}</Line>;
   }
+  // An alias can reach another gene, whose numbers these are: the line names it, as the gene page's tile does.
+  const stored = storedSymbol(result.gene, symbol);
   return (
     <Line species={source.species} open={open} label={label}>
       {join(cellTypeAnswer(result, symbol), human ? region : regionAnswer(result))}
+      {stored && <span className="search-where-stored">{source.name} stores {symbol} as {stored}.</span>}
       {human?.state === 'failed' && <> <LoadFailed what="the human regions" onRetry={human.retry} /></>}
     </Line>
   );
@@ -141,31 +176,30 @@ function HumanRegionLine({ human }: { human: HumanRegions }) {
 export function ViewersOffNote() {
   const off = localPreview() ? disabledCellSources().map((source) => source.species.toLowerCase()) : [];
   if (!off.length) return null;
-  const names = off.length > 1 ? `${off.slice(0, -1).join(', ')} and ${off[off.length - 1]}` : off[0];
-  return <p className="portal-note" data-note="viewers-off">This local preview is built without the {names} single-cell {off.length > 1 ? 'viewers' : 'viewer'}.</p>;
+  return <p className="portal-note" data-note="viewers-off">This local preview is built without the {listWords(off)} single-cell {off.length > 1 ? 'viewers' : 'viewer'}.</p>;
 }
 
 /** Where a matched gene is expressed, under its row on the search page. Absent in a hosted build without a single-cell atlas. */
 export function GeneWhereLines({ symbol, onOpenGene }: { symbol: string; onOpenGene: (symbol: string) => void }) {
-  const sources = enabledCellSources();
-  return sources.length ? <Lines symbol={symbol} sources={sources} onOpenGene={onOpenGene} /> : <ViewersOffNote />;
+  const entries = speciesEntries();
+  return entries.length ? <Lines symbol={symbol} entries={entries} onOpenGene={onOpenGene} /> : <ViewersOffNote />;
 }
 
-function Lines({ symbol, sources, onOpenGene }: { symbol: string; sources: readonly CellSource[]; onOpenGene: (symbol: string) => void }) {
+function Lines({ symbol, entries, onOpenGene }: { symbol: string; entries: readonly SpeciesEntry[]; onOpenGene: (symbol: string) => void }) {
   const human = useHumanRegions(symbol);
-  const atlas = (source: CellSource) => (
-    <AtlasLine key={source.id} source={source} symbol={symbol} onOpenGene={onOpenGene} human={source.species === 'Human' ? human : undefined} />
-  );
-  const mouse = sources.filter((source) => source.species === 'Mouse');
-  const others = sources.filter((source) => source.species !== 'Mouse');
+  const credits = atlasesOf(entries).map((source) => `${source.species}: ${source.name} · ${source.credit}.`);
+  // Human regions come from Visium with or without the human atlas.
+  if (entries.some((entry) => entry === 'human-regions' || entry.species === 'Human')) credits.push(`Human regions: ${HUMAN_REGIONS.name} · ${HUMAN_REGIONS.credit}.`);
   return (
     <section className="search-where" aria-label={`Where ${symbol} is expressed`}>
       <h3 className="search-where-title">Where it is expressed in the hypothalamus</h3>
+      <p className="search-where-note">{answerNote(entries, 'line')}</p>
       <ul>
-        {mouse.map(atlas)}
-        {!others.some((source) => source.species === 'Human') && <HumanRegionLine human={human} />}
-        {others.map(atlas)}
+        {entries.map((entry) => (entry === 'human-regions' ? <HumanRegionLine key={entry} human={human} /> : (
+          <AtlasLine key={entry.id} source={entry} symbol={symbol} onOpenGene={onOpenGene} human={entry.species === 'Human' ? human : undefined} />
+        )))}
       </ul>
+      <p className="search-where-note search-where-credit">{credits.join(' ')}</p>
       <ViewersOffNote />
     </section>
   );

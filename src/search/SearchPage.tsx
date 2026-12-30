@@ -424,7 +424,7 @@ function Results({ results, genes: vocabularyGenes, missing, query, filter, onSe
 function GeneWhere({ symbol, onOpenGene }: { symbol: string; onOpenGene: (symbol: string) => void }) {
   const load = useLoad('species-lines', () => import('../crossdataset/GeneReport').then((module) => module.GeneWhereLines));
   if (load.state === 'failed') return null;
-  if (load.state !== 'loaded') return <div className="search-where" data-waiting="" />;
+  if (load.state !== 'loaded') return <div className="search-where" />;
   const Lines = load.value;
   return <Lines symbol={symbol} onOpenGene={onOpenGene} />;
 }

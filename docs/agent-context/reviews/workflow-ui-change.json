@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "37fef54683cd47dfd6291eff90ad6fff8bd83c948e951af432458b504d205a8f",
+  "fingerprint": "f0c9b23c380011f2927c6ac96781c842ce55913d937dfdebee398c26a419b268",
   "outcome": "updated",
-  "explanation": "workflows.md describes the species row and the search page's species lines: where the words come from, that values are never pooled or ranked across species, the Human regions tile of a build without the human atlas, and the in-memory viewer request, which is not part of the URL. Routing, exports and the explorer tabs are unchanged.",
+  "explanation": "workflows.md describes the species row and the search page's species lines: where the words come from, that values are never pooled or ranked across species, the Human regions tile of a build without the human atlas, the sources and the stored gene in the search lines, and the in-memory viewer request, which is not part of the URL. Routing, exports and the explorer tabs are unchanged.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/search/portalCards.tsx",
