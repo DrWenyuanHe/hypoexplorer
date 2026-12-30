@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
   DATA_TIMEOUT,
+  dialogOpened,
   expectHealthy,
   expectNoSidewaysOverflow,
   test,
@@ -78,6 +79,7 @@ test('the dataset tracker narrows its candidates and opens one in the explorer',
   await row.getByRole('cell').nth(2).click();
   const record = page.getByRole('dialog', { name: new RegExp(TRACKED) });
   await expect(record).toBeVisible();
+  await dialogOpened(record);
   await expect(record.getByText(`Already in HypoExplorer as ${SECOND_BULK_STUDY}`, { exact: false })).toBeVisible();
   await expectNoSidewaysOverflow(page);
   await record.getByRole('button', { name: 'Open in explorer →' }).click();

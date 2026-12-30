@@ -1,12 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "d2252e71a3fe6489fcad065110dfa7ce7e589e78fdda7f361b464e80fe185b4b",
+  "fingerprint": "cd11cfe17d1698061a9c69d1d444a9ac11da7ff27e61e5714681409fddcbb87c",
   "outcome": "updated",
-  "explanation": "data-release.json pins data-2026-12-29, which is data-2026-12-28 with the 17 released files of GSE236077 replaced by the results of 6 chow against 5 HFD mice. Three archives are new (bundles, geo-results, geo-matrices); every other part stays at its earlier release. CHANGELOG.md records it and says which command restores the files for the offline app and which one for the matrices. No command, workflow, folder or configuration changes.",
+  "explanation": "data-release.json pins data-2026-12-29, which is data-2026-12-28 with the 17 released files of GSE236077 replaced by the results of 6 chow against 5 HFD mice. Three archives are new (bundles, geo-results, geo-matrices); every other part stays at its earlier release. CHANGELOG.md records it and says which command restores the files for the offline app and which one for the matrices. The browser smoke tests now wait until a dialog has finished opening before they click in it, because a dialog drops presses until then. No command, workflow, folder or configuration changes.",
   "references": [
     "data-release.json",
     "CHANGELOG.md",
-    "docs/DEVELOPMENT.md"
+    "docs/DEVELOPMENT.md",
+    "scripts/smoke/support.ts",
+    "src/common/Modal.tsx"
   ]
 }

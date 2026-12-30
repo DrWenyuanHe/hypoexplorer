@@ -90,6 +90,17 @@ export async function openPathwayTable(page: Page, link: string) {
   return { table, rows, search: page.getByRole('searchbox', { name: 'Search pathways' }) };
 }
 
+/**
+ * Wait for a dialog to finish opening. Until then it drops pointer presses
+ * (src/common/Modal.tsx), and Playwright can call a control stable some frames
+ * earlier, where the movement has flattened out: the click would be lost.
+ */
+export async function dialogOpened(dialog: Locator) {
+  await dialog.evaluate(async (element) => {
+    await Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
+  });
+}
+
 /** The "(N total)" a pathway table shows beside its paging: every row the filters pass. */
 export async function pathwayTotal(scope: Page | Locator): Promise<number> {
   const text = await scope.getByText(/\(\d[\d,]* total\)/).textContent();
