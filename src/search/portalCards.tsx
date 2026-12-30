@@ -52,7 +52,7 @@ import { cellSource, isCellSource } from './singlecell/sources';
 import { forgetViewerRequest, requestedViewer } from './singlecell/viewerRequest';
 import { cellTypeAnswer, classWords, humanRegionWords, regionAnswer } from './singlecell/where';
 import {
-  answerNote, atlasesOf, HUMAN_REGIONS, type HumanRegions, listWords, missAnswer, speciesEntries, useCellAtlas, useHumanRegions, ViewersOffNote, WhereFacts,
+  answerNote, atlasesOf, HUMAN_REGIONS, type HumanRegions, listWords, missAnswer, speciesEntries, storedNote, useCellAtlas, useHumanRegions, ViewersOffNote, WhereFacts,
 } from './speciesWhere';
 
 // ── Formatting ─────────────────────────────────────────────────────────────
@@ -442,7 +442,7 @@ function Tile({ id, label, nav, wide, order, viewer, children }: {
   // A tile whose content reports nothing (the atlas tile) always has its survey.
   const [source, setSource] = useState<TileSourceState>('has');
   return (
-    <div className={`gene-tile${wide ? ' gene-tile--wide' : ''}${open ? ' gene-tile--open' : ''}`} data-tile={id}
+    <div className={`gene-tile${wide ? ' gene-tile--wide' : ''}${open ? ' gene-tile--open' : ''}`} data-tile={id} data-source={source}
       style={order === undefined ? undefined : { order: order * 10 }}>
       <TileSource.Provider value={setSource}>{children}</TileSource.Provider>
       {nav?.onOpen && label && source === 'has' && (
@@ -715,7 +715,7 @@ function SpeciesAtlas({ source, symbol, regions }: { source: CellSource; symbol:
   const region = regions ? humanRegionFact(regions) : ready && (regionAnswer(ready)
     ?? (ready.regions ? null : <span className="where-rest">Not recorded in this atlas</span>));
   const top = ready ? teaserGroups(ready.groups) : [];
-  const miss = result && result.state !== 'ready' ? missAnswer(result, symbol, source.name) : null;
+  const miss = result && result.state !== 'ready' ? missAnswer(result, symbol, source) : null;
   return (
     <section ref={ref} className="portal-source" data-section={`cells-${source.id}`} aria-labelledby={titleId}>
       <SourceTitle id={titleId} name={source.species} method={`${source.name} · ${source.method}`}
@@ -742,7 +742,7 @@ function SpeciesAtlas({ source, symbol, regions }: { source: CellSource; symbol:
               <CellBars ready={ready} top={top} />
             </>
           )}
-          {stored && <p className="portal-note">This atlas stores {symbol} as {stored}.</p>}
+          {stored && <p className="portal-note">{storedNote(source, symbol, stored)}</p>}
         </div>
       )}
       <p className="portal-note portal-credit">{source.credit}</p>
@@ -755,7 +755,7 @@ function HumanRegionTile({ symbol, regions, order, onShow }: { symbol: string; r
   const ranked = regions.state === 'ready' ? regions.ranked.filter((region) => region.value > 0).slice(0, VISIUM_TOP) : [];
   const max = ranked[0]?.value ?? 0;
   return (
-    <div className="gene-tile" data-tile="human-regions" style={{ order: order * 10 }}>
+    <div className="gene-tile" data-tile="human-regions" data-source={regions.state === 'missing' ? 'lacks' : undefined} style={{ order: order * 10 }}>
       <section className="portal-source" data-section="human-regions" aria-labelledby="human-regions-title">
         <SourceTitle id="human-regions-title" name="Human" method={`${HUMAN_REGIONS.name} · tissue sections`} helpLabel="About the human values"
           help={<p>Pooled CPM of each region of the sections, scaled to the highest. A 55 µm spot mixes several cells, so these are tissue values, not cell types.</p>} />

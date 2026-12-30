@@ -239,20 +239,29 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
   - If every measured value is zero, the summary reports zero across the
     measured groups. An absent feature or an empty denominator has no value.
     Low positive values retain enough digits to distinguish them from zero.
-  - A gene the atlas lacks reads "Not in this atlas", and that it may still be
-    expressed in the species. A failed read says why when the reason is known, and offers
-    "Try again" unless the page is a local preview where every try would fail.
+  - A symbol the atlas does not list reads "No gene by this name": the text names the
+    symbol and says that the species' gene may have another one or may not be in the
+    atlas. HypoMap lists no TP53 or TAC3 and holds Trp53 and Tac2. HYPOMAP Visium's
+    regions say the same, since HCRT is not in its probe set while TAC2 is there as TAC3.
+    Such a tile gives up its reserved height. A failed read says why when the reason
+    is known, and offers "Try again" unless the page is a local preview where every
+    try would fail.
   - The viewer includes measured zeros, marks missing values with a dash and gives
     the counts behind each group's percentage. In the matrix, dot area scales with
     detection percentage down to the smallest positive value, and a larger transparent
     target keeps each tooltip accessible by pointer.
 
   When the atlas holds the gene under another name (a HypoMap alias, a primate atlas's
-  alias or HGNC rename), the tile and the search line say which symbol they read, since
-  an alias can lead to another gene's values, and the panel's CSV records it. A
-  release whose search index holds no aliases (the human 2026-12-11 one) words a
-  miss as not found under that symbol, not as absent from the gene list. Each atlas has one build flag and one pin,
-  and its tile shows only when the flag is `1` and the pin names a built release;
+  alias or HGNC rename), the tile and the search line say whose numbers they show and
+  which authority lists the searched symbol as another name of that gene (`storedNote`
+  in `src/search/speciesWhere.tsx`), and the panel's CSV records it. HypoMap's aliases are
+  the synonyms and withdrawn symbols of MGI's marker report of 2026-07-20. They can lead
+  to another gene although the atlas holds the searched one under its own symbol: TP63 is
+  a synonym of Tcp1, and Trp63 is there too. The text does not say that HypoMap has no
+  gene by the searched name, because 173 genes are named in HypoMap itself by a symbol
+  that MGI has since replaced (0610010K14Rik, now Bacc1). A release whose search index
+  holds no aliases (the human 2026-12-11 one) says so in a miss. Each atlas has one build
+  flag and one pin, and its tile shows only when the flag is `1` and the pin names a built release;
   an atlas is on in a hosted build only once its release is published (the mouse
   HypoMap since 2026-12-12; the human and macaque atlases are off). The
   species sit side by side but are never pooled or ranked against each other. The row and

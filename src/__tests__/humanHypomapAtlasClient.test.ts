@@ -178,7 +178,7 @@ describe('loadHumanCells', () => {
     expect(loadSymbolRenames).toHaveBeenCalledTimes(1);
     if (miss.state === 'ready') return;
     expect(missText(miss, 'TAC2', 'HYPOMAP snRNA-seq'))
-      .toBe('TAC2 is not found under this symbol in HYPOMAP snRNA-seq, whose gene list holds no aliases.');
+      .toBe('HYPOMAP snRNA-seq lists no gene named TAC2, and its gene list holds no aliases.');
   });
 
   it('reads a renamed symbol under the member the export stores and names it', async () => {

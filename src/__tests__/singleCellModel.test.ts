@@ -93,10 +93,10 @@ describe('the metric contract', () => {
   });
 
   it('words a miss, capping a long candidate list', () => {
-    expect(missText({ state: 'missing' }, 'TAC3', 'HypoMap')).toBe('TAC3 is not in the HypoMap gene list.');
-    // A release without aliases cannot say the gene is absent.
+    expect(missText({ state: 'missing' }, 'TAC3', 'HypoMap')).toBe('HypoMap lists no gene named TAC3.');
+    // A release without aliases looked under this one name only.
     expect(missText({ state: 'missing', withoutAliases: true }, 'IFT54', 'HYPOMAP snRNA-seq'))
-      .toBe('IFT54 is not found under this symbol in HYPOMAP snRNA-seq, whose gene list holds no aliases.');
+      .toBe('HYPOMAP snRNA-seq lists no gene named IFT54, and its gene list holds no aliases.');
     expect(missText({ state: 'ambiguous', candidates: ['Agrp', 'Agrp2'] }, 'agrp', 'HypoMap'))
       .toBe('agrp matches more than one HypoMap gene: Agrp, Agrp2. Search one of them.');
     expect(candidateList(['a', 'b', 'c', 'd', 'e'])).toBe('a, b, c, d, e');

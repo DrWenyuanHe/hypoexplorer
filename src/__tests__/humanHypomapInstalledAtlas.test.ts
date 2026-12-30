@@ -141,7 +141,7 @@ describe.skipIf(!installed)(`installed HYPOMAP snRNA-seq release ${pin.tag}`, ()
       const miss = await loadHumanCells(symbol);
       expect(miss).toEqual({ state: 'missing', withoutAliases: true });
       if (miss.state === 'ready') continue;
-      expect(missText(miss, symbol, 'HYPOMAP snRNA-seq')).toBe(`${symbol} is not found under this symbol in HYPOMAP snRNA-seq, whose gene list holds no aliases.`);
+      expect(missText(miss, symbol, 'HYPOMAP snRNA-seq')).toBe(`HYPOMAP snRNA-seq lists no gene named ${symbol}, and its gene list holds no aliases.`);
     }
     expect((await ready('TRAF3IP1')).gene.symbol).toBe('TRAF3IP1');
   });

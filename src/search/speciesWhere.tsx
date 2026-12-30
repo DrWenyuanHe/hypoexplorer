@@ -49,6 +49,21 @@ export function answerNote(entries: readonly SpeciesEntry[], noun: 'tile' | 'lin
   return `The ${listWords(species)} ${noun}${many ? 's name' : ' names'} the cell type and region with the highest % detected${human}.`;
 }
 
+/** Each species' gene names: whose list the atlas's other names come from, and how a symbol can differ from the one searched. */
+const NAMING: Record<CellSource['species'], { authority: string; example: string }> = {
+  Mouse: { authority: 'MGI', example: 'as TP53 is Trp53 in mice' },
+  Human: { authority: 'HGNC', example: 'as Trp53 is TP53 in humans' },
+  Macaque: { authority: 'HGNC', example: 'as Trp53 is TP53 in macaques' },
+};
+
+/**
+ * Whose numbers these are, when another name led to the gene. The atlas may hold the searched gene as well, under a
+ * symbol of its own (TP63 is another name of Tcp1, and HypoMap also has Trp63), so this says only what the list says.
+ */
+export function storedNote(source: CellSource, symbol: string, stored: string): string {
+  return `These numbers are for ${stored}. ${NAMING[source.species].authority} lists ${symbol} as another name of ${stored}.`;
+}
+
 /** One atlas's answer for one gene; `ready` false holds the read back. */
 export function useCellAtlas(source: CellSource, symbol: string, ready = true) {
   return useLoad<CellAtlasResult>(ready ? `${source.id}\u0000${symbolKey(symbol)}` : null, () => source.load(symbol));
@@ -57,7 +72,7 @@ export function useCellAtlas(source: CellSource, symbol: string, ready = true) {
 export type HumanRegions =
   | { state: 'loading' }
   | { state: 'failed'; retry: () => void }
-  /** Visium holds no values for the gene, or the symbol matches several of its genes. */
+  /** Visium lists no gene by this name, or the symbol matches several of its genes. */
   | { state: 'missing'; text: string }
   | { state: 'ready'; answer: Answer; ranked: Where['ranked'] };
 
@@ -72,7 +87,8 @@ export function useHumanRegions(symbol: string): HumanRegions {
   if (load.state !== 'loaded') return { state: 'loading' };
   const visium = load.value;
   if (visium.status !== 'available') {
-    return { state: 'missing', text: visium.status === 'ambiguous' ? 'More than one match in HYPOMAP Visium' : 'Not measured in HYPOMAP Visium' };
+    return { state: 'missing', text: visium.status === 'ambiguous' ? `More than one match in ${HUMAN_REGIONS.name}.`
+      : `${HUMAN_REGIONS.name} lists no gene named ${symbol}. The human gene may have another symbol, ${NAMING.Human.example}, or may not have been measured.` };
   }
   const where = humanRegionWhere(visium.rows[0]?.regions ?? []);
   const answer = humanRegionAnswer(where);
@@ -81,11 +97,14 @@ export function useHumanRegions(symbol: string): HumanRegions {
   return { state: 'ready', answer: { ...answer, rest: [answer.rest, other].filter(Boolean).join(', ') || null }, ranked: where.ranked };
 }
 
-/** Said of a gene an atlas does not hold: the atlas is silent, which is not the same as no expression. */
-export function missAnswer(miss: CellAtlasMiss, symbol: string, name: string): Answer {
+/** Said of a symbol an atlas does not list. The gene may be there under another symbol, so its absence is not claimed. */
+export function missAnswer(miss: CellAtlasMiss, symbol: string, source: CellSource): Answer {
   return miss.state === 'ambiguous'
-    ? { lead: 'More than one match.', rest: missText(miss, symbol, name) }
-    : { lead: 'Not in this atlas.', rest: `${missText(miss, symbol, name)} It may still be expressed in this species.` };
+    ? { lead: 'More than one match.', rest: missText(miss, symbol, source.name) }
+    : {
+        lead: 'No gene by this name.',
+        rest: `${missText(miss, symbol, source.name)} The ${source.species.toLowerCase()} gene may have another symbol, ${NAMING[source.species].example}, or may not be in the atlas.`,
+      };
 }
 
 /** 'Cell type: Glutamatergic neurons GLU-5' as a labeled pair; the two rows line up. */
@@ -145,14 +164,14 @@ function AtlasLine({ source, symbol, onOpenGene, human }: {
   if (load.state !== 'loaded') return <Line species={source.species}><Waiting /></Line>;
   const result = load.value;
   if (result.state !== 'ready') {
-    return <Line species={source.species}>{join(missAnswer(result, symbol, source.name), region)}</Line>;
+    return <Line species={source.species}>{join(missAnswer(result, symbol, source), region)}</Line>;
   }
-  // An alias can reach another gene, whose numbers these are: the line names it, as the gene page's tile does.
+  // Another name can reach another gene, whose numbers these are: the line names it, as the gene page's tile does.
   const stored = storedSymbol(result.gene, symbol);
   return (
     <Line species={source.species} open={open} label={label}>
       {join(cellTypeAnswer(result, symbol), human ? region : regionAnswer(result))}
-      {stored && <span className="search-where-stored">{source.name} stores {symbol} as {stored}.</span>}
+      {stored && <span className="search-where-stored">{storedNote(source, symbol, stored)}</span>}
       {human?.state === 'failed' && <> <LoadFailed what="the human regions" onRetry={human.retry} /></>}
     </Line>
   );
@@ -163,7 +182,7 @@ function HumanRegionLine({ human }: { human: HumanRegions }) {
     <Line species="Human">
       {human.state === 'loading' ? <Waiting />
         : human.state === 'failed' ? <LoadFailed what="the human regions" onRetry={human.retry} />
-          : human.state === 'missing' ? <span className="where-rest">{human.text}.</span>
+          : human.state === 'missing' ? <span className="where-rest">{human.text}</span>
             : join(human.answer)}
     </Line>
   );

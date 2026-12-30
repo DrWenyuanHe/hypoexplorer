@@ -211,10 +211,8 @@ export function missText(miss: CellAtlasMiss, symbol: string, atlasName: string)
   if (miss.state === 'ambiguous') {
     return `${symbol} matches more than one ${atlasName} gene: ${candidateList(miss.candidates)}. Search one of them.`;
   }
-  // Without aliases in the release, a miss says only that no feature is stored under this symbol.
-  return miss.withoutAliases
-    ? `${symbol} is not found under this symbol in ${atlasName}, whose gene list holds no aliases.`
-    : `${symbol} is not in the ${atlasName} gene list.`;
+  // A miss is of the symbol, not of the gene: HypoMap lists no TP53 and holds Trp53.
+  return `${atlasName} lists no gene named ${symbol}${miss.withoutAliases ? ', and its gene list holds no aliases' : ''}.`;
 }
 
 /** A pin whose release has been built and checked: its manifest SHA-256 is set. */

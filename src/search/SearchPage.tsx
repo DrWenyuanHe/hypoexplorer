@@ -416,6 +416,15 @@ function Results({ results, genes: vocabularyGenes, missing, query, filter, onSe
 }
 
 /**
+ * Whether the build has an atlas, so the species lines will come and their place is held. The flags of
+ * ./singlecell/sources, read here because importing that list splits the build into more files than the
+ * host's header rules allow; searchPage.test.tsx holds the two together.
+ */
+const hasAtlas = () => import.meta.env.VITE_HYPOMAP_EXPRESSION === '1'
+  || import.meta.env.VITE_HYPOMAP_HUMAN_EXPRESSION === '1'
+  || import.meta.env.VITE_MACAQUE_ATLAS_EXPRESSION === '1';
+
+/**
  * Where the matched gene is expressed, by species (./speciesWhere). Its code comes in the gene
  * page's own file, which this page warms anyway (App.tsx), so it adds none: the host caps how
  * many files a build may serve (docs/agent-context/delivery.md). Without that file the match
@@ -424,7 +433,7 @@ function Results({ results, genes: vocabularyGenes, missing, query, filter, onSe
 function GeneWhere({ symbol, onOpenGene }: { symbol: string; onOpenGene: (symbol: string) => void }) {
   const load = useLoad('species-lines', () => import('../crossdataset/GeneReport').then((module) => module.GeneWhereLines));
   if (load.state === 'failed') return null;
-  if (load.state !== 'loaded') return <div className="search-where" />;
+  if (load.state !== 'loaded') return hasAtlas() ? <div className="search-where" /> : null;
   const Lines = load.value;
   return <Lines symbol={symbol} onOpenGene={onOpenGene} />;
 }
