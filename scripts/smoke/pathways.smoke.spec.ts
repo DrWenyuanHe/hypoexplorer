@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import {
   DATA_TIMEOUT,
+  dialogOpened,
   expectHealthy,
   expectNoSidewaysOverflow,
   openPathwayTable,
@@ -58,6 +59,7 @@ test('a pathway opens its detail, and its leading-edge genes carry to the Gene E
   await rows.nth(1).click();
   const detail = page.getByRole('dialog', { name: `Pathway detail: ${name}` });
   await expect(detail).toBeVisible();
+  await dialogOpened(detail);
   await expect(detail.getByRole('img', { name: 'Leading edge gene heatmap' })).toBeVisible();
   await expect(detail.getByRole('img', { name: 'GSEA running enrichment score plot' })).toBeVisible();
   await expectNoSidewaysOverflow(page);

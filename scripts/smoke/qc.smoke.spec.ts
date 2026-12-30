@@ -1,5 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { DATA_TIMEOUT, expectHealthy, expectNoSidewaysOverflow, test, volcanoPlot, watchForProblems } from './support';
+import {
+  DATA_TIMEOUT,
+  dialogOpened,
+  expectHealthy,
+  expectNoSidewaysOverflow,
+  test,
+  volcanoPlot,
+  watchForProblems,
+} from './support';
 import { COMPARE_POPULATIONS, COMPARE_STUDY } from './viewLinks';
 
 // The Quality control tab of a many-population study: its section links,
@@ -97,6 +105,7 @@ test('a QA report opens, and a QC row opens its population in the Gene Explorer'
     .click();
   const report = page.getByRole('dialog', { name: new RegExp(OTHER) });
   await expect(report).toBeVisible();
+  await dialogOpened(report);
   await report.getByRole('button', { name: /^Close/ }).first().click();
   await expect(report).toBeHidden();
 

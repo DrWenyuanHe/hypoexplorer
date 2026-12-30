@@ -1,13 +1,17 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "6e37c8c22ed720174a6022304f6b17fd0fec488c2d255449c290e15e153f4755",
+  "fingerprint": "a6ef2798817a2c14c95986d821df98913d084e6ba912e5200a99d079ba5454eb",
   "outcome": "updated",
-  "explanation": "The browser smoke for a gene page expects two species tiles in a hosted build (Mouse from HypoMap and Human from Visium regions), their answers for POMC and the mouse viewer opening, in place of one single-cell lane. EXPRESSION_SURVEY.md describes the species row, the rules for its words, the note on what the answers name and the sources under the search lines. No script, build step, flag or configuration changed. Release 0.17.0 is stated in package.json, VERSION, CITATION.cff and CHANGELOG.md.",
+  "explanation": "The browser smoke for a gene page expects two species tiles in a hosted build (Mouse from HypoMap and Human from Visium regions), their answers for POMC and the mouse viewer opening, in place of one single-cell lane. EXPRESSION_SURVEY.md describes the species row, the rules for its words, the note on what the answers name and the sources under the search lines. Release 0.17.0 is stated in package.json, VERSION, CITATION.cff and CHANGELOG.md. data-release.json pins data-2026-12-29, which is data-2026-12-28 with the 17 released files of GSE236077 replaced by the results of 6 chow against 5 HFD mice. Three archives are new (bundles, geo-results, geo-matrices); every other part stays at its earlier release. CHANGELOG.md records it and says which command restores the files for the offline app and which one for the matrices. The browser smoke tests now wait until a dialog has finished opening before they click in it, because a dialog drops presses until then. No command, workflow, folder or configuration changes.",
   "references": [
     "scripts/smoke/expression.smoke.spec.ts",
     "docs/runbooks/EXPRESSION_SURVEY.md",
     "CHANGELOG.md",
-    "package.json"
+    "package.json",
+    "data-release.json",
+    "docs/DEVELOPMENT.md",
+    "scripts/smoke/support.ts",
+    "src/common/Modal.tsx"
   ]
 }
