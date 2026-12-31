@@ -6,6 +6,10 @@ Format: [version] - YYYY-MM-DD
 
 ## Unreleased
 
+- **Sex and tissue corrected in three study records.** No values changed.
+  - GSE240365 (22 months vs 12 weeks) said all six mice are male. GEO does not state the sex. *Ddx3y*, *Eif2s3y*, *Kdm5d* and *Uty* have more than 20 CPM in every aged library and less than 1 CPM in every young one, and X-linked genes that are higher in females are higher in the young mice. The citation and the public study page now say that gene expression indicates female young mice and male aged mice, and Experimental design is "review needed" because age and sex cannot be separated.
+  - E-MTAB-6929 (HFD vs LFD) and GSE212336 (21 vs 3 months) said "Whole hypothalamus". Both sampled tissue punches, so their pages, track labels and exports say "Hypothalamus (tissue punch)" (`REVIEWED_PLACE` in `src/common/studyWording.ts`, `src/data/reviewedTrackLabels.ts`). Their citations now give the sexes and the dissection. "Mouse whole hypothalamus — HFD vs LFD" is now "Mouse hypothalamus — HFD vs LFD". The Region filter and the region column of the library CSV and of the export for AI agents (`datasets.csv`) keep "Whole hypothalamus".
+
 ## [0.17.0.0] - 2026-12-29
 
 - **Where a gene is expressed, by species.** "Where <gene> is expressed" starts with one tile per species (`SpeciesRow` in `src/search/portalCards.tsx`), in place of the single-cell lanes. The mouse tile names the cell type and the region with the highest share of cells detected, with the detected and measured counts, then lists up to three cell types and opens the viewer ("Open the mouse viewer", formerly "Every cell type and study"). A build without the human single-cell atlas, as on the hosted site, has a Human tile of the HYPOMAP Visium regions in CPM. The rules and words are in `src/search/singlecell/where.ts`; species are never pooled or ranked against each other. All 104,423 genes of the three atlases give the same values, order and top three as in 0.16.2.

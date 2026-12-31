@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-12-30',
+    title: 'Sex and tissue corrected in three studies',
+    items: [
+      'GSE240365 (mouse hypothalamus, 22 months vs 12 weeks) was described as male mice only. Its gene expression indicates that the three young mice are female and the three aged mice are male. GEO does not state the sex.',
+      'Age and sex cannot be separated in GSE240365, so a difference between the groups may come from either. Its Experimental design now says "review needed".',
+      'E-MTAB-6929 (HFD vs LFD) and GSE212336 (21 vs 3 months) were described as whole hypothalamus. Both studies used tissue punches of the hypothalamus, and their pages and track labels now say so. You still find them under "Whole hypothalamus" in the Region filter, and in the region column of the library CSV and of the download for AI agents.',
+      'E-MTAB-6929 is now called "Mouse hypothalamus — HFD vs LFD". Exports use the new names, descriptions and tissue labels. No data or statistics changed.',
+    ],
+  },
+  {
     date: '2026-12-29',
     title: 'Gene pages start with where the gene is expressed',
     items: [

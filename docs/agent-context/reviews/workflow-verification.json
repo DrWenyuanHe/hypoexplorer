@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "32baa9bb056028b5f3d4e4e22e3ac2c6b85fca20ceaf1144da83fd6896d15def",
+  "fingerprint": "a604ad1db77f32c160e340973afa9183d98c04abc8fcd30906f7b04c7d847538",
   "outcome": "no-impact",
-  "explanation": "The GSE236077 records come from hypoexplorer-analysis and are the same as in the previous commit of this branch. The rest of the change is about where the data host stores files. No evidence state, reader or rule changes.",
+  "explanation": "The public page of GSE240365 has a limitation sentence in studyEditorial.json, the documented place for one. How quality evidence is recorded, synced and shown did not change.",
   "references": [
-    "data/internal-qc/assessments.generated.json",
-    "docs/runbooks/REPOSITORY_SPLIT.md",
-    "CONTEXT.md"
+    "docs/agent-context/workflows.md",
+    "data/seo/studyEditorial.json"
   ]
 }

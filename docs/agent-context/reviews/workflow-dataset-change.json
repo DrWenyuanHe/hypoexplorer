@@ -1,16 +1,11 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "84602c3e7d696d2a03961ca2c0680be98a239f836d71b188c28333e4970d021e",
-  "outcome": "updated",
-  "explanation": "Dataset intake, registration, contrasts and bundle checks are unchanged. The affected files are the expression runbook's description of the species row and shared interface code; no dataset, sample value, evidence record or index changed. Adding a dataset works as before. A change that replaces files the data host already has now needs revise:bundles and a commit of the revision table before the upload, and the repository runbook has that step. revise:bundles refuses a study with missing files, the uploader stops if the step is skipped or an index comes from other study files, and the indexes go up last. The smoke tests of the dialogs only wait longer before a click; no step of adding a dataset changes.",
+  "fingerprint": "b63cac3d9de7e5c441acd748e6ab1a483942fceb1c2966cae74a285de41701cb",
+  "outcome": "no-impact",
+  "explanation": "This is a correction of recorded sex and tissue in the documented order: contract files in hypoexplorer-analysis first, then the place in studyWording.ts, the public-page limitation in studyEditorial.json and the tracker note here. The steps of the workflow did not change.",
   "references": [
-    "docs/runbooks/EXPRESSION_SURVEY.md",
     "docs/agent-context/workflows.md",
-    "docs/runbooks/REPOSITORY_SPLIT.md",
-    "docs/runbooks/EDGE_PROTECTION.md",
-    "scripts/deploy/revise_bundles.mts",
-    "src/data/bundleRevisions.json",
-    "scripts/smoke/support.ts"
+    "docs/runbooks/REPOSITORY_SPLIT.md"
   ]
 }

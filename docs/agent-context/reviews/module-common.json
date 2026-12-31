@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "6667073999f53b94121a8a3d5decbc2ecc6b4721d3ef0412dbf460893e0de9c2",
+  "fingerprint": "5c6db103e3a3d0137fa745428a98afed2c9f8229f81ea590845fc18744816abc",
   "outcome": "updated",
-  "explanation": "useLoad passes on what a failed load rejected with (error on the failed state), so a view can say why; its lifecycle, retry and abort behavior are unchanged, and LoadFailed is unchanged. Only the single-cell views read the new field.",
+  "explanation": "REVIEWED_PLACE in studyWording.ts names the tissue punch for mouse_hypo_hfd_emtab6929 and mouse_hypo_aging_gse212336, in the same words as their track labels in src/data/reviewedTrackLabels.ts, so a page prints the place once. sampleOrigin and the coarse region bucket behind the filter and the CSV work as before.",
   "references": [
-    "src/common/useLoad.ts",
-    "src/search/singlecell/AtlasFailed.tsx"
+    "src/common/studyWording.ts",
+    "src/data/reviewedTrackLabels.ts"
   ]
 }

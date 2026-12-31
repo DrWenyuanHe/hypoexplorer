@@ -733,7 +733,7 @@
   },
   "GSE212336": {
     "status": "added",
-    "note": "Added to the explorer on 2026-08-31 under the new bulk RNA-seq integration goal. The prespecified whole-hypothalamus endpoint uses 9 independent 3-month and 11 independent 21-month mice, adjusts additively for sex, and excludes the sparse 28-month male-only endpoint. Preprocessing conserved all 115,751,418 integer counts across 21,076 symbols; edgeR-QL retained 13,518 genes, the coefficient-SE refit reproduced logFC at 100% agreement, and four-database FGSEA produced 4,786 rows.",
+    "note": "Added to the explorer on 2026-08-31 under the new bulk RNA-seq integration goal. The prespecified hypothalamus endpoint uses 9 independent 3-month and 11 independent 21-month mice, adjusts additively for sex, and excludes the sparse 28-month male-only endpoint. Preprocessing conserved all 115,751,418 integer counts across 21,076 symbols; edgeR-QL retained 13,518 genes, the coefficient-SE refit reproduced logFC at 100% agreement, and four-database FGSEA produced 4,786 rows.",
     "updated": "2026-08-31T23:30:00.000Z"
   },
   "GSE157025": {

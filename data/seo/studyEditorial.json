@@ -84,5 +84,9 @@
   "rat_rph_noise_stress_gse229159": { "searchTopic": "Rat posterior hypothalamus: repeated noise stress" },
   "hamster_hypo_torpor_gse179663": { "searchTopic": "Djungarian hamster hypothalamus: daily torpor" },
   "mouse_mbh_maternal_emulsifier_gse231769": { "searchTopic": "Mouse mediobasal hypothalamus: maternal emulsifiers" },
-  "mouse_sst_neuron_sex_gse224254": { "searchTopic": "Mouse hypothalamic SST neurons: female vs male" }
+  "mouse_sst_neuron_sex_gse224254": { "searchTopic": "Mouse hypothalamic SST neurons: female vs male" },
+  "mouse_hypo_aging_gse240365": {
+    "limitations": "Age and sex cannot be separated in this comparison. Gene expression indicates that the three young mice are female and the three aged mice are male. GEO does not state the sex.",
+    "evidencePaths": ["src/data/datasets.ts", "data/internal-qc/assessments.generated.json"]
+  }
 }

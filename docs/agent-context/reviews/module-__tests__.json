@@ -1,13 +1,10 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "93258ad011f29e24ec3a379b6b43b4a79384b8de20216e200899da7b6326fc9e",
-  "outcome": "updated",
-  "explanation": "speciesRow.test.tsx replaces singleCellLanes.test.tsx: tile order, the highest type and region with their counts, zero, missing and failed states, the human regions tile, the viewer opening after its tile's row, a requested viewer opening once, and the search page's species lines, with whose numbers an alias shows, a name no atlas lists, the sources, the explanations for the tiles shown, and where the button to the human maps leads. searchPage.test.tsx holds the page's own check for an atlas to the atlas list. singleCellWhere.test.ts covers the ranking and its words, including ties, small groups, measured zeros and unassigned spots. atlasFailure.test.ts covers why a read failed, where a file is read from and what the page says, on a local preview and on the hosted site. The other edits follow the renamed descriptor fields.",
+  "fingerprint": "b6fcd86435b11fa0637504ba85711a486791550ba73d8a2ad7279f8cbc2f1e00",
+  "outcome": "no-impact",
+  "explanation": "studyWording.test.ts covers the two studies that sampled a hypothalamus punch: the page prints the punch once, also before the counts load, and the browse bucket stays Whole hypothalamus. No test helper, fixture or test boundary changed.",
   "references": [
-    "src/__tests__/speciesRow.test.tsx",
-    "src/__tests__/singleCellWhere.test.ts",
-    "src/__tests__/atlasFailure.test.ts",
-    "src/__tests__/hypomapCellAtlas.test.ts"
+    "src/__tests__/studyWording.test.ts"
   ]
 }
