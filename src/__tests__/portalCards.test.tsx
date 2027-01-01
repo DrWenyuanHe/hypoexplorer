@@ -564,8 +564,8 @@ describe('ReferenceAtlasSection', () => {
     expect(card.querySelector('.portal-verdict b')?.textContent).toBe('POMC');
     const gtex = card.querySelector('[data-atlas="gtex"]') as HTMLElement;
     expect(within(gtex).getByText('7.79')).toBeTruthy();
-    // "median" stays on the tile: the survey ranks the donor mean, which the (?) gives.
-    expect(gtex.querySelector('.portal-ref-value')?.textContent).toBe('7.79 TPM median');
+    // "median" stays on the tile: the survey ranks the donor mean, which the (?) gives. The unit is at the top right.
+    expect(gtex.querySelector('.portal-ref-value')?.textContent).toBe('7.79 median');
     expect(gtex.querySelector('.portal-source-unit')?.textContent).toBe('TPM');
     expect(gtex.textContent).toMatch(/IQR 5\.10–15\.0/);
     expect(within(gtex).getByText('IQR')).toHaveAttribute('title', 'Interquartile range (25th–75th percentile)');
@@ -584,6 +584,21 @@ describe('ReferenceAtlasSection', () => {
     expect(within(allen).getByText('9.50')).toBeTruthy();
     expect(allen.querySelector('.portal-source-unit')?.textContent).toBe('log2');
     expect(tipText(allen, 'About the Allen values')).toMatch(/hypothalamic samples\s+\(102 across 6 donors\)\. Microarray\s+intensity, not comparable with TPM/);
+    // Three probes are all of them, so there is no "3 of" to read.
+    expect(within(allen).getByRole('columnheader', { name: 'Probe' })).toBeTruthy();
+  });
+
+  it('lists the first three probes of a gene with many, and says how many there are', async () => {
+    productFetch();
+    render(<ReferenceAtlasSection symbol="SLC17A6" />);
+    const allen = await waitFor(() => {
+      const tile = document.querySelector('[data-atlas="allen"]') as HTMLElement;
+      expect(tile.querySelector('.portal-probe')).toBeTruthy();
+      return tile;
+    });
+    expect(allen.querySelectorAll('.portal-probe')).toHaveLength(3);
+    expect(within(allen).getByRole('columnheader', { name: 'Probe · 3 of 34' })).toBeTruthy();
+    expect(tipText(allen, 'About the Allen values')).toContain('Showing the first 3 of 34 probes, in the atlas\'s order; Every probe and donor lists them all.');
   });
 
   it('ranks HYPOMAP Visium regional clusters by their pooled value, with a dot per donor and its credit', async () => {
@@ -599,20 +614,29 @@ describe('ReferenceAtlasSection', () => {
     const rows = [...visium.querySelectorAll('.portal-bars li')];
     // Regional clusters ranked as the authors list them, except Unassigned; the top 3 under the sections.
     expect(rows.map((row) => row.querySelector('.portal-bar-label')?.textContent))
-      .toEqual(['ARC · 7 donors', 'VMH · 7 donors', 'LTN · 6 donors']);
-    expect(within(visium).getByText(/^CPM by region, top 3 of \d+$/)).toBeTruthy();
+      .toEqual(['ARC', 'VMH', 'LTN · 6 donors']);
+    // The donors behind each bar are its dots, which can overlap, so a region without all seven says in how many it was measured.
+    expect(rows.map((row) => row.querySelector('.portal-bar-label')?.getAttribute('title')?.split(': ')[1])).toEqual(['7 donors', '7 donors', '6 donors']);
+    expect(within(visium).getByText('CPM by region')).toBeTruthy();
     expect(rows[0].querySelectorAll('.portal-bar-dot')).toHaveLength(7);
     expect(within(rows[0] as HTMLElement).getByText('1,208')).toBeTruthy();
-    // How the values are made and read is behind the tile's (?); the credit and licence stay in the open.
+    // How the values are made and read, and whose they are, is behind the tile's (?).
+    expect(visium.querySelector('.portal-credit')).toBeNull();
     const values = tipText(visium, 'About the Visium region values');
     expect(values).toMatch(/summed per donor and region and converted to CPM by HypoExplorer; not\s+comparable with TPM or nCPM/);
-    expect(values).toMatch(/\(7 donors in all\)/);
+    expect(values).toMatch(/\(7 donors in all; a region measured in fewer says so\)/);
     expect(values).toMatch(/Top 3 of \d+ regions; unassigned spots are not ranked/);
     expect(values).toMatch(/55 µm spot mixes several cells/);
-    expect(visium.querySelector('a[href="https://doi.org/10.1038/s41586-024-08504-8"]')).toBeTruthy();
-    expect(visium.querySelector('a[href="https://doi.org/10.17863/CAM.111988"]')).toBeTruthy();
-    expect(visium.querySelector('a[href="https://creativecommons.org/licenses/by/4.0/"]')).toBeTruthy();
-    expect(visium.querySelector('.portal-credit')?.textContent).toMatch(/aggregated by HypoExplorer$/);
+    // The credit's links work from there: the panel a click opens stays open.
+    fireEvent.click(within(visium).getByRole('button', { name: 'About the Visium region values' }));
+    const credit = screen.getByRole('tooltip').querySelector('.portal-credit') as HTMLElement;
+    expect(credit.textContent).toMatch(/aggregated by HypoExplorer$/);
+    const links = [...credit.querySelectorAll('a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://doi.org/10.1038/s41586-024-08504-8', 'https://doi.org/10.17863/CAM.111988', 'https://creativecommons.org/licenses/by/4.0/',
+    ]);
+    // The site's reference links, not bare anchors.
+    for (const link of links) expect(link).toHaveClass('site-reference-link');
   });
 
   it('opens the precomputed Visium section images of a curated gene', async () => {
@@ -775,7 +799,8 @@ describe('ReferenceAtlasSection', () => {
     expect(position.textContent).toBe('Section 3 of 9');
     fireEvent.pointerDown(track);
     await scrollTo(300);
-    expect(position.textContent).toBe('Section 4 of 9');
+    // Waited for: on a busy machine the frame that reads the position can come after scrollTo's 40 ms.
+    await waitFor(() => expect(position.textContent).toBe('Section 4 of 9'));
   });
 
   it('finds the scrolling container a carousel sits in', () => {
@@ -1165,10 +1190,6 @@ describe('GeneExpressionCards: frames and surveys', () => {
     expect(within(visium).getByRole('button', { name: 'Every region and donor' })).toBeInTheDocument();
     // The readouts arrive under the shared fade, inside the frames that were already there.
     expect(human.querySelector('[data-atlas="gtex"] .portal-ref-value')?.parentElement).toHaveClass('motion-fade');
-    // The Visium credit's links are the site's reference links, not bare anchors.
-    const credit = [...human.querySelectorAll('.portal-credit a')];
-    expect(credit).toHaveLength(3);
-    for (const link of credit) expect(link).toHaveClass('site-reference-link');
   });
 
   it('offers a tile\'s survey only where its source holds the gene', async () => {

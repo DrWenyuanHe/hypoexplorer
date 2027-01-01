@@ -58,8 +58,8 @@ export function CompareSetButton({ onCompare, onOpenLibrary }: CompareSetButtonP
       >
         Compare set
         {/* An empty set has no count worth reading; the drawer explains it.
-            The count's slot is always there (two tabular digits), so the
-            first study added does not push the controls beside this one. */}
+            The button keeps the width it has with a count (headerControl.css),
+            so the first study added does not push the controls beside it. */}
         <span className="header-control-figure header-control-count" aria-hidden={n > 0 ? undefined : true}>
           {n > 0 ? `· ${n}` : null}
         </span>

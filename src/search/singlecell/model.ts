@@ -230,7 +230,7 @@ export interface CellSource {
   method: string;
   /** The open panel's heading. */
   drillTitle: string;
-  /** The credit line under the tile and the panel. */
+  /** The credit line, in the tile's (?) and under the panel. */
   credit: string;
   /** Read at call time: the build flag and a built pin. */
   enabled(): boolean;

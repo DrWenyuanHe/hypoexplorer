@@ -30,15 +30,30 @@ test('a gene page shows where the gene is expressed, and opens a source in full'
   await expect(tiles).toHaveCount(2);
   await expect(tiles.nth(0)).toHaveAttribute('data-tile', 'hypomap-mouse');
   await expect(tiles.nth(1)).toHaveAttribute('data-tile', 'human-regions');
-  // Each says where POMC is before any chart: the mouse from the atlas on the data origin.
-  await expect(tiles.nth(0).locator('.where-facts')).toContainText(
-    /Glutamatergic neurons.*Pomc\.GLU-5.*4,791\/8,600 cells \(55\.71%\).*Arcuate.*11,098\/37,667 cells \(29\.46%\)/s,
-    { timeout: DATA_TIMEOUT },
-  );
-  await expect(tiles.nth(1).locator('.where-facts')).toContainText(/Arcuate nucleus \(ARC\)/, { timeout: DATA_TIMEOUT });
+  // Each leads with where POMC is, and how many cells say so: the mouse from the atlas on the data origin.
   await expect(
     species.getByRole('list', { name: 'Pomc: % of cells detected, by cell type' }).getByRole('listitem').first(),
-  ).toContainText('GLU-5');
+  ).toHaveText(/^GLU-5 glutamatergic neurons\s*4,791\/8,600 cells\s*55\.71%$/, { timeout: DATA_TIMEOUT });
+  await expect(
+    species.getByRole('list', { name: 'Pomc: region with the highest % of cells detected' }).getByRole('listitem'),
+  ).toHaveText(/^Arcuate hypothalamic nucleus\s*11,098\/37,667 cells\s*29\.46%$/);
+  await expect(
+    species.getByRole('list', { name: 'Regions with the highest pooled POMC, CPM' }).getByRole('listitem').first(),
+  ).toHaveText(/^Arcuate nucleus \(ARC\)\s*1,208$/, { timeout: DATA_TIMEOUT });
+  // Whose data a tile shows is behind its (?).
+  const about = tiles.nth(0).getByRole('button', { name: 'About the mouse values' });
+  await about.click();
+  await expect(page.getByRole('tooltip')).toContainText('Steuernagel');
+  await about.click();
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  // The links in a (?) follow its button in the tab order, and Escape goes back to the button.
+  const regions = expressed.getByRole('button', { name: 'About the Visium region values' });
+  await regions.focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('tooltip').getByRole('link').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(regions).toBeFocused();
+  await expect(page.getByRole('tooltip')).toBeHidden();
   // The viewer opens under the row with the atlas's views by cell type.
   await species.getByRole('button', { name: 'Open the mouse viewer' }).click();
   await expect(expressed.getByRole('heading', { name: 'Detection by cell type', exact: true })).toBeVisible({

@@ -22,6 +22,13 @@ function Icon({ d, paths }: { d?: string; paths?: ReactNode }) {
   );
 }
 
+/** One per species, set beside its name so that tiles of several species can be told apart at a glance. */
+export const SPECIES_ICONS: Record<'Mouse' | 'Human' | 'Macaque', ReactNode> = {
+  Mouse: <Icon paths={<><path d="M10.4 10.4C6.9 10.9 4.5 13.7 4.5 17a2 2 0 0 0 2 2h12.7a1.8 1.8 0 0 0 1.6-2.6c-1.2-2.4-3-4.2-5.2-5.2" /><circle cx="13" cy="9" r="3" /><path d="M17 15h.01M6.5 19C4 19 2.3 17.8 2.3 15.8S3.6 13 3.3 11" /></>} />,
+  Human: <Icon paths={<><circle cx="12" cy="7.5" r="4" /><path d="M4.5 21c0-4.2 3.3-7 7.5-7s7.5 2.8 7.5 7" /></>} />,
+  Macaque: <Icon paths={<><path d="M5.3 8.4a2.8 2.8 0 1 0 .2 5.5M18.7 8.4a2.8 2.8 0 1 1-.2 5.5" /><path d="M6.6 15c-.9-1.1-1.5-2.7-1.5-4.7 0-4.1 2.9-6.8 6.9-6.8s6.9 2.7 6.9 6.8c0 2-.6 3.6-1.5 4.7" /><ellipse cx="12" cy="16.3" rx="5.4" ry="4.2" /><path d="M9.6 9.5h.01M14.4 9.5h.01M10.4 16.8c1 .7 2.2.7 3.2 0" /></>} />,
+};
+
 export const ICONS: Record<string, ReactNode> = {
   expression: <Icon paths={<><path d="M3 3v18h18" /><rect x="7" y="4" width="13" height="3" rx="0.6" /><rect x="7" y="10" width="7" height="3" rx="0.6" /><rect x="7" y="16" width="10" height="3" rx="0.6" /></>} />,
   gene: <Icon paths={<><path d="M3 3v18h18" /><circle cx="8" cy="14" r="1.3" /><circle cx="12" cy="8" r="1.3" /><circle cx="16" cy="15" r="1.3" /><circle cx="18" cy="6" r="1.3" /><circle cx="7" cy="9" r="1.3" /></>} />,

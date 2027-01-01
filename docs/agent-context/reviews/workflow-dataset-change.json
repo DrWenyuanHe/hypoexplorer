@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "614b50b1c62b2f2d27da0587b83c4a4741146ed5dd0e18c8f8b9689c5e8169c4",
+  "fingerprint": "7228961f0513e507d42ba3eeb03019a4578eb1090a3d1cc0e8ffa4c03ff7ed2a",
   "outcome": "no-impact",
-  "explanation": "This is a correction of recorded sex and tissue, and the removal of one study, in the documented order: contract files in hypoexplorer-analysis first, then contract:sync, then the place in studyWording.ts, the public-page limitations in studyEditorial.json and the tracker notes here. The query and expression indexes are rebuilt and uploaded before the deploy, as the runbook says. Only the context generator changed under scripts/. The steps did not change.",
+  "explanation": "The edit to workflows.md is one sentence of the gene page's description in the UI section. No dataset, contract file, bundle or step of bringing in a study changed.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "docs/runbooks/REPOSITORY_SPLIT.md"
+    "docs/agent-context/workflows.md"
   ]
 }

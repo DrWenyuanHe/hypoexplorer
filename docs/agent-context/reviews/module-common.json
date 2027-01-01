@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "d0d764f3037924e815f64f8235e128ebc895c44d41f2c366c9e2714dd9525fe4",
+  "fingerprint": "81758017a1b3802a7dd322f262cca2ca1b98f6efdc8ef30c3a67352b8b8e1474",
   "outcome": "updated",
-  "explanation": "REVIEWED_PLACE in studyWording.ts also names the tissue punch for mouse_hypo_dr_gse227689 and mouse_hypo_obob_fgf1_gse153551, in the same words as their track labels in src/data/reviewedTrackLabels.ts, so a page prints the place once. sampleOrigin and the coarse region bucket behind the filter and the CSV work as before.",
+  "explanation": "HelpTip's panel names its button as the popover's source (tabFromAnchor in anchoredPopover.ts), so Tab goes from the (?) into the panel's links. The panel stays open while focus is on the button or in the panel, and closing it with focus inside returns focus to the button. Hover, click to pin, Escape and a press elsewhere work as before, and the other callers of useAnchoredPopover do not pass the option. headerControl.css hides an empty compare-set count and holds the button's width instead, on phones too. toolIcons.tsx adds SPECIES_ICONS, one decorative icon per species, on the same grid as the other icons.",
   "references": [
-    "src/common/studyWording.ts",
-    "src/data/reviewedTrackLabels.ts"
+    "src/common/toolIcons.tsx",
+    "src/common/HelpTip.tsx",
+    "src/common/anchoredPopover.ts",
+    "src/common/headerControl.css"
   ]
 }

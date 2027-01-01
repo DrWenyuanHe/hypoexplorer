@@ -4,6 +4,18 @@ All notable changes to HypoExplorer are documented here.
 
 Format: [version] - YYYY-MM-DD
 
+## Unreleased
+
+- **Simpler gene pages.** No values changed. The species tiles of "Where <gene> is expressed" say each number once, beside its bar, and every tile keeps how to read it behind the (?).
+  - The species tiles rank the cell types and, in a row of its own, the region (`CellBars` in `src/search/portalCards.tsx`). The sentence above the bars, which repeated the leading cell type or human region, is gone. The finer cluster's name is in the tile's (?), and the line under "By species" is in the section's (?). Cell counts stay on the tile.
+  - An icon beside the name says which species a tile is about (`SPECIES_ICONS` in `src/common/toolIcons.tsx`). It only repeats the name, so it is hidden from screen readers. Hosted builds show the mouse and the human one; the monkey comes with the macaque tile.
+  - The credit and licence of HypoMap and HYPOMAP Visium moved from the tiles into their (?); the Visium credit keeps its links. The viewer, the sections dialog and How to cite still print them.
+  - Tab now goes from a (?) button into the links of its panel, and Escape takes focus back to the button (`HelpTip`, `tabFromAnchor` in `src/common/anchoredPopover.ts`). Checked in Chromium. WebKit skips plain links on Tab, and Firefox was not checked.
+  - The Allen tile lists the first three probes in the atlas's order and, where a gene has more, prints how many ("3 of 34" for SLC17A6, whose tile was about 900 px tall); its survey lists them all. About 6% of genes have more than three.
+  - A HYPOMAP Visium region prints its donors only where it has fewer than the atlas's seven; before, every region did.
+  - Three animal tiles stay side by side down to 981 px, and on narrower two-column screens the third fills its row. Region and cluster names wrap instead of being cut. A tile whose source lacks the gene holds no reserved height. Long values no longer run into the tile's right margin. The held heights were measured again, over 30 genes at 42 widths.
+  - "Compare set" in the header is centred while the set is empty, and on phones the first study no longer pushes "Share analysis" aside.
+
 ## [0.17.1.0] - 2027-01-01
 
 - **GSE245146 taken off the site.** In the deposited matrix, the sample names do not match the columns. The Y-linked gene EIF1AY agrees with the sex in the name for 50 of 112 libraries, and with the sex by column order for all 112. By column order, the 38 libraries we compared as saline are 9 saline, 15 fasting and 14 poly(I:C). `listDatasets()` and `getDataset()` leave the study out (`WITHDRAWN` in `src/data/datasets.ts`), so the site has 165 studies; its registry entry and evidence records stay. A rebuilt query index and expression index no longer hold it.

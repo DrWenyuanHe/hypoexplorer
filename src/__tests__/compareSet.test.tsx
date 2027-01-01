@@ -199,10 +199,9 @@ describe('compare set — the library', () => {
     expect(headerCount()).toBe('Compare set, 12 studies');
   });
 
-  it('shows no Compare button in an empty drawer, and keeps the count its slot in the header', () => {
+  it('shows no Compare button in an empty drawer, and no count in the header until there is one', () => {
     renderLibrary();
-    // The count's slot is there before the first study, so adding one does
-    // not push the controls beside the pill.
+    // The element is there and empty: headerControl.css finds the button by it, to hold the width a count needs.
     const slot = header().querySelector('.header-control-count');
     expect(slot).not.toBeNull();
     expect(slot?.textContent).toBe('');

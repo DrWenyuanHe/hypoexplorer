@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/setup.ts](<../../../src/__tests__/setup.ts>)
 
-Covered source files (289):
+Covered source files (290):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
 - [src/__tests__/anchoredPopover.test.tsx](<../../../src/__tests__/anchoredPopover.test.tsx>)
@@ -183,6 +183,7 @@ Covered source files (289):
 - [src/__tests__/geneReport.test.tsx](<../../../src/__tests__/geneReport.test.tsx>)
 - [src/__tests__/geneSurveyFlows.test.tsx](<../../../src/__tests__/geneSurveyFlows.test.tsx>)
 - [src/__tests__/geneVocabulary.test.tsx](<../../../src/__tests__/geneVocabulary.test.tsx>)
+- [src/__tests__/helpTip.test.tsx](<../../../src/__tests__/helpTip.test.tsx>)
 - [src/__tests__/hubSections.test.ts](<../../../src/__tests__/hubSections.test.ts>)
 - [src/__tests__/hubUnits.test.tsx](<../../../src/__tests__/hubUnits.test.tsx>)
 - [src/__tests__/humanHypomapAtlasClient.test.ts](<../../../src/__tests__/humanHypomapAtlasClient.test.ts>)

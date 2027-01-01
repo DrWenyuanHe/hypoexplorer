@@ -123,8 +123,15 @@ export function useAnchoredDismiss(
  * through a per-instance `anchor-name`; the stylesheet then places the panel,
  * keeps it attached through scrolling and flips it at the viewport edges. The
  * caller skips its own top/left placement in that case (`SUPPORTS_ANCHOR`).
+ *
+ * `tabFromAnchor` names the anchor as the popover's source, which puts the
+ * panel's links next in the tab order after it, although the panel is portaled
+ * to the end of the page. The caller must then keep the panel open while focus
+ * is in it.
  */
-export function useAnchoredPopover(open: boolean, anchor: Anchor, panel: RefObject<HTMLElement | null>): void {
+export function useAnchoredPopover(
+  open: boolean, anchor: Anchor, panel: RefObject<HTMLElement | null>, { tabFromAnchor = false } = {},
+): void {
   const name = `--hx-anchor-${useId().replace(/[^\w-]/g, '')}`;
   useLayoutEffect(() => {
     const target = anchor && 'current' in anchor ? anchor.current : anchor;
@@ -134,12 +141,12 @@ export function useAnchoredPopover(open: boolean, anchor: Anchor, panel: RefObje
       target.style.setProperty('anchor-name', name);
       box.style.setProperty('position-anchor', name);
     }
-    if (SUPPORTS_POPOVER && box.isConnected && !box.matches(':popover-open')) box.showPopover();
+    if (SUPPORTS_POPOVER && box.isConnected && !box.matches(':popover-open')) box.showPopover(tabFromAnchor && target ? { source: target } : undefined);
     return () => {
       if (target?.style.getPropertyValue('anchor-name') === name) target.style.removeProperty('anchor-name');
       if (SUPPORTS_POPOVER && box.isConnected && box.matches(':popover-open')) box.hidePopover();
     };
-  }, [open, anchor, panel, name]);
+  }, [open, anchor, panel, name, tabFromAnchor]);
 }
 
 /**

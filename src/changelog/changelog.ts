@@ -7,6 +7,21 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2027-01-01',
+    title: 'Simpler gene pages',
+    items: [
+      'The tiles that show where a gene is expressed are easier to read. The mouse and human tiles no longer say the same number in a sentence and again next to a bar. Most tiles are shorter.',
+      'The first two tiles are the mouse and the human one. An icon beside the name now shows which is which.',
+      'The mouse tile now lists the brain region under the cell types, with its own bar and cell counts.',
+      'Explanations moved behind the (?) on each tile, and so did the data credits of HypoMap and HYPOMAP Visium. The credits are also still in the mouse viewer, in the tissue section view and on the How to cite page.',
+      'The Allen tile lists up to three probes. If a gene has more, it says so ("3 of 34"), and "Every probe and donor" shows all of them.',
+      'In the HYPOMAP Visium tile, under Human hypothalamus, a region says how many donors it was measured in when that is fewer than all seven.',
+      'If a source does not have the gene, its tile no longer leaves a large empty space on phones.',
+      'In Chrome and Edge, you can now reach the links inside a (?) with the Tab key.',
+      'No data, statistics or exported values changed.',
+    ],
+  },
+  {
+    date: '2027-01-01',
     title: 'One study removed, and sex or tissue corrected in 14 more',
     items: [
       'We took GSE245146 (pig hypothalamus, maternal immune activation) off the site. In the deposited file, the sample names do not match the columns, so its comparison most likely mixed saline, fasting and poly(I:C) animals. Please do not use results, charts or exports you saved from this study. It can return when the authors state which sample each column holds.',

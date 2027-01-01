@@ -103,9 +103,13 @@ function cards(symbol = 'Pomc') {
 }
 
 const tile = (row: HTMLElement, id: string) => row.querySelector(`[data-tile="${id}"]`) as HTMLElement;
-/** A tile's labeled facts, as read: { 'Cell type': 'Class 1 Type 1 (includes …)' }. */
+/** The labeled answers a tile gives in words, where it has no bar to draw: { 'Cell type': '0/30,098 nuclei …' }. */
 const facts = (el: HTMLElement) => Object.fromEntries([...el.querySelectorAll('.where-facts dt')]
   .map(dt => [dt.textContent, dt.nextElementSibling?.textContent?.replace(/\u00a0/g, ' ')]));
+
+/** A tile's rows, as read: [name and class, cells with a count / measured, value]. The human regions have no cell counts. */
+const bars = (el: HTMLElement) => [...el.querySelectorAll('.where-bars li')].map(item =>
+  ['.portal-bar-label', '.where-count', '.portal-bar-value'].map(part => item.querySelector(part)?.textContent));
 
 /** The reference atlases with Visium alone answering: regions as [key, pooled CPM]. */
 function visium(...regions: [string, number][]) {
@@ -149,7 +153,7 @@ describe('the species row', () => {
     for (const load of Object.values(fake.loads)) expect(load).not.toHaveBeenCalled();
   });
 
-  it('leads the section with one tile per species, each saying where the gene is before listing its cell types', async () => {
+  it('leads the section with one tile per species, each ranking its cell types and its region with their counts', async () => {
     enable('hypomap-mouse', 'macaque-atlas', 'hypomap-human');
     fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, {
       regions: [{ name: 'Arcuate hypothalamic nucleus', pooled: cellMetrics(1000, 295, 650) }, { name: 'Zona incerta', pooled: cellMetrics(1000, 50, 60) }],
@@ -160,31 +164,62 @@ describe('the species row', () => {
     const { section, row } = cards();
     // First in the section, before the animal and human rows.
     expect(section.querySelector('.gene-expr-row')).toBe(row);
-    expect(within(row).getByRole('heading', { level: 3 }).textContent).toBe('By species The mouse, human and macaque tiles name the cell type and region '
-      + 'with the highest % detected; human regions are ranked by CPM. The percentages of two atlases are not on one scale.');
-    expect(tipText(section, 'About these sources')).toMatch(/Mouse, Human and Macaque: % of cells or nuclei with at least one count, on a fixed 0–100% scale\.(?! Human)/);
+    // The tiles are headed by their species; the row's own name is there for the outline, not on screen.
+    expect(within(row).getByRole('heading', { level: 3, name: 'By species' })).toHaveClass('visually-hidden');
+    expect(tipText(section, 'About these sources')).toContain('The mouse, human and macaque tiles name the cell type and region with the highest % detected; '
+      + 'human regions are ranked by CPM. Mouse, Human and Macaque: % of cells or nuclei with at least one count, on a fixed 0–100% scale. '
+      + 'The percentages of two atlases are not on one scale.');
     expect(within(row).getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
       'Mouse HypoMap · fixture cells', 'Human HYPOMAP snRNA-seq · fixture cells', 'Macaque Macaque hypothalamus · fixture cells',
     ]);
+    // One icon per species, each its own, beside the name it repeats.
+    const icons = within(row).getAllByRole('heading', { level: 4 }).map(heading => heading.querySelector('.portal-source-icon[aria-hidden="true"] > svg')?.innerHTML);
+    expect(icons.every(Boolean)).toBe(true);
+    expect(new Set(icons).size).toBe(3);
     const mouse = tile(row, 'hypomap-mouse');
     const list = await within(mouse).findByRole('list', { name: 'Pomc: % of cells detected, by cell type' });
-    expect(facts(mouse)).toEqual({ 'Cell type': 'Class 1 Type 1 (includes Pomc.GLU-5) · 557/1,000 cells (55.70%)', Region: 'Arcuate hypothalamic nucleus 295/1,000 cells (29.50%)' });
-    const rows = [...list.querySelectorAll('li')];
+    // Each value is said once, in its row: the cell types, then the region with the highest percentage.
     // Type 2 qualifies with 99 cells. Missing and all-zero groups stay out of the positive ranking.
-    expect(rows.map(item => item.querySelector('.portal-bar-label')?.textContent)).toEqual(['Type 1 Class 1', 'Type 2 Class 2', 'Type 3 GABAergic neurons']);
-    expect(rows.map(item => item.querySelector('.portal-bar-value')?.textContent)).toEqual(['55.70%', '55.56%', '20.00%']);
-    expect(rows.map(item => item.querySelector('.portal-bar-sub')?.textContent)).toEqual(['557/1,000 cells', '55/99 cells', '100/500 cells']);
+    expect(bars(mouse)).toEqual([
+      ['Type 1 Class 1', '557/1,000 cells', '55.70%'],
+      ['Type 2 Class 2', '55/99 cells', '55.56%'],
+      ['Type 3 GABAergic neurons', '100/500 cells', '20.00%'],
+      ['Arcuate hypothalamic nucleus', '295/1,000 cells', '29.50%'],
+    ]);
+    expect(facts(mouse)).toEqual({});
+    expect(within(mouse).getByRole('list', { name: 'Pomc: region with the highest % of cells detected' }).textContent).toContain('Arcuate');
+    expect(mouse.querySelector('.portal-source-unit')?.textContent).toBe('% of cells');
+    const rows = [...list.querySelectorAll('li')];
     // A fixed 0–100% axis, not scaled to the top row.
     expect((rows[0].querySelector('.portal-bar') as HTMLElement).style.width).toBe('55.7%');
     expect(rows[0].getAttribute('title')).toBe(
       'C25-1 Type 1 · Pomc.GLU-5 · Tac2.GLU-5 · 557 of 1,000 cells · mean when detected 3.54, mean over all cells 1.97 ln(1 + counts per 10k)');
     const help = tipText(mouse, 'About the mouse values');
-    expect(help).toContain('% of cells with at least one count, on a fixed 0–100% scale.');
-    expect(help).toContain('Pooled over 2 datasets. Showing the top 3 of 4 C25 cell types where Pomc is detected.');
-    expect(within(mouse).getByText('HypoMap credit')).toBeTruthy();
-    // The human region comes from Visium, unassigned spots aside; the macaque atlas has none, and says so.
+    expect(help).toContain('% of cells with at least one count, on a fixed 0–100% scale. Beside each: cells with a count / cells measured.');
+    expect(help).toContain('Pooled over 2 datasets. Showing the top 3 of 4 C25 cell types where Pomc is detected. Type 1 includes the finer cluster Pomc.GLU-5.');
+    // Whose data it is: behind the (?), not on the tile.
+    expect(help).toContain('HypoMap credit');
+    expect(within(mouse).queryByText('HypoMap credit')).toBeNull();
+    // The human region comes from Visium, unassigned spots aside; the macaque atlas has none, and its (?) says so.
     await waitFor(() => expect(facts(tile(row, 'hypomap-human')).Region).toBe('Paraventricular nucleus (PVN) 1,208 CPM'));
-    expect(facts(tile(row, 'macaque-atlas')).Region).toBe('Not recorded in this atlas');
+    const macaque = tile(row, 'macaque-atlas');
+    expect(facts(macaque)).toEqual({});
+    expect(bars(macaque)).toHaveLength(3);
+    expect(tipText(macaque, 'About the macaque values')).toContain('This atlas records no regions.');
+  });
+
+  it('names a class the listed types share once, and answers in words where no region has a count', async () => {
+    enable('hypomap-mouse');
+    const glu = { parent: 'C7-1: GLU' };
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready([group(1, 1000, 30, 30, { ...glu, name: 'GLU-8' }), group(2, 1000, 20, 20, { ...glu, name: 'GLU-3' })], {
+      regions: [{ name: 'Zona incerta', pooled: cellMetrics(4627, 0, 0) }, { name: 'Arcuate hypothalamic nucleus', pooled: cellMetrics(1000, 0, 0) }],
+    }));
+    const mouse = tile(cards('SLC17A6').row, 'hypomap-mouse');
+    await waitFor(() => expect(bars(mouse)).toEqual([
+      ['GLU-8 glutamatergic neurons', '30/1,000 cells', '3.00%'],
+      ['GLU-3', '20/1,000 cells', '2.00%'],
+    ]));
+    expect(facts(mouse)).toEqual({ Region: '0/5,627 cells (0.00%) across 2 regions' });
   });
 
   it('opens an atlas\'s own viewer directly after its tile\'s row, and closes it from the same button', async () => {
@@ -218,16 +253,20 @@ describe('the species row', () => {
     expect(within(row).getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
       'Mouse HypoMap · fixture cells', 'Human HYPOMAP Visium · tissue sections',
     ]);
-    // The texts say what these two tiles draw: percentages for one, CPM for the other.
-    expect(within(row).getByRole('heading', { level: 3 }).textContent).toBe('By species The mouse tile names the cell type and region with the '
-      + 'highest % detected, the human tile the region with the highest CPM. Percentages and CPM cannot be compared.');
-    expect(tipText(section, 'About these sources')).toContain('In the species tiles the unit is above the bars. Mouse: % of cells or nuclei with at '
-      + 'least one count, on a fixed 0–100% scale. Human: pooled CPM by region, scaled to the highest region.');
+    // The (?) says what these two tiles draw: percentages for one, CPM for the other.
+    expect(tipText(section, 'About these sources')).toContain('The mouse tile names the cell type and region with the highest % detected, the human '
+      + 'tile the region with the highest CPM. Mouse: % of cells or nuclei with at least one count, on a fixed 0–100% scale. '
+      + 'Percentages and CPM cannot be compared.');
     const human = tile(row, 'human-regions');
-    const list = await within(human).findByRole('list', { name: 'Regions with the highest pooled TRH, CPM' });
-    expect(facts(human)).toEqual({ Region: 'Paraventricular nucleus (PVN) 529 CPM' });
+    await within(human).findByRole('list', { name: 'Regions with the highest pooled TRH, CPM' });
     // Highest first, and a region without a count is not listed.
-    expect([...list.querySelectorAll('li')].map(item => item.textContent)).toEqual(['paraventricular nucleus (PVN)529', 'lateral hypothalamus (LH 2)310']);
+    expect(bars(human)).toEqual([
+      ['Paraventricular nucleus (PVN)', undefined, '529'],
+      ['Lateral hypothalamus (LH 2)', undefined, '310'],
+    ]);
+    expect(facts(human)).toEqual({});
+    expect(human.querySelector('.portal-source-unit')?.textContent).toBe('CPM');
+    expect(tipText(human, 'About the human values')).toContain('Showing the top 2 of 5 regions; unassigned spots are not ranked.');
     fireEvent.click(within(human).getByRole('button', { name: /See the human tissue maps/ }));
     // On the tile's title: its first control is the (?), whose panel would open over the maps.
     expect(document.activeElement).toBe(section.querySelector('[data-tile="visium"] h4'));
@@ -265,7 +304,9 @@ describe('the species row', () => {
     summaries.loadReferenceAtlases.mockResolvedValue({ visium: { status: 'not-retained', source: {} } });
     const { row } = cards('HOTAIR');
     const [mouse, human, macaque] = ['hypomap-mouse', 'hypomap-human', 'macaque-atlas'].map(id => tile(row, id));
-    await waitFor(() => expect(facts(mouse)).toEqual({ 'Cell type': 'Class 1 Type 1 · 2/1,000 cells (0.20%)', Region: 'Not recorded in this atlas' }));
+    await waitFor(() => expect(bars(mouse)).toEqual([['Type 1 Class 1', '2/1,000 cells', '0.20%'], ['Type 2 Class 2', '1/1,000 cells', '0.10%']]));
+    // The bars say it all: this fixture records no region, so there is no row and no words for one.
+    expect(facts(mouse)).toEqual({});
     await waitFor(() => expect(facts(human)).toEqual({
       'Cell type': '0/30,098 nuclei (0.00%) across 3 cell types', Region: VISIUM_MISS('HOTAIR'),
     }));
@@ -382,22 +423,29 @@ describe('the human regions fact', () => {
     fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS));
     summaries.loadReferenceAtlases.mockResolvedValue({ visium: visiumResult });
     const { row } = cards('CGA');
-    await waitFor(() => expect(tile(row, 'human-regions').querySelector('dd')?.textContent).not.toMatch(/Loading/));
+    await waitFor(() => expect(tile(row, 'human-regions').textContent).not.toMatch(/Loading/));
     return tile(row, 'human-regions');
   };
 
   it('does not call a symbol with several matches unmeasured', async () => {
-    expect(facts(await region({ status: 'ambiguous', source: {}, candidates: ['CGA1', 'CGA2'] }))).toEqual({ Region: 'More than one match in HYPOMAP Visium.' });
+    const human = await region({ status: 'ambiguous', source: {}, candidates: ['CGA1', 'CGA2'] });
+    expect(human.querySelector('.portal-note')?.textContent).toBe('More than one match in HYPOMAP Visium.');
   });
 
   it('says of a symbol Visium does not list only that, and holds no place for its maps', async () => {
     const human = await region({ status: 'not-retained', source: {} });
-    expect(facts(human)).toEqual({ Region: VISIUM_MISS('CGA') });
+    expect(facts(human)).toEqual({});
+    expect(human.querySelector('.portal-note')?.textContent).toBe(VISIUM_MISS('CGA'));
+    // No values, so no unit for them and no way to maps that are not there.
+    expect(human.querySelector('.portal-source-unit')).toBeNull();
+    expect(within(human).queryByRole('button', { name: /tissue maps/ })).toBeNull();
     expect(human.dataset.source).toBe('lacks');
   });
 
   it('says which human gene it read when that is spelled otherwise', async () => {
-    expect(facts(await region(visiumOf('CGA2', ['ARC', 90], ['VMH', 2], ['ME', 1]).visium))).toEqual({ Region: 'Arcuate nucleus (ARC) 90.0 CPM, for human CGA2' });
+    const human = await region(visiumOf('CGA2', ['ARC', 90], ['VMH', 2], ['ME', 1]).visium);
+    expect(bars(human)[0]).toEqual(['Arcuate nucleus (ARC)', undefined, '90.0']);
+    expect(within(human).getByText('Values for human CGA2.')).toBeTruthy();
   });
 
   it('offers Try again when the regions did not load', async () => {

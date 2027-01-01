@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "27937b9531ef75421fa89512073455b948ce4432db0ee95e7774c2f10b2c1005",
-  "outcome": "no-impact",
-  "explanation": "The registry tests pin the synced citations and labels and that listDatasets() and getDataset() leave out GSE245146 while DATASETS still holds 166 entries. The category and grouping tests read the listed studies. studyWording.test.ts covers the two further studies that sampled a hypothalamus punch, and verificationView.test.tsx counts the evidence records of the listed studies, as the page does. No test helper, fixture or test boundary changed.",
+  "fingerprint": "b4bce4c9286328d6251bb51d1742eb8b261fc72d00e0d467f71769f80bb7a4b5",
+  "outcome": "updated",
+  "explanation": "speciesRow.test.tsx reads a tile's rows (bars) and the answers left in words (facts) apart, and checks that credits are behind the (?) and that each species has its own icon. portalCards.test.tsx covers the capped probe list and the donors of a region, and waits for the carousel's last frame instead of a fixed 40 ms, which failed at random before this change too. anchoredPopover.test.tsx checks that the trigger is named as the source only when asked. helpTip.test.tsx is new: focus, blur, Escape and the pointer with a link in the panel. singleCellWhere.test.ts covers classLabel. No fixture or test boundary changed.",
   "references": [
-    "src/__tests__/datasetsRegistry.test.ts",
-    "src/__tests__/datasets.test.ts",
-    "src/__tests__/verificationView.test.tsx"
+    "src/__tests__/speciesRow.test.tsx",
+    "src/__tests__/portalCards.test.tsx",
+    "src/__tests__/helpTip.test.tsx",
+    "src/__tests__/singleCellWhere.test.ts"
   ]
 }

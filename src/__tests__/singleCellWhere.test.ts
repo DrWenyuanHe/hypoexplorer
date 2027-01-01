@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CellAtlasReady, CellGroup, CellMetrics } from '../search/singlecell/model';
 import { cellMetrics } from '../search/singlecell/model';
 import {
-  cellTypeAnswer, cellTypeWhere, classWords, humanRegionAnswer, humanRegionWhere, humanRegionWords, namedForGene, regionAnswer, whereOf,
+  cellTypeAnswer, cellTypeWhere, classLabel, classWords, humanRegionAnswer, humanRegionWhere, humanRegionWords, namedForGene, regionAnswer, whereOf,
 } from '../search/singlecell/where';
 import { HYPOMAP_SOURCE } from '../search/hypomap/atlas';
 
@@ -59,6 +59,14 @@ describe('cell types', () => {
     expect([classWords('C7-4: Oligo+Precursor'), classWords('Immune/Vascular'), classWords('C7-9: New'), classWords(null)])
       .toEqual(['oligodendrocytes and precursors', 'immune and vascular cells', 'New', null]);
     expect(cellTypeAnswer(atlas([group('GLU-2', cells(26), null)]), 'TRH')).toEqual({ lead: 'GLU-2', rest: '260/1,000 cells (26.00%)' });
+  });
+
+  it('gives a type its class in words only where the name does not say it already', () => {
+    const label = (name: string, parent: string | null) => classLabel(group(name, cells(1), parent));
+    expect(label('GLU-5', 'C7-1: GLU')).toBe('glutamatergic neurons');
+    expect(label('Oligodendrocytes', 'C7-4: Oligo+Precursor')).toBeNull();
+    expect([label('Immune', 'C7-5: Immune'), label('Immune-Trbc1', 'C7-5: Immune')]).toEqual([null, null]);
+    expect(label('GLU-5', null)).toBeNull();
   });
 });
 

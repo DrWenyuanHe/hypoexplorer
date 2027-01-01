@@ -778,6 +778,9 @@
     display: inline-flex !important; align-items: center; justify-content: center; width: 100%; min-width: 0; min-height: 44px;
     padding-inline: 6px !important; font-size: 11.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  /* The column holds the button's width, so the count takes only its own: its slot cut the label at 320px, where nine studies or fewer now fit. */
+  .explorer-shell .header-control:has(> .header-control-count) { gap: 2px; }
+  .explorer-shell .header-control-count { min-width: max-content; }
 }
 
 /* A short window (a phone on its side): the navigator sheet takes the height
