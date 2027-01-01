@@ -54,6 +54,15 @@ describe('MethodologyView', () => {
     expect(atlas.textContent).toMatch(/ambient RNA/);
   });
 
+  it('says what the human atlas holds, whose nuclei they are and what its regions mean', () => {
+    render(<MethodologyView onHome={vi.fn()} />);
+    const atlas = screen.getByRole('region', { name: 'Human single-nucleus atlas (HYPOMAP snRNA-seq)' });
+    expect(atlas.textContent).toMatch(/433,369 nuclei from 11 donors/);
+    expect(atlas.textContent).toMatch(/121,405 nuclei from 3 donors are the hypothalamus nuclei\s+of Siletti et al\. 2023/);
+    expect(atlas.textContent).toMatch(/not a dissection/);
+    expect(atlas.textContent).toMatch(/No\s+statistical test is made/);
+  });
+
   it('carries the statistics guide that used to be its own page', () => {
     render(<MethodologyView onHome={vi.fn()} />);
     expect(screen.getByRole('heading', { name: 'Reading the statistics within one study' })).toBeTruthy();

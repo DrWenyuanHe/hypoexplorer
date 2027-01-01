@@ -9,8 +9,9 @@
 // how to read the statistics within one study and across studies, verification,
 // the expression survey's population catalog and its sources with their
 // validation (formerly tabs of the #/expression page, which was retired when
-// the survey moved onto the gene page), the macaque snRNA-seq pipeline and its
-// size-cap example, and a glossary.
+// the survey moved onto the gene page), the mouse and human single-cell atlases
+// of the gene page, the macaque snRNA-seq pipeline and its size-cap example, and a
+// glossary.
 // Studies differ, so per-study facts stay in the study record, not here. The
 // public Methods guide (/methods/) is the indexed overview; this page keeps the
 // parameter detail it leaves out.
@@ -93,6 +94,7 @@ const SECTIONS = [
   { id: 'methods-survey-catalog', title: 'Expression survey: population catalog' },
   { id: 'methods-survey-sources', title: 'Expression survey: sources and validation' },
   { id: 'methods-single-cell', title: 'Mouse single-cell atlas (HypoMap)' },
+  { id: 'methods-human-single-cell', title: 'Human single-nucleus atlas (HYPOMAP snRNA-seq)' },
   { id: 'methods-macaque', title: 'Macaque single-nucleus pipeline' },
   { id: 'methods-missing', title: 'Why some macaque pathways are missing' },
   { id: 'methods-glossary', title: 'Glossary' },
@@ -495,6 +497,38 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
             elsewhere), is the steadier rank; the panel ranks by either. HypoExplorer holds no QC or
             replication evidence for the atlas; the release tag and manifest SHA-256 in every download
             identify the exact export read.
+          </P>
+        </Section>
+
+        {/* 11. Human single-nucleus atlas */}
+        <Section id="methods-human-single-cell">
+          <P>
+            The gene page&apos;s human single-cell tile and panel read an aggregate of the HYPOMAP snRNA-seq
+            atlas (Tadross et al. 2025, <em>Nature</em>, doi:10.1038/s41586-024-08504-8; CELLxGENE
+            Discover dataset a2c833f7-b7f1-4f4d-ad31-cae478b601b7, version
+            af06d70d-a2bc-43c1-8378-bc545bc8ee2c, CC BY 4.0): 433,369 nuclei from 11 donors, pooled
+            per gene over the donors. Of these, 121,405 nuclei from 3 donors are the hypothalamus nuclei
+            of Siletti et al. 2023 (<em>Science</em>, doi:10.1126/science.add7046). For each donor and
+            cell cluster, HypoExplorer stores how many nuclei have a count and the sum of their values.
+          </P>
+          <P>
+            Detection, the value of a nucleus and the two means are defined as for the mouse atlas above.
+            A nucleus&apos;s total is the sum of its stored raw counts over all 36,924 features in the
+            atlas.
+          </P>
+          <P>
+            Cell types are the authors&apos; 452 C4 clusters, their finest level. The panel can also add
+            up the same nuclei into the 156 C3 or 52 C2 clusters. All clusters with eligible nuclei
+            contribute to the ranking, and 31 C4 clusters have fewer than 100 nuclei, so read each
+            percentage alongside its counts. % detected can include ambient RNA here too.
+          </P>
+          <P>
+            The region named under a cluster in the panel is the authors&apos; assignment for the whole
+            cluster, not a dissection. The region on the tile is measured separately, in the HYPOMAP
+            Visium sections. Most neuron nuclei come from the three Siletti donors. The Human Protein
+            Atlas snRNA-seq clusters use the same study, so the two are not independent evidence. No
+            statistical test is made, and HypoExplorer holds no QC or replication evidence for the atlas.
+            The release tag and manifest SHA-256 in every download identify the exact export read.
           </P>
         </Section>
 

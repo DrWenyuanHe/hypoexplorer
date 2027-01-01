@@ -34,9 +34,9 @@ and says nothing about whether the cache rule works. Verified on 2026-11-23:
 | --- | --- | --- |
 | `hypoexplorer_data_cache` | cache rule, [payload](../../cloudflare/http_request_cache_settings/hypoexplorer_data_cache.json) | Every response on the data host is eligible for cache. The cache key ignores the query string, so `?v=` values cannot force misses. Edge and browser TTLs follow the origin's `Cache-Control`. |
 | `hypoexplorer_data_methods` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_methods.json) | Blocks every method except GET and HEAD on the data host. |
-| `hypoexplorer_data_paths` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json) | Allows `/datasets/`, `/query/` and `/qc/` paths ending in `.js` or `.pdf`, the files of each published single-cell atlas release under `/<tree>/<tag>/` (today only the mouse HypoMap tag under `/hypomap/`) and the pinned Visium section map files under `/visium/<tag>/`. Blocks every other path, paths containing `..` or `//`, and paths longer than 256 bytes. |
+| `hypoexplorer_data_paths` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json) | Allows `/datasets/`, `/query/` and `/qc/` paths ending in `.js` or `.pdf`, the files of each published single-cell atlas release under `/<tree>/<tag>/` (today the mouse HypoMap and human HYPOMAP tags, both under `/hypomap/`) and the pinned Visium section map files under `/visium/<tag>/`. Blocks every other path, paths containing `..` or `//`, and paths longer than 256 bytes. |
 | `hypoexplorer_data_shutoff` | custom rule, [payload](../../cloudflare/http_request_firewall_custom/hypoexplorer_data_shutoff.json) | Blocks every request to the data host. Created **disabled**. Only the spend guard toggles it. |
-| `hypoexplorer_data_burst` | rate limiting rule, [payload](../../cloudflare/http_ratelimit/hypoexplorer_data_burst.json) | Counts `/datasets/`, `/query/`, `/qc/`, each published atlas's `/<tree>/<tag>/` (today `/hypomap/<tag>/`) and `/visium/<tag>/` requests. More than 400 in 10 seconds from one IP at one Cloudflare location blocks that IP for 10 seconds. |
+| `hypoexplorer_data_burst` | rate limiting rule, [payload](../../cloudflare/http_ratelimit/hypoexplorer_data_burst.json) | Counts `/datasets/`, `/query/`, `/qc/`, each published atlas's `/<tree>/<tag>/` (today two tags under `/hypomap/`) and `/visium/<tag>/` requests. More than 400 in 10 seconds from one IP at one Cloudflare location blocks that IP for 10 seconds. |
 | Fixed addresses | [uploader](../../scripts/deploy/upload_bundles_r2.mts) | Refuses to change a stored file other than a pointer, so no upload needs a cache purge. |
 | Spend guard | [Worker](../../workers/spend-guard/src/index.ts) | Every 10 minutes, enables the shutoff rule when month-to-date Class B operations on the bucket reach 8,000,000, and disables it again when they are below that (on the first run of each UTC month). |
 
@@ -57,10 +57,9 @@ under `/hypomap/<tag>/`), the human HYPOMAP snRNA-seq atlas
 ([macaque-atlas-release.json](../../macaque-atlas-release.json), under
 `/macaque-atlas/<tag>/`). Only the releases listed in `PUBLISHED_ATLAS_RELEASES`
 in the [data-origin layout](../../src/data/dataOriginLayout.ts) reach the rule,
-and today that list holds the mouse release alone; the human and macaque
-releases are built and pinned but not approved for publication, so the edge
-answers their paths with a 403. Each joins the list in its own approved go-live
-commit, which regenerates the payloads with `pnpm run edge:apply --write-payloads`
+and today that list holds the mouse and human releases; the macaque release is
+built and pinned but not approved for publication, so the edge answers its paths
+with a 403. It joins the list in its own approved go-live commit, which regenerates the payloads with `pnpm run edge:apply --write-payloads`
 ([delivery runbook](../agent-context/delivery.md)). For each admitted release the
 rule takes `manifest.json`, `metadata.json.gz` and `search-index.json.gz` by
 exact path, and gene shards as `genes-` followed by exactly four characters and
@@ -173,8 +172,9 @@ policy first:
 Apply it with `pnpm exec wrangler r2 bucket cors set hypoexplorer-datasets --file cors.json`, then purge the
 host ([R2 CORS](https://developers.cloudflare.com/r2/buckets/cors/)).
 
-The HypoMap atlas is different. [atlas.ts](../../src/search/hypomap/atlas.ts) always
-reads it with `fetch()`, so a hosted build with `VITE_HYPOMAP_EXPRESSION` on needs
+The single-cell atlases are different. Their shared
+[reader](../../src/search/singlecell/releaseReader.ts) always uses `fetch()`, so a hosted
+build with `VITE_HYPOMAP_EXPRESSION` or `VITE_HYPOMAP_HUMAN_EXPRESSION` on needs
 a bucket CORS policy for the app origins, whatever `VITE_BUNDLE_CORS` says.
 R2 CORS policies apply to the whole bucket, not to one prefix. The
 [delivery runbook](../agent-context/delivery.md#hypomap-atlas) gives the policy, the

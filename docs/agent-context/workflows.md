@@ -199,20 +199,19 @@ descriptor (`src/search/<atlas>/source.tsx`) is an atlas's only integration poin
 is enabled only when its build flag (`VITE_HYPOMAP_EXPRESSION`,
 `VITE_MACAQUE_ATLAS_EXPRESSION`, `VITE_HYPOMAP_HUMAN_EXPRESSION`) is `1` and its pin
 (`hypomap-release.json`, `macaque-atlas-release.json`, `hypomap-human-release.json`)
-carries a 64-hex `manifestSha256`. `.env.production` turns on only the mouse flag
-(since 2026-12-12), so hosted builds draw the Mouse tile and the Human region tile and
-request no `/macaque-atlas` or human-tag files. The browser smoke
-(`scripts/smoke/expression.smoke.spec.ts`) asserts exactly those two tiles and the POMC
-tile's first cell type, so the commit that flips another flag also updates that
-assertion ([delivery](delivery.md#hypomap-atlas)). The shared modules in `src/search/singlecell/` hold the one metric contract
+carries a 64-hex `manifestSha256`. `.env.production` turns on the mouse and human
+flags, so hosted builds draw those two tiles and request no `/macaque-atlas` files. The
+browser smoke (`scripts/smoke/expression.smoke.spec.ts`) asserts exactly those two tiles,
+each one's first cell type for POMC and both viewers, so the commit that flips another
+flag also updates that assertion ([delivery](delivery.md#hypomap-atlas)). The shared modules in `src/search/singlecell/` hold the one metric contract
 (detected = raw count ≥ 1; ln(1 + 10,000 × count / cell total); an absent feature is
 null, never 0), the verified release reader, the schema-3 wire reader, the shared
 table, dot matrix and CSV, and the panel frame; `scripts/hypomap/cell_atlas_wire.py`
-in hypoexplorer-analysis writes schema-3 releases for the human and macaque builders. Delivery to R2 is still
-mouse-only: the edge admits only the releases in `PUBLISHED_ATLAS_RELEASES`
-(`src/data/dataOriginLayout.ts`, today the mouse release), and the human and
-macaque releases go up only with `upload:bundles --hypomap-human-only` or
-`--macaque-atlas-only` after their go-live commits add them there. HypoMap views in `src/search/hypomap/` sit behind two build flags:
+in hypoexplorer-analysis writes schema-3 releases for the human and macaque builders. The
+edge admits only the releases in `PUBLISHED_ATLAS_RELEASES`
+(`src/data/dataOriginLayout.ts`, today the mouse and human ones). The human release goes
+up only with `upload:bundles --hypomap-human-only`, never in a full upload, and the
+macaque one only with `--macaque-atlas-only` after its go-live commit adds it there. HypoMap views in `src/search/hypomap/` sit behind two build flags:
 `VITE_HYPOMAP_EXPRESSION`, on in hosted builds since 2026-12-12, adds the mouse tile, whose
 panel is the atlas preview (By cell type, the default, then Spatial and By dataset;
 `CellTypes.tsx` renders the shared `CellAtlasBody` over the C25 metrics of manifest

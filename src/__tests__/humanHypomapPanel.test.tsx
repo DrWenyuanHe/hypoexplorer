@@ -65,7 +65,7 @@ describe('HumanPanel', () => {
     expect(screen.queryByText(/not a dissection/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'About detection by cell type' }));
     expect(screen.getByRole('tooltip').textContent).toMatch(/not a dissection.*Human Protein Atlas snRNA-seq clusters tile.*not independent.*ambient RNA/);
-    expect(screen.getByText(/aggregated by HypoExplorer/).textContent).toContain('Tadross et al. 2025, Nature');
+    expect(screen.getByText(/aggregated by HypoExplorer/).textContent).toMatch(/^Tadross et al\. 2025, Nature, with nuclei of Siletti et al\. 2023, Science · CELLxGENE Discover, CC BY 4\.0/);
     expect(within(table).getAllByRole('rowheader').map(cell => cell.firstChild?.textContent))
       .toEqual(['Mid-2 GABA-GLU-3 POMC PRDM12', 'Mid-2 GABA-GLU-3 POMC CALCR', 'Astrocytes GFAP']);
     const headers = within(table).getAllByRole('columnheader').map(cell => cell.textContent);
