@@ -34,19 +34,27 @@ export function explorerHref(group: CellGroup, symbol: string, chartScale?: Expl
   });
 }
 
-function Note({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) {
-  const stored = ready.gene.symbol;
-  return (
-    <>
-      {symbolKey(stored) !== symbolKey(symbol) && <>This atlas stores {symbol} as {stored}; HGNC lists both symbols for the same gene. </>}
-      % detected counts nuclei with at least one count, so it can include ambient RNA: abundant transcripts such as
-      POMC are detected in nuclei of other populations, at a lower mean, so compare the mean over all nuclei
-      too. The Normal and Obese columns pool each group's
-      three animals and are descriptive, with no test. A dashed dot is an animal with fewer than {MACAQUE_MIN_CELLS} nuclei
-      of the population, which the registered analysis leaves out of its DE. This is the gene page's only macaque
-      expression readout: the obese-vs-normal DE and the pseudobulk CPM (TMM) are in the explorer.
-    </>
-  );
+const HELP = (
+  <>
+    <p>
+      % detected counts nuclei with at least one count, so it can include ambient RNA: abundant transcripts such as POMC
+      are detected in nuclei of other populations, at a lower mean. Compare the mean over all nuclei too.
+    </p>
+    <p>The Normal and Obese columns pool each group's three animals and are descriptive, with no test.</p>
+    <p>
+      A dashed dot is an animal with fewer than {MACAQUE_MIN_CELLS} nuclei of the population, which the registered analysis
+      leaves out of its DE.
+    </p>
+    <p>
+      This is the gene page's only macaque expression readout: the obese-vs-normal DE and the pseudobulk CPM (TMM) are in
+      the explorer.
+    </p>
+  </>
+);
+
+function stored(ready: CellAtlasReady, symbol: string) {
+  const name = ready.gene.symbol;
+  return symbolKey(name) !== symbolKey(symbol) && `This atlas stores ${symbol} as ${name}; HGNC lists both symbols for the same gene.`;
 }
 
 export function MacaquePanel({ symbol }: { symbol: string }) {
@@ -54,7 +62,7 @@ export function MacaquePanel({ symbol }: { symbol: string }) {
   return (
     <CellAtlasPanel symbol={symbol} source={MACAQUE_ATLAS_CELLS} cohort={COHORT} load={loadMacaqueCells}>
       {ready => (
-        <CellAtlasBody ready={ready} symbol={symbol} minUnitCells={MACAQUE_MIN_CELLS} note={<Note ready={ready} symbol={symbol} />}
+        <CellAtlasBody ready={ready} symbol={symbol} minUnitCells={MACAQUE_MIN_CELLS} stored={stored(ready, symbol)} help={HELP}
           action={group => (
             <a className="portal-link portal-link--quiet" href={explorerHref(group, ready.gene.symbol, chartScale)}>
               Open {group.code} in the explorer

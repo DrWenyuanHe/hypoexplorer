@@ -118,6 +118,11 @@
 .portal-source .portal-pending { min-height: 6.5em; }
 .gene-expr-drill-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .gene-expr-drill-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* On a phone the title wraps beside a lone ×, which stays in the corner. */
+@media (max-width: 600px) {
+  .gene-expr-drill-head:not(:has(.portal-secondary)) { flex-wrap: nowrap; align-items: flex-start; }
+  .gene-expr-drill-head:not(:has(.portal-secondary)) .gene-expr-drill-actions { flex: none; margin: -12px -12px 0 0; }
+}
 /* The switch keeps room for its longer label, which can name a whole atlas: on a phone it wraps inside the card. */
 .gene-expr-drill-actions .portal-secondary { min-width: 0; }
 .gene-expr-drill-actions .motion-swap { grid-template-columns: minmax(0, 1fr); }

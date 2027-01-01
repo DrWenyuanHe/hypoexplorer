@@ -13,6 +13,8 @@
 .sc-card { border: 1px solid var(--border-dark); border-radius: 8px; padding: 12px; background: var(--bg-panel); min-width: 0; }
 .sc-card h5 { font-size: 15px; margin: 0 0 4px; }
 .sc-card small { display: block; }
+.sc-card-head { display: flex; align-items: center; gap: 8px; }
+.sc-card-head h5 { margin: 0; }
 .sc-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sc-mono { font-family: var(--font-mono); }
 /* position: relative keeps absolutely positioned descendants (the screen-reader labels) inside the scroll box,
@@ -28,8 +30,12 @@
 .sc-detail, .sc-note { display: block; min-width: 14em; max-width: 30em; white-space: normal; font-size: 11px; font-weight: 400; }
 .sc-detail { color: var(--text-mono); }
 .sc-note { color: var(--text-muted); }
-.sc-types tbody tr:hover { background: var(--row-hover); }
+.sc-types tbody tr:hover, .sc-types tbody tr:hover > :first-child { background: var(--row-hover); }
 .sc-types .sc-num { text-align: right; white-space: nowrap; }
+/* A heading gives way before its numbers do, so the last column stays in view on a wide screen. */
+.sc-types thead .sc-num { min-width: 7.2em; white-space: normal; }
+/* Where the table still scrolls, the names stay beside the numbers. */
+.sc-types tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-panel); }
 .sc-types .sc-action { white-space: nowrap; }
 .sc-of { font-size: 11px; color: var(--text-muted); }
 .sc-count { display: block; }
@@ -42,5 +48,11 @@
 .sc-matrix-rule { stroke: var(--border); }
 .sc-matrix-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--text-muted); }
 .sc-legend-item { display: inline-flex; align-items: center; gap: 5px; }
-/* On a phone the bar and the class (the group's name carries it) give way, so % detected is in view. */
-@media (max-width: 480px) { .sc-bar, .sc-class { display: none; } .sc-bar-cell { min-width: 0; } .sc-download { margin-left: 0; } }
+/* On a phone the bar and the class (the group's name carries it) give way and long names wrap, so % detected is in view. */
+@media (max-width: 480px) {
+  .sc-bar, .sc-class { display: none; }
+  .sc-bar-cell { min-width: 0; }
+  .sc-download { margin-left: 0; }
+  .sc-types tbody th { min-width: 150px; white-space: normal; }
+  .sc-cluster { white-space: nowrap; }
+}
