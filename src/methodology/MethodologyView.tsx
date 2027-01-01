@@ -507,8 +507,8 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
             atlas (Tadross et al. 2025, <em>Nature</em>, doi:10.1038/s41586-024-08504-8; CELLxGENE
             Discover dataset a2c833f7-b7f1-4f4d-ad31-cae478b601b7, version
             af06d70d-a2bc-43c1-8378-bc545bc8ee2c, CC BY 4.0): 433,369 nuclei from 11 donors, pooled
-            per gene over the donors. Of these, 121,405 nuclei from 3 donors are the hypothalamus nuclei
-            of Siletti et al. 2023 (<em>Science</em>, doi:10.1126/science.add7046). For each donor and
+            per gene over the donors. Of these, 121,405 nuclei from 3 donors are hypothalamus nuclei
+            from Siletti et al. 2023 (<em>Science</em>, doi:10.1126/science.add7046). For each donor and
             cell cluster, HypoExplorer stores how many nuclei have a count and the sum of their values.
           </P>
           <P>

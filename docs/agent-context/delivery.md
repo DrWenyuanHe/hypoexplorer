@@ -486,13 +486,17 @@ CELLxGENE H5AD ([runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6
 `pnpm run fetch:hypomap-human <archive>` installs it into `public/hypomap/<tag>/` for
 `dev:offline`. The release sits under `hypomap/<tag>/` beside the mouse one: 580 files,
 223 MB. A first lookup reads the manifest, metadata and search index once (0.8 MB), then
-one shard per gene (385 KB on average). A full upload never carries it
+one shard per gene (385 KB averaged over all shards, about 600 KB for a protein-coding
+gene, 830 KB at most). A full upload never carries it
 ([hypomapAtlas.mts](../../scripts/lib/hypomapAtlas.mts)); only `--hypomap-human-only` does.
 
 What it makes public, for every feature, donor and C4 cluster: how many nuclei have a count
 and the sum of their values. 245 of the 2,811 donor and cluster pairs that hold any nuclei
 hold exactly one, so there the two numbers are that nucleus's own. `metadata.json.gz` also
 lists each of the 11 donors with its ID, sex, age in years, and sample and nuclei counts.
+The app shows donor IDs only. The recorded sexes agree with the release's own counts: XIST is
+detected in 84% to 96% of the nuclei of the five female donors and in under 1% of the six
+male donors', and UTY the other way round (under 1%; 51% to 89%).
 
 Hosted status on 2027-01-01: **not published**. The code admits the release and turns the
 flag on, but the zone rules are not applied and nothing of the tag is in R2. Until both are
@@ -500,12 +504,16 @@ done, a deployed build shows a Human tile that cannot load, and CI's browser smo
 fails, because it reads the live data host. In order, each step only with the maintainer's
 approval of these files and of the CC BY 4.0 basis:
 
-1. From this branch, [the HypoMap atlas](#hypomap-atlas) step 2 (`edge:apply`). Until the
+1. `src/data/dataOriginLayout.ts` is a contract file, so the line that admits the tag is
+   merged in hypoexplorer-analysis first and copied here with `contract:sync`
+   ([steps](../runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)). Until then
+   `contract:check` fails on this branch.
+2. From this branch, [the HypoMap atlas](#hypomap-atlas) step 2 (`edge:apply`). Until the
    branch is merged, do not run `edge:apply --apply` from `main`: it would drop the tag again.
-2. `pnpm run upload:bundles --hypomap-human-only --remote-dry-run --env-file .env.local`,
+3. `pnpm run upload:bundles --hypomap-human-only --remote-dry-run --env-file .env.local`,
    then the same command without `--remote-dry-run`.
-3. `pnpm run verify:edge --hypomap-human`, once for each app origin.
-4. Replace this status with the date and results, merge, and run `pnpm run deploy:cf`. Check
+4. `pnpm run verify:edge --hypomap-human`, once for each app origin.
+5. Replace this status with the date and results, merge, and run `pnpm run deploy:cf`. Check
    on the POMC gene page that the Human tile and its viewer load.
 
 ## Macaque single-nucleus atlas

@@ -20,7 +20,7 @@ const HELP = (
     </p>
     <p>
       Most neuron nuclei come from the 3 Siletti donors. The Human Protein Atlas snRNA-seq clusters tile uses the same
-      nuclei, so the two tiles are not independent.
+      study (Siletti et al.), so the two tiles are not independent.
     </p>
     <p>% detected counts any nucleus with a count, ambient RNA included. The mean over all nuclei is steadier.</p>
   </>

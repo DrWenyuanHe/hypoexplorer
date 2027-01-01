@@ -73,7 +73,7 @@ export type HumanRegions =
   | { state: 'loading' }
   | { state: 'failed'; retry: () => void }
   /** Visium lists no gene by this name, or the symbol matches several of its genes. */
-  | { state: 'missing'; text: string }
+  | { state: 'missing'; text: string; hint: string | null }
   /** `gene` is the human gene the values are for, where it is spelled otherwise than the one searched. */
   | { state: 'ready'; answer: Answer; ranked: Where['ranked']; gene: string | null };
 
@@ -88,8 +88,9 @@ export function useHumanRegions(symbol: string): HumanRegions {
   if (load.state !== 'loaded') return { state: 'loading' };
   const visium = load.value;
   if (visium.status !== 'available') {
-    return { state: 'missing', text: visium.status === 'ambiguous' ? `More than one match in ${HUMAN_REGIONS.name}.`
-      : `${HUMAN_REGIONS.name} lists no gene named ${symbol}. The human gene may have another symbol, ${NAMING.Human.example}, or may not have been measured.` };
+    return visium.status === 'ambiguous' ? { state: 'missing', text: `More than one match in ${HUMAN_REGIONS.name}.`, hint: null }
+      : { state: 'missing', text: `${HUMAN_REGIONS.name} lists no gene named ${symbol}.`,
+          hint: `The human gene may have another symbol, ${NAMING.Human.example}, or may not have been measured.` };
   }
   const where = humanRegionWhere(visium.rows[0]?.regions ?? []);
   const answer = humanRegionAnswer(where);
@@ -184,7 +185,7 @@ function HumanRegionLine({ human }: { human: HumanRegions }) {
     <Line species="Human">
       {human.state === 'loading' ? <Waiting />
         : human.state === 'failed' ? <LoadFailed what="the human regions" onRetry={human.retry} />
-          : human.state === 'missing' ? <span className="where-rest">{human.text}</span>
+          : human.state === 'missing' ? <span className="where-rest">{human.text}{human.hint && ` ${human.hint}`}</span>
             : join(human.answer)}
     </Line>
   );

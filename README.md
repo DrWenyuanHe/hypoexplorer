@@ -119,7 +119,7 @@ data deposits and derived analysis outputs keep their own terms; see
 
 `pnpm run fetch:hypomap` (mouse HypoMap) and `pnpm run fetch:hypomap-human` (human
 HYPOMAP snRNA-seq) install and verify the pinned browser exports.
-During release review, pass the candidate archive as a positional argument.
+Until an export is attached to a data release, pass its archive as a positional argument.
 Offline development serves them from `public/hypomap`. Hosted builds turn on
 `VITE_HYPOMAP_EXPRESSION` and `VITE_HYPOMAP_HUMAN_EXPRESSION` and read the atlases from
 the R2 data host: the data host's path rule

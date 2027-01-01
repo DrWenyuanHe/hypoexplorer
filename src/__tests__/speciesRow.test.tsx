@@ -308,7 +308,7 @@ describe('the species row', () => {
     // The bars say it all: this fixture records no region, so there is no row and no words for one.
     expect(facts(mouse)).toEqual({});
     await waitFor(() => expect(facts(human)).toEqual({
-      'Cell type': '0/30,098 nuclei (0.00%) across 3 cell types', Region: VISIUM_MISS('HOTAIR'),
+      'Cell type': '0/30,098 nuclei (0.00%) across 3 cell types', Region: 'HYPOMAP Visium lists no gene named HOTAIR.',
     }));
     expect(within(mouse).getAllByRole('listitem')).toHaveLength(2);
     expect(within(human).queryByRole('list')).toBeNull();

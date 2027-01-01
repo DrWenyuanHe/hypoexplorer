@@ -720,6 +720,7 @@ function CellHelp({ ready, symbol, source, top }: { ready: CellAtlasReady | null
 function humanRegionFact(regions: HumanRegions) {
   if (regions.state === 'loading') return <span className="where-rest motion-delayed">Loading…</span>;
   if (regions.state === 'failed') return <LoadFailed what="the regions" onRetry={regions.retry} />;
+  // The single-cell atlas above it found the human gene by this symbol, or has said itself why it may not have.
   if (regions.state === 'missing') return <span className="where-rest">{regions.text}</span>;
   return regions.answer;
 }
@@ -822,7 +823,7 @@ function HumanRegionTile({ symbol, regions, order, onShow }: { symbol: string; r
             </div>
             {regions.gene && <p className="portal-note">Values for human {regions.gene}.</p>}
           </div>
-        ) : regions.state === 'missing' ? <p className="portal-note motion-fade">{regions.text}</p>
+        ) : regions.state === 'missing' ? <p className="portal-note motion-fade">{regions.text}{regions.hint && ` ${regions.hint}`}</p>
           : <WhereFacts rows={[['Region', humanRegionFact(regions)]]} />}
       </section>
       {/* Only where the maps are, or may still come: after a failed read there is nothing to show. */}
