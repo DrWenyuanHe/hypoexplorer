@@ -52,7 +52,7 @@ vi.mock('../search/searchSummaries', async (importOriginal) => ({
 }));
 
 const { GeneExpressionCards } = await import('../search/portalCards');
-const { GeneWhereLines } = await import('../search/speciesWhere');
+const { GeneWhereLines, storedNote } = await import('../search/speciesWhere');
 const { cellSource, enabledCellSources, isCellSource } = await import('../search/singlecell/sources');
 const { forgetViewerRequest } = await import('../search/singlecell/viewerRequest');
 const { AtlasReadError } = await import('../search/singlecell/atlasFailure');
@@ -60,7 +60,7 @@ const { AtlasReadError } = await import('../search/singlecell/atlasFailure');
 const pending = () => new Promise<never>(() => {});
 
 const VISIUM_MISS = (symbol: string) => `HYPOMAP Visium lists no gene named ${symbol}. `
-  + 'The human gene may have another symbol, as Trp53 is TP53 in humans, or may not have been measured.';
+  + 'The human gene may have another symbol or may not have been measured.';
 
 function group(i: number, eligible: number, positive: number | null, logSum: number | null, change: Partial<CellGroup> = {}): CellGroup {
   const pooled = cellMetrics(eligible, positive, logSum);
@@ -317,7 +317,7 @@ describe('the species row', () => {
     }
     // An atlas that lists no gene by this name says so of the name, not of the gene, and has nothing to open.
     expect(await within(macaque).findByText('No gene by this name.')).toBeTruthy();
-    expect(macaque.textContent).toContain('Macaque hypothalamus lists no gene named HOTAIR. The macaque gene may have another symbol, as Trp53 is TP53 in macaques, or may not be in the atlas.');
+    expect(macaque.textContent).toContain('Macaque hypothalamus lists no gene named HOTAIR. The macaque gene may have another symbol or may not be in the atlas.');
     expect(within(macaque).queryByRole('button', { name: /viewer/ })).toBeNull();
     // Its place is not held any longer (search.css); the tiles with an answer keep theirs.
     expect([mouse, human, macaque].map(el => el.dataset.source)).toEqual(['has', 'has', 'lacks']);
@@ -342,13 +342,15 @@ describe('the species row', () => {
 
   it('names the stored symbol when the atlas holds the gene under another name, and only then', async () => {
     enable('hypomap-human', 'macaque-atlas', 'hypomap-mouse');
-    // A rename retry answered (D11): the page searched IFT54, the human atlas stores TRAF3IP1.
+    // The page searched IFT54, the mouse gene's symbol; the human atlas stores TRAF3IP1.
     fake.loads['hypomap-human'].mockResolvedValue(ready(GROUPS, { atlas: 'hypomap-human', gene: { id: 'ENSG00000204104', symbol: 'TRAF3IP1' } }));
     // A case-only difference is the same symbol, and so is the gene's own feature id.
     fake.loads['macaque-atlas'].mockResolvedValue(ready(GROUPS, { atlas: 'macaque-atlas', gene: { id: 'ift54', symbol: 'ift54' } }));
     fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, { gene: { id: 'IFT54', symbol: 'Other' } }));
     const { row } = cards('IFT54');
-    expect(await within(tile(row, 'hypomap-human')).findByText('These numbers are for TRAF3IP1. HGNC lists IFT54 as another name of TRAF3IP1.')).toBeTruthy();
+    expect(await within(tile(row, 'hypomap-human')).findByText('These numbers are for TRAF3IP1, the human counterpart of mouse Ift54.')).toBeTruthy();
+    // A name that led there as an alias says whose list it comes from.
+    expect(storedNote(cellSource('hypomap-mouse'), 'CXCL6', 'Cxcl5')).toBe('These numbers are for Cxcl5. MGI lists CXCL6 as another name of Cxcl5.');
     for (const id of ['macaque-atlas', 'hypomap-mouse']) {
       await within(tile(row, id)).findByRole('list');
       expect(tile(row, id).textContent).not.toContain('These numbers are for');
@@ -429,7 +431,7 @@ describe('the human regions fact', () => {
 
   it('does not call a symbol with several matches unmeasured', async () => {
     const human = await region({ status: 'ambiguous', source: {}, candidates: ['CGA1', 'CGA2'] });
-    expect(human.querySelector('.portal-note')?.textContent).toBe('More than one match in HYPOMAP Visium.');
+    expect(human.querySelector('.portal-note')?.textContent).toBe('CGA matches more than one HYPOMAP Visium gene: CGA1, CGA2. Search one of them.');
   });
 
   it('says of a symbol Visium does not list only that, and holds no place for its maps', async () => {
@@ -468,7 +470,7 @@ describe('the search page\'s species lines', () => {
     await waitFor(() => expect(lines()).toEqual([
       'MouseClass 1 Type 1 (includes Pomc.GLU-5) · 557/1,000 cells (55.70%) · Arcuate hypothalamic nucleus 295/1,000 cells (29.50%)Open viewer →',
       'HumanClass 1 Type 1 (includes Pomc.GLU-5) · 557/1,000 cells (55.70%) · Arcuate nucleus (ARC) 1,208 CPMOpen viewer →',
-      'MacaqueNo gene by this name. Macaque hypothalamus lists no gene named POMC. The macaque gene may have another symbol, as Trp53 is TP53 in macaques, or may not be in the atlas.',
+      'MacaqueNo gene by this name. Macaque hypothalamus lists no gene named POMC. The macaque gene may have another symbol or may not be in the atlas.',
     ]));
     expect(notes()).toEqual([
       'The mouse, human and macaque lines name the cell type and region with the highest % detected; human regions are ranked by CPM.',
@@ -477,15 +479,14 @@ describe('the search page\'s species lines', () => {
     ]);
   });
 
-  it('names the stored gene when an alias led to another one, and only then', async () => {
+  it('names the stored gene when its counterpart or an alias led to it, and only then', async () => {
     enable('hypomap-mouse', 'macaque-atlas');
-    // MGI lists TP63 as a synonym of Tcp1, so these are Tcp1's numbers, though HypoMap also holds Trp63.
-    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, { gene: { id: 'ENSMUSG00000068039', symbol: 'Tcp1' } }));
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, { gene: { id: 'ENSMUSG00000022510', symbol: 'Trp63' } }));
     fake.loads['macaque-atlas'].mockResolvedValue(ready([group(1, 10, 0, 0)], { atlas: 'macaque-atlas', gene: { id: 'tp63', symbol: 'tp63' } }));
     summaries.loadReferenceAtlases.mockResolvedValue(visiumOf('TP63', ['ARC', 8]));
     render(<GeneWhereLines symbol="TP63" onOpenGene={() => {}} />);
     await waitFor(() => expect(lines()).toEqual([
-      'MouseClass 1 Type 1 · 557/1,000 cells (55.70%)These numbers are for Tcp1. MGI lists TP63 as another name of Tcp1.Open viewer →',
+      'MouseClass 1 Type 1 · 557/1,000 cells (55.70%)These numbers are for Trp63, the mouse counterpart of human TP63.Open viewer →',
       'HumanArcuate nucleus (ARC) 8.00 CPM',
       'Macaque0/10 cells (0.00%) across 1 cell typeOpen viewer →',
     ]));
@@ -493,12 +494,11 @@ describe('the search page\'s species lines', () => {
 
   it('says of a name an atlas does not list only that, since the gene may be there under another', async () => {
     enable('hypomap-mouse');
-    // HypoMap holds Tac2, the mouse gene of human TAC3; Visium holds TAC3 and was asked for a name it does not list.
     fake.loads['hypomap-mouse'].mockResolvedValue({ state: 'missing' } satisfies CellAtlasResult);
     summaries.loadReferenceAtlases.mockResolvedValue({ visium: { status: 'not-retained', source: {} } });
     render(<GeneWhereLines symbol="TAC3" onOpenGene={() => {}} />);
     await waitFor(() => expect(lines()).toEqual([
-      'MouseNo gene by this name. HypoMap lists no gene named TAC3. The mouse gene may have another symbol, as TP53 is Trp53 in mice, or may not be in the atlas.',
+      'MouseNo gene by this name. HypoMap lists no gene named TAC3. The mouse gene may have another symbol or may not be in the atlas.',
       `Human${VISIUM_MISS('TAC3')}`,
     ]));
   });

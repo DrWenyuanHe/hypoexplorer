@@ -72,6 +72,21 @@ describe('study-library and tissue tiles', () => {
     expect(teaser?.species).not.toContain('Homo sapiens');
   });
 
+  it('names the mouse gene a human symbol was read as, or the ones it could mean', async () => {
+    const answer = (source: ExpressionSource, change: Partial<ExpressionGeneResult>) =>
+      [{ sourceId: source.id, query: 'TP53', unit: 'CPM', status: 'not-retained' as const, groups: [], ...change }];
+    mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) => (source.species === 'Mus musculus'
+      ? [{ ...result(source, [5])[0], query: 'TP53', gene: 'Trp53' }] : answer(source, {})));
+    expect(await loadFamilyTeaser('TP53', 'studies')).toMatchObject({ pairedGene: 'Trp53', candidates: [] });
+    resetSearchSummaries();
+    mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) =>
+      answer(source, { query: 'AGTR1', status: 'ambiguous', candidates: ['Agtr1a', 'Agtr1b'] }));
+    expect(await loadFamilyTeaser('AGTR1', 'studies')).toMatchObject({ measured: 0, pairedGene: null, candidates: ['Agtr1a', 'Agtr1b'] });
+    resetSearchSummaries();
+    mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) => result(source, [5]));
+    expect(await loadFamilyTeaser('Pomc', 'studies')).toMatchObject({ pairedGene: null, candidates: [] });
+  });
+
   it('names the species its tissue sources come from, the most sources first', async () => {
     mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) => result(source, [5], source.unit));
     const teaser = await loadFamilyTeaser('Pomc', 'tissue');

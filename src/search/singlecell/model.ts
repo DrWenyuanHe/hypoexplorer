@@ -211,7 +211,7 @@ export function missText(miss: CellAtlasMiss, symbol: string, atlasName: string)
   if (miss.state === 'ambiguous') {
     return `${symbol} matches more than one ${atlasName} gene: ${candidateList(miss.candidates)}. Search one of them.`;
   }
-  // A miss is of the symbol, not of the gene: HypoMap lists no TP53 and holds Trp53.
+  // A miss is of the symbol, not of the gene: the atlas may hold it under a name no list pairs with this one.
   return `${atlasName} lists no gene named ${symbol}${miss.withoutAliases ? ', and its gene list holds no aliases' : ''}.`;
 }
 

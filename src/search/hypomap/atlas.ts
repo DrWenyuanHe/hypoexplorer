@@ -1,4 +1,5 @@
 import type { AtlasExportKind, AtlasSource, ExportSettings } from '../../utils/exportProvenance';
+import { counterparts } from '../../data/genePairs';
 import release from '../../../hypomap-release.json';
 import type { AtlasTable, Csv } from '../singlecell/atlasTable';
 import { CELL_EXPRESSION_UNIT, type CellAtlasMiss, type CellMetrics, candidateList, cellMetrics, poolCells } from '../singlecell/model';
@@ -127,7 +128,7 @@ export function missMessage(miss: AtlasMiss, symbol: string): string {
 /** Resolves a symbol to its feature through the search index alone (no expression record). */
 export async function findAtlasGene(symbol: string): Promise<{ state: 'ready'; gene: Gene } | AtlasMiss> {
   const { index } = await atlasExport();
-  const found = resolveSymbol(index, symbol);
+  const found = resolveSymbol(index, symbol, counterparts('mouse', symbol));
   return found.state === 'found' ? { state: 'ready', gene: index.genes[found.position] } : found;
 }
 
@@ -279,7 +280,7 @@ function readyAtlas(metadata: Metadata, index: SearchIndex<Gene>, record: GeneRe
 
 async function loadGene(symbol: string): Promise<AtlasResult> {
   const { metadata, index } = await atlasExport();
-  const found = resolveSymbol(index, symbol);
+  const found = resolveSymbol(index, symbol, counterparts('mouse', symbol));
   if (found.state !== 'found') return found;
   return readyAtlas(metadata, index, await reader.record<GeneRecord>(found.position));
 }

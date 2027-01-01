@@ -66,6 +66,8 @@ data public/pop_meta.js
 # It sits beside the module that imports it; scripts/hypomap/c25_children.py in hypoexplorer-analysis
 # writes it from the pinned HypoMap release.
 data src/search/hypomap/c25Children.json
+# scripts/hypomap/gene_pairs.py there writes it from two published pair lists and the same release's gene names.
+data src/data/genePairs.json
 
 # ---- Scripts and data of the explorer: the deploy-time index builders, delivery, fetch and check
 # tooling, the static page sources, the Visium extract and the expression index validation. These two

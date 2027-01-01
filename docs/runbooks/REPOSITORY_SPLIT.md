@@ -62,7 +62,7 @@ The builders write to the same paths in the analysis checkout. Copy only what ch
 | Files | Here |
 |---|---|
 | `public/datasets/<id>/meta.js`, `public/nomenclature/*.js`, `public/pop_meta.js`, `public/expression/neuroseq/`, `public/expression/oxt-reference/` | Commit them |
-| `src/search/hypomap/c25Children.json` (after a new mouse HypoMap pin) | Commit it |
+| `src/search/hypomap/c25Children.json` and `src/data/genePairs.json` (after a new mouse HypoMap pin) | Commit them |
 | The other files in `public/datasets/<id>/`, and `public/qc/` | Do not commit. They go to R2: the datasets with `upload:bundles --only <id>`, the QC reports with `--only qc` |
 | `public/tracker/catalog.js`, `public/expression/{gtex,hpa,allen-human}/` | Git-ignored. Copy them into the checkout that deploys |
 

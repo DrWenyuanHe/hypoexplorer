@@ -1,3 +1,4 @@
+import { counterparts } from '../../data/genePairs';
 import { type CellAtlasId, type CellAtlasMiss, type CellGroup, type CellMetrics, cellMetrics, poolCells } from './model';
 import { type ReleaseManifest, type ReleaseReader, remember, resolveSymbol, type SearchIndex, symbolKey } from './releaseReader';
 
@@ -65,7 +66,8 @@ export function cellWireLoader(reader: ReleaseReader, atlas: CellAtlasId): (symb
 
   async function load(symbol: string): Promise<CellWireGene | CellAtlasMiss> {
     const { metadata, index } = await release();
-    const found = resolveSymbol(index, symbol);
+    // Both primate atlases name their features by human symbols.
+    const found = resolveSymbol(index, symbol, counterparts('human', symbol));
     // A release without aliases (the human 2026-12-11 tag) cannot say a gene is absent, only that no feature has this symbol.
     if (found.state === 'missing' && !Object.keys(index.aliases).length) return { state: 'missing', withoutAliases: true };
     if (found.state !== 'found') return found;

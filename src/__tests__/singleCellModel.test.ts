@@ -216,7 +216,19 @@ describe('resolveSymbol', () => {
     expect(resolveSymbol(index, 'pomc1')).toEqual({ state: 'ambiguous', candidates: ['POMC', 'POMC1'] });
   });
 
+  it("looks up the gene's names in the other species after its symbol and before the aliases", () => {
+    expect(resolveSymbol(index, 'pomc', ['AGRP'])).toEqual({ state: 'found', position: 0 });
+    // An alias of POMC, and the counterpart of AGRP: the counterpart answers.
+    expect(resolveSymbol(index, 'pomc1', ['AGRP'])).toEqual({ state: 'found', position: 3 });
+    expect(resolveSymbol(index, 'new', ['AGRP', 'agrp'])).toEqual({ state: 'found', position: 3 });
+    expect(resolveSymbol(index, 'new', ['POMC', 'AGRP'])).toEqual({ state: 'ambiguous', candidates: ['POMC', 'AGRP'] });
+    // No counterpart, or one the atlas lacks: an alias then leads to another gene and is not followed.
+    expect(resolveSymbol(index, 'shared', [])).toEqual({ state: 'missing' });
+    expect(resolveSymbol(index, 'shared', ['GONE'])).toEqual({ state: 'missing' });
+  });
+
   it('never reads the prototype', () => {
+    expect(resolveSymbol(index, 'new', ['constructor'])).toEqual({ state: 'missing' });
     expect(resolveSymbol(index, 'constructor')).toEqual({ state: 'missing' });
     expect(resolveSymbol(index, '__proto__')).toEqual({ state: 'missing' });
   });

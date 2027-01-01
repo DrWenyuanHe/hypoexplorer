@@ -9,10 +9,11 @@
 import { Fragment, type ReactNode } from 'react';
 import { LoadFailed } from '../common/LoadFailed';
 import { useLoad } from '../common/useLoad';
+import { counterpartOf, type PairedSpecies } from '../data/genePairs';
 import { loadReferenceAtlases } from './searchSummaries';
 import { AtlasFailed } from './singlecell/AtlasFailed';
 import { atlasFailure, localPreview } from './singlecell/atlasFailure';
-import { type CellAtlasMiss, type CellAtlasResult, type CellSource, missText } from './singlecell/model';
+import { type CellAtlasMiss, type CellAtlasResult, type CellSource, candidateList, missText } from './singlecell/model';
 import { storedSymbol, symbolKey } from './singlecell/releaseReader';
 import { disabledCellSources, enabledCellSources } from './singlecell/sources';
 import { requestViewer } from './singlecell/viewerRequest';
@@ -49,19 +50,22 @@ export function answerNote(entries: readonly SpeciesEntry[], noun: 'tile' | 'lin
   return `The ${listWords(species)} ${noun}${many ? 's name' : ' names'} the cell type and region with the highest % detected${human}.`;
 }
 
-/** Each species' gene names: whose list the atlas's other names come from, and how a symbol can differ from the one searched. */
-const NAMING: Record<CellSource['species'], { authority: string; example: string }> = {
-  Mouse: { authority: 'MGI', example: 'as TP53 is Trp53 in mice' },
-  Human: { authority: 'HGNC', example: 'as Trp53 is TP53 in humans' },
-  Macaque: { authority: 'HGNC', example: 'as Trp53 is TP53 in macaques' },
+/** Each species' gene names: whose the atlas uses, and whose list its other names come from. Macaque genes carry human symbols. */
+const NAMING: Record<CellSource['species'], { names: PairedSpecies; authority: string }> = {
+  Mouse: { names: 'mouse', authority: 'MGI' },
+  Human: { names: 'human', authority: 'HGNC' },
+  Macaque: { names: 'human', authority: 'HGNC' },
 };
 
 /**
- * Whose numbers these are, when another name led to the gene. The atlas may hold the searched gene as well, under a
- * symbol of its own (TP63 is another name of Tcp1, and HypoMap also has Trp63), so this says only what the list says.
+ * Whose numbers these are, when another name led to the gene: its counterpart in the other species, or a name the
+ * authority lists for it. An alias can belong to another gene too, so that sentence says only what the list says.
  */
 export function storedNote(source: CellSource, symbol: string, stored: string): string {
-  return `These numbers are for ${stored}. ${NAMING[source.species].authority} lists ${symbol} as another name of ${stored}.`;
+  const { names, authority } = NAMING[source.species];
+  const counterpart = counterpartOf(names, symbol, stored);
+  return counterpart ? `These numbers are for ${stored}, ${counterpart}.`
+    : `These numbers are for ${stored}. ${authority} lists ${symbol} as another name of ${stored}.`;
 }
 
 /** One atlas's answer for one gene; `ready` false holds the read back. */
@@ -77,6 +81,11 @@ export type HumanRegions =
   /** `gene` is the human gene the values are for, where it is spelled otherwise than the one searched. */
   | { state: 'ready'; answer: Answer; ranked: Where['ranked']; gene: string | null };
 
+/** Said of a symbol HYPOMAP Visium does not list, here and on its own tile: the name is missing, which does not say the gene was not measured. */
+export function visiumMiss(symbol: string): string {
+  return `${HUMAN_REGIONS.name} lists no gene named ${symbol}. The human gene may have another symbol or may not have been measured.`;
+}
+
 /** The human regions of the gene in HYPOMAP Visium, from the load the human reference atlases share. */
 export function useHumanRegions(symbol: string): HumanRegions {
   const load = useLoad(symbol, async () => {
@@ -88,8 +97,8 @@ export function useHumanRegions(symbol: string): HumanRegions {
   if (load.state !== 'loaded') return { state: 'loading' };
   const visium = load.value;
   if (visium.status !== 'available') {
-    return { state: 'missing', text: visium.status === 'ambiguous' ? `More than one match in ${HUMAN_REGIONS.name}.`
-      : `${HUMAN_REGIONS.name} lists no gene named ${symbol}. The human gene may have another symbol, ${NAMING.Human.example}, or may not have been measured.` };
+    return { state: 'missing', text: visium.status === 'ambiguous'
+      ? `${symbol} matches more than one ${HUMAN_REGIONS.name} gene: ${candidateList(visium.candidates)}. Search one of them.` : visiumMiss(symbol) };
   }
   const where = humanRegionWhere(visium.rows[0]?.regions ?? []);
   const answer = humanRegionAnswer(where);
@@ -105,7 +114,7 @@ export function missAnswer(miss: CellAtlasMiss, symbol: string, source: CellSour
     ? { lead: 'More than one match.', rest: missText(miss, symbol, source.name) }
     : {
         lead: 'No gene by this name.',
-        rest: `${missText(miss, symbol, source.name)} The ${source.species.toLowerCase()} gene may have another symbol, ${NAMING[source.species].example}, or may not be in the atlas.`,
+        rest: `${missText(miss, symbol, source.name)} The ${source.species.toLowerCase()} gene may have another symbol or may not be in the atlas.`,
       };
 }
 

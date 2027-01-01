@@ -120,6 +120,23 @@ export const SOFTWARE_REFERENCES: readonly SoftwareReference[] = [
     ref: 'Steuernagel L, Lam BYH, Klemm P, et al. HypoMap—a unified single-cell gene expression atlas of the murine hypothalamus. Nat Metab. 2022;4(10):1402–1419. Atlas from CELLxGENE Discover, CC BY 4.0, transformed by HypoExplorer.',
     doi: '10.1038/s42255-022-00657-y',
   },
+  // Human and mouse genes of different names (src/data/genePairs.json): the lists of HGNC (CC0) and the
+  // Alliance (CC BY 4.0), from the babelgene package. Verified against PubMed (PMIDs 36243972, 35380658) and CRAN.
+  {
+    resource: 'HGNC',
+    ref: 'Seal RL, Braschi B, Gray K, et al. Genenames.org: the HGNC resources in 2023. Nucleic Acids Res. 2023;51(D1):D1003–D1009.',
+    doi: '10.1093/nar/gkac888',
+  },
+  {
+    resource: 'Alliance of Genome Resources',
+    ref: 'Alliance of Genome Resources Consortium. Harmonizing model organism data in the Alliance of Genome Resources. Genetics. 2022;220(4):iyac022. Human–mouse gene pairs, CC BY 4.0, matched and filtered by HypoExplorer.',
+    doi: '10.1093/genetics/iyac022',
+  },
+  {
+    resource: 'babelgene',
+    ref: 'Dolgalev I. babelgene: Gene Orthologs for Model Organisms in a Tidy Data Format. R package version 22.9. CRAN.',
+    doi: '10.32614/CRAN.package.babelgene',
+  },
   // Mouse reference collections in the expression survey (data/expression/neuroseq and
   // data/expression/oxt-reference record their sources).
   {

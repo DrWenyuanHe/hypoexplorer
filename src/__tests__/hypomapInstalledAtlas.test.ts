@@ -111,9 +111,12 @@ describe.skipIf(!installed)(`the installed HypoMap release ${release.tag}`, () =
     expect(await top('Oxt')).toEqual(['C25-6', 68.93]);
   }, SLOW);
 
-  it('reports TAC3 as missing: the mouse ortholog is Tac2', async () => {
-    expect(await loadMouseCells('TAC3')).toEqual({ state: 'missing' });
-    expect((await ready('Tac2')).gene.symbol).toBe('Tac2');
+  it('reads a human gene by its mouse name, never by the name of another gene', async () => {
+    expect((await ready('TAC3')).gene.symbol).toBe('Tac2');
+    // MGI lists TP63 as an alias of Tcp1, and ICAM3, which mice do not have, as one of Icam5.
+    expect((await ready('TP63')).gene.symbol).toBe('Trp63');
+    expect(await loadMouseCells('ICAM3')).toEqual({ state: 'missing' });
+    expect(await loadMouseCells('AGTR1')).toEqual({ state: 'ambiguous', candidates: ['Agtr1a', 'Agtr1b'] });
   }, SLOW);
 
   it("counts every C25 type's C66 children to the type's cells in the release", async () => {

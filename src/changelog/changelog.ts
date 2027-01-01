@@ -7,6 +7,19 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2027-01-01',
+    title: 'Human and mouse genes with different names',
+    items: [
+      'Some genes have different names in humans and mice: TP53 is Trp53 in mice, and TAC3 is Tac2. "Where <gene> is expressed" and the search results now connect the two names. Before, a page opened under the human name often found no mouse data for these genes, and the other way round.',
+      'The page says whose numbers you see, for example "These numbers are for Trp53, the mouse counterpart of human TP53."',
+      'Some genes have several counterparts. The page then names them, such as Agtr1a and Agtr1b for AGTR1, and you can search the one you want.',
+      'In the mouse viewer, a few names led to a different gene. TP63 showed the numbers of Tcp1 and now shows Trp63. ICAM3, which has no mouse counterpart, no longer shows Icam5.',
+      'The HYPOMAP Visium tile said "not measured" when it only had no gene by that name. It now says that the gene may have another name.',
+      'The pairs come from HGNC and the Alliance of Genome Resources (2022). They are not used for the study results on a gene page.',
+      'No stored data or statistics changed.',
+    ],
+  },
+  {
+    date: '2027-01-01',
     title: 'Simpler gene pages',
     items: [
       'The tiles that show where a gene is expressed are easier to read. The mouse and human tiles no longer say the same number in a sentence and again next to a bar. Most tiles are shorter.',

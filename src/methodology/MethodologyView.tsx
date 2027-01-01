@@ -454,6 +454,9 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
             baseline expression from NeuroSeq sorted populations, the dataset library, tissue and bulk
             studies, and public reference atlases. Each source keeps its own unit, RNA fraction and
             conditions; the survey does not average across studies or report differential expression.
+            A mouse or human source that holds no gene of the name searched is read for the gene&apos;s
+            counterpart in that species (TP53 is Trp53 in mice), from the pairs of HGNC and the Alliance
+            of Genome Resources as of September 2022.
             This catalog lists every population record it draws on. Open a record for its definition,
             cohorts and sample metadata.
           </P>

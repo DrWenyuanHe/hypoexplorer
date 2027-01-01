@@ -51,7 +51,8 @@ export const symbolKey = (symbol: string) => symbol.trim().toLowerCase();
 
 /**
  * The symbol an atlas stores the gene under, when the page's symbol reached it by another
- * name (a primate atlas's HGNC rename retry, an alias in the search index); null for a
+ * name (the gene's counterpart in the other species, a primate atlas's HGNC rename retry,
+ * an alias in the search index); null for a
  * case-only difference or a search by the gene's own feature id.
  */
 export function storedSymbol(gene: { id: string; symbol: string }, symbol: string): string | null {
@@ -69,14 +70,19 @@ function own<T>(record: Record<string, T>, key: string): T | undefined {
 type IndexedGene = readonly [id: string, symbol: string, ...rest: unknown[]];
 
 /**
- * A current symbol first, then an alias; a symbol that also names a feature outside the
- * export is ambiguous. Ambiguity candidates are deduplicated, and candidates that share
+ * A current symbol first, then the gene's names in the atlas's species (`names`,
+ * src/data/genePairs.ts), then an alias; a symbol that also names a feature outside the
+ * export is ambiguous. The pairs come before the aliases, which can lead to another gene:
+ * MGI lists TP63 as an alias of Tcp1, and human TP63 is Trp63 in mice. Ambiguity candidates are deduplicated, and candidates that share
  * a symbol (human Y_RNA names 134 features) are each named with their identifier, which
  * the index also resolves, so a reader can search one of them.
  */
-export function resolveSymbol<G extends IndexedGene>(index: SearchIndex<G>, symbol: string): { state: 'found'; position: number } | CellAtlasMiss {
+export function resolveSymbol<G extends IndexedGene>(
+  index: SearchIndex<G>, symbol: string, names: readonly string[] | null = null,
+): { state: 'found'; position: number } | CellAtlasMiss {
   const key = symbolKey(symbol);
-  const exact = own(index.current_symbols, key);
+  const exact = own(index.current_symbols, key)
+    ?? (names && [...new Set(names.flatMap(name => own(index.current_symbols, symbolKey(name)) ?? []))]);
   const matches = exact ?? own(index.aliases, key) ?? [];
   const outside = (!exact && own(index.outside_export_candidates, key)) || [];
   if (matches.length + outside.length > 1) {

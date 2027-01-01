@@ -1,3 +1,4 @@
+import { counterparts, type PairedSpecies } from '../data/genePairs';
 import { loadExistingExpression } from './existingExpression';
 import { expressionJson, loadNeuroseqExpression, loadNeuroseqManifest, neuroseqSources } from './neuroseqExpression';
 import type { ExpressionGeneResult, ExpressionSource } from './expressionTypes';
@@ -14,11 +15,34 @@ export async function loadFamilySources(family: SourceFamily): Promise<Expressio
 
 export { loadExternalManifest, loadExternalValidation } from './externalReference';
 
-export function loadExpressionGenes(source: ExpressionSource, genes: string[]): Promise<ExpressionGeneResult[]> {
+/** The genes as the source names them. */
+function loadByName(source: ExpressionSource, genes: string[]): Promise<ExpressionGeneResult[]> {
   if (source.collection === 'neuroseq') return loadNeuroseqExpression(source.id, genes);
   if (source.collection === 'reference') return loadReferenceExpression(source.id, genes);
   if (source.collection === 'external') return loadExternalExpression(source, genes);
   return loadExistingExpression(source.id, genes);
+}
+
+const PAIRED: Partial<Record<string, PairedSpecies>> = { 'Mus musculus': 'mouse', 'Homo sapiens': 'human' };
+
+/**
+ * Each gene's values in one source. A gene that a mouse or human source does not hold by the
+ * name asked for is read by its counterpart's name (TP53 as Trp53 in a mouse source), and the
+ * result's `gene` names it. Where the source holds several counterparts, the result names them
+ * and carries no values. Other species keep the name asked for: the pairs say nothing of them.
+ */
+export async function loadExpressionGenes(source: ExpressionSource, genes: string[]): Promise<ExpressionGeneResult[]> {
+  const results = await loadByName(source, genes);
+  const species = PAIRED[source.species];
+  if (!species) return results;
+  return (await Promise.all(results.map(async (result) => {
+    const names = result.status === 'not-retained' ? counterparts(species, result.query) : null;
+    if (!names?.length) return [result];
+    const found = (await loadByName(source, [...names])).filter((other) => other.status !== 'not-retained');
+    const held = [...new Set(found.map((other) => other.query))];
+    if (held.length > 1) return [{ ...result, status: 'ambiguous' as const, candidates: held }];
+    return found.length ? found.map((other) => ({ ...other, query: result.query })) : [result];
+  }))).flat();
 }
 
 export interface ExpressionValidation {

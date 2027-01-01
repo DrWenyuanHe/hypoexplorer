@@ -6,6 +6,12 @@ Format: [version] - YYYY-MM-DD
 
 ## Unreleased
 
+- **Human and mouse genes of different names are paired.** No stored values changed. The mouse atlas, the expression survey and the tiles of "Where <gene> is expressed" ask each mouse and human source for the symbol itself, then for the gene's counterpart (`src/data/genePairs.json`, read by `src/data/genePairs.ts`), then, in the atlases, for an alias. The text says whose numbers are shown ("These numbers are for Trp53, the mouse counterpart of human TP53.").
+  - 2,204 human genes are listed, from the pair lists of HGNC and the Alliance of Genome Resources in babelgene 22.9 (September 2022). Where they name several counterparts (AGTR1: Agtr1a and Agtr1b), the page names them and shows no numbers. Rat and pig sources are not paired, and neither are the study results.
+  - All 45,321 symbols of the site were looked up in every source before and after. In HypoMap, 855 that found nothing now find one gene and 140 are offered several. 15 led to another gene before (TP63 to Tcp1, SI to Pmel) and now reach the counterpart; 62 that an alias led to one of several counterparts now name them all; 18 without a counterpart no longer show another gene (ICAM3 showed Icam5).
+  - 1,050 to 1,468 mouse symbols now find their human gene in GTEx, the Human Protein Atlas, the Allen atlas and HYPOMAP Visium, and 194 to 393 are offered several.
+  - The HYPOMAP Visium tile says that Visium lists no gene of the name, as the Human tile does, where it said "not measured in this Visium probe panel" (TAC2 is there as TAC3).
+  - How to cite credits HGNC, the Alliance of Genome Resources (CC BY 4.0) and babelgene.
 - **Simpler gene pages.** No values changed. The species tiles of "Where <gene> is expressed" say each number once, beside its bar, and every tile keeps how to read it behind the (?).
   - The species tiles rank the cell types and, in a row of its own, the region (`CellBars` in `src/search/portalCards.tsx`). The sentence above the bars, which repeated the leading cell type or human region, is gone. The finer cluster's name is in the tile's (?), and the line under "By species" is in the section's (?). Cell counts stay on the tile.
   - An icon beside the name says which species a tile is about (`SPECIES_ICONS` in `src/common/toolIcons.tsx`). It only repeats the name, so it is hidden from screen readers. Hosted builds show the mouse and the human one; the monkey comes with the macaque tile.

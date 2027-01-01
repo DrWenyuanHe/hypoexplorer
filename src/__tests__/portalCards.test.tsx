@@ -169,13 +169,13 @@ beforeEach(() => {
   mocks.loadFamilyTeaser.mockImplementation(async (_symbol: string, family: string) => (family === 'studies'
     ? {
       measured: 3, total: 18, unit: 'CPM (TMM-normalized)', inUnit: 2,
-      unread: 0, species: ['Mus musculus'],
+      unread: 0, species: ['Mus musculus'], pairedGene: null, candidates: [],
       levels: [
         { sourceId: 'oxt-study', label: 'Hypothalamic OXT', study: 'GSE242245', cohort: 'Vehicle', mean: 812.5, n: 4 },
         { sourceId: 'crh-study', label: 'PVN CRH', study: 'GSE174085', cohort: 'Control rearing', mean: 40, n: 14 },
       ],
     }
-    : { measured: 0, total: 6, unit: '', inUnit: 0, levels: [], unread: 0, species: ['Mus musculus', 'Rattus norvegicus', 'Sus scrofa'] }));
+    : { measured: 0, total: 6, unit: '', inUnit: 0, levels: [], unread: 0, species: ['Mus musculus', 'Rattus norvegicus', 'Sus scrofa'], pairedGene: null, candidates: [] }));
 });
 
 // ── Condition pathways ──────────────────────────────────────────────────────
@@ -1040,10 +1040,10 @@ describe('ReferenceAtlasSection', () => {
     expect(sectionSummary(map, 1)).toBe('No spot in this section has a count.');
   });
 
-  it('says a gene outside the Visium probe panel is not measured there', async () => {
+  it('says of a symbol Visium does not list only that, not that the gene was not measured', async () => {
     productFetch();
     render(<ReferenceAtlasSection symbol="IGF2" />);
-    expect(await screen.findByText('IGF2: not measured in this Visium probe panel.')).toBeTruthy();
+    expect(await screen.findByText('HYPOMAP Visium lists no gene named IGF2. The human gene may have another symbol or may not have been measured.')).toBeTruthy();
   });
 
   it('keeps the other atlases when one provider cannot be read', async () => {
@@ -1226,7 +1226,7 @@ describe('GeneExpressionCards: frames and surveys', () => {
 
 describe('FamilySection', () => {
   const teaser = (levels: Array<{ id: string; mean: number }>, extra: Record<string, unknown> = {}) => ({
-    measured: levels.length, total: 5, unit: 'log2', inUnit: levels.length, unread: 0, species: ['Mus musculus'],
+    measured: levels.length, total: 5, unit: 'log2', inUnit: levels.length, unread: 0, species: ['Mus musculus'], pairedGene: null, candidates: [],
     levels: levels.map(({ id, mean }) => ({ sourceId: id, label: id, study: 'GSE1', cohort: 'Control', mean, n: 3 })),
     ...extra,
   });
@@ -1263,6 +1263,16 @@ describe('FamilySection', () => {
     mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'retried', mean: 2 }]));
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('retried')).toBeTruthy();
+  });
+
+  it('says which mouse gene a human symbol was read as, and names them when there are several', async () => {
+    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'a', mean: 2 }], { pairedGene: 'Trp53' }));
+    const { unmount } = render(<FamilySection symbol="TP53" family="studies" />);
+    expect(await screen.findByText('Mouse values are for Trp53, the mouse counterpart of human TP53.')).toBeTruthy();
+    unmount();
+    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([], { measured: 0, inUnit: 0, unit: '', candidates: ['Agtr1a', 'Agtr1b'] }));
+    render(<FamilySection symbol="AGTR1" family="studies" />);
+    expect(await screen.findByText('AGTR1 matches more than one mouse gene (Agtr1a, Agtr1b). Search one of them.')).toBeTruthy();
   });
 
   it('names species by common name', () => {

@@ -24,16 +24,17 @@
 
 import { queryGeneViaIndex, queryPathwayViaIndex } from '../data/crossDataset';
 import { listDatasets } from '../data/datasets';
+import { counterpartOf, counterparts } from '../data/genePairs';
 import { openQueryIndex } from '../data/queryIndex';
 import { effectDirection } from '../statistics/policy';
 import { GENE_KEYS, listCrossStudy } from '../statistics/crossStudyListing';
 import { mapLimit } from '../utils/mapLimit';
 import { pathwaySpecificity, type CorpusRate, type Specificity } from './pathwaySpecificity';
-import { loadNeuroseqExpression, loadNeuroseqManifest, neuroseqSources } from '../expression-survey/neuroseqExpression';
+import { loadNeuroseqManifest, neuroseqSources } from '../expression-survey/neuroseqExpression';
 import { EXISTING_EXPRESSION_SOURCES } from '../expression-survey/existingCatalog';
 import { loadExpressionGenes } from '../expression-survey/expressionData';
 import { isBoundary } from '../expression-survey/expressionSurvey';
-import { loadExternalExpression, loadExternalSources } from '../expression-survey/externalReference';
+import { loadExternalSources } from '../expression-survey/externalReference';
 import type {
   Dataset, DatasetGroup, Direction, ExpressionGeneResult, ExpressionGroupResult, ExpressionSource,
   PathwayDatasetGroup, ResolvedContrast, TrackRow,
@@ -280,7 +281,7 @@ export function loadConditionPathways(symbol: string, studies?: readonly Dataset
 // ── Baseline expression teaser (NeuroSeq, through the survey's reader) ────
 //
 // A projection of the expression survey's own results: one
-// loadNeuroseqExpression read per population (the gene index and its shard are
+// loadExpressionGenes read per population (the gene index and its shard are
 // fetched once and shared), then one row per source group carrying the
 // survey's group mean. Source groups stay separate, as the survey keeps them:
 // within one population they can differ several-fold (Agrp in the AgRP
@@ -335,7 +336,7 @@ export function loadBaselineTeaser(symbol: string): Promise<BaselineTeaser | nul
   // Keyed exactly as typed: NeuroSeq prefers an exact spelling before a case-insensitive match.
   return cached(baselineCache, symbol.trim(), async () => {
     const sources = neuroseqSources(await loadNeuroseqManifest()).filter((source) => !isBoundary(source));
-    const results = await Promise.all(sources.map(async (source) => (await loadNeuroseqExpression(source.id, [symbol]))[0]));
+    const results = await Promise.all(sources.map(async (source) => (await loadExpressionGenes(source, [symbol]))[0]));
     return baselineTeaser(sources, results);
   });
 }
@@ -344,8 +345,9 @@ export function loadBaselineTeaser(symbol: string): Promise<BaselineTeaser | nul
 //
 // The external reference products the expression survey reads: one manifest
 // per provider, then one lookup and one value shard per source. A mouse symbol
-// reaches the human gene of the same symbol; the card says so and never pools
-// the values with mouse data.
+// reaches the human gene of the same symbol, or its human counterpart where the
+// two are named differently (loadExpressionGenes); the card says which and never
+// pools the values with mouse data.
 
 /** The human hypothalamus sources the gene page summarizes. */
 export const REFERENCE_ATLAS_SOURCES = {
@@ -471,7 +473,7 @@ async function referenceAtlas(sources: ExpressionSource[], id: string, symbol: s
   const source = sources.find((candidate) => candidate.id === id);
   if (!source) return { status: 'unavailable' };
   try {
-    const results = await loadExternalExpression(source, [symbol]);
+    const results = await loadExpressionGenes(source, [symbol]);
     const [first] = results;
     if (!first || first.status === 'not-retained') return { status: 'not-retained', source };
     if (first.status === 'ambiguous') return { status: 'ambiguous', source, candidates: first.candidates ?? [] };
@@ -539,6 +541,10 @@ export interface FamilyTeaser {
   unread: number;
   /** The species the family's sources come from, the most sources first. */
   species: string[];
+  /** The gene the mouse sources' values are for, when they hold it under its mouse name (TP53 as Trp53). */
+  pairedGene: string | null;
+  /** The mouse genes the symbol could mean, when a mouse source holds several counterparts of it. */
+  candidates: string[];
 }
 
 function studyOf(source: ExpressionSource): string {
@@ -571,7 +577,10 @@ function familyTeaser(sources: ExpressionSource[], results: Array<ExpressionGene
   for (const source of sources) perSpecies.set(source.species, (perSpecies.get(source.species) ?? 0) + 1);
   const species = [...perSpecies].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name);
   const unread = results.filter((result) => result === null).length;
-  return { measured: best.length, total: sources.length, unit, inUnit, levels, unread, species };
+  const mouse = results.flatMap((result, i) => (sources[i].species === 'Mus musculus' ? result ?? [] : []));
+  const paired = mouse.find((result) => result.gene && counterpartOf('mouse', result.query, result.gene));
+  const candidates = [...new Set(mouse.flatMap((result) => (counterparts('mouse', result.query) ? result.candidates ?? [] : [])))];
+  return { measured: best.length, total: sources.length, unit, inUnit, levels, unread, species, pairedGene: paired?.gene ?? null, candidates };
 }
 
 /** The family's sources: study-library populations, or animal (non-human) tissue and broad neuronal preparations (mouse, rat and pig today). */

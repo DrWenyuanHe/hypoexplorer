@@ -24,6 +24,7 @@ import { scrollToSection } from '../common/scrollToSection';
 import { SwapLabel } from '../common/SwapLabel';
 import { SPECIES_ICONS } from '../common/toolIcons';
 import { useLoad } from '../common/useLoad';
+import { counterpartOf } from '../data/genePairs';
 import { barGeometry, type SurveyScope } from '../expression-survey/expressionSurvey';
 import { directionTextColor } from '../statistics/direction';
 import { DEFAULT_FDR_CUTOFF } from '../statistics/policy';
@@ -53,7 +54,7 @@ import { cellSource, isCellSource } from './singlecell/sources';
 import { forgetViewerRequest, requestedViewer } from './singlecell/viewerRequest';
 import { type CellPlace, cellTypeAnswer, classLabel, humanRegionWords, namedForGene, regionAnswer, regionWhere, sentenceCase } from './singlecell/where';
 import {
-  answerNote, atlasesOf, HUMAN_REGIONS, type HumanRegions, listWords, missAnswer, speciesEntries, storedNote, useCellAtlas, useHumanRegions, ViewersOffNote, WhereFacts,
+  answerNote, atlasesOf, HUMAN_REGIONS, type HumanRegions, listWords, missAnswer, speciesEntries, storedNote, useCellAtlas, useHumanRegions, ViewersOffNote, visiumMiss, WhereFacts,
 } from './speciesWhere';
 
 // ── Formatting ─────────────────────────────────────────────────────────────
@@ -513,7 +514,7 @@ export function BaselineSection({ symbol }: { symbol: string }) {
       ) : teaser.status === 'absent' ? (
         <p className="portal-note motion-fade">{symbol} is not in the NeuroSeq gene list.</p>
       ) : teaser.status === 'ambiguous' ? (
-        <p className="portal-note motion-fade">{symbol} matches more than one NeuroSeq gene ({teaser.candidates.join(', ')}). Open the survey to choose one.</p>
+        <p className="portal-note motion-fade">{symbol} matches more than one NeuroSeq gene ({teaser.candidates.join(', ')}). Search one of them.</p>
       ) : (
         // The readout fades in where the loading line was (the tile holds its height, search.css).
         <div className="motion-fade">
@@ -532,10 +533,17 @@ export function BaselineSection({ symbol }: { symbol: string }) {
               </li>
             ))}
           </ul>
+          <PairedNote symbol={symbol} gene={teaser.gene} />
         </div>
       )}
     </section>
   );
+}
+
+/** Whose values a mouse tile shows, when the mouse gene goes by another name than the symbol asked for. */
+function PairedNote({ symbol, gene }: { symbol: string; gene: string | null }) {
+  const counterpart = gene && counterpartOf('mouse', symbol, gene);
+  return counterpart ? <p className="portal-note">Mouse values are for {gene}, {counterpart}.</p> : null;
 }
 
 // Each study-library source is one population (GSE210311 has two), so the
@@ -571,6 +579,8 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
   const maximum = Math.max(0, ...shown.map((level) => level.mean));
   const minimum = Math.min(0, ...shown.map((level) => level.mean));
   const axis = { minimum, maximum, range: maximum - minimum || 1 };
+  // Several mouse genes answer to the symbol: the mouse sources have no value of one of them to show.
+  const choice = teaser?.candidates.length ? `${symbol} matches more than one mouse gene (${teaser.candidates.join(', ')}). Search one of them.` : null;
   useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.levels.length ? 'has' : 'lacks');
   return (
     <section className="portal-source" data-section={family === 'studies' ? 'study-populations' : 'tissue'} aria-labelledby={titleId}>
@@ -588,7 +598,7 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
         <p className="portal-note portal-pending motion-delayed" role="status">Loading {text.noun}…</p>
       ) : !teaser.levels.length ? (
         <p className="portal-note motion-fade">
-          {teaser.unread > 0
+          {choice ? <>{choice}{unreadNote}</> : teaser.unread > 0
             ? <>{symbol} is not among the genes the {read} {text.noun} that loaded retained.{unreadNote}</>
             : <>{symbol} is not among the genes these {teaser.total} {text.noun} retained.</>}
         </p>
@@ -615,6 +625,7 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
           {/* A partial read is a status, not a note on reading: it stays in the open. Sources in another unit are
               not: nearly every gene has some, so their count is with the unit, behind the (?). */}
           {unreadNote && <p className="portal-note">{unreadNote.trim()}</p>}
+          {choice ? <p className="portal-note">{choice}</p> : <PairedNote symbol={symbol} gene={teaser.pairedGene} />}
         </div>
       )}
     </section>
@@ -890,10 +901,9 @@ function atlasGap(atlas: ReferenceAtlas | null, symbol: string): ReactNode {
   // retry reads the failed atlas again.
   if (atlas.status === 'unavailable') return <AtlasLoadFailed />;
   if (atlas.status === 'not-retained') {
-    const absent = atlas.source.absentLabel;
-    return absent ? `${symbol}: ${absent.charAt(0).toLowerCase()}${absent.slice(1)}.` : `${symbol} is not in this atlas.`;
+    return atlas.source.id === REFERENCE_ATLAS_SOURCES.visium ? visiumMiss(symbol) : `${symbol} is not in this atlas.`;
   }
-  if (atlas.status === 'ambiguous') return `${symbol} matches more than one gene (${atlas.candidates.join(', ')}). Open the survey to choose one.`;
+  if (atlas.status === 'ambiguous') return `${symbol} matches more than one gene (${atlas.candidates.join(', ')}). Search one of them.`;
   return null;
 }
 
@@ -1167,7 +1177,7 @@ export function ReferenceAtlasSection({ symbol, nav, drill, drillId }: {
           {!atlases && <p className="visually-hidden" role="status">Loading the reference atlases…</p>}
           {human && (
             <p className="portal-verdict motion-fade">
-              {symbol} → <b>{human}</b>, the human gene of the same symbol.
+              {symbol} → <b>{human}</b>, {counterpartOf('human', symbol, human) ?? 'the human gene of the same symbol'}.
             </p>
           )}
           <AtlasRetry.Provider value={load.state === 'loaded' ? load.retry : undefined}>
@@ -1393,8 +1403,9 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
             </p>
           )}
           <p>
-            The human atlases are postmortem adult tissue. Animal and human values are shown apart and never pooled; a
-            mouse symbol is matched to the human gene of the same symbol.
+            The human atlases are postmortem adult tissue. Animal and human values are shown apart and never pooled.
+            Each source is searched for the symbol itself. If a mouse or human source has no gene by that name, it is searched
+            for the gene's counterpart, as TP53 is Trp53 in mice (pairs from HGNC and the Alliance of Genome Resources, 2022).
           </p>
         </HelpTip>
       </div>
