@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "module-styles",
-  "fingerprint": "253ed0da9ab0a331c0c38491d4c3c20aa74a1f27187daf13fc7fd86e295ceb9a",
-  "outcome": "updated",
-  "explanation": "forcedColors.css is new: the one place that says what is selected and focused in a forced-colours mode, and which marks keep their colour. motion.css draws the ring of [data-focus-handoff], and responsive.css lets the library table scroll in its own pane at 900px and below. Round two adds print.css, the one place that undoes for paper what only makes sense in a window: capped table frames, the volcano's fixed size, buttons in repeated headings, and data marks that are backgrounds. forcedColors.css also keeps the volcano tooltip, heatmap names and search fields readable.",
+  "fingerprint": "4cb37948c61dc3d03880c8b4c8ad9af11916dec4cd15714153eadf6cf2d6291a",
+  "outcome": "no-impact",
+  "explanation": "responsive.css gives the compare-set count its own width in the explorer's phone header, where the grid column already fixes the button's width, so the label fits at 320px with up to nine studies (ten or more still touch the edge there). No token, breakpoint or shared class changed.",
   "references": [
-    "src/styles/forcedColors.css",
-    "src/styles/motion.css",
     "src/styles/responsive.css",
-    "src/styles/print.css"
+    "src/common/headerControl.css"
   ]
 }

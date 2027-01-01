@@ -40,12 +40,10 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-/* The compare-set count's slot, there before the first study is added
-   ("· 12" is four tabular characters), so the count arriving does not push
-   the controls beside it. */
+/* The compare-set button is as wide empty as with its count ("· 12" is four
+   tabular characters), so the count arriving does not push the controls beside
+   it, on a phone either. An empty set has no count, and its label sits centred in that width. */
 .header-control-count { display: inline-block; min-width: 4ch; text-align: left; }
-@media (max-width: 600px) {
-  /* Phones stack the header controls in a grid: nothing sits beside the pill to be pushed. */
-  .header-control-count:empty { display: none; }
-}
+.header-control-count:empty { display: none; }
+.header-control:has(> .header-control-count) { min-width: 124px; }
 .header-control svg { flex-shrink: 0; }

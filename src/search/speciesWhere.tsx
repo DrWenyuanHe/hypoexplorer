@@ -1,6 +1,6 @@
-// Where a gene is expressed, in words, one species at a time: the facts each tile
-// of the gene page's species row leads with (portalCards.tsx), and the lines under
-// a gene match on the search page. Both read the same atlases through the same
+// Where a gene is expressed, in words, one species at a time: what a tile of the
+// gene page's species row says where it has no bar (portalCards.tsx), and the lines
+// under a gene match on the search page. Both read the same atlases through the same
 // rules (./singlecell/where), so the two pages cannot disagree.
 //
 // Species are listed side by side and never compared: each atlas counts its own
@@ -74,7 +74,8 @@ export type HumanRegions =
   | { state: 'failed'; retry: () => void }
   /** Visium lists no gene by this name, or the symbol matches several of its genes. */
   | { state: 'missing'; text: string }
-  | { state: 'ready'; answer: Answer; ranked: Where['ranked'] };
+  /** `gene` is the human gene the values are for, where it is spelled otherwise than the one searched. */
+  | { state: 'ready'; answer: Answer; ranked: Where['ranked']; gene: string | null };
 
 /** The human regions of the gene in HYPOMAP Visium, from the load the human reference atlases share. */
 export function useHumanRegions(symbol: string): HumanRegions {
@@ -93,8 +94,9 @@ export function useHumanRegions(symbol: string): HumanRegions {
   const where = humanRegionWhere(visium.rows[0]?.regions ?? []);
   const answer = humanRegionAnswer(where);
   // Values read for a human gene spelled otherwise say so, as the human row below does.
-  const other = symbolKey(visium.gene) === symbolKey(symbol) ? null : `for human ${visium.gene}`;
-  return { state: 'ready', answer: { ...answer, rest: [answer.rest, other].filter(Boolean).join(', ') || null }, ranked: where.ranked };
+  const gene = symbolKey(visium.gene) === symbolKey(symbol) ? null : visium.gene;
+  const other = gene && `for human ${gene}`;
+  return { state: 'ready', answer: { ...answer, rest: [answer.rest, other].filter(Boolean).join(', ') || null }, ranked: where.ranked, gene };
 }
 
 /** Said of a symbol an atlas does not list. The gene may be there under another symbol, so its absence is not claimed. */
@@ -107,7 +109,7 @@ export function missAnswer(miss: CellAtlasMiss, symbol: string, source: CellSour
       };
 }
 
-/** 'Cell type: Glutamatergic neurons GLU-5' as a labeled pair; the two rows line up. */
+/** 'Region: 0/30,098 nuclei' as a labeled pair; the two rows line up. */
 export function WhereFacts({ rows }: { rows: readonly (readonly [label: string, value: Answer | ReactNode])[] }) {
   return (
     <dl className="where-facts">

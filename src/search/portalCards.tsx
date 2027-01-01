@@ -22,6 +22,7 @@ import { LoadFailed } from '../common/LoadFailed';
 import { usePresence } from '../common/motion';
 import { scrollToSection } from '../common/scrollToSection';
 import { SwapLabel } from '../common/SwapLabel';
+import { SPECIES_ICONS } from '../common/toolIcons';
 import { useLoad } from '../common/useLoad';
 import { barGeometry, type SurveyScope } from '../expression-survey/expressionSurvey';
 import { directionTextColor } from '../statistics/direction';
@@ -43,14 +44,14 @@ import type { Dataset, ExpressionSource } from '../types';
 import './search.css';
 import { Coexpression } from './hypomap/Coexpression';
 import {
-  CELL_EXPRESSION_UNIT, type CellAtlasId, type CellAtlasReady, type CellGroup, type CellSource, detectedGroups, formatCellMean, formatDetection, teaserGroups,
+  CELL_EXPRESSION_UNIT, type CellAtlasId, type CellAtlasReady, type CellGroup, type CellMetrics, type CellSource, detectedGroups, formatCellMean, formatDetection, teaserGroups,
 } from './singlecell/model';
 import { AtlasFailed } from './singlecell/AtlasFailed';
 import { atlasFailure } from './singlecell/atlasFailure';
 import { storedSymbol } from './singlecell/releaseReader';
 import { cellSource, isCellSource } from './singlecell/sources';
 import { forgetViewerRequest, requestedViewer } from './singlecell/viewerRequest';
-import { cellTypeAnswer, classWords, humanRegionWords, regionAnswer } from './singlecell/where';
+import { type CellPlace, cellTypeAnswer, classLabel, humanRegionWords, namedForGene, regionAnswer, regionWhere, sentenceCase } from './singlecell/where';
 import {
   answerNote, atlasesOf, HUMAN_REGIONS, type HumanRegions, listWords, missAnswer, speciesEntries, storedNote, useCellAtlas, useHumanRegions, ViewersOffNote, WhereFacts,
 } from './speciesWhere';
@@ -355,8 +356,10 @@ function fmtTpm(tpm: number): string {
  * Both sit beside the heading, not in it: the heading names the tile's section,
  * and that name stays the source's.
  */
-function SourceTitle({ id, name, method, unit, unitTitle, help, helpLabel, focusable }: {
+function SourceTitle({ id, icon, name, method, unit, unitTitle, help, helpLabel, focusable }: {
   id: string;
+  /** Beside a name it only repeats: the species of a tile. */
+  icon?: ReactNode;
   name: string;
   method: string;
   /** The values' unit, short ('CPM'); the full unit is its title. */
@@ -371,6 +374,7 @@ function SourceTitle({ id, name, method, unit, unitTitle, help, helpLabel, focus
   return (
     <div className="portal-source-head">
       <h4 id={id} className="portal-source-title" tabIndex={focusable ? -1 : undefined}>
+        {icon && <span className="portal-source-icon" aria-hidden="true">{icon}</span>}
         {name} <span className="portal-card-sub">{method}</span>
       </h4>
       {unit && <span className="portal-source-unit" title={unitTitle ?? unit}>{unit}</span>}
@@ -619,65 +623,95 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
 
 // ── Where it is expressed, by species ─────────────────────────────────────
 //
-// The section's first row: one tile per species, headed by the species, that says
-// which cell type and region have the highest measured values (./singlecell/where),
-// lists the top cell types by the share of cells with at least one count, pooled
-// over the atlas's units (datasets, donors, animals), on a fixed 0–100% axis, and
-// opens the atlas's viewer. Species are never pooled or compared. The row is
+// The section's first row: one tile per species, headed by the species, that shows
+// which cell type and region have the highest measured values (./singlecell/where):
+// the top cell types and the top region by the share of cells with at least one
+// count, pooled over the atlas's units (datasets, donors, animals), on a fixed
+// 0–100% axis, each with its cell counts. It opens the atlas's viewer. What the
+// numbers are, and whose, is behind the (?). Species are never pooled or compared. The row is
 // absent while no atlas is enabled; without the human atlas the Human tile still
 // answers by region, from the Visium values the human row reads anyway.
 
-/** An atlas's top cell types by % detected; the means are in each row's title and in the viewer. */
-function CellBars({ ready, top }: { ready: CellAtlasReady; top: readonly CellGroup[] }) {
-  const { words } = ready;
-  // Types of one class are not told apart by it, and the fact above the bars has named it.
-  const mixed = new Set(top.map((group) => group.parent)).size > 1;
+/** One row of a species tile: the name, the cells behind the value, a bar on the 0–100% scale and the value. */
+function DetectionRow({ name, sub, pooled, cells, title }: {
+  name: string;
+  sub?: string | null;
+  pooled: CellMetrics;
+  cells: string;
+  title: string;
+}) {
   return (
-    <ul className="portal-bars portal-bars--cells" aria-label={`${ready.gene.symbol}: % of ${words.cells} detected, by ${words.group}`}>
-      {top.map((group) => {
-        const { pooled } = group;
-        const context = group.detail ?? group.parent;
-        const title = `${group.code} ${group.name}${context ? ` · ${context}` : ''} · ${count.format(pooled.positive ?? 0)} of `
-          + `${count.format(pooled.eligible)} ${words.cells} · mean when detected ${formatCellMean(pooled.mean)}, `
-          + `mean over all ${words.cells} ${formatCellMean(pooled.meanAll)} ${CELL_EXPRESSION_UNIT}`;
-        return (
-          <li key={group.key} title={title}>
-            <span>
-              <span className="portal-bar-label">
-                {group.name}{mixed && <> <small className="portal-card-sub">{classWords(group.parent)}</small></>}
-              </span>
-              <small className="portal-card-sub portal-bar-sub">
-                {count.format(pooled.positive ?? 0)}/{count.format(pooled.eligible)} {words.cells}
-              </small>
-            </span>
-            <span className="portal-bar-track" aria-hidden="true">
-              <span className="portal-bar" style={{ width: `${pooled.detection ?? 0}%` }} />
-            </span>
-            <span className="portal-bar-value">{formatDetection(pooled.detection)}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <li title={title}>
+      <span className="portal-bar-label">{name}{sub && <> <small className="portal-card-sub">{sub}</small></>}</span>
+      <span className="where-count">{count.format(pooled.positive ?? 0)}/{count.format(pooled.eligible)}<span className="portal-sr"> {cells}</span></span>
+      <span className="portal-bar-track" aria-hidden="true">
+        <span className="portal-bar" style={{ width: `${pooled.detection ?? 0}%` }} />
+      </span>
+      <span className="portal-bar-value">{formatDetection(pooled.detection)}</span>
+    </li>
   );
 }
 
-/** How to read a species tile, behind its (?). */
-function CellHelp({ ready, symbol, source, shown }: { ready: CellAtlasReady | null; symbol: string; source: CellSource; shown: number }) {
+/** What a row's title adds: the cells in words and the means, which the viewer lists too. */
+function metricsTitle(name: string, { positive, eligible, mean, meanAll }: CellMetrics, cells: string): string {
+  return `${name} · ${count.format(positive ?? 0)} of ${count.format(eligible)} ${cells} · mean when detected ${formatCellMean(mean)}, `
+    + `mean over all ${cells} ${formatCellMean(meanAll)} ${CELL_EXPRESSION_UNIT}`;
+}
+
+/** An atlas's top cell types, then its top region where it records one: one scale, one set of columns. */
+function CellBars({ ready, top, region }: { ready: CellAtlasReady; top: readonly CellGroup[]; region: CellPlace | null }) {
+  const { words, gene } = ready;
+  // A class the listed types all share is named once, in the first row.
+  const shared = top.every((group) => group.parent === top[0].parent);
+  return (
+    <div className="where-bars">
+      <p className="where-group" aria-hidden="true">{sentenceCase(words.group)}</p>
+      <ul className="portal-bars" aria-label={`${gene.symbol}: % of ${words.cells} detected, by ${words.group}`}>
+        {top.map((group, i) => {
+          const context = group.detail ?? group.parent;
+          return (
+            <DetectionRow key={group.key} name={group.name} sub={shared && i > 0 ? null : classLabel(group)} pooled={group.pooled} cells={words.cells}
+              title={metricsTitle(`${group.code} ${group.name}${context ? ` · ${context}` : ''}`, group.pooled, words.cells)} />
+          );
+        })}
+      </ul>
+      {region && (
+        <>
+          <p className="where-group" aria-hidden="true">Region</p>
+          <ul className="portal-bars" aria-label={`${gene.symbol}: region with the highest % of ${words.cells} detected`}>
+            <DetectionRow name={region.key} pooled={region.pooled} cells={words.cells} title={metricsTitle(region.key, region.pooled, words.cells)} />
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** How to read a species tile, and whose data it is, behind its (?). */
+function CellHelp({ ready, symbol, source, top }: { ready: CellAtlasReady | null; symbol: string; source: CellSource; top: readonly CellGroup[] }) {
   const cells = ready?.words.cells ?? 'cells or nuclei';
+  // The finer cluster the atlas names after the gene, inside the leading type.
+  const named = ready && top.length > 0 ? namedForGene(top[0], symbol) ?? namedForGene(top[0], ready.gene.symbol) : null;
   return (
     <>
       <p>
-        Bars: % of {cells} with at least one count, on a fixed 0–100% scale. A very abundant gene can leave stray counts in
-        cells that do not express it; the viewer also gives the mean, which is steadier.
+        Bars: % of {cells} with at least one count, on a fixed 0–100% scale. Beside each: {cells} with a count / {cells} measured.
       </p>
-      {ready && shown > 0 && (
+      {ready && top.length > 0 && (
         <p>
-          Pooled over {plural(ready.units.length, ready.words.unit)}. Showing the top {shown} of{' '}
+          Pooled over {plural(ready.units.length, ready.words.unit)}. Showing the top {top.length} of{' '}
           {detectedGroups(ready.groups).length} {ready.level} {ready.words.group}s where {symbol} is detected.
+          {named && <> {top[0].name} includes the finer cluster {named}.</>}
         </p>
       )}
-      {source.species === 'Mouse' && <p>Region: among the cells HypoMap gives a region; about half have none.</p>}
+      {source.species === 'Mouse' && <p>Region: the highest %, among the cells HypoMap gives a region; about half have none.</p>}
       {source.species === 'Human' && <p>Region: pooled CPM in HYPOMAP Visium, a separate tissue dataset shown below.</p>}
+      {ready && source.species === 'Macaque' && !ready.regions && <p>This atlas records no regions.</p>}
+      <p>
+        A very abundant gene can leave stray counts in cells that do not express it; the viewer also gives the mean, which is
+        steadier.
+      </p>
+      <p className="portal-credit">{source.credit}</p>
     </>
   );
 }
@@ -712,15 +746,24 @@ function SpeciesAtlas({ source, symbol, regions }: { source: CellSource; symbol:
   useTileSource(load.state === 'failed' ? (atlasFailure(load.error).retry ? 'has' : 'lacks') : !result ? 'pending' : ready ? 'has' : 'lacks');
   const titleId = `cells-${source.id}-title`;
   const stored = ready && storedSymbol(ready.gene, symbol);
-  const region = regions ? humanRegionFact(regions) : ready && (regionAnswer(ready)
-    ?? (ready.regions ? null : <span className="where-rest">Not recorded in this atlas</span>));
   const top = ready ? teaserGroups(ready.groups) : [];
   const miss = result && result.state !== 'ready' ? missAnswer(result, symbol, source) : null;
+  // The region as a row under the cell types. The human regions are CPM from another source, so they stay words, and
+  // so does an atlas's answer without a leading region (no count anywhere, or no region with a value).
+  const where = ready && !regions ? regionWhere(ready) : null;
+  const bar = top.length > 0 && where?.state === 'highest' ? where.ranked[0] : null;
+  const region = regions ? humanRegionFact(regions) : ready && !bar ? regionAnswer(ready) : null;
+  const facts = ready ? [
+    ...(top.length ? [] : [['Cell type', cellTypeAnswer(ready, symbol)] as const]),
+    ...(region ? [['Region', region] as const] : []),
+  ] : [];
+  const cells = ready?.words.cells ?? (source.method.includes('nuclei') ? 'nuclei' : 'cells');
   return (
     <section ref={ref} className="portal-source" data-section={`cells-${source.id}`} aria-labelledby={titleId}>
-      <SourceTitle id={titleId} name={source.species} method={`${source.name} · ${source.method}`}
+      <SourceTitle id={titleId} icon={SPECIES_ICONS[source.species]} name={source.species} method={`${source.name} · ${source.method}`}
+        unit={miss ? undefined : `% of ${cells}`} unitTitle={`% of ${cells} with at least one count`}
         helpLabel={`About the ${source.species.toLowerCase()} values`}
-        help={<CellHelp ready={ready} symbol={symbol} source={source} shown={top.length} />} />
+        help={<CellHelp ready={ready} symbol={symbol} source={source} top={top} />} />
       {load.state === 'failed' ? (
         <>
           <AtlasFailed what={`the ${source.name} cell types`} load={load} />
@@ -735,17 +778,11 @@ function SpeciesAtlas({ source, symbol, regions }: { source: CellSource; symbol:
         <p className="portal-note portal-pending motion-delayed" aria-hidden="true">Loading…</p>
       ) : (
         <div className="motion-fade">
-          <WhereFacts rows={[['Cell type', cellTypeAnswer(ready, symbol)], ...(region ? [['Region', region] as const] : [])]} />
-          {top.length > 0 && (
-            <>
-              <p className="where-scale">% of {ready.words.cells} detected</p>
-              <CellBars ready={ready} top={top} />
-            </>
-          )}
+          {top.length > 0 && <CellBars ready={ready} top={top} region={bar} />}
+          {facts.length > 0 && <WhereFacts rows={facts} />}
           {stored && <p className="portal-note">{storedNote(source, symbol, stored)}</p>}
         </div>
       )}
-      <p className="portal-note portal-credit">{source.credit}</p>
     </section>
   );
 }
@@ -757,28 +794,40 @@ function HumanRegionTile({ symbol, regions, order, onShow }: { symbol: string; r
   return (
     <div className="gene-tile" data-tile="human-regions" data-source={regions.state === 'missing' ? 'lacks' : undefined} style={{ order: order * 10 }}>
       <section className="portal-source" data-section="human-regions" aria-labelledby="human-regions-title">
-        <SourceTitle id="human-regions-title" name="Human" method={`${HUMAN_REGIONS.name} · tissue sections`} helpLabel="About the human values"
-          help={<p>Pooled CPM of each region of the sections, scaled to the highest. A 55 µm spot mixes several cells, so these are tissue values, not cell types.</p>} />
-        <WhereFacts rows={[['Region', humanRegionFact(regions)]]} />
-        {ranked.length > 0 && (
+        <SourceTitle id="human-regions-title" icon={SPECIES_ICONS.Human} name="Human" method={`${HUMAN_REGIONS.name} · tissue sections`}
+          unit={regions.state === 'missing' ? undefined : 'CPM'} unitTitle="Pooled CPM of each region" helpLabel="About the human values"
+          help={(
+            <>
+              <p>
+                Pooled CPM of each region of the sections, scaled to the highest. A 55 µm spot mixes several cells, so these are
+                tissue values, not cell types.
+                {regions.state === 'ready' && ranked.length > 0 && <> Showing the top {ranked.length} of {regions.ranked.length} regions; unassigned spots are not ranked.</>}
+              </p>
+              <p className="portal-credit">{HUMAN_REGIONS.credit}</p>
+            </>
+          )} />
+        {regions.state === 'ready' && ranked.length > 0 ? (
           <div className="motion-fade">
-            <p className="where-scale">CPM by region</p>
-            <ul className="portal-bars portal-bars--cells" aria-label={`Regions with the highest pooled ${symbol}, CPM`}>
-              {ranked.map((region) => (
-                <li key={region.key}>
-                  <span className="portal-bar-label">{humanRegionWords(region.key)}</span>
-                  <span className="portal-bar-track" aria-hidden="true"><span className="portal-bar" style={{ width: `${(region.value / max) * 100}%` }} /></span>
-                  <span className="portal-bar-value">{fmtCpm(region.value)}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="where-bars where-bars--plain">
+              <p className="where-group" aria-hidden="true">Region</p>
+              <ul className="portal-bars" aria-label={`Regions with the highest pooled ${symbol}, CPM`}>
+                {ranked.map((region) => (
+                  <li key={region.key}>
+                    <span className="portal-bar-label">{sentenceCase(humanRegionWords(region.key))}</span>
+                    <span className="portal-bar-track" aria-hidden="true"><span className="portal-bar" style={{ width: `${(region.value / max) * 100}%` }} /></span>
+                    <span className="portal-bar-value">{fmtCpm(region.value)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {regions.gene && <p className="portal-note">Values for human {regions.gene}.</p>}
           </div>
-        )}
-        <p className="portal-note portal-credit">{HUMAN_REGIONS.credit}</p>
+        ) : regions.state === 'missing' ? <p className="portal-note motion-fade">{regions.text}</p>
+          : <WhereFacts rows={[['Region', humanRegionFact(regions)]]} />}
       </section>
       {/* Only where the maps are, or may still come: after a failed read there is nothing to show. */}
       {(regions.state === 'ready' || regions.state === 'loading') && (
-        <button type="button" className="portal-secondary gene-tile-viewer" onClick={onShow}>See the human tissue maps ↓</button>
+        <button type="button" className="portal-secondary gene-tile-viewer" onClick={onShow}>See the human tissue maps <span aria-hidden="true">↓</span></button>
       )}
     </div>
   );
@@ -788,13 +837,10 @@ function HumanRegionTile({ symbol, regions, order, onShow }: { symbol: string; r
 function SpeciesRow({ symbol, nav, drill, onShowRegions }: { symbol: string; nav: TileOpen; drill?: ReactNode; onShowRegions: () => void }) {
   const regions = useHumanRegions(symbol);
   const tiles = speciesEntries();
-  const scales = atlasesOf(tiles).length > 1 ? 'The percentages of two atlases are not on one scale.'
-    : tiles.length > 1 ? 'Percentages and CPM cannot be compared.' : '';
   return (
     <section className="gene-expr-row" data-section="species" aria-labelledby="gene-expr-species-title">
-      <h3 id="gene-expr-species-title" className="gene-expr-lane-title">
-        By species <span className="portal-card-sub">{answerNote(tiles, 'tile')} {scales}</span>
-      </h3>
+      {/* The tiles are headed by their species, so the row's name is for the outline alone. */}
+      <h3 id="gene-expr-species-title" className="visually-hidden">By species</h3>
       <div className="gene-expr-tiles" data-count={tiles.length}>
         {tiles.map((source, i) => (source === 'human-regions' ? (
           <HumanRegionTile key={source} symbol={symbol} regions={regions} order={i} onShow={onShowRegions} />
@@ -867,7 +913,7 @@ function GtexAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: st
       {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !spread ? <p className="portal-note motion-fade">No donor has a value.</p> : (
         <div className="motion-fade">
           {/* "median" stays in the open: Every donor ranks the donor mean, a different number. */}
-          <p className="portal-ref-value"><b className="mono">{fmtTpm(spread.median)}</b> TPM median</p>
+          <p className="portal-ref-value"><b className="mono">{fmtTpm(spread.median)}</b> median</p>
           <p className="portal-note">
             <abbr title="Interquartile range (25th–75th percentile)">IQR</abbr> <span className="mono">{fmtTpm(spread.low)}–{fmtTpm(spread.high)}</span>
           </p>
@@ -914,6 +960,9 @@ function ClustersAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol
   );
 }
 
+/** Most genes have three probes or fewer; SLC17A6 has 34. The tile lists the first three, its survey all of them. */
+const ALLEN_TOP = 3;
+
 function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: string }) {
   const gap = atlasGap(atlas, symbol);
   const rows = atlas?.status === 'available' ? atlas.rows.flatMap((row) => (row.spread ? [{ probe: row.probe ?? '', spread: row.spread }] : [])) : [];
@@ -928,6 +977,7 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
             One row per probe{first ? <> for {atlas?.status === 'available' ? atlas.gene : symbol}</> : null}: the median and range of each donor's mean
             log2 signal over their hypothalamic samples{first ? <> ({first.samples} across {first.donors} donors)</> : null}. Microarray
             intensity, not comparable with TPM.
+            {rows.length > ALLEN_TOP && <> Showing the first {ALLEN_TOP} of {rows.length} probes, in the atlas's order; Every probe and donor lists them all.</>}
           </p>
         )} />
       {!atlas ? <AtlasPending /> : gap ? <p className="portal-note motion-fade">{gap}</p> : !first ? <p className="portal-note motion-fade">No probe has a value.</p> : (
@@ -936,13 +986,13 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
             <caption className="portal-sr">Signal per microarray probe, log2 intensity</caption>
             <thead>
               <tr>
-                <th scope="col" className="portal-probe-col">Probe</th>
+                <th scope="col" className="portal-probe-col">Probe{rows.length > ALLEN_TOP && ` · ${ALLEN_TOP} of ${rows.length}`}</th>
                 <th scope="col" className="portal-probe-col portal-probe-num">Median</th>
                 <th scope="col" className="portal-probe-col portal-probe-num">Donor range</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ probe, spread }) => (
+              {rows.slice(0, ALLEN_TOP).map(({ probe, spread }) => (
                 <tr key={probe}>
                   <th scope="row" className="portal-probe-cell portal-probe mono" title={probe}>{probe}</th>
                   <td className="portal-probe-cell portal-probe-num"><b className="mono">{fmtLog2(spread.median)}</b></td>
@@ -959,13 +1009,16 @@ function AllenAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: s
 
 const VISIUM_TOP = 3;
 
-/** One region: a bar at its pooled value, and a dot at each donor's own value on the same scale. */
-function RegionBar({ region, max }: { region: ReferenceRegion; max: number }) {
+/**
+ * One region: a bar at its pooled value, and a dot at each donor's own value on the same scale. Dots can hide one
+ * another, so a region measured in fewer than all the atlas's donors says in how many.
+ */
+function RegionBar({ region, max, donors }: { region: ReferenceRegion; max: number; donors: number }) {
   const at = (value: number) => `${max > 0 ? (value / max) * 100 : 0}%`;
   return (
     <li>
       <span className="portal-bar-label" title={`${region.label}: ${plural(region.donors.length, 'donor')}`}>
-        {region.key}<span className="portal-region-n"> · {plural(region.donors.length, 'donor')}</span>
+        {region.key}{region.donors.length < donors && <small className="portal-card-sub"> · {plural(region.donors.length, 'donor')}</small>}
       </span>
       <span className="portal-bar-track portal-bar-track--dots" aria-hidden="true">
         <span className="portal-bar" style={{ width: max > 0 && region.value > 0 ? `max(2px, ${at(region.value)})` : 0 }} />
@@ -982,14 +1035,15 @@ function RegionBar({ region, max }: { region: ReferenceRegion; max: number }) {
 }
 
 /**
- * The Visium readout's place while the atlases load: three bar rows, the note, the sections button and the
- * credit in the readout's own classes and words, hidden, so the tile is its settled height at every width
+ * The Visium readout's place while the atlases load: the bars' unit, three bar rows and the sections button
+ * in the readout's own classes and words, hidden, so the tile is its settled height at every width
  * from the first paint. The wait shows in the first row's place; the row's status line announces it.
  */
 function VisiumReadoutFrame({ symbol, button }: { symbol: string; button: boolean }) {
   return (
     <div className="visium-tile-readout place-frame" aria-hidden="true">
       <div className="visium-tile-regions">
+        <p className="where-group">CPM by region</p>
         <ul className="portal-bars portal-bars--regions">
           {[0, 1, 2].map((at) => (
             <li key={at}>
@@ -999,10 +1053,8 @@ function VisiumReadoutFrame({ symbol, button }: { symbol: string; button: boolea
             </li>
           ))}
         </ul>
-        <p className="portal-note">CPM by region, top 3 of 30</p>
       </div>
       {button && <VisiumSectionsButtonFrame gene={symbol} />}
-      <p className="portal-note portal-credit">Tadross et al. 2025, Nature · Data, CC BY 4.0 · aggregated by HypoExplorer</p>
     </div>
   );
 }
@@ -1033,10 +1085,16 @@ function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: 
             <p>
               The bars: FFPE Visium probe counts, summed per donor and region and converted to CPM by HypoExplorer; not
               comparable with TPM or nCPM. A bar pools every spot of one of the authors' regional clusters; a dot is one
-              donor{row ? <> ({row.donors} donors in all)</> : null}.
+              donor{row ? <> ({row.donors} donors in all; a region measured in fewer says so)</> : null}.
               {shown.length ? <> Top {shown.length} of {ranked.length} regions; unassigned spots are not ranked.</> : <> Unassigned spots are not ranked.</>}
             </p>
             <p>A 55 µm spot mixes several cells, so values are tissue averages, not cell types.</p>
+            <p className="portal-credit">
+              Tadross et al. 2025, <a className="site-reference-link" href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>{' '}
+              · <a className="site-reference-link" href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">Data</a>,{' '}
+              <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+              {' '}· aggregated by HypoExplorer
+            </p>
           </>
         )} />
       {gap ? <p className="portal-note motion-fade">{gap}</p> : atlas && !shown.length ? <p className="portal-note motion-fade">No region has a value.</p> : (
@@ -1049,18 +1107,12 @@ function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: 
             {!atlas ? <VisiumReadoutFrame symbol={symbol} button={sections} /> : (
               <div className="motion-fade visium-tile-readout">
                 <div className="visium-tile-regions">
+                  <p className="where-group" aria-hidden="true">CPM by region</p>
                   <ul className="portal-bars portal-bars--regions" aria-label={`Regional clusters with the highest pooled ${gene}, FFPE Visium probe-count CPM`}>
-                    {shown.map((region) => <RegionBar key={region.key} region={region} max={max} />)}
+                    {shown.map((region) => <RegionBar key={region.key} region={region} max={max} donors={row?.donors ?? 0} />)}
                   </ul>
-                  <p className="portal-note">CPM by region, top {shown.length} of {ranked.length}</p>
                 </div>
                 <VisiumSectionsButton gene={gene} />
-                <p className="portal-note portal-credit">
-                  Tadross et al. 2025, <a className="site-reference-link" href="https://doi.org/10.1038/s41586-024-08504-8" target="_blank" rel="noreferrer">Nature</a>{' '}
-                  · <a className="site-reference-link" href="https://doi.org/10.17863/CAM.111988" target="_blank" rel="noreferrer">Data</a>,{' '}
-                  <a className="site-reference-link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-                  {' '}· aggregated by HypoExplorer
-                </p>
               </div>
             )}
           </div>
@@ -1241,7 +1293,7 @@ function SourceDrill({ id, drill, symbol, surveySymbol, panelId, after, closing,
 }
 
 /**
- * Where the gene is expressed, as one section: a species row that answers in words,
+ * Where the gene is expressed, as one section: a species row that ranks cell types and regions,
  * then an animal row and a human row of sources, each tile in its own unit. A tile opens that source's full survey
  * (every cohort, sample and export) under its row.
  */
@@ -1330,12 +1382,14 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
         <HelpTip label="About these sources" width={340}>
           <p>
             Each source keeps its own published unit, shown at the top right of its tile (on the Visium tile, under
-            each map and under its bars), and its bars are scaled to its own highest value. Choose Every … under a tile for every cohort, sample and export.
+            each map and above its bars), and its bars are scaled to its own highest value. Choose Every … under a tile for every cohort, sample and export.
           </p>
           {tiles.length > 0 && (
             <p>
-              In the species tiles the unit is above the bars. {listWords(atlasesOf(tiles).map((source) => source.species))}: % of cells or nuclei
-              with at least one count, on a fixed 0–100% scale.{tiles.includes('human-regions') && ' Human: pooled CPM by region, scaled to the highest region.'}
+              {answerNote(tiles, 'tile')} {listWords(atlasesOf(tiles).map((source) => source.species))}: % of cells or nuclei with at
+              least one count, on a fixed 0–100% scale.{' '}
+              {atlasesOf(tiles).length > 1 ? 'The percentages of two atlases are not on one scale.'
+                : tiles.length > 1 ? 'Percentages and CPM cannot be compared.' : null}
             </p>
           )}
           <p>

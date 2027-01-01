@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "9561fa401bcc39e6afdc59ea2951362f160b5cc97ae231271428a5df23dbbfdf",
+  "fingerprint": "6b9bf69c50656c1486ec1715edca69dba3ee749d313aa6ceb11a5ce61fed75c7",
   "outcome": "updated",
-  "explanation": "A new 2026-12-30 entry says that GSE240365 appears to compare female young mice with male aged mice, that age and sex cannot be separated there, and that E-MTAB-6929 and GSE212336 sampled hypothalamus punches. It names the renamed study, what the Region filter and the CSV region column keep, and that no data or statistics changed. CHANGELOG.md has the developer entry under Unreleased.",
+  "explanation": "A new 2027-01-01 entry, Simpler gene pages, says what moved behind the (?), that an icon marks the mouse and the human tile, that the mouse tile lists the region with its counts, that the Allen tile lists up to three probes, where a region's donors are printed, that links inside a (?) can be reached with Tab in Chrome and Edge, and that no data, statistics or exported values changed. CHANGELOG.md has the developer entry under Unreleased.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

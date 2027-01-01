@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "fd613967b4651c84086d8a3bfa413bb25a7bb565d1715e55885746a3d24647cd",
+  "fingerprint": "9d1c6eb64eb498a65f559da849272cbab15c43ae8f081f5d27ceaee9b76e655e",
   "outcome": "no-impact",
-  "explanation": "This is a correction of recorded sex and tissue in the documented order: contract files in hypoexplorer-analysis first, then the place in studyWording.ts, the public-page limitation in studyEditorial.json and the tracker note here. The steps of the workflow did not change.",
+  "explanation": "The edit to workflows.md is one sentence of the gene page's description in the UI section. No dataset, contract file, bundle or step of bringing in a study changed.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "docs/runbooks/REPOSITORY_SPLIT.md"
+    "docs/agent-context/workflows.md"
   ]
 }

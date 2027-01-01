@@ -78,28 +78,30 @@
 /* The regional Visium tile spans the row. */
 .gene-tile--wide { grid-column: 1 / -1; }
 /* Every tile's frame is drawn at once at the height its readout settles at, so
-   the cards under the tiles do not move as each source lands. Each value is the
-   tallest the row's tiles settle at across its widths (POMC, AGRP, FOS, LEPR,
-   GLP1R, OXT and AVP, measured at 320 to 1440 px; the Dataset library's heading
-   takes two lines on a tile under about 320 px, and the Allen tile is held at two
-   probes).
-   A readout that runs longer (LEPR's five Allen probes) still grows its row; one
-   that is shorter leaves the frame as it is. The phone bars (max-width 600px)
-   put each track on a line of its own, so 561-600 px is a step of its own; under
-   360 px the Allen tile's heading wraps, a step of its own too. */
-.gene-expr-row[data-species="mouse"] .gene-tile { min-height: 221px; }
-.gene-expr-row[data-section="reference-atlases"] .gene-tile { min-height: 197px; }
+   the cards under the tiles do not move as each source lands. The animal tiles
+   hold the tallest they settle at in each band of widths (30 genes measured at
+   320 to 1920 px: POMC, AGRP, FOS, MBP, ASIC3 and others). The human tiles hold
+   three Allen probes, which is all the tile lists, and one atlas name on two
+   lines: a readout that runs longer (ASIC3's cluster names) still grows its row;
+   one that is shorter leaves the frame as it is. The phone bars (max-width 600px) put each track on a line of
+   its own, so 561-600 px is a step of its own; under 360 px the Allen tile's
+   heading wraps, a step of its own too. */
+.gene-expr-row[data-species="mouse"] .gene-tile { min-height: 200px; }
+.gene-expr-row[data-section="reference-atlases"] .gene-tile { min-height: 205px; }
+@media (max-width: 1139px) { .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 216px; } }
 /* The wide Visium tile holds no fixed height: its body is drawn at its settled size from the first paint (the
    carousel's VisiumCarouselFrame, the readout's VisiumReadoutFrame and the buttons' places, .place-frame below),
    and that size follows the tile's width. */
 .gene-expr-row[data-section="reference-atlases"] .gene-tile--wide { min-height: 0; }
+/* A source that answered without the gene has one short text and no survey: nothing more is coming, so nothing is held. */
+.gene-expr .gene-expr-row .gene-expr-tiles > .gene-tile[data-source="lacks"] { min-height: 0; }
 /* A placeholder held at the size of what replaces it (the tile's button before its source answers, the Visium
    readout and sections button before the atlases and the index do): laid out, never seen. Only the wait shows. */
 .place-frame { visibility: hidden; }
 .place-frame .place-frame-wait { visibility: visible; color: var(--text-muted); }
 .gene-tile--open { border-color: var(--color-selected); box-shadow: 0 0 0 1px var(--color-selected); }
 .gene-tile-open .motion-chevron { margin-left: 2px; }
-.gene-tile-open { align-self: flex-start; min-height: 32px; padding: 4px 0; font: inherit; font-size: var(--fs-12); font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; }
+.gene-tile-open { align-self: flex-start; min-height: 32px; margin-bottom: -6px; padding: 4px 0; font: inherit; font-size: var(--fs-12); font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; }
 .gene-tile-open:hover { text-decoration: underline; text-underline-offset: 3px; }
 .gene-tile-open:focus-visible, .gene-expr-close:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .gene-expr-drill { display: grid; gap: 12px; min-width: 0; padding: 16px; background: var(--bg-app); border: 1px solid var(--border); border-radius: 8px; scroll-margin-top: 16px; }
@@ -126,26 +128,65 @@
 /* A row of three tiles fills the row instead of leaving a fourth place empty. */
 @media (min-width: 1101px) {
   .gene-expr-tiles[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Four across, the longer names leave no room for the method beside them: it goes under every name, so the four
+     readouts start on one line. */
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile:not(.gene-tile--wide) .portal-source-title { flex-direction: column; }
+  /* GTEx is one figure; the width it does not need goes to the atlases that name regions and clusters. */
+  .gene-expr-row[data-section="reference-atlases"] .gene-expr-tiles {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.15fr);
+  }
 }
 @media (max-width: 1100px) {
   .gene-expr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :where(.gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-2, 999); }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 173px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile:not(.gene-tile--wide) { min-height: 175px; }
+}
+/* The three animal tiles stay side by side on a tablet, with shorter bars, so most population names fit; two across,
+   the third spans its row. Neither leaves a hole. */
+@media (min-width: 981px) and (max-width: 1100px) {
+  .gene-expr-row[data-species="mouse"] .gene-expr-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gene-expr-row[data-species="mouse"] .gene-expr-drill { order: var(--drill-order-4, 999); }
+  .gene-expr-row[data-species="mouse"] .gene-tile .portal-bars li { grid-template-columns: minmax(0, 1fr) minmax(36px, 0.22fr) 4em; }
+}
+/* Where the longest method no longer fits beside its name, every method goes under, so the three readouts start on one line. */
+@media (min-width: 981px) and (max-width: 1139px) {
+  .gene-expr-row[data-species="mouse"] .portal-source-title { flex-direction: column; }
+}
+@media (min-width: 561px) and (max-width: 980px) {
+  .gene-expr-row[data-species="mouse"] .gene-tile:nth-child(3) { grid-column: 1 / -1; }
+}
+/* Across the whole row, its bars start beside the names, as the Visium tile's do. */
+@media (min-width: 601px) and (max-width: 980px) {
+  .gene-expr-row[data-species="mouse"] .gene-tile:nth-child(3) .portal-bars li { grid-template-columns: minmax(0, 16em) minmax(80px, 1fr) 4em; }
+}
+/* The Allen tile's heading wraps, and the region and cluster names take a second line more often. */
+@media (min-width: 561px) and (max-width: 679px) {
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="allen"] { min-height: 191px; }
+}
+@media (min-width: 601px) and (max-width: 720px) {
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 221px; }
 }
 @media (max-width: 600px) {
-  .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 275px; }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 227px; }
+  .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 264px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 234px; }
 }
 @media (max-width: 560px) {
   .gene-expr-tiles { grid-template-columns: minmax(0, 1fr); }
   :where(.gene-expr-tiles) > .gene-expr-drill { order: var(--drill-order-1, 999); }
   .gene-expr-drill { padding: 12px; }
-  .gene-expr-row[data-species="mouse"] .gene-tile[data-tile="neuroseq"] { min-height: 243px; }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="gtex"] { min-height: 143px; }
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="allen"] { min-height: 181px; }
+  .gene-expr-row[data-species="mouse"] .gene-tile { min-height: 248px; }
+  .gene-expr-row[data-species="mouse"] .gene-tile[data-tile="neuroseq"] { min-height: 231px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="gtex"] { min-height: 137px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile:is([data-tile="subregions"], [data-tile="clusters"]) { min-height: 219px; }
+}
+@media (max-width: 388px) {
+  .gene-expr-row[data-species="mouse"] .gene-tile:not([data-tile="neuroseq"]) { min-height: 264px; }
+}
+@media (max-width: 374px) {
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="clusters"] { min-height: 235px; }
 }
 @media (max-width: 359px) {
-  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="allen"] { min-height: 197px; }
+  .gene-expr-row[data-section="reference-atlases"] .gene-tile[data-tile="allen"] { min-height: 191px; }
 }
 .portal-source { min-width: 0; }
 .portal-source-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 8px; font-size: var(--fs-12); font-weight: 600; color: var(--text-mono); }
@@ -161,21 +202,39 @@
 .portal-ref-value { margin: 0; font-size: var(--fs-13); color: var(--text-muted); }
 .portal-ref-value b { font-size: var(--fs-18); font-weight: 600; color: var(--text-primary); }
 /* The label takes the free width: a cohort line cut at a third of the tile said too little. The bar keeps a readable run. */
-.portal-source .portal-bars li { grid-template-columns: minmax(0, 1fr) minmax(48px, 0.45fr) 3.5em; }
-/* A species tile's row: the name in full (two human clusters can differ only in their last word), then a short bar.
-   It follows the rule above, which has the same specificity. */
-.portal-source .portal-bars--cells li { grid-template-columns: minmax(0, 1fr) minmax(52px, 0.25fr) max-content; }
-.portal-bars--cells .portal-bar-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
-.portal-bars--cells .portal-bar-value { min-width: 7ch; }
+.portal-source .portal-bars li { grid-template-columns: minmax(0, 1fr) minmax(48px, 0.45fr) 4em; }
+/* A species tile's row: the name in full (two human clusters can differ only in their last word), the cells behind
+   the value, then a short bar. Its row rule names .where-bars to outrank the rule above and the phone's (max-width 600px). */
+.where-bars { display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(52px, 0.3fr) max-content; gap: 6px 12px; }
+.where-bars--plain { grid-template-columns: minmax(0, 1fr) minmax(52px, 0.3fr) max-content; }
+.where-bars > .where-group { grid-column: 1 / -1; }
+.where-bars > * + .where-group { margin-top: 8px; }
+/* Both lists sit on the tile's one set of columns, so the counts, bars and values line up across them. */
+.where-bars > .portal-bars, .portal-source .where-bars > .portal-bars li { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: inherit; }
+.where-bars .portal-bar-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.where-count { font-family: var(--font-mono); font-size: var(--fs-11); text-align: right; white-space: nowrap; color: var(--text-muted); }
+/* What a group of rows lists, or the unit it is in where the tile has two. */
+.where-group { margin: 0 0 2px; font-size: var(--fs-12); color: var(--text-muted); }
+/* The leading row is the tile's answer. */
+.where-bars .portal-bars li:first-child > :is(.portal-bar-label, .portal-bar-value) { font-weight: 600; color: var(--text-primary); }
+/* The atlas's own region and cluster names, which can differ only in their last word: in full, on two lines if need be. */
+.portal-source:is([data-atlas="subregions"], [data-section="single-cell-human"]) .portal-bar-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+@media (min-width: 601px) {
+  .portal-source:is([data-atlas="subregions"], [data-section="single-cell-human"]) .portal-bars li { grid-template-columns: minmax(0, 1fr) minmax(44px, 0.3fr) 4.5em; }
+}
 /* A label's second line (the source group, or the study and cohort): cut with an ellipsis, in full in its title. */
 .portal-bar-sub { display: block; overflow: hidden; text-overflow: ellipsis; }
-/* HYPOMAP Visium by region: a bar at each region's donor mean, a dot per donor on the same scale. */
+/* HYPOMAP Visium by region: a bar at each region's pooled value, a dot per donor on the same scale. */
 .portal-bars--regions { max-width: 760px; }
-.portal-source .portal-bars--regions li { grid-template-columns: minmax(0, 11em) minmax(80px, 1fr) 4.5em; }
+@media (min-width: 601px) {
+  /* One set of columns for the rows, so the labels take what the longest needs and the bars still line up. */
+  .portal-source .portal-bars--regions { grid-template-columns: minmax(0, max-content) minmax(80px, 1fr) 4.5em; column-gap: 12px; }
+  .portal-source .portal-bars--regions li { grid-column: 1 / -1; grid-template-columns: subgrid; }
+}
 .portal-bar-track--dots { position: relative; overflow: visible; }
 .portal-bar-dot { position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--text-primary); border: 1px solid var(--bg-panel); border-radius: 50%; }
-.portal-region-n { color: var(--text-muted); }
 .portal-credit { color: var(--text-muted); }
+.help-tip-panel .portal-credit { font-size: var(--fs-12); }
 /* The site's reference link, set inside a sentence: ink, underlined, darker on hover. */
 .portal-credit .site-reference-link { color: var(--text-mono); text-decoration: underline; text-underline-offset: 3px; transition: color var(--dur-fast) var(--ease-standard); }
 .portal-credit .site-reference-link:hover { color: var(--text-primary); }
@@ -253,67 +312,71 @@
 #portal-visium-title:focus-visible, #portal-ref-title:focus-visible { outline: 2px solid var(--color-selected); outline-offset: 2px; }
 .gene-expr-row[data-section="species"] .portal-source-title { font-family: var(--font-heading); font-size: var(--fs-16); color: var(--text-primary); }
 .gene-expr-row[data-section="species"] .portal-source-title .portal-card-sub { font-family: var(--font-sans); }
+/* In the title, so a method on a second line keeps the tile's full width. No taller than the name. */
+.portal-source-icon { display: flex; align-self: center; color: var(--text-mono); }
+/* On the line of the larger name, as the unit beside it is. */
+.gene-expr-row[data-section="species"] .portal-source-head > .help-tip { margin-top: 3px; }
 /* What the tile says in words: labeled facts, the labels in one column so the species read across. */
 .where-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: var(--fs-14); line-height: 1.4; }
 .where-facts dt { font-size: var(--fs-12); line-height: calc(1.4 * var(--fs-14)); color: var(--text-muted); }
 .where-facts dd { margin: 0; min-width: 0; color: var(--text-primary); overflow-wrap: anywhere; }
 .where-facts b { font-weight: 600; }
 .where-rest { font-size: var(--fs-12); color: var(--text-mono); }
-.where-scale { margin: 10px 0 4px; font-size: var(--fs-11); color: var(--text-muted); }
-.gene-expr-row[data-section="species"] .portal-credit { margin-top: 10px; }
+.where-bars + .where-facts { margin-top: 10px; }
+/* In a tile too narrow for four columns the cells go under the name they count. */
+.gene-expr-row[data-section="species"] .portal-source { container: species-tile / inline-size; }
+@container species-tile (max-width: 399px) {
+  .where-bars:not(.where-bars--plain) { grid-template-columns: minmax(0, 1fr) minmax(52px, 0.3fr) max-content; }
+  .where-bars:not(.where-bars--plain) li { row-gap: 0; }
+  .where-count { grid-area: 2 / 1; text-align: left; }
+  .where-bars:not(.where-bars--plain) li > :is(.portal-bar-track, .portal-bar-value) { grid-row: 1 / span 2; }
+}
 /* The way into the viewer: a button of its own, not the quiet link the other tiles end with. */
-.gene-tile-viewer { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 36px; font-size: var(--fs-13); color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-dark); padding: 7px 12px; }
+.gene-tile-viewer { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 36px; margin: 6px 0 0; font-size: var(--fs-13); color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-dark); padding: 7px 12px; }
 .gene-tile-viewer:hover { background: var(--row-hover); text-decoration: none; }
 /* Held from the first paint at the height a tile settles at, so the rows below do not move as an atlas lands:
    the tallest of 30 genes in each band of widths (POMC, ACTB, SST, GFAP, FOS and others). A gene with less to say leaves
    the frame as it is. The band sets one value and one rule reads it, so no rule can outrank another. The human regions
-   hold a height of their own, which shows where the mouse tile beside them holds none. */
-.gene-expr-row[data-section="species"] { --species-tile: 371px; --species-touch: 0px; }
+   hold a height of their own, which shows where the mouse tile is not beside them. */
+.gene-expr-row[data-section="species"] { --species-tile: 269px; --species-touch: 0px; }
 .gene-expr-row[data-section="species"] .gene-tile { min-height: calc(var(--species-tile) + var(--species-touch)); }
-.gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 242px; }
-/* An atlas that answered without the gene has one short text and no way on: nothing more is coming, so nothing is held. */
-.gene-expr-row[data-section="species"] .gene-tile[data-source="lacks"] { min-height: 0; }
+.gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 196px; }
 .gene-expr-tiles[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1101px) {
   .gene-expr-tiles[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gene-expr-row[data-section="species"] .gene-expr-tiles[data-count="3"] { --species-tile: 408px; }
+  /* The mouse tile's height at this width; no build with three atlases is published to measure the others on. */
+  .gene-expr-row[data-section="species"] .gene-expr-tiles[data-count="3"] { --species-tile: 343px; }
 }
+@media (max-width: 1099px) { .gene-expr-row[data-section="species"] { --species-tile: 287px; } }
 @media (max-width: 1100px) {
-  .gene-expr-row[data-section="species"] .gene-tile:nth-child(3) { grid-column: 1 / -1; --species-tile: 313px; }
+  .gene-expr-row[data-section="species"] .gene-tile:nth-child(3) { grid-column: 1 / -1; --species-tile: 269px; }
 }
-@media (max-width: 1099px) {
-  .gene-expr-row[data-section="species"] { --species-tile: 388px; }
-  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 260px; }
-}
-@media (max-width: 899px) { .gene-expr-row[data-section="species"] { --species-tile: 406px; } }
+@media (max-width: 979px) { .gene-expr-row[data-section="species"] { --species-tile: 304px; } }
+@media (max-width: 960px) { .gene-expr-row[data-section="species"] { --species-tile: 325px; } }
+@media (max-width: 859px) { .gene-expr-row[data-section="species"] { --species-tile: 343px; } }
+@media (max-width: 797px) { .gene-expr-row[data-section="species"] { --species-tile: 360px; } }
 /* Two across would leave each tile too narrow for its words until 768px. */
 @media (max-width: 767px) {
-  .gene-expr-row[data-section="species"] { --species-tile: 351px; }
+  .gene-expr-row[data-section="species"] { --species-tile: 269px; }
   .gene-expr-row[data-section="species"] .gene-expr-tiles { grid-template-columns: minmax(0, 1fr); }
   .gene-expr-row[data-section="species"] .gene-expr-drill { order: var(--drill-order-1, 999); }
   .gene-expr-row[data-section="species"] .gene-tile:nth-child(3) { --species-tile: inherit; }
-  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 242px; }
 }
 @media (max-width: 600px) {
-  .gene-expr-row[data-section="species"] { --species-tile: 379px; }
-  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 287px; }
+  .gene-expr-row[data-section="species"] { --species-tile: 281px; }
+  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 226px; }
 }
-@media (max-width: 479px) {
-  .gene-expr-row[data-section="species"] { --species-tile: 414px; }
-  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 305px; }
+@media (max-width: 538px) { .gene-expr-row[data-section="species"] { --species-tile: 299px; } }
+@media (max-width: 498px) { .gene-expr-row[data-section="species"] { --species-tile: 337px; } }
+@media (max-width: 428px) {
+  .gene-expr-row[data-section="species"] { --species-tile: 355px; }
+  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 244px; }
 }
-@media (max-width: 389px) {
-  .gene-expr-row[data-section="species"] { --species-tile: 433px; }
-  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 340px; }
+@media (max-width: 388px) {
+  .gene-expr-row[data-section="species"] { --species-tile: 390px; }
+  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 279px; }
 }
-@media (max-width: 374px) {
-  .gene-expr-row[data-section="species"] { --species-tile: 488px; }
-  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 358px; }
-}
-@media (max-width: 339px) {
-  .gene-expr-row[data-section="species"] { --species-tile: 525px; }
-  .gene-expr-row[data-section="species"] .gene-tile[data-tile="human-regions"] { --species-tile: 395px; }
-}
+@media (max-width: 358px) { .gene-expr-row[data-section="species"] { --species-tile: 443px; } }
 /* The viewer button is 8px taller under a finger; the widths up to 600px were measured with it. */
 @media (min-width: 601px) and (pointer: coarse) { .gene-expr-row[data-section="species"] { --species-touch: 8px; } }
 
@@ -414,8 +477,12 @@
   .search-row--featured .search-row-title { font-size: var(--fs-18); }
   .portal-bars li, .portal-source .portal-bars li, .portal-source .portal-bars--regions li { grid-template-columns: minmax(0, 1fr) 4.5em; }
   .portal-bar-track { grid-column: 1 / -1; grid-row: 2; }
-  .portal-source .portal-bars--cells li { grid-template-columns: minmax(0, 1fr) minmax(52px, 0.25fr) max-content; }
-  .portal-bars--cells .portal-bar-track { grid-column: auto; grid-row: auto; }
+  /* A bar under its own label, closer to it than to the next row's. */
+  .portal-bars li { row-gap: 4px; }
+  .portal-bars { gap: 12px; }
+  .where-bars .portal-bars { row-gap: 8px; }
+  /* A species tile keeps its bars beside the names. */
+  .where-bars .portal-bar-track { grid-column: auto; grid-row: auto; }
   /* A phone wraps both: two lines are kept for the verdict and three for the strongest change. */
   .search-row-summary:not([data-summary="none"]), .search-row--featured .search-row-summary:not([data-summary="none"]) {
     min-height: calc(3em + 3px + 4.5 * var(--fs-12));
@@ -426,8 +493,8 @@
 }
 
 /* HYPOMAP Visium section images (VisiumSections.tsx). */
-/* The button is a .portal-secondary; this only places it under the credit. */
-.visium-sections-open { margin-top: 8px; }
+/* The button is a .portal-secondary; this only places it under the bars. */
+.visium-sections-open { margin-top: 14px; }
 /* The maps turned out to hold no spots for the gene: the button stays where it was and says so. */
 .visium-sections-open[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 .visium-sections-open[aria-disabled="true"]:hover { background: var(--bg-panel); }
@@ -487,18 +554,16 @@
 /* The carousel's place before its sections arrive: its boxes, unseen, with the frames' tint. */
 .visium-carousel--frame .visium-carousel-head, .visium-carousel--frame .visium-carousel-nav, .visium-carousel--frame figcaption { visibility: hidden; }
 /* The tile around the carousel (portalCards.tsx VisiumAtlas): the sections across the tile, then their readout.
-   A tile wide enough sets the region bars on the left and the button for every section on the right, the credit
-   under both; a narrower one stacks them in reading order. */
+   A tile wide enough sets the region bars on the left and the button for every section on the right; a narrower
+   one stacks them in reading order. */
 .portal-source[data-atlas="visium"] { container: visium-tile / inline-size; }
 .visium-tile-aside { min-width: 0; }
 .visium-tile-regions { min-width: 0; }
-.visium-tile-regions .portal-note { margin-top: 6px; }
-/* On a wide tile the readout under the sections is one row: the bars, then the sections button at the right, the
-   credit across both. Before the atlases land, VisiumReadoutFrame (portalCards.tsx) is laid out by the same rules. */
+.visium-tile-regions .where-group { margin-bottom: 6px; }
+/* On a wide tile the readout under the sections is one row: the bars, then the sections button at the right. Before the atlases land, VisiumReadoutFrame (portalCards.tsx) is laid out by the same rules. */
 @container visium-tile (min-width: 560px) {
   .visium-tile-readout { display: grid; grid-template-columns: minmax(0, 560px) auto; justify-content: space-between; column-gap: 24px; align-items: start; }
   .visium-tile-readout > .visium-sections-open { margin-top: 0; }
-  .visium-tile-readout > .portal-credit { grid-column: 1 / -1; }
 }
 /* Too narrow for the pair side by side at a useful size (a phone): one map at a time, at the tile's full width,
    switched in the carousel's head; the section in view is still said aloud, and shown by the dots. */

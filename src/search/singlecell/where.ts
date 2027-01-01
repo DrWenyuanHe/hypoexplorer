@@ -60,6 +60,13 @@ export function classWords(parent: string | null): string | null {
   return CLASS_WORDS.get(label) ?? label;
 }
 
+/** The class in words beside a type's name, or null where the name already says it ('Immune-Trbc1' of the immune cells). */
+export function classLabel(group: CellGroup): string | null {
+  const words = classWords(group.parent);
+  const [first] = group.name.toLowerCase().split(/[\s-]/);
+  return words === null || words.toLowerCase().split(/\s+/).includes(first) ? null : words;
+}
+
 /** The finer cluster inside a type that the atlas names after the gene ('Trh.GLU-2' in GLU-2 for TRH), or null. */
 export function namedForGene(group: CellGroup, symbol: string): string | null {
   const gene = symbol.toUpperCase();
@@ -67,7 +74,7 @@ export function namedForGene(group: CellGroup, symbol: string): string | null {
 }
 
 /** 'glutamatergic neurons' → 'Glutamatergic neurons'. */
-function sentenceCase(text: string): string {
+export function sentenceCase(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 

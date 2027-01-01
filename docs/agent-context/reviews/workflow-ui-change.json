@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "4bcb7e11076dbcc70656baaea202dfaa3277e911f56c26e77673914eca4477eb",
-  "outcome": "no-impact",
-  "explanation": "No view, navigation or export code changed. Three studies print corrected words through the existing sampleOrigin helper and track-label overlay, so the workflow and its checks stay the same.",
+  "fingerprint": "928d285b678691b2c7fc29c9135e62cc9cfad29edacd28d95f1f36795ccba380",
+  "outcome": "updated",
+  "explanation": "The gene page's description says that the credit and licence of the single-cell atlases and HYPOMAP Visium are behind their tiles' (?), while status stays visible. Views, navigation, addresses and exports are the same. expression.smoke.spec.ts reads the mouse tile's rows, the region row and the credit behind the (?).",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/common/studyWording.ts"
+    "scripts/smoke/expression.smoke.spec.ts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

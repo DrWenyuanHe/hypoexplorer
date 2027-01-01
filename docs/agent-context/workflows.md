@@ -481,7 +481,8 @@ Allen and the HPA subregions and snRNA clusters). The human tiles read the refer
 products through `loadReferenceAtlases`, each atlas in its own unit. Most tiles print their
 unit at the top right and keep their reading notes behind a (?) beside the heading (`SourceTitle`),
 outside the h4 so the tile's section keeps the source's name; the Visium tile, with two units,
-labels each where it is drawn, and the section's (?) sits beside its h2. Status (an unread
+labels each where it is drawn, and the section's (?) sits beside its h2. The credit and licence of
+the single-cell atlases and HYPOMAP Visium are in their (?) too; status (an unread
 source, a stored-as symbol) stays visible on the tile. The table's axis note is behind its "About this table" (?) with the rest of the help. Then "Differential expression across studies":
 the tracks of the selected studies and visible categories, grouped by research
 area (most significant tracks first, each area with its tally; measured areas

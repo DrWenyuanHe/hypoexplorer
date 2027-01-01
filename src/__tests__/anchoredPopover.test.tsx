@@ -60,6 +60,21 @@ describe('useAnchoredPopover', () => {
     expect(trigger.style.getPropertyValue('anchor-name')).toBe('');
   });
 
+  it('names the trigger as the source only when asked, so that Tab goes on into the panel', async () => {
+    const { useAnchoredPopover } = await loadWithSupport();
+    function Popup({ tabFromAnchor }: { tabFromAnchor?: boolean }) {
+      const anchor = useRef<HTMLButtonElement>(null);
+      const panel = useRef<HTMLDivElement>(null);
+      useAnchoredPopover(true, anchor, panel, { tabFromAnchor });
+      return <><button ref={anchor} type="button">Trigger</button><div ref={panel} popover="manual">Panel</div></>;
+    }
+    const first = render(<Popup tabFromAnchor />);
+    expect(HTMLElement.prototype.showPopover).toHaveBeenLastCalledWith({ source: first.getByText('Trigger') });
+    first.unmount();
+    render(<Popup />);
+    expect(HTMLElement.prototype.showPopover).toHaveBeenLastCalledWith(undefined);
+  });
+
   it('clears the anchor name when the panel unmounts on close', async () => {
     const { useAnchoredPopover } = await loadWithSupport();
     function Popup({ open }: { open: boolean }) {
