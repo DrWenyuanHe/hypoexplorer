@@ -92,14 +92,20 @@ describe('expressions', () => {
     expect(expression).toContain(`len(http.request.uri.path) eq ${`${HYPOMAP_PATH_PREFIX}genes-0000.json.gz`.length}`);
   });
 
-  it('leave the pinned but unpublished human and macaque releases out of the path, burst and description', () => {
+  it('admit the human atlas under its own tag and count it in the burst rule', () => {
+    const { keyPrefix } = ATLAS_RELEASES['hypomap-human'];
+    for (const file of HYPOMAP_FIXED_FILES) expect(pathExpression()).toContain(`"/${keyPrefix}${file}"`);
+    expect(pathExpression()).toContain(`starts_with(http.request.uri.path, "/${keyPrefix}genes-")`);
+    expect(pathExpression()).toContain(`len(http.request.uri.path) eq ${`/${keyPrefix}genes-0000.json.gz`.length}`);
+    expect(burstExpression()).toContain(`starts_with(http.request.uri.path, "/${keyPrefix}")`);
+  });
+
+  it('leave the pinned but unpublished macaque release out of the path, burst and description', () => {
     const rendered = JSON.stringify(rules);
-    for (const id of ['hypomap-human', 'macaque-atlas'] as const) {
-      const { keyPrefix, tag } = ATLAS_RELEASES[id];
-      expect(pathExpression()).not.toContain(`/${keyPrefix}`);
-      expect(burstExpression()).not.toContain(`/${keyPrefix}`);
-      expect(rendered).not.toContain(tag);
-    }
+    const { keyPrefix, tag } = ATLAS_RELEASES['macaque-atlas'];
+    expect(pathExpression()).not.toContain(`/${keyPrefix}`);
+    expect(burstExpression()).not.toContain(`/${keyPrefix}`);
+    expect(rendered).not.toContain(tag);
     expect(rendered).not.toContain('/macaque-atlas/');
     expect(rules[CUSTOM_PHASE].find((rule) => rule.ref === REF_PATHS)?.description).toContain('the pinned /hypomap/ and /visium/ release files');
   });

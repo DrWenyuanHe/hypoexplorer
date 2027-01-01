@@ -114,17 +114,16 @@ describe('atlasUploads', () => {
     expect(await atlasUploads(await installAll(), 'none')).toEqual([]);
   });
 
-  it('refuses --hypomap-human-only and --macaque-atlas-only while the releases are unpublished', async () => {
+  it('refuses --macaque-atlas-only while the release is unpublished, as it would any other', async () => {
     const root = await installAll();
-    for (const id of ['hypomap-human', 'macaque-atlas'] as const) {
-      await expect(atlasUploads(root, id)).rejects.toThrow(AtlasUploadError);
-      await expect(atlasUploads(root, id)).rejects.toThrow(/not in PUBLISHED_ATLAS_RELEASES/);
-    }
+    await expect(atlasUploads(root, 'macaque-atlas')).rejects.toThrow(AtlasUploadError);
+    await expect(atlasUploads(root, 'macaque-atlas')).rejects.toThrow(/not in PUBLISHED_ATLAS_RELEASES/);
+    await expect(atlasUploads(root, 'hypomap-human', ['hypomap'])).rejects.toThrow(/not in PUBLISHED_ATLAS_RELEASES/);
   });
 
   it('publishes one release alone with its --<id>-only flag once it is published', async () => {
     const root = await installAll();
-    const human = await atlasUploads(root, 'hypomap-human', ['hypomap', 'hypomap-human']);
+    const human = await atlasUploads(root, 'hypomap-human');
     expect(human.map((upload) => upload.release.id)).toEqual(['hypomap-human']);
     expect(keys(root, human[0].files)).toEqual([
       'hypomap/hypomap-human-test/genes-0000.json.gz', 'hypomap/hypomap-human-test/genes-0001.json.gz', 'hypomap/hypomap-human-test/manifest.json',
