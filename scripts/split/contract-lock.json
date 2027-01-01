@@ -1,6 +1,6 @@
 {
   "repository": "DrWenyuanHe/hypoexplorer-analysis",
-  "commit": "5f5d2edb0f17b0a8a7e9ea3e9cb6099e6a509919",
+  "commit": "a59db2fe1834ff0ea278480d5cadb94d61c3dcdd",
   "files": {
     "data/author-validation/codex-2026-12-11/concordance-reviews.json": "abe1591ecefc6588382df4f7f0c669e903557ccd8f8fde8cd373ea4b3357bdc6",
     "data/author-validation/concordance-reviews.json": "1d0492fbbf77f163067e871d341b20eef083e22ccd43452d4a703184e6b2be98",
@@ -34,7 +34,7 @@
     "src/data/concordanceReviews.ts": "4962d29719f664dea5dec1569dc7fecbc157087cedb7e3b86e251780c6408f16",
     "src/data/constants.ts": "a8ee34504c037f66b04bc6b4d88b2d3a4e4caf57b48d2bc4449e872526f80de8",
     "src/data/contrasts.ts": "d3d8b71022da71edf6bb72ef6388e1e9c4ac75222ff35967f00dd0c9a415f472",
-    "src/data/dataOriginLayout.ts": "46be9f08a3bd5629c88cc2624bf6f3d96385305864c1c23047090f861e91d01e",
+    "src/data/dataOriginLayout.ts": "dfa0593fee1efa8a4adb794cc0c592832944c1a18896cf3aa4d04a4d576139a2",
     "src/data/datasetCategories.ts": "fb75c57b0d596314cf82685a7f725eae14fe1ce5c51cd02d1c48d3879f33ba36",
     "src/data/datasetFacets.ts": "a94757da872cf424b7337f20bc4a959ca2ad014d74482a0ca1332b30edd94696",
     "src/data/datasetMeta.ts": "32ae03e34b0b5414df101022b9ed0826303d1d183a946c8805aff5e6cefd3c8e",
