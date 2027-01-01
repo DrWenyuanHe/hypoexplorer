@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "d84c7cc7614f9bb91753dc46bdb4f7f80211143ce458fd260ba9cdbfaf70df4b",
-  "outcome": "updated",
-  "explanation": "The synced registry text and track labels correct the sex of GSE240365 and the tissue of E-MTAB-6929 and GSE212336. The quality ledger has the independent-replication check of GSE240365 at review, because age and sex cannot be separated. No loader, policy, contrast or value changed.",
+  "fingerprint": "cad9460e2c50dd3145edb89e718ea5b96c1bc7d40c3421c35fe6b61ac37d8e03",
+  "outcome": "no-impact",
+  "explanation": "Only the tracker notes in src/data/tracker/reviews.json changed: GSE245146 is rejected with the reason, and three notes no longer state a sex that the data contradict. The registry, the labels and the ledgers are contract files and follow with contract:sync. No loader or policy changed.",
   "references": [
-    "src/data/datasets.ts",
-    "src/data/reviewedTrackLabels.ts",
-    "data/internal-qc/assessments.generated.json"
+    "src/data/tracker/reviews.json"
   ]
 }

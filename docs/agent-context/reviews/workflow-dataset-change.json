@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "fd613967b4651c84086d8a3bfa413bb25a7bb565d1715e55885746a3d24647cd",
+  "fingerprint": "1ddcf5fc36236008a9792751966c78a1bacff349aaa54e45b945bc6cb6b2e1c1",
   "outcome": "no-impact",
-  "explanation": "This is a correction of recorded sex and tissue in the documented order: contract files in hypoexplorer-analysis first, then the place in studyWording.ts, the public-page limitation in studyEditorial.json and the tracker note here. The steps of the workflow did not change.",
+  "explanation": "This is a correction of recorded sex and tissue in the documented order: contract files in hypoexplorer-analysis first, then the place in studyWording.ts, the public-page limitations in studyEditorial.json and the tracker notes here. The steps of the workflow did not change.",
   "references": [
     "docs/agent-context/workflows.md",
     "docs/runbooks/REPOSITORY_SPLIT.md"

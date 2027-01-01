@@ -67,6 +67,8 @@ sealed producers only. All of them are contract files. The ledgers they read are
 A single population of a multi-population dataset can carry its own author comparison. The
 app applies it only when that track and contrast are selected
 (`assessTrackAuthorConcordance`).
+A study taken off the site keeps its records in these ledgers. The Data verification page counts
+and lists only the studies `getDataset` returns.
 Expected outputs are accurately qualified statuses: missing evidence is never shown as a
 pass, and a successful command alone does not establish scientific agreement.
 

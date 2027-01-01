@@ -6,6 +6,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2027-01-01',
+    title: 'One study removed, and sex or tissue corrected in 14 more',
+    items: [
+      'We took GSE245146 (pig hypothalamus, maternal immune activation) off the site. In the deposited file, the sample names do not match the columns, so its comparison most likely mixed saline, fasting and poly(I:C) animals. Please do not use results, charts or exports you saved from this study. It can return when the authors state which sample each column holds.',
+      'In twelve studies, the recorded sex does not agree with the gene expression. Their descriptions now say what the data show: GSE168151, GSE189945, GSE148252, GSE207494, GSE179663, GSE95243, GSE298648, GSE225038, GSE305688, GSE227725, GSE295250 and GSE264350.',
+      'In GSE189945 (arcuate neurons, day 35 vs day 12) and GSE207494 (dormouse torpor), gene expression also points to a difference in sex between the compared groups, so a result may come from either. Their Experimental design now says "review needed".',
+      'GSE179663, GSE95243, GSE298648 and GSE227725 are adjusted for the recorded sex, which is wrong for one or two samples in each study. Their statistics have not been recalculated.',
+      'GSE227689 and GSE153551 were described as whole hypothalamus. Both studies used tissue punches, and their pages and track labels now say so. No other data or statistics changed.',
+    ],
+  },
+  {
     date: '2026-12-30',
     title: 'Sex and tissue corrected in three studies',
     items: [

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "4bcb7e11076dbcc70656baaea202dfaa3277e911f56c26e77673914eca4477eb",
+  "fingerprint": "2e8d19408f1aaefba369c2f074f80c8fd762dfa3ff9f5a3b00b5b28487123595",
   "outcome": "no-impact",
-  "explanation": "No view, navigation or export code changed. Three studies print corrected words through the existing sampleOrigin helper and track-label overlay, so the workflow and its checks stay the same.",
+  "explanation": "No navigation, route or export code changed. Two studies print corrected words through the existing sampleOrigin helper, and two reference pages take their counts from the listed studies, so the workflow and its checks stay the same.",
   "references": [
     "docs/agent-context/workflows.md",
     "src/common/studyWording.ts"

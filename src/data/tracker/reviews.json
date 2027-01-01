@@ -983,7 +983,7 @@
   },
   "GSE168151": {
     "status": "added",
-    "note": "Added under the 2026-08-31 bulk RNA-seq goal. The selected F1 endpoint compares four independent vehicle and four independent endocrine-disrupting-mixture female rats in mediobasal hypothalamus/preoptic area; F3 animals and the shared sequencing lane are not counted as replicates. The adapter preserved 32,883 integer-count genes and exact totals; two broad-detection libraries carry relative-depth watch flags but no invented absolute cutoff was used. edgeR-QL retained 14,585 annotated genes, its uncertainty refit reproduced logFC at 100% agreement, and rat four-database FGSEA produced 4,802 rows.",
+    "note": "Added under the 2026-08-31 bulk RNA-seq goal. The selected F1 endpoint compares four independent vehicle and four independent endocrine-disrupting-mixture rats in mediobasal hypothalamus/preoptic area; F3 animals and the shared sequencing lane are not counted as replicates. The adapter preserved 32,883 integer-count genes and exact totals; two broad-detection libraries carry relative-depth watch flags but no invented absolute cutoff was used. edgeR-QL retained 14,585 annotated genes, its uncertainty refit reproduced logFC at 100% agreement, and rat four-database FGSEA produced 4,802 rows.",
     "updated": "2026-08-31T23:43:00.000Z"
   },
   "GSE175461": {
@@ -1183,7 +1183,7 @@
   },
   "GSE298648": {
     "status": "added",
-    "note": "Added under the remaining RNA-seq queue. The retained chicken pre-optic anterior hypothalamic-area contrast is four conventionally incubated versus four embryonically heat-conditioned birds sampled two hours into the same acute post-hatch heat challenge; sex is balanced two female and two male per arm and modeled additively, while other regions and timepoints are excluded. The official matrix contains 30,108 ENSGALG source rows. Pinned NCBI taxid-9031 gene_info mapping promotes 15,441 source identifiers to 15,413 official symbols, collapses 28 same-GeneID rows on the raw-count scale, retains 14,667 valid reserved identifiers, and conserves every library total exactly. edgeR-QL retains 14,970 symbol-deduplicated genes, its independent SE refit reproduces 100% of logFC values, and Gallus-supported four-database FGSEA produces 4,385 finite pathway rows.",
+    "note": "Added under the remaining RNA-seq queue. The retained chicken pre-optic anterior hypothalamic-area contrast is four conventionally incubated versus four embryonically heat-conditioned birds sampled two hours into the same acute post-hatch heat challenge; the recorded sex (two female and two male per arm) is modeled additively, while other regions and timepoints are excluded. The official matrix contains 30,108 ENSGALG source rows. Pinned NCBI taxid-9031 gene_info mapping promotes 15,441 source identifiers to 15,413 official symbols, collapses 28 same-GeneID rows on the raw-count scale, retains 14,667 valid reserved identifiers, and conserves every library total exactly. edgeR-QL retains 14,970 symbol-deduplicated genes, its independent SE refit reproduces 100% of logFC values, and Gallus-supported four-database FGSEA produces 4,385 finite pathway rows.",
     "updated": "2026-09-01T05:04:00.000Z"
   },
   "CNP0000483": {
@@ -1483,7 +1483,7 @@
   },
   "GSE189945": {
     "status": "added",
-    "note": "Added through the documented normalized-matrix route as five female PND35 versus five female PND12 FANS-sorted NeuN-positive arcuate-nucleus RNA-seq libraries. Male, NeuN-negative, and WGBS samples are excluded. The official DESeq2 variance-stabilized expression values are retained unchanged and modeled with limma/eBayes, producing 23,502 symbol-resolved DE rows, 1,300 FDR<0.05 genes, and 5,067 finite pathways across Hallmark, GO BP, KEGG, and Reactome.",
+    "note": "Added through the documented normalized-matrix route as five PND35 versus five PND12 FANS-sorted NeuN-positive arcuate-nucleus RNA-seq libraries. Male, NeuN-negative, and WGBS samples are excluded. The official DESeq2 variance-stabilized expression values are retained unchanged and modeled with limma/eBayes, producing 23,502 symbol-resolved DE rows, 1,300 FDR<0.05 genes, and 5,067 finite pathways across Hallmark, GO BP, KEGG, and Reactome.",
     "updated": "2026-09-01T05:42:00.000Z"
   },
   "GSE243697": {
@@ -1562,9 +1562,9 @@
     "updated": "2026-09-01T06:20:00.000Z"
   },
   "GSE245146": {
-    "status": "added",
-    "note": "Added as 17 saline-challenged 60-day-old pigs exposed to maternal PRRSV immune activation versus 21 saline-challenged controls, with sex modeled additively. Acute offspring fasting and poly(I:C) arms are explicitly excluded so the juvenile challenge is held constant. GEO defines the 26,673-feature matrix as TPM despite its filename; values are therefore preserved and transformed exactly as log2(TPM+1) for limma, never rounded or count-modeled. Exact current pig-symbol mapping promotes 21,820 rows, ambiguous labels remain reserved, the canonical analysis retains 24,481 nonconstant rows with zero FDR<0.05, and pig-space four-database FGSEA produces 5,244 finite rows. Publication: PMID 38189117.",
-    "updated": "2026-09-01T06:45:00.000Z"
+    "status": "rejected",
+    "note": "Taken off the site on 2027-01-01: the sample names in the deposited matrix do not match its columns. By column order, the 38 libraries named saline are 9 saline, 15 fasting and 14 poly(I:C). It can return when the authors state which library each column holds. Earlier note: Added as 17 saline-challenged 60-day-old pigs exposed to maternal PRRSV immune activation versus 21 saline-challenged controls, with sex modeled additively. Acute offspring fasting and poly(I:C) arms are explicitly excluded so the juvenile challenge is held constant. GEO defines the 26,673-feature matrix as TPM despite its filename; values are therefore preserved and transformed exactly as log2(TPM+1) for limma, never rounded or count-modeled. Exact current pig-symbol mapping promotes 21,820 rows, ambiguous labels remain reserved, the canonical analysis retains 24,481 nonconstant rows with zero FDR<0.05, and pig-space four-database FGSEA produces 5,244 finite rows. Publication: PMID 38189117.",
+    "updated": "2027-01-01T19:00:00.000Z"
   },
   "GSE266472": {
     "status": "added",

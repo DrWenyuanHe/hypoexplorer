@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "9561fa401bcc39e6afdc59ea2951362f160b5cc97ae231271428a5df23dbbfdf",
+  "fingerprint": "f2bc07835a008d9d21f2933f0735f89d9457029aeea1e7b8c1dc8e05b8b708fc",
   "outcome": "updated",
-  "explanation": "A new 2026-12-30 entry says that GSE240365 appears to compare female young mice with male aged mice, that age and sex cannot be separated there, and that E-MTAB-6929 and GSE212336 sampled hypothalamus punches. It names the renamed study, what the Region filter and the CSV region column keep, and that no data or statistics changed. CHANGELOG.md has the developer entry under Unreleased.",
+  "explanation": "A new 2027-01-01 entry says that GSE245146 was taken off the site because its sample names do not match its columns, that twelve studies now say where the recorded sex and the gene expression disagree, which four of them adjust for a recorded sex that is partly wrong, and that GSE227689 and GSE153551 sampled punches. CHANGELOG.md has the developer entry under Unreleased.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

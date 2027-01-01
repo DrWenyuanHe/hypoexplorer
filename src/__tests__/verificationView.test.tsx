@@ -4,9 +4,13 @@ import { VerificationView } from '../verification/VerificationView';
 import { DatasetVerificationContext, DatasetVerificationLink } from '../common/DatasetVerificationContext';
 import { AUTHOR_VALIDATION_REPORT, requireAuthorValidation } from '../data/authorValidation';
 import { datasetQuality, QUALITY_STATUS } from '../data/datasetQualityR460';
+import { getDataset } from '../data/datasets';
 import { MethodologyView } from '../methodology/MethodologyView';
 import { parseRoute, routeHref, libraryHref } from '../utils/appLinks';
 import { useAppRouter } from '../appRouter';
+
+/** The evidence records of the studies on the site. */
+const RECORDS = AUTHOR_VALIDATION_REPORT.records.filter((record) => getDataset(record.datasetId));
 
 afterEach(() => { cleanup(); window.history.replaceState(null, '', '#/'); });
 
@@ -14,7 +18,7 @@ describe('verification reference page', () => {
   it('reports all three badges from the same live assessments as the rest of the app', () => {
     render(<VerificationView onHome={vi.fn()} />);
     const coverage = screen.getByRole('table', { name: 'Current quality-control coverage' });
-    const qualities = AUTHOR_VALIDATION_REPORT.records.map(r => datasetQuality(r));
+    const qualities = RECORDS.map(r => datasetQuality(r));
     for (const [key, meta] of Object.entries(QUALITY_STATUS)) {
       const row = within(coverage).getByRole('rowheader', { name: meta.label }).closest('tr')!;
       expect(within(row).getAllByRole('cell').map(c => c.textContent)).toEqual([
@@ -36,7 +40,7 @@ describe('verification reference page', () => {
   });
   it('retains observed discrepancies with links and next steps', () => {
     render(<VerificationView onHome={vi.fn()} />);
-    for (const record of AUTHOR_VALIDATION_REPORT.records.filter(r => r.verification.state === 'unresolved')) {
+    for (const record of RECORDS.filter(r => r.verification.state === 'unresolved')) {
       const link = screen.getByRole('link', { name: record.accession });
       expect(link).toHaveAttribute('href', libraryHref(record.datasetId));
       expect(within(link.closest('li')!).getByText(record.verification.reason)).toBeTruthy();
@@ -47,7 +51,7 @@ describe('verification reference page', () => {
     expect(screen.getByRole('link', { name: /Read the verification process/ })).toHaveAttribute('href', '#/verification');
     unmount(); render(<VerificationView onHome={vi.fn()} />);
     // The unfinished reviews keep a disclosure of their own, shown only while there are any.
-    const underway = AUTHOR_VALIDATION_REPORT.records.filter(r => r.verification.state === 'in_progress').length;
+    const underway = RECORDS.filter(r => r.verification.state === 'in_progress').length;
     if (underway > 0) expect(screen.getByText(`Reviews still underway (${underway})`)).toBeTruthy();
     else expect(screen.queryByText(/Reviews still underway/)).toBeNull();
   });

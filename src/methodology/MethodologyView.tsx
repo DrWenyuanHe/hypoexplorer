@@ -31,7 +31,7 @@ import { Mono, P, PROSE_MEASURE, ProsePage, ProseSection, tdStyle, thStyle } fro
 import { DEFAULT_FDR_CUTOFF, NOMINAL_P_CUTOFF } from '../statistics/policy';
 import { METRIC_DEFAULT_SIG_THRESH } from '../explorer/explorerSession';
 import { STAR_THRESHOLDS } from '../utils/format';
-import { DATASETS } from '../data/datasets';
+import { listDatasets } from '../data/datasets';
 import { SOURCE_REPO_URL } from '../data/siteInfo';
 
 // The macaque pipeline script. The analysis code left the public tree after this
@@ -400,7 +400,7 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
           <Callout tone="warn">
             <strong>A significant-dataset count is a tally.</strong> The report&apos;s
             &quot;significant in N of M studies&quot; line counts per-dataset results, where M is the
-            selected studies that measured the gene, not all {DATASETS.length} in the collection. Each
+            selected studies that measured the gene, not all {listDatasets().length} in the collection. Each
             FDR applies within its own dataset, so across many datasets some results will pass{' '}
             <Mono>FDR &lt; {FDR}</Mono> by chance. The tally does not test significance across datasets.
             Inspect the direction, magnitude and study design behind each result, including disagreements.

@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "297903a5b7bc09c4ee2bc612960e35c1267ba6a4ba0d98827758f84a5583e79a",
-  "outcome": "no-impact",
-  "explanation": "The public page of GSE240365 has a limitation sentence in studyEditorial.json, the documented place for one. Its design status comes from the synced ledger. How quality evidence is recorded, synced and shown did not change.",
+  "fingerprint": "36479b62f8eb256bc696a873cbafe0230f5c4ecea5a43be22293889e68d2d98a",
+  "outcome": "updated",
+  "explanation": "The verification section says that a study taken off the site keeps its ledger records and that the Data verification page leaves it out. How quality evidence is recorded, synced and shown did not change. GSE168151, GSE189945 and GSE207494 have a limitation sentence in studyEditorial.json, the documented place for one.",
   "references": [
     "docs/agent-context/workflows.md",
     "data/seo/studyEditorial.json"
