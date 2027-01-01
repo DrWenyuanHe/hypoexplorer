@@ -59,6 +59,7 @@ describe('MethodologyView', () => {
     const atlas = screen.getByRole('region', { name: 'Human single-nucleus atlas (HYPOMAP snRNA-seq)' });
     expect(atlas.textContent).toMatch(/433,369 nuclei from 11 donors/);
     expect(atlas.textContent).toMatch(/121,405 nuclei from 3 donors are hypothalamus nuclei\s+from Siletti et al\. 2023/);
+    expect(atlas.textContent).toMatch(/Siletti data under CC BY-NC 4\.0/);
     expect(atlas.textContent).toMatch(/not a dissection/);
     expect(atlas.textContent).toMatch(/No\s+statistical test is made/);
   });

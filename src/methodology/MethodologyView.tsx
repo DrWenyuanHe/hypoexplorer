@@ -509,7 +509,9 @@ export function MethodologyView({ onHome }: { onHome: () => void }) {
             af06d70d-a2bc-43c1-8378-bc545bc8ee2c, CC BY 4.0): 433,369 nuclei from 11 donors, pooled
             per gene over the donors. Of these, 121,405 nuclei from 3 donors are hypothalamus nuclei
             from Siletti et al. 2023 (<em>Science</em>, doi:10.1126/science.add7046). For each donor and
-            cell cluster, HypoExplorer stores how many nuclei have a count and the sum of their values.
+            cell cluster, HypoExplorer stores how many nuclei have a count and the sum of their values. CC BY
+            4.0 is the licence of the HYPOMAP release; the Allen Institute shares its own copy of the
+            Siletti data under CC BY-NC 4.0, so check those terms before any commercial reuse.
           </P>
           <P>
             Detection, the value of a nucleus and the two means are defined as for the mouse atlas above.

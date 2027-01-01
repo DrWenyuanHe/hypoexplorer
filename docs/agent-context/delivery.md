@@ -498,23 +498,40 @@ The app shows donor IDs only. The recorded sexes agree with the release's own co
 detected in 84% to 96% of the nuclei of the five female donors and in under 1% of the six
 male donors', and UTY the other way round (under 1%; 51% to 89%).
 
+Licence basis, read on 2027-01-01: the authors' Cambridge deposit of the atlas
+(doi:10.17863/CAM.111988) is CC BY 4.0 in DataCite, its record and its README, and
+CELLxGENE's submission policy offers its datasets under the same licence. The Siletti nuclei
+are less certain: those authors' repository names no data licence, and the Allen Institute,
+which co-produced them, labels its own copy
+[CC BY-NC 4.0](https://alleninstitute.github.io/abc_atlas_access/descriptions/WHB-10Xv3.html).
+Either licence allows a free site with credit. Ask the Siletti authors in writing before
+any paid use. BICCN's terms ask web applications to credit it and the laboratories; How to
+cite does.
+
 Hosted status on 2027-01-01: **not published**. The code admits the release and turns the
 flag on, but the zone rules are not applied and nothing of the tag is in R2. Until both are
 done, a deployed build shows a Human tile that cannot load, and CI's browser smoke
-fails, because it reads the live data host. In order, each step only with the maintainer's
-approval of these files and of the CC BY 4.0 basis:
+fails, because it reads the live data host. Online development and `vite preview` read the
+data host too, so the tile fails there even with the release installed; `dev:offline` with
+the flag in `.env.offline.local` reads the local copy. In order, each step only with the
+maintainer's approval of these files and of the CC BY 4.0 basis:
 
 1. `src/data/dataOriginLayout.ts` is a contract file, so the line that admits the tag is
    merged in hypoexplorer-analysis first and copied here with `contract:sync`
    ([steps](../runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)). Until then
    `contract:check` fails on this branch.
 2. From this branch, [the HypoMap atlas](#hypomap-atlas) step 2 (`edge:apply`). Until the
-   branch is merged, do not run `edge:apply --apply` from `main`: it would drop the tag again.
+   branch is merged, run `edge:apply` and `verify:edge` only from it: from `main`,
+   `edge:apply --apply` would drop the tag again, and `verify:edge` would report the human
+   manifest as wrongly admitted. That report is no reason to roll back.
 3. `pnpm run upload:bundles --hypomap-human-only --remote-dry-run --env-file .env.local`,
    then the same command without `--remote-dry-run`.
 4. `pnpm run verify:edge --hypomap-human`, once for each app origin.
-5. Replace this status with the date and results, merge, and run `pnpm run deploy:cf`. Check
-   on the POMC gene page that the Human tile and its viewer load.
+5. On the branch, replace this status with the date and results, renew the review records
+   that this makes stale, and [raise the version](../DEVELOPMENT.md#deploying): `deploy:cf`
+   stops while `CHANGELOG.md` lists unreleased changes.
+6. Merge, run `pnpm run deploy:cf`, and check on the POMC gene page that the Human tile and
+   its viewer load.
 
 ## Macaque single-nucleus atlas
 
@@ -537,9 +554,10 @@ answers `macaque-atlas/<tag>/` with a 403, `upload:bundles --macaque-atlas-only`
 refuses it, a full upload never carries it
 ([hypomapAtlas.mts](../../scripts/lib/hypomapAtlas.mts)) and `verify:edge` checks that
 its manifest stays blocked. Publishing first needs the maintainer's decision on the
-per-animal aggregates and the source terms. Then, in one approved go-live commit, add
-`'macaque-atlas'` to `PUBLISHED_ATLAS_RELEASES`, run
-`pnpm run edge:apply --write-payloads` and commit the regenerated `cloudflare/`
+per-animal aggregates and the source terms. Then add `'macaque-atlas'` to
+`PUBLISHED_ATLAS_RELEASES` in hypoexplorer-analysis and copy the file here with
+`contract:sync` (it is a contract file). In the same approved go-live commit here, run
+`pnpm run edge:apply --write-payloads` and add the regenerated `cloudflare/`
 payloads; then follow [the HypoMap atlas](#hypomap-atlas) steps 2 to 6 with
 `pnpm run upload:bundles --macaque-atlas-only` (`--remote-dry-run` first),
 `pnpm run verify:edge --macaque-atlas` and `VITE_MACAQUE_ATLAS_EXPRESSION=1`. The bucket

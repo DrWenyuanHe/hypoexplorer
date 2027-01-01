@@ -59,7 +59,9 @@ under `/hypomap/<tag>/`), the human HYPOMAP snRNA-seq atlas
 in the [data-origin layout](../../src/data/dataOriginLayout.ts) reach the rule,
 and today that list holds the mouse and human releases; the macaque release is
 built and pinned but not approved for publication, so the edge answers its paths
-with a 403. It joins the list in its own approved go-live commit, which regenerates the payloads with `pnpm run edge:apply --write-payloads`
+with a 403. It joins the list in its own approved go-live: the list is a contract file, edited in
+hypoexplorer-analysis and copied here with `contract:sync`, and the commit that takes it regenerates
+the payloads with `pnpm run edge:apply --write-payloads`
 ([delivery runbook](../agent-context/delivery.md)). For each admitted release the
 rule takes `manifest.json`, `metadata.json.gz` and `search-index.json.gz` by
 exact path, and gene shards as `genes-` followed by exactly four characters and
