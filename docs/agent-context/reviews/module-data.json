@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "d84c7cc7614f9bb91753dc46bdb4f7f80211143ce458fd260ba9cdbfaf70df4b",
+  "fingerprint": "e5bce5d36a4351b043473ba9c40d9ca1bb6c194275925e8b97523ff4b34facff",
   "outcome": "updated",
-  "explanation": "The synced registry text and track labels correct the sex of GSE240365 and the tissue of E-MTAB-6929 and GSE212336. The quality ledger has the independent-replication check of GSE240365 at review, because age and sex cannot be separated. No loader, policy, contrast or value changed.",
+  "explanation": "PUBLISHED_ATLAS_RELEASES in dataOriginLayout.ts gains hypomap-human, so the edge path and burst rules, the uploader's --hypomap-human-only and the local /__published/ proxy take the tag hypomap-human-2026-12-11 beside the mouse one. The macaque release stays refused, and a full upload still carries the mouse release alone. No bundle, pin, index or wire format changed. The zone rules and the upload are separate approved steps (delivery.md).",
   "references": [
-    "src/data/datasets.ts",
-    "src/data/reviewedTrackLabels.ts",
-    "data/internal-qc/assessments.generated.json"
+    "src/data/dataOriginLayout.ts",
+    "docs/agent-context/delivery.md",
+    "docs/runbooks/EDGE_PROTECTION.md"
   ]
 }

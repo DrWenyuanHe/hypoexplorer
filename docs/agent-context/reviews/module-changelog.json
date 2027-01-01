@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "6b9bf69c50656c1486ec1715edca69dba3ee749d313aa6ceb11a5ce61fed75c7",
+  "fingerprint": "3baf30306d614be2f110694a3572c6c7b8689401a2567fb8bd52e5daa7bde73d",
   "outcome": "updated",
-  "explanation": "A new 2027-01-01 entry, Simpler gene pages, says what moved behind the (?), that an icon marks the mouse and the human tile, that the mouse tile lists the region with its counts, that the Allen tile lists up to three probes, where a region's donors are printed, that links inside a (?) can be reached with Tab in Chrome and Edge, and that no data, statistics or exported values changed. CHANGELOG.md has the developer entry under Unreleased.",
+  "explanation": "A new 2027-01-01 entry, Human single-cell expression by cell type, says what the Human tile and its viewer show, whose nuclei they are, that most neurons come from the three Siletti donors, how much a browser downloads, and that the viewers' explanation moved behind a (?). CHANGELOG.md has the matching Unreleased entries. Its date is the go-live date and is set again when the release is published.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

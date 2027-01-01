@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "9d1c6eb64eb498a65f559da849272cbab15c43ae8f081f5d27ceaee9b76e655e",
+  "fingerprint": "2789ffd522b7a80160d90542b9df7bf718d3eb76df9725cc49fb3ad864d07360",
   "outcome": "no-impact",
-  "explanation": "The edit to workflows.md is one sentence of the gene page's description in the UI section. No dataset, contract file, bundle or step of bringing in a study changed.",
+  "explanation": "The edits to workflows.md are in the UI section: which atlas flags hosted builds turn on and which releases the edge admits. No dataset, contract file, bundle or step of bringing in a study changed.",
   "references": [
     "docs/agent-context/workflows.md"
   ]

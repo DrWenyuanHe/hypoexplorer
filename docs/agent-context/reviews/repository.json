@@ -1,11 +1,16 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "bb3732faebffa870b9ef29a3a87567059241086dc0c6289baf33d74dffdd8112",
-  "outcome": "no-impact",
-  "explanation": "The gene page's tiles, the (?) popover, tests and release notes changed. The repository structure, the catalog, the commands and the split between the three repositories are the same, so the startup map needs no change.",
+  "fingerprint": "29f2a0c1515c7047f239e9c5305ecfece6aa074103f7c2fdd5c692ac03fe0e46",
+  "outcome": "updated",
+  "explanation": ".env.production and .env.development set VITE_HYPOMAP_HUMAN_EXPRESSION=1, and .env.example, README.md, DEVELOPMENT.md and CONTEXT.md say that the mouse and human atlases are on and the macaque one is off. The two regenerated cloudflare/ payloads admit and count the human tag. The repository structure, catalog and commands are the same, so the startup map needs no change.",
   "references": [
-    "AGENTS.md",
+    ".env.production",
+    ".env.development",
+    ".env.example",
+    "README.md",
+    "CONTEXT.md",
+    "docs/DEVELOPMENT.md",
     "CHANGELOG.md"
   ]
 }

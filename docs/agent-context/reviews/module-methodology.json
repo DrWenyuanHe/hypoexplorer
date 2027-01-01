@@ -1,11 +1,11 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "7b08ea36d1b9a03b7f15e9306f176bdc5fbdfea738fb7813cf676c56b7b3bd62",
+  "fingerprint": "c8fd0dcfb5621df82ea3c3638095c2d09f9aead8f203e58ce198c8b51002b116",
   "outcome": "updated",
-  "explanation": "The HypoMap methods now describe ranking every group with eligible observations and reading counts alongside percentages. The separate macaque pseudobulk criteria and differential expression procedure are unchanged.",
+  "explanation": "Methods & statistics gains Human single-nucleus atlas (HYPOMAP snRNA-seq) after the mouse atlas: 433,369 nuclei from 11 donors, 121,405 of them from Siletti et al. 2023, what is stored per donor and cluster, the nucleus total over 36,924 features, the C4, C3 and C2 levels, the cluster-assigned region against the measured Visium region, the overlap with the Human Protein Atlas clusters, and that no test is made. The counts were checked against the pinned release.",
   "references": [
     "src/methodology/MethodologyView.tsx",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "src/search/hypomapHuman/atlas.ts"
   ]
 }

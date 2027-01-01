@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-acknowledgements",
-  "fingerprint": "dd07bea80981551e3ccf1f7336e1bfc6050c99a049cac5849f57c27e11d99d4d",
-  "outcome": "no-impact",
-  "explanation": "No source in this area changed. The earlier record cited data/hypomap/README.md, which moved to hypoexplorer-analysis in split step 5, so its reference no longer resolved. references.ts is owned by the explorer from now on: nothing in the analysis repository imports it, so a new citation or acknowledgement is an ordinary edit here and does not touch the contract lock.",
+  "fingerprint": "fa95399f1fc2c193c7869b74a5a9d80baea8fb835c936b77f4e35344800e9a3f",
+  "outcome": "updated",
+  "explanation": "How to cite gains HYPOMAP human snRNA-seq (Tadross et al. 2025, CELLxGENE Discover dataset version af06d70d, CC BY 4.0, transformed by HypoExplorer). The Siletti et al. 2023 entry says that 121,405 of its hypothalamus nuclei are also part of that atlas, and the thanks name the atlas beside the Visium sections.",
   "references": [
-    "src/acknowledgements/references.ts",
-    "scripts/split/manifest.txt"
+    "src/acknowledgements/references.ts"
   ]
 }

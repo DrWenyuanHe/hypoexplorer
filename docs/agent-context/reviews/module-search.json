@@ -1,18 +1,18 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "01dc50c9505224538e1d897781cec5b2b112b60c6bd9081c5658956408adc85e",
+  "fingerprint": "6875a792248215698f56d26b0b13b2a451830161859254cefbed786ca6d69eca",
   "outcome": "updated",
-  "explanation": "Where a gene is expressed, by species: the gene page's section starts with one tile per species (SpeciesRow in portalCards.tsx: Mouse HypoMap, Human HYPOMAP snRNA-seq, Macaque nuclei). A tile ranks up to three cell types and, in a row of its own, the region with the highest detection (CellBars), each with its detected and eligible counts, by the rules of singlecell/where.ts, and says each number once; words (WhereFacts) are left for an answer without a bar. A class all listed types share is named in the first row. What the numbers are, how many types were ranked, the finer cluster named after the gene and the credit are behind the tile's (?), and the row's name is for screen readers. An icon beside the species name (SPECIES_ICONS) repeats it and is hidden from screen readers. The button opens the atlas's viewer. A build without the human atlas keeps a Human tile of the Visium regions. The Allen tile lists the first three probes in the atlas's order and prints 3 of N where a gene has more; a Visium region prints its donors where it has fewer than the atlas. The Visium credit keeps its links, inside the (?). The held heights were measured over 30 genes, and a tile whose source lacks the gene gives its height up in every row. The search page's gene match gives the same answers as one line per species (speciesWhere.tsx), unchanged, whose Open viewer hands the species to the gene page in memory (viewerRequest.ts). Alias notes (storedNote), missing names (missAnswer), failed reads (atlasFailure.ts, AtlasFailed.tsx), the metric contract, the viewers, checksums, pins and CSV downloads are as before. Values are never pooled or ranked across species.",
+  "explanation": "The human HYPOMAP snRNA-seq atlas is on in hosted builds, so the Human tile ranks its C4 clusters and keeps the Visium region as one line, and the search page's Human line names the leading cluster. Its credit also names Siletti et al. 2023, the source of 121,405 of its nuclei. In all three single-cell viewers (CellAtlasBody) how to read the table is behind a (?) beside its heading (help), while a gene stored under another name still says so in the open (stored). On a phone long names wrap so % detected is in view and the close button stays in the corner; headings wrap before numbers, and the names stay in place where a table scrolls. No value, ranking, export or address changed.",
   "references": [
-    "src/search/portalCards.tsx",
-    "src/search/speciesWhere.tsx",
-    "src/search/singlecell/where.ts",
-    "src/search/singlecell/model.ts",
-    "src/search/singlecell/viewerRequest.ts",
-    "src/search/singlecell/sources.ts",
-    "src/search/singlecell/atlasFailure.ts",
+    "src/search/hypomapHuman/source.tsx",
+    "src/search/hypomapHuman/HumanPanel.tsx",
+    "src/search/hypomap/CellTypes.tsx",
+    "src/search/macaqueAtlas/MacaquePanel.tsx",
+    "src/search/singlecell/CellAtlasBody.tsx",
+    "src/search/singlecell/cells.css",
     "src/search/search.css",
+    "CONTEXT.md",
     "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }
