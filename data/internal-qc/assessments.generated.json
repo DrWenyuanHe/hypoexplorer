@@ -13,8 +13,8 @@
     "transformationAbsoluteTolerance": 0.000001
   },
   "summary": {
-    "pass": 88,
-    "review": 64,
+    "pass": 86,
+    "review": 66,
     "fail": 0,
     "not_assessed": 14,
     "not_applicable": 0
@@ -64,7 +64,7 @@
     "data/intake/hfd-2026-09-12/audit.generated.json": "42418baa2a67a5755c769de0d6e295fcd9e42c0217057f2a5aef2e9cba42f414",
     "data/intake/hfd-2026-09-12/studies.json": "73ae8f8b7fc40cd7fdfc5c8d7e9af2c19abf8db952b689ff44efb688da31d517",
     "data/intake/oxt-avp-2026-10-19/analyses.json": "c5923339b37e8b5adbc9e7cec677166be889b7c09532b9036ec0448bce36df06",
-    "data/intake/oxt-avp-2026-10-19/audit.generated.json": "7ef9e124da1db72d22a0f10f4217d1d6588d5f7941d849b6f70136d881030a0b",
+    "data/intake/oxt-avp-2026-10-19/audit.generated.json": "d362eb393e917bef5d78f3fa5caf1e37ca7adcc4fd56e5daaa05364dbcac87dc",
     "data/intake/oxt-avp-2026-10-19/qc-input-baseline.json.gz": "f99a7a7d48099b5ab3e9bb49fab425c55b643defbeffe166b113261889a2d70f",
     "data/intake/oxt-avp-2026-10-19/studies.json": "56967c76e5e44eaea947b38302c9216bde06c9445eaa58ae9258d33b5e0eb68d",
     "data/intake/regeneration-r460-2026-09-25.json": "45ef65a178a40f119b76f3d84643dce09e0311ed45e49d764fa193ceb7200f55",
@@ -390,7 +390,7 @@
     "data/internal-qc/conservation-round2-2026-09-11/evidence.json": "58122ccf01fcc9d5d290a90ac3bac563e9d32b9c3396b8e022986fd02507ce0c",
     "data/internal-qc/conservation-round2-2026-09-11/produce.py": "1d24825e16bd59a09ee8e2e46fde532ef3106ae2a90576cb626245aa8d9bcd98",
     "data/internal-qc/hfd-intake-2026-09-12/107324-source-independent.json": "5df2f8432ba89994ede3e1a98945c3e8d9626ef49267f8633ff28afa68c0a585",
-    "data/internal-qc/input-availability.generated.json": "b02d2f0c6a5cc4270989dadc97b3642696c2aa2a12c9712b52d7627163947143",
+    "data/internal-qc/input-availability.generated.json": "e07d792d25b22a82b0042157ca5513f5fdf4869bc539a04c1e74fe6db35836b4",
     "data/internal-qc/intake-numeric-2026-09-11/evidence.json": "d5231e0a8a60bfa25846805afe002da11221d1697e8befb8186baf825c94b30e",
     "data/internal-qc/intake-numeric-2026-09-11/intakeNumericEvidence.mts": "46cf493a9bbe95ee01879ed0a7a3a016cf951b0cb9a91f720ae44dd731d9d133",
     "data/internal-qc/intake-numeric-2026-09-11/pinned/E-MTAB-15488_opa1_vs_flox-969dac481821a63c43bfcdcd35c8aefc3895f8a803c57baee830007d5edae719.json": "699319b95e3bee2ef9a371e3e55bf201d14ac0b43fcd4c3f66b46e4cfea1e574",
@@ -1450,6 +1450,8 @@
     "data/quality/hfd-intake-2026-09-12/preserved-inputs/manifest.json": "cac07cc7d9b70dcbf42018ba8f1e3a67e71c2705e7d71c87e61a2d93c6cf0f13",
     "data/quality/regeneration-r460-2026-09-25/r460-inputs.json": "d4ec01ede49596a1ec4f639b33a72de396cafcb79b2156499b3565cf3779b433",
     "data/quality/regeneration-r460-2026-09-25/supersession.json": "48b10701d44588a28c16a70645f727fb554e379f6583b4df74bfd1274a4ff93d",
+    "data/quality/study-sex-2027-01-01/replication-decisions.json": "6a95d0861b4ef5d0759397c01ec9f71e9a211cf68d525265fdf50abe4caa5a69",
+    "data/quality/study-sex-2027-01-01/verify.py": "a3cb4f3e6c6704f326dd22e1b3b8b8e9a12417a79423c2d844cfeac8a489b731",
     "data/raw/pseudobulk/Ast1__Astrocyte_1.counts.tsv.gz": "b7aa6f5fc70f7d65002c3a057dac80b4348e3053ce964271ed79f46684514e0b",
     "data/raw/pseudobulk/Ast2__Astrocyte_2.counts.tsv.gz": "c2eef95d0ab66f468478a53e75f036bdd773f61fbc950797dddc800e620ce4e0",
     "data/raw/pseudobulk/COP__COP.counts.tsv.gz": "675b04f8baa0021c3b9e138efb21ee05132ff3ac346a5d13db99399e2d0fcbea",
@@ -2916,6 +2918,7 @@
     "geo_replication/datasets/GSE189945_mmus_arc_development/metadata/GSE189945_source_files.tsv": "9dd77af2c7ddaa7d8c7b05e59fea90613c8fcca93cdab107d6bc536f0bcb22fa",
     "geo_replication/datasets/GSE189945_mmus_arc_development/processed/GSE189945_analysis_matrix.tsv.gz": "0634ddf289862a19ae6a0c9de316499c3fd23cf9a65babcca7bc3c5acea8573a",
     "geo_replication/datasets/GSE189945_mmus_arc_development/processed/GSE189945_DE.tsv": "92346b9b2bb4cf8c1ca061946d865ef559f8746726a38587afabf8191662f839",
+    "geo_replication/datasets/GSE189945_mmus_arc_development/processed/GSE189945_expression.tsv.gz": "0dc3aded263b9d4b950cd27aecea63ce6c39fcd381cceee317535e987595b936",
     "geo_replication/datasets/GSE189945_mmus_arc_development/processed/GSE189945_feature_map.tsv.gz": "b986048ebbe021ca7d91c53a372d1b9a8e9c1599066bf41338427d571ddbb261",
     "geo_replication/datasets/GSE189945_mmus_arc_development/processed/GSE189945_preprocessing_qc.tsv": "89be7150a485377ba5fbd0563f8393f577bdd69027beffb618adf4439f38963e",
     "geo_replication/datasets/GSE189945_mmus_arc_development/processed/GSE189945_provenance.tsv": "e65e3a0550ceca892e686aa87a759a19c9445fe67ec519f6f85781c9c73e3655",
@@ -2988,6 +2991,7 @@
     "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/metadata/GSE207494_samplesheet.tsv": "57da3717595599aa47a20d3e2886b37a814e25b342795b29d7a9aa220c03bfaf",
     "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/metadata/GSE207494_source_files.tsv": "84f7c9990f3e13890f669c909608729f2e776c1e07ca6d9c28f27fca01c30a9d",
     "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/processed/GSE207494_cpm_normalization.tsv": "faec6a01c243a98201141393a793a28d2b34f42e9090a8b51cbf12f0f129de5c",
+    "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/processed/GSE207494_CPM_TMM.tsv.gz": "b5c60da1e84b23622cdde5d0a897b982e399819df2b07915b57829f73e99c9e0",
     "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/processed/GSE207494_DE.tsv": "87c59033f21eec63b9354c938aad8a04b460d07c790f73da9428d55a970e5a95",
     "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/processed/GSE207494_feature_map.tsv.gz": "5da14a7babda33961d90208a55267a74aab4dd91fdf23a59416d416b4654d899",
     "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/processed/GSE207494_preprocessing_qc.tsv": "5236bc3e14f960fe3987c36d32e9ac91bcf6883739911634e2905046abaf6c02",
@@ -4649,7 +4653,7 @@
     "scripts/audit_source_relationship_r460.mts": "39540171b60d929843e055cc500c7202fe01e6255a5f979feb3640b52cef2d64",
     "scripts/build_circadb_bundles_r460.mts": "5ba3da9c602cacfb69692efa7b45975ada79c2ccfab73591b91d8ab288d77d63",
     "scripts/build_hfd_bundles_r460.mts": "cf15bf407aeedb5d2de84051ba47a25f4fc41bafe458091d8a37c857f1ee69bf",
-    "scripts/build_internal_qc_r460.mts": "238ccc82aa76a8ef1915ef015470fca244f658732de3e2b92c4416d8c52766ba",
+    "scripts/build_internal_qc_r460.mts": "085ce824323660fb1c1f3da417b130c257c006ac219b371cb2cce4efabc588f1",
     "scripts/build_oxt_avp_bundles_r460.mts": "dc2a24c7012b60ba0559cba1d74e2ccc81bd332fac6cfeaed1eff6e8f5b08288",
     "scripts/de_gse135639.R": "5e56bc9a612525b72516324038e328c97cefa03c9efaefdf3f5f6599f2b1476b",
     "scripts/de_gse157077.R": "4a4fa45d8c55f84a4303582a40ef804874c30e9be1f37be24012ddb54519beff",
@@ -4672,7 +4676,7 @@
     "scripts/lib/oxtAvpIntakeEvidence.mts": "73bccbddf315c0c7faeec0b13a656686a0dbefbbfbb84ed3d87053affc189c4b",
     "scripts/lib/qcInputAvailability.mts": "2dc42f1c452a5bfb0faa4fb295b9a682a2ec47e1f3f60cd9e6822616177abddd",
     "scripts/lib/replicationEvidence.mts": "9ac0d34ab10d8dc79cd9fcf9a013077c300f545399ec5684c4bceaaeb2c62877",
-    "scripts/lib/reviewedDecisions20261204.mts": "89b49bd206020fc414088f5e0a9fb5e9cf18b6266f0b08fb573b4714b1f9c825",
+    "scripts/lib/reviewedDecisions20261204.mts": "a173855d6ca994206f7dffccff35e03e52cddb6e45bc465f413f6b5a0cdb3215",
     "scripts/lib/sourceComparisonScope.mts": "bb9fa220ccea7d4d05cb39d595fdd21794f66e0dab332c08040827d3a0bc4466",
     "scripts/lib/sourceRelationshipR460.mts": "e7a6f3196524e2be399f1b70b8cdf3cc0e495afd7aae352b3ccefb2faffd96fa",
     "scripts/migrate_macaque_bundles.mts": "f98b0467cca7c0b731b242d462e5201af7b9295e8a63a1327fb29dcd63f29ff8",
@@ -4708,10 +4712,10 @@
     "scripts/verify_hfd_104709_r460.R": "8b9fbf05732540f44ddfa5821284eea2270a88363f15c729e17d7132df10761f",
     "scripts/verify_hfd_107324_r460.R": "f08120709aad3c8275f0bf7cfd36c6dfe3859acc458ae115d05b2cfe0761562a",
     "scripts/verify_hfd_107324_source.py": "6f5b4742f136e310583696b71c8972ba57d1e36a6839ce42835d4df539bd4565",
-    "src/data/datasets.ts": "d6f2c048c95d9bc3a643670115889708003c322a7f5734bca3e756c17958175c",
+    "src/data/datasets.ts": "958747c8de63eeaf451b80246e43bfabaec6d19271114713a21fac7889f5f87a",
     "src/data/oxtAvpStudies.generated.json": "b493a1080a3b17d8c16613fc46c9205040f6c9cbe98799d7a2e9f7e7575451dd",
     "src/data/qualityChecks.ts": "9199d12927438493f0f02ee606265b8333b3a438e31fb2727acf75f7ad6f12ac",
-    "src/data/reviewedStudyMetadata.ts": "ff21176687854b10463537a18a5c64cc61ec27797c84390f3331ba309e766e5a",
+    "src/data/reviewedStudyMetadata.ts": "10392f842b8a1449e9a357097fead3d49742fb7c505e27971bb3fe7f4adafb24",
     "src/data/september5Studies.generated.json": "5cf70d433e736b540079275850335ab667452e82828ed8fcc237f3a7ecb4a22d"
   },
   "records": [
@@ -33921,7 +33925,7 @@
     {
       "datasetId": "mouse_arc_neun_development_gse189945",
       "assessment": {
-        "status": "pass",
+        "status": "review",
         "checks": [
           {
             "id": "source_integrity",
@@ -33949,8 +33953,8 @@
           {
             "id": "independent_replication",
             "label": "Independent biological replication",
-            "status": "pass",
-            "note": "5 baseline and 5 case pool units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. Primary methods select one mouse per sex per litter, terminally microdissect ARH at P12 or P35, and explicitly form five independent tissue pools of four mice per age and sex. All ten current female neuronal RNA aliases join exact original GEO titles. Each four-mouse tissue pool is one biological unit: five pools, twenty contributing mice per age. Male pools, glial fractions and DNA/RNA splits from the same pools do not increase n. Constituent animal and litter IDs are not published and are not invented. The current citation's statement of five female mice per age should be corrected to five four-mouse pools; the author VSD input and all sample selections remain unchanged.",
+            "status": "review",
+            "note": "Five independent four-mouse pools per age are documented, but the two ages differ in sex. GEO lists all ten pools as female. In the deposited values, all five PND35 pools contain RNA from the Y-linked genes Ddx3y, Eif2s3y, Kdm5d and Uty, and no PND12 pool clearly does. Differences between the ages may also reflect male RNA. Where it comes from is not known. Reviewed decision 2027-01-01 (study-sex-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
               "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
@@ -33961,7 +33965,11 @@
               "data/internal-qc/replication-2026-09-05/remaining-a/observations.json",
               "data/internal-qc/replication-2026-09-05/remaining-a/sourceMapping.mts",
               "data/internal-qc/replication-2026-09-05/remaining-a/acquisitions.json",
-              "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE189945.json"
+              "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE189945.json",
+              "data/quality/study-sex-2027-01-01/replication-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/quality/study-sex-2027-01-01/verify.py",
+              "geo_replication/datasets/GSE189945_mmus_arc_development/processed/GSE189945_expression.tsv.gz"
             ]
           },
           {
@@ -34029,7 +34037,7 @@
       },
       "contrasts": {
         "female_neun_pnd35_vs_pnd12": {
-          "status": "pass",
+          "status": "review",
           "checks": [
             {
               "id": "source_integrity",
@@ -34057,8 +34065,8 @@
             {
               "id": "independent_replication",
               "label": "Independent biological replication",
-              "status": "pass",
-              "note": "5 baseline and 5 case pool units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. Primary methods select one mouse per sex per litter, terminally microdissect ARH at P12 or P35, and explicitly form five independent tissue pools of four mice per age and sex. All ten current female neuronal RNA aliases join exact original GEO titles. Each four-mouse tissue pool is one biological unit: five pools, twenty contributing mice per age. Male pools, glial fractions and DNA/RNA splits from the same pools do not increase n. Constituent animal and litter IDs are not published and are not invented. The current citation's statement of five female mice per age should be corrected to five four-mouse pools; the author VSD input and all sample selections remain unchanged.",
+              "status": "review",
+              "note": "Five independent four-mouse pools per age are documented, but the two ages differ in sex. GEO lists all ten pools as female. In the deposited values, all five PND35 pools contain RNA from the Y-linked genes Ddx3y, Eif2s3y, Kdm5d and Uty, and no PND12 pool clearly does. Differences between the ages may also reflect male RNA. Where it comes from is not known. Reviewed decision 2027-01-01 (study-sex-v1).",
               "evidence": [
                 "data/internal-qc/replication-2026-09-05/replication-evidence.json",
                 "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
@@ -34069,7 +34077,11 @@
                 "data/internal-qc/replication-2026-09-05/remaining-a/observations.json",
                 "data/internal-qc/replication-2026-09-05/remaining-a/sourceMapping.mts",
                 "data/internal-qc/replication-2026-09-05/remaining-a/acquisitions.json",
-                "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE189945.json"
+                "data/internal-qc/replication-2026-09-05/remaining-a/mappings/GSE189945.json",
+                "data/quality/study-sex-2027-01-01/replication-decisions.json",
+                "scripts/lib/reviewedDecisions20261204.mts",
+                "data/quality/study-sex-2027-01-01/verify.py",
+                "geo_replication/datasets/GSE189945_mmus_arc_development/processed/GSE189945_expression.tsv.gz"
               ]
             },
             {
@@ -36165,7 +36177,7 @@
     {
       "datasetId": "dormouse_hypo_torpor_gse207494",
       "assessment": {
-        "status": "pass",
+        "status": "review",
         "checks": [
           {
             "id": "source_integrity",
@@ -36193,15 +36205,19 @@
           {
             "id": "independent_replication",
             "label": "Independent biological replication",
-            "status": "pass",
-            "note": "4 baseline and 4 case animal units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. Primary methods explicitly single-house adult garden dormice and sacrifice separate animals in early torpor or interbout arousal. All eight current GSMs and whole titles identify four animals per state. Late-torpor animals and other organs are excluded. Hibernation state is observational; unequal sex proportions, storage histories and state-specific terminal procedures remain potential model limitations. Author-assigned mouse feature IDs do not change the biological species or establish exact author reproduction.",
+            "status": "review",
+            "note": "Four animals per state are documented, but the two states differ in sex and the model has no sex term. Expression of the Y-linked genes Eif2s3y and Kdm5d indicates four males in early torpor, and three females and one male during interbout arousal. GEO lists one of the torpid animals (ET02) as female. Differences between the groups may reflect sex as well as torpor. Reviewed decision 2027-01-01 (study-sex-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
               "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
               "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/metadata/GSE207494_samplesheet.tsv",
               "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/metadata/GSE207494_family.soft.gz",
               "data/author-validation/continued-sources/advancement-sources-a-2026-09-05/GSE207494/PMC10839406.xml",
-              "data/internal-qc/replication-2026-09-05/remaining-b/mappings/GSE207494.json"
+              "data/internal-qc/replication-2026-09-05/remaining-b/mappings/GSE207494.json",
+              "data/quality/study-sex-2027-01-01/replication-decisions.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/quality/study-sex-2027-01-01/verify.py",
+              "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/processed/GSE207494_CPM_TMM.tsv.gz"
             ]
           },
           {
@@ -36276,7 +36292,7 @@
       },
       "contrasts": {
         "early_torpor_vs_interbout_arousal_author_mouse_projection": {
-          "status": "pass",
+          "status": "review",
           "checks": [
             {
               "id": "source_integrity",
@@ -36304,15 +36320,19 @@
             {
               "id": "independent_replication",
               "label": "Independent biological replication",
-              "status": "pass",
-              "note": "4 baseline and 4 case animal units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. Primary methods explicitly single-house adult garden dormice and sacrifice separate animals in early torpor or interbout arousal. All eight current GSMs and whole titles identify four animals per state. Late-torpor animals and other organs are excluded. Hibernation state is observational; unequal sex proportions, storage histories and state-specific terminal procedures remain potential model limitations. Author-assigned mouse feature IDs do not change the biological species or establish exact author reproduction.",
+              "status": "review",
+              "note": "Four animals per state are documented, but the two states differ in sex and the model has no sex term. Expression of the Y-linked genes Eif2s3y and Kdm5d indicates four males in early torpor, and three females and one male during interbout arousal. GEO lists one of the torpid animals (ET02) as female. Differences between the groups may reflect sex as well as torpor. Reviewed decision 2027-01-01 (study-sex-v1).",
               "evidence": [
                 "data/internal-qc/replication-2026-09-05/replication-evidence.json",
                 "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
                 "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/metadata/GSE207494_samplesheet.tsv",
                 "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/metadata/GSE207494_family.soft.gz",
                 "data/author-validation/continued-sources/advancement-sources-a-2026-09-05/GSE207494/PMC10839406.xml",
-                "data/internal-qc/replication-2026-09-05/remaining-b/mappings/GSE207494.json"
+                "data/internal-qc/replication-2026-09-05/remaining-b/mappings/GSE207494.json",
+                "data/quality/study-sex-2027-01-01/replication-decisions.json",
+                "scripts/lib/reviewedDecisions20261204.mts",
+                "data/quality/study-sex-2027-01-01/verify.py",
+                "geo_replication/datasets/GSE207494_eque_hypothalamus_hibernation/processed/GSE207494_CPM_TMM.tsv.gz"
               ]
             },
             {

@@ -16,9 +16,11 @@ const REVIEWED_PLACE: Readonly<Record<string, string>> = {
   // Purified cells: the track names the cells, and the GEO record the part they were taken from.
   mouse_tanycyte_insulin_gse185074: 'Mediobasal hypothalamus',
   mouse_sst_neuron_sex_gse224254: 'Tuberal hypothalamus',
-  // Punched out of coronal slices (PMID 30353127, 37591239). The tracks have the same words (reviewedTrackLabels.ts).
+  // Tissue punches (PMID 30353127, 37591239, 32895383). The tracks have the same words (reviewedTrackLabels.ts).
   mouse_hypo_hfd_emtab6929: 'Hypothalamus (tissue punch)',
   mouse_hypo_aging_gse212336: 'Hypothalamus (tissue punch)',
+  mouse_hypo_dr_gse227689: 'Hypothalamus (tissue punch)',
+  mouse_hypo_obob_fgf1_gse153551: 'Hypothalamus (tissue punch)',
 };
 
 export interface SampleOrigin {

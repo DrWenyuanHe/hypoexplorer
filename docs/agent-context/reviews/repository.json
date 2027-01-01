@@ -1,11 +1,14 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "dd9d7f7e6bc1d969188a858c90a54029548f6ac09b5c15cb8bc95e0346ce6faa",
-  "outcome": "no-impact",
-  "explanation": "Study descriptions, one public-page limitation, tests and release notes changed. The repository structure, the catalog, the commands and the split between the three repositories are the same, so the startup map needs no change.",
+  "fingerprint": "fc7caaca38dec02757dc3a7eb502275f1eb86968870c09551c0011e52ca44dfb",
+  "outcome": "updated",
+  "explanation": "The context generator reads several guarded corrections in reviewedStudyMetadata.ts, and a correction may add literal text to the same field; the maintenance guide says so and a test covers both, with the shapes it still refuses. The startup map counts registered studies, so it keeps 166, while the README counts the 165 on the site. Version 0.17.1. The directories, the commands and the split between the three repositories are the same.",
   "references": [
+    "scripts/agent-context/source.mjs",
+    "docs/agent-context/README.md",
     "AGENTS.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "README.md"
   ]
 }

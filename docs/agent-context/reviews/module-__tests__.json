@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "4ddb9c57fd42af79766a062b70e8ecec4acf891d8f9d6c0dc89aa5d6af7dafbd",
+  "fingerprint": "27937b9531ef75421fa89512073455b948ce4432db0ee95e7774c2f10b2c1005",
   "outcome": "no-impact",
-  "explanation": "studyWording.test.ts covers the two studies that sampled a hypothalamus punch: the page prints the punch once, also before the counts load, and the browse bucket stays Whole hypothalamus. No test helper, fixture or test boundary changed. The label, loader and public-page tests cover the synced punch labels and the review status of GSE240365.",
+  "explanation": "The registry tests pin the synced citations and labels and that listDatasets() and getDataset() leave out GSE245146 while DATASETS still holds 166 entries. The category and grouping tests read the listed studies. studyWording.test.ts covers the two further studies that sampled a hypothalamus punch, and verificationView.test.tsx counts the evidence records of the listed studies, as the page does. No test helper, fixture or test boundary changed.",
   "references": [
-    "src/__tests__/studyWording.test.ts"
+    "src/__tests__/datasetsRegistry.test.ts",
+    "src/__tests__/datasets.test.ts",
+    "src/__tests__/verificationView.test.tsx"
   ]
 }

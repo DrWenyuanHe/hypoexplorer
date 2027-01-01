@@ -34,7 +34,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Mouse hypothalamus — hibernation cis-element KO (bulk RNA-seq) — Mus musculus; bulk RNA-seq.
 
-Hypothalamus (fed), WT vs conserved-noncoding-element KO — hibernation metabolic regulation (GSE295250)
+Hypothalamus (fed), WT vs conserved-noncoding-element KO — hibernation metabolic regulation (GSE295250). The paper reports adult female mice. In our analysis of the deposited counts, Y-linked genes indicate that all six are male
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -74,7 +74,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Aged mouse hypothalamus — acute dietary restriction (bulk RNA-seq) — Mus musculus; bulk RNA-seq.
 
-Whole hypothalamus from 19-month-old female C57BL/6JN mice, ad libitum feeding vs five weeks of acute dietary restriction, n=4/4. The separate young-plasma experiment is not mixed into this contrast (Hahn et al., Cell 2023, PMID 37591239; GSE227689)
+Hypothalamus punches from 19-month-old female C57BL/6JN mice, ad libitum feeding vs five weeks of acute dietary restriction, n=4/4. The separate young-plasma experiment is not mixed into this contrast (Hahn et al., Cell 2023, PMID 37591239; GSE227689)
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 

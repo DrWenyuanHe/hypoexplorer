@@ -50,7 +50,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Mouse hypothalamus — circadian-rhythm disruption — Mus musculus; bulk RNA-seq.
 
-Whole-hypothalamus RNA-seq from five 8-week control and five 8-week circadian-rhythm-disrupted mice. Aged animals and non-hypothalamic tissues are excluded; the official FPKM values are analyzed as documented log2(FPKM+1) without rounding (GSE264350)
+Whole-hypothalamus RNA-seq from five 8-week control and five 8-week circadian-rhythm-disrupted mice. Aged animals and non-hypothalamic tissues are excluded; the official FPKM values are analyzed as documented log2(FPKM+1) without rounding (GSE264350). The preprint reports female mice. In our analysis of the deposited values, Y-linked genes indicate that all ten are male
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -66,7 +66,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Djungarian-hamster hypothalamus — spontaneous daily torpor — Phodopus sungorus; bulk RNA-seq.
 
-Whole-hypothalamus RNA-seq at ZT04 comparing four short-photoperiod hamsters in spontaneous daily torpor with four short-photoperiod normothermic animals, adjusted for sex. Long-photoperiod animals are excluded; fractional RSEM count estimates are keyed by the authors' documented BLASTx projection to mouse GRCm39 GeneIDs and preserved without rounding (PMID 34894101; GSE179663)
+Whole-hypothalamus RNA-seq at ZT04 comparing four short-photoperiod hamsters in spontaneous daily torpor with four short-photoperiod normothermic animals, adjusted for the recorded sex. Long-photoperiod animals are excluded; fractional RSEM count estimates are keyed by the authors' documented BLASTx projection to mouse GRCm39 GeneIDs and preserved without rounding (PMID 34894101; GSE179663). In our analysis of the deposited counts, Y-linked genes indicate that one normothermic animal recorded as male (SPNT19) is female. The normothermic group then has three females and one male, and the torpor group one female and three males
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -82,7 +82,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Garden-dormouse hypothalamus — early torpor — Eliomys quercinus; bulk RNA-seq.
 
-Whole-hypothalamus RNA-seq from four garden dormice in early torpor versus four during interbout arousal. Late-torpor samples are excluded; RSEM expected counts are keyed by the authors' documented BLASTx projection to mouse GRCm39 GeneIDs and are preserved without rounding (PMID 37925593; GSE207494)
+Whole-hypothalamus RNA-seq from four garden dormice in early torpor versus four during interbout arousal. Late-torpor samples are excluded; RSEM expected counts are keyed by the authors' documented BLASTx projection to mouse GRCm39 GeneIDs and are preserved without rounding (PMID 37925593; GSE207494). In our analysis of the deposited counts, Y-linked genes indicate four males in early torpor, and three females and one male during interbout arousal. GEO lists one of the torpid animals as female. The model has no sex term, so differences between the groups may reflect sex as well as torpor
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -114,7 +114,7 @@ Declaration: [src/data/september5Studies.generated.json](<../../../src/data/sept
 
 Mouse SCN NPAS4 and light response — Mus musculus; bulk RNA-seq.
 
-NPAS4 bulk experiment only. Each genotype/light arm has three independent pools of six SCN pairs. Time-course and ChIP assays are separate experiments and excluded.
+NPAS4 bulk experiment only. Each genotype/light arm has three independent pools of six SCN pairs. Time-course and ChIP assays are separate experiments and excluded. GEO lists the mice as male, but the paper used both sexes. In our analysis of the deposited counts, the wild-type pools collected in the dark contain less RNA from Y-linked genes than the knockout pools, so differences between them may reflect sex as well as genotype.
 
 Declaration: [src/data/september5Studies.generated.json](<../../../src/data/september5Studies.generated.json>). Metadata adapter: [src/data/reviewedStudyMetadata.ts](<../../../src/data/reviewedStudyMetadata.ts>).
 

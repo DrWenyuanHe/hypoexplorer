@@ -35,7 +35,7 @@ describe('sampleOrigin', () => {
     expect(place('mouse_sst_neuron_sex_gse224254')).toBe('Tuberal hypothalamus');
   });
 
-  it.each(['mouse_hypo_hfd_emtab6929', 'mouse_hypo_aging_gse212336'])('says %s sampled a punch, once, and keeps its filter bucket', (id) => {
+  it.each(['mouse_hypo_hfd_emtab6929', 'mouse_hypo_aging_gse212336', 'mouse_hypo_dr_gse227689', 'mouse_hypo_obob_fgf1_gse153551'])('says %s sampled a punch, once, and keeps its filter bucket', (id) => {
     const dataset = getDataset(id)!;
     expect(dataset.region).toBe('Whole hypothalamus');
     expect(sampleOrigin(dataset, 'Hypothalamus (tissue punch)')).toEqual({ cultured: false, place: 'Hypothalamus (tissue punch)', detail: null });

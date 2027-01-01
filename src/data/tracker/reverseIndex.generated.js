@@ -110,7 +110,6 @@ export const TRACKER_REVERSE_INDEX = {
   "zebrafish_hypo_fluoxetine_gse141144": "GSE141144",
   "mouse_hypo_lef1_gse98519": "GSE98519",
   "chicken_hypo_rfi_gse278826": "GSE278826",
-  "pig_hypo_mia_gse245146": "GSE245146",
   "chicken_hypo_lcitrulline_gse202003": "GSE202003",
   "chicken_poah_ehc_gse298648": "GSE298648",
   "chicken_hypo_development_gse104255": "GSE104255",

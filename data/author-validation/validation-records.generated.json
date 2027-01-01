@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-31T04:45:20.857Z",
+  "generatedAt": "2027-01-01T19:11:54.701Z",
   "scope": {
     "registryDatasets": 166,
     "inScopeDatasets": 165,
@@ -8,9 +8,9 @@
     "unit": "dataset x registered contrast"
   },
   "inputSha256": {
-    "data/author-validation/verification-review.json": "193d8598b1d918c3685c09323613618425826646842f863a626e0e002611af2d",
-    "data/author-validation/manual-review.json": "c69895f4899627be50564f70e156f12649136646e8bbfbba5c22758d6966c4a6",
-    "data/author-validation/comparability-review.json": "134e978b6c9f0edbb64bd9b0988b108691bd47015fd16540c1928871c6562d57",
+    "data/author-validation/verification-review.json": "86ada45cd8ca277c713269aa4f7f641cf1cf524e68992d6f6fa4aa2e4052a10c",
+    "data/author-validation/manual-review.json": "8205584749d3457102c0e20e7193dc7e4edde4223cca3079bad703d59713599c",
+    "data/author-validation/comparability-review.json": "2d5b731b4e3bdfaf64ff420f14685fdbd6b863ba171fe86c3ced39763a2c204c",
     "data/author-validation/additional-comparison-specs.json": "747cd4a9aa9e4b40c6625191e0b4f3707e7b08da9cf1c8fa68cb450e334c89b8",
     "data/author-validation/direct-comparisons.generated.json": "1968f00f7c699c0c29cec66ee4caf6d68245e6054aeebcaf520b58b76a5c8360"
   },
@@ -300,7 +300,7 @@
       "note": "The GEO workbook supplies counts and RPKM for 13 libraries. The seven deposited controls match the registered sample sheet. Figure 1E–F plots Agrp-A, -B and -C in transcripts per million (TPM) and gives their within-gene percentages. Summing the three plotted means on the linear TPM scale could approximate mean total Agrp for each figure group. The caption does not identify the individual libraries. Figure 2A tests whole-gene Agrp by genotype on chow, and Table 1 tests it by genotype in HFD-fed males. PMC and Europe PMC list no supplement. The workbook and repository searches yielded no author gene-level HFD-minus-chow effect for the registered controls. The figure and source inventory are available at https://pmc.ncbi.nlm.nih.gov/articles/PMC10866620/figure/F0001/ and data/author-validation/continued-sources/GSE225038/codex-2026-11-21/SOURCES.tsv.",
       "reviewFlags": [
         "The legacy analysis has no committed source-file checksum manifest. This review fingerprints the GEO workbook. The converted TSV.gz count input was unavailable for rehashing in this checkout.",
-        "Figure 1E–F reports two males and two females per diet. The deposited chow controls comprise two male libraries and one female library. The public records leave the figure’s sample membership and the reason for the count discrepancy unresolved."
+        "Figure 1E–F reports two males and two females per diet. The deposited chow controls are labelled as two male libraries and one female library, but all three express Y-linked genes. The public records leave the figure’s sample membership and the reason for the count discrepancy unresolved."
       ],
       "database": "GEO",
       "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE225038",
@@ -5314,7 +5314,7 @@
           "dimensions": {
             "cohort": {
               "status": "matched",
-              "note": "The registered samples, fed E3 count matrix and S5 expression columns resolve the same three KO and three WT libraries from adult female mouse hypothalamus. GEO WT replicates 1–3 are GSM8944231, GSM8944235 and GSM8944238. KO replicates 1–3 are GSM8944236, GSM8944237 and GSM8944239. All six raw library totals and 129,612 published symbol-by-library counts reconcile. Individual GEO characteristics and library names specify fed despite a generic fasting protocol. The A–E figure caption’s n=4 mice is unresolved for panel C. The cohort rating applies to the deposited table."
+              "note": "The registered samples, fed E3 count matrix and S5 expression columns resolve the same three KO and three WT libraries from adult mouse hypothalamus. The paper reports females, but all six libraries express Y-linked genes. GEO WT replicates 1–3 are GSM8944231, GSM8944235 and GSM8944238. KO replicates 1–3 are GSM8944236, GSM8944237 and GSM8944239. All six raw library totals and 129,612 published symbol-by-library counts reconcile. Individual GEO characteristics and library names specify fed despite a generic fasting protocol. The A–E figure caption’s n=4 mice is unresolved for panel C. The cohort rating applies to the deposited table."
             },
             "contrast": {
               "status": "matched",
@@ -5492,7 +5492,7 @@
           "dimensions": {
             "cohort": {
               "status": "limited",
-              "note": "Each day-five GSM records one male ob/ob mouse. Counts, group metadata, GEO titles and the registered samplesheet identify 9 treated and 14 vehicle libraries. The caption and bulk Methods report 9 versus 7. The seven Non-Diabetic labels have no recorded classification time or GSM-linked screening glucose. The registry labels the region Whole hypothalamus. The bulk Methods refer to the single-nucleus dissection, which describes a 2-mm punch from a 1.5-mm coronal block."
+              "note": "Each day-five GSM records one male ob/ob mouse. Counts, group metadata, GEO titles and the registered samplesheet identify 9 treated and 14 vehicle libraries. The caption and bulk Methods report 9 versus 7. The seven Non-Diabetic labels have no recorded classification time or GSM-linked screening glucose. The registry files the region under Whole hypothalamus and labels the track as a tissue punch. The bulk Methods refer to the single-nucleus dissection, which describes a 2-mm punch from a 1.5-mm coronal block."
             },
             "contrast": {
               "status": "matched",
@@ -10849,7 +10849,7 @@
           "dimensions": {
             "cohort": {
               "status": "limited",
-              "note": "Species, sex, age and anatomical dissection align. The qPCR panels use six animals per arm, with six litters per arm specified for Figure 6A. GEO treatment fields and the sample sheet document four F1 libraries per arm. Animal overlap and the RNA library-to-litter mapping are unknown."
+              "note": "Species and anatomical dissection align. GEO lists all animals as female, but all four EDC libraries contain RNA from Y-linked genes and no vehicle library does, and myelin genes are about 100 times lower in the EDC group. The qPCR panels use six animals per arm, with six litters per arm specified for Figure 6A. GEO treatment fields and the sample sheet document four F1 libraries per arm. Animal overlap and the RNA library-to-litter mapping are unknown."
             },
             "contrast": {
               "status": "matched",
@@ -15253,7 +15253,7 @@
       "note": "The exact author table and local result share all 17,421 local genes. Across all genes Pearson/Spearman log2FC are 0.680/0.801; among 5,468 genes with author baseMean >=1000, Pearson improves to 0.822 and the median absolute effect difference is 0.0868. Author-significant directions agree for 96.43% overall and approximately 98% in the expressed subset. The author has 645 FDR calls and local edgeR-QL has none; group-only edgeR, sex-adjusted OLS, and rounded-count diagnostics also yield no BH calls, ruling out the local sex covariate as the cause.",
       "reviewFlags": [
         "Author FDR calls cannot be reproduced without the exact DESeq2 version, filtering, and preprocessing details; validation is effect-level, not inferential.",
-        "The case/control donor set is severely sex-imbalanced, limiting biological interpretation."
+        "The case/control donor set is severely sex-imbalanced, limiting biological interpretation. One control line recorded as female (87iCTR) expresses Y-linked genes, which makes it five male and two female controls against one male and four female obese donors."
       ],
       "database": "GEO",
       "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE95243",
@@ -16432,7 +16432,7 @@
           "dimensions": {
             "cohort": {
               "status": "limited",
-              "note": "GEO, ENA, the count columns and the samplesheet identify four POAH libraries per arm at hour two, two female and two male. The paper reports one conditioning incubator per treatment, followed by a common hatcher. In the design described, a treatment effect cannot be separated from a setter effect. Across the deposit, Rep_A–Rep_F identify treatment-by-time groups. Independent assignments across runs and the exact author fitting cohort remain undocumented."
+              "note": "GEO, ENA, the count columns and the samplesheet identify four POAH libraries per arm at hour two, recorded as two female and two male. W-linked genes indicate three males and one female in the control arm, and one male and three females in the conditioned arm. The paper reports one conditioning incubator per treatment, followed by a common hatcher. In the design described, a treatment effect cannot be separated from a setter effect. Across the deposit, Rep_A–Rep_F identify treatment-by-time groups. Independent assignments across runs and the exact author fitting cohort remain undocumented."
             },
             "contrast": {
               "status": "compatible",
@@ -17444,7 +17444,7 @@
       },
       "contrastCount": 1,
       "summary": "Published neuronal age effects pool both sexes. The archived female coefficient has no deposited result table.",
-      "note": "For track arc_neun, the registered female_neun_pnd35_vs_pnd12 contrast uses five independent four-mouse female pools at P12 and five at P35. All ten libraries match Table S1 and GEO. The registered limma coefficient measures P35 minus P12 on deposited VSD values. S4b reports shrunken DESeq2 log2 fold changes across sexes, including five male P12 and four male P35 pools. Its 863 paper-threshold calls reproduce the two counts in Figure S4C. The sex sheets compare male with female at fixed ages. Figure S4E shows per-pool TPM against methylation, and the female-age entries in S2/S3 are methylation results. Zenodo defines group_neuron35f_vs_neuron12f but omits the numerical output. The GEO RNA supplement contains VSD expression, and the sample files contain methylation coverage. Female-age effects, P values and FDR remain unassessed. See continued-sources/GSE189945/codex-2026-11-24/SEARCH_LOG.md and audit.json.",
+      "note": "For track arc_neun, the registered female_neun_pnd35_vs_pnd12 contrast uses five independent four-mouse pools at P12 and five at P35, listed as female. All ten libraries match Table S1 and GEO. All five P35 pools contain RNA from Y-linked genes, and no P12 pool clearly does. The registered limma coefficient measures P35 minus P12 on deposited VSD values. S4b reports shrunken DESeq2 log2 fold changes across sexes, including five male P12 and four male P35 pools. Its 863 paper-threshold calls reproduce the two counts in Figure S4C. The sex sheets compare male with female at fixed ages. Figure S4E shows per-pool TPM against methylation, and the female-age entries in S2/S3 are methylation results. Zenodo defines group_neuron35f_vs_neuron12f but omits the numerical output. The GEO RNA supplement contains VSD expression, and the sample files contain methylation coverage. Female-age effects, P values and FDR remain unassessed. See continued-sources/GSE189945/codex-2026-11-24/SEARCH_LOG.md and audit.json.",
       "reviewFlags": [],
       "database": "GEO",
       "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE189945",
@@ -17880,7 +17880,7 @@
           "dimensions": {
             "cohort": {
               "status": "matched",
-              "note": "Eight individual short-photoperiod hamsters provided whole hypothalamus near ZT04. SPHT02, SPHT10, SPHT26 and SPHT33 were in torpor (one female, three males). SPNT19, SPNT36, SPNT37 and SPNT38 were normothermic (two females, two males). Four long-photoperiod animals fall outside the registered comparison. Table S1 documents sex, state and terminal temperature. Table S2, GEO, ENA and the registered sample sheet link the animals to their libraries. The original statistical input CSV is absent from the archived inventory."
+              "note": "Eight individual short-photoperiod hamsters provided whole hypothalamus near ZT04. SPHT02, SPHT10, SPHT26 and SPHT33 were in torpor (one female, three males). SPNT19, SPNT36, SPNT37 and SPNT38 were normothermic (two females, two males). These are the recorded sexes. Y-linked genes indicate that SPNT19, recorded as male, is female. Four long-photoperiod animals fall outside the registered comparison. Table S1 documents sex, state and terminal temperature. Table S2, GEO, ENA and the registered sample sheet link the animals to their libraries. The original statistical input CSV is absent from the archived inventory."
             },
             "contrast": {
               "status": "compatible",
@@ -18601,7 +18601,7 @@
       },
       "contrastCount": 1,
       "summary": "The published nursed RNA contrasts are sex-specific. The companion expression ratios have unresolved cohort and model definitions.",
-      "note": "The GEO family SOFT, matrix headers and registered sample sheet agree on 15 nursed MIA libraries (7 female, 8 male) and 20 nursed controls (10 female, 10 male). The model uses one RNA observation per piglet and includes sex and prenatal group. Prenatal treatment was assigned to gilts, and the registered model has no litter term. Rodriguez-Zas et al. report an edgeR analysis of 18,295 genes in 72 P22 piglets, with prenatal group, nursing, sex and their interactions. Their design figure shows nine animals per cell. GEO lists 73 libraries in unequal cells. S1 Table and main Table 2 give selected factorial effects. Figure 2C/D and S4 Table show control minus MIA separately by sex. In the companion RRBS study of 24 piglets, Alsegehy et al. annotate methylated sites with proximal-gene RNA expression ratios from GSE227725. Table 2 includes six sites labeled overall MIA versus control. The paper gives five numeric ratios and one missing value for those rows, without specifying which RNA samples or sex adjustment underlie them.",
+      "note": "The GEO family SOFT, matrix headers and registered sample sheet agree on 15 nursed MIA libraries (7 female, 8 male) and 20 nursed controls (10 female, 10 male). One MIA library recorded as female (A6_P_F_N) expresses the Y-linked gene EIF1AY. The model uses one RNA observation per piglet and includes sex and prenatal group. Prenatal treatment was assigned to gilts, and the registered model has no litter term. Rodriguez-Zas et al. report an edgeR analysis of 18,295 genes in 72 P22 piglets, with prenatal group, nursing, sex and their interactions. Their design figure shows nine animals per cell. GEO lists 73 libraries in unequal cells. S1 Table and main Table 2 give selected factorial effects. Figure 2C/D and S4 Table show control minus MIA separately by sex. In the companion RRBS study of 24 piglets, Alsegehy et al. annotate methylated sites with proximal-gene RNA expression ratios from GSE227725. Table 2 includes six sites labeled overall MIA versus control. The paper gives five numeric ratios and one missing value for those rows, without specifying which RNA samples or sex adjustment underlie them.",
       "reviewFlags": [
         "The reported RNA study design and deposited cell counts differ. The authors’ fitted library roster remains unknown.",
         "The overall expression ratios in Gene Table 2 remain candidates for a selected-gene comparison if their RNA cohort, contrast and sex handling can be established."
@@ -19012,7 +19012,7 @@
       "verification": {
         "resultAvailability": "available",
         "comparisonOutcome": "method_differences",
-        "reason": "2026-09-05 advancement: 14,528 finite matched effects from 14,862 author numeric effects; Pearson 0.83089862, Spearman 0.83313354, nonzero direction agreement 84.313%, median absolute log2FC difference 0.064018, paired RMS effect ratio 0.873019. Full 14,862-gene author ET-vs-IBA result table. The paper specifies four ET and four IBA animals with sex adjustment; excluded LT01 belongs to the unused LT arm. Local edgeR uses the same eight target animals with sex adjustment. Author normalization across all 11 retained libraries differs from local normalization of eight libraries. Missing author adjusted P remains unavailable; full local discovery counts and finite paired tests are reported separately. Numerical values are recalculated from the unchanged current registered DE table. Evidence and reproducible extraction are in continued-sources/advancement-sources-a-2026-09-05/GSE207494/.",
+        "reason": "2026-09-05 advancement: 14,528 finite matched effects from 14,862 author numeric effects; Pearson 0.83089862, Spearman 0.83313354, nonzero direction agreement 84.313%, median absolute log2FC difference 0.064018, paired RMS effect ratio 0.873019. Full 14,862-gene author ET-vs-IBA result table. The paper specifies four ET and four IBA animals with sex adjustment; excluded LT01 belongs to the unused LT arm. Local edgeR uses the same eight target animals without a sex term. Author normalization across all 11 retained libraries differs from local normalization of eight libraries. Missing author adjusted P remains unavailable; full local discovery counts and finite paired tests are reported separately. Numerical values are recalculated from the unchanged current registered DE table. Evidence and reproducible extraction are in continued-sources/advancement-sources-a-2026-09-05/GSE207494/.",
         "nextStep": "Retrieve the original OPARU statistical script and historical normalization/design settings; reconcile the measured ET-vs-IBA effect differences using the 11-library author model versus eight-library registered model. Keep 272 shared missing-author-FDR rows separate from negative tests.",
         "fullyVerifiedContrasts": [],
         "evidenceLevel": "author_results",
@@ -19028,11 +19028,11 @@
           "dimensions": {
             "cohort": {
               "status": "matched",
-              "note": "Published four-animal ET and IBA target arms and sex covariate match the eight named GEO/local samples; excluded LT01 is outside the target contrast."
+              "note": "Published four-animal ET and IBA target arms match the eight named GEO/local samples; excluded LT01 is outside the target contrast. GEO lists ET02 as female, but it expresses Y-linked genes, which makes it four males in ET, and three females and one male in IBA."
             },
             "contrast": {
               "status": "matched",
-              "note": "Published ET-versus-IBA direction matches registered ET-minus-IBA; same target animals and sex covariate."
+              "note": "Published ET-versus-IBA direction matches registered ET-minus-IBA; same target animals. The registered model has no sex term."
             },
             "features": {
               "status": "compatible",
@@ -19087,7 +19087,7 @@
       },
       "contrastCount": 1,
       "summary": "Original author results compared against current registered output",
-      "note": "2026-09-05 advancement: 14,528 finite matched effects from 14,862 author numeric effects; Pearson 0.83089862, Spearman 0.83313354, nonzero direction agreement 84.313%, median absolute log2FC difference 0.064018, paired RMS effect ratio 0.873019. Full 14,862-gene author ET-vs-IBA result table. The paper specifies four ET and four IBA animals with sex adjustment; excluded LT01 belongs to the unused LT arm. Local edgeR uses the same eight target animals with sex adjustment. Author normalization across all 11 retained libraries differs from local normalization of eight libraries. Missing author adjusted P remains unavailable; full local discovery counts and finite paired tests are reported separately. Numerical values are recalculated from the unchanged current registered DE table. Evidence and reproducible extraction are in continued-sources/advancement-sources-a-2026-09-05/GSE207494/.",
+      "note": "2026-09-05 advancement: 14,528 finite matched effects from 14,862 author numeric effects; Pearson 0.83089862, Spearman 0.83313354, nonzero direction agreement 84.313%, median absolute log2FC difference 0.064018, paired RMS effect ratio 0.873019. Full 14,862-gene author ET-vs-IBA result table. The paper specifies four ET and four IBA animals with sex adjustment; excluded LT01 belongs to the unused LT arm. Local edgeR uses the same eight target animals without a sex term. Author normalization across all 11 retained libraries differs from local normalization of eight libraries. Missing author adjusted P remains unavailable; full local discovery counts and finite paired tests are reported separately. Numerical values are recalculated from the unchanged current registered DE table. Evidence and reproducible extraction are in continued-sources/advancement-sources-a-2026-09-05/GSE207494/.",
       "reviewFlags": [
         "A known gene-expression artifact has not been retrieved; its exact DE-statistics schema remains unconfirmed."
       ],
@@ -19759,7 +19759,7 @@
         "resultAvailability": "partial",
         "comparisonOutcome": "not_comparable",
         "reason": "The authors analyzed saline, fasting and poly(I:C) offspring of both sexes. Table S1 labels the maternal coefficient as a main effect in that analysis. Its precise reference cells or averaging weights are undocumented. Figure 5 conditions each maternal comparison on sex and juvenile treatment. Neither source supplies an identifiable reference for the single sex-adjusted maternal coefficient in the 38 registered saline libraries.",
-        "nextStep": "Reopen on a gene-level author table or original fitted contrast that identifies the day-60 saline cohort and the common maternal effect adjusted for sex. Either contrast direction is usable when documented. Orient author effects to PRRSV minus control before comparison. For a fitted model, verify the sample identities, biological unit, design and contrast weights. Assess the available identifiers, effect units, coverage and any reported P values or FDR.",
+        "nextStep": "Ask the authors which library each column of the deposited matrix holds. Its sample names do not match its columns (data/quality/gse245146-columns-2027-01-01/README.md), so the registered result cannot be used and the study is off the site. After that, reopen on a gene-level author table or original fitted contrast that identifies the day-60 saline cohort and the common maternal effect adjusted for sex. Either contrast direction is usable when documented. Orient author effects to PRRSV minus control before comparison. For a fitted model, verify the sample identities, biological unit, design and contrast weights. Assess the available identifiers, effect units, coverage and any reported P values or FDR.",
         "fullyVerifiedContrasts": [],
         "evidenceLevel": "source_only",
         "comparability": {
@@ -19833,6 +19833,7 @@
       "summary": "The published maternal effects do not establish the sex-adjusted contrast within saline",
       "note": "Rodriguez-Zas et al. studied individual hypothalamic libraries from 112 day-60 pigs. Maternal exposure was assigned to gilts. The authors report trimmed-mean normalization and edgeR 3.14 for the maternal exposure, juvenile treatment and sex factors and their interactions. The September 5 manual review records retrieval of the original Illinois DOCX and cites continued-sources/advancement-sources-b-2026-09-05/GSE245146/scope-audit.json. The November review independently checked all 30 pages rendered by the Illinois-linked viewer. Table S1 gives gene symbols, log2 fold changes and FDR for 159 selected maternal main-effect rows. The maternal column and paper methods give the direction as control minus PRRSV. The S1 caption gives the reverse order. The authors do not supply the coding and weights needed to identify this coefficient with the common maternal effect within saline. Tables S2 and S3 give pathway enrichment. Figure 5 shows control minus maternal immune activation for pain-pathway genes separately in saline-treated males and females. HypoExplorer uses 17 maternal-PRRSV and 21 maternal-control saline offspring. Its additive limma model on log2(TPM + 1) estimates a common PRRSV-minus-control coefficient with sex as a covariate. The pig is the observation and the model has no litter term. GEO provides sample expression values. The reviewed sources did not yield an author gene table or fitted contrast for this coefficient. Author effect concordance, raw P values and FDR for the registered contrast remain unassessed. See data/author-validation/continued-sources/GSE245146/codex-2026-11-24/SEARCH_LOG.md.",
       "reviewFlags": [
+        "The sample names in the deposited matrix do not match its columns, so the registered result cannot be used. See data/quality/gse245146-columns-2027-01-01/README.md.",
         "The factorial maternal coefficient lacks documented contrast weights for a saline-only common effect. The two saline networks in Figure 5 each represent one sex."
       ],
       "database": "GEO",

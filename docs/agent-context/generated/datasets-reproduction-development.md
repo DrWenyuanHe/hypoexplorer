@@ -26,7 +26,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Mouse hypothalamus — maternal vs artificial rearing (bulk RNA-seq) — Mus musculus; bulk RNA-seq.
 
-Hypothalamus, maternally vs artificially reared — early-life maternal care (GSE305688)
+Hypothalamus, maternally vs artificially reared — early-life maternal care (GSE305688). In our analysis of the deposited counts, Y-linked genes indicate that all three artificially reared pups are male, and that the maternally reared group has two males and two females. The paper reports two males and one female in the artificially reared group. The model has no sex term
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -66,7 +66,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Rat mediobasal hypothalamus / preoptic area — perinatal EDC mixture (bulk RNA-seq) — Rattus norvegicus; bulk RNA-seq.
 
-P21 female Wistar-rat mediobasal hypothalamus/preoptic area, F1 vehicle vs maternal-lineage endocrine-disrupting-chemical mixture, four registered RNA profiles per arm. The RNA library-to-dam/litter assignment is unresolved. F3 animals are excluded (PMID 34383603; GSE168151)
+P21 Wistar-rat mediobasal hypothalamus/preoptic area, F1 vehicle vs maternal-lineage endocrine-disrupting-chemical mixture, four registered RNA profiles per arm. The RNA library-to-dam/litter assignment is unresolved. F3 animals are excluded (PMID 34383603; GSE168151). GEO lists all eight rats as female. In our analysis of the deposited counts, all four exposed libraries contain RNA from Y-linked genes and no control library does. Myelin genes are also about 100 times lower in the exposed group, so differences between the groups may reflect more than the exposure
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -138,7 +138,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Mouse arcuate neurons — postnatal development — Mus musculus; bulk RNA-seq.
 
-RNA-seq of FANS-sorted NeuN-positive arcuate nuclei from five independent four-mouse tissue pools at PND12 and five at PND35, all female. The primary sampling selected one mouse per sex per litter; each pool counts once. Male, NeuN-negative, and WGBS samples are excluded; the deposited DESeq2 variance-stabilized values are analyzed unchanged (PMID 36170368; GSE189945)
+RNA-seq of FANS-sorted NeuN-positive arcuate nuclei from five independent four-mouse tissue pools at PND12 and five at PND35, all listed as female by GEO. The primary sampling selected one mouse per sex per litter; each pool counts once. Male, NeuN-negative, and WGBS samples are excluded; the deposited DESeq2 variance-stabilized values are analyzed unchanged (PMID 36170368; GSE189945). In our analysis of these values, all five PND35 pools contain RNA from Y-linked genes and no PND12 pool clearly does, so differences between the ages may also reflect male RNA
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
