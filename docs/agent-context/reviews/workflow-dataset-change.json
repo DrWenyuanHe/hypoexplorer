@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "0ea6abc7cd1c9a30d3f5b57c7b32dd2a5f514b086d7f1e81e8bf98566702f076",
+  "fingerprint": "2d0db696f52836f58462cc046f2042e8f707b73e5b6fe2d588e93f66c594082b",
   "outcome": "no-impact",
-  "explanation": "The edits to workflows.md are in the UI section: which atlas flags hosted builds turn on and which releases the edge admits. No dataset, contract file, bundle or step of bringing in a study changed.",
+  "explanation": "dataOriginLayout.ts, a contract file, gains hypomap-human; the same edit was merged in hypoexplorer-analysis at a59db2f and synced, and contract-lock.json names that commit. The edits to workflows.md and EXPRESSION_SURVEY.md say which atlas flags hosted builds turn on and when such a build may be deployed, and those under scripts/ are comments, usage text and the smoke test. No dataset, bundle or step of bringing in a study changed.",
   "references": [
-    "docs/agent-context/workflows.md"
+    "src/data/dataOriginLayout.ts",
+    "docs/agent-context/workflows.md",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

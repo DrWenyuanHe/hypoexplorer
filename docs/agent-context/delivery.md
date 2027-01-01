@@ -519,10 +519,9 @@ data host too, so the tile fails there even with the release installed; `dev:off
 the flag in `.env.offline.local` reads the local copy. In order, each step only with the
 maintainer's approval of these files and of the CC BY 4.0 basis:
 
-1. `src/data/dataOriginLayout.ts` is a contract file, so the line that admits the tag is
-   merged in hypoexplorer-analysis first and copied here with `contract:sync`
-   ([steps](../runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)). Until then
-   `contract:check` fails on this branch.
+1. Done on 2027-01-01: `src/data/dataOriginLayout.ts` is a contract file, so the line that
+   admits the tag was merged in hypoexplorer-analysis first and copied here with
+   `contract:sync` ([steps](../runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)).
 2. From this branch, [the HypoMap atlas](#hypomap-atlas) step 2 (`edge:apply`). Until the
    branch is merged, run `edge:apply` and `verify:edge` only from it: from `main`,
    `edge:apply --apply` would drop the tag again, and `verify:edge` would report the human

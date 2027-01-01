@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "dc43bebd952d55ae2dc62f3f485b1f3c5d936a3a44f28e2a3bbb9434beb1da77",
+  "fingerprint": "70075f5628c01ad90d245600c7bf8d8a39436b247c132a4ff6c02659d585dee3",
   "outcome": "updated",
   "explanation": "delivery.md's human atlas section gives what the release makes public (counts and sums per donor and cluster, 245 pairs of one nucleus, and each donor's ID, sex and age), its size, its licence basis, the count of header rules (99 of 100), and the order: contract file, rules, upload, edge check, version raise, merge and deploy. It states that on 2027-01-01 the release is not published, that a build deployed before it shows a tile that cannot load, and that edge:apply and verify:edge run only from the branch until the merge. The macaque section says where its allow-list line is edited. The published tags, the proxy and the smoke's expectations are updated. The rules in cloudflare/ are rendered from the layout and not applied.",
   "references": [
