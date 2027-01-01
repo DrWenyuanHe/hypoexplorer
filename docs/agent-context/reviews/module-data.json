@@ -1,10 +1,13 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "cad9460e2c50dd3145edb89e718ea5b96c1bc7d40c3421c35fe6b61ac37d8e03",
-  "outcome": "no-impact",
-  "explanation": "Only the tracker notes in src/data/tracker/reviews.json changed: GSE245146 is rejected with the reason, and three notes no longer state a sex that the data contradict. The registry, the labels and the ledgers are contract files and follow with contract:sync. No loader or policy changed.",
+  "fingerprint": "d357eefc5603b0a9b7843f9f7981663eeaad8b7834acbb2baac9d4f0f3dae97a",
+  "outcome": "updated",
+  "explanation": "datasets.ts has WITHDRAWN: a study named there stays in DATASETS for the evidence ledgers, and listDatasets(), getDataset() and datasetsByCategory() leave it out. DATASET_CONTRACT.md defines this under Terms. reviewedStudyMetadata.ts now also adds a sentence on sex to the GSE148252 citation, and two more studies have a reviewed track label. The contract files come from hypoexplorer-analysis 5f5d2edb. In the tracker, GSE245146 is rejected with the reason. No loader or policy changed.",
   "references": [
-    "src/data/tracker/reviews.json"
+    "src/data/datasets.ts",
+    "src/data/reviewedStudyMetadata.ts",
+    "docs/DATASET_CONTRACT.md",
+    "scripts/split/contract-lock.json"
   ]
 }

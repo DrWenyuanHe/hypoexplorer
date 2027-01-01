@@ -3,7 +3,7 @@
   "area": "module-changelog",
   "fingerprint": "f2bc07835a008d9d21f2933f0735f89d9457029aeea1e7b8c1dc8e05b8b708fc",
   "outcome": "updated",
-  "explanation": "A new 2027-01-01 entry says that GSE245146 was taken off the site because its sample names do not match its columns, that twelve studies now say where the recorded sex and the gene expression disagree, which four of them adjust for a recorded sex that is partly wrong, and that GSE227689 and GSE153551 sampled punches. CHANGELOG.md has the developer entry under Unreleased.",
+  "explanation": "A new 2027-01-01 entry says that GSE245146 was taken off the site because its sample names do not match its columns, that twelve studies now say where the recorded sex and the gene expression disagree, which four of them adjust for a recorded sex that is partly wrong, and that GSE227689 and GSE153551 sampled punches. CHANGELOG.md has the developer entry under 0.17.1.0.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

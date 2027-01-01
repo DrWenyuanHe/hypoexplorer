@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "1ddcf5fc36236008a9792751966c78a1bacff349aaa54e45b945bc6cb6b2e1c1",
+  "fingerprint": "614b50b1c62b2f2d27da0587b83c4a4741146ed5dd0e18c8f8b9689c5e8169c4",
   "outcome": "no-impact",
-  "explanation": "This is a correction of recorded sex and tissue in the documented order: contract files in hypoexplorer-analysis first, then the place in studyWording.ts, the public-page limitations in studyEditorial.json and the tracker notes here. The steps of the workflow did not change.",
+  "explanation": "This is a correction of recorded sex and tissue, and the removal of one study, in the documented order: contract files in hypoexplorer-analysis first, then contract:sync, then the place in studyWording.ts, the public-page limitations in studyEditorial.json and the tracker notes here. The query and expression indexes are rebuilt and uploaded before the deploy, as the runbook says. Only the context generator changed under scripts/. The steps did not change.",
   "references": [
     "docs/agent-context/workflows.md",
     "docs/runbooks/REPOSITORY_SPLIT.md"

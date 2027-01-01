@@ -58,7 +58,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Mouse hypothalamus (ob/ob) — central FGF1 (bulk RNA-seq) — Mus musculus; bulk RNA-seq.
 
-ob/ob hypothalamus, vehicle vs central FGF1 (day 5) — FGF1-induced diabetes remission (GSE153551)
+Hypothalamus punches (2 mm) from ob/ob mice, vehicle vs central FGF1 (day 5) — FGF1-induced diabetes remission (GSE153551)
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 

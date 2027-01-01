@@ -169,17 +169,38 @@ function isUnitOnlyRelabel(source, name) {
   return (passes(body.whenFalse) && relabels(body.whenTrue)) || (passes(body.whenTrue) && relabels(body.whenFalse));
 }
 
+// Reads `if (study.id === 'a') { return { ...study, … }; }` for each further study, then
+// `if (study.id !== 'z') return study; return { ...study, … };`. A field is a literal, or
+// the record's own text with literal text added: `${study.citation} …`.
 function applyReviewedMetadata(reader, filename, records) {
   const source = reader.file(filename);
   const fn = source.statements.find((s) => ts.isFunctionDeclaration(s) && s.name?.text === 'reviewedStudyMetadata');
   const fail = () => { throw new Error(`Unsupported reviewed metadata adapter in ${filename}; extend static extraction`); };
-  if (!fn?.body || fn.parameters.length !== 1 || !ts.isIdentifier(fn.parameters[0].name) || fn.body.statements.length !== 2) fail();
+  if (!fn?.body || fn.parameters.length !== 1 || !ts.isIdentifier(fn.parameters[0].name) || fn.body.statements.length < 2) fail();
   const name = fn.parameters[0].name.text;
-  const [guard, result] = fn.body.statements;
-  if (!ts.isIfStatement(guard) || guard.elseStatement || !ts.isBinaryExpression(guard.expression) || guard.expression.operatorToken.kind !== ts.SyntaxKind.ExclamationEqualsEqualsToken || guard.expression.left.getText(source) !== `${name}.id` || !ts.isStringLiteral(guard.expression.right) || !ts.isReturnStatement(guard.thenStatement) || guard.thenStatement.expression?.getText(source) !== name || !ts.isReturnStatement(result) || !result.expression || !ts.isObjectLiteralExpression(result.expression)) fail();
-  const [spread, ...fields] = result.expression.properties;
-  if (!spread || !ts.isSpreadAssignment(spread) || spread.expression.getText(source) !== name || fields.some((p) => !ts.isPropertyAssignment(p))) fail();
-  const overrides = Object.fromEntries(fields.map((p) => [propertyName(p.name), reader.value(filename, p.initializer)]));
-  return records.map((record) => record.id === guard.expression.right.text ? { ...record, ...overrides } : record);
+  const guardedId = (guard, operator) => {
+    if (!ts.isIfStatement(guard) || guard.elseStatement || !ts.isBinaryExpression(guard.expression) || guard.expression.operatorToken.kind !== operator || guard.expression.left.getText(source) !== `${name}.id` || !ts.isStringLiteral(guard.expression.right)) fail();
+    return guard.expression.right.text;
+  };
+  const readFields = (statement) => {
+    const result = ts.isBlock(statement) && statement.statements.length === 1 ? statement.statements[0] : statement;
+    if (!ts.isReturnStatement(result) || !result.expression || !ts.isObjectLiteralExpression(result.expression)) fail();
+    const [spread, ...fields] = result.expression.properties;
+    if (!spread || !ts.isSpreadAssignment(spread) || spread.expression.getText(source) !== name || fields.some((p) => !ts.isPropertyAssignment(p))) fail();
+    return fields.map((p) => {
+      const key = propertyName(p.name);
+      if (!ts.isTemplateExpression(p.initializer)) return { key, text: reader.value(filename, p.initializer), added: false };
+      const { head, templateSpans: [span, ...more] } = p.initializer;
+      if (head.text || more.length || span.expression.getText(source) !== `${name}.${key}`) fail();
+      return { key, text: span.literal.text, added: true };
+    });
+  };
+  const statements = [...fn.body.statements];
+  const result = statements.pop();
+  const guard = statements.pop();
+  const corrections = new Map(statements.map((s) => [guardedId(s, ts.SyntaxKind.EqualsEqualsEqualsToken), readFields(s.thenStatement)]));
+  corrections.set(guardedId(guard, ts.SyntaxKind.ExclamationEqualsEqualsToken), readFields(result));
+  if (corrections.size !== statements.length + 1 || !ts.isReturnStatement(guard.thenStatement) || guard.thenStatement.expression?.getText(source) !== name) fail();
+  return records.map((record) => ({ ...record, ...Object.fromEntries((corrections.get(record.id) ?? []).map(({ key, text, added }) => [key, added ? record[key] + text : text])) }));
 }
 

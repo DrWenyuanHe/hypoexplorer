@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   DATASETS,
   defineBulkStudy,
+  getDataset,
+  listDatasets,
   type BulkStudyDefinition,
 } from '../data/datasets';
 
@@ -49,6 +51,12 @@ function canonical(value: unknown): unknown {
 describe('DATASETS registry golden', () => {
   it('has one entry per registered dataset', () => {
     expect(DATASETS).toHaveLength(166);
+  });
+
+  it('lists every study except the one taken off the site', () => {
+    const listed = new Set(listDatasets().map((dataset) => dataset.id));
+    expect(DATASETS.filter((dataset) => !listed.has(dataset.id)).map((dataset) => dataset.id)).toEqual(['pig_hypo_mia_gse245146']);
+    expect(getDataset('pig_hypo_mia_gse245146')).toBeNull();
   });
 
   it('resolves every field of every entry to the pinned values, in order', () => {

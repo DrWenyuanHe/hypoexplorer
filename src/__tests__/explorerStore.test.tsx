@@ -67,6 +67,8 @@ describe('explorerStore — dataset metadata', () => {
     ['mouse_gnrh_androgen_gse162563', 'poa', 'GnRH / preoptic area (TRAP)', 'Preoptic area (GnRH-depleted TRAP supernatant)'],
     ['mouse_hypo_hfd_emtab6929', 'hypothalamus', 'Whole hypothalamus', 'Hypothalamus (tissue punch)'],
     ['mouse_hypo_aging_gse212336', 'hypothalamus', 'Whole hypothalamus', 'Hypothalamus (tissue punch)'],
+    ['mouse_hypo_dr_gse227689', 'hypothalamus', 'Whole hypothalamus', 'Hypothalamus (tissue punch)'],
+    ['mouse_hypo_obob_fgf1_gse153551', 'hypothalamus', 'Whole hypothalamus (ob/ob)', 'Hypothalamus (tissue punch)'],
     ['mouse_pvn_crh_ela_gse174085', 'crh_pvn', 'PVN CRH neurons (animal pseudobulk)', 'PVN CRH neurons (litter pseudobulk)'],
   ])('shows the reviewed label of %s when its meta global is already set', (id, track, source, corrected) => {
     const dataset = getDataset(id)!;

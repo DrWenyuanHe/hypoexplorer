@@ -1,11 +1,12 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "c69d25f83517a4c69a0f10531352f80f20375b7cbbf941d965bbeaa0388c716b",
+  "fingerprint": "27937b9531ef75421fa89512073455b948ce4432db0ee95e7774c2f10b2c1005",
   "outcome": "no-impact",
-  "explanation": "studyWording.test.ts covers the two further studies that sampled a hypothalamus punch, and verificationView.test.tsx counts the evidence records of the listed studies, as the page does. No test helper, fixture or test boundary changed.",
+  "explanation": "The registry tests pin the synced citations and labels and that listDatasets() and getDataset() leave out GSE245146 while DATASETS still holds 166 entries. The category and grouping tests read the listed studies. studyWording.test.ts covers the two further studies that sampled a hypothalamus punch, and verificationView.test.tsx counts the evidence records of the listed studies, as the page does. No test helper, fixture or test boundary changed.",
   "references": [
-    "src/__tests__/studyWording.test.ts",
+    "src/__tests__/datasetsRegistry.test.ts",
+    "src/__tests__/datasets.test.ts",
     "src/__tests__/verificationView.test.tsx"
   ]
 }

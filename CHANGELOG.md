@@ -4,7 +4,7 @@ All notable changes to HypoExplorer are documented here.
 
 Format: [version] - YYYY-MM-DD
 
-## Unreleased
+## [0.17.1.0] - 2027-01-01
 
 - **GSE245146 taken off the site.** In the deposited matrix, the sample names do not match the columns. The Y-linked gene EIF1AY agrees with the sex in the name for 50 of 112 libraries, and with the sex by column order for all 112. By column order, the 38 libraries we compared as saline are 9 saline, 15 fasting and 14 poly(I:C). `listDatasets()` and `getDataset()` leave the study out (`WITHDRAWN` in `src/data/datasets.ts`), so the site has 165 studies; its registry entry and evidence records stay. A rebuilt query index and expression index no longer hold it.
 - **Sex and tissue corrected in 14 more study records.** No values changed.

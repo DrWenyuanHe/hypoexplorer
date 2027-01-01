@@ -4,7 +4,7 @@ import { VerificationView } from '../verification/VerificationView';
 import { DatasetVerificationContext, DatasetVerificationLink } from '../common/DatasetVerificationContext';
 import { AUTHOR_VALIDATION_REPORT, requireAuthorValidation } from '../data/authorValidation';
 import { datasetQuality, QUALITY_STATUS } from '../data/datasetQualityR460';
-import { getDataset } from '../data/datasets';
+import { getDataset, listDatasets } from '../data/datasets';
 import { MethodologyView } from '../methodology/MethodologyView';
 import { parseRoute, routeHref, libraryHref } from '../utils/appLinks';
 import { useAppRouter } from '../appRouter';
@@ -28,6 +28,11 @@ describe('verification reference page', () => {
       ]);
     }
     expect(screen.getByText(/Missing reference data is an evidence gap/)).toBeTruthy();
+  });
+  it('leaves out a study that was taken off the site', () => {
+    const { container } = render(<VerificationView onHome={vi.fn()} />);
+    expect(RECORDS).toHaveLength(listDatasets().length);
+    expect(container.textContent).not.toContain('GSE245146');
   });
   it('states gene-level direction, project thresholds and independent internal checks', () => {
     render(<VerificationView onHome={vi.fn()} />);
