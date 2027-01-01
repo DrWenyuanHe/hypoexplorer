@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-common",
-  "fingerprint": "2b5445cb0b572fae5c9ca49b34840ee0bd2d7ecf3b70c9759cdd5ee7273a1b42",
+  "fingerprint": "81758017a1b3802a7dd322f262cca2ca1b98f6efdc8ef30c3a67352b8b8e1474",
   "outcome": "updated",
   "explanation": "HelpTip's panel names its button as the popover's source (tabFromAnchor in anchoredPopover.ts), so Tab goes from the (?) into the panel's links. The panel stays open while focus is on the button or in the panel, and closing it with focus inside returns focus to the button. Hover, click to pin, Escape and a press elsewhere work as before, and the other callers of useAnchoredPopover do not pass the option. headerControl.css hides an empty compare-set count and holds the button's width instead, on phones too. toolIcons.tsx adds SPECIES_ICONS, one decorative icon per species, on the same grid as the other icons.",
   "references": [

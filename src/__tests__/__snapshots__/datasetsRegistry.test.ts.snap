@@ -115,7 +115,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_arc_hfd_gse225038/track_{trackId}.js",
     "category": "Diet-induced obesity",
-    "citation": "Ritter & Grobe — Klf4 deletion in Agrp-expressing cells under chow/HFD (GSE225038, PMID 38145289)",
+    "citation": "Ritter & Grobe — Klf4 deletion in Agrp-expressing cells under chow/HFD (GSE225038, PMID 38145289). In our analysis of the deposited counts, the chow library labelled female is male, so this comparison has three male mice on chow, and two male and two female mice on HFD. The model has no sex term",
     "contrasts": [
       {
         "baseline": "chow",
@@ -1337,7 +1337,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_hypo_maternal_care_gse305688/track_{trackId}.js",
     "category": "Reproduction & development",
-    "citation": "Hypothalamus, maternally vs artificially reared — early-life maternal care (GSE305688)",
+    "citation": "Hypothalamus, maternally vs artificially reared — early-life maternal care (GSE305688). In our analysis of the deposited counts, Y-linked genes indicate that all three artificially reared pups are male, and that the maternally reared group has two males and two females. The paper reports two males and one female in the artificially reared group. The model has no sex term",
     "contrasts": [
       {
         "baseline": "control",
@@ -2024,7 +2024,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_hypo_hibernation_gse295250/track_{trackId}.js",
     "category": "Feeding & fasting",
-    "citation": "Hypothalamus (fed), WT vs conserved-noncoding-element KO — hibernation metabolic regulation (GSE295250)",
+    "citation": "Hypothalamus (fed), WT vs conserved-noncoding-element KO — hibernation metabolic regulation (GSE295250). The paper reports adult female mice. In our analysis of the deposited counts, Y-linked genes indicate that all six are male",
     "contrasts": [
       {
         "baseline": "control",
@@ -2075,7 +2075,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_hypo_obob_fgf1_gse153551/track_{trackId}.js",
     "category": "Leptin, insulin & energy signaling",
-    "citation": "ob/ob hypothalamus, vehicle vs central FGF1 (day 5) — FGF1-induced diabetes remission (GSE153551)",
+    "citation": "Hypothalamus punches (2 mm) from ob/ob mice, vehicle vs central FGF1 (day 5) — FGF1-induced diabetes remission (GSE153551)",
     "contrasts": [
       {
         "baseline": "control",
@@ -3044,7 +3044,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_hypo_dr_gse227689/track_{trackId}.js",
     "category": "Feeding & fasting",
-    "citation": "Whole hypothalamus from 19-month-old female C57BL/6JN mice, ad libitum feeding vs five weeks of acute dietary restriction, n=4/4. The separate young-plasma experiment is not mixed into this contrast (Hahn et al., Cell 2023, PMID 37591239; GSE227689)",
+    "citation": "Hypothalamus punches from 19-month-old female C57BL/6JN mice, ad libitum feeding vs five weeks of acute dietary restriction, n=4/4. The separate young-plasma experiment is not mixed into this contrast (Hahn et al., Cell 2023, PMID 37591239; GSE227689)",
     "contrasts": [
       {
         "baseline": "control",
@@ -3913,7 +3913,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/rat_mbh_edc_gse168151/track_{trackId}.js",
     "category": "Reproduction & development",
-    "citation": "P21 female Wistar-rat mediobasal hypothalamus/preoptic area, F1 vehicle vs maternal-lineage endocrine-disrupting-chemical mixture, four registered RNA profiles per arm. The RNA library-to-dam/litter assignment is unresolved. F3 animals are excluded (PMID 34383603; GSE168151)",
+    "citation": "P21 Wistar-rat mediobasal hypothalamus/preoptic area, F1 vehicle vs maternal-lineage endocrine-disrupting-chemical mixture, four registered RNA profiles per arm. The RNA library-to-dam/litter assignment is unresolved. F3 animals are excluded (PMID 34383603; GSE168151). GEO lists all eight rats as female. In our analysis of the deposited counts, all four exposed libraries contain RNA from Y-linked genes and no control library does. Myelin genes are also about 100 times lower in the exposed group, so differences between the groups may reflect more than the exposure",
     "contrasts": [
       {
         "baseline": "control",
@@ -5341,7 +5341,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/human_ipsc_hypo_obesity_gse95243/track_{trackId}.js",
     "category": "Stress, immune & disease",
-    "citation": "Bulk RNA-seq of iPSC-derived hypothalamic neurons from seven healthy control donors and five constitutionally obese donors, with one independent parent line per library and sex included as an additive covariate. Motor-neuron and postmortem-brain samples are excluded (PMID 29681516; GSE95243)",
+    "citation": "Bulk RNA-seq of iPSC-derived hypothalamic neurons from seven healthy control donors and five constitutionally obese donors, with one independent parent line per library and the recorded sex included as an additive covariate. Motor-neuron and postmortem-brain samples are excluded (PMID 29681516; GSE95243). In our analysis of the deposited counts, one control line recorded as female (87iCTR) expresses Y-linked genes. The control group then has five male and two female donors, and the obese group one male and four female donors",
     "contrasts": [
       {
         "baseline": "control",
@@ -5698,7 +5698,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_hypo_crd_gse264350/track_{trackId}.js",
     "category": "Circadian",
-    "citation": "Whole-hypothalamus RNA-seq from five 8-week control and five 8-week circadian-rhythm-disrupted mice. Aged animals and non-hypothalamic tissues are excluded; the official FPKM values are analyzed as documented log2(FPKM+1) without rounding (GSE264350)",
+    "citation": "Whole-hypothalamus RNA-seq from five 8-week control and five 8-week circadian-rhythm-disrupted mice. Aged animals and non-hypothalamic tissues are excluded; the official FPKM values are analyzed as documented log2(FPKM+1) without rounding (GSE264350). The preprint reports female mice. In our analysis of the deposited values, Y-linked genes indicate that all ten are male",
     "contrasts": [
       {
         "baseline": "control",
@@ -5749,7 +5749,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/chicken_poah_ehc_gse298648/track_{trackId}.js",
     "category": "Stress, immune & disease",
-    "citation": "Broiler-chick pre-optic anterior hypothalamic area sampled two hours into an acute post-hatch heat challenge, comparing four conventionally incubated with four embryonically heat-conditioned birds. Sex is balanced and included as an additive covariate; other regions and timepoints are excluded (PMID 40600125; GSE298648)",
+    "citation": "Broiler-chick pre-optic anterior hypothalamic area sampled two hours into an acute post-hatch heat challenge, comparing four conventionally incubated with four embryonically heat-conditioned birds. The recorded sex is included as an additive covariate; other regions and timepoints are excluded (PMID 40600125; GSE298648). GEO lists two females and two males per group. In our analysis of the deposited counts, W-linked genes indicate three males and one female in the control group, and one male and three females in the heat-conditioned group",
     "contrasts": [
       {
         "baseline": "control",
@@ -6055,7 +6055,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_arc_neun_development_gse189945/track_{trackId}.js",
     "category": "Reproduction & development",
-    "citation": "RNA-seq of FANS-sorted NeuN-positive arcuate nuclei from five independent four-mouse tissue pools at PND12 and five at PND35, all female. The primary sampling selected one mouse per sex per litter; each pool counts once. Male, NeuN-negative, and WGBS samples are excluded; the deposited DESeq2 variance-stabilized values are analyzed unchanged (PMID 36170368; GSE189945)",
+    "citation": "RNA-seq of FANS-sorted NeuN-positive arcuate nuclei from five independent four-mouse tissue pools at PND12 and five at PND35, all listed as female by GEO. The primary sampling selected one mouse per sex per litter; each pool counts once. Male, NeuN-negative, and WGBS samples are excluded; the deposited DESeq2 variance-stabilized values are analyzed unchanged (PMID 36170368; GSE189945). In our analysis of these values, all five PND35 pools contain RNA from Y-linked genes and no PND12 pool clearly does, so differences between the ages may also reflect male RNA",
     "contrasts": [
       {
         "baseline": "control",
@@ -6208,7 +6208,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/hamster_hypo_torpor_gse179663/track_{trackId}.js",
     "category": "Circadian",
-    "citation": "Whole-hypothalamus RNA-seq at ZT04 comparing four short-photoperiod hamsters in spontaneous daily torpor with four short-photoperiod normothermic animals, adjusted for sex. Long-photoperiod animals are excluded; fractional RSEM count estimates are keyed by the authors' documented BLASTx projection to mouse GRCm39 GeneIDs and preserved without rounding (PMID 34894101; GSE179663)",
+    "citation": "Whole-hypothalamus RNA-seq at ZT04 comparing four short-photoperiod hamsters in spontaneous daily torpor with four short-photoperiod normothermic animals, adjusted for the recorded sex. Long-photoperiod animals are excluded; fractional RSEM count estimates are keyed by the authors' documented BLASTx projection to mouse GRCm39 GeneIDs and preserved without rounding (PMID 34894101; GSE179663). In our analysis of the deposited counts, Y-linked genes indicate that one normothermic animal recorded as male (SPNT19) is female. The normothermic group then has three females and one male, and the torpor group one female and three males",
     "contrasts": [
       {
         "baseline": "control",
@@ -6412,7 +6412,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/pig_hypo_mia_gse227725/track_{trackId}.js",
     "category": "Stress, immune & disease",
-    "citation": "Hypothalamus RNA-seq from 15 nursed piglets exposed to maternal immune activation versus 20 nursed controls, adjusted for sex. Weaned offspring are excluded; GEO-defined Kallisto TPM values are preserved and transformed as log2(TPM+1), with one incomplete row quarantined without imputation (PMID 38431234; GSE227725)",
+    "citation": "Hypothalamus RNA-seq from 15 nursed piglets exposed to maternal immune activation versus 20 nursed controls, adjusted for the recorded sex. Weaned offspring are excluded; GEO-defined Kallisto TPM values are preserved and transformed as log2(TPM+1), with one incomplete row quarantined without imputation (PMID 38431234; GSE227725). In our analysis of the deposited values, one exposed piglet recorded as female (A6) expresses a Y-linked gene. The exposed group then has six females and nine males, and the control group ten of each",
     "contrasts": [
       {
         "baseline": "control",
@@ -6565,7 +6565,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/dormouse_hypo_torpor_gse207494/track_{trackId}.js",
     "category": "Circadian",
-    "citation": "Whole-hypothalamus RNA-seq from four garden dormice in early torpor versus four during interbout arousal. Late-torpor samples are excluded; RSEM expected counts are keyed by the authors' documented BLASTx projection to mouse GRCm39 GeneIDs and are preserved without rounding (PMID 37925593; GSE207494)",
+    "citation": "Whole-hypothalamus RNA-seq from four garden dormice in early torpor versus four during interbout arousal. Late-torpor samples are excluded; RSEM expected counts are keyed by the authors' documented BLASTx projection to mouse GRCm39 GeneIDs and are preserved without rounding (PMID 37925593; GSE207494). In our analysis of the deposited counts, Y-linked genes indicate four males in early torpor, and three females and one male during interbout arousal. GEO lists one of the torpid animals as female. The model has no sex term, so differences between the groups may reflect sex as well as torpor",
     "contrasts": [
       {
         "baseline": "control",
@@ -6820,7 +6820,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/pig_hypo_mia_gse245146/track_{trackId}.js",
     "category": "Stress, immune & disease",
-    "citation": "Whole-hypothalamus RNA-seq from 17 saline-challenged 60-day-old pigs exposed to maternal PRRSV immune activation versus 21 saline-challenged controls, adjusted for sex. Acute fasting and poly(I:C) offspring arms are excluded; GEO-defined TPM is transformed exactly as log2(TPM+1) for limma (PMID 38189117; GSE245146)",
+    "citation": "Taken off the site: the sample names in the deposited matrix do not match its columns, so these results should not be used. Whole-hypothalamus RNA-seq from 17 saline-challenged 60-day-old pigs exposed to maternal PRRSV immune activation versus 21 saline-challenged controls, adjusted for sex. Acute fasting and poly(I:C) offspring arms are excluded; GEO-defined TPM is transformed exactly as log2(TPM+1) for limma (PMID 38189117; GSE245146)",
     "contrasts": [
       {
         "baseline": "control",
@@ -7639,7 +7639,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/gse148252/track_{trackId}.js",
     "category": "Circadian",
-    "citation": "NPAS4 bulk experiment only. Each genotype/light arm has three independent pools of six SCN pairs. Time-course and ChIP assays are separate experiments and excluded.",
+    "citation": "NPAS4 bulk experiment only. Each genotype/light arm has three independent pools of six SCN pairs. Time-course and ChIP assays are separate experiments and excluded. GEO lists the mice as male, but the paper used both sexes. In our analysis of the deposited counts, the wild-type pools collected in the dark contain less RNA from Y-linked genes than the knockout pools, so differences between them may reflect sex as well as genotype.",
     "contrasts": [
       {
         "baseline": "wt_dark",

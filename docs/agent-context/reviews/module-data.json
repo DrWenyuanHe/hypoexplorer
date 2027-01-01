@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "c5ed080824194c39ef0914367125c48bef7a275253862e2d428f7e8aa7a61bdc",
+  "fingerprint": "2988170918236e4e2ad8e2695f3baed91372d3a3987b97a8e4bca2fa00db4042",
   "outcome": "updated",
   "explanation": "PUBLISHED_ATLAS_RELEASES in dataOriginLayout.ts gains hypomap-human, so the edge path and burst rules, the uploader's --hypomap-human-only and the local /__published/ proxy take the tag hypomap-human-2026-12-11 beside the mouse one. The macaque release stays refused, and a full upload still carries the mouse release alone. No bundle, pin, index or wire format changed. The file is a contract file: the same edit is merged in hypoexplorer-analysis and synced before this branch can merge. The zone rules and the upload are separate approved steps (delivery.md).",
   "references": [

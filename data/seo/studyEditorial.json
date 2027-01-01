@@ -74,7 +74,11 @@
     "evidencePaths": ["src/data/datasets.ts"]
   },
   "mouse_hypo_diabetes_gse235792": { "searchTopic": "TallyHo mouse hypothalamus: high vs low glycaemia" },
-  "rat_mbh_edc_gse168151": { "searchTopic": "Rat hypothalamus/POA: perinatal EDC mixture" },
+  "rat_mbh_edc_gse168151": {
+    "searchTopic": "Rat hypothalamus/POA: perinatal EDC mixture",
+    "limitations": "The exposed and control libraries differ in more than the exposure. All four exposed libraries contain RNA from Y-linked genes and no control library does, although GEO lists all eight rats as female. Myelin genes are about 100 times lower in the exposed group.",
+    "evidencePaths": ["src/data/datasets.ts", "data/internal-qc/assessments.generated.json"]
+  },
   "rat_pvn_adolescent_stress_gse169296": { "searchTopic": "Rat PVN: adolescent restraint stress" },
   "mouse_gt17_mkrn3_gse160467": { "searchTopic": "Mouse GT1-7 neurons: MKRN3 overexpression" },
   "mouse_hypo_cp_ins2_gse218188": { "searchTopic": "Mouse hypothalamus: choroid-plexus Ins2 overexpression" },
@@ -87,6 +91,14 @@
   "mouse_sst_neuron_sex_gse224254": { "searchTopic": "Mouse hypothalamic SST neurons: female vs male" },
   "mouse_hypo_aging_gse240365": {
     "limitations": "Age and sex cannot be separated in this comparison. Gene expression indicates that the three young mice are female and the three aged mice are male. GEO does not state the sex.",
+    "evidencePaths": ["src/data/datasets.ts", "data/internal-qc/assessments.generated.json"]
+  },
+  "mouse_arc_neun_development_gse189945": {
+    "limitations": "Differences between the ages may also reflect male RNA. GEO lists all ten pools as female, but all five PND35 pools contain RNA from Y-linked genes and no PND12 pool clearly does.",
+    "evidencePaths": ["src/data/datasets.ts", "data/internal-qc/assessments.generated.json"]
+  },
+  "dormouse_hypo_torpor_gse207494": {
+    "limitations": "Differences between the groups may reflect sex as well as torpor. Gene expression indicates four males in early torpor, and three females and one male during interbout arousal. The model has no sex term.",
     "evidencePaths": ["src/data/datasets.ts", "data/internal-qc/assessments.generated.json"]
   }
 }

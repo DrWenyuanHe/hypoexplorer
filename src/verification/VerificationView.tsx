@@ -6,10 +6,12 @@ import { AUTHOR_VALIDATION_REPORT } from '../data/authorValidation';
 import { RESULT_AVAILABILITY, VERIFICATION_CLAIMS, getVerificationClaim } from '../data/authorVerification';
 import { AUTHOR_CONCORDANCE_POLICY as POLICY } from '../data/authorConcordance';
 import { datasetQuality, QUALITY_STATUS } from '../data/datasetQualityR460';
+import { getDataset } from '../data/datasets';
 import { FONT_MONO, FONT_SANS } from '../styles/constants';
 import { libraryHref } from '../utils/appLinks';
 
-const RECORDS = AUTHOR_VALIDATION_REPORT.records;
+// A study taken off the site keeps its evidence record, but the page leaves it out.
+const RECORDS = AUTHOR_VALIDATION_REPORT.records.filter((record) => getDataset(record.datasetId));
 const TABLE = { width: '100%', borderCollapse: 'collapse' as const, margin: '12px 0 20px' };
 // Count tables take only the width their columns need.
 const COUNT_TABLE = { ...TABLE, width: 'auto' };

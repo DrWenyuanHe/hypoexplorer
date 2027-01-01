@@ -494,6 +494,8 @@ What it makes public, for every feature, donor and C4 cluster: how many nuclei h
 and the sum of their values. 245 of the 2,811 donor and cluster pairs that hold any nuclei
 hold exactly one, so there the two numbers are that nucleus's own. `metadata.json.gz` also
 lists each of the 11 donors with its ID, sex, age in years, and sample and nuclei counts.
+CELLxGENE publishes the same IDs, sexes and ages in the source file, and on 2027-01-01 the
+maintainer chose to keep the ages.
 The app shows donor IDs only. The recorded sexes agree with the release's own counts: XIST is
 detected in 84% to 96% of the nuclei of the five female donors and in under 1% of the six
 male donors', and UTY the other way round (under 1%; 51% to 89%).
@@ -504,9 +506,9 @@ CELLxGENE's submission policy offers its datasets under the same licence. The Si
 are less certain: those authors' repository names no data licence, and the Allen Institute,
 which co-produced them, labels its own copy
 [CC BY-NC 4.0](https://alleninstitute.github.io/abc_atlas_access/descriptions/WHB-10Xv3.html).
-Either licence allows a free site with credit. Ask the Siletti authors in writing before
-any paid use. BICCN's terms ask web applications to credit it and the laboratories; How to
-cite does.
+Either licence allows non-commercial use with credit. Confirm with the Siletti authors
+before any commercial use. BICCN's terms ask web applications to credit it and the
+laboratories; How to cite does.
 
 Hosted status on 2027-01-01: **not published**. The code admits the release and turns the
 flag on, but the zone rules are not applied and nothing of the tag is in R2. Until both are

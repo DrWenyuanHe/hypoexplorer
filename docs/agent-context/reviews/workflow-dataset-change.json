@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "29e614aebcf6949f1e49a7fe14fc84a06d635139fb9da1a1e850c7c5afe866f9",
+  "fingerprint": "0ea6abc7cd1c9a30d3f5b57c7b32dd2a5f514b086d7f1e81e8bf98566702f076",
   "outcome": "no-impact",
   "explanation": "The edits to workflows.md are in the UI section: which atlas flags hosted builds turn on and which releases the edge admits. No dataset, contract file, bundle or step of bringing in a study changed.",
   "references": [

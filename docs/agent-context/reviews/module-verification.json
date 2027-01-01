@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-verification",
-  "fingerprint": "7241157ac15ad117ad2216368a84102edff0f70b4f5a0ce8999042fab256e7a4",
+  "fingerprint": "ec6ad174279b6d1d5454a5d22007bf67783134e3afd890ac89d6e2908495c1ed",
   "outcome": "updated",
-  "explanation": "VerificationView.tsx is unchanged. The catalog no longer names data/author-validation/README.md as this area's guide, because it moved to hypoexplorer-analysis with the audits it describes. The verification route in workflows.md now covers what this repository owns, which is how the ledgers are read and shown, and links the guide's public copy at 631f6bfe for the procedure. The ledgers the view reads are contract files, so a changed status arrives only through contract:sync.",
+  "explanation": "The page counts and lists the evidence records of the studies on the site (getDataset), so a study taken off the site keeps its record in the ledger and is not shown. The checks, badges and policies it describes are unchanged. The ledgers it reads are still contract files.",
   "references": [
     "src/verification/VerificationView.tsx",
     "docs/agent-context/workflows.md",

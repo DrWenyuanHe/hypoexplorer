@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "527310e2b26f569dd3adcc040712b24383c8d804d4e959667661e3f5e8fde28e",
+  "fingerprint": "2a7b9f664e95ac83302bd52eb5b9859191f63369da1a624e7d6cf07b196a7b2f",
   "outcome": "updated",
   "explanation": "dataOriginLayout, edgeRules, atlasProxy and hypomapAtlas tests expect the human release to be admitted, counted, proxied and uploadable alone, and the macaque one still refused. methodology and references tests cover the new section and citation. The viewer tests read the explanation through the table's (?) and check that it is closed at first.",
   "references": [

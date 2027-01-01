@@ -118,6 +118,21 @@ test('registered sidecar and reviewed metadata are extracted without running cod
   files.set('src/data/reviewedStudyMetadata.ts', `export function reviewedStudyMetadata(study: Dataset) { return fetch('https://invalid'); }`);
   assert.throws(() => model(files), /Unsupported reviewed metadata/);
 });
+test('reviewed metadata may correct several studies and add to a field', () => {
+  const files = fixture();
+  files.set('src/data/datasets.ts', `import EXTRA from './extra.json';\n${files.get('src/data/datasets.ts')}\nDATASETS.push(...EXTRA.map((study) => defineDataset(reviewedStudyMetadata(study as Dataset))));`);
+  files.set('src/data/extra.json', JSON.stringify(['three', 'four', 'five'].map((id) => ({ id, name: 'Old', organism: 'Mouse', modality: 'RNA', citation: `Citation ${id}.`, category: 'Studies' }))));
+  const adapter = (first) => files.set('src/data/reviewedStudyMetadata.ts', `export function reviewedStudyMetadata(study: Dataset) { ${first} if (study.id !== 'three') return study; return {...study, name: 'Corrected'}; }`);
+  adapter("if (study.id === 'four') { return {...study, citation: `${study.citation} Added.`}; }");
+  assert.deepEqual(model(files).datasets.slice(2).map((d) => [d.name, d.citation]), [['Corrected', 'Citation three.'], ['Old', 'Citation four. Added.'], ['Old', 'Citation five.']]);
+  for (const unsupported of [
+    "if (study.id === 'four') { return {...study, citation: `${study.name} Added.`}; }",
+    "if (study.id === 'four') { return {...study, citation: `Before ${study.citation}`}; }",
+    "if (study.id === 'three') { return {...study, name: 'Twice'}; }",
+    "if (study.id === 'four') { log(study); return {...study, name: 'Other'}; }",
+    "if (study.id !== 'four') return study;",
+  ]) { adapter(unsupported); assert.throws(() => model(files), /Unsupported reviewed metadata/, unsupported); }
+});
 test('a unit-only relabel may wrap a sidecar record, and nothing broader', () => {
   const files = fixture();
   const base = `import EXTRA from './extra.json';\n${files.get('src/data/datasets.ts')}\n`;

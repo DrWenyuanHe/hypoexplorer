@@ -26,6 +26,8 @@ For the upstream analysis tables the builders read, see
 ## Terms
 
 - A dataset is one study and modality, declared once in `DATASETS`.
+- A study taken off the site stays in `DATASETS`, where the evidence ledgers expect it. `WITHDRAWN` in
+  `src/data/datasets.ts` names it, and `listDatasets()` and `getDataset()` leave it out.
 - A track is what a user selects inside a dataset: a cell population for
   single-cell data, or one tissue or region for bulk data.
 - A group is an experimental arm. A dataset may declare any number of groups.

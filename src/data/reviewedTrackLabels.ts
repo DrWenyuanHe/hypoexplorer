@@ -12,6 +12,10 @@ const REVIEWED: Record<string, { trackId: string; from: string; to: string }> = 
   mouse_hypo_hfd_emtab6929: { trackId: 'hypothalamus', from: 'Whole hypothalamus', to: 'Hypothalamus (tissue punch)' },
   // PMID 37591239: regions were punched out of 1 mm coronal slices.
   mouse_hypo_aging_gse212336: { trackId: 'hypothalamus', from: 'Whole hypothalamus', to: 'Hypothalamus (tissue punch)' },
+  // PMID 37591239, STAR Methods: atlas-guided punches from coronal slices.
+  mouse_hypo_dr_gse227689: { trackId: 'hypothalamus', from: 'Whole hypothalamus', to: 'Hypothalamus (tissue punch)' },
+  // PMC7477234 (PMID 32895383): 2 mm punches of the hypothalamus.
+  mouse_hypo_obob_fgf1_gse153551: { trackId: 'hypothalamus', from: 'Whole hypothalamus (ob/ob)', to: 'Hypothalamus (tissue punch)' },
 };
 
 /**
