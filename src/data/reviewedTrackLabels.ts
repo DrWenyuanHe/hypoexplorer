@@ -8,6 +8,10 @@ const REVIEWED: Record<string, { trackId: string; from: string; to: string }> = 
   mouse_arc_kcnb1_gse246918: { trackId: 'arcuate', from: 'Arcuate nucleus (ARC)', to: 'Whole hypothalamus' },
   // GEO 'rna fraction: GnRH Depleted Supernatant' for all 11 libraries (PMID 33095238).
   mouse_gnrh_androgen_gse162563: { trackId: 'poa', from: 'GnRH / preoptic area (TRAP)', to: 'Preoptic area (GnRH-depleted TRAP supernatant)' },
+  // PMID 30353127: a 3 mm punch of the hypothalamus from a coronal slice.
+  mouse_hypo_hfd_emtab6929: { trackId: 'hypothalamus', from: 'Whole hypothalamus', to: 'Hypothalamus (tissue punch)' },
+  // PMID 37591239: regions were punched out of 1 mm coronal slices.
+  mouse_hypo_aging_gse212336: { trackId: 'hypothalamus', from: 'Whole hypothalamus', to: 'Hypothalamus (tissue punch)' },
 };
 
 /**

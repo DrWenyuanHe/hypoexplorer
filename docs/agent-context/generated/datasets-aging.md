@@ -10,7 +10,7 @@ Read the [dataset map](<datasets.md>) for scope and canonical contracts. Study m
 
 Mouse hypothalamus — 22 months vs 12 weeks (bulk RNA-seq) — Mus musculus; bulk RNA-seq.
 
-Male mouse hypothalamus, 12 weeks vs 22 months, n=3/3; hypothalamic vulnerability in aging with cognitive decline (Tian et al., Behav Brain Res 2024, PMID 38452974; GSE240365)
+Mouse hypothalamus, 12 weeks vs 22 months, n=3/3 (Tian et al., Behav Brain Res 2024, PMID 38452974; GSE240365). GEO does not state the sex. In our analysis of the deposited counts, Y-linked and X-linked genes indicate that the three young mice are female and the three aged mice are male, so differences between the groups may reflect sex as well as age
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -34,7 +34,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Mouse hypothalamus — 21 vs 3 months (bulk RNA-seq) — Mus musculus; bulk RNA-seq.
 
-Whole hypothalamus from C57BL/6JN mice, 3 months n=9 vs 21 months n=11, with sex as an additive model term. Later 28-month male samples are excluded from this prespecified endpoint (Hahn et al., Cell 2023, PMID 37591239; GSE212336)
+Hypothalamus punches from the right side of 1 mm coronal brain slices, from male and female C57BL/6JN mice, 3 months n=9 (4 male, 5 female) vs 21 months n=11 (6 male, 5 female), with sex as an additive model term. Hypothalamus samples from the study’s other ages (12, 15, 18, 26 and 28 months) are not included (Hahn et al., Cell 2023, PMID 37591239; GSE212336)
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 

@@ -13,8 +13,8 @@
     "transformationAbsoluteTolerance": 0.000001
   },
   "summary": {
-    "pass": 89,
-    "review": 63,
+    "pass": 88,
+    "review": 64,
     "fail": 0,
     "not_assessed": 14,
     "not_applicable": 0
@@ -64,7 +64,7 @@
     "data/intake/hfd-2026-09-12/audit.generated.json": "42418baa2a67a5755c769de0d6e295fcd9e42c0217057f2a5aef2e9cba42f414",
     "data/intake/hfd-2026-09-12/studies.json": "73ae8f8b7fc40cd7fdfc5c8d7e9af2c19abf8db952b689ff44efb688da31d517",
     "data/intake/oxt-avp-2026-10-19/analyses.json": "c5923339b37e8b5adbc9e7cec677166be889b7c09532b9036ec0448bce36df06",
-    "data/intake/oxt-avp-2026-10-19/audit.generated.json": "e5d3d7576fc37b0be9cbf059f23dc56b0d98963a03f61e01080064ae56326618",
+    "data/intake/oxt-avp-2026-10-19/audit.generated.json": "7ef9e124da1db72d22a0f10f4217d1d6588d5f7941d849b6f70136d881030a0b",
     "data/intake/oxt-avp-2026-10-19/qc-input-baseline.json.gz": "f99a7a7d48099b5ab3e9bb49fab425c55b643defbeffe166b113261889a2d70f",
     "data/intake/oxt-avp-2026-10-19/studies.json": "56967c76e5e44eaea947b38302c9216bde06c9445eaa58ae9258d33b5e0eb68d",
     "data/intake/regeneration-r460-2026-09-25.json": "45ef65a178a40f119b76f3d84643dce09e0311ed45e49d764fa193ceb7200f55",
@@ -390,7 +390,7 @@
     "data/internal-qc/conservation-round2-2026-09-11/evidence.json": "58122ccf01fcc9d5d290a90ac3bac563e9d32b9c3396b8e022986fd02507ce0c",
     "data/internal-qc/conservation-round2-2026-09-11/produce.py": "1d24825e16bd59a09ee8e2e46fde532ef3106ae2a90576cb626245aa8d9bcd98",
     "data/internal-qc/hfd-intake-2026-09-12/107324-source-independent.json": "5df2f8432ba89994ede3e1a98945c3e8d9626ef49267f8633ff28afa68c0a585",
-    "data/internal-qc/input-availability.generated.json": "05b204da12f30c8fa6e4e3cc77c3ef2a85aec9eb36456509b4a37a64454133e8",
+    "data/internal-qc/input-availability.generated.json": "b02d2f0c6a5cc4270989dadc97b3642696c2aa2a12c9712b52d7627163947143",
     "data/internal-qc/intake-numeric-2026-09-11/evidence.json": "d5231e0a8a60bfa25846805afe002da11221d1697e8befb8186baf825c94b30e",
     "data/internal-qc/intake-numeric-2026-09-11/intakeNumericEvidence.mts": "46cf493a9bbe95ee01879ed0a7a3a016cf951b0cb9a91f720ae44dd731d9d133",
     "data/internal-qc/intake-numeric-2026-09-11/pinned/E-MTAB-15488_opa1_vs_flox-969dac481821a63c43bfcdcd35c8aefc3895f8a803c57baee830007d5edae719.json": "699319b95e3bee2ef9a371e3e55bf201d14ac0b43fcd4c3f66b46e4cfea1e574",
@@ -1444,6 +1444,8 @@
     "data/quality/gse236077-sample-2026-12-29/replication-decision.json": "c30b3128d08db1d118a17715c4d7a0ead85986c12b9ae2c0c3fa3fdcf3125c5e",
     "data/quality/gse236077-sample-2026-12-29/successor.json": "6bc23918b767a9698821b631dfa5dccc38568cff1a7447891c6b6b27c977c930",
     "data/quality/gse236077-sample-2026-12-29/verification.json": "e5dd3fa1103e5c17f617fd1d069fad5cfb20ddafaf6025782fd1c88e3d763918",
+    "data/quality/gse240365-sex-2026-12-30/replication-decision.json": "e5155cdaccc2d82e9666454a13f8c7e6cde615183801a62e0b6e8f90c8ab8278",
+    "data/quality/gse240365-sex-2026-12-30/verify.py": "0b884344a08f2db240c69f942b08f3d1adec55f9d3a1f8fce3f0e7d7ec5e6cca",
     "data/quality/hfd-intake-2026-09-12/preserved-inputs/493ce7c5098eeb870204c6b143fe49b185f6ef491f68a91345eb7d479f0e3a84.gz": "49dd9c831f20455f5beabb29d157bcf3d1f1588595431566d5657a77caf1d5e2",
     "data/quality/hfd-intake-2026-09-12/preserved-inputs/manifest.json": "cac07cc7d9b70dcbf42018ba8f1e3a67e71c2705e7d71c87e61a2d93c6cf0f13",
     "data/quality/regeneration-r460-2026-09-25/r460-inputs.json": "d4ec01ede49596a1ec4f639b33a72de396cafcb79b2156499b3565cf3779b433",
@@ -3256,6 +3258,7 @@
     "geo_replication/datasets/GSE236077_mmus_hypothalamus_hfd/raw/GSE236077_hypothalamus_counts.csv.gz": "c062cbf4fcdcf36299924de32048eb8b16ae1c3a25fdd8ca586c3c805381e179",
     "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/metadata/GSE240365_samplesheet.tsv": "f077a4f0fd37238ff4f03c78f238af72cfca8e54e599faa9e174b6ff19fe0b7e",
     "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/processed/GSE240365_cpm_normalization.tsv": "bb84745c70a73f5253d509dd97ddab94814b2beaaa7602cde66caff859c486f4",
+    "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/processed/GSE240365_CPM_TMM.tsv.gz": "ffa74efc1caca6051d19d4486144d75716d05e55d402c1baa17cef40ce7224e7",
     "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/processed/GSE240365_DE.tsv": "377a5b813f2d86ccca93eb0e9e2ba74e3f5c4a429bdaba8aeaf859fb71ec1afe",
     "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/processed/GSE240365_feature_map.tsv.gz": "f7cf31eec229765293ffdc87a0b3f7cde22c4d6503224ef1c5e08b36c0e22a68",
     "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/processed/GSE240365_provenance.tsv": "06e856e7312fba67897813df10289950286fe92d79dcff87025092a7cfa9eda9",
@@ -4646,7 +4649,7 @@
     "scripts/audit_source_relationship_r460.mts": "39540171b60d929843e055cc500c7202fe01e6255a5f979feb3640b52cef2d64",
     "scripts/build_circadb_bundles_r460.mts": "5ba3da9c602cacfb69692efa7b45975ada79c2ccfab73591b91d8ab288d77d63",
     "scripts/build_hfd_bundles_r460.mts": "cf15bf407aeedb5d2de84051ba47a25f4fc41bafe458091d8a37c857f1ee69bf",
-    "scripts/build_internal_qc_r460.mts": "23a90d3df9d57e6396188ba15817c2bb87a0486bba1310632b67a293809e34ec",
+    "scripts/build_internal_qc_r460.mts": "238ccc82aa76a8ef1915ef015470fca244f658732de3e2b92c4416d8c52766ba",
     "scripts/build_oxt_avp_bundles_r460.mts": "dc2a24c7012b60ba0559cba1d74e2ccc81bd332fac6cfeaed1eff6e8f5b08288",
     "scripts/de_gse135639.R": "5e56bc9a612525b72516324038e328c97cefa03c9efaefdf3f5f6599f2b1476b",
     "scripts/de_gse157077.R": "4a4fa45d8c55f84a4303582a40ef804874c30e9be1f37be24012ddb54519beff",
@@ -4669,7 +4672,7 @@
     "scripts/lib/oxtAvpIntakeEvidence.mts": "73bccbddf315c0c7faeec0b13a656686a0dbefbbfbb84ed3d87053affc189c4b",
     "scripts/lib/qcInputAvailability.mts": "2dc42f1c452a5bfb0faa4fb295b9a682a2ec47e1f3f60cd9e6822616177abddd",
     "scripts/lib/replicationEvidence.mts": "9ac0d34ab10d8dc79cd9fcf9a013077c300f545399ec5684c4bceaaeb2c62877",
-    "scripts/lib/reviewedDecisions20261204.mts": "9fe0e74769e06a8fcbd2a800a660529e7e6aaa23b20227da90ac5e3adb21e70b",
+    "scripts/lib/reviewedDecisions20261204.mts": "89b49bd206020fc414088f5e0a9fb5e9cf18b6266f0b08fb573b4714b1f9c825",
     "scripts/lib/sourceComparisonScope.mts": "bb9fa220ccea7d4d05cb39d595fdd21794f66e0dab332c08040827d3a0bc4466",
     "scripts/lib/sourceRelationshipR460.mts": "e7a6f3196524e2be399f1b70b8cdf3cc0e495afd7aae352b3ccefb2faffd96fa",
     "scripts/migrate_macaque_bundles.mts": "f98b0467cca7c0b731b242d462e5201af7b9295e8a63a1327fb29dcd63f29ff8",
@@ -4705,7 +4708,7 @@
     "scripts/verify_hfd_104709_r460.R": "8b9fbf05732540f44ddfa5821284eea2270a88363f15c729e17d7132df10761f",
     "scripts/verify_hfd_107324_r460.R": "f08120709aad3c8275f0bf7cfd36c6dfe3859acc458ae115d05b2cfe0761562a",
     "scripts/verify_hfd_107324_source.py": "6f5b4742f136e310583696b71c8972ba57d1e36a6839ce42835d4df539bd4565",
-    "src/data/datasets.ts": "62d8e0b6a45b51dbfe9ae1265c1705ed957a7297423b4fcb9bd056880d3e2994",
+    "src/data/datasets.ts": "d6f2c048c95d9bc3a643670115889708003c322a7f5734bca3e756c17958175c",
     "src/data/oxtAvpStudies.generated.json": "b493a1080a3b17d8c16613fc46c9205040f6c9cbe98799d7a2e9f7e7575451dd",
     "src/data/qualityChecks.ts": "9199d12927438493f0f02ee606265b8333b3a438e31fb2727acf75f7ad6f12ac",
     "src/data/reviewedStudyMetadata.ts": "ff21176687854b10463537a18a5c64cc61ec27797c84390f3331ba309e766e5a",
@@ -6062,7 +6065,7 @@
             ]
           }
         ],
-        "scope": "Mouse whole hypothalamus — HFD vs LFD (bulk RNA-seq); all 1 registered contrasts on default track hypothalamus",
+        "scope": "Mouse hypothalamus — HFD vs LFD (bulk RNA-seq); all 1 registered contrasts on default track hypothalamus",
         "policyVersion": "internal-qc-v1"
       },
       "contrasts": {
@@ -6199,7 +6202,7 @@
               ]
             }
           ],
-          "scope": "Mouse whole hypothalamus — HFD vs LFD (bulk RNA-seq); hfd_vs_lfd; default track hypothalamus",
+          "scope": "Mouse hypothalamus — HFD vs LFD (bulk RNA-seq); hfd_vs_lfd; default track hypothalamus",
           "policyVersion": "internal-qc-v1"
         }
       }
@@ -20190,7 +20193,7 @@
     {
       "datasetId": "mouse_hypo_aging_gse240365",
       "assessment": {
-        "status": "pass",
+        "status": "review",
         "checks": [
           {
             "id": "source_integrity",
@@ -20222,14 +20225,20 @@
           {
             "id": "independent_replication",
             "label": "Independent biological replication",
-            "status": "pass",
-            "note": "3 baseline and 3 case animal units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. The GEO design explicitly selects three individual mice from each five-mouse young/aged cohort after behavioral testing for transcriptome sequencing. The six exact AMHT/YMHT titles map one-to-one to the current six libraries, with matching young/aged characteristics. This is an animal-sampling declaration rather than inference from six replicate labels. No published cage/litter IDs or additional pooled units are invented.",
+            "status": "review",
+            "note": "Three mice per age group are documented, but age and sex cannot be separated in this comparison. GEO does not state the sex. Gene expression indicates three female young mice and three male aged mice: the Y-linked genes Ddx3y, Eif2s3y, Kdm5d and Uty have more than 20 CPM in every aged library and less than 1 CPM in every young one. These four genes have the smallest P values in the comparison, and other differences may also reflect sex. Reviewed decision 2026-12-30 (gse240365-sex-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
               "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
               "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/metadata/GSE240365_samplesheet.tsv",
               "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE240365_family.soft.gz",
-              "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE240365.json"
+              "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE240365.json",
+              "data/quality/gse240365-sex-2026-12-30/replication-decision.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
+              "data/quality/gse240365-sex-2026-12-30/verify.py",
+              "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/raw/GSE240365_counts_anno.txt.gz",
+              "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/processed/GSE240365_CPM_TMM.tsv.gz",
+              "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/processed/GSE240365_DE.tsv"
             ]
           },
           {
@@ -20305,7 +20314,7 @@
       },
       "contrasts": {
         "aged_vs_young": {
-          "status": "pass",
+          "status": "review",
           "checks": [
             {
               "id": "source_integrity",
@@ -20337,14 +20346,20 @@
             {
               "id": "independent_replication",
               "label": "Independent biological replication",
-              "status": "pass",
-              "note": "3 baseline and 3 case animal units are supported by primary sources. Source-replicate aliases identify the documented sampling units; unpublished animal or donor IDs are not invented. The GEO design explicitly selects three individual mice from each five-mouse young/aged cohort after behavioral testing for transcriptome sequencing. The six exact AMHT/YMHT titles map one-to-one to the current six libraries, with matching young/aged characteristics. This is an animal-sampling declaration rather than inference from six replicate labels. No published cage/litter IDs or additional pooled units are invented.",
+              "status": "review",
+              "note": "Three mice per age group are documented, but age and sex cannot be separated in this comparison. GEO does not state the sex. Gene expression indicates three female young mice and three male aged mice: the Y-linked genes Ddx3y, Eif2s3y, Kdm5d and Uty have more than 20 CPM in every aged library and less than 1 CPM in every young one. These four genes have the smallest P values in the comparison, and other differences may also reflect sex. Reviewed decision 2026-12-30 (gse240365-sex-v1).",
               "evidence": [
                 "data/internal-qc/replication-2026-09-05/replication-evidence.json",
                 "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
                 "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/metadata/GSE240365_samplesheet.tsv",
                 "data/internal-qc/replication-2026-09-05/round3-b/sources/GSE240365_family.soft.gz",
-                "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE240365.json"
+                "data/internal-qc/replication-2026-09-05/round3-b/mappings/GSE240365.json",
+                "data/quality/gse240365-sex-2026-12-30/replication-decision.json",
+                "scripts/lib/reviewedDecisions20261204.mts",
+                "data/quality/gse240365-sex-2026-12-30/verify.py",
+                "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/raw/GSE240365_counts_anno.txt.gz",
+                "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/processed/GSE240365_CPM_TMM.tsv.gz",
+                "geo_replication/datasets/GSE240365_mmus_hypothalamus_aging/processed/GSE240365_DE.tsv"
               ]
             },
             {

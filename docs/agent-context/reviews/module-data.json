@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "96252decc752426bb319d34e99eb536bd9870ee9cfdb16e507dcbcd87a706a8b",
+  "fingerprint": "d84c7cc7614f9bb91753dc46bdb4f7f80211143ce458fd260ba9cdbfaf70df4b",
   "outcome": "updated",
-  "explanation": "bundleRevisions.ts and its table bundleRevisions.json are new explorer files. The table maps a study to the hash of its current files, and bundleSource.ts requests that address from the data host; local and same-origin files keep their plain path. GSE236077 is the first entry. scripts/lib/bundleRevisions.mts writes the table and names the files a revision must hold. The registry, wire formats and the data-origin layout are unchanged contract files.",
+  "explanation": "The synced registry text and track labels correct the sex of GSE240365 and the tissue of E-MTAB-6929 and GSE212336. The quality ledger has the independent-replication check of GSE240365 at review, because age and sex cannot be separated. No loader, policy, contrast or value changed.",
   "references": [
-    "src/data/bundleRevisions.ts",
-    "src/data/bundleRevisions.json",
-    "src/data/bundleSource.ts",
-    "scripts/split/manifest.txt"
+    "src/data/datasets.ts",
+    "src/data/reviewedTrackLabels.ts",
+    "data/internal-qc/assessments.generated.json"
   ]
 }

@@ -1,13 +1,11 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "048c1e0412d1a325654909e2610955e11c0131cc3acb49f4aced7ec7d3fc4e16",
-  "outcome": "updated",
-  "explanation": "workflows.md describes the species row and the search page's species lines: where the words come from, that values are never pooled or ranked across species, the Human regions tile of a build without the human atlas, the sources in the search lines and whose numbers they are when another name led to the gene, and the in-memory viewer request, which is not part of the URL. Routing, exports and the explorer tabs are unchanged.",
+  "fingerprint": "4bcb7e11076dbcc70656baaea202dfaa3277e911f56c26e77673914eca4477eb",
+  "outcome": "no-impact",
+  "explanation": "No view, navigation or export code changed. Three studies print corrected words through the existing sampleOrigin helper and track-label overlay, so the workflow and its checks stay the same.",
   "references": [
     "docs/agent-context/workflows.md",
-    "src/search/portalCards.tsx",
-    "src/search/singlecell/where.ts",
-    "src/search/speciesWhere.tsx"
+    "src/common/studyWording.ts"
   ]
 }

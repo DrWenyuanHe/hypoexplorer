@@ -1,17 +1,11 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "7ba7c9962e6381a93782a29fad56e0895029098a52c1d2b41492f39ddce464d6",
-  "outcome": "updated",
-  "explanation": "The browser smoke for a gene page expects two species tiles in a hosted build (Mouse from HypoMap and Human from Visium regions), their answers for POMC and the mouse viewer opening, in place of one single-cell lane. EXPRESSION_SURVEY.md describes the species row, the rules for its words, the note on what the answers name, the sources under the search lines, where HypoMap's aliases come from and how a missing name is worded. Release 0.17.0 is stated in package.json, VERSION, CITATION.cff and CHANGELOG.md. data-release.json pins data-2026-12-29, which is data-2026-12-28 with the 17 released files of GSE236077 replaced by the results of 6 chow against 5 HFD mice. Three archives are new (bundles, geo-results, geo-matrices); every other part stays at its earlier release. CHANGELOG.md records it and says which command restores the files for the offline app and which one for the matrices. The browser smoke tests now wait until a dialog has finished opening before they click in it, because a dialog drops presses until then. No command, workflow, folder or configuration changes.",
+  "fingerprint": "dd9d7f7e6bc1d969188a858c90a54029548f6ac09b5c15cb8bc95e0346ce6faa",
+  "outcome": "no-impact",
+  "explanation": "Study descriptions, one public-page limitation, tests and release notes changed. The repository structure, the catalog, the commands and the split between the three repositories are the same, so the startup map needs no change.",
   "references": [
-    "scripts/smoke/expression.smoke.spec.ts",
-    "docs/runbooks/EXPRESSION_SURVEY.md",
-    "CHANGELOG.md",
-    "package.json",
-    "data-release.json",
-    "docs/DEVELOPMENT.md",
-    "scripts/smoke/support.ts",
-    "src/common/Modal.tsx"
+    "AGENTS.md",
+    "CHANGELOG.md"
   ]
 }
