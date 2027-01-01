@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T17:16:21.547Z",
+  "generatedAt": "2026-12-31T04:45:20.857Z",
   "scope": {
     "registryDatasets": 166,
     "inScopeDatasets": 165,
@@ -9,8 +9,8 @@
   },
   "inputSha256": {
     "data/author-validation/verification-review.json": "193d8598b1d918c3685c09323613618425826646842f863a626e0e002611af2d",
-    "data/author-validation/manual-review.json": "e40ddb62879adec0606a4d7dce70ecc0f436a64c18b7004bfb01e6e5c3b9469e",
-    "data/author-validation/comparability-review.json": "5dcc3c46d006b7fd79fc22446046ee34867887844c763a18d895cd622a577a1c",
+    "data/author-validation/manual-review.json": "c69895f4899627be50564f70e156f12649136646e8bbfbba5c22758d6966c4a6",
+    "data/author-validation/comparability-review.json": "134e978b6c9f0edbb64bd9b0988b108691bd47015fd16540c1928871c6562d57",
     "data/author-validation/additional-comparison-specs.json": "747cd4a9aa9e4b40c6625191e0b4f3707e7b08da9cf1c8fa68cb450e334c89b8",
     "data/author-validation/direct-comparisons.generated.json": "1968f00f7c699c0c29cec66ee4caf6d68245e6054aeebcaf520b58b76a5c8360"
   },
@@ -8416,7 +8416,7 @@
           "dimensions": {
             "cohort": {
               "status": "matched",
-              "note": "GEO records three mice sequenced from each behavioral group of five. GSM7696818–20 are AMHT1–3 (22 months) and GSM7696821–23 are YMHT1–3 (12 weeks). The publisher QC and DEG tables and the registered sample sheet identify the same six libraries. The sheet records male sex for all six. GEO does not supply individual sex annotations, and Ddx3y and other Y-linked transcripts show a large age-group difference in these libraries. The cohort match refers to the labeled libraries."
+              "note": "GEO records three mice sequenced from each behavioral group of five. GSM7696818–20 are AMHT1–3 (22 months) and GSM7696821–23 are YMHT1–3 (12 weeks). The publisher QC and DEG tables and the registered sample sheet identify the same six libraries. The local sheet records male sex for all six, but GEO does not state the sex, and Y-linked and X-linked gene expression indicates three female young mice and three male aged mice. The cohort match refers to the labeled libraries."
             },
             "contrast": {
               "status": "matched",
@@ -8479,7 +8479,7 @@
       "reviewFlags": [
         "The selected list omits the full author testing universe. Reference coverage falls below the 90% policy minimum. Full verification remains open.",
         "GEO names the legacy DESeq nbinomTest. The exported statistic, coefficient, SE and P values have a Wald-style relationship. The original fit and q-value procedure are unconfirmed.",
-        "The sample sheet records six males, and the GEO sample records give age and tissue without a per-library sex annotation. Several Y-linked transcripts are much more abundant in all three AMHT libraries. Agreement between analyses of the same libraries cannot resolve the biological explanation."
+        "GEO does not state the sex. Y-linked and X-linked gene expression indicates that the three young mice (YMHT) are female and the three aged mice (AMHT) are male, so age and sex cannot be separated. Agreement between analyses of the same libraries does not resolve this."
       ],
       "database": "GEO",
       "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE240365",

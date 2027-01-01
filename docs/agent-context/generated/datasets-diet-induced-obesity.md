@@ -40,9 +40,9 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 ## mouse_hypo_hfd_emtab6929
 
-Mouse whole hypothalamus — HFD vs LFD (bulk RNA-seq) — Mus musculus; bulk RNA-seq.
+Mouse hypothalamus — HFD vs LFD (bulk RNA-seq) — Mus musculus; bulk RNA-seq.
 
-Diet-induced obesity independent of Tlr4/hypothalamic inflammation (ArrayExpress E-MTAB-6929)
+Hypothalamus punches (3 mm diameter) from male wild-type C57BL/6J mice fed a high-fat (60 kcal% fat) or low-fat (10 kcal% fat) diet for 20 weeks, n=8 mice per diet (Dalby et al., Sci Rep 2018, PMID 30353127; ArrayExpress E-MTAB-6929)
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 

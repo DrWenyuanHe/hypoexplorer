@@ -1,10 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "444f99a958c3eb940444fb01aba67b96c96482bef98d0baa2acfd183d6629188",
-  "outcome": "no-impact",
-  "explanation": "Only the tracker review note of GSE212336 changed: it no longer calls the endpoint whole hypothalamus. No loader, registry field, policy or value changed in this area.",
+  "fingerprint": "d84c7cc7614f9bb91753dc46bdb4f7f80211143ce458fd260ba9cdbfaf70df4b",
+  "outcome": "updated",
+  "explanation": "The synced registry text and track labels correct the sex of GSE240365 and the tissue of E-MTAB-6929 and GSE212336. The quality ledger has the independent-replication check of GSE240365 at review, because age and sex cannot be separated. No loader, policy, contrast or value changed.",
   "references": [
-    "src/data/tracker/reviews.json"
+    "src/data/datasets.ts",
+    "src/data/reviewedTrackLabels.ts",
+    "data/internal-qc/assessments.generated.json"
   ]
 }

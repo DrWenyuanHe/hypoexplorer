@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "b6fcd86435b11fa0637504ba85711a486791550ba73d8a2ad7279f8cbc2f1e00",
+  "fingerprint": "4ddb9c57fd42af79766a062b70e8ecec4acf891d8f9d6c0dc89aa5d6af7dafbd",
   "outcome": "no-impact",
-  "explanation": "studyWording.test.ts covers the two studies that sampled a hypothalamus punch: the page prints the punch once, also before the counts load, and the browse bucket stays Whole hypothalamus. No test helper, fixture or test boundary changed.",
+  "explanation": "studyWording.test.ts covers the two studies that sampled a hypothalamus punch: the page prints the punch once, also before the counts load, and the browse bucket stays Whole hypothalamus. No test helper, fixture or test boundary changed. The label, loader and public-page tests cover the synced punch labels and the review status of GSE240365.",
   "references": [
     "src/__tests__/studyWording.test.ts"
   ]

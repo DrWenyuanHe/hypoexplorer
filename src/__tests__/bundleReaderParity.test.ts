@@ -46,6 +46,8 @@ describe('Node reader ↔ browser loader label parity', () => {
   it.each([
     ['mouse_arc_kcnb1_gse246918', 'arcuate', 'Whole hypothalamus'],
     ['mouse_gnrh_androgen_gse162563', 'poa', 'Preoptic area (GnRH-depleted TRAP supernatant)'],
+    ['mouse_hypo_hfd_emtab6929', 'hypothalamus', 'Hypothalamus (tissue punch)'],
+    ['mouse_hypo_aging_gse212336', 'hypothalamus', 'Hypothalamus (tissue punch)'],
   ])('shows the reviewed label of %s in the browser loader', async (id, track, corrected) => {
     expect(trackLabel(await browserMeta(id), track)).toBe(corrected);
   });

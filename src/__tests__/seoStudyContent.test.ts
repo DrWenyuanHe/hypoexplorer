@@ -92,6 +92,12 @@ describe('study discovery content', () => {
     expect(spatial).toContain('spatial profiles are not independent animal replicates');
   });
 
+  it('says on the GSE240365 page that age and sex cannot be separated, beside its design status', () => {
+    const text = parse(renderStudyContext(find('GSE240365'))).body.textContent!;
+    expect(text).toContain('Age and sex cannot be separated in this comparison.');
+    expect(text).toContain('Experimental design review needed');
+  });
+
   it('shows the existing scientific verification state instead of inferring verification from audit completion', () => {
     const dataset = find('GSE294478');
     const document = parse(renderStudyContext(dataset));

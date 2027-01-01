@@ -29,6 +29,8 @@ describe('reviewed litter display label', () => {
   it.each([
     ['mouse_arc_kcnb1_gse246918', 'arcuate', 'Arcuate nucleus (ARC)', 'Whole hypothalamus'],
     ['mouse_gnrh_androgen_gse162563', 'poa', 'GnRH / preoptic area (TRAP)', 'Preoptic area (GnRH-depleted TRAP supernatant)'],
+    ['mouse_hypo_hfd_emtab6929', 'hypothalamus', 'Whole hypothalamus', 'Hypothalamus (tissue punch)'],
+    ['mouse_hypo_aging_gse212336', 'hypothalamus', 'Whole hypothalamus', 'Hypothalamus (tissue punch)'],
   ])('corrects the sampled tissue or fraction of %s', (dataset, track, source, corrected) => {
     const meta = { labels: { [track]: source } } as unknown as DatasetMeta;
     expect(reviewedMetadata(dataset, meta).labels[track]).toBe(corrected);
@@ -67,6 +69,8 @@ describe('reviewed labels beyond the dataset metadata', () => {
   it.each([
     ['mouse_arc_kcnb1_gse246918', 'arcuate', 'Arcuate nucleus (ARC)', 'Whole hypothalamus'],
     ['mouse_gnrh_androgen_gse162563', 'poa', 'GnRH / preoptic area (TRAP)', 'Preoptic area (GnRH-depleted TRAP supernatant)'],
+    ['mouse_hypo_hfd_emtab6929', 'hypothalamus', 'Whole hypothalamus', 'Hypothalamus (tissue punch)'],
+    ['mouse_hypo_aging_gse212336', 'hypothalamus', 'Whole hypothalamus', 'Hypothalamus (tissue punch)'],
     ['mouse_arc_pyy_glp1_gse160802', 'arcuate', 'Arcuate nucleus (ARC)', 'Arcuate nucleus (ARC)'],
   ])('gives the loaded track and export records of %s the reviewed label', (id, code, source, shown) => {
     const dataset = getDataset(id)!;

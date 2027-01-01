@@ -268,7 +268,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_hypo_hfd_emtab6929/track_{trackId}.js",
     "category": "Diet-induced obesity",
-    "citation": "Diet-induced obesity independent of Tlr4/hypothalamic inflammation (ArrayExpress E-MTAB-6929)",
+    "citation": "Hypothalamus punches (3 mm diameter) from male wild-type C57BL/6J mice fed a high-fat (60 kcal% fat) or low-fat (10 kcal% fat) diet for 20 weeks, n=8 mice per diet (Dalby et al., Sci Rep 2018, PMID 30353127; ArrayExpress E-MTAB-6929)",
     "contrasts": [
       {
         "baseline": "control",
@@ -301,7 +301,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "metaFile": "/datasets/mouse_hypo_hfd_emtab6929/meta.js",
     "metaGlobalKey": "HX_MOUSE_HYPO_HFD_EMTAB6929_META",
     "modality": "bulk RNA-seq",
-    "name": "Mouse whole hypothalamus — HFD vs LFD (bulk RNA-seq)",
+    "name": "Mouse hypothalamus — HFD vs LFD (bulk RNA-seq)",
     "organism": "Mus musculus",
     "perturbation": "Diet & obesity",
     "pmid": "30353127",
@@ -3095,7 +3095,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_hypo_aging_gse240365/track_{trackId}.js",
     "category": "Aging",
-    "citation": "Male mouse hypothalamus, 12 weeks vs 22 months, n=3/3; hypothalamic vulnerability in aging with cognitive decline (Tian et al., Behav Brain Res 2024, PMID 38452974; GSE240365)",
+    "citation": "Mouse hypothalamus, 12 weeks vs 22 months, n=3/3 (Tian et al., Behav Brain Res 2024, PMID 38452974; GSE240365). GEO does not state the sex. In our analysis of the deposited counts, Y-linked and X-linked genes indicate that the three young mice are female and the three aged mice are male, so differences between the groups may reflect sex as well as age",
     "contrasts": [
       {
         "baseline": "control",
@@ -3248,7 +3248,7 @@ exports[`DATASETS registry golden > resolves every field of every entry to the p
     "bundleBaseUrl": "",
     "bundleFileTemplate": "/datasets/mouse_hypo_aging_gse212336/track_{trackId}.js",
     "category": "Aging",
-    "citation": "Whole hypothalamus from C57BL/6JN mice, 3 months n=9 vs 21 months n=11, with sex as an additive model term. Later 28-month male samples are excluded from this prespecified endpoint (Hahn et al., Cell 2023, PMID 37591239; GSE212336)",
+    "citation": "Hypothalamus punches from the right side of 1 mm coronal brain slices, from male and female C57BL/6JN mice, 3 months n=9 (4 male, 5 female) vs 21 months n=11 (6 male, 5 female), with sex as an additive model term. Hypothalamus samples from the study’s other ages (12, 15, 18, 26 and 28 months) are not included (Hahn et al., Cell 2023, PMID 37591239; GSE212336)",
     "contrasts": [
       {
         "baseline": "control",
