@@ -90,9 +90,9 @@ in every tab, even after the edge served 200. `public/_headers` now holds a
 `# @hashed-assets` marker. The build's `pinHashedAssetHeaders` plugin replaces it
 with one rule per emitted file ([hashedAssetHeaders.mts](../../scripts/lib/hashedAssetHeaders.mts)).
 An unknown `/assets/` URL then gets a 404 with no caching headers.
-Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets, and 98 (90
-assets) once the gene page's single-cell atlases added their lazy chunks, which
-are emitted even with the atlas flags off. Two rules are left, so a change that
+Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets, and 99 (91
+assets) on 2027-01-01, mostly from the lazy chunks of the gene page's single-cell
+atlases, which are emitted even with the atlas flags off. One rule is left, so a change that
 adds hashed files must first merge chunks or move to the fallback below. A
 `codeSplitting` group over the atlas modules was tried and rejected: under this
 config it also captured the modules they import, giving a 270 KB chunk that the
@@ -493,7 +493,8 @@ gene, 830 KB at most). A full upload never carries it
 What it makes public, for every feature, donor and C4 cluster: how many nuclei have a count
 and the sum of their values. 245 of the 2,811 donor and cluster pairs that hold any nuclei
 hold exactly one, so there the two numbers are that nucleus's own. `metadata.json.gz` also
-lists each of the 11 donors with its ID, sex, age in years, and sample and nuclei counts.
+lists each of the 11 donors with its ID, study, sex, age in years, and sample and nuclei
+counts, and how many nuclei it has in each cluster.
 CELLxGENE publishes the same IDs, sexes and ages in the source file, and on 2027-01-01 the
 maintainer chose to keep the ages.
 The app shows donor IDs only. The recorded sexes agree with the release's own counts: XIST is
@@ -532,7 +533,7 @@ maintainer's approval of these files and of the CC BY 4.0 basis:
 5. On the branch, replace this status with the date and results, renew the review records
    that this makes stale, and [raise the version](../DEVELOPMENT.md#deploying): `deploy:cf`
    stops while `CHANGELOG.md` lists unreleased changes.
-6. Merge, run `pnpm run deploy:cf`, and check on the POMC gene page that the Human tile and
+6. Merge into `main`, run `pnpm run deploy:cf`, and check on the POMC gene page that the Human tile and
    its viewer load.
 
 ## Macaque single-nucleus atlas

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "bf62c4225c11ef3f9f2238c05481b4fe17fc22f2191f686e8c43196153a2a942",
+  "fingerprint": "cf017b36bf1552128ed5ce054e19fdc8d32f682e9ab6038b4eecb2fb2a7fb9b9",
   "outcome": "updated",
   "explanation": ".env.production and .env.development set VITE_HYPOMAP_HUMAN_EXPRESSION=1, and .env.example, README.md, DEVELOPMENT.md and CONTEXT.md say that the mouse and human atlases are on and the macaque one is off; the human one works only once its release is published. The two regenerated cloudflare/ payloads admit and count the human tag. The repository structure, catalog and commands are the same, so the startup map needs no change.",
   "references": [

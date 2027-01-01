@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "73035e2b3fb9f9c8850ebf7024c2ddcb65192a43370c3bf2e788fe3395f269fa",
+  "fingerprint": "8f940a6c9eeb253627e45dc62278eff80e42fae6c7e035fc3acab6e175bf18e4",
   "outcome": "updated",
   "explanation": "The human HYPOMAP snRNA-seq atlas is on in hosted builds, so the Human tile ranks its C4 clusters and keeps the Visium region as one line, and the search page's Human line names the leading cluster. Its credit also names Siletti et al. 2023, the source of 121,405 of its nuclei. In all three single-cell viewers (CellAtlasBody) how to read the table is behind a (?) beside its heading (help), while a gene stored under another name still says so in the open (stored). On a phone long names wrap so % detected is in view and the close button stays in the corner; headings wrap before numbers, and from 360px up the names stay in place where a table scrolls, with room beside them for every number whole. In the Human tile a gene Visium does not list gets one sentence, as the atlas above it has found or missed the gene itself. No value, ranking, export or address changed.",
   "references": [
