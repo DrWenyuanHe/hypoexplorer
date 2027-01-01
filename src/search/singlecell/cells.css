@@ -21,7 +21,7 @@
    so a table wider than its panel scrolls on its own instead of widening the page. */
 .sc-types-scroll, .sc-matrix-scroll { position: relative; overflow-x: auto; }
 .sc-types { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-.sc-types th, .sc-types td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.sc-types th, .sc-types td { padding: 5px 7px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
 .sc-types thead th { font-weight: 600; color: var(--text-muted); border-bottom-color: var(--border-dark); vertical-align: bottom; }
 .sc-unit { display: block; font-weight: 400; font-size: 11px; }
 .sc-types tbody th { font-weight: 600; white-space: nowrap; }
@@ -33,14 +33,14 @@
 .sc-types tbody tr:hover, .sc-types tbody tr:hover > :first-child { background: var(--row-hover); }
 .sc-types .sc-num { text-align: right; white-space: nowrap; }
 /* A heading gives way before its numbers do, so the last column stays in view on a wide screen. */
-.sc-types thead .sc-num { min-width: 7.2em; white-space: normal; }
+.sc-types thead .sc-num { min-width: 6.8em; white-space: normal; }
 /* Where the table still scrolls, the names stay beside the numbers. */
 .sc-types tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-panel); }
 .sc-types .sc-action { white-space: nowrap; }
 .sc-of { font-size: 11px; color: var(--text-muted); }
 .sc-count { display: block; }
-.sc-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 150px; }
-.sc-bar { flex: 1 1 80px; height: 8px; border-radius: 2px; background: #e1e8ed; overflow: hidden; }
+.sc-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 118px; }
+.sc-bar { flex: 1 1 50px; height: 8px; border-radius: 2px; background: #e1e8ed; overflow: hidden; }
 .sc-bar > i { display: block; height: 100%; background: #266997; }
 .sc-matrix { display: block; width: 100%; min-width: 540px; max-width: 760px; margin: 8px 0; }
 .sc-matrix text { font-size: 10px; fill: var(--text-muted); }
