@@ -18,7 +18,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Mouse arcuate nucleus (bulk RNA-seq) — Mus musculus; bulk RNA-seq.
 
-Ritter & Grobe — Klf4 deletion in Agrp-expressing cells under chow/HFD (GSE225038, PMID 38145289)
+Ritter & Grobe — Klf4 deletion in Agrp-expressing cells under chow/HFD (GSE225038, PMID 38145289). In our analysis of the deposited counts, the chow library labelled female is male, so this comparison has three male mice on chow, and two male and two female mice on HFD. The model has no sex term
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 

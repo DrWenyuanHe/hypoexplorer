@@ -212,7 +212,7 @@ export const DATASETS: Dataset[] = [
     region: 'Arcuate nucleus',
     perturbation: 'Diet & obesity',
     preparation: 'Bulk tissue',
-    citation: 'Ritter & Grobe — Klf4 deletion in Agrp-expressing cells under chow/HFD (GSE225038, PMID 38145289)',
+    citation: 'Ritter & Grobe — Klf4 deletion in Agrp-expressing cells under chow/HFD (GSE225038, PMID 38145289). In our analysis of the deposited counts, the chow library labelled female is male, so this comparison has three male mice on chow, and two male and two female mice on HFD. The model has no sex term',
     doi: '',
     pmid: '38145289',
     geo: 'GSE225038',
@@ -773,7 +773,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Environment & stress',
     preparation: 'Bulk tissue',
-    citation: 'Hypothalamus, maternally vs artificially reared — early-life maternal care (GSE305688)',
+    citation: 'Hypothalamus, maternally vs artificially reared — early-life maternal care (GSE305688). In our analysis of the deposited counts, Y-linked genes indicate that all three artificially reared pups are male, and that the maternally reared group has two males and two females. The paper reports two males and one female in the artificially reared group. The model has no sex term',
     doi: '',
     pmid: '41963499',
     geo: 'GSE305688',
@@ -1028,7 +1028,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Genetic',
     preparation: 'Bulk tissue',
-    citation: 'Hypothalamus (fed), WT vs conserved-noncoding-element KO — hibernation metabolic regulation (GSE295250)',
+    citation: 'Hypothalamus (fed), WT vs conserved-noncoding-element KO — hibernation metabolic regulation (GSE295250). The paper reports adult female mice. In our analysis of the deposited counts, Y-linked genes indicate that all six are male',
     doi: '',
     pmid: '40743330',
     geo: 'GSE295250',
@@ -1045,7 +1045,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Drug & hormone',
     preparation: 'Bulk tissue',
-    citation: 'ob/ob hypothalamus, vehicle vs central FGF1 (day 5) — FGF1-induced diabetes remission (GSE153551)',
+    citation: 'Hypothalamus punches (2 mm) from ob/ob mice, vehicle vs central FGF1 (day 5) — FGF1-induced diabetes remission (GSE153551)',
     doi: '',
     pmid: '32895383',
     geo: 'GSE153551',
@@ -1377,7 +1377,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Fasting & feeding',
     preparation: 'Bulk tissue',
-    citation: 'Whole hypothalamus from 19-month-old female C57BL/6JN mice, ad libitum feeding vs five weeks of acute dietary restriction, n=4/4. The separate young-plasma experiment is not mixed into this contrast (Hahn et al., Cell 2023, PMID 37591239; GSE227689)',
+    citation: 'Hypothalamus punches from 19-month-old female C57BL/6JN mice, ad libitum feeding vs five weeks of acute dietary restriction, n=4/4. The separate young-plasma experiment is not mixed into this contrast (Hahn et al., Cell 2023, PMID 37591239; GSE227689)',
     doi: '10.1016/j.cell.2023.07.027',
     pmid: '37591239',
     geo: 'GSE227689',
@@ -1683,7 +1683,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Environment & stress',
     preparation: 'Bulk tissue',
-    citation: 'P21 female Wistar-rat mediobasal hypothalamus/preoptic area, F1 vehicle vs maternal-lineage endocrine-disrupting-chemical mixture, four registered RNA profiles per arm. The RNA library-to-dam/litter assignment is unresolved. F3 animals are excluded (PMID 34383603; GSE168151)',
+    citation: 'P21 Wistar-rat mediobasal hypothalamus/preoptic area, F1 vehicle vs maternal-lineage endocrine-disrupting-chemical mixture, four registered RNA profiles per arm. The RNA library-to-dam/litter assignment is unresolved. F3 animals are excluded (PMID 34383603; GSE168151). GEO lists all eight rats as female. In our analysis of the deposited counts, all four exposed libraries contain RNA from Y-linked genes and no control library does. Myelin genes are also about 100 times lower in the exposed group, so differences between the groups may reflect more than the exposure',
     doi: '',
     pmid: '34383603',
     geo: 'GSE168151',
@@ -2171,7 +2171,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Genetic',
     preparation: 'Cell culture',
-    citation: 'Bulk RNA-seq of iPSC-derived hypothalamic neurons from seven healthy control donors and five constitutionally obese donors, with one independent parent line per library and sex included as an additive covariate. Motor-neuron and postmortem-brain samples are excluded (PMID 29681516; GSE95243)',
+    citation: 'Bulk RNA-seq of iPSC-derived hypothalamic neurons from seven healthy control donors and five constitutionally obese donors, with one independent parent line per library and the recorded sex included as an additive covariate. Motor-neuron and postmortem-brain samples are excluded (PMID 29681516; GSE95243). In our analysis of the deposited counts, one control line recorded as female (87iCTR) expresses Y-linked genes. The control group then has five male and two female donors, and the obese group one male and four female donors',
     doi: '',
     pmid: '29681516',
     geo: 'GSE95243',
@@ -2291,7 +2291,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Environment & stress',
     preparation: 'Bulk tissue',
-    citation: 'Whole-hypothalamus RNA-seq from five 8-week control and five 8-week circadian-rhythm-disrupted mice. Aged animals and non-hypothalamic tissues are excluded; the official FPKM values are analyzed as documented log2(FPKM+1) without rounding (GSE264350)',
+    citation: 'Whole-hypothalamus RNA-seq from five 8-week control and five 8-week circadian-rhythm-disrupted mice. Aged animals and non-hypothalamic tissues are excluded; the official FPKM values are analyzed as documented log2(FPKM+1) without rounding (GSE264350). The preprint reports female mice. In our analysis of the deposited values, Y-linked genes indicate that all ten are male',
     doi: '',
     pmid: '',
     geo: 'GSE264350',
@@ -2309,7 +2309,7 @@ export const DATASETS: Dataset[] = [
     region: 'Preoptic area',
     perturbation: 'Environment & stress',
     preparation: 'Bulk tissue',
-    citation: 'Broiler-chick pre-optic anterior hypothalamic area sampled two hours into an acute post-hatch heat challenge, comparing four conventionally incubated with four embryonically heat-conditioned birds. Sex is balanced and included as an additive covariate; other regions and timepoints are excluded (PMID 40600125; GSE298648)',
+    citation: 'Broiler-chick pre-optic anterior hypothalamic area sampled two hours into an acute post-hatch heat challenge, comparing four conventionally incubated with four embryonically heat-conditioned birds. The recorded sex is included as an additive covariate; other regions and timepoints are excluded (PMID 40600125; GSE298648). GEO lists two females and two males per group. In our analysis of the deposited counts, W-linked genes indicate three males and one female in the control group, and one male and three females in the heat-conditioned group',
     doi: '',
     pmid: '40600125',
     geo: 'GSE298648',
@@ -2414,7 +2414,7 @@ export const DATASETS: Dataset[] = [
     region: 'Arcuate nucleus',
     perturbation: 'Age & aging',
     preparation: 'Sorted cells',
-    citation: 'RNA-seq of FANS-sorted NeuN-positive arcuate nuclei from five independent four-mouse tissue pools at PND12 and five at PND35, all female. The primary sampling selected one mouse per sex per litter; each pool counts once. Male, NeuN-negative, and WGBS samples are excluded; the deposited DESeq2 variance-stabilized values are analyzed unchanged (PMID 36170368; GSE189945)',
+    citation: 'RNA-seq of FANS-sorted NeuN-positive arcuate nuclei from five independent four-mouse tissue pools at PND12 and five at PND35, all listed as female by GEO. The primary sampling selected one mouse per sex per litter; each pool counts once. Male, NeuN-negative, and WGBS samples are excluded; the deposited DESeq2 variance-stabilized values are analyzed unchanged (PMID 36170368; GSE189945). In our analysis of these values, all five PND35 pools contain RNA from Y-linked genes and no PND12 pool clearly does, so differences between the ages may also reflect male RNA',
     doi: '',
     pmid: '36170368',
     geo: 'GSE189945',
@@ -2466,7 +2466,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Environment & stress',
     preparation: 'Bulk tissue',
-    citation: 'Whole-hypothalamus RNA-seq at ZT04 comparing four short-photoperiod hamsters in spontaneous daily torpor with four short-photoperiod normothermic animals, adjusted for sex. Long-photoperiod animals are excluded; fractional RSEM count estimates are keyed by the authors\' documented BLASTx projection to mouse GRCm39 GeneIDs and preserved without rounding (PMID 34894101; GSE179663)',
+    citation: 'Whole-hypothalamus RNA-seq at ZT04 comparing four short-photoperiod hamsters in spontaneous daily torpor with four short-photoperiod normothermic animals, adjusted for the recorded sex. Long-photoperiod animals are excluded; fractional RSEM count estimates are keyed by the authors\' documented BLASTx projection to mouse GRCm39 GeneIDs and preserved without rounding (PMID 34894101; GSE179663). In our analysis of the deposited counts, Y-linked genes indicate that one normothermic animal recorded as male (SPNT19) is female. The normothermic group then has three females and one male, and the torpor group one female and three males',
     doi: '',
     pmid: '34894101',
     geo: 'GSE179663',
@@ -2534,7 +2534,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Environment & stress',
     preparation: 'Bulk tissue',
-    citation: 'Hypothalamus RNA-seq from 15 nursed piglets exposed to maternal immune activation versus 20 nursed controls, adjusted for sex. Weaned offspring are excluded; GEO-defined Kallisto TPM values are preserved and transformed as log2(TPM+1), with one incomplete row quarantined without imputation (PMID 38431234; GSE227725)',
+    citation: 'Hypothalamus RNA-seq from 15 nursed piglets exposed to maternal immune activation versus 20 nursed controls, adjusted for the recorded sex. Weaned offspring are excluded; GEO-defined Kallisto TPM values are preserved and transformed as log2(TPM+1), with one incomplete row quarantined without imputation (PMID 38431234; GSE227725). In our analysis of the deposited values, one exposed piglet recorded as female (A6) expresses a Y-linked gene. The exposed group then has six females and nine males, and the control group ten of each',
     doi: '',
     pmid: '38431234',
     geo: 'GSE227725',
@@ -2587,7 +2587,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Environment & stress',
     preparation: 'Bulk tissue',
-    citation: 'Whole-hypothalamus RNA-seq from four garden dormice in early torpor versus four during interbout arousal. Late-torpor samples are excluded; RSEM expected counts are keyed by the authors\' documented BLASTx projection to mouse GRCm39 GeneIDs and are preserved without rounding (PMID 37925593; GSE207494)',
+    citation: 'Whole-hypothalamus RNA-seq from four garden dormice in early torpor versus four during interbout arousal. Late-torpor samples are excluded; RSEM expected counts are keyed by the authors\' documented BLASTx projection to mouse GRCm39 GeneIDs and are preserved without rounding (PMID 37925593; GSE207494). In our analysis of the deposited counts, Y-linked genes indicate four males in early torpor, and three females and one male during interbout arousal. GEO lists one of the torpid animals as female. The model has no sex term, so differences between the groups may reflect sex as well as torpor',
     doi: '',
     pmid: '37925593',
     geo: 'GSE207494',
@@ -2674,7 +2674,7 @@ export const DATASETS: Dataset[] = [
     region: 'Whole hypothalamus',
     perturbation: 'Environment & stress',
     preparation: 'Bulk tissue',
-    citation: 'Whole-hypothalamus RNA-seq from 17 saline-challenged 60-day-old pigs exposed to maternal PRRSV immune activation versus 21 saline-challenged controls, adjusted for sex. Acute fasting and poly(I:C) offspring arms are excluded; GEO-defined TPM is transformed exactly as log2(TPM+1) for limma (PMID 38189117; GSE245146)',
+    citation: 'Taken off the site: the sample names in the deposited matrix do not match its columns, so these results should not be used. Whole-hypothalamus RNA-seq from 17 saline-challenged 60-day-old pigs exposed to maternal PRRSV immune activation versus 21 saline-challenged controls, adjusted for sex. Acute fasting and poly(I:C) offspring arms are excluded; GEO-defined TPM is transformed exactly as log2(TPM+1) for limma (PMID 38189117; GSE245146)',
     doi: '',
     pmid: '38189117',
     geo: 'GSE245146',
@@ -2909,6 +2909,17 @@ DATASETS.push(...OXT_AVP_STUDIES.map((study) => defineDataset(study as DatasetDe
 // with the whole course as a single-arm time series (timeSeries.phaseGroups).
 DATASETS.push(...CIRCADB_STUDIES.map((study) => defineDataset(study as DatasetDefinition)));
 
+/**
+ * Studies taken off the site. They stay in DATASETS, because the evidence ledgers and the
+ * sealed checks of hypoexplorer-analysis keep a record of every study that was reviewed.
+ * The functions below leave them out, so no page, search, export or index lists them.
+ *
+ * GSE245146: the sample names in the deposited matrix do not match its columns
+ * (data/quality/gse245146-columns-2027-01-01/README.md in hypoexplorer-analysis).
+ */
+const WITHDRAWN: ReadonlySet<string> = new Set(['pig_hypo_mia_gse245146']);
+const LISTED: Dataset[] = DATASETS.filter((dataset) => !WITHDRAWN.has(dataset.id));
+
 // ── Dataset categories ──────────────────────────────────────────────────────
 // Category is a required field on each entry (type-checked), so a dataset can
 // no longer be silently mis-stratified by an out-of-date side table.
@@ -2923,7 +2934,7 @@ export function datasetCategory(id: string): DatasetCategory {
 
 /** Datasets grouped by category in display order; empty categories are dropped. */
 export function datasetsByCategory(
-  list: Dataset[] = DATASETS,
+  list: Dataset[] = LISTED,
 ): Array<{ category: DatasetCategory; datasets: Dataset[] }> {
   return DATASET_CATEGORIES.map((category) => ({
     category,
@@ -2931,14 +2942,15 @@ export function datasetsByCategory(
   })).filter((g) => g.datasets.length > 0);
 }
 
+/** Every study on the site. */
 export function listDatasets(): Dataset[] {
-  return DATASETS;
+  return LISTED;
 }
 
 export function getDataset(id: string): Dataset | null {
-  return DATASETS.find((d) => d.id === id) || null;
+  return LISTED.find((d) => d.id === id) || null;
 }
 
 export function getDefaultDataset(): Dataset {
-  return DATASETS.find((d) => d.isDefault) || DATASETS[0];
+  return LISTED.find((d) => d.isDefault) || LISTED[0];
 }

@@ -17,7 +17,8 @@ Dataset IDs and study meanings already live in `src/data/datasets.ts` and its
 registered JSON sidecars. The generator requires unique IDs, valid categories
 and nonempty authored study descriptions instead of maintaining a duplicate
 dataset catalog. It statically recognizes the two factory call shapes, sidecar
-registration callbacks and the guarded literal metadata correction. A new
+registration callbacks and the guarded metadata corrections, whose fields are
+literals or add literal text to the same field of the record. A new
 registration or correction style must extend the adapter and its tests.
 It does not run factories, interpret scientific results or inventory live data.
 

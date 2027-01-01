@@ -17,8 +17,15 @@ describe('primary-source organism correction', () => {
     expect(corrected.groups).toEqual(original.groups);
     expect(corrected.contrasts).toEqual(original.contrasts);
   });
+  it('adds to the GSE148252 citation what the deposited counts show about sex, and nothing else', () => {
+    const study = intake.find(study => study.id === 'gse148252')!;
+    const { citation, ...rest } = reviewedStudyMetadata(study);
+    expect(citation.startsWith(`${study.citation} GEO lists the mice as male`)).toBe(true);
+    expect({ ...rest, citation: study.citation }).toEqual(study);
+  });
+
   it('leaves other study metadata unchanged', () => {
-    for (const study of intake.filter(study => study.id !== 'gse314184')) {
+    for (const study of intake.filter(study => !['gse314184', 'gse148252'].includes(study.id))) {
       expect(reviewedStudyMetadata(study)).toBe(study);
     }
   });

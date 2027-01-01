@@ -146,7 +146,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Human iPSC-derived hypothalamic neurons — inherited obesity — Homo sapiens; bulk RNA-seq.
 
-Bulk RNA-seq of iPSC-derived hypothalamic neurons from seven healthy control donors and five constitutionally obese donors, with one independent parent line per library and sex included as an additive covariate. Motor-neuron and postmortem-brain samples are excluded (PMID 29681516; GSE95243)
+Bulk RNA-seq of iPSC-derived hypothalamic neurons from seven healthy control donors and five constitutionally obese donors, with one independent parent line per library and the recorded sex included as an additive covariate. Motor-neuron and postmortem-brain samples are excluded (PMID 29681516; GSE95243). In our analysis of the deposited counts, one control line recorded as female (87iCTR) expresses Y-linked genes. The control group then has five male and two female donors, and the obese group one male and four female donors
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -162,7 +162,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Chicken POAH — embryonic heat conditioning — Gallus gallus; bulk RNA-seq.
 
-Broiler-chick pre-optic anterior hypothalamic area sampled two hours into an acute post-hatch heat challenge, comparing four conventionally incubated with four embryonically heat-conditioned birds. Sex is balanced and included as an additive covariate; other regions and timepoints are excluded (PMID 40600125; GSE298648)
+Broiler-chick pre-optic anterior hypothalamic area sampled two hours into an acute post-hatch heat challenge, comparing four conventionally incubated with four embryonically heat-conditioned birds. The recorded sex is included as an additive covariate; other regions and timepoints are excluded (PMID 40600125; GSE298648). GEO lists two females and two males per group. In our analysis of the deposited counts, W-linked genes indicate three males and one female in the control group, and one male and three females in the heat-conditioned group
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -186,7 +186,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Piglet hypothalamus — maternal immune activation — Sus scrofa; bulk RNA-seq.
 
-Hypothalamus RNA-seq from 15 nursed piglets exposed to maternal immune activation versus 20 nursed controls, adjusted for sex. Weaned offspring are excluded; GEO-defined Kallisto TPM values are preserved and transformed as log2(TPM+1), with one incomplete row quarantined without imputation (PMID 38431234; GSE227725)
+Hypothalamus RNA-seq from 15 nursed piglets exposed to maternal immune activation versus 20 nursed controls, adjusted for the recorded sex. Weaned offspring are excluded; GEO-defined Kallisto TPM values are preserved and transformed as log2(TPM+1), with one incomplete row quarantined without imputation (PMID 38431234; GSE227725). In our analysis of the deposited values, one exposed piglet recorded as female (A6) expresses a Y-linked gene. The exposed group then has six females and nine males, and the control group ten of each
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
@@ -202,7 +202,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Pig hypothalamus — maternal PRRSV exposure — Sus scrofa; bulk RNA-seq.
 
-Whole-hypothalamus RNA-seq from 17 saline-challenged 60-day-old pigs exposed to maternal PRRSV immune activation versus 21 saline-challenged controls, adjusted for sex. Acute fasting and poly(I:C) offspring arms are excluded; GEO-defined TPM is transformed exactly as log2(TPM+1) for limma (PMID 38189117; GSE245146)
+Taken off the site: the sample names in the deposited matrix do not match its columns, so these results should not be used. Whole-hypothalamus RNA-seq from 17 saline-challenged 60-day-old pigs exposed to maternal PRRSV immune activation versus 21 saline-challenged controls, adjusted for sex. Acute fasting and poly(I:C) offspring arms are excluded; GEO-defined TPM is transformed exactly as log2(TPM+1) for limma (PMID 38189117; GSE245146)
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 

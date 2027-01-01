@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "a0621fb8cbc771c84002bdd6418c094500889e14b34b8e728fecb656a07e63ac",
+  "fingerprint": "b4bce4c9286328d6251bb51d1742eb8b261fc72d00e0d467f71769f80bb7a4b5",
   "outcome": "updated",
   "explanation": "speciesRow.test.tsx reads a tile's rows (bars) and the answers left in words (facts) apart, and checks that credits are behind the (?) and that each species has its own icon. portalCards.test.tsx covers the capped probe list and the donors of a region, and waits for the carousel's last frame instead of a fixed 40 ms, which failed at random before this change too. anchoredPopover.test.tsx checks that the trigger is named as the source only when asked. helpTip.test.tsx is new: focus, blur, Escape and the pointer with a link in the panel. singleCellWhere.test.ts covers classLabel. No fixture or test boundary changed.",
   "references": [

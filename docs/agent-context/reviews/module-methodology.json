@@ -1,11 +1,10 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "7b08ea36d1b9a03b7f15e9306f176bdc5fbdfea738fb7813cf676c56b7b3bd62",
-  "outcome": "updated",
-  "explanation": "The HypoMap methods now describe ranking every group with eligible observations and reading counts alongside percentages. The separate macaque pseudobulk criteria and differential expression procedure are unchanged.",
+  "fingerprint": "0419b35075bd6bbcf98e95e568845b9c2cb37ab6c13677f2d9efd7d2b35dae4e",
+  "outcome": "no-impact",
+  "explanation": "The collection size on the page comes from listDatasets(), the studies on the site, instead of the full registry array. The methods text and its figures are unchanged.",
   "references": [
-    "src/methodology/MethodologyView.tsx",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "src/methodology/MethodologyView.tsx"
   ]
 }

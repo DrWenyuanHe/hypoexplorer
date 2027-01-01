@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "9d1c6eb64eb498a65f559da849272cbab15c43ae8f081f5d27ceaee9b76e655e",
+  "fingerprint": "7228961f0513e507d42ba3eeb03019a4578eb1090a3d1cc0e8ffa4c03ff7ed2a",
   "outcome": "no-impact",
   "explanation": "The edit to workflows.md is one sentence of the gene page's description in the UI section. No dataset, contract file, bundle or step of bringing in a study changed.",
   "references": [

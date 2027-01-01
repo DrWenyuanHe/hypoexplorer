@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "bb3732faebffa870b9ef29a3a87567059241086dc0c6289baf33d74dffdd8112",
+  "fingerprint": "bb3fc80cc812d92b71473bba9a23f6138e9736e4db18cc354cb5e77441507ece",
   "outcome": "no-impact",
   "explanation": "The gene page's tiles, the (?) popover, tests and release notes changed. The repository structure, the catalog, the commands and the split between the three repositories are the same, so the startup map needs no change.",
   "references": [

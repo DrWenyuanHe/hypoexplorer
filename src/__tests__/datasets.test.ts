@@ -20,7 +20,8 @@ import { BULK_DATASET_FIXTURE, MIRNA_DATASET_FIXTURE, MULTICONTRAST_DATASET_FIXT
 // the resolver helpers that the loaders + App depend on.
 describe('datasets registry', () => {
   it('registers each dataset once, macaque atlas first and only default', () => {
-    expect(listDatasets()).toBe(DATASETS);
+    // One array for the life of the page: views hold it as a prop and a memo dependency.
+    expect(listDatasets()).toBe(listDatasets());
     const ids = DATASETS.map((d) => d.id);
     expect(new Set(ids).size).toBe(DATASETS.length);
     expect(DATASETS.length).toBeGreaterThanOrEqual(56);
@@ -252,8 +253,8 @@ describe('designCells', () => {
 });
 
 describe('dataset categories', () => {
-  it('assigns every registered dataset a category in the canonical list', () => {
-    for (const d of DATASETS) {
+  it('assigns every listed dataset a category in the canonical list', () => {
+    for (const d of listDatasets()) {
       expect(DATASET_CATEGORIES, d.id).toContain(datasetCategory(d.id));
     }
   });
@@ -275,8 +276,8 @@ describe('dataset categories', () => {
     const groups = datasetsByCategory();
     // Every dataset appears exactly once across the groups.
     const ids = groups.flatMap((g) => g.datasets.map((d) => d.id));
-    expect(ids.slice().sort()).toEqual(DATASETS.map((d) => d.id).sort());
-    expect(new Set(ids).size).toBe(DATASETS.length);
+    expect(ids.slice().sort()).toEqual(listDatasets().map((d) => d.id).sort());
+    expect(new Set(ids).size).toBe(listDatasets().length);
     // Group order follows DATASET_CATEGORIES; no empty groups.
     const order = groups.map((g) => g.category);
     expect(order).toEqual([...DATASET_CATEGORIES].filter((c) => order.includes(c)));

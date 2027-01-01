@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "928d285b678691b2c7fc29c9135e62cc9cfad29edacd28d95f1f36795ccba380",
+  "fingerprint": "f16d8c5b10d2842f750e1733907f81019cefb12ee2619ca41ad22e6ee8ec1991",
   "outcome": "updated",
-  "explanation": "The gene page's description says that the credit and licence of the single-cell atlases and HYPOMAP Visium are behind their tiles' (?), while status stays visible. Views, navigation, addresses and exports are the same. expression.smoke.spec.ts reads the mouse tile's rows, the region row and the credit behind the (?).",
+  "explanation": "The gene page's description says that the credit and licence of the single-cell atlases and HYPOMAP Visium are behind their tiles' (?), while status stays visible. Views, navigation, addresses and exports are the same. expression.smoke.spec.ts reads the mouse tile's rows, the region row, the credit behind the (?) and Tab into its links.",
   "references": [
     "docs/agent-context/workflows.md",
     "scripts/smoke/expression.smoke.spec.ts",
