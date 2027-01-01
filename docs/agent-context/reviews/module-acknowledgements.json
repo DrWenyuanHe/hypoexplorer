@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-acknowledgements",
-  "fingerprint": "fa95399f1fc2c193c7869b74a5a9d80baea8fb835c936b77f4e35344800e9a3f",
+  "fingerprint": "d8b0ece260211b5a2c7ddf4be6ad471eb3b91926835679b0ddaa573698c24c4c",
   "outcome": "updated",
-  "explanation": "How to cite gains HYPOMAP human snRNA-seq (Tadross et al. 2025, CELLxGENE Discover dataset version af06d70d, CC BY 4.0, transformed by HypoExplorer). The Siletti et al. 2023 entry says that 121,405 of its hypothalamus nuclei are also part of that atlas, and the thanks name the atlas beside the Visium sections.",
+  "explanation": "How to cite gains HYPOMAP human snRNA-seq (Tadross et al. 2025, CELLxGENE Discover dataset version af06d70d, CC BY 4.0, transformed by HypoExplorer). The Siletti et al. 2023 entry says that 121,405 of its hypothalamus nuclei are also part of that atlas, and the thanks name the atlas beside the Visium sections, Siletti et al. with the producing laboratories, and BICCN, whose terms ask web applications for that credit.",
   "references": [
     "src/acknowledgements/references.ts"
   ]

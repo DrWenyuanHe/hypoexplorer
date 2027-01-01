@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "49809c8ed5ffcc569031de858d1d6791a39d3ad17c21681e3348c644bcbe892f",
+  "fingerprint": "b16ea518ca5a9893955b185796a793f01f35a82b56d2a8ee5922386af19b70e4",
   "outcome": "updated",
   "explanation": "workflows.md says that hosted builds draw the mouse and human atlas tiles and request no macaque files. expression.smoke.spec.ts expects hypomap-human as the second tile, its first cell type for POMC (340/417 nuclei, 81.53%), its Visium region line, and both viewers. Views, navigation, addresses and exports are the same.",
   "references": [

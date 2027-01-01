@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "8bfec1751f476bd135dafd0a996b40812b3852be3c46a81838b179352b1b8072",
+  "fingerprint": "87074186c44532d1c3a4de079bf43b27ba35fb41bdb864e8eeb4e2dc10bcd0a8",
   "outcome": "no-impact",
   "explanation": "CONTEXT.md's entry on the species row and the atlas flags in workflows.md changed. HypoExplorer still holds no QC or replication evidence for the external atlases, and no evidence record, status or QC view changed.",
   "references": [

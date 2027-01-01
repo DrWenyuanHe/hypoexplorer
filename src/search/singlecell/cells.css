@@ -39,8 +39,8 @@
 .sc-types .sc-action { white-space: nowrap; }
 .sc-of { font-size: 11px; color: var(--text-muted); }
 .sc-count { display: block; }
-.sc-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 118px; }
-.sc-bar { flex: 1 1 50px; height: 8px; border-radius: 2px; background: #e1e8ed; overflow: hidden; }
+.sc-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 104px; }
+.sc-bar { flex: 1 1 36px; height: 8px; border-radius: 2px; background: #e1e8ed; overflow: hidden; }
 .sc-bar > i { display: block; height: 100%; background: #266997; }
 .sc-matrix { display: block; width: 100%; min-width: 540px; max-width: 760px; margin: 8px 0; }
 .sc-matrix text { font-size: 10px; fill: var(--text-muted); }
@@ -48,11 +48,20 @@
 .sc-matrix-rule { stroke: var(--border); }
 .sc-matrix-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--text-muted); }
 .sc-legend-item { display: inline-flex; align-items: center; gap: 5px; }
-/* On a phone the bar and the class (the group's name carries it) give way and long names wrap, so % detected is in view. */
+/* On a phone the bar and the class (the group's name carries it) give way and long names wrap, so % detected is in view.
+   The names stay in place, so every number has to fit beside them: one cut off at its first digit reads as another. */
 @media (max-width: 480px) {
   .sc-bar, .sc-class { display: none; }
   .sc-bar-cell { min-width: 0; }
   .sc-download { margin-left: 0; }
-  .sc-types tbody th { min-width: 150px; white-space: normal; }
+  .sc-types tbody th { min-width: 130px; white-space: normal; }
+  .sc-detail, .sc-note { min-width: 0; }
+  .sc-types thead .sc-num { min-width: 5.6em; }
+  .sc-types .sc-of { display: block; }
   .sc-cluster { white-space: nowrap; }
+}
+/* Too narrow for a name to stay beside a wide number, so the names scroll away with the rest. */
+@media (max-width: 359px) {
+  .sc-types tr > :first-child { position: static; }
+  .sc-types tbody th { overflow-wrap: anywhere; }
 }
