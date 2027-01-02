@@ -15,7 +15,7 @@ Format: [version] - YYYY-MM-DD
   - 9 symbols in the studies tile and 7 in the tissue tile lose numbers, because their sources hold different counterparts (C1S, EIF3J, IFI27L1, PIGY, PZP). The tile names them instead.
   - *Id1*, *Id2*, *Id3* and *Id4* showed four other genes in NeuroSeq (0610007P14Rik, 0610009B22Rik, 0610009E02Rik and 0610009L18Rik), because NeuroSeq numbers its rows id1, id2 and so on. They now show their own numbers. This error was older than the change above.
   - The four lookups behind a gene page take a median of 5.5 ms on local files (6.4 before), and 14.3 ms at the 95th percentile (10.0 before), because a name that is missing is asked for again.
-  - Still not found: 518 symbols whose listed counterpart goes by another gene's name (GLUD2, which the lists pair with Glud1, the counterpart of GLUD1), and older names that no study stores (BXDC2) or that only the Allen atlas uses (DARC for ACKR1).
+  - Still not found: 515 symbols whose listed counterpart goes by another gene's name (GLUD2, which the lists pair with Glud1, the counterpart of GLUD1), and older names that no study stores (BXDC2) or that only the Allen atlas uses (DARC for ACKR1).
   - The mouse viewer says whose numbers it shows, as the human and macaque ones do, and its CSV files record the symbol searched.
   - If the table of older names does not load, a source that lacks the symbol says it could not be read and offers "Try again".
   - A tile that only names candidate genes no longer has a button to a survey without values, and lists at most five of them.

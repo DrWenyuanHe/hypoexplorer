@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "baac43c227323462535cdf03979ed715b62cde526e2248ea09638bed77f6870a",
+  "fingerprint": "9c19614f8e22fa448ed897308fd8dffdff5ffff126634e9f0bd6e9f471a3124b",
   "outcome": "no-impact",
   "explanation": "Gene lookup, tiles, tests and release notes changed, and the split manifest names two files: src/data/genePairs.json, which is built in hypoexplorer-analysis and committed here, and its reader. The source areas, commands and the split between the three repositories are the same, so the startup map needs no change.",
   "references": [
