@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "01b991185c62f8f0ba3141029a9ffb2d73b56b9cbed61784c1867258b0afb152",
+  "fingerprint": "42d4b9c5da68d7a20044b648c891f84f0b7d6245ef9a79bfdcf9c6e34abf8983",
   "outcome": "no-impact",
   "explanation": "The verification section of workflows.md did not change; the file's only edit is a sentence on the gene page. How quality evidence is recorded, synced and shown is the same, and so are the ledgers.",
   "references": [

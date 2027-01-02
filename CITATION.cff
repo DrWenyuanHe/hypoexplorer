@@ -15,7 +15,7 @@ authors:
     affiliation: University of Toronto
   - family-names: Li
     given-names: Helene
-version: 0.18.0
+version: 0.19.0
 license: MIT
 url: https://hypoexplorer.com
 repository-code: https://github.com/DrWenyuanHe/hypoexplorer

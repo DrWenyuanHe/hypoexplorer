@@ -1,16 +1,13 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "11ed0c873b4993844be8ab2e0a866aae273e9abe33d5bc4a74ce8cefd69b8f47",
-  "outcome": "updated",
-  "explanation": "delivery.md's human atlas section gives what the release makes public (counts and sums per donor and cluster, 245 pairs of one nucleus, and each donor's ID, sex and age), its size, its licence basis, the count of header rules (99 of 100), and the order: contract file, rules, upload, edge check, version raise, merge and deploy. It states that the release was published on 2027-01-01 with 0.18.0 (rules applied, 580 objects in R2, checks passed), the order for a new tag (upload first, then the rules and the deploy back to back, because the rules admit one tag), and how the rules were written with the cf CLI. The macaque section says where its allow-list line is edited. The published tags, the proxy and the smoke's expectations are updated. The rules in cloudflare/ are rendered from the layout and match the live zone.",
+  "fingerprint": "15b3fbd20bb7ea22f3a0c4015eb72a3175a1a3d68ef35ac7a71779cb152f9078",
+  "outcome": "no-impact",
+  "explanation": "The version is raised to 0.19.0 and CHANGELOG.md has its heading. The release is the site alone: no bundle, index, atlas release or edge rule changes. The Visium reference gets a new label, and prepare:deploy rebuilds it from its tracked extract when the local copy differs. No command or step changed.",
   "references": [
-    "docs/agent-context/delivery.md",
-    "docs/runbooks/EDGE_PROTECTION.md",
-    "cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json",
-    "cloudflare/http_ratelimit/hypoexplorer_data_burst.json",
-    "scripts/lib/edgeRules.mts",
-    "scripts/deploy/verify_edge.mts",
-    "scripts/deploy/upload_bundles_r2.mts"
+    "CHANGELOG.md",
+    "package.json",
+    "scripts/build_visium_reference.mts",
+    "docs/agent-context/delivery.md"
   ]
 }

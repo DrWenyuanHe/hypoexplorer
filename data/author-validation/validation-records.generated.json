@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T19:11:54.701Z",
+  "generatedAt": "2027-01-01T23:49:53.347Z",
   "scope": {
     "registryDatasets": 166,
     "inScopeDatasets": 165,
@@ -8,11 +8,11 @@
     "unit": "dataset x registered contrast"
   },
   "inputSha256": {
-    "data/author-validation/verification-review.json": "86ada45cd8ca277c713269aa4f7f641cf1cf524e68992d6f6fa4aa2e4052a10c",
-    "data/author-validation/manual-review.json": "8205584749d3457102c0e20e7193dc7e4edde4223cca3079bad703d59713599c",
-    "data/author-validation/comparability-review.json": "2d5b731b4e3bdfaf64ff420f14685fdbd6b863ba171fe86c3ced39763a2c204c",
-    "data/author-validation/additional-comparison-specs.json": "747cd4a9aa9e4b40c6625191e0b4f3707e7b08da9cf1c8fa68cb450e334c89b8",
-    "data/author-validation/direct-comparisons.generated.json": "1968f00f7c699c0c29cec66ee4caf6d68245e6054aeebcaf520b58b76a5c8360"
+    "data/author-validation/verification-review.json": "27ef4756f697f1910acf2e6cc09d470f21bec6282fd958e7524b5f30bbb38b96",
+    "data/author-validation/manual-review.json": "4915272c78683c5dbfd0fffdda9779ee9cf0493068026ae7b1fd4fcaf24b2256",
+    "data/author-validation/comparability-review.json": "903735f4f7e88f78a9bc9260536e8c498f38f5774a792169316f353a56f025a6",
+    "data/author-validation/additional-comparison-specs.json": "e3e4e80c3bbc82567f79d557dca3af1db68bd60afefeb132381ec9e69e543eb6",
+    "data/author-validation/direct-comparisons.generated.json": "988e1db1a4e89fb54299d0250b98b8c5e70146aceed4dd8f61b2975b4c59dd12"
   },
   "counts": {
     "not_applicable": 1,
@@ -16416,7 +16416,7 @@
         "resultAvailability": "partial",
         "comparisonOutcome": "unresolved",
         "reason": "All seven paired effects agree in sign. Their printed author FDRs are below 0.1 and their registered FDRs exceed 0.1. Local filtering and publication rules account for the eleven other rows. The public evidence leaves independent incubator replication, the author fitting and adjustment populations, and BEND3’s inclusion unresolved.",
-        "nextStep": "Ask whether treatment was independently reassigned across setters or runs and request the setter and run for each of the eight target GSMs. Request the samples, tested genes, design and full outputs or code for the reported tests. Ask which test supplied each Table 5 column, how the Wald and likelihood tests entered selection, and which coefficient or exception admitted BEND3.",
+        "nextStep": "Ask whether treatment was independently reassigned across setters or runs and request the setter and run for each of the eight target GSMs. Ask which birds GSM9019934 and GSM9019947 came from, because their sex in the counts contradicts the record. Request the samples, tested genes, design and full outputs or code for the reported tests. Ask which test supplied each Table 5 column, how the Wald and likelihood tests entered selection, and which coefficient or exception admitted BEND3.",
         "followUp": "author_contact",
         "fullyVerifiedContrasts": [],
         "evidenceLevel": "author_results",
@@ -16426,13 +16426,13 @@
           ],
           "target": "registered_output",
           "resultScope": "selected_results",
-          "basis": "All 18 original Table 5 rows were checked against the registered R 4.6.0 sex-adjusted edgeR quasi-likelihood result pinned in LOCAL_INPUTS.tsv. The seven records with a published local coefficient enter the paired comparison. Local BH adjustment used all 14,970 tested features, including 3,163 whose coefficients were withheld from the local DE table.",
+          "basis": "All 18 original Table 5 rows were checked against the registered R 4.6.0 sex-adjusted edgeR quasi-likelihood result of 2027-01-01 (data/quality/sex-refit-2027-01-01). The seven records with a published local coefficient enter the paired comparison. Local BH adjustment used all 15,253 tested features, including 3,313 whose coefficients were withheld from the local DE table.",
           "reference": "Vaughan et al., Table 5. The authors list 18 selected genes for EHC versus conventional incubation in the POAH two hours into the day-four heat challenge. The extraction preserves table order, original Ensembl IDs and names, direction, logFC, nominal P and FDR.",
           "assessment": "limited",
           "dimensions": {
             "cohort": {
               "status": "limited",
-              "note": "GEO, ENA, the count columns and the samplesheet identify four POAH libraries per arm at hour two, recorded as two female and two male. W-linked genes indicate three males and one female in the control arm, and one male and three females in the conditioned arm. The paper reports one conditioning incubator per treatment, followed by a common hatcher. In the design described, a treatment effect cannot be separated from a setter effect. Across the deposit, Rep_A–Rep_F identify treatment-by-time groups. Independent assignments across runs and the exact author fitting cohort remain undocumented."
+              "note": "GEO, ENA and the count columns identify four POAH libraries per arm at hour two, recorded as two female and two male. W-linked genes show that GSM9019934 (conditioned, recorded male) is female and GSM9019947 (control, recorded female) is male. The treatment of these two birds cannot be confirmed, so the registered comparison leaves both out since 2027-01-01 and has three birds per arm. GAL and EOMES are much higher in the three conditioned birds and can vary as widely within groups at the other time points, so the punches probably caught different tissue. The paper reports one conditioning incubator per treatment, followed by a common hatcher. In the design described, a treatment effect cannot be separated from a setter effect. Across the deposit, Rep_A–Rep_F identify treatment-by-time groups. Independent assignments across runs and the exact author fitting cohort remain undocumented."
             },
             "contrast": {
               "status": "compatible",
@@ -16444,7 +16444,7 @@
             },
             "effects": {
               "status": "compatible",
-              "note": "Both sources describe a signed EHC-versus-control log fold change, and the paper and registered design both specify a sex term. The registered value is the edgeR log2 coefficient. Table 5 labels its column logFC and leaves its estimator unspecified. On the reported scales all seven nonzero pairs agree in sign, Pearson r is 0.97991425, Spearman rho is 1, and the median absolute logFC difference is 0.44115638."
+              "note": "Both sources describe a signed EHC-versus-control log fold change, and the paper and registered design both specify a sex term. The registered value is the edgeR log2 coefficient. Table 5 labels its column logFC and leaves its estimator unspecified. On the reported scales all seven nonzero pairs agree in sign, Pearson r is 0.96164114, Spearman rho is 1, and the median absolute logFC difference is 0.59930996."
             },
             "inference": {
               "status": "different",
@@ -16452,7 +16452,7 @@
             },
             "coverage": {
               "status": "limited",
-              "note": "Seven pairs cover 38.89% of the 18 selected genes and 0.0593% of the 11,807 published local genes. The selected list is the coverage denominator for v2. The reviewed sources yielded no full author results table for this contrast. The eleven genes without a published local coefficient have no paired effect, P or FDR comparison."
+              "note": "Seven pairs cover 38.89% of the 18 selected genes and 0.0586% of the 11,940 published local genes. The selected list is the coverage denominator for v2. The reviewed sources yielded no full author results table for this contrast. The eleven genes without a published local coefficient have no paired effect, P or FDR comparison."
             }
           },
           "criteria": "Retain every Table 5 row and match by the established Ensembl-to-output key. Preserve EHC-minus-control orientation. Both v2 routes require compatible cohort, contrast, identifiers and effects, at least 30 pairs and 90% selected-reference coverage. The correlation route requires Pearson and Spearman ≥0.90. The direction route requires at least 30 nonzero pairs covering ≥90% of all pairs, with ≥90% same-sign agreement. Magnitudes, nominal P and FDR are contextual. Evaluate the Table 5 FDR cutoff and the repository’s 0.05 cutoff separately from the authors’ joint selection rule.",
@@ -16473,25 +16473,25 @@
         "contrastCount": 1,
         "totals": {
           "previousRows": 4385,
-          "currentRows": 4399,
-          "addedRows": 175,
-          "removedRows": 161,
-          "sharedRows": 4224,
+          "currentRows": 4420,
+          "addedRows": 194,
+          "removedRows": 159,
+          "sharedRows": 4226,
           "nonFiniteRowsBefore": 0,
           "nonFiniteRowsAfter": 0,
-          "nesDirectionChanges": 203,
+          "nesDirectionChanges": 781,
           "fdrCallsBefore": 4,
-          "fdrCallsAfter": 7,
-          "fdrCallsGained": 3,
-          "fdrCallsLost": 0
+          "fdrCallsAfter": 14,
+          "fdrCallsGained": 12,
+          "fdrCallsLost": 2
         },
         "provenanceFiles": [
           "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_FGSEA_provenance.tsv"
         ]
       },
       "contrastCount": 1,
-      "summary": "All seven comparable Table 5 effects agree in direction. Their local FDRs range from 0.28608 to 0.69447. Incubator replication and Table 5 selection remain unresolved.",
-      "note": "The 15 pairs in the September review describe the R 4.4.1 result. The current R 4.6.0 DE table contains 7 of the 18 selected genes (38.89%). Pearson r is 0.97991425, Spearman rho is 1, and the median absolute logFC difference is 0.44115638. Eight other genes passed local filtering under reserved identifiers and have no coefficient in the published local DE table. OC3, MGP and ENSGALG00010000651 (local MYO7L2) reached the CPM cutoff in one, two and one of the eight libraries, respectively. Each needed three. OC3 also has a reserved local identifier. All 18 printed FDRs are below 0.1. SOX14 is the only published local gene below 0.1 and has no entry in Table 5. Section 2.8 requires FDR ≤0.1 in both tests and |logFC| >1. Applying the effect condition to the displayed column leaves 17 of 18 rows. BEND3 has logFC −0.67962. The evidence folder contains the full comparison, sample crosswalk and filter replay.",
+      "summary": "All seven comparable Table 5 effects agree in direction. Their local FDRs range from 0.76247 to 0.99301. Incubator replication and Table 5 selection remain unresolved.",
+      "note": "The 15 pairs in the September review describe the R 4.4.1 result. The current R 4.6.0 DE table comes from six birds: since 2027-01-01 it leaves out GSM9019934 and GSM9019947, whose sex in the counts contradicts the record. It contains 7 of the 18 selected genes (38.89%). Pearson r is 0.96164114, Spearman rho is 1, and the median absolute logFC difference is 0.59930996. Eight other genes passed local filtering under reserved identifiers and have no coefficient in the published local DE table. OC3, MGP and ENSGALG00010000651 (local MYO7L2) each reached the CPM cutoff in one of the six libraries and needed two. OC3 also has a reserved local identifier. All 18 printed FDRs are below 0.1. No published local gene has an FDR below 0.1. Section 2.8 requires FDR ≤0.1 in both tests and |logFC| >1. Applying the effect condition to the displayed column leaves 17 of 18 rows. BEND3 has logFC −0.67962. The evidence folder contains the full comparison, sample crosswalk and filter replay of the earlier eight-bird result.",
       "reviewFlags": [
         "Section 2.1 assigns the two groups to separate conditioning incubators, one per treatment as described. The eight libraries establish bird-level sampling. The public records do not document independent treatment assignments across setters or runs.",
         "Section 2.8 gives a joint significance rule, but Table 5 prints one set of statistics per gene. The individual test results, tested populations and basis for selecting BEND3 remain unresolved.",
@@ -16511,25 +16511,25 @@
         "GSE298648_preprocessing_qc.tsv"
       ],
       "directComparison": {
-        "evidenceFingerprint": "a4a5ce6cf3f167c0932a829f7d4cd468210c1a8c2e4ce33e7c6a19eea55946e5",
+        "evidenceFingerprint": "d1f5c455805a8dff40a72288223301c72203a63ee88d7c369797835e9eb1d91c",
         "contrast": "ehc_vs_control_poah_hour2_sex_adjusted",
         "type": "direct_author_result",
         "interpretation": "effects_compared",
-        "localMethod": "Sex-adjusted eight-sample edgeR-QL",
+        "localMethod": "Sex-adjusted six-sample edgeR-QL",
         "authorMethod": "Published hour-two POAH effects; edgeR/DESeq2 methods",
         "orientation": "Published EHC minus control at hour two in POAH; signs checked against original Upregulated/Downregulated labels.",
         "note": "All 18 original Table 5 rows retained, with exact original Ensembl mapping rather than six example symbols. The table selects FDR<0.1; generic comparison significance counts use FDR<0.05 and are contextual. BEND3 violates the manuscript stated absolute logFC>1 cutoff. Exact fitting universe and treatment/replicate independence remain unresolved. Figures quoted above were reviewed on the R 4.4.1 output; the metrics are recomputed on its R 4.6.0 regeneration. The R 4.6.0 output is keyed by symbol; its rows are re-keyed to the reviewed per-feature IDs through its feature map, and 0 symbols summed over several features stay unpaired. Exact unique identifiers; 0 author rows and 0 local rows lack finite effects and are excluded. 7 shared genes expose finite adjusted P in both results; FDR comparison is scoped to those genes. No missing adjusted P is counted as a negative author call.",
         "metrics": {
-          "localGenes": 11807,
+          "localGenes": 11940,
           "authorGenes": 18,
           "sharedGenes": 7,
           "authorCoverage": 0.38888889,
-          "localCoverage": 0.00059287,
-          "pearsonLogFC": 0.97991425,
+          "localCoverage": 0.00058626,
+          "pearsonLogFC": 0.96164114,
           "spearmanLogFC": 1,
-          "medianAbsLogFCDelta": 0.44115638,
-          "rootMeanSquareLogFCDelta": 0.72194197,
-          "effectScaleRatio": 0.82133814,
+          "medianAbsLogFCDelta": 0.59930996,
+          "rootMeanSquareLogFCDelta": 0.96948673,
+          "effectScaleRatio": 0.76305311,
           "effectScaleGenes": 7,
           "signComparableGenes": 7,
           "signConcordance": 1,
@@ -17864,7 +17864,7 @@
       "verification": {
         "resultAvailability": "available",
         "comparisonOutcome": "method_differences",
-        "reason": "The prefilter and normalization reproduced 16,195 author GeneIDs and their workbook base means. The script exports the default SPNT-minus-SPHT coefficient. After aligning to registered SPHT minus SPNT, Pearson is 0.805081, Spearman is 0.829910 and 12,932 of 15,099 directions agree. Neither v2 route passes. At adjusted P < 0.05, 227 genes occur in both discovery lists (759 author, 278 published Explorer). Zfp729b has a registered discovery and missing author adjusted P.",
+        "reason": "The prefilter and normalization reproduced 16,195 author GeneIDs and their workbook base means. The script exports the default SPNT-minus-SPHT coefficient. After aligning to registered SPHT minus SPNT, Pearson is 0.774860, Spearman is 0.780979 and 12,462 of 15,099 directions agree. Neither v2 route passes. At adjusted P < 0.05, 156 genes occur in both discovery lists (759 author, 200 published Explorer). H2-Q2, Gm773 and Rpl39l have registered discoveries and missing author adjusted P. Since 2027-01-01 the registered model treats SPNT19 as female, as its expression shows.",
         "nextStep": "Use the full-table comparison for the registered contrast and retain Table S3 as a selected historical comparison. The full-table specification has replaced the selected-panel one. Run refute/orient.py --write to materialize its normalized input before regenerating comparison records.",
         "fullyVerifiedContrasts": [],
         "evidenceLevel": "author_results",
@@ -17880,7 +17880,7 @@
           "dimensions": {
             "cohort": {
               "status": "matched",
-              "note": "Eight individual short-photoperiod hamsters provided whole hypothalamus near ZT04. SPHT02, SPHT10, SPHT26 and SPHT33 were in torpor (one female, three males). SPNT19, SPNT36, SPNT37 and SPNT38 were normothermic (two females, two males). These are the recorded sexes. Y-linked genes indicate that SPNT19, recorded as male, is female. Four long-photoperiod animals fall outside the registered comparison. Table S1 documents sex, state and terminal temperature. Table S2, GEO, ENA and the registered sample sheet link the animals to their libraries. The original statistical input CSV is absent from the archived inventory."
+              "note": "Eight individual short-photoperiod hamsters provided whole hypothalamus near ZT04. SPHT02, SPHT10, SPHT26 and SPHT33 were in torpor (one female, three males). SPNT19, SPNT36, SPNT37 and SPNT38 were normothermic (two females, two males). These are the recorded sexes. Y-linked and X-linked genes show that the SPNT19 library, recorded as male, is female, and the registered sex covariate uses female. Four long-photoperiod animals fall outside the registered comparison. Table S1 documents sex, state and terminal temperature. Table S2, GEO, ENA and the registered sample sheet link the animals to their libraries. The original statistical input CSV is absent from the archived inventory."
             },
             "contrast": {
               "status": "compatible",
@@ -17892,11 +17892,11 @@
             },
             "effects": {
               "status": "compatible",
-              "note": "Both coefficients measure log2 fold change between the same biological states. In the registered direction, Pearson is 0.805081 and Spearman is 0.829910. All 15,099 pairs are nonzero and 12,932 agree in direction (85.65%). Median absolute log2FC difference is 0.041932 and the local-to-author RMS effect ratio is 0.805014. Before alignment the two correlations were negative and 2,167 directions agreed."
+              "note": "Both coefficients measure log2 fold change between the same biological states. In the registered direction, Pearson is 0.774860 and Spearman is 0.780979. All 15,099 pairs are nonzero and 12,462 agree in direction (82.54%). Median absolute log2FC difference is 0.058437 and the local-to-author RMS effect ratio is 0.862723. Before alignment the two correlations were negative and 2,637 directions agreed."
             },
             "inference": {
               "status": "different",
-              "note": "The authors used a group-only DESeq2 Wald test, rounded RSEM counts, tximport effective-length offsets and a rounded row-sum filter of at least 10. The registered edgeR-QL fit used fractional counts, filterByExpr, TMM and a sex covariate. Its FDR family included 15,107 tested rows, of which 15,099 have published symbols. Among shared genes, 15,088 raw-P pairs and 14,599 adjusted-P pairs are finite. At adjusted P < 0.05, 759 author and 277 registered calls are evaluable in both tables, including 227 shared. One additional registered call, Zfp729b (GeneID 100416706), has missing author adjusted P. Its author call is unassessed."
+              "note": "The authors used a group-only DESeq2 Wald test, rounded RSEM counts, tximport effective-length offsets and a rounded row-sum filter of at least 10. The registered edgeR-QL fit used fractional counts, filterByExpr, TMM and a sex covariate. Its FDR family included 15,107 tested rows, of which 15,099 have published symbols. Among shared genes, 15,088 raw-P pairs and 14,599 adjusted-P pairs are finite. At adjusted P < 0.05, 759 author and 197 registered calls are evaluable in both tables, including 156 shared. Three additional registered calls, H2-Q2, Gm773 and Rpl39l, have missing author adjusted P. Their author calls are unassessed."
             },
             "coverage": {
               "status": "compatible",
@@ -17927,11 +17927,11 @@
           "sharedRows": 4884,
           "nonFiniteRowsBefore": 0,
           "nonFiniteRowsAfter": 0,
-          "nesDirectionChanges": 190,
+          "nesDirectionChanges": 457,
           "fdrCallsBefore": 68,
-          "fdrCallsAfter": 88,
-          "fdrCallsGained": 28,
-          "fdrCallsLost": 8
+          "fdrCallsAfter": 44,
+          "fdrCallsGained": 8,
+          "fdrCallsLost": 32
         },
         "provenanceFiles": [
           "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_FGSEA_provenance.tsv"
@@ -17941,9 +17941,9 @@
       "summary": "Author code explains the reversed sign in the published torpor results",
       "note": "File2statistics.R sorts the default results(dds) and exports that object. The explicit SPHT-minus-SPNT result goes into a different object. Under the recorded R and DESeq2 defaults the exported coefficient is SPNT minus SPHT. The paper uses SPNT as the torpor baseline in Tables 3 and 4 and Supplementary Table S3. The comparison preserves each workbook coefficient at stored precision and inverts it once for the registered contrast. The mouse GeneID join, both orientations and missing statistics are recorded in data/author-validation/continued-sources/GSE179663/codex-2026-11-21/results.json.",
       "reviewFlags": [
-        "After orientation, Pearson 0.805081, Spearman 0.829910 and directional agreement 85.65% fall below the policy cutoffs.",
+        "After orientation, Pearson 0.774860, Spearman 0.780979 and directional agreement 82.54% fall below the policy cutoffs.",
         "The archived inventory omits Samples_SPHTvsSPNT.csv. Supplementary Tables S1 and S2, GEO and ENA support the sample assignments. Count-derived base means verify the eight libraries as a set. The labeled HT/NT count ratios and the export code support the biological direction.",
-        "The authors fit a group-only DESeq2 model with transcript-length offsets. The registered edgeR-QL model adjusts for sex and uses TMM and different filtering."
+        "The authors fit a group-only DESeq2 model with transcript-length offsets. The registered edgeR-QL model adjusts for sex and uses TMM and different filtering. Since 2027-01-01 it treats SPNT19 as female. That moves the registered effects further from the authors’, whose model has no sex term."
       ],
       "database": "GEO",
       "databaseRecordUrl": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE179663",
@@ -17959,36 +17959,36 @@
         "GSE179663_preprocessing_qc.tsv"
       ],
       "directComparison": {
-        "evidenceFingerprint": "c36070e5ff8824f642b0fa51360c4b6a44fb3401c5910bd2a35ab35a91ae7d59",
+        "evidenceFingerprint": "e405a8958e395618db9c607dde53ffdb7ac2949c7a84d7f57bafe39ab010638c",
         "contrast": "spontaneous_torpor_vs_normothermia_author_mouse_projection",
         "type": "direct_author_result",
         "interpretation": "effect_differences",
         "localMethod": "edgeR-QL, sex-adjusted, TMM",
         "authorMethod": "DESeq2 1.22.2 Wald test, group-only design, tximport 1.10.1 RSEM with length offsets",
         "orientation": "HT_minus_NT_log2FC contains the negation of the literal SPNT-minus-SPHT workbook coefficient. The comparison uses that already aligned column with multiplier +1. workbook_log2FC preserves the literal effect and author_padj preserves the author’s adjusted P.",
-        "note": "The full SP_HTvsNT worksheet contains all effects after the authors’ count prefilter. review.py extracts the worksheet and maps its mouse GeneIDs to unique registered symbols. refute/orient.py appends the sign-aligned column from that pinned extraction. Both signs and all missing test cells are retained. The adjusted-P lists overlap at 227/810 across complete lists and 227/809 within pairs with finite adjusted P. Eight unmapped fit rows contribute to the registered FDR family and have no published coefficients. Exact unique identifiers; 0 author rows and 0 local rows lack finite effects and are excluded. 14599 shared genes expose finite adjusted P in both results; FDR comparison is scoped to those genes. No missing adjusted P is counted as a negative author call.",
+        "note": "The full SP_HTvsNT worksheet contains all effects after the authors’ count prefilter. review.py extracts the worksheet and maps its mouse GeneIDs to unique registered symbols. refute/orient.py appends the sign-aligned column from that pinned extraction. Both signs and all missing test cells are retained. The adjusted-P lists overlap at 156/803 across complete lists and 156/800 within pairs with finite adjusted P. Eight unmapped fit rows contribute to the registered FDR family and have no published coefficients. Exact unique identifiers; 0 author rows and 0 local rows lack finite effects and are excluded. 14599 shared genes expose finite adjusted P in both results; FDR comparison is scoped to those genes. No missing adjusted P is counted as a negative author call.",
         "metrics": {
           "localGenes": 15099,
           "authorGenes": 16195,
           "sharedGenes": 15099,
           "authorCoverage": 0.93232479,
           "localCoverage": 1,
-          "pearsonLogFC": 0.80508082,
-          "spearmanLogFC": 0.82990984,
-          "medianAbsLogFCDelta": 0.04193154,
-          "rootMeanSquareLogFCDelta": 0.21492005,
-          "effectScaleRatio": 0.80501374,
+          "pearsonLogFC": 0.77486006,
+          "spearmanLogFC": 0.78097912,
+          "medianAbsLogFCDelta": 0.05843672,
+          "rootMeanSquareLogFCDelta": 0.23114692,
+          "effectScaleRatio": 0.86272334,
           "effectScaleGenes": 15099,
           "signComparableGenes": 15099,
-          "signConcordance": 0.85648056,
+          "signConcordance": 0.82535267,
           "strongEffectGenes": 1179,
-          "strongEffectSignConcordance": 0.93129771,
+          "strongEffectSignConcordance": 0.91942324,
           "authorSignificantGenes": 759,
-          "localSignificantGenes": 277,
-          "significantInBoth": 227,
-          "significantSetJaccard": 0.28059333,
-          "authorSignificantSignConcordance": 0.99209486,
-          "oppositeDirectionAuthorSignificant": 6
+          "localSignificantGenes": 197,
+          "significantInBoth": 156,
+          "significantSetJaccard": 0.195,
+          "authorSignificantSignConcordance": 0.99077734,
+          "oppositeDirectionAuthorSignificant": 7
         }
       },
       "evidenceLinks": [

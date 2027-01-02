@@ -1,6 +1,6 @@
 {
   "name": "e9-explorer",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "scripts": {

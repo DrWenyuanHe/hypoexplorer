@@ -162,7 +162,7 @@ Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
 Chicken POAH — embryonic heat conditioning — Gallus gallus; bulk RNA-seq.
 
-Broiler-chick pre-optic anterior hypothalamic area sampled two hours into an acute post-hatch heat challenge, comparing four conventionally incubated with four embryonically heat-conditioned birds. The recorded sex is included as an additive covariate; other regions and timepoints are excluded (PMID 40600125; GSE298648). GEO lists two females and two males per group. In our analysis of the deposited counts, W-linked genes indicate three males and one female in the control group, and one male and three females in the heat-conditioned group
+Broiler-chick pre-optic anterior hypothalamic area sampled two hours into an acute post-hatch heat challenge, comparing three conventionally incubated birds (two males and one female) with three embryonically heat-conditioned birds (one male and two females). Sex is included as an additive covariate; other regions and timepoints are excluded (PMID 40600125; GSE298648). GEO lists four birds per group. In our analysis of the deposited counts, W-linked genes contradict the recorded sex of one bird in each group (GSM9019947 and GSM9019934). We cannot confirm which treatment these two birds had, so both are left out. The tissue also differs between the groups: GAL and EOMES are much higher in the three conditioned birds, and at the other time points they can vary as widely between birds of the same group. The punches probably caught different parts of the area, so these differences should not be read as effects of heat conditioning
 
 Declaration: [src/data/datasets.ts](<../../../src/data/datasets.ts>).
 
