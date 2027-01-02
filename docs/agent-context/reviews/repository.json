@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "341d4a6b7d252fb5a29f83aee89f947c82e23fd6e234be7bf4f7eb91710edfb7",
+  "fingerprint": "8410d13f657d746d8e2831ddc7874373ae5a02b4124b5a383790f3e2e60ca2a4",
   "outcome": "no-impact",
-  "explanation": "Gene lookup, tiles, tests and release notes changed, and the split manifest names two files: src/data/genePairs.json, which is built in hypoexplorer-analysis and committed here, and its reader. VERSION, package.json and CITATION.cff say 0.19.0. The source areas, commands and the split between the three repositories are the same, so the startup map needs no change.",
+  "explanation": "data-release.json pins data-2027-01-02, which is data-2026-12-29 with 31 files of GSE179663 and GSE298648 replaced by the refits. Three archives are new (bundles, geo-results, geo-matrices); every other part stays at its earlier release. CHANGELOG.md records it and says which command restores the files. Folders, commands and the split between the repositories are the same, so the startup map needs no change.",
   "references": [
-    "AGENTS.md",
+    "data-release.json",
     "CHANGELOG.md",
-    "scripts/split/manifest.txt"
+    "docs/DEVELOPMENT.md"
   ]
 }

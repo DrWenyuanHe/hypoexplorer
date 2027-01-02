@@ -66,6 +66,7 @@ pnpm run dev:offline    # http://localhost:5173, reading public/ only
   not update files restored earlier, and `dev:offline` does not check them. Files from
   a release before data-2026-12-28 have wrong sample values for GSE135639 and GSE157077.
   Before data-2026-12-29, the GSE236077 files include a sample that is not hypothalamus.
+  Before data-2027-01-02, GSE179663 and GSE298648 use a wrong recorded sex.
 - `data:offline` skips the matrices. If you restored them, run `pnpm run fetch:data`
   instead, then `pnpm run build:query-index` and `pnpm run build:expression-index`.
 - `dev:offline` (`scripts/dev/dev_offline.mjs`) starts Vite in `offline` mode with

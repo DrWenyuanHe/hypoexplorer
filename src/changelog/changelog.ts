@@ -30,7 +30,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'GSE298648 (chicken preoptic area, embryonic heat conditioning): the recorded sex of one bird in each group is wrong. The two birds may have been swapped, and we cannot tell which treatment they had. We left both out, so the study now compares 3 with 3 birds. As before, no gene reaches FDR < 0.05. The two groups also seem to come from different parts of the preoptic area, so do not read the differences as effects of heat conditioning.',
       'In both studies, fold changes, p-values, FDR and pathway results changed. In GSE298648 the sample charts changed too. If you saved results, charts or exports from them, please download them again.',
       'GSE95243 and GSE227725 also have one sample with a wrong recorded sex. They have not been recalculated. Their descriptions say that the model uses the recorded sex.',
-      'No other study changed. The public data release (data-2026-12-29) still holds the earlier version of both studies.',
+      'No other study changed. The data releases have the corrected studies from data-2027-01-02 on. Older ones hold the earlier version.',
     ],
   },
   {
