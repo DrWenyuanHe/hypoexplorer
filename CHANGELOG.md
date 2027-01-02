@@ -4,6 +4,13 @@ All notable changes to HypoExplorer are documented here.
 
 Format: [version] - YYYY-MM-DD
 
+## [0.18.1.0] - 2027-01-01
+
+- **GSE179663 and GSE298648 recalculated, because the recorded sex of a sample was wrong.** Both models adjust for sex. The bundles and the search index hold the new values, and every other study keeps its own. The expression index does not include these two studies.
+  - GSE179663 (hamster torpor): the normothermic library SPNT19, recorded as male, has no reads from *Kdm5d* and *Uty* (Y-linked) and the *Kdm5c* and *Kdm6a* level (X-linked) of a female. It matches its group otherwise, so it stays in the model as female. 200 genes reach FDR < 0.05 (278 before, 169 in both). *Avp* is not among them: log₂FC −0.75, p = 0.026, FDR 0.24 (−0.64, p = 0.047, FDR 0.27 before). Pathways at FDR < 0.05: Hallmark 1 (2 before), KEGG 5 (5), GO Biological Process 4 (21), Reactome 34 (60). The list depends on single animals: without SPHT02 or SPNT38, 4 or 7 genes reach FDR < 0.05, although all 200 keep their direction.
+  - GSE298648 (chicken POAH, embryonic heat conditioning): W-linked genes contradict the recorded sex of one bird in each group (GSM9019934 and GSM9019947). The two birds have neighbouring tube numbers (67 and 70, with three tubes per bird) and opposite errors, so their tissue may have been exchanged, and the counts cannot show which treatment they had. Both are left out, and the study is now 3 v 3. The number of genes goes from 11,807 to 11,940. No gene reaches FDR < 0.05, before or after; 569 genes have p < 0.05 (959 before). Pathways at FDR < 0.05: Hallmark 2 (3 before), KEGG 0 (0), GO Biological Process 9 (1), Reactome 3 (3). The page now also says that the groups differ in tissue: *GAL* and *EOMES* are much higher in the conditioned birds and can vary as widely within groups at the other time points, so the results should not be read as effects of heat conditioning.
+  - GSE95243 and GSE227725 still adjust for a recorded sex that is wrong for one sample each. They were not fitted again.
+
 ## [0.18.0.0] - 2027-01-01
 
 - **Human single-cell expression on gene pages.** The Human tile of "Where <gene> is expressed" reads the human HYPOMAP snRNA-seq atlas (Tadross et al., Nature 2025; CELLxGENE Discover, CC BY 4.0): 433,369 nuclei from 11 donors, 121,405 of them from Siletti et al., Science 2023. It ranks the 452 C4 clusters by the share of nuclei with at least one count; for POMC it leads with C4-373 (Mid-2 GABA-GLU-3 POMC PRDM12), 340 of 417 nuclei, 81.53%. The region stays on the tile as one line from the Visium sections, whose maps are still under "Human hypothalamus".

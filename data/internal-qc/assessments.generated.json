@@ -54,7 +54,7 @@
     "data/author-validation/continued-sources/GSE285906/s42003-026-10441-3_reference.pdf": "82e0f011233627125e6df61a71e653606d6b793a47c95b0948577d4a47899e7d",
     "data/author-validation/continued-sources/round4-2026-09-05/GSE167105/PMC8410017.xml": "e24a1a26ba9ae81805154ead30048c9f9dd7060d6f9b7808339594ce56f591dc",
     "data/author-validation/continued-sources/ten-dataset-followup-2026-09-04/GSE98519/PMC5570277.xml": "f9acc3d94b6d65974265609ad759782a95355fa30ca3c967f77b8db12a9ae684",
-    "data/author-validation/mechanical-audit.generated.json": "c85a1ba4b788a61583eaf8c5cb2ae62ba18b26dbfd7725ad5fc05f67caa3fee3",
+    "data/author-validation/mechanical-audit.generated.json": "e76c7e0cc36d8706295b697c25b47d58cd6836fbc31e1af6a239e2a35bca9ae2",
     "data/intake/circadb-2026-11-20/analyses.json": "3ac2e026511344575cd50ac19176cc599c8bb0b38970d79cc01dc5e31f3b45bd",
     "data/intake/circadb-2026-11-20/audit.generated.json": "339219930a0dcb65e9a938e6f6e5c61175caff07145c33bf98bdc41f8e80acf9",
     "data/intake/circadb-2026-11-20/sources/fetch_circadb_assay.py": "242db50ef9c256ef9328105ebf97d366816fb1e989c74ea87bd2afc3bdc464c0",
@@ -64,7 +64,7 @@
     "data/intake/hfd-2026-09-12/audit.generated.json": "42418baa2a67a5755c769de0d6e295fcd9e42c0217057f2a5aef2e9cba42f414",
     "data/intake/hfd-2026-09-12/studies.json": "73ae8f8b7fc40cd7fdfc5c8d7e9af2c19abf8db952b689ff44efb688da31d517",
     "data/intake/oxt-avp-2026-10-19/analyses.json": "c5923339b37e8b5adbc9e7cec677166be889b7c09532b9036ec0448bce36df06",
-    "data/intake/oxt-avp-2026-10-19/audit.generated.json": "d362eb393e917bef5d78f3fa5caf1e37ca7adcc4fd56e5daaa05364dbcac87dc",
+    "data/intake/oxt-avp-2026-10-19/audit.generated.json": "7f2c72e97b74a7a7d278453ae5858d6f07b636336c56a3e3165fbfe1bcda7c48",
     "data/intake/oxt-avp-2026-10-19/qc-input-baseline.json.gz": "f99a7a7d48099b5ab3e9bb49fab425c55b643defbeffe166b113261889a2d70f",
     "data/intake/oxt-avp-2026-10-19/studies.json": "56967c76e5e44eaea947b38302c9216bde06c9445eaa58ae9258d33b5e0eb68d",
     "data/intake/regeneration-r460-2026-09-25.json": "45ef65a178a40f119b76f3d84643dce09e0311ed45e49d764fa193ceb7200f55",
@@ -84,7 +84,7 @@
     "data/internal-qc/advancement-r460-2026-09-25/hfd/107324-independent.json": "052fc5906f6ef7ce655d788eeb9a785f0392e6a049b4b4d53da5a53805e8a7f0",
     "data/internal-qc/advancement-r460-2026-09-25/macaque/atlas-evidence.json": "33503ff2031c24d2bc02d6e3907b4342174b0189790ab8fe88bad2459abb2fc7",
     "data/internal-qc/advancement-r460-2026-09-25/macaque/pseudobulk-refit.json": "8db8cd8bac4260e1483ecbeaf49a33c314d3d04a1349ec0d2ead8523c972fcc5",
-    "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json": "d1a5db05925eb02056301741452d82f452630bf565ee7b0c51300c86a7d08b44",
+    "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json": "18bc51c17b222a0c6bba07072a1a31752ebb6498d21904bd58fdda6c83cad9d5",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/E-MTAB-12340-6d3df92d402941be9c56203733bd32eac3a3bfbf1cd842cdf000a0496830927d.json": "e43c9950ff36b1f23aff528f1a6b35c2d05a55f1c58110f21ce74ea692baa10e",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/E-MTAB-15488_opa1_vs_flox-8f3a28fed7dc10ebd5210581d5836c07e730fbc9b7b195b9a4c7cbb3c8f0d3ae.json": "cf3a257c9f54c90ec5d163d480c10d0c24579bdac5ab4fe83bc1b7378ab65b1e",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/E-MTAB-15488-5165416036b47db252d1e9e8f0c4e9170d58e35b6c06b4d4606fef1e348b5853.json": "21b585297b61c8bc3be06a1d46d85476560f03babd12e56cedecfc1ab92c7624",
@@ -133,6 +133,7 @@
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE174753-f0001bc8a8fab4c81d65f3a504c8e22aaed268b11f6a5de6393e413e3c829909.json": "4bdbace18a5d9ff0872f6069026762f4953d0ae14e372479dfde77f3e0975cc2",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE175461-311fbb5156edbf24d2e0b6a8f0dd7fcc545a5cb543d47ab3f2c160f52e61c468.json": "5be0c2c962e0df68edaf0becb756427b5b3359c6858ddc2ed142e5d00da61a11",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE179663-1d71772323e52e9c73a71890705ec113dc97128ae0739d2b36e216f3e69faa66.json": "7fb45bc3ed234a2e9b2bbbdb0632eb356e69393456a2aa66acc70619c7512163",
+    "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE179663-bd4055aa4a3ea38f5e54a37a41a81ef191351be34081476a992a845457d7391a.json": "e72cc71a1dbf8f4e9eb99158923ce6387ee0d206537f68a7e65a541809707408",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE181204-21dd85b9eb00bd34bc21dfbcd18caceaf84e7ba58c7791e2e828f82e04c31562.json": "41682d8c0d800ea66be8eca9dc826acbacfd3c7ed03a8750269ba78d3959e92c",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE185074-46e5aa67c86ba04a931949725e677943dcdb0d6e0fd61d145e41d030340b49f5.json": "2935fe6f4484abb51eeed1b47d5ff5a68854ffa4626a7252e1767fcd52bc13ab",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE189945-279fa5a7efa1c08c1a27323bf39c091b1b96faf5cc872aef6e7b24bccf77b2a5.json": "89011a854004b6707894d1ceba1a139101ace305cf19637112ff5b8dc140450b",
@@ -244,6 +245,7 @@
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE294478-68435e1cdf02ea2ced3e1c108e38c6a7b2c2a64307aa1411cd1d33e038d944ee.json": "e060ede27e6f8a673294b9d6aafc50ffa91ee172b1581e02b5553afb7a192763",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE295250-eb5cd87a091a4d66430e2285e4fb3ecbd1733c343779161d7ca3ed7e00437b15.json": "ed2c3818837562c6d3faa376da784eefd7eea2a767c218e217ea510a5542dc7a",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE296488-9e451ab7b845751a7cccb41ed099448e880f4c7c5784674b228f7e7477299300.json": "499484db784fd3c327d40f9bc072bce69b94a7f01665f13e260ae4a7a9562b0c",
+    "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE298648-8eab02f3562a172127f5f1e2a03ae4d50d14a957c419025a0cea0410ba7a9e73.json": "794bb3279959137b222ef5383d4df9baaffe03f8afad781e75b34dae5772832b",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE298648-a585cd865aa149b3a072d60da1714a0470c61b56414d90c6ccd4e32190bdca30.json": "5e60b6328568527cfb18bf9798532586a629566d3919b93b865ea906b2f1f9ee",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE299412-36c9eaf28dfaf5228f1b248b38b1b0386754232ce4807f96a673af41b9b46314.json": "f32be20284082493d71e7b15d5288ded93ea36a9a21384de67ede83b7b064c8f",
     "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE301692-132b691185f8c4f82f279ee5d4815f7ca354bbe36ceb762dd6d6e7e82050ff07.json": "35ff54801f2403e8cee33a18c7516c71538d493106c8b456a25a39bafce0575a",
@@ -390,7 +392,7 @@
     "data/internal-qc/conservation-round2-2026-09-11/evidence.json": "58122ccf01fcc9d5d290a90ac3bac563e9d32b9c3396b8e022986fd02507ce0c",
     "data/internal-qc/conservation-round2-2026-09-11/produce.py": "1d24825e16bd59a09ee8e2e46fde532ef3106ae2a90576cb626245aa8d9bcd98",
     "data/internal-qc/hfd-intake-2026-09-12/107324-source-independent.json": "5df2f8432ba89994ede3e1a98945c3e8d9626ef49267f8633ff28afa68c0a585",
-    "data/internal-qc/input-availability.generated.json": "e07d792d25b22a82b0042157ca5513f5fdf4869bc539a04c1e74fe6db35836b4",
+    "data/internal-qc/input-availability.generated.json": "8b260f757dd4baefacf4b1ce51947c4eda24dd1f17d2b33fce96b29ce8303062",
     "data/internal-qc/intake-numeric-2026-09-11/evidence.json": "d5231e0a8a60bfa25846805afe002da11221d1697e8befb8186baf825c94b30e",
     "data/internal-qc/intake-numeric-2026-09-11/intakeNumericEvidence.mts": "46cf493a9bbe95ee01879ed0a7a3a016cf951b0cb9a91f720ae44dd731d9d133",
     "data/internal-qc/intake-numeric-2026-09-11/pinned/E-MTAB-15488_opa1_vs_flox-969dac481821a63c43bfcdcd35c8aefc3895f8a803c57baee830007d5edae719.json": "699319b95e3bee2ef9a371e3e55bf201d14ac0b43fcd4c3f66b46e4cfea1e574",
@@ -1450,6 +1452,9 @@
     "data/quality/hfd-intake-2026-09-12/preserved-inputs/manifest.json": "cac07cc7d9b70dcbf42018ba8f1e3a67e71c2705e7d71c87e61a2d93c6cf0f13",
     "data/quality/regeneration-r460-2026-09-25/r460-inputs.json": "d4ec01ede49596a1ec4f639b33a72de396cafcb79b2156499b3565cf3779b433",
     "data/quality/regeneration-r460-2026-09-25/supersession.json": "48b10701d44588a28c16a70645f727fb554e379f6583b4df74bfd1274a4ff93d",
+    "data/quality/sex-refit-2027-01-01/replication-decision.json": "35f21abaaab32090890bfd25be30860be22edb7fc26ee0f8a1a935de1ba7220a",
+    "data/quality/sex-refit-2027-01-01/successor.json": "33430474af4971a7ef0d21ae698d31604cd9bd9f73f236f72ff51d799a736306",
+    "data/quality/sex-refit-2027-01-01/verification.json": "3f11f09e75c03c7ce4dd6bf5f00f6a82c4674987afa015c66e90d36494df0913",
     "data/quality/study-sex-2027-01-01/replication-decisions.json": "6a95d0861b4ef5d0759397c01ec9f71e9a211cf68d525265fdf50abe4caa5a69",
     "data/quality/study-sex-2027-01-01/verify.py": "a3cb4f3e6c6704f326dd22e1b3b8b8e9a12417a79423c2d844cfeac8a489b731",
     "data/raw/pseudobulk/Ast1__Astrocyte_1.counts.tsv.gz": "b7aa6f5fc70f7d65002c3a057dac80b4348e3053ce964271ed79f46684514e0b",
@@ -2878,13 +2883,13 @@
     "geo_replication/datasets/GSE175461_rnor_son_dehydration/raw/GSE175461_counts.tsv.gz": "d4987f4a1162ab261acbe185e2ef592b51b5778b16ccabd418ab398d15a6a16d",
     "geo_replication/datasets/GSE175461_rnor_son_dehydration/raw/GSE175461_Pauza_et_al_2021_J-Neuroendocrinology_Raw_read_counts.csv.gz": "63fe5a34520d7b706bcb571ed5f091638a6d9df6d43c70527f600109f68478ae",
     "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/metadata/GSE179663_family.soft.gz": "e420e53ac0abdedbdf9f54bde6ad767dcbe8aa84b52882b9672282ec3528ad81",
-    "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/metadata/GSE179663_samplesheet.tsv": "a521867ea450b81d12c64b47a7a8324d65bc71196f4aaba5d75f23771a191174",
+    "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/metadata/GSE179663_samplesheet.tsv": "cb8a977dc1484f95b09b10d5301381b67cebeffd9bf7381561c85773c89c20d4",
     "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/metadata/GSE179663_source_files.tsv": "2ed118d9e4c53c88b904bc2a9644a5210d980c9d3975e5c1256f8559552a5a46",
     "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_cpm_normalization.tsv": "262dc25a5d72a423723090fcc6a5823a642aae89e6422699ecb30fdbd6b3efbe",
-    "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_DE.tsv": "2cf8652792194c39e51acc774e6d7f26cf44e166a8b21ef85434ab2e9d49cb7a",
+    "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_DE.tsv": "08be90860910f8d397edd0af35ec972586fdb863a6802d7484a731cc0c34b17e",
     "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_feature_map.tsv.gz": "ab39ba4a04ca0c59985c126963b7fc50dbd2adeeb891a1d51aad946e07f73995",
     "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_preprocessing_qc.tsv": "8a81d84e7711480dd230a9a3b8cc26e176c412d7a79093f431d0ea84f9d92bac",
-    "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_provenance.tsv": "bb1d4548d83eab5a234670a43c630f70ed4a3a2aa9e058e1fb7a3e9b5046cbc1",
+    "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_provenance.tsv": "4f6f9f665b32895b2816e13670ee902e5b346c6248a38406d757db08ee4ac0f4",
     "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/raw/GSE179663_RAW.tar": "f4fb00cc551f75059b47ebc8748c2e61f779e19838eddc12172809616856dde0",
     "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/raw/GSE179663_SPNT_vs_SPHT_RSEM_expected_counts.tsv.gz": "4c2d6c0b5e8e5803c54bfd7c9fe89f55eada66dc89a5a4ee2e00771b63fc43de",
     "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/raw/GSM5425874_LPNT01.genes.results.txt.gz": "fe084483cb841fd50a2d2cf0df7bce4ca4bb143ffd06ab7b6b484595ecefd1ec",
@@ -3808,13 +3813,13 @@
     "geo_replication/datasets/GSE296488_mmus_arc_cagrilintide/raw/Mus_musculus.GRCm39.113.gtf.gz": "b9fb3539f9883ae1c4b38a4e26d61e8a5367d59b175edf74fb2dadf0866840cf",
     "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/Gallus_gallus.gene_info.gz": "6439131780910766d033094798233926889e74571e1a48057e1568b58ddc92cf",
     "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_family.soft.gz": "f2825649e9bd08fe9b95c79eba7c63325d1dbb27f77bd23d254e7e0bcc6d0c1f",
-    "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv": "a24cf2ab2fbd476c9623929bb57ba1bdd8bf42420fe2ec4b9231c3216a80432a",
+    "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv": "7e717781cd0489e94dd68a9d0d1aa6d3d9d81b1e98a3ae54d0b0a48b89ec068a",
     "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_source_files.tsv": "0bf0e95ae97f7f28d15994a0ffb10d1779b23c24d87fb2bb834822b9d66d0da6",
-    "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_cpm_normalization.tsv": "3de3cb28653ee2b175622ade29954fa04b6ff44fb06a029ed646e2285e1463d2",
-    "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_DE.tsv": "730aad1a265bdb474a700c8304c362bf53cfde5ad5bcfc00809586819bd3b34c",
+    "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_cpm_normalization.tsv": "8e34601fccb2c2494493349074ae30decf022fec908ec45f4f8884781035b53b",
+    "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_DE.tsv": "0c87a0a0511320b93622c3a010cf14b9955877f80f5011a9ea77520d43a7fee8",
     "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_feature_map.tsv.gz": "97a27a39e895080824b21e47bf04d52accfc2f5535c7e7c4fca4a1b8417721a3",
     "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_preprocessing_qc.tsv": "1d717cf3ef59bf643f2da59849e44ee30eaa0ac8a49c3ac7788f41ecfc246f3c",
-    "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_provenance.tsv": "15c9d868a71ca0dcbe336c9034eb3fe46f324d1f767299da52b557dc612b8cae",
+    "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_provenance.tsv": "74b92e573f4e66035eefb1544ade02360f4152a7f3fe429839a24e9a6480619d",
     "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_2025_05_30_unfiltered_count_data.txt.bz2": "2a8944f2bc2a9f90b0d93d7d79a5f512bface6dd6dacc1bc072acc9c75105aab",
     "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_POAH_hour2_EHC_vs_control_counts.tsv.gz": "487a71504268b9b0ba5aa25e1e164477fbac796816da76398a9bc4b75a730d03",
     "geo_replication/datasets/GSE299412_drer_hypothalamus/metadata/Danio_rerio.gene_info.gz": "07219d032a310461f60cd67329bf17b55f91061ae7c6a2f82c3a1423c6141117",
@@ -4396,7 +4401,7 @@
     "public/datasets/chicken_hypo_development_gse104255/track_hypothalamus.js": "57cfef788433b4fa1374676afa0ecdfabe8c2824f0f0e4c6d12e614e8ef61fa3",
     "public/datasets/chicken_hypo_lcitrulline_gse202003/track_hypothalamus.js": "d36fa596b7d9f3da7929d654faff567d91a05b0799097af3c19d53efd447ccdc",
     "public/datasets/chicken_hypo_rfi_gse278826/track_hypothalamus.js": "84b13d6c748015238f94ec4f4fbb0f441b8168ab47c94ed277a58b99ef4994e0",
-    "public/datasets/chicken_poah_ehc_gse298648/track_poah.js": "1bc36c98a143dd7a4f0ce1366015504ef99b471e1b92f0ca43413e3dd8456a73",
+    "public/datasets/chicken_poah_ehc_gse298648/track_poah.js": "20495a706408ef78139160fb3138f3c8026dbf612d3a8d63a8298d540d30de88",
     "public/datasets/dormouse_hypo_torpor_gse207494/track_hypothalamus.js": "f1d5045a7f34f5f1737146693593253015d40ce1132df61e661e953c8955565d",
     "public/datasets/emtab15488/track_hypothalamus.js": "75937da0138e342842fc9fe94bcaada2d6b9947966f543d291bab637af01ca7a",
     "public/datasets/emtab15489/track_hypothalamus.js": "673e2450fb95dced76ceb2917bba321d3e69d175a77ab158bfc78e86828a85d2",
@@ -4420,7 +4425,7 @@
     "public/datasets/gse337822/track_excitatory.js": "df107aa0a158512e8486a58adf430e9e92b09f653cafa6601ed261da01dfa5d1",
     "public/datasets/gse337822/track_inhibitory.js": "ee4bfd3f018f4e9794f3d1eb4866f6745594bd197607873c92a642b26a95813f",
     "public/datasets/gse337822/track_nonneu.js": "624edacfe8fb5dff00c912afc9ad9bb5ded71d85cda26cf2654ef005a993e7eb",
-    "public/datasets/hamster_hypo_torpor_gse179663/track_hypothalamus.js": "d2d49e0c3d4fe8890ef18fcd7a0cbf85fd1eef04bff8c8b8ff519e7756ef44ee",
+    "public/datasets/hamster_hypo_torpor_gse179663/track_hypothalamus.js": "04ecbdff8a630ce6aab02d7b1e852458ff0147d5a51821bd3dbea3c30ea60f38",
     "public/datasets/hamster_mbh_photoperiod_gse274003/track_mbh.js": "1b1fc0e998164a5be369f055852f8591e24b9f0caaa5abe8ee8127dcbe869780",
     "public/datasets/hamster_tanycyte_photoperiod_gse204883/track_tanycytes.js": "cba36f4b81d772282d18c3bb57cd3d72e6c88c321a98240501bde795f0c244b3",
     "public/datasets/human_htnsc_differentiation_gse214877/track_hypothalamic_nsc.js": "980f2d4892abdb121a873062fc186b15075c9cc95ccdaf32dfd1360e86f70509",
@@ -4653,7 +4658,7 @@
     "scripts/audit_source_relationship_r460.mts": "39540171b60d929843e055cc500c7202fe01e6255a5f979feb3640b52cef2d64",
     "scripts/build_circadb_bundles_r460.mts": "5ba3da9c602cacfb69692efa7b45975ada79c2ccfab73591b91d8ab288d77d63",
     "scripts/build_hfd_bundles_r460.mts": "cf15bf407aeedb5d2de84051ba47a25f4fc41bafe458091d8a37c857f1ee69bf",
-    "scripts/build_internal_qc_r460.mts": "085ce824323660fb1c1f3da417b130c257c006ac219b371cb2cce4efabc588f1",
+    "scripts/build_internal_qc_r460.mts": "ba724ca635a21faff97937e8d3155d8564a9c6dd8c6ab266171b886cb9b7b4e5",
     "scripts/build_oxt_avp_bundles_r460.mts": "dc2a24c7012b60ba0559cba1d74e2ccc81bd332fac6cfeaed1eff6e8f5b08288",
     "scripts/de_gse135639.R": "5e56bc9a612525b72516324038e328c97cefa03c9efaefdf3f5f6599f2b1476b",
     "scripts/de_gse157077.R": "4a4fa45d8c55f84a4303582a40ef804874c30e9be1f37be24012ddb54519beff",
@@ -4676,7 +4681,7 @@
     "scripts/lib/oxtAvpIntakeEvidence.mts": "73bccbddf315c0c7faeec0b13a656686a0dbefbbfbb84ed3d87053affc189c4b",
     "scripts/lib/qcInputAvailability.mts": "2dc42f1c452a5bfb0faa4fb295b9a682a2ec47e1f3f60cd9e6822616177abddd",
     "scripts/lib/replicationEvidence.mts": "9ac0d34ab10d8dc79cd9fcf9a013077c300f545399ec5684c4bceaaeb2c62877",
-    "scripts/lib/reviewedDecisions20261204.mts": "a173855d6ca994206f7dffccff35e03e52cddb6e45bc465f413f6b5a0cdb3215",
+    "scripts/lib/reviewedDecisions20261204.mts": "d172c955afcea76a7ef670d20397c2d2a7ca2233cdf7f1850c78d34b74c1aa8e",
     "scripts/lib/sourceComparisonScope.mts": "bb9fa220ccea7d4d05cb39d595fdd21794f66e0dab332c08040827d3a0bc4466",
     "scripts/lib/sourceRelationshipR460.mts": "e7a6f3196524e2be399f1b70b8cdf3cc0e495afd7aae352b3ccefb2faffd96fa",
     "scripts/migrate_macaque_bundles.mts": "f98b0467cca7c0b731b242d462e5201af7b9295e8a63a1327fb29dcd63f29ff8",
@@ -4712,7 +4717,7 @@
     "scripts/verify_hfd_104709_r460.R": "8b9fbf05732540f44ddfa5821284eea2270a88363f15c729e17d7132df10761f",
     "scripts/verify_hfd_107324_r460.R": "f08120709aad3c8275f0bf7cfd36c6dfe3859acc458ae115d05b2cfe0761562a",
     "scripts/verify_hfd_107324_source.py": "6f5b4742f136e310583696b71c8972ba57d1e36a6839ce42835d4df539bd4565",
-    "src/data/datasets.ts": "958747c8de63eeaf451b80246e43bfabaec6d19271114713a21fac7889f5f87a",
+    "src/data/datasets.ts": "6c0f21036e47be797317353436d81449e6584bf6f33fd8e7797fb8e057e13f70",
     "src/data/oxtAvpStudies.generated.json": "b493a1080a3b17d8c16613fc46c9205040f6c9cbe98799d7a2e9f7e7575451dd",
     "src/data/qualityChecks.ts": "9199d12927438493f0f02ee606265b8333b3a438e31fb2727acf75f7ad6f12ac",
     "src/data/reviewedStudyMetadata.ts": "10392f842b8a1449e9a357097fead3d49742fb7c505e27971bb3fe7f4adafb24",
@@ -32609,7 +32614,7 @@
             "id": "sample_assignment",
             "label": "Sample and group assignments",
             "status": "pass",
-            "note": "4 baseline and 4 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+            "note": "3 baseline and 3 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
             "evidence": [
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
               "public/datasets/chicken_poah_ehc_gse298648/track_poah.js",
@@ -32620,11 +32625,14 @@
             "id": "independent_replication",
             "label": "Independent biological replication",
             "status": "review",
-            "note": "Primary-source replication review remains unresolved. Exact GSM joins identify four control and four embryonic-heat-conditioned chicks. GEO assigns all selected control samples biological-replicate label Rep_D and all selected treated samples Rep_C, and describes separate treatment-specific incubators. Independent incubation/experimental-batch replication is unresolved; sex adjustment does not resolve the treatment-confounded source replicate labels.",
+            "note": "Six libraries from six chicks, three per group. GSM9019934 and GSM9019947 were left out on 2027-01-01: their sex in the counts contradicts the record, so the birds may have been exchanged and their treatment cannot be confirmed. GEO gives all control samples the biological-replicate label Rep_D and all conditioned samples Rep_C, and describes one incubator per treatment. Independent incubation batches remain unresolved, and adjusting for sex does not resolve them. Reviewed decision 2027-01-01 (sex-refit-v1).",
             "evidence": [
               "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-              "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+              "data/quality/sex-refit-2027-01-01/replication-decision.json",
+              "scripts/lib/reviewedDecisions20261204.mts",
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
+              "data/quality/sex-refit-2027-01-01/successor.json",
+              "data/quality/sex-refit-2027-01-01/verification.json",
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_family.soft.gz"
             ]
           },
@@ -32632,7 +32640,7 @@
             "id": "matrix_values",
             "label": "Input matrix values",
             "status": "pass",
-            "note": "30,080 rows across 8 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+            "note": "30,080 rows across 6 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
             "evidence": [
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_POAH_hour2_EHC_vs_control_counts.tsv.gz"
             ]
@@ -32650,7 +32658,7 @@
             "id": "count_conservation",
             "label": "Count conservation",
             "status": "pass",
-            "note": "Source-to-output conservation deltas are within tolerance and all 8 recorded output totals match the current count matrix.",
+            "note": "Source-to-output conservation deltas are within tolerance and all 6 recorded output totals match the current count matrix.",
             "evidence": [
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_preprocessing_qc.tsv",
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_POAH_hour2_EHC_vs_control_counts.tsv.gz"
@@ -32660,12 +32668,12 @@
             "id": "normalization",
             "label": "Normalization and transformation",
             "status": "pass",
-            "note": "All 8 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 11,807 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+            "note": "All 6 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 11,940 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
             "evidence": [
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_preprocessing_qc.tsv",
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_POAH_hour2_EHC_vs_control_counts.tsv.gz",
               "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
-              "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE298648-a585cd865aa149b3a072d60da1714a0470c61b56414d90c6ccd4e32190bdca30.json",
+              "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE298648-8eab02f3562a172127f5f1e2a03ae4d50d14a957c419025a0cea0410ba7a9e73.json",
               "scripts/audit_internal_normalization_r460.R",
               "scripts/lib/de_common.R"
             ]
@@ -32674,7 +32682,7 @@
             "id": "model_validity",
             "label": "Model design and input scale",
             "status": "pass",
-            "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 5 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+            "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 3 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
             "evidence": [
               "geo_replication/config/datasets.tsv",
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
@@ -32685,7 +32693,7 @@
             "id": "output_integrity",
             "label": "Result integrity and statistical values",
             "status": "pass",
-            "note": "All 11,807 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+            "note": "All 11,940 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
             "evidence": [
               "public/datasets/chicken_poah_ehc_gse298648/track_poah.js",
               "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_DE.tsv"
@@ -32715,7 +32723,7 @@
               "id": "sample_assignment",
               "label": "Sample and group assignments",
               "status": "pass",
-              "note": "4 baseline and 4 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
+              "note": "3 baseline and 3 case samples agree across the sample sheet, input columns and displayed contrast; sample identities are unique.",
               "evidence": [
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
                 "public/datasets/chicken_poah_ehc_gse298648/track_poah.js",
@@ -32726,11 +32734,14 @@
               "id": "independent_replication",
               "label": "Independent biological replication",
               "status": "review",
-              "note": "Primary-source replication review remains unresolved. Exact GSM joins identify four control and four embryonic-heat-conditioned chicks. GEO assigns all selected control samples biological-replicate label Rep_D and all selected treated samples Rep_C, and describes separate treatment-specific incubators. Independent incubation/experimental-batch replication is unresolved; sex adjustment does not resolve the treatment-confounded source replicate labels.",
+              "note": "Six libraries from six chicks, three per group. GSM9019934 and GSM9019947 were left out on 2027-01-01: their sex in the counts contradicts the record, so the birds may have been exchanged and their treatment cannot be confirmed. GEO gives all control samples the biological-replicate label Rep_D and all conditioned samples Rep_C, and describes one incubator per treatment. Independent incubation batches remain unresolved, and adjusting for sex does not resolve them. Reviewed decision 2027-01-01 (sex-refit-v1).",
               "evidence": [
                 "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-                "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+                "data/quality/sex-refit-2027-01-01/replication-decision.json",
+                "scripts/lib/reviewedDecisions20261204.mts",
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
+                "data/quality/sex-refit-2027-01-01/successor.json",
+                "data/quality/sex-refit-2027-01-01/verification.json",
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_family.soft.gz"
               ]
             },
@@ -32738,7 +32749,7 @@
               "id": "matrix_values",
               "label": "Input matrix values",
               "status": "pass",
-              "note": "30,080 rows across 8 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
+              "note": "30,080 rows across 6 analysis samples have finite values and valid dimensions. Counts are nonnegative; fractional count estimates are preserved.",
               "evidence": [
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_POAH_hour2_EHC_vs_control_counts.tsv.gz"
               ]
@@ -32756,7 +32767,7 @@
               "id": "count_conservation",
               "label": "Count conservation",
               "status": "pass",
-              "note": "Source-to-output conservation deltas are within tolerance and all 8 recorded output totals match the current count matrix.",
+              "note": "Source-to-output conservation deltas are within tolerance and all 6 recorded output totals match the current count matrix.",
               "evidence": [
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_preprocessing_qc.tsv",
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_POAH_hour2_EHC_vs_control_counts.tsv.gz"
@@ -32766,12 +32777,12 @@
               "id": "normalization",
               "label": "Normalization and transformation",
               "status": "pass",
-              "note": "All 8 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 11,807 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
+              "note": "All 6 recorded TMM factors are positive and finite; input library totals match the current matrix. Effective-library consistency is checked only when its filtered library total is recorded. Independently replayed the declared numeric model with R 4.6.0, edgeR 4.10.1, limma 3.68.4; all 11,940 published DE rows agree within absolute 0.000001 + relative 0.000001 tolerance under the R 4.6.0 rules (features aggregated by their recorded public symbol before the fit, unmapped features kept in the fit, count estimates unrounded). The measured filterByExpr and TMM evidence is linked to the current input and existing output, and matches the TMM CPM normalization sidecar.",
               "evidence": [
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_preprocessing_qc.tsv",
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_POAH_hour2_EHC_vs_control_counts.tsv.gz",
                 "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
-                "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE298648-a585cd865aa149b3a072d60da1714a0470c61b56414d90c6ccd4e32190bdca30.json",
+                "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE298648-8eab02f3562a172127f5f1e2a03ae4d50d14a957c419025a0cea0410ba7a9e73.json",
                 "scripts/audit_internal_normalization_r460.R",
                 "scripts/lib/de_common.R"
               ]
@@ -32780,7 +32791,7 @@
               "id": "model_validity",
               "label": "Model design and input scale",
               "status": "pass",
-              "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 5 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+              "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 3 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
               "evidence": [
                 "geo_replication/config/datasets.tsv",
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
@@ -32791,7 +32802,7 @@
               "id": "output_integrity",
               "label": "Result integrity and statistical values",
               "status": "pass",
-              "note": "All 11,807 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
+              "note": "All 11,940 displayed genes are unique and trace to the current analysis table, with finite effects and probabilities in [0, 1].",
               "evidence": [
                 "public/datasets/chicken_poah_ehc_gse298648/track_poah.js",
                 "geo_replication/datasets/GSE298648_ggal_poah_ehc/processed/GSE298648_DE.tsv"
@@ -34693,7 +34704,7 @@
               "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_preprocessing_qc.tsv",
               "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/raw/GSE179663_SPNT_vs_SPHT_RSEM_expected_counts.tsv.gz",
               "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
-              "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE179663-1d71772323e52e9c73a71890705ec113dc97128ae0739d2b36e216f3e69faa66.json",
+              "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE179663-bd4055aa4a3ea38f5e54a37a41a81ef191351be34081476a992a845457d7391a.json",
               "scripts/audit_internal_normalization_r460.R",
               "scripts/lib/de_common.R"
             ]
@@ -34804,7 +34815,7 @@
                 "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/processed/GSE179663_preprocessing_qc.tsv",
                 "geo_replication/datasets/GSE179663_psun_hypothalamus_torpor/raw/GSE179663_SPNT_vs_SPHT_RSEM_expected_counts.tsv.gz",
                 "data/internal-qc/advancement-r460-2026-09-25/normalization-evidence.json",
-                "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE179663-1d71772323e52e9c73a71890705ec113dc97128ae0739d2b36e216f3e69faa66.json",
+                "data/internal-qc/advancement-r460-2026-09-25/replays/pinned/GSE179663-bd4055aa4a3ea38f5e54a37a41a81ef191351be34081476a992a845457d7391a.json",
                 "scripts/audit_internal_normalization_r460.R",
                 "scripts/lib/de_common.R"
               ]

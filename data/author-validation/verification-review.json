@@ -222,7 +222,7 @@
     "hamster_hypo_torpor_gse179663": {
       "resultAvailability": "available",
       "comparisonOutcome": "method_differences",
-      "reason": "The prefilter and normalization reproduced 16,195 author GeneIDs and their workbook base means. The script exports the default SPNT-minus-SPHT coefficient. After aligning to registered SPHT minus SPNT, Pearson is 0.805081, Spearman is 0.829910 and 12,932 of 15,099 directions agree. Neither v2 route passes. At adjusted P < 0.05, 227 genes occur in both discovery lists (759 author, 278 published Explorer). Zfp729b has a registered discovery and missing author adjusted P.",
+      "reason": "The prefilter and normalization reproduced 16,195 author GeneIDs and their workbook base means. The script exports the default SPNT-minus-SPHT coefficient. After aligning to registered SPHT minus SPNT, Pearson is 0.774860, Spearman is 0.780979 and 12,462 of 15,099 directions agree. Neither v2 route passes. At adjusted P < 0.05, 156 genes occur in both discovery lists (759 author, 200 published Explorer). H2-Q2, Gm773 and Rpl39l have registered discoveries and missing author adjusted P. Since 2027-01-01 the registered model treats SPNT19 as female, as its expression shows.",
       "nextStep": "Use the full-table comparison for the registered contrast and retain Table S3 as a selected historical comparison. The full-table specification has replaced the selected-panel one. Run refute/orient.py --write to materialize its normalized input before regenerating comparison records.",
       "fullyVerifiedContrasts": []
     },
@@ -313,7 +313,7 @@
       "resultAvailability": "partial",
       "comparisonOutcome": "unresolved",
       "reason": "All seven paired effects agree in sign. Their printed author FDRs are below 0.1 and their registered FDRs exceed 0.1. Local filtering and publication rules account for the eleven other rows. The public evidence leaves independent incubator replication, the author fitting and adjustment populations, and BEND3’s inclusion unresolved.",
-      "nextStep": "Ask whether treatment was independently reassigned across setters or runs and request the setter and run for each of the eight target GSMs. Request the samples, tested genes, design and full outputs or code for the reported tests. Ask which test supplied each Table 5 column, how the Wald and likelihood tests entered selection, and which coefficient or exception admitted BEND3.",
+      "nextStep": "Ask whether treatment was independently reassigned across setters or runs and request the setter and run for each of the eight target GSMs. Ask which birds GSM9019934 and GSM9019947 came from, because their sex in the counts contradicts the record. Request the samples, tested genes, design and full outputs or code for the reported tests. Ask which test supplied each Table 5 column, how the Wald and likelihood tests entered selection, and which coefficient or exception admitted BEND3.",
       "followUp": "author_contact",
       "fullyVerifiedContrasts": []
     },

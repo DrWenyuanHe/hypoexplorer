@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "b0493553bdcebde0141fbdc43e50a9cfd67c67db01dae7f6eb64111a2d3e0808",
+  "fingerprint": "1c93eac66ad184b2719edd9ca9e18828174b1c51fa52125e024cc956d8f22ff8",
   "outcome": "updated",
-  "explanation": "A new 2027-01-01 entry, Human single-cell expression by cell type, says what the Human tile and its viewer show, whose nuclei they are, that most neurons come from the three Siletti donors, how much a browser downloads, and that the viewers' explanation moved behind a (?). CHANGELOG.md has the matching entries under 0.18.0. Its date is the go-live date.",
+  "explanation": "A new 2027-01-01 entry, Two studies recalculated because a recorded sex was wrong, stands above the 0.18.0 entry. It says what was wrong in GSE179663 and GSE298648, what was done (one sex corrected, two birds left out), how the results changed, that they depend on single animals or differ in tissue, which two studies still use a wrong recorded sex, and that data-2026-12-29 holds the earlier version. CHANGELOG.md has the numbers under 0.18.1.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

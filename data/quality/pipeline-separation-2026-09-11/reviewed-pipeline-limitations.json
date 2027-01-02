@@ -963,11 +963,14 @@
           "id": "independent_replication",
           "label": "Independent biological replication",
           "status": "review",
-          "note": "Primary-source replication review remains unresolved. Exact GSM joins identify four control and four embryonic-heat-conditioned chicks. GEO assigns all selected control samples biological-replicate label Rep_D and all selected treated samples Rep_C, and describes separate treatment-specific incubators. Independent incubation/experimental-batch replication is unresolved; sex adjustment does not resolve the treatment-confounded source replicate labels.",
+          "note": "Six libraries from six chicks, three per group. GSM9019934 and GSM9019947 were left out on 2027-01-01: their sex in the counts contradicts the record, so the birds may have been exchanged and their treatment cannot be confirmed. GEO gives all control samples the biological-replicate label Rep_D and all conditioned samples Rep_C, and describes one incubator per treatment. Independent incubation batches remain unresolved, and adjusting for sex does not resolve them. Reviewed decision 2027-01-01 (sex-refit-v1).",
           "evidence": [
             "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-            "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+            "data/quality/sex-refit-2027-01-01/replication-decision.json",
+            "scripts/lib/reviewedDecisions20261204.mts",
             "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
+            "data/quality/sex-refit-2027-01-01/successor.json",
+            "data/quality/sex-refit-2027-01-01/verification.json",
             "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_family.soft.gz"
           ]
         },
@@ -975,7 +978,7 @@
           "id": "model_validity",
           "label": "Model design and input scale",
           "status": "pass",
-          "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 5 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+          "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 3 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
           "evidence": [
             "geo_replication/config/datasets.tsv",
             "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
@@ -988,13 +991,15 @@
         "label": "Reviewed source and model limitations",
         "status": "review",
         "required": true,
-        "note": "default track/ehc_vs_control_poah_hour2_sex_adjusted: Original GEO explicitly places the control and EHC groups in two treatment-labelled incubators. All four selected controls have source biological-replicate Rep_D and all four selected treated profiles Rep_C. The current sex-plus-group fit cannot separate treatment from the recorded source incubation/replicate grouping. This is explicit source confounding, not an inferred unknown cage effect; independent batches must not be invented.",
+        "note": "default track/ehc_vs_control_poah_hour2_sex_adjusted: The two groups were incubated in one incubator each, and GEO gives all controls the biological-replicate label Rep_D and all conditioned birds Rep_C, so treatment and incubator cannot be separated. The comparison has three birds per group, because two birds whose sex in the counts contradicts the record were left out. The tissue also differs between the groups: GAL and EOMES are much higher in the three conditioned birds (GAL 95 to 201 CPM against 0.7 to 10). In three of the four groups at the other time points they vary as widely between birds of one group, so the punches probably caught different parts of the area. The conditioned libraries also have fewer counts (1.4 to 2.8 million against 4.9 to 6.1 million). The differences should not be read as effects of heat conditioning.",
         "evidence": [
           "data/internal-qc/assessments.generated.json",
-          "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-          "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
           "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
-          "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_family.soft.gz"
+          "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_family.soft.gz",
+          "data/quality/sex-refit-2027-01-01/README.md",
+          "data/quality/sex-refit-2027-01-01/successor.json",
+          "data/quality/sex-refit-2027-01-01/verification.json",
+          "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_2025_05_30_unfiltered_count_data.txt.bz2"
         ]
       }
     },
@@ -1008,11 +1013,14 @@
           "id": "independent_replication",
           "label": "Independent biological replication",
           "status": "review",
-          "note": "Primary-source replication review remains unresolved. Exact GSM joins identify four control and four embryonic-heat-conditioned chicks. GEO assigns all selected control samples biological-replicate label Rep_D and all selected treated samples Rep_C, and describes separate treatment-specific incubators. Independent incubation/experimental-batch replication is unresolved; sex adjustment does not resolve the treatment-confounded source replicate labels.",
+          "note": "Six libraries from six chicks, three per group. GSM9019934 and GSM9019947 were left out on 2027-01-01: their sex in the counts contradicts the record, so the birds may have been exchanged and their treatment cannot be confirmed. GEO gives all control samples the biological-replicate label Rep_D and all conditioned samples Rep_C, and describes one incubator per treatment. Independent incubation batches remain unresolved, and adjusting for sex does not resolve them. Reviewed decision 2027-01-01 (sex-refit-v1).",
           "evidence": [
             "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-            "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
+            "data/quality/sex-refit-2027-01-01/replication-decision.json",
+            "scripts/lib/reviewedDecisions20261204.mts",
             "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
+            "data/quality/sex-refit-2027-01-01/successor.json",
+            "data/quality/sex-refit-2027-01-01/verification.json",
             "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_family.soft.gz"
           ]
         },
@@ -1020,7 +1028,7 @@
           "id": "model_validity",
           "label": "Model design and input scale",
           "status": "pass",
-          "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 5 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
+          "note": "edgeR-QL matches the configured counts input. Recomputed sex + group design rank is 3/3, with 3 residual degrees of freedom. This checks identifiability and the declared route, not every biological confounder.",
           "evidence": [
             "geo_replication/config/datasets.tsv",
             "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
@@ -1033,13 +1041,15 @@
         "label": "Reviewed source and model limitations",
         "status": "review",
         "required": true,
-        "note": "default track/ehc_vs_control_poah_hour2_sex_adjusted: Original GEO explicitly places the control and EHC groups in two treatment-labelled incubators. All four selected controls have source biological-replicate Rep_D and all four selected treated profiles Rep_C. The current sex-plus-group fit cannot separate treatment from the recorded source incubation/replicate grouping. This is explicit source confounding, not an inferred unknown cage effect; independent batches must not be invented.",
+        "note": "default track/ehc_vs_control_poah_hour2_sex_adjusted: The two groups were incubated in one incubator each, and GEO gives all controls the biological-replicate label Rep_D and all conditioned birds Rep_C, so treatment and incubator cannot be separated. The comparison has three birds per group, because two birds whose sex in the counts contradicts the record were left out. The tissue also differs between the groups: GAL and EOMES are much higher in the three conditioned birds (GAL 95 to 201 CPM against 0.7 to 10). In three of the four groups at the other time points they vary as widely between birds of one group, so the punches probably caught different parts of the area. The conditioned libraries also have fewer counts (1.4 to 2.8 million against 4.9 to 6.1 million). The differences should not be read as effects of heat conditioning.",
         "evidence": [
           "data/internal-qc/assessments.generated.json",
-          "data/internal-qc/replication-2026-09-05/replication-evidence.json",
-          "data/internal-qc/replication-2026-09-05/reviewed-specifications.json",
           "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_samplesheet.tsv",
-          "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_family.soft.gz"
+          "geo_replication/datasets/GSE298648_ggal_poah_ehc/metadata/GSE298648_family.soft.gz",
+          "data/quality/sex-refit-2027-01-01/README.md",
+          "data/quality/sex-refit-2027-01-01/successor.json",
+          "data/quality/sex-refit-2027-01-01/verification.json",
+          "geo_replication/datasets/GSE298648_ggal_poah_ehc/raw/GSE298648_2025_05_30_unfiltered_count_data.txt.bz2"
         ]
       }
     },

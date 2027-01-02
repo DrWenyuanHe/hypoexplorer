@@ -1183,8 +1183,8 @@
   },
   "GSE298648": {
     "status": "added",
-    "note": "Added under the remaining RNA-seq queue. The retained chicken pre-optic anterior hypothalamic-area contrast is four conventionally incubated versus four embryonically heat-conditioned birds sampled two hours into the same acute post-hatch heat challenge; the recorded sex (two female and two male per arm) is modeled additively, while other regions and timepoints are excluded. The official matrix contains 30,108 ENSGALG source rows. Pinned NCBI taxid-9031 gene_info mapping promotes 15,441 source identifiers to 15,413 official symbols, collapses 28 same-GeneID rows on the raw-count scale, retains 14,667 valid reserved identifiers, and conserves every library total exactly. edgeR-QL retains 14,970 symbol-deduplicated genes, its independent SE refit reproduces 100% of logFC values, and Gallus-supported four-database FGSEA produces 4,385 finite pathway rows.",
-    "updated": "2026-09-01T05:04:00.000Z"
+    "note": "Calculated again on 2027-01-01 with three birds per group. W-linked genes contradict the recorded sex of one bird in each group, and their treatment cannot be confirmed, so both are left out: 15,253 genes tested (14,970 before) and 11,940 shown (11,807 before), none at FDR < 0.05, as before. The two groups also differ in tissue. Note on the first version: Added under the remaining RNA-seq queue. The retained chicken pre-optic anterior hypothalamic-area contrast is four conventionally incubated versus four embryonically heat-conditioned birds sampled two hours into the same acute post-hatch heat challenge; the recorded sex (two female and two male per arm) is modeled additively, while other regions and timepoints are excluded. The official matrix contains 30,108 ENSGALG source rows. Pinned NCBI taxid-9031 gene_info mapping promotes 15,441 source identifiers to 15,413 official symbols, collapses 28 same-GeneID rows on the raw-count scale, retains 14,667 valid reserved identifiers, and conserves every library total exactly. edgeR-QL retains 14,970 symbol-deduplicated genes, its independent SE refit reproduces 100% of logFC values, and Gallus-supported four-database FGSEA produces 4,385 finite pathway rows.",
+    "updated": "2027-01-01T23:00:00.000Z"
   },
   "CNP0000483": {
     "status": "rejected",
@@ -1528,8 +1528,8 @@
   },
   "GSE179663": {
     "status": "added",
-    "note": "Added as four short-photoperiod Djungarian hamsters in spontaneous daily torpor versus four short-photoperiod normothermic animals sampled at ZT04, with sex modeled additively; long-photoperiod animals are excluded. The authors assembled Trinity transcripts and deposited non-normalized RSEM expected counts keyed by their documented BLASTx projection to mouse GRCm39 GeneIDs. All 63,628 fractional selected count cells are preserved without rounding; 17,183 of 17,191 source IDs map to current mouse symbols. edgeR-QL retains 15,107 genes with 273 FDR<0.05, the independent SE refit reproduces 100% of logFC values, and mouse-space four-database FGSEA produces 5,063 finite rows.",
-    "updated": "2026-09-01T06:10:00.000Z"
+    "note": "Calculated again on 2027-01-01 with SPNT19 as female, as its gene expression shows: 15,107 genes tested and 15,099 shown, as before, with 200 at FDR < 0.05 (278 before). Note on the first version: Added as four short-photoperiod Djungarian hamsters in spontaneous daily torpor versus four short-photoperiod normothermic animals sampled at ZT04, with sex modeled additively; long-photoperiod animals are excluded. The authors assembled Trinity transcripts and deposited non-normalized RSEM expected counts keyed by their documented BLASTx projection to mouse GRCm39 GeneIDs. All 63,628 fractional selected count cells are preserved without rounding; 17,183 of 17,191 source IDs map to current mouse symbols. edgeR-QL retains 15,107 genes with 273 FDR<0.05, the independent SE refit reproduces 100% of logFC values, and mouse-space four-database FGSEA produces 5,063 finite rows.",
+    "updated": "2027-01-01T23:00:00.000Z"
   },
   "GSE104255": {
     "status": "added",

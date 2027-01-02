@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "2988170918236e4e2ad8e2695f3baed91372d3a3987b97a8e4bca2fa00db4042",
+  "fingerprint": "20fa82517ccb7ccb7d9c8fd6022eac9fc2b712034c319aa76477ecbc876d7326",
   "outcome": "updated",
-  "explanation": "PUBLISHED_ATLAS_RELEASES in dataOriginLayout.ts gains hypomap-human, so the edge path and burst rules, the uploader's --hypomap-human-only and the local /__published/ proxy take the tag hypomap-human-2026-12-11 beside the mouse one. The macaque release stays refused, and a full upload still carries the mouse release alone. No bundle, pin, index or wire format changed. The file is a contract file: the same edit is merged in hypoexplorer-analysis and synced before this branch can merge. The zone rules and the upload are separate approved steps (delivery.md).",
+  "explanation": "The descriptions of GSE179663 and GSE298648 in datasets.ts, and their tracker notes, describe the refits of 2027-01-01: SPNT19 is modeled as female, and the chicken study compares 3 with 3 birds after one bird per group was left out. bundleRevisions.json gives both studies a new address, so their earlier files stay at the old one. Dataset IDs, tracks, contrasts and wire formats are the same.",
   "references": [
-    "src/data/dataOriginLayout.ts",
-    "docs/agent-context/delivery.md",
-    "docs/runbooks/EDGE_PROTECTION.md"
+    "src/data/datasets.ts",
+    "src/data/tracker/reviews.json",
+    "src/data/bundleRevisions.json"
   ]
 }

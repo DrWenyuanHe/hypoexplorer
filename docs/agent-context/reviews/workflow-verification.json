@@ -1,11 +1,13 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "6ae5847f878bd4f1cbfc4b90372409e4641ad234e9cd11213a74c760f9baacee",
-  "outcome": "no-impact",
-  "explanation": "CONTEXT.md's entry on the species row and the atlas flags in workflows.md changed. HypoExplorer still holds no QC or replication evidence for the external atlases, and no evidence record, status or QC view changed.",
+  "fingerprint": "81d55320b18295c22ec7cd8fe1a21d2a718ba756a49ae9b9b3f46997f83fadc6",
+  "outcome": "updated",
+  "explanation": "The synced evidence records describe the new fits of GSE179663 and GSE298648: their author comparisons, QC assessments, verification review and pipeline limitations. The kinds of record, the statuses and the QC views are the same, so the guidance needs no change.",
   "references": [
-    "CONTEXT.md",
-    "docs/agent-context/workflows.md"
+    "data/author-validation/validation-records.generated.json",
+    "data/author-validation/verification-review.json",
+    "data/internal-qc/assessments.generated.json",
+    "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json"
   ]
 }
