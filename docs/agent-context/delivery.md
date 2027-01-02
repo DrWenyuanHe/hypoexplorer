@@ -511,29 +511,36 @@ Either licence allows non-commercial use with credit. Confirm with the Siletti a
 before any commercial use. BICCN's terms ask web applications to credit it and the
 laboratories; How to cite does.
 
-Hosted status on 2027-01-01: **not published**. The code admits the release and turns the
-flag on, but the zone rules are not applied and nothing of the tag is in R2. Until both are
-done, a deployed build shows a Human tile that cannot load, and CI's browser smoke
-fails, because it reads the live data host. Online development and `vite preview` read the
-data host too, so the tile fails there even with the release installed; `dev:offline` with
-the flag in `.env.offline.local` reads the local copy. In order, each step only with the
-maintainer's approval of these files and of the CC BY 4.0 basis:
+Hosted status of the pinned `hypomap-human-2026-12-11`, published on 2027-01-01 with
+version 0.18.0: the edge path and burst rules name the tag, its 580 objects (223 MB) are in
+R2, and each matches its local file's SHA-256 when downloaded from the data host.
+`verify:edge --hypomap-human` passed for both app origins. Online development, `vite preview`
+and CI's browser smoke read the data host; `dev:offline` with the flag in
+`.env.offline.local` reads the local copy.
 
-1. Done on 2027-01-01: `src/data/dataOriginLayout.ts` is a contract file, so the line that
-   admits the tag was merged in hypoexplorer-analysis first and copied here with
+A new human tag needs the maintainer's approval of its files and licence, then, in order:
+
+1. Change the pin. `src/data/dataOriginLayout.ts` is a contract file: change it only if the
+   admitted releases change, in hypoexplorer-analysis first, and copy it here with
    `contract:sync` ([steps](../runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)).
-2. From this branch, [the HypoMap atlas](#hypomap-atlas) step 2 (`edge:apply`). Until the
+2. From the branch, [the HypoMap atlas](#hypomap-atlas) step 2 (`edge:apply`). Until the
    branch is merged, run `edge:apply` and `verify:edge` only from it: from `main`,
-   `edge:apply --apply` would drop the tag again, and `verify:edge` would report the human
+   `edge:apply --apply` would undo the change, and `verify:edge` would report the new
    manifest as wrongly admitted. That report is no reason to roll back.
-3. `pnpm run upload:bundles --hypomap-human-only --remote-dry-run --env-file .env.local`,
+3. `pnpm run upload:bundles --hypomap-human-only --remote-dry-run --env-file .env.cfdeploy`,
    then the same command without `--remote-dry-run`.
 4. `pnpm run verify:edge --hypomap-human`, once for each app origin.
-5. On the branch, replace this status with the date and results, renew the review records
-   that this makes stale, and [raise the version](../DEVELOPMENT.md#deploying): `deploy:cf`
-   stops while `CHANGELOG.md` lists unreleased changes.
+5. On the branch, update this status, renew the review records that this makes stale, and
+   [raise the version](../DEVELOPMENT.md#deploying): `deploy:cf` stops while `CHANGELOG.md`
+   lists unreleased changes.
 6. Merge into `main`, run `pnpm run deploy:cf`, and check on the POMC gene page that the Human tile and
    its viewer load.
+
+On 2027-01-01 there was no `CLOUDFLARE_EDGE_TOKEN` at hand, and Wrangler's login cannot edit
+zone firewall rules. The two rules were written with Cloudflare's `cf` CLI instead:
+`cf auth login --scopes zone.read zone-waf.read zone-waf.write`, then
+`cf rulesets rules update` with the bodies that `planPhase`
+([edgeRules.mts](../../scripts/lib/edgeRules.mts)) computes from the live rules.
 
 ## Macaque single-nucleus atlas
 

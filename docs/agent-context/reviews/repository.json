@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "repository",
-  "fingerprint": "0f4de453d9ef4ce4585aa70a0763d2e5672c9cd5c89c63307934612631222b53",
+  "fingerprint": "98d8d831e21144a61f1183236b7e76a215dab3330bac4f08f5ab8586364b94d6",
   "outcome": "updated",
-  "explanation": ".env.production and .env.development set VITE_HYPOMAP_HUMAN_EXPRESSION=1, and .env.example, README.md, DEVELOPMENT.md and CONTEXT.md say that the mouse and human atlases are on and the macaque one is off; the human one works only once its release is published. The two regenerated cloudflare/ payloads admit and count the human tag. The repository structure, catalog and commands are the same, so the startup map needs no change.",
+  "explanation": ".env.production and .env.development set VITE_HYPOMAP_HUMAN_EXPRESSION=1, and .env.example, README.md, DEVELOPMENT.md and CONTEXT.md say that the mouse and human atlases are on and the macaque one is off; the human release is published. VERSION, package.json and CITATION.cff say 0.18.0, and CHANGELOG.md has its heading. The two regenerated cloudflare/ payloads admit and count the human tag. The repository structure, catalog and commands are the same, so the startup map needs no change.",
   "references": [
     ".env.production",
     ".env.development",

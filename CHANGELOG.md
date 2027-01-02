@@ -4,7 +4,7 @@ All notable changes to HypoExplorer are documented here.
 
 Format: [version] - YYYY-MM-DD
 
-## Unreleased
+## [0.18.0.0] - 2027-01-01
 
 - **Human single-cell expression on gene pages.** The Human tile of "Where <gene> is expressed" reads the human HYPOMAP snRNA-seq atlas (Tadross et al., Nature 2025; CELLxGENE Discover, CC BY 4.0): 433,369 nuclei from 11 donors, 121,405 of them from Siletti et al., Science 2023. It ranks the 452 C4 clusters by the share of nuclei with at least one count; for POMC it leads with C4-373 (Mid-2 GABA-GLU-3 POMC PRDM12), 340 of 417 nuclei, 81.53%. The region stays on the tile as one line from the Visium sections, whose maps are still under "Human hypothalamus".
   - "Open the human viewer" opens every cluster at C4, C3 or C2, with % detected for each study's donors, a cluster × donor dot matrix and a CSV. The search page's Human line names the leading cluster beside the region.

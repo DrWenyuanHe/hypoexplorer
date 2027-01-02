@@ -3,7 +3,7 @@
   "area": "module-changelog",
   "fingerprint": "b0493553bdcebde0141fbdc43e50a9cfd67c67db01dae7f6eb64111a2d3e0808",
   "outcome": "updated",
-  "explanation": "A new 2027-01-01 entry, Human single-cell expression by cell type, says what the Human tile and its viewer show, whose nuclei they are, that most neurons come from the three Siletti donors, how much a browser downloads, and that the viewers' explanation moved behind a (?). CHANGELOG.md has the matching Unreleased entries. Its date is the go-live date and is set again when the release is published.",
+  "explanation": "A new 2027-01-01 entry, Human single-cell expression by cell type, says what the Human tile and its viewer show, whose nuclei they are, that most neurons come from the three Siletti donors, how much a browser downloads, and that the viewers' explanation moved behind a (?). CHANGELOG.md has the matching entries under 0.18.0. Its date is the go-live date.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

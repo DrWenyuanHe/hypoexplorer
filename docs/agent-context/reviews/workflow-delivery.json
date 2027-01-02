@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "70075f5628c01ad90d245600c7bf8d8a39436b247c132a4ff6c02659d585dee3",
+  "fingerprint": "ba020c42f63fb5459be3983bb7c6378088fa03f9902a5ae98bc33736862d3249",
   "outcome": "updated",
-  "explanation": "delivery.md's human atlas section gives what the release makes public (counts and sums per donor and cluster, 245 pairs of one nucleus, and each donor's ID, sex and age), its size, its licence basis, the count of header rules (99 of 100), and the order: contract file, rules, upload, edge check, version raise, merge and deploy. It states that on 2027-01-01 the release is not published, that a build deployed before it shows a tile that cannot load, and that edge:apply and verify:edge run only from the branch until the merge. The macaque section says where its allow-list line is edited. The published tags, the proxy and the smoke's expectations are updated. The rules in cloudflare/ are rendered from the layout and not applied.",
+  "explanation": "delivery.md's human atlas section gives what the release makes public (counts and sums per donor and cluster, 245 pairs of one nucleus, and each donor's ID, sex and age), its size, its licence basis, the count of header rules (99 of 100), and the order: contract file, rules, upload, edge check, version raise, merge and deploy. It states that the release was published on 2027-01-01 with 0.18.0 (rules applied, 580 objects in R2, checks passed), what a new tag has to go through, that edge:apply and verify:edge run only from the branch until the merge, and how the rules were written with the cf CLI. The macaque section says where its allow-list line is edited. The published tags, the proxy and the smoke's expectations are updated. The rules in cloudflare/ are rendered from the layout and match the live zone.",
   "references": [
     "docs/agent-context/delivery.md",
     "docs/runbooks/EDGE_PROTECTION.md",
