@@ -271,10 +271,13 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
      symbols no list knows. ICAM3, which has no mouse counterpart, does not show Icam5.
 
   Two sources give the names. `src/data/genePairs.json` holds the pairs of HGNC and the
-  Alliance of Genome Resources, as babelgene 22.9 compiled them in September 2022. The
+  Alliance of Genome Resources, as babelgene 22.9 compiled them in September 2022, and two
+  from MGI's gene pages (HBB with Hbb-b1 and Hbb-b2). The
   rename table (`src/data/symbolRenames.ts`) holds the older symbols the site's studies store.
   A retired symbol that no study stores (BXDC2), or that one atlas alone holds (DARC for
-  ACKR1 in the Allen data), is in neither and still finds nothing.
+  ACKR1 in the Allen data), is in neither and still finds nothing. If the table does not
+  load, a source that lacks the symbol fails and can be tried again (`loadOlderNames`): an
+  answer worked out without the table can name another gene, and answers are kept.
   - Where the lists name several counterparts (AGTR1: Agtr1a and Agtr1b) and a source holds
     more than one, the page names them and shows no numbers. A tile does so as well when its
     mouse sources would hold different genes, so a tile never mixes two (`mouseGenes` in
@@ -337,8 +340,8 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
     counts and percentages for each dataset. Each donor's dot shows the counts
     on hover. A cluster's region is the authors' cluster-level assignment, shown
     as a muted note, never as a dissection. Symbols match case-insensitively or
-    by Ensembl ID; a missing symbol is retried once through its HGNC rename
-    group, never a mouse or rat one. The builder, metrics and caveats are in
+    by Ensembl ID; a missing symbol is looked up under the names `geneLinks`
+    gives it (above). The builder, metrics and caveats are in
     [its runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/hypomap/human/README.md).
 
 The human row, "Human hypothalamus", holds five tiles:

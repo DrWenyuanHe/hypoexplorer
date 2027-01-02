@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "f16d8c5b10d2842f750e1733907f81019cefb12ee2619ca41ad22e6ee8ec1991",
+  "fingerprint": "024ace532dc96bac76d2404f9b410a69dfede9c0298aee1d1aa0ac3c7d6b973f",
   "outcome": "updated",
-  "explanation": "The gene page's description says that the credit and licence of the single-cell atlases and HYPOMAP Visium are behind their tiles' (?), while status stays visible. Views, navigation, addresses and exports are the same. expression.smoke.spec.ts reads the mouse tile's rows, the region row, the credit behind the (?) and Tab into its links.",
+  "explanation": "The gene page's description says that the search page also names the gene whose numbers it shows where another name led to it, and points to geneLinks for the rule. Views, navigation, addresses and the columns of the exports are the same. The mouse viewer's CSV files have the searched symbol in their title and settings when it differs from the stored one.",
   "references": [
     "docs/agent-context/workflows.md",
-    "scripts/smoke/expression.smoke.spec.ts",
+    "src/data/genePairs.ts",
     "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

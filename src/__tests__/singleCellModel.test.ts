@@ -16,6 +16,11 @@ import { csvDownloadTable } from './csvDownload';
 // reader, the schema-3 wire and the CSV. Each atlas client is tested with its own export.
 
 const downloadFile = vi.hoisted(() => vi.fn());
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 vi.mock('../utils/exportAction', async (importOriginal) => ({
   ...(await importOriginal() as Record<string, unknown>),
   downloadFile,
@@ -235,7 +240,9 @@ describe('resolveSymbol', () => {
   it("lets the release's alias say which of two features of one name an older name meant", () => {
     const twins = { ...index, aliases: { oldrna: [2] } };
     expect(resolveSymbol(twins, 'oldrna', [link(false, 'Y_RNA')])).toMatchObject({ state: 'found', position: 2 });
-    expect(resolveSymbol(twins, 'oldrna', [link(true, 'Y_RNA')])).toMatchObject({ state: 'ambiguous' });
+    // The same for a counterpart, unless the symbol has counterparts of two genes.
+    expect(resolveSymbol(twins, 'oldrna', [link(true, 'Y_RNA')])).toMatchObject({ state: 'found', position: 2 });
+    expect(resolveSymbol(twins, 'oldrna', [link(true, 'Y_RNA'), link(true, 'AGRP')])).toMatchObject({ state: 'ambiguous' });
   });
 
   it('follows an alias only for a gene of the species itself, or one no list has', () => {

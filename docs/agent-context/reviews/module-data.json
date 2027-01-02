@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "d357eefc5603b0a9b7843f9f7981663eeaad8b7834acbb2baac9d4f0f3dae97a",
+  "fingerprint": "5f3e223234f6ffcc4c4437bafd4defaa70d4a8fdd0698827272f47bf3169720b",
   "outcome": "updated",
-  "explanation": "datasets.ts has WITHDRAWN: a study named there stays in DATASETS for the evidence ledgers, and listDatasets(), getDataset() and datasetsByCategory() leave it out. DATASET_CONTRACT.md defines this under Terms. reviewedStudyMetadata.ts now also adds a sentence on sex to the GSE148252 citation, and two more studies have a reviewed track label. The contract files come from hypoexplorer-analysis 5f5d2edb. In the tracker, GSE245146 is rejected with the reason. No loader or policy changed.",
+  "explanation": "genePairs.json lists the human and mouse genes that go by different names, built in hypoexplorer-analysis (scripts/hypomap/gene_pairs.py) for the pinned HypoMap release, and genePairs.ts reads it: geneLinks gives the genes a symbol can mean in a species, readAs the names a source holds, currentName a gene's current symbol, and loadOlderNames the rename table, failing where it did not load. The expression sources and atlases use them; the query indexes, study results and bundle loaders do not. symbolRenames.ts lost renameGroupsFor, which nothing used any more. No registry or loader policy changed.",
   "references": [
-    "src/data/datasets.ts",
-    "src/data/reviewedStudyMetadata.ts",
-    "docs/DATASET_CONTRACT.md",
-    "scripts/split/contract-lock.json"
+    "src/data/genePairs.ts",
+    "src/data/genePairs.json",
+    "src/data/symbolRenames.ts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

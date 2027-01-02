@@ -44,7 +44,7 @@ Start here:
 - [src/__tests__/datasetsRegistry.test.ts](<../../../src/__tests__/datasetsRegistry.test.ts>)
 - [src/__tests__/setup.ts](<../../../src/__tests__/setup.ts>)
 
-Covered source files (290):
+Covered source files (291):
 - [src/__tests__/agentExport.test.ts](<../../../src/__tests__/agentExport.test.ts>)
 - [src/__tests__/analysisState.test.ts](<../../../src/__tests__/analysisState.test.ts>)
 - [src/__tests__/anchoredPopover.test.tsx](<../../../src/__tests__/anchoredPopover.test.tsx>)
@@ -179,6 +179,7 @@ Covered source files (290):
 - [src/__tests__/geneListTools.test.tsx](<../../../src/__tests__/geneListTools.test.tsx>)
 - [src/__tests__/geneModal.test.tsx](<../../../src/__tests__/geneModal.test.tsx>)
 - [src/__tests__/genePageSurveySymbol.test.tsx](<../../../src/__tests__/genePageSurveySymbol.test.tsx>)
+- [src/__tests__/genePairs.test.ts](<../../../src/__tests__/genePairs.test.ts>)
 - [src/__tests__/genePicker.test.tsx](<../../../src/__tests__/genePicker.test.tsx>)
 - [src/__tests__/geneReport.test.tsx](<../../../src/__tests__/geneReport.test.tsx>)
 - [src/__tests__/geneSurveyFlows.test.tsx](<../../../src/__tests__/geneSurveyFlows.test.tsx>)
@@ -554,7 +555,7 @@ Start here:
 - [src/data/datasetQualityR460.ts](<../../../src/data/datasetQualityR460.ts>)
 - [src/data/queryIndex.ts](<../../../src/data/queryIndex.ts>)
 
-Covered source files (64):
+Covered source files (66):
 - [src/data/authorComparability.ts](<../../../src/data/authorComparability.ts>)
 - [src/data/authorConcordance.ts](<../../../src/data/authorConcordance.ts>)
 - [src/data/authorConcordanceR460.ts](<../../../src/data/authorConcordanceR460.ts>)
@@ -584,6 +585,8 @@ Covered source files (64):
 - [src/data/explorerStore.ts](<../../../src/data/explorerStore.ts>)
 - [src/data/expressionUnits.ts](<../../../src/data/expressionUnits.ts>)
 - [src/data/geneContrasts.ts](<../../../src/data/geneContrasts.ts>)
+- [src/data/genePairs.json](<../../../src/data/genePairs.json>)
+- [src/data/genePairs.ts](<../../../src/data/genePairs.ts>)
 - [src/data/hfdStudies.generated.json](<../../../src/data/hfdStudies.generated.json>)
 - [src/data/indexFreshness.ts](<../../../src/data/indexFreshness.ts>)
 - [src/data/internalQc.ts](<../../../src/data/internalQc.ts>)

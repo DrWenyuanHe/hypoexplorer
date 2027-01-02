@@ -64,7 +64,7 @@ export type HumanRegions =
 
 /** Said of a symbol HYPOMAP Visium does not list, here and on its own tile: the name is missing, which does not say the gene was not measured. */
 export function visiumMiss(symbol: string): string {
-  return `${HUMAN_REGIONS.name} lists no gene named ${symbol}. The human gene may have another symbol or may not have been measured.`;
+  return `${HUMAN_REGIONS.name} lists no gene named ${symbol}. It may be there under another name, or may not have been measured.`;
 }
 
 /** The human regions of the gene in HYPOMAP Visium, from the load the human reference atlases share. */
@@ -95,7 +95,7 @@ export function missAnswer(miss: CellAtlasMiss, symbol: string, source: CellSour
     ? { lead: 'More than one match.', rest: missText(miss, symbol, source.name) }
     : {
         lead: 'No gene by this name.',
-        rest: `${missText(miss, symbol, source.name)} The ${source.species.toLowerCase()} gene may have another symbol or may not be in the atlas.`,
+        rest: `${missText(miss, symbol, source.name)} It may be there under another name, or may not be in the atlas.`,
       };
 }
 

@@ -80,7 +80,8 @@
 /* Every tile's frame is drawn at once at the height its readout settles at, so
    the cards under the tiles do not move as each source lands. The animal tiles
    hold the tallest they settle at in each band of widths (30 genes measured at
-   320 to 1920 px: POMC, AGRP, FOS, MBP, ASIC3 and others). The human tiles hold
+   320 to 1920 px: POMC, AGRP, FOS, MBP, ASIC3 and others); a line that says the
+   values are for a gene of another name (TP53) still grows its row. The human tiles hold
    three Allen probes, which is all the tile lists, and one atlas name on two
    lines: a readout that runs longer (ASIC3's cluster names) still grows its row;
    one that is shorter leaves the frame as it is. The phone bars (max-width 600px) put each track on a line of

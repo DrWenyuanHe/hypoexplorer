@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "773fa8bff4bd5e08c2633e542d04d2e503dd90ffa50b32562892488e2de7b897",
+  "fingerprint": "d7592064c87c77aba6db3d038093b170495ff05782c62b403381a864141f0cfd",
   "outcome": "updated",
-  "explanation": "A new 2027-01-01 entry, Simpler gene pages, says what moved behind the (?), that an icon marks the mouse and the human tile, that the mouse tile lists the region with its counts, that the Allen tile lists up to three probes, where a region's donors are printed, that links inside a (?) can be reached with Tab in Chrome and Edge, and that no data, statistics or exported values changed. CHANGELOG.md has the developer entry under Unreleased.",
+  "explanation": "A new 2027-01-01 entry, Human and mouse genes with different names, says that the two names of a gene are connected, that the page names the gene whose numbers it shows, that several counterparts are named without numbers, which names led to another gene before (TP63, ICAM3, and Id1 to Id4 in NeuroSeq), and that some names still find nothing. CHANGELOG.md has the developer entry with the counts under Unreleased.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

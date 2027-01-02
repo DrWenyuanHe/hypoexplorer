@@ -44,7 +44,7 @@ import type { Dataset, ExpressionSource } from '../types';
 import './search.css';
 import { Coexpression } from './hypomap/Coexpression';
 import {
-  CELL_EXPRESSION_UNIT, type CellAtlasId, type CellAtlasReady, type CellGroup, type CellMetrics, type CellSource, detectedGroups, formatCellMean, formatDetection, teaserGroups,
+  CELL_EXPRESSION_UNIT, candidateList, type CellAtlasId, type CellAtlasReady, type CellGroup, type CellMetrics, type CellSource, detectedGroups, formatCellMean, formatDetection, teaserGroups,
 } from './singlecell/model';
 import { AtlasFailed } from './singlecell/AtlasFailed';
 import { atlasFailure } from './singlecell/atlasFailure';
@@ -492,7 +492,7 @@ export function BaselineSection({ symbol }: { symbol: string }) {
   const load = useLoad<BaselineTeaser>(symbol, () => loadBaselineTeaser(symbol).then(orFail));
   const teaser = load.state === 'loaded' ? load.value : null;
   // A read that failed may still open: the survey reads the source itself.
-  useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.status === 'absent' ? 'lacks' : 'has');
+  useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.status === 'available' ? 'has' : 'lacks');
   return (
     <section className="portal-source" data-section="baseline-expression" aria-labelledby="portal-baseline-title">
       <SourceTitle id="portal-baseline-title" name="NeuroSeq" method="sorted populations" unit="TPM"
@@ -512,7 +512,7 @@ export function BaselineSection({ symbol }: { symbol: string }) {
       ) : teaser.status === 'absent' ? (
         <p className="portal-note motion-fade">{symbol} is not in the NeuroSeq gene list.</p>
       ) : teaser.status === 'ambiguous' ? (
-        <p className="portal-note motion-fade">{symbol} matches more than one NeuroSeq gene ({teaser.candidates.join(', ')}). Search one of them.</p>
+        <p className="portal-note motion-fade">{symbol} matches more than one NeuroSeq gene ({candidateList(teaser.candidates)}). Search one of them.</p>
       ) : (
         // The readout fades in where the loading line was (the tile holds its height, search.css).
         <div className="motion-fade">
@@ -572,7 +572,7 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
   const minimum = Math.min(0, ...shown.map((level) => level.mean));
   const axis = { minimum, maximum, range: maximum - minimum || 1 };
   // Several mouse genes answer to the symbol, so the mouse sources show no values.
-  const choice = teaser?.candidates.length ? `${symbol} matches more than one mouse gene (${teaser.candidates.join(', ')}). Search one of them.` : null;
+  const choice = teaser?.candidates.length ? `${symbol} matches more than one mouse gene (${candidateList(teaser.candidates)}). Search one of them.` : null;
   useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.levels.length ? 'has' : 'lacks');
   return (
     <section className="portal-source" data-section={family === 'studies' ? 'study-populations' : 'tissue'} aria-labelledby={titleId}>
@@ -600,12 +600,12 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
             {shown.map((level) => {
               const bar = barGeometry(level.mean, axis);
               // A source that names the gene otherwise than the page and the note below says so, as the study results do.
-              const stored = [symbol, teaser.counterpart?.gene].every((name) => name?.toUpperCase() !== level.gene.toUpperCase()) ? ` · as ${level.gene}` : '';
+              const stored = [symbol, teaser.counterpart?.gene].every((name) => name?.toUpperCase() !== level.gene.toUpperCase()) ? `as ${level.gene} · ` : '';
               return (
               <li key={level.sourceId}>
                 <span className="portal-bar-label" title={`${level.label}, ${level.study}, ${level.cohort}, n = ${level.n}${stored && `, stored as ${level.gene}`}`}>
                   {level.label}
-                  <span className="portal-card-sub portal-bar-sub" title={`${level.study} · ${level.cohort}${stored}`}>{level.study} · {level.cohort}{stored}</span>
+                  <span className="portal-card-sub portal-bar-sub" title={`${level.study} · ${stored}${level.cohort}`}>{level.study} · {stored}{level.cohort}</span>
                 </span>
                 <span className="portal-bar-track portal-bar-track--signed" aria-hidden="true">
                   {minimum < 0 && <span className="portal-bar-zero" style={{ left: `${bar.zero}%` }} />}
@@ -879,9 +879,9 @@ function AtlasLoadFailed() {
   return <LoadFailed what="this atlas" onRetry={useContext(AtlasRetry)} />;
 }
 
-/** What an atlas tells its tile: pending until the atlases load; a gene the atlas does not carry has no survey to open. */
+/** What an atlas tells its tile: pending until the atlases load; a gene it does not carry, or a symbol of several genes, has no survey to open. */
 function atlasSource(atlas: ReferenceAtlas | null): TileSourceState {
-  return !atlas ? 'pending' : atlas.status === 'not-retained' ? 'lacks' : 'has';
+  return !atlas ? 'pending' : atlas.status === 'not-retained' || atlas.status === 'ambiguous' ? 'lacks' : 'has';
 }
 
 /** A tile's body while the atlases load. The row's one status line (ReferenceAtlasSection) announces the wait. */
@@ -898,7 +898,7 @@ function atlasGap(atlas: ReferenceAtlas | null, symbol: string): ReactNode {
   if (atlas.status === 'not-retained') {
     return atlas.source.id === REFERENCE_ATLAS_SOURCES.visium ? visiumMiss(symbol) : `${symbol} is not in this atlas.`;
   }
-  if (atlas.status === 'ambiguous') return `${symbol} matches more than one gene (${atlas.candidates.join(', ')}). Search one of them.`;
+  if (atlas.status === 'ambiguous') return `${symbol} matches more than one gene (${candidateList(atlas.candidates)}). Search one of them.`;
   return null;
 }
 
@@ -1410,7 +1410,7 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
           <p>
             The human atlases are postmortem adult tissue. Animal and human values are shown apart and never pooled.
             Each source is searched for the symbol itself. If a mouse or human source has no gene by that name, it is searched
-            for the gene's counterpart, as TP53 is Trp53 in mice (pairs from HGNC and the Alliance of Genome Resources, 2022).
+            for the gene's other names there, or for its counterpart (TP53 is Trp53 in mice; pairs from HGNC and the Alliance of Genome Resources, 2022).
           </p>
         </HelpTip>
       </div>

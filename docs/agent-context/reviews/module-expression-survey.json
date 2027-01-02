@@ -1,13 +1,13 @@
 {
   "version": 1,
   "area": "module-expression-survey",
-  "fingerprint": "e34954f2d7005039ee527f0a5850cb54fb229fea1fb1d87f0c9ac8567f03a7cb",
+  "fingerprint": "fbc86bf795398fb408fbf45a81a5a246dc92197253d1b7af309b4ab63b8d2e16",
   "outcome": "updated",
-  "explanation": "No survey source changed. The catalog drops the OXT reference's import README, which moved with its builder to hypoexplorer-analysis; EXPRESSION_SURVEY.md now says that the NeuroSeq, OXT, GTEx, HPA and Allen builders run there, that the first two sources' products are committed here and that the other three are fetched. existingCatalog.ts and existingExpressionValues.ts are explorer files now. expressionIndexFormat.ts, expressionTypes.ts and externalReferenceFormat.ts stay in the contract because contract or analysis files import them.",
+  "explanation": "loadExpressionGenes asks a source for the symbol itself, then, if it is a mouse or human source without that symbol, for the names geneLinks gives, and returns the link with each result (SurveyedGene). A source that holds several of the genes answers as ambiguous. The survey's Matched line adds how the gene relates to the symbol, and a Visium miss says the symbol is not listed instead of not measured. resolveNeuroseqGenes tries symbols before NeuroSeq's row ids, so Id1 to Id4 are the genes and not rows id1 to id4. Values, units and products are unchanged.",
   "references": [
-    "docs/runbooks/EXPRESSION_SURVEY.md",
-    "scripts/split/manifest.txt",
-    "src/expression-survey/existingCatalog.ts",
-    "src/expression-survey/externalReferenceFormat.ts"
+    "src/expression-survey/expressionData.ts",
+    "src/expression-survey/expressionSurvey.ts",
+    "src/expression-survey/neuroseqExpression.ts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

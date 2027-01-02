@@ -9,6 +9,10 @@ vi.mock('../utils/exportAction', async (importOriginal) => ({
   ...(await importOriginal() as Record<string, unknown>),
   downloadFile,
 }));
+vi.mock('../data/symbolRenames', async importOriginal => ({
+  ...(await importOriginal() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 
 // The HypoMap export is not checked in; a three-context, 18-dataset fixture export is served
 // to the atlas client through its in-memory transport. Study 3's card is blank. Pomc is detected
@@ -26,7 +30,7 @@ const { files, manifestSha256 } = atlasFiles({
     .map((ds, i) => ({ ...ds, typeEligible: [[60, 40, 0], [30, 20, 0]][i] ?? [6, 4, 0] }))
     .map((ds, i) => (i === 2 ? { ...ds, card: {} } : ds)),
   cellTypes: [{ label: 'C25-2: GLU-2', parent: 'C7-1: GLU' }, { label: 'C25-9: GABA-1', parent: 'C7-2: GABA' }],
-  genes: [['ENSMUSG1', 'Pomc', 'pro-opiomelanocortin'], ['ENSMUSG2', 'Cartpt', 'CART prepropeptide']],
+  genes: [['ENSMUSG1', 'Pomc', 'pro-opiomelanocortin'], ['ENSMUSG2', 'Cartpt', 'CART prepropeptide'], ['ENSMUSG3', 'Trp53', 'transformation related protein 53']],
   aliases: { cart: [1] },
   outside: { cart: ['Cart-ps'] },
   records: { 0: [[[20, 10, 2], [40, 20, 4]], [[5, 4, 1], [10, 8, 2]], ...Array(16).fill(null)] },
@@ -249,6 +253,24 @@ describe('HypoMapPreview study details', () => {
 });
 
 describe('HypoMapPreview states', () => {
+  it('says whose numbers a human symbol shows, in the panel and its downloads', async () => {
+    downloadFile.mockClear();
+    render(<HypoMapPreview symbol="TP53" />);
+    expect(await screen.findByText('These numbers are for Trp53, the mouse counterpart of TP53.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
+    fireEvent.click(screen.getByRole('tab', { name: /Spatial/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Download CSV' }));
+    expect(downloadFile).toHaveBeenCalledTimes(2);
+    expect(downloadFile.mock.calls.map(([name]) => name)).toEqual([
+      'hypomap-atlas-test_TP53 (stored as Trp53) · Expression by cell type.csv',
+      'hypomap-atlas-test_TP53 (stored as Trp53) · Spatial expression.csv',
+    ]);
+    for (const [, href] of downloadFile.mock.calls) {
+      const row = csvDownloadTable(href as string)[1];
+      expect(JSON.parse(row[row.length - 1])).toMatchObject({ gene: { id: 'ENSMUSG3', symbol: 'Trp53' }, settings: { searchedSymbol: 'TP53' } });
+    }
+  });
+
   it('names an ambiguous symbol and its canonical candidates', async () => {
     render(<HypoMapPreview symbol="cart" />);
     expect(await screen.findByText('Multiple HypoMap features match cart. Search a canonical symbol: Cartpt, Cart-ps.')).toBeTruthy();

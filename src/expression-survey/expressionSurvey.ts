@@ -13,6 +13,7 @@ import { providerOf } from './externalReference';
 import type { ExternalProvider, ExternalReferenceManifest } from './externalReferenceFormat';
 import type { NeuroseqManifest } from './neuroseqExpression';
 import type { ReferenceManifest } from './referenceExpression';
+import type { SurveyedGene } from './expressionData';
 import type { ExpressionGeneResult, ExpressionSource } from './expressionTypes';
 
 /** Which sources a gene survey reads: defined populations, or tissue and broadly isolated neurons. */
@@ -296,8 +297,8 @@ export interface PanelOptions {
   referenceOnly: boolean;
 }
 
-function matchedNote(results: readonly ExpressionGeneResult[]): string | null {
-  // Name the matched feature whenever it differs from the query (case, species or ID).
+function matchedNote(results: readonly SurveyedGene[]): string | null {
+  // Name the matched feature whenever it differs from the query (case, species or ID), and what it is to the gene searched.
   const matched = results.filter(
     (result) => result.status === 'available' && result.gene && result.gene !== result.query,
   );
@@ -310,7 +311,8 @@ function matchedNote(results: readonly ExpressionGeneResult[]): string | null {
         const probes = found.flatMap((result) => (result.probe ? [result.probe] : []));
         const feature = probes.length ? `${probes.length === 1 ? 'probe' : `${probes.length} probes`} ${probes.join(', ')}` : found[0].geneId;
         // The dataset library's tables store a symbol and nothing else, so there is no id to name.
-        return `${query} → ${gene}${feature ? ` (${feature})` : ''}`;
+        const details = [feature, found[0].link?.relation].filter(Boolean).join('; ');
+        return `${query} → ${gene}${details && ` (${details})`}`;
       }).join(' · ');
     })
     .join(' · ');

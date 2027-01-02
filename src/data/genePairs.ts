@@ -1,6 +1,6 @@
 import wire from './genePairs.json';
 import type { NomenclatureAuthority } from './nomenclatureWire';
-import { renameGroupOf, type SymbolRenames } from './symbolRenames';
+import { loadSymbolRenames, renameGroupOf, type SymbolRenames } from './symbolRenames';
 
 /**
  * The names a gene goes by in mice and in humans: TP53 is Trp53 in mice, TAC3 is Tac2.
@@ -20,7 +20,7 @@ export interface GeneLink {
   names: readonly string[];
   /** Whether the symbol is the other species' name of the gene (TP53 for Trp53), not another name in this one. */
   counterpart: boolean;
-  /** The gene, said of the symbol: "the mouse counterpart of human TP53", "another name of CA2". */
+  /** The gene, said of the symbol: "the mouse counterpart of TP53", "another name of CA2". */
   relation: string;
 }
 
@@ -55,6 +55,16 @@ for (const [human, ...mice] of wire.genes) {
 /** The release whose gene names the mouse side uses; a new HypoMap pin needs the file rebuilt. */
 export const PAIRED_MOUSE_RELEASE = wire.mouseNames;
 
+/**
+ * The rename table for geneLinks. It fails where loadSymbolRenames answers null, because an
+ * answer worked out without the table can name another gene, and the callers keep their answers.
+ */
+export async function loadOlderNames(): Promise<SymbolRenames> {
+  const renames = await loadSymbolRenames();
+  if (!renames) throw new Error('The list of older gene names could not be loaded.');
+  return renames;
+}
+
 /** A gene's names and the older symbols of it that the site's studies store. */
 function withOlder(species: PairedSpecies, names: readonly string[], renames: SymbolRenames | null): string[] {
   const all = new Map(names.map((name) => [key(name), name]));
@@ -79,7 +89,7 @@ export function geneLinks(species: PairedSpecies, symbol: string, renames: Symbo
     [{ names: withOlder(species, names, renames), counterpart: false, relation: `another name of ${spelled(names, symbol)}` }];
   const across = (found: ReadonlyArray<readonly string[]>, from: readonly string[]): GeneLink[] => found.map((names) => ({
     names: withOlder(species, names, renames), counterpart: true,
-    relation: `${found.length > 1 ? 'a' : 'the'} ${species} counterpart of ${other} ${spelled(from, symbol)}`,
+    relation: `${found.length > 1 ? 'a' : 'the'} ${species} counterpart of ${spelled(from, symbol)}`,
   }));
 
   const here = genes[species].get(key(symbol));

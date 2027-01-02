@@ -14,7 +14,7 @@ import { csvDownloadTable } from './csvDownload';
 
 const pin = vi.hoisted(() => ({ tag: 'macaque-atlas-test', archive: '', archiveSha256: '', manifestSha256: '' }));
 vi.mock('../../macaque-atlas-release.json', () => ({ default: pin }));
-const renames = vi.hoisted(() => ({ table: null as SymbolRenames | null }));
+const renames = vi.hoisted(() => ({ table: { byMember: new Map() } as SymbolRenames | null }));
 vi.mock('../data/symbolRenames', async (importOriginal) => ({
   ...(await importOriginal() as Record<string, unknown>),
   loadSymbolRenames: async () => renames.table,
@@ -74,7 +74,7 @@ function macaqueSpec(): CellAtlasSpec {
 
 beforeEach(() => {
   _resetMacaqueAtlas();
-  renames.table = null;
+  renames.table = { byMember: new Map() };
   downloadFile.mockClear();
   const { files, manifestSha256 } = cellAtlasFiles(macaqueSpec());
   pin.manifestSha256 = manifestSha256;

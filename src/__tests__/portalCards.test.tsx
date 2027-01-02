@@ -102,6 +102,11 @@ const mocks = vi.hoisted(() => ({
   loadTrackPathways: vi.fn(),
 }));
 
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 vi.mock('../search/searchVocabulary', () => ({
   describePathway: (id: string) => ({ db: 'GO_BP', dbLabel: 'GO:BP', title: id }),
 }));
@@ -1043,7 +1048,7 @@ describe('ReferenceAtlasSection', () => {
   it('says of a symbol Visium does not list only that, not that the gene was not measured', async () => {
     productFetch();
     render(<ReferenceAtlasSection symbol="IGF2" />);
-    expect(await screen.findByText('HYPOMAP Visium lists no gene named IGF2. The human gene may have another symbol or may not have been measured.')).toBeTruthy();
+    expect(await screen.findByText('HYPOMAP Visium lists no gene named IGF2. It may be there under another name, or may not have been measured.')).toBeTruthy();
   });
 
   it('keeps the other atlases when one provider cannot be read', async () => {
@@ -1059,6 +1064,23 @@ describe('ReferenceAtlasSection', () => {
     expect(within(card.querySelector('[data-atlas="gtex"]') as HTMLElement).getByText('7.79')).toBeTruthy();
     // The query is the human gene's own symbol, so there is no match line.
     expect(card.querySelector('.portal-verdict')).toBeNull();
+  });
+
+  it("names the human gene a mouse symbol was read as, and its relation", async () => {
+    productFetch();
+    render(<ReferenceAtlasSection symbol="Trp53" />);
+    expect((await screen.findByText(/the human counterpart of Trp53/)).textContent).toBe('Trp53 → TP53, the human counterpart of Trp53.');
+  });
+
+  it('names the genes a symbol could mean in an atlas, and offers no survey of them', async () => {
+    productFetch();
+    render(<ReferenceAtlasSection symbol="Hbb-b1" nav={{ open: null, panelId: 'survey' }} />);
+    const gtex = await waitFor(() => {
+      const tile = document.querySelector('[data-atlas="gtex"]') as HTMLElement;
+      expect(tile.textContent).toContain('Hbb-b1 matches more than one gene (HBB, HBD). Search one of them.');
+      return tile.closest('.gene-tile') as HTMLElement;
+    });
+    expect(within(gtex).queryByRole('button', { name: /Every/ })).toBeNull();
   });
 
   it('says when a gene is in none of the atlases', async () => {
@@ -1266,9 +1288,9 @@ describe('FamilySection', () => {
   });
 
   it('says which mouse gene a human symbol was read as, and names them when there are several', async () => {
-    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'a', mean: 2, gene: 'Trp53' }], { counterpart: { gene: 'Trp53', relation: 'the mouse counterpart of human TP53' } }));
+    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'a', mean: 2, gene: 'Trp53' }], { counterpart: { gene: 'Trp53', relation: 'the mouse counterpart of TP53' } }));
     const { unmount } = render(<FamilySection symbol="TP53" family="studies" />);
-    expect(await screen.findByText('Mouse values are for Trp53, the mouse counterpart of human TP53.')).toBeTruthy();
+    expect(await screen.findByText('Mouse values are for Trp53, the mouse counterpart of TP53.')).toBeTruthy();
     // The line names the gene, so the bars do not repeat it.
     expect(screen.queryByText(/as Trp53/)).toBeNull();
     unmount();
@@ -1280,7 +1302,8 @@ describe('FamilySection', () => {
   it('says on a bar which older name its source stores the gene under', async () => {
     mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'new', mean: 3, gene: 'Aars1' }, { id: 'old', mean: 2, gene: 'Aars' }]));
     render(<FamilySection symbol="AARS1" family="studies" />);
-    expect(await screen.findByText('GSE1 · Control · as Aars')).toBeTruthy();
+    // Before the cohort, which a narrow tile cuts off.
+    expect(await screen.findByText('GSE1 · as Aars · Control')).toBeTruthy();
     expect(screen.getByText('GSE1 · Control')).toBeTruthy();
   });
 

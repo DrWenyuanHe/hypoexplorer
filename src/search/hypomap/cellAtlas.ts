@@ -64,7 +64,7 @@ export function toCellAtlas(atlas: ReadyAtlas): CellAtlasReady {
  * cells, then one per contributing dataset, with its C66 children, % detected and both means.
  */
 export function cellTypeTable(atlas: ReadyAtlas): AtlasTable {
-  return cellGroupTable(toCellAtlas(atlas), { region: WHOLE });
+  return cellGroupTable(toCellAtlas(atlas), { region: WHOLE }, atlas.searched);
 }
 
 /** The gene's C25 cell types, or the miss (missing, ambiguous) the atlas reports. */

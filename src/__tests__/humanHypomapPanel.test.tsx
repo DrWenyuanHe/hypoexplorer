@@ -12,7 +12,7 @@ const downloadFile = vi.hoisted(() => vi.fn());
 vi.mock('../utils/exportAction', async importOriginal => ({ ...(await importOriginal() as Record<string, unknown>), downloadFile }));
 vi.mock('../data/symbolRenames', async importOriginal => ({
   ...(await importOriginal() as Record<string, unknown>),
-  loadSymbolRenames: async () => null,
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
 }));
 
 const { humanReader, HUMAN_COHORT } = await import('../search/hypomapHuman/atlas');

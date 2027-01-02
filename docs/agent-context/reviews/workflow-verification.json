@@ -1,12 +1,10 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "f939b580b4cf09ddf059fd1fe8a59fe6441e2f50c2b3949a9c7f155b3283a8c6",
-  "outcome": "updated",
-  "explanation": "The verification section says that a study taken off the site keeps its ledger records and that the Data verification page leaves it out. The synced ledgers lower Experimental design to review needed for GSE189945 and GSE207494. How quality evidence is recorded, synced and shown did not change. GSE168151, GSE189945 and GSE207494 have a limitation sentence in studyEditorial.json, the documented place for one.",
+  "fingerprint": "9a1459c1ce7500ab6aea72a22cc3e6e143a7e82653bb72d2509ec01ea9fa9a13",
+  "outcome": "no-impact",
+  "explanation": "The verification section of workflows.md did not change; the file's only edit is a sentence on the gene page. How quality evidence is recorded, synced and shown is the same, and so are the ledgers.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "data/seo/studyEditorial.json",
-    "data/internal-qc/assessments.generated.json"
+    "docs/agent-context/workflows.md"
   ]
 }

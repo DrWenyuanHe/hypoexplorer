@@ -91,7 +91,7 @@ const pooled = (r: CellAtlasReady, code: string) => {
 
 beforeEach(() => {
   humanReader.reset();
-  renames.table = null;
+  renames.table = { byMember: new Map() };
   vi.mocked(loadSymbolRenames).mockClear();
 });
 

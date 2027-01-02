@@ -13,7 +13,7 @@ import { type CellAtlasReady, type CellGroup, missText, rankCellGroups, teaserGr
 
 vi.mock('../data/symbolRenames', async importOriginal => ({
   ...(await importOriginal() as Record<string, unknown>),
-  loadSymbolRenames: async () => null,
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
 }));
 
 const RELEASE = join(process.cwd(), 'public', 'hypomap', pin.tag);
@@ -143,7 +143,7 @@ describe.skipIf(!installed)(`installed HYPOMAP snRNA-seq release ${pin.tag}`, ()
   });
 
   it('finds a gene under its mouse name', async () => {
-    expect((await ready('IFT54')).gene).toMatchObject({ symbol: 'TRAF3IP1', relation: 'the human counterpart of mouse Ift54' });
+    expect((await ready('IFT54')).gene).toMatchObject({ symbol: 'TRAF3IP1', relation: 'the human counterpart of Ift54' });
     expect((await ready('TRAF3IP1')).gene).toMatchObject({ symbol: 'TRAF3IP1', relation: undefined });
   });
 });

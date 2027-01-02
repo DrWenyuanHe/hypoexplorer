@@ -24,9 +24,9 @@
 
 import { queryGeneViaIndex, queryPathwayViaIndex } from '../data/crossDataset';
 import { listDatasets } from '../data/datasets';
-import { currentName, type GeneLink } from '../data/genePairs';
+import { currentName, type GeneLink, loadOlderNames } from '../data/genePairs';
 import { openQueryIndex } from '../data/queryIndex';
-import { loadSymbolRenames, type SymbolRenames } from '../data/symbolRenames';
+import type { SymbolRenames } from '../data/symbolRenames';
 import { effectDirection } from '../statistics/policy';
 import { GENE_KEYS, listCrossStudy } from '../statistics/crossStudyListing';
 import { mapLimit } from '../utils/mapLimit';
@@ -652,7 +652,7 @@ export function loadFamilyTeaser(symbol: string, family: SourceFamily): Promise<
     // Nothing read is a failure: null is not cached, so a later visit retries.
     if (sources.length > 0 && results.every((result) => result === null)) return null;
     const renamed = results.some((result) => result?.some(({ link }) => link));
-    const teaser = familyTeaser(sources, results, renamed ? await loadSymbolRenames() : null);
+    const teaser = familyTeaser(sources, results, renamed ? await loadOlderNames() : null);
     // A partial answer is shown but not kept, so the next visit reads the
     // failed sources again instead of repeating a transient gap.
     if (teaser.unread > 0) familyCache.delete(key);

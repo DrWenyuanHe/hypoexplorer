@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "0419b35075bd6bbcf98e95e568845b9c2cb37ab6c13677f2d9efd7d2b35dae4e",
-  "outcome": "no-impact",
-  "explanation": "The collection size on the page comes from listDatasets(), the studies on the site, instead of the full registry array. The methods text and its figures are unchanged.",
+  "fingerprint": "4371d205d55071cc0e210cd63da106ba067cff11d1773a9a2ac6c6e171b29076",
+  "outcome": "updated",
+  "explanation": "The methods text on gene names says that an expression source without a gene of the searched name is asked for the gene's other names and its human or mouse counterpart, with the source and date of the lists. The statistics text and its figures are unchanged.",
   "references": [
-    "src/methodology/MethodologyView.tsx"
+    "src/methodology/MethodologyView.tsx",
+    "src/data/genePairs.ts"
   ]
 }

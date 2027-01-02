@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "b4bce4c9286328d6251bb51d1742eb8b261fc72d00e0d467f71769f80bb7a4b5",
+  "fingerprint": "2b5f2bba448f0f2dd608d9442fc7f8715b6cda3bb9465305a6ec16a18671304b",
   "outcome": "updated",
-  "explanation": "speciesRow.test.tsx reads a tile's rows (bars) and the answers left in words (facts) apart, and checks that credits are behind the (?) and that each species has its own icon. portalCards.test.tsx covers the capped probe list and the donors of a region, and waits for the carousel's last frame instead of a fixed 40 ms, which failed at random before this change too. anchoredPopover.test.tsx checks that the trigger is named as the source only when asked. helpTip.test.tsx is new: focus, blur, Escape and the pointer with a link in the panel. singleCellWhere.test.ts covers classLabel. No fixture or test boundary changed.",
+  "explanation": "genePairs.test.ts is new: the pair file against the pinned HypoMap release, the rules of geneLinks, a rename table that does not load, and loadExpressionGenes over sources that store other names. Tests of the atlas clients, viewers and tiles give the rename table as an empty one, because a null table now means a failed load. New cases cover the mouse atlas, NeuroSeq and the human atlases read through a counterpart, several candidates, the note and CSV of the mouse viewer, Id1 to Id4, and bars that name the stored symbol.",
   "references": [
-    "src/__tests__/speciesRow.test.tsx",
-    "src/__tests__/portalCards.test.tsx",
-    "src/__tests__/helpTip.test.tsx",
-    "src/__tests__/singleCellWhere.test.ts"
+    "src/__tests__/genePairs.test.ts",
+    "src/__tests__/familyTeaser.test.ts",
+    "src/__tests__/baselineTeaser.test.ts",
+    "src/__tests__/hypomapCellAtlas.test.ts",
+    "src/__tests__/hypomapPreview.test.tsx",
+    "src/__tests__/portalCards.test.tsx"
   ]
 }

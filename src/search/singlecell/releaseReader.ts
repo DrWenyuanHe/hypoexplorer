@@ -1,5 +1,4 @@
-import { type GeneLink, geneLinks, type PairedSpecies, readAs } from '../../data/genePairs';
-import { loadSymbolRenames } from '../../data/symbolRenames';
+import { type GeneLink, geneLinks, loadOlderNames, type PairedSpecies, readAs } from '../../data/genePairs';
 import { atlasUrl } from '../atlasUrl';
 import { AtlasReadError } from './atlasFailure';
 import { type CellAtlasMiss, isPinnedRelease } from './model';
@@ -92,7 +91,7 @@ export function resolveSymbol<G extends IndexedGene>(
   }
   let named = exact ?? [...linked.keys()];
   // Two features can share a gene's current name (Atp5po); the release's alias says which one an older name meant.
-  const meant = named.length > 1 && !exact && links?.every(link => !link.counterpart) ? own(index.aliases, symbolKey(symbol)) : undefined;
+  const meant = named.length > 1 && !exact && new Set(linked.values()).size === 1 ? own(index.aliases, symbolKey(symbol)) : undefined;
   if (meant?.length === 1 && linked.has(meant[0])) named = meant;
   const aliased = !named.length && !links?.every(link => link.counterpart);
   const matches = aliased ? own(index.aliases, symbolKey(symbol)) ?? [] : named;
@@ -115,7 +114,7 @@ export function resolveSymbol<G extends IndexedGene>(
 /** resolveSymbol with the symbol's other names in the species whose symbols the release uses, read only when it is needed. */
 export async function findGene<G extends IndexedGene>(index: SearchIndex<G>, symbol: string, species: PairedSpecies) {
   const held = own(index.current_symbols, symbolKey(symbol)) !== undefined;
-  return resolveSymbol(index, symbol, held ? null : geneLinks(species, symbol, await loadSymbolRenames()));
+  return resolveSymbol(index, symbol, held ? null : geneLinks(species, symbol, await loadOlderNames()));
 }
 
 export interface ReleaseReader {

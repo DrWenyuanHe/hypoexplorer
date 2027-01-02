@@ -102,13 +102,14 @@ export function neuroseqSources(manifest: NeuroseqManifest): ExpressionSource[] 
   });
 }
 
-/** Resolve exact source symbols and stable IDs without merging duplicate names. */
+/** Resolve exact source symbols, then stable IDs, without merging duplicate names. NeuroSeq numbers its rows id1, id2, …, and Id1 to Id4 are genes. */
 export function resolveNeuroseqGenes(entries: GeneEntry[], query: string): GeneEntry[] {
   const key = query.trim().toLowerCase();
-  const ids = entries.filter((entry) => entry.id.toLowerCase() === key || (/^ENS[A-Z]*G\d+/i.test(entry.ensemblId) && entry.ensemblId.toLowerCase() === key));
-  if (ids.length) return ids;
   const exact = entries.filter((entry) => entry.symbol === query.trim());
-  return exact.length ? exact : entries.filter((entry) => entry.symbol.toLowerCase() === key);
+  if (exact.length) return exact;
+  const named = entries.filter((entry) => entry.symbol.toLowerCase() === key);
+  return named.length ? named
+    : entries.filter((entry) => entry.id.toLowerCase() === key || (/^ENS[A-Z]*G\d+/i.test(entry.ensemblId) && entry.ensemblId.toLowerCase() === key));
 }
 
 function geneIdentifier(row: Pick<GeneEntry, 'id' | 'ensemblId'>): string {

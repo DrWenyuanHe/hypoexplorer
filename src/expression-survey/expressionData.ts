@@ -1,5 +1,4 @@
-import { type GeneLink, geneLinks, type PairedSpecies, readAs } from '../data/genePairs';
-import { loadSymbolRenames } from '../data/symbolRenames';
+import { type GeneLink, geneLinks, loadOlderNames, type PairedSpecies, readAs } from '../data/genePairs';
 import { loadExistingExpression } from './existingExpression';
 import { expressionJson, loadNeuroseqExpression, loadNeuroseqManifest, neuroseqSources } from './neuroseqExpression';
 import type { ExpressionGeneResult, ExpressionSource } from './expressionTypes';
@@ -41,7 +40,7 @@ export async function loadExpressionGenes(source: ExpressionSource, genes: strin
   const species = PAIRED[source.species];
   const missing = species ? results.filter((result) => result.status === 'not-retained') : [];
   if (!species || !missing.length) return results;
-  const renames = await loadSymbolRenames();
+  const renames = await loadOlderNames();
   const links = new Map(missing.map((result) => [result.query, geneLinks(species, result.query, renames) ?? []]));
   const names = [...new Set([...links.values()].flatMap((found) => found.flatMap((link) => link.names)))];
   if (!names.length) return results;

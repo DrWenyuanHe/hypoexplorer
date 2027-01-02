@@ -7,6 +7,11 @@ import type { SurveyedGene } from '../expression-survey/expressionData';
 import type { ExpressionGeneResult, ExpressionSource } from '../types';
 
 const mocks = vi.hoisted(() => ({ loadExpressionGenes: vi.fn(), loadExternalSources: vi.fn() }));
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 vi.mock('../expression-survey/expressionData', async (original) => ({
   ...await original<typeof import('../expression-survey/expressionData')>(),
   loadExpressionGenes: mocks.loadExpressionGenes,
@@ -81,7 +86,7 @@ describe('study-library and tissue tiles', () => {
     mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) => (source.species === 'Mus musculus'
       ? [{ ...result(source, [5])[0], query: 'TP53', gene: 'Trp53', link: trp53 }] : answer(source, {})));
     expect(await loadFamilyTeaser('TP53', 'studies')).toMatchObject({
-      counterpart: { gene: 'Trp53', relation: 'the mouse counterpart of human TP53' }, candidates: [],
+      counterpart: { gene: 'Trp53', relation: 'the mouse counterpart of TP53' }, candidates: [],
     });
     resetSearchSummaries();
     const [agtr1a] = geneLinks('mouse', 'AGTR1', null)!;

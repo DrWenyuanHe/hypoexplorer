@@ -2,13 +2,19 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import release from '../../hypomap-release.json';
 import { _resetAtlasCache, _setAtlasTransport, loadAtlasGene, type ReadyAtlas, WHOLE } from '../search/hypomap/atlas';
 import children from '../search/hypomap/c25Children.json';
 import { loadMouseCells, toCellAtlas } from '../search/hypomap/cellAtlas';
 import { type CellGroup, measuredGroups, rankCellGroups, teaserGroups } from '../search/singlecell/model';
 import { cellTypeAnswer, regionAnswer } from '../search/singlecell/where';
+
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 
 // The real pinned mouse release, when `pnpm run fetch:hypomap <archive>` has installed it under
 // public/hypomap/<tag>/ (gitignored). The client reads it through its transport seam with node's
