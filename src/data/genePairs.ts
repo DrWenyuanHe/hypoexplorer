@@ -52,6 +52,18 @@ for (const [human, ...mice] of wire.genes) {
   }
 }
 
+/**
+ * Human genes that the human sources hold and no list above names, each in a name a mouse gene
+ * has or had. That mouse gene's counterpart is another human gene: Rsph10b2 is now Rsph10b, the
+ * counterpart of RSPH10B, and humans have an RSPH10B2 too. genePairs.test.ts checks the sources.
+ */
+const HUMAN_ONLY = new Set(`
+  CD163L1 CEACAM3 EFCAB13 FAM183B HIST1H2AB HIST1H2BM HIST1H3C HIST1H3F HIST1H4A HIST1H4B HIST1H4C
+  HIST1H4F IGHV3-6 IGLC1 KRTAP4-16 KRTAP19-2 LCE3A MAGEA5 MIR1193 PCDHB17 PCDHB18 PRH1 RSPH10B2 SPRR2G
+  SSX9 TMPRSS11BNL TRAV2 TRAV8-2 TRAV11 TRAV16 TRBV12-1 TRBV12-2 TRBV14 TRBV16 TRBV17 TRBV26 TRDJ2
+  TRGV7
+`.trim().split(/\s+/));
+
 /** The release whose gene names the mouse side uses; a new HypoMap pin needs the file rebuilt. */
 export const PAIRED_MOUSE_RELEASE = wire.mouseNames;
 
@@ -61,7 +73,7 @@ export const PAIRED_MOUSE_RELEASE = wire.mouseNames;
  */
 export async function loadOlderNames(): Promise<SymbolRenames> {
   const renames = await loadSymbolRenames();
-  if (!renames) throw new Error('The list of older gene names could not be loaded.');
+  if (!renames) throw new Error('Failed to load the list of older gene names.');
   return renames;
 }
 
@@ -94,6 +106,7 @@ export function geneLinks(species: PairedSpecies, symbol: string, renames: Symbo
 
   const here = genes[species].get(key(symbol));
   if (here) return own(here.names);
+  if (species === 'human' && HUMAN_ONLY.has(key(symbol))) return own([symbol.trim()]);
   const there = genes[other].get(key(symbol));
   // The other species' gene of this name today comes before an older name here (human PIGY; mouse Pigy is now Pyurf).
   const renamed = there && key(there.names[0]) === key(symbol) ? null : renameGroupOf(renames, symbol, AUTHORITY[species]);

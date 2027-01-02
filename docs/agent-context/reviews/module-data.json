@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "2bb8268ddddb16de3b9f4ce15dec23fff0a7e0ea3c99c89f6e4475ef437cea06",
+  "fingerprint": "b46f0c23d7925351af102a10f93a490ad4a6d2c03e368857747f6fbbfda89b9c",
   "outcome": "updated",
-  "explanation": "genePairs.json lists the human and mouse genes that go by different names, built in hypoexplorer-analysis (scripts/hypomap/gene_pairs.py) for the pinned HypoMap release, and genePairs.ts reads it: geneLinks gives the genes a symbol can mean in a species, readAs the names a source holds, currentName a gene's current symbol, and loadOlderNames the rename table, failing where it did not load. The expression sources and atlases use them; the query indexes, study results and bundle loaders do not. symbolRenames.ts lost renameGroupsFor, which nothing used any more. No registry or loader policy changed.",
+  "explanation": "genePairs.json lists the human and mouse genes that go by different names, built in hypoexplorer-analysis (scripts/hypomap/gene_pairs.py) for the pinned HypoMap release, and genePairs.ts reads it: geneLinks gives the genes a symbol can mean in a species, readAs the names a source holds, currentName a gene's current symbol, and loadOlderNames the rename table, failing where it did not load. HUMAN_ONLY names 38 human genes that the human sources hold and the lists leave out, so that none answers with the counterpart of a mouse gene of its name. The expression sources and atlases use them; the query indexes, study results and bundle loaders do not. symbolRenames.ts lost renameGroupsFor, which nothing used any more. No registry or loader policy changed.",
   "references": [
     "src/data/genePairs.ts",
     "src/data/genePairs.json",

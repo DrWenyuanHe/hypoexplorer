@@ -1,5 +1,7 @@
 // Human and mouse genes that go by different names: the pair file, its reader, and the survey
 // loader that reads a mouse or human source under the gene's other name.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import release from '../../hypomap-release.json';
 import wire from '../data/genePairs.json';
@@ -100,11 +102,53 @@ describe('the gene pairs', () => {
   });
 });
 
+describe('the genes the human sources hold', () => {
+  const at = (...path: string[]) => join(process.cwd(), 'public', ...path);
+  const parse = (text: string) => JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+
+  it('never stand for another gene a source lists beside them', () => {
+    const renames = buildSymbolRenames(parse(readFileSync(at('nomenclature', 'renames.js'), 'utf8')))!;
+    /** Per symbol, UPPERCASE: the sources that hold it, and its Ensembl IDs there. */
+    const human = new Map<string, { sources: Set<string>; ids: Set<string> }>();
+    for (const provider of ['gtex', 'hpa', 'allen-human', 'visium']) {
+      const { sources } = parse(readFileSync(at('expression', provider, 'manifest.json'), 'utf8'));
+      const dir = at('expression', provider, 'lookup');
+      for (const file of readdirSync(dir)) {
+        for (const [source, , symbol, id] of Object.values<[number, string, string, string][]>(parse(readFileSync(join(dir, file), 'utf8')).keys).flat()) {
+          if (sources[source].species !== 'Homo sapiens' || !symbol) continue;
+          const gene = human.get(symbol.toUpperCase()) ?? { sources: new Set(), ids: new Set() };
+          human.set(symbol.toUpperCase(), gene);
+          gene.sources.add(sources[source].id);
+          if (id) gene.ids.add(id);
+        }
+      }
+    }
+    expect(human.size).toBeGreaterThan(60_000);
+
+    const swapped = [...human].filter(([symbol, gene]) => {
+      const links = geneLinks('human', symbol, renames) ?? [];
+      if (!links[0]?.counterpart) return false;
+      const others = links.flatMap(({ names }) => names.map((name) => name.toUpperCase())).filter((name) => name !== symbol).flatMap((name) => human.get(name) ?? []);
+      const ids = new Set(others.flatMap((other) => [...other.ids]));
+      if (gene.ids.size && ids.size) return ![...gene.ids].some((id) => ids.has(id));
+      return others.some((other) => [...other.sources].some((source) => gene.sources.has(source)));
+    });
+    // The Allen atlas lists these four older names beside the names HGNC replaced them with.
+    expect(swapped.map(([symbol]) => symbol).sort()).toEqual(['ACSM2', 'LSMD1', 'RUNDC2A', 'YSK4']);
+  });
+
+  it('show nothing where a source lacks them, and keep their mouse gene', () => {
+    expect(geneLinks('human', 'RSPH10B2', RENAMES)).toMatchObject([{ names: ['RSPH10B2'], counterpart: false }]);
+    expect(geneLinks('human', 'hist1h3c', RENAMES)).toMatchObject([{ names: ['hist1h3c'], counterpart: false }]);
+    expect(geneLinks('mouse', 'TRGV7', RENAMES)?.[0].names).toContain('Trgv7');
+  });
+});
+
 describe('loadOlderNames', () => {
   it('fails where the rename table did not load, so no answer worked out without it is kept', async () => {
     expect(await loadOlderNames()).toBe(RENAMES);
     table.renames = null;
-    await expect(loadOlderNames()).rejects.toThrow('The list of older gene names could not be loaded.');
+    await expect(loadOlderNames()).rejects.toThrow('Failed to load the list of older gene names.');
   });
 });
 

@@ -266,6 +266,9 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
   1. A symbol that is a gene of the species itself means that gene alone. CA2 is Car2's other
      name in mice, and GSTM3 never stands for Gstm5, which the lists pair with the human
      GSTM3, because mice have a Gstm3. A tile then shows no numbers for Gstm5 under GSTM3.
+     `HUMAN_ONLY` in `genePairs.ts` names the human genes of this kind that the lists leave out
+     (RSPH10B2; mouse Rsph10b2 is now Rsph10b). `genePairs.test.ts` reads every human source
+     and names any gene that is missing from it, for example after an atlas update.
   2. Otherwise it means its counterparts: TP53 is Trp53 in mice, and TAC3 is Tac2.
   3. The atlases try their own aliases last, of the symbol or else of the gene's other names,
      and only for the species' own genes and for symbols no list knows. ICAM3, which has no
