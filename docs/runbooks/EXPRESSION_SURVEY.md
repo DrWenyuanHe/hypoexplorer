@@ -163,7 +163,7 @@ sections and 86,041 spots. The choices follow HYPOMAP's own conventions:
   types.
 - Every panel gene is shipped, including six with no counts (stored as measured
   zeros). A gene outside the probe panel (IGF2, HCRT) is reported as "Not
-  measured in this Visium probe panel" (`absentLabel`), never as a zero.
+  listed in this Visium probe panel" (`absentLabel`), never as a zero.
 - Donors are shown as Donor 1–7, display-local labels. Source donor codes, sex,
   age and BMI are not shipped; sample metadata is allow-listed in the builder.
 - Attribution, the dataset DOI, the licence and a "transformed by HypoExplorer"
@@ -260,30 +260,40 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
     target keeps each tooltip accessible by pointer.
 
   Every mouse and human source is asked for the symbol itself first. If it holds no gene of
-  that name, it is asked for the gene's counterpart in `src/data/genePairs.json`: TP53 is
-  Trp53 in mice, and TAC3 is Tac2. `counterparts` in `src/data/genePairs.ts` reads the file
-  for the atlases (`resolveSymbol`) and, for the survey and the tiles, for
-  `loadExpressionGenes`, which leaves rat, pig and other species alone.
-  - The pairs are HGNC's and the Alliance of Genome Resources', as babelgene 22.9 compiled
-    them in September 2022. Both lists count. Where they name several counterparts (AGTR1:
-    Agtr1a and Agtr1b) and a source holds more than one, the page names them and shows no numbers.
+  that name, `geneLinks` in `src/data/genePairs.ts` says which gene the symbol means there,
+  and the source is asked for that gene's names, current and older (`findGene` for the
+  atlases, `loadExpressionGenes` for the survey and the tiles):
+  1. A symbol that is a gene of the species itself means that gene alone. CA2 is Car2's other
+     name in mice, and GSTM3 never stands for Gstm5, which the lists pair with the human
+     GSTM3, because mice have a Gstm3. A tile then shows no numbers for Gstm5 under GSTM3.
+  2. Otherwise it means its counterparts: TP53 is Trp53 in mice, and TAC3 is Tac2.
+  3. The atlases try their own aliases last, and only for the species' own genes and for
+     symbols no list knows. ICAM3, which has no mouse counterpart, does not show Icam5.
+
+  Two sources give the names. `src/data/genePairs.json` holds the pairs of HGNC and the
+  Alliance of Genome Resources, as babelgene 22.9 compiled them in September 2022. The
+  rename table (`src/data/symbolRenames.ts`) holds the older symbols the site's studies store.
+  A retired symbol that no study stores (BXDC2), or that one atlas alone holds (DARC for
+  ACKR1 in the Allen data), is in neither and still finds nothing.
+  - Where the lists name several counterparts (AGTR1: Agtr1a and Agtr1b) and a source holds
+    more than one, the page names them and shows no numbers. A tile does so as well when its
+    mouse sources would hold different genes, so a tile never mixes two (`mouseGenes` in
+    `src/search/searchSummaries.ts`).
   - A gene whose counterpart has a namesake of its own in the other species is left out
     (ALG1L is listed with Alg1, the counterpart of ALG1).
-  - The atlases try their aliases last. `unpaired` lists human genes without a counterpart
-    whose name is an alias of another gene's (ICAM3 is one of Icam5), and the mouse atlas
-    does not follow those. `former` lists names that some mouse studies store and MGI has since
-    given to another gene than the counterpart (Pigy, now Pyurf), and both are named.
+  - Rat, pig and other species are asked for the symbol itself alone.
   - `scripts/hypomap/gene_pairs.py` in hypoexplorer-analysis writes the file with the gene
     names of the pinned HypoMap release. After a new pin, rebuild it;
     `src/__tests__/genePairs.test.ts` fails until `mouseNames` equals the pinned tag.
   - Study results, the cross-study tables and the search index do not use the pairs.
 
-  When the atlas holds the gene under another name (its counterpart, a HypoMap alias, a
-  primate atlas's alias or HGNC rename), the tile and the search line say whose numbers they show and
-  whether that is the counterpart or a gene the authority lists the symbol as another name of
-  (`storedNote` in `src/search/speciesWhere.tsx`), and the panel's CSV records it. HypoMap's aliases are
-  the synonyms and withdrawn symbols of MGI's marker report of 2026-07-20. They can lead
-  to another gene: CXCL6 is a synonym of Cxcl5, which neither list pairs with it. The text does not say that HypoMap has no
+  When the atlas holds the gene under another name, the tile and the search line say whose
+  numbers they show and whether that is the counterpart or another name of the same gene
+  (`storedNote` in `src/search/singlecell/where.ts`), and the panel's CSV records it. In the
+  bulk tiles a bar whose study stores another name says so ("as Car2"). HypoMap's aliases are
+  the synonyms and withdrawn symbols of MGI's marker report of 2026-07-20. One can still lead
+  to a related gene: CXCL6 is a synonym of Cxcl5, which the Alliance lists with both CXCL5 and
+  CXCL6 and the pairs leave to CXCL5. The text does not say that HypoMap has no
   gene by the searched name, because 173 genes are named in HypoMap itself by a symbol
   that MGI has since replaced (0610010K14Rik, now Bacc1). A release whose search index
   holds no aliases (the human 2026-12-11 one) says so in a miss. Each atlas has one build

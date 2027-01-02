@@ -1,13 +1,11 @@
 import pin from '../../../hypomap-human-release.json';
-import type { NomenclatureAuthority } from '../../data/nomenclatureWire';
-import { loadSymbolRenames, renameGroupsFor } from '../../data/symbolRenames';
 import type { AtlasSource } from '../../utils/exportProvenance';
 import { type CellWireGene, type CellWireGroup, cellWireLoader, wireUnitMetrics } from '../singlecell/cellWire';
 import {
   type CellAtlasMiss, type CellAtlasReady, type CellAtlasResult, type CellGroup, type CellLevel, type CellMetrics,
   type CellUnit, type CellWords, cellMetrics, poolCells,
 } from '../singlecell/model';
-import { createReleaseReader, storedSymbol, symbolKey } from '../singlecell/releaseReader';
+import { createReleaseReader } from '../singlecell/releaseReader';
 
 /**
  * The human HYPOMAP snRNA-seq atlas (Tadross et al. 2025, CELLxGENE Discover dataset
@@ -153,7 +151,7 @@ export function humanCells(wire: CellWireGene, level: HumanLevel = 'C4'): CellAt
     const ready: CellAtlasReady = {
       state: 'ready',
       atlas: 'hypomap-human',
-      gene: { id: wire.gene.id, symbol: wire.gene.symbol },
+      gene: { id: wire.gene.id, symbol: wire.gene.symbol, relation: wire.gene.relation },
       level: id,
       words: HUMAN_WORDS,
       units,
@@ -172,47 +170,15 @@ export function humanCells(wire: CellWireGene, level: HumanLevel = 'C4'): CellAt
 
 const isMiss = (result: CellWireGene | CellAtlasMiss): result is CellAtlasMiss => 'state' in result;
 
-/** The only rename authority for HYPOMAP's human feature names. */
-const HUMAN_AUTHORITY: NomenclatureAuthority = 'HGNC';
-
-/**
- * A symbol the export does not hold, read once more under the other members of its
- * HGNC rename group (src/data/symbolRenames.ts): one member found answers; several answer
- * only through the group's current symbol; otherwise null. The ready gene then names the
- * stored symbol. MGI and RGD groups are never read: they rename mouse and rat genes, and
- * reading a human feature through one would be an unannounced ortholog mapping.
- */
-async function loadRenamed(symbol: string): Promise<CellWireGene | null> {
-  const groups = renameGroupsFor(await loadSymbolRenames(), symbol).filter(group => group.authority === HUMAN_AUTHORITY);
-  const own = symbolKey(symbol);
-  const partners = new Map<string, string>();
-  for (const member of groups.flatMap(group => group.members)) {
-    if (symbolKey(member) !== own && !partners.has(symbolKey(member))) partners.set(symbolKey(member), member);
-  }
-  const found: CellWireGene[] = [];
-  for (const partner of partners.values()) {
-    const result = await loadWire(partner);
-    if (!isMiss(result) && !found.some(gene => gene.record[0] === result.record[0])) found.push(result);
-  }
-  if (found.length === 1) return found[0];
-  const current = new Set(groups.map(group => symbolKey(group.current)));
-  const named = found.filter(gene => current.has(symbolKey(gene.gene.symbol)));
-  return named.length === 1 ? named[0] : null;
-}
-
 /**
  * The gene's C4 cell types (C3 and C2 one switch away), or the miss the export reports. A
- * miss the rename retry does not answer keeps the export's own wording: the 2026-12-11
- * search index holds no aliases, so the tile says the symbol was not found rather than
- * that the gene is absent.
+ * symbol the export lacks is tried under the gene's other human names (src/data/genePairs.ts),
+ * and the ready gene then names the stored symbol. A miss keeps the export's own wording: the
+ * 2026-12-11 search index holds no aliases, so the tile says the symbol was not found rather
+ * than that the gene is absent.
  */
 export async function loadHumanCells(symbol: string): Promise<CellAtlasResult> {
-  const direct = await loadWire(symbol);
-  const result = isMiss(direct) && direct.state === 'missing' ? (await loadRenamed(symbol)) ?? direct : direct;
+  const result = await loadWire(symbol);
   return isMiss(result) ? result : humanCells(result);
 }
 
-/** The symbol the export stores the gene under, when the search reached it under another name. */
-export function storedAs(ready: Pick<CellAtlasReady, 'gene'>, symbol: string): string | null {
-  return storedSymbol(ready.gene, symbol);
-}

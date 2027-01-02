@@ -63,7 +63,8 @@ export function missingLabel(result: ExpressionGeneResult | undefined, source?: 
   if (!result) return 'Unavailable';
   if (result.status === 'ambiguous')
     return `Ambiguous identifier${result.candidates?.length ? `: ${result.candidates.join(', ')}` : ''}`;
-  return source?.absentLabel ?? 'Not retained in this source';
+  // A source may list the gene by a symbol no list connects with this one, so a missing name is not said to be unmeasured.
+  return source?.absentLabel?.replace(/^Not measured in/, 'Not listed in') ?? 'Not retained in this source';
 }
 
 // ── Reference eligibility and value status ───────────────────────────────────
@@ -304,10 +305,13 @@ function matchedNote(results: readonly ExpressionGeneResult[]): string | null {
   return [...new Set(matched.map((result) => result.query))]
     .map((query) => {
       const hits = matched.filter((result) => result.query === query);
-      const probes = hits.flatMap((result) => (result.probe ? [result.probe] : []));
-      const feature = probes.length ? `${probes.length === 1 ? 'probe' : `${probes.length} probes`} ${probes.join(', ')}` : hits[0].geneId;
-      // The dataset library's tables store a symbol and nothing else, so there is no id to name.
-      return `${query} → ${hits[0].gene}${feature ? ` (${feature})` : ''}`;
+      return [...new Set(hits.map((result) => result.gene))].map((gene) => {
+        const found = hits.filter((result) => result.gene === gene);
+        const probes = found.flatMap((result) => (result.probe ? [result.probe] : []));
+        const feature = probes.length ? `${probes.length === 1 ? 'probe' : `${probes.length} probes`} ${probes.join(', ')}` : found[0].geneId;
+        // The dataset library's tables store a symbol and nothing else, so there is no id to name.
+        return `${query} → ${gene}${feature ? ` (${feature})` : ''}`;
+      }).join(' · ');
     })
     .join(' · ');
 }

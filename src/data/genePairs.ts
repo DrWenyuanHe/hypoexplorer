@@ -1,56 +1,113 @@
 import wire from './genePairs.json';
+import type { NomenclatureAuthority } from './nomenclatureWire';
+import { renameGroupOf, type SymbolRenames } from './symbolRenames';
 
 /**
- * Human and mouse genes that go by different names: TP53 is Trp53 in mice, TAC3 is Tac2.
+ * The names a gene goes by in mice and in humans: TP53 is Trp53 in mice, TAC3 is Tac2.
  *
  * genePairs.json is written by scripts/hypomap/gene_pairs.py in hypoexplorer-analysis from
- * HGNC's and the Alliance of Genome Resources' pairs. A gene that either list gives several
- * counterparts has them all (AGTR1: Agtr1a and Agtr1b), and a reader of the pairs names them
- * rather than choose. Genes of one name in both species are not listed: a source finds those
- * by the name itself, which is always tried first.
+ * HGNC's and the Alliance of Genome Resources' pairs. Each entry is a human gene and its
+ * mouse counterparts, a gene's names joined by | with the current one first. A gene of one
+ * name in both species is listed only where its name could lead to another gene. The rename
+ * table (./symbolRenames.ts) adds the older symbols the site's studies still store.
  */
 
 export type PairedSpecies = 'mouse' | 'human';
 
+/** One gene a symbol can mean in a species, for a source that does not hold it by that symbol. */
+export interface GeneLink {
+  /** What the species calls the gene, its current name first. */
+  names: readonly string[];
+  /** Whether the symbol is the other species' name of the gene (TP53 for Trp53), not another name in this one. */
+  counterpart: boolean;
+  /** The gene, said of the symbol: "the mouse counterpart of human TP53", "another name of CA2". */
+  relation: string;
+}
+
+interface Gene { names: readonly string[]; counterparts: Gene[] }
+
+const AUTHORITY: Record<PairedSpecies, NomenclatureAuthority> = { mouse: 'MGI', human: 'HGNC' };
+const OTHER: Record<PairedSpecies, PairedSpecies> = { mouse: 'human', human: 'mouse' };
+
 const key = (symbol: string) => symbol.trim().toUpperCase();
+const spelled = (names: readonly string[], symbol: string) => names.find((name) => key(name) === key(symbol)) ?? symbol.trim();
 
-/** UPPERCASE symbol of one species → its spelling there and the other species' names. */
-type Names = Map<string, { from: string; names: string[] }>;
-const byHuman: Names = new Map();
-const byMouse: Names = new Map();
+/** Every listed gene by each of its names, UPPERCASE. */
+const genes: Record<PairedSpecies, Map<string, Gene>> = { mouse: new Map(), human: new Map() };
 
-function add(map: Names, from: string, names: readonly string[]) {
-  const entry = map.get(key(from));
-  if (entry) entry.names.push(...names);
-  else map.set(key(from), { from, names: [...names] });
+function listed(species: PairedSpecies, entry: string): Gene {
+  const names = entry.split('|');
+  const known = genes[species].get(key(names[0]));
+  if (known) return known;
+  const gene = { names, counterparts: [] };
+  for (const name of names) genes[species].set(key(name), gene);
+  return gene;
 }
-for (const [human, ...mice] of wire.pairs) {
-  add(byHuman, human, mice);
-  for (const mouse of mice) add(byMouse, mouse, [human]);
+for (const [human, ...mice] of wire.genes) {
+  const person = human ? listed('human', human) : null;
+  for (const mouse of mice.map((entry) => listed('mouse', entry))) {
+    if (!person) continue;
+    person.counterparts.push(mouse);
+    mouse.counterparts.push(person);
+  }
 }
-
-/** What else a name could mean in mice: a symbol MGI has since replaced, stored by some of the library's mouse studies. */
-const former = new Map(Object.entries(wire.former));
-/** Human genes without a mouse counterpart whose name is an alias of another mouse gene. */
-const unpaired = new Set(wire.unpaired);
 
 /** The release whose gene names the mouse side uses; a new HypoMap pin needs the file rebuilt. */
 export const PAIRED_MOUSE_RELEASE = wire.mouseNames;
 
-/**
- * What `species` calls the gene, for a symbol the source does not hold: its other names, none
- * for a gene known to have no counterpart, or null when nothing is known about the symbol.
- */
-export function counterparts(species: PairedSpecies, symbol: string): readonly string[] | null {
-  if (species === 'human') return byMouse.get(key(symbol))?.names ?? null;
-  const entry = byHuman.get(key(symbol));
-  if (entry) return [...entry.names, ...(former.get(entry.from) ?? [])];
-  return unpaired.has(key(symbol)) ? [] : null;
+/** A gene's names and the older symbols of it that the site's studies store. */
+function withOlder(species: PairedSpecies, names: readonly string[], renames: SymbolRenames | null): string[] {
+  const all = new Map(names.map((name) => [key(name), name]));
+  for (const name of names) {
+    for (const member of renameGroupOf(renames, name, AUTHORITY[species])?.members ?? []) {
+      if (!all.has(key(member))) all.set(key(member), member);
+    }
+  }
+  return [...all.values()];
 }
 
-/** "the mouse counterpart of human TP53", when `stored` was reached from `symbol` through a pair; else null. */
-export function counterpartOf(species: PairedSpecies, symbol: string, stored: string): string | null {
-  const entry = (species === 'mouse' ? byHuman : byMouse).get(key(symbol));
-  if (!entry?.names.some((name) => key(name) === key(stored))) return null;
-  return `the ${species} counterpart of ${species === 'mouse' ? 'human' : 'mouse'} ${entry.from}`;
+/**
+ * The genes `symbol` can mean in `species`: none for a gene known to have no counterpart
+ * there, null when nothing is known about the symbol.
+ *
+ * A symbol that is a gene of the species itself means that gene alone: mice have a Gstm3, so
+ * GSTM3 never stands for Gstm5, which the lists pair with the human GSTM3.
+ */
+export function geneLinks(species: PairedSpecies, symbol: string, renames: SymbolRenames | null): readonly GeneLink[] | null {
+  const other = OTHER[species];
+  const own = (names: readonly string[]): GeneLink[] =>
+    [{ names: withOlder(species, names, renames), counterpart: false, relation: `another name of ${spelled(names, symbol)}` }];
+  const across = (found: ReadonlyArray<readonly string[]>, from: readonly string[]): GeneLink[] => found.map((names) => ({
+    names: withOlder(species, names, renames), counterpart: true,
+    relation: `${found.length > 1 ? 'a' : 'the'} ${species} counterpart of ${other} ${spelled(from, symbol)}`,
+  }));
+
+  const here = genes[species].get(key(symbol));
+  if (here) return own(here.names);
+  const there = genes[other].get(key(symbol));
+  // The other species' gene of this name today comes before an older name here (human PIGY; mouse Pigy is now Pyurf).
+  const renamed = there && key(there.names[0]) === key(symbol) ? null : renameGroupOf(renames, symbol, AUTHORITY[species]);
+  if (renamed) return own(renamed.members);
+  if (there) return across(there.counterparts.map((gene) => gene.names), there.names);
+  // An older symbol of the other species, whose current one the two may share (C10orf76, now ARMH3, is Armh3 in mice).
+  const older = renameGroupOf(renames, symbol, AUTHORITY[other]);
+  if (!older || key(older.current) === key(symbol)) return null;
+  const current = genes[other].get(key(older.current));
+  if (current) return across(current.counterparts.map((gene) => gene.names), older.members);
+  return across([[renameGroupOf(renames, older.current, AUTHORITY[species])?.current ?? older.current]], older.members);
+}
+
+/** What `species` calls the gene stored as `name` today, or null when no list has the name. */
+export function currentName(species: PairedSpecies, name: string, renames: SymbolRenames | null): string | null {
+  return genes[species].get(key(name))?.names[0] ?? renameGroupOf(renames, name, AUTHORITY[species])?.current ?? null;
+}
+
+/**
+ * The names to read a linked gene by in a source that holds `held` of them: its current name
+ * where the source has it, else each of the older ones (two older names of one gene in one
+ * source are two features, as src/data/symbolRenames.ts says of the studies' results).
+ */
+export function readAs(link: GeneLink, held: (name: string) => boolean): string[] {
+  const found = link.names.filter(held);
+  return found[0] === link.names[0] ? found.slice(0, 1) : found;
 }

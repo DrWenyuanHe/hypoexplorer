@@ -7,6 +7,7 @@ import {
   formatCellMean, formatDetection, isPinnedRelease, measuredGroups, missText,
   poolCells, rankCellGroups, teaserGroups, unitGroupMetrics,
 } from '../search/singlecell/model';
+import type { GeneLink } from '../data/genePairs';
 import { createReleaseReader, resolveSymbol, type SearchIndex, storedSymbol, symbolKey } from '../search/singlecell/releaseReader';
 import { type CellAtlasSpec, cellAtlasFiles, cellMemoryTransport } from './cellAtlasFixture';
 import { csvDownloadTable } from './csvDownload';
@@ -216,19 +217,37 @@ describe('resolveSymbol', () => {
     expect(resolveSymbol(index, 'pomc1')).toEqual({ state: 'ambiguous', candidates: ['POMC', 'POMC1'] });
   });
 
-  it("looks up the gene's names in the other species after its symbol and before the aliases", () => {
-    expect(resolveSymbol(index, 'pomc', ['AGRP'])).toEqual({ state: 'found', position: 0 });
+  const link = (counterpart: boolean, ...names: string[]): GeneLink => ({ names, counterpart, relation: 'of it' });
+  const found = (symbol: string, links: GeneLink[] | null) => {
+    const result = resolveSymbol(index, symbol, links);
+    return result.state === 'found' ? [result.position, result.link?.names[0] ?? null] : result;
+  };
+
+  it("looks up the gene's other names after its symbol and before the aliases", () => {
+    expect(found('pomc', [link(true, 'AGRP')])).toEqual([0, null]);
     // An alias of POMC, and the counterpart of AGRP: the counterpart answers.
-    expect(resolveSymbol(index, 'pomc1', ['AGRP'])).toEqual({ state: 'found', position: 3 });
-    expect(resolveSymbol(index, 'new', ['AGRP', 'agrp'])).toEqual({ state: 'found', position: 3 });
-    expect(resolveSymbol(index, 'new', ['POMC', 'AGRP'])).toEqual({ state: 'ambiguous', candidates: ['POMC', 'AGRP'] });
-    // No counterpart, or one the atlas lacks: an alias then leads to another gene and is not followed.
-    expect(resolveSymbol(index, 'shared', [])).toEqual({ state: 'missing' });
-    expect(resolveSymbol(index, 'shared', ['GONE'])).toEqual({ state: 'missing' });
+    expect(found('pomc1', [link(true, 'AGRP')])).toEqual([3, 'AGRP']);
+    expect(found('new', [link(false, 'GONE', 'AGRP')])).toEqual([3, 'GONE']);
+    expect(found('new', [link(false, 'AGRP', 'POMC')])).toEqual([3, 'AGRP']);
+    expect(found('new', [link(true, 'POMC'), link(true, 'AGRP')])).toEqual({ state: 'ambiguous', candidates: ['POMC', 'AGRP'] });
+  });
+
+  it("lets the release's alias say which of two features of one name an older name meant", () => {
+    const twins = { ...index, aliases: { oldrna: [2] } };
+    expect(resolveSymbol(twins, 'oldrna', [link(false, 'Y_RNA')])).toMatchObject({ state: 'found', position: 2 });
+    expect(resolveSymbol(twins, 'oldrna', [link(true, 'Y_RNA')])).toMatchObject({ state: 'ambiguous' });
+  });
+
+  it('follows an alias only for a gene of the species itself, or one no list has', () => {
+    expect(found('shared', null)).toEqual({ state: 'ambiguous', candidates: ['POMC', 'AGRP'] });
+    expect(found('shared', [link(false, 'GONE')])).toEqual({ state: 'ambiguous', candidates: ['POMC', 'AGRP'] });
+    // No counterpart, or one the atlas lacks: an alias then leads to another gene.
+    expect(found('shared', [])).toEqual({ state: 'missing' });
+    expect(found('shared', [link(true, 'GONE')])).toEqual({ state: 'missing' });
   });
 
   it('never reads the prototype', () => {
-    expect(resolveSymbol(index, 'new', ['constructor'])).toEqual({ state: 'missing' });
+    expect(found('new', [link(true, 'constructor')])).toEqual({ state: 'missing' });
     expect(resolveSymbol(index, 'constructor')).toEqual({ state: 'missing' });
     expect(resolveSymbol(index, '__proto__')).toEqual({ state: 'missing' });
   });

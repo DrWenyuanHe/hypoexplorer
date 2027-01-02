@@ -7,7 +7,7 @@ import { type CellAtlasSpec, cellAtlasFiles, cellMemoryTransport } from './cellA
 // animals (three Normal, three Obese), 60 registered populations holding 343,111 of the
 // 346,100 nuclei (the rest are e27, e47 and h46). Four populations carry the real nuclei
 // counts and POMC detections; e36 has an animal under the DE's 15-nucleus floor. TRAF3IP1
-// is stored under its previous HGNC symbol, with IFT54 as its alias. The HGNC rename
+// is stored under its previous HGNC symbol, with MIPT3 as its alias. The HGNC rename
 // table is mocked.
 
 const pin = vi.hoisted(() => ({ tag: 'macaque-atlas-test', archive: '', archiveSha256: '', manifestSha256: '' }));
@@ -58,7 +58,7 @@ function macaqueSpec(change: Partial<CellAtlasSpec> = {}): CellAtlasSpec {
     eligible,
     genes: [['POMC', 'POMC', ''], ['AGRP', 'AGRP', ''], ['ar', 'ar', ''], ['IL-5R alpha', 'IL-5R alpha', ''], ['OLDSYM', 'OLDSYM', ''],
       ['TRAF3IP1', 'TRAF3IP1', '']],
-    aliases: { ift54: [5] },
+    aliases: { mipt3: [5] },
     // S003 has no AGRP feature: null, never 0.
     records: { 0: pomc, 1: ANIMALS.map((_, u): [number[], number[]] | null => (u === 2 ? null : [groups.map(() => 0), groups.map(() => 0)])) },
     atlasCells: 346_100,
@@ -159,7 +159,7 @@ describe('loadMacaqueCells', () => {
 
   it('finds a gene stored under a previous HGNC symbol through the release\'s aliases', async () => {
     serve();
-    expect((await ready('IFT54')).gene).toEqual({ id: 'TRAF3IP1', symbol: 'TRAF3IP1' });
+    expect((await ready('MIPT3')).gene).toEqual({ id: 'TRAF3IP1', symbol: 'TRAF3IP1' });
     expect((await ready('traf3ip1')).gene).toEqual({ id: 'TRAF3IP1', symbol: 'TRAF3IP1' });
   });
 
@@ -170,7 +170,7 @@ describe('loadMacaqueCells', () => {
     _resetMacaqueAtlas();
     serve();
     const renamed = await ready('newsym');
-    expect(renamed.gene).toEqual({ id: 'OLDSYM', symbol: 'OLDSYM' });
+    expect(renamed.gene).toEqual({ id: 'OLDSYM', symbol: 'OLDSYM', relation: 'another name of NEWSYM' });
     // A mouse (MGI) group says nothing about macaque symbols.
     expect(await loadMacaqueCells('Mgisym')).toEqual({ state: 'missing' });
   });

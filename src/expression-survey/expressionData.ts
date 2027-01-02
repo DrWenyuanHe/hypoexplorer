@@ -1,4 +1,5 @@
-import { counterparts, type PairedSpecies } from '../data/genePairs';
+import { type GeneLink, geneLinks, type PairedSpecies, readAs } from '../data/genePairs';
+import { loadSymbolRenames } from '../data/symbolRenames';
 import { loadExistingExpression } from './existingExpression';
 import { expressionJson, loadNeuroseqExpression, loadNeuroseqManifest, neuroseqSources } from './neuroseqExpression';
 import type { ExpressionGeneResult, ExpressionSource } from './expressionTypes';
@@ -25,24 +26,37 @@ function loadByName(source: ExpressionSource, genes: string[]): Promise<Expressi
 
 const PAIRED: Partial<Record<string, PairedSpecies>> = { 'Mus musculus': 'mouse', 'Homo sapiens': 'human' };
 
+/** A gene's values in one source; `link` when the source holds the gene by another name than the one asked for. */
+export type SurveyedGene = ExpressionGeneResult & { link?: GeneLink };
+
 /**
  * Each gene's values in one source. A gene that a mouse or human source does not hold by the
- * name asked for is read by its counterpart's name (TP53 as Trp53 in a mouse source), and the
- * result's `gene` names it. Where the source holds several counterparts, the result names them
- * and carries no values. Other species keep the name asked for: the pairs say nothing of them.
+ * name asked for is read by its other names in that species (TP53 as Trp53 in a mouse source,
+ * CA2 as Car2 in an older one), and the result's `gene` and `link` say which. Where the source
+ * holds several genes the name could mean, the result names them and carries no values. Other
+ * species keep the name asked for: the lists say nothing of them.
  */
-export async function loadExpressionGenes(source: ExpressionSource, genes: string[]): Promise<ExpressionGeneResult[]> {
+export async function loadExpressionGenes(source: ExpressionSource, genes: string[]): Promise<SurveyedGene[]> {
   const results = await loadByName(source, genes);
   const species = PAIRED[source.species];
-  if (!species) return results;
-  return (await Promise.all(results.map(async (result) => {
-    const names = result.status === 'not-retained' ? counterparts(species, result.query) : null;
-    if (!names?.length) return [result];
-    const found = (await loadByName(source, [...names])).filter((other) => other.status !== 'not-retained');
-    const held = [...new Set(found.map((other) => other.query))];
-    if (held.length > 1) return [{ ...result, status: 'ambiguous' as const, candidates: held }];
-    return found.length ? found.map((other) => ({ ...other, query: result.query })) : [result];
-  }))).flat();
+  const missing = species ? results.filter((result) => result.status === 'not-retained') : [];
+  if (!species || !missing.length) return results;
+  const renames = await loadSymbolRenames();
+  const links = new Map(missing.map((result) => [result.query, geneLinks(species, result.query, renames) ?? []]));
+  const names = [...new Set([...links.values()].flatMap((found) => found.flatMap((link) => link.names)))];
+  if (!names.length) return results;
+  const byName = new Map<string, ExpressionGeneResult[]>();
+  for (const result of await loadByName(source, names)) {
+    if (result.status !== 'not-retained') byName.set(result.query, [...(byName.get(result.query) ?? []), result]);
+  }
+  return results.flatMap((result): SurveyedGene[] => {
+    const held = (result.status === 'not-retained' ? links.get(result.query) ?? [] : [])
+      .flatMap((link) => readAs(link, (name) => byName.has(name)).map((name) => ({ name, link })));
+    if (!held.length) return [result];
+    const [{ name, link }] = held;
+    if (held.length > 1) return [{ ...result, status: 'ambiguous', candidates: held.map((one) => one.name), link }];
+    return byName.get(name)!.map((found) => ({ ...found, query: result.query, link }));
+  });
 }
 
 export interface ExpressionValidation {

@@ -169,13 +169,13 @@ beforeEach(() => {
   mocks.loadFamilyTeaser.mockImplementation(async (_symbol: string, family: string) => (family === 'studies'
     ? {
       measured: 3, total: 18, unit: 'CPM (TMM-normalized)', inUnit: 2,
-      unread: 0, species: ['Mus musculus'], pairedGene: null, candidates: [],
+      unread: 0, species: ['Mus musculus'], counterpart: null, candidates: [],
       levels: [
-        { sourceId: 'oxt-study', label: 'Hypothalamic OXT', study: 'GSE242245', cohort: 'Vehicle', mean: 812.5, n: 4 },
-        { sourceId: 'crh-study', label: 'PVN CRH', study: 'GSE174085', cohort: 'Control rearing', mean: 40, n: 14 },
+        { sourceId: 'oxt-study', gene: 'Oxt', label: 'Hypothalamic OXT', study: 'GSE242245', cohort: 'Vehicle', mean: 812.5, n: 4 },
+        { sourceId: 'crh-study', gene: 'Oxt', label: 'PVN CRH', study: 'GSE174085', cohort: 'Control rearing', mean: 40, n: 14 },
       ],
     }
-    : { measured: 0, total: 6, unit: '', inUnit: 0, levels: [], unread: 0, species: ['Mus musculus', 'Rattus norvegicus', 'Sus scrofa'], pairedGene: null, candidates: [] }));
+    : { measured: 0, total: 6, unit: '', inUnit: 0, levels: [], unread: 0, species: ['Mus musculus', 'Rattus norvegicus', 'Sus scrofa'], counterpart: null, candidates: [] }));
 });
 
 // ── Condition pathways ──────────────────────────────────────────────────────
@@ -1225,9 +1225,9 @@ describe('GeneExpressionCards: frames and surveys', () => {
 });
 
 describe('FamilySection', () => {
-  const teaser = (levels: Array<{ id: string; mean: number }>, extra: Record<string, unknown> = {}) => ({
-    measured: levels.length, total: 5, unit: 'log2', inUnit: levels.length, unread: 0, species: ['Mus musculus'], pairedGene: null, candidates: [],
-    levels: levels.map(({ id, mean }) => ({ sourceId: id, label: id, study: 'GSE1', cohort: 'Control', mean, n: 3 })),
+  const teaser = (levels: Array<{ id: string; mean: number; gene?: string }>, extra: Record<string, unknown> = {}) => ({
+    measured: levels.length, total: 5, unit: 'log2', inUnit: levels.length, unread: 0, species: ['Mus musculus'], counterpart: null, candidates: [],
+    levels: levels.map(({ id, mean, gene = 'Pomc' }) => ({ sourceId: id, gene, label: id, study: 'GSE1', cohort: 'Control', mean, n: 3 })),
     ...extra,
   });
   const widths = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('.portal-bar')]
@@ -1266,13 +1266,22 @@ describe('FamilySection', () => {
   });
 
   it('says which mouse gene a human symbol was read as, and names them when there are several', async () => {
-    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'a', mean: 2 }], { pairedGene: 'Trp53' }));
+    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'a', mean: 2, gene: 'Trp53' }], { counterpart: { gene: 'Trp53', relation: 'the mouse counterpart of human TP53' } }));
     const { unmount } = render(<FamilySection symbol="TP53" family="studies" />);
     expect(await screen.findByText('Mouse values are for Trp53, the mouse counterpart of human TP53.')).toBeTruthy();
+    // The line names the gene, so the bars do not repeat it.
+    expect(screen.queryByText(/as Trp53/)).toBeNull();
     unmount();
     mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([], { measured: 0, inUnit: 0, unit: '', candidates: ['Agtr1a', 'Agtr1b'] }));
     render(<FamilySection symbol="AGTR1" family="studies" />);
     expect(await screen.findByText('AGTR1 matches more than one mouse gene (Agtr1a, Agtr1b). Search one of them.')).toBeTruthy();
+  });
+
+  it('says on a bar which older name its source stores the gene under', async () => {
+    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'new', mean: 3, gene: 'Aars1' }, { id: 'old', mean: 2, gene: 'Aars' }]));
+    render(<FamilySection symbol="AARS1" family="studies" />);
+    expect(await screen.findByText('GSE1 · Control · as Aars')).toBeTruthy();
+    expect(screen.getByText('GSE1 · Control')).toBeTruthy();
   });
 
   it('names species by common name', () => {

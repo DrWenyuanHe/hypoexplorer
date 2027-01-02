@@ -52,7 +52,8 @@ vi.mock('../search/searchSummaries', async (importOriginal) => ({
 }));
 
 const { GeneExpressionCards } = await import('../search/portalCards');
-const { GeneWhereLines, storedNote } = await import('../search/speciesWhere');
+const { GeneWhereLines } = await import('../search/speciesWhere');
+const { storedNote } = await import('../search/singlecell/where');
 const { cellSource, enabledCellSources, isCellSource } = await import('../search/singlecell/sources');
 const { forgetViewerRequest } = await import('../search/singlecell/viewerRequest');
 const { AtlasReadError } = await import('../search/singlecell/atlasFailure');
@@ -114,7 +115,7 @@ const bars = (el: HTMLElement) => [...el.querySelectorAll('.where-bars li')].map
 /** The reference atlases with Visium alone answering: regions as [key, pooled CPM]. */
 function visium(...regions: [string, number][]) {
   const row = { levels: [], spread: null, regions: regions.map(([key, value]) => ({ key, label: key, value, donors: [], unassigned: key === 'Unassigned', spots: 1 })) };
-  return { visium: { status: 'available', source: {}, gene: 'POMC', rows: [row] }, gtex: null, allen: null, subregions: null, clusters: null };
+  return { visium: { status: 'available', source: {}, gene: 'POMC', rows: [row] }, ...Object.fromEntries(['gtex', 'allen', 'subregions', 'clusters'].map((key) => [key, { status: 'unavailable' }])) };
 }
 const visiumOf = (gene: string, ...regions: [string, number][]) => ({ ...visium(), visium: { ...visium(...regions).visium, gene } });
 
@@ -343,14 +344,14 @@ describe('the species row', () => {
   it('names the stored symbol when the atlas holds the gene under another name, and only then', async () => {
     enable('hypomap-human', 'macaque-atlas', 'hypomap-mouse');
     // The page searched IFT54, the mouse gene's symbol; the human atlas stores TRAF3IP1.
-    fake.loads['hypomap-human'].mockResolvedValue(ready(GROUPS, { atlas: 'hypomap-human', gene: { id: 'ENSG00000204104', symbol: 'TRAF3IP1' } }));
+    fake.loads['hypomap-human'].mockResolvedValue(ready(GROUPS, { atlas: 'hypomap-human', gene: { id: 'ENSG00000204104', symbol: 'TRAF3IP1', relation: 'the human counterpart of mouse Ift54' } }));
     // A case-only difference is the same symbol, and so is the gene's own feature id.
     fake.loads['macaque-atlas'].mockResolvedValue(ready(GROUPS, { atlas: 'macaque-atlas', gene: { id: 'ift54', symbol: 'ift54' } }));
     fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, { gene: { id: 'IFT54', symbol: 'Other' } }));
     const { row } = cards('IFT54');
     expect(await within(tile(row, 'hypomap-human')).findByText('These numbers are for TRAF3IP1, the human counterpart of mouse Ift54.')).toBeTruthy();
     // A name that led there as an alias says whose list it comes from.
-    expect(storedNote(cellSource('hypomap-mouse'), 'CXCL6', 'Cxcl5')).toBe('These numbers are for Cxcl5. MGI lists CXCL6 as another name of Cxcl5.');
+    expect(storedNote(cellSource('hypomap-mouse'), 'CXCL6', { id: 'ENSMUSG00000029371', symbol: 'Cxcl5' })).toBe('These numbers are for Cxcl5. MGI lists CXCL6 as another name of Cxcl5.');
     for (const id of ['macaque-atlas', 'hypomap-mouse']) {
       await within(tile(row, id)).findByRole('list');
       expect(tile(row, id).textContent).not.toContain('These numbers are for');
@@ -481,7 +482,7 @@ describe('the search page\'s species lines', () => {
 
   it('names the stored gene when its counterpart or an alias led to it, and only then', async () => {
     enable('hypomap-mouse', 'macaque-atlas');
-    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, { gene: { id: 'ENSMUSG00000022510', symbol: 'Trp63' } }));
+    fake.loads['hypomap-mouse'].mockResolvedValue(ready(GROUPS, { gene: { id: 'ENSMUSG00000022510', symbol: 'Trp63', relation: 'the mouse counterpart of human TP63' } }));
     fake.loads['macaque-atlas'].mockResolvedValue(ready([group(1, 10, 0, 0)], { atlas: 'macaque-atlas', gene: { id: 'tp63', symbol: 'tp63' } }));
     summaries.loadReferenceAtlases.mockResolvedValue(visiumOf('TP63', ['ARC', 8]));
     render(<GeneWhereLines symbol="TP63" onOpenGene={() => {}} />);

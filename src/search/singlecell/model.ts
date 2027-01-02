@@ -114,7 +114,8 @@ export interface CellLevel {
 export interface CellAtlasReady {
   state: 'ready';
   atlas: CellAtlasId;
-  gene: { id: string; symbol: string };
+  /** `relation`: how the gene relates to the symbol searched, when it was reached by another name of it (GeneLink). */
+  gene: { id: string; symbol: string; relation?: string };
   /** The level `groups` are at ('C25', 'C4', 'registered'). */
   level: string;
   words: CellWords;

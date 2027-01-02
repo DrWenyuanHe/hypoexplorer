@@ -57,7 +57,7 @@ function macaqueSpec(): CellAtlasSpec {
       return row;
     }),
     genes: [['POMC', 'POMC', ''], ['OLDSYM', 'OLDSYM', ''], ['TRAF3IP1', 'TRAF3IP1', '']],
-    aliases: { ift54: [2] },
+    aliases: { mipt3: [2] },
     records: {
       0: ANIMALS.map((_, u): [number[], number[]] => [
         groups.map((_, g) => (g < NAMED.length ? NAMED[g][4][u] : 0)),
@@ -165,22 +165,22 @@ describe('MacaquePanel', () => {
   it('names the stored symbol when the gene was found under its HGNC rename', async () => {
     renames.table = buildSymbolRenames({ v: 1, authorities: ['HGNC'], groups: [[0, 'NEWSYM', 'OLDSYM']] });
     render(<MacaquePanel symbol="NEWSYM" />);
-    expect(await screen.findByText(/This atlas stores NEWSYM as OLDSYM; HGNC lists both symbols for the same gene\./)).toBeTruthy();
+    expect(await screen.findByText(/These numbers are for OLDSYM, another name of NEWSYM\./)).toBeTruthy();
     expect(screen.getByRole('table', { name: /^OLDSYM detection by Macaque atlas population/ })).toBeTruthy();
   });
 
   it('names the stored symbol when the gene was found under a release alias, in the panel and its CSV', async () => {
-    render(<MacaquePanel symbol="IFT54" />);
-    expect(await screen.findByText(/This atlas stores IFT54 as TRAF3IP1; HGNC lists both symbols for the same gene\./)).toBeTruthy();
+    render(<MacaquePanel symbol="MIPT3" />);
+    expect(await screen.findByText(/These numbers are for TRAF3IP1\. HGNC lists MIPT3 as another name of TRAF3IP1\./)).toBeTruthy();
     expect(screen.getByRole('table', { name: /^TRAF3IP1 detection by Macaque atlas population/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
     await waitFor(() => expect(downloadFile).toHaveBeenCalledTimes(1));
     const [name, href] = downloadFile.mock.calls[0] as [string, string];
-    expect(name).toBe('macaque-atlas-test_IFT54 (stored as TRAF3IP1) · Expression by population.csv');
+    expect(name).toBe('macaque-atlas-test_MIPT3 (stored as TRAF3IP1) · Expression by population.csv');
     const [, pooled] = csvDownloadTable(href);
     expect(JSON.parse(pooled[pooled.length - 1])).toMatchObject({
       gene: { id: 'TRAF3IP1', symbol: 'TRAF3IP1' },
-      settings: { level: 'registered', searchedSymbol: 'IFT54' },
+      settings: { level: 'registered', searchedSymbol: 'MIPT3' },
     });
   });
 });

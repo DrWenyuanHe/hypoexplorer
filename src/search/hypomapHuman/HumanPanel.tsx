@@ -1,7 +1,8 @@
 import { CellAtlasBody } from '../singlecell/CellAtlasBody';
 import { CellAtlasPanel } from '../singlecell/CellAtlasPanel';
 import type { CellAtlasReady } from '../singlecell/model';
-import { loadHumanCells, storedAs } from './atlas';
+import { storedNote } from '../singlecell/where';
+import { loadHumanCells } from './atlas';
 import { HYPOMAP_HUMAN_CELLS } from './source';
 
 /**
@@ -12,10 +13,10 @@ import { HYPOMAP_HUMAN_CELLS } from './source';
 const COHORT = '433,369 nuclei from 11 donors (8 Tadross et al. 2025, 3 Siletti et al. 2023), pooled over donors.';
 
 function Note({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) {
-  const stored = storedAs(ready, symbol);
+  const stored = storedNote(HYPOMAP_HUMAN_CELLS, symbol, ready.gene);
   return (
     <>
-      {stored && <>HYPOMAP stores {symbol} as {stored}, its other name in the HGNC rename table. </>}
+      {stored && <>{stored} </>}
       C4 clusters by default (the authors' finest, marker-named level); C3 and C2 are exact roll-ups of the same
       nuclei. A cluster's region is the authors' cluster-level assignment, not a dissection, so spatial questions
       belong to the HYPOMAP Visium tile. Most neuron nuclei come from the 3 Siletti donors, whose nuclei also

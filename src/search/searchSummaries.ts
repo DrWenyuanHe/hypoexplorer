@@ -24,15 +24,16 @@
 
 import { queryGeneViaIndex, queryPathwayViaIndex } from '../data/crossDataset';
 import { listDatasets } from '../data/datasets';
-import { counterpartOf, counterparts } from '../data/genePairs';
+import { currentName, type GeneLink } from '../data/genePairs';
 import { openQueryIndex } from '../data/queryIndex';
+import { loadSymbolRenames, type SymbolRenames } from '../data/symbolRenames';
 import { effectDirection } from '../statistics/policy';
 import { GENE_KEYS, listCrossStudy } from '../statistics/crossStudyListing';
 import { mapLimit } from '../utils/mapLimit';
 import { pathwaySpecificity, type CorpusRate, type Specificity } from './pathwaySpecificity';
 import { loadNeuroseqManifest, neuroseqSources } from '../expression-survey/neuroseqExpression';
 import { EXISTING_EXPRESSION_SOURCES } from '../expression-survey/existingCatalog';
-import { loadExpressionGenes } from '../expression-survey/expressionData';
+import { loadExpressionGenes, type SurveyedGene } from '../expression-survey/expressionData';
 import { isBoundary } from '../expression-survey/expressionSurvey';
 import { loadExternalSources } from '../expression-survey/externalReference';
 import type {
@@ -304,11 +305,12 @@ export interface SourceGroupLevel {
 }
 
 export type BaselineTeaser =
-  | { status: 'available'; gene: string; groups: SourceGroupLevel[]; populationCount: number; max: number }
+  /** `relation`: how the gene relates to the symbol asked for, when NeuroSeq holds it by another name (GeneLink). */
+  | { status: 'available'; gene: string; relation?: string; groups: SourceGroupLevel[]; populationCount: number; max: number }
   | { status: 'absent' }
   | { status: 'ambiguous'; candidates: string[] };
 
-function baselineTeaser(sources: ExpressionSource[], results: ExpressionGeneResult[]): BaselineTeaser | null {
+function baselineTeaser(sources: ExpressionSource[], results: SurveyedGene[]): BaselineTeaser | null {
   const [first] = results;
   if (!first) return null;
   if (first.status === 'not-retained') return { status: 'absent' };
@@ -322,7 +324,10 @@ function baselineTeaser(sources: ExpressionSource[], results: ExpressionGeneResu
     meanTpm: group.mean,
     libraries: group.n,
   }]))).sort((a, b) => b.meanTpm - a.meanTpm);
-  return { status: 'available', gene: first.gene ?? first.query, groups, populationCount: sources.length, max: groups[0]?.meanTpm ?? 0 };
+  return {
+    status: 'available', gene: first.gene ?? first.query, relation: first.link?.relation,
+    groups, populationCount: sources.length, max: groups[0]?.meanTpm ?? 0,
+  };
 }
 
 const baselineCache = new Map<string, Promise<BaselineTeaser | null>>();
@@ -345,9 +350,9 @@ export function loadBaselineTeaser(symbol: string): Promise<BaselineTeaser | nul
 //
 // The external reference products the expression survey reads: one manifest
 // per provider, then one lookup and one value shard per source. A mouse symbol
-// reaches the human gene of the same symbol, or its human counterpart where the
-// two are named differently (loadExpressionGenes); the card says which and never
-// pools the values with mouse data.
+// reaches the human gene of the same symbol, or the gene by its other names
+// (loadExpressionGenes); the card says which and never pools the values with
+// mouse data.
 
 /** The human hypothalamus sources the gene page summarizes. */
 export const REFERENCE_ATLAS_SOURCES = {
@@ -406,7 +411,8 @@ export interface ReferenceRow {
 }
 
 export type ReferenceAtlas =
-  | { status: 'available'; source: ExpressionSource; gene: string; rows: ReferenceRow[] }
+  /** `relation`: how the gene relates to the symbol asked for, when the atlas holds it by another name (GeneLink). */
+  | { status: 'available'; source: ExpressionSource; gene: string; relation?: string; rows: ReferenceRow[] }
   | { status: 'not-retained'; source: ExpressionSource }
   | { status: 'ambiguous'; source: ExpressionSource; candidates: string[] }
   | { status: 'unavailable' };
@@ -477,7 +483,10 @@ async function referenceAtlas(sources: ExpressionSource[], id: string, symbol: s
     const [first] = results;
     if (!first || first.status === 'not-retained') return { status: 'not-retained', source };
     if (first.status === 'ambiguous') return { status: 'ambiguous', source, candidates: first.candidates ?? [] };
-    return { status: 'available', source, gene: first.gene ?? symbol, rows: results.map((result) => referenceRow(result, source)) };
+    return {
+      status: 'available', source, gene: first.gene ?? symbol, relation: first.link?.relation,
+      rows: results.map((result) => referenceRow(result, source)),
+    };
   } catch {
     return { status: 'unavailable' };
   }
@@ -514,6 +523,8 @@ export type SourceFamily = 'studies' | 'tissue';
 
 export interface FamilyLevel {
   sourceId: string;
+  /** The gene as the source names it. */
+  gene: string;
   /** The population or tissue: 'ARC POMC'. */
   label: string;
   /** The study it comes from: 'GSE68177', or the atlas. */
@@ -541,9 +552,12 @@ export interface FamilyTeaser {
   unread: number;
   /** The species the family's sources come from, the most sources first. */
   species: string[];
-  /** The gene the mouse sources' values are for, when they hold it under its mouse name (TP53 as Trp53). */
-  pairedGene: string | null;
-  /** The mouse genes the symbol could mean, when a mouse source holds several counterparts of it. */
+  /** The mouse gene the mouse sources' values are for, when the symbol is the human name of it (TP53 for Trp53). */
+  counterpart: { gene: string; relation: string } | null;
+  /**
+   * The mouse genes the symbol could mean, when there is more than one. No mouse source then
+   * counts as measured or gives a level: a tile never mixes two genes or picks one of them.
+   */
   candidates: string[];
 }
 
@@ -551,14 +565,42 @@ function studyOf(source: ExpressionSource): string {
   return source.label.split(' · ').slice(1).join(' · ') || source.label;
 }
 
-function familyTeaser(sources: ExpressionSource[], results: Array<ExpressionGeneResult[] | null>): FamilyTeaser {
+/**
+ * The mouse genes a symbol reached in a family's sources, each once by its current name, whatever the sources
+ * call it. A source can store the symbol itself where no mouse list has it (Znf276, which is Zfp276): that is
+ * no sign of a second gene.
+ */
+function mouseGenes(results: readonly SurveyedGene[], renames: SymbolRenames | null): string[] {
+  const genes = new Map<string, string>();
+  for (const { status, gene, query, candidates, link } of results) {
+    for (const listed of (status === 'available' ? [gene ?? query] : candidates ?? [])) {
+      // Features that share a name are listed with their identifiers: Atp5po (ENSMUSG00000022956).
+      const stored = listed.replace(/ \(.+\)$/, '');
+      const name = currentName('mouse', stored, renames) ?? (link ? stored : null);
+      if (name && !genes.has(name.toUpperCase())) genes.set(name.toUpperCase(), name);
+    }
+  }
+  return [...genes.values()].sort((a, b) => a.localeCompare(b));
+}
+
+function familyTeaser(sources: ExpressionSource[], results: Array<SurveyedGene[] | null>, renames: SymbolRenames | null): FamilyTeaser {
+  const isMouse = (i: number) => sources[i].species === 'Mus musculus';
+  const mouse = results.flatMap((result, i) => (isMouse(i) ? result ?? [] : []));
+  // Only another name can lead to another gene, so the sources agree unless one of them was read by one.
+  const genes = mouse.some((result) => result.link) ? mouseGenes(mouse, renames) : [];
+  const candidates = genes.length > 1 ? genes
+    // One gene, which the only sources with it each hold under two of its older names.
+    : mouse.some((result) => result.status === 'available') ? [] : [...new Set(mouse.flatMap((result) => (result.link && result.candidates) || []))];
+  const link: GeneLink | undefined = mouse.find((result) => result.status === 'available' && result.link?.counterpart)?.link;
+  const name = link?.names[0].toUpperCase();
   const best = sources.flatMap((source, i): Array<FamilyLevel & { unit: string }> => {
-    const available = (results[i] ?? []).filter((result) => result.status === 'available');
+    const available = candidates.length && isMouse(i) ? [] : (results[i] ?? []).filter((result) => result.status === 'available');
     const cohorts = available.flatMap((result) => result.groups.flatMap((group) => (group.mean == null ? [] : [{ group, unit: result.unit }])));
     if (!cohorts.length) return [];
     const top = cohorts.reduce((a, b) => (b.group.mean! > a.group.mean! ? b : a));
     return [{
       sourceId: source.id,
+      gene: available[0].gene ?? available[0].query,
       label: source.populationLabel,
       study: studyOf(source),
       cohort: top.group.label,
@@ -577,10 +619,12 @@ function familyTeaser(sources: ExpressionSource[], results: Array<ExpressionGene
   for (const source of sources) perSpecies.set(source.species, (perSpecies.get(source.species) ?? 0) + 1);
   const species = [...perSpecies].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name);
   const unread = results.filter((result) => result === null).length;
-  const mouse = results.flatMap((result, i) => (sources[i].species === 'Mus musculus' ? result ?? [] : []));
-  const paired = mouse.find((result) => result.gene && counterpartOf('mouse', result.query, result.gene));
-  const candidates = [...new Set(mouse.flatMap((result) => (counterparts('mouse', result.query) ? result.candidates ?? [] : [])))];
-  return { measured: best.length, total: sources.length, unit, inUnit, levels, unread, species, pairedGene: paired?.gene ?? null, candidates };
+  return {
+    measured: best.length, total: sources.length, unit, inUnit, levels, unread, species,
+    counterpart: link && !candidates.length
+      ? { gene: mouse.find((result) => result.gene?.toUpperCase() === name)?.gene ?? link.names[0], relation: link.relation } : null,
+    candidates,
+  };
 }
 
 /** The family's sources: study-library populations, or animal (non-human) tissue and broad neuronal preparations (mouse, rat and pig today). */
@@ -604,10 +648,11 @@ export function loadFamilyTeaser(symbol: string, family: SourceFamily): Promise<
   return cached(familyCache, key, async () => {
     const sources = await familySources(family);
     const results = await mapLimit(sources, 4, (source) =>
-      loadExpressionGenes(source, [symbol]).catch((): ExpressionGeneResult[] | null => null));
+      loadExpressionGenes(source, [symbol]).catch((): SurveyedGene[] | null => null));
     // Nothing read is a failure: null is not cached, so a later visit retries.
     if (sources.length > 0 && results.every((result) => result === null)) return null;
-    const teaser = familyTeaser(sources, results);
+    const renamed = results.some((result) => result?.some(({ link }) => link));
+    const teaser = familyTeaser(sources, results, renamed ? await loadSymbolRenames() : null);
     // A partial answer is shown but not kept, so the next visit reads the
     // failed sources again instead of repeating a transient gap.
     if (teaser.unread > 0) familyCache.delete(key);

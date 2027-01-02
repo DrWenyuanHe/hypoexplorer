@@ -1,10 +1,9 @@
 import type { AtlasExportKind, AtlasSource, ExportSettings } from '../../utils/exportProvenance';
-import { counterparts } from '../../data/genePairs';
 import release from '../../../hypomap-release.json';
 import type { AtlasTable, Csv } from '../singlecell/atlasTable';
 import { CELL_EXPRESSION_UNIT, type CellAtlasMiss, type CellMetrics, candidateList, cellMetrics, poolCells } from '../singlecell/model';
 import {
-  createReleaseReader, type ReleaseManifest, type ReleaseTransport, remember, resolveSymbol, type SearchIndex, symbolKey,
+  createReleaseReader, findGene, type ReleaseManifest, type ReleaseTransport, remember, type SearchIndex, symbolKey,
 } from '../singlecell/releaseReader';
 
 /**
@@ -128,7 +127,7 @@ export function missMessage(miss: AtlasMiss, symbol: string): string {
 /** Resolves a symbol to its feature through the search index alone (no expression record). */
 export async function findAtlasGene(symbol: string): Promise<{ state: 'ready'; gene: Gene } | AtlasMiss> {
   const { index } = await atlasExport();
-  const found = resolveSymbol(index, symbol, counterparts('mouse', symbol));
+  const found = await findGene(index, symbol, 'mouse');
   return found.state === 'found' ? { state: 'ready', gene: index.genes[found.position] } : found;
 }
 
@@ -223,6 +222,8 @@ function splitCluster(label: string): [cluster: string, name: string] {
 export interface ReadyAtlas {
   state: 'ready';
   gene: Gene;
+  /** How the gene relates to the symbol searched, when it was reached by another name of it. */
+  relation?: string;
   /** Contributing datasets in export order. */
   datasets: readonly AtlasDataset[];
   /** Every scope the export reports, in export order (WHOLE and NO_REGION included). */
@@ -244,7 +245,7 @@ export interface ReadyAtlas {
 
 export type AtlasResult = ReadyAtlas | AtlasMiss;
 
-function readyAtlas(metadata: Metadata, index: SearchIndex<Gene>, record: GeneRecord): ReadyAtlas {
+function readyAtlas(metadata: Metadata, index: SearchIndex<Gene>, record: GeneRecord, relation?: string): ReadyAtlas {
   const datasets = metadata.datasets.map((id, i) => studyOf(id, metadata.study_cards[i]));
   const byDataset = (region: string) => {
     const context = metadata.contexts.indexOf(region);
@@ -266,6 +267,7 @@ function readyAtlas(metadata: Metadata, index: SearchIndex<Gene>, record: GeneRe
   return {
     state: 'ready',
     gene: index.genes[record[0]],
+    relation,
     datasets,
     regions: metadata.contexts,
     namedRegions: metadata.contexts.filter(context => context !== WHOLE && context !== NO_REGION),
@@ -280,9 +282,9 @@ function readyAtlas(metadata: Metadata, index: SearchIndex<Gene>, record: GeneRe
 
 async function loadGene(symbol: string): Promise<AtlasResult> {
   const { metadata, index } = await atlasExport();
-  const found = resolveSymbol(index, symbol, counterparts('mouse', symbol));
+  const found = await findGene(index, symbol, 'mouse');
   if (found.state !== 'found') return found;
-  return readyAtlas(metadata, index, await reader.record<GeneRecord>(found.position));
+  return readyAtlas(metadata, index, await reader.record<GeneRecord>(found.position), found.link?.relation);
 }
 
 /** The gene's expression across the atlas, loaded once per symbol (case and surrounding space ignored). */

@@ -134,15 +134,16 @@ describe.skipIf(!installed)(`installed HYPOMAP snRNA-seq release ${pin.tag}`, ()
     expect(olig3.map(counts)).toEqual([['C4-140', 2, 131]]);
   });
 
-  it('says a symbol it holds only under another HGNC name is not found under that symbol', async () => {
-    // The release's search index has no aliases, and these names are in no HGNC group of the
-    // corpus rename table (mocked empty here), so the tile cannot claim the gene is absent.
-    for (const symbol of ['IFT54', 'IL36R', 'ZBTB35']) {
-      const miss = await loadHumanCells(symbol);
-      expect(miss).toEqual({ state: 'missing', withoutAliases: true });
-      if (miss.state === 'ready') continue;
-      expect(missText(miss, symbol, 'HYPOMAP snRNA-seq')).toBe(`HYPOMAP snRNA-seq lists no gene named ${symbol}, and its gene list holds no aliases.`);
-    }
-    expect((await ready('TRAF3IP1')).gene.symbol).toBe('TRAF3IP1');
+  it('says a name no list connects with the symbol it stores is not found under that name', async () => {
+    // The release's search index has no aliases, so the tile cannot claim the gene is absent.
+    const miss = await loadHumanCells('IL36R');
+    expect(miss).toEqual({ state: 'missing', withoutAliases: true });
+    if (miss.state === 'ready') return;
+    expect(missText(miss, 'IL36R', 'HYPOMAP snRNA-seq')).toBe('HYPOMAP snRNA-seq lists no gene named IL36R, and its gene list holds no aliases.');
+  });
+
+  it('finds a gene under its mouse name', async () => {
+    expect((await ready('IFT54')).gene).toMatchObject({ symbol: 'TRAF3IP1', relation: 'the human counterpart of mouse Ift54' });
+    expect((await ready('TRAF3IP1')).gene).toMatchObject({ symbol: 'TRAF3IP1', relation: undefined });
   });
 });

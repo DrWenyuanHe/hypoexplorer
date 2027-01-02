@@ -4,7 +4,7 @@ import { routeHref } from '../../utils/appLinks';
 import { CellAtlasBody } from '../singlecell/CellAtlasBody';
 import { CellAtlasPanel } from '../singlecell/CellAtlasPanel';
 import type { CellAtlasReady, CellGroup } from '../singlecell/model';
-import { symbolKey } from '../singlecell/releaseReader';
+import { storedNote } from '../singlecell/where';
 import { loadMacaqueCells, MACAQUE_COHORT, MACAQUE_CONTRAST_ID, MACAQUE_DATASET_ID, MACAQUE_MIN_CELLS } from './atlas';
 import { MACAQUE_ATLAS_CELLS } from './source';
 
@@ -35,10 +35,10 @@ export function explorerHref(group: CellGroup, symbol: string, chartScale?: Expl
 }
 
 function Note({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) {
-  const stored = ready.gene.symbol;
+  const stored = storedNote(MACAQUE_ATLAS_CELLS, symbol, ready.gene);
   return (
     <>
-      {symbolKey(stored) !== symbolKey(symbol) && <>This atlas stores {symbol} as {stored}; HGNC lists both symbols for the same gene. </>}
+      {stored && <>{stored} </>}
       % detected counts nuclei with at least one count, so it can include ambient RNA: abundant transcripts such as
       POMC are detected in nuclei of other populations, at a lower mean, so compare the mean over all nuclei
       too. The Normal and Obese columns pool each group's

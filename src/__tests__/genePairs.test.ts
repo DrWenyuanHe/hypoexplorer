@@ -3,8 +3,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import release from '../../hypomap-release.json';
 import wire from '../data/genePairs.json';
-import { counterpartOf, counterparts, PAIRED_MOUSE_RELEASE } from '../data/genePairs';
+import { currentName, geneLinks, PAIRED_MOUSE_RELEASE, readAs } from '../data/genePairs';
+import { buildSymbolRenames } from '../data/symbolRenames';
 import type { ExpressionGeneResult, ExpressionSource } from '../types';
+
+/** A rename table as public/nomenclature/renames.js ships it: [authority, current, ...retired]. */
+const RENAMES = buildSymbolRenames({
+  v: 1, authorities: ['HGNC', 'MGI'],
+  groups: [[0, 'AARS1', 'AARS'], [1, 'Aars1', 'Aars'], [1, 'Trp53', 'P53m'], [0, 'ARMH3', 'C10orf76'], [0, 'PHF9', 'PHF9H'], [1, 'Phf9', 'Phf9m'], [1, 'Newb', 'Olda', 'Oldb']],
+});
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...await original<typeof import('../data/symbolRenames')>(), loadSymbolRenames: async () => RENAMES,
+}));
 
 /** Gene names each source holds; a name listed twice is two features of one symbol. */
 const held = vi.hoisted(() => ({ names: {} as Record<string, string[]>, calls: [] as string[][] }));
@@ -27,43 +37,64 @@ describe('the gene pairs', () => {
     expect(PAIRED_MOUSE_RELEASE).toBe(release.tag);
   });
 
-  it('list each human gene once, and never a gene of one name in both species', () => {
-    const humans = wire.pairs.map(([human]) => human.toUpperCase());
+  it('give each name to one gene of its species', () => {
+    const names = (entries: string[]) => entries.flatMap((entry) => entry.toUpperCase().split('|'));
+    const humans = names(wire.genes.flatMap(([human]) => (human ? [human] : [])));
+    const mice = names([...new Set(wire.genes.flatMap(([, ...found]) => found))]);
     expect(new Set(humans).size).toBe(humans.length);
-    for (const [human, ...mice] of wire.pairs) {
-      expect(mice.length, human).toBeGreaterThan(0);
-      expect(mice.map((mouse) => mouse.toUpperCase()), human).not.toContain(human.toUpperCase());
-    }
+    expect(new Set(mice).size).toBe(mice.length);
   });
 
-  it('lead from either species to the other, whatever the case', () => {
-    expect(counterparts('mouse', 'TP53')).toEqual(['Trp53']);
-    expect(counterparts('mouse', ' tp63 ')).toEqual(['Trp63']);
-    expect(counterparts('mouse', 'TAC3')).toEqual(['Tac2']);
-    expect(counterparts('human', 'TAC2')).toEqual(['TAC3']);
-    expect(counterparts('human', 'Trp53')).toEqual(['TP53']);
+  const means = (species: 'mouse' | 'human', symbol: string, renames = RENAMES) =>
+    geneLinks(species, symbol, renames)?.map(({ names, relation }) => [names.join('|'), relation]) ?? null;
+
+  it('lead from either species to the other, whatever the case, and say how', () => {
+    expect(means('mouse', 'TP53', null)).toEqual([['Trp53', 'the mouse counterpart of human TP53']]);
+    expect(means('mouse', ' tp63 ')).toEqual([['Trp63', 'the mouse counterpart of human TP63']]);
+    expect(means('human', 'TAC2')).toEqual([['TAC3', 'the human counterpart of mouse Tac2']]);
+    expect(means('human', 'TRP53')?.[0]).toEqual(['TP53', 'the human counterpart of mouse Trp53']);
   });
 
-  it('give every counterpart a list names, and both meanings of a name MGI has replaced', () => {
-    expect(counterparts('mouse', 'AGTR1')).toEqual(['Agtr1a', 'Agtr1b']);
-    expect(counterparts('human', 'AGTR1B')).toEqual(['AGTR1']);
-    // Some mouse studies store Pigy for what is now Pyurf; human PIGY pairs with Pigyl.
-    expect(counterparts('mouse', 'PIGY')).toEqual(['Pigyl', 'Pyurf']);
+  it('give every counterpart a list names', () => {
+    expect(means('mouse', 'AGTR1')).toEqual([
+      ['Agtr1a', 'a mouse counterpart of human AGTR1'], ['Agtr1b', 'a mouse counterpart of human AGTR1'],
+    ]);
+    expect(means('human', 'AGTR1B')).toEqual([['AGTR1', 'the human counterpart of mouse Agtr1b']]);
+  });
+
+  it('never swap a gene of the species itself for a counterpart', () => {
+    // The lists pair human GSTM3 with Gstm5, and mice have a Gstm3 too.
+    expect(means('mouse', 'GSTM3')).toEqual([['Gstm3', 'another name of Gstm3']]);
+    // Mouse Ca2 was Car2, which older studies still store.
+    expect(means('mouse', 'CA2', null)).toEqual([['Ca2|Car2', 'another name of Ca2']]);
+    // VCF2 is a human gene, and the mouse Vcf2 is the counterpart of human FAM156A and FAM156B.
+    expect(means('human', 'VCF2')).toEqual([['VCF2', 'another name of VCF2']]);
+  });
+
+  it('add the older symbols the studies store, of a listed gene and of one that is not', () => {
+    expect(means('mouse', 'TP53')).toEqual([['Trp53|P53m', 'the mouse counterpart of human TP53']]);
+    expect(means('mouse', 'AARS1')).toEqual([['Aars1|Aars', 'another name of Aars1']]);
+    expect(means('mouse', 'aars')).toEqual([['Aars1|Aars', 'another name of Aars']]);
+    // An older human symbol: mice call the gene by its current one.
+    expect(means('mouse', 'C10ORF76')).toEqual([['ARMH3', 'the mouse counterpart of human C10orf76']]);
+    expect(means('human', 'PHF9M')).toEqual([['PHF9|PHF9H', 'the human counterpart of mouse Phf9m']]);
   });
 
   it('tell a gene known to have no counterpart from a name they do not know', () => {
     // MGI lists ICAM3 as an alias of Icam5, the mouse gene of human ICAM5.
-    expect(counterparts('mouse', 'ICAM3')).toEqual([]);
-    expect(counterparts('mouse', 'POMC')).toBeNull();
-    expect(counterparts('human', 'constructor')).toBeNull();
+    expect(geneLinks('mouse', 'ICAM3', RENAMES)).toEqual([]);
+    expect(geneLinks('mouse', 'POMC', RENAMES)).toBeNull();
+    expect(geneLinks('human', 'constructor', RENAMES)).toBeNull();
   });
 
-  it('say whose numbers a paired gene shows, and nothing of a gene reached another way', () => {
-    expect(counterpartOf('mouse', 'TP53', 'Trp53')).toBe('the mouse counterpart of human TP53');
-    expect(counterpartOf('human', 'TAC2', 'TAC3')).toBe('the human counterpart of mouse Tac2');
-    expect(counterpartOf('mouse', 'TP53', 'Tcp1')).toBeNull();
-    // Reached by a name MGI has replaced, not as the counterpart.
-    expect(counterpartOf('mouse', 'PIGY', 'Pyurf')).toBeNull();
+  it('give one current name to a gene under each of its names', () => {
+    expect(['Trp53', 'p53M', 'Car2', 'Aars', 'Nosuch'].map((name) => currentName('mouse', name, RENAMES))).toEqual(['Trp53', 'Trp53', 'Ca2', 'Aars1', null]);
+  });
+
+  it('read a source by the current name, or by each older one it holds without it', () => {
+    const [link] = geneLinks('mouse', 'NEWB', RENAMES)!;
+    const held = (...names: string[]) => readAs(link, (name) => names.includes(name));
+    expect([held('Oldb'), held('Newb', 'Oldb'), held('Olda', 'Oldb'), held()]).toEqual([['Oldb'], ['Newb'], ['Olda', 'Oldb'], []]);
   });
 });
 
@@ -75,6 +106,15 @@ describe('loadExpressionGenes', () => {
       .map(({ query, status, gene, candidates }) => [query, status, gene ?? candidates ?? null]);
   };
   beforeEach(() => { held.calls.length = 0; });
+
+  it('reads a gene by an older name of it the source stores, and says whose values they are', async () => {
+    held.names = { s: ['Car2', 'Trp53'] };
+    expect((await loadExpressionGenes(source('Mus musculus'), ['CA2', 'TP53'])).map(({ gene, link }) => [gene, link?.relation, link?.counterpart])).toEqual([
+      ['Car2', 'another name of Ca2', false], ['Trp53', 'the mouse counterpart of human TP53', true],
+    ]);
+    // Two older names of one gene are two features, and no value is picked.
+    expect(await load('Mus musculus', ['Olda', 'Oldb'], ['NEWB'])).toEqual([['NEWB', 'ambiguous', ['Olda', 'Oldb']]]);
+  });
 
   it('reads a gene under its counterpart\'s name where the source has none of its own, keeping the order asked for', async () => {
     expect(await load('Mus musculus', ['Pomc', 'Trp53', 'Agrp'], ['POMC', 'TP53', 'AGRP'])).toEqual([

@@ -9,15 +9,14 @@
 import { Fragment, type ReactNode } from 'react';
 import { LoadFailed } from '../common/LoadFailed';
 import { useLoad } from '../common/useLoad';
-import { counterpartOf, type PairedSpecies } from '../data/genePairs';
 import { loadReferenceAtlases } from './searchSummaries';
 import { AtlasFailed } from './singlecell/AtlasFailed';
 import { atlasFailure, localPreview } from './singlecell/atlasFailure';
 import { type CellAtlasMiss, type CellAtlasResult, type CellSource, candidateList, missText } from './singlecell/model';
-import { storedSymbol, symbolKey } from './singlecell/releaseReader';
+import { symbolKey } from './singlecell/releaseReader';
 import { disabledCellSources, enabledCellSources } from './singlecell/sources';
 import { requestViewer } from './singlecell/viewerRequest';
-import { type Answer, cellTypeAnswer, humanRegionAnswer, humanRegionWhere, regionAnswer, type Where } from './singlecell/where';
+import { type Answer, cellTypeAnswer, humanRegionAnswer, humanRegionWhere, regionAnswer, storedNote, type Where } from './singlecell/where';
 
 /** The human regions' source, worded as the atlases' descriptors word theirs. */
 export const HUMAN_REGIONS = { name: 'HYPOMAP Visium', credit: 'Tadross et al. 2025, Nature · CC BY 4.0 · aggregated by HypoExplorer' } as const;
@@ -48,24 +47,6 @@ export function answerNote(entries: readonly SpeciesEntry[], noun: 'tile' | 'lin
   const human = entries.includes('human-regions') ? `, the human ${noun} the region with the highest CPM`
     : species.includes('human') ? '; human regions are ranked by CPM' : '';
   return `The ${listWords(species)} ${noun}${many ? 's name' : ' names'} the cell type and region with the highest % detected${human}.`;
-}
-
-/** Each species' gene names: whose the atlas uses, and whose list its other names come from. Macaque genes carry human symbols. */
-const NAMING: Record<CellSource['species'], { names: PairedSpecies; authority: string }> = {
-  Mouse: { names: 'mouse', authority: 'MGI' },
-  Human: { names: 'human', authority: 'HGNC' },
-  Macaque: { names: 'human', authority: 'HGNC' },
-};
-
-/**
- * Whose numbers these are, when another name led to the gene: its counterpart in the other species, or a name the
- * authority lists for it. An alias can belong to another gene too, so that sentence says only what the list says.
- */
-export function storedNote(source: CellSource, symbol: string, stored: string): string {
-  const { names, authority } = NAMING[source.species];
-  const counterpart = counterpartOf(names, symbol, stored);
-  return counterpart ? `These numbers are for ${stored}, ${counterpart}.`
-    : `These numbers are for ${stored}. ${authority} lists ${symbol} as another name of ${stored}.`;
 }
 
 /** One atlas's answer for one gene; `ready` false holds the read back. */
@@ -178,11 +159,11 @@ function AtlasLine({ source, symbol, onOpenGene, human }: {
     return <Line species={source.species}>{join(missAnswer(result, symbol, source), region)}</Line>;
   }
   // Another name can reach another gene, whose numbers these are: the line names it, as the gene page's tile does.
-  const stored = storedSymbol(result.gene, symbol);
+  const stored = storedNote(source, symbol, result.gene);
   return (
     <Line species={source.species} open={open} label={label}>
       {join(cellTypeAnswer(result, symbol), human ? region : regionAnswer(result))}
-      {stored && <span className="search-where-stored">{storedNote(source, symbol, stored)}</span>}
+      {stored && <span className="search-where-stored">{stored}</span>}
       {human?.state === 'failed' && <> <LoadFailed what="the human regions" onRetry={human.retry} /></>}
     </Line>
   );

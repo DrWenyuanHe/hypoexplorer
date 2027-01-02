@@ -38,7 +38,7 @@ export function toCellAtlas(atlas: ReadyAtlas): CellAtlasReady {
   return {
     state: 'ready',
     atlas: 'hypomap-mouse',
-    gene: { id: atlas.gene.id, symbol: atlas.gene.symbol },
+    gene: { id: atlas.gene.id, symbol: atlas.gene.symbol, relation: atlas.relation },
     level: 'C25',
     words: MOUSE_WORDS,
     units: atlas.datasets.map((dataset, i) => ({
