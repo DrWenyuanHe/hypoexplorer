@@ -23,14 +23,13 @@ test('a gene page shows where the gene is expressed, and opens a source in full'
   await page.goto('/#/gene/POMC', { waitUntil: 'domcontentloaded' });
   const expressed = page.getByRole('region', { name: 'Where POMC is expressed' });
   await expect(expressed).toBeVisible({ timeout: DATA_TIMEOUT });
-  // The mouse HypoMap is the hosted build's one single-cell atlas; the Human tile beside
-  // it gives the Visium regions alone.
+  // The hosted build's two single-cell atlases, mouse then human.
   const species = expressed.locator('[data-section="species"]');
   const tiles = species.locator('.gene-tile');
   await expect(tiles).toHaveCount(2);
   await expect(tiles.nth(0)).toHaveAttribute('data-tile', 'hypomap-mouse');
-  await expect(tiles.nth(1)).toHaveAttribute('data-tile', 'human-regions');
-  // Each leads with where POMC is, and how many cells say so: the mouse from the atlas on the data origin.
+  await expect(tiles.nth(1)).toHaveAttribute('data-tile', 'hypomap-human');
+  // Each leads with where POMC is, and how many cells say so, from its atlas on the data origin.
   await expect(
     species.getByRole('list', { name: 'Pomc: % of cells detected, by cell type' }).getByRole('listitem').first(),
   ).toHaveText(/^GLU-5 glutamatergic neurons\s*4,791\/8,600 cells\s*55\.71%$/, { timeout: DATA_TIMEOUT });
@@ -38,8 +37,10 @@ test('a gene page shows where the gene is expressed, and opens a source in full'
     species.getByRole('list', { name: 'Pomc: region with the highest % of cells detected' }).getByRole('listitem'),
   ).toHaveText(/^Arcuate hypothalamic nucleus\s*11,098\/37,667 cells\s*29\.46%$/);
   await expect(
-    species.getByRole('list', { name: 'Regions with the highest pooled POMC, CPM' }).getByRole('listitem').first(),
-  ).toHaveText(/^Arcuate nucleus \(ARC\)\s*1,208$/, { timeout: DATA_TIMEOUT });
+    species.getByRole('list', { name: 'POMC: % of nuclei detected, by cell type' }).getByRole('listitem').first(),
+  ).toHaveText(/^Mid-2 GABA-GLU-3 POMC PRDM12.*340\/417 nuclei\s*81\.53%$/, { timeout: DATA_TIMEOUT });
+  // The human region comes from the Visium sections, in CPM.
+  await expect(tiles.nth(1)).toContainText(/Arcuate nucleus \(ARC\)\s*1,208\s*CPM/, { timeout: DATA_TIMEOUT });
   // Whose data a tile shows is behind its (?).
   const about = tiles.nth(0).getByRole('button', { name: 'About the mouse values' });
   await about.click();
@@ -54,11 +55,17 @@ test('a gene page shows where the gene is expressed, and opens a source in full'
   await page.keyboard.press('Escape');
   await expect(regions).toBeFocused();
   await expect(page.getByRole('tooltip')).toBeHidden();
-  // The viewer opens under the row with the atlas's views by cell type.
+  // A viewer opens under the row with its atlas's cell types.
+  const heading = expressed.getByRole('heading', { name: 'Detection by cell type', exact: true });
+  await species.getByRole('button', { name: 'Open the human viewer' }).click();
+  await expect(heading).toBeVisible({ timeout: DATA_TIMEOUT });
+  await expect(
+    expressed.getByRole('table', { name: 'POMC detection by HYPOMAP snRNA-seq cell type, most detected first' }).getByRole('row').nth(1),
+  ).toContainText('340 of 417');
+  await expectNoSidewaysOverflow(page);
   await species.getByRole('button', { name: 'Open the mouse viewer' }).click();
-  await expect(expressed.getByRole('heading', { name: 'Detection by cell type', exact: true })).toBeVisible({
-    timeout: DATA_TIMEOUT,
-  });
+  await expect(expressed.getByRole('table', { name: /^Pomc detection by HypoMap cell type/ })).toBeVisible({ timeout: DATA_TIMEOUT });
+  await expect(heading).toBeVisible();
   // The NeuroSeq tile ranks the gene's own neurons first.
   await expect(
     expressed.getByRole('list', { name: /^Highest mean expression of Pomc/ }).getByRole('listitem').first(),

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import pin from '../../macaque-atlas-release.json';
 import { _resetMacaqueAtlas, _setMacaqueTransport, loadMacaqueCells, MACAQUE_COHORT } from '../search/macaqueAtlas/atlas';
 import { type CellAtlasReady, type CellGroup, unitGroupMetrics } from '../search/singlecell/model';
@@ -13,6 +13,11 @@ import { type CellAtlasReady, type CellGroup, unitGroupMetrics } from '../search
 // Per-animal detected nuclei and log sums are not tracked while their publication is an
 // open decision: the maintainer keeps them in the ignored
 // data/macaque-atlas/build/<tag>/expected-per-animal.json, checked here when present.
+
+vi.mock('../data/symbolRenames', async importOriginal => ({
+  ...(await importOriginal() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 
 const root = join(process.cwd(), 'public', 'macaque-atlas', pin.tag);
 const installed = existsSync(join(root, 'manifest.json'));
@@ -109,11 +114,11 @@ describe.skipIf(!installed)('the installed macaque atlas release', () => {
   });
 
   it('finds a feature stored under a previous HGNC symbol or an alias by its current symbol', async () => {
-    expect((await gene('IFT54')).gene).toEqual({ id: 'TRAF3IP1', symbol: 'TRAF3IP1' });
-    expect((await gene('Lmtk1')).gene).toEqual({ id: 'AATK', symbol: 'AATK' });
-    expect((await gene('MT-ND4')).gene).toEqual({ id: 'ND4', symbol: 'ND4' });
-    expect((await gene('IL36R')).gene).toEqual({ id: 'IL1RL2', symbol: 'IL1RL2' });
-    expect((await gene('ZBTB35')).gene).toEqual({ id: 'ZNF131', symbol: 'ZNF131' });
+    for (const [name, stored] of [['IFT54', 'TRAF3IP1'], ['Lmtk1', 'AATK'], ['MT-ND4', 'ND4'], ['IL36R', 'IL1RL2'], ['ZBTB35', 'ZNF131']]) {
+      expect((await gene(name)).gene).toMatchObject({ id: stored, symbol: stored });
+    }
+    // An older name of KRABD5, which the atlas stores under a third name and lists as its alias.
+    expect((await gene('KRBOX5')).gene).toMatchObject({ symbol: 'ZNF720' });
     // An alias of two current genes (COX2: MT-CO2 and PTGS2) adds neither; PTGS2 is stored in its own right.
     expect((await gene('COX2')).gene).toEqual({ id: 'COX2', symbol: 'COX2' });
     expect((await gene('PTGS2')).gene).toEqual({ id: 'PTGS2', symbol: 'PTGS2' });

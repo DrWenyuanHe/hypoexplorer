@@ -119,6 +119,11 @@
 .portal-source .portal-pending { min-height: 6.5em; }
 .gene-expr-drill-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .gene-expr-drill-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* On a phone the title wraps beside a lone ×, which stays in the corner. */
+@media (max-width: 600px) {
+  .gene-expr-drill-head:not(:has(.portal-secondary)) { flex-wrap: nowrap; align-items: flex-start; }
+  .gene-expr-drill-head:not(:has(.portal-secondary)) .gene-expr-drill-actions { flex: none; margin: -12px -12px 0 0; }
+}
 /* The switch keeps room for its longer label, which can name a whole atlas: on a phone it wraps inside the card. */
 .gene-expr-drill-actions .portal-secondary { min-width: 0; }
 .gene-expr-drill-actions .motion-swap { grid-template-columns: minmax(0, 1fr); }
@@ -383,14 +388,19 @@
 
 /* Where the matched gene is expressed, under its row: one line per species, each with its way into the viewer. */
 .search-where { padding: 4px 8px 12px; border-bottom: 1px solid var(--border); }
-/* Held at its settled height while its code and then its atlases load, so the matches below stay put (16 genes, measured
-   at 320 to 1920 px). */
-.search-where { min-height: 180px; }
-@media (max-width: 766px) { .search-where { min-height: 219px; } }
-@media (max-width: 679px) { .search-where { min-height: 256px; } }
-@media (max-width: 600px) { .search-where { min-height: 300px; } }
-@media (max-width: 429px) { .search-where { min-height: 355px; } }
-@media (max-width: 339px) { .search-where { min-height: 372px; } }
+/* Held at its settled height while its code and then its atlases load, so the matches below stay put (12 genes with the
+   mouse and human atlases on, measured at 320 to 1920 px under a finger; with a mouse it is 6 to 12px shorter). */
+.search-where { min-height: 219px; }
+@media (max-width: 1099px) { .search-where { min-height: 245px; } }
+@media (max-width: 759px) { .search-where { min-height: 266px; } }
+@media (max-width: 709px) { .search-where { min-height: 300px; } }
+@media (max-width: 619px) { .search-where { min-height: 321px; } }
+@media (max-width: 600px) { .search-where { min-height: 367px; } }
+@media (max-width: 549px) { .search-where { min-height: 404px; } }
+@media (max-width: 449px) { .search-where { min-height: 440px; } }
+@media (max-width: 399px) { .search-where { min-height: 457px; } }
+@media (max-width: 389px) { .search-where { min-height: 517px; } }
+@media (max-width: 349px) { .search-where { min-height: 533px; } }
 @media (min-width: 601px) and (pointer: coarse) { .search-where { padding-bottom: 6px; } }
 .search-where-title { margin: 0; font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
 .search-where-note { margin: 2px 0 6px; font-size: var(--fs-12); line-height: 1.5; color: var(--text-muted); }

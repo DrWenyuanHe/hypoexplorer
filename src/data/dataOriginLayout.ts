@@ -136,12 +136,13 @@ if (new Set(ATLAS_RELEASE_IDS.map((id) => ATLAS_RELEASES[id].keyPrefix)).size !=
 /**
  * The atlas releases the data host serves: the edge path rule admits exactly
  * these (and the burst rule counts them), and only these may be uploaded. The
- * human and macaque releases are built and pinned but not approved for
- * publication; each joins this list in its own approved go-live commit
- * (docs/agent-context/delivery.md), which also regenerates the cloudflare/
- * payloads. A full upload never carries them either way (scripts/lib/hypomapAtlas.mts).
+ * macaque release is built and pinned but not approved for publication; it joins
+ * this list in its own approved go-live (docs/agent-context/delivery.md). This file
+ * is edited in hypoexplorer-analysis and copied to the explorer, whose commit also
+ * regenerates the cloudflare/ payloads. Of these, a full upload carries
+ * the mouse release alone (scripts/lib/hypomapAtlas.mts).
  */
-export const PUBLISHED_ATLAS_RELEASES: readonly AtlasReleaseId[] = ['hypomap'];
+export const PUBLISHED_ATLAS_RELEASES: readonly AtlasReleaseId[] = ['hypomap', 'hypomap-human'];
 
 export const HYPOMAP_TAG: string = ATLAS_RELEASES.hypomap.tag;
 /** Key prefix of the pinned mouse atlas (no leading slash). Its request path is `/${HYPOMAP_KEY_PREFIX}`. */

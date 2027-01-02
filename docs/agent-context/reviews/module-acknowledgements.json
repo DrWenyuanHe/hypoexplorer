@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-acknowledgements",
-  "fingerprint": "9402ec7060c6e0e48780bf4413a6074d222170ed876834141d19c3177e41dd26",
+  "fingerprint": "435cfe6b8dddfa61030f45ef23689df5f0994c4074f26fa82c9da334d781ccc6",
   "outcome": "updated",
   "explanation": "references.ts credits the gene-name lists the site now uses: HGNC, the Alliance of Genome Resources (CC BY 4.0) and babelgene 22.9, which compiled them. They are listed on How to cite with the other resources. Nothing else in this area changed.",
   "references": [

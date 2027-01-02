@@ -87,10 +87,14 @@ describe('originObject: one answer per key', () => {
     [`${ATLAS}geometry.bin.gz`, refused('hypomap', ATLAS, 'application/gzip')],
     ['visium/visium-maps-2000-01-01/manifest.json', refused('visium', 'visium/visium-maps-2000-01-01/', JSON_TYPE)],
     [`visium/${VISIUM_TAG}.old/manifest.json`, refused('visium', `visium/${VISIUM_TAG}.old/`, JSON_TYPE)],
-    // The human and macaque releases are pinned but not published: the edge refuses
-    // every file, though each keeps its tree and its release purge prefix.
-    [`${HUMAN}manifest.json`, refused('hypomap', HUMAN, JSON_TYPE)],
-    [`${HUMAN}genes-0000.json.gz`, refused('hypomap', HUMAN, 'application/gzip')],
+    // The published human atlas sits beside the mouse one, under its own tag.
+    [`${HUMAN}manifest.json`, bundle('hypomap', HUMAN, JSON_TYPE)],
+    [`${HUMAN}metadata.json.gz`, bundle('hypomap', HUMAN, 'application/gzip')],
+    [`${HUMAN}genes-0000.json.gz`, bundle('hypomap', HUMAN, 'application/gzip')],
+    [`${HUMAN}genes-00.json.gz`, refused('hypomap', HUMAN, 'application/gzip')],
+    [`${HUMAN}notes.txt`, refused('hypomap', HUMAN)],
+    // The macaque release is pinned but not published: the edge refuses every file,
+    // though it keeps its tree and its release purge prefix.
     [`${MACAQUE}manifest.json`, refused('macaque-atlas', MACAQUE, JSON_TYPE)],
     [`${MACAQUE}search-index.json.gz`, refused('macaque-atlas', MACAQUE, 'application/gzip')],
     [`${MACAQUE}genes-0127.json.gz`, refused('macaque-atlas', MACAQUE, 'application/gzip')],
@@ -137,14 +141,16 @@ describe('single-cell atlas releases', () => {
     expect(ATLAS_RELEASES.hypomap.pathRule.exactPaths).toEqual(HYPOMAP_FIXED_FILES.map((file) => `/${ATLAS}${file}`));
   });
 
-  it('publishes only the mouse HypoMap release: the edge admits no human or macaque path until its go-live commit', () => {
-    expect(PUBLISHED_ATLAS_RELEASES).toEqual(['hypomap']);
-    expect(PUBLISHED_RELEASE_PREFIXES).toEqual([ATLAS, MAPS]);
-    expect(RELEASE_PATH_RULES).toEqual([ATLAS_RELEASES.hypomap.pathRule, expect.objectContaining({ shardStart: `/${MAPS}genes-` })]);
-    for (const prefix of [HUMAN, MACAQUE]) {
+  it('publishes the mouse and human releases: the edge admits no macaque path until its go-live commit', () => {
+    expect(PUBLISHED_ATLAS_RELEASES).toEqual(['hypomap', 'hypomap-human']);
+    expect(PUBLISHED_RELEASE_PREFIXES).toEqual([ATLAS, HUMAN, MAPS]);
+    expect(RELEASE_PATH_RULES).toEqual([
+      ATLAS_RELEASES.hypomap.pathRule, ATLAS_RELEASES['hypomap-human'].pathRule, expect.objectContaining({ shardStart: `/${MAPS}genes-` }),
+    ]);
+    for (const [prefix, allowed] of [[HUMAN, true], [MACAQUE, false]] as const) {
       for (const file of [...HYPOMAP_FIXED_FILES, 'genes-0000.json.gz']) {
-        expect([`${prefix}${file}`, originObject(`${prefix}${file}`).wafAllowed, uploadDecision(`${prefix}${file}`, null)])
-          .toEqual([`${prefix}${file}`, false, 'refused']);
+        expect([`${prefix}${file}`, originObject(`${prefix}${file}`).wafAllowed, uploadDecision(`${prefix}${file}`, null) !== 'refused'])
+          .toEqual([`${prefix}${file}`, allowed, allowed]);
       }
     }
   });

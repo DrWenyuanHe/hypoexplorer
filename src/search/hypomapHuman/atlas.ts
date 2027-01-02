@@ -25,7 +25,7 @@ export const HUMAN_SOURCE: AtlasSource = {
   name: 'HYPOMAP snRNA-seq',
   dataset: 'Not applicable: HYPOMAP snRNA-seq is an external single-nucleus atlas (Tadross et al. 2025; CELLxGENE Discover dataset version af06d70d-a2bc-43c1-8378-bc545bc8ee2c), not a registered HypoExplorer dataset. Each row names a donor.',
   evidence: 'Not recorded: HypoExplorer retains no QC or replication evidence for the HYPOMAP snRNA-seq atlas. The release tag and manifest SHA-256 identify the exact export that was read.',
-  citation: 'Tadross JA, Steuernagel L, Dowsett GKC, et al. A comprehensive spatio-cellular map of the human hypothalamus. Nature. 2025;639(8055):708–716. snRNA-seq atlas from CELLxGENE Discover, with 121,405 nuclei from Siletti et al. 2023 (Science 382:eadd7046).',
+  citation: 'Tadross JA, Steuernagel L, Dowsett GKC, et al. A comprehensive spatio-cellular map of the human hypothalamus. Nature. 2025;639(8055):708–716. snRNA-seq atlas from CELLxGENE Discover, with 121,405 nuclei from Siletti et al. 2023 (Science 382:eadd7046), which the Allen Institute also shares, under CC BY-NC 4.0.',
   doi: '10.1038/s41586-024-08504-8',
   license: 'CC BY 4.0',
   licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',

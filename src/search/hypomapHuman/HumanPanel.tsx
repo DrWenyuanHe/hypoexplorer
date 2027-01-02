@@ -1,6 +1,5 @@
 import { CellAtlasBody } from '../singlecell/CellAtlasBody';
 import { CellAtlasPanel } from '../singlecell/CellAtlasPanel';
-import type { CellAtlasReady } from '../singlecell/model';
 import { storedNote } from '../singlecell/where';
 import { loadHumanCells } from './atlas';
 import { HYPOMAP_HUMAN_CELLS } from './source';
@@ -12,24 +11,25 @@ import { HYPOMAP_HUMAN_CELLS } from './source';
 
 const COHORT = '433,369 nuclei from 11 donors (8 Tadross et al. 2025, 3 Siletti et al. 2023), pooled over donors.';
 
-function Note({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) {
-  const stored = storedNote(HYPOMAP_HUMAN_CELLS, symbol, ready.gene);
-  return (
-    <>
-      {stored && <>{stored} </>}
-      C4 clusters by default (the authors' finest, marker-named level); C3 and C2 are exact roll-ups of the same
-      nuclei. A cluster's region is the authors' cluster-level assignment, not a dissection, so spatial questions
-      belong to the HYPOMAP Visium tile. Most neuron nuclei come from the 3 Siletti donors, whose nuclei also
-      underlie the Human Protein Atlas snRNA-seq clusters tile, so the two tiles are not independent. % detected
-      counts any nucleus with a count, ambient RNA included; mean over all nuclei is the steadier signal.
-    </>
-  );
-}
+const HELP = (
+  <>
+    <p>C4 is the authors' finest level, named by markers. C3 and C2 add up the same nuclei.</p>
+    <p>
+      A cluster's region is the authors' assignment for the whole cluster, not a dissection. For where in the tissue, see
+      the HYPOMAP Visium tile.
+    </p>
+    <p>
+      Most neuron nuclei come from the 3 Siletti donors. The Human Protein Atlas snRNA-seq clusters tile uses the same
+      study (Siletti et al.), so the two tiles are not independent.
+    </p>
+    <p>% detected counts any nucleus with a count, ambient RNA included. The mean over all nuclei is steadier.</p>
+  </>
+);
 
 export function HumanPanel({ symbol }: { symbol: string }) {
   return (
     <CellAtlasPanel symbol={symbol} source={HYPOMAP_HUMAN_CELLS} cohort={COHORT} load={loadHumanCells}>
-      {ready => <CellAtlasBody ready={ready} symbol={symbol} note={<Note ready={ready} symbol={symbol} />} />}
+      {ready => <CellAtlasBody ready={ready} symbol={symbol} stored={storedNote(HYPOMAP_HUMAN_CELLS, symbol, ready.gene)} help={HELP} />}
     </CellAtlasPanel>
   );
 }

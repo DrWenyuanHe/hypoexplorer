@@ -267,8 +267,9 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
      name in mice, and GSTM3 never stands for Gstm5, which the lists pair with the human
      GSTM3, because mice have a Gstm3. A tile then shows no numbers for Gstm5 under GSTM3.
   2. Otherwise it means its counterparts: TP53 is Trp53 in mice, and TAC3 is Tac2.
-  3. The atlases try their own aliases last, and only for the species' own genes and for
-     symbols no list knows. ICAM3, which has no mouse counterpart, does not show Icam5.
+  3. The atlases try their own aliases last, of the symbol or else of the gene's other names,
+     and only for the species' own genes and for symbols no list knows. ICAM3, which has no
+     mouse counterpart, does not show Icam5.
 
   Two sources give the names. `src/data/genePairs.json` holds the pairs of HGNC and the
   Alliance of Genome Resources, as babelgene 22.9 compiled them in September 2022, and two
@@ -301,8 +302,8 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
   that MGI has since replaced (0610010K14Rik, now Bacc1). A release whose search index
   holds no aliases (the human 2026-12-11 one) says so in a miss. Each atlas has one build
   flag and one pin, and its tile shows only when the flag is `1` and the pin names a built release;
-  an atlas is on in a hosted build only once its release is published (the mouse
-  HypoMap since 2026-12-12; the human and macaque atlases are off). The
+  a build with an atlas on is deployed only once its release is published (the mouse
+  HypoMap since 2026-12-12 and the human HYPOMAP since 2027-01-01; the macaque atlas is off). The
   species sit side by side but are never pooled or ranked against each other. The row and
   the search lines say what the answers name for the species shown (`answerNote` in
   `src/search/speciesWhere.tsx`: the highest % detected, or the highest CPM for human
@@ -331,9 +332,9 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
     obese-vs-normal analysis in the explorer, which holds the DE and pseudobulk CPM.
     Built locally ([runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/macaque-atlas/README.md)), not published.
 
-  - Human HYPOMAP snRNA-seq (Tadross et al. 2025), in the human row:
+  - Human HYPOMAP snRNA-seq (Tadross et al. 2025):
     `VITE_HYPOMAP_HUMAN_EXPRESSION`, `src/search/hypomapHuman/`, pinned by
-    `hypomap-human-release.json` (built locally, not published). The 433,369
+    `hypomap-human-release.json` ([delivery](../agent-context/delivery.md#human-hypomap-snrna-seq-atlas)). The 433,369
     nuclei of 11 donors (8 Tadross, 3 Siletti et al. 2023) are pooled over donors.
     All 452 C4 clusters can rank on the tile. The panel switches to C3 and C2,
     which are exact roll-ups of the C4 counts, and shows detected / eligible

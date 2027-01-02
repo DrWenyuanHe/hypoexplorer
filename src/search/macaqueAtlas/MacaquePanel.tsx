@@ -3,7 +3,7 @@ import { openingAnalysis, type ExplorerFocus } from '../../explorer/explorerSess
 import { routeHref } from '../../utils/appLinks';
 import { CellAtlasBody } from '../singlecell/CellAtlasBody';
 import { CellAtlasPanel } from '../singlecell/CellAtlasPanel';
-import type { CellAtlasReady, CellGroup } from '../singlecell/model';
+import type { CellGroup } from '../singlecell/model';
 import { storedNote } from '../singlecell/where';
 import { loadMacaqueCells, MACAQUE_COHORT, MACAQUE_CONTRAST_ID, MACAQUE_DATASET_ID, MACAQUE_MIN_CELLS } from './atlas';
 import { MACAQUE_ATLAS_CELLS } from './source';
@@ -34,27 +34,30 @@ export function explorerHref(group: CellGroup, symbol: string, chartScale?: Expl
   });
 }
 
-function Note({ ready, symbol }: { ready: CellAtlasReady; symbol: string }) {
-  const stored = storedNote(MACAQUE_ATLAS_CELLS, symbol, ready.gene);
-  return (
-    <>
-      {stored && <>{stored} </>}
-      % detected counts nuclei with at least one count, so it can include ambient RNA: abundant transcripts such as
-      POMC are detected in nuclei of other populations, at a lower mean, so compare the mean over all nuclei
-      too. The Normal and Obese columns pool each group's
-      three animals and are descriptive, with no test. A dashed dot is an animal with fewer than {MACAQUE_MIN_CELLS} nuclei
-      of the population, which the registered analysis leaves out of its DE. This is the gene page's only macaque
-      expression readout: the obese-vs-normal DE and the pseudobulk CPM (TMM) are in the explorer.
-    </>
-  );
-}
+const HELP = (
+  <>
+    <p>
+      % detected counts nuclei with at least one count, so it can include ambient RNA: abundant transcripts such as POMC
+      are detected in nuclei of other populations, at a lower mean. Compare the mean over all nuclei too.
+    </p>
+    <p>The Normal and Obese columns pool each group's three animals and are descriptive, with no test.</p>
+    <p>
+      A dashed dot is an animal with fewer than {MACAQUE_MIN_CELLS} nuclei of the population, which the registered analysis
+      leaves out of its DE.
+    </p>
+    <p>
+      This is the gene page's only macaque expression readout: the obese-vs-normal DE and the pseudobulk CPM (TMM) are in
+      the explorer.
+    </p>
+  </>
+);
 
 export function MacaquePanel({ symbol }: { symbol: string }) {
   const chartScale = useChartScale();
   return (
     <CellAtlasPanel symbol={symbol} source={MACAQUE_ATLAS_CELLS} cohort={COHORT} load={loadMacaqueCells}>
       {ready => (
-        <CellAtlasBody ready={ready} symbol={symbol} minUnitCells={MACAQUE_MIN_CELLS} note={<Note ready={ready} symbol={symbol} />}
+        <CellAtlasBody ready={ready} symbol={symbol} minUnitCells={MACAQUE_MIN_CELLS} stored={storedNote(MACAQUE_ATLAS_CELLS, symbol, ready.gene)} help={HELP}
           action={group => (
             <a className="portal-link portal-link--quiet" href={explorerHref(group, ready.gene.symbol, chartScale)}>
               Open {group.code} in the explorer

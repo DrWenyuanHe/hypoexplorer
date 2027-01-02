@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "d7592064c87c77aba6db3d038093b170495ff05782c62b403381a864141f0cfd",
+  "fingerprint": "d1906ee4a01b02f2343f9edc599440ab427b6af7f878169161da5f97a3d9ed3a",
   "outcome": "updated",
-  "explanation": "A new 2027-01-01 entry, Human and mouse genes with different names, says that the two names of a gene are connected, that the page names the gene whose numbers it shows, that several counterparts are named without numbers, which names led to another gene before (TP63, ICAM3, and Id1 to Id4 in NeuroSeq), and that some names still find nothing. CHANGELOG.md has the developer entry with the counts under Unreleased.",
+  "explanation": "A new 2027-01-01 entry, Human and mouse genes with different names, says that the two names of a gene are connected, that the page names the gene whose numbers it shows, that several counterparts are named without numbers, which names led to another gene before (TP63, ICAM3, and Id1 to Id4 in NeuroSeq), what changes for the human cell types published in 0.18.0, and that some names still find nothing. CHANGELOG.md has the developer entry with the counts under Unreleased.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

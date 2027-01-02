@@ -11,11 +11,11 @@ import { toCellAtlas } from './cellAtlas';
 export function CellTypes({ data }: { data: ReadyAtlas }) {
   const ready = useMemo(() => toCellAtlas(data), [data]);
   return (
-    <CellAtlasBody ready={ready} download={false} note={
+    <CellAtlasBody ready={ready} download={false} help={
       <>
-        {WHOLE}, cells pooled across the {data.datasets.length} contributing datasets. Cell types are HypoMap's C25
-        clusters, each with its C7 class; under each name are the finer C66 clusters it holds, largest first.
-        For highly expressed transcripts % detected can include ambient RNA, so mean over all cells is the steadier rank.
+        <p>{WHOLE}, cells pooled across the {data.datasets.length} contributing datasets.</p>
+        <p>Cell types are HypoMap's C25 clusters, each with its C7 class. Under each name are the finer C66 clusters it holds, largest first.</p>
+        <p>For highly expressed transcripts % detected can include ambient RNA, so the mean over all cells is the steadier rank.</p>
       </>
     } />
   );

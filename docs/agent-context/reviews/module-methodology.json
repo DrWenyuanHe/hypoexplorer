@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "4371d205d55071cc0e210cd63da106ba067cff11d1773a9a2ac6c6e171b29076",
+  "fingerprint": "8cec4b9ce166f0ae4251aa24d426059e01e28a541848342f598de37cbb885467",
   "outcome": "updated",
   "explanation": "The methods text on gene names says that an expression source without a gene of the searched name is asked for the gene's other names and its human or mouse counterpart, with the source and date of the lists. The statistics text and its figures are unchanged.",
   "references": [

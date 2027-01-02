@@ -58,13 +58,13 @@ export type HumanRegions =
   | { state: 'loading' }
   | { state: 'failed'; retry: () => void }
   /** Visium lists no gene by this name, or the symbol matches several of its genes. */
-  | { state: 'missing'; text: string }
+  | { state: 'missing'; text: string; hint: string | null }
   /** `gene` is the human gene the values are for, where it is spelled otherwise than the one searched. */
   | { state: 'ready'; answer: Answer; ranked: Where['ranked']; gene: string | null };
 
 /** Said of a symbol HYPOMAP Visium does not list, here and on its own tile: the name is missing, which does not say the gene was not measured. */
-export function visiumMiss(symbol: string): string {
-  return `${HUMAN_REGIONS.name} lists no gene named ${symbol}. It may be there under another name, or may not have been measured.`;
+export function visiumMiss(symbol: string) {
+  return { text: `${HUMAN_REGIONS.name} lists no gene named ${symbol}.`, hint: 'It may be there under another name, or may not have been measured.' };
 }
 
 /** The human regions of the gene in HYPOMAP Visium, from the load the human reference atlases share. */
@@ -78,8 +78,8 @@ export function useHumanRegions(symbol: string): HumanRegions {
   if (load.state !== 'loaded') return { state: 'loading' };
   const visium = load.value;
   if (visium.status !== 'available') {
-    return { state: 'missing', text: visium.status === 'ambiguous'
-      ? `${symbol} matches more than one ${HUMAN_REGIONS.name} gene: ${candidateList(visium.candidates)}. Search one of them.` : visiumMiss(symbol) };
+    return { state: 'missing', ...(visium.status === 'ambiguous'
+      ? { text: `${symbol} matches more than one ${HUMAN_REGIONS.name} gene: ${candidateList(visium.candidates)}. Search one of them.`, hint: null } : visiumMiss(symbol)) };
   }
   const where = humanRegionWhere(visium.rows[0]?.regions ?? []);
   const answer = humanRegionAnswer(where);
@@ -174,7 +174,7 @@ function HumanRegionLine({ human }: { human: HumanRegions }) {
     <Line species="Human">
       {human.state === 'loading' ? <Waiting />
         : human.state === 'failed' ? <LoadFailed what="the human regions" onRetry={human.retry} />
-          : human.state === 'missing' ? <span className="where-rest">{human.text}</span>
+          : human.state === 'missing' ? <span className="where-rest">{human.text}{human.hint && ` ${human.hint}`}</span>
             : join(human.answer)}
     </Line>
   );

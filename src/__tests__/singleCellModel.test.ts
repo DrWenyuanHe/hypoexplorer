@@ -253,6 +253,13 @@ describe('resolveSymbol', () => {
     expect(found('shared', [link(true, 'GONE')])).toEqual({ state: 'missing' });
   });
 
+  it("follows an alias of the gene's other names last, and not where the symbol names a feature outside the export", () => {
+    const byNew = { ...index, aliases: { newname: [3] }, outside_export_candidates: { outside: [{ canonical_symbol: 'Outside' }] } };
+    expect(resolveSymbol(byNew, 'oldname', [link(false, 'NEWNAME', 'OLDNAME')])).toEqual({ state: 'found', position: 3 });
+    expect(resolveSymbol(byNew, 'oldname', [link(true, 'NEWNAME')])).toEqual({ state: 'missing' });
+    expect(resolveSymbol(byNew, 'outside', [link(false, 'NEWNAME', 'OUTSIDE')])).toEqual({ state: 'missing' });
+  });
+
   it('never reads the prototype', () => {
     expect(found('new', [link(true, 'constructor')])).toEqual({ state: 'missing' });
     expect(resolveSymbol(index, 'constructor')).toEqual({ state: 'missing' });

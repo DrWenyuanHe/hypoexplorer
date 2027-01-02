@@ -98,7 +98,9 @@ describe('MacaquePanel', () => {
     const e9 = within(rows[0]).getAllByRole('cell').map(cell => cell.textContent);
     expect(e9.slice(0, 6)).toEqual(['Glutamatergic', '64.94%', '6,400 of 9,855', '65.07% 4,100/6,301', '64.72% 2,300/3,554', '3.00']);
     expect(table.textContent).not.toMatch(/CPM/);
-    expect(screen.getByText(/This is the gene page's only macaque expression readout/)).toBeTruthy();
+    // How to read the table is behind its (?).
+    fireEvent.click(screen.getByRole('button', { name: 'About detection by population' }));
+    expect(screen.getByRole('tooltip').textContent).toMatch(/ambient RNA.*descriptive, with no test.*fewer than 15 nuclei.*only macaque expression readout/);
     expect(screen.getByText('Lei et al. 2024, Cell Metab (CNP0003785) · aggregated per population by HypoExplorer')).toBeTruthy();
     // The line's count is what the table pools: every population's eligible nuclei.
     fireEvent.click(screen.getByRole('button', { name: 'Show all 60 populations' }));

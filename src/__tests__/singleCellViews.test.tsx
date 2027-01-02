@@ -5,6 +5,7 @@ import { CellAtlasBody } from '../search/singlecell/CellAtlasBody';
 import { CellAtlasPanel } from '../search/singlecell/CellAtlasPanel';
 import { type CellAtlasReady, type CellAtlasResult, type CellGroup, cellMetrics, poolCells } from '../search/singlecell/model';
 import { csvDownloadTable } from './csvDownload';
+import { tipText } from './tipText';
 
 // The shared panel views with an atlas built by hand: two donor groups (Normal, Obese),
 // a ranked table, the dot matrix and the CSV. Each atlas's own panel is tested with its
@@ -48,8 +49,10 @@ beforeEach(() => { downloadFile.mockClear(); });
 
 describe('CellAtlasBody', () => {
   it('ranks by % detected, names each column in the atlas words and splits % detected by unit group', () => {
-    render(<CellAtlasBody ready={atlas(GROUPS)} minUnitCells={50} note="Nuclei from 2 monkeys." />);
-    expect(screen.getByText('Nuclei from 2 monkeys.')).toBeTruthy();
+    render(<CellAtlasBody ready={atlas(GROUPS)} minUnitCells={50} help="Nuclei from 2 monkeys." />);
+    // The help waits behind the table's (?).
+    expect(screen.queryByText('Nuclei from 2 monkeys.')).toBeNull();
+    expect(tipText(document.body, 'About detection by population')).toBe('Nuclei from 2 monkeys.');
     const table = screen.getByRole('table', { name: 'POMC detection by HypoMap population, most detected first' });
     const headers = within(table).getAllByRole('columnheader').map(cell => cell.textContent);
     expect(headers).toEqual([

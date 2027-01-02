@@ -726,6 +726,7 @@ function CellHelp({ ready, symbol, source, top }: { ready: CellAtlasReady | null
 function humanRegionFact(regions: HumanRegions) {
   if (regions.state === 'loading') return <span className="where-rest motion-delayed">Loading…</span>;
   if (regions.state === 'failed') return <LoadFailed what="the regions" onRetry={regions.retry} />;
+  // The single-cell atlas above it found the human gene by this symbol or another of its names, or has said itself why it may not have.
   if (regions.state === 'missing') return <span className="where-rest">{regions.text}</span>;
   return regions.answer;
 }
@@ -828,7 +829,7 @@ function HumanRegionTile({ symbol, regions, order, onShow }: { symbol: string; r
             </div>
             {regions.gene && <p className="portal-note">Values for human {regions.gene}.</p>}
           </div>
-        ) : regions.state === 'missing' ? <p className="portal-note motion-fade">{regions.text}</p>
+        ) : regions.state === 'missing' ? <p className="portal-note motion-fade">{regions.text}{regions.hint && ` ${regions.hint}`}</p>
           : <WhereFacts rows={[['Region', humanRegionFact(regions)]]} />}
       </section>
       {/* Only where the maps are, or may still come: after a failed read there is nothing to show. */}
@@ -896,7 +897,9 @@ function atlasGap(atlas: ReferenceAtlas | null, symbol: string): ReactNode {
   // retry reads the failed atlas again.
   if (atlas.status === 'unavailable') return <AtlasLoadFailed />;
   if (atlas.status === 'not-retained') {
-    return atlas.source.id === REFERENCE_ATLAS_SOURCES.visium ? visiumMiss(symbol) : `${symbol} is not in this atlas.`;
+    if (atlas.source.id !== REFERENCE_ATLAS_SOURCES.visium) return `${symbol} is not in this atlas.`;
+    const miss = visiumMiss(symbol);
+    return `${miss.text} ${miss.hint}`;
   }
   if (atlas.status === 'ambiguous') return `${symbol} matches more than one gene (${candidateList(atlas.candidates)}). Search one of them.`;
   return null;

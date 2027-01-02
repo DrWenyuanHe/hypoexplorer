@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "5f3e223234f6ffcc4c4437bafd4defaa70d4a8fdd0698827272f47bf3169720b",
+  "fingerprint": "ef74d81068fc99445ab21571fa82c073441c9fc5823b47814387bea860fa68fd",
   "outcome": "updated",
   "explanation": "genePairs.json lists the human and mouse genes that go by different names, built in hypoexplorer-analysis (scripts/hypomap/gene_pairs.py) for the pinned HypoMap release, and genePairs.ts reads it: geneLinks gives the genes a symbol can mean in a species, readAs the names a source holds, currentName a gene's current symbol, and loadOlderNames the rename table, failing where it did not load. The expression sources and atlases use them; the query indexes, study results and bundle loaders do not. symbolRenames.ts lost renameGroupsFor, which nothing used any more. No registry or loader policy changed.",
   "references": [

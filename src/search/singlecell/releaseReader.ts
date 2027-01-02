@@ -71,8 +71,8 @@ type IndexedGene = readonly [id: string, symbol: string, ...rest: unknown[]];
 
 /**
  * A current symbol first, then the gene's other names in the atlas's species (`links`,
- * src/data/genePairs.ts), then an alias; a symbol that also names a feature outside the
- * export is ambiguous. A symbol the lists pair, or know to have no counterpart, never
+ * src/data/genePairs.ts), then an alias of the symbol, or else of the gene's other names; a
+ * symbol that also names a feature outside the export is ambiguous. A symbol the lists pair, or know to have no counterpart, never
  * reaches an alias, which can lead to another gene: MGI lists TP63 as an alias of Tcp1, and
  * human TP63 is Trp63 in mice. Ambiguity candidates are deduplicated, and candidates that share
  * a symbol (human Y_RNA names 134 features) are each named with their identifier, which
@@ -82,6 +82,7 @@ export function resolveSymbol<G extends IndexedGene>(
   index: SearchIndex<G>, symbol: string, links: readonly GeneLink[] | null = null,
 ): { state: 'found'; position: number; link?: GeneLink } | CellAtlasMiss {
   const at = (name: string) => own(index.current_symbols, symbolKey(name));
+  const aliasOf = (name: string) => own(index.aliases, symbolKey(name)) ?? [];
   const exact = at(symbol);
   const linked = new Map<number, GeneLink>();
   if (!exact) {
@@ -91,11 +92,13 @@ export function resolveSymbol<G extends IndexedGene>(
   }
   let named = exact ?? [...linked.keys()];
   // Two features can share a gene's current name (Atp5po); the release's alias says which one an older name meant.
-  const meant = named.length > 1 && !exact && new Set(linked.values()).size === 1 ? own(index.aliases, symbolKey(symbol)) : undefined;
+  const meant = named.length > 1 && !exact && new Set(linked.values()).size === 1 ? aliasOf(symbol) : undefined;
   if (meant?.length === 1 && linked.has(meant[0])) named = meant;
   const aliased = !named.length && !links?.every(link => link.counterpart);
-  const matches = aliased ? own(index.aliases, symbolKey(symbol)) ?? [] : named;
   const outside = (aliased && own(index.outside_export_candidates, symbolKey(symbol))) || [];
+  let matches = aliased ? aliasOf(symbol) : named;
+  // The macaque atlas stores C19orf70 as MIC13 and lists only its current name, MICOS13, as an alias.
+  if (!matches.length && !outside.length) matches = [...new Set(links?.flatMap(link => link.counterpart ? [] : link.names.flatMap(aliasOf)))];
   if (matches.length + outside.length > 1) {
     const inside = matches.map(i => ({ id: index.genes[i][0], symbol: index.genes[i][1] }));
     const symbols = [...inside.map(gene => gene.symbol), ...outside.map(gene => gene.canonical_symbol)];

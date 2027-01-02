@@ -135,15 +135,18 @@ describe.skipIf(!installed)(`installed HYPOMAP snRNA-seq release ${pin.tag}`, ()
   });
 
   it('says a name no list connects with the symbol it stores is not found under that name', async () => {
-    // The release's search index has no aliases, so the tile cannot claim the gene is absent.
-    const miss = await loadHumanCells('IL36R');
+    // BRIX1's older name, which no study stores. The release's search index has no aliases, so the tile cannot claim the gene is absent.
+    const miss = await loadHumanCells('BXDC2');
     expect(miss).toEqual({ state: 'missing', withoutAliases: true });
     if (miss.state === 'ready') return;
-    expect(missText(miss, 'IL36R', 'HYPOMAP snRNA-seq')).toBe('HYPOMAP snRNA-seq lists no gene named IL36R, and its gene list holds no aliases.');
+    expect(missText(miss, 'BXDC2', 'HYPOMAP snRNA-seq')).toBe('HYPOMAP snRNA-seq lists no gene named BXDC2, and its gene list holds no aliases.');
   });
 
-  it('finds a gene under its mouse name', async () => {
-    expect((await ready('IFT54')).gene).toMatchObject({ symbol: 'TRAF3IP1', relation: 'the human counterpart of Ift54' });
-    expect((await ready('TRAF3IP1')).gene).toMatchObject({ symbol: 'TRAF3IP1', relation: undefined });
+  it('finds a gene under its mouse name and under a newer human one', async () => {
+    expect((await ready('Trp53')).gene).toMatchObject({ symbol: 'TP53', relation: 'the human counterpart of Trp53' });
+    expect((await ready('TP53')).gene).toMatchObject({ symbol: 'TP53', relation: undefined });
+    for (const [name, stored] of [['IFT54', 'TRAF3IP1'], ['IL36R', 'IL1RL2'], ['ZBTB35', 'ZNF131']]) {
+      expect((await ready(name)).gene).toMatchObject({ symbol: stored, relation: `another name of ${name}` });
+    }
   });
 });
