@@ -272,8 +272,7 @@ The animal row, "Animal hypothalamus", holds three tiles, under the species row 
   holds no aliases (the human 2026-12-11 one) says so in a miss. Each atlas has one build
   flag and one pin, and its tile shows only when the flag is `1` and the pin names a built release;
   a build with an atlas on is deployed only once its release is published (the mouse
-  HypoMap since 2026-12-12; the human HYPOMAP is switched on and waits for its
-  publication; the macaque atlas is off). The
+  HypoMap since 2026-12-12 and the human HYPOMAP since 2027-01-01; the macaque atlas is off). The
   species sit side by side but are never pooled or ranked against each other. The row and
   the search lines say what the answers name for the species shown (`answerNote` in
   `src/search/speciesWhere.tsx`: the highest % detected, or the highest CPM for human

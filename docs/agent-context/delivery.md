@@ -518,23 +518,21 @@ R2, and each matches its local file's SHA-256 when downloaded from the data host
 and CI's browser smoke read the data host; `dev:offline` with the flag in
 `.env.offline.local` reads the local copy.
 
-A new human tag needs the maintainer's approval of its files and licence, then, in order:
+A new human tag needs the maintainer's approval of its files and licence. The rules admit
+one tag per release and the live site reads this one, so the upload comes before the rules:
 
-1. Change the pin. `src/data/dataOriginLayout.ts` is a contract file: change it only if the
-   admitted releases change, in hypoexplorer-analysis first, and copy it here with
-   `contract:sync` ([steps](../runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)).
-2. From the branch, [the HypoMap atlas](#hypomap-atlas) step 2 (`edge:apply`). Until the
-   branch is merged, run `edge:apply` and `verify:edge` only from it: from `main`,
-   `edge:apply --apply` would undo the change, and `verify:edge` would report the new
-   manifest as wrongly admitted. That report is no reason to roll back.
-3. `pnpm run upload:bundles --hypomap-human-only --remote-dry-run --env-file .env.cfdeploy`,
-   then the same command without `--remote-dry-run`.
-4. `pnpm run verify:edge --hypomap-human`, once for each app origin.
-5. On the branch, update this status, renew the review records that this makes stale, and
-   [raise the version](../DEVELOPMENT.md#deploying): `deploy:cf` stops while `CHANGELOG.md`
-   lists unreleased changes.
-6. Merge into `main`, run `pnpm run deploy:cf`, and check on the POMC gene page that the Human tile and
-   its viewer load.
+1. On a branch, change the pin and render the payloads (`edge:apply --write-payloads`).
+   `src/data/dataOriginLayout.ts` is a contract file: change it only if the admitted releases
+   change, in hypoexplorer-analysis first, and copy it here with `contract:sync`
+   ([steps](../runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)).
+2. `pnpm run upload:bundles --hypomap-human-only --remote-dry-run --env-file .env.cfdeploy`,
+   then the same command without `--remote-dry-run`. Uploads do not pass the edge rules.
+3. Update this status, renew the review records that this makes stale,
+   [raise the version](../DEVELOPMENT.md#deploying) (`deploy:cf` stops while `CHANGELOG.md`
+   lists unreleased changes), and merge into `main`.
+4. From `main`, back to back: `edge:apply --apply`, `verify:edge --hypomap-human` once for
+   each app origin, and `deploy:cf`. The human tile fails to load in between.
+5. Check on the POMC gene page that the Human tile and its viewer load.
 
 On 2027-01-01 there was no `CLOUDFLARE_EDGE_TOKEN` at hand, and Wrangler's login cannot edit
 zone firewall rules. The two rules were written with Cloudflare's `cf` CLI instead:

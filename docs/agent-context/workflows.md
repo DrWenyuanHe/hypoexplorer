@@ -237,8 +237,8 @@ path rule and the uploader; `scripts/lib/hypomapAtlas.mts` verifies an installed
 release before `upload:bundles --hypomap-only` publishes it. The path rule names the
 pinned tag, so a tag change regenerates the Cloudflare payloads. The manual rule,
 CORS and upload steps are in [delivery](delivery.md#hypomap-atlas). A build with an
-atlas's flag on is deployed only once that atlas's steps are done; the human one's
-are [not yet](delivery.md#human-hypomap-snrna-seq-atlas).
+atlas's flag on is deployed only once that atlas's steps are done: the mouse one's since
+2026-12-12, the human one's since [2027-01-01](delivery.md#human-hypomap-snrna-seq-atlas).
 
 Interaction and motion follow DESIGN.md §6–7. A press always answers; a
 one-click action that throws work away (Clear all, Clear filters, the compare
