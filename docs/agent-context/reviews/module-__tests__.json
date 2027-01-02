@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "2b5f2bba448f0f2dd608d9442fc7f8715b6cda3bb9465305a6ec16a18671304b",
+  "fingerprint": "22f047c34d04ce0dd5d61aab146ed64e63909fd0fea9f5941a432d4c9a7d43da",
   "outcome": "updated",
-  "explanation": "genePairs.test.ts is new: the pair file against the pinned HypoMap release, the rules of geneLinks, a rename table that does not load, and loadExpressionGenes over sources that store other names. Tests of the atlas clients, viewers and tiles give the rename table as an empty one, because a null table now means a failed load. New cases cover the mouse atlas, NeuroSeq and the human atlases read through a counterpart, several candidates, the note and CSV of the mouse viewer, Id1 to Id4, and bars that name the stored symbol.",
+  "explanation": "genePairs.test.ts is new: the pair file against the pinned HypoMap release, the rules of geneLinks, a rename table that does not load, and loadExpressionGenes over sources that store other names. Tests of the atlas clients, viewers and tiles give the rename table as an empty one, because a null table now means a failed load. New cases cover the mouse atlas, NeuroSeq and the human atlases read through a counterpart, several candidates, the note and CSV of the mouse viewer, Id1 to Id4, and bars that name the stored symbol. externalReference.test.ts expects the Visium label to say not listed.",
   "references": [
     "src/__tests__/genePairs.test.ts",
     "src/__tests__/familyTeaser.test.ts",

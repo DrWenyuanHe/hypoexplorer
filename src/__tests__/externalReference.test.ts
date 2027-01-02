@@ -168,7 +168,7 @@ describe('HYPOMAP Visium by region', () => {
     expect(visium).toMatchObject({
       id: VISIUM, collection: 'external', scope: 'tissue', species: 'Homo sapiens', valueKind: 'samples',
       featureLevel: 'gene', groupKind: 'region', unit: 'FFPE Visium probe-count CPM', sampleCount: 143,
-      absentLabel: 'Not measured in this Visium probe panel',
+      absentLabel: 'Not listed in this Visium probe panel',
     });
     expect(visium.conditions).toHaveLength(23);
     expect(visium.conditions.every((condition) => !condition.referenceEligible)).toBe(true);
@@ -203,7 +203,7 @@ describe('HYPOMAP Visium by region', () => {
     expect(visium.notes).toMatch(/55 µm/);
   });
 
-  it('matches a mouse symbol to the human gene, keeps measured zeros and reports off-panel genes as not measured', async () => {
+  it('matches a mouse symbol to the human gene, keeps measured zeros and reports off-panel genes as not listed', async () => {
     localFetch();
     const visium = await source(VISIUM);
     const [pomc, zero, igf2] = await loadExternalExpression(visium, ['Pomc', 'TSPY1', 'IGF2']);

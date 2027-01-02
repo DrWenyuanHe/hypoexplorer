@@ -93,7 +93,7 @@ the tracked extract produces (`--check`), instead of fetching it from the app ho
   out on top.
 - All 18,085 panel genes are included. Six (BPIFB6, HNRNPCL3, LRRC70, PRH2,
   PVRIG, TSPY1) have no count in any spot and are stored as measured zeros.
-  Genes outside the panel, such as IGF2 and HCRT, are reported as "Not measured
+  Genes outside the panel, such as IGF2 and HCRT, are reported as "Not listed
   in this Visium probe panel", never as zero.
 
 ## What the build checks
