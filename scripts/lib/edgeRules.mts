@@ -64,15 +64,15 @@ export const RUNTIME_OWNED_ENABLED = new Set([REF_SHUTOFF]);
  * which the rate limit and the spend guard bound.
  *
  * Plus the pinned releases: the published single-cell atlases
- * (PUBLISHED_ATLAS_RELEASES in the layout; today only the mouse HypoMap tag
- * named in hypomap-release.json; gene shards `genes-` + exactly four characters
- * + `.json.gz`) and the Visium section maps (visium-maps-release.json; shards
+ * (PUBLISHED_ATLAS_RELEASES in the layout; today the mouse HypoMap and human
+ * HYPOMAP tags named in hypomap-release.json and hypomap-human-release.json; gene
+ * shards `genes-` + exactly four characters + `.json.gz`) and the Visium section maps (visium-maps-release.json; shards
  * `genes-` + four characters + `.bin.gz`), each by its three fixed files' exact
  * paths and its shard path length. Without regex the rule cannot require those
  * four characters to be digits; a non-digit name is a 404. A new tag, or an
  * atlas joining the published list, changes this rule, so apply it before
- * uploading the release or deploying a build that reads it. The human and
- * macaque releases are pinned but unpublished, so this rule refuses them.
+ * uploading the release or deploying a build that reads it. The macaque release
+ * is pinned but unpublished, so this rule refuses it.
  */
 const ALLOWED_PREFIXES = BUNDLE_TREES.map((tree) => `/${tree}/`);
 export const ALLOWED_METHODS = ['GET', 'HEAD'] as const;

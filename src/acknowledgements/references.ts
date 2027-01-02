@@ -109,8 +109,16 @@ export const SOFTWARE_REFERENCES: readonly SoftwareReference[] = [
   },
   {
     resource: 'HPA single-nucleus brain',
-    ref: 'Siletti K, Hodge R, Mossi Albiach A, et al. Transcriptomic diversity of cell types across the adult human brain. Science. 2023;382(6667):eadd7046. Source of the HPA single-nucleus hypothalamus clusters.',
+    ref: 'Siletti K, Hodge R, Mossi Albiach A, et al. Transcriptomic diversity of cell types across the adult human brain. Science. 2023;382(6667):eadd7046. Source of the HPA single-nucleus hypothalamus clusters; 121,405 of its hypothalamus nuclei are also part of the HYPOMAP human snRNA-seq atlas.',
     doi: '10.1126/science.add7046',
+  },
+  // Human HYPOMAP snRNA-seq atlas (CELLxGENE Discover collection
+  // d0941303-7ce3-4422-9249-cf31eb98c480, dataset version
+  // af06d70d-a2bc-43c1-8378-bc545bc8ee2c), pinned by hypomap-human-release.json.
+  {
+    resource: 'HYPOMAP human snRNA-seq',
+    ref: 'Tadross JA, Steuernagel L, Dowsett GKC, et al. A comprehensive spatio-cellular map of the human hypothalamus. Nature. 2025;639(8055):708–716. Atlas from CELLxGENE Discover, CC BY 4.0, transformed by HypoExplorer into counts per donor and cell cluster.',
+    doi: '10.1038/s41586-024-08504-8',
   },
   // Mouse HypoMap atlas (data/hypomap; CELLxGENE Discover collection
   // d86517f0-fa7e-4266-b82e-a521350d6d36, CC BY 4.0), read by the HypoMap views
@@ -137,5 +145,5 @@ export const SOFTWARE_REFERENCES: readonly SoftwareReference[] = [
 /** Acknowledgement paragraphs, as plain sentences. */
 export const ACKNOWLEDGEMENTS: readonly string[] = [
   'We thank Lei et al. (Cell Metab, 2024) for generating and openly publishing the macaque hypothalamus single-nucleus dataset that HypoExplorer re-analyzes, and every group whose deposited data appear in the collection.',
-  'We also thank the teams behind MSigDB (Broad Institute) and msigdbr, Reactome, KEGG, the Gene Ontology Consortium, GTEx, the Human Protein Atlas, the Allen Institute for Brain Science, the HYPOMAP authors (Tadross et al., human Visium sections), the mouse HypoMap authors (Steuernagel et al.), Janelia\'s NeuroSeq, and the Goff Lab (GSE147092 oxytocin-neuron reference), and the Bioconductor developers of edgeR, limma and fgsea, for the annotations, reference data and analysis software used here.',
+  'We also thank the teams behind MSigDB (Broad Institute) and msigdbr, Reactome, KEGG, the Gene Ontology Consortium, GTEx, the Human Protein Atlas, the Allen Institute for Brain Science, the HYPOMAP authors (Tadross et al., human snRNA-seq atlas and Visium sections), Siletti et al. (Linnarsson laboratory, Karolinska Institutet, and the Allen Institute) and the BRAIN Initiative Cell Census Network (BICCN) for the adult human brain nuclei in that atlas, the mouse HypoMap authors (Steuernagel et al.), Janelia\'s NeuroSeq, and the Goff Lab (GSE147092 oxytocin-neuron reference), and the Bioconductor developers of edgeR, limma and fgsea, for the annotations, reference data and analysis software used here.',
 ];

@@ -90,9 +90,9 @@ in every tab, even after the edge served 200. `public/_headers` now holds a
 `# @hashed-assets` marker. The build's `pinHashedAssetHeaders` plugin replaces it
 with one rule per emitted file ([hashedAssetHeaders.mts](../../scripts/lib/hashedAssetHeaders.mts)).
 An unknown `/assets/` URL then gets a 404 with no caching headers.
-Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets, and 98 (90
-assets) once the gene page's single-cell atlases added their lazy chunks, which
-are emitted even with the atlas flags off. Two rules are left, so a change that
+Cloudflare allows 100 rules: 86 on 2026-12-11, 78 of them assets, and 99 (91
+assets) on 2027-01-01, mostly from the lazy chunks of the gene page's single-cell
+atlases, which are emitted even with the atlas flags off. One rule is left, so a change that
 adds hashed files must first merge chunks or move to the fallback below. A
 `codeSplitting` group over the atlas modules was tried and rejected: under this
 config it also captured the modules they import, giving a 270 KB chunk that the
@@ -337,8 +337,9 @@ would skip that file's checksum, because it verifies only gzip bytes.
 `manifestSha256` after decoding either way. This follows from the uploader and
 the reader, not from a live response. The repository's edge path rule
 (`cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json`) admits the
-pinned tag's manifest, metadata, search index and `genes-` shards, because `hypomap`
-is in `PUBLISHED_ATLAS_RELEASES` in the
+manifest, metadata, search index and `genes-` shards of each published pinned tag, the
+mouse and the human one, because `hypomap` and `hypomap-human`
+are in `PUBLISHED_ATLAS_RELEASES` in the
 [data-origin layout](../../src/data/dataOriginLayout.ts); whether the live
 zone rule and the bucket match it is checked against the zone, not this file.
 
@@ -373,14 +374,15 @@ by the steps below: the edge path and burst rules name the tag, its 404 objects
 `.env.production` sets `VITE_HYPOMAP_EXPRESSION=1`.
 
 Loopback pages in online development, Vite preview and browser smoke tests use
-`/__published/` for pinned mouse HypoMap and Visium files. The [Vite proxy](../../scripts/lib/atlasProxy.mts)
+`/__published/` for the pinned files of the published atlases and the Visium maps. The [Vite proxy](../../scripts/lib/atlasProxy.mts)
 accepts only GET and HEAD for published release paths and strips credentials.
 Smoke preview reads the data origin from the built `version.json`. Tests use the
 same browser requests as a local preview. The hosted app still requests files
-directly from the data origin. `verify:edge --hypomap` checks hosted CORS.
+directly from the data origin. `verify:edge --hypomap` and `--hypomap-human` check hosted
+CORS.
 
-Offline requests stay on the local server. Unpublished human and macaque releases
-also use local files on loopback and require their respective flags and installations.
+Offline requests stay on the local server. The unpublished macaque release also uses
+local files on loopback and requires its flag and installation.
 The [reader](../../src/search/singlecell/releaseReader.ts) reports missing files,
 refused reads and network errors. Local previews identify disabled viewers.
 
@@ -404,15 +406,15 @@ To publish an atlas tag, in order, each step only with the maintainer's approval
 6. Only then commit `VITE_HYPOMAP_EXPRESSION=1` in `.env.production` and run
    `pnpm run deploy:cf`, with a hosted smoke check that the POMC gene page shows the
    HypoMap tile. In the same commit, update
-   [expression.smoke.spec.ts](../../scripts/smoke/expression.smoke.spec.ts). Done
-   for the mouse atlas on 2026-12-12: the spec expects exactly two species tiles,
-   `hypomap-mouse` (which ranks GLU-5 first for POMC) and `human-regions`. A tile is
+   [expression.smoke.spec.ts](../../scripts/smoke/expression.smoke.spec.ts). The
+   spec expects exactly two species tiles for POMC: `hypomap-mouse`, which ranks GLU-5
+   first, and `hypomap-human`, which ranks C4-373 (340 of 417 nuclei) first. A tile is
    drawn as soon as a flag is on and its pin names a built release, before any data
-   loads, so a human go-live must expect `hypomap-human` in place of `human-regions`,
-   and a macaque go-live a third tile, `macaque-atlas`.
+   loads, so a macaque go-live must expect a third tile, `macaque-atlas`.
 
 A new tag repeats steps 1, 2, 4 and 5 on a branch that changes the pin, because the
-path rule names the tag and is written from the pin. The rule admits one tag, so
+path rule names the tag and is written from the pin. The rule admits one tag per
+release, so
 while the flag is on, `edge:apply --apply` stops admitting the tag the deployed build
 reads: upload and check the new tag first (R2 uploads do not pass the edge rules),
 then run `edge:apply --apply`, `verify:edge --hypomap` and `deploy:cf` back to back,
@@ -477,25 +479,66 @@ record the new anchors with `--record` and rebuild with `pnpm run build:expressi
 
 ## Human HYPOMAP snRNA-seq atlas
 
-Built locally, not published; `VITE_HYPOMAP_HUMAN_EXPRESSION` stays off in hosted
-builds. `hypomap-human-release.json` pins the tag, the archive and manifest SHA-256 that
+The second hosted atlas: `VITE_HYPOMAP_HUMAN_EXPRESSION` is `1` in `.env.production` and
+`.env.development`. `hypomap-human-release.json` pins the tag, the archive and manifest SHA-256 that
 `build:hypomap-human --atlas <human h5ad>` in hypoexplorer-analysis reproduces from the pinned
 CELLxGENE H5AD ([runbook](https://github.com/DrWenyuanHe/hypoexplorer/blob/631f6bfe262dc08f0a5fab3f4d282d21cbd6f4c1/data/hypomap/human/README.md)).
 `pnpm run fetch:hypomap-human <archive>` installs it into `public/hypomap/<tag>/` for
-`dev:offline`, where the flag may be `1`. The release would be served under
-`hypomap/<tag>/` beside the mouse one, but nothing admits it yet: it is not in
-`PUBLISHED_ATLAS_RELEASES` in the [data-origin layout](../../src/data/dataOriginLayout.ts),
-so the data host's path rule answers its paths with a 403, `upload:bundles
---hypomap-human-only` refuses it, a full upload never carries it
-([hypomapAtlas.mts](../../scripts/lib/hypomapAtlas.mts)) and `verify:edge` checks that
-its manifest stays blocked. Publishing needs the maintainer's decision on the derived
-per-donor aggregates and the CC BY 4.0 basis. Then, in one approved go-live commit,
-add `'hypomap-human'` to `PUBLISHED_ATLAS_RELEASES`, run
-`pnpm run edge:apply --write-payloads` and commit the regenerated `cloudflare/`
-payloads; then follow [the HypoMap atlas](#hypomap-atlas) steps 2 to 6 with
-`pnpm run upload:bundles --hypomap-human-only` (`--remote-dry-run` first),
-`pnpm run verify:edge --hypomap-human` and `VITE_HYPOMAP_HUMAN_EXPRESSION=1`. Never a
-full upload.
+`dev:offline`. The release sits under `hypomap/<tag>/` beside the mouse one: 580 files,
+223 MB. A first lookup reads the manifest, metadata and search index once (0.8 MB), then
+one shard per gene (385 KB averaged over all shards, about 600 KB for a protein-coding
+gene, 830 KB at most). A full upload never carries it
+([hypomapAtlas.mts](../../scripts/lib/hypomapAtlas.mts)); only `--hypomap-human-only` does.
+
+What it makes public, for every feature, donor and C4 cluster: how many nuclei have a count
+and the sum of their values. 245 of the 2,811 donor and cluster pairs that hold any nuclei
+hold exactly one, so there the two numbers are that nucleus's own. `metadata.json.gz` also
+lists each of the 11 donors with its ID, study, sex, age in years, and sample and nuclei
+counts, and how many nuclei it has in each cluster.
+CELLxGENE publishes the same IDs, sexes and ages in the source file, and on 2027-01-01 the
+maintainer chose to keep the ages.
+The app shows donor IDs only. The recorded sexes agree with the release's own counts: XIST is
+detected in 84% to 96% of the nuclei of the five female donors and in under 1% of the six
+male donors', and UTY the other way round (under 1%; 51% to 89%).
+
+Licence basis, read on 2027-01-01: the authors' Cambridge deposit of the atlas
+(doi:10.17863/CAM.111988) is CC BY 4.0 in DataCite, its record and its README, and
+CELLxGENE's submission policy offers its datasets under the same licence. The Siletti nuclei
+are less certain: those authors' repository names no data licence, and the Allen Institute,
+which co-produced them, labels its own copy
+[CC BY-NC 4.0](https://alleninstitute.github.io/abc_atlas_access/descriptions/WHB-10Xv3.html).
+Either licence allows non-commercial use with credit. Confirm with the Siletti authors
+before any commercial use. BICCN's terms ask web applications to credit it and the
+laboratories; How to cite does.
+
+Hosted status of the pinned `hypomap-human-2026-12-11`, published on 2027-01-01 with
+version 0.18.0: the edge path and burst rules name the tag, its 580 objects (223 MB) are in
+R2, and each matches its local file's SHA-256 when downloaded from the data host.
+`verify:edge --hypomap-human` passed for both app origins. Online development, `vite preview`
+and CI's browser smoke read the data host; `dev:offline` with the flag in
+`.env.offline.local` reads the local copy.
+
+A new human tag needs the maintainer's approval of its files and licence. The rules admit
+one tag per release and the live site reads this one, so the upload comes before the rules:
+
+1. On a branch, change the pin and render the payloads (`edge:apply --write-payloads`).
+   `src/data/dataOriginLayout.ts` is a contract file: change it only if the admitted releases
+   change, in hypoexplorer-analysis first, and copy it here with `contract:sync`
+   ([steps](../runbooks/REPOSITORY_SPLIT.md#change-a-contract-file)).
+2. `pnpm run upload:bundles --hypomap-human-only --remote-dry-run --env-file .env.cfdeploy`,
+   then the same command without `--remote-dry-run`. Uploads do not pass the edge rules.
+3. Update this status, renew the review records that this makes stale,
+   [raise the version](../DEVELOPMENT.md#deploying) (`deploy:cf` stops while `CHANGELOG.md`
+   lists unreleased changes), and merge into `main`.
+4. From `main`, back to back: `edge:apply --apply`, `verify:edge --hypomap-human` once for
+   each app origin, and `deploy:cf`. The human tile fails to load in between.
+5. Check on the POMC gene page that the Human tile and its viewer load.
+
+On 2027-01-01 there was no `CLOUDFLARE_EDGE_TOKEN` at hand, and Wrangler's login cannot edit
+zone firewall rules. The two rules were written with Cloudflare's `cf` CLI instead:
+`cf auth login --scopes zone.read zone-waf.read zone-waf.write`, then
+`cf rulesets rules update` with the bodies that `planPhase`
+([edgeRules.mts](../../scripts/lib/edgeRules.mts)) computes from the live rules.
 
 ## Macaque single-nucleus atlas
 
@@ -518,9 +561,10 @@ answers `macaque-atlas/<tag>/` with a 403, `upload:bundles --macaque-atlas-only`
 refuses it, a full upload never carries it
 ([hypomapAtlas.mts](../../scripts/lib/hypomapAtlas.mts)) and `verify:edge` checks that
 its manifest stays blocked. Publishing first needs the maintainer's decision on the
-per-animal aggregates and the source terms. Then, in one approved go-live commit, add
-`'macaque-atlas'` to `PUBLISHED_ATLAS_RELEASES`, run
-`pnpm run edge:apply --write-payloads` and commit the regenerated `cloudflare/`
+per-animal aggregates and the source terms. Then add `'macaque-atlas'` to
+`PUBLISHED_ATLAS_RELEASES` in hypoexplorer-analysis and copy the file here with
+`contract:sync` (it is a contract file). In the same approved go-live commit here, run
+`pnpm run edge:apply --write-payloads` and add the regenerated `cloudflare/`
 payloads; then follow [the HypoMap atlas](#hypomap-atlas) steps 2 to 6 with
 `pnpm run upload:bundles --macaque-atlas-only` (`--remote-dry-run` first),
 `pnpm run verify:edge --macaque-atlas` and `VITE_MACAQUE_ATLAS_EXPRESSION=1`. The bucket

@@ -14,7 +14,7 @@ export const HYPOMAP_HUMAN_CELLS: CellSource = {
   name: 'HYPOMAP snRNA-seq',
   method: 'single nuclei',
   drillTitle: 'HYPOMAP human snRNA-seq',
-  credit: 'Tadross et al. 2025, Nature · CELLxGENE Discover, CC BY 4.0 · aggregated by HypoExplorer',
+  credit: 'Tadross et al. 2025, Nature, with nuclei of Siletti et al. 2023, Science · CELLxGENE Discover, CC BY 4.0 · aggregated by HypoExplorer',
   enabled: () => import.meta.env.VITE_HYPOMAP_HUMAN_EXPRESSION === '1' && isPinnedRelease(pin),
   load: symbol => import('./atlas').then(module => module.loadHumanCells(symbol)),
   Panel: lazyView(() => import('./HumanPanel').then(module => module.HumanPanel), <ViewLoading label="Loading HYPOMAP…" />),

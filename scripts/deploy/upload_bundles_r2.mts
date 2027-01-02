@@ -32,7 +32,7 @@
 //   pnpm run upload:bundles --replace-in-place --no-purge   # the same, purging by other means
 //   pnpm run upload:bundles --allow-reduced-bundles  # publish bundles that look like the public release
 //   pnpm run upload:bundles --hypomap-only       # the pinned HypoMap atlas alone
-//   pnpm run upload:bundles --hypomap-human-only # the pinned human HYPOMAP atlas alone, once published
+//   pnpm run upload:bundles --hypomap-human-only # the pinned human HYPOMAP atlas alone
 //   pnpm run upload:bundles --macaque-atlas-only # the pinned macaque atlas alone, once published
 //   pnpm run upload:bundles --visium-only        # the pinned Visium section maps alone
 // (pnpm passes a literal `--` through to the script, so do not add one.) Any other

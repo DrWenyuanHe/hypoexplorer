@@ -7,6 +7,20 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2027-01-01',
+    title: 'Human single-cell expression by cell type',
+    items: [
+      'The human tile on gene pages now shows cell types. It uses the human HYPOMAP atlas (Tadross et al., Nature 2025): 433,369 cell nuclei from 11 donors. 121,405 of the nuclei come from Siletti et al., Science 2023.',
+      'For each of the atlas\'s 452 cell types, you can see in how many nuclei the gene was detected, out of how many measured. For POMC, the top cell type has 340 of 417 nuclei (81.53%).',
+      'The human region is still on the tile, as one line. The tissue maps are still under "Human hypothalamus".',
+      '"Open the human viewer" shows all cell types, each donor and a CSV download. The search page now names the top human cell type too.',
+      'Most of the neurons in this atlas come from the three Siletti donors. The Human Protein Atlas cell types on the same page use the same study, so the two do not confirm each other.',
+      'The first time you open or search for a gene, your browser downloads about 0.8 MB for this atlas, then about 0.6 MB for a typical gene.',
+      'In the mouse and human viewers, the explanation is now behind a (?) next to the table title. On phones, the "% detected" column is in view without scrolling sideways.',
+      'The Methods & statistics page explains how the human numbers are calculated, and How to cite credits the authors.',
+    ],
+  },
+  {
+    date: '2027-01-01',
     title: 'Simpler gene pages',
     items: [
       'The tiles that show where a gene is expressed are easier to read. The mouse and human tiles no longer say the same number in a sentence and again next to a bar. Most tiles are shorter.',

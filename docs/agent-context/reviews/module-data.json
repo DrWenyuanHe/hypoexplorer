@@ -1,13 +1,12 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "d357eefc5603b0a9b7843f9f7981663eeaad8b7834acbb2baac9d4f0f3dae97a",
+  "fingerprint": "2988170918236e4e2ad8e2695f3baed91372d3a3987b97a8e4bca2fa00db4042",
   "outcome": "updated",
-  "explanation": "datasets.ts has WITHDRAWN: a study named there stays in DATASETS for the evidence ledgers, and listDatasets(), getDataset() and datasetsByCategory() leave it out. DATASET_CONTRACT.md defines this under Terms. reviewedStudyMetadata.ts now also adds a sentence on sex to the GSE148252 citation, and two more studies have a reviewed track label. The contract files come from hypoexplorer-analysis 5f5d2edb. In the tracker, GSE245146 is rejected with the reason. No loader or policy changed.",
+  "explanation": "PUBLISHED_ATLAS_RELEASES in dataOriginLayout.ts gains hypomap-human, so the edge path and burst rules, the uploader's --hypomap-human-only and the local /__published/ proxy take the tag hypomap-human-2026-12-11 beside the mouse one. The macaque release stays refused, and a full upload still carries the mouse release alone. No bundle, pin, index or wire format changed. The file is a contract file: the same edit is merged in hypoexplorer-analysis and synced before this branch can merge. The zone rules and the upload are separate approved steps (delivery.md).",
   "references": [
-    "src/data/datasets.ts",
-    "src/data/reviewedStudyMetadata.ts",
-    "docs/DATASET_CONTRACT.md",
-    "scripts/split/contract-lock.json"
+    "src/data/dataOriginLayout.ts",
+    "docs/agent-context/delivery.md",
+    "docs/runbooks/EDGE_PROTECTION.md"
   ]
 }

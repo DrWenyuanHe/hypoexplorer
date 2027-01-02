@@ -32,7 +32,7 @@ there. To use another origin, set `VITE_BUNDLE_BASE_URL` in
 `.env.development.local` or `.env.production.local`. Vite reads those after the
 committed files.
 
-Online development enables mouse HypoMap and Visium maps. Open the app on
+Online development enables the mouse HypoMap, the human HYPOMAP atlas and the Visium maps. Open the app on
 `localhost` or `127.0.0.1` so Vite can fetch those files from the data host.
 For a production-style local preview, run `pnpm run build` and then
 `pnpm exec vite preview`. Rebuild after changes to the code or hosted catalog.

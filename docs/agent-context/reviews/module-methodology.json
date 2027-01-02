@@ -1,10 +1,11 @@
 {
   "version": 1,
   "area": "module-methodology",
-  "fingerprint": "0419b35075bd6bbcf98e95e568845b9c2cb37ab6c13677f2d9efd7d2b35dae4e",
-  "outcome": "no-impact",
-  "explanation": "The collection size on the page comes from listDatasets(), the studies on the site, instead of the full registry array. The methods text and its figures are unchanged.",
+  "fingerprint": "a93fe46706f7aee06fe90a832f594c7c46f3b7b10e366060d707aaca113dc006",
+  "outcome": "updated",
+  "explanation": "Methods & statistics gains Human single-nucleus atlas (HYPOMAP snRNA-seq) after the mouse atlas: 433,369 nuclei from 11 donors, 121,405 of them from Siletti et al. 2023, what is stored per donor and cluster, the nucleus total over 36,924 features, the C4, C3 and C2 levels, the cluster-assigned region against the measured Visium region, the overlap with the Human Protein Atlas clusters, that no test is made, and that the Allen Institute shares its copy of the Siletti data under CC BY-NC 4.0. The counts were checked against the pinned release.",
   "references": [
-    "src/methodology/MethodologyView.tsx"
+    "src/methodology/MethodologyView.tsx",
+    "src/search/hypomapHuman/atlas.ts"
   ]
 }

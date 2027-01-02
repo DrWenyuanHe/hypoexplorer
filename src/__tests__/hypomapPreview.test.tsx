@@ -182,10 +182,14 @@ describe('HypoMapPreview cell types', () => {
 
   it('explains the pooling, the C66 children and the ambient-RNA caveat, and ranks by mean over all cells on request', async () => {
     await openCellTypes();
-    const note = screen.getByText(/cells pooled across the 18 contributing datasets/);
-    expect(note.textContent).toMatch(/C25\s+clusters, each with its C7 class/);
-    expect(note.textContent).toMatch(/finer C66 clusters/);
-    expect(note.textContent).toMatch(/ambient RNA, so mean over all cells is the steadier rank/);
+    // Behind the table's (?), so the table is the first thing read.
+    expect(screen.queryByText(/cells pooled across the 18 contributing datasets/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'About detection by cell type' }));
+    const help = screen.getByRole('tooltip');
+    expect(help.textContent).toMatch(/cells pooled across the 18 contributing datasets/);
+    expect(help.textContent).toMatch(/C25\s+clusters, each with its C7 class/);
+    expect(help.textContent).toMatch(/finer C66 clusters/);
+    expect(help.textContent).toMatch(/ambient RNA, so the mean over all cells is the steadier rank/);
     fireEvent.click(screen.getByRole('button', { name: 'Mean over all cells' }));
     expect(screen.getByRole('table', { name: 'Pomc detection by HypoMap cell type, highest mean over all cells first' })).toBeTruthy();
   });

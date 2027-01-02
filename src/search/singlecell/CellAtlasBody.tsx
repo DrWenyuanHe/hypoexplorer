@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import { ExportButton } from '../../common/ExportButton';
+import { HelpTip } from '../../common/HelpTip';
 import { SwapLabel } from '../../common/SwapLabel';
 import { useExportAction } from '../../utils/exportAction';
 import { cellGroupTable, downloadAtlasTable } from './atlasTable';
@@ -12,7 +13,7 @@ import './cells.css';
 /**
  * One atlas level as the panel shows it: the groups ranked by % detected (or mean over
  * all cells), a group × unit dot matrix over the same rows, and the CSV of both. Shared
- * by the mouse, human and macaque panels; each passes only its note, its per-group
+ * by the mouse, human and macaque panels; each passes only its words, its per-group
  * action and the unit size under which a dot is flagged.
  */
 
@@ -23,8 +24,10 @@ export interface CellAtlasBodyProps {
   ready: CellAtlasReady;
   /** The page's symbol: the CSV names it beside the stored gene when a rename or alias answered. */
   symbol?: string;
-  /** A paragraph above the controls: what the groups and units are, and the caveats. */
-  note?: ReactNode;
+  /** Whose numbers these are, when the gene is stored under another name: always visible. */
+  stored?: ReactNode;
+  /** What the groups and units are, and how to read the values: paragraphs behind the table's (?). */
+  help?: ReactNode;
   /** A last column per group (the macaque "Open e9 in the explorer" link). */
   action?: (group: CellGroup) => ReactNode;
   /** A unit with fewer cells of a group than this draws a dashed dot. */
@@ -204,7 +207,7 @@ function MatrixLegend({ words, minUnitCells }: { words: CellWords; minUnitCells?
   );
 }
 
-export function CellAtlasBody({ ready: initial, symbol, note, action, minUnitCells, download = true }: CellAtlasBodyProps) {
+export function CellAtlasBody({ ready: initial, symbol, stored, help, action, minUnitCells, download = true }: CellAtlasBodyProps) {
   const [field, setField] = useState<RankField>('detection');
   const [level, setLevel] = useState(initial.level);
   const [all, setAll] = useState(false);
@@ -220,7 +223,7 @@ export function CellAtlasBody({ ready: initial, symbol, note, action, minUnitCel
   const { words } = ready;
   return (
     <div className="sc-body">
-      {note && <p className="portal-note">{note}</p>}
+      {stored && <p className="portal-note">{stored}</p>}
       <div className="sc-controls">
         <fieldset className="sc-choice">
           <legend className="sc-choice-label">Rank by</legend>
@@ -248,7 +251,10 @@ export function CellAtlasBody({ ready: initial, symbol, note, action, minUnitCel
         )}
       </div>
       <section className="sc-card">
-        <h5>Detection by {words.group}</h5>
+        <div className="sc-card-head">
+          <h5>Detection by {words.group}</h5>
+          {help && <HelpTip label={`About detection by ${words.group}`} width={340}>{help}</HelpTip>}
+        </div>
         <RankedTable ready={ready} rows={rows} field={field} action={action} />
         {ranked.length > TABLE_ROWS && (
           <button type="button" className="search-more" aria-expanded={all} onClick={() => setAll(value => !value)}>

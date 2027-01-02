@@ -115,19 +115,20 @@ The application code is MIT-licensed ([`LICENSE`](LICENSE)). The original studie
 data deposits and derived analysis outputs keep their own terms; see
 [`REUSE.md`](REUSE.md) before reusing data or figures.
 
-### Mouse HypoMap data
+### Mouse and human single-cell atlases
 
-`pnpm run fetch:hypomap` installs and verifies the pinned browser export.
-During release review, pass the candidate archive as a positional argument.
-Offline development serves it from `public/hypomap`. Hosted builds turn on
-`VITE_HYPOMAP_EXPRESSION` (since 2026-12-12) and read the atlas from the R2 data
-host: the data host's path rule
+`pnpm run fetch:hypomap` (mouse HypoMap) and `pnpm run fetch:hypomap-human` (human
+HYPOMAP snRNA-seq) install and verify the pinned browser exports.
+Until an export is attached to a data release, pass its archive as a positional argument.
+Offline development serves them from `public/hypomap`. Hosted builds turn on
+`VITE_HYPOMAP_EXPRESSION` and `VITE_HYPOMAP_HUMAN_EXPRESSION` and read the atlases from
+the R2 data host: the data host's path rule
 ([`cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json`](cloudflare/http_request_firewall_custom/hypoexplorer_data_paths.json))
-admits only the pinned tag's atlas files, and `pnpm run upload:bundles --hypomap-only`
-publishes the verified atlas. A new tag changes the pin on a branch, then follows the
+admits only the pinned tags' atlas files, and `pnpm run upload:bundles` with
+`--hypomap-only` or `--hypomap-human-only` publishes one verified atlas. A new tag changes the pin on a branch, then follows the
 manual steps in [the delivery runbook](docs/agent-context/delivery.md#hypomap-atlas):
 upload the atlas, then apply the rules, verify the edge and deploy back to back,
-because the rules admit one tag at a time.
+because the rules admit one tag per atlas at a time.
 `VITE_HYPOMAP_COEXPRESSION` stays off for hosted builds: co-expression needs the
 loopback comparison service, which only the offline dev server reaches.
 

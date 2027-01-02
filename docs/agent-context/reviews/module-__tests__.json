@@ -1,13 +1,15 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "b4bce4c9286328d6251bb51d1742eb8b261fc72d00e0d467f71769f80bb7a4b5",
+  "fingerprint": "2a7b9f664e95ac83302bd52eb5b9859191f63369da1a624e7d6cf07b196a7b2f",
   "outcome": "updated",
-  "explanation": "speciesRow.test.tsx reads a tile's rows (bars) and the answers left in words (facts) apart, and checks that credits are behind the (?) and that each species has its own icon. portalCards.test.tsx covers the capped probe list and the donors of a region, and waits for the carousel's last frame instead of a fixed 40 ms, which failed at random before this change too. anchoredPopover.test.tsx checks that the trigger is named as the source only when asked. helpTip.test.tsx is new: focus, blur, Escape and the pointer with a link in the panel. singleCellWhere.test.ts covers classLabel. No fixture or test boundary changed.",
+  "explanation": "dataOriginLayout, edgeRules, atlasProxy and hypomapAtlas tests expect the human release to be admitted, counted, proxied and uploadable alone, and the macaque one still refused. methodology and references tests cover the new section and citation. The viewer tests read the explanation through the table's (?) and check that it is closed at first.",
   "references": [
-    "src/__tests__/speciesRow.test.tsx",
-    "src/__tests__/portalCards.test.tsx",
-    "src/__tests__/helpTip.test.tsx",
-    "src/__tests__/singleCellWhere.test.ts"
+    "src/__tests__/dataOriginLayout.test.ts",
+    "src/__tests__/edgeRules.test.ts",
+    "src/__tests__/atlasProxy.test.ts",
+    "src/__tests__/hypomapAtlas.test.ts",
+    "src/__tests__/methodology.test.tsx",
+    "src/__tests__/humanHypomapPanel.test.tsx"
   ]
 }

@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "f939b580b4cf09ddf059fd1fe8a59fe6441e2f50c2b3949a9c7f155b3283a8c6",
-  "outcome": "updated",
-  "explanation": "The verification section says that a study taken off the site keeps its ledger records and that the Data verification page leaves it out. The synced ledgers lower Experimental design to review needed for GSE189945 and GSE207494. How quality evidence is recorded, synced and shown did not change. GSE168151, GSE189945 and GSE207494 have a limitation sentence in studyEditorial.json, the documented place for one.",
+  "fingerprint": "6ae5847f878bd4f1cbfc4b90372409e4641ad234e9cd11213a74c760f9baacee",
+  "outcome": "no-impact",
+  "explanation": "CONTEXT.md's entry on the species row and the atlas flags in workflows.md changed. HypoExplorer still holds no QC or replication evidence for the external atlases, and no evidence record, status or QC view changed.",
   "references": [
-    "docs/agent-context/workflows.md",
-    "data/seo/studyEditorial.json",
-    "data/internal-qc/assessments.generated.json"
+    "CONTEXT.md",
+    "docs/agent-context/workflows.md"
   ]
 }

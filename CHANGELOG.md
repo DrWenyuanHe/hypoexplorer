@@ -4,8 +4,14 @@ All notable changes to HypoExplorer are documented here.
 
 Format: [version] - YYYY-MM-DD
 
-## Unreleased
+## [0.18.0.0] - 2027-01-01
 
+- **Human single-cell expression on gene pages.** The Human tile of "Where <gene> is expressed" reads the human HYPOMAP snRNA-seq atlas (Tadross et al., Nature 2025; CELLxGENE Discover, CC BY 4.0): 433,369 nuclei from 11 donors, 121,405 of them from Siletti et al., Science 2023. It ranks the 452 C4 clusters by the share of nuclei with at least one count; for POMC it leads with C4-373 (Mid-2 GABA-GLU-3 POMC PRDM12), 340 of 417 nuclei, 81.53%. The region stays on the tile as one line from the Visium sections, whose maps are still under "Human hypothalamus".
+  - "Open the human viewer" opens every cluster at C4, C3 or C2, with % detected for each study's donors, a cluster × donor dot matrix and a CSV. The search page's Human line names the leading cluster beside the region.
+  - `hypomap-human` joins `PUBLISHED_ATLAS_RELEASES`, so the data host's path and burst rules, the uploader and the local `/__published/` proxy take the tag `hypomap-human-2026-12-11` (580 files, 223 MB). `.env.production` and `.env.development` set `VITE_HYPOMAP_HUMAN_EXPRESSION=1`. The order of the rule change, upload, checks and deploy is in [delivery.md](docs/agent-context/delivery.md#human-hypomap-snrna-seq-atlas).
+  - A browser downloads about 0.8 MB once and then about 0.6 MB for a protein-coding gene (at most 0.83 MB), each file checked against its SHA-256. The search page reads them for the gene that leads the results.
+  - Methods & statistics and How to cite describe and credit the atlas. The macaque single-cell viewer stays off on the hosted site.
+- **Single-cell viewers that fit the screen.** How to read the table moved behind a (?) beside its heading in all three viewers (`help` of `CellAtlasBody`); a gene stored under another name still says so in the open. On a phone long cell-type names wrap, so % detected is in view, and the close button stays in the corner. Headings wrap before numbers do, so the human table's last column is in view on a wide screen, and the names stay in place where a table still scrolls.
 - **Simpler gene pages.** No values changed. The species tiles of "Where <gene> is expressed" say each number once, beside its bar, and every tile keeps how to read it behind the (?).
   - The species tiles rank the cell types and, in a row of its own, the region (`CellBars` in `src/search/portalCards.tsx`). The sentence above the bars, which repeated the leading cell type or human region, is gone. The finer cluster's name is in the tile's (?), and the line under "By species" is in the section's (?). Cell counts stay on the tile.
   - An icon beside the name says which species a tile is about (`SPECIES_ICONS` in `src/common/toolIcons.tsx`). It only repeats the name, so it is hidden from screen readers. Hosted builds show the mouse and the human one; the monkey comes with the macaque tile.

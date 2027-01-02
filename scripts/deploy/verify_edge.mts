@@ -5,7 +5,7 @@
 //   npm run verify:edge
 //   npm run verify:edge -- --allow-gate      # before the gate Worker is deleted
 //   npm run verify:edge -- --hypomap         # also probe the published HypoMap atlas
-//   npm run verify:edge -- --hypomap-human   # also probe the human HYPOMAP atlas, once published
+//   npm run verify:edge -- --hypomap-human   # also probe the published human HYPOMAP atlas
 //   npm run verify:edge -- --macaque-atlas   # also probe the macaque atlas, once published
 //   npm run verify:edge -- --visium          # also probe the published Visium section maps
 //   DATA_ORIGIN=https://data.example.org npm run verify:edge

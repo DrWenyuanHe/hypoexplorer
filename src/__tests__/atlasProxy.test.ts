@@ -14,16 +14,16 @@ describe('atlas and map URLs', () => {
 
   it.each(['localhost', '127.0.0.1', '[::1]', 'app.localhost'])('uses Vite for published files on %s only when online', hostname => {
     vi.stubGlobal('location', { hostname, host: `${hostname}:4179` });
-    for (const key of [mouse, visium]) {
+    for (const key of [mouse, human, visium]) {
       expect(atlasUrl(key, BASE)).toBe(`/__published/${key}`);
       expect(atlasUrl(key, '')).toBe(`/${key}`);
     }
-    for (const key of [human, macaque]) expect(atlasUrl(key, BASE)).toBe(`/${key}`);
+    expect(atlasUrl(macaque, BASE)).toBe(`/${macaque}`);
   });
 
   it.each(['hypoexplorer.com', 'localhost.example.org'])('keeps direct reads on %s', hostname => {
     vi.stubGlobal('location', { hostname, host: hostname });
-    for (const key of [mouse, visium]) expect(atlasUrl(key, BASE)).toBe(`${BASE}/${key}`);
+    for (const key of [mouse, human, visium]) expect(atlasUrl(key, BASE)).toBe(`${BASE}/${key}`);
   });
 });
 
@@ -42,6 +42,7 @@ describe('the local Vite proxy', () => {
   it('forwards only pinned release files, preserving the original path', () => {
     for (const key of [
       `${mouse}manifest.json`, `${mouse}metadata.json.gz`, `${mouse}search-index.json.gz`, `${mouse}genes-0003.json.gz`,
+      `${human}manifest.json`, `${human}metadata.json.gz`, `${human}search-index.json.gz`, `${human}genes-0576.json.gz`,
       `${visium}manifest.json`, `${visium}geometry.bin.gz`, `${visium}shard-hashes.bin`, `${visium}genes-0201.bin.gz`,
     ]) {
       expect(bypass(key)).toBeUndefined();
@@ -52,7 +53,7 @@ describe('the local Vite proxy', () => {
 
   it('blocks unpublished, malformed and unrelated paths, and requests that could write', () => {
     for (const key of [
-      `${human}manifest.json`, `${macaque}manifest.json`, 'hypomap/other/manifest.json', 'datasets/a/meta.js',
+      `${macaque}manifest.json`, `${human}genes-000a.json.gz`, 'hypomap/other/manifest.json', 'datasets/a/meta.js',
       `${mouse}../manifest.json`, `${mouse}metadata.json.gz?x=1`, `${mouse}genes-000a.json.gz`, `${visium}genes-0.bin.gz`,
     ]) expect(bypass(key)).toBe(false);
     expect(bypass(`${mouse}manifest.json`, 'POST')).toBe(false);
