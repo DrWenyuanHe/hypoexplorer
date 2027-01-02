@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2027-01-01',
+    title: 'Two studies recalculated because a recorded sex was wrong',
+    items: [
+      'GSE179663 (hamster, torpor vs normothermia): one normothermic animal, SPNT19, is recorded as male, but its gene expression is female. We corrected its sex and calculated the study again. 200 genes now reach FDR < 0.05. Before it was 278, and 169 genes are in both lists. The list depends on single animals: if either of two particular animals is left out, fewer than ten genes reach it.',
+      'GSE298648 (chicken preoptic area, embryonic heat conditioning): the recorded sex of one bird in each group is wrong. The two birds may have been swapped, and we cannot tell which treatment they had. We left both out, so the study now compares 3 with 3 birds. As before, no gene reaches FDR < 0.05. The two groups also seem to come from different parts of the preoptic area, so do not read the differences as effects of heat conditioning.',
+      'In both studies, fold changes, p-values, FDR and pathway results changed. In GSE298648 the sample charts changed too. If you saved results, charts or exports from them, please download them again.',
+      'GSE95243 and GSE227725 also have one sample with a wrong recorded sex. They have not been recalculated. Their descriptions say that the model uses the recorded sex.',
+      'No other study changed. The public data release (data-2026-12-29) still holds the earlier version of both studies.',
+    ],
+  },
+  {
+    date: '2027-01-01',
     title: 'Human single-cell expression by cell type',
     items: [
       'The human tile on gene pages now shows cell types. It uses the human HYPOMAP atlas (Tadross et al., Nature 2025): 433,369 cell nuclei from 11 donors. 121,405 of the nuclei come from Siletti et al., Science 2023.',

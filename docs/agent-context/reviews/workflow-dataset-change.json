@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-dataset-change",
-  "fingerprint": "b6b68ed99185a6a305d10f2c0593a3937aa3ce88ffbd88f31f1b4cea18153271",
+  "fingerprint": "783f223758b93c51142e65b64e3dce2def7c4601f12af102f2215459ebd467aa",
   "outcome": "no-impact",
-  "explanation": "dataOriginLayout.ts, a contract file, gains hypomap-human; the same edit was merged in hypoexplorer-analysis at a59db2f and synced, and contract-lock.json names that commit. The edits to workflows.md and EXPRESSION_SURVEY.md say which atlas flags hosted builds turn on and when such a build may be deployed, and those under scripts/ are comments, usage text and the smoke test. No dataset, bundle or step of bringing in a study changed.",
+  "explanation": "Two studies were fitted again in hypoexplorer-analysis and its contract files were synced at 0d40cb46, which contract-lock.json names. The refits followed the written steps: refit and evidence in the analysis repository, sync, index builds, bundle revisions, upload and deploy. No step, command or registry field changed.",
   "references": [
-    "src/data/dataOriginLayout.ts",
     "docs/agent-context/workflows.md",
-    "docs/runbooks/EXPRESSION_SURVEY.md"
+    "scripts/split/contract-lock.json",
+    "src/data/bundleRevisions.json"
   ]
 }

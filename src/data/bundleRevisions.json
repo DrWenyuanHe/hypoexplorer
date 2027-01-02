@@ -1,4 +1,24 @@
 {
+  "datasets/chicken_poah_ehc_gse298648": {
+    "revision": "59d5cce3ebf6fa4d",
+    "files": [
+      "meta.js",
+      "pathways_index.js",
+      "qc_global.js",
+      "track_poah.js",
+      "track_poah.pathways.js"
+    ]
+  },
+  "datasets/hamster_hypo_torpor_gse179663": {
+    "revision": "e7da90b059be4a3c",
+    "files": [
+      "meta.js",
+      "pathways_index.js",
+      "qc_global.js",
+      "track_hypothalamus.js",
+      "track_hypothalamus.pathways.js"
+    ]
+  },
   "datasets/mouse_hypo_hfd_gse236077": {
     "revision": "8c7b6a1d74ead5c9",
     "files": [
