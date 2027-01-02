@@ -6,9 +6,11 @@ import {
 } from './atlas';
 import { CellTypes } from './CellTypes';
 import { cellTypeTable, HYPOMAP_DATASET_COLORS as colors } from './cellAtlas';
+import { HYPOMAP_MOUSE_CELLS } from './source';
 import { AtlasFailed } from '../singlecell/AtlasFailed';
 import { type AtlasTable, downloadAtlasTable } from '../singlecell/atlasTable';
 import { formatCellMean, formatDetection } from '../singlecell/model';
+import { storedNote } from '../singlecell/where';
 import { useLoad } from '../../common/useLoad';
 import { ExportButton } from '../../common/ExportButton';
 import { useSelectionIndicator } from '../../common/selectionIndicator';
@@ -283,10 +285,12 @@ function AtlasViews({ data }: { data: ReadyAtlas }) {
 export function HypoMapPreview({ symbol }: { symbol: string }) {
   const load = useLoad(symbol, () => loadAtlasGene(symbol));
   const result = load.state === 'loaded' ? load.value : null;
+  const stored = result?.state === 'ready' ? storedNote(HYPOMAP_MOUSE_CELLS, symbol, { ...result.gene, relation: result.relation }) : null;
 
   // The drill that opens this panel titles it, so the panel names itself only for assistive technology.
   return (
     <section className="hm-preview" id="hypomap-preview" aria-label="Mouse single-cell expression in HypoMap">
+      {stored && <p className="portal-note">{stored}</p>}
       <p className="portal-note">Among cells included in HypoMap · {count.format(COHORT.cells)} cells from {COHORT.datasets} contributing datasets.</p>
       {load.state === 'loading' && <p role="status" className="motion-delayed">Loading HypoMap expression…</p>}
       {load.state === 'failed' && <AtlasFailed variant="block" what="the HypoMap expression" load={load} />}

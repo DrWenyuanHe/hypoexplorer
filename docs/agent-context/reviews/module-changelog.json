@@ -1,9 +1,9 @@
 {
   "version": 1,
   "area": "module-changelog",
-  "fingerprint": "1c93eac66ad184b2719edd9ca9e18828174b1c51fa52125e024cc956d8f22ff8",
+  "fingerprint": "69d40b4d41e7231e79d79bb847b93bb5714cc436a66c5cf2087b01f888f0eada",
   "outcome": "updated",
-  "explanation": "A new 2027-01-01 entry, Two studies recalculated because a recorded sex was wrong, stands above the 0.18.0 entry. It says what was wrong in GSE179663 and GSE298648, what was done (one sex corrected, two birds left out), how the results changed, that they depend on single animals or differ in tissue, which two studies still use a wrong recorded sex, and that data-2026-12-29 holds the earlier version. CHANGELOG.md has the numbers under 0.18.1.",
+  "explanation": "A new 2027-01-01 entry, Human and mouse genes with different names, says that the two names of a gene are connected, that the page names the gene whose numbers it shows, that several counterparts are named without numbers, which names led to another gene before (TP63, ICAM3, and Id1 to Id4 in NeuroSeq), what changes for the human cell types published in 0.18.0, and that some names still find nothing. It stands above the 0.18.1 entry. CHANGELOG.md has the developer entry with the counts under 0.19.0.",
   "references": [
     "src/changelog/changelog.ts",
     "CHANGELOG.md"

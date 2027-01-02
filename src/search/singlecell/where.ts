@@ -1,5 +1,6 @@
 import { fmtCpm, plural } from '../../utils/format';
-import { type CellAtlasReady, type CellGroup, type CellMetrics, formatDetection, measuredGroups, poolCells } from './model';
+import { type CellAtlasReady, type CellGroup, type CellMetrics, type CellSource, formatDetection, measuredGroups, poolCells } from './model';
+import { storedSymbol } from './releaseReader';
 
 /** Rank within one source in its own units. Empty and all-zero results are distinct. */
 export interface Place {
@@ -163,4 +164,18 @@ export function humanRegionAnswer({ state, ranked }: Where): Answer {
   if (state === 'none') return { lead: '0 CPM', rest: `across ${plural(ranked.length, 'region')}` };
   const [top] = ranked;
   return { lead: sentenceCase(humanRegionWords(top.key)), rest: `${fmtCpm(top.value)}\u00a0CPM` };
+}
+
+/** Whose list an atlas's aliases come from. Macaque genes carry human symbols. */
+const ALIAS_AUTHORITY: Record<CellSource['species'], string> = { Mouse: 'MGI', Human: 'HGNC', Macaque: 'HGNC' };
+
+/**
+ * Whose numbers these are, when another name led to the gene; null when the symbol is the gene's own. An
+ * alias can belong to another gene too, so that sentence says only what the list says.
+ */
+export function storedNote(source: CellSource, symbol: string, gene: CellAtlasReady['gene']): string | null {
+  const stored = storedSymbol(gene, symbol);
+  if (!stored) return null;
+  return gene.relation ? `These numbers are for ${stored}, ${gene.relation}.`
+    : `These numbers are for ${stored}. ${ALIAS_AUTHORITY[source.species]} lists ${symbol} as another name of ${stored}.`;
 }

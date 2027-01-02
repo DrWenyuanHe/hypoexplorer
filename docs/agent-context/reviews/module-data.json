@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "module-data",
-  "fingerprint": "20fa82517ccb7ccb7d9c8fd6022eac9fc2b712034c319aa76477ecbc876d7326",
+  "fingerprint": "b46f0c23d7925351af102a10f93a490ad4a6d2c03e368857747f6fbbfda89b9c",
   "outcome": "updated",
-  "explanation": "The descriptions of GSE179663 and GSE298648 in datasets.ts, and their tracker notes, describe the refits of 2027-01-01: SPNT19 is modeled as female, and the chicken study compares 3 with 3 birds after one bird per group was left out. bundleRevisions.json gives both studies a new address, so their earlier files stay at the old one. Dataset IDs, tracks, contrasts and wire formats are the same.",
+  "explanation": "genePairs.json lists the human and mouse genes that go by different names, built in hypoexplorer-analysis (scripts/hypomap/gene_pairs.py) for the pinned HypoMap release, and genePairs.ts reads it: geneLinks gives the genes a symbol can mean in a species, readAs the names a source holds, currentName a gene's current symbol, and loadOlderNames the rename table, failing where it did not load. HUMAN_ONLY names 38 human genes that the human sources hold and the lists leave out, so that none answers with the counterpart of a mouse gene of its name. The expression sources and atlases use them; the query indexes, study results and bundle loaders do not. symbolRenames.ts lost renameGroupsFor, which nothing used any more. No registry or loader policy changed.",
   "references": [
-    "src/data/datasets.ts",
-    "src/data/tracker/reviews.json",
-    "src/data/bundleRevisions.json"
+    "src/data/genePairs.ts",
+    "src/data/genePairs.json",
+    "src/data/symbolRenames.ts",
+    "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

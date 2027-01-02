@@ -9,6 +9,11 @@ import { atlasFiles, fixtureDatasets, memoryTransport } from './hypomapFixture';
 // is served through the atlas client's in-memory transport.
 
 const pin = vi.hoisted(() => ({ tag: 'hypomap-atlas-test', archive: '', archiveSha256: '', manifestSha256: '' }));
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 vi.mock('../../hypomap-release.json', () => ({ default: pin }));
 
 const { _resetAtlasCache, _setAtlasTransport, COHORT, HYPOMAP_SOURCE, loadAtlasGene } = await import('../search/hypomap/atlas');
@@ -23,7 +28,8 @@ const { files, manifestSha256 } = atlasFiles({
     { label: 'C25-9: GABA-1', parent: 'C7-2: GABA' },
     { label: 'C25-11: Empty', parent: 'C7-2: GABA' },
   ],
-  genes: [['ENSMUSG1', 'Pomc', 'pro-opiomelanocortin'], ['ENSMUSG2', 'Agrp', 'agouti related neuropeptide']],
+  genes: [['ENSMUSG1', 'Pomc', 'pro-opiomelanocortin'], ['ENSMUSG2', 'Agrp', 'agouti related neuropeptide'], ['ENSMUSG3', 'Trp53', 'transformation related protein 53'],
+    ['ENSMUSG4', 'Agtr1a', ''], ['ENSMUSG5', 'Agtr1b', '']],
   records: { 0: [[[20, 10], [40, 20]], [[5, 4], [10, 8]], ...Array(16).fill(null)] },
   // Dataset 3 lacks Pomc; GLU-2 is detected in 6 of 60 and 0 of 30, GABA-1 in 14 of 40.
   typeRecords: { 0: [[[6, 14, 0, 0], [6, 28, 0, 0]], [[0, 0, 0, 0], [0, 0, 0, 0]], ...Array(16).fill(null)] },
@@ -76,6 +82,11 @@ describe('loadMouseCells', () => {
     // Every region HypoMap names, with its pooled cells; the unassigned cells are no region.
     expect(cells.regions).toEqual(atlas.namedRegions.map(name => ({ name, pooled: atlas.pooled[name] })));
     expect(cells.regions?.length).toBeGreaterThan(0);
+  });
+
+  it('reads a human symbol as its mouse counterpart, and names them where there are several', async () => {
+    expect(await loadMouseCells('TP53')).toMatchObject({ state: 'ready', gene: { id: 'ENSMUSG3', symbol: 'Trp53', relation: 'the mouse counterpart of TP53' } });
+    expect(await loadMouseCells('AGTR1')).toEqual({ state: 'ambiguous', candidates: ['Agtr1a', 'Agtr1b'] });
   });
 
   it('passes a miss through', async () => {

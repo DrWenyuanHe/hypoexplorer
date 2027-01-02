@@ -1,15 +1,15 @@
 {
   "version": 1,
   "area": "module-__tests__",
-  "fingerprint": "2a7b9f664e95ac83302bd52eb5b9859191f63369da1a624e7d6cf07b196a7b2f",
+  "fingerprint": "4059ff7495c02f162e9afd4b18a5f312c64c681c515989d81a6f79fd3a996011",
   "outcome": "updated",
-  "explanation": "dataOriginLayout, edgeRules, atlasProxy and hypomapAtlas tests expect the human release to be admitted, counted, proxied and uploadable alone, and the macaque one still refused. methodology and references tests cover the new section and citation. The viewer tests read the explanation through the table's (?) and check that it is closed at first.",
+  "explanation": "genePairs.test.ts is new: the pair file against the pinned HypoMap release, the rules of geneLinks, every gene the GTEx, Human Protein Atlas, Allen and Visium lookups hold (none may stand for another gene of the same source), a rename table that does not load, and loadExpressionGenes over sources that store other names. Tests of the atlas clients, viewers and tiles give the rename table as an empty one, because a null table now means a failed load. New cases cover the mouse atlas, NeuroSeq and the human atlases read through a counterpart, several candidates, the note and CSV of the mouse viewer, Id1 to Id4, and bars that name the stored symbol. The tests over the installed human and macaque releases, which CI skips, were run with both installed. externalReference.test.ts expects the Visium label to say not listed.",
   "references": [
-    "src/__tests__/dataOriginLayout.test.ts",
-    "src/__tests__/edgeRules.test.ts",
-    "src/__tests__/atlasProxy.test.ts",
-    "src/__tests__/hypomapAtlas.test.ts",
-    "src/__tests__/methodology.test.tsx",
-    "src/__tests__/humanHypomapPanel.test.tsx"
+    "src/__tests__/genePairs.test.ts",
+    "src/__tests__/familyTeaser.test.ts",
+    "src/__tests__/baselineTeaser.test.ts",
+    "src/__tests__/hypomapCellAtlas.test.ts",
+    "src/__tests__/hypomapPreview.test.tsx",
+    "src/__tests__/portalCards.test.tsx"
   ]
 }

@@ -1,12 +1,11 @@
 {
   "version": 1,
   "area": "analysis",
-  "fingerprint": "ebab5e8f5d01ce378eff26ba016f9830465626b7847ebcf0f4085e50fc79c27d",
-  "outcome": "updated",
-  "explanation": "Split step 5 (2026-12-22): the analysis inputs, intake records, evidence folders and builders that used to make up this area are in hypoexplorer-analysis. What stays under data/ is what the app or its build reads: the evidence ledgers (contract files), the nomenclature table (contract), the SEO records, the expression-index validation, the Visium extract and three performance audits. Only two Markdown sources are left in the area. data/expression/visium/README.md changed in one place: its link to the delivery runbook was one directory short and resolved to a path that never existed. No Visium value, pin or builder changed.",
+  "fingerprint": "ff42b742324705847ce6cdfab91fd72b04a78b836bd6e75016c79159e6401f28",
+  "outcome": "no-impact",
+  "explanation": "One sentence of the Visium README changed: a gene outside the probe panel is reported as not listed in the panel, as scripts/build_visium_reference.mts now labels it. The rebuilt reference differs from the earlier one in that label alone; every value file is byte-identical. No analysis input, step or evidence record changed.",
   "references": [
     "data/expression/visium/README.md",
-    "data/expression/existing/README.md",
-    "docs/runbooks/REPOSITORY_SPLIT.md"
+    "scripts/build_visium_reference.mts"
   ]
 }

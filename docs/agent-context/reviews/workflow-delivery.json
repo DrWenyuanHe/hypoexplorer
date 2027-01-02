@@ -1,12 +1,13 @@
 {
   "version": 1,
   "area": "workflow-delivery",
-  "fingerprint": "a43cc99b86d2436269b4e4ce2680979823092ca5f40064356c934c1c4c6b2246",
+  "fingerprint": "15b3fbd20bb7ea22f3a0c4015eb72a3175a1a3d68ef35ac7a71779cb152f9078",
   "outcome": "no-impact",
-  "explanation": "bundleRevisions.json lists two more studies, each under a hash of its new files, and the version is raised to 0.18.1. Uploading the two studies and the two indexes before the deploy is the order that EDGE_PROTECTION.md already gives. No rule, script, pinned release or command changed.",
+  "explanation": "The version is raised to 0.19.0 and CHANGELOG.md has its heading. The release is the site alone: no bundle, index, atlas release or edge rule changes. The Visium reference gets a new label, and prepare:deploy rebuilds it from its tracked extract when the local copy differs. No command or step changed.",
   "references": [
-    "src/data/bundleRevisions.json",
-    "docs/runbooks/EDGE_PROTECTION.md",
+    "CHANGELOG.md",
+    "package.json",
+    "scripts/build_visium_reference.mts",
     "docs/agent-context/delivery.md"
   ]
 }

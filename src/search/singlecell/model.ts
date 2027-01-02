@@ -114,7 +114,8 @@ export interface CellLevel {
 export interface CellAtlasReady {
   state: 'ready';
   atlas: CellAtlasId;
-  gene: { id: string; symbol: string };
+  /** `relation`: how the gene relates to the symbol searched, when it was reached by another name of it (GeneLink). */
+  gene: { id: string; symbol: string; relation?: string };
   /** The level `groups` are at ('C25', 'C4', 'registered'). */
   level: string;
   words: CellWords;
@@ -211,7 +212,7 @@ export function missText(miss: CellAtlasMiss, symbol: string, atlasName: string)
   if (miss.state === 'ambiguous') {
     return `${symbol} matches more than one ${atlasName} gene: ${candidateList(miss.candidates)}. Search one of them.`;
   }
-  // A miss is of the symbol, not of the gene: HypoMap lists no TP53 and holds Trp53.
+  // A miss is of the symbol, not of the gene: the atlas may hold it under a name no list pairs with this one.
   return `${atlasName} lists no gene named ${symbol}${miss.withoutAliases ? ', and its gene list holds no aliases' : ''}.`;
 }
 

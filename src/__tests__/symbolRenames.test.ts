@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  buildSymbolRenames, readStored, renameAuthorityOf, renameGroupOf, renameGroupsFor, renamePartners, storedPartnerKeys,
+  buildSymbolRenames, readStored, renameAuthorityOf, renameGroupOf, renamePartners, storedPartnerKeys,
 } from '../data/symbolRenames';
 import { compareCell } from '../compare/compareCell';
 import {
@@ -36,7 +36,7 @@ describe('the rename table', () => {
     expect(renameGroupOf(renames, 'Gm8773', 'HGNC')).toBeNull();
     expect(renameGroupOf(renames, 'AARS', 'MGI')).toBeNull();
     expect(renameGroupOf(renames, 'Gm8773', null)).toBeNull();
-    expect(renameGroupsFor(renames, 'aars').map((g) => g.authority)).toEqual(['HGNC']);
+    expect(renameGroupOf(renames, 'aars', 'HGNC')?.current).toBe('AARS1');
   });
 
   it('drops a row with a malformed member instead of throwing', () => {

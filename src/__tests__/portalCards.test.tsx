@@ -102,6 +102,11 @@ const mocks = vi.hoisted(() => ({
   loadTrackPathways: vi.fn(),
 }));
 
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 vi.mock('../search/searchVocabulary', () => ({
   describePathway: (id: string) => ({ db: 'GO_BP', dbLabel: 'GO:BP', title: id }),
 }));
@@ -169,13 +174,13 @@ beforeEach(() => {
   mocks.loadFamilyTeaser.mockImplementation(async (_symbol: string, family: string) => (family === 'studies'
     ? {
       measured: 3, total: 18, unit: 'CPM (TMM-normalized)', inUnit: 2,
-      unread: 0, species: ['Mus musculus'],
+      unread: 0, species: ['Mus musculus'], counterpart: null, candidates: [],
       levels: [
-        { sourceId: 'oxt-study', label: 'Hypothalamic OXT', study: 'GSE242245', cohort: 'Vehicle', mean: 812.5, n: 4 },
-        { sourceId: 'crh-study', label: 'PVN CRH', study: 'GSE174085', cohort: 'Control rearing', mean: 40, n: 14 },
+        { sourceId: 'oxt-study', gene: 'Oxt', label: 'Hypothalamic OXT', study: 'GSE242245', cohort: 'Vehicle', mean: 812.5, n: 4 },
+        { sourceId: 'crh-study', gene: 'Oxt', label: 'PVN CRH', study: 'GSE174085', cohort: 'Control rearing', mean: 40, n: 14 },
       ],
     }
-    : { measured: 0, total: 6, unit: '', inUnit: 0, levels: [], unread: 0, species: ['Mus musculus', 'Rattus norvegicus', 'Sus scrofa'] }));
+    : { measured: 0, total: 6, unit: '', inUnit: 0, levels: [], unread: 0, species: ['Mus musculus', 'Rattus norvegicus', 'Sus scrofa'], counterpart: null, candidates: [] }));
 });
 
 // ── Condition pathways ──────────────────────────────────────────────────────
@@ -1040,10 +1045,10 @@ describe('ReferenceAtlasSection', () => {
     expect(sectionSummary(map, 1)).toBe('No spot in this section has a count.');
   });
 
-  it('says a gene outside the Visium probe panel is not measured there', async () => {
+  it('says of a symbol Visium does not list only that, not that the gene was not measured', async () => {
     productFetch();
     render(<ReferenceAtlasSection symbol="IGF2" />);
-    expect(await screen.findByText('IGF2: not measured in this Visium probe panel.')).toBeTruthy();
+    expect(await screen.findByText('HYPOMAP Visium lists no gene named IGF2. It may be there under another name, or may not have been measured.')).toBeTruthy();
   });
 
   it('keeps the other atlases when one provider cannot be read', async () => {
@@ -1059,6 +1064,23 @@ describe('ReferenceAtlasSection', () => {
     expect(within(card.querySelector('[data-atlas="gtex"]') as HTMLElement).getByText('7.79')).toBeTruthy();
     // The query is the human gene's own symbol, so there is no match line.
     expect(card.querySelector('.portal-verdict')).toBeNull();
+  });
+
+  it("names the human gene a mouse symbol was read as, and its relation", async () => {
+    productFetch();
+    render(<ReferenceAtlasSection symbol="Trp53" />);
+    expect((await screen.findByText(/the human counterpart of Trp53/)).textContent).toBe('Trp53 → TP53, the human counterpart of Trp53.');
+  });
+
+  it('names the genes a symbol could mean in an atlas, and offers no survey of them', async () => {
+    productFetch();
+    render(<ReferenceAtlasSection symbol="Hbb-b1" nav={{ open: null, panelId: 'survey' }} />);
+    const gtex = await waitFor(() => {
+      const tile = document.querySelector('[data-atlas="gtex"]') as HTMLElement;
+      expect(tile.textContent).toContain('Hbb-b1 matches more than one gene (HBB, HBD). Search one of them.');
+      return tile.closest('.gene-tile') as HTMLElement;
+    });
+    expect(within(gtex).queryByRole('button', { name: /Every/ })).toBeNull();
   });
 
   it('says when a gene is in none of the atlases', async () => {
@@ -1225,9 +1247,9 @@ describe('GeneExpressionCards: frames and surveys', () => {
 });
 
 describe('FamilySection', () => {
-  const teaser = (levels: Array<{ id: string; mean: number }>, extra: Record<string, unknown> = {}) => ({
-    measured: levels.length, total: 5, unit: 'log2', inUnit: levels.length, unread: 0, species: ['Mus musculus'],
-    levels: levels.map(({ id, mean }) => ({ sourceId: id, label: id, study: 'GSE1', cohort: 'Control', mean, n: 3 })),
+  const teaser = (levels: Array<{ id: string; mean: number; gene?: string }>, extra: Record<string, unknown> = {}) => ({
+    measured: levels.length, total: 5, unit: 'log2', inUnit: levels.length, unread: 0, species: ['Mus musculus'], counterpart: null, candidates: [],
+    levels: levels.map(({ id, mean, gene = 'Pomc' }) => ({ sourceId: id, gene, label: id, study: 'GSE1', cohort: 'Control', mean, n: 3 })),
     ...extra,
   });
   const widths = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('.portal-bar')]
@@ -1263,6 +1285,26 @@ describe('FamilySection', () => {
     mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'retried', mean: 2 }]));
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('retried')).toBeTruthy();
+  });
+
+  it('says which mouse gene a human symbol was read as, and names them when there are several', async () => {
+    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'a', mean: 2, gene: 'Trp53' }], { counterpart: { gene: 'Trp53', relation: 'the mouse counterpart of TP53' } }));
+    const { unmount } = render(<FamilySection symbol="TP53" family="studies" />);
+    expect(await screen.findByText('Mouse values are for Trp53, the mouse counterpart of TP53.')).toBeTruthy();
+    // The line names the gene, so the bars do not repeat it.
+    expect(screen.queryByText(/as Trp53/)).toBeNull();
+    unmount();
+    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([], { measured: 0, inUnit: 0, unit: '', candidates: ['Agtr1a', 'Agtr1b'] }));
+    render(<FamilySection symbol="AGTR1" family="studies" />);
+    expect(await screen.findByText('AGTR1 matches more than one mouse gene (Agtr1a, Agtr1b). Search one of them.')).toBeTruthy();
+  });
+
+  it('says on a bar which older name its source stores the gene under', async () => {
+    mocks.loadFamilyTeaser.mockResolvedValueOnce(teaser([{ id: 'new', mean: 3, gene: 'Aars1' }, { id: 'old', mean: 2, gene: 'Aars' }]));
+    render(<FamilySection symbol="AARS1" family="studies" />);
+    // Before the cohort, which a narrow tile cuts off.
+    expect(await screen.findByText('GSE1 · as Aars · Control')).toBeTruthy();
+    expect(screen.getByText('GSE1 · Control')).toBeTruthy();
   });
 
   it('names species by common name', () => {

@@ -36,7 +36,7 @@ import {
 import { describePathway } from './searchVocabulary';
 import {
   loadBaselineTeaser, loadConditionPathways, loadFamilyTeaser, loadReferenceAtlases, REFERENCE_ATLAS_SOURCES,
-  type BaselineTeaser, type ConditionPathway, type ConditionRef, type FamilyTeaser, type ReferenceAtlas, type ReferenceAtlases, type ReferenceRegion,
+  type BaselineTeaser, type ConditionPathway, type ConditionRef, type FamilyTeaser, type ReferenceAtlas, type ReferenceAtlases, type ReferenceAtlasKey, type ReferenceRegion,
   type ReferenceLevel, type SourceFamily,
 } from './searchSummaries';
 import type { SurveyFocus } from '../expression-survey/GeneSurvey';
@@ -44,16 +44,15 @@ import type { Dataset, ExpressionSource } from '../types';
 import './search.css';
 import { Coexpression } from './hypomap/Coexpression';
 import {
-  CELL_EXPRESSION_UNIT, type CellAtlasId, type CellAtlasReady, type CellGroup, type CellMetrics, type CellSource, detectedGroups, formatCellMean, formatDetection, teaserGroups,
+  CELL_EXPRESSION_UNIT, candidateList, type CellAtlasId, type CellAtlasReady, type CellGroup, type CellMetrics, type CellSource, detectedGroups, formatCellMean, formatDetection, teaserGroups,
 } from './singlecell/model';
 import { AtlasFailed } from './singlecell/AtlasFailed';
 import { atlasFailure } from './singlecell/atlasFailure';
-import { storedSymbol } from './singlecell/releaseReader';
 import { cellSource, isCellSource } from './singlecell/sources';
 import { forgetViewerRequest, requestedViewer } from './singlecell/viewerRequest';
-import { type CellPlace, cellTypeAnswer, classLabel, humanRegionWords, namedForGene, regionAnswer, regionWhere, sentenceCase } from './singlecell/where';
+import { type CellPlace, cellTypeAnswer, classLabel, humanRegionWords, namedForGene, regionAnswer, regionWhere, sentenceCase, storedNote } from './singlecell/where';
 import {
-  answerNote, atlasesOf, HUMAN_REGIONS, type HumanRegions, listWords, missAnswer, speciesEntries, storedNote, useCellAtlas, useHumanRegions, ViewersOffNote, WhereFacts,
+  answerNote, atlasesOf, HUMAN_REGIONS, type HumanRegions, listWords, missAnswer, speciesEntries, useCellAtlas, useHumanRegions, ViewersOffNote, visiumMiss, WhereFacts,
 } from './speciesWhere';
 
 // ── Formatting ─────────────────────────────────────────────────────────────
@@ -493,7 +492,7 @@ export function BaselineSection({ symbol }: { symbol: string }) {
   const load = useLoad<BaselineTeaser>(symbol, () => loadBaselineTeaser(symbol).then(orFail));
   const teaser = load.state === 'loaded' ? load.value : null;
   // A read that failed may still open: the survey reads the source itself.
-  useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.status === 'absent' ? 'lacks' : 'has');
+  useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.status === 'available' ? 'has' : 'lacks');
   return (
     <section className="portal-source" data-section="baseline-expression" aria-labelledby="portal-baseline-title">
       <SourceTitle id="portal-baseline-title" name="NeuroSeq" method="sorted populations" unit="TPM"
@@ -513,7 +512,7 @@ export function BaselineSection({ symbol }: { symbol: string }) {
       ) : teaser.status === 'absent' ? (
         <p className="portal-note motion-fade">{symbol} is not in the NeuroSeq gene list.</p>
       ) : teaser.status === 'ambiguous' ? (
-        <p className="portal-note motion-fade">{symbol} matches more than one NeuroSeq gene ({teaser.candidates.join(', ')}). Open the survey to choose one.</p>
+        <p className="portal-note motion-fade">{symbol} matches more than one NeuroSeq gene ({candidateList(teaser.candidates)}). Search one of them.</p>
       ) : (
         // The readout fades in where the loading line was (the tile holds its height, search.css).
         <div className="motion-fade">
@@ -532,6 +531,7 @@ export function BaselineSection({ symbol }: { symbol: string }) {
               </li>
             ))}
           </ul>
+          {teaser.relation && <p className="portal-note">Values are for {teaser.gene}, {teaser.relation}.</p>}
         </div>
       )}
     </section>
@@ -571,6 +571,8 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
   const maximum = Math.max(0, ...shown.map((level) => level.mean));
   const minimum = Math.min(0, ...shown.map((level) => level.mean));
   const axis = { minimum, maximum, range: maximum - minimum || 1 };
+  // Several mouse genes answer to the symbol, so the mouse sources show no values.
+  const choice = teaser?.candidates.length ? `${symbol} matches more than one mouse gene (${candidateList(teaser.candidates)}). Search one of them.` : null;
   useTileSource(load.state === 'failed' ? 'has' : !teaser ? 'pending' : teaser.levels.length ? 'has' : 'lacks');
   return (
     <section className="portal-source" data-section={family === 'studies' ? 'study-populations' : 'tissue'} aria-labelledby={titleId}>
@@ -588,7 +590,7 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
         <p className="portal-note portal-pending motion-delayed" role="status">Loading {text.noun}…</p>
       ) : !teaser.levels.length ? (
         <p className="portal-note motion-fade">
-          {teaser.unread > 0
+          {choice ? <>{choice}{unreadNote}</> : teaser.unread > 0
             ? <>{symbol} is not among the genes the {read} {text.noun} that loaded retained.{unreadNote}</>
             : <>{symbol} is not among the genes these {teaser.total} {text.noun} retained.</>}
         </p>
@@ -597,11 +599,13 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
           <ul className="portal-bars" aria-label={`Highest cohort mean of ${symbol} per source, ${teaser.unit}`}>
             {shown.map((level) => {
               const bar = barGeometry(level.mean, axis);
+              // A source that names the gene otherwise than the page and the note below says so, as the study results do.
+              const stored = [symbol, teaser.counterpart?.gene].every((name) => name?.toUpperCase() !== level.gene.toUpperCase()) ? `as ${level.gene} · ` : '';
               return (
               <li key={level.sourceId}>
-                <span className="portal-bar-label" title={`${level.label}, ${level.study}, ${level.cohort}, n = ${level.n}`}>
+                <span className="portal-bar-label" title={`${level.label}, ${level.study}, ${level.cohort}, n = ${level.n}${stored && `, stored as ${level.gene}`}`}>
                   {level.label}
-                  <span className="portal-card-sub portal-bar-sub" title={`${level.study} · ${level.cohort}`}>{level.study} · {level.cohort}</span>
+                  <span className="portal-card-sub portal-bar-sub" title={`${level.study} · ${stored}${level.cohort}`}>{level.study} · {stored}{level.cohort}</span>
                 </span>
                 <span className="portal-bar-track portal-bar-track--signed" aria-hidden="true">
                   {minimum < 0 && <span className="portal-bar-zero" style={{ left: `${bar.zero}%` }} />}
@@ -615,6 +619,8 @@ export function FamilySection({ symbol, family }: { symbol: string; family: Sour
           {/* A partial read is a status, not a note on reading: it stays in the open. Sources in another unit are
               not: nearly every gene has some, so their count is with the unit, behind the (?). */}
           {unreadNote && <p className="portal-note">{unreadNote.trim()}</p>}
+          {choice ? <p className="portal-note">{choice}</p>
+            : teaser.counterpart && <p className="portal-note">Mouse values are for {teaser.counterpart.gene}, {teaser.counterpart.relation}.</p>}
         </div>
       )}
     </section>
@@ -720,7 +726,7 @@ function CellHelp({ ready, symbol, source, top }: { ready: CellAtlasReady | null
 function humanRegionFact(regions: HumanRegions) {
   if (regions.state === 'loading') return <span className="where-rest motion-delayed">Loading…</span>;
   if (regions.state === 'failed') return <LoadFailed what="the regions" onRetry={regions.retry} />;
-  // The single-cell atlas above it found the human gene by this symbol, or has said itself why it may not have.
+  // The single-cell atlas above it found the human gene by this symbol or another of its names, or has said itself why it may not have.
   if (regions.state === 'missing') return <span className="where-rest">{regions.text}</span>;
   return regions.answer;
 }
@@ -746,7 +752,7 @@ function SpeciesAtlas({ source, symbol, regions }: { source: CellSource; symbol:
   // A read that failed may still open, as the viewer reads the atlas itself, unless it would fail the same way.
   useTileSource(load.state === 'failed' ? (atlasFailure(load.error).retry ? 'has' : 'lacks') : !result ? 'pending' : ready ? 'has' : 'lacks');
   const titleId = `cells-${source.id}-title`;
-  const stored = ready && storedSymbol(ready.gene, symbol);
+  const stored = ready && storedNote(source, symbol, ready.gene);
   const top = ready ? teaserGroups(ready.groups) : [];
   const miss = result && result.state !== 'ready' ? missAnswer(result, symbol, source) : null;
   // The region as a row under the cell types. The human regions are CPM from another source, so they stay words, and
@@ -781,7 +787,7 @@ function SpeciesAtlas({ source, symbol, regions }: { source: CellSource; symbol:
         <div className="motion-fade">
           {top.length > 0 && <CellBars ready={ready} top={top} region={bar} />}
           {facts.length > 0 && <WhereFacts rows={facts} />}
-          {stored && <p className="portal-note">{storedNote(source, symbol, stored)}</p>}
+          {stored && <p className="portal-note">{stored}</p>}
         </div>
       )}
     </section>
@@ -874,9 +880,9 @@ function AtlasLoadFailed() {
   return <LoadFailed what="this atlas" onRetry={useContext(AtlasRetry)} />;
 }
 
-/** What an atlas tells its tile: pending until the atlases load; a gene the atlas does not carry has no survey to open. */
+/** What an atlas tells its tile: pending until the atlases load; a gene it does not carry, or a symbol of several genes, has no survey to open. */
 function atlasSource(atlas: ReferenceAtlas | null): TileSourceState {
-  return !atlas ? 'pending' : atlas.status === 'not-retained' ? 'lacks' : 'has';
+  return !atlas ? 'pending' : atlas.status === 'not-retained' || atlas.status === 'ambiguous' ? 'lacks' : 'has';
 }
 
 /** A tile's body while the atlases load. The row's one status line (ReferenceAtlasSection) announces the wait. */
@@ -891,10 +897,11 @@ function atlasGap(atlas: ReferenceAtlas | null, symbol: string): ReactNode {
   // retry reads the failed atlas again.
   if (atlas.status === 'unavailable') return <AtlasLoadFailed />;
   if (atlas.status === 'not-retained') {
-    const absent = atlas.source.absentLabel;
-    return absent ? `${symbol}: ${absent.charAt(0).toLowerCase()}${absent.slice(1)}.` : `${symbol} is not in this atlas.`;
+    if (atlas.source.id !== REFERENCE_ATLAS_SOURCES.visium) return `${symbol} is not in this atlas.`;
+    const miss = visiumMiss(symbol);
+    return `${miss.text} ${miss.hint}`;
   }
-  if (atlas.status === 'ambiguous') return `${symbol} matches more than one gene (${atlas.candidates.join(', ')}). Open the survey to choose one.`;
+  if (atlas.status === 'ambiguous') return `${symbol} matches more than one gene (${candidateList(atlas.candidates)}). Search one of them.`;
   return null;
 }
 
@@ -1123,11 +1130,21 @@ function VisiumAtlas({ atlas, symbol }: { atlas: ReferenceAtlas | null; symbol: 
   );
 }
 
-/** The human gene the atlases matched, when it is spelled differently from the query. */
-function matchedGene(atlases: ReferenceAtlases | null, symbol: string): string | null {
-  if (!atlases) return null;
-  const gene = Object.values(atlases).find((atlas) => atlas.status === 'available')?.gene;
-  return gene && gene !== symbol ? gene : null;
+/** The atlases' names in the line that says which gene they hold. */
+const ATLAS_NAMES: Record<ReferenceAtlasKey, string> = {
+  visium: 'HYPOMAP Visium', gtex: 'GTEx', allen: 'Allen Human Brain Atlas',
+  subregions: 'Human Protein Atlas subregions', clusters: 'Human Protein Atlas clusters',
+};
+
+/** The human genes the atlases' values are for where they are spelled differently from the query, each with its atlases. */
+function matchedGenes(atlases: ReferenceAtlases | null, symbol: string): { gene: string; relation: string; where: string }[] {
+  if (!atlases) return [];
+  const read = (Object.entries(atlases) as [ReferenceAtlasKey, ReferenceAtlas][]).flatMap(([key, atlas]) => (atlas.status === 'available'
+    ? [{ key, gene: atlas.gene, relation: atlas.relation ?? 'the human gene of the same symbol' }] : []));
+  return [...new Map(read.map((atlas) => [atlas.gene, atlas])).values()].filter(({ gene }) => gene !== symbol).map(({ gene, relation }) => {
+    const held = read.filter((atlas) => atlas.gene === gene);
+    return { gene, relation, where: held.length === read.length ? '' : ` in ${listWords(held.map(({ key }) => ATLAS_NAMES[key]))}` };
+  });
 }
 
 /**
@@ -1151,7 +1168,7 @@ export function ReferenceAtlasSection({ symbol, nav, drill, drillId }: {
   const atlases = load.state === 'loaded' ? load.value : null;
   // The Visium tile's section index loads beside the atlases, so its button arrives with the tile.
   useEffect(() => { prefetchVisiumSections(); }, []);
-  const human = matchedGene(atlases, symbol);
+  const human = matchedGenes(atlases, symbol);
   return (
     <section className="gene-expr-row" data-section="reference-atlases" aria-labelledby="portal-ref-title">
       <h3 id="portal-ref-title" className="gene-expr-lane-title" tabIndex={-1}>Human hypothalamus</h3>
@@ -1166,11 +1183,11 @@ export function ReferenceAtlasSection({ symbol, nav, drill, drillId }: {
               settled height (search.css), so the cards below never move as the
               atlases land. The wait is announced once, in a line that takes no room. */}
           {!atlases && <p className="visually-hidden" role="status">Loading the reference atlases…</p>}
-          {human && (
-            <p className="portal-verdict motion-fade">
-              {symbol} → <b>{human}</b>, the human gene of the same symbol.
+          {human.map(({ gene, relation, where }) => (
+            <p key={gene} className="portal-verdict motion-fade">
+              {symbol} → <b>{gene}</b>{where}, {relation}.
             </p>
-          )}
+          ))}
           <AtlasRetry.Provider value={load.state === 'loaded' ? load.retry : undefined}>
           <div className="gene-expr-tiles">
             {/* The spatial sections lead, in a row of their own above the four atlas tiles. */}
@@ -1394,8 +1411,9 @@ export function GeneExpressionCards({ symbol, surveySymbol = symbol }: {
             </p>
           )}
           <p>
-            The human atlases are postmortem adult tissue. Animal and human values are shown apart and never pooled; a
-            mouse symbol is matched to the human gene of the same symbol.
+            The human atlases are postmortem adult tissue. Animal and human values are shown apart and never pooled.
+            Each source is searched for the symbol itself. If a mouse or human source has no gene by that name, it is searched
+            for the gene's other names there, or for its counterpart (TP53 is Trp53 in mice; pairs from HGNC and the Alliance of Genome Resources, 2022).
           </p>
         </HelpTip>
       </div>

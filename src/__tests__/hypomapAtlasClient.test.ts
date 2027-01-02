@@ -4,6 +4,11 @@ import { type AtlasFixture, atlasFiles, fixtureDatasets, gzip, memoryTransport, 
 // The atlas client read through its in-memory transport: the same bytes, checksums and
 // gzip handling the browser's fetch adapter feeds it.
 const pin = vi.hoisted(() => ({ tag: 'hypomap-atlas-test', archive: '', archiveSha256: '', manifestSha256: '' }));
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 vi.mock('../../hypomap-release.json', () => ({ default: pin }));
 
 const {

@@ -570,7 +570,7 @@ async function main(): Promise<void> {
     normalization: `Spot probe counts summed per donor and region across that donor's sections, divided by the summed library size and multiplied by 10^6 (CPM, ${SIGNIFICANT_DIGITS} significant digits); no further normalization`,
     replicateUnit: "One donor × regional-cluster pseudobulk of all its spots per sample; groups are the authors' regional clusters, so n counts donors; a region's pooled value sums every spot",
     identityMethod: 'The authors’ grouped regional clusters of spots (regional_clusters_grouped), Tadross et al. 2025',
-    featureLevel: 'gene', valueKind: 'samples', groupKind: 'region', absentLabel: 'Not measured in this Visium probe panel',
+    featureLevel: 'gene', valueKind: 'samples', groupKind: 'region', absentLabel: 'Not listed in this Visium probe panel',
     sampleCount: samples.length, sourceGroupIds: conditions.map((condition) => condition.key), conditions,
     sourceUrl: manifest.original.landing,
     citation: 'Tadross JA, Steuernagel L, Dowsett GKC, et al. A comprehensive spatio-cellular map of the human hypothalamus. Nature 2025;639(8055):708–716. doi:10.1038/s41586-024-08504-8. Visium data: University of Cambridge repository, doi:10.17863/CAM.111988.',

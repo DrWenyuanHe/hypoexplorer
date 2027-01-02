@@ -1,12 +1,12 @@
 {
   "version": 1,
   "area": "workflow-ui-change",
-  "fingerprint": "c14fbf28755274cd667b62affb8dcacf94eead99056b136dbcd72128ff58910c",
+  "fingerprint": "088b8d9a017b33fe49f6b9e9c6142c48da09cea85816f71a1651fb0aa614c2f2",
   "outcome": "updated",
-  "explanation": "workflows.md says that hosted builds draw the mouse and human atlas tiles and request no macaque files. expression.smoke.spec.ts expects hypomap-human as the second tile, its first cell type for POMC (340/417 nuclei, 81.53%), its Visium region line, and both viewers. Views, navigation, addresses and exports are the same.",
+  "explanation": "The gene page's description says that the search page also names the gene whose numbers it shows where another name led to it, and points to geneLinks for the rule. Views, navigation, addresses and the columns of the exports are the same. The mouse viewer's CSV files have the searched symbol in their title and settings when it differs from the stored one.",
   "references": [
     "docs/agent-context/workflows.md",
-    "scripts/smoke/expression.smoke.spec.ts",
+    "src/data/genePairs.ts",
     "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

@@ -741,7 +741,7 @@ function GeneSurvey({
           </p>
           <p className="ex-caption">
             Reference atlases (GTEx, HPA, Allen) are human, mouse or pig tissue references, not
-            controls for any study here. A rodent symbol can match its human counterpart; the
+            controls for any study here. A human or mouse symbol can match its counterpart in the other species; the
             matched gene and species are named on each panel, and rows are never merged.
             Published summaries are shown as stated, with no computed mean. Allen microarray
             values are log2 intensities, one row per probe.

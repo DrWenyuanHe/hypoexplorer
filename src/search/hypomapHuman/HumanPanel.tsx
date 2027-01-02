@@ -1,7 +1,7 @@
 import { CellAtlasBody } from '../singlecell/CellAtlasBody';
 import { CellAtlasPanel } from '../singlecell/CellAtlasPanel';
-import type { CellAtlasReady } from '../singlecell/model';
-import { loadHumanCells, storedAs } from './atlas';
+import { storedNote } from '../singlecell/where';
+import { loadHumanCells } from './atlas';
 import { HYPOMAP_HUMAN_CELLS } from './source';
 
 /**
@@ -26,15 +26,10 @@ const HELP = (
   </>
 );
 
-function stored(ready: CellAtlasReady, symbol: string) {
-  const name = storedAs(ready, symbol);
-  return name && `HYPOMAP stores ${symbol} as ${name}, its other name in the HGNC rename table.`;
-}
-
 export function HumanPanel({ symbol }: { symbol: string }) {
   return (
     <CellAtlasPanel symbol={symbol} source={HYPOMAP_HUMAN_CELLS} cohort={COHORT} load={loadHumanCells}>
-      {ready => <CellAtlasBody ready={ready} symbol={symbol} stored={stored(ready, symbol)} help={HELP} />}
+      {ready => <CellAtlasBody ready={ready} symbol={symbol} stored={storedNote(HYPOMAP_HUMAN_CELLS, symbol, ready.gene)} help={HELP} />}
     </CellAtlasPanel>
   );
 }

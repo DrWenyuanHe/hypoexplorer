@@ -2,9 +2,16 @@
 // mean, ranked only among sources that share the family's most common unit.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EXISTING_EXPRESSION_SOURCES } from '../expression-survey/existingCatalog';
+import { geneLinks } from '../data/genePairs';
+import type { SurveyedGene } from '../expression-survey/expressionData';
 import type { ExpressionGeneResult, ExpressionSource } from '../types';
 
 const mocks = vi.hoisted(() => ({ loadExpressionGenes: vi.fn(), loadExternalSources: vi.fn() }));
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 vi.mock('../expression-survey/expressionData', async (original) => ({
   ...await original<typeof import('../expression-survey/expressionData')>(),
   loadExpressionGenes: mocks.loadExpressionGenes,
@@ -70,6 +77,63 @@ describe('study-library and tissue tiles', () => {
     expect(teaser?.species[0]).toBe('Mus musculus');
     expect(teaser?.species).toContain('Sus scrofa');
     expect(teaser?.species).not.toContain('Homo sapiens');
+  });
+
+  it('names the mouse gene a human symbol was read as, or the ones it could mean', async () => {
+    const answer = (source: ExpressionSource, change: Partial<SurveyedGene>) =>
+      [{ sourceId: source.id, query: 'TP53', unit: 'CPM', status: 'not-retained' as const, groups: [], ...change }];
+    const [trp53] = geneLinks('mouse', 'TP53', null)!;
+    mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) => (source.species === 'Mus musculus'
+      ? [{ ...result(source, [5])[0], query: 'TP53', gene: 'Trp53', link: trp53 }] : answer(source, {})));
+    expect(await loadFamilyTeaser('TP53', 'studies')).toMatchObject({
+      counterpart: { gene: 'Trp53', relation: 'the mouse counterpart of TP53' }, candidates: [],
+    });
+    resetSearchSummaries();
+    const [agtr1a] = geneLinks('mouse', 'AGTR1', null)!;
+    mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) =>
+      answer(source, { query: 'AGTR1', status: 'ambiguous', candidates: ['Agtr1a', 'Agtr1b'], link: agtr1a }));
+    expect(await loadFamilyTeaser('AGTR1', 'studies')).toMatchObject({ measured: 0, counterpart: null, candidates: ['Agtr1a', 'Agtr1b'] });
+    resetSearchSummaries();
+    mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) => result(source, [5]));
+    expect(await loadFamilyTeaser('Pomc', 'studies')).toMatchObject({ counterpart: null, candidates: [] });
+  });
+
+  it('never mixes two mouse genes: when its sources hold different ones, it names them and shows no mouse value', async () => {
+    const [agtr1a, agtr1b] = geneLinks('mouse', 'AGTR1', null)!;
+    const mice = tissue.filter((source) => source.species === 'Mus musculus');
+    mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) => {
+      if (source.id === mice[0].id) return [{ ...result(source, [5])[0], query: 'AGTR1', gene: 'Agtr1a', link: agtr1a }];
+      if (source.id === mice[1].id) return [{ ...result(source, [7])[0], query: 'AGTR1', gene: 'Agtr1b', link: agtr1b }];
+      // The pig gene of the same symbol is one gene, and its value stays.
+      if (source.id === PIG.id) return [{ ...result(source, [3], 'nTPM')[0], query: 'AGTR1', gene: 'AGTR1' }];
+      return [{ sourceId: source.id, query: 'AGTR1', unit: 'CPM', status: 'not-retained', groups: [] }];
+    });
+    const teaser = await loadFamilyTeaser('AGTR1', 'tissue');
+    expect(teaser).toMatchObject({ measured: 1, counterpart: null, candidates: ['Agtr1a', 'Agtr1b'] });
+    expect(teaser?.levels.map((level) => level.sourceId)).toEqual([PIG.id]);
+  });
+
+  it('does not take a name no mouse list has, or features that share one, for a second gene', async () => {
+    const [zfp276] = geneLinks('mouse', 'ZNF276', null)!;
+    const [a, b, c] = populations;
+    mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) => (source.id === a.id
+      ? [{ ...result(source, [5])[0], query: 'ZNF276', gene: 'Zfp276', link: zfp276 }]
+      : source.id === b.id ? [{ ...result(source, [9])[0], query: 'ZNF276', gene: 'Znf276' }]
+        : [{ sourceId: source.id, query: 'ZNF276', unit: 'CPM', status: 'not-retained', groups: [],
+            ...(source.id === c.id && { status: 'ambiguous', candidates: ['Zfp276 (ENSMUSG01)', 'Zfp276 (ENSMUSG02)'], link: zfp276 }) }]));
+    expect(await loadFamilyTeaser('ZNF276', 'studies')).toMatchObject({ measured: 2, counterpart: { gene: 'Zfp276' }, candidates: [] });
+  });
+
+  it('keeps one gene whose sources store different names of it, and says which each stores', async () => {
+    const [ca2] = geneLinks('mouse', 'CA2', null)!;
+    const [a, b] = populations;
+    mocks.loadExpressionGenes.mockImplementation(async (source: ExpressionSource) => (source.id === b.id
+      ? [{ ...result(source, [5])[0], query: 'CA2', gene: 'Car2', link: ca2 }]
+      : source.id === a.id ? [{ ...result(source, [9])[0], query: 'CA2', gene: 'Ca2' }]
+        : [{ sourceId: source.id, query: 'CA2', unit: 'CPM', status: 'not-retained', groups: [] }]));
+    const teaser = await loadFamilyTeaser('CA2', 'studies');
+    expect(teaser).toMatchObject({ measured: 2, counterpart: null, candidates: [] });
+    expect(teaser?.levels.map((level) => level.gene)).toEqual(['Ca2', 'Car2']);
   });
 
   it('names the species its tissue sources come from, the most sources first', async () => {

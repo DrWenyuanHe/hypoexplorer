@@ -7,6 +7,11 @@ import { atlasFiles, fixtureDatasets, memoryTransport } from './hypomapFixture';
 // reads through its in-memory transport. The service golden names the export it was built
 // from; `serve` restates that identity as the fixture's manifest, which the release pin names.
 const pin = vi.hoisted(() => ({ tag: 'hypomap-atlas-test', archive: '', archiveSha256: '', manifestSha256: '' }));
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 vi.mock('../../hypomap-release.json', () => ({ default: pin }));
 
 const { _resetAtlasCache, _setAtlasTransport } = await import('../search/hypomap/atlas');

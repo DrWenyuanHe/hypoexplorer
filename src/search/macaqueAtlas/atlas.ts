@@ -1,6 +1,5 @@
 import pin from '../../../macaque-atlas-release.json';
 import { getDataset } from '../../data/datasets';
-import { loadSymbolRenames, readStored, renameAuthorityOf, renamePartners } from '../../data/symbolRenames';
 import type { AtlasSource } from '../../utils/exportProvenance';
 import { type CellWireGene, type CellWireMetadata, cellWireLoader, wireGroups } from '../singlecell/cellWire';
 import type { CellAtlasMiss, CellAtlasReady, CellAtlasResult, CellWords } from '../singlecell/model';
@@ -87,7 +86,7 @@ export function macaqueCells(wire: CellWireGene): CellAtlasReady {
   return {
     state: 'ready',
     atlas: 'macaque-atlas',
-    gene: { id: wire.gene.id, symbol: wire.gene.symbol },
+    gene: { id: wire.gene.id, symbol: wire.gene.symbol, relation: wire.gene.relation },
     level: metadata.level,
     words: WORDS,
     units: metadata.units.map(unit => ({ id: unit.id, label: unit.label, group: unit.group, color: colors.get(unit.group ?? '') ?? '' })),
@@ -100,30 +99,13 @@ export function macaqueCells(wire: CellWireGene): CellAtlasReady {
 }
 
 /**
- * The gene as the atlas stores it. Symbols match case-insensitively (Pomc finds POMC, AR the
- * stored 'ar'); a symbol the atlas lacks is tried once more under its HGNC rename partners,
- * the authority the registry gives macaque symbols, and answers through the one rule the
- * cross-study reports use (src/data/symbolRenames.ts readStored). The stored symbol is the
- * gene's symbol from then on, so the tile and the panel name it.
+ * The gene's populations in the macaque atlas, or the miss (missing, ambiguous) it reports.
+ * The registry gives macaque genes human symbols, so a symbol the atlas lacks is tried under
+ * the gene's other human names (src/data/genePairs.ts). The stored symbol is the gene's
+ * symbol from then on, so the tile and the panel name it.
  */
-async function loadStored(symbol: string): Promise<CellWireGene | CellAtlasMiss> {
-  const direct = await loadWire(symbol);
-  if (!isMiss(direct) || direct.state !== 'missing') return direct;
-  const renames = await loadSymbolRenames();
-  const authority = renameAuthorityOf(getDataset(MACAQUE_DATASET_ID));
-  const partners = renamePartners(renames, symbol, authority);
-  if (!partners.length) return direct;
-  const found = new Map<string, CellWireGene>();
-  for (const partner of partners) {
-    const hit = await loadWire(partner);
-    if (!isMiss(hit)) found.set(partner.toUpperCase(), hit);
-  }
-  return readStored(renames, authority, symbol, upper => found.get(upper))?.value ?? direct;
-}
-
-/** The gene's populations in the macaque atlas, or the miss (missing, ambiguous) it reports. */
 export async function loadMacaqueCells(symbol: string): Promise<CellAtlasResult> {
-  const result = await loadStored(symbol);
+  const result = await loadWire(symbol);
   return isMiss(result) ? result : macaqueCells(result);
 }
 

@@ -7,6 +7,12 @@ import { isBoundary } from '../expression-survey/expressionSurvey';
 import { resetSourceRequests } from '../expression-survey/sourceJson';
 import { loadBaselineTeaser, resetSearchSummaries } from '../search/searchSummaries';
 
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
+
 function publicJson(url: string): unknown {
   return JSON.parse(readFileSync(`public${url.split('?')[0]}`, 'utf8'));
 }
@@ -85,6 +91,18 @@ describe('NeuroSeq baseline teaser', () => {
     expect(teaser).toEqual({ status: 'ambiguous', candidates: result.candidates });
     expect(result.candidates).toEqual(['ANKRD23 (id1922)', 'Ankrd23 (ENSMUSG00000067653)']);
     expect(await loadBaselineTeaser('NOT_A_GENE_123')).toEqual({ status: 'absent' });
+  });
+
+  it('reads a human symbol as its mouse counterpart, and names them where there are several', async () => {
+    productFetch();
+    expect(await loadBaselineTeaser('TP53')).toMatchObject({ status: 'available', gene: 'Trp53', relation: 'the mouse counterpart of TP53' });
+    expect(await loadBaselineTeaser('AGTR1')).toEqual({ status: 'ambiguous', candidates: ['Agtr1a', 'Agtr1b'] });
+  });
+
+  it('reads Id1 to Id4 as the genes, not as the rows NeuroSeq numbers id1 to id4', async () => {
+    productFetch();
+    for (const gene of ['Id1', 'Id2', 'Id3', 'Id4']) expect(await loadBaselineTeaser(gene)).toMatchObject({ status: 'available', gene });
+    expect(await loadBaselineTeaser('ID2')).toMatchObject({ gene: 'Id2' });
   });
 
   it('distinguishes symbols that differ only by case, as the survey resolves them', async () => {

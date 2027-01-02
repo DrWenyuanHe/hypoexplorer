@@ -16,7 +16,7 @@ vi.mock('../data/symbolRenames', async importOriginal => {
   return { ...actual, loadSymbolRenames: vi.fn(async () => renames.table as ReturnType<typeof actual.buildSymbolRenames>) };
 });
 
-const { HUMAN_COHORT, HUMAN_SOURCE, humanCells, humanReader, loadHumanCells, storedAs } = await import('../search/hypomapHuman/atlas');
+const { HUMAN_COHORT, HUMAN_SOURCE, humanCells, humanReader, loadHumanCells } = await import('../search/hypomapHuman/atlas');
 const { loadSymbolRenames } = await import('../data/symbolRenames');
 const { HYPOMAP_HUMAN_CELLS } = await import('../search/hypomapHuman/source');
 
@@ -91,7 +91,7 @@ const pooled = (r: CellAtlasReady, code: string) => {
 
 beforeEach(() => {
   humanReader.reset();
-  renames.table = null;
+  renames.table = { byMember: new Map() };
   vi.mocked(loadSymbolRenames).mockClear();
 });
 
@@ -185,10 +185,7 @@ describe('loadHumanCells', () => {
     serve();
     renames.table = buildSymbolRenames({ v: 1, authorities: ['HGNC'], groups: [[0, 'NEWSYM', 'OLDSYM'], [0, 'OTHER', 'GONE']] });
     const atlas = await ready('newsym');
-    expect(atlas.gene).toEqual({ id: 'ENSG00000300001', symbol: 'OLDSYM' });
-    expect(storedAs(atlas, 'newsym')).toBe('OLDSYM');
-    expect(storedAs(atlas, 'oldsym')).toBeNull();
-    expect(storedAs(atlas, 'ENSG00000300001')).toBeNull();
+    expect(atlas.gene).toEqual({ id: 'ENSG00000300001', symbol: 'OLDSYM', relation: 'another name of NEWSYM' });
     expect(await loadHumanCells('OTHER')).toEqual({ state: 'missing', withoutAliases: true });
   });
 
@@ -203,8 +200,7 @@ describe('loadHumanCells', () => {
     expect(await loadHumanCells('Ratsym')).toEqual({ state: 'missing', withoutAliases: true });
     // A symbol in an HGNC and an MGI group answers through the HGNC partner alone.
     const atlas = await ready('BOTHSYM');
-    expect(atlas.gene).toEqual({ id: 'ENSG00000300001', symbol: 'OLDSYM' });
-    expect(storedAs(atlas, 'BOTHSYM')).toBe('OLDSYM');
+    expect(atlas.gene).toEqual({ id: 'ENSG00000300001', symbol: 'OLDSYM', relation: 'another name of BOTHSYM' });
   });
 
   it('refuses a manifest or a file that does not match its checksum', async () => {

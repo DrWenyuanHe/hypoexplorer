@@ -3,8 +3,8 @@ import { openingAnalysis, type ExplorerFocus } from '../../explorer/explorerSess
 import { routeHref } from '../../utils/appLinks';
 import { CellAtlasBody } from '../singlecell/CellAtlasBody';
 import { CellAtlasPanel } from '../singlecell/CellAtlasPanel';
-import type { CellAtlasReady, CellGroup } from '../singlecell/model';
-import { symbolKey } from '../singlecell/releaseReader';
+import type { CellGroup } from '../singlecell/model';
+import { storedNote } from '../singlecell/where';
 import { loadMacaqueCells, MACAQUE_COHORT, MACAQUE_CONTRAST_ID, MACAQUE_DATASET_ID, MACAQUE_MIN_CELLS } from './atlas';
 import { MACAQUE_ATLAS_CELLS } from './source';
 
@@ -52,17 +52,12 @@ const HELP = (
   </>
 );
 
-function stored(ready: CellAtlasReady, symbol: string) {
-  const name = ready.gene.symbol;
-  return symbolKey(name) !== symbolKey(symbol) && `This atlas stores ${symbol} as ${name}; HGNC lists both symbols for the same gene.`;
-}
-
 export function MacaquePanel({ symbol }: { symbol: string }) {
   const chartScale = useChartScale();
   return (
     <CellAtlasPanel symbol={symbol} source={MACAQUE_ATLAS_CELLS} cohort={COHORT} load={loadMacaqueCells}>
       {ready => (
-        <CellAtlasBody ready={ready} symbol={symbol} minUnitCells={MACAQUE_MIN_CELLS} stored={stored(ready, symbol)} help={HELP}
+        <CellAtlasBody ready={ready} symbol={symbol} minUnitCells={MACAQUE_MIN_CELLS} stored={storedNote(MACAQUE_ATLAS_CELLS, symbol, ready.gene)} help={HELP}
           action={group => (
             <a className="portal-link portal-link--quiet" href={explorerHref(group, ready.gene.symbol, chartScale)}>
               Open {group.code} in the explorer

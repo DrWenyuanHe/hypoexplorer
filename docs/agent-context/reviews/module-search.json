@@ -1,20 +1,18 @@
 {
   "version": 1,
   "area": "module-search",
-  "fingerprint": "6fc4308646add9ed07bf5de3ff2cc7b573fc0425453da71bf327ba293bf5120b",
+  "fingerprint": "3a385ec356b503f4f000b0b2d77629c9dfc9a5d3c7ac56b6144f8c0a9e8e1a17",
   "outcome": "updated",
-  "explanation": "The search page's species block is held at the heights it settles at with both atlases on (search.css), so the matches below no longer move. The human HYPOMAP snRNA-seq atlas is on in hosted builds, so the Human tile ranks its C4 clusters and keeps the Visium region as one line, and the search page's Human line names the leading cluster. Its credit also names Siletti et al. 2023, the source of 121,405 of its nuclei. In all three single-cell viewers (CellAtlasBody) how to read the table is behind a (?) beside its heading (help), while a gene stored under another name still says so in the open (stored). On a phone long names wrap so % detected is in view and the close button stays in the corner; headings wrap before numbers, and from 360px up the names stay in place where a table scrolls, with room beside them for every number whole. In the Human tile a gene Visium does not list gets one sentence, as the atlas above it has found or missed the gene itself. No value, ranking, export or address changed.",
+  "explanation": "A gene the source does not hold by the searched symbol is looked up by the other names geneLinks gives it (src/data/genePairs.ts). findGene in singlecell/releaseReader.ts does this for the three atlases, in place of each atlas's own retry, and resolveSymbol tries the release's aliases last, of the symbol or else of the gene's other names. storedNote says whose numbers a tile, a search line and all three viewers show (the stored line above the viewers' table, which stays in view while the help is behind the (?)), and the CSV files record the symbol searched. In searchSummaries.ts the NeuroSeq, studies, tissue and human tiles carry the gene's relation to the symbol; mouseGenes keeps a tile from mixing two mouse genes, and a tile or source with several candidates names them, has no numbers and no survey button. A bar says under which other name its study stores the gene. missAnswer says that a gene may be there under another name. A failed load of the older names is an ordinary failed read with Try again. Ranking, metrics, pins, checksums and the species order are as before.",
   "references": [
-    "src/search/hypomapHuman/source.tsx",
+    "src/search/singlecell/releaseReader.ts",
+    "src/search/singlecell/where.ts",
+    "src/search/searchSummaries.ts",
     "src/search/portalCards.tsx",
     "src/search/speciesWhere.tsx",
-    "src/search/hypomapHuman/HumanPanel.tsx",
-    "src/search/hypomap/CellTypes.tsx",
-    "src/search/macaqueAtlas/MacaquePanel.tsx",
-    "src/search/singlecell/CellAtlasBody.tsx",
-    "src/search/singlecell/cells.css",
-    "src/search/search.css",
-    "CONTEXT.md",
+    "src/search/hypomap/atlas.ts",
+    "src/search/hypomap/HypoMapPreview.tsx",
+    "src/data/genePairs.ts",
     "docs/runbooks/EXPRESSION_SURVEY.md"
   ]
 }

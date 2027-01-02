@@ -1,13 +1,10 @@
 {
   "version": 1,
   "area": "workflow-verification",
-  "fingerprint": "81d55320b18295c22ec7cd8fe1a21d2a718ba756a49ae9b9b3f46997f83fadc6",
-  "outcome": "updated",
-  "explanation": "The synced evidence records describe the new fits of GSE179663 and GSE298648: their author comparisons, QC assessments, verification review and pipeline limitations. The kinds of record, the statuses and the QC views are the same, so the guidance needs no change.",
+  "fingerprint": "8e902ca270d4cb88cb52964144cb8434db1c5355a8e9ade9a49ee50b5d0182bc",
+  "outcome": "no-impact",
+  "explanation": "The verification section of workflows.md did not change; the file's only edit is a sentence on the gene page. How quality evidence is recorded, synced and shown is the same, and so are the ledgers.",
   "references": [
-    "data/author-validation/validation-records.generated.json",
-    "data/author-validation/verification-review.json",
-    "data/internal-qc/assessments.generated.json",
-    "data/quality/pipeline-separation-2026-09-11/reviewed-pipeline-limitations.json"
+    "docs/agent-context/workflows.md"
   ]
 }

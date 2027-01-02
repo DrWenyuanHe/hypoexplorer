@@ -206,21 +206,6 @@ export function renameAuthorityOf(dataset: { id: string; organism: string } | nu
   return dataset ? nomenclatureAuthorityForStoredDatasetSymbols(dataset) : null;
 }
 
-/**
- * Every group `symbol` belongs to, one per authority. The reports query one
- * symbol across studies of several species, and each authority may rename it
- * differently (or not at all).
- */
-export function renameGroupsFor(renames: SymbolRenames | null, symbol: string): RenameGroup[] {
-  if (!renames) return [];
-  const out: RenameGroup[] = [];
-  for (const authority of NOMENCLATURE_AUTHORITIES) {
-    const group = renames.byMember.get(memberKey(authority, symbol));
-    if (group) out.push(group);
-  }
-  return out;
-}
-
 /** Test-only: drop the memoized load so a fixture can be swapped in. */
 export function _resetSymbolRenames(): void {
   renamesPromise = null;

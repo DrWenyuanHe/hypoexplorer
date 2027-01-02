@@ -1,5 +1,5 @@
 import { type CellAtlasId, type CellAtlasMiss, type CellGroup, type CellMetrics, cellMetrics, poolCells } from './model';
-import { type ReleaseManifest, type ReleaseReader, remember, resolveSymbol, type SearchIndex, symbolKey } from './releaseReader';
+import { findGene, type ReleaseManifest, type ReleaseReader, remember, type SearchIndex, symbolKey } from './releaseReader';
 
 /**
  * Schema 3: the single-cell release the human and macaque atlases publish, written by
@@ -33,7 +33,7 @@ export type CellWireGeneRow = [id: string, symbol: string, name: string];
 /** [position, per unit: [detected cells per group, log sums per group], or null when the unit lacks the feature]. */
 export type CellWireRecord = [position: number, units: ([positive: number[], logSum: number[]] | null)[]];
 export interface CellWireGene {
-  gene: { id: string; symbol: string; name: string };
+  gene: { id: string; symbol: string; name: string; relation?: string };
   metadata: CellWireMetadata;
   record: CellWireRecord;
 }
@@ -65,7 +65,8 @@ export function cellWireLoader(reader: ReleaseReader, atlas: CellAtlasId): (symb
 
   async function load(symbol: string): Promise<CellWireGene | CellAtlasMiss> {
     const { metadata, index } = await release();
-    const found = resolveSymbol(index, symbol);
+    // Both primate atlases name their features by human symbols.
+    const found = await findGene(index, symbol, 'human');
     // A release without aliases (the human 2026-12-11 tag) cannot say a gene is absent, only that no feature has this symbol.
     if (found.state === 'missing' && !Object.keys(index.aliases).length) return { state: 'missing', withoutAliases: true };
     if (found.state !== 'found') return found;
@@ -76,7 +77,7 @@ export function cellWireLoader(reader: ReleaseReader, atlas: CellAtlasId): (symb
       throw refuse();
     }
     const [id, geneSymbol, name] = index.genes[found.position];
-    return { gene: { id, symbol: geneSymbol, name }, metadata, record };
+    return { gene: { id, symbol: geneSymbol, name, ...(found.link && { relation: found.link.relation }) }, metadata, record };
   }
 
   return symbol => remember(genes, symbolKey(symbol), () => load(symbol));

@@ -7,6 +7,23 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '2027-01-01',
+    title: 'Human and mouse genes with different names',
+    items: [
+      'Some genes have different names in humans and mice: TP53 is Trp53 in mice, and TAC3 is Tac2. "Where <gene> is expressed" and the search results now connect the two names. Before, a page opened under the human name often found no mouse data for these genes, and the other way round.',
+      'The page says whose numbers you see, for example "These numbers are for Trp53, the mouse counterpart of TP53."',
+      'Older gene names are followed in the same way. For example, mouse studies that list Ca2 as Car2 now show it under CA2, and the bar says "as Car2".',
+      'Some genes have several counterparts. The page then names them, such as Agtr1a and Agtr1b for AGTR1, and you can search the one you want. Nine genes had numbers in the mouse studies tile before and now name their counterparts instead, for example C1S and PIGY.',
+      'In the mouse viewer, a few names led to a different gene. TP63 showed the numbers of Tcp1 and now shows Trp63. ICAM3, which has no mouse counterpart, no longer shows Icam5.',
+      'The human cell types follow the names too: Trp53 now shows TP53. Two names, MT2 and SLC35E2, showed one human gene before and now name two.',
+      'The NeuroSeq tile showed other genes\' numbers for Id1, Id2, Id3 and Id4. It now shows their own. This was an older mistake.',
+      'The HYPOMAP Visium tile said "not measured" when it only had no gene by that name. It now says that the gene may have another name there.',
+      'Some names still find nothing, such as GLUD2, whose mouse counterpart carries the name of another human gene, GLUD1.',
+      'The pairs come from HGNC and the Alliance of Genome Resources (2022). They are not used for the study results on a gene page.',
+      'No stored data or statistics changed.',
+    ],
+  },
+  {
+    date: '2027-01-01',
     title: 'Two studies recalculated because a recorded sex was wrong',
     items: [
       'GSE179663 (hamster, torpor vs normothermia): one normothermic animal, SPNT19, is recorded as male, but its gene expression is female. We corrected its sex and calculated the study again. 200 genes now reach FDR < 0.05. Before it was 278, and 169 genes are in both lists. The list depends on single animals: if either of two particular animals is left out, fewer than ten genes reach it.',

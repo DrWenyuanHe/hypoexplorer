@@ -1,3 +1,4 @@
+import { type GeneLink, geneLinks, loadOlderNames, type PairedSpecies, readAs } from '../../data/genePairs';
 import { atlasUrl } from '../atlasUrl';
 import { AtlasReadError } from './atlasFailure';
 import { type CellAtlasMiss, isPinnedRelease } from './model';
@@ -51,8 +52,8 @@ export const symbolKey = (symbol: string) => symbol.trim().toLowerCase();
 
 /**
  * The symbol an atlas stores the gene under, when the page's symbol reached it by another
- * name (a primate atlas's HGNC rename retry, an alias in the search index); null for a
- * case-only difference or a search by the gene's own feature id.
+ * name (the gene's counterpart in the other species, an older or newer symbol, an alias in
+ * the search index); null for a case-only difference or a search by the gene's own feature id.
  */
 export function storedSymbol(gene: { id: string; symbol: string }, symbol: string): string | null {
   const key = symbolKey(symbol);
@@ -69,16 +70,35 @@ function own<T>(record: Record<string, T>, key: string): T | undefined {
 type IndexedGene = readonly [id: string, symbol: string, ...rest: unknown[]];
 
 /**
- * A current symbol first, then an alias; a symbol that also names a feature outside the
- * export is ambiguous. Ambiguity candidates are deduplicated, and candidates that share
+ * A current symbol first, then the gene's other names in the atlas's species (`links`,
+ * src/data/genePairs.ts), then an alias of the symbol, or else of the gene's other names; a
+ * symbol that also names a feature outside the export is ambiguous. A symbol the lists pair, or know to have no counterpart, never
+ * reaches an alias, which can lead to another gene: MGI lists TP63 as an alias of Tcp1, and
+ * human TP63 is Trp63 in mice. Ambiguity candidates are deduplicated, and candidates that share
  * a symbol (human Y_RNA names 134 features) are each named with their identifier, which
  * the index also resolves, so a reader can search one of them.
  */
-export function resolveSymbol<G extends IndexedGene>(index: SearchIndex<G>, symbol: string): { state: 'found'; position: number } | CellAtlasMiss {
-  const key = symbolKey(symbol);
-  const exact = own(index.current_symbols, key);
-  const matches = exact ?? own(index.aliases, key) ?? [];
-  const outside = (!exact && own(index.outside_export_candidates, key)) || [];
+export function resolveSymbol<G extends IndexedGene>(
+  index: SearchIndex<G>, symbol: string, links: readonly GeneLink[] | null = null,
+): { state: 'found'; position: number; link?: GeneLink } | CellAtlasMiss {
+  const at = (name: string) => own(index.current_symbols, symbolKey(name));
+  const aliasOf = (name: string) => own(index.aliases, symbolKey(name)) ?? [];
+  const exact = at(symbol);
+  const linked = new Map<number, GeneLink>();
+  if (!exact) {
+    for (const link of links ?? []) {
+      for (const position of readAs(link, name => at(name) !== undefined).flatMap(name => at(name) ?? [])) linked.set(position, link);
+    }
+  }
+  let named = exact ?? [...linked.keys()];
+  // Two features can share a gene's current name (Atp5po); the release's alias says which one an older name meant.
+  const meant = named.length > 1 && !exact && new Set(linked.values()).size === 1 ? aliasOf(symbol) : undefined;
+  if (meant?.length === 1 && linked.has(meant[0])) named = meant;
+  const aliased = !named.length && !links?.every(link => link.counterpart);
+  const outside = (aliased && own(index.outside_export_candidates, symbolKey(symbol))) || [];
+  let matches = aliased ? aliasOf(symbol) : named;
+  // The macaque atlas stores C19orf70 as MIC13 and lists only its current name, MICOS13, as an alias.
+  if (!matches.length && !outside.length) matches = [...new Set(links?.flatMap(link => link.counterpart ? [] : link.names.flatMap(aliasOf)))];
   if (matches.length + outside.length > 1) {
     const inside = matches.map(i => ({ id: index.genes[i][0], symbol: index.genes[i][1] }));
     const symbols = [...inside.map(gene => gene.symbol), ...outside.map(gene => gene.canonical_symbol)];
@@ -89,7 +109,15 @@ export function resolveSymbol<G extends IndexedGene>(index: SearchIndex<G>, symb
     ];
     return { state: 'ambiguous', candidates: [...new Set(candidates)] };
   }
-  return matches.length ? { state: 'found', position: matches[0] } : { state: 'missing' };
+  if (!matches.length) return { state: 'missing' };
+  const link = linked.get(matches[0]);
+  return { state: 'found', position: matches[0], ...(link && { link }) };
+}
+
+/** resolveSymbol with the symbol's other names in the species whose symbols the release uses, read only when it is needed. */
+export async function findGene<G extends IndexedGene>(index: SearchIndex<G>, symbol: string, species: PairedSpecies) {
+  const held = own(index.current_symbols, symbolKey(symbol)) !== undefined;
+  return resolveSymbol(index, symbol, held ? null : geneLinks(species, symbol, await loadOlderNames()));
 }
 
 export interface ReleaseReader {

@@ -2,13 +2,19 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import release from '../../hypomap-release.json';
 import { _resetAtlasCache, _setAtlasTransport, loadAtlasGene, type ReadyAtlas, WHOLE } from '../search/hypomap/atlas';
 import children from '../search/hypomap/c25Children.json';
 import { loadMouseCells, toCellAtlas } from '../search/hypomap/cellAtlas';
 import { type CellGroup, measuredGroups, rankCellGroups, teaserGroups } from '../search/singlecell/model';
 import { cellTypeAnswer, regionAnswer } from '../search/singlecell/where';
+
+// The rename table is a script the browser loads; here it is empty.
+vi.mock('../data/symbolRenames', async (original) => ({
+  ...(await original() as Record<string, unknown>),
+  loadSymbolRenames: async () => ({ byMember: new Map() }),
+}));
 
 // The real pinned mouse release, when `pnpm run fetch:hypomap <archive>` has installed it under
 // public/hypomap/<tag>/ (gitignored). The client reads it through its transport seam with node's
@@ -111,9 +117,12 @@ describe.skipIf(!installed)(`the installed HypoMap release ${release.tag}`, () =
     expect(await top('Oxt')).toEqual(['C25-6', 68.93]);
   }, SLOW);
 
-  it('reports TAC3 as missing: the mouse ortholog is Tac2', async () => {
-    expect(await loadMouseCells('TAC3')).toEqual({ state: 'missing' });
-    expect((await ready('Tac2')).gene.symbol).toBe('Tac2');
+  it('reads a human gene by its mouse name, never by the name of another gene', async () => {
+    expect((await ready('TAC3')).gene.symbol).toBe('Tac2');
+    // MGI lists TP63 as an alias of Tcp1, and ICAM3, which mice do not have, as one of Icam5.
+    expect((await ready('TP63')).gene.symbol).toBe('Trp63');
+    expect(await loadMouseCells('ICAM3')).toEqual({ state: 'missing' });
+    expect(await loadMouseCells('AGTR1')).toEqual({ state: 'ambiguous', candidates: ['Agtr1a', 'Agtr1b'] });
   }, SLOW);
 
   it("counts every C25 type's C66 children to the type's cells in the release", async () => {

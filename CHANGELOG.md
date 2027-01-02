@@ -4,6 +4,25 @@ All notable changes to HypoExplorer are documented here.
 
 Format: [version] - YYYY-MM-DD
 
+## [0.19.0.0] - 2027-01-01
+
+- **Genes that go by different names in humans and mice are found.** No stored values changed. The single-cell atlases, the expression survey and the tiles of "Where <gene> is expressed" ask each mouse and human source for the symbol itself. If it is not there, `geneLinks` (`src/data/genePairs.ts`) says which gene the symbol means in that species, and the source is asked for that gene's names, current and older. The text says whose numbers are shown ("These numbers are for Trp53, the mouse counterpart of TP53."), and a bar whose study stores another name says so ("as Car2").
+  - `src/data/genePairs.json` lists 2,619 human genes with their mouse counterparts, from the lists of HGNC and the Alliance of Genome Resources in babelgene 22.9 (September 2022). Two pairs come from MGI's gene pages (HBB with Hbb-b1 and Hbb-b2). The older names are those of the rename table the study results already use.
+  - A symbol that is a gene of the species itself never stands for another one: GSTM3, which the lists pair with Gstm5, does not show Gstm5, because mice have a Gstm3. `genePairs.ts` names 38 more human genes that the human sources hold and the lists leave out (RSPH10B2, PCDHB17, and older histone names such as HIST1H2AB). Each has the name of a mouse gene that belongs to another human gene, so they find nothing where a source lacks them, as before. A test compares them with the sources. Where the lists name several counterparts (AGTR1: Agtr1a and Agtr1b) and one source or tile holds more than one, the page names them and shows no numbers. A source that holds only one of them shows it, and the survey says which. Rat and pig sources are asked for the symbol alone, and the study results do not use the pairs.
+  - All 45,321 symbols of the site were looked up in every source, before and after. The answers of every source that held the symbol itself are the same, except for *Id1* to *Id4* in NeuroSeq.
+  - In HypoMap, 1,016 symbols that found nothing now find one gene, and 139 are offered several. 17 reached a different gene and now reach their own (TP63 went to Tcp1, MT1A to Polr2k, SI to Pmel). 57 that an alias led to one gene now name several: for 46 it was one of their counterparts, and for 11 another gene (MMP1 went to Mmp13). 27 that were offered several now find one, and 19 no longer show a gene that is not their counterpart (ICAM3 showed Icam5).
+  - In the human single-cell atlas, 3,735 symbols that found nothing now find one gene (Trp53 shows TP53, Car2 shows CA2), and 435 are offered several. MT2 and SLC35E2 showed one gene and now name two each (MT1L and MT2A, SLC35E2A and SLC35E2B), because the lists give their mouse namesakes two counterparts. Every other symbol that found a gene finds the same one.
+  - In the tiles, 2,180 symbols with no numbers in the mouse studies now have some, and 5,465 find more studies. In the tissue sources these are 2,783 and 5,336, and in NeuroSeq 5,390 symbols are newly found. Most are older or mouse names. Of the 20,249 current human symbols, 864 gain their first numbers in the studies tile, and 284 in GTEx, 618 in the Allen atlas and 391 in HYPOMAP Visium.
+  - 9 symbols in the studies tile and 7 in the tissue tile lose numbers, because their sources hold different counterparts (C1S, EIF3J, IFI27L1, PIGY, PZP). The tile names them instead.
+  - *Id1*, *Id2*, *Id3* and *Id4* showed four other genes in NeuroSeq (0610007P14Rik, 0610009B22Rik, 0610009E02Rik and 0610009L18Rik), because NeuroSeq numbers its rows id1, id2 and so on. They now show their own numbers. This error was older than the change above.
+  - The four lookups behind a gene page take a median of 5.5 ms on local files (6.4 before), and 14.3 ms at the 95th percentile (10.0 before), because a name that is missing is asked for again.
+  - Still not found: 515 symbols whose listed counterpart goes by another gene's name (GLUD2, which the lists pair with Glud1, the counterpart of GLUD1), and older names that no study stores (BXDC2) or that only the Allen atlas uses (DARC for ACKR1).
+  - The mouse viewer says whose numbers it shows, as the human and macaque ones do, and its CSV files record the symbol searched.
+  - If the table of older names does not load, a source that lacks the symbol says it could not be read and offers "Try again".
+  - A tile that only names candidate genes no longer has a button to a survey without values, and lists at most five of them.
+  - Where Visium holds no gene of the name, the survey says "Not listed in this Visium probe panel" (it said "not measured"), and the tile adds that the gene may have another name.
+  - How to cite credits HGNC, the Alliance of Genome Resources (CC BY 4.0) and babelgene.
+
 ## [0.18.1.0] - 2027-01-01
 
 - **GSE179663 and GSE298648 recalculated, because the recorded sex of a sample was wrong.** Both models adjust for sex. The bundles and the search index hold the new values, and every other study keeps its own. The expression index does not include these two studies.
